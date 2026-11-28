@@ -15,7 +15,9 @@ and map against `config/target.tsv` before it reads them.
 - a unit built from the generated `TArchive` and `TArchiveReadFile` emits retail's vtable (overload order);
 - `skeleton` gives the known unit paths and places `GetThreadPathBuffer`;
 - a `--flags` or `--variant` value that Git Bash rewrote stops the tool;
-- `rules <file>` counts that file's markers only.
+- `rules <file>` counts that file's markers only;
+- in a vendored file, a finding on an upstream line is counted and one on an added line is reported; a file whose
+  reference is missing is warned about and checked in full; every reference in `config/vendored.tsv` can be read.
 
 The stand-in definitions are in `tools\c\tests\headers`. They are test input, never project source.
 
@@ -23,6 +25,8 @@ The stand-in definitions are in `tools\c\tests\headers`. They are test input, ne
 
 - `config/target.tsv` (versioned) is the contract: binary and map names, their SHA-256, image base, module tag,
   compiler flags.
+- `config/vendored.tsv` (versioned) lists the vendored third-party files with their upstream references
+  ("rules", below).
 - `config/local.tsv` (not versioned) holds machine paths:
   - `retail_dir` defaults to `<main checkout>\_extracted\WIN`;
   - `vc8_dir` defaults to `C:\Program Files (x86)\Microsoft Visual Studio 8`;
@@ -99,7 +103,7 @@ GATE OK: <n> functions from source (<p> of them MATCH-PENDING), <bytes> bytes; g
 ## rules
 
 ```
-rules [files...] [--advisory]
+rules [files...] [--advisory] [--upstream]
 ```
 
 [match] findings make the function they fall under (the nearest marker above) MATCH-PENDING:
@@ -115,6 +119,29 @@ exits 1 on any [match] finding. R13 (real vtables) is checked by `vtables` (belo
 With files (repo-relative, or absolute under the checkout), the findings and every count of the totals line cover
 those files' markers only, and the exit status follows the findings printed. The whole tree is still read, because
 R1 and R2 compare across files.
+
+**Vendored files: only our changes are checked** (owner ruling 2026-11-28). `config/vendored.tsv` (versioned) lists
+each vendored third-party file with its upstream reference:
+
+```
+src_path	reference
+src\Slayer\Standard\compression\minilzo.cpp	ref\lzo-2.02\minilzo\minilzo.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\codebook.c	git:ref\tremor@a2e192f:codebook.c
+```
+
+- `reference` is a file below the **main** checkout, or `git:<repository below the main checkout>@<revision>:<path
+  in the repository>`, which is read with `git show`. `ref\` is not versioned and exists only in the main checkout;
+  a lane worktree finds it through the git common directory, as it finds `_extracted`.
+- A listed file is checked like any other. Then it is compared with its reference line by line (a longest common
+  subsequence; trailing whitespace is ignored, so CRLF and LF compare equal). A finding on a line that upstream has
+  unchanged is not reported and flags no function. A finding on a changed or added line is reported in full: those
+  lines are the studio's, such as the allocator routing and the MSVC casts.
+- The totals line counts what was left out: `rules: 0 [match] finding(s), 0 advisory (1 in unmodified upstream
+  text); ...`. `report` prints the same count.
+- **Fail safe.** When a reference is missing, cannot be read, or differs too much to compare, nothing is left out:
+  every finding of the file is reported, and a `warning:` line names the file and the reference.
+- A reference is read only when its file has a finding. `--upstream` reads them all, so every unusable one is
+  warned about, and also lists the findings left out, marked `[upstream]`.
 
 ## index
 

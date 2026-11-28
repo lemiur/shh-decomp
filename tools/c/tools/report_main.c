@@ -179,7 +179,10 @@ int main(int argc, char **argv)
             game_bytes += map_func_extent(&map, &pe, i);
             game_funcs++;
         }
-    printf("\nrules: %d [match] finding(s)%s\n", match_findings, match_findings ? " (rules.exe lists them)" : "");
+    printf("\n");
+    for (size_t i = 0; i < rc.warnings.len; i++) printf("rules: warning: %s\n", rc.warnings.data[i]);
+    printf("rules: %d [match] finding(s)%s; %zu in unmodified upstream text (not counted)\n", match_findings,
+           match_findings ? " (rules.exe lists them)" : "", rc.upstream.len);
     printf("matched under the rules: %d functions, %llu bytes (%.3f%% of game code)\n", total.matched - total.pending,
            (unsigned long long)bytes_clean, game_bytes ? 100.0 * (double)bytes_clean / (double)game_bytes : 0.0);
     printf("bytes matched:           %d functions, %llu bytes (%.3f%% of game code)\n", total.matched,

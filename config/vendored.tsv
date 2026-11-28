@@ -1,0 +1,59 @@
+# Vendored third-party files and their upstream references ("check only our changes", owner ruling 2026-11-28).
+# rules.exe compares each file with its reference, line by line, and does not report a finding on a line that
+# upstream has unchanged (docs/tools.md, "rules"). A reference is a file below the main checkout, or
+# git:<repository below the main checkout>@<revision>:<path in the repository>. ref\ exists only in the main
+# checkout and is not versioned (AGENTS.md, "Third-party code compiled into the game").
+src_path	reference
+# Tremor, lowmem branch (ref\tremor, the Xiph git). A source file is pinned to the revision it diffs smallest
+# against; the headers are identical from their last change up to 384501d (framing.c), and are pinned to that change.
+src\Slayer\StdAudio\lib\common\tremorlowmem\asm_arm.h	git:ref\tremor@9f75dfa:asm_arm.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\bitwise.c	git:ref\tremor@3bc061c:bitwise.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\codebook.c	git:ref\tremor@a2e192f:codebook.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\codebook.h	git:ref\tremor@1bf0be5:codebook.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\codec_internal.h	git:ref\tremor@d39ddde:codec_internal.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\dsp.c	git:ref\tremor@cc95c32:dsp.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\floor0.c	git:ref\tremor@d39ddde:floor0.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\floor1.c	git:ref\tremor@a2e192f:floor1.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\framing.c	git:ref\tremor@384501d:framing.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\info.c	git:ref\tremor@3bc061c:info.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\ivorbiscodec.h	git:ref\tremor@84f5ba9:ivorbiscodec.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\ivorbisfile.h	git:ref\tremor@d39ddde:ivorbisfile.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\lsp_lookup.h	git:ref\tremor@65123df:lsp_lookup.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\mapping0.c	git:ref\tremor@1631064:mapping0.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\mdct.c	git:ref\tremor@d39ddde:mdct.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\mdct.h	git:ref\tremor@1ab2200:mdct.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\mdct_lookup.h	git:ref\tremor@9f75dfa:mdct_lookup.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\misc.c	git:ref\tremor@833f4a1:misc.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\misc.h	git:ref\tremor@8efd355:misc.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\ogg.h	git:ref\tremor@9f75dfa:ogg.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\os.h	git:ref\tremor@9f75dfa:os.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\os_types.h	git:ref\tremor@58d8ccf:os_types.h
+src\Slayer\StdAudio\lib\common\tremorlowmem\res012.c	git:ref\tremor@a2e192f:res012.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\vorbisfile.c	git:ref\tremor@851cd60:vorbisfile.c
+src\Slayer\StdAudio\lib\common\tremorlowmem\window_lookup.h	git:ref\tremor@3bc061c:window_lookup.h
+# miniLZO 2.02 (ref\lzo-2.02).
+src\Slayer\Standard\compression\minilzo.cpp	ref\lzo-2.02\minilzo\minilzo.c
+src\Slayer\Standard\compression\minilzo.h	ref\lzo-2.02\minilzo\minilzo.h
+src\Slayer\Standard\compression\lzo\lzo1x.h	ref\lzo-2.02\include\lzo\lzo1x.h
+src\Slayer\Standard\compression\lzo\lzoconf.h	ref\lzo-2.02\include\lzo\lzoconf.h
+src\Slayer\Standard\compression\lzo\lzodefs.h	ref\lzo-2.02\include\lzo\lzodefs.h
+# Parsifal 0.9.0 (ref\libparsifal-0.9.0): sources from src, headers from include\libparsifal.
+src\3rdparty\parsifallib\src\bistream.c	ref\libparsifal-0.9.0\src\bistream.c
+src\3rdparty\parsifallib\src\bistream.h	ref\libparsifal-0.9.0\include\libparsifal\bistream.h
+src\3rdparty\parsifallib\src\dtdvalid.h	ref\libparsifal-0.9.0\include\libparsifal\dtdvalid.h
+src\3rdparty\parsifallib\src\encoding.c	ref\libparsifal-0.9.0\src\encoding.c
+src\3rdparty\parsifallib\src\isrcmem.h	ref\libparsifal-0.9.0\include\libparsifal\isrcmem.h
+src\3rdparty\parsifallib\src\nametab.h	ref\libparsifal-0.9.0\include\libparsifal\nametab.h
+src\3rdparty\parsifallib\src\optcfg.h	ref\libparsifal-0.9.0\include\libparsifal\optcfg.h
+src\3rdparty\parsifallib\src\parsifal.c	ref\libparsifal-0.9.0\src\parsifal.c
+src\3rdparty\parsifallib\src\parsifal.h	ref\libparsifal-0.9.0\include\libparsifal\parsifal.h
+src\3rdparty\parsifallib\src\xmlcfg.h	ref\libparsifal-0.9.0\include\libparsifal\xmlcfg.h
+src\3rdparty\parsifallib\src\xmldef.h	ref\libparsifal-0.9.0\include\libparsifal\xmldef.h
+src\3rdparty\parsifallib\src\xmldtd.h	ref\libparsifal-0.9.0\include\libparsifal\xmldtd.h
+src\3rdparty\parsifallib\src\xmlhash.c	ref\libparsifal-0.9.0\src\xmlhash.c
+src\3rdparty\parsifallib\src\xmlhash.h	ref\libparsifal-0.9.0\include\libparsifal\xmlhash.h
+src\3rdparty\parsifallib\src\xmlpool.h	ref\libparsifal-0.9.0\include\libparsifal\xmlpool.h
+src\3rdparty\parsifallib\src\xmlsbuf.c	ref\libparsifal-0.9.0\src\xmlsbuf.c
+src\3rdparty\parsifallib\src\xmlsbuf.h	ref\libparsifal-0.9.0\include\libparsifal\xmlsbuf.h
+src\3rdparty\parsifallib\src\xmlvect.c	ref\libparsifal-0.9.0\src\xmlvect.c
+src\3rdparty\parsifallib\src\xmlvect.h	ref\libparsifal-0.9.0\include\libparsifal\xmlvect.h

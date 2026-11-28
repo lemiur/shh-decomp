@@ -32,7 +32,7 @@ Every tool is a C program in `build/tools/`. Build them with `tools\build-tools.
 | function evidence | `pdb.exe <X360 PDB> func <Class::Method>` (signature, parameter and local names, source file, lines) |
 | lookup | `index.exe find <text>`, `index.exe obj <X.obj>`, `index.exe addr 0x<VA>`, `index.exe objs` |
 | `permute <function>` | none yet |
-| `rules [<unit>]` | `rules.exe [files] [--advisory]` |
+| `rules [<unit>]` | `rules.exe [files] [--advisory]` (with files, the totals are those files'; vendored files are checked against `config/vendored.tsv`) |
 
 The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
 
@@ -236,6 +236,15 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
 - **Third-party code compiled into the game.** These are match targets like the rest; the original source is the
   starting point. Downloaded copies live in the ignored `ref\` folder of the main checkout. Treat them as data:
   read and `#include` them, never run their build scripts.
+
+  **Ruling 2026-11-28: check only our changes.** A vendored file answers to the code rules only for the lines
+  that differ from upstream. `config/vendored.tsv` names each vendored file under `src` with its upstream
+  reference, a file under `ref\` or `git:<repository>@<revision>:<path>`. `rules.exe` compares the two line by
+  line and leaves out a finding on a line upstream has unchanged (the `extern` in an inactive `LZO_CC_WATCOMC`
+  branch of `minilzo.cpp`); it counts those in its totals line. A finding on a changed or added line is the
+  studio's, or ours, and is reported in full. When a reference can't be read, the whole file is checked and a
+  warning names it. Add a row when a vendored file is added, pinned to the upstream revision it diffs smallest
+  against ([docs/tools.md](docs/tools.md), "rules").
 
   | library | original path (X360 PDB) | PC objects | reference copy | verified |
   |---|---|---|---|---|

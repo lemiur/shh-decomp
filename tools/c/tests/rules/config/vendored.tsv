@@ -1,0 +1,4 @@
+# Fixture for tools/c/tests/run.cmd.
+src_path	reference
+src\vendored\up.c	ref\up.c
+src\vendored\gone.c	ref\missing.c

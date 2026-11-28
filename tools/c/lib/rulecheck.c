@@ -1,5 +1,6 @@
 // rulecheck.c -- see rulecheck.h.
 #include "rulecheck.h"
+#include "linediff.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -57,6 +58,99 @@ static void strip_code(const char *in, char *out, bool *in_block)
     *q = 0;
 }
 
+// ---- vendored files: only the lines that differ from upstream are ours to answer for ----
+
+static void vendored_read(RuleCheck *rc, const Project *p)
+{
+    rc->vendored_read = true;
+    char *path = project_path(p, "config\\vendored.tsv");
+    char *text = (char *)read_file(path, NULL);
+    free(path);
+    if (!text) return;
+    for (char *line = text; line;) {
+        char *nl = strchr(line, '\n');
+        if (nl) *nl = 0;
+        char *tab = strchr(line, '\t');
+        char *s = trim(line);
+        if (*s && *s != '#' && tab && !starts_with(s, "src_path")) { // not blank, a comment or the column row
+            *tab = 0;
+            RuleVendored v = {path_norm(trim(line)), xstrdup(trim(tab + 1))};
+            if (*v.src && *v.reference) VEC_PUSH(rc->vendored, v);
+        }
+        line = nl ? nl + 1 : NULL;
+    }
+    free(text);
+}
+
+// The upstream text of a reference, or NULL with *why set.
+static char *vendored_text(const Project *p, const char *reference, const char **why)
+{
+    if (!starts_with(reference, "git:")) {
+        char *path = path_join(p->main_root, reference);
+        char *text = (char *)read_file(path, NULL);
+        free(path);
+        if (!text) *why = "cannot be read";
+        return text;
+    }
+    // "git:<repository below the main checkout>@<revision>:<path in the repository>"
+    const char *repo = reference + 4, *at = strchr(repo, '@'), *colon = at ? strchr(at, ':') : NULL;
+    if (!at || !colon || at == repo || colon == at + 1 || !colon[1]) {
+        *why = "is not git:<repository>@<revision>:<path>";
+        return NULL;
+    }
+    char *dir = xstrndup(repo, (size_t)(at - repo)), *abs = path_join(p->main_root, dir);
+    char *object = xstrdup(at + 1); // "<revision>:<path>", the path with forward slashes
+    for (char *c = object; *c; c++)
+        if (*c == '\\') *c = '/';
+    char *text = NULL;
+    if (strchr(object, '"') || !dir_exists(abs))
+        *why = "names a repository that does not exist";
+    else {
+        char *cmd = xsprintf("git -C \"%s\" show \"%s\"", abs, object);
+        int code = -1;
+        text = run_capture(cmd, NULL, &code);
+        free(cmd);
+        if (code != 0 || !text || !*text) {
+            free(text);
+            text = NULL;
+            *why = "cannot be read with git show";
+        }
+    }
+    free(dir);
+    free(abs);
+    free(object);
+    return text;
+}
+
+// Moves the findings of one vendored file (rc->findings from `first` on) that sit on lines unchanged from the
+// file's upstream reference to rc->upstream. `text` is the file as read.
+static void vendored_filter(RuleCheck *rc, const Project *p, const char *rel, const char *text, size_t first)
+{
+    const RuleVendored *v = NULL;
+    for (size_t i = 0; i < rc->vendored.len && !v; i++)
+        if (!_stricmp(rc->vendored.data[i].src, rel)) v = &rc->vendored.data[i];
+    if (!v) return;
+    const char *why = NULL;
+    char *up = vendored_text(p, v->reference, &why);
+    bool *unchanged = NULL;
+    size_t nlines = 0;
+    if (up && !linediff_unchanged(text, up, &unchanged, &nlines)) why = "differs too much to compare";
+    free(up);
+    if (!unchanged) {
+        // Fail safe: nothing is suppressed, and the file is named.
+        VEC_PUSH(rc->warnings, xsprintf("%s: its upstream reference %s %s; every line is checked", rel, v->reference, why));
+        return;
+    }
+    size_t keep = first;
+    for (size_t i = first; i < rc->findings.len; i++) {
+        RuleFinding f = rc->findings.data[i];
+        if (f.line >= 1 && (size_t)f.line <= nlines && unchanged[f.line - 1]) VEC_PUSH(rc->upstream, f);
+        else rc->findings.data[keep++] = f;
+    }
+    rc->findings.len = keep;
+    free(unchanged);
+}
+
 void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advisory)
 {
     char *abs = project_path(p, rel);
@@ -64,6 +158,9 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
     char *text = (char *)read_file(abs, &n);
     free(abs);
     if (!text) die("cannot read %s", rel);
+    if (!rc->vendored_read) vendored_read(rc, p);
+    size_t first_finding = rc->findings.len;
+    char *as_read = rc->vendored.len ? xstrdup(text) : NULL; // the loop below cuts `text` into lines
     bool is_unit = ends_with_ci(rel, ".cpp") || ends_with_ci(rel, ".c");
     bool in_block = false;
     int lineno = 0;
@@ -159,6 +256,10 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
         free(sq);
         line = nl ? nl + 1 : NULL;
     }
+    // A reference is read only when a finding hangs on it, unless the caller asked for every one to be checked.
+    if (as_read && (rc->findings.len > first_finding || rc->check_references))
+        vendored_filter(rc, p, rel, as_read, first_finding);
+    free(as_read);
     free(code);
     free(text);
 }

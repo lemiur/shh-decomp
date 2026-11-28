@@ -6,7 +6,14 @@
 //   R17 fake code: volatile (unless the line says "// hardware"), #pragma optimize
 //   R18 assembly bodies: __asm, _asm, _emit
 // Advisory (open work, not a failed match): R7 placeholder names (unk, field_, sub_, FUN_, local_, var_, param_, DAT_).
-// R13 (real vtables) is not checked mechanically yet.
+// R13 (real vtables) is checked by `vtables`, not here.
+//
+// Vendored third-party files (owner ruling 2026-11-28, "check only our changes"): config\vendored.tsv names each
+// one with its upstream reference, a file below the main checkout ("ref\lzo-2.02\minilzo\minilzo.c") or a git
+// object ("git:ref\tremor@a2e192f:codebook.c": repository below the main checkout, revision, path). Such a file
+// is checked like any other, then compared line by line with its reference: a finding on a line that upstream has
+// unchanged goes to `upstream` instead of `findings`, so it flags no function. A reference that cannot be read
+// suppresses nothing: every finding stays, and a warning names the file.
 #pragma once
 #include "project.h"
 
@@ -24,11 +31,22 @@ typedef struct {
 } RuleWhere;
 
 typedef struct {
+    char *src;              // repo-relative, "\"-separated
+    char *reference;        // as config\vendored.tsv spells it
+} RuleVendored;
+
+typedef struct {
     VEC(RuleFinding) findings;  // in the order the files were checked
     AnnVec anns;                // every marker of every file (rulecheck_project)
     StrMap types, externs;      // R1 and R2: name -> index into where (the first definition seen)
     VEC(RuleWhere) where;
-} RuleCheck;                    // zero-initialise
+    VEC(RuleFinding) upstream;  // findings on lines a vendored file has unchanged from its reference: not reported
+    StrVec warnings;            // one per vendored file whose reference could not be used
+    VEC(RuleVendored) vendored; // config\vendored.tsv, read on first use
+    bool vendored_read;
+    bool check_references;      // set before checking: read every vendored file's reference, not only those a
+                                // finding hangs on, so that each unusable one gets its warning
+} RuleCheck;                    // zero-initialise, then set check_references if wanted
 
 // Checks one file and appends its findings. R1 and R2 compare against the files checked before it.
 void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advisory);

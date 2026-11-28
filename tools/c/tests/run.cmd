@@ -4,7 +4,7 @@ rem     tools\c\tests\run.cmd
 rem It needs what the tools need: the retail DLL and map, the X360 PDB and VC8. Everything it writes goes to
 rem build\scratch\tests and build\skeleton. Exit status 1 when a check fails.
 rem   headers\*.cpp  stand-ins for a class's "needs", then the generated header: it must compile under VC8
-rem   rules\src      a two-file checkout for the totals of `rules <file>`
+rem   rules          a small checkout for `rules`: two units, and two vendored files with their config\vendored.tsv
 setlocal
 cd /d "%~dp0..\..\.." || exit /b 2
 set "T=build\tools"
@@ -58,14 +58,31 @@ if not errorlevel 2 (echo FAIL  match accepts a --flags value Git Bash rewrote &
 "%T%\sweep.exe" x.cpp --variant "C:/Program Files/Git/O2 /Ob2" > "%W%\flags.log" 2>&1
 if not errorlevel 2 (echo FAIL  sweep accepts a --variant value Git Bash rewrote & set FAIL=1) else echo ok    a rewritten --variant value stops sweep
 
-mkdir "%W%\checkout\config" "%W%\checkout\src"
-copy /y config\target.tsv "%W%\checkout\config\" >nul
-copy /y "%~dp0rules\src\*.cpp" "%W%\checkout\src\" >nul
-set "SHH_ROOT=%CD%\%W%\checkout"
-"%T%\rules.exe" src\B.cpp > "%W%\rules.log" 2>&1
+rem ---- rules: the totals of the files given, and vendored files (config\vendored.tsv) ----
+rem The fixture checkout goes outside the repository, so that its ref\ folder is the one the references name.
+set "FX=%TEMP%\shh-tests-%RANDOM%"
+mkdir "%FX%\config" || exit /b 2
+xcopy /e /q /y "%~dp0rules" "%FX%\" >nul
+copy /y config\target.tsv "%FX%\config\" >nul
+set "SHH_ROOT=%FX%"
+"%T%\rules.exe" src\B.cpp > "%W%\rules-file.log" 2>&1
+"%T%\rules.exe" > "%W%\rules-all.log" 2>&1
 set "SHH_ROOT="
-findstr /l /c:"0 [match] finding(s), 0 advisory; claimed functions 3, MATCH-PENDING 1 (1 by marker), rule-clean 2" "%W%\rules.log" >nul
-if errorlevel 1 (echo FAIL  rules ^<file^>: the totals are not the file's & type "%W%\rules.log" & set FAIL=1) else echo ok    rules ^<file^> counts that file's markers only
+rmdir /s /q "%FX%"
+findstr /l /c:"claimed functions 3, MATCH-PENDING 1 (1 by marker), rule-clean 2" "%W%\rules-file.log" >nul
+if errorlevel 1 (echo FAIL  rules ^<file^>: the totals are not the file's & type "%W%\rules-file.log" & set FAIL=1) else echo ok    rules ^<file^> counts that file's markers only
+set VENDORED=0
+findstr /l /c:"src\vendored\up.c:3: R17 [match]" "%W%\rules-all.log" >nul || set VENDORED=1
+findstr /l /c:"src\vendored\up.c:2:" "%W%\rules-all.log" >nul && set VENDORED=1
+findstr /l /c:"(1 in unmodified upstream text)" "%W%\rules-all.log" >nul || set VENDORED=1
+if %VENDORED%==1 (echo FAIL  vendored file: only the line added to upstream must be reported & type "%W%\rules-all.log" & set FAIL=1) else echo ok    vendored file: a finding on an upstream line is counted, one on an added line reported
+set VENDORED=0
+findstr /l /c:"warning: src\vendored\gone.c" "%W%\rules-all.log" >nul || set VENDORED=1
+findstr /l /c:"src\vendored\gone.c:2: R17 [match]" "%W%\rules-all.log" >nul || set VENDORED=1
+if %VENDORED%==1 (echo FAIL  vendored file without its reference: a warning and every finding & type "%W%\rules-all.log" & set FAIL=1) else echo ok    vendored file without its reference: warned about and checked in full
+"%T%\rules.exe" --upstream > "%W%\rules-tree.log" 2>&1
+findstr /b /l /c:"warning:" "%W%\rules-tree.log" >nul
+if not errorlevel 1 (echo FAIL  config\vendored.tsv names a reference that cannot be read & findstr /b /l /c:"warning:" "%W%\rules-tree.log" & set FAIL=1) else echo ok    every reference in config\vendored.tsv can be read
 
 if %FAIL%==0 (echo all checks passed) else echo SOME CHECKS FAILED
 exit /b %FAIL%
