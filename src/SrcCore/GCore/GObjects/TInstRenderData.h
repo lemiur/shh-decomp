@@ -4,6 +4,9 @@
 #include "TInstRenderDataPrim.h"
 #include "../../../Slayer/Standard/StdString.h"
 #include "../IInstancePtr.hpp"
+#include "../../../Slayer/Standard/StdIDString.hpp"
+#include "../../../Slayer/Standard/StdMathMatrix.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 
 struct TTypeInfoPrim;
 struct TInstRenderDataSprite : public TInstRenderData /* +0x0 */ {
@@ -12,6 +15,33 @@ struct TInstRenderDataSprite : public TInstRenderData /* +0x0 */ {
 	float size; /* +0x044 */
 	TInstRenderDataSprite(const TString& _name, float _size) : TInstRenderData(RENDER_DEFAULT) { name = _name; size = _size; } // tinstrenderdata.h:140
 	virtual ~TInstRenderDataSprite(); // override, tinstrenderdata.h:141
+}; // sizeof 0x50
+
+struct TRndModel;
+struct TInstRenderDataMesh : public TInstRenderData /* +0x0 */ {
+	RTTI_DECLARE(TInstRenderDataMesh, TInstRenderData) // tinstrenderdata.h:402
+	TString path; /* +0x040 */
+	TString relName; /* +0x044 */
+	TIDString subName; /* +0x048 */
+	bool valid; /* +0x054 */
+	bool nobackface; /* +0x055 */
+	bool loadFromLevelDir; /* +0x056 */
+	bool bCanBeBuffered; /* +0x057 */
+	TMatrix4 preTransform; /* +0x060 */
+	const char* pTextureSetSuffix; /* +0x0A0 */
+	TResource<TRndModel> pRndModel; /* +0x0A4 */
+	TResource<TRndModel> pRndTemplate; /* +0x0A8 */
+	TInstRenderDataMesh(const TString& _path, const TString& _name, bool _nobackface, const char* _pTextureSetSuffix); // tinstrenderdata.cpp:7
+	virtual ~TInstRenderDataMesh(); // override, tinstrenderdata.cpp:58
+}; // sizeof 0xB0
+
+// PC only: the render data IEntity::SlayEd_QueryDrawInfo adds for an entity with no mesh and no sprite. The
+// name is the bytes'; the class is not in the X360 PDB.
+struct TInstRenderDataDefault : public TInstRenderData /* +0x0 */ {
+	RTTI_DECLARE(TInstRenderDataDefault, TInstRenderData) // FUNCTION: SHH 0x10334350 // FUNCTION: SHH 0x10334380 // FUNCTION: SHH 0x10334400 // FUNCTION: SHH 0x10334430
+	TInstRenderDataDefault() : TInstRenderData(RENDER_DEFAULT) {}
+	virtual ~TInstRenderDataDefault() {}
+	unsigned char unk40[0x10]; /* +0x040: not touched by the constructor; its type is not known */
 }; // sizeof 0x50
 
 struct IInstance;

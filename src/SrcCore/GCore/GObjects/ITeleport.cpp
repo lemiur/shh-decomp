@@ -3,7 +3,7 @@
 #include "../../../Slayer/Standard/StdDynArray.inl"
 #include "ICharacter.h"
 #include "GO.h"
-
+#include "IPoint.h"
 
 
 
@@ -113,14 +113,14 @@ void ITeleportTarget::Prop_Serialize() // STUB: SHH 0x103811d0 (frame 0x18 short
 
 
 
-// STUB: SHH 0x103816a0 ?GetCharacter@ITeleportTarget (lines 117-123): needs rtti_cast<T> (stdrtti.h) and IPointSpawnPlayer (ipoint.h)
-
-
-
-
-
-
-
+ICharacter* ITeleportTarget::GetCharacter() const // STUB: SHH 0x103816a0 (frame 8 short: matches once rtti_cast is declared inline in StdRTTI.h; VC8 declines it and reserves its locals)
+{
+	IPointSpawnPlayer* pSpawnPlayer = rtti_cast<IPointSpawnPlayer>(m_pCharacter);
+	if (pSpawnPlayer) return pSpawnPlayer->m_pPlayer;
+	ICharacter* pCharacter = (ICharacter*)(m_pCharacter ? m_pCharacter.GetPtr() : TGO::GetPlayer());
+	ASSERTMSG(pCharacter, "ITeleportTarget can't get character.");
+	return pCharacter;
+}
 
 
 // Compiler-generated in this object:
