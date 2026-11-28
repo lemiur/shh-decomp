@@ -1,0 +1,104 @@
+#ifndef EGINTERFACE_H
+#define EGINTERFACE_H
+
+enum TCrashArea {
+	CRASH_UNDEFINED = 0,
+	CRASH_TICK = 1,
+	CRASH_RENDER = 2,
+	CRASH_INIT = 3,
+	CRASH_POSTRENDER = 4,
+	CRASH_USER = 5,
+	CRASH_FIXEDTICK = 6,
+}; // sizeof 0x4
+
+struct TCrashDataContext {
+	TCrashArea m_crashArea; /* +0x000 */
+	int m_crashId; /* +0x004 */
+	const char* m_pCrashData; /* +0x008 */
+	TCrashDataContext(TCrashArea crashArea, int crashId, const char* pCrashData); // eginterface.h:89
+	TCrashDataContext(); // eginterface.h:88
+}; // sizeof 0xC
+
+struct TStaticParams;
+struct TDynamicParams;
+struct TIF_Math;
+struct TResourceManager;
+struct TStreamManager;
+struct TStdContainerManager;
+struct TIF_Input;
+struct TCollisionInterface;
+struct TGameManager;
+struct TParticleSynthInterface;
+struct TConsoleInterface;
+struct TMapSequencer;
+struct TSessionStorageManager;
+namespace Sessions { struct TSessionStorageInterface; }
+struct TLoadLogInterface;
+struct TDebugProfile;
+struct TShellInterface;
+struct THavokUtilInterface;
+struct TInstantProfiler;
+struct TFunctionProfilers;
+struct TSaxParserInterface;
+struct TXMLPropertyArchiveHandler;
+struct TMovieSubtitleManager;
+struct TStringTable;
+struct TLoadingTimeProfiler;
+struct TTrivialMemoryPool;
+struct TEInterface {
+	TStaticParams* pStaticParams; /* +0x004 */
+	TDynamicParams* pDynamicParams; /* +0x008 */
+	TIF_Math* pMath; /* +0x00C */
+	TResourceManager* pRes; /* +0x010 */
+	TStreamManager* pStreamMgr; /* +0x014 */
+	TStdContainerManager* pContainerMgr; /* +0x018 */
+	TIF_Input* pInput; /* +0x01C */
+	TCollisionInterface* pCollision; /* +0x020 */
+	TGameManager* pGame; /* +0x024 */
+	TParticleSynthInterface* pParticleSynth; /* +0x028 */
+	TConsoleInterface* lpConsole; /* +0x02C */
+	TMapSequencer* pMapSequencer; /* +0x030 */
+	TSessionStorageManager* pSessionStorageManager; /* +0x034 */
+	Sessions::TSessionStorageInterface* pSessionInterface; /* +0x038 */
+	TLoadLogInterface* pLoadLog; /* +0x03C */
+	TDebugProfile* pProfile; /* +0x040 */
+	TShellInterface* pShellInterface; /* +0x044 */
+	THavokUtilInterface* pHavokUtilInterface; /* +0x048 */
+	TInstantProfiler* pInstantProfiler; /* +0x04C */
+	TFunctionProfilers* pFunctionProfilers; /* +0x050 */
+	TSaxParserInterface* pSaxParser; /* +0x054 */
+	TXMLPropertyArchiveHandler* pXMLPropertySystem; /* +0x058 */
+	TMovieSubtitleManager* pMovieSubtitleManager; /* +0x05C */
+	TStringTable* pStringTable; /* +0x060 */
+	TLoadingTimeProfiler* pLoadingProfiler; /* +0x064 */
+	static char s_rgcKEYToASCII[256];
+	static char s_rgcKEYToASCII_Shifted[256];
+	bool bEngineMode; /* +0x068 */
+	bool bSlayEd; /* +0x069 */
+	bool bIgnoreExceptionMsg; /* +0x06A */
+	char szCrashReportXMLFile[260]; /* +0x06B */
+	const char* pLanguageString; /* +0x170 */
+	TCrashDataContext context; /* +0x174 */
+	TCrashDataContext saveContext; /* +0x180 */
+	int tickCrashId; /* +0x18C */
+	const char* pTickCrashName; /* +0x190 */
+	TCrashArea tickCrashArea; /* +0x194 */
+	TTrivialMemoryPool* pCinematicPool; /* +0x198 */
+	void SetCrashInfo(TCrashArea area, const char* pIdentifier, int id); // eginterface.h:188
+	void AssignUserCrashInfo(TCrashArea, const char*, int);
+	void RestoreCrashInfo();
+	static char GetASCII(unsigned char, bool);
+	TCrashDataContext PushCrashDataContext(const TCrashDataContext& _context); // eginterface.h:213
+	void PopCrashDataContext(const TCrashDataContext& _context); // eginterface.h:219
+	TEInterface(); // eginterface.h:224
+	virtual ~TEInterface(); // vtbl slot 0, eginterface.h:278
+	TIF_Math* Math();
+	TResourceManager* Res();
+	TIF_Input* Input(); // eginterface.h:299
+	TCollisionInterface* Collision(); // eginterface.h:311
+	TGameManager* Game(); // eginterface.h:316
+	TConsoleInterface* Console(); // eginterface.h:321
+	THavokUtilInterface* HavokUtil();
+}; // sizeof 0x19C
+
+#endif

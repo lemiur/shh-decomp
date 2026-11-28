@@ -1,0 +1,42 @@
+#ifndef STDRTTI_H
+#define STDRTTI_H
+
+// The engine's own run-time type information. The PC build identifies a type by its name string;
+// the X360 prototype's TTypeInfoPrim holds only m_nID.
+struct TTypeInfoPrim {
+	TTypeInfoPrim(const char* unk0, unsigned int unk4, unsigned char* nID);
+	TTypeInfoPrim(const TTypeInfoPrim& aTypeInfo);
+	TTypeInfoPrim();
+	bool operator==(const TTypeInfoPrim& aTypeInfo) const;
+	bool operator!=(const TTypeInfoPrim& aTypeInfo) const;
+	bool operator<(const TTypeInfoPrim& aTypeInfo) const;
+	const char* unk0; /* +0x000 */
+	unsigned int unk4; /* +0x004 */
+	unsigned char* m_nID; /* +0x008 */
+}; // sizeof 0xC
+
+// The macro's name is not recorded; RTTI_DECLARE is invented. Its members are recorded on one line of
+// each class (stdrtti.h:263 for TRTTI).
+#define RTTI_DECLARE(Class, ParentClass) \
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim(#Class, sizeof(#Class), (unsigned char*)#Class); } \
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } \
+	typedef ParentClass Parent; \
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } \
+	static const char* GetRTTIName() { return #Class; } \
+	virtual const char* GetTypeName() { return GetRTTIName(); } \
+	static const Class* CheckRTTI();
+
+struct TRTTI {
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TRTTI", sizeof("TRTTI"), 0); }
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); }
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo; }
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return TTypeInfoPrim(); }
+	static const char* GetRTTIName() { return "TRTTI"; }
+	virtual const char* GetTypeName() { return GetRTTIName(); }
+	static const TRTTI* CheckRTTI();
+	TRTTI() {}
+	virtual ~TRTTI() {}
+}; // sizeof 0x4
+
+#endif

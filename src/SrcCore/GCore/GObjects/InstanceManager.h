@@ -1,0 +1,429 @@
+// __FILE__ of the asserts in TScriptDefTemplate is the original PC path of this header.
+#line 2 "c:\\slayer\\pc\\srccore\\gcore\\gobjects\\InstanceManager.h"
+#ifndef INSTANCEMANAGER_H
+#define INSTANCEMANAGER_H
+
+#include "IInstance.h"
+#include "../../../Slayer/Standard/TPropertySystem.h"
+#include "../../../Slayer/Standard/TProperty.h"
+#include "../../../Slayer/Standard/StdDynArray.hpp"
+#include "../../../Slayer/Standard/StdAssert.h"
+#include "../../../Slayer/Standard/StdMem_Track.h"
+#include "InstanceProperties.h"
+
+template <class T> struct THash;
+template <class T, int N> struct THashString;
+
+struct TScriptDef;
+struct IInstance;
+struct TTypeInfoPrim;
+struct TIDString;
+struct TProperty;
+struct TInstanceManager {
+	static TScriptDef* GetScriptDefRoot(); // instancemanager.cpp:38
+	static void AddScriptDef(TScriptDef* pScriptDef); // instancemanager.cpp:43
+	static IInstance* DuplicateInstance(IInstance* pInstance); // instancemanager.cpp:57
+	static unsigned char* GetInstanceData(IInstance* pInstance, int& nSize); // instancemanager.cpp:74
+	static bool SetInstanceData(IInstance* pInstance, unsigned char* pData, int nSize); // instancemanager.cpp:94
+	static unsigned char* GetInstanceDataForTransmission(IInstance* pInstance, int& nSize); // instancemanager.cpp:115
+	static IInstance* CreateInstanceFromTransmissionData(unsigned char* pData, int nSize); // instancemanager.cpp:135
+	static IInstance* CreateInstance(TScriptDef* pDef); // instancemanager.cpp:193
+	static IInstance* CreateInstance(TTypeInfoPrim); // instancemanager.cpp:173
+	static IInstance* CreateInstance(const char* pszScript); // instancemanager.cpp:157
+	static TScriptDef* FindScriptDef(TTypeInfoPrim); // instancemanager.cpp:272
+	static TScriptDef* FindScriptDef(const char* pszScript); // instancemanager.cpp:216
+	static TScriptDef* FindEstimatedScriptDef(const char* pszScript, const TArray<TTypeInfoPrim>& dTypes); // instancemanager.cpp:233
+	static TIDString BuildName(const char* pszScript, int nID); // instancemanager.h:67
+	static void ReassembleScriptDefTree(); // instancemanager.cpp:293
+	static void UpdateScriptDefProperties(bool dynamicsOnly); // instancemanager.cpp:359
+	static void ClearScriptDefProperties(); // instancemanager.cpp:374
+	static void ClearDefaultInstances(bool forceDelete); // instancemanager.cpp:387
+	static void RemoveNonPersistentData(); // instancemanager.cpp:430
+	static void OnMapUnload(); // instancemanager.cpp:395
+	static TProperty* ShareProperty(TProperty* pProperty, bool& bShared); // instancemanager.cpp:460
+	static TProperty* ShareProperty(TProperty* pInput); // instancemanager.cpp:453
+	static void ClearRenderProfile();
+protected:
+	static void InsertScriptDef(TScriptDef*& pScriptDefFirst, TScriptDef* pScriptDef); // instancemanager.cpp:334
+	static void BuildScriptDefLookup(); // instancemanager.cpp:245
+	static void FillScriptDefLookup(TScriptDef* pDef); // instancemanager.cpp:260
+	static TScriptDef* sm_pScriptDefRoot;
+	static TScriptDef* sm_pScriptDefLast;
+	static THashString<TProperty *,1513>* sm_property;
+	static THash<TScriptDef *>* sm_scriptDefLookup;
+	static THashString<TScriptDef *,237>* sm_scriptDefStringLookup;
+	static TArray<TScriptDef *>* sm_dAllScriptDef;
+}; // sizeof 0x1
+
+enum ESceneComponentType {
+	esctBound = 0,
+	esctSectorBound = 1,
+	esctSector = 2,
+	esctPortal = 3,
+	esctCollision = 4,
+	esctLight = 5,
+	esctModel = 6,
+	esctTotal = 7,
+}; // sizeof 0x4
+
+struct TTypeInfoPrim;
+struct IInstance;
+struct TIDString;
+struct IObject;
+struct TMatrix4;
+struct TProperty;
+struct TGMMeshSpec;
+struct TString;
+struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem /* +0x0 */ {
+	struct TTimeProfile {
+		float m_microSeconds; /* +0x000 */
+		float m_spikeTime; /* +0x004 */
+		int m_spikeID; /* +0x008 */
+		int m_sortOrder; /* +0x00C */
+		short m_objectCount; /* +0x010 */
+		bool m_drawnLastFrame; /* +0x012 */
+		TTimeProfile(); // instancemanager.h:115
+		void Reset(); // instancemanager.h:116
+		void Accum(float time, int id); // instancemanager.h:117
+	}; // sizeof 0x14
+	typedef bool (*TScriptDefCallback)(TScriptDef*, int, void*);
+	static bool ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), void* pAppData, TScriptDef* pRoot, int depth); // instancemanager.cpp:801
+	TScriptDef(const char* pszScript, const char* pszScriptParent, unsigned int nScriptSize, int isMultiplayerInstance); // instancemanager.cpp:532
+	virtual ~TScriptDef(); // override, instancemanager.cpp:577
+	virtual const char* GetScriptName(); // override, instancemanager.cpp:1232
+	virtual TScriptDef* Find(TTypeInfoPrim); // vtbl slot 107, instancemanager.cpp:885
+	virtual TScriptDef* Find(const char* pszScript); // vtbl slot 108, instancemanager.cpp:845
+	virtual int NameMatchScore(const char* pszScript); // vtbl slot 109, instancemanager.cpp:708
+	virtual void FindEstimatedScriptDef(const char* pszScript, int* pBestScore, TScriptDef** pBestDef, const TArray<TTypeInfoPrim>& dTypes); // vtbl slot 110, instancemanager.cpp:749
+	virtual void UpdateScriptDefProperties(bool dynamicsOnly); // vtbl slot 111, instancemanager.cpp:928
+	virtual void ClearProperties(bool bRecursive); // vtbl slot 112, instancemanager.cpp:1029
+	virtual void ClearDefaultInstances(bool forceDelete); // vtbl slot 113, instancemanager.cpp:1049
+	virtual void OnMapUnload(bool bRecursive); // vtbl slot 114, instancemanager.cpp:1007
+	virtual IInstance* GetDefaultInstance(); // vtbl slot 115, instancemanager.cpp:1069
+	virtual TIDString BuildDefaultName(int nID); // vtbl slot 116, instancemanager.h:143
+	virtual bool IsMultiplayerInstance() const; // vtbl slot 117, instancemanager.h:144
+	virtual bool IsStaticMultiplayerInstance() const; // vtbl slot 118, instancemanager.h:146
+	virtual bool IsDynamicMultiplayerInstance() const; // vtbl slot 119, instancemanager.h:148
+	virtual IInstance* CreateInstance() = 0; // vtbl slot 120
+	virtual TTypeInfoPrim GetTypeInfo() = 0; // vtbl slot 121
+	virtual void Object_Add(IObject* pObject); // vtbl slot 122, instancemanager.cpp:1088
+	virtual void Object_Remove(IObject* pObject); // vtbl slot 123, instancemanager.cpp:1107
+	virtual void Object_QueryList(TArray<IObject *>& aObjectList, bool bIncludeChildren); // vtbl slot 124, instancemanager.cpp:1135
+	virtual TPropertySystem* GetParentPropertySystem(); // override, instancemanager.cpp:1268
+	virtual void RemoveNonPersistentData(); // vtbl slot 125, instancemanager.cpp:780
+	virtual void SetPersistent(bool bPersistent); // vtbl slot 126, instancemanager.h:160
+	virtual bool IgnoreDropListAsserts(); // override, instancemanager.cpp:1293
+	virtual TScriptDef* GetWorkingScriptDef(); // vtbl slot 127, instancemanager.cpp:1258
+	InstanceTemplates::TXMLPropertyTemplateContainer& GetPropertyTemplateContainer(); // instancemanager.h:165
+	virtual TArray<TPropertyInstanceInfo>& GetPropertyStack(); // override, instancemanager.cpp:1263
+	virtual TArray<TProperty *>& GetPropertyArray(); // override, instancemanager.cpp:1273
+	virtual TProperty* Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags); // vtbl slot 128, instancemanager.cpp:1298
+	virtual TProperty* Prop_AddTfmInstList(const char* pFieldName, TArray<TMatrix4>& matrix, short nMaxItems, unsigned short flags); // vtbl slot 129, instancemanager.cpp:1308
+	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 130, instancemanager.cpp:1372
+	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim); // vtbl slot 131, instancemanager.cpp:1347
+	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags); // vtbl slot 132, instancemanager.cpp:1340
+	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 133, instancemanager.cpp:1383
+	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim); // vtbl slot 134, instancemanager.cpp:1363
+	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags); // vtbl slot 135, instancemanager.cpp:1356
+	virtual TProperty* Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags); // vtbl slot 136, instancemanager.cpp:1394
+	virtual TProperty* Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags); // vtbl slot 137, instancemanager.cpp:1406
+	virtual TProperty* Prop_AddMapMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags); // vtbl slot 138, instancemanager.cpp:1418
+	virtual TProperty* Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags); // vtbl slot 139, instancemanager.cpp:1430
+	virtual TProperty* Prop_AddSndList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags); // vtbl slot 140, instancemanager.cpp:1442
+	virtual TProperty* Prop_AddMusic(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags); // vtbl slot 141, instancemanager.cpp:1454
+	virtual TProperty* Prop_AddMusicList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags); // vtbl slot 142, instancemanager.cpp:1466
+	virtual TProperty* Prop_AddRes(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TString& field, unsigned short flags); // override, instancemanager.cpp:1478
+	virtual TProperty* Prop_AddResList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TArray<TString>& field, short nMaxItems, unsigned short flags); // override, instancemanager.cpp:1491
+	virtual TProperty* Prop_AddComp(const char* pFieldName, TString& field, unsigned short flags, ESceneComponentType eSceneComponentType); // vtbl slot 143, instancemanager.cpp:1504
+	virtual TProperty* Prop_AddCompList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, ESceneComponentType eSceneComponentType); // vtbl slot 144, instancemanager.cpp:1515
+	virtual TProperty* Prop_AddPNG(const char* pFieldName, int& field, unsigned short flags); // vtbl slot 145, instancemanager.cpp:1526
+	virtual TProperty* Prop_AddPNGList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags); // vtbl slot 146, instancemanager.cpp:1536
+	virtual TProperty* Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask); // override, instancemanager.cpp:1546
+	virtual void Prop_AddFlg_End(); // override, instancemanager.cpp:1599
+	virtual TProperty* Prop_AddFlg_Begin_(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line); // override, instancemanager.cpp:1557
+	virtual TProperty* Prop_AddFlgList_Begin_(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // override, instancemanager.cpp:1578
+	static int GetPropertyCount(); // instancemanager.cpp:923
+	static void ClearAllProperties(); // instancemanager.cpp:1074
+	char m_szScript[40]; /* +0x010 */
+	char m_szScriptParent[40]; /* +0x038 */
+	int m_isMultiplayerInstance; /* +0x060 */
+	float m_initTime; /* +0x064 */
+	float m_initInLevelTime; /* +0x068 */
+	int m_initCount; /* +0x06C */
+	int m_fileBytes; /* +0x070 */
+	int m_fileCount; /* +0x074 */
+	int m_memAllocs; /* +0x078 */
+	int m_memFrees; /* +0x07C */
+	void Begin_Init(); // instancemanager.cpp:616
+	void Begin_InitInLevel(); // instancemanager.cpp:637
+	void EndTime_Init(); // instancemanager.cpp:624
+	void EndTime_InitInLevel(); // instancemanager.cpp:645
+	static void LogInitTimers(); // instancemanager.cpp:674
+	// The PC build has 4 more bytes somewhere above m_spawnCount (m_szScript is still at +0x010). Their place
+	// is not pinned; the offsets in the comments from here on are the X360 ones.
+	int unk80;
+	unsigned int m_nScriptSize; /* +0x080 */
+	unsigned int m_spawnCount; /* +0x084 */
+	IInstance* m_pInstanceDefault; /* +0x088 */
+	IObject* m_pObjectFirst; /* +0x08C */
+	IObject* m_pObjectLast; /* +0x090 */
+	TScriptDef* m_pScriptDefParent; /* +0x094 */
+	TScriptDef* m_pScriptDefNextSibling; /* +0x098 */
+	TScriptDef* m_pScriptDefChild; /* +0x09C */
+	TScriptDef::TTimeProfile m_renderProfile; /* +0x0A0 */
+	TScriptDef::TTimeProfile m_tickProfile; /* +0x0B4 */
+	bool m_bMayContainPropertyInstances; /* +0x0C8 */
+	bool m_disabledByGameMode; /* +0x0C9 */
+protected:
+	virtual IInstance* CreateDefaultInstance() = 0; // vtbl slot 147
+	virtual TProperty* Prop_AddInst__(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 148, instancemanager.cpp:1318
+	virtual TProperty* Prop_AddInstList__(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 149, instancemanager.cpp:1329
+	virtual void Prop_DefineType(void* aPropertyDataPtr); // override, instancemanager.cpp:1158
+	virtual void Prop_UndefineType(); // override, instancemanager.cpp:1164
+	virtual void Prop_Log(int indent, const TProperty* pProperty, void* aPropertyDataPtr); // vtbl slot 150, instancemanager.cpp:1170
+	virtual bool Prop_StandardPropertyAddData(TProperty*& pProperty, void* pItemData); // override, instancemanager.cpp:1242
+	virtual TProperty* GetFirstProperty(); // override, instancemanager.cpp:1283
+	virtual void SetFirstProperty(TProperty* pProperty); // override, instancemanager.cpp:1288
+	virtual TProperty* DuplicateProperty(TProperty* pProperty); // override, instancemanager.cpp:1237
+	static TProperty* GetFirstInstanceProperty(); // instancemanager.cpp:1278
+	TArray<TProperty *> m_aPropertyArray; /* +0x0CC */
+	TArray<TPropertyInstanceInfo> m_aPropertyStack; /* +0x0EC */
+	InstanceTemplates::TXMLPropertyTemplateContainer m_templateContainer; /* +0x10C */
+	bool m_bIsPersistent; /* +0x130 */
+	short m_treeDepth; /* +0x132 */
+	bool m_ignoreFlagAdds; /* +0x134 */
+	TProperty* m_flagsQuickProp; /* +0x138 */
+	int m_flagsQuickIdx; /* +0x13C */
+private:
+	static TScriptDef* sm_pScriptDefProp;
+	static int sm_nPropertyCount;
+	static TProperty* sm_pPropertyFirst;
+}; // sizeof 0x140
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// The members INSTANCE_DECLARE (IInstance.h) declares. The macro's name is not recorded; INSTANCE_IMPLEMENT
+// is invented. __s_<Class>ScriptDef is the recorded name of the script definition.
+#define INSTANCE_IMPLEMENT(Class, ParentClass) 	TScriptDefTemplate<Class> __s_##Class##ScriptDef(#Class, #ParentClass, sizeof(Class), 0); 	TScriptDef* Class::GetClassScriptDef() { return &__s_##Class##ScriptDef; } 	TScriptDef* Class::GetScriptDef() { return &__s_##Class##ScriptDef; } 	unsigned int Class::GetScriptSize() { return sizeof(Class); } 	const char* Class::GetScriptName() const { return #Class; } 	IInstance* Class::GetSingleton() 	{ 		IInstance* pInstance = GetClassScriptDef()->m_pInstanceDefault; 		return (pInstance && (pInstance->managerFlags & MANAGERFLAG_SINGLETON)) ? pInstance : 0; 	}
+
+template <class T>
+struct TScriptDefTemplate : public TScriptDef
+{
+	TScriptDefTemplate(const char* pszScript, const char* pszScriptParent, unsigned int nScriptSize, int isMultiplayerInstance)
+		: TScriptDef(pszScript, pszScriptParent, nScriptSize, isMultiplayerInstance)
+	{
+		TInstanceManager::AddScriptDef(this);
+	}
+
+	virtual IInstance* CreateInstance()
+	{
+		ASSERTMSG(!(m_pInstanceDefault && (MANAGERFLAG_SINGLETON & m_pInstanceDefault->managerFlags)), TString("CreateInstance called for a IInstance type (%s) which is a Singleton.", T::GetRTTIName()));
+
+		IInstance* pInstance = CreateDefaultInstance();
+
+		pInstance->OnNew();
+
+		m_spawnCount++;
+
+		return pInstance;
+	}
+
+	virtual TTypeInfoPrim GetTypeInfo()
+	{
+		return T::GetRTTI();
+	}
+
+protected:
+	virtual IInstance* CreateDefaultInstance()
+	{
+		ASSERTMSG(!m_disabledByGameMode, TString("Attempting to spawn instance '%s', which is 'disabled by game mode'!", m_szScript));
+
+		IInstance* pInstance = new T;
+
+		pInstance->XML_ConstructDefaults();
+		pInstance->Prop_ConstructDefaults();
+
+		return pInstance;
+	}
+};
+
+#endif
