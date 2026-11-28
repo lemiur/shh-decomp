@@ -2,11 +2,23 @@
 #define STDMEM_TRACK_H
 
 void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource);
+void Mem_Free(void* pData); // stdmem_track.h:352
+bool Mem_DataIsInGlobalHeap(const void* pData); // stdmem_track.h:516
 
 inline void* operator new(unsigned int size)
 {
 	return __Mem_Allocate(size, 16, "Unknown", 0);
 }
 void operator delete(void* pMem);
+
+inline void* operator new[](unsigned int size)
+{
+	return __Mem_Allocate(size, 16, "Unknown", 0);
+}
+
+inline void operator delete[](void* pMem)
+{
+	Mem_Free(pMem);
+}
 
 #endif

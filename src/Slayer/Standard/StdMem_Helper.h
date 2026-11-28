@@ -2,6 +2,9 @@
 #define STDMEM_HELPER_H
 
 // Partial: the string helpers of stdmem_helper.cpp that this tree calls so far.
+void MemSet(void* pDst, int pData, unsigned int pLen);
+void MemCpy(void* pDst, const void* pSrc, unsigned int pLen);
+void MemMove(void* pDst, const void* pSrc, unsigned int pLen);
 unsigned int StrLen(const char* pSrc);
 void StrCpy(char* pDst, const char* pSrc);
 void StrNCpy(char* pDst, const char* pSrc, unsigned int len);
