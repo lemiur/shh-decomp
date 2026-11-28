@@ -849,12 +849,12 @@ unsigned int TString::GetBetterHash(const char* str) // FUNCTION: SHH 0x1009a880
 
 	return hash;
 }
-TString& TString::SetLength(int _len) // STUB: SHH 0x1009be90 // the assert message is built by the variadic TErrorString constructor in retail; a plain literal selects TErrorString(const char*)
+TString& TString::SetLength(int _len) // STUB: SHH 0x1009be90
 {
-	if (Length() != _len)
+	const StringsManager::TStrHashNode* pNode = StringsManager::TStrHashNode::CastFromCharPtr(pData);
+	if (pNode->Length() != _len)
 	{
-
-		ASSERTMSG(_len <= Length(), TErrorString("You can't make a string longer except by appending!"));
+		ASSERTMSG(_len <= Length(), "You can't make a string longer except by appending!");
 
 		if (_len < STRING_TEMP_SIZE)
 		{
@@ -1103,20 +1103,20 @@ void TString::ToLower() // FUNCTION: SHH 0x1009c7a0
 	}
 }
 
-bool TString::IsInt() const // STUB: SHH 0x1009a9d0 // base and index registers of the character loads are swapped ([i + pData] in retail)
+bool TString::IsInt() const // STUB: SHH 0x1009a9d0
 {
+	const char* data = pData;
 	int i = 0;
 
 
-
-	while ((*this)[i] && (*this)[i] == ' ')
+	while (data[i] && data[i] == ' ')
 		i++;
-	if ((*this)[i] == 0) return false;
+	if (data[i] == 0) return false;
 
-	if ((*this)[i] == '-')
+	if (data[i] == '-')
 		i++;
 
-	if ((*this)[i] >= '0' && (*this)[i] <= '9')
+	if (data[i] >= '0' && data[i] <= '9')
 		return true;
 
 	return false;
@@ -1244,10 +1244,10 @@ void TString::Path_StripExt() // STUB: SHH 0x1009cb50 // base and index register
 {
 	if (!IsEmpty())
 	{
-		int i;
-		for (i = Length(); i > 0 && (*this)[i] != '.' && (*this)[i] != '/' && (*this)[i] != '\\' && (*this)[i] != ':'; i--);
+		int i; const char* pBuf = pData;
+		for (i = Length(); i > 0 && pBuf[i] != '.' && pBuf[i] != '/' && pBuf[i] != '\\' && pBuf[i] != ':'; i--);
 
-		if ((*this)[i] == '.')
+		if (pBuf[i] == '.')
 			SetLength(i);
 	}
 }
@@ -1473,9 +1473,9 @@ int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCas
 
 bool TString::Path_ContainsExtension() const // STUB: SHH 0x1009d4b0 // base and index registers of the character load are swapped ([i + pData] in retail)
 {
-	for (int i = Length() - 1; i >= 0; i--)
+	const char* pBuf = pData; for (int i = Length() - 1; i >= 0; i--)
 	{
-		char ch = (*this)[i];
+		char ch = pBuf[i];
 		if (ch == '.')
 			return true;
 		if (ch == '\\' || ch == ':')
@@ -1920,7 +1920,7 @@ int TString::Length() const // FUNCTION: SHH 0x1009aee0
 
 void TString::IndicateUse() const // FUNCTION: SHH 0x1009aef0
 {
-
+	StringsManager::TStrHashNode::CastFromCharPtr(const_cast<char*>(pData))->AddUse();
 }
 
 

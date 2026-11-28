@@ -57,7 +57,7 @@ public:
 	const char& operator[](int idx) const { return pData[idx]; } // stdstring.h:144 // FUNCTION: SHH 0x1009a560
 	char GetLastChar() const; // stdstring.h:145
 	const char* GetSubStr(int startPos) const { return pData + startPos; } // stdstring.h:147 // FUNCTION: SHH 0x1009a570
-	bool Contains(char ch) const { for (int i = 0; i < Length(); i++) if (*GetSubStr(i) == ch) return true; return false; } // stdstring.h:148 // STUB: SHH 0x1009b260
+	bool Contains(char ch) const { const char* pBuf = GetBufPtr(); for (int i = 0; i < Length(); i++) if (pBuf[i] == ch) return true; return false; } // stdstring.h:148 // STUB: SHH 0x1009b260
 	int InStr(const char* pSrc) const; // stdstring.h:149
 	void GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const; // stdstring.cpp:614
 	void GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const; // stdstring.cpp:660

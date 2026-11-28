@@ -697,175 +697,137 @@ unsigned long hash(unsigned char* k, unsigned long length, unsigned long initval
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// MD4 and (below) MD5 are Christopher R. Hertel's implementations (ubiqx, "Implementing CIFS"), with the type
+// names changed to the engine's.
 namespace STD_UNIQUEID_MD4
 {
-unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsigned long len);
+// The order in which rounds 2 and 3 read the message words.
+static const unsigned char K[][16] =
+{
+	{ 0, 4, 8, 12, 1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15 },
+	{ 0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15 }
+};
+
+// The left-rotation of each step, per round.
+static const unsigned char S[][4] =
+{
+	{ 3, 7, 11, 19 },
+	{ 3, 5, 9, 13 },
+	{ 3, 9, 11, 15 }
+};
+
+#define md4F( X, Y, Z ) ( ((X) & (Y)) | ((~(X)) & (Z)) )
+#define md4G( X, Y, Z ) ( ((X) & (Y)) | ((X) & (Z)) | ((Y) & (Z)) )
+#define md4H( X, Y, Z ) ( (X) ^ (Y) ^ (Z) )
+
+#define GetLongByte( L, idx ) ((unsigned char)(( L >> (((idx) & 0x03) << 3) ) & 0xFF))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static void Permute(unsigned long* ABCD, const unsigned char* block) // static: not in the PC map (0x10099080); its bytes equal retail's
+{
+	int round;
+	int i, j;
+	unsigned char s;
+	unsigned long a, b, c, d;
+	unsigned long KeepABCD[4];
+	unsigned long X[16];
+
+
+
+
+
+
+
+
+
+	for (i = 0; i < 4; i++)
+		KeepABCD[i] = ABCD[i];
+
+	for (i = 0, j = 0; i < 16; i++)
+	{
+		X[i] = (unsigned long)block[j++];
+		X[i] |= ((unsigned long)block[j++] << 8);
+		X[i] |= ((unsigned long)block[j++] << 16);
+		X[i] |= ((unsigned long)block[j++] << 24);
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	for (round = 0; round < 3; round++)
+	{
+		for (i = 0; i < 16; i++)
+		{
+			j = (4 - (i % 4)) & 0x3;
+			s = S[round][i % 4];
+
+			b = ABCD[(j + 1) & 0x3];
+			c = ABCD[(j + 2) & 0x3];
+			d = ABCD[(j + 3) & 0x3];
+
+
+
+
+			switch (round)
+			{
+			case 0:
+
+				a = md4F(b, c, d) + X[i];
+				break;
+			case 1:
+
+
+				a = md4G(b, c, d) + X[K[0][i]] + 0x5A827999;
+				break;
+			default:
+
+
+				a = md4H(b, c, d) + X[K[1][i]] + 0x6ED9EBA1;
+				break;
+			}
+			a = 0xFFFFFFFF & (ABCD[j] + a);
+			ABCD[j] = 0xFFFFFFFF & ((a << s) | (a >> (32 - s)));
+		}
+	}
+
+
+	for (i = 0; i < 4; i++)
+		ABCD[i] = 0xFFFFFFFF & (ABCD[i] + KeepABCD[i]);
+
 }
 
 
@@ -904,6 +866,13 @@ unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsign
 
 
 
+unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsigned long len) // FUNCTION: SHH 0x10099300
+{
+	unsigned char block[64];
+	int j;
+	unsigned long i;
+	unsigned long l;
+	unsigned long m;
 
 
 
@@ -918,9 +887,29 @@ unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsign
 
 
 
+	unsigned long ABCD[4] =
+	{
+		0x67452301,
+		0xefcdab89,
+		0x98badcfe,
+		0x10325476
+	};
 
+	for (m = (len & ~(unsigned long)63), i = 0; i < m; i += 64)
+	{
+		Permute(ABCD, &src[i]);
+	}
 
 
+	j = 0;
+	do {
+		if (i < len)
+			block[j] = src[i];
+		else
+			block[j] = (i == len)
+				? 0x80 : 0;
+		i++;
+	} while (++j < 64);
 
 
 
@@ -930,7 +919,13 @@ unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsign
 
 
 
+	if ((i - len) <= 8)
+	{
+		Permute(ABCD, block);
 
+		for (j = 0; j < 64; j++)
+			block[j] = 0;
+	}
 
 
 
@@ -942,192 +937,22 @@ unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsign
 
 
 
+	l = len << 3;
+	for (j = 0; j < 4; j++)
+		block[56 + j] |= GetLongByte(l, j);
 
 
 
 
+	block[60] = ((GetLongByte(len, 3) & 0xE0) >> 5);
+	Permute(ABCD, block);
 
+	for (j = 0; j < 4; j++)
+	{ dst[0 + j] = GetLongByte(ABCD[0], j); dst[4 + j] = GetLongByte(ABCD[1], j); dst[8 + j] = GetLongByte(ABCD[2], j); dst[12 + j] = GetLongByte(ABCD[3], j); }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return dst;
+}
+}
 
 
 
@@ -1324,6 +1149,179 @@ unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsign
 
 namespace STD_UNIQUEID_MD5
 {
+// The order in which rounds 2 to 4 read the message words (round 1 reads them in order).
+static const unsigned char K[][16] =
+{
+	{ 1, 6, 11, 0, 5, 10, 15, 4, 9, 14, 3, 8, 13, 2, 7, 12 },
+	{ 5, 8, 11, 14, 1, 4, 7, 10, 13, 0, 3, 6, 9, 12, 15, 2 },
+	{ 0, 7, 14, 5, 12, 3, 10, 1, 8, 15, 6, 13, 4, 11, 2, 9 }
+};
+
+// The left-rotation of each step, per round.
+static const unsigned char S[][4] =
+{
+	{ 7, 12, 17, 22 },
+	{ 5, 9, 14, 20 },
+	{ 4, 11, 16, 23 },
+	{ 6, 10, 15, 21 }
+};
+
+// The sine-derived addends, per round.
+static const unsigned long T[][16] =
+{
+	{
+		0xD76AA478, 0xE8C7B756, 0x242070DB, 0xC1BDCEEE,
+		0xF57C0FAF, 0x4787C62A, 0xA8304613, 0xFD469501,
+		0x698098D8, 0x8B44F7AF, 0xFFFF5BB1, 0x895CD7BE,
+		0x6B901122, 0xFD987193, 0xA679438E, 0x49B40821
+	},
+	{
+		0xF61E2562, 0xC040B340, 0x265E5A51, 0xE9B6C7AA,
+		0xD62F105D, 0x02441453, 0xD8A1E681, 0xE7D3FBC8,
+		0x21E1CDE6, 0xC33707D6, 0xF4D50D87, 0x455A14ED,
+		0xA9E3E905, 0xFCEFA3F8, 0x676F02D9, 0x8D2A4C8A
+	},
+	{
+		0xFFFA3942, 0x8771F681, 0x6D9D6122, 0xFDE5380C,
+		0xA4BEEA44, 0x4BDECFA9, 0xF6BB4B60, 0xBEBFBC70,
+		0x289B7EC6, 0xEAA127FA, 0xD4EF3085, 0x04881D05,
+		0xD9D4D039, 0xE6DB99E5, 0x1FA27CF8, 0xC4AC5665
+	},
+	{
+		0xF4292244, 0x432AFF97, 0xAB9423A7, 0xFC93A039,
+		0x655B59C3, 0x8F0CCC92, 0xFFEFF47D, 0x85845DD1,
+		0x6FA87E4F, 0xFE2CE6E0, 0xA3014314, 0x4E0811A1,
+		0xF7537E82, 0xBD3AF235, 0x2AD7D2BB, 0xEB86D391
+	}
+};
+
+#define md5F( X, Y, Z ) ( ((X) & (Y)) | ((~(X)) & (Z)) )
+#define md5G( X, Y, Z ) ( ((X) & (Z)) | ((Y) & (~(Z))) )
+#define md5H( X, Y, Z ) ( (X) ^ (Y) ^ (Z) )
+#define md5I( X, Y, Z ) ( (Y) ^ ((X) | (~(Z))) )
+
+#define GetLongByte( L, idx ) ((unsigned char)(( L >> (((idx) & 0x03) << 3) ) & 0xFF))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static void Permute(unsigned long* ABCD, const unsigned char* block) // static: not in the PC map (0x100994e0); its bytes equal retail's
+{
+	int round;
+	int i, j;
+	unsigned char s;
+	unsigned long a, b, c, d;
+	unsigned long KeepABCD[4];
+	unsigned long X[16];
+
+
+
+
+
+
+
+
+
+	for (i = 0; i < 4; i++)
+		KeepABCD[i] = ABCD[i];
+
+	for (i = 0, j = 0; i < 16; i++)
+	{
+		X[i] = (unsigned long)block[j++];
+		X[i] |= ((unsigned long)block[j++] << 8);
+		X[i] |= ((unsigned long)block[j++] << 16);
+		X[i] |= ((unsigned long)block[j++] << 24);
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+	for (round = 0; round < 4; round++)
+	{
+		for (i = 0; i < 16; i++)
+		{
+			j = (4 - (i % 4)) & 0x3;
+			s = S[round][i % 4];
+
+			b = ABCD[(j + 1) & 0x3];
+			c = ABCD[(j + 2) & 0x3];
+			d = ABCD[(j + 3) & 0x3];
+
+
+
+
+			switch (round)
+			{
+			case 0:
+
+				a = md5F(b, c, d) + X[i];
+				break;
+			case 1:
+
+				a = md5G(b, c, d) + X[K[0][i]];
+				break;
+			case 2:
+
+				a = md5H(b, c, d) + X[K[1][i]];
+				break;
+			default:
+
+				a = md5I(b, c, d) + X[K[2][i]];
+				break;
+			}
+			a = 0xFFFFFFFF & (ABCD[j] + a + T[round][i]);
+			ABCD[j] = b + (0xFFFFFFFF & ((a << s) | (a >> (32 - s))));
+		}
+	}
+
+
+	for (i = 0; i < 4; i++)
+		ABCD[i] = 0xFFFFFFFF & (ABCD[i] + KeepABCD[i]);
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct md5Ctx {
 	unsigned long len; /* +0x000 */
 	unsigned long ABCD[4]; /* +0x004 */
@@ -1331,8 +1329,10 @@ struct md5Ctx {
 	unsigned char block[64]; /* +0x018 */
 }; // sizeof 0x58
 
-md5Ctx* md5SumCtx(md5Ctx* ctx, const unsigned char* src, const unsigned long len);
-md5Ctx* md5CloseCtx(md5Ctx* ctx, unsigned char* dst);
+
+
+
+
 
 
 
@@ -1374,6 +1374,9 @@ md5Ctx* md5InitCtx(md5Ctx* ctx) // FUNCTION: SHH 0x10099780
 
 
 
+md5Ctx* md5SumCtx(md5Ctx* ctx, const unsigned char* src, const unsigned long len) // FUNCTION: SHH 0x100997c0
+{
+	unsigned long i;
 
 
 
@@ -1382,10 +1385,21 @@ md5Ctx* md5InitCtx(md5Ctx* ctx) // FUNCTION: SHH 0x10099780
 
 
 
+	ctx->len += len;
 
+	for (i = 0; i < len; i++) {
+		ctx->block[ctx->b_used] = src[i];
+		(ctx->b_used)++;
 
+		if (64 == ctx->b_used) {
+			Permute(ctx->ABCD, ctx->block);
+			ctx->b_used = 0;
+		}
+	}
 
 
+	return ctx;
+}
 
 
 
@@ -1406,74 +1420,60 @@ md5Ctx* md5InitCtx(md5Ctx* ctx) // FUNCTION: SHH 0x10099780
 
 
 
+md5Ctx* md5CloseCtx(md5Ctx* ctx, unsigned char* dst) // FUNCTION: SHH 0x10099840
+{
+	int i;
+	unsigned long l;
 
 
 
 
 
 
+	ctx->block[ctx->b_used] = 0x80;
+	(ctx->b_used)++;
 
 
+	for (i = ctx->b_used; i < 64; i++)
+		ctx->block[i] = 0;
 
 
 
 
 
+	if (56 < ctx->b_used)
+	{
+		Permute(ctx->ABCD, ctx->block);
+		for (i = 0; i < 64; i++)
+			ctx->block[i] = 0;
+	}
 
 
 
 
 
 
+	l = ctx->len << 3;
 
+	for (i = 0; i < 4; i++)
 
+		ctx->block[56 + i] |= GetLongByte(l, i);
+	ctx->block[60] = ((GetLongByte(ctx->len, 3) & 0xE0) >> 5);
+	Permute(ctx->ABCD, ctx->block);
 
 
 
+	for (i = 0; i < 4; i++)
+	{
 
+		dst[0 + i] = GetLongByte(ctx->ABCD[0], i); dst[4 + i] = GetLongByte(ctx->ABCD[1], i); dst[8 + i] = GetLongByte(ctx->ABCD[2], i); dst[12 + i] = GetLongByte(ctx->ABCD[3], i);
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return ctx;
+}
 
 
 
