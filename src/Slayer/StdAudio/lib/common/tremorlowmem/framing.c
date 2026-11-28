@@ -1,4 +1,4 @@
-// flags: /D inline=__inline /D LITTLE_ENDIAN=1234 /D BIG_ENDIAN=4321 /D BYTE_ORDER=1234
+// flags: /Oi /D inline=__inline /D LITTLE_ENDIAN=1234 /D BIG_ENDIAN=4321 /D BYTE_ORDER=1234
 /********************************************************************
  *                                                                  *
  * THIS FILE IS PART OF THE OggVorbis 'TREMOR' CODEC SOURCE CODE.   *
@@ -184,7 +184,7 @@ static ogg_reference *ogg_buffer_sub(ogg_reference *or,long length){
   return ret;
 }
 
-ogg_reference *ogg_buffer_dup(ogg_reference *or){ // STUB: SHH 0x10c6a3f0
+ogg_reference *ogg_buffer_dup(ogg_reference *or){ // FUNCTION: SHH 0x10c6a3f0
   ogg_reference *ret=0,*head=0;
   /* duplicate the reference chain; increment refcounts */
   while(or){
@@ -417,43 +417,43 @@ static ogg_int64_t oggbyte_read8(oggbyte_buffer *b,int pos){
 
 /* Now we get to the actual framing code */
 
-int ogg_page_version(ogg_page *og){ // STUB: SHH 0x10c6a540
+int ogg_page_version(ogg_page *og){ // FUNCTION: SHH 0x10c6a540
   oggbyte_buffer ob;
   if(oggbyte_init(&ob,og->header))return -1;
   return oggbyte_read1(&ob,4);
 }
 
-int ogg_page_continued(ogg_page *og){ // STUB: SHH 0x10c6a700
+int ogg_page_continued(ogg_page *og){ // FUNCTION: SHH 0x10c6a700
   oggbyte_buffer ob;
   if(oggbyte_init(&ob,og->header))return -1;
   return oggbyte_read1(&ob,5)&0x01;
 }
 
-int ogg_page_bos(ogg_page *og){ // STUB: SHH 0x10c6a740
+int ogg_page_bos(ogg_page *og){ // FUNCTION: SHH 0x10c6a740
   oggbyte_buffer ob;
   if(oggbyte_init(&ob,og->header))return -1;
   return oggbyte_read1(&ob,5)&0x02;
 }
 
-int ogg_page_eos(ogg_page *og){ // STUB: SHH 0x10c6a780
+int ogg_page_eos(ogg_page *og){ // FUNCTION: SHH 0x10c6a780
   oggbyte_buffer ob;
   if(oggbyte_init(&ob,og->header))return -1;
   return oggbyte_read1(&ob,5)&0x04;
 }
 
-ogg_int64_t ogg_page_granulepos(ogg_page *og){ // STUB: SHH 0x10c6a7c0
+ogg_int64_t ogg_page_granulepos(ogg_page *og){ // FUNCTION: SHH 0x10c6a7c0
   oggbyte_buffer ob;
   if(oggbyte_init(&ob,og->header))return -1;
   return oggbyte_read8(&ob,6);
 }
 
-ogg_uint32_t ogg_page_serialno(ogg_page *og){ // STUB: SHH 0x10c6a8e0
+ogg_uint32_t ogg_page_serialno(ogg_page *og){ // FUNCTION: SHH 0x10c6a8e0
   oggbyte_buffer ob;
   if(oggbyte_init(&ob,og->header)) return 0xffffffffUL;
   return oggbyte_read4(&ob,14);
 }
  
-ogg_uint32_t ogg_page_pageno(ogg_page *og){ // STUB: SHH 0x10c6aa00
+ogg_uint32_t ogg_page_pageno(ogg_page *og){ // FUNCTION: SHH 0x10c6aa00
   oggbyte_buffer ob;
   if(oggbyte_init(&ob,og->header))return 0xffffffffUL;
   return oggbyte_read4(&ob,18);
@@ -476,7 +476,7 @@ more page packet), the return will be:
   ogg_page_continued(page) !=0
 */
 
-int ogg_page_packets(ogg_page *og){ // STUB: SHH 0x10c6aa40
+int ogg_page_packets(ogg_page *og){ // FUNCTION: SHH 0x10c6aa40
   int i;
   int n;
   int count=0;
@@ -558,14 +558,14 @@ static ogg_uint32_t crc_lookup[256]={
   0xafb010b1,0xab710d06,0xa6322bdf,0xa2f33668,
   0xbcb4666d,0xb8757bda,0xb5365d03,0xb1f740b4};
 
-ogg_sync_state *ogg_sync_create(void){ // STUB: SHH 0x10c6aac0
+ogg_sync_state *ogg_sync_create(void){ // FUNCTION: SHH 0x10c6aac0
   ogg_sync_state *oy=_ogg_calloc(1,sizeof(*oy));
   memset(oy,0,sizeof(*oy));
   oy->bufferpool=ogg_buffer_create();
   return oy;
 }
 
-int ogg_sync_destroy(ogg_sync_state *oy){ // STUB: SHH 0x10c6ab20
+int ogg_sync_destroy(ogg_sync_state *oy){ // FUNCTION: SHH 0x10c6ab20
   if(oy){
     ogg_sync_reset(oy);
     ogg_buffer_destroy(oy->bufferpool);
@@ -575,7 +575,7 @@ int ogg_sync_destroy(ogg_sync_state *oy){ // STUB: SHH 0x10c6ab20
   return OGG_SUCCESS;
 }
 
-unsigned char *ogg_sync_bufferin(ogg_sync_state *oy, long bytes){ // STUB: SHH 0x10c6ac40
+unsigned char *ogg_sync_bufferin(ogg_sync_state *oy, long bytes){ // FUNCTION: SHH 0x10c6ac40
 
   /* [allocate and] expose a buffer for data submission.
 
@@ -619,7 +619,7 @@ unsigned char *ogg_sync_bufferin(ogg_sync_state *oy, long bytes){ // STUB: SHH 0
   return oy->fifo_head->buffer->data;
 }
 
-int ogg_sync_wrote(ogg_sync_state *oy, long bytes){  // STUB: SHH 0x10c6ae70
+int ogg_sync_wrote(ogg_sync_state *oy, long bytes){  // FUNCTION: SHH 0x10c6ae70
   if(!oy->fifo_head)return OGG_EINVAL;
   if(oy->fifo_head->buffer->size-oy->fifo_head->length-oy->fifo_head->begin < 
      bytes)return OGG_EINVAL;
@@ -655,7 +655,7 @@ static ogg_uint32_t _checksum(ogg_reference *or, int bytes){
    
 */
 
-long ogg_sync_pageseek(ogg_sync_state *oy,ogg_page *og){ // STUB: SHH 0x10c6aee0
+long ogg_sync_pageseek(ogg_sync_state *oy,ogg_page *og){ // FUNCTION: SHH 0x10c6aee0
   oggbyte_buffer page;
   long           bytes,ret=0;
 
@@ -771,7 +771,7 @@ long ogg_sync_pageseek(ogg_sync_state *oy,ogg_page *og){ // STUB: SHH 0x10c6aee0
    Returns pointers into buffered data; invalidated by next call to
    _stream, _clear, _init, or _buffer */
 
-int ogg_sync_pageout(ogg_sync_state *oy, ogg_page *og){ // STUB: SHH 0x10c6b5d0
+int ogg_sync_pageout(ogg_sync_state *oy, ogg_page *og){ // FUNCTION: SHH 0x10c6b5d0
 
   /* all we need to do is verify a page at the head of the stream
      buffer.  If it doesn't verify, we look for the next potential
@@ -800,7 +800,7 @@ int ogg_sync_pageout(ogg_sync_state *oy, ogg_page *og){ // STUB: SHH 0x10c6b5d0
 }
 
 /* clear things to an initial state.  Good to call, eg, before seeking */
-int ogg_sync_reset(ogg_sync_state *oy){ // STUB: SHH 0x10c6b630
+int ogg_sync_reset(ogg_sync_state *oy){ // FUNCTION: SHH 0x10c6b630
 
   ogg_buffer_release(oy->fifo_tail);
   oy->fifo_tail=0;
@@ -813,14 +813,14 @@ int ogg_sync_reset(ogg_sync_state *oy){ // STUB: SHH 0x10c6b630
   return OGG_SUCCESS;
 }
 
-ogg_stream_state *ogg_stream_create(int serialno){ // STUB: SHH 0x10c6b6c0
+ogg_stream_state *ogg_stream_create(int serialno){ // FUNCTION: SHH 0x10c6b6c0
   ogg_stream_state *os=_ogg_calloc(1,sizeof(*os));
   os->serialno=serialno;
   os->pageno=-1;
   return os;
 } 
 
-int ogg_stream_destroy(ogg_stream_state *os){ // STUB: SHH 0x10c6b6f0
+int ogg_stream_destroy(ogg_stream_state *os){ // FUNCTION: SHH 0x10c6b6f0
   if(os){
     ogg_buffer_release(os->header_tail);
     ogg_buffer_release(os->body_tail);
@@ -941,7 +941,7 @@ static void _span_queued_page(ogg_stream_state *os){
 /* add the incoming page to the stream state; we decompose the page
    into packet segments here as well. */
 
-int ogg_stream_pagein(ogg_stream_state *os, ogg_page *og){ // STUB: SHH 0x10c6b740
+int ogg_stream_pagein(ogg_stream_state *os, ogg_page *og){ // FUNCTION: SHH 0x10c6b740
 
   int serialno=ogg_page_serialno(og);
   int version=ogg_page_version(og);
@@ -975,7 +975,7 @@ int ogg_stream_pagein(ogg_stream_state *os, ogg_page *og){ // STUB: SHH 0x10c6b7
   return OGG_SUCCESS;
 }
 
-int ogg_stream_reset(ogg_stream_state *os){ // STUB: SHH 0x10c6b8c0
+int ogg_stream_reset(ogg_stream_state *os){ // FUNCTION: SHH 0x10c6b8c0
 
   ogg_buffer_release(os->header_tail);
   ogg_buffer_release(os->body_tail);
@@ -1000,7 +1000,7 @@ int ogg_stream_reset(ogg_stream_state *os){ // STUB: SHH 0x10c6b8c0
   return OGG_SUCCESS;
 }
 
-int ogg_stream_reset_serialno(ogg_stream_state *os,int serialno){ // STUB: SHH 0x10c6b9a0
+int ogg_stream_reset_serialno(ogg_stream_state *os,int serialno){ // FUNCTION: SHH 0x10c6b9a0
   ogg_stream_reset(os);
   os->serialno=serialno;
   return OGG_SUCCESS;
@@ -1084,15 +1084,15 @@ static int _packetout(ogg_stream_state *os,ogg_packet *op,int adv){
   return 1;
 }
 
-int ogg_stream_packetout(ogg_stream_state *os,ogg_packet *op){ // STUB: SHH 0x10c6b9c0
+int ogg_stream_packetout(ogg_stream_state *os,ogg_packet *op){ // FUNCTION: SHH 0x10c6b9c0
   return _packetout(os,op,1);
 }
 
-int ogg_stream_packetpeek(ogg_stream_state *os,ogg_packet *op){ // STUB: SHH 0x10c6c080
+int ogg_stream_packetpeek(ogg_stream_state *os,ogg_packet *op){ // FUNCTION: SHH 0x10c6c080
   return _packetout(os,op,0);
 }
 
-int ogg_packet_release(ogg_packet *op) { // STUB: SHH 0x10c6c0a0
+int ogg_packet_release(ogg_packet *op) { // FUNCTION: SHH 0x10c6c0a0
   if(op){
     ogg_buffer_release(op->packet);
     memset(op, 0, sizeof(*op));
@@ -1100,7 +1100,7 @@ int ogg_packet_release(ogg_packet *op) { // STUB: SHH 0x10c6c0a0
   return OGG_SUCCESS;
 }
 
-int ogg_page_release(ogg_page *og) { // STUB: SHH 0x10c6c0e0
+int ogg_page_release(ogg_page *og) { // FUNCTION: SHH 0x10c6c0e0
   if(og){
     ogg_buffer_release(og->header);
     ogg_buffer_release(og->body);
@@ -1109,7 +1109,7 @@ int ogg_page_release(ogg_page *og) { // STUB: SHH 0x10c6c0e0
   return OGG_SUCCESS;
 }
 
-void ogg_page_dup(ogg_page *dup,ogg_page *orig){ // STUB: SHH 0x10c6c120
+void ogg_page_dup(ogg_page *dup,ogg_page *orig){ // FUNCTION: SHH 0x10c6c120
   dup->header_len=orig->header_len;
   dup->body_len=orig->body_len;
   dup->header=ogg_buffer_dup(orig->header);

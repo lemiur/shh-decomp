@@ -27,10 +27,17 @@
 
 /* make it easy on the folks that want to compile the libs with a
    different malloc than stdlib */
-#define _ogg_malloc  malloc
-#define _ogg_calloc  calloc
-#define _ogg_realloc realloc
-#define _ogg_free    free
+/* Studio change: the decoder allocates from the audio pool (stdaudiodecoderoggpool.cpp), not stdlib. The
+   retail calls show the four functions; how the original spelled the redirection is not recorded. */
+void *StdAudioPoolMalloc(unsigned int size);
+void *StdAudioPoolCalloc(unsigned int numel,unsigned int elsize);
+void *StdAudioPoolRealloc(void *ptr,unsigned int size);
+void StdAudioPoolFree(void *ptr);
+
+#define _ogg_malloc  StdAudioPoolMalloc
+#define _ogg_calloc  StdAudioPoolCalloc
+#define _ogg_realloc StdAudioPoolRealloc
+#define _ogg_free    StdAudioPoolFree
 
 #ifdef _WIN32 
 
