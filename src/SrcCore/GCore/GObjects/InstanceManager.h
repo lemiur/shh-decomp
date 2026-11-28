@@ -393,7 +393,7 @@ struct TScriptDefTemplate : public TScriptDef
 	{
 	}
 
-	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0 // FUNCTION: SHH 0x103344a0 // FUNCTION: SHH 0x107ba080 // FUNCTION: SHH 0x104d9480
+	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0 // FUNCTION: SHH 0x103344a0 // FUNCTION: SHH 0x107ba080 // FUNCTION: SHH 0x104d9480 // FUNCTION: SHH 0x104f5f10
 	{
 		ASSERTMSG(!(m_pInstanceDefault && (MANAGERFLAG_SINGLETON & m_pInstanceDefault->managerFlags)), TString("CreateInstance called for a IInstance type (%s) which is a Singleton.", T::GetRTTIName()));
 
@@ -406,13 +406,13 @@ struct TScriptDefTemplate : public TScriptDef
 		return pInstance;
 	}
 
-	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970 // FUNCTION: SHH 0x10334620 // FUNCTION: SHH 0x107ba200 // FUNCTION: SHH 0x104d9600
+	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970 // FUNCTION: SHH 0x10334620 // FUNCTION: SHH 0x107ba200 // FUNCTION: SHH 0x104d9600 // FUNCTION: SHH 0x104f6090
 	{
 		return T::GetRTTI();
 	}
 
 protected:
-	virtual IInstance* CreateDefaultInstance() // FUNCTION: SHH 0x104da9a0 // FUNCTION: SHH 0x10334650 // FUNCTION: SHH 0x107ba230 // FUNCTION: SHH 0x104d9630
+	virtual IInstance* CreateDefaultInstance() // FUNCTION: SHH 0x104da9a0 // FUNCTION: SHH 0x10334650 // FUNCTION: SHH 0x107ba230 // FUNCTION: SHH 0x104d9630 // FUNCTION: SHH 0x104f60c0
 	{
 		ASSERTMSG(!m_disabledByGameMode, TString("Attempting to spawn instance '%s', which is 'disabled by game mode'!", m_szScript));
 

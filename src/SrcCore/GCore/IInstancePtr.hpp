@@ -7,12 +7,12 @@
 // IInstancePtrGOInterface. The X360 build records bodies for every member; the PC bytes show the ones written here.
 template <class T>
 struct IInstancePtr {
-	IInstancePtr(int nId); // iinstanceptr.hpp:52
+	IInstancePtr(int nId) { m_data = nId; } // iinstanceptr.hpp:52
 	IInstancePtr(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; } // iinstanceptr.hpp:19
 	IInstancePtr(const IInstancePtr<T>& rhs); // iinstanceptr.hpp:31
-	IInstancePtr() { m_data = 0; } // iinstanceptr.hpp:12
+	IInstancePtr() { m_data = -1; } // iinstanceptr.hpp:12
 	~IInstancePtr() {} // iinstanceptr.hpp:408
-	IInstancePtr<T>& operator=(T* rhs); // iinstanceptr.hpp:59
+	IInstancePtr<T>& operator=(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; return *this; } // iinstanceptr.hpp:59
 	IInstancePtr<T>& operator=(const IInstancePtr<T>& rhs); // iinstanceptr.hpp:129
 	operator T*() const { return GetPtr(); } // iinstanceptr.hpp:422
 	bool operator!() const; // iinstanceptr.hpp:444

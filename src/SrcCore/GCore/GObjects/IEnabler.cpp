@@ -7,7 +7,7 @@
 
 
 INSTANCE_IMPLEMENT(IEnabler, IEntity) // FUNCTION: SHH 0x104d8890 // FUNCTION: SHH 0x104d88a0 // FUNCTION: SHH 0x104d88b0 // FUNCTION: SHH 0x104d88c0 // FUNCTION: SHH 0x104d88d0
-IEnabler::IEnabler() : m_startEnabled(false), m_triggerToggles(false) // FUNCTION: SHH 0x104d8910
+IEnabler::IEnabler() : m_triggerObject(0), m_startEnabled(false), m_triggerToggles(false) // FUNCTION: SHH 0x104d8910
 {
 	managerFlags |= MANAGERFLAG_UNK80;
 }
