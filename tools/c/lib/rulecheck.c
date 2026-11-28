@@ -76,7 +76,10 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
         char *sq = squash(code);
         if (has_word(code, "__asm") || has_word(code, "_asm") || has_word(code, "_emit") || has_word(code, "__emit"))
             add(rc, rel, lineno, "R18", true, "assembly in source");
-        if (has_word(code, "volatile") && !strstr(line, "// hardware"))
+        // A GCC asm statement ("asm volatile(", "__asm__ __volatile__") cannot compile under VC8, so a line holding one
+        // sits in an inactive preprocessor branch (vendored upstream code for other targets): dead code, not fake code.
+        bool gcc_asm = has_word(code, "__asm__") || (has_word(code, "asm") && (strstr(sq, "asmvolatile(") || strstr(sq, "asm(")));
+        if (has_word(code, "volatile") && !strstr(line, "// hardware") && !gcc_asm)
             add(rc, rel, lineno, "R17", true, "volatile (mark genuine hardware access with // hardware)");
         if (strstr(sq, "#pragmaoptimize")) add(rc, rel, lineno, "R17", true, "#pragma optimize");
         static const char *const bytep[] = {"char*", "unsignedchar*", "BYTE*", "uint8_t*", "int*", "DWORD*", "void*"};
@@ -118,7 +121,7 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
             break;
         }
         // R2: extern variable declarations
-        if (starts_with(t, "extern") && isspace((unsigned char)t[6]) && !strstr(t, "\"C\"") && !strchr(t, '(')) {
+        if (starts_with(t, "extern") && isspace((unsigned char)t[6]) && !strstr(line, "\"C\"") && !strchr(t, '(')) { // literals are stripped from t: test the raw line
             if (is_unit) add(rc, rel, lineno, "R2", true, "extern declaration in a unit: declare it once in its header");
             else {
                 char *semi = strchr(t, ';');

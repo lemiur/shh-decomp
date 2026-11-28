@@ -10,6 +10,8 @@ typedef struct {
     char *module;           // annotation module tag, "SHH"
     char *binary, *binary_sha256, *map_name, *map_sha256;
     char *cflags;
+    char *orig_root;        // the original build root (__FILE__), "c:\slayer\PC"; "" to compile from the checkout
+    char *include_dirs;     // original include directories, ";"-separated, spelled as the original project did
     uint32_t image_base;
     // config/local.tsv (machine paths; defaults relative to the main checkout)
     char *retail_dir, *vc8_dir, *include_extra;

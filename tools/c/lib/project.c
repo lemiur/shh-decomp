@@ -87,6 +87,8 @@ void project_load(Project *p)
     p->map_name = kv(&k, &v, "map", NULL);
     p->map_sha256 = kv(&k, &v, "map_sha256", NULL);
     p->cflags = kv(&k, &v, "cflags", NULL);
+    p->orig_root = kv(&k, &v, "orig_root", "");
+    p->include_dirs = kv(&k, &v, "include_dirs", "");
     char *ib = kv(&k, &v, "image_base", NULL);
     if (!parse_hex_u32(ib, &p->image_base)) die("config: bad image_base");
     free(ib);
@@ -271,14 +273,110 @@ char *unit_flags(const char *src_path)
     return res ? res : xstrdup("");
 }
 
+// ---- original build paths ------------------------------------------------------------------------------------------
+// The game's asserts embed __FILE__, which is the path the original build gave cl ("c:\slayer\PC\Slayer\Standard\
+// StdFileName.cpp"). To reproduce it without source changes, the driver compiles units through a junction at the
+// original root (orig_root, "c:\slayer\PC") that points at this checkout's src folder. One junction serves one
+// checkout at a time: a process takes an exclusive lock file beside it before (re)pointing it and keeps the lock until
+// it exits, so tool runs from different checkouts wait for each other.
+
+static INIT_ONCE g_orig_once = INIT_ONCE_STATIC_INIT;
+static bool g_orig_ok;
+
+static char *resolved_path(const char *path)
+{
+    HANDLE h = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+                           FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (h == INVALID_HANDLE_VALUE) return NULL;
+    char buf[1024];
+    DWORD n = GetFinalPathNameByHandleA(h, buf, sizeof(buf), FILE_NAME_NORMALIZED);
+    CloseHandle(h);
+    return (n && n < sizeof(buf)) ? xstrdup(buf) : NULL;
+}
+
+static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
+{
+    (void)once;
+    (void)ctx;
+    const Project *p = param;
+    char *parent = path_dirname(p->orig_root);
+    make_dirs(parent);
+    char *lock = path_join(parent, ".shh-junction.lock");
+    bool said = false;
+    HANDLE h;
+    while ((h = CreateFileA(lock, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL)) ==
+           INVALID_HANDLE_VALUE) {
+        if (!said) { fprintf(stderr, "waiting for %s (another checkout is compiling)\n", p->orig_root); said = true; }
+        Sleep(250);
+    }
+    // h stays open for the life of the process: that is the lock.
+    char *src = project_path(p, "src");
+    char *want = resolved_path(src), *have = resolved_path(p->orig_root);
+    if (!want) die("cannot resolve %s", src);
+    if (!have || _stricmp(have, want)) {
+        DWORD a = GetFileAttributesA(p->orig_root);
+        if (a != INVALID_FILE_ATTRIBUTES) {
+            if (!(a & FILE_ATTRIBUTE_REPARSE_POINT))
+                die("%s exists and is not a junction: refusing to touch it", p->orig_root);
+            if (!RemoveDirectoryA(p->orig_root)) die("cannot remove the old junction %s", p->orig_root);
+        }
+        char *cmd = xsprintf("cmd.exe /c mklink /J \"%s\" \"%s\"", p->orig_root, src);
+        int code;
+        char *out = run_capture(cmd, NULL, &code);
+        free(out);
+        free(cmd);
+        free(have);
+        have = resolved_path(p->orig_root);
+        if (code || !have || _stricmp(have, want)) die("cannot point %s at %s", p->orig_root, src);
+    }
+    free(have);
+    free(want);
+    free(src);
+    free(lock);
+    free(parent);
+    g_orig_ok = true;
+    return TRUE;
+}
+
+// The path cl should be given for a file under this checkout's src: "<orig_root>\<path below src>", or NULL when the
+// project has no orig_root or the file is outside src (a scratch unit).
+static char *orig_spelling(const Project *p, const char *path)
+{
+    if (!*p->orig_root) return NULL;
+    char *src = project_path(p, "src");
+    size_t n = strlen(src);
+    char *res = NULL;
+    if (!_strnicmp(path, src, n) && (path[n] == '\\' || path[n] == '/')) {
+        InitOnceExecuteOnce(&g_orig_once, orig_setup, (PVOID)p, NULL);
+        if (g_orig_ok) res = xsprintf("%s\\%s", p->orig_root, path + n + 1);
+    }
+    free(src);
+    return res;
+}
+
 int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
                  const char *extra_flags, bool use_unit_flags)
 {
     char *uf = use_unit_flags ? unit_flags(src_path) : xstrdup("");
     char *inc = project_path(p, "include");
-    char *srcdir = path_dirname(src_path);
-    char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\" /I\"%s\" /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
-                         uf, extra_flags ? extra_flags : "", inc, srcdir, obj_path, src_path);
+    char *orig = orig_spelling(p, src_path);
+    const char *cl_src = orig ? orig : src_path;
+    char *srcdir = path_dirname(cl_src);
+    // Original include directories, as the original project spelled them (they reach __FILE__ in headers).
+    char *incdirs = xstrdup("");
+    if (orig && *p->include_dirs) {
+        char *list = xstrdup(p->include_dirs);
+        for (char *d = strtok(list, ";"); d; d = strtok(NULL, ";")) {
+            char *t = xsprintf("%s /I\"%s\"", incdirs, trim(d));
+            free(incdirs);
+            incdirs = t;
+        }
+        free(list);
+    }
+    char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\" /I\"%s\"%s /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
+                         uf, extra_flags ? extra_flags : "", inc, srcdir, incdirs, obj_path, cl_src);
+    free(incdirs);
+    free(orig);
     char *path = xsprintf("%s\\VC\\bin;%s\\Common7\\IDE;C:\\Windows\\System32", p->vc8_dir, p->vc8_dir);
     char *include = xsprintf("%s\\VC\\include;%s\\VC\\PlatformSDK\\Include%s%s", p->vc8_dir, p->vc8_dir,
                              *p->include_extra ? ";" : "", p->include_extra);

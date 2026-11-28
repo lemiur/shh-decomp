@@ -155,8 +155,26 @@ Nothing else counts: not "looks equivalent", not a MATCH line from `match`, not 
 - **Function order in a unit follows the map** (R15). An object's functions appear in the map in their source
   order. The X360 PDB's line numbers confirm the order where they exist. Whether the build used `/Gy` is not
   settled yet.
-- The original build's include directories are rebuilt in `cflags` as they become known. Record each one with
-  its evidence.
+- The original build's include directories are rebuilt as they become known, with their evidence. They go in
+  `include_dirs` in `config/target.tsv`, spelled as the original project spelled them (see below).
+
+### Original build paths
+
+The asserts embed `__FILE__`: the path the original build gave `cl` for a unit
+(`c:\slayer\PC\Slayer\Standard\StdFileName.cpp`), or the path a header was found through
+(`c:\slayer\pc\srccore\gcore\gobjects\InstanceManager.h`, lowercase because its include directory was typed that
+way). The compile driver reproduces those paths; source never does (owner ruling 2026-11-28; no `#line` in
+source).
+
+- `orig_root` (`c:\slayer\PC`) is a junction that the tools point at the checkout's `src`. A unit under `src` is
+  compiled as `<orig_root>\<path below src>`, with its folder in the same spelling.
+- `include_dirs` lists the original `/I` directories, `;`-separated, in their original spelling
+  (`c:\slayer\pc\srccore\gcore\gobjects`). They are passed only when a unit compiles through the junction.
+- **One junction, one checkout at a time.** A tool takes the exclusive lock file `C:\slayer\.shh-junction.lock`
+  before it points the junction at its own checkout, and keeps it until it exits. Tool runs from different lanes
+  therefore wait for each other, and say so. A crashed tool releases the lock when its process ends.
+- The tools never touch `C:\slayer\PC` when it is a real folder rather than a junction. Units outside `src` (scratch
+  files) compile from their own path.
 
 ## Code rules
 
@@ -271,8 +289,8 @@ resorts for one named function, not lane defaults.
 | work | model, effort | why |
 |---|---|---|
 | **Mechanical:** run `skeleton`/`index`/`pdb` and condense their output, read large files or logs, build marker lists, triage `match --summary` output, collect evidence | Haiku 5.5 **xhigh**; **max** when the extraction needs judgment | Opus-low quality at a quarter of the price. Keep every Haiku prompt **under 100k tokens**: above that its price rises fivefold. |
-| **Easy matching:** `/Od` accessors, forwarders and small bodies, with full PDB evidence (names, lines, locals) | Haiku 5.5 **max**, on trial | Its coding score (34.9%) is close to Opus high's (35.9%) at one-eighth the cost. Terminal work is weaker (33.3%), so give it short, well-scoped lanes, and confirm in the bake-off. |
-| **Standard matching lanes:** `matcher` and `helper-recovery` passes over game units | Fable 5.2 **low**, escalating to **medium** for units with templates, EH or optimised code | The cheapest configuration above index 50, and the fastest (5.4 min/task). |
+| **Third-party code and simple Standard units:** vendored libraries with their original source, small optimised units with full PDB evidence | Haiku 5.5 **max** (bake-off ruling below) | Matched all 26 Tremor `framing` functions and half of `StdFileName` at an eighth to a quarter of Opus's price per token. It stalls on deep type closures (`IMapTrigger`), so escalate a stalled lane to Opus 5.5 medium. |
+| **Standard matching lanes:** `matcher` and `helper-recovery` passes over game units | Opus 5.5 **medium** (bake-off ruling below) | The most rule-clean functions per dollar in the bake-off, and the only candidate that kept fake code out of source unasked. |
 | **Hard work:** type and header-ownership lanes (Standard types, templates), structural passes, `wall-identifier` triage, permuter interpretation | Fable 5.2 **high** | The best coding (49.1%) and agentic (60.1%) scores of the set, below Opus max's cost. |
 | **Orchestration:** lane planning, merge review against the reader test, rulings, tool design | Fable 5.2 high, or Opus 5.5 xhigh | Mistakes here spread into every lane. A merge review is a small share of the total cost. |
 
@@ -299,3 +317,25 @@ Before a configuration becomes the default for a kind of work, run a **bake-off*
 
 Record the outcome here as an owner ruling, with its date, and use it in place of the published numbers above.
 Repeat the bake-off when a new model or version arrives.
+
+**Ruling 2026-11-28: the first bake-off.** Units `IMapTrigger.obj` (29), `StdFileName.obj` (67) and `framing.obj`
+(26), with no delegation. Every branch was rebased onto `main` and scored with `main`'s gate and rules. Cost is
+relative: the tokens each run used (517k to 650k) times the model's price per token, with Opus as 1.0. The
+completion reports give tokens, not dollars.
+
+| candidate | rule-clean banked | game unit | time | relative cost | rule-clean per cost |
+|---|---|---|---|---|---|
+| Haiku 5.5 max | 59 | not started (type closure too deep) | 38 min | about 0.13 to 0.26 | highest, with a ceiling |
+| Fable 5.2 low | 103 (118 with `#line` in source) | 28 of 29 | 40 min | 1.64 | 63 |
+| Fable 5.2 medium | 104 (119 with `#line` in source) | 28 of 29 | 42 min | 1.79 | 58 |
+| Opus 5.5 medium | 102 (15 more parked for `__FILE__`) | 24 of 29 | 54 min | 1.00 | 102 |
+
+- **Defaults:**
+  - standard matching lanes: Opus 5.5 medium;
+  - third-party code and simple Standard units: Haiku 5.5 max, escalating a stalled lane to Opus 5.5 medium;
+  - hard work (types and templates, structural passes, walls): Fable 5.2 high.
+- All three capable candidates found the same 15 functions blocked by `__FILE__`. The fix is in the compile driver
+  ("Original build paths"), not in source.
+- No claimed function in any run was a fakematch. The review notes were invented macro names marked with the
+  wrong tag (`RULE-EXCEPTION` instead of a provenance comment), and one `__declspec(noinline)` stand-in in an
+  unclaimed caller chain.
