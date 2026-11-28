@@ -59,4 +59,8 @@ if(SHHPDB_SOURCES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/pdb_main.c")
     add_executable(skeleton tools/skeleton_main.c)
     target_compile_options(skeleton PRIVATE ${SHH_C_FLAGS})
     target_link_libraries(skeleton PRIVATE shhcore shhpdb)
+    # layout: a header's class layout (a VC8 probe compile) against the PDB's.
+    add_executable(layout tools/layout_main.c)
+    target_compile_options(layout PRIVATE ${SHH_C_FLAGS})
+    target_link_libraries(layout PRIVATE shhcore shhpdb)
 endif()
