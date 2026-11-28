@@ -90,42 +90,122 @@ int VSPrintf(char* buffer, const char* format, void* argList) // FUNCTION: SHH 0
 }
 
 
+char* FToA(float f, char* result, int precision) // FUNCTION: SHH 0x1009a660
+{
+	char* pStart = result;
+	int i;
+	if (f < 0.0f)
+	{
+		*result = '-'; f *= -1.0f; result++;
+	}
 
+	if (f >= 1.0f)
+	{
+		float t = f; float div = 1.0f;
 
+		while (t >= 1.0f)
+		{ t *= 0.1f; div *= 10.0f; }
 
+		while (div > 1.0f)
+		{
+			div *= 0.1f; i = (int)(f / div);
 
+			*result++ = '0' + i; f -= i * div;
+		}
+	}
+	else
+		*result++ = '0';
 
 
+	if (f > 0.0f)
+	{
+		*result++ = '.';
+		for (i = 0; i < precision; i++)
+		{
+			f *= 10.0f; int digit = (int)f; *result++ = '0' + digit;
 
+			f -= digit;
+		}
+	}
+	*result = 0;
+	return pStart;
+}
+#define ATOF_BUFFER_SIZE 64
+float AToF(const char* data) // STUB: SHH 0x1009b2a0 // 17 bytes short; the sign and scan-start selection and the digit loop are not in retail's shape yet
+{
+	char tempString[ATOF_BUFFER_SIZE];
+	int exponent;
+	char* pScan; int i;
 
+	ASSERTMSG(StrLen(data)<=ATOF_BUFFER_SIZE, "AToF(), Input Data is bigger then interal buffer");
+	StrCpy(tempString, data);
 
 
+	float sign;
+	if (*data == '-')
+	{ sign = -1.0f; pScan = tempString + 1; }
+	else
+	{ sign = 1.0f; pScan = (*data == '+') ? tempString + 1 : tempString; }
 
 
+	char* pExp = pScan;
 
+	while (*pExp && *pExp != 'e' && *pExp != 'E')
+		pExp++;
 
 
 
 
+	exponent = 0;
 
 
 
 
+	if (*pExp)
+	{
+		float expSign = 1.0f;
 
+		for (i = 1; pExp[i]; i++)
+		{
 
+			if (pExp[i] == '-')
+				expSign = -1.0f;
 
+			// A '0' digit is skipped: "e10" reads as an exponent of 1.
+			else if (pExp[i] > '0' && pExp[i] <= '9')
+				exponent = exponent * 10 + (pExp[i] - '0');
+		}
+		float fExponent = (float)exponent;
+		fExponent *= expSign;
+		exponent = (int)fExponent;
 
 
+		*pExp = 0;
+	}
 
+	char* pDot = pScan; while (*pDot && *pDot != '.') pDot++;
 
+	float value = 0.0f;
 
 
+	if (*pDot == 0)
+	{
+		int len = 0; while (pScan[len]) len++;
 
 
 
+		if (len + 2 >= ((sign < 0.0f) ? ATOF_BUFFER_SIZE - 1 : ATOF_BUFFER_SIZE)) return 0.0f;
 
+		pDot = pScan + len;
+		pDot[0] = '.';
+		pDot[1] = 0;
+	}
 
+	for (i = 0; pScan[i]; i++)
+	{
 
+		if (pScan[i] != '.')
+		{
 
 
 
@@ -134,110 +214,30 @@ int VSPrintf(char* buffer, const char* format, void* argList) // FUNCTION: SHH 0
 
 
 
+			if (pScan[i] != 'f' && pScan[i] != 'F')
 
+				value = value * 10.0 + pScan[i] - 48.0;
 
 
 
 
+			else
 
+				value = value * 10.0;
+		}
+	}
+	int places = i - (pDot - pScan) - 1;
+	if (exponent < 0)
+		places -= exponent;
+	else if (exponent > 0)
+		places += exponent;
+	for (; places; places--)
 
+		value /= 10.0;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return value * sign;
+}
 
 
 
@@ -753,7 +753,7 @@ void TString::RemoveCharacter(char ch) // FUNCTION: SHH 0x1009bae0
 	}
 }
 
-void TString::ReplaceCharacter(char from, char to) // STUB: SHH 0x1009bc10
+void TString::ReplaceCharacter(char from, char to) // STUB: SHH 0x1009bc10 // same size; retail re-reads `from` from its stack home in both loops and copies the length to ebp after the Contains scan (register/schedule)
 {
 	if (!Contains(from))
 		return;
@@ -1346,7 +1346,7 @@ void TString::Path_ReplaceExtension(const TString& newExt) // FUNCTION: SHH 0x10
 	Append(newExt);
 }
 
-int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // STUB: SHH 0x1009d150 // 4 bytes short; retail shares one argument push sequence for the StrNCmp and StrNICmp calls
+int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // STUB: SHH 0x1009d150 // 4 bytes short; retail reloads searchStr from its stack home at the loop end and keeps one register fewer (register/schedule)
 {
 
 
@@ -1364,7 +1364,7 @@ int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCas
 	return -1;
 }
 
-unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replaceStr, bool bCaseSensitive) // STUB: SHH 0x1009de80
+unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replaceStr, bool bCaseSensitive) // FUNCTION: SHH 0x1009de80
 {
 	unsigned int count = 0;
 	int start = 0;
@@ -1708,7 +1708,7 @@ TArchive& operator<<(TArchive& archive, TString*& string) // FUNCTION: SHH 0x100
 
 
 
-int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters) // STUB: SHH 0x1009aaf0 // 4 bytes short; the bHasValue flag and the return need another shape
+int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters) // FUNCTION: SHH 0x1009aaf0
 {
 
 
@@ -1730,7 +1730,7 @@ int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters
 }
 
 
-bool TOpCharArray::GetDelimited_Value(char* pDst, const char*& pSrc, const char* pDelimiters, int maxLen) // STUB: SHH 0x1009ab70 // 1 byte short; the three scan loops need another shape
+bool TOpCharArray::GetDelimited_Value(char* pDst, const char*& pSrc, const char* pDelimiters, int maxLen) // FUNCTION: SHH 0x1009ab70
 {
 	*pDst = 0;
 
@@ -1879,7 +1879,7 @@ float TOpCharArray::ToFloat(const char* buffer) // FUNCTION: SHH 0x1009db30
 
 
 
-unsigned int TOpCharArray::SimpleHash(const char* buffer) // STUB: SHH 0x1009ae50 // the case fold of c is scheduled differently
+unsigned int TOpCharArray::SimpleHash(const char* buffer) // STUB: SHH 0x1009ae50 // same size; retail tests c against A and Z with two unsigned compares, ours folds them into one range check
 {
 	unsigned char c;
 
@@ -1924,7 +1924,7 @@ void TString::IndicateUse() const // FUNCTION: SHH 0x1009aef0
 }
 
 
-void TString::Register(const char* str) // STUB: SHH 0x1009af00 // the store to pData and the test of the second assert's static are in the other order
+inline void TString::Register(const char* str) // FUNCTION: SHH 0x1009af00
 {
 
 
@@ -1935,7 +1935,7 @@ void TString::Register(const char* str) // STUB: SHH 0x1009af00 // the store to 
 }
 
 
-void TString::AddRef() // FUNCTION: SHH 0x1009afa0
+inline void TString::AddRef() // FUNCTION: SHH 0x1009afa0
 {
 	ASSERT(pData);
 	ASSERT(IStandard && IStandard->base.AddStringRef);
@@ -1943,7 +1943,7 @@ void TString::AddRef() // FUNCTION: SHH 0x1009afa0
 }
 
 
-void TString::Unregister() // FUNCTION: SHH 0x1009b040
+inline void TString::Unregister() // FUNCTION: SHH 0x1009b040
 {
 	ASSERT(pData);
 	ASSERT(IStandard && IStandard->base.UnregisterString);
@@ -2025,4 +2025,4 @@ TString& TXString::operator=(const TString& src) // FUNCTION: SHH 0x1009dc40
 	return TString::operator=(src);
 }
 
-// STUB: SHH 0x1009db50 ??_GTString@@QAEPAXI@Z
+// FUNCTION: SHH 0x1009db50 ??_GTString@@QAEPAXI@Z
