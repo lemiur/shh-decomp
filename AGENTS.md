@@ -328,7 +328,7 @@ resorts for one named function, not lane defaults.
 |---|---|---|
 | **Mechanical:** run `skeleton`/`index`/`pdb` and condense their output, read large files or logs, build marker lists, triage `match --summary` output, collect evidence | Haiku 5.5 **xhigh**; **max** when the extraction needs judgment | Opus-low quality at a quarter of the price. Keep every Haiku prompt **under 100k tokens**: above that its price rises fivefold. |
 | **Third-party code and simple Standard units:** vendored libraries with their original source, small optimised units with full PDB evidence | Haiku 5.5 **max** (bake-off ruling below) | Matched all 26 Tremor `framing` functions and half of `StdFileName` at an eighth to a quarter of Opus's price per token. It stalls on deep type closures (`IMapTrigger`), so escalate a stalled lane to Opus 5.5 medium. |
-| **Standard matching lanes:** `matcher` and `helper-recovery` passes over game units | Opus 5.5 **medium** (bake-off ruling below) | The most rule-clean functions per dollar in the bake-off, and the only candidate that kept fake code out of source unasked. |
+| **Standard matching lanes:** `matcher` and `helper-recovery` passes over game units | GPT-6.2 Sol **high**, through `codex exec` (owner ruling 2026-11-28; recipe under "Trial lane" below). Fallback: Opus 5.5 **medium**, as a Claude subagent. | It tied the best Claude run in the bake-off at about a third of Opus's cost, and its trial lane banked 140 of 154, rule-clean. Use the fallback when Codex is unavailable, or when the lane needs to message the orchestrator mid-run (Codex runs to completion with no messages). |
 | **Hard work:** type and header-ownership lanes (Standard types, templates), structural passes, `wall-identifier` triage, permuter interpretation | Fable 5.2 **high** | The best coding (49.1%) and agentic (60.1%) scores of the set, below Opus max's cost. |
 | **Orchestration:** lane planning, merge review against the reader test, rulings, tool design | Fable 5.2 high, or Opus 5.5 xhigh | Mistakes here spread into every lane. A merge review is a small share of the total cost. |
 
@@ -370,8 +370,8 @@ completion reports give tokens, not dollars.
 | GPT-6.2 Sol high (`codex exec`, run 2026-11-28 on the same base and brief) | 104 (119 with `#line` in source) | 28 of 29 | 35 min | about 0.34 (426k tokens at half Opus's price; Codex counts tokens its own way) | about 300 |
 
 - **Defaults:**
-  - standard matching lanes: Opus 5.5 medium;
-  - third-party code and simple Standard units: Haiku 5.5 max, escalating a stalled lane to Opus 5.5 medium;
+  - standard matching lanes: GPT-6.2 Sol high through `codex exec` (owner ruling 2026-11-28, after the trial lane), with Opus 5.5 medium as the Claude fallback;
+  - third-party code and simple Standard units: Haiku 5.5 max, escalating a stalled lane to the standard-lane default;
   - hard work (types and templates, structural passes, walls): Fable 5.2 high.
 - All three capable candidates found the same 15 functions blocked by `__FILE__`. The fix is in the compile driver
   ("Original build paths"), not in source.
@@ -384,7 +384,7 @@ completion reports give tokens, not dollars.
     -s workspace-write` in the lane's worktree. That sandbox cannot write the worktree's git metadata, so the
     orchestrator commits for it. It also cannot write `C:\slayer` (the junction and its lock), so a lane on current
     `main` needs that folder added as a writable root.
-  - The defaults above stand until the owner rules.
+  - The owner ruled it the standard-lane default on 2026-11-28 (see "Defaults" above).
 - **Trial lane, 2026-11-28 (owner ruling: trial GPT-6.2 Sol high in lanes).**
   - **The lane:** GObjects batch 2 (`ILetterBox`, `IEventDialogue`, `IObjectDeleter`, `IDialogCondition`,
     `ITextureSwap`, `IStreamGroup`, `IStreamBucket`; 154 functions). It ran on current `main` under the same brief
