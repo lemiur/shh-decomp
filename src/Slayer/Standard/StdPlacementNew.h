@@ -62,6 +62,6 @@
 
 
 template <class T, class A1>
-inline T* placement_new(void* where, const A1& a1) { return new (where) T(a1); } // FUNCTION: SHH 0x10097490
+inline T* placement_new(void* where, const A1& a1) { return new (where) T(a1); } // FUNCTION: SHH 0x10097490 // FUNCTION: SHH 0x1009db80
 
 #endif

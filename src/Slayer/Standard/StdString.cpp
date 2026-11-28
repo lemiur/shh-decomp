@@ -610,106 +610,106 @@ TString& TString::Set(const char* fmt, ...) // FUNCTION: SHH 0x1009b980
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const // FUNCTION: SHH 0x1009e130
+{
+	char* pTemp = new char[Length() + 1];
+	const char* pSrc = GetBufPtr();
+	bool bInValue = false;
+	int n = 0;
+	char ch;
+
+	do
+	{
+
+
+
+
+
+
+
+		ch = *pSrc++;
+
+		if (bInValue)
+		{
+			if (ch == delimiter || ch == 0)
+			{
+				pTemp[n] = 0;
+				dList.Add(TString("%s", pTemp)); n = 0; bInValue = false;
+			}
+			else
+				pTemp[n++] = ch;
+		}
+		else
+		{
+			if (ch != delimiter && ch != 0)
+			{
+				pTemp[0] = ch; n = 1; bInValue = true;
+			}
+			else if (keepEmptyStrings)
+			{
+				if (ch == delimiter || ch == 0)
+
+					dList.Add(TString(""));
+			}
+		}
+	} while (ch);
+	delete[] pTemp;
+}
+
+void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const // FUNCTION: SHH 0x1009e2c0
+{
+	char* pTemp = new char[Length() + 1];
+	const char* pSrc = GetBufPtr();
+	int n = 0;
+	bool bInValue = false;
+	int bInQuote = 0;
+	char ch;
+
+	do
+	{
+		ch = *pSrc++;
+
+
+
+		if (ch == '"')
+
+			bInQuote = (bInQuote - 1) & 1;
+
+		bool bIsDelimiter = false;
+		if (!bInQuote)
+			for (int i = 0; i < nDelimiters; i++)
+
+				bIsDelimiter |= (ch == delimiters[i]);
+
+
+		if (bInValue)
+		{
+			if (bIsDelimiter || ch == 0)
+			{
+				pTemp[n] = 0;
+				dList.Add(TString("%s", pTemp)); n = 0; bInValue = false;
+			}
+			else
+
+				pTemp[n++] = ch;
+		}
+		else
+		{
+			if (!bIsDelimiter && ch != 0)
+			{
+				pTemp[0] = ch; n = 1; bInValue = true;
+			}
+			else if (keepEmptyStrings)
+			{
+				if (bIsDelimiter || ch == 0)
+
+					dList.Add(TString(""));
+			}
+		}
+	} while (ch);
+
+	delete[] pTemp;
+}
 
 void TString::RemoveCharacter(char ch) // FUNCTION: SHH 0x1009bae0
 {
@@ -1523,79 +1523,79 @@ void TString::ToBuffer(char* pDst, int bufferSize) const // FUNCTION: SHH 0x1009
 	StrCpy(pDst, pData);
 }
 
+TArchive& operator<<(TArchive& archive, TString& string) // FUNCTION: SHH 0x1009d770
+{
 
 
+	int len = string.Length();
+	archive.LabelBegin("TString");
 
+	archive << len;
 
+	if (archive.IsReading())
+	{
 
+		if (len < STRING_TEMP_SIZE)
+		{
+			char temp[STRING_TEMP_SIZE]; archive.Serialize(temp, len);
+			temp[len] = 0;
+			string = temp;
+		} else {
+			ASSERTMSG(len < 8192, TErrorString("You are attempting to serialize a string longer than 8k in length! (archive name %s)", archive.GetName()));
+			char* pTemp = new char[len + 1];
+			archive.Serialize(pTemp, len);
 
+			pTemp[len] = 0;
+			string = pTemp;
 
 
+			delete[] pTemp; }
+	} else
+		archive << const_cast<char*&>(string.pData);
 
 
+	archive.LabelEnd();
 
+	return archive;
+}
 
+TArchive& operator<<(TArchive& archive, TString*& string) // FUNCTION: SHH 0x1009d960
+{
+	if (archive.IsReading())
+		string = new TString;
 
+	int len = string->Length();
 
+	archive.LabelBegin("TString");
+	archive << len;
 
+	if (archive.IsReading())
+	{
+		if (len < STRING_TEMP_SIZE)
+		{
+			char temp[STRING_TEMP_SIZE];
+			archive.Serialize(temp, len);
 
+			temp[len] = 0;
 
+			*string = temp;
+		} else {
+			char* pTemp = new char[len + 1];
+			archive.Serialize(pTemp, len);
+			pTemp[len] = 0;
+			*string = pTemp;
+			delete[] pTemp;
+		}
+	} else
+		archive.Serialize((void*)string->GetBufPtr(), len);
 
 
 
 
+	archive.LabelEnd();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return archive;
+}
 
 
 

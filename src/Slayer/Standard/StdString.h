@@ -6,7 +6,9 @@
 
 template <class T> struct TArray;
 
+struct TArchive;
 struct TString {
+	friend TArchive& operator<<(TArchive& archive, TString& string); // it serializes pData in place
 	struct static_initialization_helper; // used before its definition
 protected:
 	TString(TString::static_initialization_helper); // stdstring.cpp:310

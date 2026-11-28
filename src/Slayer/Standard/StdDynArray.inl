@@ -180,7 +180,7 @@ inline bool TArray<T>::IsEmpty() const // FUNCTION: SHH 0x100974b0
 
 
 template <class T>
-inline int TArray<T>::Length() const // FUNCTION: SHH 0x10097400 // STUB: SHH 0x1009b230
+inline int TArray<T>::Length() const // FUNCTION: SHH 0x10097400 // FUNCTION: SHH 0x1009b230
 {
 	return nItem;
 }
@@ -259,7 +259,7 @@ inline T const* TArray<T>::End() const
 
 
 template <class T>
-inline T* TArray<T>::Begin() // FUNCTION: SHH 0x10097410 // STUB: SHH 0x1009b220
+inline T* TArray<T>::Begin() // FUNCTION: SHH 0x10097410 // FUNCTION: SHH 0x1009b220
 {
 	return pData;
 }
@@ -269,7 +269,7 @@ inline T* TArray<T>::Begin() // FUNCTION: SHH 0x10097410 // STUB: SHH 0x1009b220
 
 
 template <class T>
-inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // STUB: SHH 0x1009db40
+inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // FUNCTION: SHH 0x1009db40
 {
 	return pData + Length();
 }

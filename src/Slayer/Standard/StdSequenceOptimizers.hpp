@@ -13,7 +13,7 @@ namespace detail {
 	template <class T> struct ValueOf<T*> { typedef T Type; };
 
 	template <class In, class Out>
-	inline void UninitializedCopyOpt(In first, In last, Out where, IsPODTag<false>) // FUNCTION: SHH 0x100974d0
+	inline void UninitializedCopyOpt(In first, In last, Out where, IsPODTag<false>) // FUNCTION: SHH 0x100974d0 // FUNCTION: SHH 0x1009e070
 	{
 
 		for (; first != last; ++first, ++where)
@@ -115,7 +115,7 @@ namespace detail {
 
 
 	template <class In>
-	inline void DestroyOpt(In first, In last, IsPODTag<false>) // FUNCTION: SHH 0x10097480
+	inline void DestroyOpt(In first, In last, IsPODTag<false>) // FUNCTION: SHH 0x10097480 // FUNCTION: SHH 0x1009e040
 	{
 		typedef typename ValueOf<In>::Type T;
 		for (; first != last; ++first)
@@ -149,7 +149,7 @@ namespace detail {
 
 
 	template <class In, class Out>
-	inline void Move(In first, In last, Out where) // FUNCTION: SHH 0x10097730
+	inline void Move(In first, In last, Out where) // FUNCTION: SHH 0x10097730 // FUNCTION: SHH 0x1009e100
 	{
 
 
