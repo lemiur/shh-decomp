@@ -376,11 +376,6 @@ private:
 
 
 
-
-
-
-
-
 // The members INSTANCE_DECLARE (IInstance.h) declares. The macro's name is not recorded; INSTANCE_IMPLEMENT
 // is invented. __s_<Class>ScriptDef is the recorded name of the script definition.
 #define INSTANCE_IMPLEMENT(Class, ParentClass) 	TScriptDefTemplate<Class> __s_##Class##ScriptDef(#Class, #ParentClass, sizeof(Class), 0); 	TScriptDef* Class::GetClassScriptDef() { return &__s_##Class##ScriptDef; } 	TScriptDef* Class::GetScriptDef() { return &__s_##Class##ScriptDef; } 	unsigned int Class::GetScriptSize() { return sizeof(Class); } 	const char* Class::GetScriptName() const { return #Class; } 	IInstance* Class::GetSingleton() 	{ 		IInstance* pInstance = GetClassScriptDef()->m_pInstanceDefault; 		return (pInstance && (pInstance->managerFlags & MANAGERFLAG_SINGLETON)) ? pInstance : 0; 	}
@@ -394,7 +389,12 @@ struct TScriptDefTemplate : public TScriptDef
 		TInstanceManager::AddScriptDef(this);
 	}
 
-	virtual IInstance* CreateInstance()
+	// PC only: the X360 build's destructor is implicit, and its lines from here on are 4 lower.
+	virtual ~TScriptDefTemplate()
+	{
+	}
+
+	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0
 	{
 		ASSERTMSG(!(m_pInstanceDefault && (MANAGERFLAG_SINGLETON & m_pInstanceDefault->managerFlags)), TString("CreateInstance called for a IInstance type (%s) which is a Singleton.", T::GetRTTIName()));
 
@@ -407,13 +407,13 @@ struct TScriptDefTemplate : public TScriptDef
 		return pInstance;
 	}
 
-	virtual TTypeInfoPrim GetTypeInfo()
+	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970
 	{
 		return T::GetRTTI();
 	}
 
 protected:
-	virtual IInstance* CreateDefaultInstance()
+	virtual IInstance* CreateDefaultInstance() // FUNCTION: SHH 0x104da9a0
 	{
 		ASSERTMSG(!m_disabledByGameMode, TString("Attempting to spawn instance '%s', which is 'disabled by game mode'!", m_szScript));
 

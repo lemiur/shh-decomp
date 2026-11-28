@@ -8,7 +8,7 @@ struct TScriptDef;
 struct IInstance;
 struct TGTickParams;
 struct IMapTrigger : public IEntity /* +0x0 */ {
-	INSTANCE_DECLARE(IMapTrigger, IEntity, true)
+	INSTANCE_DECLARE(IMapTrigger, IEntity, true) // FUNCTION: SHH 0x104da620 // FUNCTION: SHH 0x104da650 // FUNCTION: SHH 0x104da6e0 // FUNCTION: SHH 0x104da710 // FUNCTION: SHH 0x104da730
 	static bool MapWasCompleted(); // imaptrigger.cpp:69
 	static bool MapWasFailed(); // imaptrigger.cpp:73
 	static bool SaveInventory(); // imaptrigger.cpp:77
