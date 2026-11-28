@@ -232,7 +232,7 @@ bool probe_run(Probe *pr, const Project *p, const char *build_dir, const char *n
     for (size_t pass = 0; pass < limit && !built; pass++) {
         write_unit(pr, &ptr_lines);
         pr->compiles++;
-        if (compile_unit(p, pr->src_path, pr->obj_path, pr->log_path, flags) == 0) built = true;
+        if (compile_unit(p, pr->src_path, pr->obj_path, pr->log_path, flags, false) == 0) built = true;
         else if (apply_errors(pr, &ptr_lines) <= 0) break;
     }
     VEC_FREE(ptr_lines);
