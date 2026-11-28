@@ -1,4 +1,4 @@
-// StdDynArray.h -- TArray, the engine's dynamic array. The member definitions are in StdDynArray.inl.
+// StdDynArray.h -- TArray, the engine's dynamic array. The member definitions are in StdDynArray.hpp.
 #ifndef STDDYNARRAY_H
 #define STDDYNARRAY_H
 

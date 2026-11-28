@@ -1,7 +1,896 @@
-// StdDynArray.hpp -- the name the GObjects headers include TArray's class by; see StdDynArray.inl.
+// StdDynArray.hpp -- the member definitions of TArray (StdDynArray.h). At() embeds this file's name and
+// line in its assert, and the original reached it through the lowercase include directory c:\slayer\pc\slayer\standard.
+// Headers that need only the class include StdDynArray.h, because their element types may still be incomplete.
+// A global-heap buffer is never freed while the level heap is active
+// (Mem_IsInLevelHeap): the array moves to a level-heap buffer, and OnHeapReset restores the global-heap state.
 #ifndef STDDYNARRAY_HPP
 #define STDDYNARRAY_HPP
 
 #include "StdDynArray.h"
+#include "StdMemory.h"
+#include "StdAssert.h"
+#include "StdSequenceOptimizers.hpp"
+
+// The names of these constants are not recorded; they are invented.
+#define TARRAY_FIRST_ALLOC 4 // the capacity an empty array grows to
+#define TARRAY_GROW_FACTOR 1.5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline TArray<T>::TArray() : maxItem(0), nItem(0), pData(0) // FUNCTION: SHH 0x100973b0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline TArray<T>::~TArray() // FUNCTION: SHH 0x10097550
+{
+	Managed_UnRegister();
+	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
+	{
+		opt::Destroy(Begin(), End());
+		operator delete[](pData);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+void TArray<T>::Clear()
+{
+	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
+	{
+		opt::Destroy(Begin(), End());
+	}
+	nItem = 0;
+}
+
+
+
+
+
+template <class T>
+void TArray<T>::Reset()
+{
+	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
+	{
+		opt::Destroy(Begin(), End());
+		operator delete[](pData);
+	}
+	maxItem = 0; nItem = 0;
+	pData = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline bool TArray<T>::IsEmpty() const // FUNCTION: SHH 0x100974b0
+{
+	return Length() <= 0;
+}
+
+
+
+
+
+template <class T>
+inline int TArray<T>::Length() const // FUNCTION: SHH 0x10097400 // FUNCTION: SHH 0x1009b230
+{
+	return nItem;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline void TArray<T>::Reserve(int lengthToReserve) // FUNCTION: SHH 0x10097980
+{
+	if (maxItem < lengthToReserve) SetAllocLength(lengthToReserve);
+}
+
+
+
+
+
+
+template <class T>
+inline int TArray<T>::Capacity() const
+{
+	return maxItem;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline T const* TArray<T>::Begin() const
+{
+	return pData;
+}
+
+
+
+
+
+template <class T>
+inline T const* TArray<T>::End() const
+{
+	return pData + Length();
+}
+
+
+
+
+
+template <class T>
+inline T* TArray<T>::Begin() // FUNCTION: SHH 0x10097410 // FUNCTION: SHH 0x1009b220
+{
+	return pData;
+}
+
+
+
+
+
+template <class T>
+inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // FUNCTION: SHH 0x1009db40
+{
+	return pData + Length();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline T const& TArray<T>::operator[](int _idx) const
+{
+	return At(_idx);
+}
+
+
+
+
+
+template <class T>
+inline T& TArray<T>::operator[](int _idx)
+{
+	return At(_idx);
+}
+
+
+
+
+
+template <class T>
+inline T const& TArray<T>::At(int _idx) const
+{
+	ASSERTMSG(_idx >= 0 && _idx < nItem, TErrorString("Array index %d out of bounds! (%d max, %d alloc, size=%d)", _idx, nItem, maxItem, sizeof(T)));
+	return pData[_idx];
+}
+
+
+
+
+
+template <class T>
+inline T& TArray<T>::At(int _idx)
+{
+	ASSERTMSG(_idx >= 0 && _idx < nItem, TErrorString("Array index %d out of bounds! (%d max, %d alloc, size=%d)", _idx, nItem, maxItem, sizeof(T)));
+	return pData[_idx];
+}
+
+
+
+
+template <class T>
+int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
+{
+	Managed_Register();
+
+
+	if (Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData) && type_utils<T>::IsPtrType() && !type_utils<T>::IsInGlobalHeap(value))
+		MoveToNewBuffer();
+
+	if (nItem == maxItem)
+	{
+		// value may be an element of this array, and Expand moves the elements
+		T valueCopy(value);
+		Expand();
+		placement_new<T>(End(), valueCopy);
+	}
+	else
+		placement_new<T>(End(), value);
+
+	return nItem++;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+void TArray<T>::Erase(T* first, T* last) // FUNCTION: SHH 0x10097670
+{
+	if (first != last)
+	{
+		for (; last != End(); ++first, ++last)
+			*first = *last;
+
+		if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(first)))
+		{
+			opt::Destroy(first, End());
+		}
+		nItem = first - Begin();
+	}
+}
+
+
+
+
+
+
+
+template <class T>
+void TArray<T>::Expand(int newCount) // FUNCTION: SHH 0x100978a0
+{
+	Managed_Register();
+	if (newCount == -1)
+		maxItem = maxItem ? (int)((float)maxItem * TARRAY_GROW_FACTOR + 1) : TARRAY_FIRST_ALLOC;
+	else
+		maxItem = newCount;
+	SetAllocLength(maxItem);
+}
+
+
+
+
+template <class T>
+T* TArray<T>::Allocate(int numElements) // FUNCTION: SHH 0x10097450
+{
+	return numElements ? static_cast<T*>(operator new[](numElements * sizeof(T))) : 0;
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline T* TArray<T>::Data()
+{
+	return pData;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+void TArray<T>::MoveToNewBuffer() // FUNCTION: SHH 0x10097910
+{
+	T* pNewData = Allocate(maxItem);
+	opt::UninitializedCopy(Begin(), End(), pNewData);
+	pData = pNewData;
+}
+
+
+
+template <class T>
+void TArray<T>::SetAllocLength(int nElement) // FUNCTION: SHH 0x100977b0
+{
+	if (nItem > nElement)
+		Erase(Begin() + nElement, End());
+
+	maxItem = nElement;
+	T* pNewData = Allocate(nElement);
+	if (Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData))
+	{
+		opt::UninitializedCopy(Begin(), End(), pNewData);
+	}
+	else
+	{
+		opt::Move(Begin(), End(), pNewData);
+		operator delete[](pData);
+	}
+	pData = pNewData;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline void TArray<T>::Push(T const& value) // FUNCTION: SHH 0x10097a90
+{
+	Add(value);
+}
+
+
+
+
+
+template <class T>
+inline T TArray<T>::Pop() // FUNCTION: SHH 0x10097770
+{
+	T* last = End() - 1;
+	T value = *last;
+	Erase(last, End());
+	return value;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+void TArray<T>::OnHeapSwitch() // FUNCTION: SHH 0x100973e0
+{
+	pData_GlobalHeap = pData;
+	nItem_GlobalHeap = nItem;
+	maxItem_GlobalHeap = maxItem;
+}
+
+template <class T>
+void TArray<T>::OnHeapReset() // FUNCTION: SHH 0x100975f0
+{
+	if (pData != pData_GlobalHeap)
+	{
+		if (!Mem_DataIsInGlobalHeap(pData))
+		{
+			opt::Destroy(Begin(), End());
+			operator delete[](pData);
+		}
+	}
+
+	pData = (T*)pData_GlobalHeap;
+	nItem = nItem_GlobalHeap;
+	maxItem = maxItem_GlobalHeap;
+}
 
 #endif

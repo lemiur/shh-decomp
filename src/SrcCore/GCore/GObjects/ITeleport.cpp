@@ -1,6 +1,6 @@
 #include "ITeleport.h"
 #include "InstanceManager.h"
-#include "../../../Slayer/Standard/StdDynArray.inl"
+#include "StdDynArray.hpp"
 #include "ICharacter.h"
 #include "GO.h"
 #include "IPoint.h"
@@ -35,7 +35,7 @@ ITeleportTarget::ITeleportTarget() // FUNCTION: SHH 0x10380c20
 ITeleportTarget::~ITeleportTarget() // FUNCTION: SHH 0x10380d00
 {
 }
-bool ITeleportTarget::Init() // STUB: SHH 0x10380d20 (byte-exact with /Oy and a declared TMatrix4(const TMatrix4&); vRight is not in the X360 PDB, so it would be MATCH-PENDING R17 until the form is explained)
+bool ITeleportTarget::Init() // FUNCTION: SHH 0x10380d20 // MATCH-PENDING: R17, vRight is not among the X360 PDB locals of Init; it reproduces retail's copy from the result temporary
 {
 	TMatrix4 m(Mtx_GetWorld());
 	m.ry.Set(0.0f, 1.0f, 0.0f);

@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "TInstRenderData.h"
 #include "../../GMesh/GMMeshSpec.h"
-#include "../../../Slayer/Standard/StdDynArray.inl"
+#include "StdDynArray.hpp"
 
 
 

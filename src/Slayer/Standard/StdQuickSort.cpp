@@ -4,7 +4,7 @@
 #include "StdQuickSort.h"
 #include "StdContainerManager.h"
 #include "StdDynArray.h"
-#include "StdDynArray.inl"
+#include "StdDynArray.hpp"
 #include "StdMem_Helper.h"
 #include "StdMem_Track.h"
 

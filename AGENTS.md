@@ -42,7 +42,7 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
   SP1, not RTM, comes from both PC binaries' embedded `Microsoft.VC80.CRT` manifest, `8.0.50727.762`. The Rich
   header records 1,856 C++ objects of build 50727; it can't tell RTM from SP1. The RTM compiler is in
   `E:\vc8-decomp\ref-rtm` if a sweep ever needs it.
-- **Flags** (`config/target.tsv`, `cflags`): `/Od /Ob1 /MD /GF /EHsc /GR- /GS- /arch:SSE2`, plus
+- **Flags** (`config/target.tsv`, `cflags`): `/Od /Ob1 /Oy /MD /GF /EHsc /GR- /GS- /arch:SSE2`, plus
   `/D WIN32 /D _WINDOWS /D NDEBUG`. The `sweep` of the first three units (`IMapTrigger`, `StdFileName`, `framing`),
   each with its own flag line replaced, gave this evidence:
   - `/Ob1`: `/Od` code expands functions declared `inline` (TString accessors, small constructors, the assert's
@@ -50,6 +50,7 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
   - `/GS-`: there are no security cookies. `StdFileName` matches 65 with it and 50 without; `IMapTrigger` 28 against
     21.
   - `/arch:SSE2`: float code is scalar SSE2 (`movss`, `cvtss2sd`). `IMapTrigger` matches 28 with it and 22 without.
+  - `/Oy`: under `/Od` it changes only the frames that need 16-byte alignment. Retail builds them as `push ebp; mov ebp,esp; and esp,-16` with esp-relative locals, where VC8 without `/Oy` uses `push ebx; mov ebx,esp`. Sweeping all 640 functions with it: +1 (`IGroupEntity::Tick_PreProcess`), -0.
   - The game code is unoptimised: 95.6% of its functions have `/Od` frames that reload `this` from `[ebp-4]`.
     The PDB path is `c:\slayer\PC\_Release\g_SilentHill.pdb`, so the PC port shipped Release with the optimiser
     off.

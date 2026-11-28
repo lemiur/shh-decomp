@@ -3,7 +3,7 @@
 #include "../../../Slayer/Standard/StdArchive.h"
 #include "GWatchState.h"
 #include "TInstRenderData.h"
-#include "../../../Slayer/Standard/StdDynArray.inl"
+#include "StdDynArray.hpp"
 
 
 INSTANCE_IMPLEMENT(IEnabler, IEntity) // FUNCTION: SHH 0x104d8890 // FUNCTION: SHH 0x104d88a0 // FUNCTION: SHH 0x104d88b0 // FUNCTION: SHH 0x104d88c0 // FUNCTION: SHH 0x104d88d0

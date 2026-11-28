@@ -9,6 +9,9 @@ struct TMatrix4 {
 	TVector ry; /* +0x010 */
 	TVector rz; /* +0x020 */
 	TVector rl; /* +0x030 */
+	TMatrix4() {}
+	TMatrix4(bool bIdentity) { if (bIdentity) Identity(); }
+	TMatrix4(const TMatrix4& src);
 	bool operator==(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:126
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
 	void Identity();

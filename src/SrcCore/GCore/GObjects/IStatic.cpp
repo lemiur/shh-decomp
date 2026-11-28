@@ -4,7 +4,7 @@
 #include "TNavMeshOccupier.h"
 #include "../../../Slayer/Standard/StdMemory.h"
 #include "ISectorInfo.h"
-#include "../../../Slayer/Standard/StdDynArray.inl"
+#include "StdDynArray.hpp"
 
 
 

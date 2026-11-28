@@ -3,7 +3,7 @@
 #include "GWatchState.h"
 #include "../../../Slayer/Standard/TProperty.h"
 #include "GO.h"
-#include "../../../Slayer/Standard/StdDynArray.inl"
+#include "StdDynArray.hpp"
 
 
 
@@ -178,7 +178,7 @@ bool IInfoBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode,
 }
 
 
-// STUB: SHH 0x1035be20 ?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z (byte-exact; its assert __FILE__ names StdDynArray.hpp, so it matches after the .inl is renamed)
+// FUNCTION: SHH 0x1035be20 ?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1035bde0 ??_EIInfoBound@@UAEPAXI@Z

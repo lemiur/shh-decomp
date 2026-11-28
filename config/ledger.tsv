@@ -336,7 +336,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1035bdb0	src/SrcCore/GCore/GObjects/IInfoBound.cpp	?GetTypeName@IInfoBound@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	de2bb60b02048066
 0x1035bdd0	src/SrcCore/GCore/GObjects/IInfoBound.cpp	?IsEditorType@IInfoBound@@UBE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	de2bb60b02048066
 0x1035bde0	src/SrcCore/GCore/GObjects/IInfoBound.cpp	??_GIInfoBound@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	65361612fabb9b8c
-0x1035be20	src/SrcCore/GCore/GObjects/IInfoBound.cpp	?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z	STUB	DIFF	99.99	99.99	99.99	98306f712cebd8a1af3bfec55bda5caefb17d582	a0263eee51eb1362
+0x1035be20	src/SrcCore/GCore/GObjects/IInfoBound.cpp	?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	adb43cd147a9218dd4e9851d6c02d8864cd11f98+dirty	42fb63f43cb7d001
 0x1035bf10	src/SrcCore/GCore/GObjects/IInfoBound.cpp	?CreateInstance@?$TScriptDefTemplate@UIInfoBound@@@@UAEPAUIInstance@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	1bab182a60c63576
 0x1035c090	src/SrcCore/GCore/GObjects/IInfoBound.cpp	?GetTypeInfo@?$TScriptDefTemplate@UIInfoBound@@@@UAE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	4b24f08bf8bb1f4e
 0x1035c0c0	src/SrcCore/GCore/GObjects/IInfoBound.cpp	?CreateDefaultInstance@?$TScriptDefTemplate@UIInfoBound@@@@MAEPAUIInstance@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	d4ace3d663d404c7
@@ -348,7 +348,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10380be0	src/SrcCore/GCore/GObjects/ITeleport.cpp	?GetSingleton@ITeleportTarget@@SAPAUIInstance@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	93516acda3fe7796
 0x10380c20	src/SrcCore/GCore/GObjects/ITeleport.cpp	??0ITeleportTarget@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	9aa14f46c5fc0ecb
 0x10380d00	src/SrcCore/GCore/GObjects/ITeleport.cpp	??1ITeleportTarget@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	ff4e8e9700d3a6b2
-0x10380d20	src/SrcCore/GCore/GObjects/ITeleport.cpp	?Init@ITeleportTarget@@UAE_NXZ	STUB	DIFF	2.99	2.99	2.99	98306f712cebd8a1af3bfec55bda5caefb17d582	01e553c6cd177f15
+0x10380d20	src/SrcCore/GCore/GObjects/ITeleport.cpp	?Init@ITeleportTarget@@UAE_NXZ	FUNCTION	PENDING	100.00	100.00	100.00	adb43cd147a9218dd4e9851d6c02d8864cd11f98+dirty	c476a13ffbe6b6c0
 0x10380f80	src/SrcCore/GCore/GObjects/ITeleport.cpp	?Trigger@ITeleportTarget@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	a53ecc7eeae013eb
 0x10381000	src/SrcCore/GCore/GObjects/ITeleport.cpp	?TeleportCharacter@ITeleportTarget@@UAEXPAUICharacter@@_N@Z	STUB	MISSING	0.00	0.00	0.00	-	6d07161ba0b6b77c
 0x103811d0	src/SrcCore/GCore/GObjects/ITeleport.cpp	?Prop_Serialize@ITeleportTarget@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	ff75de50ecab62a70b873de64c7dea540b71ba6d	0664aef6e0f2a849
@@ -470,7 +470,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x107b9d80	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	??0IGroupEntity@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	99765264029b5d2a
 0x107b9db0	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	??1IGroupEntity@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	e6fe0e4f840aa7d3
 0x107b9dd0	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	?UpdateLastPosition@IGroupEntity@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	9daa460a3a8bc81c
-0x107b9e10	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	?Tick_PreProcess@IGroupEntity@@UAEXXZ	STUB	DIFF	10.34	10.34	10.34	98306f712cebd8a1af3bfec55bda5caefb17d582	b3be8956aa8f7e19
+0x107b9e10	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	?Tick_PreProcess@IGroupEntity@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	adb43cd147a9218dd4e9851d6c02d8864cd11f98+dirty	aae41963b3c1e9b1
 0x107b9ee0	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	?Tick_PostProcess@IGroupEntity@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	336ebe379f8cdc23
 0x107b9fb0	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	?GetTypeInfo@IGroupEntity@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	4f83313d743a3cf9
 0x107b9fe0	src/SrcCore/GCore/GObjects/IGroupEntity.cpp	?GetParentTypeInfo@IGroupEntity@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3e3fa58395fa5b0755b79733bc2e029f64a945d6	4f83313d743a3cf9

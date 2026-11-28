@@ -16,7 +16,7 @@ void IGroupEntity::UpdateLastPosition() // FUNCTION: SHH 0x107b9dd0
 	m_bPositionDirty = false;
 }
 
-void IGroupEntity::Tick_PreProcess() // STUB: SHH 0x107b9e10 (byte-exact with /Oy, see the lane report: retail builds aligned frames without ebx)
+void IGroupEntity::Tick_PreProcess() // FUNCTION: SHH 0x107b9e10
 {
 	if (Mtx_GetWorld() != m_tmLastPosition)
 	{

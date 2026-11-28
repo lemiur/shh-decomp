@@ -1,6 +1,6 @@
 #include "ITriggerRumble.h"
 #include "InstanceManager.h"
-#include "../../../Slayer/Standard/StdDynArray.inl"
+#include "StdDynArray.hpp"
 #include "ICharacter.h"
 #include "GO.h"
 

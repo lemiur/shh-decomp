@@ -12,7 +12,7 @@
 #include "StdMem_Helper.h"
 #include "StdMem_Track.h"
 #include "StdDynArray.h"
-#include "StdDynArray.inl"
+#include "StdDynArray.hpp"
 
 // The names of these constants are not recorded; they are invented. A string shorter than the stack buffer is
 // edited there; a longer one in a heap buffer.
