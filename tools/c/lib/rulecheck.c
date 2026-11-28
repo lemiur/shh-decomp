@@ -1,0 +1,201 @@
+// rulecheck.c -- see rulecheck.h.
+#include "rulecheck.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+static void add(RuleCheck *rc, const char *file, int line, const char *rule, bool match_tier, const char *msg)
+{
+    RuleFinding f = {xstrdup(file), line, rule, match_tier, xstrdup(msg)};
+    VEC_PUSH(rc->findings, f);
+}
+
+// Copy without whitespace, for pattern checks that ignore spacing.
+static char *squash(const char *s)
+{
+    char *o = xmalloc(strlen(s) + 1), *q = o;
+    for (; *s; s++)
+        if (!isspace((unsigned char)*s)) *q++ = *s;
+    *q = 0;
+    return o;
+}
+
+static bool ident_char(char c) { return isalnum((unsigned char)c) || c == '_'; }
+
+// True when word occurs in s as a whole identifier.
+static bool has_word(const char *s, const char *word)
+{
+    size_t n = strlen(word);
+    for (const char *p = strstr(s, word); p; p = strstr(p + 1, word))
+        if ((p == s || !ident_char(p[-1])) && !ident_char(p[n])) return true;
+    return false;
+}
+
+// Strips // comments and string/char literals (keeps the line length meaningful enough for checks).
+static void strip_code(const char *in, char *out, bool *in_block)
+{
+    char *q = out;
+    for (const char *p = in; *p;) {
+        if (*in_block) {
+            if (p[0] == '*' && p[1] == '/') { *in_block = false; p += 2; }
+            else p++;
+            continue;
+        }
+        if (p[0] == '/' && p[1] == '*') { *in_block = true; p += 2; continue; }
+        if (p[0] == '/' && p[1] == '/') break;
+        if (*p == '"' || *p == '\'') {
+            char qch = *p++;
+            *q++ = qch;
+            while (*p && *p != qch) { if (*p == '\\' && p[1]) p++; p++; }
+            if (*p) p++;
+            *q++ = qch;
+            continue;
+        }
+        *q++ = *p++;
+    }
+    *q = 0;
+}
+
+void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advisory)
+{
+    char *abs = project_path(p, rel);
+    size_t n;
+    char *text = (char *)read_file(abs, &n);
+    free(abs);
+    if (!text) die("cannot read %s", rel);
+    bool is_unit = ends_with_ci(rel, ".cpp") || ends_with_ci(rel, ".c");
+    bool in_block = false;
+    int lineno = 0;
+    char *code = xmalloc(n + 1);
+    for (char *line = text; line;) {
+        char *nl = strchr(line, '\n');
+        if (nl) *nl = 0;
+        lineno++;
+        strip_code(line, code, &in_block);
+        char *sq = squash(code);
+        if (has_word(code, "__asm") || has_word(code, "_asm") || has_word(code, "_emit") || has_word(code, "__emit"))
+            add(rc, rel, lineno, "R18", true, "assembly in source");
+        if (has_word(code, "volatile") && !strstr(line, "// hardware"))
+            add(rc, rel, lineno, "R17", true, "volatile (mark genuine hardware access with // hardware)");
+        if (strstr(sq, "#pragmaoptimize")) add(rc, rel, lineno, "R17", true, "#pragma optimize");
+        static const char *const bytep[] = {"char*", "unsignedchar*", "BYTE*", "uint8_t*", "int*", "DWORD*", "void*"};
+        for (size_t k = 0; k < sizeof(bytep) / sizeof(*bytep); k++) {
+            char a[64], b[64], c[64];
+            snprintf(a, sizeof(a), "(%s)this+", bytep[k]);
+            snprintf(b, sizeof(b), "*)((%s)", bytep[k]);
+            snprintf(c, sizeof(c), "reinterpret_cast<%s>(this)", bytep[k]);
+            if (strstr(sq, a) || strstr(sq, c)) add(rc, rel, lineno, "R4", true, "offset arithmetic on this");
+            else if (strstr(sq, b) && strchr(strstr(sq, b), '+')) add(rc, rel, lineno, "R4", true, "fixed-offset cast");
+        }
+        // R1: "class X {", "struct X : Base {", "enum X {" (a definition, not a declaration)
+        const char *kw[] = {"class", "struct", "union", "enum"};
+        char *t = trim(code);
+        for (int k = 0; k < 4; k++) {
+            size_t kl = strlen(kw[k]);
+            if (strncmp(t, kw[k], kl) || !isspace((unsigned char)t[kl])) continue;
+            const char *s = t + kl;
+            while (isspace((unsigned char)*s)) s++;
+            if (!strncmp(s, "__declspec", 10)) { const char *r = strchr(s, ')'); s = r ? r + 1 : s; while (isspace((unsigned char)*s)) s++; }
+            char name[128];
+            int ni = 0;
+            while (ident_char(*s) && ni < 127) name[ni++] = *s++;
+            name[ni] = 0;
+            if (!ni || strchr(t, ';') || strchr(t, '(')) break;
+            int64_t w;
+            if (strmap_get(&rc->types, name, &w)) {
+                if (_stricmp(rc->where.data[w].file, rel)) {
+                    char m[256];
+                    snprintf(m, sizeof(m), "type %s is also defined at %s:%d", name, rc->where.data[w].file,
+                             rc->where.data[w].line);
+                    add(rc, rel, lineno, "R1", true, m);
+                }
+            } else {
+                RuleWhere wh = {xstrdup(rel), lineno};
+                VEC_PUSH(rc->where, wh);
+                strmap_put(&rc->types, name, (int64_t)rc->where.len - 1);
+            }
+            break;
+        }
+        // R2: extern variable declarations
+        if (starts_with(t, "extern") && isspace((unsigned char)t[6]) && !strstr(t, "\"C\"") && !strchr(t, '(')) {
+            if (is_unit) add(rc, rel, lineno, "R2", true, "extern declaration in a unit: declare it once in its header");
+            else {
+                char *semi = strchr(t, ';');
+                const char *e = semi ? semi : t + strlen(t);
+                const char *b = e;
+                while (b > t && !ident_char(b[-1])) b--;
+                while (b > t && ident_char(b[-1])) b--;
+                char name[128];
+                snprintf(name, sizeof(name), "%.*s", (int)(e - b), b);
+                int64_t w;
+                if (*name && strmap_get(&rc->externs, name, &w) && _stricmp(rc->where.data[w].file, rel)) {
+                    char m[256];
+                    snprintf(m, sizeof(m), "%s is also declared at %s:%d", name, rc->where.data[w].file,
+                             rc->where.data[w].line);
+                    add(rc, rel, lineno, "R2", true, m);
+                } else if (*name) {
+                    RuleWhere wh = {xstrdup(rel), lineno};
+                    VEC_PUSH(rc->where, wh);
+                    strmap_put(&rc->externs, name, (int64_t)rc->where.len - 1);
+                }
+            }
+        }
+        if (advisory) {
+            static const char *const ph[] = {"unk", "field_", "sub_", "FUN_", "local_", "var_", "param_", "DAT_"};
+            for (size_t k = 0; k < sizeof(ph) / sizeof(*ph); k++) {
+                for (const char *q = strstr(code, ph[k]); q; q = strstr(q + 1, ph[k]))
+                    if (q == code || !ident_char(q[-1])) {
+                        char m[96];
+                        snprintf(m, sizeof(m), "placeholder name (%s...)", ph[k]);
+                        add(rc, rel, lineno, "R7", false, m);
+                        break;
+                    }
+            }
+        }
+        free(sq);
+        line = nl ? nl + 1 : NULL;
+    }
+    free(code);
+    free(text);
+}
+
+void rulecheck_project(RuleCheck *rc, const Project *p, bool advisory)
+{
+    StrVec all = {0};
+    project_headers(p, &all);
+    project_units(p, &all);
+    // The duplicate checks (R1, R2) need every file.
+    for (size_t i = 0; i < all.len; i++) rulecheck_file(rc, p, all.data[i], advisory);
+    for (size_t i = 0; i < all.len; i++) {
+        char *abs = project_path(p, all.data[i]);
+        annotations_scan(p, abs, &rc->anns);
+        free(abs);
+        free(all.data[i]);
+    }
+    VEC_FREE(all);
+}
+
+const Annotation *rulecheck_function(const RuleCheck *rc, const RuleFinding *f)
+{
+    const Annotation *in = NULL;
+    for (size_t k = 0; k < rc->anns.len; k++) {
+        const Annotation *a = &rc->anns.data[k];
+        if (!_stricmp(a->file, f->file) && a->line <= f->line && a->kind != ANN_GLOBAL && (!in || a->line > in->line))
+            in = a;
+    }
+    return in;
+}
+
+void rulecheck_flagged(const RuleCheck *rc, StrMap *out)
+{
+    for (size_t i = 0; i < rc->findings.len; i++) {
+        const RuleFinding *f = &rc->findings.data[i];
+        if (!f->match_tier) continue;
+        const Annotation *in = rulecheck_function(rc, f);
+        if (!in || in->kind != ANN_FUNCTION) continue;
+        char key[32];
+        snprintf(key, sizeof(key), "0x%08x", in->va);
+        strmap_put(out, key, 1);
+    }
+}
