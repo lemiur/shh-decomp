@@ -1,6 +1,6 @@
 // flags: /O2 /GS- /arch:SSE2
-#line 3 "c:\\slayer\\PC\\Slayer\\Standard\\StdFileName.cpp"
-// __FILE__ of this unit's asserts is the original PC path, set by the #line above.
+
+
 #include <stdio.h>
 #include "StdFileName.h"
 #include "StdSimple.h"

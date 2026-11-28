@@ -14,3 +14,5 @@ cflags	/nologo /c /Od /MD /GF /EHsc /GR- /W0 /D WIN32 /D _WINDOWS /D NDEBUG
 # The original build root, from the assert strings (__FILE__ = "c:\slayer\PC\Slayer\Standard\StdFileName.cpp").
 # The compile driver builds src\ through a junction at this path (AGENTS.md, "Original build paths").
 orig_root	c:\slayer\PC
+# Original include directories (they reach __FILE__ in headers), spelled as the original project typed them.
+include_dirs	c:\slayer\pc\srccore\gcore\gobjects

@@ -1,5 +1,4 @@
-// __FILE__ of the asserts in TScriptDefTemplate is the original PC path of this header.
-#line 2 "c:\\slayer\\pc\\srccore\\gcore\\gobjects\\InstanceManager.h"
+
 #ifndef INSTANCEMANAGER_H
 #define INSTANCEMANAGER_H
 
