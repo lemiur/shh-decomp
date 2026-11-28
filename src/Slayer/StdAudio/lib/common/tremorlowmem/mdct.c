@@ -380,7 +380,7 @@ STIN void mdct_step8(DATA_TYPE *x, int n, int step){
 
 /* partial; doesn't perform last-step deinterleave/unrolling.  That
    can be done more efficiently during pcm output */
-// open, parked: retail's frame is 0x88 bytes against 0x108 here, so mdct_backward's locals differ from this revision
+// open, parked: retail calls out-of-line butterfly helpers (mdct_butterfly_* in the X360 PDB) that the lowmem mdct.c lacks; its frame is 0x88 bytes against 0x108 here
 void mdct_backward(int n, DATA_TYPE *in){ // STUB: SHH 0x10c6e5f0
   int shift;
   int step;
