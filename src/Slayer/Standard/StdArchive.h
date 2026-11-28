@@ -14,17 +14,17 @@ struct TArchive {
 	virtual ~TArchive(); // vtbl slot 0, stdarchive.h:47
 	virtual bool IsReading() = 0; // vtbl slot 1
 	virtual bool GetRequiresEndianSwap() const; // vtbl slot 2, stdarchive.h:51
-	virtual TArchive& operator<<(char*&) = 0; // vtbl slot 3
-	virtual TArchive& operator<<(unsigned __int64&) = 0; // vtbl slot 4
-	virtual TArchive& operator<<(double&) = 0; // vtbl slot 5
-	virtual TArchive& operator<<(float&) = 0; // vtbl slot 6
-	virtual TArchive& operator<<(unsigned short&) = 0; // vtbl slot 7
-	virtual TArchive& operator<<(short&) = 0; // vtbl slot 8
-	virtual TArchive& operator<<(unsigned char&) = 0; // vtbl slot 9
-	virtual TArchive& operator<<(char&) = 0; // vtbl slot 10
-	virtual TArchive& operator<<(unsigned int&) = 0; // vtbl slot 11
-	virtual TArchive& operator<<(int&) = 0; // vtbl slot 12
 	virtual TArchive& operator<<(bool&) = 0; // vtbl slot 13
+	virtual TArchive& operator<<(int&) = 0; // vtbl slot 12
+	virtual TArchive& operator<<(unsigned int&) = 0; // vtbl slot 11
+	virtual TArchive& operator<<(char&) = 0; // vtbl slot 10
+	virtual TArchive& operator<<(unsigned char&) = 0; // vtbl slot 9
+	virtual TArchive& operator<<(short&) = 0; // vtbl slot 8
+	virtual TArchive& operator<<(unsigned short&) = 0; // vtbl slot 7
+	virtual TArchive& operator<<(float&) = 0; // vtbl slot 6
+	virtual TArchive& operator<<(double&) = 0; // vtbl slot 5
+	virtual TArchive& operator<<(unsigned __int64&) = 0; // vtbl slot 4
+	virtual TArchive& operator<<(char*&) = 0; // vtbl slot 3
 	virtual void Serialize(void*, int) = 0; // vtbl slot 14
 	virtual bool Tag(const char*) = 0; // vtbl slot 15
 	virtual void LabelBegin(const char*) = 0; // vtbl slot 16

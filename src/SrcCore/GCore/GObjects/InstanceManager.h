@@ -91,8 +91,8 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	TScriptDef(const char* pszScript, const char* pszScriptParent, unsigned int nScriptSize, int isMultiplayerInstance); // instancemanager.cpp:532
 	virtual ~TScriptDef(); // override, instancemanager.cpp:577
 	virtual const char* GetScriptName(); // override, instancemanager.cpp:1232
-	virtual TScriptDef* Find(TTypeInfoPrim); // vtbl slot 107, instancemanager.cpp:885
 	virtual TScriptDef* Find(const char* pszScript); // vtbl slot 108, instancemanager.cpp:845
+	virtual TScriptDef* Find(TTypeInfoPrim); // vtbl slot 107, instancemanager.cpp:885
 	virtual int NameMatchScore(const char* pszScript); // vtbl slot 109, instancemanager.cpp:708
 	virtual void FindEstimatedScriptDef(const char* pszScript, int* pBestScore, TScriptDef** pBestDef, const TArray<TTypeInfoPrim>& dTypes); // vtbl slot 110, instancemanager.cpp:749
 	virtual void UpdateScriptDefProperties(bool dynamicsOnly); // vtbl slot 111, instancemanager.cpp:928
@@ -119,12 +119,12 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	virtual TArray<TProperty *>& GetPropertyArray(); // override, instancemanager.cpp:1273
 	virtual TProperty* Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags); // vtbl slot 128, instancemanager.cpp:1298
 	virtual TProperty* Prop_AddTfmInstList(const char* pFieldName, TArray<TMatrix4>& matrix, short nMaxItems, unsigned short flags); // vtbl slot 129, instancemanager.cpp:1308
-	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 130, instancemanager.cpp:1372
-	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim); // vtbl slot 131, instancemanager.cpp:1347
 	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags); // vtbl slot 132, instancemanager.cpp:1340
-	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 133, instancemanager.cpp:1383
-	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim); // vtbl slot 134, instancemanager.cpp:1363
+	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim); // vtbl slot 131, instancemanager.cpp:1347
+	virtual TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 130, instancemanager.cpp:1372
 	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags); // vtbl slot 135, instancemanager.cpp:1356
+	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim); // vtbl slot 134, instancemanager.cpp:1363
+	virtual TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); // vtbl slot 133, instancemanager.cpp:1383
 	virtual TProperty* Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags); // vtbl slot 136, instancemanager.cpp:1394
 	virtual TProperty* Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags); // vtbl slot 137, instancemanager.cpp:1406
 	virtual TProperty* Prop_AddMapMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags); // vtbl slot 138, instancemanager.cpp:1418
