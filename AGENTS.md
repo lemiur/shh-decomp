@@ -375,7 +375,16 @@ completion reports give tokens, not dollars.
   - hard work (types and templates, structural passes, walls): Fable 5.2 high.
 - All three capable candidates found the same 15 functions blocked by `__FILE__`. The fix is in the compile driver
   ("Original build paths"), not in source.
-- **GPT-6.2 Sol high**, added after the first four: it matched the strongest Claude run (104 strict) in the shortest time, at the lowest relative cost of the capable candidates. Caveats: it is one run on n=1 units, and its token count is not measured the same way. Running it as a lane worker means  with . That sandbox cannot write the worktree's git metadata (the orchestrator commits for it) or  (the junction and its lock), so a lane on current main needs  added as a writable root. The defaults above are unchanged until the owner rules.
+- **GPT-6.2 Sol high**, added after the first four. It matched the strongest Claude run (104 strict) in the
+  shortest time (35 min), at the lowest relative cost of the capable candidates. Its source passed the same review:
+  PDB names, the recovered `operator*` helper, and no fakematch. Like the Fable runs, it used `#line` for
+  `__FILE__`, which the compile driver now supplies instead.
+  - **Caveats:** one run on three units, and Codex counts tokens its own way.
+  - **Running it as a lane worker** means `codex exec -m gpt-6.2-sol -c model_reasoning_effort="high"
+    -s workspace-write` in the lane's worktree. That sandbox cannot write the worktree's git metadata, so the
+    orchestrator commits for it. It also cannot write `C:\slayer` (the junction and its lock), so a lane on current
+    `main` needs that folder added as a writable root.
+  - The defaults above stand until the owner rules.
 - No claimed function in any run was a fakematch. The review notes were invented macro names marked with the
   wrong tag (`RULE-EXCEPTION` instead of a provenance comment), and one `__declspec(noinline)` stand-in in an
   unclaimed caller chain.
