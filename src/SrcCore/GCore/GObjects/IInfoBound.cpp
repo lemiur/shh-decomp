@@ -1,7 +1,7 @@
 #include "IInfoBound.h"
 #include "InstanceManager.h"
+#include "GWatchState.h"
 #include "../../../Slayer/Standard/TProperty.h"
-
 
 
 
@@ -162,20 +162,20 @@ void IInfoBound::Prop_Serialize() // FUNCTION: SHH 0x1035b390
 
 
 
-// STUB: SHH 0x1035b890 ?GetDebugWatchInfo@IInfoBound (lines 166-178): needs the inline TColor(a, r, g, b) constructor and the PC TColor layout (b, g, r, a)
+bool IInfoBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1035b890 (matches once TColor() is an inline empty constructor in StdColor.h)
+{
+	Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
 
+	if (m_type < 0 || m_type >= INFOBOUND_TYPE_COUNT)
+		return true;
 
+	TWatchText text;
+	text.color = TColor(255, 255, 255, 0);
+	text.string = TString("Type %s", g_dInfoBoundDesc[m_type]);
+	dList.Add(text);
 
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 // STUB: SHH 0x1035be20 ?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z: the TArray::At body belongs in StdDynArray.hpp

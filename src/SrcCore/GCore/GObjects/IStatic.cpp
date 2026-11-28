@@ -1,10 +1,10 @@
 #include "IStatic.h"
 #include "InstanceManager.h"
-
-
-
-
-
+#include "GWatchState.h"
+#include "TNavMeshOccupier.h"
+#include "../../../Slayer/Standard/StdMemory.h"
+#include "ISectorInfo.h"
+#include "../../../Slayer/Standard/StdDynArray.inl"
 
 
 
@@ -37,48 +37,48 @@ IStatic::~IStatic() // FUNCTION: SHH 0x1042bfe0
 }
 
 
-// STUB: SHH 0x1042c000 ?GetDebugWatchInfo@IStatic (lines 41-54): needs the inline TColor(a, r, g, b) constructor and the PC TColor layout (b, g, r, a)
+bool IStatic::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1042c000 (matches once TColor() is an inline empty constructor in StdColor.h)
+{
+
+	bool bRetVal = Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
+	if (!m_pMesh)
+		return bRetVal;
+
+	if (bRetVal)
+		dList.Add(TWatchText(TString("Scale: %.2f %.2f", Render_GetScale(), 1.0), TColor(255, 255, 255, 255)));
+
+	return true;
 
 
 
+}
 
 
+bool IStatic::Init() // FUNCTION: SHH 0x1042c110
+{
+	Mem_PushCategory("Static", MEMORYGROUP_ENVIRONMENT_ART);
 
+	if (!Parent::Init())
+	{
+		Mem_PopCategory("Static");
 
+		return false;
+	}
 
+	if (m_pNavMeshBlocker)
+		m_pNavMeshBlocker->UpdateOnce();
 
+	Mem_PopCategory("Static");
 
+	return true;
+}
 
-
-
-
-
-
-// STUB: SHH 0x1042c110 ?Init@IStatic (lines 58-74): needs Mem_PushCategory/Mem_PopCategory and TMemoryGroup (stdmemory.h), TNavMeshOccupier::UpdateOnce
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1042c180 ?Prop_Serialize@IStatic (lines 77-81): needs ISectorInfo (for Prop_AddInstPtr<ISectorInfo>) and the TArray inline bodies (frame)
-
-
-
-
-
+void IStatic::Prop_Serialize() // STUB: SHH 0x1042c180 (frame 0x18 short: matches once StdDynArray.inl has the End/Add change in the lane report)
+{
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddInstPtr("Secondary owning render sector", m_pTieToSector_Secondary, 0)->SetHelpText("For an object that straddles a sector boundary, this can be used to point to the 'secondary' sector to fix the render bug.  Use with caution, as these objects can't be static managed.");
+	GetClassScriptDef()->Prop_AddBool("Allow physics/collision?", m_bHasCollision, 0)->SetHelpText("If this is set to FALSE, then the object will initialize without any collision data");
+}
 
 
 // Compiler-generated in this object:

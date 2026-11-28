@@ -10,6 +10,7 @@ struct IInstancePtr {
 	IInstancePtr(int nId) { m_data = nId; } // iinstanceptr.hpp:52
 	IInstancePtr(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; } // iinstanceptr.hpp:19
 	IInstancePtr(const IInstancePtr<T>& rhs); // iinstanceptr.hpp:31
+	template <class U> IInstancePtr(const IInstancePtr<U>& rhs) { m_data = rhs.m_data; } // iinstanceptr.hpp:39
 	IInstancePtr() { m_data = -1; } // iinstanceptr.hpp:12
 	~IInstancePtr() {} // iinstanceptr.hpp:408
 	IInstancePtr<T>& operator=(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; return *this; } // iinstanceptr.hpp:59
@@ -22,6 +23,7 @@ struct IInstancePtr {
 	int GetInternalData(); // iinstanceptr.hpp:203
 	typedef int internal_data_type;
 private:
+	template <class U> friend struct IInstancePtr;
 	int m_data; /* +0x000 */
 }; // sizeof 0x4
 

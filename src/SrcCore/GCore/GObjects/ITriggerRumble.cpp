@@ -1,8 +1,8 @@
 #include "ITriggerRumble.h"
 #include "InstanceManager.h"
+#include "../../../Slayer/Standard/StdDynArray.inl"
 #include "ICharacter.h"
 #include "GO.h"
-
 
 
 
@@ -46,7 +46,7 @@ void ITriggerRumble::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104f589
 	}
 }
 
-void ITriggerRumble::Trigger() // STUB: SHH 0x104f58f0 (frame 8 bytes short: retail reserves two more slots below the temporaries; source not found)
+void ITriggerRumble::Trigger() // STUB: SHH 0x104f58f0 (frame 8 short: Log() is an inline in the original whose locals VC8 reserves; matches once StdSimple.h defines it)
 {
 	ICharacter* pPlayer = (ICharacter*)TGO::GetPlayer();
 	if (!m_name.IsEmpty())
@@ -55,7 +55,7 @@ void ITriggerRumble::Trigger() // STUB: SHH 0x104f58f0 (frame 8 bytes short: ret
 		Log(TString("Error: Can't find rumble of name: %s", *m_name));
 }
 
-void ITriggerRumble::Prop_Serialize() // STUB: SHH 0x104f5a60 (frame 0x18 short, as IEnabler::Prop_Serialize: the TArray inline bodies)
+void ITriggerRumble::Prop_Serialize() // STUB: SHH 0x104f5a60 (frame 0x18 short: matches once StdDynArray.inl has the End/Add change in the lane report)
 {
 	Parent::Prop_Serialize();
 

@@ -5,7 +5,13 @@
 
 template <class T> struct TParticlePool;
 struct TFXParticleBasic;
-struct SaveState;
+struct SaveState {
+	bool Game; /* +0x000 */
+	bool Sound; /* +0x001 */
+	bool Dialog; /* +0x002 */
+	bool Music; /* +0x003 */
+	SaveState(bool game, bool sound, bool dialog, bool music); // go.h:168
+}; // sizeof 0x4
 
 enum EAIStimulusType {
 	STIMTYPE_INVALID = -1,

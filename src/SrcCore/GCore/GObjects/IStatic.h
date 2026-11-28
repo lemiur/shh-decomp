@@ -26,7 +26,7 @@ struct IStatic : public IMesh /* +0x0 */ {
 
 
 
-	virtual TRGB QueryWireColor() const; // STUB: SHH 0x1042c3f0 (inline at istatic.h:29: needs the inline TRGB(float, float, float) constructor)
+	virtual TRGB QueryWireColor() const { return TRGB(1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x1042c3f0
 
 	virtual bool AcceptDefaultGIN() const { return false; } // FUNCTION: SHH 0x1042c440
 	virtual bool SlayEd_CanBeStreamed() { return true; } // FUNCTION: SHH 0x1042c450

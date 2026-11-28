@@ -1,8 +1,8 @@
 #include "IEnabler.h"
 #include "InstanceManager.h"
 #include "../../../Slayer/Standard/StdArchive.h"
-
-
+#include "GWatchState.h"
+#include "TInstRenderData.h"
 
 
 
@@ -18,7 +18,7 @@ bool IEnabler::Init() // FUNCTION: SHH 0x104d89b0
 	return Parent::Init();
 }
 
-void IEnabler::Prop_Serialize() // STUB: SHH 0x104d89e0 (frame 0x48 short: retail reserves the locals of the TArray inlines that VC8 declines to expand; needs their bodies in StdDynArray.hpp)
+void IEnabler::Prop_Serialize() // STUB: SHH 0x104d89e0 (frame 0x18 short: retail reserves the locals of the TArray inlines VC8 declines; matches once StdDynArray.inl is included and TArray::End/Add are as in the lane report)
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddBool("Initially Enabled?", m_startEnabled, 0)->SetHelpText("If it is initially enabled, then being triggered will switch it to disabled");
@@ -66,25 +66,32 @@ void IEnabler::UnTrigger() // FUNCTION: SHH 0x104d8d20
 }
 
 
-// STUB: SHH 0x104d8d40 ?GetDebugWatchInfo@IEnabler (lines 70-84): needs the inline TColor(a, r, g, b) constructor and the PC TColor layout (b, g, r, a)
+bool IEnabler::GetDebugWatchInfo(TArray<TWatchText>& list, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x104d8d40 (matches once TColor() is an inline empty constructor in StdColor.h)
+{
 
+	bool bRetVal = Parent::GetDebugWatchInfo(list, mode, worldOrigin);
+	switch (mode)
+	{
 
+	case WATCHMODE_UNK12:
+		list.Add(TWatchText(TString("%s: %s", m_instanceName.ToCharPtr(), m_enabled ? "on" : "off"), m_enabled ? TColor(255, 0, 255, 0) : TColor(255, 255, 0, 0)));
+		bRetVal = true;
+		break;
+	}
 
+	return bRetVal;
+}
 
+// PC only (the editor build).
+void IEnabler::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104d8e90 (frame 0x18 short: the TInstRenderDataLink constructor is an inline at tinstrenderdata.h:526 that VC8 declines; writing it needs TVector::Set or Zero)
+{
+	dList.Add(new TInstRenderDataLink(m_triggerObject, this, TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+	dList.Add(new TInstRenderDataSprite("Enabler", 32.0f));
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x104d8e90 ?SlayEd_QueryDrawInfo@IEnabler (PC only): needs the inline TRGB(float, float, float) constructor
+	Parent::SlayEd_QueryDrawInfo(dList);
+}
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x104d93f0 ??_GIEnabler@@UAEPAXI@Z (frame 0x1c short, as Prop_Serialize: the ~TArray inline body)
+// STUB: SHH 0x104d93f0 ??_GIEnabler@@UAEPAXI@Z (frame 4 short: the ~TArray inline's locals; matches with the StdDynArray.inl change in the lane report)
 // FUNCTION: SHH 0x104d97d0 ??_E?$TScriptDefTemplate@UIEnabler@@@@UAEPAXI@Z

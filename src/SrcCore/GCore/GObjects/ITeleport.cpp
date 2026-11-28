@@ -1,8 +1,8 @@
 #include "ITeleport.h"
 #include "InstanceManager.h"
+#include "../../../Slayer/Standard/StdDynArray.inl"
 #include "ICharacter.h"
 #include "GO.h"
-
 
 
 
@@ -93,7 +93,7 @@ void ITeleportTarget::Trigger() // FUNCTION: SHH 0x10380f80
 
 
 
-void ITeleportTarget::Prop_Serialize() // STUB: SHH 0x103811d0 (frame 0x18 short, as IEnabler::Prop_Serialize: the TArray inline bodies)
+void ITeleportTarget::Prop_Serialize() // STUB: SHH 0x103811d0 (frame 0x18 short: matches once StdDynArray.inl has the End/Add change in the lane report)
 {
 	Parent::Prop_Serialize();
 

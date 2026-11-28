@@ -5,6 +5,7 @@
 #include "GOTypes.h"
 #include "ObjectSleepMode.h"
 #include "../IInstancePtr.hpp"
+#include "ILightEffectsManager.h"
 #include "../../../Slayer/Standard/StdString.h"
 #include "../../../Slayer/Standard/StdColor.h"
 #include "../../../Slayer/Standard/StdSimple.h"
@@ -13,8 +14,6 @@
 struct IObject;
 struct IStreamGroup;
 struct IEnabler;
-struct TOverlapData;
-struct TLightEffectInfo;
 struct TWatchText;
 struct hkpRootCdPoint;
 template <class T> class hkArray;
@@ -66,6 +65,13 @@ struct TArchive;
 struct TIDLinkHash;
 struct GSound;
 struct TRndLight;
+struct TOverlapData {
+	int myBoundIndex; /* +0x000 */
+	int otherBoundIndex; /* +0x004 */
+	int objectId; /* +0x008 */
+	bool operator==(const TOverlapData& other) const; // iobject.h:133
+}; // sizeof 0xC
+
 // The value of IObject::spawnCategory for an instance placed in the map; the name is in an assert's text
 // (IEnabler.cpp), the other values are not recorded.
 #define SPAWNCATEGORY_STATIC 2
@@ -220,7 +226,7 @@ public:
 	virtual void Render_Debug(const TDebugDrawOptions& options); // vtbl slot 68, iobject.cpp:1988
 	virtual void Render_DebugAttachments(const TDebugDrawOptions& options); // vtbl slot 69, iobject.cpp:1964
 	virtual float Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix); // vtbl slot 70, iobject.cpp:2028
-	float Render_GetScale() const; // iobject.h:395
+	float Render_GetScale() const { return m_objectScale; } // iobject.h:395
 	void Render_SetScale(float value); // iobject.h:396
 	virtual TRGBA Render_QueryDebugColor() const; // vtbl slot 71, iobject.h:397
 	virtual bool Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh); // vtbl slot 72, iobject.h:398
