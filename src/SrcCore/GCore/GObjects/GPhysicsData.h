@@ -1,6 +1,11 @@
 #ifndef GPHYSICSDATA_H
 #define GPHYSICSDATA_H
 
+#include "../../../Slayer/Standard/StdString.h"
+#include "../../../Slayer/Standard/StdMathVector.h"
+
+struct TScriptDef;
+
 // The X360 PDB records no home for the enum; it is kept with the physics data here.
 enum PHYSICS_CLASS {
 	PHYSICS_CLASS_ALL = 0,
@@ -33,5 +38,26 @@ enum PHYSICS_CLASS {
 	PHYSICS_CLASS_TEST = 27,
 	PHYSICS_CLASS_MAX = 28,
 }; // sizeof 0x4
+
+namespace physics
+{
+struct TRigidBodyData {
+	TRigidBodyData(); // gphysicsdata.h:110
+	void Prop_Serialize(TScriptDef* scriptDef); // gphysicsdata.cpp:15
+	enum {
+		CalculateMass = 1,
+		InitiallyAsleep = 4,
+	};
+	TVector m_centerOfMass; /* +0x000 */
+	TString m_name; /* +0x010 */
+	unsigned int m_options; /* +0x014 */
+	float m_mass; /* +0x018 */
+	float m_linearDamping; /* +0x01C */
+	float m_angularDamping; /* +0x020 */
+	float m_friction; /* +0x024 */
+	float m_restitution; /* +0x028 */
+	float m_maxLinearVelocity; /* +0x02C */
+}; // sizeof 0x30
+}
 
 #endif

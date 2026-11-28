@@ -15,8 +15,9 @@ struct TArchive;
 struct TIDLinkHash;
 struct TMatrix4;
 // The names of the manager flags are #defines in the original: MANAGERFLAG_SINGLETON is in an assert's
-// text (InstanceManager.h); the name of bit 3 is not recorded.
+// text (InstanceManager.h); the names of bits 3, 6 and 7 are not recorded.
 #define MANAGERFLAG_UNK8 0x8
+#define MANAGERFLAG_UNK40 0x40
 #define MANAGERFLAG_UNK80 0x80
 #define MANAGERFLAG_SINGLETON 0x8000
 
