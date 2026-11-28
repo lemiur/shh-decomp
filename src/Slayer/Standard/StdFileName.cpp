@@ -170,8 +170,8 @@ TFileName::TFileName(const char* path, CaseType eLowerCase) // STUB: SHH 0x100b9
 
 void TFileName::_ConvertSeparators_and_Lowercase(char* buffer) // STUB: SHH 0x100b6c70
 {
-	if (useCase) L_ConvertSeparators_MakeLowerCase(buffer);
-	else L_ConvertSeparators(buffer);
+	if (!useCase) L_ConvertSeparators(buffer);
+	else L_ConvertSeparators_MakeLowerCase(buffer);
 
 }
 
@@ -667,10 +667,10 @@ const char* TFileName::GetPath() const // STUB: SHH 0x100b87c0
 
 const char* TFileName::GetExt(bool addExtSeparator) const // STUB: SHH 0x100b77b0
 {
-	if (addExtSeparator == true)
-		return extComponent;
-
-	return extComponent[0] ? extComponent + 1 : extComponent;
+	if (addExtSeparator != true)
+		if (extComponent[0])
+			return extComponent + 1;
+	return extComponent;
 }
 
 
@@ -837,7 +837,7 @@ bool TFileName::ComparePath(const TFileName& test) const // STUB: SHH 0x100b7bd0
 
 bool TFileName::ComparePathFile(const TFileName& test) const // STUB: SHH 0x100b8e00
 {
-	return ComparePath(test) && CompareFile(test) && StrCmp(GetExt(false), test.GetExt(false)) == 0;
+	return Compare(test, COMPARE_PATH | COMPARE_FILE | COMPARE_EXT);
 }
 
 bool TFileName::Compare(const TFileName& test, int with) const // STUB: SHH 0x100b7bf0
@@ -920,17 +920,18 @@ bool TFileName::ErrorCheckFile() // STUB: SHH 0x100b7ce0
 
 short TFileName::AddToPathList(char* path) // STUB: SHH 0x100b7cf0
 {
-	return IStandard->base.GetPathList()->AddString(path);
+	TCrcPathList* pPathList = IStandard->base.GetPathList();
+	return pPathList->AddString(path);
 }
-
 
 const char* TFileName::GetPathFromIndex() const // STUB: SHH 0x100b7d10
 {
-	return IStandard->base.GetPathList()->GetString(pathIndex);
+	TCrcPathList* pPathList = IStandard->base.GetPathList();
+	return pPathList->GetString(pathIndex);
 }
-
 
 unsigned int TFileName::GetCrc32FromIndex() const // STUB: SHH 0x100b7d40
 {
-	return IStandard->base.GetPathList()->GetCrc32(pathIndex);
+	TCrcPathList* pPathList = IStandard->base.GetPathList();
+	return pPathList->GetCrc32(pathIndex);
 }
