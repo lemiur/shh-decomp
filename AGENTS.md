@@ -23,7 +23,7 @@ Every tool is a C program in `build/tools/`. Build them with `tools\build-tools.
 | `build`: every unit, every annotated function | `match.exe --all` (`--summary` lists only what is not MATCH) |
 | `match <unit>`: the inner loop | `match.exe src\<path>.cpp` |
 | `diff <function>` | `match.exe src\<path>.cpp --diff <name-substring or 0xVA>` |
-| `report` | `gate.exe` then `rules.exe` (the two numbers, below) |
+| `report` | `report.exe` (the two numbers, below, per unit; lost matches); `report.exe --write` also updates the ledger `config/ledger.tsv`. Only `gate.exe` banks |
 | `gate` | `gate.exe` (committed tree; `--allow-dirty` only to look) |
 | `disasm` / `xref` | `disasm.exe 0x<VA>` or `<decorated name>`; `disasm.exe --xref 0x<VA>` |
 | `class`: vtable and layout evidence | `pdb.exe <X360 PDB> type <Class>` (members, offsets, virtual slots), `disasm` of the constructor |

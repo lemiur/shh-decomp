@@ -185,3 +185,119 @@ disasm --xref <0xVA|decorated-name>
 
 Retail disassembly (capstone) with map names on branch and memory targets. `--xref` sweeps every game function
 for references to an address.
+
+## sweep
+
+```
+sweep <src\...cpp>... | --all  --variant "<flags>" [--variant "<flags>"]...
+      [--replace-unit-flags] [--per-function] [-j N]
+```
+
+A compiler-flag sweep: which flags was a unit built with? Every unit is compiled once per `--variant` into
+`build\sweep\<variant-index>\`, and every `FUNCTION` and `STUB` function is compared as `match` does. Compiles run
+in parallel (`-j`, default the number of logical processors).
+
+- A variant's flags come last on the command line: after the contract `cflags` and after the unit's own
+  `// flags:` line. Where they conflict the variant wins (`cl` warns D9025 in the log), but a composite such as
+  `/O2` followed by `/O1` leaves part of the first in force. `--replace-unit-flags` drops the unit's line for the
+  sweep, so each variant stands alone on the contract flags.
+- An empty variant is the baseline: `--variant=` (or `--variant ""` where the shell passes an empty argument).
+- A unit path is repo-relative, so a scratch unit works too: `sweep build\scratch\Pilot.cpp --variant /O2`.
+
+One row per variant:
+
+```
+sweep: 1 unit(s), 2 function(s), 4 variant(s), 4 compile(s) on 24 thread(s), 0.1 s; unit flags kept
+  #   exact   >=90%     mean  failed  flags
+  0       0       0    9.72%       0  (none)
+  1       2       2  100.00%       0  /O2
+  2       2       2  100.00%       0  /Ox
+  3       0       0   19.23%       0  /O1
+```
+
+- `exact`: functions that are MATCH;
+- `>=90%`: functions at or above 90%, the exact ones included;
+- `mean`: the mean score over every annotated function; a function of a unit that failed to compile scores 0;
+- `failed`: units that failed to compile. Each is named below the table with its log.
+
+`--per-function` then lists, for each variant after the first, the functions whose MATCH status differs from
+variant 0, with both scores:
+
+```
+variant 1 (/O2) against variant 0 ((none)): gains 2, loses 0
+  gain  1009c2c0  16.7% -> 100.0% ?Empty@TString@@QAEXXZ (build\scratch\StdStringPilot.cpp)
+```
+
+Exit status: 0; 2 on a usage error. A sweep result is evidence for a `// flags:` line or a contract change, not a
+match: the gate decides.
+
+## report
+
+```
+report [--write] [-j N]
+```
+
+The project's two numbers (AGENTS.md, "Objective and scores"), from one run: every unit is built into a fresh
+`build\report` and compared as `match --all` does, in parallel, and the rule checker runs over every unit and
+header.
+
+- **matched under the rules**: `FUNCTION`-claimed functions that are MATCH, have no [match] finding and no
+  `// MATCH-PENDING:` marker;
+- **bytes matched**: every `FUNCTION`-claimed function that is MATCH, with the byte count.
+
+It prints a row per unit and the totals:
+
+```
+unit                        claimed  matched  pending    stubs  stub-ok
+src\Standard\StdString.cpp        4        2        1        0        0
+all                               4        2        1        0        0
+claimed, not matching: DIFF    0x1009aee0   0.0% ?Length@TString@@QBEHXZ (src\Standard\StdString.cpp:18)
+
+rules: 1 [match] finding(s) (rules.exe lists them)
+matched under the rules: 1 functions, 26 bytes (0.000% of game code)
+bytes matched:           2 functions, 48 bytes (0.000% of game code)
+claimed: 4 (1 MATCH-PENDING among the matched, 2 not matching); game code 76516 functions, 14103613 bytes
+stubs: 0 (MATCH 0, DIFF 0, MISSING 0, ERROR 0)
+```
+
+- `claimed`: `FUNCTION` markers; `matched`: those that are MATCH; `pending`: the matched ones that are
+  MATCH-PENDING, by marker or by a [match] finding; `stubs` and `stub-ok`: `STUB` markers and those that are MATCH.
+- A claimed function that is not MATCH is named: the gate would be red on it.
+- The numbers come from the comparator. They are banked only by `gate.exe` on a committed tree.
+
+Then the ledger: its row counts, the lost matches and the regressions (below). `--write` saves it. Exit status: 1
+when a unit fails to compile, else 0.
+
+## The ledger
+
+`config/ledger.tsv` (versioned) holds one row per annotated function, sorted by VA so that a merge conflicts per
+row:
+
+```
+va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
+```
+
+- `unit`: the unit that compiles the function, with forward slashes; `name`: the decorated name; `kind`:
+  `FUNCTION` or `STUB`.
+- `status`: `MATCH`, `PENDING` (a claimed function that is MATCH but MATCH-PENDING), `DIFF`, `MISSING`, `ERROR`,
+  or `ABSENT` (the function has no marker in this tree any more; `current` and `best` are 0 and the hash is `-`).
+- `current`: this run's score. Only MATCH is 100.00; equal bytes with a failed referent or extent check stay at
+  99.99 or below.
+- `body_hash`: SHA-256 (16 hex digits) of the function's source text, from its marker's line to the next marker's
+  line or the end of the file, with the marker comments and all whitespace outside string and character literals
+  removed. Re-laying a function out, moving it, or changing `STUB` to `FUNCTION` keeps the hash. The markers of
+  one line (a macro, a template's instances) share it. The hash doesn't cover headers or the unit's flags.
+- `best`: the best score seen for the current `body_hash`. It starts again when the hash changes.
+- `historical`: the best score ever; `historical_rev`: `git rev-parse HEAD` when it was reached. With uncommitted
+  changes under `src`, `include` or `config/target.tsv` the stamp is `<rev>+dirty`; a later run on a clean tree
+  that reaches the same score replaces it with that commit.
+
+`report` prints two lists from it, with or without `--write`:
+- **lost matches**, `historical > best`: an earlier source scored better. Recover it with
+  `git show <historical_rev>:<file>`.
+- **regressed with the same body**, `best > current`: the same text scored better before, so a header, a flag or
+  a declaration changed under it.
+
+Use: commit the source, run `report --write`, commit the ledger; `historical_rev` then names a commit that holds
+the source. `gate` refuses a dirty `config`, so commit the ledger before gating. After a merge conflict keep one
+row per VA and run `report --write` again; `report` stops on a conflict marker or a VA with two rows.
