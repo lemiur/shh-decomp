@@ -385,6 +385,27 @@ completion reports give tokens, not dollars.
     orchestrator commits for it. It also cannot write `C:\slayer` (the junction and its lock), so a lane on current
     `main` needs that folder added as a writable root.
   - The defaults above stand until the owner rules.
+- **Trial lane, 2026-11-28 (owner ruling: trial GPT-6.2 Sol high in lanes).**
+  - **The lane:** GObjects batch 2 (`ILetterBox`, `IEventDialogue`, `IObjectDeleter`, `IDialogCondition`,
+    `ITextureSwap`, `IStreamGroup`, `IStreamBucket`; 154 functions). It ran on current `main` under the same brief
+    shape and ownership as lane A.
+  - **Result:** 140 banked, all rule-clean, with no `#line` and every vtable OK. It took 25.5 min and 396k tokens.
+    Lane A's first pass (Opus 5.5 medium, 7 comparable units) banked 134 in 29.7 min with 503k tokens.
+  - **Caveat:** this is not a controlled comparison. Lane A had to build the `IObject`/`IEntity` hierarchy;
+    batch 2 reused it. The bake-off above is the controlled comparison.
+  - **Exceptions it reported:** 14 open functions, nearly all waiting on Standard or renderer declarations, each
+    with the exact change and a scratch-verified byte count. The review found no fakematch.
+  - **How to run a Codex lane** from PowerShell 5.1. The escaped quotes matter: without them the writable-root list
+    arrives unquoted and Codex refuses to start.
+
+    ```powershell
+    Get-Content <brief.md> -Raw | & codex.cmd exec -m gpt-6.2-sol -c 'model_reasoning_effort=\"high\"' `
+      -c 'sandbox_workspace_write.writable_roots=[\"C:/slayer\"]' -s workspace-write -C <worktree> -o <result.md> --color never -
+    ```
+
+    - The brief tells it to read the skill files copied into `build\skills\`, to set `TMP`/`TEMP` to the worktree's
+      `build\tmp`, and not to commit.
+    - The orchestrator commits its working tree and runs the merge procedure as for any lane.
 - No claimed function in any run was a fakematch. The review notes were invented macro names marked with the
   wrong tag (`RULE-EXCEPTION` instead of a provenance comment), and one `__declspec(noinline)` stand-in in an
   unclaimed caller chain.
