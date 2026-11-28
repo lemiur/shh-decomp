@@ -1,0 +1,6 @@
+# Copy to config/local.tsv (not versioned) to override the defaults.
+# Defaults: retail_dir = <main checkout>\_extracted\WIN; vc8_dir = C:\Program Files (x86)\Microsoft Visual Studio 8
+# key	value
+retail_dir	E:\Silent Hill Homecoming\_extracted\WIN
+vc8_dir	C:\Program Files (x86)\Microsoft Visual Studio 8
+# include_extra	E:\DXSDK_Aug09\Include

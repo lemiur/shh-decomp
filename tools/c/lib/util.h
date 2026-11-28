@@ -1,0 +1,75 @@
+// util.h -- memory, strings, files, hashing, processes and a string hash table shared by every tool.
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <stdio.h>
+
+#if defined(__GNUC__)
+#define SHH_PRINTF(a, b) __attribute__((format(printf, a, b)))
+#else
+#define SHH_PRINTF(a, b)
+#endif
+
+// Prints "<tool>: <message>" to stderr and exits with status 2 (usage, input or internal error).
+void die(const char *fmt, ...) SHH_PRINTF(1, 2);
+void set_tool_name(const char *name);
+
+void *xmalloc(size_t n);
+void *xcalloc(size_t count, size_t n);
+void *xrealloc(void *p, size_t n);
+char *xstrdup(const char *s);
+char *xstrndup(const char *s, size_t n);
+char *xsprintf(const char *fmt, ...) SHH_PRINTF(1, 2);
+
+// Growable array of fixed-size elements: VEC(T) v = {0}; VEC_PUSH(v, x);
+#define VEC(T) struct { T *data; size_t len, cap; }
+#define VEC_PUSH(v, x) do { if ((v).len == (v).cap) { (v).cap = (v).cap ? (v).cap * 2 : 16; \
+    (v).data = xrealloc((v).data, (v).cap * sizeof(*(v).data)); } (v).data[(v).len++] = (x); } while (0)
+#define VEC_FREE(v) do { free((v).data); (v).data = NULL; (v).len = (v).cap = 0; } while (0)
+
+typedef VEC(char *) StrVec;
+
+bool starts_with(const char *s, const char *prefix);
+bool ends_with_ci(const char *s, const char *suffix);
+char *trim(char *s);                    // in place, returns the trimmed start
+bool parse_hex_u32(const char *s, uint32_t *out); // accepts an optional 0x prefix
+
+// Files. read_file returns NULL when the file cannot be read; the buffer is NUL-terminated.
+uint8_t *read_file(const char *path, size_t *size);
+bool write_file(const char *path, const void *data, size_t size);
+bool file_exists(const char *path);
+bool dir_exists(const char *path);
+void make_dirs(const char *path);       // mkdir -p
+void remove_tree(const char *path);     // rm -rf (refuses an empty or root path)
+char *path_join(const char *a, const char *b);
+const char *path_basename(const char *p);
+char *path_dirname(const char *p);
+char *path_norm(const char *p);         // forward slashes to backslashes
+// Lists files under dir (recursive) whose names end with one of the suffixes (case-insensitive), sorted.
+void list_files(const char *dir, const char *const *suffixes, size_t nsuffixes, StrVec *out);
+
+// SHA-256 as 64 lowercase hex digits (caller frees).
+char *sha256_hex(const void *data, size_t size);
+
+// Runs a command line (CreateProcess). stdout and stderr go to out_path when it is not NULL, else they are
+// inherited. env_path, when not NULL, replaces PATH; env_include and env_lib likewise replace INCLUDE and LIB.
+// Returns the exit code, or -1 when the process could not start.
+int run_process(const char *cmdline, const char *cwd, const char *out_path, const char *env_path,
+                const char *env_include, const char *env_lib);
+// Runs a command and captures its stdout (stderr discarded) into a malloc'd string.
+char *run_capture(const char *cmdline, const char *cwd, int *exit_code);
+
+// String -> int64 hash table (keys copied).
+typedef struct {
+    char **keys;
+    int64_t *vals;
+    size_t cap, len;
+} StrMap;
+void strmap_put(StrMap *m, const char *key, int64_t val);   // overwrites
+bool strmap_get(const StrMap *m, const char *key, int64_t *val);
+void strmap_free(StrMap *m);
+
+// Sorting helper for u32 arrays.
+void sort_u32(uint32_t *a, size_t n);
+bool bsearch_u32(const uint32_t *a, size_t n, uint32_t key);

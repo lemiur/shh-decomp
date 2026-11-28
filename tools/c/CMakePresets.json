@@ -1,0 +1,15 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "tools",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../../build/tools-cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_C_COMPILER": "cl" }
+    }
+  ],
+  "buildPresets": [ { "name": "tools", "configurePreset": "tools" } ],
+  "workflowPresets": [
+    { "name": "tools", "steps": [ { "type": "configure", "name": "tools" }, { "type": "build", "name": "tools" } ] }
+  ]
+}

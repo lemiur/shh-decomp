@@ -1,0 +1,194 @@
+# Silent Hill: Homecoming matching decompilation: agent guide
+
+Reconstruct the original C++ source of *Silent Hill: Homecoming* (PC, 2008, Double Helix, "Slayer" engine) so that
+the original compiler, with the original flags, emits object code identical to the retail game DLL
+`g_SilentHill.sgl`, function by function. Correct structure outranks any score: classes, types, ownership,
+storage, control flow, calling conventions and referents.
+
+The point is source a reader can understand. Every function must pass the reader test of the `decomp-code-rules`
+skill: would a programmer on the original team have typed this? Source that matches through tricks (a
+fakematch) is not a match.
+
+The skills `matcher`, `wall-identifier`, `helper-recovery`, `permute`, `orchestrator` and `decomp-code-rules` use
+the verbs of the project adapter below. **This file takes precedence over them.**
+
+## Project adapter
+
+Every tool is a C program in `build/tools/`. Build them with `tools\build-tools.cmd` (VS 2026 x64; sources in
+`tools/c`). Usage: [docs/tools.md](docs/tools.md). A tool works on the checkout of the current directory, or on
+`SHH_ROOT` when that is set.
+
+| verb | command (in `build/tools/`) |
+|---|---|
+| `build`: every unit, every annotated function | `match.exe --all` (`--summary` lists only what is not MATCH) |
+| `match <unit>`: the inner loop | `match.exe src\<path>.cpp` |
+| `diff <function>` | `match.exe src\<path>.cpp --diff <name-substring or 0xVA>` |
+| `report` | `gate.exe` then `rules.exe` (the two numbers, below) |
+| `gate` | `gate.exe` (committed tree; `--allow-dirty` only to look) |
+| `disasm` / `xref` | `disasm.exe 0x<VA>` or `<decorated name>`; `disasm.exe --xref 0x<VA>` |
+| `class`: vtable and layout evidence | `pdb.exe <X360 PDB> type <Class>` (members, offsets, virtual slots), `disasm` of the constructor |
+| function evidence | `pdb.exe <X360 PDB> func <Class::Method>` (signature, parameter and local names, source file, lines) |
+| lookup | `index.exe find <text>`, `index.exe obj <X.obj>`, `index.exe addr 0x<VA>`, `index.exe objs` |
+| `permute <function>` | none yet |
+| `rules [<unit>]` | `rules.exe [files] [--advisory]` |
+
+The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
+
+### Toolchain
+
+- **Compiler:** Visual C++ 2005 SP1, `cl` 14.00.50727.762, in `C:\Program Files (x86)\Microsoft Visual Studio 8`.
+  SP1, not RTM, comes from both PC binaries' embedded `Microsoft.VC80.CRT` manifest, `8.0.50727.762`. The Rich
+  header records 1,856 C++ objects of build 50727; it can't tell RTM from SP1. The RTM compiler is in
+  `E:\vc8-decomp\ref-rtm` if a sweep ever needs it.
+- **Flags** (`config/target.tsv`, `cflags`): `/Od /MD /GF /EHsc /GR`, plus `/D WIN32 /D _WINDOWS /D NDEBUG`.
+  - The game code is unoptimised: 95.6% of its functions have `/Od` frames that reload `this` from `[ebp-4]`.
+    The PDB path is `c:\slayer\PC\_Release\g_SilentHill.pdb`, so the PC port shipped Release with the optimiser
+    off.
+  - `/GF` shows in the pooled `??_C@` strings, and `/MD` in the MSVCR80 imports.
+  - `/EHsc`, `/GR`, `/GS` and the defines are provisional until the flag sweep on the first units.
+  - `/RTC` is off: no `_RTC_` calls.
+  - A unit that needs other options says so in a `// flags: ...` line in its first 40 lines. That is a unit-level
+    fact to prove, not a lever.
+- **Libraries are not targets:** the CRT, Havok (`hk*`), Bink and DirectX code linked from `.lib` files. `index`
+  counts as game code only objects linked directly (no `lib:` prefix in the map): 76,516 functions in 1,103
+  objects, 14.1 MB.
+- **Inlining:** `/Od` doesn't inline, so every helper, accessor and template instance appears as its own
+  function in the map. Use them (`helper-recovery`): a call in retail means a function in source.
+
+### Annotations
+
+- `// FUNCTION: SHH 0x<VA>` on the line above a function definition claims the function. The gate splices it,
+  and it must match.
+- `// STUB: SHH 0x<VA>` parks a function. It is compiled and compared by `match`, but never spliced or counted.
+  This is the parking mechanism: an unfinished body stays in its unit under `STUB` until it matches.
+- `// MATCH-PENDING: <rule>, <reason>` on the line after a `FUNCTION` marker: the bytes are exact, but the
+  source fails a [match] rule. It counts in "bytes matched" and not in "matched under the rules".
+- `// GLOBAL: SHH 0x<VA>` above a data definition. It is recorded, not yet gated.
+- A function defined in a header (an inline method, a template) carries its marker in the header. `match`
+  compares it in the unit whose object the map names as its owner.
+
+## Objective and scores
+
+- The goal is an exact match for every function: identical instructions, constants and *ordered relocation
+  targets*. Percentages are navigation only.
+- **Two numbers, always:**
+  - **matched under the rules** (the headline): functions the gate banks that `rules` doesn't flag;
+  - **bytes matched**: functions the gate banks.
+- A matching body that calls the wrong function or names the wrong global is a defect. The comparator resolves
+  every relocation:
+  - by name through the map;
+  - inside the function itself;
+  - or by content for statics the map doesn't list.
+
+  It also checks that our absolute addresses sit exactly on retail's base relocations.
+
+## Workflow
+
+1. **Pick work.** Pick a unit (one PC object, see "Units"), the lowest-scoring functions, a lost match, or a unit
+   close to complete. Read the unit's existing notes first.
+2. **Gather evidence:**
+   - `index.exe obj <X>.obj` for the function list and order;
+   - `pdb.exe ... func` and `type` for the original names, types, parameters, locals and lines;
+   - `disasm.exe` for retail.
+3. **Classify the gap** (`wall-identifier`): referent, then inline/call set, then control flow, then
+   register/schedule. Under `/Od` almost every gap is source shape: statement order, temporaries,
+   `if`/`else` form, types. There is very little register noise.
+4. **Reconstruct** (`matcher`, `helper-recovery`). Iterate with `match`.
+5. **Commit** matched work the moment it exists, then **gate**.
+6. **Stop.** Leave a complete body that doesn't match under `STUB`, with a one-line reason.
+
+## The byte gate
+
+A function is done when **the retail DLL, with that function's compiled bytes spliced in at its address and its
+relocations resolved to the game's addresses, still hashes to the contract's SHA-256** (`config/target.tsv`).
+Nothing else counts: not "looks equivalent", not a MATCH line from `match`, not a score, not an agent's verdict.
+
+- **`gate.exe`:**
+  - verifies the retail DLL and map against the contract;
+  - refuses a dirty `src`, `include`, `config` or `tools`;
+  - rebuilds every unit into a fresh `build\gate`;
+  - splices every `FUNCTION`-marked function into a copy of the image;
+  - hashes the copy;
+  - is also red when a claimed function's referent or extent check fails, even if its bytes are equal.
+
+  It prints `GATE OK` or `GATE RED`, naming each function and unit at fault.
+- **Coverage:** the gate is green at 0%, because the image starts as retail. It prints the functions and bytes
+  that came from source, and the share of game-code bytes.
+- **"Banked" is a printed line.** Write "matched" or "banked" only from the gate's `GATE OK` line, run on a
+  committed tree.
+- **Batch, then bisect.** One gate run checks a lane. On red, fix or re-park the named functions, then re-gate.
+
+## Units
+
+- **One unit per PC object.** The map's object column (`GO.obj`) is the unit, and the unit's file is named after
+  it (`GO.cpp`).
+- **Unit paths mirror the original tree** that the X360 PDB records (`pdb.exe ... modules`):
+  `c:\slayer\main\SrcCore\GCore\GO.cpp` becomes `src\SrcCore\GCore\GO.cpp`. Headers sit beside their sources, as
+  in the original.
+- **Function order in a unit follows the map** (R15). An object's functions appear in the map in their source
+  order. The X360 PDB's line numbers confirm the order where they exist. Whether the build used `/Gy` is not
+  settled yet.
+- The original build's include directories are rebuilt in `cflags` as they become known. Record each one with
+  its evidence.
+
+## Code rules
+
+The catalogue is the `decomp-code-rules` skill. The two laws:
+1. **The bytes win.** A change made for style must not change what the compiler emits. When a rule and the bytes
+   disagree, keep the bytes and write `// RULE-EXCEPTION: <rule>, <reason the bytes give>` at the code.
+2. **Identical bytes alone are not a match.** A function counts only when its bytes match *and* it passes every
+   [match] rule (R1, R2, R4, R13, R17, R18). A function that fails is `MATCH-PENDING`. A function that was
+   originally assembly is `ORIGINAL-ASM`, listed apart.
+
+### Project profile
+
+| item | this project |
+|---|---|
+| dialect (R22) | VC8 C++: C++98/03 with MSVC extensions. No C++11. `/Zc:forScope` and `/Zc:wchar_t` are on (VC8 defaults). `bool` is 1 byte, `wchar_t` 2, `long` 4, `enum` 4. `__declspec(novtable)`, `__forceinline` and `#pragma pack` exist. |
+| naming (R7, R8) | **From the X360 PDB, which has the original names.** Classes are PascalCase with a `T` prefix for concrete and engine types (`TGame`, `TString`) and an `I` prefix for game-object interfaces and systems (`ICharacter`, `IWoundManager`). Script and AI classes keep their recorded `SHV_` names. Members are `m_` plus a type tag plus camelCase (`m_bFirstLoad`, `m_pUI`, `m_dManager` for dynamic arrays, `m_szPendingMapChange`, `m_fCriticalHealth`); the original mixes in untagged `m_camelCase` and a few bare names (`initialized`, `pState`), and those keep their recorded spelling. Methods are PascalCase (`FullFrameHasElapsed`, `Interface_GameMapManager`). Globals take a `g` prefix (`gGame`); static members `sm_` (`sm_pGCoreInterface`); interface singletons are named as recorded (`IStandard`). A name that reaches the bytes (mangled names, RTTI, `__FUNCTION__`) is evidence and is never changed. |
+| layout (R23, R32, R33) | **Line-faithful (owner ruling 2026-11-28).** Each statement sits on the line the X360 `Slayer_r.pdb` records for it (`pdb.exe ... lines <Class::Method>`), so the file's layout mirrors the original and `__LINE__` matches. Brace placement and blank lines follow from the line numbers. Where the PDB has no lines (PC-only code, or code changed after June 2008), use Allman braces with tab indent and keep the file's surrounding style. Banners and comments go only in line gaps the PDB leaves; never shift a recorded line to fit one. |
+| placeholders (R7) | `unk<HEX>` for a member at that offset (`unk5C`), `unk<N>` for a parameter or local, `Fn<VA>` for a function with no evidence. All are open work, flagged by `rules --advisory`. |
+| name evidence | In order: the PC map (decorated names: classes, methods, signatures, globals); `Slayer_r.pdb` (types, members, parameters, locals, enums, source paths, lines); retail strings (assert text, `__FUNCTION__`, log formats); the X360 `_d`/`_f` maps and PDBs; PS3 `SYMBOLS.TXT` (demangled signatures); `Slayer Engine Tools 2006` maps (an older engine, VS2003); maps of the other Slayer games (`Other Slayer Engine Games`). The X360 build is four months older than the PC one: a layout or name that the PC bytes contradict loses. |
+| source lines in the binary | The PC DLL records no line table. A few functions embed `__FILE__` and `__LINE__` (`"Assert fail) (file %s, line %d, ..."`), and in those, layout is [checked]. |
+| parking | `// STUB: SHH 0x<VA>` (see "Annotations"); exempt from R37. |
+| tightened or relaxed rules | None yet. R13 has no mechanical check yet: review vtables against `pdb.exe type` (slot numbers) and the retail vtable. |
+
+## Reference sources and trust
+
+- **Target:** `_extracted\WIN\g_SilentHill.sgl` and `g_SilentHill.map` (main checkout; hashes in
+  `config/target.tsv`).
+- **Primary evidence:** the X360 June 2008 prototype in `_extracted\X360`: `Slayer_r.exe`/`.pdb`/`.map`, plus the
+  `_d` and `_f` builds. It comes from the same `c:\slayer` tree. Its struct offsets match the PC build where
+  checked (`TGame::m_fullFrameElapsed` at `+0x60` on both). Its compiler is XDK 6534 `cl` 14.00.6502 for PowerPC
+  (`_tools\xdk6534`); use it only for cross-build experiments.
+- **Secondary:** PS3 `_extracted\PS3_EU\SYMBOLS.TXT`; the 2006 engine tools; the other Slayer games. Use them for
+  names and shapes, never as source.
+- **Decompilers:** Ghidra (`E:\Pecan-MAIN-863\ghidra_12.1.3_PUBLIC`) may be used. Its output is a hint about
+  structure, never source. Read the assembly.
+- **Runtime:** the game is not run. The static byte gate is the proof (owner ruling 2026-11-28).
+- **Tooling language:** tools are written in C (owner preference). Avoid Python for tooling; a one-off check
+  while investigating is fine, but nothing that others depend on.
+
+## Repository hygiene
+
+- Tool inputs go in `config/`, generated output in ignored `build/`, history in git. Retail binaries, archives,
+  the extracted SDK tools and the other games' files are never committed (`.gitignore`).
+- Docs describe current usage and contracts only: no diaries, score snapshots or campaign logs.
+- Source comments explain the code:
+  - markers;
+  - ABI and codegen constraints;
+  - `RULE-EXCEPTION`s;
+  - banners;
+  - the original's quirks (R36).
+
+  No history, scores or dates.
+- Commit messages name the change: `match: GO.cpp TGO accessors`, `tools: check base relocations`. Stage only your
+  own unit of work.
+
+## Lanes and worktrees
+
+- Slots are `E:\Silent Hill Homecoming-wt\slot1` to `slot3`, one lane branch each, parked at `main` between
+  lanes.
+- A worktree finds the retail files through the main checkout (`git rev-parse --git-common-dir`). A
+  `config/local.tsv` (copy `config/local.example.tsv`) overrides the paths.
+- Lanes are disjoint by unit. A lane that changes a shared header owns that header until it merges.

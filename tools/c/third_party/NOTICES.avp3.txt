@@ -1,0 +1,7 @@
+Third-party code vendored in tools/c/third_party. The repository grants no licence (LICENSE); these libraries keep
+their own licences, whose texts are in each folder. Each folder's VERSION file names the release and its source.
+
+capstone 5.0.7      capstone/     (x86 and PowerPC) BSD-3-Clause (LICENSE.TXT); the LLVM-derived parts: LICENSE_LLVM.TXT
+PCRE2 10.44         pcre2/        BSD-3-Clause with the PCRE2 exception (LICENCE)
+zlib-ng 2.2.4       zlib-ng/      zlib licence (LICENSE.md)
+SQLite 3.50.4       sqlite/       public domain (PUBLIC-DOMAIN.txt; the notice is also at the head of sqlite3.c)

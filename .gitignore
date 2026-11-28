@@ -1,0 +1,13 @@
+# Inputs that never go in git: retail binaries, archives, extracted SDK tools, other games.
+*.7z
+/_extracted/
+/_tools/
+/Slayer Engine Tools 2006/
+/Other Slayer Engine Games/
+# Generated output.
+/build/
+/config/local.tsv
+# Editor and OS noise.
+.vs/
+*.user
+Thumbs.db

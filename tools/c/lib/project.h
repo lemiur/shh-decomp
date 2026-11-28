@@ -1,0 +1,49 @@
+// project.h -- the checkout, its configuration, its units and their annotations, and the VC8 compile driver.
+#pragma once
+#include "util.h"
+#include "image.h"
+
+typedef struct {
+    char *root;             // this checkout
+    char *main_root;        // the main checkout (differs in a lane worktree)
+    // config/target.tsv (versioned): the contract
+    char *module;           // annotation module tag, "SHH"
+    char *binary, *binary_sha256, *map_name, *map_sha256;
+    char *cflags;
+    uint32_t image_base;
+    // config/local.tsv (machine paths; defaults relative to the main checkout)
+    char *retail_dir, *vc8_dir, *include_extra;
+} Project;
+
+void project_load(Project *p);
+char *project_path(const Project *p, const char *rel);     // root\rel
+char *project_retail_binary(const Project *p);
+char *project_retail_map(const Project *p);
+// Loads the retail image and map, verifying both against the contract's hashes (dies on mismatch).
+void project_load_retail(const Project *p, PeImage *pe, MapFile *map);
+
+typedef enum { ANN_FUNCTION, ANN_STUB, ANN_GLOBAL } AnnKind;
+
+typedef struct {
+    AnnKind kind;
+    uint32_t va;
+    char *file;             // repo-relative
+    int line;
+    char *signature;        // the first non-comment line after the marker
+    char *pending;          // text of a "// MATCH-PENDING:" line in the marker block, or NULL
+} Annotation;
+
+typedef VEC(Annotation) AnnVec;
+
+// Scans one file for "// FUNCTION: <MODULE> 0x...", "// STUB: ..." and "// GLOBAL: ..." markers.
+void annotations_scan(const Project *p, const char *path, AnnVec *out);
+// Every unit: src\**\*.cpp, repo-relative, sorted.
+void project_units(const Project *p, StrVec *out);
+// Every header under include\ and src\.
+void project_headers(const Project *p, StrVec *out);
+// A unit's "// flags: ..." line (first 40 lines), or "".
+char *unit_flags(const char *src_path);
+
+// Compiles one unit with VC8 into obj_path; the compiler's output goes to log_path. Returns cl's exit code.
+int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
+                 const char *extra_flags);
