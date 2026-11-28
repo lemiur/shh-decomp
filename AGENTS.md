@@ -367,6 +367,7 @@ completion reports give tokens, not dollars.
 | Fable 5.2 low | 103 (118 with `#line` in source) | 28 of 29 | 40 min | 1.64 | 63 |
 | Fable 5.2 medium | 104 (119 with `#line` in source) | 28 of 29 | 42 min | 1.79 | 58 |
 | Opus 5.5 medium | 102 (15 more parked for `__FILE__`) | 24 of 29 | 54 min | 1.00 | 102 |
+| GPT-6.2 Sol high (`codex exec`, run 2026-11-28 on the same base and brief) | 104 (119 with `#line` in source) | 28 of 29 | 35 min | about 0.34 (426k tokens at half Opus's price; Codex counts tokens its own way) | about 300 |
 
 - **Defaults:**
   - standard matching lanes: Opus 5.5 medium;
@@ -374,6 +375,7 @@ completion reports give tokens, not dollars.
   - hard work (types and templates, structural passes, walls): Fable 5.2 high.
 - All three capable candidates found the same 15 functions blocked by `__FILE__`. The fix is in the compile driver
   ("Original build paths"), not in source.
+- **GPT-6.2 Sol high**, added after the first four: it matched the strongest Claude run (104 strict) in the shortest time, at the lowest relative cost of the capable candidates. Caveats: it is one run on n=1 units, and its token count is not measured the same way. Running it as a lane worker means  with . That sandbox cannot write the worktree's git metadata (the orchestrator commits for it) or  (the junction and its lock), so a lane on current main needs  added as a writable root. The defaults above are unchanged until the owner rules.
 - No claimed function in any run was a fakematch. The review notes were invented macro names marked with the
   wrong tag (`RULE-EXCEPTION` instead of a provenance comment), and one `__declspec(noinline)` stand-in in an
   unclaimed caller chain.
