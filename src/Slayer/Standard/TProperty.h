@@ -72,4 +72,21 @@ struct TPropertyInstanceInfo {
 	TPropertyInstanceInfo();
 }; // sizeof 0x8
 
+// Only TControllerInterface<int,void> is recorded (tproperty.h:105-114), so which template parameter is the
+// trait and which the data type is read off that one instance.
+template <class TTrait, class TData>
+struct TControllerInterface {
+	typedef TControllerInterface<int, void> TControllerTrait;
+	TControllerInterface(); // tproperty.h:105
+	~TControllerInterface(); // tproperty.h:106
+	TControllerInterface<int, void>* GetController();
+	TTrait GetTrait(); // tproperty.h:111
+	TTrait GetTrait() const; // tproperty.h:111
+	TData* GetData(); // tproperty.h:114
+	TData* GetData() const; // tproperty.h:114
+protected:
+	TTrait m_nTrait; /* +0x000 */
+	TData* m_pData; /* +0x004 */
+}; // sizeof 0x8
+
 #endif

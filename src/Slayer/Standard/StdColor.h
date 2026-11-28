@@ -4,17 +4,18 @@
 struct TRGB;
 struct TRGBA;
 struct TColor {
-	unsigned char a; /* +0x000 */
-	unsigned char r; /* +0x001 */
-	unsigned char g; /* +0x002 */
-	unsigned char b; /* +0x003 */
+	// The PC order, from the 4-argument constructor (0x11137640); the X360 PDB records a, r, g, b.
+	unsigned char b; /* +0x000 */
+	unsigned char g; /* +0x001 */
+	unsigned char r; /* +0x002 */
+	unsigned char a; /* +0x003 */
 	unsigned int Data() const; // stdcolor.h:34
 	unsigned int& Data(); // stdcolor.h:33
 	TColor(const TRGB& pSrc); // stdcolor.h:358
 	TColor(const TRGBA& pSrc) { Set(pSrc); } // stdcolor.h:344
 	TColor(const TColor& pSrc); // stdcolor.h:40
 	TColor(unsigned char pR, unsigned char pG, unsigned char pB); // stdcolor.h:39
-	TColor(unsigned char pA, unsigned char pR, unsigned char pG, unsigned char pB); // stdcolor.h:38
+	TColor(unsigned char pA, unsigned char pR, unsigned char pG, unsigned char pB) { a = pA; r = pR; g = pG; b = pB; } // stdcolor.h:38
 	TColor(unsigned int color); // stdcolor.h:37
 	TColor(); // stdcolor.h:36
 	void Set(unsigned int col); // stdcolor.h:95
@@ -51,7 +52,7 @@ struct TRGB {
 	TRGB(const TColor& tcColor); // stdcolor.h:143
 	TRGB(unsigned int);
 	TRGB(unsigned short);
-	TRGB(float _r, float _g, float _b); // stdcolor.h:140
+	TRGB(float _r, float _g, float _b) { r = _r; g = _g; b = _b; } // stdcolor.h:140
 	TRGB(const TRGBAI&);
 	TRGB(const TRGBA& source); // stdcolor.h:382
 	TRGB(const TRGB& source); // stdcolor.h:137

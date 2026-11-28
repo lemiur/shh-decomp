@@ -34,7 +34,7 @@
 
 
 template <class T>
-TArray<T>::TArray() : maxItem(0), nItem(0), pData(0) // FUNCTION: SHH 0x100973b0
+inline TArray<T>::TArray() : maxItem(0), nItem(0), pData(0) // FUNCTION: SHH 0x100973b0
 {
 }
 
@@ -66,7 +66,7 @@ TArray<T>::TArray() : maxItem(0), nItem(0), pData(0) // FUNCTION: SHH 0x100973b0
 
 
 template <class T>
-TArray<T>::~TArray() // FUNCTION: SHH 0x10097550
+inline TArray<T>::~TArray() // FUNCTION: SHH 0x10097550
 {
 	Managed_UnRegister();
 	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
@@ -339,7 +339,7 @@ inline T& TArray<T>::operator[](int _idx)
 
 
 template <class T>
-T const& TArray<T>::At(int _idx) const
+inline T const& TArray<T>::At(int _idx) const
 {
 	ASSERTMSG(_idx >= 0 && _idx < nItem, TErrorString("Array index %d out of bounds! (%d max, %d alloc, size=%d)", _idx, nItem, maxItem, sizeof(T)));
 	return pData[_idx];
@@ -350,7 +350,7 @@ T const& TArray<T>::At(int _idx) const
 
 
 template <class T>
-T& TArray<T>::At(int _idx)
+inline T& TArray<T>::At(int _idx)
 {
 	ASSERTMSG(_idx >= 0 && _idx < nItem, TErrorString("Array index %d out of bounds! (%d max, %d alloc, size=%d)", _idx, nItem, maxItem, sizeof(T)));
 	return pData[_idx];
@@ -360,7 +360,7 @@ T& TArray<T>::At(int _idx)
 
 
 template <class T>
-int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
+inline int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
 {
 	Managed_Register();
 

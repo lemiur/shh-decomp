@@ -68,13 +68,13 @@ public:
 	virtual TProperty* Prop_AddIDStrList(const char* pFieldName, TArray<TIDString>& field, short nMaxItems, unsigned short flags); // vtbl slot 42, tpropertysystem.cpp:583
 	virtual TProperty* Prop_AddLngIDStr(const char* pFieldName, TIDString& field, unsigned short flags); // vtbl slot 43, tpropertysystem.cpp:593
 	virtual TProperty* Prop_AddLngIDStrList(const char* pFieldName, TArray<TIDString>& field, short nMaxItems, unsigned short flags); // vtbl slot 44, tpropertysystem.cpp:603
-	virtual TProperty* Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const char* const* pDropList, unsigned int listCount); // vtbl slot 46, tpropertysystem.cpp:613
+	virtual TProperty* Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const char* const* const pDropList, unsigned int listCount); // vtbl slot 46, tpropertysystem.cpp:613
 	virtual TProperty* Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<const char*>& aDropList); // vtbl slot 45, tpropertysystem.cpp:622
-	virtual TProperty* Prop_AddDrpList(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* const* pDropList, unsigned int listCount); // vtbl slot 48, tpropertysystem.cpp:634
+	virtual TProperty* Prop_AddDrpList(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* const* const pDropList, unsigned int listCount); // vtbl slot 48, tpropertysystem.cpp:634
 	virtual TProperty* Prop_AddDrpList(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const TArray<const char*>& aDropList); // vtbl slot 47, tpropertysystem.cpp:643
-	virtual TProperty* Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const char* const* pDropList, unsigned int listCount); // vtbl slot 50, tpropertysystem.cpp:655
+	virtual TProperty* Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const char* const* const pDropList, unsigned int listCount); // vtbl slot 50, tpropertysystem.cpp:655
 	virtual TProperty* Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList); // vtbl slot 49, tpropertysystem.cpp:664
-	virtual TProperty* Prop_AddDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, const char* const* pDropList, unsigned int listCount); // vtbl slot 52, tpropertysystem.cpp:676
+	virtual TProperty* Prop_AddDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, const char* const* const pDropList, unsigned int listCount); // vtbl slot 52, tpropertysystem.cpp:676
 	virtual TProperty* Prop_AddDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, const TArray<const char*>& aDropList); // vtbl slot 51, tpropertysystem.cpp:685
 	virtual TProperty* Prop_AddDrpID(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<TIDString>& aDropIDList); // vtbl slot 53, tpropertysystem.cpp:697
 	virtual TProperty* Prop_AddDrpIDList(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, TArray<TIDString>& aDropIDList); // vtbl slot 54, tpropertysystem.cpp:709
