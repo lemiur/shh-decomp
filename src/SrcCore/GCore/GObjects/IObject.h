@@ -185,7 +185,7 @@ public:
 	virtual void Event_Sleep(); // vtbl slot 49, iobject.h:337
 	virtual void Event_Wake(); // vtbl slot 50, iobject.h:338
 	bool Ghosted() const; // iobject.h:339
-	unsigned char Disabled() const; // iobject.h:340
+	unsigned char Disabled() const { return m_disabled; } // iobject.h:340
 	bool WaitingForDeletion(); // iobject.h:341
 	bool PlayingCinematic() const { return m_fPlayingCinematic; } // iobject.h:342
 	bool IsPlayingCinematic() const; // iobject.h:343

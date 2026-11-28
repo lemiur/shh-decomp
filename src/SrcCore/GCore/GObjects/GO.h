@@ -2,6 +2,8 @@
 #define GO_H
 
 #include "../../../Slayer/Standard/StdDynArray.h"
+#include "../../../Slayer/Standard/StdMathVector.h"
+#include "../AIEnumValues.h"
 
 template <class T> struct TParticlePool;
 struct TFXParticleBasic;
@@ -13,22 +15,6 @@ struct SaveState {
 	SaveState(bool game, bool sound, bool dialog, bool music); // go.h:168
 }; // sizeof 0x4
 
-enum EAIStimulusType {
-	STIMTYPE_INVALID = -1,
-	STIMTYPE_CharacterVisible = 1,
-	STIMTYPE_WeaponFireSound = 2,
-	STIMTYPE_FootstepSoundWalk = 4,
-	STIMTYPE_FootstepSoundRun = 8,
-	STIMTYPE_DisturbanceSound = 16,
-	STIMTYPE_DisturbanceVisible = 32,
-	STIMTYPE_ProjectileVisible = 64,
-	STIMTYPE_DamageBullet = 128,
-	STIMTYPE_DamageExplode = 256,
-	STIMTYPE_DamageMelee = 512,
-	STIMTYPE_WeaponItem = 1024,
-	STIMTYPE_ObjectImpactSound = 2048,
-	STIMTYPE_AlarmSound = 4096,
-}; // sizeof 0x4
 
 union COMMAND {
 	struct {
@@ -98,7 +84,24 @@ struct TNetworkManager;
 struct TFontManager;
 struct TCollision;
 namespace physics { namespace tests { struct TWorldTraceOutput; } }
-struct TProximity;
+struct TProximity
+{
+	TProximity() { ignoreProximity = true; } // go.h:108
+	TProximity(const TVector& _location, float _radius); // go.h:110
+	TProximity(const TVector& _location, float _cylinderRadius, float _cylinderHeight); // go.h:112
+	TProximity(const TVector&, float, float, float);
+	bool InProximity(const TVector& pos) const; // go.h:121
+
+	enum
+	{
+		PROX_CYLINDER = 0,
+		PROX_SPHERE = 1,
+		PROX_BOX = 2
+	} type;
+	bool ignoreProximity;
+	TVector location;
+	TVector range;
+};
 struct TStreamCinematicStatus;
 struct TGO_Editor;
 struct TTriggerInfo;

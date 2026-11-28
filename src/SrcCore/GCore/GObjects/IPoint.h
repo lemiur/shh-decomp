@@ -14,6 +14,7 @@ struct IPoint : public IEntity /* +0x0 */ {
 
 struct IPointSpawnPlayer : public IPoint /* +0x0 */ {
 	RTTI_DECLARE(IPointSpawnPlayer, IPoint)
+	bool ShouldSpawnPlayer() const; // ipoint.cpp:302
 	TArray<IInstancePtr<IObject> > m_dInitialTriggerList; /* +0x230 */
 	IInstancePtr<ICharacter> m_pPlayer; /* +0x250 */
 	IInstancePtr<IObject> m_pPlayerDeathTrigger; /* +0x254 */
