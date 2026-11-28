@@ -5,17 +5,22 @@
 // record (Allman), "{" on it, a "// statement" placeholder on each recorded statement line, "}" on the last line.
 // Each definition carries a trailing "// STUB: SHH 0x<VA>" marker. Functions without PDB lines are appended in map
 // order; functions whose X360 source is a header are listed in the evidence file, not in the unit.
+// The unit's path is the X360 module's primary source path, in the case the retail DLL's __FILE__ strings give its
+// directories (lib/origpath.h). The module's file-static procedures (S_LPROC32 with lines and no PC map symbol) are
+// placed on their lines too, without a marker.
 // Output: build\skeleton\<X>.cpp and <X>.evidence.txt; --write also copies the unit to its src\ path (never over an
 // existing file).
 #include "project.h"
+#include "origpath.h"
 #include "pdb.h"
 
 #include <windows.h>
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
 typedef struct {
-    const MapSym *pc;
+    const MapSym *pc;   // NULL for a file-static procedure: the PC map lists no statics
     uint32_t x360_va;
     int has_proc;
     pdb_proc proc;
@@ -94,26 +99,106 @@ static const MapSym *pair_x360(const MapFile *x, const char *pc)
     return m;
 }
 
-// "c:\slayer\main\SrcCore\GCore\_Release_Xbox 360\GO.obj" + "GO.obj" + ".cpp" -> "src\SrcCore\GCore\GO.cpp"
-static char *unit_path_from_module(const char *module, const char *pc_obj, const char *ext)
+// The part of an X360 path below the source tree's root, or NULL when the path is outside it.
+static const char *below_x360_root(const char *path)
 {
-    const char *m = module;
-    if (!_strnicmp(m, "c:\\slayer\\main\\", 15)) m += 15;
-    else if (!_strnicmp(m, "c:\\slayer\\", 10)) m += 10;
-    char *dir = path_dirname(m);
-    // drop build-configuration folders ("_Release_Xbox 360", "Xbox 360", "Final", "_Release")
-    char out[1024] = "src";
-    for (char *tok = strtok(dir, "\\"); tok; tok = strtok(NULL, "\\")) {
-        if (!_stricmp(tok, "Xbox 360") || !_strnicmp(tok, "_Release", 8) || !_strnicmp(tok, "_Debug", 6) ||
-            !_stricmp(tok, "Final") || !_stricmp(tok, "Release") || !_stricmp(tok, "obj"))
-            continue;
-        strncat(out, "\\", sizeof(out) - strlen(out) - 1);
-        strncat(out, tok, sizeof(out) - strlen(out) - 1);
-    }
+    if (!_strnicmp(path, "c:\\slayer\\main\\", 15)) return path + 15;
+    if (!_strnicmp(path, "c:\\slayer\\", 10)) return path + 10;
+    return NULL;
+}
+
+// A build-configuration folder of a module path ("_Release_Xbox 360", "Xbox 360", "Final", "_Release").
+static bool is_config_folder(const char *tok)
+{
+    return !_stricmp(tok, "Xbox 360") || !_strnicmp(tok, "_Release", 8) || !_strnicmp(tok, "_Debug", 6) ||
+           !_stricmp(tok, "Final") || !_stricmp(tok, "Release") || !_stricmp(tok, "obj");
+}
+
+// The directories of a path below a source root, build-configuration folders dropped.
+static void path_dirs(const char *rel, StrVec *out)
+{
+    char *dir = path_dirname(rel);
+    for (char *tok = strtok(dir, "\\/"); tok; tok = strtok(NULL, "\\/"))
+        if (!is_config_folder(tok) && strcmp(tok, ".")) VEC_PUSH(*out, xstrdup(tok));
     free(dir);
+}
+
+// The unit's path below "src". `rel` is the unit's source below the tree's root: the path retail itself embeds for
+// it when there is one, else the X360 module's primary source ("srccore\gcore\gobjects\imaptrigger.cpp", which the
+// PDB records in lowercase). The case of each directory comes from, in order:
+//   1. the retail DLL's __FILE__ strings ("c:\slayer\PC\SrcCore\GCore\GObjects\AI.cpp" gives SrcCore\GCore\GObjects);
+//   2. the X360 module path, for the leading directories the two paths share
+//      ("c:\slayer\main\SrcCore\GCore\_Release_Xbox 360\IMapTrigger.obj" gives SrcCore\GCore);
+//   3. the spelling of `rel`.
+// The file is named after the PC object (AGENTS.md, "Units"), with the source's extension. `how` receives one
+// "directory (evidence)" entry per directory. Without `rel` the module path alone decides; NULL when that is not in
+// the tree either (a library object).
+static char *unit_path(const OrigPaths *op, const char *rel, const char *module, const char *pc_obj, const char *ext,
+                       sb *how)
+{
+    static const char *const kTier[ORIG_TIERS] = {"retail unit path", "retail header path", "retail include path"};
+    StrVec md = {0}, sd = {0};
+    const char *mrel = below_x360_root(module);
+    if (!rel && !mrel) return NULL;
+    if (mrel) path_dirs(mrel, &md);
+    if (rel) path_dirs(rel, &sd);
+    const StrVec *dirs = rel ? &sd : &md;
+    sb out = {0}, key = {0};
+    sb_puts(&out, "src");
+    bool shared = true;
+    for (size_t i = 0; i < dirs->len; i++) {
+        const char *tok = dirs->data[i];
+        if (i) sb_putc(&key, '\\');
+        for (const char *c = tok; *c; c++) sb_putc(&key, (char)tolower((unsigned char)*c));
+        shared = shared && i < md.len && !_stricmp(md.data[i], tok);
+        int tier = 0;
+        const char *use = origpaths_dir(op, sb_str(&key), &tier), *why = use ? kTier[tier] : NULL;
+        if (!use && shared) use = md.data[i], why = "X360 module path";
+        if (!use) use = tok, why = "as recorded";
+        sb_printf(&out, "\\%s", use);
+        sb_printf(how, "%s%s (%s)", i ? ", " : "", use, why);
+    }
     const char *dot = strrchr(pc_obj, '.');
     size_t bn = dot ? (size_t)(dot - pc_obj) : strlen(pc_obj);
-    return xsprintf("%s\\%.*s%s", out, (int)bn, pc_obj, ext);
+    sb_printf(&out, "\\%.*s%s", (int)bn, pc_obj, ext);
+    char *res = xstrdup(sb_str(&out));
+    for (size_t i = 0; i < md.len; i++) free(md.data[i]);
+    for (size_t i = 0; i < sd.len; i++) free(sd.data[i]);
+    VEC_FREE(md);
+    VEC_FREE(sd);
+    sb_free(&out);
+    sb_free(&key);
+    return res;
+}
+
+// The longest leading part of `rel` (a path below the checkout) that exists, spelled as the file system spells it,
+// when that differs from `rel` in case; else NULL. A directory has one spelling on disk, so a unit written to a path
+// that differs only in case lands in the existing directory.
+static char *existing_spelling(const Project *p, const char *rel)
+{
+    char *work = xstrdup(rel);
+    sb real = {0};
+    bool differs = false;
+    size_t n = strlen(work);
+    for (size_t i = 0; i <= n; i++) {
+        if (work[i] != '\\' && work[i]) continue;
+        char saved = work[i];
+        work[i] = 0;
+        char *abs = project_path(p, work);
+        WIN32_FIND_DATAA fd;
+        HANDLE h = FindFirstFileA(abs, &fd);
+        free(abs);
+        const char *comp = path_basename(work);
+        if (h == INVALID_HANDLE_VALUE) { work[i] = saved; break; }
+        FindClose(h);
+        differs = differs || strcmp(fd.cFileName, comp) != 0;
+        sb_printf(&real, "%s%s", real.n ? "\\" : "", fd.cFileName);
+        work[i] = saved;
+    }
+    char *res = differs ? xstrdup(sb_str(&real)) : NULL;
+    sb_free(&real);
+    free(work);
+    return res;
 }
 
 typedef struct {
@@ -143,6 +228,31 @@ static void print_vars(FILE *ev, const pdb_proc *p)
 {
     for (uint32_t k = 0; k < p->nvars; k++)
         fprintf(ev, "    %*s%s %s\n", 2 * p->vars[k].depth, "", p->vars[k].is_param ? "param" : "local", p->vars[k].decl);
+}
+
+// A procedure's evidence: declaration, definition, source lines, variables and the line table.
+static void print_proc(FILE *ev, const pdb_proc *pr)
+{
+    fprintf(ev, "    %s\n    definition: %s\n    source: %s lines %u-%u\n", pr->declaration, pr->definition,
+            pr->source ? pr->source : "?", pr->line_min, pr->line_max);
+    print_vars(ev, pr);
+    fprintf(ev, "    lines:");
+    for (uint32_t k = 0; k < pr->nlines; k++) fprintf(ev, " %x:%u", pr->lines[k].off, pr->lines[k].line);
+    fprintf(ev, "\n\n");
+}
+
+// Appends " // STUB: SHH 0x<VA>" for each function of a group that the PC map lists, then the note for a
+// file-static one: it gets no marker, because the gate cannot check a function the map does not place.
+static void append_markers(char *line, size_t cap, Fn **group, size_t n, const char *module)
+{
+    bool statics = false;
+    for (size_t k = 0; k < n; k++) {
+        if (group[k]->pc)
+            snprintf(line + strlen(line), cap - strlen(line), " // STUB: %s 0x%08x", module, group[k]->pc->va);
+        else
+            statics = true;
+    }
+    if (statics) snprintf(line + strlen(line), cap - strlen(line), " // static: not in the PC map");
 }
 
 int main(int argc, char **argv)
@@ -180,10 +290,11 @@ int main(int argc, char **argv)
         VEC_PUSH(fns, f);
     }
     if (!fns.len) die("no functions of %s in the map", objname);
+    objname = fns.data[0].pc->owner; // as the map spells it
 
-    // The unit's module and source extension: the most common among the paired non-header procedures.
+    // The unit's module: the most common among the paired non-header procedures. Its primary source: the file most
+    // of those procedures are in.
     uint32_t best_mod = 0, best_count = 0;
-    const char *ext = ".cpp";
     for (size_t i = 0; i < fns.len; i++) {
         if (!fns.data[i].has_proc || fns.data[i].is_header) continue;
         uint32_t m = fns.data[i].proc.module, c = 0;
@@ -192,23 +303,99 @@ int main(int argc, char **argv)
         if (c > best_count) {
             best_count = c;
             best_mod = m;
-            ext = ends_with_ci(fns.data[i].proc.source, ".c") ? ".c" : ".cpp";
         }
     }
-    char *unit = best_count ? unit_path_from_module(pdb.mods[best_mod].name, objname, ext)
-                            : xsprintf("src\\_unplaced\\%.*s.cpp", (int)(strlen(objname) - 4), objname);
+    const char *source = NULL;
+    uint32_t source_count = 0;
+    for (size_t i = 0; i < fns.len && best_count; i++) {
+        const Fn *f = &fns.data[i];
+        if (!f->has_proc || f->is_header || f->proc.module != best_mod || !f->proc.source) continue;
+        uint32_t c = 0;
+        for (size_t k = 0; k < fns.len; k++) {
+            const Fn *g = &fns.data[k];
+            c += g->has_proc && !g->is_header && g->proc.module == best_mod && g->proc.source &&
+                 !_stricmp(g->proc.source, f->proc.source);
+        }
+        if (c > source_count) {
+            source_count = c;
+            source = f->proc.source;
+        }
+    }
+    OrigPaths orig = {0};
+    origpaths_scan(&orig, &pe, p.orig_root);
+    char *base = xsprintf("%.*s", (int)(strlen(objname) - 4), objname);
+    // The unit's own path, when retail embeds it: the unit path whose file is named after the object. It places a
+    // PC unit whose X360 counterpart is another file ("EShellOS\Windows\WinMain.cpp" against "xbox360\xmain.cpp").
+    // Of several, the one at the X360 source's place.
+    const char *xrel = source ? below_x360_root(source) : NULL;
+    const OrigFile *own = NULL;
+    size_t own_count = 0, bl = strlen(base);
+    for (size_t i = 0; i < orig.files.len; i++) {
+        const OrigFile *f = &orig.files.data[i];
+        const char *fb = path_basename(f->key);
+        if (f->tier != ORIG_TIER_UNIT || _strnicmp(fb, base, bl) || fb[bl] != '.') continue;
+        bool at_source = xrel && !_stricmp(f->key, xrel);
+        if (at_source || !own_count) own = f;
+        own_count += at_source ? 1000 : 1;
+    }
+    if (own_count > 1 && own_count < 1000) own = NULL; // several, none at the X360 source's place: not decided
+    const char *rel = own ? own->key : xrel;
+    const char *ext_of = own ? own->path : source;
+    const char *ext = ext_of && strrchr(path_basename(ext_of), '.') ? strrchr(path_basename(ext_of), '.') : ".cpp";
+    sb how = {0};
+    char *unit = best_count || own ? unit_path(&orig, rel, best_count ? pdb.mods[best_mod].name : "", objname, ext, &how)
+                                   : NULL;
+    if (!unit) unit = xsprintf("src\\_unplaced\\%s.cpp", base);
+
+    // File-static procedures of the module: real code that the PC map does not list. Those with lines in the unit's
+    // source are placed like the others.
+    VEC(Fn) statics = {0};
+    if (best_count) {
+        pdb_proc *procs = NULL;
+        uint32_t nprocs = 0;
+        pdb_module_procs(&pdb, best_mod, &procs, &nprocs);
+        for (uint32_t i = 0; i < nprocs; i++) {
+            pdb_proc *pr = &procs[i];
+            bool local = pr->sym_kind == S_LPROC32 || pr->sym_kind == S_LPROC32_ST || pr->sym_kind == S_LPROC32_ID;
+            bool take = local && pr->nlines && pr->line_min && pr->source && source && !_stricmp(pr->source, source);
+            for (size_t k = 0; k < fns.len && take; k++) take = !(fns.data[k].has_proc && fns.data[k].proc.rva == pr->rva);
+            if (!take) { pdb_proc_free(pr); continue; }
+            Fn f = {0};
+            f.has_proc = 1;
+            f.proc = *pr;
+            f.is_generated = strchr(pr->qname, '`') != NULL; // `dynamic initializer for 'x'': no source function
+            VEC_PUSH(statics, f);
+        }
+        free(procs);
+    }
 
     char *bdir = project_path(&p, "build\\skeleton");
     make_dirs(bdir);
-    char *base = xsprintf("%.*s", (int)(strlen(objname) - 4), objname);
     char *out_unit = xsprintf("%s\\%s%s", bdir, base, ext), *out_ev = xsprintf("%s\\%s.evidence.txt", bdir, base);
     FILE *ev = fopen(out_ev, "w");
     if (!ev) die("cannot write %s", out_ev);
-    fprintf(ev, "# %s -> %s\n# X360 module: %s\n\n", objname, unit, best_count ? pdb.mods[best_mod].name : "(none)");
+    fprintf(ev, "# %s -> %s\n# X360 module: %s\n# X360 source: %s\n", objname, unit,
+            best_count ? pdb.mods[best_mod].name : "(none)", source ? source : "(none)");
+    if (how.n) fprintf(ev, "# path case: %s; the file is named after the PC object\n", sb_str(&how));
+    // The unit's own __FILE__, when retail embeds it: what the compile driver must reproduce.
+    if (own) {
+        fprintf(ev, "# retail __FILE__: %s (the unit's directory comes from it)\n", own->path);
+        size_t rn = strlen(p.orig_root);
+        if (strlen(own->path) > rn && strcmp(own->path + rn, unit + 3))
+            fprintf(ev, "# NOTE: retail spells this unit's own path differently from the directory's usual spelling "
+                        "above; an assert in it embeds the retail spelling\n");
+    } else if (own_count > 1)
+        fprintf(ev, "# retail __FILE__: %zu unit paths in the DLL have this file name, none at the X360 source's place\n",
+                own_count);
+    else
+        fprintf(ev, "# retail __FILE__: no string in the DLL names this unit\n");
+    char *on_disk = existing_spelling(&p, unit);
+    if (on_disk) fprintf(ev, "# NOTE: the checkout already spells part of this path %s\n", on_disk);
+    fprintf(ev, "\n");
 
     Lines L = {0};
     int placed = 0, appended = 0, headers = 0, unpaired = 0, collisions = 0, inversions = 0, other_module = 0;
-    int generated = 0, macro_groups = 0, in_macros = 0;
+    int generated = 0, macro_groups = 0, in_macros = 0, static_placed = 0;
     uint32_t prev_line = 0, last_line = 0;
     VEC(Fn *) lined = {0};  // functions to place on their lines, in map order
     for (size_t i = 0; i < fns.len; i++) {
@@ -225,12 +412,7 @@ int main(int argc, char **argv)
             continue;
         }
         pdb_proc *pr = &f->proc;
-        fprintf(ev, "    %s\n    definition: %s\n    source: %s lines %u-%u\n", pr->declaration, pr->definition,
-                pr->source ? pr->source : "?", pr->line_min, pr->line_max);
-        print_vars(ev, pr);
-        fprintf(ev, "    lines:");
-        for (uint32_t k = 0; k < pr->nlines; k++) fprintf(ev, " %x:%u", pr->lines[k].off, pr->lines[k].line);
-        fprintf(ev, "\n\n");
+        print_proc(ev, pr);
         if (f->is_header) { headers++; continue; }
         if (f->is_generated) continue;
         if (pr->module != best_mod) other_module++;
@@ -241,6 +423,20 @@ int main(int argc, char **argv)
                     prev_line);
         }
         prev_line = pr->line_min;
+        VEC_PUSH(lined, f);
+    }
+    for (size_t i = 0; i < statics.len; i++) {
+        Fn *f = &statics.data[i];
+        if (f->is_generated) {
+            // The compiler's own procedure: its lines are where the object it initialises is defined.
+            fprintf(ev, "GENERATED %s  (X360 rva 0x%08x): lines %u-%u hold the definition it runs; not placed\n\n",
+                    f->proc.qname, f->proc.rva, f->proc.line_min, f->proc.line_max);
+            continue;
+        }
+        fprintf(ev, "STATIC %s  (X360 rva 0x%08x, %u bytes): file-static, so not in the PC map; placed on its lines "
+                    "without a marker\n",
+                f->proc.qname, f->proc.rva, f->proc.len);
+        print_proc(ev, &f->proc);
         VEC_PUSH(lined, f);
     }
     // Place by line. Functions whose line ranges overlap are one macro invocation: a single line carrying every
@@ -265,9 +461,10 @@ int main(int argc, char **argv)
         if (j - i == 1 || same_template) {
             size_t cap = strlen(pr->definition) + 64 * (j - i) + 64;
             char *def = xmalloc(cap);
-            snprintf(def, cap, "%s", pr->definition);
-            for (size_t k = i; k < j; k++)
-                snprintf(def + strlen(def), cap - strlen(def), " // STUB: %s 0x%08x", p.module, lined.data[k]->pc->va);
+            // a file-static free function is written "static": the PDB's definition leaves the keyword out
+            bool is_static = !lined.data[i]->pc && !strstr(pr->qname, "::") && starts_with(pr->declaration, "static ");
+            snprintf(def, cap, "%s%s", is_static ? "static " : "", pr->definition);
+            append_markers(def, cap, lined.data + i, j - i, p.module);
             if (same_template)
                 fprintf(ev, "TEMPLATE: lines %u-%u are one template member with %zu instances (%s ...); written once with "
                             "the first instance's signature: make it a template definition\n\n",
@@ -282,22 +479,22 @@ int main(int argc, char **argv)
                     put_line(&L, ln, "\t// statement", &collisions, ev);
             }
             put_line(&L, cmax > pr->line_min ? cmax : pr->line_min, "}", &collisions, ev);
-            placed += (int)(j - i);
+            for (size_t k = i; k < j; k++) lined.data[k]->pc ? placed++ : static_placed++;
         } else {
             // "// macro expansion: A::f, A::g // STUB: SHH 0x... // STUB: SHH 0x..."
             size_t cap = 256 + 160 * (j - i);
             char *line = xmalloc(cap);
             snprintf(line, cap, "// macro expansion (lines %u-%u):", pr->line_min, cmax);
             for (size_t k = i; k < j; k++)
-                snprintf(line + strlen(line), cap - strlen(line), "%s %s", k == i ? "" : ",", lined.data[k]->proc.qname);
-            for (size_t k = i; k < j; k++)
-                snprintf(line + strlen(line), cap - strlen(line), " // STUB: %s 0x%08x", p.module, lined.data[k]->pc->va);
+                snprintf(line + strlen(line), cap - strlen(line), "%s %s%s", k == i ? "" : ",", lined.data[k]->proc.qname,
+                         lined.data[k]->pc ? "" : " [static]");
+            append_markers(line, cap, lined.data + i, j - i, p.module);
             put_line(&L, pr->line_min, line, &collisions, ev);
             fprintf(ev, "MACRO: lines %u-%u define %zu functions (%s ...): written as one line\n\n", pr->line_min, cmax,
                     j - i, pr->qname);
             free(line);
             macro_groups++;
-            in_macros += (int)(j - i);
+            for (size_t k = i; k < j; k++) lined.data[k]->pc ? in_macros++ : static_placed++;
         }
         if (cmax > last_line) last_line = cmax;
         i = j;
@@ -342,10 +539,12 @@ int main(int argc, char **argv)
     fclose(u);
     fclose(ev);
     printf("%s -> %s\n  functions %zu: placed on PDB lines %d, in %d macro line(s) %d, appended %d (no lines or no PDB), "
-           "header-owned %d (see evidence), compiler-generated %d, unpaired %d\n  line collisions %d, order inversions %d, "
+           "header-owned %d (see evidence), compiler-generated %d, unpaired %d\n  file-static procedures placed without "
+           "a marker (not in the PC map) %d\n  line collisions %d, order inversions %d, "
            "procedures from another X360 module %d\n  wrote %s\n  wrote %s\n",
-           objname, unit, fns.len, placed, macro_groups, in_macros, appended, headers, generated, unpaired, collisions,
-           inversions, other_module, out_unit, out_ev);
+           objname, unit, fns.len, placed, macro_groups, in_macros, appended, headers, generated, unpaired, static_placed,
+           collisions, inversions, other_module, out_unit, out_ev);
+    if (on_disk) printf("  note: the checkout already spells part of this path %s\n", on_disk);
     if (write) {
         char *dst = project_path(&p, unit);
         if (file_exists(dst)) die("%s exists: not overwritten", unit);
@@ -358,6 +557,7 @@ int main(int argc, char **argv)
     }
     for (size_t i = 0; i < fns.len; i++)
         if (fns.data[i].has_proc) pdb_proc_free(&fns.data[i].proc);
+    for (size_t i = 0; i < statics.len; i++) pdb_proc_free(&statics.data[i].proc);
     pdb_close(&pdb);
     return 0;
 }
