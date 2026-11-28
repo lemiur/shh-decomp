@@ -106,7 +106,7 @@ extern int g_numEngineWarnings;
 class TErrorString;
 void Log(const TErrorString& msg);
 
-inline void Warning(TWarningCategory category, const TErrorString& msg) // STUB: SHH 0x100b6ae0
+inline void Warning(TWarningCategory category, const TErrorString& msg) // FUNCTION: SHH 0x100b6ae0
 {
 	g_numEngineWarnings++;
 	IStandard->base.pWarning(category, msg.GetBuffer());

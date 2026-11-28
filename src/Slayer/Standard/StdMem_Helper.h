@@ -8,6 +8,7 @@ void StrNCpy(char* pDst, const char* pSrc, unsigned int len);
 void StrCat(char* pDst, const char* pSrc);
 int StrCmp(const char* pDst, const char* pSrc);
 int StrICmp(const char* pDst, const char* pSrc);
+char* StrChr(const char* ps1, int ch);
 char* StrRChr(const char* ps1, int ch);
 
 #endif

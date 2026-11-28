@@ -39,9 +39,9 @@ public:
 	TFileName(const char* path, CaseType eLowerCase); // stdfilename.cpp:138
 	TFileName(const TString& path, CaseType eLowerCase); // stdfilename.cpp:129
 	TFileName(const TFileName&, CaseType);
-	TFileName(CaseType eLowerCase = LOWERCASE) { useCase = eLowerCase; Clear(); } // STUB: SHH 0x100b7d70
+	TFileName(CaseType eLowerCase = LOWERCASE) { useCase = eLowerCase; Clear(); } // FUNCTION: SHH 0x100b7d70
 	~TFileName() {}
-	void Clear() { bAbsolutePath = false; pathIndex = -1; fileComponent[0] = 0; extComponent[0] = 0; } // STUB: SHH 0x100b6b10
+	void Clear() { bAbsolutePath = false; pathIndex = -1; fileComponent[0] = 0; extComponent[0] = 0; } // FUNCTION: SHH 0x100b6b10
 	static void InitRoot(const TString& root, bool ignoreCase); // stdfilename.cpp:151
 	static const char* GetRoot(); // stdfilename.cpp:195
 	static int GetRootLength(); // stdfilename.cpp:200
