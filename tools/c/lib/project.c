@@ -251,9 +251,9 @@ char *unit_flags(const char *src_path)
 }
 
 int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
-                 const char *extra_flags)
+                 const char *extra_flags, bool use_unit_flags)
 {
-    char *uf = unit_flags(src_path);
+    char *uf = use_unit_flags ? unit_flags(src_path) : xstrdup("");
     char *inc = project_path(p, "include");
     char *srcdir = path_dirname(src_path);
     char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\" /I\"%s\" /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
@@ -271,4 +271,26 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
     free(inc);
     free(srcdir);
     return code;
+}
+
+char *project_head_rev(const Project *p)
+{
+    char *cmd = xsprintf("git -C \"%s\" rev-parse HEAD", p->root);
+    int code;
+    char *out = run_capture(cmd, NULL, &code);
+    free(cmd);
+    char *rev = xstrdup(code == 0 ? trim(out) : "");
+    free(out);
+    return rev;
+}
+
+bool project_is_dirty(const Project *p, const char *paths)
+{
+    char *cmd = xsprintf("git -C \"%s\" status --porcelain -- %s", p->root, paths);
+    int code;
+    char *out = run_capture(cmd, NULL, &code);
+    free(cmd);
+    bool dirty = code != 0 || *trim(out);
+    free(out);
+    return dirty;
 }

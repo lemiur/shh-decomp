@@ -1,6 +1,7 @@
 // unitrun.c -- see unitrun.h.
 #include "unitrun.h"
 
+#include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -72,7 +73,7 @@ void unit_run(RunContext *c, const char *unit, UnitRun *u)
     free(obj_file);
     free(log_file);
     free(flat);
-    u->compile_code = compile_unit(c->p, src, u->obj_path, u->log_path, c->extra_flags);
+    u->compile_code = compile_unit(c->p, src, u->obj_path, u->log_path, c->extra_flags, !c->skip_unit_flags);
     if (u->compile_code == 0) {
         char err[512];
         if (!coff_load(&u->obj, u->obj_path, err, sizeof(err))) { fprintf(stderr, "%s\n", err); u->compile_code = 3; }
@@ -100,4 +101,42 @@ void unit_run_free(UnitRun *u)
     free(u->unit);
     free(u->obj_path);
     free(u->log_path);
+}
+
+typedef struct {
+    UnitJob *jobs;
+    size_t n;
+    volatile LONG64 next;
+} JobPool;
+
+static DWORD WINAPI job_worker(LPVOID arg)
+{
+    JobPool *jp = arg;
+    for (;;) {
+        LONG64 i = InterlockedIncrement64(&jp->next) - 1;
+        if ((size_t)i >= jp->n) break;
+        unit_run(jp->jobs[i].c, jp->jobs[i].unit, jp->jobs[i].out);
+    }
+    return 0;
+}
+
+void unit_run_jobs(UnitJob *jobs, size_t n, int threads)
+{
+    JobPool jp = {jobs, n, 0};
+    if (threads < 1) threads = 1;
+    if ((size_t)threads > n) threads = (int)n;
+    if (threads <= 1) { job_worker(&jp); return; }
+    HANDLE *h = xcalloc((size_t)threads, sizeof(HANDLE));
+    for (int i = 0; i < threads; i++) {
+        h[i] = CreateThread(NULL, 0, job_worker, &jp, 0, NULL);
+        if (!h[i]) die("cannot start a worker thread");
+    }
+    for (int i = 0; i < threads; i++) { WaitForSingleObject(h[i], INFINITE); CloseHandle(h[i]); }
+    free(h);
+}
+
+int cpu_count(void)
+{
+    DWORD n = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+    return n ? (int)n : 1;
 }

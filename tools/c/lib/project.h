@@ -46,5 +46,11 @@ void project_headers(const Project *p, StrVec *out);
 char *unit_flags(const char *src_path);
 
 // Compiles one unit with VC8 into obj_path; the compiler's output goes to log_path. Returns cl's exit code.
+// The command line is the contract's cflags, the unit's "// flags:" line (unless use_unit_flags is false: a flag
+// sweep that replaces it), then extra_flags.
 int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
-                 const char *extra_flags);
+                 const char *extra_flags, bool use_unit_flags);
+// The checkout's HEAD commit (40 hex digits), or "" outside git.
+char *project_head_rev(const Project *p);
+// True when git reports uncommitted changes under the given paths (space-separated, repo-relative).
+bool project_is_dirty(const Project *p, const char *paths);
