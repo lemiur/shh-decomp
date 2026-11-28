@@ -2,6 +2,7 @@
 #define STDSTRING_H
 
 #include "StdMem_Helper.h"
+#include "StdStrHashNode.h"
 
 template <class T> struct TArray;
 

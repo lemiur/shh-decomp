@@ -851,9 +851,9 @@ unsigned int TString::GetBetterHash(const char* str) // FUNCTION: SHH 0x1009a880
 }
 TString& TString::SetLength(int _len) // STUB: SHH 0x1009be90
 {
-	const StringsManager::TStrHashNode* pNode = StringsManager::TStrHashNode::CastFromCharPtr(pData);
-	if (pNode->Length() != _len)
+	if (Length() != _len)
 	{
+
 		ASSERTMSG(_len <= Length(), "You can't make a string longer except by appending!");
 
 		if (_len < STRING_TEMP_SIZE)
@@ -878,7 +878,7 @@ TString& TString::SetLength(int _len) // STUB: SHH 0x1009be90
 }
 TString& TString::Append(const TString& string) // FUNCTION: SHH 0x1009c010
 {
-	if (Length() + string.Length() < STRING_TEMP_SIZE)
+	if (string.Length() + Length() < STRING_TEMP_SIZE)
 	{
 		char temp[STRING_TEMP_SIZE];
 		StrCpy(temp, pData);
@@ -887,7 +887,7 @@ TString& TString::Append(const TString& string) // FUNCTION: SHH 0x1009c010
 	}
 	else
 	{
-		char* pTemp = new char[Length() + string.Length() + 1];
+		char* pTemp = new char[string.Length() + Length() + 1];
 		StrCpy(pTemp, pData);
 		StrCat(pTemp, string.pData);
 		SetSimple(pTemp);
@@ -963,7 +963,7 @@ TString TString::Mid(int index, int count) const // STUB: SHH 0x1009c3e0 // ours
 {
 	index = ClampValue(index, 0, Length());
 	count = ClampValue(count, 0, Length() - index);
-	return count ? TString(count, GetSubStr(index)) : TString("");
+	return count ? TString(count, GetBufPtr() + index) : TString("");
 }
 
 TString TString::Right(int count) const // FUNCTION: SHH 0x1009c500
@@ -981,7 +981,7 @@ TString TString::Caps() const // FUNCTION: SHH 0x1009dd80
 
 TString& TString::operator=(const TString& src) // FUNCTION: SHH 0x1009c610
 {
-	if (pData != src.pData)
+	if (GetBufPtr() != src.GetBufPtr())
 		SetSimple(src.pData);
 	return *this;
 }
@@ -1328,7 +1328,7 @@ void TString::Path_GetFolderPath() // FUNCTION: SHH 0x1009cf10
 void TString::Path_Split(TString* pDstPath, TString* pDstName, TString* pDstExt) const // STUB: SHH 0x1009cf60
 {
 	char b1[256]; char b2[256]; char b3[256]; char b4[256];
-	_splitpath(pData, b1, b2, b3, b4);
+	_splitpath(GetBufPtr(), b1, b2, b3, b4);
 	if (pDstPath)
 		*pDstPath = TString("%s%s", b1, b2);
 	if (pDstName)
@@ -1411,7 +1411,7 @@ unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replac
 
 void TString::Remove(const unsigned int pos, const unsigned int numChars) // STUB: SHH 0x1009d1e0
 {
-	if (pos >= (unsigned int)Length())
+	const char* pBuf = GetBufPtr(); if (pos >= (unsigned int)Length())
 		return;
 	if (numChars == 0)
 		return;
@@ -1423,7 +1423,7 @@ void TString::Remove(const unsigned int pos, const unsigned int numChars) // STU
 	}
 	if (pos == 0)
 	{
-		TString temp(pData + numChars);
+		TString temp(pBuf + numChars);
 		*this = temp;
 		return;
 	}
@@ -1431,15 +1431,15 @@ void TString::Remove(const unsigned int pos, const unsigned int numChars) // STU
 	if (Length() < STRING_TEMP_SIZE)
 	{
 		char temp[STRING_TEMP_SIZE];
-		StrNCpy(temp, pData, pos);
-		StrCpy(temp + pos, pData + pos + numChars);
+		StrNCpy(temp, pBuf, pos);
+		StrCpy(temp + pos, pBuf + pos + numChars);
 		SetSimple(temp);
 	}
 	else
 	{
 		char* pTemp = new char[Length() + 1];
-		StrNCpy(pTemp, pData, pos);
-		StrCpy(pTemp + pos, pData + pos + numChars);
+		StrNCpy(pTemp, pBuf, pos);
+		StrCpy(pTemp + pos, pBuf + pos + numChars);
 		SetSimple(pTemp);
 		delete[] pTemp;
 	}
@@ -1447,25 +1447,25 @@ void TString::Remove(const unsigned int pos, const unsigned int numChars) // STU
 
 void TString::Insert(const unsigned int& pos, const TString& str) // STUB: SHH 0x1009d350
 {
-	if (pos >= (unsigned int)Length())
+	const char* pBuf = GetBufPtr(); if (pos >= (unsigned int)Length())
 		return;
-	int len = Length() + str.Length();
 
 
-	if (len < STRING_TEMP_SIZE)
+
+	if (str.Length() + Length() < STRING_TEMP_SIZE)
 	{
 		char temp[STRING_TEMP_SIZE];
-		StrNCpy(temp, pData, pos);
-		StrCpy(temp + pos, str.pData);
-		StrCpy(temp + pos + str.Length(), pData + pos);
+		StrNCpy(temp, pBuf, pos);
+		StrCpy(temp + pos, str.GetBufPtr());
+		StrCpy(temp + pos + str.Length(), pBuf + pos);
 		SetSimple(temp);
 	}
 	else
 	{
-		char* pTemp = new char[len + 1];
-		StrNCpy(pTemp, pData, pos);
-		StrCpy(pTemp + pos, str.pData);
-		StrCpy(pTemp + pos + str.Length(), pData + pos);
+		char* pTemp = new char[Length() + str.Length() + 1];
+		StrNCpy(pTemp, pBuf, pos);
+		StrCpy(pTemp + pos, str.GetBufPtr());
+		StrCpy(pTemp + pos + str.Length(), pBuf + pos);
 		SetSimple(pTemp);
 		delete[] pTemp;
 	}
@@ -1914,7 +1914,7 @@ unsigned int TOpCharArray::SimpleHashI(const char* buffer) // FUNCTION: SHH 0x10
 
 int TString::Length() const // FUNCTION: SHH 0x1009aee0
 {
-	return StringsManager::TStrHashNode::CastFromCharPtr(pData)->Length();
+	return StringsManager::TStrHashNode::CastFromCharPtr(GetBufPtr())->Length();
 }
 
 
