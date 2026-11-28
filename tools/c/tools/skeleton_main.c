@@ -65,6 +65,8 @@ static const MapSym *pair_x360(const MapFile *x, const char *pc)
 {
     const MapSym *m = map_find_name(x, pc);
     if (m) return m;
+    // C names: x86 decorates "_name", PowerPC does not.
+    if (pc[0] == '_' && !strchr(pc, '@') && (m = map_find_name(x, pc + 1))) return m;
     char *c = xstrdup(pc);
     size_t n = strlen(c);
     for (size_t i = 0; i + 4 < n && !m; i++)
