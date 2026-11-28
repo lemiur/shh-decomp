@@ -54,6 +54,8 @@ bool coff_load(CoffObj *o, const char *path, char *err, size_t errsize)
         s->type = rd16(e + 14);
         s->storage = e[16];
         s->naux = e[17];
+        // A weak external (IMAGE_SYM_CLASS_WEAK_EXTERNAL) names its default in the aux record's TagIndex.
+        s->weak_default = (s->storage == 105 && s->naux && rd32(e + 18) < o->nsym) ? (int64_t)rd32(e + 18) : -1;
         // A section definition's aux record carries the COMDAT selection.
         if (s->storage == 3 && s->naux && s->section > 0 && s->section <= o->nsec && s->value == 0) {
             const uint8_t *aux = e + 18;
@@ -81,4 +83,23 @@ int64_t coff_find(const CoffObj *o, const char *name)
     for (uint32_t i = 0; i < o->nsym; i++)
         if (o->sym[i].name && o->sym[i].section > 0 && !strcmp(o->sym[i].name, name)) return i;
     return -1;
+}
+
+const CoffReloc *coff_reloc_at(const CoffSection *s, uint32_t va)
+{
+    for (uint32_t k = 0; k < s->nrel; k++)
+        if (s->rel[k].va == va) return &s->rel[k];
+    return NULL;
+}
+
+bool coff_sym_u32(const CoffObj *o, const char *name, uint32_t *out)
+{
+    int64_t i = coff_find(o, name);
+    if (i < 0) return false;
+    const CoffSym *y = &o->sym[i];
+    if (y->section > o->nsec) return false;
+    const CoffSection *s = &o->sec[y->section - 1];
+    if (!s->data || (uint64_t)y->value + 4 > s->size) return false;
+    *out = rd32(s->data + y->value);
+    return true;
 }
