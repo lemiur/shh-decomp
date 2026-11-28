@@ -45,6 +45,8 @@ typedef struct hfield {
     uint64_t aux;    /* vbtable index */
     uint32_t vboff;
     int has_vbo, sg;
+    uint32_t overloads; /* a method of an overload group: how many of the group introduce a vtable slot */
+    int by_slot;        /* its group was ordered by slot, against the method list's order */
     char *name;
 } hfield;
 
@@ -71,6 +73,42 @@ static void hf_free(hfields *f)
     for (uint32_t i = 0; i < f->n; i++) free(f->v[i].name);
     free(f->v);
     memset(f, 0, sizeof *f);
+}
+
+/* Puts the overloads of one LF_METHOD record, f->v[first..], in declaration order.
+ * The record's method list is in reverse declaration order: TFileName::Set is listed (const TFileName&),
+ * (const TString&), (const char*), and their bodies are at lines 444, 417 and 271 of the unit. VC8 also lays an
+ * overload group out in the vtable in reverse declaration order (AGENTS.md, "Overloaded virtuals"), so the slots of
+ * a group ascend in list order (TArchive::operator<<). Reversing the list therefore gives the order to declare the
+ * overloads in: it compiles to the recorded slots. Should a list ever disagree with its slots, the slots win: the
+ * overloads that introduce a slot are put in descending slot order, and marked. */
+static void order_overloads(hfields *f, uint32_t first)
+{
+    uint32_t n = f->n - first;
+    if (n < 2) return;
+    hfield *v = f->v + first;
+    for (uint32_t a = 0, b = n - 1; a < b; a++, b--) {
+        hfield t = v[a];
+        v[a] = v[b];
+        v[b] = t;
+    }
+    uint32_t slots = 0;
+    int sorted = 1;
+    for (uint32_t i = 0, prev = 0; i < n; i++) {
+        if (!v[i].has_vbo) continue;
+        if (slots++ && v[i].vboff > prev) sorted = 0;
+        prev = v[i].vboff;
+    }
+    for (uint32_t i = 0; i < n; i++) v[i].overloads = slots;
+    if (sorted) return;
+    for (uint32_t i = 0; i < n; i++) /* a selection sort over the slot-introducing entries, in their own positions */
+        for (uint32_t j = i + 1; j < n; j++)
+            if (v[i].has_vbo && v[j].has_vbo && v[j].vboff > v[i].vboff) {
+                hfield t = v[i];
+                v[i] = v[j];
+                v[j] = t;
+            }
+    for (uint32_t i = 0; i < n; i++) v[i].by_slot = 1;
 }
 
 static int st_field(uint16_t k)
@@ -151,6 +189,7 @@ static void collect(pdb_file *p, uint32_t fl, hfields *f, int depth)
             uint32_t ml = cur_u32(&c);
             char *name = xstrdup(cur_name(&c, st, &tmp));
             pdb_type lt;
+            uint32_t first = f->n;
             if (pdb_type_get(p, ml, &lt) && lt.kind == LF_METHODLIST) {
                 pdb_cur mc = {lt.data, lt.data + lt.len, 0};
                 for (unsigned i = 0; i < count && mc.p < mc.end && !mc.bad; i++) {
@@ -167,6 +206,7 @@ static void collect(pdb_file *p, uint32_t fl, hfields *f, int depth)
                 }
             }
             free(name);
+            order_overloads(f, first);
             break;
         }
         case LF_NESTTYPE: case LF_NESTTYPE_ST: case LF_NESTTYPEEX: case LF_NESTTYPEEX_ST:
@@ -231,7 +271,17 @@ struct pdb_header_ctx {
     fcount *files;
     uint32_t nfiles, filecap;
     uint32_t methods_found, methods_total;
+    int overload_groups;      /* overload groups with two or more slot-introducing virtuals */
+    int in_namespace;         /* the class is printed inside its namespace: its head takes the short name */
+    uint32_t aligned[16];     /* the 16-byte vector types its members hold, by type index */
+    uint32_t naligned;
+    /* 16-byte vector types, per type index (built on first use) */
+    uint8_t *v16;             /* V16_* per type */
+    uint32_t *v16_which;      /* the vector type a V16_HOLDS type holds */
+    uint8_t *off16;           /* 1: some class holds this type by value at an offset that is not a multiple of 16 */
 };
+
+enum { V16_UNKNOWN = 0, V16_NO, V16_SELF, V16_HOLDS };
 
 pdb_header_ctx *pdb_header_begin(pdb_file *p)
 {
@@ -274,6 +324,9 @@ void pdb_header_end(pdb_header_ctx *h)
     free(h->slots);
     free(h->deps);
     free(h->files);
+    free(h->v16);
+    free(h->v16_which);
+    free(h->off16);
     free(h);
 }
 
@@ -293,6 +346,9 @@ static void reset_class(pdb_header_ctx *h, const char *root)
     for (uint32_t i = 0; i < h->nfiles; i++) free(h->files[i].file);
     h->ndeps = h->nfiles = 0;
     h->methods_found = h->methods_total = 0;
+    h->overload_groups = 0;
+    h->in_namespace = 0;
+    h->naligned = 0;
     h->root = root;
 }
 
@@ -303,6 +359,8 @@ static int nested_in(const char *name, const char *outer)
     size_t n = strlen(outer);
     return strncmp(name, outer, n) == 0 && name[n] == ':' && name[n + 1] == ':';
 }
+
+static void note_template_args(pdb_header_ctx *h, const char *name);
 
 static void add_dep(pdb_header_ctx *h, const char *name, uint16_t kind, int byval)
 {
@@ -320,6 +378,56 @@ static void add_dep(pdb_header_ctx *h, const char *name, uint16_t kind, int byva
     d->name = xstrdup(name);
     d->kind = kind;
     d->byval = byval;
+    note_template_args(h, name);
+}
+
+/* The classes and enums that a template instance's arguments name: "TArray<TManager_Base *>" cannot be written
+ * before TManager_Base is declared. The PDB keeps an instance's arguments only as text, so every qualified name in
+ * it (with its own <...>) that the PDB knows as a type becomes a pointer-level dependency. */
+static void note_template_args(pdb_header_ctx *h, const char *name)
+{
+    const char *lt = strchr(name, '<');
+    if (!lt) return;
+    char *text = xstrdup(lt + 1); /* add_dep below may move h->deps, and with it `name` */
+    sb cand = {0};
+    for (const char *s = text; *s;) {
+        if (*s == '`') { /* `anonymous namespace'::X cannot be named */
+            for (s++; *s && *s != '\''; s++) {}
+            while (*s && (isalnum((unsigned char)*s) || *s == '_' || *s == ':' || *s == '\'')) s++;
+            continue;
+        }
+        if (!(isalpha((unsigned char)*s) || *s == '_')) {
+            s++;
+            continue;
+        }
+        const char *e = s;
+        for (;;) {
+            if (isalnum((unsigned char)*e) || *e == '_')
+                e++;
+            else if (e[0] == ':' && e[1] == ':')
+                e += 2;
+            else if (*e == '<') {
+                int depth = 0;
+                do {
+                    depth += (*e == '<') - (*e == '>');
+                    e++;
+                } while (*e && depth);
+            } else
+                break;
+        }
+        sb_clear(&cand);
+        sb_putn(&cand, s, (size_t)(e - s));
+        uint32_t ti = pdb_udt_declared(h->p, sb_str(&cand));
+        pdb_udt u;
+        if (ti && pdb_udt_read(h->p, ti, &u)) {
+            uint16_t kind = u.kind;
+            pdb_udt_free(&u);
+            add_dep(h, sb_str(&cand), kind, 0);
+        }
+        s = e;
+    }
+    sb_free(&cand);
+    free(text);
 }
 
 static void note_type(pdb_header_ctx *h, uint32_t ti, int byval, int depth)
@@ -371,6 +479,228 @@ static void scope_of(const char *name, sb *out)
 }
 
 static int is_template(const char *name) { return strchr(name, '<') != NULL; }
+
+/* The template parameter list an instance name implies: "TMap<int,TFoo *>" gives "class T0, class T1",
+ * "delay_t<float,256>" gives "class T0, int N1", "TArray<int>" gives "class T". `inst` is the unqualified instance
+ * name. A numeric argument is a non-type parameter; its type is not recorded, so it is written int and *guessed is
+ * set. Returns 0 when the list cannot be written: an address argument ("&f"), or no arguments. */
+static int template_params(const char *inst, sb *out, int *guessed)
+{
+    const char *lt = strchr(inst, '<');
+    size_t len = strlen(inst);
+    if (!lt || len < 3 || inst[len - 1] != '>') return 0;
+    const char *end = inst + len - 1;
+    /* the arguments: split at commas outside nested <> and () */
+    uint32_t count = 1;
+    int depth = 0;
+    for (const char *s = lt + 1; s < end; s++) {
+        if (*s == '<' || *s == '(') depth++;
+        else if (*s == '>' || *s == ')') depth--;
+        else if (*s == ',' && depth == 0) count++;
+    }
+    if (depth != 0) return 0;
+    uint32_t i = 0;
+    for (const char *a = lt + 1; a <= end; i++) {
+        const char *e = a;
+        for (depth = 0; e < end && !(*e == ',' && depth == 0); e++) {
+            if (*e == '<' || *e == '(') depth++;
+            else if (*e == '>' || *e == ')') depth--;
+        }
+        while (a < e && *a == ' ') a++;
+        if (a == e || *a == '&') return 0;
+        int value = isdigit((unsigned char)*a) || (*a == '-' && isdigit((unsigned char)a[1]));
+        if (i) sb_puts(out, ", ");
+        if (value) {
+            sb_printf(out, "int N%u", i);
+            *guessed = 1;
+        } else if (count == 1)
+            sb_puts(out, "class T");
+        else
+            sb_printf(out, "class T%u", i);
+        a = e + 1;
+    }
+    return 1;
+}
+
+/* "namespace a { namespace b { " for the scope "a::b"; returns how many were opened. */
+static int open_namespaces(const char *scope, sb *out)
+{
+    int opened = 0;
+    for (const char *s = scope; *s;) {
+        const char *e = strstr(s, "::");
+        size_t n = e ? (size_t)(e - s) : strlen(s);
+        sb_printf(out, "namespace %.*s { ", (int)n, s);
+        opened++;
+        s += n;
+        if (e) s += 2;
+    }
+    return opened;
+}
+
+/* A scope a declaration can be written in: empty, or namespaces only. A class scope cannot be reopened, and an
+ * anonymous namespace or a template instance cannot be named. */
+static int scope_is_namespace(pdb_file *p, const char *scope)
+{
+    if (!*scope) return 1;
+    if (strchr(scope, '<') || strchr(scope, '`')) return 0;
+    /* every prefix: "a::B::c" is not a namespace when "a::B" is a class */
+    sb pre = {0};
+    int ok = 1;
+    for (const char *s = scope; ok && *s;) {
+        const char *e = strstr(s, "::");
+        size_t n = e ? (size_t)(e - s) : strlen(s);
+        if (pre.n) sb_puts(&pre, "::");
+        sb_putn(&pre, s, n);
+        if (pdb_udt_declared(p, sb_str(&pre))) ok = 0;
+        s += n;
+        if (e) s += 2;
+    }
+    sb_free(&pre);
+    return ok;
+}
+
+/* ---- 16-byte vector types ----
+ * CodeView records no alignment. TVector is four floats in the PDB, yet the PC build aligns it to 16 bytes
+ * (__declspec(align(16))), and that moves the members that follow one. A type is taken for such a vector or matrix
+ * type when all its scalars are float (or it is __vector4 / __m128), its size is a multiple of 16, and no class in
+ * the PDB holds it by value at an offset that is not a multiple of 16. */
+
+/* The class, struct or union a by-value type comes down to (through cv-qualifiers and arrays), or 0. */
+static uint32_t value_udt(pdb_file *p, uint32_t ti)
+{
+    for (int d = 0; d < 16 && ti >= 0x1000; d++) {
+        pdb_type t;
+        if (!pdb_type_get(p, ti, &t)) return 0;
+        if (t.kind == LF_MODIFIER || t.kind == LF_ARRAY || t.kind == LF_ARRAY_ST) {
+            ti = pdb_u32(t.data);
+            continue;
+        }
+        pdb_udt u;
+        if (!pdb_udt_read(p, ti, &u)) return 0;
+        int is_enum = u.kind == LF_ENUM;
+        pdb_udt_free(&u);
+        return is_enum ? 0 : pdb_resolve_fwd(p, ti);
+    }
+    return 0;
+}
+
+static int all_float(pdb_file *p, uint32_t ti, int depth, uint32_t *leaves)
+{
+    if (depth > 12) return 0;
+    if (ti < 0x1000) {
+        if (ti != 0x40) return 0; /* T_REAL32 */
+        (*leaves)++;
+        return 1;
+    }
+    pdb_type t;
+    if (!pdb_type_get(p, ti, &t)) return 0;
+    if (t.kind == LF_MODIFIER || t.kind == LF_ARRAY || t.kind == LF_ARRAY_ST)
+        return all_float(p, pdb_u32(t.data), depth + 1, leaves);
+    uint32_t def = value_udt(p, ti);
+    pdb_udt u;
+    if (!def || !pdb_udt_read(p, def, &u)) return 0;
+    int ok = !(u.prop & PROP_FWDREF);
+    if (ok && (strcmp(u.name, "__vector4") == 0 || strcmp(u.name, "__m128") == 0)) {
+        (*leaves)++;
+        pdb_udt_free(&u);
+        return 1;
+    }
+    hfields f = {0};
+    if (ok) collect(p, u.field, &f, 0);
+    for (uint32_t i = 0; ok && i < f.n; i++) {
+        const hfield *x = &f.v[i];
+        if (x->kind == LF_MEMBER || x->kind == LF_BCLASS) ok = all_float(p, x->type, depth + 1, leaves);
+        else if (x->kind == LF_VFUNCTAB || x->kind == LF_VBCLASS || x->kind == LF_IVBCLASS) ok = 0;
+    }
+    hf_free(&f);
+    pdb_udt_free(&u);
+    return ok;
+}
+
+/* Marks every class that some other class holds by value at an offset that is not a multiple of 16. */
+static void build_off16(pdb_header_ctx *h)
+{
+    pdb_file *p = h->p;
+    h->off16 = (uint8_t *)calloc(p->ti_end - p->ti_begin + 1, 1);
+    if (!h->off16) return;
+    for (uint32_t ti = p->ti_begin; ti < p->ti_end; ti++) {
+        pdb_udt u;
+        if (!pdb_udt_read(p, ti, &u)) continue;
+        if (!(u.prop & (PROP_FWDREF | PROP_PACKED)) && u.kind != LF_ENUM) {
+            hfields f = {0};
+            collect(p, u.field, &f, 0);
+            for (uint32_t i = 0; i < f.n; i++) {
+                if (f.v[i].kind != LF_MEMBER || !(f.v[i].off & 15)) continue;
+                uint32_t d = value_udt(p, f.v[i].type);
+                if (d >= p->ti_begin && d < p->ti_end) h->off16[d - p->ti_begin] = 1;
+            }
+            hf_free(&f);
+        }
+        pdb_udt_free(&u);
+    }
+}
+
+/* V16_SELF: the type at ti is a 16-byte vector type; V16_HOLDS: it holds one by value (*which); else V16_NO. */
+static int vec16(pdb_header_ctx *h, uint32_t ti, int depth, uint32_t *which)
+{
+    pdb_file *p = h->p;
+    uint32_t def = value_udt(p, ti);
+    if (!def || def < p->ti_begin || def >= p->ti_end || depth > 12) return V16_NO;
+    uint32_t n = p->ti_end - p->ti_begin, k = def - p->ti_begin;
+    if (!h->v16) {
+        h->v16 = (uint8_t *)calloc(n + 1, 1);
+        h->v16_which = (uint32_t *)calloc(n + 1, sizeof *h->v16_which);
+        if (!h->v16 || !h->v16_which) return V16_NO;
+    }
+    if (h->v16[k] != V16_UNKNOWN) {
+        *which = h->v16_which[k];
+        return h->v16[k];
+    }
+    h->v16[k] = V16_NO;
+    pdb_udt u;
+    if (!pdb_udt_read(p, def, &u)) return V16_NO;
+    uint32_t leaves = 0;
+    if (!(u.prop & PROP_FWDREF) && u.size >= 16 && (u.size & 15) == 0 && all_float(p, def, 0, &leaves) && leaves) {
+        if (!h->off16) build_off16(h);
+        if (h->off16 && !h->off16[k]) {
+            h->v16[k] = V16_SELF;
+            h->v16_which[k] = def;
+        }
+    }
+    if (h->v16[k] == V16_NO && !(u.prop & PROP_FWDREF)) {
+        hfields f = {0};
+        collect(p, u.field, &f, 0);
+        for (uint32_t i = 0; i < f.n && h->v16[k] == V16_NO; i++) {
+            uint32_t w = 0;
+            if ((f.v[i].kind == LF_MEMBER || f.v[i].kind == LF_BCLASS) && vec16(h, f.v[i].type, depth + 1, &w) != V16_NO) {
+                h->v16[k] = V16_HOLDS;
+                h->v16_which[k] = w;
+            }
+        }
+        hf_free(&f);
+    }
+    pdb_udt_free(&u);
+    *which = h->v16_which[k];
+    return h->v16[k];
+}
+
+/* " // check alignment" for a member whose type is, or holds, a 16-byte vector type. */
+static void note_alignment(pdb_header_ctx *h, uint32_t member_type, sb *out)
+{
+    uint32_t which = 0;
+    int v = vec16(h, member_type, 0, &which);
+    if (v == V16_NO) return;
+    pdb_udt w;
+    if (!pdb_udt_read(h->p, which, &w)) return;
+    if (v == V16_SELF)
+        sb_puts(out, " // check alignment");
+    else
+        sb_printf(out, " // check alignment (holds %s)", w.name);
+    pdb_udt_free(&w);
+    for (uint32_t i = 0; i < h->naligned; i++)
+        if (h->aligned[i] == which) return;
+    if (h->naligned < sizeof h->aligned / sizeof h->aligned[0]) h->aligned[h->naligned++] = which;
+}
 
 /* ---- home file ---- */
 
@@ -618,6 +948,10 @@ static void print_method(pdb_header_ctx *h, const char *cls_name, const char *cl
 #define NOTE(...) do { sb_puts(out, cm++ ? ", " : " // "); sb_printf(out, __VA_ARGS__); } while (0)
     if (f->has_vbo) NOTE("vtbl slot %u", f->vboff / 4);
     else if (mprop == MP_VIRTUAL || mprop == MP_PURE) NOTE("override");
+    if (f->has_vbo && f->overloads > 1) {
+        h->overload_groups++;
+        if (f->by_slot) NOTE("ordered by slot, against the PDB's method list");
+    }
     if (thisadj) NOTE("this adjust 0x%X", thisadj);
     if (has_impl && impl.source) {
         const char *b = strrchr(impl.source, '\\');
@@ -660,7 +994,8 @@ static void print_udt(pdb_header_ctx *h, uint32_t ti, int level, const char *mem
     const char *kw = keyword(u.kind);
     indent(out, level);
     if (u.prop & PROP_FWDREF) {
-        sb_printf(out, "%s %s; // no definition in the PDB\n", kw, member ? "" : (level ? pdb_unqualified(u.name) : u.name));
+        sb_printf(out, "%s %s; // no definition in the PDB\n", kw,
+                  member ? "" : (level || h->in_namespace) ? pdb_unqualified(u.name) : u.name);
         pdb_udt_free(&u);
         return;
     }
@@ -669,7 +1004,7 @@ static void print_udt(pdb_header_ctx *h, uint32_t ti, int level, const char *mem
     if (member)
         sb_printf(out, "%s", kw);
     else
-        sb_printf(out, "%s %s", kw, level ? pdb_unqualified(u.name) : u.name);
+        sb_printf(out, "%s %s", kw, (level || h->in_namespace) ? pdb_unqualified(u.name) : u.name);
     if (u.kind == LF_ENUM) {
         sb_puts(out, " {\n");
         print_enum_body(h, &f, level + 1, out);
@@ -801,9 +1136,11 @@ static void print_udt(pdb_header_ctx *h, uint32_t ti, int level, const char *mem
             indent(out, L);
             pdb_fmt_decl(p, x->type, x->name, out);
             if (bitfield)
-                sb_printf(out, "; /* +0x%03llX bit %u */\n", (unsigned long long)x->off, bt.data[5]);
+                sb_printf(out, "; /* +0x%03llX bit %u */", (unsigned long long)x->off, bt.data[5]);
             else
-                sb_printf(out, "; /* +0x%03llX */\n", (unsigned long long)x->off);
+                sb_printf(out, "; /* +0x%03llX */", (unsigned long long)x->off);
+            note_alignment(h, x->type, out);
+            sb_putc(out, '\n');
             break;
         }
         case LF_STMEMBER:
@@ -928,6 +1265,10 @@ void pdb_header_print(pdb_header_ctx *h, uint32_t ti, sb *out)
     pdb_udt u;
     if (!pdb_udt_read(p, ti, &u)) return;
     reset_class(h, u.name);
+    /* a class in a namespace is printed inside it: "struct a::B {" does not compile */
+    sb root_scope = {0};
+    scope_of(u.name, &root_scope);
+    h->in_namespace = root_scope.n && scope_is_namespace(p, sb_str(&root_scope));
     sb body = {0};
     print_udt(h, ti, 0, NULL, 0, &body);
 
@@ -942,58 +1283,106 @@ void pdb_header_print(pdb_header_ctx *h, uint32_t ti, sb *out)
             sb_printf(out, "// parameter names: %u of %u methods have a body in the PDB\n", h->methods_found,
                       h->methods_total);
     }
-    /* by-value needs */
-    sb needs = {0}, later = {0}, scope = {0};
+    /* What must be complete first (needs), what this header declares itself (fwd), and what neither can do (later). */
+    sb needs = {0}, later = {0}, fwd = {0}, scope = {0}, done = {0}, params = {0}, key = {0};
     for (uint32_t i = 0; i < h->ndeps; i++) {
         const dep *d = &h->deps[i];
         scope_of(d->name, &scope);
-        int nested_other = scope.n && pdb_udt_by_name(p, sb_str(&scope)) != 0;
+        const char *unq = pdb_unqualified(d->name);
+        const char *targs = strchr(unq, '<');
+        int declarable = scope_is_namespace(p, sb_str(&scope)) && !is_anonymous(d->name);
         if (d->byval || d->kind == LF_ENUM) {
             sb_puts(&needs, needs.n ? ", " : "");
             sb_puts(&needs, d->name);
             sb_puts(&needs, is_template(d->name) ? " (template instance)" : d->kind == LF_ENUM ? " (enum)" :
-                            nested_other ? " (nested)" : " (by value)");
-        } else if (is_template(d->name) || nested_other) {
+                            !declarable ? " (nested)" : " (by value)");
+            continue;
+        }
+        const char *why = NULL; /* why it cannot be declared here */
+        if (!declarable)
+            why = strchr(d->name, '`') ? " (anonymous namespace)" : is_anonymous(d->name) ? " (unnamed)" : " (nested)";
+        else if (targs) {
+            /* one declaration per class template, unless an instance is needed by value: then the template's
+             * definition must be included anyway */
+            size_t tn = (size_t)(targs - d->name); /* the template's qualified name */
+            sb_clear(&key);
+            sb_putc(&key, '\n');
+            sb_putn(&key, d->name, tn);
+            sb_putc(&key, '\n');
+            int by_value = 0;
+            for (uint32_t k = 0; k < h->ndeps && !by_value; k++)
+                by_value = h->deps[k].byval && strncmp(h->deps[k].name, d->name, tn) == 0 && h->deps[k].name[tn] == '<';
+            if (by_value || strstr(sb_str(&done), sb_str(&key))) continue;
+            sb_clear(&params);
+            int guessed = 0;
+            if (!template_params(unq, &params, &guessed))
+                why = " (template instance)";
+            else {
+                sb_puts(&done, sb_str(&key) + (done.n ? 1 : 0));
+                int opened = open_namespaces(sb_str(&scope), &fwd);
+                sb_printf(&fwd, "template <%s> %s %.*s;", sb_str(&params), keyword(d->kind), (int)(targs - unq), unq);
+                for (int k = 0; k < opened; k++) sb_puts(&fwd, " }");
+                if (guessed) sb_puts(&fwd, " // the type of a non-type parameter is a guess: the PDB names only its value");
+                sb_putc(&fwd, '\n');
+            }
+        } else {
+            int opened = open_namespaces(sb_str(&scope), &fwd);
+            sb_printf(&fwd, "%s %s;", keyword(d->kind), unq);
+            for (int k = 0; k < opened; k++) sb_puts(&fwd, " }");
+            sb_putc(&fwd, '\n');
+        }
+        if (why) {
             sb_puts(&later, later.n ? ", " : "");
             sb_puts(&later, d->name);
-            sb_puts(&later, is_template(d->name) ? " (template instance)" : " (nested)");
+            sb_puts(&later, why);
         }
     }
     if (needs.n) sb_printf(out, "// needs: %s\n", sb_str(&needs));
     if (later.n) sb_printf(out, "// declared elsewhere (pointer or reference only): %s\n", sb_str(&later));
-    /* forward declarations */
-    for (uint32_t i = 0; i < h->ndeps; i++) {
-        const dep *d = &h->deps[i];
-        if (d->byval || d->kind == LF_ENUM || is_template(d->name)) continue;
-        scope_of(d->name, &scope);
-        if (scope.n && pdb_udt_by_name(p, sb_str(&scope))) continue;
-        const char *kw = keyword(d->kind);
-        if (scope.n) {
-            /* namespaces: "a::b" -> namespace a { namespace b { struct X; } } */
-            const char *s = sb_str(&scope);
-            int opened = 0;
-            while (*s) {
-                const char *e = strstr(s, "::");
-                size_t n = e ? (size_t)(e - s) : strlen(s);
-                sb_printf(out, "namespace %.*s { ", (int)n, s);
-                opened++;
-                s += n;
-                if (e) s += 2;
-            }
-            sb_printf(out, "%s %s;", kw, pdb_unqualified(d->name));
-            for (int k = 0; k < opened; k++) sb_puts(out, " }");
-            sb_putc(out, '\n');
-        } else {
-            sb_printf(out, "%s %s;\n", kw, d->name);
+    uint32_t self_vec = 0;
+    if (u.kind != LF_ENUM && vec16(h, ti, 0, &self_vec) == V16_SELF)
+        sb_printf(out, "// check alignment: %s is all floats, a multiple of 16 bytes, and on a multiple of 16 wherever "
+                       "this PDB holds one. CodeView records no alignment: declare it __declspec(align(16)) if the PC "
+                       "bytes agree\n",
+                  u.name);
+    if (h->naligned) {
+        sb_puts(out, "// check alignment:");
+        for (uint32_t i = 0; i < h->naligned; i++) {
+            pdb_udt w;
+            if (!pdb_udt_read(p, h->aligned[i], &w)) continue;
+            sb_printf(out, "%s %s", i ? "," : "", w.name);
+            pdb_udt_free(&w);
         }
+        sb_puts(out, ": all floats, a multiple of 16 bytes, and on a multiple of 16 wherever this PDB holds one. "
+                     "CodeView records no alignment; where the PC bytes want __declspec(align(16)), the marked members "
+                     "and those after them move\n");
     }
+    if (h->overload_groups)
+        sb_puts(out, "// overloaded virtuals are in declaration order: VC8 gives an overload group its vtable slots in "
+                     "reverse, so the slot numbers descend\n");
+    sb_puts(out, sb_str(&fwd));
     /* template-instance layouts, for the instances needed by value */
     for (uint32_t i = 0; i < h->ndeps; i++)
         if (h->deps[i].byval && is_template(h->deps[i].name)) print_instance_layout(h, h->deps[i].name, out);
+    if (h->in_namespace) {
+        sb_clear(&key);
+        open_namespaces(sb_str(&root_scope), &key);
+        sb_printf(out, "%.*s\n", (int)(key.n - 1), sb_str(&key)); /* without the trailing space */
+    } else if (root_scope.n)
+        sb_printf(out, "// nested in %s: this definition goes inside it\n", sb_str(&root_scope));
     sb_puts(out, sb_str(&body));
+    if (h->in_namespace) {
+        for (const char *s = sb_str(&root_scope); s; s = strstr(s, "::") ? strstr(s, "::") + 2 : NULL) sb_putc(out, '}');
+        sb_printf(out, " // namespace %s\n", sb_str(&root_scope));
+    }
     sb_free(&body);
     sb_free(&needs);
     sb_free(&later);
+    sb_free(&fwd);
     sb_free(&scope);
+    sb_free(&done);
+    sb_free(&params);
+    sb_free(&key);
+    sb_free(&root_scope);
     pdb_udt_free(&u);
 }

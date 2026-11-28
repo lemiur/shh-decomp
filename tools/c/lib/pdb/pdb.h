@@ -209,6 +209,9 @@ void pdb_udt_free(pdb_udt *u);
 uint32_t pdb_resolve_fwd(pdb_file *p, uint32_t ti);
 /* The definition (not a forward ref) of the UDT or enum with this name or unique name, or 0. */
 uint32_t pdb_udt_by_name(pdb_file *p, const char *name);
+/* The same, or else a forward reference with this name: a class the build names but never defines. 0 when the
+ * PDB has no UDT or enum of this name at all. */
+uint32_t pdb_udt_declared(pdb_file *p, const char *name);
 /* Size of a type in bytes, 0 when unknown. */
 uint64_t pdb_type_size(pdb_file *p, uint32_t ti);
 /* Appends "TYPE INNER" spelled as a C++ declaration (INNER may be empty for an abstract type). */

@@ -217,6 +217,8 @@ static uint32_t hash_str(const char *s)
     return h;
 }
 
+#define HASH_FWDREF 0x80000000u /* on an entry's type index: the name has forward references only */
+
 static void hash_insert(pdb_file *p, const char *key, uint32_t ti)
 {
     uint32_t mask = p->udt_hash_cap - 1;
@@ -251,9 +253,23 @@ static void build_udt_hash(pdb_file *p)
         }
         pdb_udt_free(&u);
     }
+    /* Then the names that have only forward references (a class no unit of the build defines), marked: a
+     * definition entered above keeps its place. */
+    for (uint32_t ti = p->ti_begin; ti < p->ti_end; ti++) {
+        pdb_type t;
+        pdb_type_get(p, ti, &t);
+        if (t.kind != LF_CLASS && t.kind != LF_STRUCTURE && t.kind != LF_UNION && t.kind != LF_ENUM &&
+            t.kind != LF_INTERFACE)
+            continue;
+        pdb_udt u;
+        if (!pdb_udt_read(p, ti, &u)) continue;
+        if ((u.prop & PROP_FWDREF) && !u.tmp_name.p) hash_insert(p, u.name, ti | HASH_FWDREF);
+        pdb_udt_free(&u);
+    }
 }
 
-static uint32_t hash_find(pdb_file *p, const char *key)
+/* The entry for a name: a definition's type index, or a forward reference's with HASH_FWDREF set, or 0. */
+static uint32_t hash_lookup(pdb_file *p, const char *key)
 {
     if (!p->udt_hash) build_udt_hash(p);
     if (!p->udt_hash) return 0;
@@ -265,6 +281,14 @@ static uint32_t hash_find(pdb_file *p, const char *key)
     }
     return 0;
 }
+
+static uint32_t hash_find(pdb_file *p, const char *key)
+{
+    uint32_t ti = hash_lookup(p, key);
+    return (ti & HASH_FWDREF) ? 0 : ti;
+}
+
+uint32_t pdb_udt_declared(pdb_file *p, const char *name) { return hash_lookup(p, name) & ~HASH_FWDREF; }
 
 uint32_t pdb_resolve_fwd(pdb_file *p, uint32_t ti)
 {
