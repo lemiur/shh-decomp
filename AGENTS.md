@@ -227,3 +227,69 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
 - A worktree finds the retail files through the main checkout (`git rev-parse --git-common-dir`). A
   `config/local.tsv` (copy `config/local.example.tsv`) overrides the paths.
 - Lanes are disjoint by unit. A lane that changes a shared header owns that header until it merges.
+
+## Models and effort
+
+Every agent launch states its **model and effort explicitly**. Don't rely on defaults: the API defaults to `high`,
+or `medium` on Opus 5.5 and Haiku 5.5.
+
+### What the published numbers say
+
+The basis is the Artificial Analysis tables the owner supplied on 2026-11-28. They are general benchmarks; this
+project's own measurement (below) overrides them.
+
+| model, effort | index | coding (FrontierCode-AA 2.0) | agentic (Terminal-Bench 4.1) | cost / task | time / task |
+|---|---|---|---|---|---|
+| Haiku 5.5 xhigh | 35 | 29.9% | 28.8% | $0.25 | 9.8 min |
+| Haiku 5.5 max | 37 | 34.9% | 33.3% | $0.41 | 15.4 min |
+| Sonnet 5.5 high | 41 | 25.5% | 43.9% | $1.64 | 6.9 min |
+| Opus 5.5 medium | 48 | 33.1% | 53.0% | $2.45 | 6.8 min |
+| Fable 5.2 low | 54 | 38.4% | 54.5% | $3.10 | 5.4 min |
+| Fable 5.2 medium | 56 | 41.3% | 54.5% | $3.80 | 6.5 min |
+| Opus 5.5 xhigh | 58 | 44.2% | 59.6% | $6.05 | 15.6 min |
+| Fable 5.2 high | 62 | 49.1% | 60.1% | $9.08 | 14.6 min |
+
+**Dominated, so not used:** another row is both cheaper and stronger.
+- Opus 5.5 low (index 35, $0.98) loses to Haiku 5.5 xhigh.
+- Opus 5.5 high (52, $3.46) loses to Fable 5.2 low.
+- Opus 5.5 max (59, $10.04) loses to Fable 5.2 high.
+- Sonnet 5.5 low and medium lose to Haiku 5.5 xhigh and max.
+- Sonnet 5.5 xhigh (50, $4.09) loses to Fable 5.2 low.
+- Fable 5.2 xhigh scores the same as high (62) at 1.6× the cost.
+
+Fable 5.2 max (65, $26.54) and Sonnet 5.5 max (55, $10.02; it has the best Terminal-Bench, 65.2%) are last
+resorts for one named function, not lane defaults.
+
+### Who does what
+
+| work | model, effort | why |
+|---|---|---|
+| **Mechanical:** run `skeleton`/`index`/`pdb` and condense their output, read large files or logs, build marker lists, triage `match --summary` output, collect evidence | Haiku 5.5 **xhigh**; **max** when the extraction needs judgment | Opus-low quality at a quarter of the price. Keep every Haiku prompt **under 100k tokens**: above that its price rises fivefold. |
+| **Easy matching:** `/Od` accessors, forwarders and small bodies, with full PDB evidence (names, lines, locals) | Haiku 5.5 **max**, on trial | Its coding score (34.9%) is close to Opus high's (35.9%) at one-eighth the cost. Terminal work is weaker (33.3%), so give it short, well-scoped lanes, and confirm in the bake-off. |
+| **Standard matching lanes:** `matcher` and `helper-recovery` passes over game units | Fable 5.2 **low**, escalating to **medium** for units with templates, EH or optimised code | The cheapest configuration above index 50, and the fastest (5.4 min/task). |
+| **Hard work:** type and header-ownership lanes (Standard types, templates), structural passes, `wall-identifier` triage, permuter interpretation | Fable 5.2 **high** | The best coding (49.1%) and agentic (60.1%) scores of the set, below Opus max's cost. |
+| **Orchestration:** lane planning, merge review against the reader test, rulings, tool design | Fable 5.2 high, or Opus 5.5 xhigh | Mistakes here spread into every lane. A merge review is a small share of the total cost. |
+
+### Effort and the prompt cache
+
+- **Hold a conversation's top-level effort constant.** Changing it between requests can invalidate all or part of
+  the prompt cache. Long-lived workers depend on cache hits, which cost a tenth (Haiku) to a fortieth (Fable) of fresh input.
+- **Escalate at pass boundaries, not mid-pass.** A worker that moves from plain matching to a structural pass
+  either takes a per-message effort change, where the model supports it (this keeps the cache), or hands its
+  state to a new worker at the higher effort. Don't change the top-level effort of a resumed worker on every
+  message.
+- **Vary effort across workloads, not within one.** A lane picks its effort when it starts: low for skeleton
+  filling, high for a structural lane.
+- **Resume rather than respawn.** A worker resumed for its next pass (the `orchestrator` passes: plain matching,
+  helper recovery, structural, finishing) keeps its cached context. A fresh worker pays to read the evidence
+  again.
+
+### Measure it here
+
+Before a configuration becomes the default for a kind of work, run a **bake-off**:
+- **Sample:** the same 3 units (one `/Od` game unit, one optimised Standard unit, one third-party unit) for each
+  candidate, which is Haiku 5.5 max, Fable 5.2 low, Fable 5.2 medium and Opus 5.5 medium.
+- **Score:** gate-banked, rule-clean functions per dollar. Also count the fakematches the merge review rejects.
+
+Record the outcome here as an owner ruling, with its date, and use it in place of the published numbers above.
+Repeat the bake-off when a new model or version arrives.
