@@ -1,0 +1,47 @@
+#include "IGroupEntity.h"
+#include "InstanceManager.h"
+INSTANCE_IMPLEMENT(IGroupEntity, IEntity) // FUNCTION: SHH 0x107b9d00 // FUNCTION: SHH 0x107b9d10 // FUNCTION: SHH 0x107b9d20 // FUNCTION: SHH 0x107b9d30 // FUNCTION: SHH 0x107b9d40
+
+IGroupEntity::IGroupEntity() : m_bPositionDirty(false) // FUNCTION: SHH 0x107b9d80
+{
+}
+
+IGroupEntity::~IGroupEntity() // FUNCTION: SHH 0x107b9db0
+{
+}
+
+void IGroupEntity::UpdateLastPosition() // FUNCTION: SHH 0x107b9dd0
+{
+	m_tmLastPosition = Mtx_GetWorld();
+	m_bPositionDirty = false;
+}
+
+// STUB: SHH 0x107b9e10 ?Tick_PreProcess@IGroupEntity@@UAEXXZ (lines 20-32): needs TMatrix4::operator!=, TVector::operator-(const TVector&) and TVector::Normalize in StdMathMatrix.h/StdMathVector.h
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IGroupEntity::Tick_PostProcess() // FUNCTION: SHH 0x107b9ee0
+{
+	if (m_bPositionDirty)
+	{
+		m_tmLastPosition = Mtx_GetWorld();
+		m_bPositionDirty = false;
+	}
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x107ba040 ??_GIGroupEntity@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ba3d0 ??_E?$TScriptDefTemplate@UIGroupEntity@@@@UAEPAXI@Z
