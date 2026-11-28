@@ -1,4 +1,4 @@
-// flags: /Ob1 /GS- /arch:SSE2
+
 #include "GObjects/IMapTrigger.h"
 #include "InstanceManager.h"
 #include "GObjects/GO.h"

@@ -1,4 +1,4 @@
-// flags: /O2 /GS- /arch:SSE2
+// flags: /O2 /Ob2
 
 
 #include <stdio.h>

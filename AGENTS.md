@@ -42,20 +42,28 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
   SP1, not RTM, comes from both PC binaries' embedded `Microsoft.VC80.CRT` manifest, `8.0.50727.762`. The Rich
   header records 1,856 C++ objects of build 50727; it can't tell RTM from SP1. The RTM compiler is in
   `E:\vc8-decomp\ref-rtm` if a sweep ever needs it.
-- **Flags** (`config/target.tsv`, `cflags`): `/Od /MD /GF /EHsc /GR-`, plus `/D WIN32 /D _WINDOWS /D NDEBUG`.
+- **Flags** (`config/target.tsv`, `cflags`): `/Od /Ob1 /MD /GF /EHsc /GR- /GS- /arch:SSE2`, plus
+  `/D WIN32 /D _WINDOWS /D NDEBUG`. The `sweep` of the first three units (`IMapTrigger`, `StdFileName`, `framing`),
+  each with its own flag line replaced, gave this evidence:
+  - `/Ob1`: `/Od` code expands functions declared `inline` (TString accessors, small constructors, the assert's
+    `TErrorString`). `IMapTrigger` matches 28 functions with it and 18 without.
+  - `/GS-`: there are no security cookies. `StdFileName` matches 65 with it and 50 without; `IMapTrigger` 28 against
+    21.
+  - `/arch:SSE2`: float code is scalar SSE2 (`movss`, `cvtss2sd`). `IMapTrigger` matches 28 with it and 22 without.
   - The game code is unoptimised: 95.6% of its functions have `/Od` frames that reload `this` from `[ebp-4]`.
     The PDB path is `c:\slayer\PC\_Release\g_SilentHill.pdb`, so the PC port shipped Release with the optimiser
     off.
   - `/GF` shows in the pooled `??_C@` strings, and `/MD` in the MSVCR80 imports.
   - `/GR-`: 5,803 of the 5,810 game vtables have no RTTI locator (`vtables --retail`). Only `NetStream`,
-    `NetSocket_PC_Xbox` and `GameNetDebugClient` were built `/GR`, and they carry `// flags: /GR`. `/EHsc`, `/GS`
-    and the defines are provisional until the flag sweep on the first units.
+    `NetSocket_PC_Xbox` and `GameNetDebugClient` were built `/GR`, and they carry `// flags: /GR`. `/EHsc` and the
+    defines are provisional.
   - `/RTC` is off: no `_RTC_` calls.
   - **Optimised objects.** 43 objects (3,310 functions) were built optimised, most of them the engine's Standard
     library (`StdString`, `StdFile`, `StdMemory`, `StdMath*`, `TProperty*`, `TModulator*`, `MXML`, `WinMain`).
     `index.exe objs` shows them with a low `framed%`. `TString::Empty` matches with `/O2` or `/Ox` and not with
     `/O1` or `/Ob1`, because `*this = ""` inlines `operator=` from later in the unit. These units carry
-    `// flags: /O2` until a sweep separates `/O2` from `/Ox`. Partly framed objects (`StdMathQuat`, 41%) may mix
+    `// flags: /O2 /Ob2`. The `/Ob2` is required: an explicit `/Ob1` in the contract wins over `/O2`'s implied
+    `/Ob2` whatever the order (`StdFileName` matches 42 with it missing). `/O2` and `/Ox` are not separated yet. Partly framed objects (`StdMathQuat`, 41%) may mix
     inline accessors into an optimised unit; check them per function.
   - **Incremental linking.** `.text` opens with about 92k `jmp` thunks (0x10001005-0x10072000). Every call and
     every function address goes through a function's thunk, and the tools resolve references that way. A name in
@@ -65,9 +73,17 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
 - **Libraries are not targets:** the CRT, Havok (`hk*`), Bink and DirectX code linked from `.lib` files. `index`
   counts as game code only objects linked directly (no `lib:` prefix in the map): 76,516 functions in 1,103
   objects, 14.1 MB.
-- **Inlining:** `/Od` doesn't inline, so in the `/Od` units every helper, accessor and template instance appears
-  as its own function in the map. Use them (`helper-recovery`): a call in retail means a function in source. The
-  optimised units do inline (`/Ob2`).
+- **Inlining:**
+  - The `/Od` game code is `/Ob1`, so functions declared `inline` (in-class bodies included) are expanded, and every
+    other function stays a call: a call in retail means a function in source, and an expanded body means an
+    `inline` helper (`helper-recovery`).
+  - The optimised units inline anything they can see (`/Ob2`).
+- **Local names reach the bytes.** VC8 `/Od` orders stack locals by their names, so renaming a local moves its
+  slot. The PDB's local names are evidence for layout as well as naming, and an invented local name should sort
+  where the bytes put it.
+- **Overloaded virtuals:** VC8 lays an overload set out in the vtable in reverse declaration order. `pdb.exe header`
+  prints vtable slot order, so reverse each overload group in a generated header (`TArchive::operator<<`). Check
+  the result with `vtables`.
 - **Evidence generators:**
   - `skeleton.exe <X>.obj` writes a unit with every function on its PDB lines;
   - `pdb.exe <PDB> header <Class>...` writes class declarations with members, offsets, methods and parameter
@@ -213,7 +229,7 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
   | library | original path (X360 PDB) | PC objects | reference copy | verified |
   |---|---|---|---|---|
   | miniLZO **2.02** (2005-10-17, `lzo_version()` = 0x2020) | `slayer\standard\compression\minilzo.cpp` (built as C++) | `minilzo` | `ref\lzo-2.02\minilzo` (`lzo-2.02.tar.gz`, MD5 `6760e5819f4238328709bf93bf10071c`) | 16 of 18 functions match unmodified (include `ref\lzo-2.02\include\lzo`); `lzo_memcmp` and `_lzo_config_check` differ by configuration |
-  | Tremor, Xiph integer Vorbis, **lowmem branch** | `slayer\stdaudio\lib\common\tremorlowmem\` (C) | `bitwise`, `codebook`, `dsp`, `floor0`, `floor1`, `framing`, `info`, `mapping0`, `mdct`, `misc`, `res012`, `vorbisfile` | `ref\tremor-lowmem`, from Wayback captures of `svn.xiph.org/branches/lowmem-branch/Tremor` (2005-2008; `vorbisfile.c` is identical from 2006-05 to 2019). `window_lookup.h` was never archived. The Xiph GitLab (`lowmem` branch) is the full source when it is up. | 56 of 104 functions match unmodified with `/D inline=__inline /D LITTLE_ENDIAN=1234 /D BIG_ENDIAN=4321 /D BYTE_ORDER=1234` (`vorbisfile` 24/25, `framing` 19/26, `bitwise` 6/7). The studio patched it for MSVC (`codebook.c` uses `void*` arithmetic). |
+  | Tremor, Xiph integer Vorbis, **lowmem branch** | `slayer\stdaudio\lib\common\tremorlowmem\` (C) | `bitwise`, `codebook`, `dsp`, `floor0`, `floor1`, `framing`, `info`, `mapping0`, `mdct`, `misc`, `res012`, `vorbisfile` | `ref\tremor-lowmem`, from Wayback captures of `svn.xiph.org/branches/lowmem-branch/Tremor` (2005-2008; `vorbisfile.c` is identical from 2006-05 to 2019). `window_lookup.h` was never archived. The Xiph GitLab (`lowmem` branch) is the full source when it is up. | `framing` matches 26 of 26 (merged, `src\Slayer\StdAudio\lib\common	remorlowmemraming.c`) on the unmodified upstream bodies. The studio routed `_ogg_malloc`/`_ogg_calloc`/`_ogg_realloc`/`_ogg_free` to `StdAudioPoolMalloc`/`Calloc`/`Realloc`/`Free` in `os_types.h`, and built with `/Oi` (`memset` expanded inline) plus `/D inline=__inline /D LITTLE_ENDIAN=1234 /D BIG_ENDIAN=4321 /D BYTE_ORDER=1234`. The other units were tested unmerged: 56 of 104 match unmodified with those defines alone. `codebook.c` uses `void*` arithmetic, which suggests an MSVC patch. |
   | Parsifal XML parser, version not pinned (0.9.0 and 1.0.0 score the same; 1.1.0 is later, 2008-09) | `3rdparty\parsifallib\src\` (C), wrapped by `TSaxParser` | `bistream`, `encoding`, `parsifal`, `xmlhash`, `xmlsbuf`, `xmlvect` (`dtdvalid` and `xmlpool` not built) | `ref\libparsifal-0.9.0`, `-1.0.0` (Wayback copies of the author's site), `-1.1.0` (FreeBSD distfile) | 6 of 37 match unmodified. Retail allocates through `StdMalloc`, `StdRealloc` and `StdFree`, and was built with other `optcfg.h` options, so the vendored copy is configured or modified. |
   | VC8 STL (Dinkumware) and COM support (`comip.h`, `comutil.h`, `#import` of MSXML) | — | about 196 `std::` and 50 `_com_ptr_t`/`_bstr_t` instances | the VS2005 SP1 headers | they come from the headers, not from game source |
 
