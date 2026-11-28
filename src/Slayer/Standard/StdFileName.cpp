@@ -201,7 +201,7 @@ int TFileName::GetRootLength() // FUNCTION: SHH 0x100b6d00
 	return IStandard->base.GetRootLength();
 }
 
-bool TFileName::RootParent() // STUB: SHH 0x100b6d10
+bool TFileName::RootParent() // STUB: SHH 0x100b6d10 (97%: the EH states and slots of the two Log temporaries are swapped)
 {
 	bool restore = false;
 	int len = GetRootLength();
@@ -368,7 +368,7 @@ void TFileName::SetFileOnly(const char* file) // FUNCTION: SHH 0x100b72c0
 	LowerCase(fileComponent);
 }
 
-void TFileName::SetExt(const char* ext) // STUB: SHH 0x100b7310
+void TFileName::SetExt(const char* ext) // STUB: SHH 0x100b7310 (register allocation: retail keeps ext in ebp and this in esi)
 {
 	ASSERTMSG((ext!=NULL) && (StrLen(ext)<MAX_EXT_LEN), TString("FILEERROR: extension name <%s> overflows buffer", ext));
 

@@ -29,7 +29,7 @@ public:
 	TString Mid(int index, int count) const; // stdstring.cpp:963
 	TString Right(int count) const; // stdstring.cpp:970
 	TString Caps() const; // stdstring.cpp:976
-	const char* operator*() const { return pData; }
+	const char* operator*() const { return GetBufPtr(); }
 	TString& operator=(const char* pSrc); // stdstring.cpp:990
 	TString& operator=(const TString& src); // stdstring.cpp:983
 	TString operator+(const TString& str) const; // stdstring.cpp:996
@@ -54,9 +54,9 @@ public:
 	const char* GetBufPtr() const { return pData; }
 	int Length() const; // stdstring.cpp:1916
 	bool IsEmpty() const { return GetBufPtr() == 0 || Length() == 0; }
-	const char& operator[](int idx) const; // stdstring.h:144
+	const char& operator[](int idx) const { return pData[idx]; } // stdstring.h:144
 	char GetLastChar() const; // stdstring.h:145
-	const char* GetSubStr(int startPos) const; // stdstring.h:147
+	const char* GetSubStr(int startPos) const { return pData + startPos; } // stdstring.h:147
 	bool Contains(char ch) const; // stdstring.h:148
 	int InStr(const char* pSrc) const; // stdstring.h:149
 	void GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const; // stdstring.cpp:614

@@ -165,14 +165,14 @@ inline int L_HexCharToNumber(char ch) // FUNCTION: SHH 0x104da780
 		return ch - 'A' + 10;
 	return 0;
 }
-void IMapTrigger::TickFade(float fPercent) // STUB: SHH 0x104d9e80
+void IMapTrigger::TickFade(float fPercent) // STUB: SHH 0x104d9e80 (95%: retail has one more 4-byte stack slot, and converts the HUD alpha to float after it forms the address)
 {
 
 	TRGBA color(fPercent, 0.0f, 0.0f, 0.0f);
 
 	if (IStandard->base.pIF->pStaticParams->screenFadeColor.Length() == 6)
 	{
-		const char* hex = *IStandard->base.pIF->pStaticParams->screenFadeColor;
+		const char* hex = IStandard->base.pIF->pStaticParams->screenFadeColor.GetBufPtr();
 		int r = (L_HexCharToNumber(hex[0]) << 4) + L_HexCharToNumber(hex[1]);
 		int g = (L_HexCharToNumber(hex[2]) << 4) + L_HexCharToNumber(hex[3]);
 		int b = (L_HexCharToNumber(hex[4]) << 4) + L_HexCharToNumber(hex[5]);
@@ -212,7 +212,7 @@ void IMapTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104da050
 	}
 
 }
-void IMapTrigger::DoMapChange() // STUB: SHH 0x104da190
+void IMapTrigger::DoMapChange() // FUNCTION: SHH 0x104da190
 {
 	TString NextMapName;
 
@@ -229,7 +229,7 @@ void IMapTrigger::DoMapChange() // STUB: SHH 0x104da190
 
 	if (!TGO::Map_Set(TParamsMapSet(*NextMapName, m_targetSpawn)))
 
-		TGO::UIMessage(TString("IMapIndexer triggered, but current map %s does not have a load target", *NextMapName).GetBufPtr(), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		TGO::UIMessage(*TString("IMapIndexer triggered, but current map %s does not have a load target", *NextMapName), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 }
 
