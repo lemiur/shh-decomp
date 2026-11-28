@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 static char *find_root(void)
 {
@@ -104,6 +105,9 @@ void project_load(Project *p)
     p->retail_dir = kv(&lk, &lv, "retail_dir", def_retail);
     p->vc8_dir = kv(&lk, &lv, "vc8_dir", "C:\\Program Files (x86)\\Microsoft Visual Studio 8");
     p->include_extra = kv(&lk, &lv, "include_extra", "");
+    char *def_x360 = path_join(p->main_root, "_extracted\\X360");
+    p->x360_dir = kv(&lk, &lv, "x360_dir", def_x360);
+    free(def_x360);
     free(def_retail);
     strmap_free(&lk);
 }
@@ -156,17 +160,44 @@ void annotations_scan(const Project *p, const char *path, AnnVec *out)
         if (nl) *nl = 0;
         lineno++;
         char *l = trim(line);
+        // A marker is a line of its own, or a trailing comment on the definition line
+        // ("unsigned int TGO::GetSceneVersion() // FUNCTION: SHH 0x102115c0"), which keeps line-faithful layouts
+        // intact. One line may carry several markers: a macro invocation that defines several functions.
         bool marker = false;
-        for (int k = 0; k < 3; k++) {
-            if (!starts_with(l, tags[k])) continue;
+        char *code_end = NULL;
+        size_t first_new = out->len;
+        for (char *pos = l;;) {
+            char *at = NULL;
+            int kind = -1;
+            for (int k = 0; k < 3; k++) {
+                char *h = strstr(pos, tags[k]);
+                if (h && (!at || h < at)) { at = h; kind = k; }
+            }
+            if (!at) break;
+            if (!code_end) code_end = at;
             Annotation a = {0};
-            a.kind = (AnnKind)k;
-            if (!parse_hex_u32(trim(l + strlen(tags[k])), &a.va)) die("%s:%d: bad address in marker", rel, lineno);
+            a.kind = (AnnKind)kind;
+            char *addr = at + strlen(tags[kind]);
+            char *end = addr;
+            while (*end && !isspace((unsigned char)*end)) end++;
+            char saved = *end;
+            *end = 0;
+            if (!parse_hex_u32(addr, &a.va)) die("%s:%d: bad address in marker", rel, lineno);
+            *end = saved;
             a.file = xstrdup(rel);
             a.line = lineno;
             VEC_PUSH(*out, a);
-            open = &out->data[out->len - 1];
             marker = true;
+            pos = end;
+        }
+        if (marker) {
+            char *sig = NULL;
+            if (code_end != l) {
+                *code_end = 0;
+                sig = trim(l);
+            }
+            for (size_t k = first_new; k < out->len; k++) out->data[k].signature = sig ? xstrdup(sig) : NULL;
+            open = (!sig && out->len == first_new + 1) ? &out->data[out->len - 1] : NULL;
         }
         if (!marker && open) {
             if (starts_with(l, "// MATCH-PENDING:")) open->pending = xstrdup(trim(l + 17));

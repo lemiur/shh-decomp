@@ -410,3 +410,108 @@ void pdb_print_udt(pdb_file *p, uint32_t ti, sb *out)
     sb_free(&x.tmp);
     pdb_udt_free(&u);
 }
+
+/* ---- method lookup ---- */
+
+typedef struct mfind {
+    const char *name;
+    uint32_t mti;
+    int exact, by_name;
+    uint16_t attr, name_attr;
+    uint32_t vboff, name_vboff;
+    sb tmp;
+} mfind;
+
+static void mfind_one(mfind *f, uint16_t attr, uint32_t mt, uint32_t vbo, const char *name)
+{
+    if (strcmp(name, f->name) != 0) return;
+    if (mt == f->mti && !f->exact) {
+        f->exact = 1;
+        f->attr = attr;
+        f->vboff = vbo;
+    }
+    f->by_name++;
+    f->name_attr = attr;
+    f->name_vboff = vbo;
+}
+
+static void mfind_walk(pdb_file *p, uint32_t fl, mfind *f, int depth)
+{
+    pdb_type t;
+    if (depth > 64 || !pdb_type_get(p, fl, &t) || t.kind != LF_FIELDLIST) return;
+    pdb_cur c = {t.data, t.data + t.len, 0};
+    while (c.p < c.end && !c.bad) {
+        while (c.p < c.end && *c.p >= 0xF0) c.p++;
+        if (c.p + 2 > c.end) break;
+        uint16_t k = cur_u16(&c);
+        int st = is_st_field(k);
+        switch (k) {
+        case LF_BCLASS: cur_u16(&c); cur_u32(&c); cur_numeric(&c, NULL); break;
+        case LF_VBCLASS: case LF_IVBCLASS:
+            cur_u16(&c); cur_u32(&c); cur_u32(&c); cur_numeric(&c, NULL); cur_numeric(&c, NULL);
+            break;
+        case LF_INDEX: cur_u16(&c); mfind_walk(p, cur_u32(&c), f, depth + 1); break;
+        case LF_VFUNCTAB: cur_u16(&c); cur_u32(&c); break;
+        case LF_VFUNCOFF: cur_u16(&c); cur_u32(&c); cur_u32(&c); break;
+        case LF_MEMBER: case LF_MEMBER_ST:
+            cur_u16(&c); cur_u32(&c); cur_numeric(&c, NULL); cur_name(&c, st, &f->tmp);
+            break;
+        case LF_STMEMBER: case LF_STMEMBER_ST: case LF_NESTTYPE: case LF_NESTTYPE_ST: case LF_NESTTYPEEX:
+        case LF_NESTTYPEEX_ST: case LF_FRIENDFCN: case LF_FRIENDFCN_ST:
+            cur_u16(&c); cur_u32(&c); cur_name(&c, st, &f->tmp);
+            break;
+        case LF_FRIENDCLS: cur_u16(&c); cur_u32(&c); break;
+        case LF_ENUMERATE: case LF_ENUMERATE_ST: cur_u16(&c); cur_numeric(&c, NULL); cur_name(&c, st, &f->tmp); break;
+        case LF_ONEMETHOD: case LF_ONEMETHOD_ST: {
+            uint16_t attr = cur_u16(&c);
+            uint32_t mt = cur_u32(&c);
+            unsigned mprop = (attr >> 2) & 7;
+            uint32_t vbo = (mprop == MP_INTRO || mprop == MP_PUREINTRO) ? cur_u32(&c) : 0;
+            mfind_one(f, attr, mt, vbo, cur_name(&c, st, &f->tmp));
+            break;
+        }
+        case LF_METHOD: case LF_METHOD_ST: {
+            uint16_t count = cur_u16(&c);
+            uint32_t ml = cur_u32(&c);
+            const char *name = cur_name(&c, st, &f->tmp);
+            if (strcmp(name, f->name) != 0) break;
+            pdb_type lt;
+            if (!pdb_type_get(p, ml, &lt) || lt.kind != LF_METHODLIST) break;
+            pdb_cur mc = {lt.data, lt.data + lt.len, 0};
+            for (unsigned i = 0; i < count && mc.p < mc.end && !mc.bad; i++) {
+                uint16_t attr = cur_u16(&mc);
+                cur_u16(&mc);
+                uint32_t mt = cur_u32(&mc);
+                unsigned mprop = (attr >> 2) & 7;
+                uint32_t vbo = (mprop == MP_INTRO || mprop == MP_PUREINTRO) ? cur_u32(&mc) : 0;
+                mfind_one(f, attr, mt, vbo, f->name);
+            }
+            break;
+        }
+        default: return;
+        }
+    }
+}
+
+int pdb_method_attr(pdb_file *p, uint32_t cls, const char *name, uint32_t mti, uint16_t *attr, uint32_t *vboff)
+{
+    pdb_udt u;
+    if (!pdb_udt_read(p, pdb_resolve_fwd(p, cls), &u)) return 0;
+    mfind f = {0};
+    f.name = name;
+    f.mti = mti;
+    if (!(u.prop & PROP_FWDREF)) mfind_walk(p, u.field, &f, 0);
+    pdb_udt_free(&u);
+    sb_free(&f.tmp);
+    if (f.exact) {
+        if (attr) *attr = f.attr;
+        if (vboff) *vboff = f.vboff;
+        return 1;
+    }
+    if (f.by_name == 1) {
+        if (attr) *attr = f.name_attr;
+        if (vboff) *vboff = f.name_vboff;
+        return 1;
+    }
+    return 0;
+}

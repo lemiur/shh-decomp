@@ -571,3 +571,5 @@ void pdb_fmt_signature(pdb_file *p, uint32_t ti, const char *name, sb *out)
     }
     fmt_decl(p, ti, name, out, 0);
 }
+
+uint32_t pdb_udt_by_name(pdb_file *p, const char *name) { return hash_find(p, name); }

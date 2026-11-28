@@ -51,7 +51,7 @@ The columns are: status, VA, our and retail length, score, and the decorated nam
 Exit status: 1 when a unit fails to compile (its log is printed), else 0.
 
 **How relocations are resolved:**
-1. By name, through the map: functions, globals, `??_C@` strings, `__real@` constants, `__imp_` thunks.
+1. By name, through the map: functions, globals, `??_C@` strings, `__real@` constants, `__imp_` thunks. A function is reached through its incremental-linking thunk (AGENTS.md, "Incremental linking"), as retail does.
 2. Inside the function: labels and jump tables.
 3. By content, for statics the map doesn't list: the retail operand gives the address, and the bytes there must
    equal our section's bytes (up to 16). Code targets and `.bss` can't be content-checked; they are counted as
@@ -103,11 +103,78 @@ index summary | objs [--all] | obj <X.obj> | addr 0x<VA> | find <text>
 
 The function table from the map:
 - `summary`: game and library totals;
-- `objs`: per object, its function count, bytes and first VA, in address order (game objects only unless
+- `objs`: per object, its function count, bytes, `framed%` (the share of functions with a `push ebp; mov ebp,esp` prologue; a low value marks an optimised object) and first VA, in address order (game objects only unless
   `--all`);
 - `obj`: one object's functions with their extents;
 - `addr`: the symbols at or below a VA;
 - `find`: a substring search over decorated names.
+
+## skeleton
+
+```
+skeleton <X.obj> [--write]
+```
+
+A line-faithful starting point for one unit, from the PC map, `Slayer_r.map` and `Slayer_r.pdb` (`x360_dir`,
+default `<main checkout>\_extracted\X360`).
+
+**Pairing.** Each PC function of the object is paired with its X360 procedure by decorated name. The tool tries:
+- the identical name;
+- `thiscall` `E` changed to `cdecl` `A` after the access and cv codes;
+- `stdcall`/`fastcall` free functions changed to `cdecl`.
+
+**Path.** The unit path comes from the X360 module, with its build-configuration folders dropped:
+`c:\slayer\main\SrcCore\GCore\_Release_Xbox 360\GO.obj` becomes `src\SrcCore\GCore\GO.cpp`.
+
+**Layout.** It follows the PDB's lines, Allman style (AGENTS.md, "layout"):
+- the definition line goes on the line above the function's first line record, with a trailing
+  `// STUB: SHH 0x<VA>`;
+- `{` goes on the first record;
+- `// statement` goes on each recorded statement line;
+- `}` goes on the last record.
+
+The closing brace of a function that ends in `return` can be one line later than the last record; the evidence
+file says which functions that may affect.
+
+**Shared lines:**
+- **Template members.** Instances of one template member defined in the unit
+  (`TDataCache<TCharacterLoadInfo>::OnMapUnload`, `TDataCache<TCharacterBoneInfo>::OnMapUnload`) share their lines.
+  They are written as one definition carrying every instance's marker, and the evidence file says to make it a
+  template definition.
+- **Macros.** Other functions whose line ranges overlap come from one macro invocation, such as a script class's
+  `GetClassScriptDef`, `GetScriptDef`, `GetScriptSize`, `GetScriptName` and `GetSingleton` on one line. They are
+  written as a single `// macro expansion ...` line carrying every marker. Replace that comment with the macro
+  call.
+
+**Compiler-generated functions:** deleting destructors (`??_G`, `??_E`), dynamic initialisers and atexit
+destructors (`??__E`, `??__F`), vector iterators, EH funclets, and implicit constructors, destructors and
+`operator=` with no PDB lines. They get marker-only lines at the end of the unit. They need no source: they match
+once the declarations that produce them are right.
+
+**Not placed on lines:**
+- Functions with no PDB lines, or no X360 counterpart, are appended in map order. For example, `TXString`
+  exists only in the PC build.
+- Functions whose X360 source is a header (inline methods, templates) are left out of the unit and listed in the
+  evidence file. Their markers belong in that header.
+
+**Output:**
+- `build\skeleton\<X>.cpp`, the unit;
+- `build\skeleton\<X>.evidence.txt`: per function, the PC VA and decorated name, the X360 declaration and
+  definition, the source file and line range, parameters and locals with their types, the line table, and
+  every collision or order inversion;
+- `--write` copies the unit to its `src\` path, and never overwrites an existing file.
+
+The summary line counts:
+- functions placed on lines, appended, header-owned and unpaired;
+- line collisions (two things wanted the same line; both are kept on it);
+- order inversions (map order and line order disagree);
+- procedures from another X360 module.
+
+## Markers on the definition line
+
+`match`, `gate` and `rules` accept a marker either on its own line or as a trailing comment on the definition line
+(`unsigned int TGO::GetSceneVersion() // FUNCTION: SHH 0x102115c0`). The trailing form adds no line, so it keeps a
+line-faithful file aligned with the PDB.
 
 ## disasm
 

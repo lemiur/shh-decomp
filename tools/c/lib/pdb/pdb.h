@@ -65,6 +65,10 @@ typedef struct pdb_udt_hash_entry {
     uint32_t ti;
 } pdb_udt_hash_entry;
 
+typedef struct pdb_proc_ix {
+    uint32_t rva, len, module, sym_offset;
+} pdb_proc_ix;
+
 typedef struct pdb_file {
     /* the mapped file */
     void *hfile, *hmap;
@@ -98,6 +102,12 @@ typedef struct pdb_file {
     uint32_t *ti_off;        /* record offset (of the length field) per type index */
     pdb_udt_hash_entry *udt_hash;
     uint32_t udt_hash_cap;
+    /* procedures by RVA, built on first use */
+    pdb_proc_ix *proc_ix;
+    uint32_t nproc_ix;
+    /* the last module's C13 bytes */
+    void *c13_cache;
+    uint32_t c13_cache_mod;
 } pdb_file;
 
 /* Opens and maps the PDB, reads the MSF directory, PDB info, /names, DBI and the TPI index.
@@ -197,6 +207,8 @@ int pdb_udt_read(const pdb_file *p, uint32_t ti, pdb_udt *u);
 void pdb_udt_free(pdb_udt *u);
 /* The definition of a forward reference (or ti itself). */
 uint32_t pdb_resolve_fwd(pdb_file *p, uint32_t ti);
+/* The definition (not a forward ref) of the UDT or enum with this name or unique name, or 0. */
+uint32_t pdb_udt_by_name(pdb_file *p, const char *name);
 /* Size of a type in bytes, 0 when unknown. */
 uint64_t pdb_type_size(pdb_file *p, uint32_t ti);
 /* Appends "TYPE INNER" spelled as a C++ declaration (INNER may be empty for an abstract type). */
@@ -282,6 +294,89 @@ void pdb_c13_free(pdb_c13 *c);
 int pdb_c13_next(const pdb_c13 *c, uint32_t *pos, uint32_t *type, const uint8_t **data, uint32_t *len);
 /* The source file name for a checksum-subsection offset, or NULL. */
 const char *pdb_c13_file(const pdb_file *p, const pdb_c13 *c, uint32_t chk_off);
+
+/* ---- procedures ---------------------------------------------------------------------------- */
+int pdb_sym_is_st(uint16_t kind);
+int pdb_sym_is_proc(uint16_t kind);
+
+/* One S_PROCREF / S_LPROCREF from the global symbol record stream. */
+typedef struct pdb_procref {
+    uint16_t imod;  /* 1-based module index */
+    uint32_t ibsym; /* record offset in that module's symbol stream */
+    int local;      /* S_LPROCREF */
+    const char *name;
+} pdb_procref;
+/* Iterates the procedure references; *pos starts at 0. Returns 0 at the end. */
+int pdb_procref_next(pdb_file *p, uint32_t *pos, pdb_procref *r, sb *tmp);
+
+typedef struct pdb_var {
+    char *decl;       /* "float& elapsed": type and name, C++ spelling */
+    const char *name; /* just the name */
+    int is_param;     /* the param heuristic: leading function-scope variables matching this + the arguments */
+    int depth;        /* 0 = function scope, 1+ = nested S_BLOCK32 depth */
+    /* additions */
+    uint32_t type;    /* type index */
+    uint16_t kind;    /* S_REGREL32, S_REGISTER, S_BPREL32 or S_LOCAL */
+    int param_index;  /* index into [this,] args of the function type, -1 for a local */
+    char *loc;        /* "regrel\tr1+0x58", "register\tr3", ... */
+} pdb_var;
+
+typedef struct pdb_line {
+    uint32_t off;  /* offset from the procedure start */
+    uint32_t line;
+    /* addition */
+    uint32_t file; /* index into pdb_proc.files */
+} pdb_line; /* in record order, hidden lines (0xFEEFEE, 0xF00F00) dropped */
+
+typedef struct pdb_proc {
+    uint32_t rva, len;
+    uint32_t module;   /* DBI module index */
+    char *qname;       /* "TGO::GetSceneVersion" */
+    char *source;      /* file of the line table's first block, as recorded */
+    char *definition;  /* "bool TGame::ExecFrame(float& elapsed, bool isActive)", no brace, no static/virtual */
+    char *declaration; /* "static unsigned int GetSceneVersion()", in-class (or file-scope) style */
+    pdb_var *vars;
+    uint32_t nvars;
+    pdb_line *lines;
+    uint32_t nlines;
+    uint32_t line_min, line_max; /* over lines[], 0 when none */
+    /* additions */
+    uint16_t sym_kind;           /* S_GPROC32, S_LPROC32, ... */
+    uint16_t seg;
+    uint32_t off;                /* section offset */
+    uint32_t type;               /* LF_PROCEDURE / LF_MFUNCTION */
+    uint32_t sym_offset;         /* record offset in the module symbol stream */
+    uint32_t dbg_start, dbg_end;
+    uint8_t flags;
+    uint32_t class_type;         /* the class of a member function (definition, not forward ref), else 0 */
+    uint16_t method_attr;        /* CV_fldattr_t of the matching class method, 0 when not found */
+    char **files;                /* line-table files */
+    uint32_t nfiles;
+    char *listing;               /* every symbol in the scope, as `pdb func` prints it */
+} pdb_proc;
+
+/* Reads the procedure whose record is at `sym_offset` in module `module`. Returns 1 on success. */
+int pdb_proc_read(pdb_file *p, uint32_t module, uint32_t sym_offset, pdb_proc *out);
+/* Builds (once, lazily) an RVA index of every S_GPROC32/S_LPROC32 across all modules. */
+int pdb_proc_at(pdb_file *p, uint32_t rva, pdb_proc *out); /* 1 found, 0 not found */
+void pdb_proc_free(pdb_proc *pr);
+/* Every procedure of one module, sorted by line_min (ties by rva). Caller frees each and the array. */
+int pdb_module_procs(pdb_file *p, uint32_t module, pdb_proc **out, uint32_t *count);
+/* Every procedure named exactly `qname` (via S_PROCREF, else a scan of all modules). */
+int pdb_procs_named(pdb_file *p, const char *qname, pdb_proc **out, uint32_t *count);
+/* Splits a qualified name at its last "::" outside template arguments: returns the unqualified part. */
+const char *pdb_unqualified(const char *qname);
+/* Finds method `name` of class `cls` with type `mti` (or, failing that, the only method of that name).
+ * Returns 1 and its CV_fldattr_t and vtable offset (when it introduces a slot). */
+int pdb_method_attr(pdb_file *p, uint32_t cls, const char *name, uint32_t mti, uint16_t *attr, uint32_t *vboff);
+
+/* ---- C++ headers ---------------------------------------------------------------------------- */
+typedef struct pdb_header_ctx pdb_header_ctx;
+pdb_header_ctx *pdb_header_begin(pdb_file *p);
+/* Prints a compilable (C++98, VC8) declaration of the UDT or enum at ti, with its forward
+ * declarations, by-value needs, template-instance layouts and home-file guess. */
+void pdb_header_print(pdb_header_ctx *h, uint32_t ti, sb *out);
+void pdb_header_end(pdb_header_ctx *h);
 
 /* ---- a small regex (ERE subset: . [] [^] * + ? {m,n} | () ^ $ \d \w \s, escapes) ---------- */
 typedef struct pdb_rx pdb_rx;

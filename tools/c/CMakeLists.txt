@@ -55,4 +55,8 @@ if(SHHPDB_SOURCES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/pdb_main.c")
     add_executable(pdb tools/pdb_main.c)
     target_compile_options(pdb PRIVATE ${SHH_C_FLAGS})
     target_link_libraries(pdb PRIVATE shhpdb)
+    # skeleton: PC map + X360 map + PDB -> a line-faithful unit skeleton.
+    add_executable(skeleton tools/skeleton_main.c)
+    target_compile_options(skeleton PRIVATE ${SHH_C_FLAGS})
+    target_link_libraries(skeleton PRIVATE shhcore shhpdb)
 endif()

@@ -12,8 +12,11 @@ Output is UTF-8 text with LF line endings on stdout. Errors and "not found" mess
 |---|---|
 | `modules` | TSV with a header row: `index	module_path	obj_basename	primary_source`. `index` is the 0-based DBI module index. `obj_basename` is the file name of `module_path`. `primary_source` is the `.cpp`/`.c`/`.cxx` file with the most C13 line entries in the module, taken from its file-checksum subsection and `/names`. It is empty when there is no such file (for example the precompiled-header objects, or modules with no lines). |
 | `type <Name>` | A C++ declaration of every non-forward-reference class, struct, union or enum whose name is exactly `<Name>`. See below. |
+| `header <Name>...` | For each named class, struct, union or enum, a declaration meant to compile under C++98 / VC8, with its dependencies and home file. See below. |
 | `find [-i] <pattern>` | Matching UDT and enum names (`class`/`struct`/`union`/`enum`, name, size; one row per name), then matching procedures (`proc` or `lproc`, name, module path). |
-| `func <Name>` | For each S_GPROC32/S_LPROC32 named exactly `<Name>` (qualified, such as `TGO::FullFrameHasElapsed`): its module, `section:offset` with the RVA, the length and debug range, its type spelled as a signature, the source file, its symbols, and its line table. |
+| `func <Name>` | For each S_GPROC32/S_LPROC32 named exactly `<Name>` (qualified, such as `TGO::FullFrameHasElapsed`): its module, `section:offset` with the RVA, the length and debug range, its type spelled as a signature, the out-of-class `definition` and in-class `declaration` lines (see below), the source file, the line range, its symbols, and its line table. |
+| `at <hex-rva>` | The `func` output for the procedure whose code contains the RVA. |
+| `procs <module-index>` | TSV with a header row: `rva	line_min	line_max	qname	definition`, for every procedure of one module, sorted by `line_min` (procedures without lines first), then by RVA. |
 | `lines <Name>` | The line table only: a `# name  address  len  module` header, then `# file <path>`, then `offset<TAB>line` rows. |
 | `globals [-i] <pattern>` | Matching S_GDATA32, S_LDATA32 and S_GTHREAD32/S_LTHREAD32 records (kind, address, name, declaration), S_PUB32 records (address, decorated name, undecorated name, `// function` flag) and S_CONSTANT records, all from the global symbol record stream. |
 | `stats` | Container facts and record-kind histograms. It also prints every UDT definition and counts the places where the printer could not spell a type. |
@@ -32,7 +35,32 @@ Output is UTF-8 text with LF line endings on stdout. Errors and "not found" mess
 
 Types are spelled from the TPI records. That covers pointers, references, `const`/`volatile` on both sides of `*`, arrays (the count is the array size divided by the element size), function pointers, bitfields, and template names as the PDB records them, such as `TArray<TString *>`. Constructors keep the PDB's method name, so a template's constructor reads `basic_ostream<char,std::char_traits<char> >(...)`.
 
-**`func` symbols.** The symbols are listed in record order, indented by block scope (`block +0xOFF len 0xLEN` ... `end`). Each variable row is `param|local<TAB>regrel<TAB>r1+0x58<TAB>decl`, or `register<TAB>r3`, `bprel<TAB>bp+0x..`, or `local<TAB>flags`. Register numbers follow the CodeView PowerPC numbering, so 1 to 32 are `r0` to `r31` and 42 to 73 are `f0` to `f31`. A row is tagged `param` while the leading variables, at function scope, match `this` and the argument-list types in order. This is a heuristic, because these records carry no parameter flag. The listing also shows function-scope statics (`static`, with address and type), labels, S_FRAMEPROC (`frame`), local typedefs (S_UDT) and constants. Line offsets are relative to the start of the function. The compiler's hidden-line markers (0xFEEFEE, 0xF00F00) print as `hidden`.
+**`header` output.** It starts with comment lines, in this order:
+
+- `// <Name>: <leaf> 0x<ti>`.
+- For a template instance, a note that the class template must be written by hand, since this is one instantiation's layout.
+- `// home:`. This is the `.h`/`.hpp`/`.inl` file with the most C13 line entries among the procedures that implement the class's methods. If none of those procedures is in a header, it is `<dir>\<base>.h (guess)`, built from the `.cpp` that holds the most of them.
+- `// parameter names: N of M methods have a body in the PDB`.
+- `// needs:`. This lists the types that must be complete first: bases, by-value members (marked `(by value)`, `(template instance)` or `(nested)`) and every enum used (`(enum)`), because C++98 cannot forward-declare an enum.
+- `// declared elsewhere`. This lists template instances and other classes' nested types that are used only through a pointer or reference. Neither can be forward-declared here.
+
+After those come forward declarations (`struct X;`, or `namespace physics { struct TPhantom; }`) for every other UDT used only through a pointer, a reference, a parameter, a return type or a static member. Then comes one `// template instance X: size 0x.., members ...` line for each template instance needed by value, and then the definition.
+
+The definition uses the recorded keyword, because `class` and `struct` mangle differently. It lists the bases with their access and keeps field-list order, with access labels as recorded:
+
+- Data members end with a trailing `/* +0xOFF */` (or `/* +0xOFF bit N */`).
+- Methods carry `virtual`, `static`, `const` and `= 0`. Their parameter names come from the implementing procedure `Class::Method` whose type index matches; failing that, one with the same return and argument-list types. A trailing comment gives `vtbl slot N` or `override`, then `file:line` of the body.
+- Compiler-generated members are commented out as `// [compiler-generated]`. So are methods whose names cannot be spelled, as `// [unspellable]`: member-template instances and `` ` ``-named helpers.
+- A template instance's constructors and destructor are spelled with the template's name.
+- Nested UDTs are printed inside the class. Anonymous nested structs and unions are printed inline at the member that uses them, and anonymous enums where they are declared. A nested class used before its definition gets a forward declaration at the top of the class, under the default access. A nested enum used before its definition is moved to the top.
+- A member that overlaps the previous one, outside a union, gets a `// overlaps ...` note. That usually means an anonymous union the PDB flattened.
+- The definition ends with `}; // sizeof 0x..`.
+
+**`func` symbols.** The symbols are listed in record order, indented by block scope (`block +0xOFF len 0xLEN` ... `end`). Each variable row is `param|local<TAB>regrel<TAB>r1+0x58<TAB>decl`, or `register<TAB>r3`, `bprel<TAB>bp+0x..`, or `local<TAB>flags`. Register numbers follow the CodeView PowerPC numbering, so 1 to 32 are `r0` to `r31` and 42 to 73 are `f0` to `f31`. A row is tagged `param` while the leading variables, at function scope, match `this` and the argument-list types in order. This is a heuristic, because these records carry no parameter flag. The listing also shows function-scope statics (`static`, with address and type), labels, S_FRAMEPROC (`frame`), local typedefs (S_UDT) and constants. Line offsets are relative to the start of the function. The compiler's hidden-line markers (0xFEEFEE, 0xF00F00) are dropped.
+
+**`definition` and `declaration`.** The definition is `return-type Qualified::Name(params) const`, with no brace, no `static` or `virtual`, and no `this`. Constructors, destructors and conversion operators get no return type. Parameter names come from the `param` variables; a parameter the PDB does not name stays unnamed. The declaration uses the unqualified name and adds `static` (a member without `this`, or an S_LPROC32 free function), `virtual` and `= 0`, taken from the class's method record that has the same name and type index.
+
+**Library.** The same data is available from `shhpdb` (`pdb.h`): `pdb_proc_at` (by RVA, using an index of every procedure built on first use), `pdb_module_procs`, `pdb_procs_named` and `pdb_proc_read`, which fill a `pdb_proc` (qualified name, RVA, length, module, source, definition, declaration, variables, lines, line range). `func`, `lines`, `at` and `procs` print from that structure. `pdb_header_begin`, `pdb_header_print` and `pdb_header_end` produce the `header` output.
 
 **Lookup.** `func` and `lines` find procedures through the S_PROCREF/S_LPROCREF records in the global symbol stream. Only when those find nothing does `func` scan every module stream. When nothing matches, the command lists up to 20 procedures whose names contain the last name component.
 

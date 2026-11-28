@@ -326,6 +326,11 @@ void pdb_close(pdb_file *p)
     free(p->sect_va);
     free(p->ti_off);
     free(p->udt_hash);
+    free(p->proc_ix);
+    if (p->c13_cache) {
+        pdb_c13_free((pdb_c13 *)p->c13_cache);
+        free(p->c13_cache);
+    }
     if (p->base) UnmapViewOfFile(p->base);
     if (p->hmap) CloseHandle((HANDLE)p->hmap);
     if (p->hfile) CloseHandle((HANDLE)p->hfile);

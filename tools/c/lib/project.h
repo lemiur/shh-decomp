@@ -13,6 +13,7 @@ typedef struct {
     uint32_t image_base;
     // config/local.tsv (machine paths; defaults relative to the main checkout)
     char *retail_dir, *vc8_dir, *include_extra;
+    char *x360_dir;         // the Xbox 360 evidence build (Slayer_r.map, Slayer_r.pdb)
 } Project;
 
 void project_load(Project *p);

@@ -47,18 +47,39 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
   - `/GF` shows in the pooled `??_C@` strings, and `/MD` in the MSVCR80 imports.
   - `/EHsc`, `/GR`, `/GS` and the defines are provisional until the flag sweep on the first units.
   - `/RTC` is off: no `_RTC_` calls.
+  - **Optimised objects.** 43 objects (3,310 functions) were built optimised, most of them the engine's Standard
+    library (`StdString`, `StdFile`, `StdMemory`, `StdMath*`, `TProperty*`, `TModulator*`, `MXML`, `WinMain`).
+    `index.exe objs` shows them with a low `framed%`. `TString::Empty` matches with `/O2` or `/Ox` and not with
+    `/O1` or `/Ob1`, because `*this = ""` inlines `operator=` from later in the unit. These units carry
+    `// flags: /O2` until a sweep separates `/O2` from `/Ox`. Partly framed objects (`StdMathQuat`, 41%) may mix
+    inline accessors into an optimised unit; check them per function.
+  - **Incremental linking.** `.text` opens with about 92k `jmp` thunks (0x10001005-0x10072000). Every call and
+    every function address goes through a function's thunk, and the tools resolve references that way. A name in
+    `disasm` output is the function the thunk jumps to.
   - A unit that needs other options says so in a `// flags: ...` line in its first 40 lines. That is a unit-level
     fact to prove, not a lever.
 - **Libraries are not targets:** the CRT, Havok (`hk*`), Bink and DirectX code linked from `.lib` files. `index`
   counts as game code only objects linked directly (no `lib:` prefix in the map): 76,516 functions in 1,103
   objects, 14.1 MB.
-- **Inlining:** `/Od` doesn't inline, so every helper, accessor and template instance appears as its own
-  function in the map. Use them (`helper-recovery`): a call in retail means a function in source.
+- **Inlining:** `/Od` doesn't inline, so in the `/Od` units every helper, accessor and template instance appears
+  as its own function in the map. Use them (`helper-recovery`): a call in retail means a function in source. The
+  optimised units do inline (`/Ob2`).
+- **Evidence generators:**
+  - `skeleton.exe <X>.obj` writes a unit with every function on its PDB lines;
+  - `pdb.exe <PDB> header <Class>...` writes class declarations with members, offsets, methods and parameter
+    names. Its gaps are listed in [docs/pdb-tool.md](docs/pdb-tool.md): templates, inline bodies, default
+    arguments, anonymous unions.
+
+  Both are starting points. The PC bytes decide.
 
 ### Annotations
 
-- `// FUNCTION: SHH 0x<VA>` on the line above a function definition claims the function. The gate splices it,
-  and it must match.
+- `// FUNCTION: SHH 0x<VA>` claims the function. The gate splices it, and it must match. Write the marker as a
+  trailing comment on the definition line (`unsigned int TGO::GetSceneVersion() // FUNCTION: SHH 0x102115c0`),
+  so it adds no line to a line-faithful file. A marker on its own line above the definition is accepted too,
+  where the PDB leaves a free line.
+- `skeleton.exe <X>.obj --write` starts a unit: it lays out every function on its PDB lines, each marked
+  `STUB`.
 - `// STUB: SHH 0x<VA>` parks a function. It is compiled and compared by `match`, but never spliced or counted.
   This is the parking mechanism: an unfinished body stays in its unit under `STUB` until it matches.
 - `// MATCH-PENDING: <rule>, <reason>` on the line after a `FUNCTION` marker: the bytes are exact, but the
