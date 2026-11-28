@@ -59,7 +59,19 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 	TVector offsetTo; /* +0x090 */
 	char bindToBonename[32]; /* +0x0A0 */
 	TInstRenderDataLink(const IInstancePtr<IInstance>&, const IInstancePtr<IInstance>&, const TVector&, const TVector&, const TRGB&, bool, float, bool);
-	TInstRenderDataLink(const IInstancePtr<IInstance>& _pInstanceFrom, const IInstancePtr<IInstance>& _pInstanceTo, const TRGB& _rgbColor, bool _bDirectional, float _fArrowDist, bool alwaysDraw); // tinstrenderdata.h:526
+	TInstRenderDataLink(const IInstancePtr<IInstance>& _pInstanceFrom, const IInstancePtr<IInstance>& _pInstanceTo, const TRGB& _rgbColor, bool _bDirectional, float _fArrowDist, bool alwaysDraw) // tinstrenderdata.h:526
+		: TInstRenderData(RENDER_DEFAULT), rgbColor(1.0f, 1.0f, 1.0f), m_alwaysDraw(alwaysDraw)
+	{
+		m_nFilter = RENDER_LINK;
+		pInstanceFrom = _pInstanceFrom;
+		pInstanceTo = _pInstanceTo;
+		rgbColor = _rgbColor;
+		bDirectional = _bDirectional;
+		bOrigPoints = false;
+		fArrowDist = _fArrowDist;
+		offsetTo.Zero();
+		bindToBonename[0] = 0;
+	}
 	TInstRenderDataLink(const TVector&, const TVector&, const TRGB&, bool, float, bool);
 	virtual ~TInstRenderDataLink(); // override, tinstrenderdata.h:556
 }; // sizeof 0xC0

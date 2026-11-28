@@ -93,7 +93,7 @@ void ITeleportTarget::Trigger() // FUNCTION: SHH 0x10380f80
 
 
 
-void ITeleportTarget::Prop_Serialize() // STUB: SHH 0x103811d0 (frame 0x18 short: matches once StdDynArray.inl has the End/Add change in the lane report)
+void ITeleportTarget::Prop_Serialize() // FUNCTION: SHH 0x103811d0
 {
 	Parent::Prop_Serialize();
 
@@ -113,7 +113,7 @@ void ITeleportTarget::Prop_Serialize() // STUB: SHH 0x103811d0 (frame 0x18 short
 
 
 
-ICharacter* ITeleportTarget::GetCharacter() const // STUB: SHH 0x103816a0 (frame 8 short: matches once rtti_cast is declared inline in StdRTTI.h; VC8 declines it and reserves its locals)
+ICharacter* ITeleportTarget::GetCharacter() const // FUNCTION: SHH 0x103816a0
 {
 	IPointSpawnPlayer* pSpawnPlayer = rtti_cast<IPointSpawnPlayer>(m_pCharacter);
 	if (pSpawnPlayer) return pSpawnPlayer->m_pPlayer;

@@ -46,7 +46,7 @@ void ITriggerRumble::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104f589
 	}
 }
 
-void ITriggerRumble::Trigger() // STUB: SHH 0x104f58f0 (frame 8 short: Log() is an inline in the original whose locals VC8 reserves; matches once StdSimple.h defines it)
+void ITriggerRumble::Trigger() // FUNCTION: SHH 0x104f58f0
 {
 	ICharacter* pPlayer = (ICharacter*)TGO::GetPlayer();
 	if (!m_name.IsEmpty())
@@ -55,7 +55,7 @@ void ITriggerRumble::Trigger() // STUB: SHH 0x104f58f0 (frame 8 short: Log() is 
 		Log(TString("Error: Can't find rumble of name: %s", *m_name));
 }
 
-void ITriggerRumble::Prop_Serialize() // STUB: SHH 0x104f5a60 (frame 0x18 short: matches once StdDynArray.inl has the End/Add change in the lane report)
+void ITriggerRumble::Prop_Serialize() // FUNCTION: SHH 0x104f5a60
 {
 	Parent::Prop_Serialize();
 

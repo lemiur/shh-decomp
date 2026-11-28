@@ -37,7 +37,7 @@ IStatic::~IStatic() // FUNCTION: SHH 0x1042bfe0
 }
 
 
-bool IStatic::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1042c000 (matches once TColor() is an inline empty constructor in StdColor.h)
+bool IStatic::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1042c000
 {
 
 	bool bRetVal = Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -73,7 +73,7 @@ bool IStatic::Init() // FUNCTION: SHH 0x1042c110
 	return true;
 }
 
-void IStatic::Prop_Serialize() // STUB: SHH 0x1042c180 (frame 0x18 short: matches once StdDynArray.inl has the End/Add change in the lane report)
+void IStatic::Prop_Serialize() // FUNCTION: SHH 0x1042c180
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddInstPtr("Secondary owning render sector", m_pTieToSector_Secondary, 0)->SetHelpText("For an object that straddles a sector boundary, this can be used to point to the 'secondary' sector to fix the render bug.  Use with caution, as these objects can't be static managed.");

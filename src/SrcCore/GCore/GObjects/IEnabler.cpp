@@ -3,7 +3,7 @@
 #include "../../../Slayer/Standard/StdArchive.h"
 #include "GWatchState.h"
 #include "TInstRenderData.h"
-
+#include "../../../Slayer/Standard/StdDynArray.inl"
 
 
 INSTANCE_IMPLEMENT(IEnabler, IEntity) // FUNCTION: SHH 0x104d8890 // FUNCTION: SHH 0x104d88a0 // FUNCTION: SHH 0x104d88b0 // FUNCTION: SHH 0x104d88c0 // FUNCTION: SHH 0x104d88d0
@@ -18,7 +18,7 @@ bool IEnabler::Init() // FUNCTION: SHH 0x104d89b0
 	return Parent::Init();
 }
 
-void IEnabler::Prop_Serialize() // STUB: SHH 0x104d89e0 (frame 0x18 short: retail reserves the locals of the TArray inlines VC8 declines; matches once StdDynArray.inl is included and TArray::End/Add are as in the lane report)
+void IEnabler::Prop_Serialize() // FUNCTION: SHH 0x104d89e0
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddBool("Initially Enabled?", m_startEnabled, 0)->SetHelpText("If it is initially enabled, then being triggered will switch it to disabled");
@@ -66,7 +66,7 @@ void IEnabler::UnTrigger() // FUNCTION: SHH 0x104d8d20
 }
 
 
-bool IEnabler::GetDebugWatchInfo(TArray<TWatchText>& list, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x104d8d40 (matches once TColor() is an inline empty constructor in StdColor.h)
+bool IEnabler::GetDebugWatchInfo(TArray<TWatchText>& list, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104d8d40
 {
 
 	bool bRetVal = Parent::GetDebugWatchInfo(list, mode, worldOrigin);
@@ -83,7 +83,7 @@ bool IEnabler::GetDebugWatchInfo(TArray<TWatchText>& list, unsigned int mode, TV
 }
 
 // PC only (the editor build).
-void IEnabler::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104d8e90 (frame 0x18 short: the TInstRenderDataLink constructor is an inline at tinstrenderdata.h:526 that VC8 declines; writing it needs TVector::Set or Zero)
+void IEnabler::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104d8e90
 {
 	dList.Add(new TInstRenderDataLink(m_triggerObject, this, TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
 	dList.Add(new TInstRenderDataSprite("Enabler", 32.0f));
@@ -93,5 +93,5 @@ void IEnabler::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: S
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x104d93f0 ??_GIEnabler@@UAEPAXI@Z (frame 4 short: the ~TArray inline's locals; matches with the StdDynArray.inl change in the lane report)
+// FUNCTION: SHH 0x104d93f0 ??_GIEnabler@@UAEPAXI@Z
 // FUNCTION: SHH 0x104d97d0 ??_E?$TScriptDefTemplate@UIEnabler@@@@UAEPAXI@Z

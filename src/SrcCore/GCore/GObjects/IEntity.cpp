@@ -25,7 +25,7 @@ IEntity::~IEntity() // FUNCTION: SHH 0x10333e60
 }
 
 // PC only (the editor build).
-void IEntity::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10333e80 (byte-exact in scratch once TIDString::IsEmpty is inline and StdDynArray.inl has the End/Add change in the lane report)
+void IEntity::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10333e80
 {
 	TGMMeshSpec* pSpec = 0;
 	TGMMesh* pMesh;

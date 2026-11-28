@@ -82,72 +82,72 @@ void IInfoBound::Prop_Serialize() // FUNCTION: SHH 0x1035b390
 	GetClassScriptDef()->Prop_AddBool("Show Facing", m_bShowFacing, 0)->SetHelpText("If True, facing direction will be displayed.")->nSlayEdPropType = 2; // the name of SlayEd property type 2 is not recorded
 }
 
-// STUB: SHH 0x1035b420 ?IsInInfoBound@IInfoBound (lines 86-118): reconstructed in scratch (byte-exact) and parked until FALSE is defined (its assert text is "FALSE") and TArray::operator[] forwards to At (the lane report has both)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1035b5f0 ?GetTouchingInfoBound@IInfoBound (lines 121-150): as IsInInfoBound
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IInfoBound::IsInInfoBound(IObject* pObject, unsigned int type, TVector* pvGrabBoundFacing, int* pBoundID, TString* pBoundName) // FUNCTION: SHH 0x1035b420
+{
+	if (type >= INFOBOUND_TYPE_COUNT)
+	{
+		ASSERTMSG(FALSE, "Unknown Info Bound type.");
+		return false;
+	}
+
+	if (!pObject)
+		return false;
+
+
+	for (int i = 0; i < pObject->m_dTouching.Length(); i++)
+	{
+		IObject* pTouching = TGO::GetObject(pObject->m_dTouching[i].objectId, false);
+
+		if (pTouching && pTouching->IsTypeOf(IInfoBound::GetRTTI()))
+		{
+
+			IInfoBound* pInfoBound = (IInfoBound*)pTouching;
+
+			if (pInfoBound->m_type == type)
+			{
+				if (pBoundID) *pBoundID = pInfoBound->GetID();
+				if (pBoundName) *pBoundName = pInfoBound->GetName();
+				if (pvGrabBoundFacing) *pvGrabBoundFacing = pInfoBound->Mtx_GetWorld().rz;
+
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+IObject* IInfoBound::GetTouchingInfoBound(IObject* pObject, int nTypes, unsigned int* types) // FUNCTION: SHH 0x1035b5f0
+{
+
+	for (int i = 0; i < nTypes; i++)
+	{
+		if (types[i] >= INFOBOUND_TYPE_COUNT)
+		{
+			ASSERTMSG(FALSE, "Unknown Info Bound type.");
+			return 0;
+		}
+	}
+
+	if (!pObject)
+		return 0;
+
+	for (int i = 0; i < pObject->m_dTouching.Length(); i++)
+	{
+		IObject* pTouching = TGO::GetObject(pObject->m_dTouching[i].objectId, false);
+
+		if (pTouching && pTouching->IsTypeOf(IInfoBound::GetRTTI()))
+		{
+			for (int j = 0; j < nTypes; j++)
+			{
+				if (((IInfoBound*)pTouching)->m_type == types[j])
+					return pTouching;
+			}
+		}
+	}
+
+	return 0;
+}
 
 // STUB: SHH 0x1035b790 ?SlayEd_QueryDrawInfo@IInfoBound (lines 153-163): needs TInstRenderDataDirection and the TMatrix4 methods (StdMathMatrix.h)
 
@@ -162,7 +162,7 @@ void IInfoBound::Prop_Serialize() // FUNCTION: SHH 0x1035b390
 
 
 
-bool IInfoBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1035b890 (matches once TColor() is an inline empty constructor in StdColor.h)
+bool IInfoBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1035b890
 {
 	Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
 
@@ -178,7 +178,7 @@ bool IInfoBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode,
 }
 
 
-// STUB: SHH 0x1035be20 ?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z: emitted with IsInInfoBound (the StdDynArray.inl body matches)
+// STUB: SHH 0x1035be20 ?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z (byte-exact; its assert __FILE__ names StdDynArray.hpp, so it matches after the .inl is renamed)
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1035bde0 ??_EIInfoBound@@UAEPAXI@Z
