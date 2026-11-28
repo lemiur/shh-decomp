@@ -1,20 +1,24 @@
 #ifndef IINSTANCEPTR_HPP
 #define IINSTANCEPTR_HPP
 
+#include "IInstancePtrGOInterface.h"
+
+// An instance reference held by ID (m_data is the instance's GetID(), -1 for none) and resolved through
+// IInstancePtrGOInterface. The X360 build records bodies for every member; the PC bytes show the ones written here.
 template <class T>
 struct IInstancePtr {
 	IInstancePtr(int nId); // iinstanceptr.hpp:52
-	IInstancePtr(T* rhs); // iinstanceptr.hpp:19
+	IInstancePtr(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; } // iinstanceptr.hpp:19
 	IInstancePtr(const IInstancePtr<T>& rhs); // iinstanceptr.hpp:31
-	IInstancePtr(); // iinstanceptr.hpp:12
-	~IInstancePtr(); // iinstanceptr.hpp:408
+	IInstancePtr() { m_data = 0; } // iinstanceptr.hpp:12
+	~IInstancePtr() {} // iinstanceptr.hpp:408
 	IInstancePtr<T>& operator=(T* rhs); // iinstanceptr.hpp:59
 	IInstancePtr<T>& operator=(const IInstancePtr<T>& rhs); // iinstanceptr.hpp:129
-	operator struct T *() const;
+	operator T*() const { return GetPtr(); } // iinstanceptr.hpp:422
 	bool operator!() const; // iinstanceptr.hpp:444
-	T* operator->() const; // iinstanceptr.hpp:437
+	T* operator->() const { return GetPtr(); } // iinstanceptr.hpp:437
 	T& operator*() const;
-	T* GetPtr() const; // iinstanceptr.hpp:194
+	T* GetPtr() const { return (T*)IInstancePtrGOInterface::GetIObject(m_data); } // iinstanceptr.hpp:194
 	int GetInternalData(); // iinstanceptr.hpp:203
 	typedef int internal_data_type;
 private:

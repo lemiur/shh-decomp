@@ -66,6 +66,10 @@ struct TArchive;
 struct TIDLinkHash;
 struct GSound;
 struct TRndLight;
+// The value of IObject::spawnCategory for an instance placed in the map; the name is in an assert's text
+// (IEnabler.cpp), the other values are not recorded.
+#define SPAWNCATEGORY_STATIC 2
+
 struct IObject : public IInstance /* +0x0 */ {
 	INSTANCE_DECLARE(IObject, IInstance, false)
 	// Offsets in the comments are the X360 ones. On PC IInstance is 0x10 larger and unk38 adds 4, so the

@@ -9,6 +9,7 @@
 #include "../../../Slayer/Standard/StdAssert.h"
 #include "../../../Slayer/Standard/StdMem_Track.h"
 #include "InstanceProperties.h"
+#include "../IInstancePtr.hpp"
 
 template <class T> struct THash;
 template <class T, int N> struct THashString;
@@ -141,6 +142,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	virtual void Prop_AddFlg_End(); // override, instancemanager.cpp:1599
 	virtual TProperty* Prop_AddFlg_Begin_(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line); // override, instancemanager.cpp:1557
 	virtual TProperty* Prop_AddFlgList_Begin_(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // override, instancemanager.cpp:1578
+	template <class T> TProperty* Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags);
 	static int GetPropertyCount(); // instancemanager.cpp:923
 	static void ClearAllProperties(); // instancemanager.cpp:1074
 	char m_szScript[40]; /* +0x010 */
@@ -206,15 +208,13 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
+template <class T> inline
+TProperty* TScriptDef::Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags)
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	aRuntimeIDList.Add(T::GetRTTI());
+	return Prop_AddInst__(pFieldName, (int&)field, false, flags, aRuntimeIDList);
+}
 
 
 
@@ -393,7 +393,7 @@ struct TScriptDefTemplate : public TScriptDef
 	{
 	}
 
-	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0 // FUNCTION: SHH 0x103344a0 // FUNCTION: SHH 0x107ba080
+	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0 // FUNCTION: SHH 0x103344a0 // FUNCTION: SHH 0x107ba080 // FUNCTION: SHH 0x104d9480
 	{
 		ASSERTMSG(!(m_pInstanceDefault && (MANAGERFLAG_SINGLETON & m_pInstanceDefault->managerFlags)), TString("CreateInstance called for a IInstance type (%s) which is a Singleton.", T::GetRTTIName()));
 
@@ -406,13 +406,13 @@ struct TScriptDefTemplate : public TScriptDef
 		return pInstance;
 	}
 
-	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970 // FUNCTION: SHH 0x10334620 // FUNCTION: SHH 0x107ba200
+	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970 // FUNCTION: SHH 0x10334620 // FUNCTION: SHH 0x107ba200 // FUNCTION: SHH 0x104d9600
 	{
 		return T::GetRTTI();
 	}
 
 protected:
-	virtual IInstance* CreateDefaultInstance() // FUNCTION: SHH 0x104da9a0 // FUNCTION: SHH 0x10334650 // FUNCTION: SHH 0x107ba230
+	virtual IInstance* CreateDefaultInstance() // FUNCTION: SHH 0x104da9a0 // FUNCTION: SHH 0x10334650 // FUNCTION: SHH 0x107ba230 // FUNCTION: SHH 0x104d9630
 	{
 		ASSERTMSG(!m_disabledByGameMode, TString("Attempting to spawn instance '%s', which is 'disabled by game mode'!", m_szScript));
 

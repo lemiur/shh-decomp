@@ -17,6 +17,7 @@ struct TMatrix4;
 // The names of the manager flags are #defines in the original: MANAGERFLAG_SINGLETON is in an assert's
 // text (InstanceManager.h); the name of bit 3 is not recorded.
 #define MANAGERFLAG_UNK8 0x8
+#define MANAGERFLAG_UNK80 0x80
 #define MANAGERFLAG_SINGLETON 0x8000
 
 // The members one line of each instance class declares (iinstance.h:62 for IInstance): its RTTI, its
