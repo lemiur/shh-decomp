@@ -2,7 +2,7 @@
 #define TPROPERTYHANDLER_H
 
 #include "StdRTTI.h"
-#include "StdDynArray.hpp"
+#include "StdDynArray.h"
 
 struct TTypeInfoPrim;
 struct TDataInterface : public TRTTI /* +0x0 */ {

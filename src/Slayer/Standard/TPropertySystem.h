@@ -1,7 +1,7 @@
 #ifndef TPROPERTYSYSTEM_H
 #define TPROPERTYSYSTEM_H
 
-#include "StdDynArray.hpp"
+#include "StdDynArray.h"
 #include "TProperty.h"
 
 template <class T, class U> struct TControllerInterface;
