@@ -16,6 +16,11 @@ typedef struct {
     int nsec;
     uint32_t *reloc_va;     // sorted VAs of HIGHLOW base relocations
     size_t nreloc;
+    // The incremental-linking table: "jmp rel32" thunks at the start of the first code section. Every call and every
+    // address of a function goes through its thunk. Sorted by target.
+    uint32_t *ilt_target, *ilt_thunk;
+    size_t nilt;
+    uint32_t ilt_start, ilt_end;   // the table's VA range
 } PeImage;
 
 void pe_load(PeImage *pe, const char *path);
@@ -23,6 +28,10 @@ void pe_load(PeImage *pe, const char *path);
 int64_t pe_va_to_off(const PeImage *pe, uint32_t va);
 const PeSection *pe_section_of(const PeImage *pe, uint32_t va);
 bool pe_has_reloc(const PeImage *pe, uint32_t va);
+// The thunk that jumps to a function, or 0 when it has none.
+uint32_t pe_thunk_for(const PeImage *pe, uint32_t target);
+// The function a thunk jumps to, or 0 when va is not a thunk.
+uint32_t pe_thunk_target(const PeImage *pe, uint32_t va);
 bool pe_is_code(const PeImage *pe, uint32_t va);
 
 // One public symbol of the map ("Publics by Value").

@@ -48,6 +48,7 @@ int main(int argc, char **argv)
     PeImage pe;
     MapFile map;
     project_load_retail(&p, &pe, &map);
+    disasm_set_image(&pe);
     char *bdir = project_path(&p, "build\\match");
     RunContext c;
     runctx_init(&c, &p, &pe, &map, bdir);

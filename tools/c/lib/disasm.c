@@ -5,9 +5,17 @@
 #include <string.h>
 #include <stdlib.h>
 
+static const PeImage *g_image;
+
+void disasm_set_image(const PeImage *pe) { g_image = pe; }
+
 static const char *sym_name(const MapFile *map, uint32_t va, uint32_t *delta)
 {
     if (!map || !va) return NULL;
+    if (g_image) {
+        uint32_t t = pe_thunk_target(g_image, va);
+        if (t) va = t; // name a thunk after the function it jumps to
+    }
     int64_t i = map_floor(map, va);
     if (i < 0) return NULL;
     uint32_t d = va - map->sym[i].va;

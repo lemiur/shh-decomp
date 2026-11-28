@@ -8,6 +8,12 @@
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static uint32_t rd32(const uint8_t *p) { return (uint32_t)(p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24); }
 
+static int cmp_u64(const void *a, const void *b)
+{
+    uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b;
+    return x < y ? -1 : x > y;
+}
+
 void pe_load(PeImage *pe, const char *path)
 {
     memset(pe, 0, sizeof(*pe));
@@ -52,6 +58,53 @@ void pe_load(PeImage *pe, const char *path)
         pe->reloc_va = v.data;
         pe->nreloc = v.len;
     }
+    // Incremental-linking thunks: consecutive E9 rel32 at the start of the first code section.
+    for (int i = 0; i < pe->nsec; i++) {
+        // the first code section with bytes (an incremental link puts an empty .textbss first)
+        if (!(pe->sec[i].flags & 0x20000000u) || !pe->sec[i].raw_size) continue;
+        VEC(uint64_t) t = {0};
+        const uint8_t *code = pe->data + pe->sec[i].raw_off;
+        uint32_t first = 0;
+        while (first < pe->sec[i].raw_size && code[first] == 0xcc) first++; // the table follows int3 padding
+        for (uint32_t k = first; k + 5 <= pe->sec[i].raw_size && code[k] == 0xe9; k += 5) {
+            uint32_t thunk = pe->sec[i].va + k, target = thunk + 5 + rd32(code + k + 1);
+            VEC_PUSH(t, ((uint64_t)target << 32) | thunk);
+        }
+        // sort by target (high word); the first thunk per target is kept
+        qsort(t.data, t.len, sizeof(uint64_t), cmp_u64);
+        pe->ilt_target = xmalloc((t.len + 1) * sizeof(uint32_t));
+        pe->ilt_thunk = xmalloc((t.len + 1) * sizeof(uint32_t));
+        for (size_t a = 0; a < t.len; a++) {
+            uint32_t tg = (uint32_t)(t.data[a] >> 32);
+            if (pe->nilt && pe->ilt_target[pe->nilt - 1] == tg) continue;
+            pe->ilt_target[pe->nilt] = tg;
+            pe->ilt_thunk[pe->nilt] = (uint32_t)t.data[a];
+            pe->nilt++;
+        }
+        pe->ilt_start = t.len ? pe->sec[i].va + first : 0;
+        pe->ilt_end = pe->ilt_start + (uint32_t)t.len * 5;
+        VEC_FREE(t);
+        break;
+    }
+}
+
+uint32_t pe_thunk_for(const PeImage *pe, uint32_t target)
+{
+    size_t lo = 0, hi = pe->nilt;
+    while (lo < hi) {
+        size_t mid = (lo + hi) / 2;
+        if (pe->ilt_target[mid] < target) lo = mid + 1;
+        else if (pe->ilt_target[mid] > target) hi = mid;
+        else return pe->ilt_thunk[mid];
+    }
+    return 0;
+}
+
+uint32_t pe_thunk_target(const PeImage *pe, uint32_t va)
+{
+    if (va < pe->ilt_start || va >= pe->ilt_end || (va - pe->ilt_start) % 5) return 0;
+    int64_t off = pe_va_to_off(pe, va);
+    return off < 0 ? 0 : va + 5 + rd32(pe->data + off + 1);
 }
 
 const PeSection *pe_section_of(const PeImage *pe, uint32_t va)

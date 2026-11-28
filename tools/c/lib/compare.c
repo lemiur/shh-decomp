@@ -111,7 +111,13 @@ void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, u
                               !strcmp(ts->name, o->sec[ts->section - 1].name);
         if (!is_section_sym && ts->name && ts->name[0] != '$') {
             const MapSym *ms = map_find_name(map, ts->name);
-            if (ms) { target = ms->va + addend; resolved = true; r->by_name++; }
+            if (ms) {
+                // Incremental linking: calls and function addresses go through the function's thunk.
+                uint32_t thunk = pe_thunk_for(pe, ms->va);
+                target = (thunk ? thunk : ms->va) + addend;
+                resolved = true;
+                r->by_name++;
+            }
         }
         // 2. inside this function
         if (!resolved && ts->section == fs->section) {

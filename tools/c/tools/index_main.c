@@ -14,6 +14,7 @@ typedef struct {
     size_t funcs;
     uint64_t bytes;
     uint32_t first;
+    size_t framed;          // functions opening with push ebp / mov ebp,esp (the /Od shape)
 } ObjRow;
 
 static int cmp_row(const void *a, const void *b)
@@ -58,19 +59,23 @@ int main(int argc, char **argv)
             if (!all && !map_owner_is_game(s->owner)) continue;
             int64_t k;
             if (!strmap_get(&idx, s->owner, &k)) {
-                ObjRow r = {s->owner, 0, 0, s->va};
+                ObjRow r = {s->owner, 0, 0, s->va, 0};
                 VEC_PUSH(rows, r);
                 k = (int64_t)rows.len - 1;
                 strmap_put(&idx, s->owner, k);
             }
             rows.data[k].funcs++;
             rows.data[k].bytes += map_func_extent(&map, &pe, i);
+            int64_t off = pe_va_to_off(&pe, s->va);
+            if (off >= 0 && pe.data[off] == 0x55 && pe.data[off + 1] == 0x8b && pe.data[off + 2] == 0xec) rows.data[k].framed++;
         }
         qsort(rows.data, rows.len, sizeof(ObjRow), cmp_row);
-        printf("first_va\tfunctions\tbytes\tobject\n");
+        // framed%: share of functions with a frame-pointer prologue; a low value means the object was optimised.
+        printf("first_va\tfunctions\tbytes\tframed%%\tobject\n");
         for (size_t i = 0; i < rows.len; i++)
-            printf("%08x\t%zu\t%llu\t%s\n", rows.data[i].first, rows.data[i].funcs,
-                   (unsigned long long)rows.data[i].bytes, rows.data[i].obj);
+            printf("%08x\t%zu\t%llu\t%.0f\t%s\n", rows.data[i].first, rows.data[i].funcs,
+                   (unsigned long long)rows.data[i].bytes,
+                   100.0 * (double)rows.data[i].framed / (double)rows.data[i].funcs, rows.data[i].obj);
         return 0;
     }
     if (!strcmp(cmd, "obj") && argc > 2) {

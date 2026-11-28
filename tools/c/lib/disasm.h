@@ -12,6 +12,8 @@ typedef struct {
 
 typedef VEC(Insn) InsnVec;
 
+// The image whose incremental-linking thunks are named after their targets (optional).
+void disasm_set_image(const PeImage *pe);
 // Disassembles size bytes at va. Symbol names come from map (may be NULL).
 void disasm_x86(const uint8_t *code, uint32_t size, uint32_t va, const MapFile *map, InsnVec *out);
 // Prints "va: bytes  text" lines.

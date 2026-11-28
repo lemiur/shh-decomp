@@ -25,9 +25,12 @@ int main(int argc, char **argv)
     PeImage pe;
     MapFile map;
     project_load_retail(&p, &pe, &map);
+    disasm_set_image(&pe);
     if (!strcmp(argv[1], "--xref")) {
         if (argc < 3) return 2;
         uint32_t target = resolve(&map, argv[2]);
+        uint32_t thunk = pe_thunk_for(&pe, target); // callers reach a function through its thunk
+        if (!thunk) thunk = target;
         for (size_t i = 0; i < map.nsym; i++) {
             const MapSym *s = &map.sym[i];
             if (!s->is_func || !map_owner_is_game(s->owner) || (i && map.sym[i - 1].va == s->va)) continue;
@@ -37,7 +40,7 @@ int main(int argc, char **argv)
             InsnVec v = {0};
             disasm_x86(pe.data + off, n, s->va, NULL, &v);
             for (size_t k = 0; k < v.len; k++)
-                if (v.data[k].target == target) printf("%08x\t%s+0x%x\t%s\n", v.data[k].va, s->name, v.data[k].va - s->va, s->owner);
+                if (v.data[k].target == target || v.data[k].target == thunk) printf("%08x\t%s+0x%x\t%s\n", v.data[k].va, s->name, v.data[k].va - s->va, s->owner);
             VEC_FREE(v);
         }
         return 0;
