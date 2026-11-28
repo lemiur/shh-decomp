@@ -126,7 +126,7 @@ each vendored third-party file with its upstream reference:
 ```
 src_path	reference
 src\Slayer\Standard\compression\minilzo.cpp	ref\lzo-2.02\minilzo\minilzo.c
-src\Slayer\StdAudio\lib\common\tremorlowmem\codebook.c	git:ref\tremor@a2e192f:codebook.c
+src\Slayer\StdAudio\Lib\Common\tremorlowmem\codebook.c	git:ref\tremor@a2e192f:codebook.c
 ```
 
 - `reference` is a file below the **main** checkout, or `git:<repository below the main checkout>@<revision>:<path
