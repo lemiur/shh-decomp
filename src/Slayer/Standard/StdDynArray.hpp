@@ -116,7 +116,7 @@ inline TArray<T>::~TArray() // FUNCTION: SHH 0x10097550
 
 
 template <class T>
-void TArray<T>::Clear()
+inline void TArray<T>::Clear()
 {
 	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
 	{
