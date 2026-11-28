@@ -1368,13 +1368,22 @@ unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replac
 {
 	unsigned int count = 0;
 	int start = 0;
-	int pos;
 
-
-
-	while ((pos = FindNext(searchStr, start, bCaseSensitive)) != -1)
+	do
 	{
+
+		int pos = FindNext(searchStr, start, bCaseSensitive);
+
+		if (pos == -1)
+			break;
+
+
+
+
 		Remove(pos, searchStr.Length());
+
+
+
 
 
 
@@ -1382,17 +1391,8 @@ unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replac
 
 		if (pos >= Length())
 
-
-
-
-
-
-
-
 			Append(replaceStr);
-
 		else
-
 			Insert(pos, replaceStr);
 
 
@@ -1401,10 +1401,10 @@ unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replac
 
 		start = pos + replaceStr.Length();
 
-		if (start > Length() - searchStr.Length())
-			break;
+	} while (start <= Length() - searchStr.Length());
 
-	}
+
+
 
 	return count;
 }
@@ -1712,7 +1712,7 @@ int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters
 {
 
 
-	int nCount = 1; bool bHasValue = false;
+	bool bHasValue = false; int nCount = 1;
 
 	while (*pInput)
 	{
@@ -1726,7 +1726,7 @@ int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters
 			bHasValue = true;
 		pInput++;
 	}
-	return bHasValue ? nCount : 0;
+	if (!bHasValue) return 0; return nCount;
 }
 
 
@@ -1742,11 +1742,11 @@ bool TOpCharArray::GetDelimited_Value(char* pDst, const char*& pSrc, const char*
 
 
 
-	maxLen--;
+	maxLen--; int i = 0;
 	while (StrChr(pDelimiters, *pSrc)) pSrc++;
 
 
-	int i = 0;
+
 
 
 	while (*pSrc && !StrChr(pDelimiters, *pSrc))
