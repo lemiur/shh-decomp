@@ -35,8 +35,8 @@ public:
 
 
 
-	TCrc32() { crcTable = 0; crcTable_Persistent = 0; } // STUB: SHH 0x10097d40
-	virtual ~TCrc32() { DeinitTable(); } // STUB: SHH 0x10099a90
+	TCrc32() { crcTable = 0; crcTable_Persistent = 0; } // FUNCTION: SHH 0x10097d40
+	virtual ~TCrc32() { DeinitTable(); } // FUNCTION: SHH 0x10099a90
 
 	unsigned int generateCrcForString(char* string, unsigned int crcAccum) // FUNCTION: SHH 0x100a7f00
 	{
@@ -53,12 +53,12 @@ public:
 		return crcAccum;
 	}
 
-	virtual void OnHeapSwitch() // STUB: SHH 0x10097d60
+	virtual void OnHeapSwitch() // FUNCTION: SHH 0x10097d60
 	{
 		crcTable_Persistent = crcTable;
 	}
 
-	virtual void OnHeapReset() // STUB: SHH 0x10097d70
+	virtual void OnHeapReset() // FUNCTION: SHH 0x10097d70
 	{
 		if (Mem_IsInLevelHeap() && !Mem_DataIsInGlobalHeap(crcTable))
 		{
@@ -94,7 +94,7 @@ protected:
 		}
 	}
 
-	void DeinitTable() // STUB: SHH 0x10097de0
+	void DeinitTable() // FUNCTION: SHH 0x10097de0
 	{
 		if (crcTable)
 		{
@@ -145,8 +145,8 @@ public:
 
 
 
-	TCrcPathList() { Constructor(); } // STUB: SHH 0x10099b60
-	void Constructor() // STUB: SHH 0x10097e30
+	TCrcPathList() { Constructor(); } // FUNCTION: SHH 0x10099b60
+	void Constructor() // FUNCTION: SHH 0x10097e30
 	{
 		numElements = 0;
 		pathList = 0;
@@ -157,7 +157,7 @@ public:
 		sortTable_Persistent = 0;
 	}
 
-	virtual ~TCrcPathList() // STUB: SHH 0x10099ba0
+	virtual ~TCrcPathList() // FUNCTION: SHH 0x10099ba0
 	{
 		Managed_UnRegister();
 		CleanUp();

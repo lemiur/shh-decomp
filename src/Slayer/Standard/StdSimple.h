@@ -2,6 +2,7 @@
 #define STDSIMPLE_H
 
 #include "StdString.h"
+#include "StdMemory.h"
 
 struct TEInterface;
 
@@ -28,8 +29,21 @@ enum TErrorToUser {
 
 struct TEInterface;
 struct TString;
-struct TCrashDescriptionHelper;
 struct TCrcPathList;
+struct TProfilerDescription;
+
+// One entry of the crash-description stack (TIF_BaseGlobal::m_aCrashDescriptionStack).
+struct TCrashDescriptionHelper {
+	TCrashDescriptionHelper(const char* pszDesc, bool bTrace); // stdsimple.h:277
+	~TCrashDescriptionHelper(); // stdsimple.h:278
+	const char* m_pszDesc; /* +0x000 */
+	unsigned int m_nThreadID; /* +0x004 */
+	int m_nIndex; /* +0x008 */
+}; // sizeof 0xC
+
+// The offsets are the PC ones. The PC build has the profiler entries (unk5C to unk6C, m_nProfilerListTotal,
+// unk8B8, unk10B8), which the X360 PDB does not record: their names are open, except m_nProfilerListTotal,
+// which an assert names.
 struct TIF_BaseGlobal {
 	enum EProfilerData {
 		eTotalProfilerTreeSize = 512,
@@ -60,30 +74,156 @@ struct TIF_BaseGlobal {
 	TCrashDescriptionHelper*(*GetCrashStackItem)(int); /* +0x050 */
 	int (*GetTraceStackTotal)(); /* +0x054 */
 	const char*(*GetTraceStackItem)(int); /* +0x058 */
-	// The PC build has 5 more pointers somewhere between pAbort and GetRoot (GetRoot is at +0x070). Their
-	// place is not pinned; the offsets in the comments from here on are the X360 ones.
-	void* unk5C[5];
-	const char*(*GetRoot)(); /* +0x05C */
-	int (*GetRootLength)(); /* +0x060 */
-	void (*SetRoot)(const char*); /* +0x064 */
-	TCrcPathList*(*GetPathList)(); /* +0x068 */
-	TIF_BaseGlobal(); // stdsimple.h:135
-	int* m_memAllocForTimers; /* +0x06C */
-	int* m_memFreeForTimers; /* +0x070 */
-	int* m_memBytesLoaded; /* +0x074 */
-	int* m_memAtomsLoaded; /* +0x078 */
-	int* m_memBytesLoaded_2; /* +0x07C */
-	int* m_memAtomsLoaded_2; /* +0x080 */
-	int* m_memAllocs; /* +0x084 */
-	int* m_memFrees; /* +0x088 */
-	float* m_timeDiskSerialize; /* +0x08C */
-	unsigned int m_threadId; /* +0x090 */
-	bool m_bEnableCrashStack; /* +0x094 */
-	int m_nCrashStackTotal; /* +0x098 */
-	TCrashDescriptionHelper* m_aCrashDescriptionStack[256]; /* +0x09C */
-	int m_nTraceStackTotal; /* +0x49C */
-	const char* m_aTraceDescriptionStack[256]; /* +0x4A0 */
-}; // sizeof 0x8A0
+	void (*unk5C)(TProfilerDescription*); /* +0x05C, set to _PushProfilerDescription */
+	int (*unk60)(); /* +0x060, set to _GetProfilerDescriptionCount */
+	TProfilerDescription*(*unk64)(int); /* +0x064, set to _GetProfilerDescription */
+	TProfilerDescription*(*unk68)(); /* +0x068, set to _GetCurrentParentDescription */
+	void (*unk6C)(TProfilerDescription*); /* +0x06C, set to _SetCurrentParentDescription */
+	const char*(*GetRoot)(); /* +0x070 */
+	int (*GetRootLength)(); /* +0x074 */
+	void (*SetRoot)(const char*); /* +0x078 */
+	TCrcPathList*(*GetPathList)(); /* +0x07C */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TIF_BaseGlobal() // FUNCTION: SHH 0x10097c00
+	{
+		pIF = 0;
+		m_threadId = 0;
+
+		pLog = 0;
+		pTrace = 0;
+		pError = 0;
+		pWarning = 0;
+		pNetLog = 0;
+		pAbort = 0;
+		pRelaunch = 0;
+
+		AddStringRef = 0;
+		RegisterString = 0;
+		UnregisterString = 0;
+		QueryStringAllocs = 0;
+		IndicateStringUse = 0;
+		LogStrings = 0;
+		ClearStringUseCounts = 0;
+
+		GetRoot = 0;
+		SetRoot = 0;
+		GetRootLength = 0;
+		GetPathList = 0;
+
+		ErrorToUser = 0;
+
+		EnableCrashStack = 0;
+		PushCrashDescription = 0;
+		PopCrashDescription = 0;
+		GetCrashStackTotal = 0;
+		GetCrashStackItem = 0;
+		GetTraceStackTotal = 0;
+		GetTraceStackItem = 0;
+
+		m_nCrashStackTotal = 0;
+		m_nTraceStackTotal = 0;
+
+		m_memAllocForTimers = &g_memAllocForTimers;
+		m_memFreeForTimers = &g_memFreeForTimers;
+		m_memBytesLoaded = &g_memBytesLoaded;
+		m_memAtomsLoaded = &g_memAtomsLoaded;
+		m_memBytesLoaded_2 = &g_memBytesLoaded_2;
+		m_memAtomsLoaded_2 = &g_memAtomsLoaded_2;
+		m_memAllocs = &g_memAllocs;
+		m_memFrees = &g_memFrees;
+		m_timeDiskSerialize = &g_timeDiskSerialize;
+
+		m_bEnableCrashStack = true;
+
+		for (int i = 0; i < eTraceDescriptionStack; i++) m_aTraceDescriptionStack[i] = 0;
+
+		unk5C = 0;
+		unk60 = 0;
+		unk64 = 0;
+		unk68 = 0;
+		unk6C = 0;
+		m_nProfilerListTotal = 0;
+		unk10B8 = 0;
+
+
+
+
+
+
+
+
+
+
+
+
+	}
+
+	int* m_memAllocForTimers; /* +0x080 */
+	int* m_memFreeForTimers; /* +0x084 */
+	int* m_memBytesLoaded; /* +0x088 */
+	int* m_memAtomsLoaded; /* +0x08C */
+	int* m_memBytesLoaded_2; /* +0x090 */
+	int* m_memAtomsLoaded_2; /* +0x094 */
+	int* m_memAllocs; /* +0x098 */
+	int* m_memFrees; /* +0x09C */
+	float* m_timeDiskSerialize; /* +0x0A0 */
+	unsigned int m_threadId; /* +0x0A4 */
+	bool m_bEnableCrashStack; /* +0x0A8 */
+	int m_nCrashStackTotal; /* +0x0AC */
+	TCrashDescriptionHelper* m_aCrashDescriptionStack[eTraceDescriptionStack]; /* +0x0B0 */
+	int m_nTraceStackTotal; /* +0x4B0 */
+	const char* m_aTraceDescriptionStack[eTraceDescriptionStack]; /* +0x4B4 */
+	int m_nProfilerListTotal; /* +0x8B4 */
+	TProfilerDescription* unk8B8[eTotalProfilerTreeSize]; /* +0x8B8 */
+	TProfilerDescription* unk10B8; /* +0x10B8, the profiler's current parent description */
+}; // sizeof 0x10BC
 
 struct TIF_Standard {
 	int version; /* +0x004 */
@@ -96,10 +236,21 @@ struct TIF_Standard {
 	TIF_Standard(int _version, const char* _desc, unsigned int _flags, int strucSize); // stdsimple.cpp:273
 	TIF_Standard(const TIF_Standard& source); // stdsimple.cpp:261
 	virtual ~TIF_Standard(); // vtbl slot 0, stdsimple.cpp:286
-}; // sizeof 0x8D8
+}; // sizeof 0x10F4
 
 extern TIF_Standard* IStandard;
-extern int g_numEngineWarnings;
+extern int g_numEngineWarnings; // StdAssert.cpp
+
+bool CmpInterface(const TIF_Standard* i1, const TIF_Standard* i2); // stdsimple.cpp:293
+bool CmpInterface(const TIF_Standard* i1, const char* pDesc, int size, int ver); // stdsimple.cpp:301
+const TIF_Standard* StdGetInterface(); // stdsimple.cpp:311
+TIF_Standard* StdDupInterface(); // stdsimple.cpp:315
+void StdInterfaceLock(bool fLock); // stdsimple.cpp:319
+void StdInterfaceAssign(const TIF_BaseGlobal& source); // stdsimple.cpp:323
+void StdInterfaceReset(); // stdsimple.cpp:393
+void StdSetInterface(TIF_Standard* pSrc); // stdsimple.cpp:447
+unsigned int StdCreateUniqueId(const char* szInput); // stdsimple.cpp:1542
+unsigned int StdCreateUniqueId(const unsigned char* pInput, int nLength); // stdsimple.cpp:1548
 
 // The home of the message helpers is not recorded (the X360 build inlines them all); they are kept with
 // the interface they call.

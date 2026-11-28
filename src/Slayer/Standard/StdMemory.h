@@ -17,6 +17,17 @@ enum TMemoryGroup {
 	MEMORYGROUP_MAX = 11,
 }; // sizeof 0x4
 
+// The heap's counters (StdMemory.cpp); TIF_BaseGlobal publishes their addresses.
+extern int g_memAllocForTimers;
+extern int g_memFreeForTimers;
+extern int g_memBytesLoaded;
+extern int g_memAtomsLoaded;
+extern int g_memBytesLoaded_2;
+extern int g_memAtomsLoaded_2;
+extern int g_memAllocs;
+extern int g_memFrees;
+extern float g_timeDiskSerialize;
+
 bool Mem_IsInLevelHeap(); // stdmemory.cpp:453
 void Mem_PushCategory(const char* pBuffer, TMemoryGroup group); // stdmemory.cpp:613
 void Mem_PopCategory(const char* pBuffer); // stdmemory.cpp:668
