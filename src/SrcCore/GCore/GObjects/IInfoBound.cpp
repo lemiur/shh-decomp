@@ -2,8 +2,8 @@
 #include "InstanceManager.h"
 #include "GWatchState.h"
 #include "../../../Slayer/Standard/TProperty.h"
-
-
+#include "GO.h"
+#include "../../../Slayer/Standard/StdDynArray.inl"
 
 
 
@@ -82,7 +82,7 @@ void IInfoBound::Prop_Serialize() // FUNCTION: SHH 0x1035b390
 	GetClassScriptDef()->Prop_AddBool("Show Facing", m_bShowFacing, 0)->SetHelpText("If True, facing direction will be displayed.")->nSlayEdPropType = 2; // the name of SlayEd property type 2 is not recorded
 }
 
-// STUB: SHH 0x1035b420 ?IsInInfoBound@IInfoBound (lines 86-118): needs the inline TArray::Length, TArray::At (StdDynArray.hpp), TOverlapData and FALSE
+// STUB: SHH 0x1035b420 ?IsInInfoBound@IInfoBound (lines 86-118): reconstructed in scratch (byte-exact) and parked until FALSE is defined (its assert text is "FALSE") and TArray::operator[] forwards to At (the lane report has both)
 
 
 
@@ -117,7 +117,7 @@ void IInfoBound::Prop_Serialize() // FUNCTION: SHH 0x1035b390
 
 
 
-// STUB: SHH 0x1035b5f0 ?GetTouchingInfoBound@IInfoBound (lines 121-150): needs the inline TArray::Length, TArray::At (StdDynArray.hpp), TOverlapData and FALSE
+// STUB: SHH 0x1035b5f0 ?GetTouchingInfoBound@IInfoBound (lines 121-150): as IsInInfoBound
 
 
 
@@ -178,7 +178,7 @@ bool IInfoBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode,
 }
 
 
-// STUB: SHH 0x1035be20 ?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z: the TArray::At body belongs in StdDynArray.hpp
+// STUB: SHH 0x1035be20 ?At@?$TArray@UTOverlapData@@@@QAEAAUTOverlapData@@H@Z: emitted with IsInInfoBound (the StdDynArray.inl body matches)
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1035bde0 ??_EIInfoBound@@UAEPAXI@Z
