@@ -8,5 +8,6 @@ map_sha256	e8605a2c7449843995ce7ed90e31ed9aa103ea8abfabde5899e5a84420461d9f
 image_base	0x10000000
 # VS2005 SP1 (14.00.50727.762, from the DLL's Microsoft.VC80.CRT manifest). The game code was built without
 # optimisation (c:\slayer\PC\_Release); /GF from the ??_C@ string pool; /MD from the MSVCR80 imports.
-# /EHsc, /GR and /GS are provisional until the flag sweep on the first units.
-cflags	/nologo /c /Od /MD /GF /EHsc /GR /W0 /D WIN32 /D _WINDOWS /D NDEBUG
+# /GR- from the vtables: 5,803 of the 5,810 game vtables have no RTTI locator (only NetStream, NetSocket_PC_Xbox and
+# GameNetDebugClient were built /GR). /EHsc and /GS are provisional until the flag sweep on the first units.
+cflags	/nologo /c /Od /MD /GF /EHsc /GR- /W0 /D WIN32 /D _WINDOWS /D NDEBUG

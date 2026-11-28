@@ -42,12 +42,14 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
   SP1, not RTM, comes from both PC binaries' embedded `Microsoft.VC80.CRT` manifest, `8.0.50727.762`. The Rich
   header records 1,856 C++ objects of build 50727; it can't tell RTM from SP1. The RTM compiler is in
   `E:\vc8-decomp\ref-rtm` if a sweep ever needs it.
-- **Flags** (`config/target.tsv`, `cflags`): `/Od /MD /GF /EHsc /GR`, plus `/D WIN32 /D _WINDOWS /D NDEBUG`.
+- **Flags** (`config/target.tsv`, `cflags`): `/Od /MD /GF /EHsc /GR-`, plus `/D WIN32 /D _WINDOWS /D NDEBUG`.
   - The game code is unoptimised: 95.6% of its functions have `/Od` frames that reload `this` from `[ebp-4]`.
     The PDB path is `c:\slayer\PC\_Release\g_SilentHill.pdb`, so the PC port shipped Release with the optimiser
     off.
   - `/GF` shows in the pooled `??_C@` strings, and `/MD` in the MSVCR80 imports.
-  - `/EHsc`, `/GR`, `/GS` and the defines are provisional until the flag sweep on the first units.
+  - `/GR-`: 5,803 of the 5,810 game vtables have no RTTI locator (`vtables --retail`). Only `NetStream`,
+    `NetSocket_PC_Xbox` and `GameNetDebugClient` were built `/GR`, and they carry `// flags: /GR`. `/EHsc`, `/GS`
+    and the defines are provisional until the flag sweep on the first units.
   - `/RTC` is off: no `_RTC_` calls.
   - **Optimised objects.** 43 objects (3,310 functions) were built optimised, most of them the engine's Standard
     library (`StdString`, `StdFile`, `StdMemory`, `StdMath*`, `TProperty*`, `TModulator*`, `MXML`, `WinMain`).
