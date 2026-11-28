@@ -2216,7 +2216,7 @@ void XMLAPI XMLParser_Free(LPXMLPARSER parser) // STUB: SHH 0x10cc21d0
   NOTES
     this should be called only in startElement
 ===========================================================================*/
-// STUB, open: reads the reader's userdata at +0x28 and the line at +8, where the studio's BUFFEREDISTREAM puts them
+// STUB, open: loads a runtime field at +0xc where 0.9.0 loads +0x14 (the studio's structs differ)
 LPXMLRUNTIMEATT XMLAPI XMLParser_GetNamedItem(LPXMLPARSER parser, // STUB: SHH 0x10cc2290
 											  const XMLCH *name)
 {
@@ -2256,13 +2256,13 @@ XMLCH XMLAPI *XMLParser_GetPublicID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2
 #endif
 }
 
-// STUB, open: reads the reader's userdata at +0x28 and the line at +8, where the studio's BUFFEREDISTREAM puts them
+// STUB, open: loads the reader's userdata at +0x28 (0.9.0: +0x2c), then the reader data's line at +8 (0.9.0: +0xc)
 int XMLAPI XMLParser_GetCurrentLine(LPXMLPARSER parser) // STUB: SHH 0x10cc2350
 {	
 	return ((!parser || !PREADER->bytesavail) ? -1 : PREADERDATA->line+1);
 }
 
-// STUB, open: reads the reader's userdata at +0x28 and the column at +8, where the studio's BUFFEREDISTREAM puts them
+// STUB, open: loads the reader's userdata at +0x28 (0.9.0: +0x2c), then the reader data's column at +0xc (0.9.0: +0x10)
 int XMLAPI XMLParser_GetCurrentColumn(LPXMLPARSER parser) // STUB: SHH 0x10cc2390
 {	
 	return ((!parser || !PREADER->bytesavail) ? -1 : PREADERDATA->col+1);
