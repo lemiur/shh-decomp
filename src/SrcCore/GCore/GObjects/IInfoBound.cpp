@@ -149,7 +149,7 @@ IObject* IInfoBound::GetTouchingInfoBound(IObject* pObject, int nTypes, unsigned
 	return 0;
 }
 
-// STUB: SHH 0x1035b790 ?SlayEd_QueryDrawInfo@IInfoBound (lines 153-163): needs TInstRenderDataDirection and the TMatrix4 methods (StdMathMatrix.h)
+// STUB: SHH 0x1035b790 ?SlayEd_QueryDrawInfo@IInfoBound (lines 153-160): byte-exact in scratch; parked on TMatrix4(bool), TMatrix4() and /Oy (lane report)
 
 
 

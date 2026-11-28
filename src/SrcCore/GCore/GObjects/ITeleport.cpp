@@ -4,7 +4,7 @@
 #include "ICharacter.h"
 #include "GO.h"
 #include "IPoint.h"
-
+#include "TInstRenderData.h"
 
 
 
@@ -35,24 +35,24 @@ ITeleportTarget::ITeleportTarget() // FUNCTION: SHH 0x10380c20
 ITeleportTarget::~ITeleportTarget() // FUNCTION: SHH 0x10380d00
 {
 }
-// STUB: SHH 0x10380d20 ?Init@ITeleportTarget (lines 39-56): needs rtti_cast<T> (stdrtti.h), the TMatrix4 copy constructor and TVector operators
+bool ITeleportTarget::Init() // STUB: SHH 0x10380d20 (byte-exact with /Oy and a declared TMatrix4(const TMatrix4&); vRight is not in the X360 PDB, so it would be MATCH-PENDING R17 until the form is explained)
+{
+	TMatrix4 m(Mtx_GetWorld());
+	m.ry.Set(0.0f, 1.0f, 0.0f);
+	m.rz.y = 0.0f;
+	if (m.rz.Normalize() == 0.0f)
+		m.rz.Set(0.0f, 0.0f, 1.0f);
 
+	TVector vRight = m.ry % m.rz; m.rx = vRight;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mtx_SetWorld(m, true);
+	if (m_pCharacter && !rtti_cast<ICharacter>(m_pCharacter) && !rtti_cast<IPointSpawnPlayer>(m_pCharacter))
+	{
+		Warning(WARNING_LevelDesign, TString("ITeleportTarget (%d) not linked to character or spawn point.", GetID()));
+		return false;
+	}
+	return Parent::Init();
+}
 
 void ITeleportTarget::Trigger() // FUNCTION: SHH 0x10380f80
 {
@@ -103,8 +103,8 @@ void ITeleportTarget::Prop_Serialize() // FUNCTION: SHH 0x103811d0
 	GetClassScriptDef()->Prop_AddBool("Snap To Ground?", m_bSnapToGround, 0)->SetHelpText("Should the teleport location be snapped to the ground.");
 	GetClassScriptDef()->Prop_AddBool("Reset Sequence?", m_bResetSequence, 0)->SetHelpText("Should the character's sequence be reset to their default idle as soon as they teleport.");
 }
+// STUB: SHH 0x103812c0 ?SlayEd_QueryDrawInfo@ITeleportTarget (lines 107-114): byte-exact in scratch; parked on TMatrix4(bool), TMatrix4() and /Oy (lane report)
 
-// STUB: SHH 0x103812c0 ?SlayEd_QueryDrawInfo@ITeleportTarget (lines 107-114, PC body differs): not reconstructed
 
 
 

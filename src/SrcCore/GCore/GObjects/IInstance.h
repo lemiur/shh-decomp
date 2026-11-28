@@ -3,7 +3,7 @@
 
 #include "../../../Slayer/Standard/TPropertyHandler.h"
 #include "../../../Slayer/Standard/StdIDString.hpp"
-#include "../../../Slayer/Standard/StdDynArray.hpp"
+#include "../../../Slayer/Standard/StdDynArray.h"
 
 struct TInstRenderData;
 

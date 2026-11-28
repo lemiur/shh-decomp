@@ -1,7 +1,7 @@
 #ifndef INSTANCEPROPERTIES_H
 #define INSTANCEPROPERTIES_H
 
-#include "../../../Slayer/Standard/StdDynArray.hpp"
+#include "../../../Slayer/Standard/StdDynArray.h"
 #include "../../../Slayer/Standard/StdIDString.hpp"
 
 struct IInstance;

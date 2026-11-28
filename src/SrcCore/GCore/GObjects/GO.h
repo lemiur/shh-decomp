@@ -1,7 +1,7 @@
 #ifndef GO_H
 #define GO_H
 
-#include "../../../Slayer/Standard/StdDynArray.hpp"
+#include "../../../Slayer/Standard/StdDynArray.h"
 
 template <class T> struct TParticlePool;
 struct TFXParticleBasic;

@@ -17,6 +17,25 @@ struct TInstRenderDataSprite : public TInstRenderData /* +0x0 */ {
 	virtual ~TInstRenderDataSprite(); // override, tinstrenderdata.h:141
 }; // sizeof 0x50
 
+struct TInstRenderDataDirection : public TInstRenderData /* +0x0 */ {
+	RTTI_DECLARE(TInstRenderDataDirection, TInstRenderData) // tinstrenderdata.h:113
+	enum {
+		showDir_none = 0,
+		showDir_xPos = 1,
+		showDir_xNeg = 2,
+		showDir_yPos = 3,
+		showDir_yNeg = 4,
+		showDir_zPos = 5,
+		showDir_zNeg = 6,
+		showDir_all = 7,
+	};
+	int showDirType; /* +0x040 */
+	TMatrix4 deltaMatrix; /* +0x050 */
+	// Inline in the original, with "_deltaMatrix = TMatrix4(true)" as the default; that needs TMatrix4(bool).
+	TInstRenderDataDirection(int _showDirType, const TMatrix4& _deltaMatrix); // tinstrenderdata.h:130
+	virtual ~TInstRenderDataDirection() {} // tinstrenderdata.h:131
+}; // sizeof 0x90
+
 struct TRndModel;
 struct TInstRenderDataMesh : public TInstRenderData /* +0x0 */ {
 	RTTI_DECLARE(TInstRenderDataMesh, TInstRenderData) // tinstrenderdata.h:402

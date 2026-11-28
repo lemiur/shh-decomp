@@ -16,21 +16,21 @@ void IGroupEntity::UpdateLastPosition() // FUNCTION: SHH 0x107b9dd0
 	m_bPositionDirty = false;
 }
 
-// STUB: SHH 0x107b9e10 ?Tick_PreProcess@IGroupEntity@@UAEXXZ (lines 20-32): needs TMatrix4::operator!=, TVector::operator-(const TVector&) and TVector::Normalize in StdMathMatrix.h/StdMathVector.h
+void IGroupEntity::Tick_PreProcess() // STUB: SHH 0x107b9e10 (byte-exact with /Oy, see the lane report: retail builds aligned frames without ebx)
+{
+	if (Mtx_GetWorld() != m_tmLastPosition)
+	{
 
 
 
+		m_bPositionDirty = true;
 
+		m_vMovement = Mtx_GetWorld().rl - m_tmLastPosition.rl;
 
-
-
-
-
-
-
-
-
-
+		m_vMovementNorm = m_vMovement;
+		m_vMovementNorm.Normalize();
+	} else m_bPositionDirty = false;
+}
 void IGroupEntity::Tick_PostProcess() // FUNCTION: SHH 0x107b9ee0
 {
 	if (m_bPositionDirty)

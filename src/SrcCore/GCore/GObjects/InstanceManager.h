@@ -5,7 +5,7 @@
 #include "IInstance.h"
 #include "../../../Slayer/Standard/TPropertySystem.h"
 #include "../../../Slayer/Standard/TProperty.h"
-#include "../../../Slayer/Standard/StdDynArray.hpp"
+#include "../../../Slayer/Standard/StdDynArray.h"
 #include "../../../Slayer/Standard/StdAssert.h"
 #include "../../../Slayer/Standard/StdMem_Track.h"
 #include "InstanceProperties.h"
