@@ -13,14 +13,14 @@ namespace StringsManager
 		int RefCount() const; // stdstrhashnode.hpp:27
 		void AddRef(); // stdstrhashnode.hpp:36
 		bool RemoveRef(); // stdstrhashnode.hpp:45
-		void AddUse() {} // STUB: SHH 0x1009a5a0
+		void AddUse() {} // FUNCTION: SHH 0x1009a5a0
 		int UseCount() const; // stdstrhashnode.hpp:54
 		void ClearUseCount(); // stdstrhashnode.hpp:66
 		TStrHashNode*& Next(); // stdstrhashnode.hpp:94
 		const TStrHashNode* Next() const; // stdstrhashnode.hpp:86
 		bool IsRegistered() const; // stdstrhashnode.hpp:101
 		// A registered string's characters are the tail of its node, so the node is found from them.
-		static TStrHashNode* CastFromCharPtr(char* str) { return reinterpret_cast<TStrHashNode*>(str - offsetof(TStrHashNode, m_Value)); } // STUB: SHH 0x1009a5c0
+		static TStrHashNode* CastFromCharPtr(char* str) { return reinterpret_cast<TStrHashNode*>(str - offsetof(TStrHashNode, m_Value)); } // FUNCTION: SHH 0x1009a5c0
 		static const TStrHashNode* CastFromCharPtr(const char* str) { return reinterpret_cast<const TStrHashNode*>(str - offsetof(TStrHashNode, m_Value)); } // FUNCTION: SHH 0x1009a5b0
 		static unsigned int ComputeRawMemorySize(int length); // stdstrhashnode.cpp:687
 		struct empty_ctor_helper {

@@ -3,6 +3,7 @@
 
 #include "StdString.h"
 #include "StdMemory.h"
+#include "StdCriticalSection.h"
 
 struct TEInterface;
 
@@ -255,7 +256,12 @@ unsigned int StdCreateUniqueId(const unsigned char* pInput, int nLength); // std
 // The home of the message helpers is not recorded (the X360 build inlines them all); they are kept with
 // the interface they call.
 class TErrorString;
-void Log(const TErrorString& msg);
+// Emitted out of line at 0x1007ed30 (StdMathMatrix.obj).
+inline void Log(const TErrorString& msg)
+{
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
+	IStandard->base.pLog(msg.GetBuffer());
+}
 
 inline bool Abort(const TErrorString& msg) // FUNCTION: SHH 0x10094cc0
 {

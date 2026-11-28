@@ -41,7 +41,7 @@ struct TRTTI {
 
 // A checked downcast: null unless pData is a T (stdrtti.h:270).
 template <class T>
-T* rtti_cast(TRTTI* pData)
+inline T* rtti_cast(TRTTI* pData)
 {
 	return (pData && pData->IsTypeOf(T::GetRTTI())) ? static_cast<T*>(pData) : 0;
 }

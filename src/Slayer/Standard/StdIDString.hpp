@@ -12,7 +12,7 @@ public:
 	TIDString(const char* s); // stdidstring.cpp:398
 	TIDString(); // stdidstring.cpp:360
 	~TIDString(); // stdidstring.cpp:444
-	bool IsEmpty() const; // stdidstring.hpp:20
+	bool IsEmpty() const { return m_CRC_1 == 0 && m_CRC_2 == 0; } // stdidstring.hpp:20
 	TArchive& Serialize(TArchive& a); // stdidstring.cpp:494
 	TIDString& operator=(const TIDString& otherString); // stdidstring.cpp:538
 	TString ToString() const; // stdidstring.cpp:454

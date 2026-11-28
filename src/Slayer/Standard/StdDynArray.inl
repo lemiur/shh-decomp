@@ -251,7 +251,7 @@ inline T const* TArray<T>::Begin() const
 template <class T>
 inline T const* TArray<T>::End() const
 {
-	return pData + nItem;
+	return pData + Length();
 }
 
 
@@ -271,7 +271,7 @@ inline T* TArray<T>::Begin() // FUNCTION: SHH 0x10097410 // STUB: SHH 0x1009b220
 template <class T>
 inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // STUB: SHH 0x1009db40
 {
-	return pData + nItem;
+	return pData + Length();
 }
 
 
@@ -321,7 +321,7 @@ inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // STUB: SHH 0x1009db40
 template <class T>
 inline T const& TArray<T>::operator[](int _idx) const
 {
-	return pData[_idx];
+	return At(_idx);
 }
 
 
@@ -331,7 +331,7 @@ inline T const& TArray<T>::operator[](int _idx) const
 template <class T>
 inline T& TArray<T>::operator[](int _idx)
 {
-	return pData[_idx];
+	return At(_idx);
 }
 
 
@@ -360,7 +360,7 @@ inline T& TArray<T>::At(int _idx)
 
 
 template <class T>
-inline int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
+int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
 {
 	Managed_Register();
 

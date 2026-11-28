@@ -17,7 +17,7 @@ struct TColor {
 	TColor(unsigned char pR, unsigned char pG, unsigned char pB); // stdcolor.h:39
 	TColor(unsigned char pA, unsigned char pR, unsigned char pG, unsigned char pB) { a = pA; r = pR; g = pG; b = pB; } // stdcolor.h:38
 	TColor(unsigned int color); // stdcolor.h:37
-	TColor(); // stdcolor.h:36
+	TColor() {} // stdcolor.h:36
 	void Set(unsigned int col); // stdcolor.h:95
 	void Set(const TRGB& pSrc); // stdcolor.h:363
 	void Set(const TRGBA& pSrc); // stdcolor.h:349

@@ -1,6 +1,7 @@
 #ifndef STDASSERT_H
 #define STDASSERT_H
 
+#include "StdTypes.h"
 #include "StdString.h"
 
 void StdBreakpoint(bool terminateAfter);
