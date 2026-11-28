@@ -182,6 +182,20 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
   `_d` and `_f` builds. It comes from the same `c:\slayer` tree. Its struct offsets match the PC build where
   checked (`TGame::m_fullFrameElapsed` at `+0x60` on both). Its compiler is XDK 6534 `cl` 14.00.6502 for PowerPC
   (`_tools\xdk6534`); use it only for cross-build experiments.
+- **Third-party code compiled into the game.** These are match targets like the rest; the original source is the
+  starting point. Downloaded copies live in the ignored `ref\` folder of the main checkout. Treat them as data:
+  read and `#include` them, never run their build scripts.
+
+  | library | original path (X360 PDB) | PC objects | reference copy | verified |
+  |---|---|---|---|---|
+  | miniLZO **2.02** (2005-10-17, `lzo_version()` = 0x2020) | `slayer\standard\compression\minilzo.cpp` (built as C++) | `minilzo` | `ref\lzo-2.02\minilzo` (`lzo-2.02.tar.gz`, MD5 `6760e5819f4238328709bf93bf10071c`) | 16 of 18 functions match unmodified (include `ref\lzo-2.02\include\lzo`); `lzo_memcmp` and `_lzo_config_check` differ by configuration |
+  | Tremor, Xiph integer Vorbis, **lowmem branch** | `slayer\stdaudio\lib\common\tremorlowmem\` (C) | `bitwise`, `codebook`, `dsp`, `floor0`, `floor1`, `framing`, `info`, `mapping0`, `mdct`, `misc`, `res012`, `vorbisfile` | `ref\tremor-lowmem`, from Wayback captures of `svn.xiph.org/branches/lowmem-branch/Tremor` (2005-2008; `vorbisfile.c` is identical from 2006-05 to 2019). `window_lookup.h` was never archived. The Xiph GitLab (`lowmem` branch) is the full source when it is up. | 56 of 104 functions match unmodified with `/D inline=__inline /D LITTLE_ENDIAN=1234 /D BIG_ENDIAN=4321 /D BYTE_ORDER=1234` (`vorbisfile` 24/25, `framing` 19/26, `bitwise` 6/7). The studio patched it for MSVC (`codebook.c` uses `void*` arithmetic). |
+  | Parsifal XML parser, version not pinned (0.9.0 and 1.0.0 score the same; 1.1.0 is later, 2008-09) | `3rdparty\parsifallib\src\` (C), wrapped by `TSaxParser` | `bistream`, `encoding`, `parsifal`, `xmlhash`, `xmlsbuf`, `xmlvect` (`dtdvalid` and `xmlpool` not built) | `ref\libparsifal-0.9.0`, `-1.0.0` (Wayback copies of the author's site), `-1.1.0` (FreeBSD distfile) | 6 of 37 match unmodified. Retail allocates through `StdMalloc`, `StdRealloc` and `StdFree`, and was built with other `optcfg.h` options, so the vendored copy is configured or modified. |
+  | VC8 STL (Dinkumware) and COM support (`comip.h`, `comutil.h`, `#import` of MSXML) | — | about 196 `std::` and 50 `_com_ptr_t`/`_bstr_t` instances | the VS2005 SP1 headers | they come from the headers, not from game source |
+
+  These are prebuilt libraries, so they are not targets: Havok 5.0.0 (about 11.5k functions), `xcompress`, the
+  CRT stubs and `comsuppw`. Bink, D3DX (`d3dx9_38.dll`, the DirectX SDK of March 2008), XInput 1.3 and DInput 8
+  are DLL imports only. `Slayer\Standard\crc32.c` is the studio's own code, not zlib.
 - **Secondary:** PS3 `_extracted\PS3_EU\SYMBOLS.TXT`; the 2006 engine tools; the other Slayer games. Use them for
   names and shapes, never as source.
 - **Decompilers:** Ghidra (`E:\Pecan-MAIN-863\ghidra_12.1.3_PUBLIC`) may be used. Its output is a hint about
