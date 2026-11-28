@@ -53,11 +53,11 @@ public:
 	TString ToHexDump() const; // stdstring.cpp:1191
 	const char* GetBufPtr() const { return pData; }
 	int Length() const; // stdstring.cpp:1916
-	bool IsEmpty() const { return GetBufPtr() == 0 || Length() == 0; }
-	const char& operator[](int idx) const { return pData[idx]; } // stdstring.h:144
+	bool IsEmpty() const { return GetBufPtr() == 0 || Length() == 0; } // FUNCTION: SHH 0x1009b240
+	const char& operator[](int idx) const { return pData[idx]; } // stdstring.h:144 // FUNCTION: SHH 0x1009a560
 	char GetLastChar() const; // stdstring.h:145
-	const char* GetSubStr(int startPos) const { return pData + startPos; } // stdstring.h:147
-	bool Contains(char ch) const; // stdstring.h:148
+	const char* GetSubStr(int startPos) const { return pData + startPos; } // stdstring.h:147 // FUNCTION: SHH 0x1009a570
+	bool Contains(char ch) const { for (int i = 0; i < Length(); i++) if (*GetSubStr(i) == ch) return true; return false; } // stdstring.h:148 // STUB: SHH 0x1009b260
 	int InStr(const char* pSrc) const; // stdstring.h:149
 	void GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const; // stdstring.cpp:614
 	void GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const; // stdstring.cpp:660
@@ -98,6 +98,38 @@ public:
 }; // sizeof 0x4
 
 struct TString;
+// A TString for static storage: it starts as the shared empty string without registering one. PC only (the
+// X360 PDB does not have it); its home is not known.
+struct TXString : public TString {
+	TXString();
+	TXString(const TString& string);
+	TString& operator=(const char* pSrc);
+	TString& operator=(const TString& src);
+};
+
+struct TArchive;
+TArchive& operator<<(TArchive& archive, TString& string); // stdstring.cpp:1527
+TArchive& operator<<(TArchive& archive, TString*& string); // stdstring.cpp:1563
+
+int VSPrintf(char* buffer, const char* format, void* argList); // stdstring.cpp:88
+char* FToA(float f, char* result, int precision); // stdstring.cpp:94
+float AToF(const char* data); // stdstring.cpp:135
+int AToI(const char* data); // stdstring.cpp:256
+
+// Helpers on plain character arrays.
+struct TOpCharArray {
+	static int GetDelimited_Count(const char* pInput, const char* pDelimiters); // stdstring.cpp:1712
+	static bool GetDelimited_Value(char* pDst, const char*& pSrc, const char* pDelimiters, int maxLen); // stdstring.cpp:1734
+	static bool IsInt(const char* data); // stdstring.cpp:1770
+	static int RemoveCharacter(char* buffer, char characterToRemove); // stdstring.cpp:1789
+	static int GetCommaDelimitedNumberArray(const char* pInput, int* dDst, int maxDst); // stdstring.cpp:1815
+	static int GetCommaDelimitedFloatArray(const char* pInput, float* dDst, int maxDst); // stdstring.cpp:1840
+	static void ToLower(char* buffer); // stdstring.cpp:1865
+	static float ToFloat(const char* buffer); // stdstring.cpp:1876
+	static unsigned int SimpleHash(const char* buffer); // stdstring.cpp:1883
+	static unsigned int SimpleHashI(const char* buffer); // stdstring.cpp:1900
+};
+
 class TErrorString {
 	char* m_pBuffer; /* +0x000 */
 	void PushStringMemory(); // stdstring.cpp:1964

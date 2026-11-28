@@ -1,0 +1,2028 @@
+// flags: /O2 /Ob2
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdarg.h>
+#include "StdString.h"
+#include "StdStrHashNode.h"
+#include "StdSimple.h"
+#include "StdAssert.h"
+#include "StdArchive.h"
+#include "StdCriticalSection.h"
+#include "StdMem_Helper.h"
+#include "StdMem_Track.h"
+#include "StdDynArray.h"
+#include "StdDynArray.inl"
+
+// The names of these constants are not recorded; they are invented. A string shorter than the stack buffer is
+// edited there; a longer one in a heap buffer.
+#define STRING_TEMP_SIZE 256
+#define STRING_FORMAT_SIZE 1024
+#define ERRORSTRING_SIZE 2048
+#define ERRORSTRING_DEPTH 8
+
+
+
+
+
+
+
+unsigned short* TString::UnicodeString(unsigned short* result, int maxResultSize) const // FUNCTION: SHH 0x1009a5d0
+{
+	ASSERT(maxResultSize>=1);
+	const unsigned char* pSrc = (const unsigned char*)pData;
+	while (*pSrc && --maxResultSize) *result++ = *pSrc++;
+	*result = 0;
+	return result;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int VSPrintf(char* buffer, const char* format, void* argList) // FUNCTION: SHH 0x1009a650
+{
+	return vsprintf(buffer, format, (va_list)argList);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int AToI(const char* data) // FUNCTION: SHH 0x1009a7c0
+{
+	int sign;
+	int value;
+
+
+	if (*data == '-')
+	{
+		sign = -1;
+		data++;
+	}
+	else
+	{
+		sign = 1;
+		if (*data == '+')
+			data++;
+	}
+
+
+
+
+
+
+
+	value = 0;
+
+	while (*data)
+	{
+		if (*data >= '0' && *data <= '9')
+			value = value * 10 + (*data - '0');
+		else if (*data != ' ')
+			break;
+		data++;
+	}
+
+	return value * sign;
+}
+
+
+
+
+
+TString::TString() // FUNCTION: SHH 0x1009b590
+{
+	Register("");
+}
+
+
+
+
+
+
+
+
+TString::TString(TString::static_initialization_helper) // FUNCTION: SHH 0x1009a830
+{
+	pData = StringsManager::EmptyStrHashNode().Value();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TString::TString(const char* cs) // FUNCTION: SHH 0x1009b5b0
+{
+	Register(cs);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TString& TString::SetSimple(const char* cs) // FUNCTION: SHH 0x1009b5d0
+{
+	Unregister();
+	Register(cs);
+	return *this;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TString::TString(int len, const char* cs) // FUNCTION: SHH 0x1009b700
+{
+	if (len < STRING_TEMP_SIZE)
+	{
+		char temp[STRING_TEMP_SIZE];
+		StrNCpy(temp, cs, len);
+		temp[len] = 0;
+		Register(temp);
+	}
+	else
+	{
+		char* pTemp = new char[len + 1];
+		StrNCpy(pTemp, cs, len);
+		pTemp[len] = 0;
+		Register(pTemp);
+		delete[] pTemp;
+	}
+}
+
+
+
+
+
+
+TString::TString(const TString& ws) // FUNCTION: SHH 0x1009b7c0
+{
+	pData = ws.pData; AddRef();
+}
+
+TString::~TString() // FUNCTION: SHH 0x1009b7e0
+{
+	Unregister();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TString::TString(char* fmt, ...) // FUNCTION: SHH 0x1009b7f0
+{
+	if (fmt == 0 || *fmt == 0)
+	{
+		Register("");
+		return;
+	}
+
+	char buffer[STRING_FORMAT_SIZE];
+	va_list va;
+	va_start(va, fmt);
+	int n = _vsnprintf(buffer, 1000, fmt, va);
+	if (n < 0)
+	{
+
+
+
+		int size = 2048;
+		char* pBuffer = new char[size];
+		n = _vsnprintf(pBuffer, size - 1, fmt, va);
+		while (n < 0)
+		{
+			delete[] pBuffer;
+			size *= 2;
+			pBuffer = new char[size];
+			n = _vsnprintf(pBuffer, size - 1, fmt, va);
+		}
+		pBuffer[size - 1] = 0;
+		Register(pBuffer);
+		delete[] pBuffer;
+	}
+	else
+	{
+		Register(buffer);
+	}
+
+	ASSERT(pData);
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TString::GenerateHashIndex() // FUNCTION: SHH 0x1009a850
+{
+	int index;
+	const char* p;
+	index = 0;
+	p = pData;
+
+	while (*p)
+		index += *p++;
+
+	return index;
+}
+
+
+unsigned int TString::GetBetterHash() const { return GetBetterHash(pData); } // FUNCTION: SHH 0x1009be60
+unsigned int TString::GetBetterHash(const char* str) // FUNCTION: SHH 0x1009a880
+{
+	int c;
+
+	unsigned int hash = 0;
+	while ((c = *str++) != 0) hash = hash * 65599 + c;
+
+	return hash;
+}
+TString& TString::SetLength(int _len) // STUB: SHH 0x1009be90 // the assert message is built by the variadic TErrorString constructor in retail; a plain literal selects TErrorString(const char*)
+{
+	if (Length() != _len)
+	{
+
+		ASSERTMSG(_len <= Length(), TErrorString("You can't make a string longer except by appending!"));
+
+		if (_len < STRING_TEMP_SIZE)
+		{
+			char temp[STRING_TEMP_SIZE];
+			StrNCpy(temp, pData, _len);
+			temp[_len] = 0;
+			SetSimple(temp);
+		}
+		else
+		{
+
+			char* pTemp = new char[_len + 1];
+			StrNCpy(pTemp, pData, _len);
+			pTemp[_len] = 0;
+			SetSimple(pTemp);
+
+			delete[] pTemp;
+		}
+	}
+	return *this;
+}
+TString& TString::Append(const TString& string) // FUNCTION: SHH 0x1009c010
+{
+	if (Length() + string.Length() < STRING_TEMP_SIZE)
+	{
+		char temp[STRING_TEMP_SIZE];
+		StrCpy(temp, pData);
+		StrCat(temp, string.pData);
+		SetSimple(temp);
+	}
+	else
+	{
+		char* pTemp = new char[Length() + string.Length() + 1];
+		StrCpy(pTemp, pData);
+		StrCat(pTemp, string.pData);
+		SetSimple(pTemp);
+		delete pTemp;
+	}
+
+	return *this;
+}
+
+TString& TString::Append(char ch) // FUNCTION: SHH 0x1009c100
+{
+	if (Length() < STRING_TEMP_SIZE - 2)
+	{
+		char temp[STRING_TEMP_SIZE];
+		StrCpy(temp, pData);
+		temp[Length()] = ch;
+		temp[Length() + 1] = 0;
+		SetSimple(temp);
+	}
+	else
+	{
+		char* pTemp = new char[Length() + 2];
+		StrCpy(pTemp, pData);
+		pTemp[Length()] = ch;
+		pTemp[Length() + 1] = 0;
+		SetSimple(pTemp);
+		delete[] pTemp;
+	}
+
+	return *this;
+}
+
+TString& TString::SetToChar(char ch, int count) // FUNCTION: SHH 0x1009c1f0
+{
+	if (count < STRING_TEMP_SIZE)
+	{
+		char temp[STRING_TEMP_SIZE];
+		MemSet(temp, ch, count);
+		temp[count] = 0;
+		SetSimple(temp);
+	}
+	else
+	{
+		// The original allocates count bytes and then writes the terminator one past them.
+		char* pTemp = new char[count];
+		MemSet(pTemp, ch, count);
+		pTemp[count] = 0;
+		SetSimple(pTemp);
+		delete[] pTemp;
+	}
+
+	return *this;
+}
+void TString::Empty() // FUNCTION: SHH 0x1009c2c0
+{
+	*this = "";
+}
+
+inline int ClampValue(int value, int min, int max) // FUNCTION: SHH 0x1009a8b0
+{
+	if (value < min) return min;
+	if (value > max) return max;
+	return value;
+}
+
+TString TString::Left(int count) const // FUNCTION: SHH 0x1009c2e0
+{
+	count = ClampValue(count, 0, Length());
+	return count ? TString(count, pData) : TString("");
+}
+
+TString TString::Mid(int index, int count) const // STUB: SHH 0x1009c3e0 // ours is 3 bytes short around the clamp of index; register/schedule residue not classified yet
+{
+	index = ClampValue(index, 0, Length());
+	count = ClampValue(count, 0, Length() - index);
+	return count ? TString(count, GetSubStr(index)) : TString("");
+}
+
+TString TString::Right(int count) const // FUNCTION: SHH 0x1009c500
+{
+	count = ClampValue(count, 0, Length());
+	return count ? TString(count, GetSubStr(Length() - count)) : TString("");
+}
+
+TString TString::Caps() const // FUNCTION: SHH 0x1009dd80
+{
+	TString result(*this);
+	result.ToUpper();
+	return result;
+}
+
+TString& TString::operator=(const TString& src) // FUNCTION: SHH 0x1009c610
+{
+	if (pData != src.pData)
+		SetSimple(src.pData);
+	return *this;
+}
+
+TString& TString::operator=(const char* pSrc) // FUNCTION: SHH 0x1009c640
+{
+	SetSimple(pSrc);
+	return *this;
+}
+
+TString TString::operator+(const TString& str) const // FUNCTION: SHH 0x1009de00
+{
+	TString result(*this);
+	result.Append(str);
+	return result;
+}
+
+TString& TString::operator+=(const TString& str) // FUNCTION: SHH 0x1009c660
+{
+	Append(str);
+	return *this;
+}
+
+TString& TString::operator+=(char ch) // FUNCTION: SHH 0x1009c680
+{
+	Append(ch);
+	return *this;
+}
+
+bool TString::operator>(const TString& str) const // FUNCTION: SHH 0x1009a8d0
+{
+	return StrCmp(GetBufPtr(), str.GetBufPtr()) > 0;
+}
+
+bool TString::operator<(const TString& str) const // FUNCTION: SHH 0x1009a900
+{
+	return StrCmp(GetBufPtr(), str.GetBufPtr()) < 0;
+}
+
+bool TString::operator>=(const TString& str) const // FUNCTION: SHH 0x1009a930
+{
+	return StrCmp(GetBufPtr(), str.GetBufPtr()) >= 0;
+}
+
+bool TString::operator<=(const TString& str) const // FUNCTION: SHH 0x1009a960
+{
+	return StrCmp(GetBufPtr(), str.GetBufPtr()) <= 0;
+}
+
+bool TString::operator==(const char* pSrc) const // FUNCTION: SHH 0x1009a990
+{
+	return StrCmp(pData, pSrc) == 0;
+}
+
+bool TString::operator!=(const char* pSrc) const // FUNCTION: SHH 0x1009a9b0
+{
+	return StrCmp(pData, pSrc) != 0;
+}
+
+void TString::ToUpper() // FUNCTION: SHH 0x1009c6a0
+{
+	const char* pSrc = pData; if (pSrc)
+	{
+		int len = Length();
+		if (len < STRING_TEMP_SIZE - 1)
+		{
+			char temp[STRING_TEMP_SIZE];
+			StrCpy(temp, pSrc);
+			for (int i = 0; i < len; i++)
+			{
+				if (temp[i] >= 'a' && temp[i] <= 'z')
+					temp[i] -= 'a' - 'A';
+			}
+			SetSimple(temp);
+		}
+		else
+		{
+			char* pTemp = new char[len + 1];
+			StrCpy(pTemp, pSrc);
+			for (int i = 0; i < len; i++)
+			{
+				if (pTemp[i] >= 'a' && pTemp[i] <= 'z')
+					pTemp[i] -= 'a' - 'A';
+			}
+			SetSimple(pTemp);
+			delete[] pTemp;
+		}
+	}
+}
+
+void TString::ToLower() // FUNCTION: SHH 0x1009c7a0
+{
+	const char* pSrc = pData; if (pSrc)
+	{
+		int len = Length();
+		if (len < STRING_TEMP_SIZE - 1)
+		{
+			char temp[STRING_TEMP_SIZE];
+			StrCpy(temp, pSrc);
+			for (int i = 0; i < len; i++)
+			{
+				if (temp[i] >= 'A' && temp[i] <= 'Z')
+					temp[i] += 'a' - 'A';
+			}
+			SetSimple(temp);
+		}
+		else
+		{
+			char* pTemp = new char[len + 1];
+			StrCpy(pTemp, pSrc);
+			for (int i = 0; i < len; i++)
+			{
+				if (pTemp[i] >= 'A' && pTemp[i] <= 'Z')
+					pTemp[i] += 'a' - 'A';
+			}
+			SetSimple(pTemp);
+			delete[] pTemp;
+		}
+	}
+}
+
+bool TString::IsInt() const // STUB: SHH 0x1009a9d0 // base and index registers of the character loads are swapped ([i + pData] in retail)
+{
+	int i = 0;
+
+
+
+	while ((*this)[i] && (*this)[i] == ' ')
+		i++;
+	if ((*this)[i] == 0) return false;
+
+	if ((*this)[i] == '-')
+		i++;
+
+	if ((*this)[i] >= '0' && (*this)[i] <= '9')
+		return true;
+
+	return false;
+}
+
+int TString::ToInt() const // FUNCTION: SHH 0x1009aa20
+{
+	return AToI(pData);
+}
+
+float TString::ToFloat() const // FUNCTION: SHH 0x1009c8a0
+{
+
+	return AToF(GetBufPtr());
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TString::Path_StripExt() // STUB: SHH 0x1009cb50 // base and index registers of the character loads are swapped ([i + pData] in retail)
+{
+	if (!IsEmpty())
+	{
+		int i;
+		for (i = Length(); i > 0 && (*this)[i] != '.' && (*this)[i] != '/' && (*this)[i] != '\\' && (*this)[i] != ':'; i--);
+
+		if ((*this)[i] == '.')
+			SetLength(i);
+	}
+}
+
+
+void TString::Path_StripPath() // STUB: SHH 0x1009cba0 // 2 bytes short; the scan loop and the temporary assignment need another pass
+{
+	if (!IsEmpty())
+	{
+		int i;
+		for (i = Length(); i > 0 && (*this)[i] != '\\' && (*this)[i] != '/' && (*this)[i] != ':'; i--);
+
+		if ((*this)[i] == '\\' || (*this)[i] == '/' || (*this)[i] == ':')
+		{
+
+			i++;
+			*this = TString(GetSubStr(i));
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TString::Path_GetFullName() // FUNCTION: SHH 0x1009cd70
+{
+	char b1[256]; char b2[256];
+	_splitpath(pData, 0, 0, b1, b2);
+	Set("%s%s", b1, b2);
+}
+
+void TString::Path_GetName() // STUB: SHH 0x1009cdd0 // only the inlined Contains differs (see Contains in StdString.h)
+{
+	char b1[256];
+	if (Contains('\\') || Contains('/'))
+	{
+
+		_splitpath(pData, 0, 0, b1, 0);
+		*this = b1;
+	}
+}
+
+void TString::Path_GetExt() // FUNCTION: SHH 0x1009ce60
+{
+	char b1[256];
+	_splitpath(pData, 0, 0, 0, b1);
+	*this = b1;
+}
+
+void TString::Path_GetPath() // FUNCTION: SHH 0x1009ceb0
+{
+	char b1[256]; char b2[256];
+	_splitpath(pData, b1, b2, 0, 0);
+	Set("%s%s", b1, b2);
+}
+
+void TString::Path_GetFolderPath() // FUNCTION: SHH 0x1009cf10
+{
+	char b1[256];
+	_splitpath(pData, 0, b1, 0, 0);
+	*this = b1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // STUB: SHH 0x1009d150 // 4 bytes short; retail shares one argument push sequence for the StrNCmp and StrNICmp calls
+{
+
+
+	for (int i = startPos; i <= Length() - searchStr.Length(); i++)
+	{
+		if (bCaseSensitive)
+		{ if (StrNCmp(searchStr.pData, pData + i, searchStr.Length()) == 0)
+			return i; }
+		else
+		{ if (StrNICmp(searchStr.pData, pData + i, searchStr.Length()) == 0)
+			return i; }
+	}
+
+
+	return -1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TString::Path_ContainsExtension() const // STUB: SHH 0x1009d4b0 // base and index registers of the character load are swapped ([i + pData] in retail)
+{
+	for (int i = Length() - 1; i >= 0; i--)
+	{
+		char ch = (*this)[i];
+		if (ch == '.')
+			return true;
+		if (ch == '\\' || ch == ':')
+			break;
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TString::ToBufferCap(char* pDst, int bufferSize) const // FUNCTION: SHH 0x1009d660
+{
+	StrNCpy(pDst, pData, bufferSize);
+	if (Length() >= bufferSize)
+		pDst[bufferSize - 1] = 0;
+}
+void TString::ToBuffer(char* pDst, int bufferSize) const // FUNCTION: SHH 0x1009d6a0
+{
+	ASSERTMSG(Length() < bufferSize, TErrorString("Can't copy string '%s' into a buffer of size %d", pData, bufferSize));
+	StrCpy(pDst, pData);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters) // STUB: SHH 0x1009aaf0 // 4 bytes short; the bHasValue flag and the return need another shape
+{
+
+
+	int nCount = 1; bool bHasValue = false;
+
+	while (*pInput)
+	{
+		if (StrChr(pDelimiters, *pInput))
+		{
+
+			if (!StrChr(pDelimiters, pInput[1]))
+				nCount++;
+		}
+		else
+			bHasValue = true;
+		pInput++;
+	}
+	return bHasValue ? nCount : 0;
+}
+
+
+bool TOpCharArray::GetDelimited_Value(char* pDst, const char*& pSrc, const char* pDelimiters, int maxLen) // STUB: SHH 0x1009ab70 // 1 byte short; the three scan loops need another shape
+{
+	*pDst = 0;
+
+	if (*pSrc == 0)
+		return false;
+
+
+
+
+
+
+	maxLen--;
+	while (StrChr(pDelimiters, *pSrc)) pSrc++;
+
+
+	int i = 0;
+
+
+	while (*pSrc && !StrChr(pDelimiters, *pSrc))
+	{
+		if (i < maxLen)
+			pDst[i++] = *pSrc;
+
+
+		pSrc++;
+	}
+	pDst[i] = 0;
+	if (*pSrc)
+	{
+
+		while (StrChr(pDelimiters, *pSrc)) pSrc++;
+	}
+	return *pSrc != 0;
+}
+
+bool TOpCharArray::IsInt(const char* data) // FUNCTION: SHH 0x1009ac70
+{
+	int i = 0;
+
+	while (data[i] && data[i] == ' ')
+		i++;
+	if (data[i] == 0) return false;
+
+	if (data[i] == '-')
+		i++;
+
+	if (data[i] >= '0' && data[i] <= '9')
+		return true;
+
+	return false;
+}
+
+
+
+int TOpCharArray::RemoveCharacter(char* buffer, char characterToRemove) // FUNCTION: SHH 0x1009acc0
+{
+	if (characterToRemove == 0)
+		return 0;
+
+
+
+	char* pSrc = buffer; char* pDst = buffer;
+
+	while (*pSrc)
+	{
+		if (*pSrc != characterToRemove)
+			*pDst++ = *pSrc;
+
+		pSrc++;
+	}
+
+	if (pSrc == pDst)
+		return 0;
+
+	*pDst = *pSrc;
+	return pSrc - pDst;
+}
+
+
+
+int TOpCharArray::GetCommaDelimitedNumberArray(const char* pInput, int* dDst, int maxDst) // FUNCTION: SHH 0x1009ad10
+{
+	char buffer[512];
+	StrCpy(buffer, pInput);
+	RemoveCharacter(buffer, ' ');
+
+
+	int nCount = 0;
+	int nTotal = GetDelimited_Count(buffer, ",");
+	const char* pScan = buffer;
+
+
+	for (int i = 0; i < nTotal; i++)
+	{
+		char myString[256];
+		GetDelimited_Value(myString, pScan, ",", sizeof(myString));
+
+		dDst[nCount++] = AToI(myString);
+		if (nCount == maxDst) return maxDst;
+	}
+
+	return nCount;
+}
+
+
+int TOpCharArray::GetCommaDelimitedFloatArray(const char* pInput, float* dDst, int maxDst) // FUNCTION: SHH 0x1009df30
+{
+	char buffer[512];
+	StrCpy(buffer, pInput);
+	RemoveCharacter(buffer, ' ');
+
+
+	int nCount = 0;
+	int nTotal = GetDelimited_Count(buffer, ",");
+	const char* pScan = buffer;
+
+
+	for (int i = 0; i < nTotal; i++)
+	{
+		char myString[256];
+		GetDelimited_Value(myString, pScan, ",", sizeof(myString));
+
+		dDst[nCount++] = AToF(myString);
+		if (nCount == maxDst) return maxDst;
+	}
+
+	return nCount;
+}
+
+
+void TOpCharArray::ToLower(char* buffer) // FUNCTION: SHH 0x1009ae20
+{
+	while (*buffer)
+	{
+		if (*buffer >= 'A' && *buffer <= 'Z')
+			*buffer += 'a' - 'A';
+		buffer++;
+	}
+}
+
+
+float TOpCharArray::ToFloat(const char* buffer) // FUNCTION: SHH 0x1009db30
+{
+	return AToF(buffer);
+}
+
+
+
+unsigned int TOpCharArray::SimpleHash(const char* buffer) // STUB: SHH 0x1009ae50 // the case fold of c is scheduled differently
+{
+	unsigned char c;
+
+
+
+	unsigned int hash = 0;
+
+	for (; *buffer; buffer++)
+	{ c = *buffer; if (c >= 'A' && c <= 'Z') c += 'a' - 'A'; hash = ((hash << 5) + c) % 17837; }
+
+
+	return hash + 1;
+}
+
+
+
+unsigned int TOpCharArray::SimpleHashI(const char* buffer) // FUNCTION: SHH 0x1009aea0
+{
+	unsigned char c;
+
+
+
+	unsigned int hash = 0;
+
+	for (; *buffer; buffer++) { c = *buffer; hash = ((hash << 5) + c) % 17837; }
+
+
+	return hash + 1;
+}
+
+
+
+int TString::Length() const // FUNCTION: SHH 0x1009aee0
+{
+	return StringsManager::TStrHashNode::CastFromCharPtr(pData)->Length();
+}
+
+
+void TString::IndicateUse() const // FUNCTION: SHH 0x1009aef0
+{
+
+}
+
+
+void TString::Register(const char* str) // STUB: SHH 0x1009af00 // the store to pData and the test of the second assert's static are in the other order
+{
+
+
+
+	ASSERT(IStandard && IStandard->base.RegisterString);
+	pData = IStandard->base.RegisterString(str);
+	ASSERT(pData);
+}
+
+
+void TString::AddRef() // FUNCTION: SHH 0x1009afa0
+{
+	ASSERT(pData);
+	ASSERT(IStandard && IStandard->base.AddStringRef);
+	IStandard->base.AddStringRef((char*)pData);
+}
+
+
+void TString::Unregister() // FUNCTION: SHH 0x1009b040
+{
+	ASSERT(pData);
+	ASSERT(IStandard && IStandard->base.UnregisterString);
+	IStandard->base.UnregisterString((char*)pData);
+
+
+
+}
+
+// The message buffers of nested TErrorStrings; past ERRORSTRING_DEPTH they all share the last one. The names
+// of the two statics are not recorded.
+static int s_nErrorStringIndex = -1;
+static char s_aErrorStringBuffer[ERRORSTRING_DEPTH + 1][ERRORSTRING_SIZE];
+
+
+
+void TErrorString::PushStringMemory() // FUNCTION: SHH 0x1009b0e0
+{
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_ERRORSTRING).Enter();
+
+	s_nErrorStringIndex++;
+
+	if (s_nErrorStringIndex < ERRORSTRING_DEPTH)
+		m_pBuffer = s_aErrorStringBuffer[s_nErrorStringIndex];
+	else
+		m_pBuffer = s_aErrorStringBuffer[ERRORSTRING_DEPTH];
+}
+
+
+void TErrorString::PopStringMemory() // FUNCTION: SHH 0x1009b130
+{
+	s_nErrorStringIndex--;
+
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_ERRORSTRING).Exit();
+}
+
+
+void TErrorString::Copy(const char* string, int len) // FUNCTION: SHH 0x1009b150
+{
+	if (len > ERRORSTRING_SIZE - 1)
+		len = ERRORSTRING_SIZE - 1;
+
+	StrNCpy(m_pBuffer, string, len);
+
+	m_pBuffer[len] = 0;
+}
+
+
+TErrorString::TErrorString(char* fmt, ...) // FUNCTION: SHH 0x1009b190
+{
+	PushStringMemory();
+
+	va_list va;
+
+	va_start(va, fmt);
+
+
+	vsprintf(m_pBuffer, fmt, va);
+
+
+}
+
+// TXString has no lines in the X360 PDB (PC only).
+TXString::TXString() : TString(static_initialization_helper()) // FUNCTION: SHH 0x1009dbe0
+{
+}
+
+TXString::TXString(const TString& string) : TString(string) // FUNCTION: SHH 0x1009dc00
+{
+}
+
+TString& TXString::operator=(const char* pSrc) // FUNCTION: SHH 0x1009dc20
+{
+	return TString::operator=(pSrc);
+}
+
+TString& TXString::operator=(const TString& src) // FUNCTION: SHH 0x1009dc40
+{
+	return TString::operator=(src);
+}
+
+// STUB: SHH 0x1009db50 ??_GTString@@QAEPAXI@Z
