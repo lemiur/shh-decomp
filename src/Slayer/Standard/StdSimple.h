@@ -106,6 +106,11 @@ extern int g_numEngineWarnings;
 class TErrorString;
 void Log(const TErrorString& msg);
 
+inline bool Abort(const TErrorString& msg) // FUNCTION: SHH 0x10094cc0
+{
+	return IStandard->base.pAbort(msg.GetBuffer());
+}
+
 inline void Warning(TWarningCategory category, const TErrorString& msg) // FUNCTION: SHH 0x100b6ae0
 {
 	g_numEngineWarnings++;

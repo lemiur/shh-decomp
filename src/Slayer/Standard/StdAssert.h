@@ -3,6 +3,7 @@
 
 #include "StdString.h"
 
+void StdBreakpoint(bool terminateAfter);
 bool ___AssertFail(const char* pFile, int line, const TErrorString& msg, const char* pCondition);
 bool ___AssertAutoFail(const char* pFile, int line, const char* pCondition);
 
