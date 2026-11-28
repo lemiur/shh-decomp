@@ -9,6 +9,16 @@ C programs in `tools/c`. Build them with `tools\build-tools.cmd` (VS 2026 x64, `
 Every tool finds the checkout from the current directory, or from `SHH_ROOT`. Every tool checks the retail DLL
 and map against `config/target.tsv` before it reads them.
 
+**Checks.** `tools\c\tests\run.cmd` runs the tools against known answers and prints `ok` or `FAIL` per check:
+- headers from `pdb.exe header` compile under VC8 when only their `// needs:` types are supplied (`TGame`,
+  `ICharacter`, `physics::TPhantom`, `scripting::TSequence`, and three that forward-declare class templates);
+- a unit built from the generated `TArchive` and `TArchiveReadFile` emits retail's vtable (overload order);
+- `skeleton` gives the known unit paths and places `GetThreadPathBuffer`;
+- a `--flags` or `--variant` value that Git Bash rewrote stops the tool;
+- `rules <file>` counts that file's markers only.
+
+The stand-in definitions are in `tools\c\tests\headers`. They are test input, never project source.
+
 ## Configuration
 
 - `config/target.tsv` (versioned) is the contract: binary and map names, their SHA-256, image base, module tag,
@@ -45,10 +55,17 @@ The columns are: status, VA, our and retail length, score, and the decorated nam
   - an absolute address where retail has none, or the reverse;
   - a referent whose bytes differ;
   - retail continuing past our end.
-- `--diff` prints ours and retail side by side, with `|` on differing rows.
+- `--diff` prints only the selected function: its line, its notes, then ours and retail side by side, with `|` on
+  differing rows. The other functions' lines and the totals line are left out. A name substring that several
+  functions contain selects them all.
 - `[map owner: X.obj]` means the function is annotated in a unit whose object is not the map's owner.
 
-Exit status: 1 when a unit fails to compile (its log is printed), else 0.
+Exit status: 1 when a unit fails to compile (its log is printed) or when `--diff` selects no function, else 0.
+
+**Flags from Git Bash.** Git Bash rewrites an argument that starts with `/` into a path, so `--flags="/Oi"` reaches
+the tool as `--flags=C:/Program Files/Git/Oi`. `match`, `sweep`, `layout` and `vtables` stop with exit status 2
+when a `--flags` or `--variant` value starts with a drive path. Set `MSYS_NO_PATHCONV=1` for the command
+(`MSYS_NO_PATHCONV=1 build/tools/match.exe src/... --flags="/Oi"`), or run it from cmd or PowerShell.
 
 **How relocations are resolved:**
 1. By name, through the map: functions, globals, `??_C@` strings, `__real@` constants, `__imp_` thunks. A function is reached through its incremental-linking thunk (AGENTS.md, "Incremental linking"), as retail does.
@@ -95,6 +112,10 @@ rules [files...] [--advisory]
 `--advisory` adds R7, placeholder names. The tool prints the claimed, MATCH-PENDING and rule-clean counts, and
 exits 1 on any [match] finding. R13 (real vtables) is checked by `vtables` (below), which compiles units; `rules` does not run it.
 
+With files (repo-relative, or absolute under the checkout), the findings and every count of the totals line cover
+those files' markers only, and the exit status follows the findings printed. The whole tree is still read, because
+R1 and R2 compare across files.
+
 ## index
 
 ```
@@ -123,8 +144,30 @@ default `<main checkout>\_extracted\X360`).
 - `thiscall` `E` changed to `cdecl` `A` after the access and cv codes;
 - `stdcall`/`fastcall` free functions changed to `cdecl`.
 
-**Path.** The unit path comes from the X360 module, with its build-configuration folders dropped:
-`c:\slayer\main\SrcCore\GCore\_Release_Xbox 360\GO.obj` becomes `src\SrcCore\GCore\GO.cpp`.
+**Path.** The unit path is the X360 module's primary source path (the file most of the unit's procedures are in),
+below `src`: `c:\slayer\main\srccore\gcore\gobjects\imaptrigger.cpp` becomes
+`src\SrcCore\GCore\GObjects\IMapTrigger.cpp`. The file is named after the PC object, as the map spells it.
+
+When the retail DLL embeds a unit path whose file has the object's name, that path's directory is used instead of
+the X360 one. It places the PC-only units: `WinMain.obj` goes to `src\Slayer\Engine\EShellOS\Windows\WinMain.cpp`,
+though its functions pair with `eshellos\xbox360\xmain.cpp`. An object with neither goes to `src\_unplaced\`.
+
+The PDB records source paths in lowercase, so each directory's case comes from the first of:
+1. the retail DLL's embedded `__FILE__` strings (`lib/origpath.h`), about 650 distinct paths under `orig_root`. A
+   directory takes the spelling of the units below it (`c:\slayer\PC\SrcCore\GCore\GObjects\AI.cpp`: the path `cl`
+   was given), then of headers found beside a unit, then of the lowercase `c:\slayer\pc\...` paths, which are
+   include-directory spellings. Where the units disagree (`GObjects` in 114 unit paths, `gobjects` in one) the
+   majority wins;
+2. the X360 module path, for the leading directories it shares with the source path
+   (`c:\slayer\main\Slayer\Standard\_Release_Xbox 360\minilzo.obj` gives `Slayer\Standard`);
+3. the PDB's own spelling (`compression`, `tremorlowmem`).
+
+The evidence file says which rule gave each directory, and prints the unit's own `__FILE__` when retail embeds it.
+- A directory has one spelling, the majority's. Three units were given to `cl` in another one
+  (`GCore\gobjects\IInteractiveMesh.cpp`, `platform_specific\DX9\RndMoviePlayer_DX9.cpp`, `StdOS\Pc\StdFilePC.cpp`);
+  the evidence file says so with a `NOTE`, because an assert in such a unit embeds that spelling.
+- A `note:` line on stdout says when the checkout already has the path in another case: a directory has one
+  spelling on disk, and the compile driver passes it on to `__FILE__`.
 
 **Layout.** It follows the PDB's lines, Allman style (AGENTS.md, "layout"):
 - the definition line goes on the line above the function's first line record, with a trailing
@@ -146,6 +189,15 @@ file says which functions that may affect.
   written as a single `// macro expansion ...` line carrying every marker. Replace that comment with the macro
   call.
 
+**File-static functions.** The PC map lists no statics, but they are real code. Every `S_LPROC32` procedure of the
+X360 module that has lines in the unit's source and no PC function paired with it (`GetThreadPathBuffer` in
+`StdFileName`, Tremor's `_fetch_buffer`) is placed on its lines like the others, with `static` and a trailing
+`// static: not in the PC map` in place of a marker: the gate can't check a function the map doesn't place.
+Nothing compares its body yet: a call to it is a code target, which `match` counts as unverified ("How relocations
+are resolved"). The evidence file lists each under `STATIC`, with its X360 address and size. The compiler's own local
+procedures (`` `dynamic initializer for 'x'' ``) are not placed; the evidence file lists them under `GENERATED`
+with the lines of the definition they run.
+
 **Compiler-generated functions:** deleting destructors (`??_G`, `??_E`), dynamic initialisers and atexit
 destructors (`??__E`, `??__F`), vector iterators, EH funclets, and implicit constructors, destructors and
 `operator=` with no PDB lines. They get marker-only lines at the end of the unit. They need no source: they match
@@ -166,6 +218,7 @@ once the declarations that produce them are right.
 
 The summary line counts:
 - functions placed on lines, appended, header-owned and unpaired;
+- file-static procedures placed without a marker;
 - line collisions (two things wanted the same line; both are kept on it);
 - order inversions (map order and line order disagree);
 - procedures from another X360 module.
@@ -331,7 +384,7 @@ classes 2: match 1, differ 1; probe E:\...\build\layout\probe_TGame.cpp (2 compi
 **The X360 build is evidence, not truth** (AGENTS.md, "name evidence"). A difference is a question to settle with
 the PC bytes, not an error in the header. `TVector` is an example: the PDB places `TGame::m_earMatrix` at
 `+0x180`, which a header only reproduces when `TVector` is 16-byte aligned. CodeView records no alignment, so
-`pdb.exe header` cannot print it.
+`pdb.exe header` cannot print it; it marks such members `// check alignment` instead ([pdb-tool.md](pdb-tool.md)).
 
 **What is compared**, per class:
 - `sizeof`;

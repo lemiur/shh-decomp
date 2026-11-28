@@ -1178,9 +1178,14 @@ static void print_udt(pdb_header_ctx *h, uint32_t ti, int level, const char *mem
                     break;
                 }
             }
-            note_type(h, x->type, 0, 0);
             indent(out, L);
-            sb_puts(out, "typedef ");
+            if (strchr(x->name, '?') || strchr(x->name, '@')) {
+                /* a member template's instance, entered under its decorated name: not a declaration */
+                sb_puts(out, "// [unspellable] typedef ");
+            } else {
+                note_type(h, x->type, 0, 0);
+                sb_puts(out, "typedef ");
+            }
             pdb_fmt_decl(p, x->type, x->name, out);
             sb_puts(out, ";\n");
             break;

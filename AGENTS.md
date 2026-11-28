@@ -82,15 +82,23 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
   slot. The PDB's local names are evidence for layout as well as naming, and an invented local name should sort
   where the bytes put it.
 - **Overloaded virtuals:** VC8 lays an overload set out in the vtable in reverse declaration order. `pdb.exe header`
-  prints vtable slot order, so reverse each overload group in a generated header (`TArchive::operator<<`). Check
-  the result with `vtables`.
+  prints each overload group in declaration order, so its slot numbers descend down the page
+  (`TArchive::operator<<`); keep that order. Check the result with `vtables`.
+- **16-byte alignment:** CodeView records none. `TVector` is `__declspec(align(16))` on PC, so it and every type
+  that holds one move the members after them (`TGame::m_earMatrix`). `pdb.exe header` marks such members
+  `// check alignment`; settle each with `layout` and the PC bytes.
 - **Evidence generators:**
-  - `skeleton.exe <X>.obj` writes a unit with every function on its PDB lines;
+  - `skeleton.exe <X>.obj` writes a unit with every function on its PDB lines, the file-static ones included
+    (they carry `// static: not in the PC map` and no marker), at the unit's original path;
   - `pdb.exe <PDB> header <Class>...` writes class declarations with members, offsets, methods and parameter
-    names. Its gaps are listed in [docs/pdb-tool.md](docs/pdb-tool.md): templates, inline bodies, default
-    arguments, anonymous unions.
+    names, and the forward declarations they need (class templates and namespaces included). It compiles once
+    the types on its `// needs:` line are included. Its gaps are listed in [docs/pdb-tool.md](docs/pdb-tool.md):
+    template definitions, inline bodies, default arguments, anonymous unions, alignment.
 
   Both are starting points. The PC bytes decide.
+- **Flags from Git Bash:** Git Bash rewrites an argument that starts with `/` into a path (`/Oi` becomes
+  `C:/Program Files/Git/Oi`). Prefix a command that passes `--flags` or `--variant` with `MSYS_NO_PATHCONV=1`;
+  the tools stop with that advice when they see a rewritten value.
 
 ### Annotations
 
@@ -165,9 +173,12 @@ Nothing else counts: not "looks equivalent", not a MATCH line from `match`, not 
 
 - **One unit per PC object.** The map's object column (`GO.obj`) is the unit, and the unit's file is named after
   it (`GO.cpp`).
-- **Unit paths mirror the original tree** that the X360 PDB records (`pdb.exe ... modules`):
-  `c:\slayer\main\SrcCore\GCore\GO.cpp` becomes `src\SrcCore\GCore\GO.cpp`. Headers sit beside their sources, as
-  in the original.
+- **Unit paths mirror the original tree.** A unit sits at its module's primary source path, which the X360 PDB
+  records (`pdb.exe ... modules`, last column): `c:\slayer\main\srccore\gcore\gobjects\imaptrigger.cpp` becomes
+  `src\SrcCore\GCore\GObjects\IMapTrigger.cpp`, not the module folder's `src\SrcCore\GCore\`. The PDB records
+  those paths in lowercase; the case of each directory comes from the retail DLL's `__FILE__` strings
+  (`c:\slayer\PC\SrcCore\GCore\GObjects\AI.cpp`). `skeleton.exe` prints the path and the evidence for it
+  ([docs/tools.md](docs/tools.md), "skeleton"). Headers sit beside their sources, as in the original.
 - **Function order in a unit follows the map** (R15). An object's functions appear in the map in their source
   order. The X360 PDB's line numbers confirm the order where they exist. Whether the build used `/Gy` is not
   settled yet.
