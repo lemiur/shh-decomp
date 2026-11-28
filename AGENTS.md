@@ -82,8 +82,10 @@ The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
   `STUB`.
 - `// STUB: SHH 0x<VA>` parks a function. It is compiled and compared by `match`, but never spliced or counted.
   This is the parking mechanism: an unfinished body stays in its unit under `STUB` until it matches.
-- `// MATCH-PENDING: <rule>, <reason>` on the line after a `FUNCTION` marker: the bytes are exact, but the
-  source fails a [match] rule. It counts in "bytes matched" and not in "matched under the rules".
+- `// MATCH-PENDING: <rule>, <reason>` means the bytes are exact, but the source fails a [match] rule. The function
+  counts in "bytes matched" and not in "matched under the rules". In a line-faithful file, write it after the
+  marker on the same line (`... // FUNCTION: SHH 0x... // MATCH-PENDING: R4, <reason>`); on a macro line it
+  applies to the marker just before it. A `// MATCH-PENDING:` line directly below a marker is also accepted.
 - `// GLOBAL: SHH 0x<VA>` above a data definition. It is recorded, not yet gated.
 - A function defined in a header (an inline method, a template) carries its marker in the header. `match`
   compares it in the unit whose object the map names as its owner.

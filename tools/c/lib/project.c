@@ -154,7 +154,8 @@ void annotations_scan(const Project *p, const char *path, AnnVec *out)
     tags[1] = xsprintf("// STUB: %s ", p->module);
     tags[2] = xsprintf("// GLOBAL: %s ", p->module);
     int lineno = 0;
-    Annotation *open = NULL;
+    int64_t open = -1;          // marker awaiting its definition line (a marker on a line of its own)
+    int64_t pend = -1;          // marker a "// MATCH-PENDING:" line directly below may apply to
     for (char *line = text; line;) {
         char *nl = strchr(line, '\n');
         if (nl) *nl = 0;
@@ -166,6 +167,8 @@ void annotations_scan(const Project *p, const char *path, AnnVec *out)
         bool marker = false;
         char *code_end = NULL;
         size_t first_new = out->len;
+        char *marker_at[64];
+        int nmarker = 0;
         for (char *pos = l;;) {
             char *at = NULL;
             int kind = -1;
@@ -187,21 +190,39 @@ void annotations_scan(const Project *p, const char *path, AnnVec *out)
             a.file = xstrdup(rel);
             a.line = lineno;
             VEC_PUSH(*out, a);
+            if (nmarker < 64) marker_at[nmarker++] = at;
             marker = true;
             pos = end;
         }
         if (marker) {
+            // A trailing "// MATCH-PENDING: <rule>, <reason>" applies to the marker just before it on the line
+            // ("... // FUNCTION: SHH 0x... // MATCH-PENDING: R4, ..."); it runs to the next marker or the end.
+            for (char *q = strstr(l, "// MATCH-PENDING:"); q; q = strstr(q + 1, "// MATCH-PENDING:")) {
+                int owner = -1;
+                for (int k = 0; k < nmarker; k++)
+                    if (marker_at[k] < q) owner = k;
+                if (owner < 0) continue;
+                char *text_end = q + strlen(q);
+                for (int k = owner + 1; k < nmarker; k++)
+                    if (marker_at[k] > q) { text_end = marker_at[k]; break; }
+                char *t = xstrndup(q + 17, (size_t)(text_end - q - 17));
+                out->data[first_new + (size_t)owner].pending = xstrdup(trim(t));
+                free(t);
+            }
             char *sig = NULL;
             if (code_end != l) {
                 *code_end = 0;
                 sig = trim(l);
             }
             for (size_t k = first_new; k < out->len; k++) out->data[k].signature = sig ? xstrdup(sig) : NULL;
-            open = (!sig && out->len == first_new + 1) ? &out->data[out->len - 1] : NULL;
-        }
-        if (!marker && open) {
-            if (starts_with(l, "// MATCH-PENDING:")) open->pending = xstrdup(trim(l + 17));
-            else if (*l && !starts_with(l, "//")) { open->signature = xstrdup(l); open = NULL; }
+            open = (!sig && out->len == first_new + 1) ? (int64_t)out->len - 1 : -1;
+            pend = out->len == first_new + 1 ? (int64_t)out->len - 1 : -1;
+        } else {
+            // A "// MATCH-PENDING:" line directly below a single marker (own-line or trailing) applies to it.
+            if (pend >= 0 && starts_with(l, "// MATCH-PENDING:") && !out->data[pend].pending)
+                out->data[pend].pending = xstrdup(trim(l + 17));
+            if (open >= 0 && *l && !starts_with(l, "//")) { out->data[open].signature = xstrdup(l); open = -1; }
+            if (!starts_with(l, "// MATCH-PENDING:")) pend = -1;
         }
         line = nl ? nl + 1 : NULL;
     }
