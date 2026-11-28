@@ -9,7 +9,9 @@
 //   - the next map symbol;
 //   - a dword that is not a relocated pointer into code (alignment padding, or the ??_R4 pointer that precedes the
 //     next vtable: that pointer has no map symbol of its own).
-// The dword before the table is the RTTI pointer when it is a relocated pointer to a ??_R4 map symbol.
+// The dword before the table is the RTTI pointer when it is a relocated pointer to a ??_R4 map symbol. A vtable
+// COMDAT built with /GR has the selection "pick largest", so one /GR object among those that emit a class's vtable
+// gives the linked table its RTTI pointer; the map's owner column names that object.
 #pragma once
 #include "coff.h"
 #include "image.h"

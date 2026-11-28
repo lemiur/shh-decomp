@@ -111,6 +111,9 @@ int main(int argc, char **argv)
             unit_run_free(&u);
             continue;
         }
+        // "src\SrcCore\GCore\GO.cpp" -> "GO.obj", the map's name for the unit's object.
+        const char *base = path_basename(unit), *dot = strrchr(base, '.');
+        char *objname = xsprintf("%.*s.obj", (int)(dot ? dot - base : (ptrdiff_t)strlen(base)), base);
         for (uint32_t k = 0; k < u.obj.nsym; k++) {
             const CoffSym *y = &u.obj.sym[k];
             if (!vtable_is_symbol(y->name) || y->section <= 0 || !wanted(y->name, &classes)) continue;
@@ -124,7 +127,11 @@ int main(int argc, char **argv)
             vtable_from_object(&u.obj, k, &map, &ours);
             vtable_from_retail(&pe, &map, ms, &theirs);
             VtDiff d;
-            bool same = vtable_compare(&ours, &theirs, &d);
+            vtable_compare(&ours, &theirs, &d);
+            // The linker keeps the largest copy of a vtable, so one object built with /GR gives retail's table its
+            // RTTI pointer. Ours without one is wrong only when the map names this unit's object as the owner.
+            bool other_copy = d.rtti_differs && !ours.rtti && _stricmp(ms->owner, objname) != 0;
+            bool same = !d.count_differs && !d.slots_differ && (!d.rtti_differs || other_copy);
             same ? ok++ : bad++;
             if (same) printf("OK       %s  %08x  %zu slots  (%s)\n", y->name, ms->va, ours.slots.len, u.unit);
             else {
@@ -134,13 +141,18 @@ int main(int argc, char **argv)
                 printf("  (%s)\n", u.unit);
             }
             vtable_print_slots(stdout, &ours, &theirs, &map, !slots);
-            if (d.rtti_differs)
+            if (d.rtti_differs && other_copy)
+                printf("    rtti: ours none  |  retail %s  (the linked copy is %s's, built with /GR; not a mismatch)\n",
+                       theirs.rtti, ms->owner);
+            else if (d.rtti_differs)
                 printf("    rtti: ours %s  |  retail %s%s\n", ours.rtti ? ours.rtti : "none",
                        theirs.rtti ? theirs.rtti : "none",
-                       (ours.rtti != NULL) != (theirs.rtti != NULL) ? "  (the unit's /GR setting)" : "");
+                       !theirs.rtti ? "  (no object with this vtable was built with /GR)"
+                                    : !ours.rtti ? "  (this unit was built with /GR)" : "");
             vtable_free(&ours);
             vtable_free(&theirs);
         }
+        free(objname);
         unit_run_free(&u);
     }
     printf("units %zu, vtables %d: OK %d, MISMATCH %d; not in the map %d\n", units.len, ok + bad, ok, bad, skipped);

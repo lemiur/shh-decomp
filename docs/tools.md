@@ -93,7 +93,7 @@ rules [files...] [--advisory]
 - R18: `__asm`, `_emit`.
 
 `--advisory` adds R7, placeholder names. The tool prints the claimed, MATCH-PENDING and rule-clean counts, and
-exits 1 on any [match] finding. R13 (vtables) is not checked mechanically.
+exits 1 on any [match] finding. R13 (real vtables) is checked by `vtables` (below), which compiles units; `rules` does not run it.
 
 ## index
 
@@ -301,3 +301,150 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 Use: commit the source, run `report --write`, commit the ledger; `historical_rev` then names a commit that holds
 the source. `gate` refuses a dirty `config`, so commit the ledger before gating. After a merge conflict keep one
 row per VA and run `report --write` again; `report` stops on a conflict marker or a VA with two rows.
+
+## layout
+
+```
+layout <Class>... --include <header>[,<header>...] [--flags="..."] [--members] [--types] [--bases] [--no-nested]
+```
+
+Checks that the headers lay each class out as the X360 `Slayer_r.pdb` records it. Nothing is run: the tool
+compiles one probe unit with VC8 and the contract's flags, and reads the object.
+
+A header path is relative to the current directory or to the checkout. Each header's folder is added as an
+include directory. A class name is spelled as the PDB spells it (`TGame`, `"TArray<int>"`,
+`TString::static_initialization_helper`). The nested classes of a class are checked with it, unless
+`--no-nested` is given. `--bases` adds its base classes, and theirs.
+
+```
+TGame: differs from the X360 PDB: sizeof 0x1f0, 62 members, 0 bases; 4 differences
+    TGame::m_frameCapture_frame ours +0x14 bit 0 width 12 PDB +0x14 (a bitfield only in the header)
+    TGame::m_bPendingMapChange not in header, PDB +0x63
+    TGame::m_szPendingMapChange ours +0x63 PDB +0x64
+    TGame::m_onlyInHeader ours +0xf2, not in the PDB
+TArray<int>: matches the X360 PDB: sizeof 0x20, 3 members, 1 bases
+    base TArrayManaged: PDB +0x0 size 0x14, first member m_eManagedFlags at +0x4; ours +0x0 size 0x14, first member at +0x4
+    vfptr: PDB inherited, 5-slot vtable; ours inherited, 5 slots
+classes 2: match 1, differ 1; probe E:\...\build\layout\probe_TGame.cpp (2 compiles)
+```
+
+**The X360 build is evidence, not truth** (AGENTS.md, "name evidence"). A difference is a question to settle with
+the PC bytes, not an error in the header. `TVector` is an example: the PDB places `TGame::m_earMatrix` at
+`+0x180`, which a header only reproduces when `TVector` is 16-byte aligned. CodeView records no alignment, so
+`pdb.exe header` cannot print it.
+
+**What is compared**, per class:
+- `sizeof`;
+- every data member's offset, and for a bitfield its bit position and width;
+- members on one side only: `not in header`, or `not in the PDB`;
+- each base: its offset, its `sizeof`, and the offset of its first data member reached through the class;
+- whether the class introduces a vfptr, and the slot count of its vtable.
+
+The `base` and `vfptr` lines are always printed: they show what the PDB records and what was measured.
+- `--members` lists the members that agree too.
+- `--types` adds a note for each member whose type is spelled differently (not counted as a difference).
+- A `keyword` note says when one side is a `class` and the other a `struct`. That is not layout, but the two
+  decorate differently.
+
+**Where our numbers come from.** The probe unit is `build\layout\probe_<Class>.cpp`
+(`lib/probe.h`); it is probe-only code, never project source:
+
+```cpp
+#include <stddef.h>
+#define private public
+#define protected public
+#include "<header>"
+typedef TGame shh_t_0;
+extern "C" {
+unsigned int shh_size_0_TGame = sizeof(shh_t_0);
+unsigned int shh_off_0_3_m_pUI = offsetof(shh_t_0, m_pUI);
+shh_t_0 *shh_ptr_0 = 0;
+}
+```
+
+1. **Constants.** Each initialised global lands in `.data`, and its value is read from the object. (VC8 puts a
+   C++ unit's uninitialised globals in `.bss`, not in common symbols, so an array-size probe can't be read
+   back.) A value that is not a compile-time constant, such as a member of a virtual base, gets a dynamic
+   initialiser and is reported as not checked.
+2. **Compile errors.** A probe line that fails is blanked and the unit is compiled again. The first error on the
+   line gives the reason: C2039 is `not in header`; an undeclared or incomplete class is `not defined by the
+   headers`. An error anywhere else is the headers' own: the tool prints the log and exits 2.
+3. **Debug types.** The unit is compiled with `/Z7`, and the pointer globals make the compiler emit each class's
+   full type record. The tool reads the object's `.debug$T` with the PDB library. That gives what `offsetof`
+   can't: bitfields, the base list, the vtable's slot count, members the PDB lacks, and members that are private
+   by default in a `class` (the two `#define`s don't open those). Where both sources give an offset they must
+   agree.
+
+**Bit positions** are compared in x86 numbering. PowerPC allocates the bitfields of a storage unit from its top
+bit, x86 from bit 0, so the PDB's position is renumbered: `unit bits - position - width`.
+
+Exit status: 0 when every class matches, 1 when a class differs or is not in the PDB, 2 when the headers don't
+compile.
+
+**Limits:**
+- Alignment and packing are seen only through their effect on offsets and sizes.
+- Static members, methods and enumerators are not compared. `vtables` checks virtual functions.
+- A class the PDB names with an unspellable name (`<unnamed-tag>`) is skipped.
+- A template is checked one instance at a time, by the instance's name.
+
+## vtables
+
+```
+vtables <unit>... [--class <Name>] [--slots] [--flags="..."]
+vtables --retail <Class>...
+```
+
+The mechanical check for rule R13: the vtables a unit emits against retail's. It compiles each unit into
+`build\vtables\`, as `match` does, and compares every `??_7` symbol the object defines that the PC map also
+lists.
+
+```
+OK       ??_7TRTTI@@6B@  115ecc00  5 slots  (src\...\StdRTTI.cpp)
+MISMATCH ??_7TRTTI@@6B@  115ecc00  slots ours 5, retail 5; 2 differ  (src\...\StdRTTI.cpp)
+    slot   1  !=  ours ?GetParentTypeInfo@TRTTI@@UBE?AUTTypeInfoPrim@@XZ 1008a960  |  retail ?IsTypeOf@TRTTI@@UBE_NUTTypeInfoPrim@@@Z 1008a920
+    slot   2  !=  ours ?IsTypeOf@TRTTI@@UBE_NUTTypeInfoPrim@@@Z 1008a920  |  retail ?GetParentTypeInfo@TRTTI@@UBE?AUTTypeInfoPrim@@XZ 1008a960
+units 1, vtables 1: OK 0, MISMATCH 1; not in the map 0
+```
+
+- `--class` limits the check to one class (`TGO`, `Outer::Inner`, or the decorated class part of a template,
+  `?$TArray@H`). A class with several vtables (multiple inheritance, `??_7X@@6BBase@@@`) has all of them
+  checked.
+- `--slots` prints every slot, not only the differing ones.
+- `NOT-IN-MAP` marks a vtable of ours that the map doesn't list: the class or its name is not retail's. It is
+  not counted.
+- `--retail` prints retail's vtables for a class, one slot per line. Use it with `pdb.exe type` when writing
+  the class.
+
+Exit status: 1 when a vtable mismatches or a unit fails to compile, else 0.
+
+**Ours.** A vtable is a COMDAT `.rdata` section. Each slot is four zero bytes with one `DIR32` relocation that
+names the function. The table runs from the `??_7` symbol to the end of its section.
+
+**Retail.** The table is the data at the map's VA. Each slot holds the address of a function's
+incremental-linking thunk; `pe_thunk_target` gives the function, and the map names it.
+
+**Slot count.** Retail's table ends at the first of:
+- the next map symbol;
+- a dword that is not a base-relocated pointer into code.
+
+The second rule is the one that usually applies. Of the 6,367 vtables in the map, 311 run up to the next symbol.
+The others stop earlier: at the zero padding that incremental linking leaves after a COMDAT, at the `??_R4`
+pointer that precedes the next vtable (that pointer has no map symbol of its own), or at static data the map
+doesn't list. A table followed directly by unlisted function pointers would be read too long; none is known.
+
+**Slots agree by address.** Our relocation's symbol is looked up in the map, and its VA is compared with the
+function retail's slot reaches. Several names at one address therefore agree: identical COMDAT folding, or the
+vector deleting destructor `??_E` and the scalar one `??_G`, which share an address in a unit with no vector
+delete. A symbol the map doesn't list is a mismatch (`not in the map`): usually a signature that decorates
+differently (`const`, access, calling convention).
+
+**RTTI pointer.** With `/GR` the compiler puts a pointer to the RTTI complete object locator (`??_R4`) before
+slot 0. Retail has one when the dword before the table is a relocated pointer to a `??_R4` map symbol.
+- A `/GR` vtable COMDAT has the selection "pick largest", so a single `/GR` object among those that emit a
+  class's vtable gives the linked table its RTTI pointer. The map's object column names the object whose copy
+  was linked.
+- Ours has one and retail none: `MISMATCH`. No object that emits this vtable was built with `/GR`, so the unit
+  was not.
+- Retail has one and ours none: a `MISMATCH` when the map names the unit's own object, else only a note.
+- In the retail DLL 5,803 of the 5,810 vtables in game objects have no RTTI pointer. The seven that have one
+  come from `GameNetDebugClient.obj`, `NetSocket_PC_Xbox.obj` and `NetStream.obj`.

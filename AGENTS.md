@@ -26,7 +26,9 @@ Every tool is a C program in `build/tools/`. Build them with `tools\build-tools.
 | `report` | `report.exe` (the two numbers, below, per unit; lost matches); `report.exe --write` also updates the ledger `config/ledger.tsv`. Only `gate.exe` banks |
 | `gate` | `gate.exe` (committed tree; `--allow-dirty` only to look) |
 | `disasm` / `xref` | `disasm.exe 0x<VA>` or `<decorated name>`; `disasm.exe --xref 0x<VA>` |
-| `class`: vtable and layout evidence | `pdb.exe <X360 PDB> type <Class>` (members, offsets, virtual slots), `disasm` of the constructor |
+| `class`: vtable and layout evidence | `pdb.exe <X360 PDB> type <Class>` (members, offsets, virtual slots), `vtables.exe --retail <Class>` (retail's vtable, slot by slot), `disasm` of the constructor |
+| `class`: layout check | `layout.exe <Class>... --include <header>[,<header>...]` (the header's sizes, offsets, bases and vtable slot count against the X360 PDB; nothing is run) |
+| `class`: vtable check (R13) | `vtables.exe src\<path>.cpp [--class <Name>]` (each vtable the unit emits against retail's: slot count, slot targets, RTTI pointer) |
 | function evidence | `pdb.exe <X360 PDB> func <Class::Method>` (signature, parameter and local names, source file, lines) |
 | lookup | `index.exe find <text>`, `index.exe obj <X.obj>`, `index.exe addr 0x<VA>`, `index.exe objs` |
 | `permute <function>` | none yet |
@@ -174,7 +176,7 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
 | name evidence | In order: the PC map (decorated names: classes, methods, signatures, globals); `Slayer_r.pdb` (types, members, parameters, locals, enums, source paths, lines); retail strings (assert text, `__FUNCTION__`, log formats); the X360 `_d`/`_f` maps and PDBs; PS3 `SYMBOLS.TXT` (demangled signatures); `Slayer Engine Tools 2006` maps (an older engine, VS2003); maps of the other Slayer games (`Other Slayer Engine Games`). The X360 build is four months older than the PC one: a layout or name that the PC bytes contradict loses. |
 | source lines in the binary | The PC DLL records no line table. A few functions embed `__FILE__` and `__LINE__` (`"Assert fail) (file %s, line %d, ..."`), and in those, layout is [checked]. |
 | parking | `// STUB: SHH 0x<VA>` (see "Annotations"); exempt from R37. |
-| tightened or relaxed rules | None yet. R13 has no mechanical check yet: review vtables against `pdb.exe type` (slot numbers) and the retail vtable. |
+| tightened or relaxed rules | None yet. R13 is checked mechanically by `vtables.exe` ([docs/tools.md](docs/tools.md), "vtables"): a unit's vtables must all print `OK`. `rules.exe` does not run it. |
 
 ## Reference sources and trust
 
