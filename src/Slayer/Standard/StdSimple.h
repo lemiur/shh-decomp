@@ -1,6 +1,8 @@
 #ifndef STDSIMPLE_H
 #define STDSIMPLE_H
 
+#include "StdString.h"
+
 struct TEInterface;
 
 enum TWarningCategory {
@@ -58,6 +60,9 @@ struct TIF_BaseGlobal {
 	TCrashDescriptionHelper*(*GetCrashStackItem)(int); /* +0x050 */
 	int (*GetTraceStackTotal)(); /* +0x054 */
 	const char*(*GetTraceStackItem)(int); /* +0x058 */
+	// The PC build has 5 more pointers somewhere between pAbort and GetRoot (GetRoot is at +0x070). Their
+	// place is not pinned; the offsets in the comments from here on are the X360 ones.
+	void* unk5C[5];
 	const char*(*GetRoot)(); /* +0x05C */
 	int (*GetRootLength)(); /* +0x060 */
 	void (*SetRoot)(const char*); /* +0x064 */
@@ -94,5 +99,17 @@ struct TIF_Standard {
 }; // sizeof 0x8D8
 
 extern TIF_Standard* IStandard;
+extern int g_numEngineWarnings;
+
+// The home of the message helpers is not recorded (the X360 build inlines them all); they are kept with
+// the interface they call.
+class TErrorString;
+void Log(const TErrorString& msg);
+
+inline void Warning(TWarningCategory category, const TErrorString& msg) // STUB: SHH 0x100b6ae0
+{
+	g_numEngineWarnings++;
+	IStandard->base.pWarning(category, msg.GetBuffer());
+}
 
 #endif

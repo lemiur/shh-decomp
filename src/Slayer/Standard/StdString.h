@@ -1,9 +1,9 @@
 #ifndef STDSTRING_H
 #define STDSTRING_H
 
-template <class T> struct TArray;
+#include "StdMem_Helper.h"
 
-unsigned int StrLen(const char* pSrc);
+template <class T> struct TArray;
 
 struct TString {
 	struct static_initialization_helper; // used before its definition
@@ -105,14 +105,14 @@ class TErrorString {
 	void Copy(const char* string, int len); // stdstring.cpp:1985
 public:
 	TErrorString(const TString& string) { PushStringMemory(); Copy(string.GetBufPtr(), StrLen(string.GetBufPtr())); }
-	TErrorString(const char*);
+	TErrorString(const char* string) { PushStringMemory(); Copy(string, StrLen(string)); }
 	TErrorString(int, const char*);
 	TErrorString(char* fmt, ...); // stdstring.cpp:1996
 private:
 	TErrorString();
 public:
 	~TErrorString() { PopStringMemory(); }
-	const char* GetBuffer() const;
+	const char* GetBuffer() const { return m_pBuffer; }
 }; // sizeof 0x4
 
 #endif

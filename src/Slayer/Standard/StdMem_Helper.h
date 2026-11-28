@@ -1,0 +1,13 @@
+#ifndef STDMEM_HELPER_H
+#define STDMEM_HELPER_H
+
+// Partial: the string helpers of stdmem_helper.cpp that this tree calls so far.
+unsigned int StrLen(const char* pSrc);
+void StrCpy(char* pDst, const char* pSrc);
+void StrNCpy(char* pDst, const char* pSrc, unsigned int len);
+void StrCat(char* pDst, const char* pSrc);
+int StrCmp(const char* pDst, const char* pSrc);
+int StrICmp(const char* pDst, const char* pSrc);
+char* StrRChr(const char* ps1, int ch);
+
+#endif
