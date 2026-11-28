@@ -40,10 +40,15 @@ int main(int argc, char **argv)
             // An empty variant is the baseline. Shells may drop an empty argument, so a value that is not compiler
             // flags ("/..." or "-...") means that too, and is left for the next round.
             const char *v = i + 1 < argc ? argv[i + 1] : "";
+            // A drive path that is not a unit is a flag Git Bash rewrote ("/O2" -> "C:/Program Files/Git/O2").
+            if (!ends_with_ci(v, ".cpp") && !ends_with_ci(v, ".c")) check_flags("--variant", v);
             bool flags = v[0] == '/' || (v[0] == '-' && v[1] != '-' && v[1] != 'j');
             if (flags || (i + 1 < argc && !*v)) i++;
             VEC_PUSH(variants, flags ? argv[i] : "");
-        } else if (starts_with(argv[i], "--variant=")) VEC_PUSH(variants, argv[i] + 10);
+        } else if (starts_with(argv[i], "--variant=")) {
+            check_flags("--variant", argv[i] + 10);
+            VEC_PUSH(variants, argv[i] + 10);
+        }
         else if (!strcmp(argv[i], "-j") && i + 1 < argc) jobs = atoi(argv[++i]);
         else if (starts_with(argv[i], "-j") && argv[i][2]) jobs = atoi(argv[i] + 2);
         else if (argv[i][0] == '-') usage();

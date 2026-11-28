@@ -1,6 +1,7 @@
 // match -- the inner loop: compile units and compare their annotated functions with the retail DLL.
 //   match <unit>... | --all   [--diff <name|0xVA>] [--summary] [--flags="..."]
-// Output per function: STATUS  VA  ours/retail bytes  score  name  [note]. Exit 1 when a unit fails to compile.
+// Output per function: STATUS  VA  ours/retail bytes  score  name  [note]. With --diff only the selected function is
+// printed, with its side-by-side disassembly. Exit 1 when a unit fails to compile, or when --diff selects nothing.
 #include "unitrun.h"
 #include "disasm.h"
 
@@ -37,7 +38,7 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "--all")) all = true;
         else if (!strcmp(argv[i], "--summary")) summary = true;
         else if (!strcmp(argv[i], "--diff") && i + 1 < argc) diff = argv[++i];
-        else if (starts_with(argv[i], "--flags=")) flags = argv[i] + 8;
+        else if (starts_with(argv[i], "--flags=")) check_flags("--flags", flags = argv[i] + 8);
         else if (argv[i][0] == '-') usage();
         else VEC_PUSH(units, path_norm(argv[i]));
     }
@@ -55,7 +56,7 @@ int main(int argc, char **argv)
     c.extra_flags = flags;
     uint32_t diff_va = 0;
     bool diff_by_va = diff && parse_hex_u32(diff, &diff_va) && (diff[0] == '0');
-    int counts[4] = {0}, claimed = 0, claimed_match = 0, compile_fail = 0;
+    int counts[4] = {0}, claimed = 0, claimed_match = 0, compile_fail = 0, hits = 0;
     for (size_t i = 0; i < units.len; i++) {
         UnitRun u;
         unit_run(&c, units.data[i], &u);
@@ -74,7 +75,9 @@ int main(int argc, char **argv)
             claimed_match += is_claim && f->res.status == CMP_MATCH;
             bool hit = diff && (diff_by_va ? f->res.va == diff_va
                                            : (f->res.name && (strstr(f->res.name, diff) != NULL)));
-            if (summary && f->res.status == CMP_MATCH && !hit) continue;
+            hits += hit;
+            // --diff shows the selected function alone; --summary drops the functions that match.
+            if (diff ? !hit : (summary && f->res.status == CMP_MATCH)) continue;
             printf("%-7s %08x %4u/%-4u %5.1f%% %s%s%s%s%s%s\n", cmp_status_name(f->res.status), f->res.va, f->res.len,
                    f->res.retail_len, func_result_score(&f->res), f->res.name ? f->res.name : "?",
                    f->ann.kind == ANN_STUB ? " [stub]" : "", f->ann.pending ? " [MATCH-PENDING]" : "",
@@ -84,6 +87,14 @@ int main(int argc, char **argv)
             if (hit) show_diff(&c, f);
         }
         unit_run_free(&u);
+    }
+    if (diff) {
+        if (!hits && !compile_fail) {
+            fprintf(stderr, "match: no annotated function of %s matches \"%s\"\n",
+                    units.len == 1 ? units.data[0] : "these units", diff);
+            return 1;
+        }
+        return compile_fail ? 1 : 0;
     }
     printf("units %zu, functions %d: MATCH %d, DIFF %d, MISSING %d, ERROR %d; claimed %d (%d matching)\n", units.len,
            counts[0] + counts[1] + counts[2] + counts[3], counts[0], counts[1], counts[2], counts[3], claimed,

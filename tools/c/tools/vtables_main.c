@@ -77,7 +77,7 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "--class") && i + 1 < argc) VEC_PUSH(classes, decorate_class(argv[++i]));
         else if (!strcmp(argv[i], "--retail")) retail = true;
         else if (!strcmp(argv[i], "--slots")) slots = true;
-        else if (starts_with(argv[i], "--flags=")) flags = argv[i] + 8;
+        else if (starts_with(argv[i], "--flags=")) check_flags("--flags", flags = argv[i] + 8);
         else if (argv[i][0] == '-') usage();
         else if (retail) VEC_PUSH(classes, decorate_class(argv[i]));
         else VEC_PUSH(units, path_norm(argv[i]));

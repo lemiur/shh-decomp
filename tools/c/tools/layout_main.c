@@ -479,7 +479,7 @@ int main(int argc, char **argv)
             char *list = xstrdup(argv[++i]);
             for (char *t = strtok(list, ",;"); t; t = strtok(NULL, ",;")) VEC_PUSH(headers, xstrdup(trim(t)));
             free(list);
-        } else if (starts_with(argv[i], "--flags=")) flags = argv[i] + 8;
+        } else if (starts_with(argv[i], "--flags=")) check_flags("--flags", flags = argv[i] + 8);
         else if (!strcmp(argv[i], "--members")) rep.members = true;
         else if (!strcmp(argv[i], "--types")) rep.types = true;
         else if (!strcmp(argv[i], "--bases")) bases = true;

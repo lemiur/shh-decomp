@@ -35,6 +35,13 @@ bool ends_with_ci(const char *s, const char *suffix);
 char *trim(char *s);                    // in place, returns the trimmed start
 bool parse_hex_u32(const char *s, uint32_t *out); // accepts an optional 0x prefix
 
+// Compiler flags given on a tool's command line (--flags=, --variant). Git Bash (MSYS) rewrites an argument that
+// starts with "/" into a Windows path, so "/Oi" arrives as "C:/Program Files/Git/Oi". A value that starts with a
+// drive path is therefore not flags: flags_mangled tells, and check_flags stops the tool (exit 2) with a message
+// that names the option and MSYS_NO_PATHCONV=1.
+bool flags_mangled(const char *value);
+void check_flags(const char *option, const char *value);
+
 // Files. read_file returns NULL when the file cannot be read; the buffer is NUL-terminated.
 uint8_t *read_file(const char *path, size_t *size);
 bool write_file(const char *path, const void *data, size_t size);

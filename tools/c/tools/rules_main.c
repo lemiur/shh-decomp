@@ -1,33 +1,51 @@
 // rules -- the rule checker (decomp-code-rules). The checks are in lib/rulecheck.c; [match] findings make the
 // function they fall in MATCH-PENDING, advisory ones (R7 placeholder names) are open work.
 //   rules [files...] [--advisory]       default: every unit and header
-// Exit 1 when any [match] finding exists.
+// With files, the findings and the totals cover those files' markers only. Every file is still read: R1 and R2
+// compare across files.
+// Exit 1 when any [match] finding is printed.
 #include "rulecheck.h"
 
 #include <stdlib.h>
 #include <string.h>
+
+static bool wanted(const StrVec *files, const char *file)
+{
+    if (!files->len) return true;
+    for (size_t k = 0; k < files->len; k++)
+        if (!_stricmp(files->data[k], file)) return true;
+    return false;
+}
 
 int main(int argc, char **argv)
 {
     set_tool_name("rules");
     bool advisory = false;
     StrVec files = {0};
-    for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--advisory")) advisory = true;
-        else VEC_PUSH(files, path_norm(argv[i]));
-    }
     Project p;
     project_load(&p);
-    // Duplicate checks need every file; findings are printed only for the requested ones.
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--advisory")) advisory = true;
+        else if (argv[i][0] == '-') { fprintf(stderr, "usage: rules [files...] [--advisory]\n"); return 2; }
+        else {
+            // A file is named relative to the checkout; an absolute path under it is accepted.
+            char *f = path_norm(argv[i]);
+            size_t rn = strlen(p.root);
+            if (!_strnicmp(f, p.root, rn) && f[rn] == '\\') f += rn + 1;
+            char *abs = project_path(&p, f);
+            if (!file_exists(abs)) die("no file %s in this checkout", f);
+            free(abs);
+            VEC_PUSH(files, f);
+        }
+    }
+    // Duplicate checks need every file; the findings and the totals are for the requested ones.
     RuleCheck rc = {0};
     rulecheck_project(&rc, &p, advisory);
     int match_findings = 0, adv = 0;
     StrMap pending = {0};
     for (size_t i = 0; i < rc.findings.len; i++) {
         const RuleFinding *f = &rc.findings.data[i];
-        bool wanted = !files.len;
-        for (size_t k = 0; k < files.len && !wanted; k++) wanted = !_stricmp(files.data[k], f->file);
-        if (!wanted) continue;
+        if (!wanted(&files, f->file)) continue;
         const Annotation *in = rulecheck_function(&rc, f);
         char where[32] = "file scope";
         if (in) {
@@ -41,7 +59,7 @@ int main(int argc, char **argv)
     int claimed = 0, marked = 0;
     for (size_t k = 0; k < rc.anns.len; k++) {
         const Annotation *a = &rc.anns.data[k];
-        if (a->kind != ANN_FUNCTION) continue;
+        if (a->kind != ANN_FUNCTION || !wanted(&files, a->file)) continue;
         claimed++;
         if (a->pending) {
             char key[32];
@@ -51,7 +69,9 @@ int main(int argc, char **argv)
         }
     }
     printf("rules: %d [match] finding(s), %d advisory; claimed functions %d, MATCH-PENDING %zu (%d by marker), "
-           "rule-clean %d\n",
+           "rule-clean %d",
            match_findings, adv, claimed, pending.len, marked, claimed - (int)pending.len);
+    if (files.len) printf("; in the %zu file(s) given", files.len);
+    printf("\n");
     return match_findings ? 1 : 0;
 }

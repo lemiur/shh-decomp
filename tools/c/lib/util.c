@@ -94,6 +94,23 @@ bool parse_hex_u32(const char *s, uint32_t *out)
     return true;
 }
 
+bool flags_mangled(const char *value)
+{
+    while (*value == ' ' || *value == '\t') value++;
+    return isalpha((unsigned char)value[0]) && value[1] == ':' && (value[2] == '/' || value[2] == '\\');
+}
+
+void check_flags(const char *option, const char *value)
+{
+    if (!value || !flags_mangled(value)) return;
+    die("%s got \"%s\": a path, not compiler flags.\n"
+        "  Git Bash rewrites an argument that starts with \"/\" into a path under its own folder (/Oi becomes\n"
+        "  C:/Program Files/Git/Oi). Set MSYS_NO_PATHCONV=1 for the command:\n"
+        "      MSYS_NO_PATHCONV=1 %s ... %s%s\"/Oi\"\n"
+        "  or run it from cmd or PowerShell.",
+        option, value, g_tool, option, strcmp(option, "--variant") ? "=" : " ");
+}
+
 uint8_t *read_file(const char *path, size_t *size)
 {
     FILE *f = fopen(path, "rb");
