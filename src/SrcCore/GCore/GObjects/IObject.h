@@ -122,6 +122,7 @@ public:
 	signed char m_nInputID; /* +0x143 */
 	int m_assignedToStreamGroup; /* +0x144 */
 	bool m_sectorLocked; /* +0x148 */
+	bool unk15D; /* PC only, +0x15D: from m_bCanSleep to m_WasTickingWhenDisabled the PC members sit 0x15 higher */
 	bool m_bCanSleep; /* +0x149 */
 	bool m_bTransformCinematics; /* +0x14A */
 	bool m_bCinematicTriggerRelative; /* +0x14B */
@@ -180,7 +181,7 @@ public:
 	bool Ghosted() const; // iobject.h:339
 	unsigned char Disabled() const; // iobject.h:340
 	bool WaitingForDeletion(); // iobject.h:341
-	bool PlayingCinematic() const; // iobject.h:342
+	bool PlayingCinematic() const { return m_fPlayingCinematic; } // iobject.h:342
 	bool IsPlayingCinematic() const; // iobject.h:343
 	void SetPlayingCinematic(bool status); // iobject.cpp:2862
 	void SetWaitingForDeletion(); // iobject.cpp:2867
