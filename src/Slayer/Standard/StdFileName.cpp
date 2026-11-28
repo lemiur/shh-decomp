@@ -493,7 +493,7 @@ const char* TFileName::GetFullFilePath() const // FUNCTION: SHH 0x100b91f0
 
 
 
-void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErrors) const // STUB: SHH 0x100b82b0
+void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErrors) const // FUNCTION: SHH 0x100b82b0
 {
 	if (bAbsolutePath)
 	{
@@ -528,13 +528,13 @@ void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErr
 		bool pathSeparator = path[0] == '\\';
 
 
-		if (rootSeparator)
+		if (rootSeparator && pathSeparator)
 		{
-			if (pathSeparator)
-				fullPathName[len - 1] = 0;
+			fullPathName[len - 1] = 0;
 		}
-		else if (!pathSeparator)
+		else if (!rootSeparator && !pathSeparator)
 		{
+
 			fullPathName[len] = '\\';
 			fullPathName[len + 1] = 0;
 		}
