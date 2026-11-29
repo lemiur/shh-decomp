@@ -762,7 +762,7 @@ void TRndImmGeometry::FreeMaterial() // STUB: SHH 0x11048d90 // The material fre
 }
 
 
-void TRndImmGeometry::MarkForDeletion() // STUB: SHH 0x110463a0 // The AddDeadRenderable declaration is private and retail calls its public symbol.
+void TRndImmGeometry::MarkForDeletion() // FUNCTION: SHH 0x110463a0
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }

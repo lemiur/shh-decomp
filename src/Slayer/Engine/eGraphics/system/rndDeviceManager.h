@@ -174,7 +174,6 @@ private:
 	static bool (*RayTrace)(const TVector&, const TVector&);
 	static void (*s_EndFrameCallbacks[3])();
 	static int s_numEndFrameCallbacks;
-	friend struct TRndImmGeometry;
 public:
 	static void AddDeadRenderable(TRndRenderable* pRenderable); // rnddevicemanager.cpp:472
 private:

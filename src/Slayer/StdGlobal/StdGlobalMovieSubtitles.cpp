@@ -133,6 +133,6 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 // FUNCTION: SHH 0x10f0afe0 ?MoveToNewBuffer@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@AAEXXZ
 // STUB: SHH 0x10f0b130 ?SetAllocLength@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXH@Z // Line-entry array resizing expands a different allocation and move sequence.
 // STUB: SHH 0x10f0b300 ?Allocate@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@CAPAUTLineEntry@TMovieSubtitleManager@@H@Z // Line-entry allocation uses a different raw-storage temporary.
-// STUB: SHH 0x10f0b350 ??$Add@PBUTLineEntry@TMovieSubtitleManager@@@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXPBUTLineEntry@TMovieSubtitleManager@@0@Z // The current caller and inline paths do not emit this template instance out of line.
+// FUNCTION: SHH 0x10f0b350 ??$Add@PBUTLineEntry@TMovieSubtitleManager@@@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXPBUTLineEntry@TMovieSubtitleManager@@0@Z
 // STUB: SHH 0x10f0b390 ??$MoveBackwards@PAUTLineEntry@TMovieSubtitleManager@@PAU12@@opt@@YAXPAUTLineEntry@TMovieSubtitleManager@@00@Z // The current caller and inline paths do not emit this template instance out of line.
 // FUNCTION: SHH 0x10f0b440 ??$Move@PAUTLineEntry@TMovieSubtitleManager@@PAU12@@opt@@YAXPAUTLineEntry@TMovieSubtitleManager@@00@Z

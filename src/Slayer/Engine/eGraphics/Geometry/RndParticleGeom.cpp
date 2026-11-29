@@ -296,7 +296,7 @@ TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, b
 
 
 
-void TRndParticleGeom::MarkForDeletion() // STUB: SHH 0x1105a800 // The reference-count and deferred-deletion paths still differ.
+void TRndParticleGeom::MarkForDeletion() // FUNCTION: SHH 0x1105a800
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
@@ -348,7 +348,7 @@ void TRndParticleGroup::Clear() // FUNCTION: SHH 0x1105a830
 
 
 
-void TRndParticleGroup::MarkForDeletion() // STUB: SHH 0x1105a860 // The call to the particle deletion path still differs.
+void TRndParticleGroup::MarkForDeletion() // FUNCTION: SHH 0x1105a860
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
