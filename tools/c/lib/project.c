@@ -319,7 +319,7 @@ static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
     HANDLE h;
     while ((h = CreateFileA(lock, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL)) ==
            INVALID_HANDLE_VALUE) {
-        if (!said) { fprintf(stderr, "waiting for %s (another checkout is compiling)\n", p->orig_root); said = true; }
+        if (!said) { fprintf(stderr, "waiting for %s (another tool run is compiling through it)\n", p->orig_root); said = true; }
         Sleep(250);
     }
     // h stays open for the life of the process: that is the lock.

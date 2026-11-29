@@ -73,5 +73,9 @@ int probe_add_offset(Probe *pr, int type, int base, const char *member);
 // added to the contract's; each header's folder is added as an include directory. Returns true when the unit
 // finally compiled; false when the headers themselves do not compile (the log is at log_path).
 bool probe_run(Probe *pr, const Project *p, const char *build_dir, const char *name, const char *extra_flags);
+// Moves the unit, its object and its log from probe_run's build_dir (a folder of the run's own: util.h, run_dir) onto
+// the same names in dir, and points src_path, obj_path and log_path there. A file that cannot be replaced keeps its
+// path. Call it after probe_run, whatever probe_run returned.
+void probe_publish(Probe *pr, const char *dir);
 void probe_free(Probe *pr);
 const char *probe_status_text(ProbeStatus s);

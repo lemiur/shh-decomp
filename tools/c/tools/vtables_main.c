@@ -1,7 +1,7 @@
 // vtables -- rule R13: the vtables our units emit against retail's.
 //   vtables <unit>... [--class <Name>] [--slots] [--flags="..."]
 //   vtables --retail <Class>...
-// Compiles each unit into build\vtables\ and compares every ??_7 vtable the object defines, and the PC map lists,
+// Compiles each unit (in a folder of the run's own; the object and log end up in build\vtables\) and compares every ??_7 vtable the object defines, and the PC map lists,
 // with the table in the retail image: the slot count, each slot's function (by address, through the map and the
 // incremental-linking thunks), and the RTTI locator pointer before the table. One line per vtable, OK or MISMATCH,
 // with the differing slots under it. Exit 1 when a vtable mismatches or a unit fails to compile.
@@ -93,6 +93,7 @@ int main(int argc, char **argv)
     char *bdir = project_path(&p, "build\\vtables");
     RunContext c;
     runctx_init(&c, &p, &pe, &map, bdir);
+    c.work_dir = run_dir(bdir); // this run's own folder: two runs on one unit do not collide
     c.extra_flags = flags;
     int ok = 0, bad = 0, skipped = 0, compile_fail = 0;
     for (size_t i = 0; i < units.len; i++) {
@@ -105,9 +106,7 @@ int main(int argc, char **argv)
         if (u.compile_code) {
             compile_fail++;
             printf("COMPILE-ERROR %s (log %s)\n", u.unit, u.log_path);
-            size_t n;
-            char *log = (char *)read_file(u.log_path, &n);
-            if (log) { printf("%.*s\n", (int)(n > 4000 ? 4000 : n), log); free(log); }
+            if (u.log_text) printf("%.4000s\n", u.log_text);
             unit_run_free(&u);
             continue;
         }

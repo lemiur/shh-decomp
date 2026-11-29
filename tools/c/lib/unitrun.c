@@ -86,22 +86,38 @@ void unit_run(RunContext *c, const char *unit, UnitRun *u)
     u->unit = xstrdup(unit);
     char *objname = unit_obj_name(unit);
     char *src = project_path(c->p, unit);
+    // The compile writes into this run's own folder when there is one, so that two runs of a tool never share a
+    // file; the results are then moved onto their names in build_dir.
+    const char *dir = c->work_dir ? c->work_dir : c->build_dir;
+    make_dirs(dir);
     make_dirs(c->build_dir);
     // Object names may repeat across folders: key the output by the unit path.
     char *flat = xstrdup(unit);
     for (char *q = flat; *q; q++)
         if (*q == '\\' || *q == '/' || *q == ':') *q = '_';
     char *obj_file = xsprintf("%s.obj", flat), *log_file = xsprintf("%s.log", flat);
-    u->obj_path = path_join(c->build_dir, obj_file);
-    u->log_path = path_join(c->build_dir, log_file);
-    free(obj_file);
-    free(log_file);
-    free(flat);
+    u->obj_path = path_join(dir, obj_file);
+    u->log_path = path_join(dir, log_file);
     u->compile_code = compile_unit(c->p, src, u->obj_path, u->log_path, c->extra_flags, !c->skip_unit_flags);
     if (u->compile_code == 0) {
         char err[512];
         if (!coff_load(&u->obj, u->obj_path, err, sizeof(err))) { fprintf(stderr, "%s\n", err); u->compile_code = 3; }
     }
+    if (u->compile_code) u->log_text = (char *)read_file(u->log_path, NULL);
+    if (c->work_dir) {
+        // The object is in memory by now. A name that could not be replaced keeps the path in the run's folder.
+        char *obj_pub = path_join(c->build_dir, obj_file), *log_pub = path_join(c->build_dir, log_file);
+        if (u->compile_code == 0 && publish_file(u->obj_path, obj_pub)) { free(u->obj_path); u->obj_path = obj_pub; }
+        else {
+            if (u->compile_code) DeleteFileA(obj_pub); // no object of an earlier run beside a failed compile's log
+            free(obj_pub);
+        }
+        if (publish_file(u->log_path, log_pub)) { free(u->log_path); u->log_path = log_pub; }
+        else free(log_pub);
+    }
+    free(obj_file);
+    free(log_file);
+    free(flat);
     AnnVec anns = {0};
     annotations_scan(c->p, src, &anns);
     VEC(Pending) todo = {0};
@@ -148,6 +164,7 @@ void unit_run_free(UnitRun *u)
     free(u->unit);
     free(u->obj_path);
     free(u->log_path);
+    free(u->log_text);
 }
 
 typedef struct {

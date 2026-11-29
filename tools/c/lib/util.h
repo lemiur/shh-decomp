@@ -49,6 +49,14 @@ bool file_exists(const char *path);
 bool dir_exists(const char *path);
 void make_dirs(const char *path);       // mkdir -p
 void remove_tree(const char *path);     // rm -rf (refuses an empty or root path)
+// A folder of this process alone: "<parent>\run-<pid>", created empty, and removed when the process exits (exit and
+// die; atexit). Two runs of a tool therefore never write the same file. A killed process leaves its folder; the next
+// call for the same parent removes the folders of processes that no longer run.
+char *run_dir(const char *parent);
+// Moves a file a run made onto its shared name. It is a rename on one volume, so a reader sees the old file or the
+// new one, never part of one. Returns false and leaves both files when dst cannot be replaced (another process
+// holds it open for longer than a second).
+bool publish_file(const char *src, const char *dst);
 char *path_join(const char *a, const char *b);
 const char *path_basename(const char *p);
 char *path_dirname(const char *p);

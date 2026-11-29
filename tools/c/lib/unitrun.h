@@ -13,7 +13,8 @@ typedef struct {
 
 typedef struct {
     char *unit;             // repo-relative
-    char *obj_path, *log_path;
+    char *obj_path, *log_path;  // in build_dir; with a work_dir they are the published copies
+    char *log_text;             // the compiler's output when the compile failed, else NULL
     int compile_code;
     VEC(UnitFunc) funcs;
     CoffObj obj;
@@ -24,7 +25,10 @@ typedef struct {
     const PeImage *pe;
     const MapFile *map;
     AnnVec header_anns;     // FUNCTION/STUB markers in headers
-    const char *build_dir;  // where objects go
+    const char *build_dir;  // where objects and logs go, named after the unit
+    const char *work_dir;   // NULL, or this run's own folder (util.h, run_dir): the unit is compiled there, and the
+                            // object and log are then moved onto their names in build_dir. Runs that share a
+                            // build_dir then never write the same file.
     const char *extra_flags;
     bool skip_unit_flags;   // drop each unit's "// flags:" line (a flag sweep that replaces it)
 } RunContext;
@@ -44,7 +48,7 @@ typedef struct {
 } UnitJob;
 
 // Runs every job on up to `threads` worker threads (VC8's cl runs concurrently; units are independent). Each
-// job must write its own object: two jobs must not share both a build_dir and a unit.
+// job must write its own object: two jobs must not share both a build_dir (or work_dir) and a unit.
 void unit_run_jobs(UnitJob *jobs, size_t n, int threads);
 // The number of logical processors: the default thread count.
 int cpu_count(void);

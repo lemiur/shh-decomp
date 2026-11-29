@@ -52,9 +52,12 @@ int main(int argc, char **argv)
     MapFile map;
     project_load_retail(&p, &pe, &map);
     disasm_set_image(&pe);
+    // Compiles go to this run's own folder, so that two match runs on one unit do not collide; the object and the
+    // log are then moved to build\match.
     char *bdir = project_path(&p, "build\\match");
     RunContext c;
     runctx_init(&c, &p, &pe, &map, bdir);
+    c.work_dir = run_dir(bdir);
     c.extra_flags = flags;
     uint32_t diff_va = 0;
     bool diff_by_va = diff && parse_hex_u32(diff, &diff_va) && (diff[0] == '0');
@@ -65,9 +68,7 @@ int main(int argc, char **argv)
         if (u.compile_code) {
             compile_fail++;
             printf("COMPILE-ERROR %s (log %s)\n", u.unit, u.log_path);
-            size_t n;
-            char *log = (char *)read_file(u.log_path, &n);
-            if (log) { printf("%.*s\n", (int)(n > 4000 ? 4000 : n), log); free(log); }
+            if (u.log_text) printf("%.4000s\n", u.log_text);
         }
         for (size_t k = 0; k < u.funcs.len; k++) {
             UnitFunc *f = &u.funcs.data[k];

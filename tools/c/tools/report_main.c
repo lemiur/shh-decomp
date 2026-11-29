@@ -85,10 +85,12 @@ int main(int argc, char **argv)
     PeImage pe;
     MapFile map;
     project_load_retail(&p, &pe, &map);
+    // Every unit is built afresh in this run's own folder, so that two reports do not collide; the objects and logs
+    // are then moved to build\report.
     char *bdir = project_path(&p, "build\\report");
-    if (dir_exists(bdir)) remove_tree(bdir);
     RunContext c;
     runctx_init(&c, &p, &pe, &map, bdir);
+    c.work_dir = run_dir(bdir);
     StrVec units = {0};
     project_units(&p, &units);
     UnitRun *runs = xcalloc(units.len, sizeof(UnitRun));

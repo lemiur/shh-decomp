@@ -548,10 +548,14 @@ int main(int argc, char **argv)
     for (const char *c = subjects.data[0].pdb.name; *c && n < sizeof(clean) - 1; c++)
         clean[n++] = (*c >= '0' && *c <= '9') || (*c >= 'A' && *c <= 'Z') || (*c >= 'a' && *c <= 'z') ? *c : '_';
     clean[n] = 0;
+    // The probe is written and compiled in this run's own folder, so that two layout runs on one class do not
+    // collide; the unit, its object and its log are then moved to build\layout.
     char *bdir = project_path(&p, "build\\layout"), *pname = xsprintf("probe_%s", clean);
-    if (!probe_run(&pr, &p, bdir, pname, flags)) {
+    bool built = probe_run(&pr, &p, run_dir(bdir), pname, flags);
+    char *log = built ? NULL : (char *)read_file(pr.log_path, &n);
+    probe_publish(&pr, bdir);
+    if (!built) {
         printf("COMPILE-ERROR: the headers do not compile in the probe unit %s (log %s)\n", pr.src_path, pr.log_path);
-        char *log = (char *)read_file(pr.log_path, &n);
         if (log) { printf("%.*s\n", (int)(n > 6000 ? 6000 : n), log); free(log); }
         return 2;
     }

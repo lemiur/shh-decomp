@@ -259,6 +259,18 @@ bool probe_run(Probe *pr, const Project *p, const char *build_dir, const char *n
     return true;
 }
 
+void probe_publish(Probe *pr, const char *dir)
+{
+    make_dirs(dir);
+    char **paths[3] = {&pr->src_path, &pr->obj_path, &pr->log_path};
+    for (int k = 0; k < 3; k++) {
+        if (!*paths[k] || !file_exists(*paths[k])) continue;
+        char *dst = path_join(dir, path_basename(*paths[k]));
+        if (publish_file(*paths[k], dst)) { free(*paths[k]); *paths[k] = dst; }
+        else free(dst);
+    }
+}
+
 void probe_free(Probe *pr)
 {
     for (size_t i = 0; i < pr->headers.len; i++) free(pr->headers.data[i]);

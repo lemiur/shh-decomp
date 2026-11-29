@@ -4,7 +4,7 @@
 //         [--replace-unit-flags] [--per-function] [-j N]
 // A variant's flags follow the contract cflags and the unit's own "// flags:" line on the command line, so they
 // win where they conflict. --replace-unit-flags drops the unit's line for the sweep. Objects go to
-// build\sweep\<variant-index>\. One row per variant: exact matches, functions at or above 90%, mean score, units
+// build\sweep\<variant-index>\ (compiled in a folder of the run's own first, so two sweeps do not collide). One row per variant: exact matches, functions at or above 90%, mean score, units
 // that failed to compile. --per-function lists what each variant gains or loses against variant 0.
 #include "unitrun.h"
 
@@ -63,8 +63,10 @@ int main(int argc, char **argv)
     MapFile map;
     project_load_retail(&p, &pe, &map);
 
+    // Every compile goes to this run's own folder (build\sweep\run-<pid>\<variant-index>), so that two sweeps do not
+    // collide; the objects and logs are then moved to build\sweep\<variant-index>.
     char *sweep_dir = project_path(&p, "build\\sweep");
-    if (dir_exists(sweep_dir)) remove_tree(sweep_dir);
+    char *work_dir = run_dir(sweep_dir);
     size_t nv = variants.len, nu = units.len;
     // One context per variant: the same project and header markers, its own build folder and flags.
     RunContext base;
@@ -77,6 +79,7 @@ int main(int argc, char **argv)
         char sub[16];
         snprintf(sub, sizeof(sub), "%zu", v);
         ctx[v].build_dir = path_join(sweep_dir, sub);
+        ctx[v].work_dir = path_join(work_dir, sub);
         ctx[v].extra_flags = variants.data[v];
         ctx[v].skip_unit_flags = replace;
         for (size_t u = 0; u < nu; u++) {

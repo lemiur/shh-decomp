@@ -182,6 +182,82 @@ void remove_tree(const char *path)
     RemoveDirectoryA(path);
 }
 
+// ---- per-run folders -----------------------------------------------------------------------------------------------
+
+static StrVec g_run_dirs;
+static CRITICAL_SECTION g_run_lock;
+static INIT_ONCE g_run_once = INIT_ONCE_STATIC_INIT;
+
+static void run_dirs_remove(void)
+{
+    for (size_t i = 0; i < g_run_dirs.len; i++) remove_tree(g_run_dirs.data[i]);
+}
+
+static BOOL CALLBACK run_dirs_init(PINIT_ONCE once, PVOID param, PVOID *ctx)
+{
+    (void)once;
+    (void)param;
+    (void)ctx;
+    InitializeCriticalSection(&g_run_lock);
+    atexit(run_dirs_remove);
+    return TRUE;
+}
+
+// True unless the process is known to have ended (no such PID, or its handle is signalled).
+static bool process_runs(DWORD pid)
+{
+    HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, pid);
+    if (!h) return GetLastError() != ERROR_INVALID_PARAMETER;
+    bool runs = WaitForSingleObject(h, 0) == WAIT_TIMEOUT;
+    CloseHandle(h);
+    return runs;
+}
+
+char *run_dir(const char *parent)
+{
+    InitOnceExecuteOnce(&g_run_once, run_dirs_init, NULL, NULL);
+    DWORD me = GetCurrentProcessId();
+    // The folders that killed runs left behind.
+    char *pat = path_join(parent, "run-*");
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    free(pat);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+                continue;
+            char *end;
+            unsigned long pid = strtoul(fd.cFileName + 4, &end, 10);
+            if (end == fd.cFileName + 4 || *end || (pid != me && process_runs(pid))) continue;
+            char *old = path_join(parent, fd.cFileName);
+            remove_tree(old);
+            free(old);
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    char name[32];
+    snprintf(name, sizeof(name), "run-%lu", (unsigned long)me);
+    char *dir = path_join(parent, name);
+    make_dirs(dir);
+    if (!dir_exists(dir)) die("cannot create %s", dir);
+    EnterCriticalSection(&g_run_lock);
+    VEC_PUSH(g_run_dirs, xstrdup(dir));
+    LeaveCriticalSection(&g_run_lock);
+    return dir;
+}
+
+bool publish_file(const char *src, const char *dst)
+{
+    // A reader holds dst open for a moment only: try for about a second.
+    for (int attempt = 0; attempt < 40; attempt++) {
+        if (MoveFileExA(src, dst, MOVEFILE_REPLACE_EXISTING)) return true;
+        DWORD e = GetLastError();
+        if (e != ERROR_ACCESS_DENIED && e != ERROR_SHARING_VIOLATION && e != ERROR_USER_MAPPED_FILE) return false;
+        Sleep(25);
+    }
+    return false;
+}
+
 char *path_join(const char *a, const char *b)
 {
     size_t n = strlen(a);
