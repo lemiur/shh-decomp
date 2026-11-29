@@ -1,7 +1,8 @@
 // gate -- the byte gate. From a clean rebuild of every unit into a fresh build\gate, splice the expected bytes of
-// every claimed function ("// FUNCTION:" markers; stubs are never spliced) into a copy of the retail DLL, and
-// compare the copy's SHA-256 with the contract (config/target.tsv). Prints "GATE OK" or "GATE RED" with the
-// functions that made it red. Refuses a dirty tree unless --allow-dirty (then the result is never "banked").
+// every claimed function ("// FUNCTION:" markers, the "static <name>" ones included; stubs are never spliced) into a
+// copy of the retail DLL, and compare the copy's SHA-256 with the contract (config/target.tsv). Prints "GATE OK" or
+// "GATE RED" with the functions that made it red. Refuses a dirty tree unless --allow-dirty (then the result is
+// never "banked").
 //   gate [--allow-dirty]
 #include "unitrun.h"
 

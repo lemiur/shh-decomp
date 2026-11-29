@@ -2,12 +2,18 @@
 //
 // Resolution order for a relocation's target:
 //   1. by name: the symbol's decorated name in the map (functions, globals, ??_C@ strings, __real@ constants,
-//      __imp_ thunks);
+//      __imp_ thunks), or a file-static function that a "static" marker of the unit places (StaticClaims);
 //   2. inside the function itself (a jump table or label in the same section and extent);
 //   3. by content: a static or section-relative target the map does not list. The retail operand gives the
 //      address; the bytes there must equal our section's bytes (up to 16). Code targets and uninitialised data
 //      cannot be content-checked and are counted as unverified.
 // The expected bytes (ours, relocations applied) are what the gate splices into the image.
+//
+// File-static functions. The map lists no statics, so a "static" marker names its function
+// ("// FUNCTION: SHH 0x10099080 static Permute"): the function is found in the object by that name, and compared at
+// the marker's VA like any other. Because nothing but the marker ties the VA to the function, the VA is checked
+// first (lib/codegap.h): it must not be a map symbol, and a function boundary must fall on it in the gap after the
+// preceding map function. A marker that fails is CMP_ERROR and has no expected bytes, so the gate is red on it.
 #pragma once
 #include "coff.h"
 #include "image.h"
@@ -16,10 +22,12 @@ typedef enum { CMP_MATCH, CMP_DIFF, CMP_MISSING, CMP_ERROR } CmpStatus;
 
 typedef struct {
     uint32_t va;
-    const char *name;           // the decorated name that was found in the object (map-owned)
+    const char *name;           // the decorated name that was found in the object (the map's, or name_buf)
+    char *name_buf;             // owns the name of a static function (the map has none); NULL otherwise
     CmpStatus status;
     uint32_t len;               // our length, alignment padding stripped
-    uint32_t retail_len;        // retail gap to the next map symbol, padding stripped (an upper bound)
+    uint32_t retail_len;        // retail gap to the next map symbol, padding stripped (an upper bound); for a static,
+                                // the extent of the function that starts at the VA (lib/codegap.h)
     uint8_t *expected;          // len bytes (NULL unless found)
     int64_t first_diff;         // -1 when equal
     uint32_t equal_bytes;
@@ -27,7 +35,27 @@ typedef struct {
     char note[512];
 } FuncResult;
 
-void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, uint32_t va, FuncResult *r);
+// A file-static function that a marker places: the object's symbol and the retail VA the marker gives.
+typedef struct {
+    uint32_t sym;               // symbol table index
+    uint32_t va;
+} StaticClaim;
+typedef VEC(StaticClaim) StaticClaims;
+
+// statics may be NULL: then a reference to a file-static function is resolved by content, as unverified.
+void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
+                      uint32_t va, FuncResult *r);
+
+// Finds the file-static function a marker names: a defined function symbol with static storage in a code section,
+// whose decorated name is `name`, or whose undecorated name is `name` or ends with "::name" ("Permute" and
+// "STD_UNIQUEID_MD4::Permute" both find ?Permute@STD_UNIQUEID_MD4@@YAXPAKPBE@Z; "_fetch_buffer" finds a C unit's
+// __fetch_buffer). Returns the symbol index. Returns -1 with why filled when no static function has the name, when
+// only a function with external linkage has it, or when several statics have it (why lists them).
+int64_t coff_find_static(const CoffObj *o, const char *name, char *why, size_t n);
+// Compares the static function at symbol index sym (coff_find_static) at a marker's VA. The VA is checked first.
+void compare_static_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
+                             uint32_t va, int64_t sym, FuncResult *r);
+
 void func_result_free(FuncResult *r);
 const char *cmp_status_name(CmpStatus s);
 // Similarity in percent, for navigation only.

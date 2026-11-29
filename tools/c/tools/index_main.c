@@ -4,7 +4,11 @@
 //   index obj <Name.obj>           the object's functions in address order: VA, extent, flags, name
 //   index addr 0x<VA>              every symbol at or just below the VA
 //   index find <substring>         functions whose decorated name contains the text
+//   index gaps [<Name.obj>]        functions the map does not list (file-static ones), found by walking the code
+//                                  after each map function (lib/codegap.h): VA, length, the map function before it.
+//                                  Without an object: the count per game object.
 #include "project.h"
+#include "codegap.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -28,7 +32,10 @@ static bool first_at_va(const MapFile *m, size_t i) { return i == 0 || m->sym[i 
 int main(int argc, char **argv)
 {
     set_tool_name("index");
-    if (argc < 2) { fprintf(stderr, "usage: index summary|objs [--all]|obj <X.obj>|addr 0x..|find <text>\n"); return 2; }
+    if (argc < 2) {
+        fprintf(stderr, "usage: index summary|objs [--all]|obj <X.obj>|addr 0x..|find <text>|gaps [<X.obj>]\n");
+        return 2;
+    }
     Project p;
     project_load(&p);
     PeImage pe;
@@ -104,6 +111,53 @@ int main(int argc, char **argv)
             if (strstr(map.sym[i].name, argv[2]))
                 printf("%08x\t%s%s\t%s\t%s\n", map.sym[i].va, map.sym[i].is_func ? "f" : "", map.sym[i].is_inline ? "i" : "",
                        map.sym[i].name, map.sym[i].owner);
+        return 0;
+    }
+    if (!strcmp(cmd, "gaps")) {
+        const char *want = argc > 2 ? argv[2] : NULL;
+        size_t total = 0, lost = 0;
+        StrMap idx = {0};
+        VEC(ObjRow) rows = {0};     // funcs: the functions the map does not list
+        if (want) printf("va\tlength\tafter\n");
+        for (size_t i = 0; i < map.nsym; i++) {
+            const MapSym *s = &map.sym[i];
+            if (!s->is_func || !pe_is_code(&pe, s->va) || !first_at_va(&map, i) || s->va < pe.ilt_end) continue;
+            if (want ? _stricmp(s->owner, want) != 0 : !map_owner_is_game(s->owner)) continue;
+            GapFuncs fns = {0};
+            bool whole = codegap_walk(&pe, &map, i, &fns);
+            // The gap after an object's last function may hold the next object's first static.
+            const MapSym *nx = map_func_at(&map, map_next_va(&map, s->va));
+            bool edge = nx && _stricmp(nx->owner, s->owner) != 0;
+            for (size_t k = 1; k < fns.len; k++) {
+                total++;
+                if (want)
+                    printf("%08x\t%u\t%s%s%s%s\n", fns.data[k].va, fns.data[k].end - fns.data[k].va, s->name,
+                           edge ? "  (or before the first function of " : "", edge ? nx->owner : "", edge ? ")" : "");
+            }
+            if (!want && fns.len > 1) {
+                int64_t k;
+                if (!strmap_get(&idx, s->owner, &k)) {
+                    ObjRow r = {s->owner, 0, 0, s->va, 0};
+                    VEC_PUSH(rows, r);
+                    k = (int64_t)rows.len - 1;
+                    strmap_put(&idx, s->owner, k);
+                }
+                rows.data[k].funcs += fns.len - 1;
+            }
+            if (!whole) {
+                lost++;
+                printf("%08x\t?\t%s  (the walk lost the code here: not followed to the next map symbol)\n",
+                       fns.len ? fns.data[fns.len - 1].end : s->va, s->name);
+            }
+            VEC_FREE(fns);
+        }
+        if (want) printf("%zu function(s) the map does not list; %zu walk(s) lost\n", total, lost);
+        else {
+            printf("unlisted\tobject\n");
+            for (size_t i = 0; i < rows.len; i++) printf("%zu\t%s\n", rows.data[i].funcs, rows.data[i].obj);
+            printf("%zu function(s) the map does not list, after functions of %zu object(s); %zu walk(s) lost\n", total,
+                   rows.len, lost);
+        }
         return 0;
     }
     fprintf(stderr, "index: unknown command %s\n", cmd);

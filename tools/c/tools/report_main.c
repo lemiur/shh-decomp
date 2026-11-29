@@ -43,10 +43,12 @@ static const char *body_hash_of(const Project *p, const Annotation *a)
     return NULL;
 }
 
-// The decorated name: the one found in the object, else the map's symbol at the VA (a unit that failed to compile).
+// The decorated name: the one found in the object, else the map's symbol at the VA (a unit that failed to compile),
+// or the name a static marker gives.
 static const char *func_name(const MapFile *map, const UnitFunc *f)
 {
     if (f->res.name) return f->res.name;
+    if (f->ann.static_name) return f->ann.static_name;
     int64_t mi = map_find_va(map, f->ann.va);
     return mi >= 0 ? map->sym[mi].name : "?";
 }

@@ -1,5 +1,6 @@
 // unitrun.c -- see unitrun.h.
 #include "unitrun.h"
+#include "codegap.h"
 
 #include <windows.h>
 #include <stdlib.h>
@@ -35,22 +36,45 @@ static char *unit_obj_name(const char *unit)
     return s;
 }
 
-static void add_func(UnitRun *u, RunContext *c, const Annotation *a, const char *objname, bool from_unit)
+// The map symbol that says which object a marker's function belongs to: the function at its VA, or for a static
+// (which the map does not list) the symbol before it.
+static const MapSym *owner_sym(const MapFile *map, const Annotation *a)
 {
+    const MapSym *ms = map_func_at(map, a->va);
+    if (ms) return ms;
+    int64_t i = a->static_name ? map_floor(map, a->va) : map_find_va(map, a->va);
+    return i >= 0 ? &map->sym[i] : NULL;
+}
+
+typedef struct {
+    const Annotation *a;
+    bool from_unit;
+    int64_t static_sym;     // a static marker's function in the object, or -1
+    char static_why[600];   // why it was not found
+} Pending;
+
+static void add_func(UnitRun *u, RunContext *c, const Pending *pd, const StaticClaims *statics, const char *objname)
+{
+    const Annotation *a = pd->a;
     UnitFunc f = {0};
     f.ann = *a;
-    const MapSym *ms = map_func_at(c->map, a->va);
-    if (!ms) {
-        int64_t i = map_find_va(c->map, a->va);
-        ms = i >= 0 ? &c->map->sym[i] : NULL;
-    }
+    const MapSym *ms = owner_sym(c->map, a);
     f.owner = ms ? ms->owner : "?";
-    f.owner_mismatch = from_unit && ms && _stricmp(ms->owner, objname) != 0;
-    if (u->compile_code == 0) compare_function(&u->obj, c->pe, c->map, a->va, &f.res);
+    f.owner_mismatch = pd->from_unit && ms && _stricmp(ms->owner, objname) != 0;
+    if (u->compile_code == 0 && a->static_name && pd->static_sym < 0) {
+        f.res.va = a->va;
+        f.res.status = CMP_MISSING;
+        f.res.first_diff = -1;
+        f.res.name = a->static_name;
+        snprintf(f.res.note, sizeof(f.res.note), "%s", pd->static_why);
+    } else if (u->compile_code == 0 && a->static_name)
+        compare_static_function(&u->obj, c->pe, c->map, statics, a->va, pd->static_sym, &f.res);
+    else if (u->compile_code == 0) compare_function(&u->obj, c->pe, c->map, statics, a->va, &f.res);
     else {
         f.res.va = a->va;
         f.res.status = CMP_ERROR;
         f.res.first_diff = -1;
+        f.res.name = a->static_name; // NULL for a function the map names
         snprintf(f.res.note, sizeof(f.res.note), "compile failed");
     }
     VEC_PUSH(u->funcs, f);
@@ -80,14 +104,37 @@ void unit_run(RunContext *c, const char *unit, UnitRun *u)
     }
     AnnVec anns = {0};
     annotations_scan(c->p, src, &anns);
+    VEC(Pending) todo = {0};
     for (size_t i = 0; i < anns.len; i++)
-        if (anns.data[i].kind != ANN_GLOBAL) add_func(u, c, &anns.data[i], objname, true);
+        if (anns.data[i].kind != ANN_GLOBAL) {
+            Pending pd = {&anns.data[i], true, -1, ""};
+            VEC_PUSH(todo, pd);
+        }
     for (size_t i = 0; i < c->header_anns.len; i++) {
         const Annotation *a = &c->header_anns.data[i];
         if (a->kind == ANN_GLOBAL) continue;
-        const MapSym *ms = map_func_at(c->map, a->va);
-        if (ms && !_stricmp(ms->owner, objname)) add_func(u, c, a, objname, false);
+        const MapSym *ms = owner_sym(c->map, a);
+        if (ms && !_stricmp(ms->owner, objname)) {
+            Pending pd = {a, false, -1, ""};
+            VEC_PUSH(todo, pd);
+        }
     }
+    // The static markers first: where they place a static function is how every reference to it is resolved. A
+    // marker whose VA is refused places nothing.
+    StaticClaims statics = {0};
+    for (size_t i = 0; i < todo.len && u->compile_code == 0; i++) {
+        Pending *pd = &todo.data[i];
+        if (!pd->a->static_name) continue;
+        pd->static_sym = coff_find_static(&u->obj, pd->a->static_name, pd->static_why, sizeof(pd->static_why));
+        char why[400];
+        if (pd->static_sym >= 0 && codegap_check(c->pe, c->map, pd->a->va, why, sizeof(why))) {
+            StaticClaim sc = {(uint32_t)pd->static_sym, pd->a->va};
+            VEC_PUSH(statics, sc);
+        }
+    }
+    for (size_t i = 0; i < todo.len; i++) add_func(u, c, &todo.data[i], &statics, objname);
+    VEC_FREE(statics);
+    VEC_FREE(todo);
     VEC_FREE(anns); // the strings stay referenced by funcs
     free(src);
     free(objname);

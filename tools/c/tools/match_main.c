@@ -1,7 +1,9 @@
 // match -- the inner loop: compile units and compare their annotated functions with the retail DLL.
 //   match <unit>... | --all   [--diff <name|0xVA>] [--summary] [--flags="..."]
-// Output per function: STATUS  VA  ours/retail bytes  score  name  [note]. With --diff only the selected function is
-// printed, with its side-by-side disassembly. Exit 1 when a unit fails to compile, or when --diff selects nothing.
+// Output per function: STATUS  VA  ours/retail bytes  score  name  [note]. A function claimed by a "static" marker
+// (not in the map; found in the object by the marker's name) is tagged [static]. With --diff only the selected
+// function is printed, with its side-by-side disassembly. Exit 1 when a unit fails to compile, or when --diff
+// selects nothing.
 #include "unitrun.h"
 #include "disasm.h"
 
@@ -78,9 +80,10 @@ int main(int argc, char **argv)
             hits += hit;
             // --diff shows the selected function alone; --summary drops the functions that match.
             if (diff ? !hit : (summary && f->res.status == CMP_MATCH)) continue;
-            printf("%-7s %08x %4u/%-4u %5.1f%% %s%s%s%s%s%s\n", cmp_status_name(f->res.status), f->res.va, f->res.len,
+            printf("%-7s %08x %4u/%-4u %5.1f%% %s%s%s%s%s%s%s\n", cmp_status_name(f->res.status), f->res.va, f->res.len,
                    f->res.retail_len, func_result_score(&f->res), f->res.name ? f->res.name : "?",
-                   f->ann.kind == ANN_STUB ? " [stub]" : "", f->ann.pending ? " [MATCH-PENDING]" : "",
+                   f->ann.static_name ? " [static]" : "", f->ann.kind == ANN_STUB ? " [stub]" : "",
+                   f->ann.pending ? " [MATCH-PENDING]" : "",
                    f->owner_mismatch ? " [map owner: " : "", f->owner_mismatch ? f->owner : "",
                    f->owner_mismatch ? "]" : "");
             if (*f->res.note && f->res.status != CMP_MATCH) printf("        %s\n", f->res.note);

@@ -187,7 +187,8 @@ char *ledger_rev(const Project *p)
     return rev;
 }
 
-// Removes every "// FUNCTION: <MODULE> 0x..." style marker comment from a line, in place.
+// Removes every "// FUNCTION: <MODULE> 0x..." style marker comment from a line, in place, with the "static <name>"
+// that may follow the address.
 static void strip_markers(char *line, char *const tags[3])
 {
     for (;;) {
@@ -200,6 +201,13 @@ static void strip_markers(char *line, char *const tags[3])
         if (!at) return;
         char *end = at + tl;
         while (*end && !isspace((unsigned char)*end)) end++;
+        char *word = end;
+        while (*word == ' ' || *word == '\t') word++;
+        if (starts_with(word, "static") && (word[6] == ' ' || word[6] == '\t')) {
+            end = word + 6;
+            while (*end == ' ' || *end == '\t') end++;
+            while (*end && !isspace((unsigned char)*end)) end++;
+        }
         memmove(at, end, strlen(end) + 1);
     }
 }

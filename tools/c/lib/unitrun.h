@@ -7,7 +7,7 @@
 typedef struct {
     Annotation ann;         // copy (strings borrowed from the scan)
     FuncResult res;
-    const char *owner;      // the map's object for this VA
+    const char *owner;      // the map's object for this VA; for a static, the object of the map symbol before it
     bool owner_mismatch;    // annotated in a unit whose object is not the map's owner
 } UnitFunc;
 
@@ -30,7 +30,9 @@ typedef struct {
 } RunContext;
 
 void runctx_init(RunContext *c, const Project *p, const PeImage *pe, const MapFile *map, const char *build_dir);
-// Compiles and compares. Function and stub markers are compared; globals are listed but not compared yet.
+// Compiles and compares. Function and stub markers are compared; globals are listed but not compared yet. A
+// "static" marker is compared in the unit that holds it; in a header, in the unit whose object owns the map symbol
+// before its VA.
 void unit_run(RunContext *c, const char *unit, UnitRun *out);
 void unit_run_free(UnitRun *u);
 

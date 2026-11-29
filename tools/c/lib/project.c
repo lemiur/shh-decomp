@@ -189,6 +189,19 @@ void annotations_scan(const Project *p, const char *path, AnnVec *out)
             *end = 0;
             if (!parse_hex_u32(addr, &a.va)) die("%s:%d: bad address in marker", rel, lineno);
             *end = saved;
+            // "0x<VA> static <name>": a file-static function, found in the object by name.
+            char *word = end;
+            while (*word == ' ' || *word == '\t') word++;
+            if (kind != ANN_GLOBAL && starts_with(word, "static") && (word[6] == ' ' || word[6] == '\t')) {
+                char *name = word + 6;
+                while (*name == ' ' || *name == '\t') name++;
+                char *name_end = name;
+                while (*name_end && !isspace((unsigned char)*name_end)) name_end++;
+                if (name_end == name || starts_with(name, "//"))
+                    die("%s:%d: a static marker names its function (\"0x%08x static <name>\")", rel, lineno, a.va);
+                a.static_name = xstrndup(name, (size_t)(name_end - name));
+                end = name_end;
+            }
             a.file = xstrdup(rel);
             a.line = lineno;
             VEC_PUSH(*out, a);

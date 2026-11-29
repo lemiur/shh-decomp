@@ -34,11 +34,14 @@ typedef struct {
     int line;
     char *signature;        // the first non-comment line after the marker
     char *pending;          // text of a "// MATCH-PENDING:" line in the marker block, or NULL
+    char *static_name;      // "... 0x<VA> static <name>": the file-static function the marker claims, or NULL
 } Annotation;
 
 typedef VEC(Annotation) AnnVec;
 
-// Scans one file for "// FUNCTION: <MODULE> 0x...", "// STUB: ..." and "// GLOBAL: ..." markers.
+// Scans one file for "// FUNCTION: <MODULE> 0x...", "// STUB: ..." and "// GLOBAL: ..." markers. A FUNCTION or STUB
+// marker may name a file-static function after its address ("// FUNCTION: SHH 0x10099080 static Permute"): the map
+// lists no statics, so the name finds the function in the unit's object (compare.h, "File-static functions").
 void annotations_scan(const Project *p, const char *path, AnnVec *out);
 // Every unit: src\**\*.cpp, repo-relative, sorted.
 void project_units(const Project *p, StrVec *out);
