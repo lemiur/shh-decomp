@@ -116,6 +116,7 @@ enum
 	RND_CAMERA_REFLECTION = 0x80,
 	RND_CAMUSAGE_PROJECTOR = RND_CAMERA_PROJECTOR,
 	RND_CAMUSAGE_POINTLIGHT = RND_CAMERA_POINT_LIGHT,
+	RND_CAMUSAGE_LIMITED_ACCESS = 0x20,
 };
 
 struct TVector;
@@ -176,9 +177,9 @@ public:
 	const TMatrix4& GetMatrix() const;
 	const TMatrix4& GetViewMatrix();
 	float GetNearClip() const;
-	float GetFarClip() const;
+	float GetFarClip() const { return m_projection.m_far; }
 	void GetNearFarClip(float& nearClip, float& farClip) const;
-	float GetFOV() const;
+	float GetFOV() const { return m_projection.m_fov; }
 	unsigned char GetID()
 	{
 		if (!m_pCamID)

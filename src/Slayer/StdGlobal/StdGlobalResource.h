@@ -672,6 +672,12 @@ inline bool TResource<T>::operator==(const TResource<T>& other) const
 	return m_pResBase == other.m_pResBase;
 }
 
+template <class T>
+inline bool TResource<T>::operator!=(const TResource<T>& other) const
+{
+	return m_pResBase != other.m_pResBase;
+}
+
 template <>
 struct TResource<void>
 {

@@ -8,6 +8,17 @@
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 #include "../ViewportFX/RndVFXManager.h"
 
+
+
+
+
+
+inline void TRndCameraBase::SetFOV(const float fov)
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetFOV(fov);
+}
+
 enum eFXPassType
 {
 	RND_CAMFXPASS_PRE = 0,
@@ -80,8 +91,8 @@ public:
 	void MarkForDeletion();
 	void DebugControl();
 	void SetCamUsage(unsigned short camUsageFlags);
-	void SetDepthBias(const float bias);
-	void SetSlopeBias(const float bias);
+	void SetDepthBias(const float bias) { m_depthBias = bias; }
+	void SetSlopeBias(const float bias) { m_slopeBias = bias; }
 	void SetViewport(const TRectangle& dimensions);
 	void SetViewport(const int vx, const int vy, const int vwidth, const int vheight);
 	void SetDepthRange(const float minz, const float maxz);
@@ -91,7 +102,7 @@ public:
 	void AddVisualFX(TRndVFX* pFX, const eFXPassType);
 	TRndVFX* GetVisualFX(TRndVFXType vfxType, const eFXPassType);
 	void RemoveVisualFX(const TRndVFX* pFX);
-	void SetRenderTarget(TRndTexture* pSurface);
+	void SetRenderTarget(TRndTexture* pSurface) { m_pRenderBuffer = pSurface; }
 	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox);
 	void BuildFrustumBox(TVector*);
 	TVector* GetFrustumBox();

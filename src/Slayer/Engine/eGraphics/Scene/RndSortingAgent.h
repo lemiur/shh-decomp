@@ -120,6 +120,7 @@ struct TRndDynamicRenderable;
 struct TRndSortingAgent : public TRndAgent
 {
 private:
+	friend struct TRndShadowMapAgent;
 	TRndConcatBatch m_concatenationData;
 	TRndSceneLinkManager m_alphaTestedZPrePassList;
 	TRndLight* m_pCurrentLight;

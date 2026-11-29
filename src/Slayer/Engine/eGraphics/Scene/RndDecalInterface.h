@@ -101,7 +101,7 @@ struct TRndDecalInterface
 
 
 
-		TDecal() // STUB: SHH 0x110e87f0 // The constructor emits the same operations with a different frame layout.
+		TDecal() // FUNCTION: SHH 0x110e87f0
 			: m_decalMatrix(true)
 			, m_surfaceNormalACosTolerance(0.0f)
 			, m_includeNegativeTolerance(false)

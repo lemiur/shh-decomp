@@ -59,6 +59,7 @@ inline unsigned int TRndThreadSafeFlags32::operator&(const unsigned int val) con
 }
 
 struct TRndTexture;
+template <class T> struct TResource;
 struct TRndPShader;
 struct TRndVShader;
 struct TColor;
@@ -98,6 +99,7 @@ private:
 
 public:
 	static TRndRenderTargetGroup* s_pRenderTargetGroup;
+	static TResource<TRndTexture> m_pWhiteTexture;
 	static TRndPShader* s_pBlurShader;
 	static TRndTexture* s_pQtrResBackbuffer;
 	static bool s_useLightmaps;

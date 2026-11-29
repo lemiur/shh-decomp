@@ -1,0 +1,185 @@
+#ifndef RNDSHADOWMAPAGENTINTERNAL_H
+#define RNDSHADOWMAPAGENTINTERNAL_H
+
+#include "../../../Standard/StdSimple.h"
+#include "../system/RndShadowMapResource.h"
+#include "../../../Standard/StdMathMatrix.h"
+
+struct TVector2;
+struct TGridData
+{
+	float m_xOffset;
+	float m_yOffset;
+	float m_xFOV;
+	float m_yFOV;
+	TRectangle m_staticAtlasArea;
+	TRectangle m_dynamicAtlasArea;
+	TGridData();
+	void SetWorldArea(const TRectangle& atlasViewport, const float worldWidth, const float worldHeight, const float worldUnits)
+	{
+		float xCenter = atlasViewport.x + atlasViewport.width * 0.5;
+		float yCenter = atlasViewport.y + atlasViewport.height * 0.5;
+		m_xOffset = (xCenter - worldWidth * 0.5) * worldUnits;
+		m_yOffset = (worldHeight * 0.5 - yCenter) * worldUnits;
+		m_xFOV = static_cast<double>(atlasViewport.width) * worldUnits;
+		m_yFOV = static_cast<double>(atlasViewport.height) * worldUnits;
+	}
+	void SetAtlasAreas(const TVector2& staticOffset, const TRectangle& dynamicOffsetAndDimension, const float gridTexels)
+	{
+		m_dynamicAtlasArea.Set(static_cast<double>(dynamicOffsetAndDimension.x) * gridTexels,
+			static_cast<double>(dynamicOffsetAndDimension.y) * gridTexels,
+			static_cast<double>(dynamicOffsetAndDimension.width) * gridTexels,
+			static_cast<double>(dynamicOffsetAndDimension.height) * gridTexels);
+		m_staticAtlasArea.Set(static_cast<double>(staticOffset.x) * gridTexels,
+			static_cast<double>(staticOffset.y) * gridTexels, m_dynamicAtlasArea.width, m_dynamicAtlasArea.height);
+	}
+};
+
+struct TRndProjectorLight;
+struct TRndShadowMapResource;
+struct TGridData;
+struct TRndGridProj
+{
+	TMatrix4 m_matrix;
+	TRndProjectorLight* m_pSunSamplerProjector[2];
+	TRndShadowMapResource* m_pResources;
+	TRndGridProj() // FUNCTION: SHH 0x11136f30
+	{
+		m_pResources = 0;
+		m_matrix.Identity();
+		m_pSunSamplerProjector[0] = 0;
+		m_pSunSamplerProjector[1] = 0;
+	}
+	~TRndGridProj() // FUNCTION: SHH 0x11136f80
+	{
+		delete m_pResources;
+		m_pResources = 0;
+	}
+	void Allocate(TGridData& gridData);
+};
+
+struct TRndGridProj;
+struct TRndCamera;
+struct TRndProjectorLight;
+struct TRndSunlightGrid
+{
+	unsigned int m_numSegments;
+	TRndGridProj* m_pSegment;
+	TRndSunlightGrid() : m_numSegments(0), m_pSegment(0) {}
+	void Allocate(const unsigned int numSegments);
+	void Update(TRndCamera* pCamera, TRndProjectorLight* pMasterLight, unsigned int& numLights, TRndProjectorLight** ppLight);
+	void Free();
+};
+
+struct TRectangle;
+struct TRndAtlasMap : public TVector4
+{
+	TRndAtlasMap();
+	TRndAtlasMap(const TRectangle& atlasWorldMap, const TRectangle& atlasTextureMap);
+};
+
+struct TRectangle;
+struct TRndAtlasClamp : public TVector4
+{
+	static float s_gridResTotalWidth;
+	static float s_gridResTotalHeight;
+	TRndAtlasClamp();
+	TRndAtlasClamp(const TRectangle& area);
+};
+
+struct TRndAtlasOverlay
+{
+	unsigned int m_allocFlag[32];
+	unsigned int m_numTexUnitsX;
+	unsigned int m_numTexUnitsY;
+	unsigned int m_texUnitsShift;
+	unsigned int m_minTexUnits;
+	unsigned int m_xOffset;
+	unsigned int m_yOffset;
+	void Clear();
+	void Reset(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset);
+	TRndAtlasOverlay(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset);
+	void Reserve(const TRndAtlasOverlay& initAtlas);
+	bool Reserve(const unsigned int x, const unsigned int y, const unsigned int width, const unsigned int height);
+	bool Alloc(const unsigned int width, const unsigned int height, unsigned int& allocX, unsigned int& allocY, bool bTopToBottom);
+	void Free(const unsigned int, const unsigned int, const unsigned int, const unsigned int);
+};
+
+struct TRndProjectorLight;
+struct TRndProjListGroup
+{
+	struct TRndProjListLOD
+	{
+		struct TRndProjList
+		{
+			TRndProjectorLight** m_ppProjList;
+			unsigned int m_projListCnt;
+			TRndProjList()
+			{
+				m_ppProjList = 0;
+				m_projListCnt = 0;
+			}
+			void Add(TRndProjectorLight* pProjector);
+		};
+		TRndProjListGroup::TRndProjListLOD::TRndProjList m_projList[4];
+		unsigned int m_budget;
+		unsigned int m_max;
+		TRndProjListLOD()
+		{
+			m_budget = 0;
+			m_max = 0;
+		}
+		~TRndProjListLOD()
+		{
+			TRndStackPool::Pop();
+			TRndStackPool::Pop();
+			TRndStackPool::Pop();
+			TRndStackPool::Pop();
+		}
+		void SetInitialBudget(unsigned int budget)
+		{
+			m_budget = budget;
+			m_max = budget;
+			m_projList[0].m_ppProjList = static_cast<TRndProjectorLight**>(TRndStackPool::Push(budget * sizeof(TRndProjectorLight*), RND_MEM_ALIGN_16));
+			m_projList[1].m_ppProjList = static_cast<TRndProjectorLight**>(TRndStackPool::Push(budget * sizeof(TRndProjectorLight*), RND_MEM_ALIGN_16));
+			m_projList[2].m_ppProjList = static_cast<TRndProjectorLight**>(TRndStackPool::Push(budget * sizeof(TRndProjectorLight*), RND_MEM_ALIGN_16));
+			m_projList[3].m_ppProjList = static_cast<TRndProjectorLight**>(TRndStackPool::Push(budget * sizeof(TRndProjectorLight*), RND_MEM_ALIGN_16));
+		}
+		bool Add(TRndProjectorLight* pProjector, unsigned int originalIndex);
+	};
+	TRndProjListGroup::TRndProjListLOD m_projList[4];
+	TRndProjListGroup()
+	{
+		m_projList[0].SetInitialBudget(3);
+		m_projList[1].SetInitialBudget(12);
+		m_projList[2].SetInitialBudget(48);
+		m_projList[3].SetInitialBudget(192);
+	}
+	bool Demote(unsigned int index);
+	bool Add(TRndProjectorLight* pProjector, unsigned int originalIndex, unsigned int desiredIndex);
+};
+
+struct TRndCamera;
+struct TRndModel;
+struct TRndProjectorLight;
+struct TRndPersonalizedProjectorGroup
+{
+	struct TCandidateLink
+	{
+		float m_heightRatio;
+		TRndCamera* m_pCamera;
+		TRndModel* m_pModel;
+		TRndPersonalizedProjectorGroup::TCandidateLink* m_pNext;
+	};
+	TRndProjectorLight* m_pSourceProjector;
+	TRndPersonalizedProjectorGroup::TCandidateLink* m_pCandidate;
+	TRndPersonalizedProjectorGroup* m_pNext;
+	void Init(TRndProjectorLight* pSourceProjector)
+	{
+		m_pSourceProjector = pSourceProjector;
+		m_pCandidate = 0;
+	}
+	void AddCandidate(TRndCamera* pCamera, TRndModel* pModel, float heightRatio);
+};
+
+#endif

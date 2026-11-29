@@ -44,6 +44,9 @@ enum STD_CRITSEC_CATEGORY {
 	STD_CRITSEC_NUMCATEGORIES = 35,
 }; // sizeof 0x4
 
+// The retail PC projector registry uses category 26.
+static const STD_CRITSEC_CATEGORY STD_CRITSEC_PROJECTORREGISTRY_PC = static_cast<STD_CRITSEC_CATEGORY>(26);
+
 class TCriticalSection {
 public:
 	TCriticalSection(int spinCount = 0); // stdcriticalsection_pcxbox.cpp:35

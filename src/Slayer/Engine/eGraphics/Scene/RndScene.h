@@ -302,7 +302,7 @@ public:
 	static void SetLoadingScreenListID(unsigned short id); // rndscene.h:520
 	static short Get3DDebugList(); // rndscene.h:522
 	static short Get2DDebugList(); // rndscene.h:523
-	static unsigned short GetDefaultWorldListID(); // rndscene.h:524
+	static unsigned short GetDefaultWorldListID() { return m_defaultWorldId; } // rndscene.h:524
 	static unsigned short GetDefaultUI2DListID() { return m_defaultUI2DId; } // rndscene.h:525
 	static unsigned short GetDefaultUI3DListID(); // rndscene.h:526
 	static unsigned short GetDefaultUI2DPost3DListID(); // rndscene.h:527

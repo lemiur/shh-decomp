@@ -147,7 +147,7 @@ void TRndDynamicTextureAgent::ProcessProceduralTextures(TRndModel* pModel) // FU
 
 
 
-void TRndDynamicTextureAgent::Execute() // STUB: SHH 0x11123120 // The singleton update call path agrees but the retail frame reserves an additional slot.
+void TRndDynamicTextureAgent::Execute() // FUNCTION: SHH 0x11123120
 {
 	TRndTextureProcedureManager::Update();
 }

@@ -4,6 +4,7 @@
 #include "RndPortalAgent.h"
 #include "RndSortingAgent.h"
 #include "RndRenderAgent.h"
+#include "RndShadowMapAgentInternal.h"
 
 struct TRndProcGeometryAgent;
 struct TRndProjectorLight;
@@ -36,6 +37,7 @@ private:
 	void TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector);
 	bool CalculateProjectionForPersonalizedProjector(TRndCamera* pCamera, TRndProjectorLight* pOriginalProjector, TRndProjectorLight* pPersonalizedProjector, const TBoundSphere& focusBound, const TRndAtlas& srcAtlas);
 	unsigned int CalcClippedFrustumViewport(TRndCamera* pCamera, TRndProjectorLight* pProjector, const TBoundSphere& bound, TRectangle& viewport);
+	TRndPersonalizedProjectorGroup::TCandidateLink* AddPersonalizedProjector(TRndProjectorLight* pProjector, const TBoundSphere& concatBound, TRndPersonalizedProjectorGroup::TCandidateLink* pCandidate, unsigned int numCandidates);
 	void GatherVisibleObjects(TRndLight* pLight, const TRndSceneLinkType);
 	void SetExclusionFlagsForModelsThatHavePersonalizedProjectors();
 	void AddModelToPersonalizedList(TRndModel* pModel, TRndSMData& inclusionFlags);
@@ -64,6 +66,32 @@ public:
 	void DoFullScreenPasses();
 	void ExecuteSceneManagement();
 	virtual void Execute();
+};
+
+struct TRndAtlasCache
+{
+	TRndTexture* m_pTexture;
+	TRndAtlas* m_pAtlas;
+	TRndAtlasCache(TRndTexture* pTexture, TRndAtlas* pAtlas)
+	{
+		m_pTexture = pTexture;
+		m_pAtlas = pAtlas;
+	}
+};
+
+struct TRndProjectorRegistry
+{
+	TRndProjectorLight* m_pRegisteredProjectors;
+	TRndProjectorLight** m_ppRegisteredProjectors;
+	unsigned int m_numRegisteredProjectors;
+	unsigned int m_mergeStateFlags;
+	TRndProjectorRegistry()
+	{
+		m_pRegisteredProjectors = 0;
+		m_ppRegisteredProjectors = &m_pRegisteredProjectors;
+		m_numRegisteredProjectors = 0;
+		m_mergeStateFlags = 0;
+	}
 };
 
 #endif

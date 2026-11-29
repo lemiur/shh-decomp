@@ -7,6 +7,9 @@
 #include "RndShadowMapAgent.h"
 #include "../system/rndDeviceManager.h"
 #include "../../../Standard/StdFile.h"
+#include "RndLight.hpp"
+#include "rndWorld.h"
+#include "../../../Standard/StdCriticalSection.h"
 TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The sector initializer still differs in member construction and unwind code.
 {
 	m_type = RND_SECTOR_INDOOR;
@@ -53,9 +56,6 @@ TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The sector initializer still
 	m_resource.Allocate(this, RESOURCETYPE_SECTOR);
 	AddStateFlag(0x80, 0);
 	AddStateFlag(0x01000000, 0);
-
-
-
 
 
 
@@ -1023,14 +1023,14 @@ void TRndSector::Resource_UnloadStreaming(void* pData) // FUNCTION: SHH 0x110f9c
 
 
 
-void TRndSector::Resource_InitStreaming(void* pData) // STUB: SHH 0x110f9cc0 // Projector registration needs the PC projector light layout and array stride.
+void TRndSector::Resource_InitStreaming(void* pData) // FUNCTION: SHH 0x110f9cc0
 {
-
-
-
-
-
-
+	TRndSector* pSector = static_cast<TRndSector*>(pData);
+	for (unsigned int i = 0; i < pSector->m_numProjectorLights; ++i)
+	{
+		TRndShadowMapAgent::RegisterProjector(&pSector->m_pProjectorLights[i], true, -1, false);
+	}
+	pSector->SetEnabled(true);
 
 
 
@@ -1156,68 +1156,68 @@ TResource<TRndModel>& TRndSector::GetModel(unsigned int nIndex) // FUNCTION: SHH
 }
 
 
-TRndProjectorLight* TRndSector::GetProjectorLight(const int index) // STUB: SHH 0x110fa3d0 // The required PC light layout, including the array stride, is still open.
+TRndProjectorLight* TRndSector::GetProjectorLight(const int index) // FUNCTION: SHH 0x110fa3d0
 {
-	return 0;
-
+	ASSERT(index < m_numProjectorLights);
+	return &m_pProjectorLights[index];
 
 }
 
 
-TRndProjectorLight* TRndSector::GetProjectorLight(const TIDString& name) // STUB: SHH 0x110fa430 // The required PC light layout, including the array stride, is still open.
+TRndProjectorLight* TRndSector::GetProjectorLight(const TIDString& name) // FUNCTION: SHH 0x110fa430
 {
+	for (unsigned int i = 0; i < m_numProjectorLights; ++i)
+	{
+		TRndProjectorLight* pLight = &m_pProjectorLights[i];
+		if (pLight->Name() == name)
+		{
+			return pLight;
+		}
+	}
 	return 0;
+}
 
 
-
-
-
-
-
+TRndVertexLight* TRndSector::GetVertexLight(const int index) // FUNCTION: SHH 0x110fa4a0
+{
+	ASSERT(index < m_numVertexLights);
+	return &m_pVertexLights[index];
 
 }
 
 
-TRndVertexLight* TRndSector::GetVertexLight(const int index) // STUB: SHH 0x110fa4a0 // The required PC light layout, including the array stride, is still open.
+TRndVertexLight* TRndSector::GetVertexLight(const TIDString& name) // FUNCTION: SHH 0x110fa500
 {
+	for (unsigned int i = 0; i < m_numVertexLights; ++i)
+	{
+		TRndVertexLight* pLight = &m_pVertexLights[i];
+		if (pLight->Name() == name)
+		{
+			return pLight;
+		}
+	}
 	return 0;
+}
 
+TRndPixelLight* TRndSector::GetPixelLight(const int index) // FUNCTION: SHH 0x110fa570
+{
+	ASSERT(index < m_numPixelLights);
+	return &m_pPixelLights[index];
 
 }
 
 
-TRndVertexLight* TRndSector::GetVertexLight(const TIDString& name) // STUB: SHH 0x110fa500 // The required PC light layout, including the array stride, is still open.
+TRndPixelLight* TRndSector::GetPixelLight(const TIDString& name) // FUNCTION: SHH 0x110fa5d0
 {
+	for (unsigned int i = 0; i < m_numPixelLights; ++i)
+	{
+		TRndPixelLight* pLight = &m_pPixelLights[i];
+		if (pLight->Name() == name)
+		{
+			return pLight;
+		}
+	}
 	return 0;
-
-
-
-
-
-
-
-
-}
-
-TRndPixelLight* TRndSector::GetPixelLight(const int index) // STUB: SHH 0x110fa570 // The required PC light layout, including the array stride, is still open.
-{
-	return 0;
-
-
-}
-
-
-TRndPixelLight* TRndSector::GetPixelLight(const TIDString& name) // STUB: SHH 0x110fa5d0 // The required PC light layout, including the array stride, is still open.
-{
-	return 0;
-
-
-
-
-
-
-
-
 }
 
 
@@ -1371,46 +1371,46 @@ bool TRndSector::RemoveFromAllRenderLists() // FUNCTION: SHH 0x110fada0
 }
 
 
-void TRndSector::SetEnabled(bool isEnabled) // STUB: SHH 0x110fadc0 // The sector data, bounds, or renderer ownership path is incomplete.
+void TRndSector::SetEnabled(bool isEnabled) // STUB: SHH 0x110fadc0 // The world resource checks and registry lock reserve a different inline frame.
 {
+	if (isEnabled)
+	{
+		if (TRndWorld::GetWorld().IsPtrValid())
+		{
+			TRndWorld::GetWorld()->SectorIsValid(this);
+		}
+	}
+	else
+	{
+		{
+			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY_PC));
+			for (unsigned int i = 0; i < m_numProjectorLights; ++i)
+			{
+				TRndPortalAgent::CleanLightCache(&m_pProjectorLights[i]);
+				TRndShadowMapAgent::UnregisterProjector(&m_pProjectorLights[i]);
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (unsigned int i = 0; i < m_numPixelLights; ++i)
+		{
+			TRndPortalAgent::CleanLightCache(&m_pPixelLights[i]);
+		}
+		if (TRndWorld::GetWorld().IsPtrValid())
+		{
+			TRndWorld::GetWorld()->SectorIsInvalid(this);
+		}
+		TRndPortalAgent::FreeCachedSectorLight(this, true);
+	}
 }
 
 
-void TRndSector::MarkForDeletion() // STUB: SHH 0x110faf60 // Projector unregistration needs the PC projector light layout and array stride.
+void TRndSector::MarkForDeletion() // FUNCTION: SHH 0x110faf60
 {
-
-
-
-
-
+	for (unsigned int i = 0; i < m_numProjectorLights; ++i)
+	{
+		TRndShadowMapAgent::UnregisterProjector(&m_pProjectorLights[i]);
+	}
+	TRndDeviceManager::AddDeadRenderable(this);
 
 
 
