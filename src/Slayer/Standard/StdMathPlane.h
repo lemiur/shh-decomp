@@ -11,6 +11,7 @@ __declspec(align(16)) struct TPlane
 	TPlane() {}
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pN, float pD);
+	float DistanceToPlane(const TVector& point) const;
 	float operator*(const TVector& pVec) const;
 	bool IsPointInside(const TVector& v, float fEpsilon) const;
 	void ProjectPoint(TVector& vPoint) const;

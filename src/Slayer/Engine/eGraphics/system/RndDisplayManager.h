@@ -8,6 +8,7 @@ struct TRndMergeableFlags
 
 	TRndMergeableFlags() { m_sumFlags = 0; }
 	TRndMergeableFlags& operator+=(const T val) { m_sumFlags |= val; return *this; }
+	TRndMergeableFlags& operator-=(const T val) { m_sumFlags &= ~val; return *this; }
 };
 
 template <class T>
@@ -18,6 +19,7 @@ struct TRndThreadSafeMergeableFlags
 
 	T operator&(const T val) const { return m_flags[0].m_sumFlags & val; }
 	TRndThreadSafeMergeableFlags& operator+=(const T val) { m_flags[0] += val; return *this; }
+	TRndThreadSafeMergeableFlags& operator-=(const T val) { m_flags[0] -= val; return *this; }
 };
 
 struct TRndThreadSafeFlags32
@@ -37,7 +39,9 @@ struct TRndThreadSafeFlags32
 
 enum TRndDebugMode
 {
-	RND_DEBUGMODE_NOFULLSCREENFX = 0x200
+	RND_DEBUGMODE_NOFULLSCREENFX = 0x200,
+	RND_DEBUGMODE_DISABLEOPAQUES = 0x800000,
+	RND_DEBUGMODE_DISABLETRANSPARENCIES = 0x1000000
 };
 
 enum TRndPixelFormat;
@@ -118,6 +122,8 @@ public:
 	static void EndRendering(void* pHWnd, TRectangle* pSourceRect, TRectangle* pDestRect);
 	static void EnableConditionalNode(TRndConditionalNode* pNode);
 	static void RestoreHiDepthAndStencil();
+	static void EnableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode += mode; }
+	static void DisableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode -= mode; }
 	static unsigned int DebugRenderModeEnabled(TRndDebugMode mode) { return m_currentDebugRenderMode & mode; }
 	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; }
 

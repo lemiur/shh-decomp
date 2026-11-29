@@ -1,11 +1,21 @@
 #ifndef RNDCAMERA_H
 #define RNDCAMERA_H
 
+#include "RndConvexHull.h"
+#include "../../../Standard/StdMathMatrix.h"
+
 struct TRndSMData
 {
 private:
+	friend struct TRndAgent;
 	unsigned int m_current[4];
-	void SetBits(unsigned int flag);
+	void SetBits(unsigned int flag)
+	{
+		m_current[0] = flag;
+		m_current[1] = flag;
+		m_current[2] = flag;
+		m_current[3] = flag;
+	}
 
 public:
 	TRndSMData();
@@ -18,7 +28,165 @@ public:
 	TRndSMData& operator&=(const TRndSMData& mask);
 	bool operator==(unsigned int flag) const;
 	bool operator==(const TRndSMData& mask) const;
-	void SetBit(unsigned int bitNum);
+	void SetBit(unsigned int bitNum)
+	{
+		unsigned int index = bitNum / 32;
+		unsigned int shift = bitNum - index * 32;
+		m_current[index] |= 1U << shift;
+	}
+};
+
+inline TRndSMData::TRndSMData()
+{
+}
+
+inline TRndSMData::TRndSMData(unsigned int flag)
+{
+	m_current[0] = flag;
+	m_current[1] = flag;
+	m_current[2] = flag;
+	m_current[3] = flag;
+}
+
+inline TRndSMData& TRndSMData::operator|=(const TRndSMData& mask) // FUNCTION: SHH 0x110de330
+{
+	m_current[0] |= mask.m_current[0];
+	m_current[1] |= mask.m_current[1];
+	m_current[2] |= mask.m_current[2];
+	m_current[3] |= mask.m_current[3];
+	return *this;
+}
+
+inline unsigned int TRndSMData::operator&(const TRndSMData& mask) const // STUB: SHH 0x1110d9c0 // KD-tree execution must emit the scene-mask overlap operator.
+{
+	return (m_current[0] & mask.m_current[0]) | (m_current[1] & mask.m_current[1]) |
+		(m_current[2] & mask.m_current[2]) | (m_current[3] & mask.m_current[3]);
+}
+
+inline TRndSMData& TRndSMData::operator&=(const TRndSMData& mask) // STUB: SHH 0x1110da20 // KD-tree execution must emit the scene-mask bitwise AND assignment.
+{
+	// This overload clears the mask's bits.
+	m_current[0] &= ~mask.m_current[0];
+	m_current[1] &= ~mask.m_current[1];
+	m_current[2] &= ~mask.m_current[2];
+	m_current[3] &= ~mask.m_current[3];
+	return *this;
+}
+
+struct TRndProjection
+{
+	float m_fov;
+	float m_aspect;
+	float m_near;
+	float m_far;
+	float m_minz;
+	float m_maxz;
+	TRndProjection();
+};
+
+struct TRndCameraBase;
+struct TRndCameraBase;
+struct TRndCamID
+{
+	int m_val;
+	TRndCameraBase* m_pCamera;
+	static int s_id;
+	TRndCamID();
+	static void Init();
+	static void Shutdown();
+	static TRndCameraBase* GetCameraFromID(int id);
+};
+
+// Camera flags inferred from the visibility predicates.
+enum
+{
+	RND_CAMERA_PROJECTOR = 0x1,
+	RND_CAMERA_POINT_LIGHT = 0x40,
+	RND_CAMERA_REFLECTION = 0x80,
+};
+
+struct TVector;
+struct TRndCamID;
+struct TPlane;
+struct TBoundSphere;
+struct TBoundBox;
+struct TRndCameraBase
+{
+private:
+	void _SetFOV(const float fov);
+	void _SetAspectRatio(const float aspectRatio);
+	void _SetNearClip(const float innear);
+	void _SetFarClip(const float infar);
+	void _SetLookAtMatrix(const TVector& orig, const TVector& target);
+protected:
+	TMatrix4 m_matrix; // check alignment
+	TMatrix4 m_viewMatrix; // check alignment
+	TRndProjection m_projection;
+	TRndConvexHull m_frustumHull;
+	bool m_bIsDirty;
+	bool m_bIsSynchronized;
+	unsigned char m_dependencyFlags;
+	unsigned char m_usageFlags;
+	TRndCamID* m_pCamID;
+	TRndCameraBase* m_pOwner;
+	virtual void Update() = 0; // vtbl slot 0
+	void AllocID();
+	TRndCameraBase();
+	virtual ~TRndCameraBase();
+	void BuildClipPlanes(TPlane* pClipPlanes, const float xScale, const float yScale, const float nearScale, const float farScale);
+public:
+	TMatrix4& GetEditableMatrix();
+	TRndConvexHull& GetFrustumHull(const bool forceUpdate);
+	void ReleaseID();
+	virtual void SyncFromRenderer() = 0; // vtbl slot 2
+	virtual void SyncToRenderer(TRndCameraBase*) = 0; // vtbl slot 3
+	TRndCameraBase* GetCloneRef();
+	void SetMatrix(const TMatrix4& matrix);
+	void SetLookAtMatrix(const TVector& look, const TVector& at);
+	void SetFOV(const float fov);
+	void SetAspectRatio(const float aspectRatio);
+	void SetNearClip(const float innear);
+	void SetFarClip(const float infar);
+	void SetNearAndFarClip(const float innear, const float infar)
+	{
+		if (m_projection.m_near > infar)
+		{
+			_SetNearClip(innear);
+			_SetFarClip(infar);
+		}
+		else
+		{
+			_SetFarClip(infar);
+			_SetNearClip(innear);
+		}
+	}
+	const TMatrix4& GetMatrix() const;
+	const TMatrix4& GetViewMatrix();
+	float GetNearClip() const;
+	float GetFarClip() const;
+	void GetNearFarClip(float& nearClip, float& farClip) const;
+	float GetFOV() const;
+	unsigned char GetID()
+	{
+		if (!m_pCamID)
+			AllocID();
+		return static_cast<unsigned char>(m_pCamID->m_val);
+	}
+	float GetAspectRatio() const;
+	void GetDepthMinMax(float& zmin, float& zmax) const;
+	bool IsOrthogonal() const;
+	bool IsProjector() const { return (m_usageFlags & RND_CAMERA_PROJECTOR) != 0; }
+	bool IsViewportScissored() const;
+	bool Is2D() const;
+	bool IsPointLight() const;
+	bool IsLight() const { return (m_usageFlags & (RND_CAMERA_PROJECTOR | RND_CAMERA_POINT_LIGHT)) != 0; }
+	bool IsReflection() const { return (m_usageFlags & RND_CAMERA_REFLECTION) != 0; }
+	ePlaneClipTest GetSphereVisibility(const TBoundSphere& sphere);
+	ePlaneClipTest GetSphereVisibility(const TBoundSphere&, unsigned char&);
+	ePlaneClipTest GetBoxVisibility(const TBoundBox& box);
+	ePlaneClipTest GetBoxVisibility(const TBoundBox&, unsigned char&);
+	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&);
+	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&, unsigned char&);
 };
 
 #endif

@@ -74,6 +74,7 @@ public:
 	void SynchronizeForMultithreading();
 	void SetSnowTextures(TResource<TRndTexture> texture);
 	void SetRainTextures(TResource<TRndTexture> diffuse, TResource<TRndTexture> normal, TResource<TRndTexture> splash);
+	TRndWeatherFog& GetFogManager() { return m_fog[0]; }
 	void SetFogTexture(const char* textureRootName);
 	void Enable(unsigned int type, bool enable, bool fog_on, bool force);
 	static float RandInRange(float min, float max);

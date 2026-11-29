@@ -141,6 +141,8 @@ struct TVector2;
 struct TRndMaterial {
 	// vfptr /* +0x000 */, 8-slot vtable
 private:
+	friend struct TRndDecalInterface;
+	friend struct TRndRenderAgent;
 	friend struct TRndParticleMaterial;
 	friend struct TRndParticleMaterialGroup;
 	TRndSortNodeCategorized* m_pSortNode; /* +0x004 */
@@ -275,7 +277,14 @@ public:
 	static void CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg); // rndmaterial.cpp:1757
 	void ApplyDebugLighting(const bool bDisableLighting, const unsigned int ambientTintAndLerp, const unsigned int ambientAdd, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels); // rndmaterial.hpp:162
 private:
-	static void InvalidateLights(); // rndmaterial.hpp:378
+	static void InvalidateLights()
+	{
+		s_numProjectors = 0;
+		s_numPerPixels = 0;
+		s_bUseSunlight = false;
+		s_numProjectorsUncapped = 0;
+		s_numPerPixelsUncapped = 0;
+	}
 	static void SetLights(TRndLightBatch* pLightBatch); // rndmaterial.cpp:1933
 public:
 	TIDString m_name; /* +0x088 */

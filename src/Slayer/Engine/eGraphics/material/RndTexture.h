@@ -13,6 +13,7 @@ struct TFileName;
 
 enum
 {
+	RND_TEXTUREUSAGE_TEXTURE = 0x1,
 	RND_TEXTUREUSAGE_RENDERTARGET = 0x2,
 	RND_TEXTUREUSAGE_DEPTHBUFFER = 0x4,
 	RND_TEXTUREUSAGE_DISCARD = 0x200,
@@ -54,6 +55,7 @@ struct TRndTexture
 	void Allocate(const char* name, unsigned short width, unsigned short height, unsigned short depth,
 		TImageDimensionType dimType, TRndPixelFormat pixelFormat, unsigned int usageFlags, unsigned short mipLevels);
 	void Deallocate();
+	void BindDepth(TRndTexture* pDepth);
 	bool LoadFromArchive(TArchiveReadFile& archive);
 	bool LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadingFromFileMemoryBlock);
 	bool LoadFromFileMemoryBlock(void* pFileMemoryBlock, unsigned int memBlockSize);
@@ -68,6 +70,9 @@ struct TRndTexture
 	TRndPixelFormat PixelFormat() const;
 	void RawCopyToBuffer(unsigned int* destBuffer);
 	unsigned short MipCount() const { return m_numMipmaps; }
+	// These accessor names are inferred from the texture fields and their use in the depth pass.
+	TRndTexture* GetSharedDepthTexture() const { return m_pSharedDepth; }
+	unsigned int GetUsageFlags() const { return m_flags; }
 	TImageCompressionType GetCompressionType() { return m_compressionType; }
 
 private:

@@ -69,6 +69,12 @@ public:
 	static const TMatrix4& GetViewMatrix();
 	static const TMatrix4& GetInvWorldViewMatrix();
 	static const TMatrix4& GetWorldViewMatrix();
+	static const TMatrix4x4& GetWorldViewProjMatrix()
+	{
+		if (s_mtxDirty)
+			Update();
+		return s_worldViewProjMtx;
+	}
 	static const TMatrix4x4& GetProjectionMatrix();
 	static const TMatrix4x4& GetScreenMatrix();
 	static const TMatrix4x4& GetScreenViewportMatrix();

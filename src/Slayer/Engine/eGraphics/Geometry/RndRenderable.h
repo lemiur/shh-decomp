@@ -203,13 +203,17 @@ protected:
 	float m_lodBlendAmount;
 
 	TRndStaticRenderable();
+public:
 	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);
 	virtual void ClearSceneManagementFlags();
 	virtual const TRndSMData* GetLightReceiverExclusionFlags();
 	virtual const TRndSMData* GetShadowCasterExclusionFlags();
+protected:
 	void InitBoundSphereAndBoundBox(const TBoundSphere& sphere, const TBoundBox& box);
 
 public:
+	// Name inferred from ClearSceneManagementFlags.
+	const TRndSMData& GetSceneManagementFlags() const { return m_smFlags; }
 	void GetBoundSphere(TBoundSphere& bound) const;
 	void GetBoundBox(TBoundBox& bound) const;
 	void SetBoundSphere(const TBoundSphere& bound);
@@ -244,6 +248,7 @@ public:
 	TMatrix4 m_worldTransform[1];
 
 	TRndDynamicRenderable();
+	void SetWorldTransform(const TMatrix4& matrix, const TVector& scale);
 	void SetUpMatrix() const;
 	TMatrix4& GetWorldTransform();
 	const TMatrix4& GetWorldTransform() const;

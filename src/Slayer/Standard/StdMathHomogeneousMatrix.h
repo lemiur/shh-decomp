@@ -14,6 +14,7 @@ struct TMatrix4x4
 	TMatrix4x4(bool bInit) { if (bInit) Identity(); }
 	void Identity();
 	static const TMatrix4x4 IDENTITY;
+	TVector4 operator*(const TVector4& vec) const;
 	void SetToRotation(const TVector& _axis, float rad);
 	void SetToOrthoProjection(const TVector& leftBottomNear, const TVector& rightTopFar);
 };

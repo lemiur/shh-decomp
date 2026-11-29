@@ -175,7 +175,9 @@ private:
 	static void (*s_EndFrameCallbacks[3])();
 	static int s_numEndFrameCallbacks;
 	friend struct TRndImmGeometry;
+public:
 	static void AddDeadRenderable(TRndRenderable* pRenderable); // rnddevicemanager.cpp:472
+private:
 	static void DeleteDeadRenderables(); // rnddevicemanager.cpp:480
 	static void AddDeadLight(TRndLight*);
 

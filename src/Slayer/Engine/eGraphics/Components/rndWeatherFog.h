@@ -62,4 +62,9 @@ private:
 	float m_OctaveBlendWeightsPhase;
 };
 
+inline bool TRndWeatherFog::GetEnabled() const
+{
+	return m_Enabled;
+}
+
 #endif

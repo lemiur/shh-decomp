@@ -1,0 +1,108 @@
+#ifndef RNDSORTINGAGENT_H
+#define RNDSORTINGAGENT_H
+
+#include "RndAgent.h"
+#include "RndScene.h"
+
+struct TRndMaterial;
+struct TRndRenderable;
+struct TRndGeometry;
+struct TRndDynamicRenderable;
+struct D3DVertexBuffer;
+enum TRndSortingList
+{
+	RND_SORTLIST_OPAQUE = 0,
+	RND_SORTLIST_TRANSLUCENT = 1,
+	RND_SORTLIST_FADING_OPAQUE = 2,
+	RND_SORTLIST_FADING_TRANSPARENT = 3,
+	RND_SORTLIST_SKYBOX_OPAQUE = 4,
+	RND_SORTLIST_SKYBOX_TRANSLUCENT = 5,
+	RND_SORTLIST_CONDITIONALPASS = 6,
+	RND_SORTLIST_CONCATENATED_ZPREPASS = 7,
+	RND_SORTLIST_MAX = 8,
+};
+
+enum TRndSortingInputList
+{
+	RND_SORTINPUTLIST_NORMAL0 = 0,
+	RND_SORTINPUTLIST_NORMAL1 = 1,
+	RND_SORTINPUTLIST_SKYBOX = 2,
+	RND_SORTINPUTLIST_MAX = 3,
+};
+
+struct TRndConcatBatch
+{
+	struct TRndGeometryBatch
+	{
+		unsigned int m_rangeStart;
+		TRndMaterial* m_pMaterial;
+		TRndRenderable* m_pRenderable;
+		TRndGeometry* m_pGeometry;
+		TRndConcatBatch::TRndGeometryBatch* m_pNext;
+	};
+	const TRndDynamicRenderable* m_pTransformParent;
+	D3DVertexBuffer* m_currentVertexBuffer;
+	TRndConcatBatch::TRndGeometryBatch* m_pTriStrippedGeomBatch;
+	TRndConcatBatch::TRndGeometryBatch* m_pTriListGeomBatch;
+	void Clean();
+	void AddMaterialAndGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry);
+	TRndConcatBatch();
+};
+
+struct TRndLight;
+struct TRndProjectorLightShaderConstants;
+struct TRndLightBatchMeshAssociation;
+struct TRndStaticRenderable;
+struct TRndMaterial;
+struct TRndRenderable;
+struct TRndSceneList;
+struct TRndGeometry;
+union TRndSortNodeBias;
+struct TRndMeshStatic;
+struct TMatrix4;
+struct TRndModel;
+struct TRndDynamicRenderable;
+struct TRndSortingAgent : public TRndAgent
+{
+private:
+	TRndConcatBatch m_concatenationData;
+	TRndSceneLinkManager m_alphaTestedZPrePassList;
+	TRndLight* m_pCurrentLight;
+	TRndSMData m_exclusionFlags;
+	TRndSMData m_lightCameraFlags;
+	unsigned int m_allowableLOD;
+	TRndProjectorLightShaderConstants* m_pCurrentProjectorShaderConstants;
+	TRndLightBatchMeshAssociation* m_pLightBatches;
+	TRndLightBatchMeshAssociation** m_ppLightBatches;
+	TRndLightBatchMeshAssociation* m_pCurrentLightBatch;
+	TRndLightBatchMeshAssociation* m_pLightBatchNoLights;
+	static unsigned int s_maxSortingNodes;
+	void AddLightBatch(TRndLightBatchMeshAssociation* pNewBatch);
+	TRndLightBatchMeshAssociation* GetLightBatch(unsigned __int64 projectorKey, unsigned __int64 perPixelKey);
+	void AssignLightBatch(TRndStaticRenderable* pRenderable);
+	void InvalidateLightBatches();
+	void SortOpaques();
+	void SortTransparencies();
+	void AddPreviousBatchToRenderList();
+	bool ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable, const unsigned int meshFlags, const unsigned int lodBitMask, TRndLight* pCurrentLight, const unsigned int shadowExclusion, const float sunStrength);
+	void AddGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSceneList* pRenderList, unsigned int sortingHint);
+	void AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry);
+	void ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent);
+	void ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSortNodeBias, TRndSceneList*, TRndSceneList*, unsigned int);
+	void ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint, const unsigned int shadowExclusion);
+	void ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint);
+	void ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint);
+	void ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint);
+	void ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint);
+	void ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, const unsigned int shadowExclusion, const float sunStrength, unsigned int sortingHint);
+	TRndLight* CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion);
+public:
+	TRndSortingAgent();
+	virtual ~TRndSortingAgent();
+	virtual void Execute();
+	void SetLightHint(TRndLight* pLight);
+	void SetExclusionFlags(const TRndSMData& flags);
+	static void Init(unsigned int nodes);
+};
+
+#endif

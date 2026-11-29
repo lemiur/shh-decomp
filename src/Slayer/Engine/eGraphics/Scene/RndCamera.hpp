@@ -1,0 +1,112 @@
+#ifndef RNDCAMERA_HPP
+#define RNDCAMERA_HPP
+
+#include "RndCamera.h"
+#include "../../../Standard/StdSimple.h"
+#include "../../../Standard/StdColor.h"
+#include "../../../Standard/StdMathPlane.h"
+#include "../../../Standard/StdMathHomogeneousMatrix.h"
+#include "../ViewportFX/RndVFXManager.h"
+
+enum eFXPassType
+{
+	RND_CAMFXPASS_PRE = 0,
+	RND_CAMFXPASS_POST = 1,
+	RND_CAMFXPASS_NUMPASSES = 2,
+};
+
+struct TRndVFXLink;
+struct TRndVFX;
+struct TRndCameraVFX
+{
+	TRndVFXLink* m_pVFX;
+	TRndVFXLink** m_ppVFX;
+	void Reset();
+	void SynchronizeForMultithreading(TRndCameraVFX& original);
+	void AddVisualFX(TRndVFX* pFX);
+};
+
+struct TRndTexture;
+struct TRndVFX;
+template <class T> struct TArray;
+struct TVector2;
+struct TRndCamera : public TRndCameraBase
+{
+protected:
+	TRectangle m_viewport;
+	TRectangle m_textureViewport;
+	float m_vpDepthScale;
+	float m_vpDepthOffset;
+	TMatrix4x4 m_projMatrix; // check alignment
+	TMatrix4x4 m_viewProjMatrix; // check alignment
+	TMatrix4x4 m_transViewProjMatrix; // check alignment
+	TMatrix4x4 m_shaderTextureMatrix; // check alignment
+	TMatrix4x4 m_shaderTextureProjMatrix; // check alignment
+	TRndCameraVFX m_vfx[2];
+	TRndTexture* m_pRenderBuffer;
+	TPlane m_clipPlanes[6]; // check alignment
+	unsigned char m_gpuClipPlaneMask;
+	TPlane m_gpuClipPlanes[6]; // check alignment
+	TVector m_frustumPoints[8]; // check alignment
+	float m_depthBias;
+	float m_slopeBias;
+	static TRndCamera* s_pCurrentCamera;
+	virtual void Update();
+	void BuildClipPlanesAndFrustumBox(const float xScale, const float yScale);
+	void BuildProjectionMatrix(float& xScale, float& yScale);
+public:
+	float m_clearDepth;
+	unsigned int m_clearFlags;
+	unsigned char m_clearStencil;
+	unsigned short m_clearFrame;
+	TColor m_clearColour;
+	void ActivateVisualFX(const eFXPassType);
+	void Activate();
+	void ClearProjMatrix();
+	void SetProjMatrix(const TMatrix4x4& projMatrix);
+	virtual void SyncFromRenderer();
+	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
+	TRndCamera* CloneAndSynchronize();
+	static void DeleteDeferredCameras();
+	void EnableGPUClipPlane(unsigned char clipPlaneID, const TPlane& plane);
+	void DisableGPUClipPlane(unsigned char clipPlaneID);
+	bool GetGPUClipPlane(unsigned char clipPlaneID, TPlane& plane);
+	virtual ~TRndCamera();
+	TRndCamera(unsigned short camUsageFlags);
+	void MarkForDeletion();
+	void DebugControl();
+	void SetCamUsage(unsigned short camUsageFlags);
+	void SetDepthBias(const float bias);
+	void SetSlopeBias(const float bias);
+	void SetViewport(const TRectangle& dimensions);
+	void SetViewport(const int vx, const int vy, const int vwidth, const int vheight);
+	void SetDepthRange(const float minz, const float maxz);
+	void SetTextureViewport(const TRectangle& dimensions);
+	void SetClearFunction(const unsigned char flags, const TColor, const float, const unsigned int);
+	void SetClearColor(const TColor);
+	void AddVisualFX(TRndVFX* pFX, const eFXPassType);
+	TRndVFX* GetVisualFX(TRndVFXType vfxType, const eFXPassType);
+	void RemoveVisualFX(const TRndVFX* pFX);
+	void SetRenderTarget(TRndTexture* pSurface);
+	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox);
+	void BuildFrustumBox(TVector*);
+	TVector* GetFrustumBox();
+	const TMatrix4x4& GetProjMatrix();
+	const TMatrix4x4& GetViewProjMatrix();
+	const TMatrix4x4& GetTransViewProjMatrix();
+	const TMatrix4x4& GetShaderTextureMatrix();
+	bool GetViewport(TRectangle& vp);
+	TRndTexture* GetRenderTarget();
+	float GetDepthBias() const;
+	float GetSlopeBias() const;
+	void GetViewportDepthScaleAndOffset(float&, float&);
+	const TColor& GetClearColor();
+	bool ProjectAndClip(float&, TRectangle&, const TArray<TVector>&, TRectangle&, const bool);
+	bool ProjectWorld2Screen(TVector2& screenPoint, const TVector& worldPoint, const bool ignoreFrustrum);
+	void ProjectScreen2World(TVector& worldPoint, const TVector2& screenPoint, const bool clipNearDepth, const float depth);
+	void AddToRenderList(unsigned int group) const;
+	static void SetCurrent(TRndCamera* pCamera);
+	static TRndCamera* GetCurrent();
+};
+
+#endif

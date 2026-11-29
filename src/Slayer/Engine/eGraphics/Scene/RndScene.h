@@ -32,7 +32,46 @@ enum TRndRenderableType {
 }; // sizeof 0x4
 
 
-struct TRndSceneLink;
+struct TRndLink;
+struct TRndLinkManager
+{
+private:
+	static TRndLink* s_pLink;
+	static TRndLink** s_ppLink;
+	static TRndLink** s_ppNextLink;
+	TRndLink* m_pHead;
+	TRndLink** m_ppTail;
+public:
+	bool IsEmpty();
+	void Clear();
+	TRndLinkManager();
+	void AddLink(TRndLink* link);
+	void CreateAndAddLink(const void*);
+	TRndLink* RemoveLink(TRndLink*);
+	TRndLink* RemoveLink(void*);
+	TRndLink* GetHead();
+	TRndLink** GetTailRef();
+	void RestoreTail(TRndLink**);
+	void AppendList(TRndLinkManager&);
+	TRndLink* BeginIterator();
+	void EndIterator();
+	TRndLink* GetElement();
+	TRndLink* NextElement();
+	void DeleteElement();
+	TRndLinkManager& operator=(TRndLinkManager&);
+	TRndLinkManager& operator+=(TRndLinkManager&);
+	TRndLinkManager& operator-=(TRndLinkManager&);
+};
+
+struct TRndSceneLink
+{
+	void* m_pData;
+	TRndSceneLink* m_pNext;
+	TRndSceneLinkType m_type;
+
+	TRndSceneLink();
+};
+
 struct TRndSceneLinkManager {
 private:
 	static TRndSceneLink* s_pLink;
@@ -47,7 +86,9 @@ private:
 	void CreateAndAddLink(const void* pData, const TRndSceneLinkType); // rndscene.cpp:321
 	TRndSceneLink* RemoveLink(void* pData); // rndscene.cpp:413
 	TRndSceneLink* RemoveLink(TRndSceneLink* pDeleteLink); // rndscene.cpp:381
-	TRndSceneLink* GetHead(); // rndscene.h:185
+	public:
+	TRndSceneLink* GetHead() { return m_pHead; } // rndscene.h:185
+private:
 	TRndSceneLink** GetTailRef();
 	void RestoreTail(TRndSceneLink**);
 	void AppendList(TRndSceneLinkManager& other); // rndscene.h:188
@@ -70,6 +111,7 @@ struct TRndSceneList {
 private:
 	TRndSceneList& operator=(TRndSceneList& other); // rndscene.cpp:353
 	TRndSceneList& operator+=(TRndSceneList& other); // rndscene.cpp:367
+public:
 	TRndSceneLinkManager m_persistentRenderableList; /* +0x004 */
 	TRndSceneLinkManager m_renderableList; /* +0x00C */
 	TRndSceneLinkManager m_cameraList; /* +0x014 */
@@ -79,6 +121,7 @@ private:
 	unsigned int m_listVectorBit; /* +0x034 */
 	TRndSceneList(); // rndscene.cpp:62
 	virtual ~TRndSceneList(); // vtbl slot 0, rndscene.cpp:75
+private:
 	void SyncToRenderer(TRndSceneList& inputList); // rndscene.cpp:808
 	void SyncFromRenderer(); // rndscene.cpp:749
 	void AddCamera(const TRndCamera* pCamera); // rndscene.cpp:100
@@ -94,6 +137,22 @@ public:
 	void RemoveRenderable(TRndRenderable* pRenderable); // rndscene.cpp:250
 	void RemoveAllRenderables(TRndRenderableType renderableType); // rndscene.cpp:289
 }; // sizeof 0x38
+
+struct TRndCamera;
+struct TRndCameraCache
+{
+	TRndCamera* m_pCamera;
+	TRndCameraCache* m_pNext;
+	bool m_complete;
+	TRndSceneList m_pDynamic;
+	TRndSceneList m_pStatic;
+	TRndSceneList m_pSkybox;
+	TRndSceneList m_pStaticAndDynamic;
+	TRndSceneList m_pVolumetric;
+	TRndSceneList m_pMotionBlur;
+	TRndCameraCache();
+	~TRndCameraCache();
+};
 
 struct TRndAgent;
 struct TRndScene {
