@@ -3259,7 +3259,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c9bb60	src/Slayer/Standard/compression/minilzo.cpp	__lzo_version_string	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	d9379ea769054511
 0x10c9bb70	src/Slayer/Standard/compression/minilzo.cpp	__lzo_version_date	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	ae069070a7a8d75b
 0x10c9bb80	src/Slayer/Standard/compression/minilzo.cpp	_lzo_adler32	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	49cd483111a3918d
-0x10c9bdd0	src/Slayer/Standard/compression/minilzo.cpp	_lzo_memcmp	STUB	DIFF	1.26	1.26	1.26	237b901961eb9c4252bc8c819e8cf77bd36ed985	d4e095c45b423b3d
+0x10c9bdd0	src/Slayer/Standard/compression/minilzo.cpp	_lzo_memcmp	FUNCTION	MATCH	100.00	100.00	100.00	fe403bedc67aeb96128e4454cea9b5281fe1f6ed	d4e095c45b423b3d
 0x10c9bec0	src/Slayer/Standard/compression/minilzo.cpp	_lzo_memcpy	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	61ac9353d1d8911b
 0x10c9bee0	src/Slayer/Standard/compression/minilzo.cpp	_lzo_memmove	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	e67292b93b923509
 0x10c9bf00	src/Slayer/Standard/compression/minilzo.cpp	_lzo_memset	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	1042af5647901ce0
@@ -3918,9 +3918,9 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f6d030	src/3rdparty/parsifallib/src/bistream.c	_BufferedIStream_Init	STUB	DIFF	78.08	78.08	78.08	237b901961eb9c4252bc8c819e8cf77bd36ed985	d33b4676652a0c05
 0x10f6d0c0	src/3rdparty/parsifallib/src/bistream.c	_BufferedIStream_Free	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	c75dda8bef42bd4e
 0x10f6d340	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Create	STUB	DIFF	5.26	5.26	5.26	237b901961eb9c4252bc8c819e8cf77bd36ed985	163fdea44eb1b8e1
-0x10f6d3b0	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Insert	STUB	DIFF	3.78	3.78	3.78	237b901961eb9c4252bc8c819e8cf77bd36ed985	b062fefaf2f913dc
-0x10f6d630	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Lookup	STUB	DIFF	24.47	24.47	24.47	237b901961eb9c4252bc8c819e8cf77bd36ed985	7cbbcc7adf0be924
-0x10f6d6f0	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Remove	STUB	DIFF	6.38	6.38	6.38	237b901961eb9c4252bc8c819e8cf77bd36ed985	c7ccd50dd7582ac6
+0x10f6d3b0	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Insert	STUB	DIFF	2.99	3.78	3.78	237b901961eb9c4252bc8c819e8cf77bd36ed985	b062fefaf2f913dc
+0x10f6d630	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Lookup	STUB	DIFF	6.51	24.47	24.47	237b901961eb9c4252bc8c819e8cf77bd36ed985	7cbbcc7adf0be924
+0x10f6d6f0	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Remove	STUB	DIFF	6.04	6.38	6.38	237b901961eb9c4252bc8c819e8cf77bd36ed985	c7ccd50dd7582ac6
 0x10f6d840	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Destroy	STUB	DIFF	40.39	40.39	40.39	237b901961eb9c4252bc8c819e8cf77bd36ed985	9ad2e7a00b1fda5f
 0x10f6d8e0	src/3rdparty/parsifallib/src/xmlhash.c	_XMLHTable_Enumerate	FUNCTION	MATCH	100.00	100.00	100.00	237b901961eb9c4252bc8c819e8cf77bd36ed985	8b5c0d834a37c37c
 0x10fd3760	src/Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.cpp	?SetDefaultRenderList@TRnd2DPrim@@YAXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	d19391fa98c7fbf9de4201a581df4e45d9ae1e07	15f19768a06294ec
@@ -4182,10 +4182,10 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11027230	src/Slayer/Engine/eGraphics/particles/FXParticleSim.cpp	??_GTFXParticleSim@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7fcfb66751ca58a042f97e0ebb97defc410e0942	b7fefa176e4a1b66
 0x11027270	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	??0TFXStripWaveDeformer@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7fcfb66751ca58a042f97e0ebb97defc410e0942	c859582b8619f542
 0x110272e0	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?AddWave@TFXStripWaveDeformer@@QAEXABUTStripFXSineWave@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7fcfb66751ca58a042f97e0ebb97defc410e0942	ad2ee645339b5d4e
-0x11027310	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformStripForward@TFXStripWaveDeformer@@QAEXABUiterator@?$TCircularArray@UTFXStripSegment@@@@0M@Z	STUB	DIFF	12.19	12.19	12.19	7fcfb66751ca58a042f97e0ebb97defc410e0942	aebae338a2ca9753
-0x11027550	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformStripBackward@TFXStripWaveDeformer@@QAEXABUiterator@?$TCircularArray@UTFXStripSegment@@@@0M@Z	STUB	DIFF	9.62	9.62	9.62	7fcfb66751ca58a042f97e0ebb97defc410e0942	1965abb4bb224566
+0x11027310	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformStripForward@TFXStripWaveDeformer@@QAEXABUiterator@?$TCircularArray@UTFXStripSegment@@@@0M@Z	STUB	DIFF	14.06	14.06	14.06	fe403bedc67aeb96128e4454cea9b5281fe1f6ed	aebae338a2ca9753
+0x11027550	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformStripBackward@TFXStripWaveDeformer@@QAEXABUiterator@?$TCircularArray@UTFXStripSegment@@@@0M@Z	STUB	DIFF	12.41	12.41	12.41	fe403bedc67aeb96128e4454cea9b5281fe1f6ed	1965abb4bb224566
 0x110278d0	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?CalcUp@TFXStripWaveDeformer@@IAE?AUTVector@@ABU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7fcfb66751ca58a042f97e0ebb97defc410e0942	d146a2774047fab7
-0x11027940	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformSegment@TFXStripWaveDeformer@@IAEMAAUTFXStripSegment@@ABU2@ABUTVector@@MMM@Z	STUB	DIFF	54.18	54.18	54.18	7fcfb66751ca58a042f97e0ebb97defc410e0942	1ed4625ba75285b1
+0x11027940	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformSegment@TFXStripWaveDeformer@@IAEMAAUTFXStripSegment@@ABU2@ABUTVector@@MMM@Z	STUB	DIFF	60.37	60.37	60.37	fe403bedc67aeb96128e4454cea9b5281fe1f6ed	1ed4625ba75285b1
 0x11027bc0	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	??Fiterator@?$TCircularArray@UTFXStripSegment@@@@QAE?AU01@XZ	STUB	DIFF	93.25	93.25	93.25	7fcfb66751ca58a042f97e0ebb97defc410e0942	9d4bd784440131fe
 0x11027c30	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	??0?$TArray@UTStripFXSineWave@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7fcfb66751ca58a042f97e0ebb97defc410e0942	55548c422f12046d
 0x11027cb0	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?At@?$TArray@UTStripFXSineWave@@@@QAEAAUTStripFXSineWave@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	7fcfb66751ca58a042f97e0ebb97defc410e0942	596a879c494a6be7
