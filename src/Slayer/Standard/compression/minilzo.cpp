@@ -2059,7 +2059,7 @@ lzo_adler32(lzo_uint32 adler, const lzo_bytep buf, lzo_uint len) // FUNCTION: SH
 #  define LZOLIB_PUBLIC(r,f)    r __LZOLIB_FUNCNAME(f)
 #endif
 // STUB, open: retail compares four bytes at a time and copies len to a local; the 2.02 body is a byte loop, and this build calls memcmp
-LZOLIB_PUBLIC(int, lzo_hmemcmp) (const lzo_hvoid_p s1, const lzo_hvoid_p s2, lzo_hsize_t len) // STUB: SHH 0x10c9bdd0
+LZOLIB_PUBLIC(int, lzo_hmemcmp) (const lzo_hvoid_p s1, const lzo_hvoid_p s2, lzo_hsize_t len) // FUNCTION: SHH 0x10c9bdd0
 {
 #if (LZO_HAVE_MM_HUGE_PTR) || !defined(HAVE_MEMCMP)
     const lzo_hbyte_p p1 = (const lzo_hbyte_p) s1;
