@@ -1,0 +1,176 @@
+#ifndef RNDRENDERABLE_H
+#define RNDRENDERABLE_H
+
+#include "../Scene/RndScene.h"
+#include "../system/RndDisplayManager.h"
+#include "../VisualHints/RndVisualHint.h"
+#include "../../../Standard/StdIDString.hpp"
+
+template <class T> struct TResource;
+struct TRndDynamicRenderable;
+struct TRndAgent;
+struct TRndStaticRenderable;
+struct TRndReflectionPlane;
+struct TRndMaterial;
+struct TRndBlendShapeMapper;
+struct TRndLight;
+struct TRndProjectorLightShaderConstants;
+struct TRndTexture;
+struct TRndVisualHintP_AddLight;
+struct TVector;
+struct TVector2;
+struct TRGB;
+struct TRGBA;
+struct TMatrix3;
+
+enum ERndRenderPass
+{
+	RND_RENDERPASS_DEFAULT = 0,
+	RND_RENDERPASS_PARTICLES = 1,
+	RND_RENDERPASS_POSTPARTICLES = 2,
+	RND_RENDERPASS_POSTBACKBUFFERBLUR = 3,
+	RND_NUM_RENDERPASSES = 4,
+};
+
+struct TRndRenderable
+{
+	TRndRenderableType m_type;
+	unsigned char m_conditionalRenderID;
+	unsigned char m_synchronizeListState;
+	TRndThreadSafeMergeableFlags<unsigned short> m_sortFlags;
+	TRndVisualHintManager m_visualHints[1];
+	TRndThreadSafeMergeableFlags<unsigned int> m_stateFlags;
+	const TRndDynamicRenderable* m_pTransformParent;
+	const TRndStaticRenderable* m_pParent;
+	unsigned int* m_pCommandBuffer;
+	TRndThreadSafeFlags32 m_renderListFlags;
+	TRndThreadSafeFlags32 m_persistentListFlags;
+	unsigned int m_boneGroupID;
+	TRndReflectionPlane* m_pReflectionPlane;
+	TIDString m_replacementReflectionPlaneName;
+	virtual void Render();
+	TRndRenderable();
+	void VisualHintSanityCheck();
+	virtual ~TRndRenderable();
+	virtual void MapUnloadCleanup();
+	void SetRenderableType(TRndRenderableType type);
+	void SetTransformParent(const TRndDynamicRenderable* pParent);
+	const TRndDynamicRenderable* GetTransformParent() const;
+	void SetParent(const TRndStaticRenderable* pParent);
+	virtual void PrepareRender();
+	virtual void AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint);
+	virtual void RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType);
+	unsigned int GetBoneGroupID() const;
+	virtual const TRndBlendShapeMapper* GetBlendShapeMapper() const;
+	virtual void SynchronizeForMultiThreading();
+	void PatchReflectionPlanePointer();
+	virtual void SetReflectionPlane(TRndReflectionPlane* plane);
+	void MergeFlags();
+	void CopyFlags(const TRndRenderable* pTemplate);
+	void CopyAndMergeFlags(const TRndRenderable* pTemplate);
+	void SetLightmappedSortFlag();
+	unsigned char GetLightmappedSortFlag() const;
+	void ClearLightmappedSortFlag();
+	void SetStaticlyLitSortFlag();
+	unsigned char GetStaticlyLitSortFlag() const;
+	void ClearStaticlyLitSortFlag();
+	virtual void AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex);
+	virtual void AddStateFlag(unsigned int flag, const unsigned int threadIndex);
+	virtual void RemoveStateFlag(unsigned int flag, const unsigned int threadIndex);
+	void SetOpacityStateFlag(const float opacity, const unsigned int threadIndex);
+	bool IsInvisible() const;
+	void SetCalcRadianceAndLightingFlag();
+	void ClearCalcRadianceAndLightingFlag();
+	bool IsRequiringRadianceAndLightingCalc() const;
+	void SetMovingFlag();
+	void ClearMovingFlag();
+	bool IsMoving() const;
+	void SetDisableRadianceGridFlag();
+	void ClearDisableRadianceGridFlag();
+	bool IsDisabledRadianceGrid() const;
+	void SetDisableBlendShapeFade();
+	void ClearDisableBlendShapeFade();
+	bool IsDisabledBlendShapeFade() const;
+	bool IsCullable() const;
+	void SetGroupedRenderFlag();
+	void DisableZPrePass();
+	void ClearGroupedRenderFlag();
+	bool IsGroupedRender() const;
+	void SetAsProp();
+	bool IsProp() const;
+	void SetAsStatic();
+	bool IsStatic() const;
+	void ClearStaticPropFlag();
+	void SetAsStaticProp();
+	bool IsStaticProp() const;
+	void SetIsAWeatherBlocker();
+	bool IsAWeatherBlocker() const;
+	bool IsSectorable() const;
+	void SetAsParticle();
+	bool IsParticle() const;
+	bool IsProceduralGeometry() const;
+	bool IsRequiringShadowMapUpdate() const;
+	void ClearSkinningFlags();
+	virtual void SetVisibilityForNormalCameras(bool bIsVisible);
+	virtual void SetVisibilityForReflectionCameras(bool bIsVisible);
+	virtual void Record();
+	void ClearFlags(const unsigned int sortFlags, const unsigned int stateFlags);
+	virtual void ClearTemporaryFlags();
+	virtual void VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants);
+	TRndVisualHintP_AddLight* VisualHintPersist_Light(const TRndLight* pLight, TRndTexture* pRadianceTexture, float beautyStrength, const unsigned int numRadianceLights);
+	void VisualHintPersist_WeatherData(const TVector& gridCenter, const TVector2& offset);
+	void SetRenderPassHint_Default();
+	void SetRenderPassHint_Particles();
+	void SetRenderPassHint_PostParticles();
+	void SetRenderPassHint_PostBackBufferBlur();
+	ERndRenderPass GetRenderPassIndex();
+	TRndRenderableType GetRenderableType() const { return m_type; }
+	void SetGhostingStateFlag();
+	void ClearGhostingStateFlag();
+	bool IsGhosted() const;
+	void DisableFrustumCulling();
+	void EnableFrustumCulling();
+	bool IsCharacter() const;
+	void DisablePixelLightReceiving();
+	void DisableProjectorLightReceiving();
+	void EnableMotionBlur();
+	void DisableMotionBlur();
+	bool IsMotionBlurred() const;
+	virtual void SetAsCharacter();
+	void DisableSectorable();
+	void MakeSectorable();
+	bool IsOpaque();
+	bool IsZPrePassable();
+	void VisualHint_Tint(const float opacity, const TRGB& tintCol, const TRGB& addCol, const bool bApplyAsAmbient);
+	void VisualHint_Tint(const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient);
+	void VisualHint_UVMod(const TMatrix3& mtx, unsigned int channel, const TResource<TRndMaterial>& pMaterial);
+	void VisualHint_UVMod(const TVector2& bias, unsigned int channel, const TResource<TRndMaterial>& pMaterial);
+	void VisualHint_UVMod(const TMatrix3*, const TResource<TRndMaterial>&);
+	void VisualHint_UVMod(const TVector2*, const TResource<TRndMaterial>&);
+	void VisualHint_Texture(TResource<TRndTexture>& pTexture, const TResource<TRndMaterial>& pMaterial, unsigned int samplerIndex, bool bSetVertexSampler);
+	void VisualHint_Lerp(const float percentile, const TResource<TRndMaterial>& pMaterial);
+	void VisualHint_GroundFogHole(float x, float y, float size, float rotation, float heightFieldDepthScale, const TResource<TRndMaterial>& pMaterial);
+	void VisualHint_MotionBlurNudge(const TVector& nudge, const TResource<TRndMaterial>& pMaterial);
+	void VisualHintPersist_Texture(TResource<TRndTexture>&, const TResource<TRndMaterial>&, unsigned int, bool);
+	virtual void VisualHint_SetDebugWireFrame(bool w);
+	virtual void VisualHint_SetDebugNoTexture(bool t);
+	virtual void VisualHint_SetDebugNoLight(bool l);
+	void VisualHint_SetDisableRadianceGrid(bool);
+	void VisualHint_SetDisableBlendShapeFade(bool disable);
+	void VisualHint_RemoveAll();
+	void VisualHint_RemoveLights();
+	void VisualHint_RemoveTexture(const TResource<TRndMaterial>&);
+	virtual bool IsCurrentlyVisibleToCamera() const;
+	void SetReplacementReflectionPlaneName(const TIDString& replacementPlaneName);
+	virtual bool RemoveFromAllRenderLists();
+	virtual void MarkForDeletion();
+};
+
+// Helper name inferred from the flag tested by IsZPrePassable.
+inline void TRndRenderable::DisableZPrePass()
+{
+	enum { NO_Z_PREPASS = 0x20000000 };
+	m_stateFlags += NO_Z_PREPASS;
+}
+
+#endif

@@ -1,0 +1,86 @@
+#ifndef RNDVISUALHINT_H
+#define RNDVISUALHINT_H
+
+enum eRndVisualHintLife
+{
+	RND_VISUALHINTLIFE_PERSISTENT = 0,
+	RND_VISUALHINTLIFE_TEMPORARY = 1,
+	RND_VISUALHINTLIFE_INVALID = 2,
+	RND_VISUALHINTLIFE_MAX = 2,
+};
+
+enum eRndVisualHintType
+{
+	RND_VISUALHINT_NONE = 0,
+	RND_VISUALHINT_ADDLIGHT = 1,
+	RND_VISUALHINT_STATES = 2,
+	RND_VISUALHINT_TEXTURE = 3,
+	RND_VISUALHINT_TINT = 4,
+	RND_VISUALHINT_UVMOD = 5,
+	RND_VISUALHINT_SORTINGHINTS = 6,
+	RND_VISUALHINT_DEBUG = 7,
+	RND_VISUALHINT_LERP = 8,
+	RND_VISUALHINT_GROUND_FOG_HOLE = 9,
+	RND_VISUALHINT_BEAUTYLIGHT_TINT = 10,
+	RND_VISUALHINT_WEATHER_DATA = 11,
+	RND_VISUALHINT_MOTIONBLURNUDGE = 12,
+	RND_VISUALHINT_LIGHTBATCH = 13,
+	RND_VISUALHINT_NUMTYPES = 14,
+};
+
+struct TRndVisualHintManagerLink;
+
+struct TRndVisualHint
+{
+protected:
+	TRndVisualHint();
+	eRndVisualHintType m_type;
+	eRndVisualHintLife m_lifespan;
+public:
+	virtual TRndVisualHint* Duplicate();
+	virtual ~TRndVisualHint();
+	eRndVisualHintType GetType();
+	eRndVisualHintLife GetLifespan();
+	TRndVisualHint* m_pNext;
+};
+
+struct TRndVisualHintQueue : public TRndVisualHint
+{
+	const TRndVisualHint* m_pParent;
+	TRndVisualHintQueue();
+	virtual ~TRndVisualHintQueue();
+	void Clean();
+	TRndVisualHint* GetHead() const;
+	void Remove(eRndVisualHintType hintType);
+	void Remove(TRndVisualHint* pDeadHint);
+private:
+	void Add(TRndVisualHint* pHint);
+};
+
+struct TRndVisualHintManager
+{
+	TRndVisualHintQueue m_hintQueue[2];
+	int m_threadIndex;
+	static TRndVisualHintManagerLink* s_pTempLink[2];
+	static unsigned int s_bIsValid[2];
+	static void Init();
+	static void Clean();
+private:
+	void CopyTemporaryHints(TRndVisualHint* pSrcHint, const TRndVisualHint* pParent);
+	void CopyPersistentHints(TRndVisualHint* pSrcHint, const TRndVisualHint* pParent);
+public:
+	TRndVisualHintManager();
+	~TRndVisualHintManager();
+	void SetParent(const TRndVisualHintManager* pParent);
+	void SynchronizeForMultiThreading(TRndVisualHintManager& original);
+	void Add(TRndVisualHint* pHint);
+	TRndVisualHint* GetFirstHintOfType(eRndVisualHintType visualHintType, eRndVisualHintLife hintLife);
+	void Remove(eRndVisualHintType hintType);
+	void Remove(TRndVisualHint*);
+	TRndVisualHintQueue& GetQueue(eRndVisualHintLife lifeSpan);
+	void OnMapUnload();
+	static void BeginFrame();
+	static void EndFrame();
+};
+
+#endif

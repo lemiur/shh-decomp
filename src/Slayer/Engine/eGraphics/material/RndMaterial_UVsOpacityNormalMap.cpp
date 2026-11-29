@@ -1,0 +1,214 @@
+#include "RndMaterial_UVsOpacityNormalMap.h"
+#include "../../../Standard/StdMem_Track.h"
+#include "RndMaterialShaders_DX9.hpp"
+
+#include "../Geometry/RndRenderable.h"
+// STUB: SHH 0x110dc310 ?ProcessVisualHints@TRndMaterial_UVsOpacityNormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndMaterial_UVsOpacityNormalMap::TRndMaterial_UVsOpacityNormalMap() // FUNCTION: SHH 0x110da630
+{
+	m_type = RND_MATERIAL_UVSOPACITYNORMALMAP;
+	m_subTypeID = 0;
+	m_name = EnumToString(m_type);
+	m_diffuseMultiplier.r = m_diffuseMultiplier.g = m_diffuseMultiplier.b = m_diffuseMultiplier.a = 1.0f;
+	m_specularMultiplier.r = m_specularMultiplier.g = m_specularMultiplier.b = m_specularMultiplier.a = 1.0f;
+	m_normalMapScale = 1.0f;
+	m_parallaxScale = 1.0f;
+
+
+}
+
+
+
+TRndMaterial_UVsOpacityNormalMap::~TRndMaterial_UVsOpacityNormalMap() // FUNCTION: SHH 0x110da790
+{
+
+}
+
+
+
+void TRndMaterial_UVsOpacityNormalMap::LoadShaders() // FUNCTION: SHH 0x110da7b0
+{
+	LoadMaterialShaders("M_UVONM");
+}
+
+
+
+
+void TRndMaterial_UVsOpacityNormalMap::UnloadShaders() // FUNCTION: SHH 0x110db360
+{
+	UnloadMaterialShaders();
+}
+
+
+
+void TRndMaterial_UVsOpacityNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110db560
+{
+
+	TRndMaterial::LoadFromArchive(archive, ignoreTextures);
+
+	void* pParameterBlock = LoadParameterBlockFromArchive(archive);
+	const float* pData = static_cast<const float*>(pParameterBlock);
+
+	m_diffuseMultiplier = TRndColorConvert(pData);
+	m_diffuseMultiplier.a = 1.0f;
+	pData += 4;
+	m_specularMultiplier = TRndColorConvert(pData);
+	m_specularMultiplier.a = 1.0f;
+	pData += 4;
+	m_normalMapScale = *pData++;
+	m_parallaxScale = *pData++;
+	m_specularPower = *pData;
+
+	delete[] static_cast<char*>(pParameterBlock);
+}
+
+
+
+
+
+
+// STUB: SHH 0x110db700 ?Enable@TRndMaterial_UVsOpacityNormalMap@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_UVsOpacityNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110dbb00
+{
+	AttachCommonToRenderable(pRenderable);
+}
+
+
+
+
+void TRndMaterial_UVsOpacityNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110dbb20
+{
+
+}
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_UVsOpacityNormalMap::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110dbb30 // Unrecovered locals in the PC render frame.
+{
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
+
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
+
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
+
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		ApplyDebugLighting(bDisableLighting, MATERIAL_PS_AMBIENT_TINT_AND_LERP, MATERIAL_PS_AMBIENT_ADD,
+			bUseSunlight, numProjectors, numPerPixels);
+
+		const TRndMaterialGeomHint geomMode = ObjectMode(pRenderable);
+		SetMaterialShaders(mode, geomMode, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+
+		CommonRender(pRenderable, MATERIAL_VS_WORLD_VIEW_PROJ, MATERIAL_VS_WORLD,
+			MATERIAL_VS_SKINNING, MATERIAL_VS_FOG);
+		pRenderable->Render();
+	}
+
+	ResetDebugHints(pRenderable);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x110dc2d0 ??_GTRndMaterial_UVsOpacityNormalMap@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x110da7d0 static LoadMaterialShaders
+// FUNCTION: SHH 0x110db370 static UnloadMaterialShaders
+// FUNCTION: SHH 0x110dbc40 static SetMaterialShaders

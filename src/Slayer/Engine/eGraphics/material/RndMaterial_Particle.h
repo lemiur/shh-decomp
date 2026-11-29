@@ -1,0 +1,51 @@
+#ifndef RNDMATERIAL_PARTICLE_H
+#define RNDMATERIAL_PARTICLE_H
+
+#include "RndMaterial.h"
+
+enum TRndParticleShaderCase
+{
+	RND_PARTICLE_SHADER_NORMAL = 0,
+	RND_PARTICLE_SHADER_REFRACTION = 1,
+	RND_PARTICLE_SHADER_VOLUMETRIC = 2,
+	RND_PARTICLE_SHADER_NORMAL_VOLUMETRIC = 2,
+	RND_PARTICLE_SHADER_REFRACTION_VOLUMETRIC = 3,
+	RND_PARTICLE_SHADER_NUM_CASES = 4,
+};
+
+enum TRndParticleDepthCase
+{
+	RND_PARTICLE_DEPTH_DISABLED = 0,
+	RND_PARTICLE_DEPTH_ENABLED = 1,
+	RND_PARTICLE_DEPTH_NUM_CASES = 2,
+};
+
+enum TRndParticleBlendCase
+{
+	RND_PARTICLE_BLEND_AVERAGE = 0,
+	RND_PARTICLE_BLEND_ADD = 1,
+	RND_PARTICLE_BLEND_NUM_CASES = 2,
+};
+
+struct TRndMaterial_Particle : public TRndMaterial
+{
+private:
+	void ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic);
+public:
+	TRndParticleShaderCase m_shaderMode;
+	TRndMaterial_Particle();
+	virtual ~TRndMaterial_Particle();
+	virtual void LoadFromArchive(TArchive& archive, bool ignoreTextures);
+	virtual void Enable();
+	static TResource<TRndMaterial>& GetMaterial(TRndMaterialType type, TRndParticleDepthCase depth, TRndParticleBlendCase blend, TRndParticleShaderCase shader);
+	static void Init();
+	static void ShutDown();
+	static void LoadShaders();
+	static void UnloadShaders();
+	virtual void AttachToRenderable(TRndRenderable* pRenderable);
+	virtual void DetachFromRenderable(TRndRenderable* pRenderable);
+	virtual void Render(TRndRenderable* pRenderable);
+	void SetShaders(unsigned int bIsLit);
+};
+
+#endif

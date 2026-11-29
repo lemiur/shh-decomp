@@ -1,0 +1,189 @@
+#include "RndMaterial_SingleTexture.h"
+#include "../../../Standard/StdMem_Track.h"
+#include "RndMaterialShaders_DX9.hpp"
+
+#include "../Geometry/RndRenderable.h"
+// STUB: SHH 0x110cffb0 ?ProcessVisualHints@TRndMaterial_SingleTexture@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndMaterial_SingleTexture::TRndMaterial_SingleTexture() // FUNCTION: SHH 0x110ce680
+{
+	m_type = RND_MATERIAL_SINGLETEXTURE;
+	m_subTypeID = 0;
+	m_name = EnumToString(m_type);
+	m_diffuseMultiplier.r = m_diffuseMultiplier.g = m_diffuseMultiplier.b = m_diffuseMultiplier.a = 1.0f;
+
+
+}
+
+
+
+TRndMaterial_SingleTexture::~TRndMaterial_SingleTexture() // FUNCTION: SHH 0x110ce770
+{
+
+}
+
+
+
+void TRndMaterial_SingleTexture::LoadShaders() // FUNCTION: SHH 0x110ce790
+{
+	LoadMaterialShaders("M_ST");
+}
+
+
+
+
+void TRndMaterial_SingleTexture::UnloadShaders() // FUNCTION: SHH 0x110cf340
+{
+	UnloadMaterialShaders();
+}
+
+
+
+void TRndMaterial_SingleTexture::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110cf540
+{
+
+	TRndMaterial::LoadFromArchive(archive, ignoreTextures);
+
+	void* pParameterBlock = LoadParameterBlockFromArchive(archive);
+	const float* pData = static_cast<const float*>(pParameterBlock);
+
+	m_diffuseMultiplier = TRndColorConvert(pData);
+	m_diffuseMultiplier.a = 1.0f;
+
+	delete[] static_cast<char*>(pParameterBlock);
+}
+
+
+
+
+// STUB: SHH 0x110cf610 ?Enable@TRndMaterial_SingleTexture@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_SingleTexture::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cf860
+{
+	AttachCommonToRenderable(pRenderable);
+}
+
+
+
+
+void TRndMaterial_SingleTexture::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cf880
+{
+
+}
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_SingleTexture::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110cf890 // Unrecovered locals in the PC render frame.
+{
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
+
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
+
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
+
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		ApplyDebugLighting(bDisableLighting, MATERIAL_PS_AMBIENT_TINT_AND_LERP, MATERIAL_PS_AMBIENT_ADD,
+			bUseSunlight, numProjectors, numPerPixels);
+
+		const TRndMaterialGeomHint geomMode = ObjectMode(pRenderable);
+		SetMaterialShaders(mode, geomMode, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+
+		CommonRender(pRenderable, MATERIAL_VS_WORLD_VIEW_PROJ, MATERIAL_VS_WORLD,
+			MATERIAL_VS_SKINNING, MATERIAL_VS_FOG);
+		pRenderable->Render();
+	}
+
+	ResetDebugHints(pRenderable);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x110cff70 ??_ETRndMaterial_SingleTexture@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x110ce7b0 static LoadMaterialShaders
+// FUNCTION: SHH 0x110cf350 static UnloadMaterialShaders
+// FUNCTION: SHH 0x110cf9a0 static SetMaterialShaders

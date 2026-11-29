@@ -1,0 +1,289 @@
+#include "RndMaterial_LerpMaskNormalMapWithBRDF.h"
+#include "../../../Standard/StdMem_Track.h"
+#include "RndMaterialShaders_DX9.hpp"
+
+#include "../Geometry/RndRenderable.h"
+// STUB: SHH 0x110a9af0 ?ProcessVisualHints@TRndMaterial_LerpMaskNormalMapWithBRDF@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndMaterial_LerpMaskNormalMapWithBRDF::TRndMaterial_LerpMaskNormalMapWithBRDF() // FUNCTION: SHH 0x110a73a0
+{
+	m_type = RND_MATERIAL_LERPMASKNORMALMAPWITHBRDF;
+	m_subTypeID = 0;
+	m_name = EnumToString(m_type);
+	for (unsigned int i = 0; i < 2; ++i)
+		m_diffuseMultiplier[i].r = m_diffuseMultiplier[i].g = m_diffuseMultiplier[i].b = m_diffuseMultiplier[i].a = 1.0f;
+	for (unsigned int i = 0; i < 2; ++i)
+		m_specularMultiplier[i].r = m_specularMultiplier[i].g = m_specularMultiplier[i].b = m_specularMultiplier[i].a = 1.0f;
+	for (unsigned int i = 0; i < 2; ++i)
+		m_parallaxScale[i] = 1.0f;
+	for (unsigned int i = 0; i < 2; ++i)
+		m_normalMapScale[i] = 1.0f;
+	m_textureReadMask.r = m_textureReadMask.g = m_textureReadMask.b = 0.0f;
+	m_textureReadMask.a = 1.0f;
+	m_textureReadMaskWasHinted = false;
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+TRndMaterial_LerpMaskNormalMapWithBRDF::~TRndMaterial_LerpMaskNormalMapWithBRDF() // FUNCTION: SHH 0x110a7600
+{
+
+}
+
+
+
+void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x110a7620
+{
+	LOAD_MASK_MATERIAL_SHADERS("M_LMASKNMWBRDF", "M_LMASKNMWBRDF_S", "M_LMASKNMWBRDF_ZPP");
+}
+
+
+
+
+
+
+
+
+void TRndMaterial_LerpMaskNormalMapWithBRDF::UnloadShaders() // FUNCTION: SHH 0x110a8450
+{
+	UnloadMaterialShaders();
+}
+
+
+
+void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110a8650
+{
+
+	TRndMaterial::LoadFromArchive(archive, ignoreTextures);
+
+	void* pParameterBlock = LoadParameterBlockFromArchive(archive);
+	const float* pData = static_cast<const float*>(pParameterBlock);
+
+	for (unsigned int i = 0; i < 2; ++i)
+	{
+		m_diffuseMultiplier[i] = TRndColorConvert(pData);
+		m_diffuseMultiplier[i].a = 1.0f;
+		pData += 4;
+		m_specularMultiplier[i] = TRndColorConvert(pData);
+		m_specularMultiplier[i].a = 1.0f;
+		pData += 4;
+		m_normalMapScale[i] = *pData++;
+		m_parallaxScale[i] = *pData++;
+	}
+
+	if (m_classVersion > 1)
+	{
+		m_textureReadMask = TRndColorConvert(pData);
+		pData += 4;
+	}
+
+	delete[] static_cast<char*>(pParameterBlock);
+}
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x110a88a0 ?Enable@TRndMaterial_LerpMaskNormalMapWithBRDF@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_LerpMaskNormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a90c0
+{
+	AttachCommonToRenderable(pRenderable);
+}
+
+
+
+
+void TRndMaterial_LerpMaskNormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a90e0
+{
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_LerpMaskNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110a90f0 // Unrecovered locals in the PC render frame.
+{
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
+
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
+
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
+
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		ApplyDebugLighting(bDisableLighting, MATERIAL_PS_AMBIENT_TINT_AND_LERP, MATERIAL_PS_AMBIENT_ADD,
+			bUseSunlight, numProjectors, numPerPixels);
+
+		const TRndMaterialGeomHint geomMode = ObjectMode(pRenderable);
+		SetMaterialShaders(mode, geomMode, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+
+		CommonRender(pRenderable, MATERIAL_VS_WORLD_VIEW_PROJ, MATERIAL_VS_WORLD,
+			MATERIAL_VS_SKINNING, MATERIAL_VS_FOG);
+		pRenderable->Render();
+	}
+
+	ResetDebugHints(pRenderable);
+	m_textureReadMaskWasHinted = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x110a9ab0 ??_GTRndMaterial_LerpMaskNormalMapWithBRDF@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x110a8460 static UnloadMaterialShaders
+// FUNCTION: SHH 0x110a78c0 static LoadMaterialShaders
+// FUNCTION: SHH 0x110a9210 static SetMaterialShaders

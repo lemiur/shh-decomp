@@ -142,8 +142,10 @@ struct TRndMaterial {
 	// vfptr /* +0x000 */, 8-slot vtable
 private:
 	TRndSortNodeCategorized* m_pSortNode; /* +0x004 */
+public:
 	TRndMaterial(); // rndmaterial.cpp:239
 	virtual ~TRndMaterial(); // vtbl slot 0, rndmaterial.cpp:280
+private:
 	static void LoadFromArchiveTextInParsingBuffer(TArchive& archive); // rndmaterial.cpp:728
 	static TRndMaterialType FindMaterialTypeFromParsingBuffer(); // rndmaterial.cpp:1200
 	static void FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion); // rndmaterial.cpp:1231
@@ -210,24 +212,18 @@ private:
 	bool IsUsingProceduralTextures();
 	TResource<TRndMaterial> m_pResourceHandle; /* +0x084 */
 	void SetTextureInternal(TRndTexture*, unsigned int);
+public:
 	bool ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors); // rndmaterial.cpp:347
 	void ResetDebugHints(const TRndRenderable* pRenderable); // rndmaterial.cpp:438
+private:
 	void EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg); // rndmaterial.cpp:1653
 	void PrepareForShadowMappingRender(const unsigned int mode, const unsigned int const_shadowScale, const unsigned int const_shadowBias, const unsigned int const_shadowPixTest, const unsigned int const_uvBias); // rndmaterial.hpp:53
 	void SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg); // rndmaterial.hpp:116
+public:
 	void PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps); // rndmaterial.cpp:1902
+private:
 	void ProcessUVModMapper(); // rndmaterial.hpp:24
 	static void InitializeShaderList(const char*, TRndVShader**, const char**, TRndPShader**, const char**);
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -260,7 +256,9 @@ private:
 	static void SetSourceShadowmap(TRndTexture* pShadowmap, TRectangle* pSrcArea, TRectangle* pDstArea); // rndmaterial.h:260
 	static TRndTexture* GetSourceShadowmap(TRectangle*&, TRectangle*&);
 	static void SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType); // rndmaterial.cpp:1627
+public:
 	void* LoadParameterBlockFromArchive(TArchive& archive); // rndmaterial.cpp:608
+private:
 	static void SetTexture2D(unsigned int textureID, TRndTexture* pTexture, TRndUVAddressType uAddressType, TRndUVAddressType vAddressType); // rndmaterial.hpp:188
 	static void SetShadowmap(unsigned int textureID, TRndTexture* pTexture); // rndmaterial.hpp:214
 	static void SetShadowmapAtlas(unsigned int, TRndTexture*, TRndUVAddressType, TRndUVAddressType);
@@ -270,9 +268,11 @@ private:
 	static void SetTextureDepth(unsigned int textureID, TRndTexture* pTexture); // rndmaterial.hpp:335
 	static void SetTextureDynamicCubemap(unsigned int textureID, TRndRenderable* pRenderable); // rndmaterial.hpp:343
 	static void SetBlendMode(const TRndFinalBlendType); // rndmaterial.hpp:14
+public:
 	TRndMaterialGeomHint ObjectMode(TRndRenderable* pRenderable); // rndmaterial.hpp:126
 	static void CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg); // rndmaterial.cpp:1757
 	void ApplyDebugLighting(const bool bDisableLighting, const unsigned int ambientTintAndLerp, const unsigned int ambientAdd, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels); // rndmaterial.hpp:162
+private:
 	static void InvalidateLights(); // rndmaterial.hpp:378
 	static void SetLights(TRndLightBatch* pLightBatch); // rndmaterial.cpp:1933
 public:
@@ -324,8 +324,8 @@ public:
 	static const char* SortingGroupTypeToString(TRndMaterialSortingGroupType sortGroup); // rndmaterial.cpp:2025
 	static TRndMaterialSortingGroupType StringToSortingGroupType(const char* str); // rndmaterial.cpp:2031
 	static const TArray<char const *>& GetSortingGroupTypeStrings(); // rndmaterial.cpp:2045
-private:
 	virtual bool PreProcessVisualHints(TRndRenderable* pRenderable); // vtbl slot 5, rndmaterial.hpp:7
+private:
 	virtual void Render(TRndRenderable*) = 0; // vtbl slot 6
 	virtual void Enable() = 0; // vtbl slot 7
 }; // sizeof 0x94

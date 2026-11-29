@@ -1,0 +1,245 @@
+#include "RndMaterial_Particle_PointSprite.h"
+#include "../../../Standard/StdMem_Track.h"
+#include "../Geometry/RndVtxFormat.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndMaterial_Particle_PointSprite::TRndMaterial_Particle_PointSprite() // FUNCTION: SHH 0x110c6e30
+{
+	m_type = RND_MATERIAL_PARTICLE_POINTSPRITE;
+	m_subTypeID = 0;
+	m_name = EnumToString(m_type);
+	m_shaderMode = RND_PARTICLE_SHADER_NORMAL;
+	TRndVtxFormat::Begin(4);
+	TRndVtxFormat::AddStreamDelimiter(0);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, RND_VTXATTRIBUTESIZE_D3DCOLOR);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, RND_VTXATTRIBUTESIZE_FLOAT32_2);
+	m_pVtxFormat = TRndVtxFormat::EndAndRegister(true, false);
+	m_shadowmapCastEnable = false;
+
+
+
+
+}
+// STUB: SHH 0x110c77e0 ?ProcessVisualHints@TRndMaterial_Particle_PointSprite@@AAEXPAUTRndRenderable@@AAI1@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
+
+
+TRndMaterial_Particle_PointSprite::~TRndMaterial_Particle_PointSprite() // FUNCTION: SHH 0x110c6f30
+{
+}
+
+
+
+void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110c6f50
+{
+
+	TRndMaterial::LoadFromArchive(archive, ignoreTextures);
+
+	// NOTE: The original reads the parameter block although it never uses the result.
+	void* pParameterBlock = LoadParameterBlockFromArchive(archive);
+}
+
+
+
+// STUB: SHH 0x110c6f80 ?Enable@TRndMaterial_Particle_PointSprite@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x110c7160 ?AttachToRenderable@TRndMaterial_Particle_PointSprite@@UAEXPAUTRndRenderable@@@Z // Needs the TRndImmGeometry inheritance and vertex-format accessor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_Particle_PointSprite::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c71a0
+{
+
+}
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_PSprt_SetConstant() // FUNCTION: SHH 0x110c71b0
+{
+
+}
+
+
+// STUB: SHH 0x110c71c0 ?Render@TRndMaterial_Particle_PointSprite@@UAEXPAUTRndRenderable@@@Z // Needs typed particle lighting and camera matrix helpers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x110c7720 ??_GTRndMaterial_Particle_PointSprite@@UAEPAXI@Z
+
+// STUB: SHH 0x110c7760 ?PointSpriteEnable_Set@TRndDriver@@SAXI@Z // Needs the DX9 state stack and IDirect3DDevice9 render-state setter.
