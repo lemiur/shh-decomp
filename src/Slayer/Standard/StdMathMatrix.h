@@ -35,6 +35,7 @@ struct TMatrix4 {
 	const TVector& GetTranslation() const { return rl; }
 	void Identity();
 	void Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4);
+	void Set(const TMatrix4& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; rl = pMat.rl; }
 	void ExtractScale(TVector* pDst);
 	void WriteToLog(const char* prefix);
 	bool IsEqualTo(const TMatrix4& other, float threshold);
