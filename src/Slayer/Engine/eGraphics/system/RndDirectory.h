@@ -11,17 +11,8 @@ enum TRndDirectoryStatus
 	RND_DIRECTORY_SCANNED_FILENAMES_AND_DIRECTORIES
 };
 
-struct SystemTimestamp
-{
-	short Year;
-	short Month;
-	short DayOfWeek;
-	short Day;
-	short Hour;
-	short Minute;
-	short Second;
-	short Milliseconds;
-};
+// SystemTimestamp, the file times RndDirectory compares, is defined once with the PC file data.
+#include "../../../StdOS/PC/StdFilePC.h"
 
 struct TRndDirectory
 {
