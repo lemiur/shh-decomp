@@ -120,6 +120,7 @@ findstr /l /c:"type TTwice is also defined" "%W%\rules-all.log" >nul || set SCOP
 findstr /l /c:"TSpacedOnly is also defined" "%W%\rules-all.log" >nul && set SCOPE=1
 findstr /l /c:"TAnonOnly is also defined" "%W%\rules-all.log" >nul && set SCOPE=1
 findstr /l /c:"TInline is also defined" "%W%\rules-all.log" >nul && set SCOPE=1
+findstr /l /c:"type TOtherHost is also defined" "%W%\rules-all.log" >nul && set SCOPE=1
 if %SCOPE%==1 (echo FAIL  rules R1: a second definition must be found, and namespaced, anonymous-namespace and function-local namesakes left alone & type "%W%\rules-all.log" & set FAIL=1) else echo ok    rules R1 keys types by namespace path, keeps anonymous namespaces per file and skips function-local types
 "%T%\rules.exe" --upstream > "%W%\rules-tree.log" 2>&1
 findstr /b /l /c:"warning:" "%W%\rules-tree.log" >nul

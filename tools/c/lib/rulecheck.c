@@ -224,6 +224,12 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
             char name[128];
             int ni = 0;
             while (ident_char(*s) && ni < 127) name[ni++] = *s++;
+            // An out-of-class definition of a nested type ("struct TRndFont::TUnicodeMap {") is named in full.
+            while (s[0] == ':' && s[1] == ':' && ident_char(s[2]) && ni < 120) {
+                name[ni++] = *s++;
+                name[ni++] = *s++;
+                while (ident_char(*s) && ni < 127) name[ni++] = *s++;
+            }
             name[ni] = 0;
             if (!ni || strchr(t, ';') || strchr(t, '(') || !file_scope) break;
             char key[512] = "";

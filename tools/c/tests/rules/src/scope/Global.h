@@ -27,3 +27,8 @@ struct TTwice
 {
 	int b;
 };
+
+struct TOtherHost::TNested
+{
+	int c;
+};
