@@ -12,7 +12,7 @@ namespace Helpers
 {
 	struct TFileTimePair
 	{
-		bool operator<(const TFileTimePair& other) const;
+		bool operator<(const TFileTimePair& other) const { return m_Filename < other.m_Filename; }
 		bool operator<(const TString& name) const;
 		bool operator==(const TString& name) const;
 
@@ -22,7 +22,7 @@ namespace Helpers
 
 	struct TPathFilePair
 	{
-		bool operator<(const TPathFilePair& other);
+		bool operator<(const TPathFilePair& other) { return m_Path < other.m_Path; }
 
 		TString m_Path;
 		TArray<TFileTimePair> m_FileList;
@@ -33,8 +33,8 @@ struct TDirectoryTree
 {
 	static const short TInvalidParent = -1;
 
-	TDirectoryTree();
-	~TDirectoryTree();
+	TDirectoryTree() : m_TopIndex(TInvalidParent) {} // FUNCTION: SHH 0x10bd52b0
+	~TDirectoryTree() {} // FUNCTION: SHH 0x10bd5340
 	static void CreateFileList(const char* path);
 	static void GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type);
 	static void GetFilesInTree(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type);

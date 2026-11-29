@@ -271,4 +271,38 @@ inline bool TXMLPropertyFormatter::XML_EnumAttr(const char* attrName, T& data, c
 	}
 }
 
+template <class T>
+void TXMLPropertyFormatter::XML_ElementList(const char* name, T* array, int& arrayLength, int max)
+{
+	if (!arrayLength)
+		return;
+
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		m_textReader.XML_ElementList(*this, name, array, arrayLength, max);
+		break;
+	case FORMAT_BinaryRead:
+		*m_binaryReader.m_archive << arrayLength;
+		if (arrayLength > max)
+			arrayLength = max;
+		for (int i = 0; i < arrayLength; ++i)
+			array[i].XML_Serialize(*this);
+		break;
+	case FORMAT_TextWrite:
+		m_textWriter.XML_ElementList(*this, name, array, arrayLength, max);
+		break;
+	case FORMAT_BinaryWrite:
+		{
+			int count = arrayLength;
+			*m_binaryWriter.m_archive << count;
+			for (int i = 0; i < count; ++i)
+				array[i].XML_Serialize(*this);
+		}
+		break;
+	default:
+		ASSERT(FALSE);
+	}
+}
+
 #endif

@@ -107,4 +107,36 @@ inline void TXMLPropertyTextStreamWriter::XML_Element(TXMLPropertyFormatter& f, 
 	m_pCurrent = pParent;
 }
 
+template <class T>
+void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
+{
+	const TXMLPropNodeLink* pChild = FindChild(name, 0, 0);
+	if (pChild)
+	{
+		arrayLength = 0;
+		do
+		{
+			const TXMLPropNodeLink* pParent = m_pCurrent;
+			m_pCurrent = pChild;
+			array[arrayLength++].XML_Serialize(f);
+			m_pCurrent = pParent;
+			pChild = pChild->GetSibling(name);
+		} while (pChild && arrayLength < max);
+	}
+}
+
+template <class T>
+void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
+{
+	for (int i = 0; i < arrayLength && i < max; ++i)
+	{
+		TXMLPropNodeLink* pChild = new TXMLPropNodeLink(name);
+		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
+		const TXMLPropNodeLink* pParent = m_pCurrent;
+		m_pCurrent = pChild;
+		array[i].XML_Serialize(f);
+		m_pCurrent = pParent;
+	}
+}
+
 #endif

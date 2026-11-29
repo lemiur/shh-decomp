@@ -1050,4 +1050,15 @@ void ClearAndDelete(Array& array)
 	array.Clear();
 }
 
+template <class T>
+int TArray<T>::Sort_CmpProc_LessThan(T const* pFirst, T const* pSecond)
+{
+	if (*pFirst < *pSecond)
+		return -1;
+	else if (*pFirst == *pSecond)
+		return 0;
+	else
+		return 1;
+}
+
 #endif

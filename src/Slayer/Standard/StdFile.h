@@ -70,18 +70,28 @@ namespace StdFile
 }
 
 
-struct TConstraintTime;
+struct TConstraintTime
+{
+	float duration;
+	unsigned __int64 startMark;
+};
+
 struct TConstraintBuffer
 {
-	void* pBuffer; /* +0x000 */
-	unsigned int fileSize; /* +0x004 */
-	unsigned int bufferSize; /* +0x008 */
-	unsigned int pos; /* +0x00C */
-	unsigned int offset; /* +0x010 */
-	unsigned int bytesRead; /* +0x014 */
-	unsigned int numSerializeOps; /* +0x018 */
-}; // sizeof 0x1C
+	void* pBuffer;
+	unsigned int fileSize;
+	unsigned int bufferSize;
+	unsigned int pos;
+	unsigned int offset;
+	unsigned int bytesRead;
+	unsigned int numSerializeOps;
+};
 
+struct TEIFFFileDependency
+{
+	int resourceType;
+	char name[64];
+};
 
 struct TEIFFChunkHeader
 {
@@ -216,5 +226,56 @@ namespace StdFile
 {
 	bool Exists(const char* pFilename, bool bAllowDirectory);
 }
+
+struct TArchiveMark
+{
+	TArchiveMark();
+	TArchiveMark(unsigned int offset);
+
+	unsigned int m_mark;
+	unsigned int m_offset;
+};
+
+struct TArchiveGetSize : public TArchive
+{
+	TArchiveGetSize();
+	virtual ~TArchiveGetSize();
+	virtual bool IsReading();
+	virtual TArchive& operator<<(bool&);
+	virtual TArchive& operator<<(int&);
+	virtual TArchive& operator<<(unsigned int&);
+	virtual TArchive& operator<<(char&);
+	virtual TArchive& operator<<(unsigned char&);
+	virtual TArchive& operator<<(short&);
+	virtual TArchive& operator<<(unsigned short&);
+	virtual TArchive& operator<<(float&);
+	virtual TArchive& operator<<(double&);
+	virtual TArchive& operator<<(unsigned __int64&);
+	virtual TArchive& operator<<(char*&);
+	virtual void Serialize(void*, int);
+	virtual bool Tag(const char*);
+	virtual void LabelBegin(const char*);
+	virtual void LabelEnd();
+	virtual void Flush();
+	virtual unsigned int Pos();
+	virtual unsigned int Length();
+	virtual bool SeekPosition(int offset);
+	virtual const char* GetName();
+	virtual int SizePush();
+	virtual int SizePop();
+	virtual void MarkPushLocation();
+	virtual void MarkPopLocation();
+	virtual void MarkSkip(bool);
+	virtual bool IsFileEIFF();
+	virtual void BeginEIFFMode();
+	virtual void ChunkBegin(const char*, unsigned int, unsigned char, bool);
+	virtual void ChunkEnd(const char*);
+	virtual void EndEIFFMode();
+	virtual void FileDependencies(int&, TEIFFFileDependency*&);
+
+	int size;
+};
+
+void SwapEndian(void* pAddress, int nByte);
 
 #endif

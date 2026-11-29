@@ -5,6 +5,7 @@
 #include "StdMem_Track.h"
 #include "StdMem_Helper.h"
 #include "StdMemory.h"
+#include "StdDynArray.h"
 
 template<class T> struct TArray;
 
@@ -98,6 +99,65 @@ struct THashString
 	void Insert(const char* lpszKey, T lpData);
 	void Clear();
 };
+
+template<class T>
+inline THashAllocator<T>::THashAllocator(int preallocCount)
+	: m_preallocCount(0), m_nAllocated(0)
+{
+	m_dNodeAlloc = 0;
+	m_pFreeList = 0;
+	if (preallocCount > 0)
+		PreAllocate(preallocCount);
+}
+
+template<class T>
+inline void THashAllocator<T>::PreAllocate(int count)
+{
+	if (count <= 0 || m_preallocCount)
+		return;
+
+	m_preallocCount = count;
+	m_dNodeAlloc = new THashNode<T>[m_preallocCount];
+	m_pFreeList = m_dNodeAlloc;
+	int last = m_preallocCount - 1;
+	m_pFreeList[0].m_lpPrev = 0;
+	m_pFreeList[0].m_lpNext = &m_pFreeList[1];
+	for (int i = 1; i < last; ++i)
+	{
+		m_pFreeList[i].m_lpPrev = &m_pFreeList[i - 1];
+		m_pFreeList[i].m_lpNext = &m_pFreeList[i + 1];
+	}
+	m_pFreeList[last].m_lpPrev = &m_pFreeList[last - 1];
+	m_pFreeList[last].m_lpNext = 0;
+}
+
+template<class T, int N>
+inline T THashString<T, N>::Find(const char* lpszKey) const
+{
+	unsigned int key = HashKey(lpszKey);
+	TNode* pNode = m_rglpNodes[key];
+	while (pNode)
+	{
+		if (Compare(pNode->m_lpszKey, lpszKey))
+			return pNode->m_lpData;
+		pNode = pNode->m_lpNext;
+	}
+	return T();
+}
+
+template<class T, int N>
+inline void THashString<T, N>::AccumulateNames(TArray<const char*>& dName) const
+{
+	for (int i = 0; i < N; ++i)
+	{
+		TNode* pNode = m_rglpNodes[i];
+		while (pNode)
+		{
+			dName.Add(pNode->m_lpszKey);
+			pNode = pNode->m_lpNext;
+		}
+	}
+}
 
 template<class T>
 inline THashNode<T>* THashAllocator<T>::Allocate()
