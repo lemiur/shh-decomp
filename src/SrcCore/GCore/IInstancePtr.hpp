@@ -12,11 +12,11 @@ struct IInstancePtr {
 	IInstancePtr(const IInstancePtr<T>& rhs); // iinstanceptr.hpp:31
 	template <class U> IInstancePtr(const IInstancePtr<U>& rhs) { m_data = rhs.m_data; } // iinstanceptr.hpp:39
 	IInstancePtr() { m_data = -1; } // iinstanceptr.hpp:12
-	~IInstancePtr() {} // FUNCTION: SHH 0x102b83c0
+	~IInstancePtr() {} // FUNCTION: SHH 0x102b83c0 // FUNCTION: SHH 0x102b0c90
 	IInstancePtr<T>& operator=(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; return *this; } // iinstanceptr.hpp:59
 	IInstancePtr<T>& operator=(const IInstancePtr<T>& rhs) { m_data = rhs.m_data; return *this; } // iinstanceptr.hpp:129
 	operator T*() const { return GetPtr(); } // iinstanceptr.hpp:422
-	bool operator!() const; // iinstanceptr.hpp:444
+	bool operator!() const { return !GetPtr(); } // iinstanceptr.hpp:444
 	T* operator->() const { return GetPtr(); } // iinstanceptr.hpp:437
 	T& operator*() const;
 	T* GetPtr() const { return (T*)IInstancePtrGOInterface::GetIObject(m_data); } // iinstanceptr.hpp:194

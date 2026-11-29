@@ -209,7 +209,7 @@ private:
 
 
 template <class T> inline
-TProperty* TScriptDef::Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags) // FUNCTION: SHH 0x102b83d0
+TProperty* TScriptDef::Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags) // FUNCTION: SHH 0x102b83d0 // FUNCTION: SHH 0x102b0ca0 // FUNCTION: SHH 0x1084bff0
 {
 	TArray<TTypeInfoPrim> aRuntimeIDList;
 	aRuntimeIDList.Add(T::GetRTTI());
@@ -218,7 +218,7 @@ TProperty* TScriptDef::Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& 
 
 
 template <class T> inline
-TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags)
+TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x1044e7f0
 {
 	TArray<TTypeInfoPrim> aRuntimeIDList;
 	aRuntimeIDList.Add(T::GetRTTI());
@@ -393,7 +393,7 @@ struct TScriptDefTemplate : public TScriptDef
 	{
 	}
 
-	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0 // FUNCTION: SHH 0x103344a0 // FUNCTION: SHH 0x107ba080 // FUNCTION: SHH 0x104d9480 // FUNCTION: SHH 0x104f5f10 // FUNCTION: SHH 0x10381c20 // FUNCTION: SHH 0x1035bf10 // FUNCTION: SHH 0x1042c4a0 // FUNCTION: SHH 0x104b0d90 // FUNCTION: SHH 0x104bb110 // FUNCTION: SHH 0x104d4900 // FUNCTION: SHH 0x104d84f0 // FUNCTION: SHH 0x10383700 // FUNCTION: SHH 0x102b8490 // FUNCTION: SHH 0x102b70c0
+	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0 // FUNCTION: SHH 0x103344a0 // FUNCTION: SHH 0x107ba080 // FUNCTION: SHH 0x104d9480 // FUNCTION: SHH 0x104f5f10 // FUNCTION: SHH 0x10381c20 // FUNCTION: SHH 0x1035bf10 // FUNCTION: SHH 0x1042c4a0 // FUNCTION: SHH 0x104b0d90 // FUNCTION: SHH 0x104bb110 // FUNCTION: SHH 0x104d4900 // FUNCTION: SHH 0x104d84f0 // FUNCTION: SHH 0x10383700 // FUNCTION: SHH 0x102b8490 // FUNCTION: SHH 0x102b70c0 // FUNCTION: SHH 0x102b0d60 // FUNCTION: SHH 0x1044e9e0 // FUNCTION: SHH 0x106d4630 // FUNCTION: SHH 0x1084c0b0
 	{
 		ASSERTMSG(!(m_pInstanceDefault && (MANAGERFLAG_SINGLETON & m_pInstanceDefault->managerFlags)), TString("CreateInstance called for a IInstance type (%s) which is a Singleton.", T::GetRTTIName()));
 
@@ -406,13 +406,13 @@ struct TScriptDefTemplate : public TScriptDef
 		return pInstance;
 	}
 
-	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970 // FUNCTION: SHH 0x10334620 // FUNCTION: SHH 0x107ba200 // FUNCTION: SHH 0x104d9600 // FUNCTION: SHH 0x104f6090 // FUNCTION: SHH 0x10381da0 // FUNCTION: SHH 0x1035c090 // FUNCTION: SHH 0x1042c620 // FUNCTION: SHH 0x104b0f10 // FUNCTION: SHH 0x104bb290 // FUNCTION: SHH 0x104d4a80 // FUNCTION: SHH 0x104d8670 // FUNCTION: SHH 0x10383880 // FUNCTION: SHH 0x102b8610 // FUNCTION: SHH 0x102b7240
+	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970 // FUNCTION: SHH 0x10334620 // FUNCTION: SHH 0x107ba200 // FUNCTION: SHH 0x104d9600 // FUNCTION: SHH 0x104f6090 // FUNCTION: SHH 0x10381da0 // FUNCTION: SHH 0x1035c090 // FUNCTION: SHH 0x1042c620 // FUNCTION: SHH 0x104b0f10 // FUNCTION: SHH 0x104bb290 // FUNCTION: SHH 0x104d4a80 // FUNCTION: SHH 0x104d8670 // FUNCTION: SHH 0x10383880 // FUNCTION: SHH 0x102b8610 // FUNCTION: SHH 0x102b7240 // FUNCTION: SHH 0x102b0ee0 // FUNCTION: SHH 0x1044eb60 // FUNCTION: SHH 0x106d47b0 // FUNCTION: SHH 0x1084c230
 	{
 		return T::GetRTTI();
 	}
 
 protected:
-	virtual IInstance* CreateDefaultInstance() // FUNCTION: SHH 0x104da9a0 // FUNCTION: SHH 0x10334650 // FUNCTION: SHH 0x107ba230 // FUNCTION: SHH 0x104d9630 // FUNCTION: SHH 0x104f60c0 // FUNCTION: SHH 0x10381dd0 // FUNCTION: SHH 0x1035c0c0 // FUNCTION: SHH 0x1042c650 // FUNCTION: SHH 0x104b0f40 // FUNCTION: SHH 0x104bb2c0 // FUNCTION: SHH 0x104d4ab0 // FUNCTION: SHH 0x104d86a0 // FUNCTION: SHH 0x103838b0 // FUNCTION: SHH 0x102b8640 // FUNCTION: SHH 0x102b7270
+	virtual IInstance* CreateDefaultInstance() // FUNCTION: SHH 0x104da9a0 // FUNCTION: SHH 0x10334650 // FUNCTION: SHH 0x107ba230 // FUNCTION: SHH 0x104d9630 // FUNCTION: SHH 0x104f60c0 // FUNCTION: SHH 0x10381dd0 // FUNCTION: SHH 0x1035c0c0 // FUNCTION: SHH 0x1042c650 // FUNCTION: SHH 0x104b0f40 // FUNCTION: SHH 0x104bb2c0 // FUNCTION: SHH 0x104d4ab0 // FUNCTION: SHH 0x104d86a0 // FUNCTION: SHH 0x103838b0 // FUNCTION: SHH 0x102b8640 // FUNCTION: SHH 0x102b7270 // FUNCTION: SHH 0x102b0f10 // FUNCTION: SHH 0x1044eb90 // FUNCTION: SHH 0x106d47e0 // FUNCTION: SHH 0x1084c260
 	{
 		ASSERTMSG(!m_disabledByGameMode, TString("Attempting to spawn instance '%s', which is 'disabled by game mode'!", m_szScript));
 

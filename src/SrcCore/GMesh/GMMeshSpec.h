@@ -13,7 +13,13 @@ struct TGMMeshSpec {
 	unsigned short m_meshIndex; /* +0x052 */
 	const char* m_ragdollName; /* +0x054 */
 	TGMMeshSpec(const TGMMeshSpec& copy); // gmmeshspec.h:31
-	TGMMeshSpec(); // gmmeshspec.h:24
+	TGMMeshSpec() // FUNCTION: SHH 0x102b0950
+	{
+		m_useMapDir = false;
+		m_pOverridePath = 0;
+		m_meshIndex = 0;
+		m_ragdollName = 0;
+	}
 	void GetResourceLockName(TFileName& name) const; // gmmesh.cpp:130
 	bool AcceptFileRemap(TFileName& remap); // gmmeshspec.h:39
 	bool operator==(const TGMMeshSpec& rhs) const; // gmmeshspec.h:46
