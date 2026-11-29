@@ -3456,11 +3456,11 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1105b1f0	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?AddToGroup@TRndParticleGroup@@QAEXPAUTRndParticleGeom@@G@Z	STUB	DIFF	5.60	5.60	5.60	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	642a159757134ec7
 0x1105b700	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	??3TRndParticleGeom@@SAXPAX@Z	STUB	MISSING	0.00	0.00	0.00	-	d3e6c7da44ce3b45
 0x1105b720	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	??_ETRndParticleGeom@@UAEPAXI@Z	STUB	MISSING	0.00	0.00	0.00	-	81eb127fc591e284
-0x1105b770	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?Clear@?$TArray@PAUTRndParticleGeom@@@@QAEXXZ	STUB	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	bb6f4d2125c58344
+0x1105b770	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?Clear@?$TArray@PAUTRndParticleGeom@@@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	55e1a851a082bdfe
 0x1105b7f0	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?Add@?$TArray@PAUTRndParticleGeom@@@@QAEHABQAUTRndParticleGeom@@@Z	STUB	DIFF	49.64	49.64	49.64	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	7ffff5e07d7ee1d8
 0x1105b950	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?At@?$TArray@PAUTRndParticleGeom@@@@QAEAAPAUTRndParticleGeom@@H@Z	STUB	MISSING	0.00	0.00	0.00	-	5a4ec03d0a550b3e
-0x1105ba40	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?Expand@?$TArray@PAUTRndParticleGeom@@@@AAEXH@Z	STUB	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	f19a384d7a11ecfe
-0x1105bae0	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?MoveToNewBuffer@?$TArray@PAUTRndParticleGeom@@@@AAEXXZ	STUB	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	d9a9207f8385a49f
+0x1105ba40	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?Expand@?$TArray@PAUTRndParticleGeom@@@@AAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	a343465a644d2700
+0x1105bae0	src/Slayer/Engine/eGraphics/Geometry/RndParticleGeom.cpp	?MoveToNewBuffer@?$TArray@PAUTRndParticleGeom@@@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	14ce900eb847ec84
 0x1105bb90	src/Slayer/Engine/eGraphics/Geometry/RndVtxFormat.cpp	?Init@TRndVtxFormat@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	7ca39b6a20919e77
 0x1105bbc0	src/Slayer/Engine/eGraphics/Geometry/RndVtxFormat.cpp	?ShutDown@TRndVtxFormat@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	67729bf97c850e2e
 0x1105bc60	src/Slayer/Engine/eGraphics/Geometry/RndVtxFormat.cpp	??0TRndVtxFormat@@AAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	5a850f28b70e09eb
@@ -4215,8 +4215,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11160380	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXHeatHaze.cpp	?SetWorldMtx@TRndCameraState@@SAXPBUTMatrix4@@@Z	STUB	MISSING	0.00	0.00	0.00	-	9cc3f752d0a3e7d0
 0x111603f0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	?Register@TRndVFX@@QAEXXZ	STUB	MISSING	0.00	0.00	0.00	-	e5b5a5bdfffec919
 0x11160440	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	?UnRegister@TRndVFX@@QAEXXZ	STUB	MISSING	0.00	0.00	0.00	-	61ccad856073e8b6
-0x111604c0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	??0TRndVFX@@QAE@XZ	STUB	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	0a1045cea177e0a9
-0x11160500	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	??1TRndVFX@@UAE@XZ	STUB	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	9143ec933c282171
+0x111604c0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	??0TRndVFX@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	081b8c9d84065e9e
+0x11160500	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	??1TRndVFX@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	a48f235c4678bda1
 0x11160520	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	?Init@TRndVFX@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	d1e1966b2ffdee3f
 0x11160530	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	?ShutDown@TRndVFX@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	1e945e2dfcc2ee8fd1ca293b6707b9d41fc44329	85ecdcf636d286db
 0x11160590	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXManager.cpp	?PrepareAllForRendering@TRndVFX@@SAXXZ	STUB	MISSING	0.00	0.00	0.00	-	5340bcd9cc93ead6
