@@ -165,12 +165,29 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
     bool in_block = false;
     int lineno = 0;
     char *code = xmalloc(n + 1);
+    // R1 is about types at file or namespace scope. A type nested in a class, or local to a function (the original's
+    // recurring `struct TInline` helpers, TString::FromHexDump::__l2::TInline), belongs to its enclosing scope, so
+    // two of them may share a name. Braces are counted outside preprocessor lines: a macro may open a brace that its
+    // invocation's body closes.
+    enum { MAX_SCOPE = 256 };
+    bool ns_scope[MAX_SCOPE];
+    int depth = 0;
+    bool pending_ns = false, in_macro = false;
     for (char *line = text; line;) {
         char *nl = strchr(line, '\n');
         if (nl) *nl = 0;
         lineno++;
         strip_code(line, code, &in_block);
         char *sq = squash(code);
+        const char *lead = line;
+        while (isspace((unsigned char)*lead)) lead++;
+        bool pp = in_macro || *lead == '#';
+        size_t ll = strlen(line);
+        while (ll && isspace((unsigned char)line[ll - 1])) ll--;
+        in_macro = pp && ll && line[ll - 1] == '\\';
+        bool file_scope = true;
+        for (int s = 0; s < depth && s < MAX_SCOPE; s++)
+            if (!ns_scope[s]) file_scope = false;
         if (has_word(code, "__asm") || has_word(code, "_asm") || has_word(code, "_emit") || has_word(code, "__emit"))
             add(rc, rel, lineno, "R18", true, "assembly in source");
         // A GCC asm statement ("asm volatile(", "__asm__ __volatile__") cannot compile under VC8, so a line holding one
@@ -201,7 +218,7 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
             int ni = 0;
             while (ident_char(*s) && ni < 127) name[ni++] = *s++;
             name[ni] = 0;
-            if (!ni || strchr(t, ';') || strchr(t, '(')) break;
+            if (!ni || strchr(t, ';') || strchr(t, '(') || !file_scope) break;
             int64_t w;
             if (strmap_get(&rc->types, name, &w)) {
                 if (_stricmp(rc->where.data[w].file, rel)) {
@@ -251,6 +268,19 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
                         add(rc, rel, lineno, "R7", false, m);
                         break;
                     }
+            }
+        }
+        if (!pp) {
+            if ((starts_with(t, "namespace") && (!t[9] || isspace((unsigned char)t[9]))) || strstr(line, "extern \"C\""))
+                pending_ns = true;
+            for (const char *c = t; *c; c++) {
+                if (*c == '{') {
+                    if (depth < MAX_SCOPE) ns_scope[depth] = pending_ns;
+                    depth++;
+                    pending_ns = false;
+                } else if (*c == '}') {
+                    if (depth > 0) depth--;
+                } else if (*c == ';') pending_ns = false;
             }
         }
         free(sq);
