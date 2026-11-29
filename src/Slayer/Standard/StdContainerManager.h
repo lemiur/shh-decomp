@@ -466,4 +466,34 @@ inline void THashInternal<T>::Clear()
 	nCount = 0;
 }
 
+
+
+
+
+
+
+
+
+inline void TStdContainerManager::QSort(void* pData, int left, int numElements, int (*proc)(const void*, const void*), const unsigned int elementSize) // FUNCTION: SHH 0x10096d50
+{
+	int right = left + numElements - 1;
+	if (left < right)
+	{
+		unsigned int alignedSize = (elementSize + 15) & ~15;
+
+		unsigned char* pScratch = static_cast<unsigned char*>(__Mem_Allocate(alignedSize * 2, 16, __FILE__, __LINE__));
+		if (pScratch)
+		{
+			TQSortData tmpQuickSortData;
+			tmpQuickSortData.m_pTmpSwapValue = pScratch;
+			tmpQuickSortData.m_pTmpPivotValue = pScratch + alignedSize;
+			tmpQuickSortData.m_elementSize = elementSize;
+			tmpQuickSortData.m_pProc = proc;
+			QSort_RecursePartition(tmpQuickSortData, static_cast<unsigned char*>(pData) + left * elementSize,
+				static_cast<unsigned char*>(pData) + right * elementSize);
+			Mem_Free(pScratch);
+		}
+	}
+}
+
 #endif

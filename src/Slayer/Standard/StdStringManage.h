@@ -12,6 +12,8 @@ namespace StringsManager
 	void QueryStringAllocs(int&, bool);
 	void LogStrings();
 	void ClearStringUseCounts();
+	void Init();
+	void Shutdown();
 }
 
 #endif

@@ -8,6 +8,19 @@ struct TQuadTreeDataInterface;
 struct QuadTreeSubdivisionStrategy;
 struct QuadTreeQueryFilter;
 
+struct TQuadTreeDataInterface
+{
+private:
+	friend struct TContainerQuadTree;
+	bool m_bManaged;
+
+public:
+	virtual TVector GetWorldPosition() const = 0;
+	virtual float GetObjectRadiusBound() const = 0;
+	TQuadTreeDataInterface();
+	virtual ~TQuadTreeDataInterface();
+};
+
 struct TContainerQuadTree
 {
 	enum NodeType

@@ -140,4 +140,11 @@ inline void TBoundBox::SplitQuad(TBoundBox* box) const // STUB: SHH 0x10093a70 /
 	box[3] = TBoundBox(TVector(center.x, vMin.y, vMin.z), TVector(vMax.x, vMax.y, center.z));
 }
 
+inline void TBoundSphere::ToBoundBox(TBoundBox& retVal) const // FUNCTION: SHH 0x100a48b0
+{
+	TVector radius(m_radius, m_radius, m_radius);
+	retVal.m_vMin = m_center - radius;
+	retVal.m_vMax = m_center + radius;
+}
+
 #endif

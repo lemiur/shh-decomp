@@ -5,9 +5,11 @@
 #include "StdDynArray.hpp"
 #include "StdMathVector.h"
 
+#include "StdArchive.h"
+
 struct TArchive;
 
-inline float LinearInterpolate(float x, float a, float b)
+inline float LinearInterpolate(float x, float a, float b) // FUNCTION: SHH 0x100f9000
 {
 	return (b - a) * x + a;
 }
@@ -58,5 +60,18 @@ inline bool TSplineMaster::IsEmpty() // FUNCTION: SHH 0x100f7100
 {
 	return m_vKnotList.IsEmpty();
 }
+
+inline TArchive& operator<<(TArchive& archive, TTCBKnot& knot) // FUNCTION: SHH 0x100f9030
+{
+	archive << knot.x;
+	archive << knot.y;
+	archive << knot.z;
+	archive << knot.a << knot.b << knot.x; // Retail writes x twice and omits c.
+	archive << knot.time;
+	archive << knot.linear;
+	return archive;
+}
+
+TArchive& operator<<(TArchive& aArchive, TSplineMaster*& pSpline);
 
 #endif

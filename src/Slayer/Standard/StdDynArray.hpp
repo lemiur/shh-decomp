@@ -15,15 +15,15 @@
 #define TARRAY_FIRST_ALLOC 4 // the capacity an empty array grows to
 #define TARRAY_GROW_FACTOR 1.5
 
+#include "StdArchive.h"
 
-
-
-
-
-
-
-
-
+namespace detail
+{
+	int ReadArrayHeader(TArchive& archive);
+	inline void ReadArrayFooter(TArchive& archive);
+	template <class T> void WriteArrayHeader(TArchive& archive, const TArray<T>& array);
+	inline void WriteArrayFooter(TArchive& archive);
+}
 
 
 
@@ -639,15 +639,15 @@ inline T* TArray<T>::Data()
 
 
 
-
-
-
-
-
-
-
-
-
+template <class T>
+inline bool TArray<T>::Remove(int index)
+{
+	if (index < 0 || index >= nItem)
+		return false;
+	T* pItem = Begin() + index;
+	Erase(pItem, pItem + 1);
+	return true;
+}
 
 
 
@@ -806,6 +806,14 @@ inline T TArray<T>::Pop() // FUNCTION: SHH 0x10097770
 
 
 
+template <class T>
+void TArray<T>::Sort(int startIdx, int endIdx, int (*proc)(T const*, T const*))
+{
+	ASSERTMSG((startIdx >= 0) && (startIdx <= endIdx) && (endIdx <= nItem), "TArray: Invalid sort indices");
+	if (startIdx == endIdx)
+		return;
+	TStdContainerManager::QSort(pData, startIdx, endIdx - startIdx, reinterpret_cast<int (*)(const void*, const void*)>(proc), sizeof(T));
+}
 
 
 
@@ -855,19 +863,11 @@ inline T TArray<T>::Pop() // FUNCTION: SHH 0x10097770
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+void TArray<T>::Sort(int (*proc)(T const*, T const*))
+{
+	Sort(0, nItem, proc);
+}
 template <class T>
 void TArray<T>::OnHeapSwitch() // FUNCTION: SHH 0x100973e0
 {
@@ -899,5 +899,84 @@ inline const T* TArray<T>::Data() const
 	return pData;
 }
 
+template <class T>
+TArchive& operator<<(TArchive& archive, TArray<T>& array)
+{
+	if (archive.IsReading())
+	{
+		array.SetLength(detail::ReadArrayHeader(archive), T());
+		for (int i = 0; i < array.Length(); ++i)
+			archive << array[i];
+		detail::ReadArrayFooter(archive);
+	}
+	else
+	{
+		detail::WriteArrayHeader(archive, array);
+		for (int i = 0; i < array.Length(); ++i)
+			archive << array[i];
+		detail::WriteArrayFooter(archive);
+	}
+	return archive;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace detail
+{
+	inline void ReadArrayFooter(TArchive& archive)
+	{
+		ASSERT(archive.IsReading());
+		archive.LabelEnd();
+	}
+
+
+	template <class T>
+	void WriteArrayHeader(TArchive& archive, const TArray<T>& array)
+	{
+		ASSERT(!archive.IsReading());
+		archive.LabelBegin("TArray");
+		int capacity = array.Capacity();
+		archive << capacity;
+		int length = array.Length();
+		archive << length;
+	}
+
+	inline void WriteArrayFooter(TArchive& archive)
+	{
+		ASSERT(!archive.IsReading());
+		archive.LabelEnd();
+	}
+}
 
 #endif
