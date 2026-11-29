@@ -169,8 +169,12 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
     // recurring `struct TInline` helpers, TString::FromHexDump::__l2::TInline), belongs to its enclosing scope, so
     // two of them may share a name. Braces are counted outside preprocessor lines: a macro may open a brace that its
     // invocation's body closes.
-    enum { MAX_SCOPE = 256 };
+    // A type is keyed by its namespace path (xml::TSaxParser is not ::TSaxParser). An anonymous namespace is private
+    // to its translation unit, so it is keyed by the file.
+    enum { MAX_SCOPE = 256, NS_NAME = 96 };
     bool ns_scope[MAX_SCOPE];
+    char ns_name[MAX_SCOPE][NS_NAME];
+    char pending_name[NS_NAME] = "";
     int depth = 0;
     bool pending_ns = false, in_macro = false;
     for (char *line = text; line;) {
@@ -222,18 +226,25 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
             while (ident_char(*s) && ni < 127) name[ni++] = *s++;
             name[ni] = 0;
             if (!ni || strchr(t, ';') || strchr(t, '(') || !file_scope) break;
+            char key[512] = "";
+            for (int sc = 0; sc < depth && sc < MAX_SCOPE; sc++) {
+                if (ns_name[sc][0] == '\x01') continue;
+                if (ns_name[sc][0]) snprintf(key + strlen(key), sizeof(key) - strlen(key), "%s::", ns_name[sc]);
+                else snprintf(key + strlen(key), sizeof(key) - strlen(key), "`anonymous namespace in %s'::", rel);
+            }
+            snprintf(key + strlen(key), sizeof(key) - strlen(key), "%s", name);
             int64_t w;
-            if (strmap_get(&rc->types, name, &w)) {
+            if (strmap_get(&rc->types, key, &w)) {
                 if (_stricmp(rc->where.data[w].file, rel)) {
-                    char m[256];
-                    snprintf(m, sizeof(m), "type %s is also defined at %s:%d", name, rc->where.data[w].file,
+                    char m[700];
+                    snprintf(m, sizeof(m), "type %s is also defined at %s:%d", key, rc->where.data[w].file,
                              rc->where.data[w].line);
                     add(rc, rel, lineno, "R1", true, m);
                 }
             } else {
                 RuleWhere wh = {xstrdup(rel), lineno};
                 VEC_PUSH(rc->where, wh);
-                strmap_put(&rc->types, name, (int64_t)rc->where.len - 1);
+                strmap_put(&rc->types, key, (int64_t)rc->where.len - 1);
             }
             break;
         }
@@ -274,13 +285,26 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
             }
         }
         if (!pp) {
-            if ((starts_with(t, "namespace") && (!t[9] || isspace((unsigned char)t[9]))) || strstr(line, "extern \"C\""))
+            if (starts_with(t, "namespace") && (!t[9] || isspace((unsigned char)t[9]) || t[9] == '{')) {
                 pending_ns = true;
+                const char *q = t + 9;
+                while (isspace((unsigned char)*q)) q++;
+                int qi = 0;
+                while (ident_char(*q) && qi < NS_NAME - 1) pending_name[qi++] = *q++;
+                pending_name[qi] = 0; // empty: an anonymous namespace
+            } else if (strstr(line, "extern \"C\"")) {
+                pending_ns = true;
+                strcpy(pending_name, "\x01"); // a linkage block adds no name
+            }
             for (const char *c = t; *c; c++) {
                 if (*c == '{') {
-                    if (depth < MAX_SCOPE) ns_scope[depth] = pending_ns;
+                    if (depth < MAX_SCOPE) {
+                        ns_scope[depth] = pending_ns;
+                        strcpy(ns_name[depth], pending_ns ? pending_name : "\x01");
+                    }
                     depth++;
                     pending_ns = false;
+                    pending_name[0] = 0;
                 } else if (*c == '}') {
                     if (depth > 0) depth--;
                 } else if (*c == ';') pending_ns = false;

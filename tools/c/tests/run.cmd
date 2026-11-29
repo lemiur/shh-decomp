@@ -115,6 +115,12 @@ set VENDORED=0
 findstr /l /c:"warning: src\vendored\gone.c" "%W%\rules-all.log" >nul || set VENDORED=1
 findstr /l /c:"src\vendored\gone.c:2: R17 [match]" "%W%\rules-all.log" >nul || set VENDORED=1
 if %VENDORED%==1 (echo FAIL  vendored file without its reference: a warning and every finding & type "%W%\rules-all.log" & set FAIL=1) else echo ok    vendored file without its reference: warned about and checked in full
+set SCOPE=0
+findstr /l /c:"type TTwice is also defined" "%W%\rules-all.log" >nul || set SCOPE=1
+findstr /l /c:"TSpacedOnly is also defined" "%W%\rules-all.log" >nul && set SCOPE=1
+findstr /l /c:"TAnonOnly is also defined" "%W%\rules-all.log" >nul && set SCOPE=1
+findstr /l /c:"TInline is also defined" "%W%\rules-all.log" >nul && set SCOPE=1
+if %SCOPE%==1 (echo FAIL  rules R1: a second definition must be found, and namespaced, anonymous-namespace and function-local namesakes left alone & type "%W%\rules-all.log" & set FAIL=1) else echo ok    rules R1 keys types by namespace path, keeps anonymous namespaces per file and skips function-local types
 "%T%\rules.exe" --upstream > "%W%\rules-tree.log" 2>&1
 findstr /b /l /c:"warning:" "%W%\rules-tree.log" >nul
 if not errorlevel 1 (echo FAIL  config\vendored.tsv names a reference that cannot be read & findstr /b /l /c:"warning:" "%W%\rules-tree.log" & set FAIL=1) else echo ok    every reference in config\vendored.tsv can be read

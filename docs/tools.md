@@ -150,7 +150,7 @@ rules [files...] [--advisory] [--upstream]
 ```
 
 [match] findings make the function they fall under (the nearest marker above) MATCH-PENDING:
-- R1: a type defined in two files;
+- R1: a type defined in two files. Only types at file or namespace scope count, keyed by their namespace path (`xml::TSaxParser` is not `::TSaxParser`); a type in an anonymous namespace belongs to its file, and one nested in a class or local to a function (the original's `struct TInline` helpers) to that scope;
 - R2: an `extern` variable in a unit, or declared in two headers;
 - R4: offset casts on `this` or `(char*)p + N`;
 - R17: `volatile` (unless the line says `// hardware`, or `// volatile: <evidence>` for a member the X360 PDB records as volatile), `#pragma optimize`;
