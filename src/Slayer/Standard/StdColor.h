@@ -287,4 +287,22 @@ inline TRGBA::TRGBA(const TRGBA& pSrc)
 	a = pSrc.a;
 }
 
+inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
+{
+	if (r > 1.0)
+		r = 1.0f;
+	else if (r < 0.0)
+		r = 0.0f;
+
+	if (g > 1.0)
+		g = 1.0f;
+	else if (g < 0.0)
+		g = 0.0f;
+
+	if (b > 1.0)
+		b = 1.0f;
+	else if (b < 0.0)
+		b = 0.0f;
+}
+
 #endif

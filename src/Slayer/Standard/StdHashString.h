@@ -96,6 +96,8 @@ struct THashString
 	bool Remove(const char* key);
 	void ClearAndDelete();
 	void AccumulateNames(TArray<const char*>& dName) const;
+	int TableSize() const { return m_iSize; }
+	const TNode* operator[](int iIndex) const;
 	void Insert(const char* lpszKey, T lpData);
 	void Clear();
 };
@@ -254,6 +256,325 @@ inline void THashString<T, N>::Clear()
 			pNext = pNode->m_lpNext;
 			if ((!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode->m_lpszKey)) && m_copyStrings)
 				delete[] pNode->m_lpszKey;
+			if (m_pAllocator)
+				m_pAllocator->Free(pNode);
+			else if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode))
+				delete pNode;
+			pNode = pNext;
+		}
+		m_rglpNodes[i] = 0;
+	}
+}
+
+template<class T, int N>
+inline T THashString<T, N>::Find(const char* lpszKey) const
+{
+	unsigned int key = HashKey(lpszKey);
+	TNode* pNode = m_rglpNodes[key];
+	while (pNode)
+	{
+		if (Compare(pNode->m_lpszKey, lpszKey))
+			return pNode->m_lpData;
+		pNode = pNode->m_lpNext;
+	}
+	return T();
+}
+
+template<class T, int N>
+inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
+{
+	unsigned int key = HashKey(lpszKey);
+	TNode* pNode = m_rglpNodes[key];
+	while (pNode)
+	{
+		if (Compare(pNode->m_lpszKey, lpszKey))
+		{
+			outData = &pNode->m_lpData;
+			return true;
+		}
+		pNode = pNode->m_lpNext;
+	}
+	return false;
+}
+
+template<class T, int N>
+inline void THashString<T, N>::AccumulateNames(TArray<const char*>& dName) const
+{
+	for (int i = 0; i < N; ++i)
+	{
+		TNode* pNode = m_rglpNodes[i];
+		while (pNode)
+		{
+			dName.Add(pNode->m_lpszKey);
+			pNode = pNode->m_lpNext;
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T, int N>
+inline const THashNode<T>* THashString<T, N>::operator[](int iIndex) const
+{
+	ASSERT(iIndex >= 0 && iIndex <= m_iSize);
+	return m_rglpNodes[iIndex];
+}
+
+template<class T, int N>
+inline bool THashString<T, N>::Remove(const char* key)
+{
+	unsigned int index = HashKey(key);
+	for (TNode* pNode = m_rglpNodes[index]; pNode; pNode = pNode->m_lpNext)
+	{
+		if (Compare(pNode->m_lpszKey, key))
+		{
+			if (pNode->m_lpPrev)
+				pNode->m_lpPrev->m_lpNext = pNode->m_lpNext;
+			if (pNode->m_lpNext)
+				pNode->m_lpNext->m_lpPrev = pNode->m_lpPrev;
+			if (m_rglpNodes[index] == pNode)
+				m_rglpNodes[index] = pNode->m_lpNext;
+			if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode))
+			{
+				if (m_copyStrings)
+					delete[] pNode->m_lpszKey;
+				delete pNode;
+			}
+			return true;
+		}
+	}
+	return false;
+}
+
+template<class T, int N>
+inline void THashString<T, N>::ClearAndDelete()
+{
+	TNode* pNext;
+	TNode* pNode;
+	for (int i = 0; i < m_iSize; ++i)
+	{
+		pNode = m_rglpNodes[i];
+		while (pNode)
+		{
+			pNext = pNode->m_lpNext;
+			if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode->m_lpszKey))
+			{
+				delete pNode->m_lpData;
+				if (m_copyStrings)
+					delete[] pNode->m_lpszKey;
+			}
 			if (m_pAllocator)
 				m_pAllocator->Free(pNode);
 			else if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode))

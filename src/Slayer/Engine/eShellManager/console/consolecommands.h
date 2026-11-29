@@ -6,13 +6,13 @@
 
 struct TConsoleCommandHelp : public TConsoleCommand
 {
-	virtual const char* GetDescription() const;
+	virtual const char* GetDescription() const { return "Get a list of available commands"; } // FUNCTION: SHH 0x10f58790
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 
 struct TConsoleCommandListVars : public TConsoleCommand
 {
-	virtual const char* GetDescription() const;
+	virtual const char* GetDescription() const { return "Get a list of available console variables"; } // FUNCTION: SHH 0x10f587b0
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 
@@ -48,13 +48,13 @@ struct TConsoleCommandSizeWindow : public TConsoleCommand
 
 struct TConsoleCommandSavePrefs : public TConsoleCommand
 {
-	virtual const char* GetDescription() const;
+	virtual const char* GetDescription() const { return "Save out preferences"; } // FUNCTION: SHH 0x10f587d0
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 
 struct TConsoleCommandSaveVars : public TConsoleCommand
 {
-	virtual const char* GetDescription() const;
+	virtual const char* GetDescription() const { return "Save out console variables"; } // FUNCTION: SHH 0x10f587f0
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 

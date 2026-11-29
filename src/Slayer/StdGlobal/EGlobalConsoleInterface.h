@@ -105,6 +105,7 @@ enum DBGWFLAG
 };
 
 extern TConsoleInterface* g_lpConsole;
+TConsoleInterface* CreateConsole();
 void DestroyConsole(TConsoleInterface* console);
 
 struct TConsoleCommand
@@ -133,7 +134,7 @@ struct TConsoleDebugDisplay : public TRTTI
 	void* m_hDbgWnd;
 	TVector2 m_vLastExtent;
 
-	TConsoleDebugDisplay();
+	TConsoleDebugDisplay() : m_hDbgWnd(0), m_vLastExtent(0.0f, 0.0f) {}
 	virtual ~TConsoleDebugDisplay();
 	virtual void OnMapUnload();
 	virtual void Show();

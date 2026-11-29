@@ -115,9 +115,9 @@ struct TControllerInterface {
 	TControllerInterface(); // tproperty.h:105
 	~TControllerInterface(); // tproperty.h:106
 	TControllerInterface<int, void>* GetController();
-	TTrait GetTrait(); // tproperty.h:111
+	TTrait GetTrait() { return m_nTrait; }
 	TTrait GetTrait() const; // tproperty.h:111
-	TData* GetData(); // tproperty.h:114
+	TData* GetData() { return m_pData; }
 	TData* GetData() const; // tproperty.h:114
 protected:
 	TTrait m_nTrait; /* +0x000 */
@@ -135,6 +135,47 @@ struct TRefLinkBase
 
 
 
+};
+
+template <class TClass, class TData, class TBase, class TValue>
+struct TPropertyTemplateBase : public TBase
+{
+	typedef TClass _TClass;
+	typedef TData _TData;
+	typedef TBase _TBase;
+	typedef TValue _TValue;
+	typedef TBase TParentTemplateBase;
+	typedef TPropertyTemplateBase<TClass, TData, TBase, TValue> TParentTemplate;
+	typedef TArray<TData> TDataArray;
+
+	TPropertyTemplateBase() {}
+	virtual TProperty* NewProperty() const;
+	virtual int AddItem(void* const aPropertyDataPtr, void* const aPropertyDataPtrDefault);
+	virtual void RemoveItem(void* const aPropertyDataPtr, short nArrayIndex);
+	virtual int GetListLength(void* const aPropertyDataPtr) const;
+	virtual void SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex);
+	virtual TValue GetValue(void* const aPropertyDataPtr, short nArrayIndex) const = 0;
+	virtual void SetValue(void* aPropertyDataPtr, const TValue& aValue, short nArrayIndex) = 0;
+	virtual void Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex);
+	virtual void Constrain(void* aPropertyDataPtr, short nArrayIndex);
+
+protected:
+	virtual TDataArray& GetList(void* const aPropertyDataPtr) const;
+	virtual TData& GetData(void* const aPropertyDataPtr, short nArrayIndex) const;
+	virtual bool IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex);
+	virtual void SerializeList(TArchive&, void*, void*) = 0;
+	virtual void SerializeItem(TArchive&, void*, void*, short) = 0;
+	virtual void ConstrainItem(void*, short) = 0;
+};
+
+struct TControllerHandler
+{
+	void* (*aConstructor)();
+	void (*aDestructor)(void*);
+
+	TControllerHandler();
+	TControllerHandler(void* (*_aConstructor)(), void (*_aDestructor)(void*));
+	TControllerHandler(const TControllerHandler& aControllerHandler);
 };
 
 #endif

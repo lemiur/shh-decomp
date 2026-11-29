@@ -44,6 +44,11 @@ inline bool operator==(const TIDString& lhs, const TIDString& rhs) // FUNCTION: 
 	return lhs.ToUlong() == rhs.ToUlong();
 }
 
+inline bool operator!=(const TIDString& lhs, const TIDString& rhs)
+{
+	return lhs.ToUlong() != rhs.ToUlong();
+}
+
 void ShutdownIDStringsDebugTable();
 TIDString TIDStringLiteral(const char* stringLiteral);
 TIDString TIDStringLiteralCaseSensitive(const char* stringLiteral);
