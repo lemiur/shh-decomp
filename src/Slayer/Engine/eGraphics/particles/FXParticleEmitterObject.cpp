@@ -1,5 +1,5 @@
 // FXParticleEmitterObject.cpp -- particle emission from geometric volumes
-// flags: /Oi
+
 
 #include "FXParticleEmitterObject.h"
 #include "StdArchive.h"

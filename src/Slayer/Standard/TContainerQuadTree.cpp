@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "TContainerQuadTree.h"
 #include "QuadTreeQueryFilter.h"
 #include "QuadTreeSubdivisionStrategy.h"

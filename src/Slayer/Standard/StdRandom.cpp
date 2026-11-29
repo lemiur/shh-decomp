@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include <stdlib.h>
 #include "StdAssert.h"
 #include "StdRandom.h"

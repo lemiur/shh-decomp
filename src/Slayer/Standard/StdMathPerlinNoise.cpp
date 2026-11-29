@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "StdMathPerlinNoise.h"
 #include "StdAssert.h"
 #include "StdMem_Track.h"

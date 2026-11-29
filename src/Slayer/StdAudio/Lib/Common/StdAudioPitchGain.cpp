@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "../../StdAudioEffect.h"
 #include "../../StdAudioEvent.h"
 #include "../../StdAudioPatch.h"

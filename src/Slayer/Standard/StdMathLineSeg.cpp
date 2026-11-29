@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "StdMathLineSeg.h"
 #include "StdMathBound.h"
 #include <math.h>

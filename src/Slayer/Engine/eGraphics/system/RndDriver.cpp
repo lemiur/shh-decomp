@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "../platform_specific/dx9/RndStateStack_DX9.hpp"
 #include "rndDeviceManager.h"
 #include "../RndColor.h"

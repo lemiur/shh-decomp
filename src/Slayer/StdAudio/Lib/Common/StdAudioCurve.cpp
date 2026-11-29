@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "../../StdAudioCurve.h"
 #include "StdAudioDebug.h"
 #include <TXMLPropertyFormatter.hpp>

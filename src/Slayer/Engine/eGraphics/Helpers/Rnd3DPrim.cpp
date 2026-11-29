@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "Rnd3DPrim.h"
 #include "../Scene/RndScene.h"
 #include "../../../Standard/StdAssert.h"

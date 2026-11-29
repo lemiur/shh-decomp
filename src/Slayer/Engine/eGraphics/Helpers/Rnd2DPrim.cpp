@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "Rnd2DPrim.h"
 #include "../system/rndDeviceManager.h"
 #include "../../../Standard/StdSimple.h"

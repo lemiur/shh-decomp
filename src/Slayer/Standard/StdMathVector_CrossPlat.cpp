@@ -1,5 +1,5 @@
 // StdMathVector_CrossPlat.cpp -- integer vector length and normalization.
-// flags: /Oi
+
 #include "StdMathVector.h"
 
 

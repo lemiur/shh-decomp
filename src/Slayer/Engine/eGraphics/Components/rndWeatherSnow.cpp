@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "rndWeatherSnow.h"
 #include "rndWeatherMgr.h"
 #include <math.h>

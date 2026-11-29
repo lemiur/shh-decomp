@@ -1,5 +1,5 @@
 // StdMathHomogeneousMatrix.cpp -- homogeneous transformations and matrix inversion.
-// flags: /Oi
+
 #include "StdMathHomogeneousMatrix.h"
 
 // GLOBAL: SHH 0x119f34d0

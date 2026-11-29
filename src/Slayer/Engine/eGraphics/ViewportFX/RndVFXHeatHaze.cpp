@@ -1,4 +1,4 @@
-// flags: /Oi
+
 #include "RndVFXHeatHaze.h"
 #include "../system/RndCameraState.hpp"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"

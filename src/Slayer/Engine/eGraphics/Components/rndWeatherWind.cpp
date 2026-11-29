@@ -1,7 +1,7 @@
 #include "rndWeatherWind.h"
 #include "rndWeatherMgr.h"
 
-// flags: /Oi
+
 
 static const double DEGREES_TO_RADIANS = float(3.1415927f / 180.0f);
 static const double TWO_PI = 2.0f * 3.1415927f;
