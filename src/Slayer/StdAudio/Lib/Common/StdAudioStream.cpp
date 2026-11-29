@@ -19,8 +19,8 @@
 
 
 
-StdAudio::StdAudioStream::StdAudioStream() // STUB: SHH 0x10c5f930
-{ // The stream member initialization still differs in its exception frame.
+StdAudio::StdAudioStream::StdAudioStream() // FUNCTION: SHH 0x10c5f930
+{
 	m_Length = 0;
 	m_hFile = 0;
 	m_pbOutput = 0;

@@ -45,8 +45,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioTrimmer::CreatePossessions() // FUNCTION: S
 
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioTrimmer::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c63bd0
-{ // The input-buffer acquisition and release paths have unresolved inline stack slots.
+StdAudio::SA_ERROR StdAudio::StdAudioTrimmer::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c63bd0
+{
 
 
 

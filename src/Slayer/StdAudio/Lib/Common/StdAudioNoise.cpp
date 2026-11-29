@@ -17,7 +17,7 @@
 
 
 StdAudio::SA_ERROR StdAudio::StdAudioNoise::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c486f0
-{ // The buffer acquisition and random sample loop still differ in stack layout.
+{ // Byte-exact, but only with the two unused copies below (nActualSamplesOriginal, pfNoiseOriginal), which exist to reproduce two stack stores: the original source for them is open.
 	unsigned int nRequestedSamples = DetermineFramesToProcess(timeToWork);
 	if (!m_ppOutput)
 		return SA_ERROR_CANNOT_ATTACH;
