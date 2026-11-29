@@ -1351,11 +1351,11 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c3e960	src/Slayer/StdAudio/Lib/Common/StdAudioGain.cpp	?XML_GetInstName@StdAudioGain@StdAudio@@UBEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	608a111c8b7bf33e
 0x10c3e980	src/Slayer/StdAudio/Lib/Common/StdAudioGain.cpp	??_GStdAudioGain@StdAudio@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	ebcf26255bc04fba
 0x10c3e9c0	src/Slayer/StdAudio/Lib/Common/StdAudioGain.cpp	?RandomFloat@StdAudioMath@StdAudio@@SAMMM@Z	STUB	MISSING	0.00	0.00	0.00	-	b39823a6ba484d33
-0x10c406b0	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?SetThreadName@StdAudio@@YAXKPBD@Z	STUB	DIFF	99.99	99.99	99.99	c817b7efe807799e6d51b42b483b3d94d3c82bfa	06adffeca8fcdb49
+0x10c406b0	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?SetThreadName@StdAudio@@YAXKPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	4a04491ac784a583940762b1b2cfc914e6a091e0	13046a8f5440bc6b
 0x10c40740	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	??0StdAudioHeart@StdAudio@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	43d9c98e8283b7f9
 0x10c40830	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	??1StdAudioHeart@StdAudio@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	be600472de63dc6a
 0x10c408c0	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?StdAudioHeartbeat@StdAudio@@YAKPAX@Z	STUB	MISSING	0.00	0.00	0.00	-	c70065f4f5d7971d
-0x10c40c20	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?Start@StdAudioHeart@StdAudio@@QAE?AW4SA_ERROR@2@XZ	STUB	DIFF	99.99	99.99	99.99	c817b7efe807799e6d51b42b483b3d94d3c82bfa	39db8e39b659a7be
+0x10c40c20	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?Start@StdAudioHeart@StdAudio@@QAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4a04491ac784a583940762b1b2cfc914e6a091e0	555a6efc1177d785
 0x10c40e50	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?Stop@StdAudioHeart@StdAudio@@UAE?AW4SA_ERROR@2@XZ	STUB	DIFF	93.91	93.91	93.91	c817b7efe807799e6d51b42b483b3d94d3c82bfa	50d3934474f392fb
 0x10c40fd0	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?FreezeHeartbeat@StdAudioHeart@StdAudio@@SA?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	9efc66d62c657885
 0x10c40ff0	src/Slayer/StdAudio/Lib/360/StdAudioHeart.cpp	?ThawHeartbeat@StdAudioHeart@StdAudio@@SA?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	95bdfeaafb88a397
@@ -1513,7 +1513,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c5cf40	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?SerializeProperties@StdAudioSelector@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z	STUB	MISSING	0.00	0.00	0.00	-	17441b879be0536c
 0x10c5cfe0	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?SetProperties@StdAudioSelector@StdAudio@@UAEJPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	ed18f88a36941764
 0x10c5d000	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?GetProperties@StdAudioSelector@StdAudio@@UBEJPAD_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	1a14af923a15a622
-0x10c5d070	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?GetSelectionTypeNames@StdAudioSelector@StdAudio@@SAPBQBDXZ	STUB	DIFF	99.99	99.99	99.99	c817b7efe807799e6d51b42b483b3d94d3c82bfa	659b087d0b3a730b
+0x10c5d070	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?GetSelectionTypeNames@StdAudioSelector@StdAudio@@SAPBQBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	4a04491ac784a583940762b1b2cfc914e6a091e0	659b087d0b3a730b
 0x10c5d080	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?EnqueueEvent@StdAudioSelector@StdAudio@@UAE?AW4SA_ERROR@2@AAUStdAudioEvent@2@@Z	STUB	MISSING	0.00	0.00	0.00	-	ae36a17840f7d715
 0x10c5d1c0	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?StopAllExcept@StdAudioSelector@StdAudio@@UAE?AW4SA_ERROR@2@H@Z	STUB	MISSING	0.00	0.00	0.00	-	a2703f4c88bbd303
 0x10c5d210	src/Slayer/StdAudio/Lib/Common/StdAudioSelector.cpp	?Attach@StdAudioSelector@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c817b7efe807799e6d51b42b483b3d94d3c82bfa	45092f8d737e0ec6
@@ -2084,7 +2084,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10e053d0	src/SrcSilentHill/GGame_SilentHill/SHV_AIGoalFollow.cpp	?DeactivateGoal@TAIGoalFollow@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3d07f1986a07ac9d4b8706d97db410a4bb492cde	11aac7c2a9204eb2
 0x10e053f0	src/SrcSilentHill/GGame_SilentHill/SHV_AIGoalFollow.cpp	?ReplanRequired@TAIGoalFollow@@UAE_NXZ	STUB	DIFF	4.76	4.76	4.76	3d07f1986a07ac9d4b8706d97db410a4bb492cde	ef4acab8ed050d1e
 0x10e056b0	src/SrcSilentHill/GGame_SilentHill/SHV_AIGoalFollow.cpp	??_GTAIGoalFollow@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	3d07f1986a07ac9d4b8706d97db410a4bb492cde	c85733ff8b8acc9d
-0x10ed9b40	src/SrcSilentHill/GScript_SilentHill/AutoGenCharSeq.cpp	?GetScriptCharacterSequenceInfo@@YAPAUTScriptCharacterSequenceInfo@scripting@@XZ	STUB	DIFF	99.99	99.99	99.99	6dd5fa95401d6241ac2abddae8e9b65ce84a40d1	34484636c7236c5c
+0x10ed9b40	src/SrcSilentHill/GScript_SilentHill/AutoGenCharSeq.cpp	?GetScriptCharacterSequenceInfo@@YAPAUTScriptCharacterSequenceInfo@scripting@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4a04491ac784a583940762b1b2cfc914e6a091e0	34484636c7236c5c
 0x10eeadb0	src/Slayer/StdGlobal/EGlobalPhysicsClasses.cpp	?GetCollisionFilterIndex@@YAHPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	f5b1d98122210034b2b118fa7a82dc6e6b001e29	8e92cc572337709d
 0x10eeae00	src/Slayer/StdGlobal/EGlobalPhysicsClasses.cpp	?GetCollisionFilterMapName@@YAPBDH@Z	FUNCTION	MATCH	100.00	100.00	100.00	f5b1d98122210034b2b118fa7a82dc6e6b001e29	7532464e20e3f628
 0x10eeae50	src/Slayer/StdGlobal/EGlobalPhysicsClasses.cpp	?GetCollisionFilterMapCollisionNames@@YAXHPAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f5b1d98122210034b2b118fa7a82dc6e6b001e29	77c494ffca12df40
@@ -2388,8 +2388,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1106a9d0	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetNumberOfTextureChannels@TRndDynamicTexture@@SAIW4TRndDynamicTextureFormat@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d48577f193c3c990094c1439d1e12caa50862426	98807428d90c8bbe
 0x1106aad0	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetPixelShaderMask@TRndDynamicTexture@@SAXW4TRndDynamicTextureMaskChannel@@PAM@Z	FUNCTION	MATCH	100.00	100.00	100.00	d48577f193c3c990094c1439d1e12caa50862426	1be412bc751f6118
 0x1106ab70	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetDriverMask@TRndDynamicTexture@@SAXW4TRndDynamicTextureMaskChannel@@AAI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d48577f193c3c990094c1439d1e12caa50862426	2a80e46d601e0e68
-0x1106abd0	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetStringFromFormat@TRndDynamicTexture@@SAPBDW4TRndDynamicTextureFormat@@@Z	STUB	DIFF	99.99	99.99	99.99	d48577f193c3c990094c1439d1e12caa50862426	3bf6f0c78ae82c6a
-0x1106ac10	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetFormatFromString@TRndDynamicTexture@@SA?AW4TRndDynamicTextureFormat@@PBD@Z	STUB	DIFF	99.99	99.99	99.99	d48577f193c3c990094c1439d1e12caa50862426	cefca331875e32e5
+0x1106abd0	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetStringFromFormat@TRndDynamicTexture@@SAPBDW4TRndDynamicTextureFormat@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4a04491ac784a583940762b1b2cfc914e6a091e0	77a8a7b0583b8422
+0x1106ac10	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetFormatFromString@TRndDynamicTexture@@SA?AW4TRndDynamicTextureFormat@@PBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	4a04491ac784a583940762b1b2cfc914e6a091e0	0eead3152e50f069
 0x1106ad10	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetWidthOfFormat@TRndDynamicTexture@@SAIW4TRndDynamicTextureFormat@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d48577f193c3c990094c1439d1e12caa50862426	6664904fc45c6804
 0x1106ad20	src/Slayer/Engine/eGraphics/material/RndDynamicTexture.cpp	?GetHeightOfFormat@TRndDynamicTexture@@SAIW4TRndDynamicTextureFormat@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d48577f193c3c990094c1439d1e12caa50862426	a131b83e48f41d1c
 0x1106d590	src/Slayer/Engine/eGraphics/material/RndTextureOperator.cpp	?GetStringFromType@TRndTextureOperator@@SAPBDW4TRndTextureOperatorType@@@Z	STUB	MISSING	0.00	0.00	0.00	-	847b2a983e1ff52d
