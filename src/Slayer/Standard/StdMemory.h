@@ -32,4 +32,8 @@ bool Mem_IsInLevelHeap(); // stdmemory.cpp:453
 void Mem_PushCategory(const char* pBuffer, TMemoryGroup group); // stdmemory.cpp:613
 void Mem_PopCategory(const char* pBuffer); // stdmemory.cpp:668
 
+struct TMemoryCategory;
+TMemoryCategory* Mem_GetCurrentCategory();
+short Mem_GetCurrentRefinementCategory();
+
 #endif

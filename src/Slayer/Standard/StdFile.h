@@ -21,9 +21,14 @@ enum EStdFileSeekMode
 };
 
 struct TStdFileHandle;
+struct _finddata64i32_t;
 
 namespace StdFile
 {
+	void SetRoot(const char* pRoot);
+	int FindFirst(const char* filespec, _finddata64i32_t* pInfo);
+	int FindNext(int handle, _finddata64i32_t* pInfo);
+	int FindClose(int handle);
 	const TStdFileHandle* MemoryFileOpen(EStdFileAccess accessMode, const unsigned char* pMemoryFile, unsigned int size);
 	int GetError(const TStdFileHandle* fileHandle);
 	void MemoryFileGetData(const TStdFileHandle* fileHandle, unsigned char*& pData, unsigned int& size);

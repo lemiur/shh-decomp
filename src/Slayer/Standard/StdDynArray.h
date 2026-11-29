@@ -140,4 +140,7 @@ private:
 	T* pData; /* +0x01C */
 }; // sizeof 0x20
 
+template <class Array>
+void ClearAndDelete(Array& array);
+
 #endif

@@ -455,6 +455,13 @@ struct TDynamicParams {
 	bool interactiveMesh; /* +0x1F8 */
 	bool woundmanager; /* +0x1F9 */
 	bool headTracking; /* +0x1FA */
+	int unk1FC;
+	int unk200;
+	int unk204;
+	bool unk208;
+	bool unk209;
+	int unk20C;
+
 protected:
 	TDynamicParams(); // stdglobalparams.h:424
 	~TDynamicParams(); // stdglobalparams.h:428

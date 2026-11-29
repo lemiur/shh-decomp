@@ -56,4 +56,11 @@ private:
 	int m_result;
 };
 
+struct TMutex;
+
+TMutex* Threading_CreateMutex();
+void Threading_KillMutex(TMutex* pMutex);
+
+void Threading_Sleep(float seconds, bool alertable);
+
 #endif

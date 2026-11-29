@@ -64,6 +64,7 @@ struct TFileRequestTable
 	bool EntryExists(int requestId);
 	bool HaveEntries();
 	void Init();
+	void OnMapUnload();
 	void Destroy();
 private:
 	TMutex* m_pMutex;

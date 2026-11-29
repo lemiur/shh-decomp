@@ -1,0 +1,86 @@
+#ifndef EGLOBALCONSOLEINTERFACE_H
+#define EGLOBALCONSOLEINTERFACE_H
+
+enum DBGALIGN
+{
+	DBGALIGN_LEFT = 0,
+	DBGALIGN_CENTER = 1,
+	DBGALIGN_RIGHT = 2
+};
+
+struct TConsoleWindow;
+struct TConsoleDebugDisplay;
+struct TVector2;
+struct TColor;
+struct TRectangle;
+struct TString;
+template <class T> struct TArray;
+struct cvar;
+struct TConsoleCommand;
+struct TConsoleInterface {
+	virtual void Shutdown() = 0; // vtbl slot 0
+	virtual void ExecLine(const char*, bool) = 0; // vtbl slot 1
+	virtual bool ExecFile(const char*, const bool) = 0; // vtbl slot 2
+	virtual void ProcessInput() = 0; // vtbl slot 3
+	virtual void Render() = 0; // vtbl slot 4
+	virtual void RenderWindows() = 0; // vtbl slot 5
+	virtual void ScriptStartup() = 0; // vtbl slot 6
+	virtual void ScriptShutdown() = 0; // vtbl slot 7
+	virtual void OnMapUnload(); // vtbl slot 8, eglobalconsoleinterface.h:250
+	virtual void ReportUnprocessed() = 0; // vtbl slot 9
+	virtual TConsoleWindow* GetDebugWindow(const char*) = 0; // vtbl slot 10
+	virtual TConsoleDebugDisplay* GetDebugWindowDisplay(const char*) = 0; // vtbl slot 11
+	virtual void* AddDebugDisplay(char*, TConsoleDebugDisplay*, unsigned int, unsigned int, bool, bool) = 0; // vtbl slot 12
+	virtual void RemoveDebugDisplayAndFreeMemoryAndFreeMemory(TConsoleDebugDisplay*) = 0; // vtbl slot 13
+	virtual bool VisibleDebugDisplay(void*) = 0; // vtbl slot 14
+	virtual void ShowDebugDisplay(void*, bool) = 0; // vtbl slot 15
+	virtual void SizeDebugDisplay(void*, int, int) = 0; // vtbl slot 16
+	virtual void MoveDebugDisplay(void*, int, int) = 0; // vtbl slot 17
+	virtual void DockDebugDisplay(void*, unsigned int) = 0; // vtbl slot 18
+	virtual void DrawDebugString(void*, const char*, const TVector2&, const TColor&, DBGALIGN) = 0; // vtbl slot 19
+	virtual void SetStyle(void*, unsigned int) = 0; // vtbl slot 20
+	virtual bool DrawRectangles(TRectangle*, TColor*, int) = 0; // vtbl slot 21
+	virtual void printf(const char*) = 0; // vtbl slot 23
+	virtual void printf(const TString&) = 0; // vtbl slot 22
+	virtual bool GetActive() = 0; // vtbl slot 24
+	virtual bool GetMini() = 0; // vtbl slot 25
+	virtual TVector2 GetTextExtents() const = 0; // vtbl slot 26
+	virtual void SetActive(bool, bool) = 0; // vtbl slot 27
+	virtual void SavePreferences() = 0; // vtbl slot 28
+	virtual void SetCommandLine(const char*) = 0; // vtbl slot 29
+	virtual void ParseCommandLine(const TArray<TString>&) = 0; // vtbl slot 30
+	virtual void OnVariableChange(cvar*) = 0; // vtbl slot 31
+	virtual TConsoleWindow* GetMovingWindow() const = 0; // vtbl slot 32
+	virtual void SetMovingWindow(TConsoleWindow*) = 0; // vtbl slot 33
+	virtual TConsoleWindow* GetSizingWindow() const = 0; // vtbl slot 34
+	virtual void SetSizingWindow(TConsoleWindow*) = 0; // vtbl slot 35
+	virtual void SaveVariables() = 0; // vtbl slot 36
+	virtual void LoadVariables() = 0; // vtbl slot 37
+	virtual void ReloadVariables() = 0; // vtbl slot 38
+	struct TVariableContainer {
+		virtual unsigned int Count() const = 0; // vtbl slot 0
+		virtual const cvar* const Get(const char* const) const = 0; // vtbl slot 1
+		virtual bool SetOrPrint(const char* const, const char* const) = 0; // vtbl slot 2
+		virtual void GetList(TArray<TString>&) const = 0; // vtbl slot 3
+		virtual void GetByPattern(const char* const, TArray<TString>&) = 0; // vtbl slot 4
+		virtual void GetSortedList(TArray<TString>*) const = 0; // vtbl slot 5
+		virtual bool GetValue(const TString&, TString*) const = 0; // vtbl slot 6
+		virtual void SetDelayed(const char* const, const char* const, const bool) = 0; // vtbl slot 7
+		virtual bool AddVariable(const char* const, bool*, const char* const, void (*)(void*), const bool) = 0; // vtbl slot 12
+		virtual bool AddVariable(const char* const, TString*, const char* const, void (*)(void*), const bool) = 0; // vtbl slot 11
+		virtual bool AddVariable(const char* const, float*, const char* const, void (*)(void*), const bool, const float, const float) = 0; // vtbl slot 10
+		virtual bool AddVariable(const char* const, int*, const char* const, void (*)(void*), const bool, const int, const int) = 0; // vtbl slot 9
+		virtual bool AddVariable(const char* const, TColor*, const char* const, void (*)(void*), const bool) = 0; // vtbl slot 8
+	}; // sizeof 0x4
+	virtual TConsoleInterface::TVariableContainer& Variables() = 0; // vtbl slot 39
+	struct TCommandContainer {
+		virtual TConsoleCommand* Get(const char* const) = 0; // vtbl slot 0
+		virtual void AddCommand(const char* const, TConsoleCommand*, const bool, const bool) = 0; // vtbl slot 2
+		virtual void AddCommand(const char* const, TConsoleCommand*) = 0; // vtbl slot 1
+		virtual unsigned int Count() const = 0; // vtbl slot 3
+		virtual void GetCommandStrings(TArray<TString>&) const = 0; // vtbl slot 4
+	}; // sizeof 0x4
+	virtual TConsoleInterface::TCommandContainer& Commands() = 0; // vtbl slot 40
+}; // sizeof 0x4
+
+#endif

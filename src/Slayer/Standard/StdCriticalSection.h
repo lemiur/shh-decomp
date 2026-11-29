@@ -46,7 +46,7 @@ enum STD_CRITSEC_CATEGORY {
 
 class TCriticalSection {
 public:
-	TCriticalSection(int spinCount); // stdcriticalsection_pcxbox.cpp:35
+	TCriticalSection(int spinCount = 0); // stdcriticalsection_pcxbox.cpp:35
 	~TCriticalSection(); // stdcriticalsection_pcxbox.cpp:44
 	void Enter(); // stdcriticalsection_pcxbox.cpp:53
 	int TryEnter(); // stdcriticalsection_pcxbox.cpp:61
