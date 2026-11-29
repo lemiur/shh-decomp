@@ -76,15 +76,15 @@ struct StdAudioPlayer : public StdAudioTimeline
 	StdAudioPlayer();
 	virtual ~StdAudioPlayer();
 	virtual int MoveToContext(StdAudioContext& context, THashMulti<int>& idHash);
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c50690
+	static const char* XML_GetName() { return "StdAudioPlayer"; }
 	int m_Source;
 	int m_Patch;
 	int m_Decoder;
 	SA_PATCH_FORMAT_TYPE m_FormatType;
 	StdAudioSafeBool unk7C;
 	virtual SA_ERROR SetLoopCount(int nLoopCount);
-	virtual int GetLoopCount();
+	virtual int GetLoopCount() { return m_nLoopCount; } // FUNCTION: SHH 0x10c506b0
 	virtual bool WillLoop();
 	virtual void DecoderLooped();
 	virtual SA_ERROR SetStreaming(bool bIsStreaming);

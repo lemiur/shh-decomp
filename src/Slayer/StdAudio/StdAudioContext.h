@@ -16,12 +16,20 @@ struct StdAudioSpeaker;
 struct StdAudioContext : public StdAudioTimeline
 {
 	SA_ERROR Insert(StdAudioItem* itemToInsert);
+	void MapUniqueId(int& id, THashMulti<int>& idHash);
 	SA_ERROR Remove(StdAudioItem* itemToRemove);
 	StdAudioEvent* GetFreeEvent();
 	SA_ERROR ReleaseEvent(StdAudioEvent* pEvent);
 	StdAudioSpeaker* GetDefaultOutput();
 	SA_FILE_ACCESS_METHOD GetFileAccessMethod();
 	StdAudioLock& GetTimelineCreationLock();
+	virtual SA_ERROR Destroy(int id);
+	virtual int Find(const StdAudioString& name);
+	StdAudioLock& GetEventQueueCreationLock();
+	StdAudioLock& GetPossessionCreationLock();
+protected:
+	friend struct StdAudioProcess;
+	SA_ERROR InsertToEventsPending(int id);
 };
 }
 

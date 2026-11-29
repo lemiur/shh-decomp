@@ -53,8 +53,8 @@ enum SA_ITEM_TYPE
 
 struct StdAudioItem : public StdAudioObject
 {
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c31010
+	static const char* XML_GetName() { return "StdAudioItem"; }
 	StdAudioItem();
 	virtual ~StdAudioItem();
 	virtual int MoveToContext(StdAudioContext& context, THashMulti<int>& idHash);

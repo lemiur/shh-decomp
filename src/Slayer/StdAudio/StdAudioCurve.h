@@ -27,8 +27,8 @@ struct StdAudioCurvePoint
 	StdAudioCurvePoint();
 	StdAudioCurvePoint(float fX, float fY, StdAudioCurvePoint::InterpType interpType);
 	virtual ~StdAudioCurvePoint();
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c1f340
+	static const char* XML_GetName() { return "StdAudioCurve"; }
 	bool operator==(const StdAudioCurvePoint& ref) const;
 	bool operator!=(const StdAudioCurvePoint& ref) const;
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
