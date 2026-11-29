@@ -55,4 +55,31 @@ inline unsigned short TNMFace::GetEdgeIdx(unsigned char faceedge) const
 	return m_edgeindex[MMin(MMax(faceedge, 0), EDGE_COUNT - 1)];
 }
 
+inline TBoundBox& TNMFace::GetBound()
+{
+	return m_bound;
+}
+
+inline const TVector& TNMFace::GetCenter()
+{
+	return m_center;
+}
+
+inline void TNMFace::SetCenter(TVector& center)
+{
+	m_center = center;
+}
+
+inline void TNMFace::SetAtrIdx(unsigned short atrIdx)
+{
+	m_nFaceAtrIdx = atrIdx;
+}
+
+inline void TNMFace::SetEdgeIdxs(unsigned short ei1, unsigned short ei2, unsigned short ei3)
+{
+	m_edgeindex[0] = ei1;
+	m_edgeindex[1] = ei2;
+	m_edgeindex[2] = ei3;
+}
+
 #endif

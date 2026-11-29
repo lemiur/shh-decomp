@@ -21,6 +21,7 @@ __declspec(align(16)) struct TVector {
 	TVector() {} // emitted out of line at 0x1007b960
 	TVector(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007c4b0
 	TVector(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; } // emitted out of line at 0x1007c4e0
+	bool operator==(const TVector& other) const { return x == other.x && y == other.y && z == other.z; }
 	bool operator!=(const TVector& other) const { return !(x == other.x && y == other.y && z == other.z); }
 	void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007b9a0
 	TVector operator+(const TVector& pSrc) const; // stdmathvector_x360.hpp:109
@@ -31,6 +32,7 @@ __declspec(align(16)) struct TVector {
 	TVector operator*(float pMul) const; // stdmathvector_x360.hpp:57
 	TVector operator*(const TVector& pSrc) const;
 	TVector& operator*=(float pMul);
+	TVector& operator/=(float pDiv);
 	TVector& operator+=(const TVector& pSrc);
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
 	TVector operator%(const TVector& p2) const; // stdmathvector_x360.hpp:178
@@ -127,6 +129,8 @@ struct TVectorP
 	TVectorP operator*(float pMul) const;
 	float Length() const;
 	TVectorP operator-(const TVectorP& pSrc) const;
+	TVectorP& operator+=(const TVectorP& pSrc);
+	TVectorP& operator-=(const TVectorP& pSrc);
 	float Normalize();
 	float LengthSquared() const { return x * x + y * y + z * z; }
 	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }

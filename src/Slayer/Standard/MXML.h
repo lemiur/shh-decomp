@@ -15,11 +15,16 @@ struct TXMLData
 class MXMLSchemaSpecifier
 {
 public:
-	MXMLSchemaSpecifier(const char* pszURI, const char* pszXSD, const char* pszNamespaceQualifier);
-	virtual ~MXMLSchemaSpecifier();
-	TString GetXSD();
-	TString GetURI();
-	TString GetNamespaceQualifier();
+	MXMLSchemaSpecifier(const char* pszURI, const char* pszXSD, const char* pszNamespaceQualifier) // FUNCTION: SHH 0x10cb5110
+		: m_strURI(pszURI), m_strXSD(pszXSD)
+	{
+		if (pszNamespaceQualifier)
+			m_strNamespaceQualifier = pszNamespaceQualifier;
+	}
+	virtual ~MXMLSchemaSpecifier() {} // FUNCTION: SHH 0x10cb51b0
+	TString GetXSD() { return m_strXSD; } // FUNCTION: SHH 0x10cb5230
+	TString GetURI() { return m_strURI; } // FUNCTION: SHH 0x10cb5260
+	TString GetNamespaceQualifier() { return m_strNamespaceQualifier; } // FUNCTION: SHH 0x10cb5290
 protected:
 	TString m_strURI;
 	TString m_strXSD;
@@ -53,7 +58,7 @@ public:
 	CXMLTree* Add(const char* pszKey);
 	CXMLTree* Push(const char* pszKey, const char* pszValue);
 	CXMLTree* Pop();
-	CXMLTree* GetParent();
+	CXMLTree* GetParent() { return m_pParent; } // FUNCTION: SHH 0x10cb52f0
 	int ChildCount();
 	void RemoveChildren();
 	bool RemoveChild(int nChild);

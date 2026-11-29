@@ -19,6 +19,21 @@ struct TNMFaceLocater
 	void Binary_Serialize(TArchive& archive);
 };
 
+inline TNMFaceLocater::TNMFaceLocater()
+	: m_area(static_cast<unsigned char>(-1)), m_face(static_cast<unsigned short>(-1))
+{
+}
+
+inline void TNMFaceLocater::SetAreaIndex(unsigned char area)
+{
+	m_area = area;
+}
+
+inline bool TNMFaceLocater::IsValid() const
+{
+	return m_area != static_cast<unsigned char>(-1) && m_face != static_cast<unsigned short>(-1);
+}
+
 struct TNMEdgeLocater
 {
 	unsigned char m_area;

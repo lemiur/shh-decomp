@@ -31,4 +31,8 @@ struct TXMLPropertyBinaryStreamWriter : public TXMLPropertyBinaryStream
 	void XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& factory, TArray<T*>& items, int limit);
 };
 
+inline TXMLPropertyBinaryStream::TXMLPropertyBinaryStream(TArchive* archive) : m_archive(archive) {}
+inline TXMLPropertyBinaryStreamReader::TXMLPropertyBinaryStreamReader(TArchive* archive) : TXMLPropertyBinaryStream(archive) {}
+inline TXMLPropertyBinaryStreamWriter::TXMLPropertyBinaryStreamWriter(TArchive* archive) : TXMLPropertyBinaryStream(archive) {}
+
 #endif

@@ -27,6 +27,10 @@ struct TBoundBox
 
 	void GeneratePlanes(TPlane* pDst) const;
 	void AddPoint(const TVector& vPoint);
+	void Add(const TBoundBox& bb);
+	void Inflate(const TVector& vInflate);
+	bool Contains2D_XZ(const TVector& vPoint, float fExtend) const;
+	void SplitOct(TBoundBox* box) const;
 	void Reset();
 	float ClosestDistanceToPoint(const TVector& vPoint) const;
 };

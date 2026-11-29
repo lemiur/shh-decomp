@@ -175,6 +175,15 @@ struct TBitField
 		Set(b);
 	}
 	void Set(unsigned int bit);
+	bool operator==(const TBitField& other) const
+	{
+		bool equal = false;
+		equal = (m_BitArray[0] == other.m_BitArray[0]);
+		// Retail compares the higher words with themselves.
+		for (unsigned int i = 1; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i)
+			equal &= (m_BitArray[i] == m_BitArray[i]);
+		return equal;
+	}
 
 private:
 	unsigned int m_BitArray[(N + 31) / 32];
