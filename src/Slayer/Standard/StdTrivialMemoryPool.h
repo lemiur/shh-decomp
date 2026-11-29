@@ -1,6 +1,8 @@
 #ifndef STDTRIVIALMEMORYPOOL_H
 #define STDTRIVIALMEMORYPOOL_H
 
+#include "StdMem_Helper.h"
+
 enum eTrivialMemoryPoolUse {
 	PoolUse_LevelStreaming = 0,
 	PoolUse_AudioMisc = 1,
@@ -126,5 +128,34 @@ protected:
 	void MoveToFreeList(TTrivialMemoryPool::TAllocationNode* pNode); // stdtrivialmemorypool.cpp:606
 	TTrivialMemoryPool::TAllocationNode* FindFreeListPeg(TTrivialMemoryPool::TAllocationNode* pNode); // stdtrivialmemorypool.cpp:613
 }; // sizeof 0x1864
+
+inline void TTrivialMemoryPool::TOverview::Reset() // FUNCTION: SHH 0x101034c0
+{
+	m_nodeCount = 0;
+	m_limitViolated = false;
+	m_bytesUsed_IncludingAlignment = 0;
+	m_bytesUsed = 0;
+	m_pGroupName = 0;
+	m_pPoolName = 0;
+	m_bytesAvail = m_absoluteLimit;
+	m_frees = 0;
+	m_allocations = 0;
+	m_measurePeakUsed = 0;
+}
+
+inline void TTrivialMemoryPool::TAssetReference::Reset(const char* pName)
+{
+	m_pName = pName;
+	m_totalFrees = 0;
+	m_totalAllocations = 0;
+	m_totalBytes = 0;
+}
+
+inline TTrivialMemoryPool::TPoolThreadLink::TPoolThreadLink()
+{
+	MemSet(pPool, 0, sizeof(pPool));
+	stackLevel = 0;
+	nActiveCount = 0;
+}
 
 #endif

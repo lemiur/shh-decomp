@@ -103,5 +103,8 @@ protected:
 
 template <class T> T* TPersistentData<T>::sm_pPersistentData;
 template <class T> int TPersistentData<T>::sm_nUseCount;
+void Mem_PhysicalMem_Free(void* pData);
+
+bool G_GetMemoryStack(const char** descriptions, int& count, int maxCount);
 
 #endif

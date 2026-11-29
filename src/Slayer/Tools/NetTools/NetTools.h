@@ -5,6 +5,9 @@
 
 namespace net_tools
 {
+void Init();
+void Shutdown();
+
 namespace ip
 {
 	TIPAddress GetHostByName(const char* hostName);

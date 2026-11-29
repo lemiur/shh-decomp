@@ -34,6 +34,7 @@ namespace StdFile
 	int GetError(const TStdFileHandle* fileHandle);
 	const TStdFileHandle* Open(EStdFileAccess FileAccess, const char* pRelativePath, bool bHdd);
 	void Close(const TStdFileHandle* fileHandle);
+	int Serialize(const TStdFileHandle* fileHandle, int size, void* data);
 	void MemoryFileGetData(const TStdFileHandle* fileHandle, unsigned char*& pData, unsigned int& size);
 	const unsigned char* MemoryFileQueryData(const TStdFileHandle* fileHandle);
 	void MemoryFileClose(const TStdFileHandle* fileHandle);

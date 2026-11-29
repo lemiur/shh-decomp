@@ -394,25 +394,25 @@ int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
 
 
 
+template <class T>
+void TArray<T>::Add(const TArray<T>& other)
+{
+	Reserve(Length() + other.Length());
+	Add(other.Begin(), other.End());
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+template <class Iter>
+void TArray<T>::Add(Iter first, Iter last)
+{
+	for (; first != last; ++first)
+		Add(*first);
+}
 
 
 

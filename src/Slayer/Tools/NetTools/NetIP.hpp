@@ -8,7 +8,7 @@ namespace net_tools
 struct TIPAddress
 {
 	TIPAddress(unsigned int addr);
-	unsigned int GetAddr() const { return m_addr; }
+	unsigned int GetAddr() const { return m_addr; } // FUNCTION: SHH 0x111bad30
 
 	static bool IsLoopback(const TIPAddress& addr);
 	static TString GenerateIPString(const TIPAddress& addr);

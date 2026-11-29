@@ -22,6 +22,12 @@ enum EProtocolType
 	PROTOCOL_UDP
 };
 
+struct TSocket;
+namespace socket
+{
+	void Close(TSocket* socket);
+}
+
 struct TSocket
 {
 	enum ESelectMode
@@ -62,6 +68,7 @@ struct TSocket
 	const TIPEndPoint& GetRemoteEndPoint() const { return m_remoteEndPoint; }
 
 protected:
+	friend void socket::Close(TSocket* socket);
 	TSocket(EAddressFamily domain, ESocketType socketType, EProtocolType protocolType);
 	virtual ~TSocket();
 
@@ -76,6 +83,16 @@ protected:
 
 	virtual void PopulateLocalEndPoint() = 0;
 };
+
+inline TSocket::TSocket(EAddressFamily domain, ESocketType socketType, EProtocolType protocolType)
+	: m_connected(false), m_listening(false), m_blocking(true),
+	  m_domain(domain), m_socketType(socketType), m_protocolType(protocolType),
+	  m_localEndPoint(TIPEndPoint::None()), m_remoteEndPoint(TIPEndPoint::None()) // FUNCTION: SHH 0x111babb0
+{
+}
+
+inline TSocket::~TSocket() {} // FUNCTION: SHH 0x111bac70
+inline int TSocket::GetOSHandle() const { return 0; } // FUNCTION: SHH 0x111bac60
 
 namespace socket
 {
