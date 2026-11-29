@@ -1,0 +1,36 @@
+#ifndef RNDPORTAL_H
+#define RNDPORTAL_H
+
+#include "../../../Standard/StdMathBound.h"
+#include "../../../Standard/StdMathPlane.h"
+#include "../../../StdGlobal/StdGlobalResource.h"
+
+struct TRndSector;
+struct TRndConvexHull;
+
+struct TRndPortal
+{
+	TResource<TRndSector> m_pAdjacentSector;
+	char m_pAdjacentSectorName[64];
+	char* m_pName;
+	TPlane m_plane;
+	TVector m_pVertices[16];
+	unsigned short m_numVertices;
+	unsigned short m_flags;
+	bool m_bIsEnabled[2];
+	TRndConvexHull* m_pVolumeHull;
+	TBoundSphere m_bound;
+	unsigned char m_clipCoherency;
+
+	TRndPortal();
+	~TRndPortal();
+	void LoadFromArchive(TArchive& archive);
+	TRndConvexHull* GetVolumeHull();
+	TIDString Name();
+	void SetActive(bool isActive);
+	const char* GetAdjacentSectorName();
+	void SetAdjacentSector(TResource<TRndSector> sector);
+	TResource<TRndSector> GetAdjacentSector();
+};
+
+#endif

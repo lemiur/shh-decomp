@@ -1,0 +1,276 @@
+#ifndef RNDSTIMAGEBASE_H
+#define RNDSTIMAGEBASE_H
+
+#include "RndTexture.h"
+#include "../../../Standard/StdString.h"
+#include "../../../Standard/StdAssert.h"
+#include "../../../Standard/StdSimple.h"
+
+void Error(const TErrorString& msg);
+
+enum TImagePlatformType
+{
+	ST_PLATFORM_NONE = 0,
+	ST_PLATFORM_PC = 1,
+	ST_PLATFORM_XBOX2 = 2,
+	ST_PLATFORM_PS3 = 3,
+	ST_PLATFORM_NUMTYPES = 4
+};
+
+struct TSYTImageHeader
+{
+	char m_magicNumber[8];
+	unsigned int m_VersionMajor;
+	unsigned int m_VersionMinor;
+	unsigned int m_NumFrames;
+	unsigned int m_Fps;
+	unsigned int m_flags;
+	unsigned int m_Width;
+	unsigned int m_Height;
+	unsigned int m_Depth;
+	unsigned int m_NumMipmap;
+	TImageDimensionType m_Dim;
+	TImageCompressionType m_DataType;
+	char m_CreationName[32];
+	unsigned int m_CreationWidth;
+	unsigned int m_CreationHeight;
+	float m_fMipLODBias;
+	unsigned int m_nMagnificationFilter;
+	unsigned int m_nMinificationFilter;
+	unsigned int m_Reserved[6];
+
+	void SwapEndian();
+	unsigned int GetRowSizeInByte(unsigned int mip);
+	unsigned int GetDataSize();
+	void ComputeMipmapDim(unsigned int mip, unsigned int* width, unsigned int* height);
+	TImagePlatformType GetPlatform() const;
+	bool IsPowerOf2Texture() const;
+	bool IsDivisibleBy4(unsigned int val) const;
+	bool ValidateHeader() const;
+};
+
+inline TImagePlatformType TSYTImageHeader::GetPlatform() const // FUNCTION: SHH 0x1106a520
+{
+	if (!StrICmp("SYT\0\0\0\0\0", m_magicNumber))
+	{
+		return ST_PLATFORM_PC;
+	}
+	if (!StrICmp("P3_SYT\0\0", m_magicNumber))
+	{
+		return ST_PLATFORM_PS3;
+	}
+	if (!StrICmp("X2_SYT\0\0", m_magicNumber))
+	{
+		return ST_PLATFORM_XBOX2;
+	}
+	return ST_PLATFORM_NONE;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool TSYTImageHeader::ValidateHeader() const // STUB: SHH 0x1106a270 // The image-header validation control flow still differs.
+{
+	if (!IsPowerOf2Texture())
+	{
+
+
+
+
+		ASSERTMSG(( GetPlatform() == ST_PLATFORM_PC || GetPlatform() == ST_PLATFORM_PS3 || GetPlatform() == ST_PLATFORM_XBOX2 ), "Platform unsupported");
+		if (m_DataType != ST_TEXTURECOMPRESSION_NONE && (!IsDivisibleBy4(m_Width) || !IsDivisibleBy4(m_Height)))
+		{
+			Error("Texture dimensions need to be in blocks of 4 (i.e. width and height need to be divisible by 4).");
+			return false;
+		}
+		enum { IMAGE_SWIZZLED = 0x2 };
+		if (m_flags & IMAGE_SWIZZLED)
+		{
+			Error("Cannot have swizzled textures that are non-power of 2.");
+			return false;
+		}
+	}
+	return m_VersionMajor == 1 && m_VersionMinor == 0 && m_Dim < ST_TEXTURECOLOR_NUMTYPES && m_DataType <= ST_TEXTURECOMPRESSION_NUMTYPES;
+}
+
+inline bool TSYTImageHeader::IsPowerOf2Texture() const
+{
+	return (m_Width & ~(m_Width - 1)) == m_Width && (m_Height & ~(m_Height - 1)) == m_Height;
+}
+
+inline bool TSYTImageHeader::IsDivisibleBy4(unsigned int val) const
+{
+	return val % 4 == 0;
+}
+
+#endif

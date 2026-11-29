@@ -27,7 +27,20 @@ struct TRndGeometryBoundData
 };
 
 struct TRndVtxFormat;
-struct TRndVtxStream;
+struct TRndVertexBufferResource;
+struct TRndVtxStream
+{
+	unsigned int m_vtxSize;
+	unsigned int m_vertexBufferOffset;
+	TRndVertexBufferResource* m_pVertexBuffer;
+	unsigned int m_originalVtxDataLength;
+	unsigned char* m_pOriginalVtxData;
+	unsigned int m_originalVertexBufferOffset;
+	TRndVertexBufferResource* m_pOriginalVertexBuffer;
+
+	TRndVtxStream();
+	~TRndVtxStream();
+};
 struct TArchive;
 struct TRndGeometry : public TRndRenderable
 {
@@ -71,5 +84,30 @@ private:
 	void PreDeleteVtxStreamCleanup();
 	static void* operator new(unsigned int s, void* addr);
 };
+
+struct TRndGeometryRef : public TRndRenderable
+{
+	TRndGeometry* m_pTemplate;
+	TRndGeometryRef();
+	virtual ~TRndGeometryRef() {}
+	virtual void PrepareRender();
+	virtual void Render();
+};
+
+inline TRndGeometryBoundData::TRndGeometryBoundData() // STUB: SHH 0x11044950 // The bound-data constructor needs the original caller to emit it.
+	: m_numMiniBBoxes(0), m_pMiniBBoxes(0)
+{
+}
+
+inline const TRndBlendShapeMapper* TRndGeometry::GetBlendShapeMapper() const // STUB: SHH 0x11044a60 // The blend-shape accessor needs the PC object layout and an emitting caller.
+{
+	return &m_blendShapeData;
+}
+
+inline TRndBlendShapeMapper::TRndBlendShapeMapper()
+	: m_numBlendShapes(0), m_pBlendShapes(0), m_positionOffset(0),
+	  m_normalAndAOOffset(0), m_binormalOffset(0), m_tangentOffset(0)
+{
+}
 
 #endif

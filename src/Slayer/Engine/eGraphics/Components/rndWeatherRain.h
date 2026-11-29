@@ -101,4 +101,9 @@ public:
 	virtual void OnMapLoad();
 };
 
+inline TRndRainSplash& TRndWeatherRain::GetRainSplashManager()
+{
+	return m_splash;
+}
+
 #endif

@@ -48,4 +48,34 @@ public:
 	void SetShaders(unsigned int bIsLit);
 };
 
+struct TRndParticleMaterial
+{
+	TResource<TRndMaterial> m_pMaterial;
+
+	TRndParticleMaterial();
+	void Destroy();
+};
+
+struct TRndParticleShader
+{
+	TRndVShader* m_pVShader[2];
+	TRndPShader* m_pPShader[12];
+	TRndVShader* m_pVShaderTable[4][3];
+	TRndPShader* m_pPShaderTable[4][3];
+
+	TRndParticleShader();
+	void Create(const char* name);
+	void Destroy();
+};
+
+struct TRndParticleMaterialGroup
+{
+	TRndParticleMaterial m_materialCase[RND_PARTICLE_DEPTH_NUM_CASES][RND_PARTICLE_BLEND_NUM_CASES][RND_PARTICLE_SHADER_NUM_CASES];
+
+	void Destroy();
+	void Create(TRndMaterialType type);
+};
+
+void TRndMaterial_Particle_SetConstant();
+
 #endif

@@ -238,6 +238,7 @@ public:
 	TMatrix4 m_worldTransform[1];
 
 	TRndDynamicRenderable();
+	void SetUpMatrix() const;
 	TMatrix4& GetWorldTransform();
 	const TMatrix4& GetWorldTransform() const;
 };

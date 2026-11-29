@@ -2,10 +2,21 @@
 #ifndef RNDTEXTURE_H
 #define RNDTEXTURE_H
 
+
 #include "../../../StdGlobal/StdGlobalResource.h"
 #include "../platform_specific/dx9/RndTexture_DX9.h"
 
 enum TRndPixelFormat;
+struct TArchive;
+struct TArchiveReadFile;
+struct TFileName;
+
+enum
+{
+	RND_TEXTUREUSAGE_RENDERTARGET = 0x2,
+	RND_TEXTUREUSAGE_DEPTHBUFFER = 0x4,
+	RND_TEXTUREUSAGE_DATABLOCKEXTERNALLYALLOCATED = 0x04000000
+};
 
 enum TImageDimensionType
 {
@@ -42,6 +53,20 @@ struct TRndTexture
 	void Allocate(const char* name, unsigned short width, unsigned short height, unsigned short depth,
 		TImageDimensionType dimType, TRndPixelFormat pixelFormat, unsigned int usageFlags, unsigned short mipLevels);
 	void Deallocate();
+	bool LoadFromArchive(TArchiveReadFile& archive);
+	bool LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadingFromFileMemoryBlock);
+	bool LoadFromFileMemoryBlock(void* pFileMemoryBlock, unsigned int memBlockSize);
+	bool LoadFromFilename(const char* filename);
+	bool LoadFromTGA(const char* filename);
+	static void* Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData);
+	static void Resource_Unload(void* pData);
+	static const char* Resource_Stat(void* pData, int bytes, int iter, char* output);
+	static void Resource_MapUnload(void* pData);
+	static TRndTexture* CreateFromFile(const char* filename);
+	TRndPixelFormat PixelFormat() const;
+	void RawCopyToBuffer(unsigned int* destBuffer);
+	unsigned short MipCount() const { return m_numMipmaps; }
+	TImageCompressionType GetCompressionType() { return m_compressionType; }
 
 private:
 	friend struct TRndPlatformDriver;
@@ -74,5 +99,10 @@ private:
 	TRndTexture_PlatformSpecific m_platformSpecific;
 	void* m_pFileMemoryBlock;
 };
+
+inline TRndPixelFormat TRndTexture::PixelFormat() const
+{
+	return m_pixelFormat;
+}
 
 #endif

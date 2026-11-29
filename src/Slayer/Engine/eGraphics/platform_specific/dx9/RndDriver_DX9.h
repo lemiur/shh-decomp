@@ -18,6 +18,7 @@ private:
 	static bool m_bRenderingScene;
 	friend struct TRndCameraState;
 public:
+	static void ShutDown();
 	static TRndMode GetRenderMode() { return m_currentRenderMode; }
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);

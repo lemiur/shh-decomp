@@ -58,6 +58,7 @@ private:
 	TRndVtxAttribute* m_pVtxAttributes;
 	D3DVertexDeclaration* m_platformSpecificHandle;
 	unsigned int m_refCount;
+	TRndVtxFormat* unk1C; // The PC destructor releases this format.
 	void InitPlatformSpecific();
 	void ShutdownPlatformSpecific();
 	void ConvertToPlatformSpecific();
@@ -66,6 +67,7 @@ private:
 	unsigned int GetRefCount();
 	static TRndVtxFormat* Register(bool createPlatformData, const TRndVtxAttribute* pAttributes, int numAttributes);
 	static void UnRegister(TRndVtxFormat* pVtxFormat);
+	static TRndVtxFormat* Register(bool createPlatformData, const TRndVtxAttribute* pAttributes, int numAttributes, bool streamOffsets);
 	TRndVtxFormat(const TRndVtxFormat&);
 	TRndVtxFormat();
 	TRndVtxFormat(unsigned short numAttributes);
@@ -94,6 +96,21 @@ public:
 	unsigned int SwapVertexStreamEndian(void* streamVx);
 };
 
+inline void TRndVtxFormat::RemoveReference()
+{
+	if (m_refCount)
+	{
+		--m_refCount;
+	}
+}
+
+inline unsigned int TRndVtxFormat::GetRefCount()
+{
+	return m_refCount;
+}
+
+extern const char* s_vtxAttribUsageName[RND_VTXATTRIBUTEUSAGE_NUMTYPES];
+extern const char* s_vtxAttribSizeName[];
 extern unsigned short gpVtxAttributeByteSizesLookupTable[RND_VTXATTRIBUTESIZE_NUMTYPES];
 
 struct TRndVtxAttribute

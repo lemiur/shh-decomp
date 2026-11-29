@@ -4,6 +4,7 @@
 #include "RndDriver_DX9.h"
 #include <d3d9.h>
 
+extern IDirect3D9* gpD3D;
 extern IDirect3DDevice9* gpD3DDevice;
 
 

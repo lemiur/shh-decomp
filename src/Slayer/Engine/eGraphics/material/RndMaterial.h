@@ -141,6 +141,8 @@ struct TVector2;
 struct TRndMaterial {
 	// vfptr /* +0x000 */, 8-slot vtable
 private:
+	friend struct TRndParticleMaterial;
+	friend struct TRndParticleMaterialGroup;
 	TRndSortNodeCategorized* m_pSortNode; /* +0x004 */
 public:
 	TRndMaterial(); // rndmaterial.cpp:239

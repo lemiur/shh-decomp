@@ -165,4 +165,14 @@ inline TRndTextureProcedure::InputMapping& TRndTextureProcedure::GetInputMapping
 	return m_InputMapping.At(index);
 }
 
+inline TRndTextureProcedure::InputMapping::InputMapping() : procedure(0), outputSlot(0)
+{
+}
+
+inline const char* TRndTextureProcedure::XML_GetName() { return "TRndTextureProcedure"; }
+inline const char* TRndTextureProcedure::XML_GetInstName() const // FUNCTION: SHH 0x1106de50
+{
+	return XML_GetName();
+}
+
 #endif

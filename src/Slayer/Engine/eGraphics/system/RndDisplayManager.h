@@ -35,15 +35,90 @@ struct TRndThreadSafeFlags32
 	TRndThreadSafeFlags32();
 };
 
+enum TRndDebugMode
+{
+	RND_DEBUGMODE_NOFULLSCREENFX = 0x200
+};
+
+enum TRndPixelFormat;
+struct TFileName;
+struct TRectangle;
+inline bool TRndThreadSafeFlags32::operator==(const unsigned int val) const
+{
+	return m_flags[0] == val;
+}
+
+inline unsigned int TRndThreadSafeFlags32::operator&(const unsigned int val) const
+{
+	return m_flags[0] & val;
+}
+
 struct TRndTexture;
+struct TRndPShader;
+struct TRndVShader;
+struct TColor;
+struct TRndConditionalNode;
+class TRndRenderTargetGroup;
 
 struct TRndDisplayManager
 {
 private:
+	enum
+	{
+		GAME_THREAD_INDEX = 0,
+		RENDER_THREAD_INDEX = 0,
+		RND_MAX_BLURRED_BACKBUFFER_BANDS = 1
+	};
 	static bool s_bRequestedBlurredBackBufferBands[1];
 	static TRndTexture* m_pBackBufferRenderTarget;
+	static TRndTexture* m_pDefaultBackBuffer;
+	static TRndTexture* m_pDefaultDepthBuffer;
+	static TRndTexture* m_pDefaultFrontBuffer;
+	static TRndPShader* s_pPShaderStencilMask;
+	static TRndPShader* s_pPSDepthConvert;
+	static TRndPShader* s_pPSRestoreHiZAndStencil;
+	static TRndVShader* s_pVSRestoreHiZAndStencil;
+	static TColor m_ClearColor;
+	static TRndThreadSafeMergeableFlags<unsigned int> m_currentDebugRenderMode;
+	static TRndTexture* m_pBlurredBackBufferBands[1];
+	static bool s_bBlurredBandsDirty;
+	static bool s_bBlurredBandsInitialized;
+	TRndDisplayManager();
+	~TRndDisplayManager();
 
 public:
+	static TRndRenderTargetGroup* s_pRenderTargetGroup;
+	static TRndPShader* s_pBlurShader;
+	static TRndTexture* s_pQtrResBackbuffer;
+	static bool s_useLightmaps;
+	static void Init(unsigned short xResolution, unsigned short yResolution, TRndPixelFormat bufferFmt, bool windowed, void* hWnd);
+	static void ShutDown();
+	static void InitDefaultCameras();
+	static void CreateDebugTextures();
+	static void DeleteDebugTextures();
+	static void LoadShaders();
+	static void UnloadShaders();
+	static void PreAllocateTextures();
+	static void DeallocateTextures();
+	static void SynchronizeForMultithreading();
+	static void CreateBlurredBackBufferBands();
+	static void DeleteBlurredBackBufferBands();
+	static void RenderPoissonBands(TRndTexture* pInitialSamplingTexture, TRndTexture** ppBandRenderTargets, unsigned int numBands);
+	static void RenderBlurredBackBufferBands();
+	static void GenerateDepthContrastMask();
+	static bool BeginRendering();
+	static void Present();
+	static bool SaveTGAToFile(unsigned char* pImage, unsigned int width, unsigned int height, const TFileName& name);
+	static bool CaptureScreen(const TFileName& fn);
+	static bool CaptureScreenHighResolution(const TFileName& name, unsigned int multiples);
+	static unsigned int GetFrameDataSize();
+	static void GetFrameBuffer(unsigned char* pData);
+	static void SetLightmappingEnabled(bool enabled);
+	static void OnMapUnload();
+	static void EndRendering(void* pHWnd, TRectangle* pSourceRect, TRectangle* pDestRect);
+	static void EnableConditionalNode(TRndConditionalNode* pNode);
+	static void RestoreHiDepthAndStencil();
+	static unsigned int DebugRenderModeEnabled(TRndDebugMode mode) { return m_currentDebugRenderMode & mode; }
 	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; }
 
 	static void RequestBlurredBackBufferBands()

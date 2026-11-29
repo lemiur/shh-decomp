@@ -14,6 +14,8 @@ struct TRndDeviceManager {
 	static bool s_bInitialized;
 private:
 	friend struct TRndShaderLib;
+	friend struct TRndParticleGeom;
+	friend struct TRndParticleGroup;
 	static char s_shaderPath[272];
 	static float s_absToVirtualWidthScale;
 	static float s_absToVirtualHeightScale;
@@ -270,5 +272,7 @@ inline float TRndDeviceManager::GetTimeDeltaSecs()
 {
 	return s_currentTimeDeltaSecs;
 }
+
+inline bool TRndDeviceManager::RenderTargetsWereReset() { return s_renderTargetsWereReset; }
 
 #endif

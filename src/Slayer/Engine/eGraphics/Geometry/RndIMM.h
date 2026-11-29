@@ -69,6 +69,8 @@ protected:
 public:
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();
+	void SetVertexFormat(const TRndVtxFormat* pFormat);
+	void AddToRenderList(int renderList, int sortGroup);
 };
 
 inline bool TRndImmGeometry::IsLightAsStatic()

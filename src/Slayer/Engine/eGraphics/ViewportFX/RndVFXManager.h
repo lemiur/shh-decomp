@@ -48,9 +48,30 @@ public:
 	static void LoadShaders();
 	static void UnloadShaders();
 	virtual void Render() = 0;
-	virtual void Release();
+	virtual void Release() {} // FUNCTION: SHH 0x11160950
 	virtual void SetActive(const bool bEnabled);
 	TRndVFXType GetType();
+};
+
+struct TRndVFXLink
+{
+protected:
+	static TRndVFXLink* s_pFXList;
+	static TRndVFXLink* s_pNextFX;
+	TRndVFXLink()
+	{
+		m_pFX = 0;
+		m_pNextFree = 0;
+		m_pNext = 0;
+	}
+	TRndVFXLink* m_pNextFree;
+public:
+	TRndVFX* m_pFX;
+	TRndVFXLink* m_pNext;
+	static void Init();
+	static void ShutDown();
+	static TRndVFXLink* Alloc(TRndVFX* pFX);
+	void Free();
 };
 
 #endif
