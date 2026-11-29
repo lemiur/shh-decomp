@@ -266,19 +266,19 @@ inline void THashString<T, N>::Clear()
 	}
 }
 
-template<class T, int N>
-inline T THashString<T, N>::Find(const char* lpszKey) const
-{
-	unsigned int key = HashKey(lpszKey);
-	TNode* pNode = m_rglpNodes[key];
-	while (pNode)
-	{
-		if (Compare(pNode->m_lpszKey, lpszKey))
-			return pNode->m_lpData;
-		pNode = pNode->m_lpNext;
-	}
-	return T();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template<class T, int N>
 inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
@@ -297,19 +297,19 @@ inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
 	return false;
 }
 
-template<class T, int N>
-inline void THashString<T, N>::AccumulateNames(TArray<const char*>& dName) const
-{
-	for (int i = 0; i < N; ++i)
-	{
-		TNode* pNode = m_rglpNodes[i];
-		while (pNode)
-		{
-			dName.Add(pNode->m_lpszKey);
-			pNode = pNode->m_lpNext;
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
