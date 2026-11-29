@@ -215,6 +215,12 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
 2. **Identical bytes alone are not a match.** A function counts only when its bytes match *and* it passes every
    [match] rule (R1, R2, R4, R13, R17, R18). A function that fails is `MATCH-PENDING`. A function that was
    originally assembly is `ORIGINAL-ASM`, listed apart.
+3. **Ruling 2026-11-29: genuine original quirks count.** A byte-exact function whose source reproduces something odd
+   the original really did is matched, not pending: an unused local that holds a real value (a dead store `/Od`
+   keeps, such as `pfNoiseOriginal` in `StdAudioNoise::Heartbeat`), or a bug such as the shadowing self-assignment in
+   `TNavMesh::FindAreaAndSector`. Keep the code, label the quirk (R36) and, where a [match] rule objects, write
+   `// RULE-EXCEPTION: <rule>, <the original's behaviour the bytes show>`. A local with no meaning (`dummy`, `pad`)
+   that exists only to shape the frame is still a fakematch.
 
 ### Project profile
 

@@ -708,7 +708,7 @@ void TNavMesh::GetNearestEdge(const TVector& location, TNMEdgeLocater& nearested
 
 
 
-bool TNavMesh::FindAreaAndSector(TVector& pos, unsigned char& areaidx, unsigned short& sector) // FUNCTION: SHH 0x108a8f30 // MATCH-PENDING: R17, the retail code assigns the shadowing local sector to itself.
+bool TNavMesh::FindAreaAndSector(TVector& pos, unsigned char& areaidx, unsigned short& sector) // FUNCTION: SHH 0x108a8f30 // RULE-EXCEPTION: R17, retail assigns the shadowing local sector to itself (the original's bug, kept as the bytes show it)
 {
 	areaidx = static_cast<unsigned char>(-1);
 	sector = TNMEdge::INVALID_INDEX;
