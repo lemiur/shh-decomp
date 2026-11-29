@@ -1,0 +1,162 @@
+#ifndef STDAUDIOEFFECT_H
+#define STDAUDIOEFFECT_H
+
+#include "Lib/Common/StdAudioPipe.h"
+#include "StdAudioError.h"
+#include "StdAudioPatchType.h"
+
+namespace StdAudio { struct StdAudioPatchFloat; }
+namespace StdAudio { struct StdAudioString; }
+namespace StdAudio { struct StdAudioPlug; }
+namespace StdAudio { struct StdAudioPatchMinorType; }
+namespace StdAudio { struct StdAudioEvent; }
+struct TXMLPropertyFormatter;
+namespace StdAudio { template <class T> struct StdAudioBuffer; }
+namespace StdAudio { struct StdAudioCurve; }
+
+namespace StdAudio
+{
+struct StdAudioEffect : public StdAudioPipe
+{
+	StdAudioEffect();
+	virtual ~StdAudioEffect() {}
+	StdAudioPatchFloat* m_ppfInput;
+	StdAudioPatchFloat* ProvideInputPatch(StdAudioString);
+	StdAudioPlug* ProvideInputPlug(StdAudioString);
+	virtual bool PollControlPatch(StdAudioPatchFloat* ppfControlPatch, float& fControlValue);
+	virtual SA_ERROR KickInputPatch();
+	virtual SA_ERROR ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, StdAudioPatchMinorType* pMinorType);
+	virtual SA_ERROR CreatePlugs() = 0;
+	virtual SA_ERROR CreatePatches() = 0;
+	virtual unsigned int CalculateRequestedOutputSamples(const double& timeToWork);
+	virtual unsigned int CalculateRequestedInputSamples(unsigned int nActualOutputSamples);
+	virtual SA_ERROR PollControlPatches();
+	virtual SA_ERROR ProcessEvent(StdAudioEvent* pCurrentEvent);
+	virtual void Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual SA_ERROR Heartbeat(const double& timeToWork);
+	virtual SA_ERROR GetEffectRatio(unsigned int& nDividend, unsigned int& nDivisor);
+	virtual SA_ERROR BecomeBusProcess();
+	bool m_bIsBusProcess;
+	bool m_bOutputSizeForced;
+};
+
+struct StdAudioPitchGain : public StdAudioEffect
+{
+	StdAudioPitchGain();
+	virtual ~StdAudioPitchGain();
+	virtual const char* XML_GetInstName() const;
+	static const char* XML_GetName();
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR CreatePlugs();
+	virtual SA_ERROR CreatePatches();
+	virtual SA_ERROR Reset();
+	virtual float GetPlugControlVariable(StdAudioString) const;
+	virtual void SetPlugControlVariable(StdAudioString, float);
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void SerializeProperties(TXMLPropertyFormatter& f);
+	virtual long SetProperties(const char* pProperties);
+	virtual long GetProperties(char* pProperties, bool bSwapEndian) const;
+	virtual SA_ERROR ProcessEvent(StdAudioEvent* pCurrentEvent);
+	virtual SA_ERROR PollControlPatches();
+	virtual void Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual unsigned int CalculateRequestedInputSamples(unsigned int nActualOutputSamples);
+	virtual unsigned int CalculateRequestedOutputSamples(const double& timeToWork);
+	virtual float GetVolumeScalar();
+	virtual SA_ERROR SetVolumeScalar(float fScalar);
+	float m_fPitch;
+protected:
+	virtual void RenderMonoToMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual void RenderMonoToMonoFixedVolumePitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual void RenderMonoToMonoVariableVolumePitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual void RenderMonoToMonoNoPitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual void RenderMonoToMonoNoPitchNoVolume(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual void RenderMonoToMonoSilence(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	StdAudioPatchFloat* m_ppfPitch;
+	StdAudioPatchFloat* m_ppfPitchMax;
+	StdAudioPatchFloat* m_ppfPitchMin;
+	float m_fRandomPitchMod;
+	float m_fPitchMax;
+	float m_fPitchMin;
+	float m_fPitchStart;
+	float m_fPitchEnd;
+	float m_fPitchAccel;
+	float m_fLastSignal[8];
+	StdAudioPatchFloat* m_ppfVolume;
+	StdAudioPatchFloat* m_ppfVolumeMax;
+	StdAudioPatchFloat* m_ppfVolumeMin;
+	float m_fVolumeScalar;
+	float m_fVolume;
+	float m_fVolumeMax;
+	float m_fVolumeMin;
+	float m_fRandomVolMod;
+	float m_fVolumeStart;
+	float m_fVolumeEnd;
+	float m_fVolumeAccel;
+};
+
+struct StdAudioPitchGainStripped : public StdAudioPitchGain
+{
+	StdAudioPitchGainStripped();
+	virtual ~StdAudioPitchGainStripped();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c4c920
+	static const char* XML_GetName() { return "StdAudioPitchGainStripped"; }
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR CreatePlugs();
+	virtual SA_ERROR CreatePatches();
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual SA_ERROR PollControlPatches();
+};
+
+struct StdAudioReverbSimple : public StdAudioEffect
+{
+	StdAudioReverbSimple();
+	virtual ~StdAudioReverbSimple();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c5b000
+	static const char* XML_GetName() { return "StdAudioReverb"; }
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR CreatePlugs();
+	virtual SA_ERROR CreatePatches();
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void SerializeProperties(TXMLPropertyFormatter& f);
+	virtual long SetProperties(const char* pProperties);
+	virtual long GetProperties(char* pProperties, bool bSwapEndian) const;
+	virtual SA_ERROR Heartbeat(const double& timeToWork);
+	virtual SA_ERROR SetDelayLineLength(int nDelayLineLength);
+	int GetDelayLineLength();
+	StdAudioPatchFloat* m_ppfWetness;
+	StdAudioBuffer<float>* m_pbfDelayLine;
+	float m_fWetness;
+	unsigned int m_nDelayLineLength;
+	unsigned int m_nCurrentDelaySource;
+};
+
+struct StdAudioFunction : public StdAudioEffect
+{
+	StdAudioFunction();
+	virtual ~StdAudioFunction();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c3cfd0
+	static const char* XML_GetName() { return "StdAudioFunction"; }
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR CreatePlugs();
+	virtual SA_ERROR CreatePatches();
+	virtual float GetPlugControlVariable(StdAudioString) const;
+	virtual void SetPlugControlVariable(StdAudioString, float);
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual long SetProperties(const char* pProperties);
+	virtual long GetProperties(char* pProperties, bool bSwapEndian) const;
+	virtual void Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual SA_ERROR BecomeBusProcess();
+	SA_ERROR SetCurve(StdAudioCurve* pCurve);
+	SA_ERROR SetCurve(int Id);
+	int GetCurve() const;
+protected:
+	int m_Curve;
+	StdAudioCurve* m_pCurve;
+	float m_fInput;
+};
+}
+
+#endif

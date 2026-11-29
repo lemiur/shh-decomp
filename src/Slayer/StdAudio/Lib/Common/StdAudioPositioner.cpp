@@ -1,0 +1,390 @@
+// flags: /Oi
+#include "../../StdAudioPositioner.h"
+#include <string.h>
+#include "../../StdAudioPlug.h"
+#include "../../StdAudioCurve.h"
+#include "StdAudioMemory.h"
+#include "../../../Standard/StdMathVector.h"
+namespace
+{
+// Inferred name for the exponent-bias seed of the inverse-square-root approximation.
+const int INVERSE_SQRT_SEED = 0x5F3759DF;
+}
+
+namespace StdAudio
+{
+// GLOBAL: SHH 0x118f38c8
+const char* SA_STRINGS_SCALE[8] =
+{
+	"Scale0", "Scale1", "Scale2", "Scale3", "Scale4", "Scale5", "Scale6", "Scale7"
+};
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::StdAudioPositioner::StdAudioPositioner() // FUNCTION: SHH 0x10c50ac0
+{
+	m_Size = sizeof(StdAudioPositioner);
+	m_FalloffCurve = 0;
+	m_pFalloffCurve = 0;
+	m_pPosition = static_cast<TVector*>(StdAudioMemory::Memalign(16, sizeof(TVector)));
+	if (m_pPosition)
+		m_pPosition->Zero();
+}
+
+
+
+
+
+
+
+
+
+
+StdAudio::StdAudioPositioner::~StdAudioPositioner() // FUNCTION: SHH 0x10c50b90
+{
+	if (m_pPosition)
+		StdAudioMemory::Free(m_pPosition);
+}
+
+
+
+
+
+
+// void StdAudio::StdAudioPositioner::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c50c30
+// The serializer needs the Standard XML formatter and property buffer type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+long StdAudio::StdAudioPositioner::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c50d00
+{
+	m_FalloffCurve = *reinterpret_cast<const int*>(pProperties);
+	return sizeof(m_FalloffCurve);
+}
+
+long StdAudio::StdAudioPositioner::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c50d20
+{
+	*reinterpret_cast<int*>(pProperties) = m_FalloffCurve;
+	if (bSwapEndian)
+	{
+		char ch = pProperties[0];
+		pProperties[0] = pProperties[3];
+		pProperties[3] = ch;
+		ch = pProperties[1];
+		pProperties[1] = pProperties[2];
+		pProperties[2] = ch;
+	}
+	return sizeof(m_FalloffCurve);
+}
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::Attach() // FUNCTION: SHH 0x10c50d90
+{
+	if (!m_pPosition)
+		return SA_ERROR_OUT_OF_MEMORY;
+	if (m_FalloffCurve)
+	{
+		m_pFalloffCurve = LockTurn<StdAudioCurve>(m_FalloffCurve);
+		if (IsError(m_pFalloffCurve))
+			return SA_ERROR_CANNOT_ATTACH;
+		m_pFalloffCurve->Unlock();
+	}
+	return StdAudioPositionerBase::Attach();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // FUNCTION: SHH 0x10c50e30
+{
+	if (pMinorType && *pMinorType != m_MinorType)
+	{
+		memcpy(&m_MinorType, pMinorType, sizeof(m_MinorType));
+		StdAudioPlug* pPlug = GetInputPlug();
+		if (!IsError(pPlug))
+		{
+			pPlug->m_MajorType = *pMajorType;
+			memcpy(&pPlug->m_MinorType, &m_MinorType, sizeof(m_MinorType));
+			pPlug->Unlock();
+		}
+	}
+	return SA_INFORMATION_IMPEDANCE_CHANGED;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::Detach() // FUNCTION: SHH 0x10c50ee0
+{
+	m_pFalloffCurve = 0;
+	return StdAudioPositionerBase::Detach();
+}
+
+
+
+
+float StdAudio::StdAudioPositioner::InvSqrt(float x) // FUNCTION: SHH 0x10c50f00
+{
+	float xhalf = x * 0.5;
+	int i = reinterpret_cast<const int&>(x);
+	// Initial bit approximation followed by one Newton iteration.
+	i = INVERSE_SQRT_SEED - (i >> 1);
+	x = reinterpret_cast<const float&>(i);
+	x *= 1.5 - xhalf * x * x;
+	return x;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+float StdAudio::StdAudioPositioner::arctan2(float y, float x) // FUNCTION: SHH 0x10c50f80
+{
+	const float ONEQTR_PI = 0.7853981633974483f;
+	const float THRQTR_PI = 2.356194490192345f;
+	float abs_y = static_cast<float>(fabs(static_cast<double>(y))) + 1.0e-10f;
+	float angle;
+	float r;
+
+	if (x < 0)
+	{
+		r = (x + abs_y) / (abs_y - x);
+		angle = THRQTR_PI;
+	}
+	else
+	{
+		r = (x - abs_y) / (x + abs_y);
+		angle = ONEQTR_PI;
+	}
+
+	angle += (0.1963f * r * r - 0.9817f) * r;
+	if (y < 0)
+		return -angle;
+	else
+		return angle;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// StdAudio::SA_ERROR StdAudio::StdAudioPositioner::PollControlPatches() // STUB: SHH 0x10c510b0
+// The position-to-channel calculation needs the original vector and listener helpers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetPosition(const TVector& position) // STUB: SHH 0x10c51340
+{ // The retail validation path reserves additional stack space whose source is unresolved.
+	if (!m_pPosition)
+		return SA_ERROR_OUT_OF_MEMORY;
+	*m_pPosition = position;
+	if (!m_pPosition->ValidNumbers())
+		m_pPosition->Zero();
+	return SA_ERROR_OK;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetFalloffCurve(StdAudio::StdAudioCurve* pFallofCurve) // FUNCTION: SHH 0x10c513e0
+{
+	if (IsError(LockTurn<StdAudioPositioner>(m_Id)))
+		return SA_ERROR_CANNOT_LOCK;
+	Detach();
+	if (pFallofCurve)
+		m_FalloffCurve = pFallofCurve->m_Id;
+	else
+		m_FalloffCurve = 0;
+	Unlock();
+	return SA_ERROR_OK;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetFalloffCurve(int falloffCurveId) // FUNCTION: SHH 0x10c51470
+{
+	if (IsError(LockTurn<StdAudioPositioner>(m_Id)))
+		return SA_ERROR_CANNOT_LOCK;
+	Detach();
+	m_FalloffCurve = falloffCurveId;
+	Unlock();
+	return SA_ERROR_OK;
+}
+
+
+
+
+
+
+
+
+
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10c51910 ??_GStdAudioPositioner@StdAudio@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c51950 ??1StdAudioPositionerBase@StdAudio@@UAE@XZ

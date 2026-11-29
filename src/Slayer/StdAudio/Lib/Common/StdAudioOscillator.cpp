@@ -1,0 +1,183 @@
+// flags: /Oi
+#include "../../StdAudioGenerator.h"
+#include "../../StdAudioKnob.h"
+#include "../../StdAudioPatch.h"
+#include <math.h>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Attach() // FUNCTION: SHH 0x10c48860
+{
+	m_pkFrequency = 0;
+	return StdAudioPipe::Attach();
+}
+
+StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Detach() // FUNCTION: SHH 0x10c48880
+{
+	m_pkFrequency = 0;
+	return StdAudioPipe::Detach();
+}
+
+StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c488a0
+{ // The sample-rate path and floating-point promotions still differ.
+	unsigned int nRequestedSamples = 1024;
+	if (!m_ppOutput)
+		return SA_ERROR_CANNOT_ATTACH;
+	if (IsError(m_ppOutput->Lock()))
+		return SA_ERROR_CANNOT_LOCK;
+
+	float* pfTriangle;
+	unsigned int nActualSamples;
+	m_ppOutput->AcquireInputBuffer(nRequestedSamples, &pfTriangle, nActualSamples);
+	unsigned int nSampleRate = m_MinorType.m_SampleRate;
+
+	float fFreqStart = 440.0f;
+	float fFreqEnd = 440.0f;
+	if (m_pkFrequency)
+	{
+		fFreqStart = m_pkFrequency->Get();
+		fFreqEnd = m_pkFrequency->GetNext();
+	}
+
+	float fVolStart = 1.0f;
+	float fVolEnd = 1.0f;
+	float fFreqStepStart = static_cast<float>(fVolStart / (nSampleRate / fFreqStart / 4.0));
+	if (m_fStep < 0)
+		m_fStep = -fFreqStepStart;
+	else
+		m_fStep = fFreqStepStart;
+	float fFreqStepEnd = static_cast<float>(fVolEnd / (nSampleRate / fFreqEnd / 4.0));
+	if (m_fStep < 0)
+		fFreqStepEnd = -fFreqStepEnd;
+
+	float fFreqAccel = (fFreqStepEnd - m_fStep) / nActualSamples;
+	float fVolAccel = (fVolEnd - fVolStart) / nActualSamples;
+	float fVolume = fVolStart;
+	// The PC code preserves the input range for the original diagnostics.
+	unsigned int nActualSamplesOriginal = nActualSamples;
+	float* pfTriangleOriginal = pfTriangle;
+	while (nActualSamples--)
+	{
+		if (fabsf(m_fCurrent + m_fStep) > 1.0)
+		{
+			if (m_fCurrent > 0)
+				m_fCurrent = static_cast<float>(2.0 - m_fCurrent - m_fStep);
+			else
+				m_fCurrent = static_cast<float>(-2.0 - m_fCurrent - m_fStep);
+			m_fStep = -m_fStep;
+			fFreqAccel = -fFreqAccel;
+		}
+		else
+			m_fCurrent += m_fStep;
+		m_fStep += fFreqAccel;
+		fVolume += fVolAccel;
+		*pfTriangle += fVolume * m_fCurrent;
+		pfTriangle++;
+	}
+
+	m_ppOutput->ReleaseInputBuffer();
+	m_ppOutput->Unlock();
+	return StdAudioProcess::Heartbeat(timeToWork);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// void StdAudio::StdAudioOscillator::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c48cc0
+// The serializer needs the Standard XML formatter and validation helper.

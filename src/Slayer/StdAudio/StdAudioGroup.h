@@ -1,0 +1,113 @@
+#ifndef STDAUDIOGROUP_H
+#define STDAUDIOGROUP_H
+
+#include "StdAudioProcess.h"
+#include "StdAudioError.h"
+#include "StdAudioArray.h"
+
+namespace StdAudio { struct StdAudioContext; }
+template <class T> struct THashMulti;
+namespace StdAudio { struct StdAudioItem; }
+namespace StdAudio { struct StdAudioEvent; }
+namespace StdAudio { struct StdAudioString; }
+struct TXMLPropertyFormatter;
+namespace StdAudio { struct StdAudioProcess; }
+namespace StdAudio { template <class T> class StdAudioArray; }
+namespace StdAudio { struct StdAudioCue; }
+
+namespace StdAudio
+{
+struct StdAudioGroup : public StdAudioProcess
+{
+	virtual const char* XML_GetInstName() const;
+	static const char* XML_GetName();
+	StdAudioGroup();
+	virtual ~StdAudioGroup();
+	virtual int MoveToContext(StdAudioContext& context, THashMulti<int>& idHash);
+	int operator[](int index);
+	int Get(int index);
+	int GetLockless(int index);
+	int GetFirst();
+	int GetFirstLockless();
+	SA_ERROR Insert(int itemToInsert);
+	SA_ERROR Insert(StdAudioItem* itemToInsert);
+	SA_ERROR InsertLockless(int itemToInsert);
+	SA_ERROR InsertLockless(StdAudioItem* itemToInsert);
+	SA_ERROR Remove(int itemToRemove);
+	SA_ERROR Remove(StdAudioItem* itemToRemove);
+	bool ContainsLockless(int id);
+	SA_ERROR RemoveLockless(int itemToRemove);
+	unsigned int Length();
+	unsigned int LengthLockless();
+	SA_ERROR Purge();
+	SA_ERROR PurgeLockless();
+	SA_ERROR Sort();
+	virtual SA_ERROR EnqueueEvent(StdAudioEvent& theEvent);
+	virtual SA_ERROR EnqueueEventToChildren(StdAudioEvent& theEvent);
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR DeleteDependents();
+	virtual SA_ERROR AttachTo(int idDownstreamProcess);
+	virtual SA_ERROR Heartbeat(const double& timeToWork);
+	virtual int Find(const int idToFind);
+	virtual int Find(const StdAudioString);
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+protected:
+	StdAudioArray<int> m_Group;
+};
+
+struct StdAudioTimeline : public StdAudioGroup
+{
+	StdAudioTimeline();
+	virtual ~StdAudioTimeline();
+	virtual const char* XML_GetInstName() const;
+	static const char* XML_GetName();
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual double GetOffset();
+	virtual double GetLength();
+	virtual bool IsPlaying();
+	virtual bool IsPrerolling();
+	virtual bool IsPaused();
+	virtual bool IsStopped();
+	virtual bool SetFermata(bool bFermata);
+	virtual bool DoesProduceSound();
+	virtual SA_ERROR EnqueueEventToChildren(StdAudioEvent& theEvent);
+	virtual SA_ERROR EnqueueEvent(StdAudioEvent& theEvent);
+	virtual SA_ERROR ProcessEvent(StdAudioEvent* pCurrentEvent);
+	virtual SA_ERROR SetParent(StdAudioProcess* pParent);
+	virtual SA_ERROR DeleteDependents();
+	virtual StdAudioProcess* GetParent();
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR StopAllExcept(int exceptId);
+	virtual SA_ERROR InsertToPlaylist(int id, StdAudioProcess* pProcess);
+	virtual SA_ERROR RemoveFromPlaylist(int id, StdAudioProcess* pProcess);
+	virtual SA_ERROR SetCompletionCallback(SA_ERROR (*pfCompletionCallback)(StdAudioTimeline*));
+	virtual SA_ERROR (*GetCompletionCallback())(StdAudioTimeline*);
+	void GetPlayingCues(StdAudioArray<StdAudioCue *>& cueList);
+protected:
+	StdAudioGroup* m_pgNowPlaying;
+	int m_nPlayRefCount;
+	int m_idParent;
+	StdAudioTimeline* m_pParent;
+	bool m_bFermata;
+	StdAudioTimeline* m_pFavoriteChild;
+	SA_ERROR (*m_pfCompletionCallback)(StdAudioTimeline*);
+};
+
+struct StdAudioPossessions : public StdAudioGroup
+{
+	StdAudioPossessions();
+	virtual ~StdAudioPossessions();
+	virtual int MoveToContext(StdAudioContext& context, THashMulti<int>& idHash);
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c53ae0
+	static const char* XML_GetName() { return "StdAudioPossessions"; }
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+protected:
+	void FillPtrArray(StdAudioArray<StdAudioItem *>& itemList);
+	void FillLockedPtrArray(StdAudioArray<StdAudioItem *>& itemList);
+	bool m_bSerializeAsGroup;
+};
+}
+
+#endif

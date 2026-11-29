@@ -5,7 +5,18 @@
 #define STDAUDIODECODEROGGPOOL_H
 
 #ifdef __cplusplus
+#include "../../StdAudioError.h"
+
+struct TTrivialMemoryPool;
+
+namespace StdAudio
+{
+extern TTrivialMemoryPool* s_pCurrentPool;
+}
+
 extern "C" {
+StdAudio::SA_ERROR StdAudioPoolSet(TTrivialMemoryPool* pCurrentPool);
+StdAudio::SA_ERROR StdAudioPoolCheck();
 #endif
 
 void* StdAudioPoolMalloc(unsigned int size);

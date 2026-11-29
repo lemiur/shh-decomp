@@ -1,0 +1,39 @@
+#include "../../StdAudioKnob.h"
+
+// STUB: SHH 0x10c48130 ?XML_Serialize@StdAudioKnob@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z
+// The knob attributes need the Standard formatter declaration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::StdAudioKnob::StdAudioKnob() // FUNCTION: SHH 0x10c47eb0
+{
+	m_Min = 0.0f;
+	m_Max = 1.0f;
+	m_Target = 0.0f;
+	m_Step = 0.01f;
+	m_Current = 0.0f;
+	m_Type = SA_ITEM_KNOB;
+	m_tLastHeartbeatStep = 0.0f;
+	m_Size = sizeof(StdAudioKnob);
+}
+
+StdAudio::StdAudioKnob::~StdAudioKnob() // FUNCTION: SHH 0x10c47f50
+{
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10c481c0 ??_EStdAudioKnob@StdAudio@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c48200 ??_E?$StdAudioKnobBase@M@StdAudio@@UAEPAXI@Z
