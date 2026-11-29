@@ -45,6 +45,11 @@ foreach(t index match gate disasm rules sweep report vtables)
     target_link_libraries(${t} PRIVATE shhcore)
 endforeach()
 
+# Regression checks run by tests/run.cmd.
+add_executable(shh_tool_tests tests/tool_tests.c)
+target_compile_options(shh_tool_tests PRIVATE ${SHH_C_FLAGS})
+target_link_libraries(shh_tool_tests PRIVATE shhcore)
+
 # shhpdb: the Xbox 360 PDB reader (evidence only), self-contained in lib/pdb/.
 file(GLOB SHHPDB_SOURCES CONFIGURE_DEPENDS lib/pdb/*.c)
 if(SHHPDB_SOURCES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/pdb_main.c")

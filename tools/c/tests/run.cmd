@@ -62,6 +62,26 @@ findstr /b /l /c:"DIFF    10c5d070 " "%W%\wrong-pointer.log" >nul || set "POINTE
 findstr /l /c:"selectionTypeNames +0x8 points to" "%W%\wrong-pointer.log" >nul || set "POINTER_FAIL=1"
 if %POINTER_FAIL%==1 (echo FAIL  wrong string pointer in static table & type "%W%\wrong-pointer.log" & set FAIL=1) else echo ok    a pointer to the wrong string fails the referent check
 
+rem ---- anonymous namespace: the hash-table constructor, its vtable and the vtable's targets ----
+set "STR_UNIT=src\Slayer\Standard\StdStringManage.cpp"
+set "STR_VTABLE=??_7?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@6B@"
+"%T%\match.exe" "%STR_UNIT%" --diff 0x10c99470 > "%W%\anonymous-match.log" 2>&1
+findstr /b /l /c:"MATCH   10c99470 " "%W%\anonymous-match.log" >nul
+if errorlevel 1 (echo FAIL  anonymous-namespace constructor & type "%W%\anonymous-match.log" & set FAIL=1) else echo ok    anonymous-namespace constructor matches
+"%T%\vtables.exe" "%STR_UNIT%" --class "%STR_VTABLE%" > "%W%\anonymous-vtable.log" 2>&1
+findstr /b /l /c:"OK       ??_7?$TStrHashTable@" "%W%\anonymous-vtable.log" >nul
+if errorlevel 1 (echo FAIL  anonymous-namespace vtable & type "%W%\anonymous-vtable.log" & set FAIL=1) else echo ok    anonymous-namespace vtable and its slots match
+
+rem ---- original unit path: inspect the emitted path because match can accept the legacy string-prefix check ----
+set "FILE_UNIT=src\Slayer\StdOS\PC\StdFilePC.cpp"
+set "FILE_OBJ=src_Slayer_StdOS_PC_StdFilePC.cpp.obj"
+"%T%\match.exe" "%FILE_UNIT%" --diff 0x10cbd380 > "%W%\unit-path-match.log" 2>&1
+findstr /b /l /c:"MATCH   10cbd380 " "%W%\unit-path-match.log" >nul
+if errorlevel 1 (echo FAIL  StdFilePC assertion function & type "%W%\unit-path-match.log" & set FAIL=1)
+"%T%\sweep.exe" "%FILE_UNIT%" --replace-unit-flags --variant= > "%W%\unit-path-sweep.log" 2>&1
+"%T%\shh_tool_tests.exe" "build\match\%FILE_OBJ%" "build\sweep\0\%FILE_OBJ%"
+if errorlevel 1 (echo FAIL  symbol pairing or original unit path & type "%W%\unit-path-sweep.log" & set FAIL=1)
+
 rem ---- command lines ----
 "%T%\match.exe" x.cpp "--flags=C:/Program Files/Git/Oi" > "%W%\flags.log" 2>&1
 if not errorlevel 2 (echo FAIL  match accepts a --flags value Git Bash rewrote & set FAIL=1) else (
@@ -72,7 +92,9 @@ if not errorlevel 2 (echo FAIL  match accepts a --flags value Git Bash rewrote &
 if not errorlevel 2 (echo FAIL  sweep accepts a --variant value Git Bash rewrote & set FAIL=1) else echo ok    a rewritten --variant value stops sweep
 
 rem ---- rules: the totals of the files given, and vendored files (config\vendored.tsv) ----
-rem The fixture checkout goes outside the repository, so that its ref\ folder is the one the references name.
+rem Keep git from discovering the enclosing checkout when TEMP is inside the worktree.
+setlocal
+set "GIT_CEILING_DIRECTORIES=%TEMP%"
 set "FX=%TEMP%\shh-tests-%RANDOM%"
 mkdir "%FX%\config" || exit /b 2
 xcopy /e /q /y "%~dp0rules" "%FX%\" >nul
@@ -80,8 +102,8 @@ copy /y config\target.tsv "%FX%\config\" >nul
 set "SHH_ROOT=%FX%"
 "%T%\rules.exe" src\B.cpp > "%W%\rules-file.log" 2>&1
 "%T%\rules.exe" > "%W%\rules-all.log" 2>&1
-set "SHH_ROOT="
 rmdir /s /q "%FX%"
+endlocal
 findstr /l /c:"claimed functions 3, MATCH-PENDING 1 (1 by marker), rule-clean 2" "%W%\rules-file.log" >nul
 if errorlevel 1 (echo FAIL  rules ^<file^>: the totals are not the file's & type "%W%\rules-file.log" & set FAIL=1) else echo ok    rules ^<file^> counts that file's markers only
 set VENDORED=0

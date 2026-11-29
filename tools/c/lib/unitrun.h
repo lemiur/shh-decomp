@@ -33,6 +33,8 @@ typedef struct {
     bool skip_unit_flags;   // drop each unit's "// flags:" line (a flag sweep that replaces it)
 } RunContext;
 
+// The PC map's object name for a source path (for example, GO.obj).
+char *unit_obj_name(const char *unit);
 void runctx_init(RunContext *c, const Project *p, const PeImage *pe, const MapFile *map, const char *build_dir);
 // Compiles and compares. Function and stub markers are compared; globals are listed but not compared yet. A
 // "static" marker is compared in the unit that holds it; in a header, in the unit whose object owns the map symbol

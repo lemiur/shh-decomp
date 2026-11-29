@@ -271,19 +271,22 @@ void project_headers(const Project *p, StrVec *out)
     }
 }
 
-char *unit_flags(const char *src_path)
+static void unit_options(const char *src_path, bool use_flags, char **flags, char **path)
 {
-    size_t n;
-    char *text = (char *)read_file(src_path, &n);
-    if (!text) return xstrdup("");
-    char *res = NULL;
-    int lineno = 0;
-    for (char *line = strtok(text, "\r\n"); line && lineno < 40 && !res; line = strtok(NULL, "\r\n"), lineno++) {
+    char *text = (char *)read_file(src_path, NULL);
+    char *line = text;
+    for (int lineno = 1; line && lineno <= 40; lineno++) {
+        char *nl = strchr(line, '\n');
+        if (nl) *nl = '\0';
         char *l = trim(line);
-        if (starts_with(l, "// flags:")) res = xstrdup(trim(l + 9));
+        if (use_flags && !*flags && starts_with(l, "// flags:")) *flags = xstrdup(trim(l + 9));
+        if (starts_with(l, "// path:")) {
+            if (*path) die("%s:%d: duplicate // path: directive", src_path, lineno);
+            *path = xstrdup(trim(l + 8));
+        }
+        line = nl ? nl + 1 : NULL;
     }
     free(text);
-    return res ? res : xstrdup("");
 }
 
 // ---- original build paths ------------------------------------------------------------------------------------------
@@ -351,18 +354,20 @@ static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
     return TRUE;
 }
 
-// The path cl should be given for a file under this checkout's src: "<orig_root>\<path below src>", or NULL when the
-// project has no orig_root or the file is outside src (a scratch unit).
-static char *orig_spelling(const Project *p, const char *path)
+// The path cl should be given for a file under this checkout's src: "<orig_root>\<path below src>", with the unit's
+// original case when specified. Returns NULL when the project has no orig_root or the file is outside src.
+static char *orig_spelling(const Project *p, const char *path, const char *unit_path)
 {
-    if (!*p->orig_root) return NULL;
     char *src = project_path(p, "src");
     size_t n = strlen(src);
     char *res = NULL;
-    if (!_strnicmp(path, src, n) && (path[n] == '\\' || path[n] == '/')) {
+    if (*p->orig_root && !_strnicmp(path, src, n) && (path[n] == '\\' || path[n] == '/')) {
+        const char *rel = path + n + 1;
+        if (unit_path && (!*unit_path || _stricmp(unit_path, rel) || strchr(unit_path, '"')))
+            die("%s: // path: must give the same path below src with the original case (%s)", path, rel);
         InitOnceExecuteOnce(&g_orig_once, orig_setup, (PVOID)p, NULL);
-        if (g_orig_ok) res = xsprintf("%s\\%s", p->orig_root, path + n + 1);
-    }
+        if (g_orig_ok) res = path_join(p->orig_root, unit_path ? unit_path : rel);
+    } else if (unit_path) die("%s: // path: requires a unit under src and an orig_root", path);
     free(src);
     return res;
 }
@@ -370,9 +375,10 @@ static char *orig_spelling(const Project *p, const char *path)
 int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
                  const char *extra_flags, bool use_unit_flags)
 {
-    char *uf = use_unit_flags ? unit_flags(src_path) : xstrdup("");
+    char *uf = NULL, *unit_path = NULL;
+    unit_options(src_path, use_unit_flags, &uf, &unit_path);
     char *inc = project_path(p, "include");
-    char *orig = orig_spelling(p, src_path);
+    char *orig = orig_spelling(p, src_path, unit_path);
     const char *cl_src = orig ? orig : src_path;
     char *srcdir = path_dirname(cl_src);
     // Original include directories, as the original project spelled them (they reach __FILE__ in headers).
@@ -387,7 +393,7 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
         free(list);
     }
     char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\" /I\"%s\"%s /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
-                         uf, extra_flags ? extra_flags : "", inc, srcdir, incdirs, obj_path, cl_src);
+                         uf ? uf : "", extra_flags ? extra_flags : "", inc, srcdir, incdirs, obj_path, cl_src);
     free(incdirs);
     free(orig);
     char *path = xsprintf("%s\\VC\\bin;%s\\Common7\\IDE;C:\\Windows\\System32", p->vc8_dir, p->vc8_dir);
@@ -400,6 +406,7 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
     free(path);
     free(include);
     free(uf);
+    free(unit_path);
     free(inc);
     free(srcdir);
     return code;

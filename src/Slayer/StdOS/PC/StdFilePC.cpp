@@ -24,7 +24,7 @@ bool IsDirtyDiscError(int error) // FUNCTION: SHH 0x10cbd230
 		return false;
 	return true;
 }
-
+// path: Slayer\StdOS\Pc\StdFilePC.cpp
 void DiskEjected() // FUNCTION: SHH 0x10cbd250
 {
 }

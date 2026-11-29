@@ -2,7 +2,8 @@
 //
 // Resolution order for a relocation's target:
 //   1. by name: the symbol's decorated name in the map (functions, globals, ??_C@ strings, __real@ constants,
-//      __imp_ thunks), or a file-static function that a "static" marker of the unit places (StaticClaims);
+//      __imp_ thunks), including unique anonymous-namespace pairs from this object, or a file-static function
+//      that a "static" marker of the unit places (StaticClaims);
 //   2. inside the function itself (a jump table or label in the same section and extent);
 //   3. by content: a static or section-relative target the map does not list. The retail operand gives the
 //      address. The object bytes and relocation sites must agree, and its relocations are resolved recursively.
@@ -44,7 +45,7 @@ typedef struct {
 typedef VEC(StaticClaim) StaticClaims;
 
 // statics may be NULL: then a reference to a file-static function is resolved by content, as unverified.
-void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
+void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const char *owner, const StaticClaims *statics,
                       uint32_t va, FuncResult *r);
 
 // Finds the file-static function a marker names: a defined function symbol with static storage in a code section,
@@ -54,7 +55,7 @@ void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, c
 // only a function with external linkage has it, or when several statics have it (why lists them).
 int64_t coff_find_static(const CoffObj *o, const char *name, char *why, size_t n);
 // Compares the static function at symbol index sym (coff_find_static) at a marker's VA. The VA is checked first.
-void compare_static_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
+void compare_static_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const char *owner, const StaticClaims *statics,
                              uint32_t va, int64_t sym, FuncResult *r);
 
 void func_result_free(FuncResult *r);

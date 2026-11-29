@@ -1,5 +1,6 @@
 // compare.c -- see compare.h.
 #include "compare.h"
+#include "symbolpair.h"
 #include "codegap.h"
 
 #include <stdlib.h>
@@ -70,6 +71,7 @@ typedef struct {
     const CoffObj *obj;
     const PeImage *pe;
     const MapFile *map;
+    const char *owner;
     const StaticClaims *statics;
     VEC(ContentVisit) visited;
     uint32_t checked_bytes;
@@ -281,7 +283,12 @@ static TargetKind resolve_target(RelocCheck *check, const CodeRange *code, uint3
     }
     bool is_section = sec && section_symbol(ts, sec);
     if (ts->name[0] != '$' && !is_section) {
-        const MapSym *ms = map_find_name(check->map, ts->name);
+        bool ambiguous;
+        const MapSym *ms = map_find_coff_symbol(check->map, o, check->owner, sym, &ambiguous);
+        if (ambiguous) {
+            snprintf(check->why, sizeof(check->why), "ambiguous anonymous-namespace referent %s", ts->name);
+            return TARGET_BAD;
+        }
         if (ms) {
             uint32_t thunk = pe_thunk_for(pe, ms->va);
             *target = (thunk ? thunk : ms->va) + addend;
@@ -334,7 +341,7 @@ static TargetKind resolve_target(RelocCheck *check, const CodeRange *code, uint3
 }
 
 // Compares the function at symbol index si with retail's bytes at va. r is initialised and names the function.
-static void compare_at(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
+static void compare_at(const CoffObj *o, const PeImage *pe, const MapFile *map, const char *owner, const StaticClaims *statics,
                        uint32_t va, int64_t si, bool is_static, FuncResult *r)
 {
     const CoffSym *fs = &o->sym[si];
@@ -364,7 +371,7 @@ static void compare_at(const CoffObj *o, const PeImage *pe, const MapFile *map, 
     memcpy(r->expected, sec->data + start, r->len);
     bool referent_bad = false;
     VEC(uint32_t) our_abs = {0};
-    RelocCheck check = {.obj = o, .pe = pe, .map = map, .statics = statics};
+    RelocCheck check = {.obj = o, .pe = pe, .map = map, .owner = owner, .statics = statics};
     CodeRange code = {fs->section, start, end, va, NULL};
     for (uint32_t k = coff_reloc_lower_bound(sec, start); k < sec->nrel && sec->rel[k].va < end; k++) {
         const CoffReloc *rel = &sec->rel[k];
@@ -440,7 +447,7 @@ static void compare_at(const CoffObj *o, const PeImage *pe, const MapFile *map, 
     r->status = (r->first_diff < 0 && tail_ok && !referent_bad) ? CMP_MATCH : CMP_DIFF;
 }
 
-void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
+void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const char *owner, const StaticClaims *statics,
                       uint32_t va, FuncResult *r)
 {
     memset(r, 0, sizeof(*r));
@@ -454,18 +461,21 @@ void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, c
         return;
     }
     int64_t si = -1;
-    for (size_t k = (size_t)mi; k < map->nsym && map->sym[k].va == va; k++) {
-        si = coff_find(o, map->sym[k].name);
-        if (si >= 0 && sec_is_code(&o->sec[o->sym[si].section - 1])) { r->name = map->sym[k].name; break; }
-        si = -1;
-    }
+    // Try exact names for every alias at the VA before trying anonymous-namespace pairs.
+    for (int anonymous = 0; anonymous < 2 && si < 0; anonymous++)
+        for (size_t k = (size_t)mi; k < map->nsym && map->sym[k].va == va; k++) {
+            const MapSym *ms = &map->sym[k];
+            si = anonymous ? coff_find_anonymous_symbol(o, map, owner, ms) : coff_find(o, ms->name);
+            if (si >= 0 && sec_is_code(&o->sec[o->sym[si].section - 1])) { r->name = ms->name; break; }
+            si = -1;
+        }
     if (si < 0) {
         r->status = CMP_MISSING;
         r->name = map->sym[mi].name;
         snprintf(r->note, sizeof(r->note), "%s not defined by the object", map->sym[mi].name);
         return;
     }
-    compare_at(o, pe, map, statics, va, si, false, r);
+    compare_at(o, pe, map, owner, statics, va, si, false, r);
 }
 
 // ---- file-static functions -----------------------------------------------------------------------------------------
@@ -569,7 +579,7 @@ int64_t coff_find_static(const CoffObj *o, const char *name, char *why, size_t n
     return -1;
 }
 
-void compare_static_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
+void compare_static_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const char *owner, const StaticClaims *statics,
                              uint32_t va, int64_t sym, FuncResult *r)
 {
     memset(r, 0, sizeof(*r));
@@ -582,5 +592,5 @@ void compare_static_function(const CoffObj *o, const PeImage *pe, const MapFile 
         snprintf(r->note, sizeof(r->note), "static marker refused: %s", why);
         return;
     }
-    compare_at(o, pe, map, statics, va, sym, true, r);
+    compare_at(o, pe, map, owner, statics, va, sym, true, r);
 }

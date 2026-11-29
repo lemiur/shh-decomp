@@ -1,5 +1,6 @@
 // vtable.c -- see vtable.h.
 #include "vtable.h"
+#include "symbolpair.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -16,18 +17,19 @@ bool vtable_is_of_class(const char *name, const char *cls)
 }
 
 // The VA the map gives a symbol of ours; a weak external without a map entry is tried through its default.
-static uint32_t map_va_of(const CoffObj *o, uint32_t sym, const MapFile *map)
+static uint32_t map_va_of(const CoffObj *o, uint32_t sym, const MapFile *map, const char *owner)
 {
     for (int hop = 0; hop < 4 && sym < o->nsym && o->sym[sym].name; hop++) {
-        const MapSym *ms = map_find_name(map, o->sym[sym].name);
+        bool ambiguous;
+        const MapSym *ms = map_find_coff_symbol(map, o, owner, sym, &ambiguous);
         if (ms) return ms->va;
-        if (o->sym[sym].weak_default < 0) break;
+        if (ambiguous || o->sym[sym].weak_default < 0) break;
         sym = (uint32_t)o->sym[sym].weak_default;
     }
     return 0;
 }
 
-void vtable_from_object(const CoffObj *o, uint32_t sym, const MapFile *map, Vtable *out)
+void vtable_from_object(const CoffObj *o, uint32_t sym, const MapFile *map, const char *owner, Vtable *out)
 {
     memset(out, 0, sizeof(*out));
     const CoffSym *y = &o->sym[sym];
@@ -46,14 +48,16 @@ void vtable_from_object(const CoffObj *o, uint32_t sym, const MapFile *map, Vtab
         VtSlot slot = {0};
         if (r && r->sym < o->nsym) {
             slot.name = o->sym[r->sym].name;
-            slot.target = map_va_of(o, r->sym, map);
+            slot.target = map_va_of(o, r->sym, map, owner);
         }
         VEC_PUSH(out->slots, slot);
     }
     if (y->value >= 4) {
         const CoffReloc *r = coff_reloc_at(s, y->value - 4);
-        if (r && r->sym < o->nsym && o->sym[r->sym].name && starts_with(o->sym[r->sym].name, "??_R4"))
-            out->rtti = o->sym[r->sym].name;
+        if (r && r->sym < o->nsym && o->sym[r->sym].name && starts_with(o->sym[r->sym].name, "??_R4")) {
+            const MapSym *ms = map_find_coff_symbol(map, o, owner, r->sym, NULL);
+            out->rtti = ms ? ms->name : o->sym[r->sym].name;
+        }
     }
 }
 

@@ -36,7 +36,7 @@ bool vtable_is_of_class(const char *name, const char *cls);
 
 // Our vtable at symbol index sym. Slot targets are resolved through the map by name; a weak external (the vector
 // deleting destructor ??_E, when the unit has no vector delete) falls back to its default symbol (??_G).
-void vtable_from_object(const CoffObj *o, uint32_t sym, const MapFile *map, Vtable *out);
+void vtable_from_object(const CoffObj *o, uint32_t sym, const MapFile *map, const char *owner, Vtable *out);
 // Retail's vtable at a map symbol.
 void vtable_from_retail(const PeImage *pe, const MapFile *map, const MapSym *ms, Vtable *out);
 void vtable_free(Vtable *v);

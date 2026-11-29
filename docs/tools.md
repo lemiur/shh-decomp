@@ -15,6 +15,9 @@ and map against `config/target.tsv` before it reads them.
 - a unit built from the generated `TArchive` and `TArchiveReadFile` emits retail's vtable (overload order);
 - `skeleton` gives the known unit paths and places `GetThreadPathBuffer`;
 - a static string-pointer table matches retail, and replacing one entry with a different pooled string fails;
+- a unique anonymous-namespace symbol pairs with retail in both directions, with ambiguity checks on both
+  sides. `match` finds the hash-table constructor in `StdStringManage`, and `vtables` checks the table and slots.
+- `match` and `sweep --replace-unit-flags` compile `StdFilePC` with the path case retail embeds in its asserts.
 - a `--flags` or `--variant` value that Git Bash rewrote stops the tool;
 - `rules <file>` counts that file's markers only;
 - in a vendored file, a finding on an upstream line is counted and one on an added line is reported; a file whose
@@ -37,6 +40,16 @@ The stand-in definitions are in `tools\c\tests\headers`. They are test input, ne
     a header there shadows the one in `src\`, and the tree then compiles only in that worktree.
 
   A lane worktree without its own `local.tsv` uses the main checkout's.
+
+### Original unit paths
+
+Units under `src` compile through the junction at `orig_root`. When the original build passed a unit to `cl` with
+different case, put `// path: <path below src>` on its own line in the first 40 lines, alongside any
+`// flags:` directive. For example, `src\Slayer\StdOS\PC\StdFilePC.cpp` uses
+`// path: Slayer\StdOS\Pc\StdFilePC.cpp`. Use the existing path with backslashes and the original case.
+The compiler receives `<orig_root>\<path below src>` with that spelling. Use an existing blank line to
+preserve the source line numbers. This keeps the compile setting with its unit and applies it in every tool
+that compiles the unit, including flag sweeps that replace the unit's flags.
 
 ## match
 
@@ -98,6 +111,11 @@ when a `--flags` or `--variant` value starts with a drive path. Set `MSYS_NO_PAT
    filter and handler labels inside the function. An EH funclet's reference to uninitialised storage can use
    the parent function's operands to verify the address. A visited set tracks object addresses through cycles. One
    traversal can check up to 32 levels, 4,096 objects and 1 MiB of content.
+
+**Anonymous namespaces.** `match`, `gate`, `sweep`, `report` and `vtables` try exact decorated names first.
+When VC8 emits a different `?A0x<hex>@` namespace tag, lookup may ignore the tag's hex digits. Every other
+part of the decorated name must agree, the map entry must belong to the unit's object, and each side
+must have a unique candidate. The same rule applies to function definitions, relocation targets and vtables.
 
 Every `DIR32` site must also be a HIGHLOW base relocation in retail, and every retail base relocation inside the
 function or content-checked object must be one of ours.
@@ -221,9 +239,10 @@ The PDB records source paths in lowercase, so each directory's case comes from t
 The evidence file says which rule gave each directory, and prints the unit's own `__FILE__` when retail embeds it.
 - A directory has one spelling, the majority's. Three units were given to `cl` in another one
   (`GCore\gobjects\IInteractiveMesh.cpp`, `platform_specific\DX9\RndMoviePlayer_DX9.cpp`, `StdOS\Pc\StdFilePC.cpp`);
-  the evidence file says so with a `NOTE`, because an assert in such a unit embeds that spelling.
+  the evidence file says so with a `NOTE`. Use the recorded spelling in a `// path:` directive when the
+  compiler needs to reproduce it in assertions.
 - A `note:` line on stdout says when the checkout already has the path in another case: a directory has one
-  spelling on disk, and the compile driver passes it on to `__FILE__`.
+  spelling on disk, which the compile driver uses by default.
 
 **Layout.** It follows the PDB's lines, Allman style (AGENTS.md, "layout"):
 - the definition line goes on the line above the function's first line record, with a trailing

@@ -25,7 +25,7 @@ void runctx_init(RunContext *c, const Project *p, const PeImage *pe, const MapFi
 }
 
 // "src\SrcCore\GCore\GO.cpp" -> "GO.obj"
-static char *unit_obj_name(const char *unit)
+char *unit_obj_name(const char *unit)
 {
     const char *b = path_basename(unit);
     const char *dot = strrchr(b, '.');
@@ -68,8 +68,8 @@ static void add_func(UnitRun *u, RunContext *c, const Pending *pd, const StaticC
         f.res.name = a->static_name;
         snprintf(f.res.note, sizeof(f.res.note), "%s", pd->static_why);
     } else if (u->compile_code == 0 && a->static_name)
-        compare_static_function(&u->obj, c->pe, c->map, statics, a->va, pd->static_sym, &f.res);
-    else if (u->compile_code == 0) compare_function(&u->obj, c->pe, c->map, statics, a->va, &f.res);
+        compare_static_function(&u->obj, c->pe, c->map, objname, statics, a->va, pd->static_sym, &f.res);
+    else if (u->compile_code == 0) compare_function(&u->obj, c->pe, c->map, objname, statics, a->va, &f.res);
     else {
         f.res.va = a->va;
         f.res.status = CMP_ERROR;

@@ -8,6 +8,7 @@
 // --retail prints retail's vtable for a class: the evidence to write the class from.
 #include "unitrun.h"
 #include "vtable.h"
+#include "symbolpair.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -110,20 +111,25 @@ int main(int argc, char **argv)
             unit_run_free(&u);
             continue;
         }
-        // "src\SrcCore\GCore\GO.cpp" -> "GO.obj", the map's name for the unit's object.
-        const char *base = path_basename(unit), *dot = strrchr(base, '.');
-        char *objname = xsprintf("%.*s.obj", (int)(dot ? dot - base : (ptrdiff_t)strlen(base)), base);
+        char *objname = unit_obj_name(unit);
         for (uint32_t k = 0; k < u.obj.nsym; k++) {
             const CoffSym *y = &u.obj.sym[k];
-            if (!vtable_is_symbol(y->name) || y->section <= 0 || !wanted(y->name, &classes)) continue;
-            const MapSym *ms = map_find_name(&map, y->name);
+            if (!vtable_is_symbol(y->name) || y->section <= 0) continue;
+            bool ambiguous;
+            const MapSym *ms = map_find_coff_symbol(&map, &u.obj, objname, k, &ambiguous);
+            if (!wanted(y->name, &classes) && !(ms && wanted(ms->name, &classes))) continue;
+            if (ambiguous) {
+                bad++;
+                printf("MISMATCH %s  ambiguous anonymous-namespace symbol  (%s)\n", y->name, u.unit);
+                continue;
+            }
             if (!ms) {
                 skipped++;
                 printf("NOT-IN-MAP %s  (%s)\n", y->name, u.unit);
                 continue;
             }
             Vtable ours, theirs;
-            vtable_from_object(&u.obj, k, &map, &ours);
+            vtable_from_object(&u.obj, k, &map, objname, &ours);
             vtable_from_retail(&pe, &map, ms, &theirs);
             VtDiff d;
             vtable_compare(&ours, &theirs, &d);
