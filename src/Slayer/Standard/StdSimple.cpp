@@ -747,7 +747,7 @@ static const unsigned char S[][4] =
 
 
 
-static void Permute(unsigned long* ABCD, const unsigned char* block) // static: not in the PC map (0x10099080); its bytes equal retail's
+static void Permute(unsigned long* ABCD, const unsigned char* block) // FUNCTION: SHH 0x10099080 static STD_UNIQUEID_MD4::Permute
 {
 	int round;
 	int i, j;
@@ -1218,7 +1218,7 @@ static const unsigned long T[][16] =
 
 
 
-static void Permute(unsigned long* ABCD, const unsigned char* block) // static: not in the PC map (0x100994e0); its bytes equal retail's
+static void Permute(unsigned long* ABCD, const unsigned char* block) // FUNCTION: SHH 0x100994e0 static STD_UNIQUEID_MD5::Permute
 {
 	int round;
 	int i, j;
