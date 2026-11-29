@@ -9,6 +9,7 @@ __declspec(align(16)) struct TPlane
 	float d;
 
 	TPlane() {}
+	TPlane(const TPlane& pSrc) : n(pSrc.n), d(pSrc.d) {} // STUB: SHH 0x10c8d230 // The inline definition is present, but VC8 does not emit it from this unit yet.
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pN, float pD);
 	float DistanceToPlane(const TVector& point) const;

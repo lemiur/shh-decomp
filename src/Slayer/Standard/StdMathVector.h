@@ -34,6 +34,7 @@ __declspec(align(16)) struct TVector {
 	TVector& operator+=(const TVector& pSrc);
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
 	TVector operator%(const TVector& p2) const; // stdmathvector_x360.hpp:178
+	TVector Abs() const;
 	TVector Normal() const; // stdmathvector_x360.hpp:220
 	float Normalize(); // stdmathvector_x360.hpp:228
 	void Zero() { x = 0.0f; y = 0.0f; z = 0.0f; } // stdmathvector_x360.hpp:196, emitted out of line at 0x1007b9d0
@@ -129,6 +130,7 @@ struct TVectorP
 	float Normalize();
 	float LengthSquared() const { return x * x + y * y + z * z; }
 	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
+	void Zero() { Set(0.0f, 0.0f, 0.0f); } // STUB: SHH 0x10c8cb80 // The inline definition is present, but VC8 does not emit it from this unit yet.
 	TVectorP() {}
 	TVectorP(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	TVectorP(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
@@ -209,6 +211,7 @@ __declspec(align(16)) struct TVector4
 		z = pZ;
 		w = pW;
 	}
+	bool Compare(const TVector4& v, float fEpsilon) const;
 	TVector4& operator*=(float pMul);
 };
 

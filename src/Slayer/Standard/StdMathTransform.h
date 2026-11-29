@@ -1,0 +1,157 @@
+#ifndef STDMATHTRANSFORM_H
+#define STDMATHTRANSFORM_H
+
+#include "StdMathHomogeneousMatrix.h"
+#include "StdMathMatrix.h"
+#include "StdMathPlane.h"
+#include "StdMathQuat.h"
+
+struct TPlane;
+struct TTransform {
+	enum EAppliedFlags {
+		appliedNone = 0,
+		appliedLocalScale = 1,
+		appliedLocalRotation = 2,
+		appliedTranslation = 4,
+		appliedScale = 8,
+		appliedRotation = 16,
+		appliedMatrix = 28,
+		appliedAllScale = 9,
+		appliedAll = -1,
+	}; // sizeof 0x4
+	enum EDirtyFlags {
+		dirtyNone = 0,
+		dirtyInverse = 1,
+		dirtyFull = 2,
+		dirtyFullInverse = 4,
+		dirtyAllFull = 6,
+		dirtyAll = -1,
+	}; // sizeof 0x4
+	TTransform();
+	TTransform(const TTransform& tt);
+	TTransform(const TMatrix4x4& in);
+	~TTransform();
+	void Identity();
+	void ResetMatrix();
+	void ApplyMatrix(const TMatrix4x4& in);
+	void Set(const TTransform& tt);
+	void ApplyTransform(const TTransform& tt);
+	void ResetLocalRotation();
+	void SetLocalRotation(const TVector& vRotation);
+	void ApplyLocalRotation(const TVector& vRotation);
+	TVector GetLocalRotation();
+	void ResetLocalScale();
+	void SetLocalScale(const TVector& vScale);
+	void ApplyLocalScale(const TVector& vScale);
+	TVector GetLocalScale();
+	void ApplyRotation(const TVector& vAxis, float fAlpha);
+	void ApplyScale(const TVector& vScale);
+	void ApplyTranslation(const TVector& vOffset);
+	void ApplyRotateParallelToPlane(const TPlane& tpOrig, const TPlane& tpNew);
+	void ApplyRotateParallelToPlane(const TVector& vOrig, const TVector& vNew);
+	void ApplyRotateNormal(const TVector& vOrig, const TVector& vNew);
+	void SetMatrix(const TMatrix4x4& in);
+	TVector GetTranslation();
+	TVector GetInverseTranslation();
+	TMatrix4x4 GetInverse();
+	void GetInverse(TMatrix4x4& out);
+	TMatrix4x4 GetFullInverseMatrix();
+	void GetFullInverseMatrix(TMatrix4x4& out);
+	TMatrix4x4 GetMatrix();
+	void GetMatrix(TMatrix4x4& out);
+	TMatrix4x4 GetFullMatrix();
+	void GetFullMatrix(TMatrix4x4& out);
+	void Transform(TVector* pvDst, const TVector* pvSrc, int nCount);
+	void Transform(TVector& vDst, const TVector& vSrc);
+	TVector Transform(const TVector& vSrc);
+	TPlane Transform(const TPlane& tp);
+	void InverseTransform(TVector* pvDst, const TVector* pvSrc, int nCount);
+	void InverseTransform(TVector& vDst, const TVector& vSrc);
+	TVector InverseTransform(const TVector& vSrc);
+	TPlane InverseTransform(const TPlane& tp);
+	bool IsInverseValid();
+	unsigned int GetAppliedFlags() const { return m_eAppliedFlags; }
+	static int Mapping_GetMajorAxis(const TVector& vNormal);
+	friend TArchive& operator<<(TArchive& aArchive, TTransform& tt);
+protected:
+	TMatrix4x4& GetInversePrim();
+	TMatrix4x4& GetFullInversePrim();
+	TMatrix4x4& GetFullPrim();
+	TPlane TransformPrim(const TPlane& tp, bool bInverse);
+	TMatrix4x4 m_tm;
+	TMatrix4x4 m_tmInverse;
+	TMatrix4x4 m_tmFull;
+	TMatrix4x4 m_tmFullInverse;
+	TVector m_vRotation;
+	TVector m_vScale;
+	unsigned int m_eAppliedFlags; /* +0x120 */
+	unsigned int m_eDirtyFlags; /* +0x124 */
+}; // sizeof 0x130
+
+struct TRotation {
+	TVector axis;
+	float angle; /* +0x010 */
+	TRotation();
+	TRotation(bool identity);
+	TRotation(const TVector& _axis, float _angle);
+	TRotation(const TRotation& other);
+	TRotation(const TQuat& quat) { Set(quat); }
+	TRotation(const TMatrix3& matrix);
+	void Identity();
+	void Normalize();
+	bool operator==(const TRotation&) const;
+	bool operator!=(const TRotation&) const;
+	TRotation& operator*=(const TRotation& other);
+	TRotation operator*(const TRotation& other) const;
+	TRotation& operator+=(const TRotation& other);
+	void Post(TMatrix3& matrix) const;
+	void Post(TMatrix4& matrix) const;
+	TQuat ToQuat() const;
+	TMatrix3 ToMatrix() const;
+	void Set(const TAxisAngle& other)
+	{
+		const float RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846);
+		axis.Set(other.x, other.y, other.z);
+		angle = other.w * RADIANS_TO_DEGREES;
+	}
+	void Set(const TVector& _axis, float _angle);
+	void Set(const TRotation&);
+	void Set(const TQuat& quat) { TAxisAngle aa = MAxisAngFromQuat(quat); Set(aa); }
+	void Set(const TMatrix3& matrix);
+}; // sizeof 0x20
+
+struct TRotator {
+	float m_pitch; /* +0x000 */
+	float m_yaw; /* +0x004 */
+	float m_roll; /* +0x008 */
+	TRotator();
+	TRotator(bool);
+	TRotator(float pitch, float yaw, float roll);
+	TRotator(const TVector&);
+	TRotator(const TVector* v);
+	TRotator(const TMatrix3& matrix);
+	TRotator(const TMatrix4& matrix);
+	void Identity();
+	void Set(float, float, float);
+	void Set(const TVector& v);
+	void Set(const TVector* v);
+	void Set(const TMatrix4&);
+	bool operator==(const TRotator&) const;
+	bool operator!=(const TRotator&) const;
+	bool IsZero() const;
+	TRotator operator+(const TRotator&) const;
+	TRotator operator-(const TRotator&) const;
+	TRotator operator*(float) const;
+	TRotator& operator+=(const TRotator&);
+	TRotator& operator-=(const TRotator&);
+	TRotator& operator*=(float);
+	TRotator Interpolate(TRotator& to, float t) const;
+	TQuat ToQuat() const;
+	TVector ToVector(int pitchOrder, int yawOrder, int rollOrder) const;
+	TMatrix3 ToMatrix3(int pitchOrder, int yawOrder, int rollOrder) const;
+	TMatrix4 ToMatrix4(int pitchOrder, int yawOrder, int rollOrder) const;
+}; // sizeof 0xC
+
+TArchive& operator<<(TArchive& aArchive, TTransform& tt);
+
+#endif

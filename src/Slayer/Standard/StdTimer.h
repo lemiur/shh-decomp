@@ -2,6 +2,8 @@
 #ifndef STDTIMER_H
 #define STDTIMER_H
 
+#include "StdDynArray.h"
+
 enum ETimerGroup {
 	TIMERCAT_INVALID = -1,
 	TIMERCAT_UNCATEGORIZED = 0,
@@ -32,6 +34,10 @@ struct TTimerManagerContext;
 struct TString;
 struct TTimerManager {
 private:
+	static float s_cpuClocksPerSecond;
+	static float s_cpuClocksPerSecondRcp;
+	static float s_cpuClocksPerMillisecond;
+	static float s_cpuClocksPerMillisecondRcp;
 	TTimerManager();
 	~TTimerManager();
 public:
@@ -81,123 +87,117 @@ public:
 	static const char* CategoryEnumName(ETimerGroup group); // stdtimer.cpp:747
 }; // sizeof 0x1
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct TTimerInfo
+{
+	float time;
+	float aveTime;
+	float peakTime;
+	float peakFallOff;
+	float displayTime;
+	int count;
+	TTimerInfo()
+	{
+		time = 0.0f;
+		aveTime = 0.0f;
+		peakTime = 0.0f;
+		peakFallOff = 0.0f;
+		displayTime = 0.0f;
+		count = 0;
+	}
+	void Accumulate(unsigned __int64 timeUnit, float clksPerMs, bool incCounter);
+	void Accumulate(TTimerInfo& other, bool accumCount)
+	{
+		time += other.time;
+		if (accumCount)
+			count += other.count;
+	}
+	void Reset();
+};
+
+struct TTimer
+{
+	TTimer* pChild;
+	TTimer* pSibling;
+	unsigned int hash;
+	ETimerGroup group;
+	bool enabled;
+	unsigned char depth;
+	char desc[64];
+	int allocCount;
+	int freeCount;
+	int loadByteCount;
+	int loadCallCount;
+	TTimerInfo results;
+	TTimer();
+	TTimer(TTimer* pParent, const char* pDesc, ETimerGroup _group);
+	~TTimer();
+	void Update();
+	void Clear();
+	void SortChildren(TTimerManagerContext* pManager, bool sortByTime);
+protected:
+	friend struct TTimerManagerContext;
+	TTimerInfo ownedInfo;
+};
+
+struct TStdFileHandle;
+
+struct TTimerManagerContext
+{
+	enum { TIMER_GROUP_COUNT = 16, TIMER_STACK_SIZE = 64 };
+	TTimer dGroup[TIMER_GROUP_COUNT];
+	TTimer root;
+	int m_threadIndex;
+private:
+	friend struct TTimerManager;
+	TTimer dDefaultChild[TIMER_GROUP_COUNT];
+	unsigned __int64 timerStart;
+	bool enabled;
+	bool groupLocked;
+	TArray<TTimer *> dAllocatedList;
+	ETimerGroup currentGroup;
+	TTimer* pCurrent;
+	TTimer* dStack[TIMER_STACK_SIZE];
+	unsigned char iTimerStackCount;
+	ETimerGroup dGroupStack[TIMER_STACK_SIZE];
+	unsigned char iTimerGroupStackCount;
+	char* dStack_File[TIMER_STACK_SIZE];
+	int dStack_Line[TIMER_STACK_SIZE];
+	TTimer* pProfileTimer;
+	bool isProfiling;
+	bool trackLoadStats;
+	unsigned __int64 timerMark;
+	unsigned __int64 suspend;
+	TTimerManagerContext();
+	~TTimerManagerContext();
+	void PushGroup(char* pFile, int line, ETimerGroup group);
+	void PopGroup(ETimerGroup group);
+	void PushTimer(char* pFile, int line, const char* pValue);
+	void XboxPushTimer(char* pFile, int line, const char* pValue);
+	void PopTimer(char* pFile, int line);
+	void XboxPopTimer(char* pFile, int line);
+	bool SetTimer(const char* pDesc);
+	void SetTimerExplicit(const char* pDesc, int numHits, unsigned __int64 delta);
+	bool MakeTimerActive(TTimer* pTimer);
+	TTimer* GetCurrent();
+	void LockGroup(bool locked);
+	void RemoveLevelHeapTimers(TTimer* pTimer);
+	TTimer* CacheTimer(ETimerGroup group, const char* pDesc);
+	void DisableGroup(ETimerGroup group);
+	void LogTimer(ETimerGroup group, const TFileName* pOutputFile);
+	void LogTimer(TArray<TTimer *>& dOutTimer, TTimer* pTimer, int indent, const TStdFileHandle** pFileHandle);
+	void Update();
+	void Clear();
+	bool SetProfileTimerName(const char* pName);
+	bool IsProfiling() const { return isProfiling; }
+	const char* GetProfileName() const { return pProfileTimer ? pProfileTimer->desc : 0; }
+	bool GetTimerStack(const char** dDesc, int& count, int maxCount);
+	TTimer* Find(const char* pName);
+	float SumChildrenTime(TTimer* pTimer);
+	void ActivateTimer(TTimer* pTimer, bool incCounter);
+	void SuspendTimer();
+	void StartProfiling();
+	void StopProfiling();
+};
 
 
 
@@ -393,5 +393,27 @@ struct TScopeTimer
 		TTimerManager::PopTimer(FILE, LINE);
 	}
 }; // sizeof 0x8
+
+struct TProfiler
+{
+	enum { SAMPLE_COUNT = 16 };
+	float dMicroseconds[SAMPLE_COUNT];
+	int nQueue;
+	unsigned __int64 clocks;
+	const char* pDesc;
+	bool cleared;
+	bool manualAdvance;
+	unsigned char execCounter;
+	bool execCounterUsed;
+	void* pAppData;
+	static unsigned __int64 s_clocks;
+	TProfiler(const char* desc, bool doNotAdvance);
+	void Begin();
+	void End(bool advanceToNext);
+	void Advance();
+	float GetMicroseconds();
+	float GetRecentMicroseconds();
+	void Skip();
+};
 
 #endif

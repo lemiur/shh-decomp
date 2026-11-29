@@ -5,6 +5,7 @@
 #include "StdArchive.h"
 
 struct TMatrix3;
+struct TMatrix4x4;
 
 // Partial: the data members only (X360: standard\xbox360\stdmathmatrix_x360.hpp, stdmathmatrix.h).
 struct TMatrix4 {
@@ -15,6 +16,7 @@ struct TMatrix4 {
 	TMatrix4() {}
 	TMatrix4(bool bIdentity) { if (bIdentity) Identity(); }
 	TMatrix4(const TMatrix4& src);
+	TMatrix4(const TMatrix4x4& src);
 	TMatrix4(const TVector& pX, const TVector& pY, const TVector& pZ, const TVector& pL)
 	{
 		rx = pX;

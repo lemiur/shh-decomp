@@ -672,4 +672,13 @@ inline bool TResource<T>::operator==(const TResource<T>& other) const
 	return m_pResBase == other.m_pResBase;
 }
 
+template <>
+struct TResource<void>
+{
+	TResource_Base* m_pResBase;
+
+	TResource(TResource_Base* pData = 0) : m_pResBase(pData) {}
+	bool IsPtrValid() const { return m_pResBase && m_pResBase->m_pData; }
+};
+
 #endif

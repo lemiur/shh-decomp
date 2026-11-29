@@ -2,6 +2,7 @@
 #define TXMLSERIALIZATIONDELEGATES_HPP
 
 #include "StdString.h"
+#include "StdIDString.hpp"
 
 inline void XML_SerializationDelegate(TString& output, bool data) { output = data ? "true" : "false"; }
 inline void XML_SerializationDelegate(TString& output, unsigned char data) { output.Set("%u", data); }
@@ -35,5 +36,8 @@ inline void XML_DeserializationDelegate(int& output, const TString& input) { Get
 inline void XML_DeserializationDelegate(unsigned int& output, const TString& input) { GetIntValue(output, input); }
 inline void XML_DeserializationDelegate(float& output, const TString& input) { output = input.ToFloat(); }
 inline void XML_DeserializationDelegate(TString& output, const TString& input) { output = input; }
+
+inline void XML_SerializationDelegate(TString& output, const TIDString& data) { output = data.ToString(); }
+inline void XML_DeserializationDelegate(TIDString& output, const TString& input) { output = TIDString(input); }
 
 #endif
