@@ -45,6 +45,9 @@ struct TArchive;
 struct TRndGeometry : public TRndRenderable
 {
 	friend struct TRndModel;
+	friend struct TRndProcGeometryAgent;
+	friend struct TRndSortingAgent;
+	friend struct TRndConcatBatch;
 protected:
 	unsigned int m_flags;
 	TRndVtxFormat* m_pVtxFormat;
@@ -70,7 +73,9 @@ private:
 	void* m_pIndexBuffer;
 	TRndBlendShapeMapper m_blendShapeData;
 	TRndGeometryBoundData m_boundData;
+public:
 	bool BlendShapesActive();
+private:
 	void LoadFromArchive(TArchive& archive);
 	void LoadBlendShapeData(TArchive& archive);
 	void LoadHackForVertexBufferSkinning();

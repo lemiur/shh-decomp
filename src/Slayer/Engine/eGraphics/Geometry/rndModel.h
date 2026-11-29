@@ -36,6 +36,7 @@ protected:
 	TRndModel(const TRndModel&);
 
 public:
+	const TResource<TRndTexture>& GetLightmap() const { return m_pLightmap; }
 	void SetNumMeshes(unsigned short numMeshes);
 	static TRndModel* LoadFromArchive(TArchive& archive, bool ignoreMaterials);
 	static TRndModel* LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreMaterials);

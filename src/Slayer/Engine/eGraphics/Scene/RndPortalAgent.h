@@ -27,7 +27,40 @@ struct TRndPortalHullStack
 struct TRndSector;
 struct TVector;
 struct TRndConvexHull;
-struct TRndPortalHull;
+struct TRndPortalHull
+{
+private:
+	static TPlane* s_pPlaneStack;
+	static TPlane* s_pPlaneStackBase;
+	static TVector* s_pPositionStack;
+	static TVector* s_pPositionStackBase;
+	const char* m_pName;
+public:
+	TRndConvexHull m_hull;
+	TRndSector** m_ppSector;
+	unsigned int m_numSectors;
+	bool m_bEnabled;
+	void SetName(const char* pName);
+	const char* GetName();
+	void KnockOutImpostoredSectors(TRndSector* pSector, unsigned int sectorVisibilityFlags);
+	void Init(TRndSector** ppSector, unsigned int numSectors, unsigned int numPlanes, unsigned int numPositions, unsigned int sectorVisibilityFlags);
+	void Init(TRndSector** ppSector, unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags);
+	static void Init();
+	TRndPortalHull() // STUB: SHH 0x1111ea40 // The hull constructor is missing the stack setup for the inlined base lifetime path.
+	{
+		m_ppSector = 0;
+		m_numSectors = 0;
+		m_bEnabled = true;
+		m_pName = "";
+	}
+	~TRndPortalHull() {} // STUB: SHH 0x1111ea90 // The hull destructor is missing the stack setup for the inlined base lifetime path.
+	static void Destroy();
+	static void Reset()
+	{
+		s_pPlaneStack = s_pPlaneStackBase;
+		s_pPositionStack = s_pPositionStackBase;
+	}
+};
 struct TRndPortalClone;
 struct TRndLight;
 struct TRndPortalCachedEyeData;
@@ -57,7 +90,7 @@ private:
 	bool m_bUseStaticMemForCache;
 	unsigned int m_hullStackDepth;
 	TRndPortalHullStack m_hullIndexStack[8];
-	TRndSceneLinkManager* m_renderableOutput[2][11];
+	TRndSceneLinkManager* m_renderableOutput[2][RND_RENDERABLE_NUMTYPES];
 	TRndSceneLinkManager m_visibleDynamicRenderables;
 	unsigned int m_lodLevel;
 	TRndSector** m_ppCameraSectorsOverride;
@@ -88,6 +121,7 @@ private:
 	void CreatePortalGeometry();
 	void SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLink* pLink, TRndSceneList& outputListMotionBlur, TRndSceneList& outputListProcGeometry);
 	void ClearVisibilityFlags();
+	void AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight* pLight, TRndSector* pSector);
 public:
 	static const TVector& GetAllSectorsBottom();
 	static const TVector& GetAllSectorsTop();
@@ -118,7 +152,7 @@ public:
 	static void CacheSector(TRndSector* pSector, TBoundBox& worldBound);
 	static unsigned int GetNumValidSectors();
 	static TRndSector* GetSector(TRndSectorList& secList, const unsigned int idx);
-	static void InvalidateSectorCache();
+	static void InvalidateSectorCache() { s_sectorCacheValid = false; }
 	static void FreeCachedSectorLight(TRndSector* pLightSector, bool bRemoveFromSectorList);
 	static void ResetLightAssociations();
 	static void CleanLightCache(TRndLight* pLight);

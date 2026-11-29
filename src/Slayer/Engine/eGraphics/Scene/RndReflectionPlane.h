@@ -2,6 +2,7 @@
 #define RNDREFLECTIONPLANE_H
 
 #include "RndCamera.h"
+#include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../Standard/StdMathBound.h"
@@ -36,5 +37,10 @@ struct TRndReflectionPlane
 	void SetActive(const bool);
 	const TMatrix4& GetMatrix();
 };
+
+inline TIDString TRndReflectionPlane::Name() // FUNCTION: SHH 0x110fd950
+{
+	return TIDString(m_pName);
+}
 
 #endif

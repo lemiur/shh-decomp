@@ -8,8 +8,26 @@ struct TRndSceneList;
 template <class T> struct THashMulti;
 struct TRndRenderable;
 struct TProcessedSkinnedRenderable;
-struct TRndProcGeometryVtxBank;
-struct D3DVertexBuffer;
+struct TRndVertexBufferResource;
+
+enum { MAX_NUM_PROC_GEOMETRY_VTX_BANKS = 32 };
+
+struct TRndProcGeometryVtxBank
+{
+	struct TProcVtxBuffer
+	{
+		TRndVertexBufferResource* m_pBuffer;
+		unsigned int m_syncFence;
+		TProcVtxBuffer() // FUNCTION: SHH 0x111223e0
+		{
+			m_pBuffer = 0;
+			m_syncFence = 0;
+		}
+		~TProcVtxBuffer();
+	};
+	TProcVtxBuffer* m_pScratchBuffer;
+	unsigned int m_bufferUsage;
+};
 struct TRndGeometry;
 struct TRndMesh;
 struct TRndMeshStatic;
@@ -28,9 +46,9 @@ private:
 	static unsigned int s_bufferSize;
 	static unsigned int s_currentBufferID;
 	static unsigned int s_numBanks;
-	static TRndProcGeometryVtxBank s_pBanks[32];
+	static TRndProcGeometryVtxBank s_pBanks[MAX_NUM_PROC_GEOMETRY_VTX_BANKS];
 	static bool AddBank();
-	static bool AllocateScratchSpace(unsigned int sizeToAllocate, D3DVertexBuffer** resultHandle, unsigned int& resultOffset);
+	static bool AllocateScratchSpace(unsigned int sizeToAllocate, TRndVertexBufferResource** resultHandle, unsigned int& resultOffset);
 	bool PrepareGeometryBuffers(TRndGeometry* pGeometry);
 	bool ProcessMeshBlendShapes(TRndMesh* pMesh);
 	void ProcessSkinning(TRndMeshStatic* pMesh);

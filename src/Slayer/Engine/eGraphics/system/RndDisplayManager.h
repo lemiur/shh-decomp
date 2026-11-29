@@ -31,7 +31,7 @@ struct TRndThreadSafeFlags32
 	bool operator==(const TRndThreadSafeFlags32&) const;
 	TRndThreadSafeFlags32& operator|=(const unsigned int val);
 	TRndThreadSafeFlags32& operator|=(const TRndThreadSafeFlags32&);
-	TRndThreadSafeFlags32& operator&=(const unsigned int val);
+	TRndThreadSafeFlags32& operator&=(const unsigned int val) { m_flags[0] &= val; return *this; }
 	TRndThreadSafeFlags32& operator&=(const TRndThreadSafeFlags32& other);
 	unsigned int operator[](const unsigned int);
 	unsigned int Flags() const;
@@ -62,7 +62,12 @@ struct TRndTexture;
 struct TRndPShader;
 struct TRndVShader;
 struct TColor;
-struct TRndConditionalNode;
+struct TRndConditionalNode
+{
+	unsigned int m_id;
+	bool m_bSurvey;
+	bool m_bBegin;
+};
 class TRndRenderTargetGroup;
 
 struct TRndDisplayManager

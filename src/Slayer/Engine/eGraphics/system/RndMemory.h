@@ -1,6 +1,9 @@
 #ifndef RNDMEMORY_H
 #define RNDMEMORY_H
 
+#include "../../../Standard/StdAssert.h"
+#include "../../../Standard/StdMem_Track.h"
+
 enum eRndStackAlignment
 {
 	RND_MEM_ALIGN_1 = 0,
@@ -158,5 +161,411 @@ public:
 	static void InitPreAllocated(unsigned int numHandles);
 	static void ShutdownPreAllocated();
 };
+
+enum
+{
+	RND_STRUCTPOOLFLAG_DEFER_CONSTRUCTION = 1,
+	RND_STRUCTPOOLFLAG_SKIP_DESTRUCTION = 2,
+	RND_STRUCTPOOLFLAG_ALLOWARRAYBACKDOOR = 4,
+};
+
+template <class T>
+class TRndStructPool
+{
+	enum ElementStat
+	{
+		ELEMENTSTAT_DEAD = 0,
+		ELEMENTSTAT_ALIVE = 1,
+		ELEMENTSTAT_DESTRUCTABLE = 2,
+	};
+
+	struct TRndElement
+	{
+		T m_data;
+		unsigned int m_status;
+		TRndElement* m_pNext;
+
+		TRndElement() {}
+		~TRndElement() {}
+		static void* operator new(unsigned int, TRndElement* pThis) { return pThis; }
+		static void operator delete(void*) {}
+		static void operator delete(void*, TRndElement*) {}
+	};
+
+	unsigned char* m_pStack;
+	TRndElement* m_pFree;
+	unsigned int m_numElements;
+	unsigned int m_flags;
+
+public:
+	TRndStructPool() : m_pStack(0), m_pFree(0), m_numElements(0), m_flags(0) {}
+	~TRndStructPool() { Shutdown(); }
+	T* Alloc();
+	void Free(T* pData);
+	T& operator[](int index);
+	void Init(unsigned int numElements, unsigned int creationFlags);
+	void Shutdown();
+};
+
+template <class T>
+inline T& TRndStructPool<T>::operator[](int index)
+{
+	ASSERTMSG(m_flags & RND_STRUCTPOOLFLAG_ALLOWARRAYBACKDOOR, "Cannot access this as an array!");
+	ASSERTMSG(index >= 0 && index < m_numElements, "Array element out of range!");
+	return reinterpret_cast<TRndElement*>(m_pStack)[index].m_data;
+}
+
+template <class T>
+inline void TRndStructPool<T>::Shutdown()
+{
+	if (!(m_flags & RND_STRUCTPOOLFLAG_SKIP_DESTRUCTION))
+	{
+		TRndElement* pElement = reinterpret_cast<TRndElement*>(m_pStack);
+		for (unsigned int i = 0; i < m_numElements; ++i)
+		{
+			if (pElement->m_status & ELEMENTSTAT_DESTRUCTABLE)
+			{
+				delete pElement;
+			}
+			++pElement;
+		}
+	}
+	delete[] m_pStack;
+	m_pStack = 0;
+	m_pFree = 0;
+	m_numElements = 0;
+}
+
+template <class T>
+inline void TRndStructPool<T>::Free(T* pData)
+{
+	if (pData && m_pStack)
+	{
+		TRndElement* pElement = reinterpret_cast<TRndElement*>(pData);
+		ASSERTMSG(pElement - reinterpret_cast<TRndElement*>(m_pStack) < m_numElements, "Not a member!");
+		ASSERTMSG((pElement->m_status & ELEMENTSTAT_ALIVE) == ELEMENTSTAT_ALIVE, "Element already free!");
+		pElement->m_status &= ~ELEMENTSTAT_ALIVE;
+		pElement->m_pNext = m_pFree;
+		m_pFree = pElement;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline void TRndStructPool<T>::Init(unsigned int numElements, unsigned int creationFlags)
+{
+	ASSERT(m_numElements==0);
+	m_pStack = new unsigned char[sizeof(TRndElement) * numElements];
+	m_numElements = numElements;
+	m_flags = creationFlags;
+
+	unsigned int status = creationFlags ? ELEMENTSTAT_DEAD : ELEMENTSTAT_DESTRUCTABLE;
+	if (m_numElements)
+	{
+		TRndElement* pElement = reinterpret_cast<TRndElement*>(m_pStack);
+		unsigned int count = m_numElements;
+		while (count--)
+		{
+			if (!(m_flags & RND_STRUCTPOOLFLAG_DEFER_CONSTRUCTION))
+			{
+				pElement = new (pElement) TRndElement;
+			}
+			pElement->m_status = status;
+			pElement->m_pNext = pElement + 1;
+			++pElement;
+		}
+		--pElement;
+		pElement->m_pNext = 0;
+		m_pFree = reinterpret_cast<TRndElement*>(m_pStack);
+	}
+}
 
 #endif

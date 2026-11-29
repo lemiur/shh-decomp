@@ -8,6 +8,8 @@ struct TRndSMData
 {
 private:
 	friend struct TRndAgent;
+	friend struct TRndPortalAgent;
+	friend struct TRndSector;
 	unsigned int m_current[4];
 	void SetBits(unsigned int flag)
 	{
@@ -81,7 +83,15 @@ struct TRndProjection
 	float m_far;
 	float m_minz;
 	float m_maxz;
-	TRndProjection();
+	TRndProjection()
+	{
+		m_fov = 0.0f;
+		m_aspect = 1.0f;
+		m_near = 1.0f;
+		m_far = 65535.0f;
+		m_minz = 0.0f;
+		m_maxz = 1.0f;
+	}
 };
 
 struct TRndCameraBase;
@@ -91,7 +101,7 @@ struct TRndCamID
 	int m_val;
 	TRndCameraBase* m_pCamera;
 	static int s_id;
-	TRndCamID();
+	TRndCamID() { m_val = s_id++; m_pCamera = 0; }
 	static void Init();
 	static void Shutdown();
 	static TRndCameraBase* GetCameraFromID(int id);
@@ -101,8 +111,11 @@ struct TRndCamID
 enum
 {
 	RND_CAMERA_PROJECTOR = 0x1,
+	RND_CAMERA_2D = 0x4,
 	RND_CAMERA_POINT_LIGHT = 0x40,
 	RND_CAMERA_REFLECTION = 0x80,
+	RND_CAMUSAGE_PROJECTOR = RND_CAMERA_PROJECTOR,
+	RND_CAMUSAGE_POINTLIGHT = RND_CAMERA_POINT_LIGHT,
 };
 
 struct TVector;

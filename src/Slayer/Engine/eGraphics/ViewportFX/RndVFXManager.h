@@ -17,6 +17,7 @@ struct TRndTexture;
 struct TRectangle;
 struct TRndVFX
 {
+	friend struct TRndCamera;
 protected:
 	static TRndVFX* s_pFXList;
 	static TRndVFX** s_ppFXList;
@@ -28,7 +29,7 @@ protected:
 	bool m_bIsEnabled;
 	bool m_bRenderedThisFrame;
 	virtual void PreRenderUpdateState();
-	bool IsEnabled();
+	bool IsEnabled() { return m_bIsEnabled; }
 public:
 	static TRndImmGeometry* GetQuadMesh();
 	static void CopyBuffer(TRndTexture* pSrc, TRndTexture* pDest, TRectangle* pSrcRect, TRectangle* pDestRect, unsigned int rtIdx);
@@ -50,7 +51,7 @@ public:
 	virtual void Render() = 0;
 	virtual void Release() {} // FUNCTION: SHH 0x11160950
 	virtual void SetActive(const bool bEnabled);
-	TRndVFXType GetType();
+	TRndVFXType GetType() { return m_type; }
 };
 
 struct TRndVFXLink

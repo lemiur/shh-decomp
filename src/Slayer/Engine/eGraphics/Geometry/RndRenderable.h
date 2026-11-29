@@ -73,7 +73,7 @@ struct TRndRenderable
 	void CopyFlags(const TRndRenderable* pTemplate);
 	void CopyAndMergeFlags(const TRndRenderable* pTemplate);
 	void SetLightmappedSortFlag();
-	unsigned char GetLightmappedSortFlag() const;
+	unsigned char GetLightmappedSortFlag() const { return static_cast<unsigned char>(m_sortFlags & 2); }
 	void ClearLightmappedSortFlag();
 	void SetStaticlyLitSortFlag();
 	unsigned char GetStaticlyLitSortFlag() const;
@@ -210,8 +210,8 @@ protected:
 	float m_lodScale;
 	float m_lodBlendAmount;
 
-	TRndStaticRenderable();
 public:
+	TRndStaticRenderable();
 	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);
 	virtual void ClearSceneManagementFlags();
 	virtual const TRndSMData* GetLightReceiverExclusionFlags();
@@ -268,5 +268,31 @@ public:
 	TMatrix4& GetWorldTransform();
 	const TMatrix4& GetWorldTransform() const;
 };
+
+// The pass is stored as one bit in the renderable's sort flags.
+inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f450 // The inline render-pass selection still differs in flag evaluation.
+{
+	const unsigned short RENDER_PASS_MASK = 0x3c0;
+	const unsigned int RENDER_PASS_SHIFT = 6;
+	unsigned int passBits = m_sortFlags & RENDER_PASS_MASK;
+	passBits >>= RENDER_PASS_SHIFT;
+
+	unsigned int passIndex = 0;
+	if (!(passBits & 0xf))
+	{
+		passIndex = 4;
+		passBits >>= 4;
+	}
+	if (!(passBits & 3))
+	{
+		passIndex += 2;
+		passBits >>= 2;
+	}
+	if (!(passBits & 1))
+	{
+		++passIndex;
+	}
+	return static_cast<ERndRenderPass>(passIndex);
+}
 
 #endif

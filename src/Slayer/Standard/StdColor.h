@@ -58,7 +58,7 @@ struct TRGB {
 	TRGB(const TRGBAI&);
 	TRGB(const TRGBA& source); // stdcolor.h:382
 	TRGB(const TRGB& source); // stdcolor.h:137
-	TRGB(); // stdcolor.h:136
+	TRGB() { r = 1.0f; g = 1.0f; b = 1.0f; } // stdcolor.h:136
 	void Set(const TColor& tcColor); // stdcolor.h:150
 	void Set(unsigned int nColor); // stdcolor.h:148
 	void Set(unsigned short nColor); // stdcolor.h:147

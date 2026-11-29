@@ -16,6 +16,7 @@ struct TRndClothMeshInterface;
 struct TRndMesh {
 	// vfptr /* +0x000 */, 1-slot vtable
 	friend struct TRndModel;
+	friend struct TRndProcGeometryAgent;
 	friend struct TRndMeshRef;
 protected:
 	char* m_pName; /* +0x004 */
@@ -162,6 +163,7 @@ private:
 	TRndSector* m_pRootSector;
 	TRndConvexHull m_sunSweep;
 	friend struct TRndModel;
+	friend struct TRndProcGeometryAgent;
 
 public:
 	TRndMeshStatic();

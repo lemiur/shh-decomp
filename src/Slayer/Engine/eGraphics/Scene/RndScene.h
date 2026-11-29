@@ -1,6 +1,12 @@
 #ifndef RNDSCENE_H
 #define RNDSCENE_H
 
+#include "../../../Standard/StdAssert.h"
+#include "../../../StdOS/StdThreading.h"
+
+enum { RND_SCENE_MAX_LISTS = 32, RND_INVALID_LISTID = 0xffff };
+static const unsigned int RND_INVALID_OWNERID = -1;
+
 enum TRndSceneLinkType {
 	RND_SCENELINK_NULL = 0,
 	RND_SCENELINK_CAMERA = 1,
@@ -32,7 +38,12 @@ enum TRndRenderableType {
 }; // sizeof 0x4
 
 
-struct TRndLink;
+struct TRndLink
+{
+	void* m_pData;
+	TRndLink* m_pNext;
+	TRndLink();
+};
 struct TRndLinkManager
 {
 private:
@@ -44,7 +55,7 @@ private:
 public:
 	bool IsEmpty();
 	void Clear();
-	TRndLinkManager();
+	TRndLinkManager() { m_pHead = 0; m_ppTail = &m_pHead; }
 	void AddLink(TRndLink* link);
 	void CreateAndAddLink(const void*);
 	TRndLink* RemoveLink(TRndLink*);
@@ -69,7 +80,7 @@ struct TRndSceneLink
 	TRndSceneLink* m_pNext;
 	TRndSceneLinkType m_type;
 
-	TRndSceneLink();
+	TRndSceneLink() { m_pNext = 0; }
 };
 
 struct TRndSceneLinkManager {
@@ -79,28 +90,104 @@ private:
 	static TRndSceneLink** s_ppNextLink;
 	TRndSceneLink* m_pHead; /* +0x000 */
 	TRndSceneLink** m_ppTail; /* +0x004 */
+public:
 	bool IsEmpty();
 	void Clear(); // rndscene.cpp:91
-	TRndSceneLinkManager(); // rndscene.h:171
-	void AddLink(TRndSceneLink* link); // rndscene.h:174
+	TRndSceneLinkManager() { m_pHead = 0; m_ppTail = &m_pHead; } // rndscene.h:171
+	void AddLink(TRndSceneLink* link)
+	{
+		link->m_pNext = *m_ppTail;
+		*m_ppTail = link;
+		m_ppTail = &link->m_pNext;
+	}
 	void CreateAndAddLink(const void* pData, const TRndSceneLinkType); // rndscene.cpp:321
 	TRndSceneLink* RemoveLink(void* pData); // rndscene.cpp:413
 	TRndSceneLink* RemoveLink(TRndSceneLink* pDeleteLink); // rndscene.cpp:381
-	public:
 	TRndSceneLink* GetHead() { return m_pHead; } // rndscene.h:185
-private:
 	TRndSceneLink** GetTailRef();
 	void RestoreTail(TRndSceneLink**);
 	void AppendList(TRndSceneLinkManager& other); // rndscene.h:188
-	TRndSceneLink* BeginIterator(); // rndscene.h:191
-	void EndIterator(); // rndscene.h:192
+	TRndSceneLink* BeginIterator()
+	{
+		s_pLink = m_pHead;
+		s_ppLink = &m_pHead;
+		s_ppNextLink = s_pLink ? &s_pLink->m_pNext : s_ppLink;
+		return s_pLink;
+	}
+	void EndIterator()
+	{
+		m_ppTail = s_pLink ? m_ppTail : s_ppLink;
+	}
 	TRndSceneLink* GetElement();
-	TRndSceneLink* NextElement(); // rndscene.h:194
-	void DeleteElement(); // rndscene.h:195
-	TRndSceneLinkManager& operator=(TRndSceneLinkManager& other); // rndscene.h:199
-	TRndSceneLinkManager& operator+=(TRndSceneLinkManager& other); // rndscene.h:215
+	TRndSceneLink* NextElement()
+	{
+		s_ppLink = s_ppNextLink;
+		s_pLink = *s_ppLink;
+		s_ppNextLink = s_pLink ? &s_pLink->m_pNext : 0;
+		return s_pLink;
+	}
+	void DeleteElement()
+	{
+		*s_ppLink = s_pLink->m_pNext;
+		s_ppNextLink = s_ppLink;
+	}
+	TRndSceneLinkManager& operator=(TRndSceneLinkManager& other)
+	{
+		if (other.m_pHead)
+		{
+			m_pHead = other.m_pHead;
+			m_ppTail = other.m_ppTail;
+		}
+		else
+		{
+			m_pHead = 0;
+			m_ppTail = &m_pHead;
+		}
+		return *this;
+	}
+	TRndSceneLinkManager& operator+=(TRndSceneLinkManager& other)
+	{
+		if (other.m_pHead)
+		{
+			*m_ppTail = other.m_pHead;
+			m_ppTail = other.m_ppTail;
+		}
+		return *this;
+	}
 	TRndSceneLinkManager& operator-=(TRndSceneLinkManager&);
 }; // sizeof 0x8
+
+struct TRndSceneLinkPair
+{
+	void* m_pData1;
+	void* m_pData2;
+	TRndSceneLinkType m_type;
+	TRndSceneLinkPair* m_pNext;
+	TRndSceneLinkPair** m_ppThis;
+	TRndSceneLinkPair();
+};
+
+struct TRndSceneLinkPairManager
+{
+private:
+	TRndSceneLinkPair* m_pHead;
+	TRndSceneLinkPair** m_ppTail;
+public:
+	bool IsEmpty();
+	void Clear();
+	TRndSceneLinkPairManager();
+	void AddLink(TRndSceneLinkPair* link)
+	{
+		link->m_ppThis = m_ppTail;
+		*m_ppTail = link;
+		m_ppTail = &link->m_pNext;
+	}
+	void CreateAndAddLink(const void* pData1, const void* pData2, TRndSceneLinkType type);
+	void RemoveLink(TRndSceneLinkPair* link);
+	TRndSceneLinkPair* GetHead();
+	TRndSceneLinkPairManager& operator=(TRndSceneLinkPairManager& other);
+	TRndSceneLinkPairManager& operator+=(TRndSceneLinkPairManager& other);
+};
 
 struct TRndCamera;
 struct TRndRenderable;
@@ -110,7 +197,7 @@ struct TRndSceneList {
 	friend struct TRndMeshDynamic;
 	friend struct TRndMeshRef;
 	// vfptr /* +0x000 */, 1-slot vtable
-private:
+public:
 	TRndSceneList& operator=(TRndSceneList& other); // rndscene.cpp:353
 	TRndSceneList& operator+=(TRndSceneList& other); // rndscene.cpp:367
 public:
@@ -123,7 +210,7 @@ public:
 	unsigned int m_listVectorBit; /* +0x034 */
 	TRndSceneList(); // rndscene.cpp:62
 	virtual ~TRndSceneList(); // vtbl slot 0, rndscene.cpp:75
-private:
+public:
 	void SyncToRenderer(TRndSceneList& inputList); // rndscene.cpp:808
 	void SyncFromRenderer(); // rndscene.cpp:749
 	void AddCamera(const TRndCamera* pCamera); // rndscene.cpp:100
@@ -162,17 +249,18 @@ struct TRndScene {
 	struct TRndAgentInput {
 		unsigned int m_ownerID; /* +0x000 */
 		TRndAgent* m_pAgent; /* +0x004 */
-		TRndSceneList m_inputList[2]; /* +0x008 */
-		bool m_bClearZ[2]; /* +0x078 */
-		bool m_bEnabled[2]; /* +0x07A */
-		bool m_bPreviousEnabled; /* +0x07C */
+		enum { NUM_INPUT_LISTS = 1 };
+		TRndSceneList m_inputList[NUM_INPUT_LISTS];
+		bool m_bClearZ[NUM_INPUT_LISTS];
+		bool m_bEnabled[NUM_INPUT_LISTS];
+		bool m_bPreviousEnabled;
 		TRndAgentInput(); // rndscene.cpp:43
 		~TRndAgentInput(); // rndscene.cpp:57
-	}; // sizeof 0x80
+	}; // sizeof 0x44
 private:
 	TRndScene();
 	~TRndScene();
-	static TRndScene::TRndAgentInput m_agentInput[32];
+	static TRndScene::TRndAgentInput m_agentInput[RND_SCENE_MAX_LISTS];
 	static unsigned short m_numActiveLists;
 	static short m_debug3DList;
 	static short m_debug2DList;
@@ -182,6 +270,7 @@ private:
 	static unsigned short m_defaultUI3DId;
 	static unsigned short m_defaultUI2DPost3DId;
 	static unsigned short m_loadingScreenId;
+public:
 	static void Init(); // rndscene.cpp:464
 	static void Shutdown(); // rndscene.cpp:572
 	static void PreProcessRenderListsForMultiThreading(); // rndscene.cpp:911
@@ -224,6 +313,141 @@ public:
 inline unsigned short TRndScene::GetNumActiveLists()
 {
 	return m_numActiveLists;
+}
+
+inline TRndSceneList* TRndScene::GetSceneList(unsigned int group)
+{
+	ASSERT(group<RND_SCENE_MAX_LISTS);
+	TRndAgentInput& agentInput = m_agentInput[group];
+	int threadIndex = 0;
+	TRndSceneList* pList = &agentInput.m_inputList[threadIndex];
+	return pList;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool TRndScene::IsListOwnedByThisThread(unsigned int group) // FUNCTION: SHH 0x110e2af0
+{
+	ASSERT((group<RND_SCENE_MAX_LISTS) || (group==RND_INVALID_LISTID));
+	if (group == RND_INVALID_LISTID)
+	{
+		return false;
+	}
+	return m_agentInput[group].m_ownerID == Threading_GetCurrentThreadId();
 }
 
 #endif

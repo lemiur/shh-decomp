@@ -21,7 +21,11 @@ struct TRndCameraVFX
 {
 	TRndVFXLink* m_pVFX;
 	TRndVFXLink** m_ppVFX;
-	void Reset();
+	void Reset()
+	{
+		m_pVFX = 0;
+		m_ppVFX = &m_pVFX;
+	}
 	void SynchronizeForMultithreading(TRndCameraVFX& original);
 	void AddVisualFX(TRndVFX* pFX);
 };
@@ -72,7 +76,7 @@ public:
 	void DisableGPUClipPlane(unsigned char clipPlaneID);
 	bool GetGPUClipPlane(unsigned char clipPlaneID, TPlane& plane);
 	virtual ~TRndCamera();
-	TRndCamera(unsigned short camUsageFlags);
+	TRndCamera(unsigned short camUsageFlags = 0);
 	void MarkForDeletion();
 	void DebugControl();
 	void SetCamUsage(unsigned short camUsageFlags);

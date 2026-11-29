@@ -166,9 +166,9 @@ struct TRndDecalInterface
 			m_bIsBusy = false;
 		}
 		bool IsBusy() { return m_bIsBusy; }
-		int GetDecalDataSetCount();
+		int GetDecalDataSetCount() { return m_UsedDecalCount; }
 		TRndDecalInterface::DecalDataSet* GetNewDecalDataSet();
-		bool HasBeenProcessed();
+		bool HasBeenProcessed() { return m_Processed; }
 		void SetHasBeenProcessed();
 		static const int s_MaxDecalSets = 5;
 		TRndDecalInterface::DecalDataSet m_decalDataSets[s_MaxDecalSets];
@@ -181,5 +181,18 @@ struct TRndDecalInterface
 	static const int s_MaxDecals = 64;
 	static TRndDecalInterface::TDecal m_Decals[s_MaxDecals];
 };
+
+#include "../../../Standard/StdSimple.h"
+
+inline TRndDecalInterface::DecalDataSet* TRndDecalInterface::TDecal::GetNewDecalDataSet() // STUB: SHH 0x1110b600 // The compiled decal dataset lookup still differs in its traversal and insertion path.
+{
+	if (m_UsedDecalCount >= s_MaxDecalSets)
+	{
+		Log(TErrorString("Decal Agent ran out of Decal Sets"));
+		return 0;
+	}
+	++m_UsedDecalCount;
+	return &m_decalDataSets[m_UsedDecalCount - 1];
+}
 
 #endif

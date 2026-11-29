@@ -3,12 +3,13 @@
 
 #include "RndAgent.h"
 #include "RndScene.h"
+#include "../VisualHints/RndVisualHint_AddLight.h"
 
 struct TRndMaterial;
 struct TRndRenderable;
 struct TRndGeometry;
 struct TRndDynamicRenderable;
-struct D3DVertexBuffer;
+struct TRndVertexBufferResource;
 enum TRndSortingList
 {
 	RND_SORTLIST_OPAQUE = 0,
@@ -41,23 +42,77 @@ struct TRndConcatBatch
 		TRndConcatBatch::TRndGeometryBatch* m_pNext;
 	};
 	const TRndDynamicRenderable* m_pTransformParent;
-	D3DVertexBuffer* m_currentVertexBuffer;
+	TRndVertexBufferResource* m_currentVertexBuffer;
 	TRndConcatBatch::TRndGeometryBatch* m_pTriStrippedGeomBatch;
 	TRndConcatBatch::TRndGeometryBatch* m_pTriListGeomBatch;
 	void Clean();
 	void AddMaterialAndGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry);
-	TRndConcatBatch();
+	TRndConcatBatch()
+	{
+		m_pTransformParent = 0;
+		m_currentVertexBuffer = 0;
+		m_pTriStrippedGeomBatch = 0;
+		m_pTriListGeomBatch = 0;
+	}
 };
 
 struct TRndLight;
 struct TRndProjectorLightShaderConstants;
-struct TRndLightBatchMeshAssociation;
+struct TRndLightBatchMeshAssociation : public TRndLightBatch
+{
+	struct TRndMaterialRenderablePair
+	{
+		TRndMaterial* m_pMaterial;
+		TRndRenderable* m_pRenderable;
+		TRndMaterialRenderablePair* m_pNext;
+	};
+	struct TRndRenderableBatchPass
+	{
+		TRndSceneList* m_pRenderList;
+		TRndMaterialRenderablePair* m_pRenderables;
+		TRndMaterialRenderablePair** m_ppRenderables;
+		TRndRenderableBatchPass* m_pNext;
+
+		void ClearRenderablesList()
+		{
+			m_pRenderList = 0;
+			m_pRenderables = 0;
+			m_ppRenderables = &m_pRenderables;
+		}
+		void Add(TRndMaterialRenderablePair* pPair)
+		{
+			pPair->m_pNext = 0;
+			*m_ppRenderables = pPair;
+			m_ppRenderables = &pPair->m_pNext;
+		}
+	};
+	TRndRenderableBatchPass* m_pRenderableList;
+	TRndLightBatchMeshAssociation* m_pNext;
+
+	void AddRenderable(TRndSceneList* pRenderList, TRndMaterial* pMaterial, TRndRenderable* pRenderable);
+	void ClearRenderablesList() { m_pRenderableList = 0; }
+	void Init() { ClearRenderablesList(); m_pNext = 0; }
+};
 struct TRndStaticRenderable;
 struct TRndMaterial;
 struct TRndRenderable;
 struct TRndSceneList;
 struct TRndGeometry;
-union TRndSortNodeBias;
+union TRndSortNodeBias
+{
+	unsigned int data;
+	float value;
+	TRndSortNodeBias(float val);
+	void operator+=(unsigned char group);
+};
+
+struct TRndSortNodeCategorized
+{
+	TRndSceneLinkManager m_sortGroups[4];
+	TRndSceneLink* m_pMaterial;
+	TRndSortNodeCategorized* m_pNext;
+	void Init(TRndMaterial* pMaterial);
+};
 struct TRndMeshStatic;
 struct TMatrix4;
 struct TRndModel;
@@ -77,7 +132,11 @@ private:
 	TRndLightBatchMeshAssociation* m_pCurrentLightBatch;
 	TRndLightBatchMeshAssociation* m_pLightBatchNoLights;
 	static unsigned int s_maxSortingNodes;
-	void AddLightBatch(TRndLightBatchMeshAssociation* pNewBatch);
+	void AddLightBatch(TRndLightBatchMeshAssociation* pNewBatch)
+	{
+		*m_ppLightBatches = pNewBatch;
+		m_ppLightBatches = &pNewBatch->m_pNext;
+	}
 	TRndLightBatchMeshAssociation* GetLightBatch(unsigned __int64 projectorKey, unsigned __int64 perPixelKey);
 	void AssignLightBatch(TRndStaticRenderable* pRenderable);
 	void InvalidateLightBatches();

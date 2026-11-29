@@ -8,7 +8,22 @@
 struct TRndLight;
 struct TRndTexture;
 struct TRndColor;
-struct TRndLightBatch;
+struct TRndProjectorLightShaderConstants;
+struct TRndPixelLight;
+
+struct TRndLightBatch
+{
+	unsigned __int64 m_projectorKey;
+	unsigned __int64 m_perPixelKey;
+	unsigned short m_refCounter;
+	unsigned char m_numProjectors;
+	unsigned char m_numPerPixels;
+	unsigned short m_numProjectorsUncapped;
+	unsigned short m_numPerPixelsUncapped;
+	TRndProjectorLightShaderConstants* m_pProjectorLights[5];
+	TRndPixelLight* m_pPerPixelLights[5];
+	void ClearBatch();
+};
 
 struct TRndVisualHintP_AddLight : public TRndVisualHint
 {

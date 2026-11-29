@@ -2,6 +2,7 @@
 #define RNDPORTAL_H
 
 #include "../../../Standard/StdMathBound.h"
+#include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
 
@@ -32,5 +33,10 @@ struct TRndPortal
 	void SetAdjacentSector(TResource<TRndSector> sector);
 	TResource<TRndSector> GetAdjacentSector();
 };
+
+inline TIDString TRndPortal::Name() // FUNCTION: SHH 0x110fd990
+{
+	return TIDString(m_pName);
+}
 
 #endif

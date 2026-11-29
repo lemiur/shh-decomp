@@ -133,4 +133,9 @@ public:
 	const TBoundSphere& Bound() const;
 };
 
+inline TIDString TRndConvexHull::Name() // FUNCTION: SHH 0x110fd900
+{
+	return m_name;
+}
+
 #endif
