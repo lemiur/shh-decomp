@@ -152,26 +152,7 @@ private:
 struct TRndSector;
 struct TPlane;
 
-// The model and mesh embed this hull. Its declaration belongs with the scene hull methods.
-struct TRndConvexHull
-{
-protected:
-	unsigned short m_memoryOwned;
-private:
-	unsigned short m_numPlanes;
-	TPlane* m_pPlanes;
-	TIDString m_name;
-	unsigned short m_numVertices;
-	unsigned short m_planeFlags;
-	TVector* m_pVertices;
-	TBoundSphere m_bound;
-
-	TRndConvexHull& operator=(const TRndConvexHull&);
-public:
-	TRndConvexHull();
-	~TRndConvexHull();
-	void LoadFromArchive(TArchive& archive);
-};
+#include "../Scene/RndConvexHull.h"
 
 struct TRndMeshStatic : public TRndMesh, public TRndStaticRenderable
 {
