@@ -5,6 +5,7 @@
 #include "StdColor.h"
 #include "StdDynArray.h"
 #include "StdList.h"
+#include "StdMathTrig.h"
 
 struct TStripFXSineWave
 {
@@ -49,5 +50,55 @@ protected:
 
 
 };
+
+template <class T>
+struct TFXStripInterpolator
+{
+	TFXStripInterpolator() : m_active(false), m_time(0.0f), m_elapsed(0.0f) {}
+
+	TFXStripInterpolator(const T& src, const T& dst, float time)
+		: m_active(false), m_src(src), m_dst(dst), m_time(time), m_elapsed(0.0f)
+	{
+		if (m_time > 0.0)
+			m_active = true;
+	}
+
+	void Tick(float elapsed)
+	{
+		if (!m_active)
+			return;
+		m_elapsed += elapsed;
+		if (m_elapsed > m_time)
+		{
+			m_elapsed = m_time;
+			m_active = false;
+		}
+	}
+
+	float GetInterpolant() const
+	{
+		float t = m_elapsed / m_time;
+		return MMin(MMax(t, 0.0f), 1.0f);
+	}
+
+	T GetCurrent() const
+	{
+		float t = GetInterpolant();
+		return m_src * (1.0f - t) + m_dst * t;
+	}
+
+	bool IsActive() const { return m_active; }
+
+private:
+	bool m_active;
+	T m_src;
+	T m_dst;
+	float m_time;
+	float m_elapsed;
+};
+
+inline TFXStripSegment::TFXStripSegment()
+{
+}
 
 #endif

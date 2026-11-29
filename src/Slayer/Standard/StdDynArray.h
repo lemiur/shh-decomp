@@ -106,6 +106,7 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	T& At(int _idx); // stddynarray.hpp:354
 	T const& At(int _idx) const; // stddynarray.hpp:343
 	void Add(const TArray<T>&); // stddynarray.hpp:399
+	template <class Iterator> void Add(Iterator first, Iterator last);
 	int Add(T const& value); // stddynarray.hpp:364
 	int AddUnique(T const&);
 	T& AddAndGet(T const&);

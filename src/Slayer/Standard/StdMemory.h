@@ -56,4 +56,52 @@ struct TScopeMemTracker
 }
 short Mem_GetCurrentRefinementCategory();
 
+struct TPersistentDataPrim
+{
+	static void DebugLog(const char* pszDebug, const char* pszFile, int nLine);
+	static void VerifyReady(int nUseCount, void* pPersistentData, const char* pszFile, int nLine);
+};
+
+template <class T>
+struct TPersistentData : public TPersistentDataPrim
+{
+	static bool Init()
+	{
+		if (sm_nUseCount)
+			++sm_nUseCount;
+		else
+		{
+			++sm_nUseCount;
+			sm_pPersistentData = new T;
+		}
+		return sm_nUseCount == 1;
+	}
+
+	static bool Deinit()
+	{
+		if (--sm_nUseCount == 0)
+		{
+			delete sm_pPersistentData;
+			sm_pPersistentData = 0;
+		}
+		return sm_nUseCount == 0;
+	}
+
+	static T& Get_(const char* pszFile, int nLine)
+	{
+		VerifyReady(sm_nUseCount, sm_pPersistentData, pszFile, nLine);
+		return *sm_pPersistentData;
+	}
+
+	static T& Get() { return Get_("<Unknown>", -1); }
+	static T& FastGet() { return *sm_pPersistentData; }
+
+protected:
+	static T* sm_pPersistentData;
+	static int sm_nUseCount;
+};
+
+template <class T> T* TPersistentData<T>::sm_pPersistentData;
+template <class T> int TPersistentData<T>::sm_nUseCount;
+
 #endif

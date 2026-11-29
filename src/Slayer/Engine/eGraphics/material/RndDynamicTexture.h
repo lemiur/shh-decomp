@@ -83,6 +83,10 @@ struct TRndDynamicTexturePool;
 struct TRndDynamicTexture
 {
 private:
+	friend struct TRndDynamicTextureManager;
+	friend struct TRndDynamicTexturePool;
+	friend struct TProcTextureNode;
+
 	TRndDynamicTexture();
 	TRndDynamicTexture(TRndTexture* texture, TRndDynamicTextureType type); // rnddynamictexture.h:128
 	~TRndDynamicTexture(); // rnddynamictexture.h:135
@@ -127,5 +131,39 @@ inline TResource<TRndTexture>& TRndDynamicTexture::GetTextureResourceHandle()
 	__pTResourceHandle->SetPtr(m_pTexture);
 	return *__pTResourceHandle;
 }
+
+inline TRndTexture* TRndDynamicTexture::GetTexture()
+{
+	return m_pTexture;
+}
+
+inline TRndDynamicTexture::TRndDynamicTexture(TRndTexture* texture, TRndDynamicTextureType type)
+	: m_Type(type), m_ReferenceCounter(0), m_bInternalTextureShared(false),
+	  m_TextureMaskChannel(RND_PROCTEXTUREMASKCHANNEL_NUMTYPES),
+	  __pProcTextureNode(0), __pProcTexturePool(0), __pTResourceHandle(0)
+{
+	__pTResourceHandle = new TResource<TRndTexture>;
+	__pTResourceHandle->Allocate(texture, RESOURCETYPE_TEXTURE);
+	SetTexture(texture);
+}
+
+inline TRndDynamicTexture::~TRndDynamicTexture()
+{
+	__pTResourceHandle->SetPtr(0);
+	__pTResourceHandle->Free(true);
+	delete __pTResourceHandle;
+}
+
+inline void TRndDynamicTexture::SetTexture(TRndTexture* pTexture)
+{
+	m_pTexture = pTexture;
+	__pTResourceHandle->SetPtr(pTexture);
+}
+
+inline TRndDynamicTextureType TRndDynamicTexture::GetType() const { return m_Type; }
+inline unsigned int TRndDynamicTexture::GetReferenceCount() { return m_ReferenceCounter; }
+inline void TRndDynamicTexture::IncrementReferenceCount() { ++m_ReferenceCounter; }
+inline void TRndDynamicTexture::DecrementReferenceCount() { --m_ReferenceCounter; }
+inline void TRndDynamicTexture::SetMaskChannel(TRndDynamicTextureMaskChannel channel) { m_TextureMaskChannel = channel; }
 
 #endif

@@ -3,6 +3,8 @@
 
 #include "StdAssert.h"
 #include "StdTypes.h"
+#include "StdMemory.h"
+#include "StdMem_Track.h"
 
 template <class T>
 struct TParticlePool
@@ -41,6 +43,18 @@ struct TCircularArray
 		int m_index;
 	};
 
+	TCircularArray(unsigned int size);
+	~TCircularArray();
+	bool Push(const T& value);
+	void Pop();
+	bool IsEmpty() const { return m_tail == m_head; }
+	bool IsFull() const { return _NextIndex(m_tail) == m_head; }
+	int GetSize() const { return m_allocSize; }
+	iterator Begin() const { return iterator(this, m_head); }
+	iterator End() const { return iterator(this, m_tail); }
+	void Expand(int size);
+	void Copy(const TCircularArray<T>& source);
+
 private:
 	unsigned int m_head;
 	unsigned int m_tail;
@@ -51,20 +65,6 @@ private:
 	unsigned int _NextIndex(unsigned int _el) const { return _el >= m_size - 1 ? 0 : _el + 1; }
 	unsigned int _PrevIndex(unsigned int _el) const;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1894,6 +1894,73 @@ inline void TSList<T>::Clear()
 	}
 	pTail = 0;
 	pHead = 0;
+}
+
+template <class T>
+inline TCircularArray<T>::TCircularArray(unsigned int size)
+{
+	m_size = size + 1;
+	m_allocSize = 0;
+	Mem_PushCategory("CircularArray", MEMORYGROUP_PROGRAMMING);
+	m_buffer = new T[m_size];
+	Mem_PopCategory("CircularArray");
+	m_head = 0;
+	m_tail = 0;
+}
+
+template <class T>
+inline TCircularArray<T>::~TCircularArray()
+{
+	delete[] m_buffer;
+}
+
+template <class T>
+inline bool TCircularArray<T>::Push(const T& value)
+{
+	if (IsFull())
+		Expand(m_size * 2);
+	m_buffer[m_tail] = value;
+	m_tail = _NextIndex(m_tail);
+	++m_allocSize;
+	return true;
+}
+
+template <class T>
+void TCircularArray<T>::Pop()
+{
+	if (!IsEmpty())
+	{
+		m_head = _NextIndex(m_head);
+		--m_allocSize;
+	}
+}
+
+template <class T>
+inline void TCircularArray<T>::Expand(int size)
+{
+	TCircularArray<T> expanded(size);
+	int count = 0;
+	for (iterator iter = Begin(); count < size && iter != End(); ++iter)
+	{
+		expanded.Push(*iter);
+		++count;
+	}
+	Copy(expanded);
+}
+
+template <class T>
+inline void TCircularArray<T>::Copy(const TCircularArray<T>& source)
+{
+	m_size = source.m_size;
+	m_allocSize = source.m_allocSize;
+	m_head = source.m_head;
+	m_tail = source.m_tail;
+	Mem_PushCategory("CircularArray", MEMORYGROUP_PROGRAMMING);
+	delete[] m_buffer;
+	m_buffer = new T[m_size];
+	Mem_PopCategory("CircularArray");
+	for (unsigned int i = 0; i < m_size; ++i)
+		m_buffer[i] = source.m_buffer[i];
 }
 
 #endif

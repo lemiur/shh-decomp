@@ -159,4 +159,14 @@ struct TFXModRGBAAttribute
 
 TArchive& operator<<(TArchive& aArchive, TFXModRGBAAttribute& V);
 
+inline void TFXModMapper::SetModNormalizedAge(float fNormalizedAge)
+{
+	sm_fNormalizedAge = fNormalizedAge;
+}
+
+inline TFXModTexUVAttribute::TFXModTexUVAttribute(float fU, float fV)
+	: u(fU), v(fV)
+{
+}
+
 #endif

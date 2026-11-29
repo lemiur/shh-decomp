@@ -15,6 +15,7 @@ enum
 {
 	RND_TEXTUREUSAGE_RENDERTARGET = 0x2,
 	RND_TEXTUREUSAGE_DEPTHBUFFER = 0x4,
+	RND_TEXTUREUSAGE_DISCARD = 0x200,
 	RND_TEXTUREUSAGE_DATABLOCKEXTERNALLYALLOCATED = 0x04000000
 };
 
@@ -63,6 +64,7 @@ struct TRndTexture
 	static const char* Resource_Stat(void* pData, int bytes, int iter, char* output);
 	static void Resource_MapUnload(void* pData);
 	static TRndTexture* CreateFromFile(const char* filename);
+	void SetDiscardFlag();
 	TRndPixelFormat PixelFormat() const;
 	void RawCopyToBuffer(unsigned int* destBuffer);
 	unsigned short MipCount() const { return m_numMipmaps; }
@@ -103,6 +105,11 @@ private:
 inline TRndPixelFormat TRndTexture::PixelFormat() const
 {
 	return m_pixelFormat;
+}
+
+inline void TRndTexture::SetDiscardFlag()
+{
+	m_flags |= RND_TEXTUREUSAGE_DISCARD;
 }
 
 #endif

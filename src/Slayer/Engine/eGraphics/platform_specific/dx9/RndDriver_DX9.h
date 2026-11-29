@@ -8,6 +8,7 @@ struct TRndPShader;
 struct TRndTexture;
 
 struct TRndColor;
+struct TColor;
 struct TRndStateValue;
 union _StateVal;
 enum TRndSamplerState;
@@ -28,6 +29,7 @@ private:
 	static bool InternalSet(unsigned int state, unsigned int value);
 	static const _StateVal& Current(unsigned int state);
 public:
+	static void ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil);
 	static bool Init();
 	static void Reset();
 	static void RenderStates_SetToDefault();

@@ -63,6 +63,11 @@ public:
 
 		iterator operator++(int);
 
+		bool operator==(const iterator& other) const
+		{
+			return pHash == other.pHash && pNode == other.pNode;
+		}
+
 		bool operator!=(iterator other) const
 		{
 			return pHash != other.pHash || pNode != other.pNode;
@@ -95,6 +100,7 @@ public:
 	iterator end() const { return iterator(); }
 	bool Contains(unsigned int key);
 	bool Find(T& object, unsigned int key);
+	T Find(unsigned int key);
 	iterator FindItem(unsigned int key) const;
 
 	bool Insert(unsigned int key, T object)
@@ -189,12 +195,6 @@ protected:
 	bool m_bPoolPersistentNodes;
 	THashNode* m_pFreeNodes;
 };
-
-
-
-
-
-
 
 
 
@@ -457,6 +457,13 @@ inline typename THash<T>::iterator THash<T>::FindItem(unsigned int key) const
 			i = iterator(this, pNode, nIndex);
 	}
 	return i;
+}
+
+template <class T>
+inline T THash<T>::Find(unsigned int key)
+{
+	iterator iter = FindItem(key);
+	return iter == iterator(static_cast<const THash*>(0)) ? T() : iter.second();
 }
 
 #endif

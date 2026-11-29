@@ -991,10 +991,68 @@ bool TArray<T>::FindItem(T const& value, int& index) const
 }
 
 template <class T>
+inline bool TArray<T>::RemoveItem(T const& value)
+{
+	return Remove(Idx(value));
+}
+
+template <class T>
+int TArray<T>::Idx(T const& value) const
+{
+	for (int i = 0; i < nItem; ++i)
+		if (pData[i] == value)
+			return i;
+	return -1;
+}
+
+template <class T>
+bool TArray<T>::Contains(T const& value) const
+{
+	for (int i = 0; i < nItem; ++i)
+		if (pData[i] == value)
+			return true;
+	return false;
+}
+
+template <class T>
 inline T& TArray<T>::AddAndGet(T const& value)
 {
 	Add(value);
 	return (*this)[Length() - 1];
+}
+
+template <class T>
+TArray<T>& TArray<T>::operator=(const TArray<T>& source)
+{
+	if (maxItem >= source.nItem)
+	{
+		Erase(Begin(), End());
+		for (const_iterator it = source.Begin(), end = source.End(); it != end; ++it)
+			Add(*it);
+	}
+	else
+	{
+		Reset();
+		Add(source);
+	}
+	return *this;
+}
+
+template <class T>
+void TArray<T>::Add(const TArray<T>& source)
+{
+	int length = Length() + source.Length();
+	if (maxItem < length)
+		SetAllocLength(length);
+	Add(source.Begin(), source.End());
+}
+
+template <class T>
+template <class Iterator>
+void TArray<T>::Add(Iterator first, Iterator last)
+{
+	for (; first != last; ++first)
+		Add(*first);
 }
 
 #endif

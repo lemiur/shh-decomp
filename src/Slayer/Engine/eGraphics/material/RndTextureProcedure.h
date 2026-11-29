@@ -175,4 +175,35 @@ inline const char* TRndTextureProcedure::XML_GetInstName() const // FUNCTION: SH
 	return XML_GetName();
 }
 
+inline TRndTextureProcedure::ProcedureType TRndTextureProcedure::GetType()
+{
+	return m_Type;
+}
+
+inline TIDString TRndTextureProcedure::GetName() const
+{
+	return m_Name;
+}
+
+inline void TRndTextureProcedure::ReferenceCountIncrement()
+{
+	++m_ReferenceCount;
+}
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndTextureProcedure::ReferenceCountDecrement()
+{
+	ASSERTMSG(m_ReferenceCount > 0, "Decrementing reference count under 0!");
+	--m_ReferenceCount;
+}
+
 #endif

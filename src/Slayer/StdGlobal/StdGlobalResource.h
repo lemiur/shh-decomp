@@ -654,4 +654,16 @@ public:
 	static const TResource<T> Null;
 }; // sizeof 0x4
 
+template <class T>
+inline void TResource<T>::SetPtr(T* pData)
+{
+	m_pResBase->m_pData = pData;
+}
+
+template <class T>
+inline T* TResource<T>::GetPtr()
+{
+	return IsPtrValid() ? static_cast<T*>(m_pResBase->m_pData) : 0;
+}
+
 #endif

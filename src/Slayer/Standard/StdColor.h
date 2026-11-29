@@ -279,4 +279,12 @@ inline TArchive& operator<<(TArchive& aArchive, TColor& aColor) // FUNCTION: SHH
 	return aArchive;
 }
 
+inline TRGBA::TRGBA(const TRGBA& pSrc)
+{
+	r = pSrc.r;
+	g = pSrc.g;
+	b = pSrc.b;
+	a = pSrc.a;
+}
+
 #endif
