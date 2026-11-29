@@ -395,20 +395,20 @@ int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
 
 
 template <class T>
-void TArray<T>::Add(const TArray<T>& other)
+void TArray<T>::Add(const TArray<T>& source)
 {
-	Reserve(Length() + other.Length());
-	Add(other.Begin(), other.End());
+	int length = Length() + source.Length();
+	if (maxItem < length)
+		SetAllocLength(length);
+	Add(source.Begin(), source.End());
 }
 
 
 
 
-
-
 template <class T>
-template <class Iter>
-void TArray<T>::Add(Iter first, Iter last)
+template <class Iterator>
+void TArray<T>::Add(Iterator first, Iterator last)
 {
 	for (; first != last; ++first)
 		Add(*first);
@@ -1036,23 +1036,6 @@ TArray<T>& TArray<T>::operator=(const TArray<T>& source)
 		Add(source);
 	}
 	return *this;
-}
-
-template <class T>
-void TArray<T>::Add(const TArray<T>& source)
-{
-	int length = Length() + source.Length();
-	if (maxItem < length)
-		SetAllocLength(length);
-	Add(source.Begin(), source.End());
-}
-
-template <class T>
-template <class Iterator>
-void TArray<T>::Add(Iterator first, Iterator last)
-{
-	for (; first != last; ++first)
-		Add(*first);
 }
 
 #endif
