@@ -159,4 +159,9 @@ public:
 	static unsigned short GetLoadingScreenListID(); // rndscene.h:529
 }; // sizeof 0x1
 
+inline unsigned short TRndScene::GetNumActiveLists()
+{
+	return m_numActiveLists;
+}
+
 #endif

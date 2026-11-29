@@ -35,4 +35,21 @@ struct TRndThreadSafeFlags32
 	TRndThreadSafeFlags32();
 };
 
+struct TRndTexture;
+
+struct TRndDisplayManager
+{
+private:
+	static bool s_bRequestedBlurredBackBufferBands[1];
+	static TRndTexture* m_pBackBufferRenderTarget;
+
+public:
+	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; }
+
+	static void RequestBlurredBackBufferBands()
+	{
+		s_bRequestedBlurredBackBufferBands[0] = true;
+	}
+};
+
 #endif

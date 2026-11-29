@@ -94,4 +94,25 @@ public:
 	unsigned int SwapVertexStreamEndian(void* streamVx);
 };
 
+extern unsigned short gpVtxAttributeByteSizesLookupTable[RND_VTXATTRIBUTESIZE_NUMTYPES];
+
+struct TRndVtxAttribute
+{
+	TRndVtxAttributeUsage m_usage;
+	union
+	{
+		TRndVtxAttributeSize m_size;
+		struct
+		{
+			unsigned char m_streamID;
+			unsigned char m_sizeBytes;
+		} a;
+	};
+
+	unsigned short GetByteLengthOfVtxAttributeSize() const
+	{
+		return gpVtxAttributeByteSizesLookupTable[m_size];
+	}
+};
+
 #endif

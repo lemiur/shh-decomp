@@ -1,15 +1,78 @@
-// RndTexture.h -- a texture. Partial: only the functions this tree calls so far. The class has a virtual
-// destructor and platform-specific members; nothing here may depend on its layout.
+// RndTexture.h -- a texture. The class has a virtual destructor and platform-specific members.
 #ifndef RNDTEXTURE_H
 #define RNDTEXTURE_H
 
 #include "../../../StdGlobal/StdGlobalResource.h"
+#include "../platform_specific/dx9/RndTexture_DX9.h"
+
+enum TRndPixelFormat;
+
+enum TImageDimensionType
+{
+	ST_TEXTUREDIMENSION_NONE = 0,
+	ST_TEXTUREDIMENSION_1D = 1,
+	ST_TEXTUREDIMENSION_2D = 2,
+	ST_TEXTUREDIMENSION_3D = 3,
+	ST_TEXTUREDIMENSION_CUBE = 4,
+	ST_TEXTURECOLOR_NUMTYPES = 5,
+};
+
+enum TImageCompressionType
+{
+	ST_TEXTURECOMPRESSION_NONE = 0,
+	ST_TEXTURECOMPRESSION_DXT1 = 1,
+	ST_TEXTURECOMPRESSION_DXT2 = 2,
+	ST_TEXTURECOMPRESSION_DXT3 = 3,
+	ST_TEXTURECOMPRESSION_DXT4 = 4,
+	ST_TEXTURECOMPRESSION_DXT5 = 5,
+	ST_TEXTURECOMPRESSION_DXN = 6,
+	ST_TEXTURECOMPRESSION_NUMTYPES = 7
+};
 
 struct TRndTexture
 {
 	static TResource<TRndTexture> CreateFromAsset(const char* assetName); // rndtexture.cpp:319
 	void SetAutoplay(bool bAuto);
 	void SetFrame(unsigned int frame);
+
+	TRndTexture();
+	virtual ~TRndTexture();
+	unsigned short Width() const { return m_width; }
+	unsigned short Height() const { return m_height; }
+	void Allocate(const char* name, unsigned short width, unsigned short height, unsigned short depth,
+		TImageDimensionType dimType, TRndPixelFormat pixelFormat, unsigned int usageFlags, unsigned short mipLevels);
+	void Deallocate();
+
+private:
+	friend struct TRndPlatformDriver;
+
+	char m_pName[32];
+	unsigned int m_flags;
+	unsigned short m_width;
+	unsigned short m_height;
+	unsigned short m_depth;
+	unsigned short m_numFrames;
+	unsigned short m_numMipmaps;
+	TRndPixelFormat m_pixelFormat;
+	TImageDimensionType m_dimensionType;
+	TImageCompressionType m_compressionType;
+	float m_mipLODBias;
+	unsigned int m_maxAnistropy;
+	unsigned int m_magFilter;
+	unsigned int m_minFilter;
+	unsigned int m_mipFilter;
+	bool m_containsOnlyColor;
+	bool m_bSharesDepth;
+	bool m_bAutoplayAnimation;
+	short m_curFrame;
+	short m_prevFrame;
+	unsigned int m_fps;
+	unsigned int m_CreationWidth;
+	unsigned int m_CreationHeight;
+	unsigned int m_memorySize;
+	TRndTexture* m_pSharedDepth;
+	TRndTexture_PlatformSpecific m_platformSpecific;
+	void* m_pFileMemoryBlock;
 };
 
 #endif

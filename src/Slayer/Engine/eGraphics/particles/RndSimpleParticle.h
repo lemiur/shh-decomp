@@ -2,12 +2,29 @@
 #define RNDSIMPLEPARTICLE_H
 
 #include "../../../StdGlobal/StdGlobalResource.h"
+#include "../../../Standard/StdMathVector.h"
+#include "../../../Standard/StdColor.h"
 
 struct TRndCamera;
 struct TRndMaterial;
 struct TRndTexture;
 struct TRndImmGeometry;
 struct TSimpleParticle;
+struct TPointSprite
+{
+	TVectorP m_vPosition;
+	unsigned int m_vFrame : 8;
+	unsigned int m_vSize : 24;
+	TColor m_vColor;
+	unsigned short m_vRotation;
+	unsigned short m_vAspect;
+};
+
+struct TSimpleParticle : public TPointSprite
+{
+	float m_vLifeLeft;
+	TSimpleParticle* m_vNext;
+};
 struct TSimpleParticleMaterial;
 
 struct TSimpleParticleSystem
@@ -87,5 +104,12 @@ public:
 	void SetRenderable(TRndImmGeometry* pRenderable);
 
 };
+
+inline void TSimpleParticleMaterial::Reset()
+{
+	m_pUsedHead = 0;
+	m_ppUsedHead = &m_pUsedHead;
+	m_vParticlesUsed = 0;
+}
 
 #endif

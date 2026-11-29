@@ -13,6 +13,7 @@ struct TRndGammaRamp;
 struct TRndDeviceManager {
 	static bool s_bInitialized;
 private:
+	friend struct TRndShaderLib;
 	static char s_shaderPath[272];
 	static float s_absToVirtualWidthScale;
 	static float s_absToVirtualHeightScale;
@@ -246,5 +247,28 @@ public:
 	static void LoadStartupShaders(); // rnddevicemanager.cpp:1755
 	static void UnloadStartupShaders(); // rnddevicemanager.cpp:1760
 }; // sizeof 0x1
+
+struct TRndGammaRamp
+{
+	struct TRndGammaRampEntry
+	{
+		TRndGammaRampEntry();
+		unsigned short m_base;
+		unsigned short m_delta;
+	};
+	TRndGammaRamp();
+	TRndGammaRamp(float gamma);
+	TRndGammaRamp::TRndGammaRampEntry m_red[128];
+	TRndGammaRamp::TRndGammaRampEntry m_green[128];
+	TRndGammaRamp::TRndGammaRampEntry m_blue[128];
+	float GetGeneratedFromGamma() const;
+protected:
+	float m_generatedFromGamma;
+};
+
+inline float TRndDeviceManager::GetTimeDeltaSecs()
+{
+	return s_currentTimeDeltaSecs;
+}
 
 #endif

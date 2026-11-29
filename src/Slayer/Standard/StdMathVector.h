@@ -216,7 +216,29 @@ struct TVector2
 	void Set(float _x, float _y) { x = _x; y = _y; }
 	TVector2 operator/(float pDiv) const;
 	float LengthSquared() const { return x * x + y * y; }
+	TVector2 operator+(const TVector2& source) const;
+	TVector2 operator*(float pMul) const;
+	TVector2& operator*=(float pMul);
+	TVector2& operator/=(float pDiv);
+	float Length() const;
 };
+
+inline TVector2 TVector2::operator+(const TVector2& source) const
+{
+	return TVector2(x + source.x, y + source.y);
+}
+
+inline TVector2 TVector2::operator*(float pMul) const
+{
+	return TVector2(x * pMul, y * pMul);
+}
+
+inline TVector2& TVector2::operator*=(float pMul)
+{
+	x *= pMul;
+	y *= pMul;
+	return *this;
+}
 
 TVector2 Normal(const TVector2& source);
 

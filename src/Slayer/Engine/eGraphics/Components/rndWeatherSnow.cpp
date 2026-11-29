@@ -1,0 +1,719 @@
+// flags: /Oi
+#include "rndWeatherSnow.h"
+#include "rndWeatherMgr.h"
+#include <math.h>
+
+#pragma intrinsic(exp)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TSnowParticleSystem::Reset() // FUNCTION: SHH 0x11187dd0
+{
+	if (m_pMaterials)
+		m_pMaterials->Reset();
+
+	m_vFreeHead = m_pParticles;
+	TSnowParticle* pParticle = static_cast<TSnowParticle*>(m_pParticles);
+	for (unsigned int i = 0; i < m_numParticlesAllocated - 1; ++i)
+	{
+		pParticle->m_vNext = pParticle + 1;
+		++pParticle;
+	}
+	pParticle->m_vNext = 0;
+}
+
+
+
+
+
+
+
+
+void TSnowParticleSystem::CreateFilterKernel(float* kernel, const int kernelSize, const float sigma) // FUNCTION: SHH 0x11187e70
+{
+	const double alphaSqrdx2 = sigma * sigma * 2.0;
+	const double const1 = 1.0 / (alphaSqrdx2 * 3.1415927f);
+	float totalWeights = 0.0f;
+	float* pKernel = kernel;
+	for (int y = -kernelSize; y <= kernelSize; ++y)
+	{
+		for (int x = -kernelSize; x <= kernelSize; ++x)
+		{
+			const double xSqrd = double(x) * double(x);
+			const double ySqrd = double(y) * double(y);
+			const double val = (xSqrd + ySqrd) / -alphaSqrdx2;
+			const float gVal = exp(val) * const1;
+			*pKernel = gVal;
+			++pKernel;
+			totalWeights += gVal;
+		}
+	}
+	const float normalise = 1.0f / totalWeights;
+	pKernel = kernel;
+	for (int y = -kernelSize; y <= kernelSize; ++y)
+	{
+		for (int x = -kernelSize; x <= kernelSize; ++x)
+		{
+			*pKernel *= normalise;
+			++pKernel;
+		}
+	}
+
+}
+
+TSnowParticleSystem::TSnowParticleSystem(const unsigned short availableParticles) // STUB: SHH 0x11188010 // Particle-pool initialization and the filtered Perlin force table remain incomplete.
+{
+	// Snow particle storage and the filtered Perlin force table need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+void TSnowParticleSystem::Update(const float elapsedTime) // STUB: SHH 0x11188850 // Per-particle snow velocity updates and expiry traversal remain incomplete.
+{
+	// The per-particle snow velocity and expiration traversal need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TSnowParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // STUB: SHH 0x11188b80 // Camera-facing snow geometry and the dynamic vertex-write path remain incomplete.
+{
+	// The particle draw stream and camera-facing geometry need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+TRndWeatherSnow::TRndWeatherSnow() // FUNCTION: SHH 0x11189470
+{
+	m_enable = false;
+	m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
+	m_numToLaunch = 0.0f;
+	m_force = true;
+	m_snowSizeMin = 1.5f;
+	m_snowSizeMax = 3.5f;
+	m_snowGravityMin = 0.2f;
+	m_snowGravityMax = 0.25f;
+	m_snowDensityMin = 0.6f;
+	m_snowDensityMax = 1.0f;
+	m_snowLifeSpanMin = 6.5f;
+	m_snowLifeSpanMax = 7.8f;
+	m_pMaterial.m_pResBase = TResource<TRndMaterial>().GetResourceBase();
+	m_pParticleMaterial = 0;
+	m_pOcclusionHint = 0;
+
+}
+
+
+TRndWeatherSnow::~TRndWeatherSnow() // FUNCTION: SHH 0x111895c0
+{
+	Release();
+}
+
+
+void TRndWeatherSnow::OnMapUnload() // STUB: SHH 0x11189620 // The particle-material geometry reset requires the original material helper.
+{
+	// The material geometry reset needs the recovered particle material helper.
+
+
+
+
+
+
+
+}
+
+
+void TRndWeatherSnow::OnMapLoad() // STUB: SHH 0x11189680 // Snow immediate-geometry stream setup and registration remain incomplete.
+{
+	// The snow immediate-geometry stream registration needs recovery.
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndWeatherSnow::Release() // STUB: SHH 0x11189870 // Snow texture ownership and shutdown sequencing remain incomplete.
+{
+	// The snow texture ownership and shutdown sequence need recovery.
+
+
+
+
+
+
+
+
+
+
+}
+
+
+bool TRndWeatherSnow::Init() // STUB: SHH 0x11189930 // Snow particle-system allocation and material registration remain incomplete.
+{
+	// Snow particle system allocation and material registration need recovery.
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+bool TRndWeatherSnow::Render() // FUNCTION: SHH 0x11189a00
+{
+	if (!m_texHandle.IsPtrValid() || !m_enable || !m_pParticleMaterial)
+		return false;
+	return true;
+}
+
+void TRndWeatherSnow::TurnOff() // FUNCTION: SHH 0x11189a60
+{
+}
+
+
+
+float TRndWeatherSnow::GetSnowSize() const // STUB: SHH 0x1118a8f0 // The PC float-to-integer argument conversions and stack frame still differ.
+{
+	return TRndWeatherManager::RandInRange(int(m_snowSizeMin * 32.0), int(m_snowSizeMax * 32.0));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TRndWeatherSnow::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // STUB: SHH 0x11189a70 // Weather bounds, density calculation, and the snow-spawn loop remain incomplete.
+{
+	// The snow density, weather bounds and particle spawn loop need recovery.
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRndWeatherSnow::SetSnowTexture(TResource<TRndTexture>& texture) // STUB: SHH 0x11189eb0 // The snow texture assignment and particle-material update path remain incomplete.
+{
+	// The snow texture assignment and material update path need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x1118a8a0 ??_ETSnowParticleSystem@@UAEPAXI@Z

@@ -1,0 +1,78 @@
+#ifndef RNDVFXCINEMAFILTERS_H
+#define RNDVFXCINEMAFILTERS_H
+
+#include "RndVFXManager.h"
+#include "../RndColor.h"
+#include "../../../StdGlobal/StdGlobalResource.h"
+
+struct TRndTexture;
+// template instance TResource<TRndTexture>: size 0x4; members +0x000 TResource_Base* m_pResBase
+struct TRndVFXCinemaFilters : public TRndVFX
+{
+protected:
+	virtual void PreRenderUpdateState();
+private:
+	bool m_enableTint;
+	TRndColor m_tintColor; // check alignment
+	float m_tintAmount;
+	bool m_enableBrightness;
+	float m_brightness;
+	float m_contrast;
+	bool m_enableToneMap;
+	float m_toneMappingDarkThreshold;
+	float m_toneMappingBrightThreshold;
+	float m_toneMappingDarkThresholdClamp;
+	float m_toneMappingBrightThresholdClamp;
+	float m_toneMappingDampeningFactor;
+	bool m_enableBloom;
+	unsigned int m_bloomBand1ID;
+	float m_bloomBand1Intensity;
+	unsigned int m_bloomBand2ID;
+	float m_bloomBand2Intensity;
+	float m_bloomLuminanceThreshold;
+	bool m_enableDepthOfField;
+	float m_DOFNearPlane;
+	float m_DOFFarPlane;
+	bool m_enableGrain;
+	char m_pFilmGrainNoiseTextureName[256];
+	TResource<TRndTexture> m_pFilmGrainNoiseTexture;
+	float m_grainIntensity;
+	float m_grainWidthScale;
+	float m_grainHeightScale;
+	float m_grainTimer;
+	float m_grainFrameTime;
+	unsigned int m_filmGrainPass;
+	void ApplyMotionBlur();
+	void SetMasterActve();
+public:
+	static void PreAllocateTextures();
+	void CalculateBloomTexturesAndCombine();
+	void CalculateAverageLuminanceTexture();
+	TRndVFXCinemaFilters();
+	virtual ~TRndVFXCinemaFilters() {}
+	static void Init();
+	static void LoadShaders();
+	static void UnloadShaders();
+	virtual void Render();
+	virtual void Release();
+	void SetActiveTint(bool bEnable);
+	void SetTintColor(float r, float g, float b);
+	void SetTintAmount(float amount);
+	void SetActiveBrightness(bool bEnable);
+	void SetBrightness(float brightness);
+	void SetContrast(float contrast);
+	void SetActiveToneMap(bool bEnable);
+	void SetToneMappingDarkThreshold(float dark, float clamp);
+	void SetToneMappingBrightThreshold(float bright, float clamp);
+	void SetToneMappingDampening(float dampeningFactor);
+	void SetActiveBloom(bool bEnable);
+	void SetBloomBand1(unsigned int id, float intensity);
+	void SetBloomBand2(unsigned int id, float intensity);
+	void SetBloomLuminanceThreshold(float luminanceThreshold);
+	void SetActiveDepthOfField(bool bEnable);
+	void SetDOFNearFarPlane(float nearPlane, float farPlane);
+	void SetActiveGrain(bool bEnable);
+	void SetFilmGrainParams(TResource<TRndTexture>& noiseTexture, float intensity, float xScale, float yScale, float frameRate);
+};
+
+#endif

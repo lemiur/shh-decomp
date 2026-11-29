@@ -4,6 +4,27 @@
 struct TRndVShader;
 struct TRndPShader;
 
+struct IDirect3DVertexShader9;
+struct TRndVtxFormat;
+struct TRndVShader
+{
+	const char* m_pFilename;
+	const char* m_pFunctionName;
+	unsigned short m_numRefs;
+	IDirect3DVertexShader9* m_pDX9Handle;
+	TRndVtxFormat* m_pVtxFormat;
+};
+
+struct IDirect3DPixelShader9;
+struct TRndPShader
+{
+	const char* m_pFilename;
+	const char* m_pFunctionName;
+	unsigned short m_numRefs;
+	IDirect3DPixelShader9* m_pDX9Handle;
+	void SetRegisterCount(unsigned char registerCount);
+};
+
 struct TRndShaderLib
 {
 private:

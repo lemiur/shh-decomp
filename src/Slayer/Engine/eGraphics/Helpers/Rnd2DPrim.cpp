@@ -1,0 +1,387 @@
+// flags: /Oi
+#include "Rnd2DPrim.h"
+#include "../system/rndDeviceManager.h"
+#include "../../../Standard/StdSimple.h"
+#include "../../../Standard/StdAssert.h"
+#include "../Scene/RndScene.h"
+#include "../../../Standard/StdDynArray.h"
+#include "../../../Standard/StdMathTrig.h"
+#include "../../../Standard/StdMathVector.h"
+static int s_defaultRenderList;
+static bool s_bIgnoreZBuffer;
+#define Int(value) static_cast<int>(value)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fd4000 static TRnd2DPrim::SetLine // The file-static helper requires the original immediate vertex stream and line endpoints.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRnd2DPrim::SetDefaultRenderList(const int listID) // FUNCTION: SHH 0x10fd3760
+{
+	ASSERTMSG((listID > -1) && (listID < Int(TRndScene::GetNumActiveLists())), TString("Invalid render list!"));
+	s_defaultRenderList = listID;
+
+}
+
+void TRnd2DPrim::SetIgnoreZBuffer(bool bIgnoreZBuffer) // FUNCTION: SHH 0x10fd3840
+{
+	s_bIgnoreZBuffer = bIgnoreZBuffer;
+}
+
+bool TRnd2DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd3850
+{
+	return s_bIgnoreZBuffer;
+}
+
+
+void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // STUB: SHH 0x10fd3860 // The rectangle temporary is evaluated in a different order at the draw call.
+{
+	float w = 0.0f;
+	float h = 0.0f;
+	TRndDeviceManager::GetCanvasResolution(w, h, 0);
+	Rectangle(TRectangle(0.0f, 0.0f, w, h), true, color, fAlphaBlend, depth, ignoreDepthRead, renderList);
+}
+
+
+void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor, bool, float, bool, int) // STUB: SHH 0x10fd3910 // Rectangle stream batching and render-list selection remain incomplete.
+{
+	// Rectangle stream batching and render-list selection need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRnd2DPrim::RectangleTextured(const TRndRectanglePrim& aVertexInfo, const TColor& color, int renderList, float depth) // STUB: SHH 0x10fd3d60 // The textured-quad batch and render-state setup remain incomplete.
+{
+	// The textured-quad batch and render-state setup need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH 0x10fd3e50
+{
+	float w, h;
+	TRndDeviceManager::GetCanvasResolution(w, h, 0);
+	if (isText)
+	{
+		safeRect.x = w * 0.075f;
+		safeRect.y = h * 0.075f;
+		safeRect.width = w * 0.85f;
+		safeRect.height = h * 0.85f;
+	}
+	else
+	{
+		safeRect.x = w * 0.075f;
+		safeRect.y = h * 0.035f;
+		safeRect.width = w * 0.85f;
+		safeRect.height = h * 0.93f;
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor, float, bool, int, eRndCoordSystem) // STUB: SHH 0x10fd3f40 // Line batching requires the file-static SetLine helper and its vertex stream.
+{
+	// The line batch and static SetLine helper need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4420 // The strip, loop, and individual-line batching paths remain incomplete.
+{
+	// The line and loop batching paths need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRnd2DPrim::Ellipse(const TVector2& center, float width, float height, int lineSegsTimes4, const TRGBA& color, float depth, bool ignoreZBuffer, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd47b0 // Ellipse tessellation, color conversion, and the final line-list submission remain incomplete.
+{
+	TArray<TVector2> points;
+	points.SetLength(lineSegsTimes4 * 4, TVector2());
+
+	for (int count = 0; count < lineSegsTimes4 * 4; ++count)
+	{
+		float dSin, dCos;
+		MSinCos(float(float(count) / (float(lineSegsTimes4) * 4.0) * double(2.0f * 3.1415927f)), &dSin, &dCos);
+		points.At(count).Set(center.x + dCos * width, center.y + dSin * height);
+	}
+
+	LineList(points, CONTEXTPRIM_LINELOOP, TColor(color), depth, 1.0f, ignoreZBuffer, renderList, CoordSys);
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRnd2DPrim::Circle(const TVector2& center, float radius, int lineSegsTimes4, const TRGBA& color, float depth, bool ignoreZBuffer, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4930
+{
+	Ellipse(center, radius, radius, lineSegsTimes4, color, depth, ignoreZBuffer, renderList, CoordSys);
+}
+
+
+void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4970 // The polygon batch and dynamic vertex write sequence remain incomplete.
+{
+	// The polygon batch and dynamic vertex writes need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
