@@ -34,4 +34,21 @@ inline float MMax(float x, float y)
 	return x > y ? x : y;
 }
 
+inline float MAbs(float value) { return value < 0.0f ? -value : value; }
+inline double MAbs(double value) { return value < 0.0 ? -value : value; }
+inline float MSqrt(float value) { return sqrtf(value); }
+inline float MSin(float radAngle) { return sinf(radAngle); }
+inline float MCos(float radAngle) { return cosf(radAngle); }
+
+inline bool MathIsEqual(float t1, float u2, float e3)
+{
+	return MAbs(t1 - u2) <= e3;
+}
+
+template <class T>
+inline T MathAbs(const T t1)
+{
+	return t1 < 0 ? -t1 : t1;
+}
+
 #endif

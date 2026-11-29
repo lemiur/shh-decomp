@@ -5,6 +5,8 @@
 #include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdSimple.h"
 
+enum { MAX_INPUT_FRAMES = 60 };
+
 typedef unsigned char INPUT_DEVICE;
 enum
 {
@@ -89,8 +91,19 @@ struct TInputFrame
 };
 
 // Device code uses the input interface's base and its device implementations.
+struct TInputDevice;
+
 struct TIF_Input : public TIF_Standard
 {
+	int m_lFrames;
+	int m_lQueued;
+	TInputFrame m_previousFrame; // Name inferred from the frame copy in Update.
+	TInputFrame m_rgFrames[MAX_INPUT_FRAMES];
+	TArray<TInputDevice*> m_rgdlpDevices[INPUT_DEVICE_COUNT];
+	void (*m_pCallback)(INPUT_DEVICE, unsigned char, bool);
+	float m_motorScale;
+
+	TIF_Input();
 	virtual ~TIF_Input();
 	virtual void Poll();
 	virtual bool Init(void* lpvWindowHandle);
@@ -105,6 +118,12 @@ struct TIF_Input : public TIF_Standard
 	virtual void BlockAllDevicesUntilRelease(INPUT_DEVICE device);
 	virtual void UnBlockAllDevices();
 	virtual void ClearControllers();
+	unsigned char GetPortCount(INPUT_DEVICE device)
+	{
+		if (device >= INPUT_DEVICE_COUNT)
+			return 0;
+		return m_rgdlpDevices[device].Length();
+	}
 };
 
 struct __declspec(align(16)) TInputDevice
@@ -132,50 +151,31 @@ public:
 	virtual bool CanUnblock(TInputData& data);
 	virtual bool IsEnabled();
 	void ClearEvents();
+	void ClearEvent(unsigned int event);
+	void BlockUntilRelease() { m_fBlock = true; }
+	void UnBlock() { m_fBlock = false; }
 
 	void SetDeadZone(float value) { m_fDeadZone = value; }
 	void SetSaturationZone(float value) { m_fSaturationZone = value; }
 };
 
+inline void TInputData::ClearController() // FUNCTION: SHH 0x10f450b0
+{
+	MemSet(this, 0, sizeof(*this));
+	CONTROLLER.m_rJoyLX = 127;
+	CONTROLLER.m_rJoyLY = 127;
+	CONTROLLER.m_rJoyLZ = 127;
+	CONTROLLER.m_rJoyRX = 127;
+	CONTROLLER.m_rJoyRY = 127;
+	CONTROLLER.m_rJoyRZ = 127;
+}
+
+inline bool TInputDevice::IsEnabled() // FUNCTION: SHH 0x10f45110
+{
+	return m_lpInput != 0;
+}
+
 TIF_Input* Input_ConstructInterface();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

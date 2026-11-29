@@ -1,9 +1,12 @@
 #ifndef TXMLLEAFDATA_H
 #define TXMLLEAFDATA_H
 
+namespace xml { struct TSaxParserImpl; }
+
 struct TXMLLeafData
 {
 	friend struct TParsifalSaxParser;
+	friend struct xml::TSaxParserImpl;
 private:
 	friend struct TXMLAttribute;
 	TXMLLeafData(const char* qName);

@@ -4,9 +4,12 @@
 #include "TXMLLeafData.h"
 #include "StdDynArray.hpp"
 
+namespace xml { struct TSaxParserImpl; }
+
 struct TXMLAttribute : public TXMLLeafData
 {
 	friend struct TParsifalSaxParser;
+	friend struct xml::TSaxParserImpl;
 protected:
 	TXMLAttribute(const char* qName, const char* value);
 	TXMLAttribute(const char* uri, const char* localName, const char* qName, const char* value);
@@ -21,6 +24,7 @@ public:
 struct TSaxNameAttribMap
 {
 	friend struct TParsifalSaxParser;
+	friend struct xml::TSaxParserImpl;
 private:
 	TArray<TXMLAttribute>* m_dataMap;
 	TSaxNameAttribMap() : m_dataMap(0) {}

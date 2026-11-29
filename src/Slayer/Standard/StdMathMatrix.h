@@ -18,6 +18,10 @@ struct TMatrix4 {
 	TVector& GetTranslation() { return rl; }
 	const TVector& GetTranslation() const { return rl; }
 	void Identity();
+	void Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4);
+	void ExtractScale(TVector* pDst);
+	void WriteToLog(const char* prefix);
+	bool IsEqualTo(const TMatrix4& other, float threshold);
 	static const TMatrix4 IDENTITY;
 }; // sizeof 0x40
 
@@ -29,6 +33,14 @@ struct TMatrix3
 	TVector rx;
 	TVector ry;
 	TVector rz;
+
+	TMatrix3();
+	TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3);
+	TMatrix3(const TMatrix3& pMat);
+	void Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2);
+	TMatrix3& operator*=(const TMatrix3& p);
+	TVector operator*(const TVector& p) const;
+	void ExtractScale(TVector* pDst);
 };
 
 inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // STUB: SHH 0x110201f0 // The event-map serializer has yet to emit this archive overload.
@@ -38,5 +50,31 @@ inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // STUB: SHH 0x
 	archive.LabelEnd();
 	return archive;
 }
+
+struct TMatrix3Methods
+{
+	static bool BuildInverse(const TMatrix3& in, TMatrix3& tmInverse);
+	static TVector SolveLinearEquation(const TVector& v1, const TMatrix3& tm1, const TMatrix3& tm2);
+};
+
+extern TMatrix4 m4Identity;
+
+void Matrix3Mul(TMatrix3* pDst, const TMatrix3* pMat1, const TMatrix3* pMat2);
+void Matrix3Transform(TVector* pDst, const TMatrix3* pMat, const TVector* pVector);
+void Matrix3Inverse(TMatrix3* pDst, const TMatrix3* pSrc);
+void Matrix3TransformList(TVector* pDst, const TMatrix3* pMat, const TVector* pVector, int pCount, int srcPitch);
+void Matrix4TransformList(TVector* pDst, const TMatrix4* pMat, const TVector* pVector, int pCount, int srcPitch);
+void Matrix3Copy(TMatrix3* pDst, const TMatrix3* pSrc);
+void Matrix4Copy(TMatrix4* pDst, const TMatrix4* pSrc);
+bool Matrix3Equals(const TMatrix3& mat1, const TMatrix3& mat2);
+bool Matrix4Equals(const TMatrix4& mat1, const TMatrix4& mat2);
+bool Matrix4Compare(const TMatrix4& mat1, const TMatrix4& mat2, float fEpsilon);
+void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc);
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc);
+bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
+void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp);
+void Matrix3Construct(TMatrix3& dst, float xRot, float yRot, float zRot);
+void Matrix4Construct(TMatrix4& dst, float xRot, float yRot, float zRot, const TVector& translation);
 
 #endif

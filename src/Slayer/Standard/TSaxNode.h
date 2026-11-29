@@ -4,13 +4,16 @@
 #include "TXMLLeafData.h"
 
 struct TSaxNameAttribMap;
+namespace xml { struct TSaxParserImpl; }
+
 struct TXMLAttribute;
 
 struct TSaxNode
 {
 	friend struct TParsifalSaxParser;
+	friend struct xml::TSaxParserImpl;
 private:
-	TSaxNode();
+	TSaxNode() : m_pData(0), m_pAttributes(0) {}
 	TSaxNode(const TXMLLeafData* pData, const TSaxNameAttribMap* pAttribute);
 
 protected:

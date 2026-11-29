@@ -37,6 +37,7 @@ __declspec(align(16)) struct TVector {
 	float Normalize(); // stdmathvector_x360.hpp:228
 	void Zero() { x = 0.0f; y = 0.0f; z = 0.0f; } // stdmathvector_x360.hpp:196, emitted out of line at 0x1007b9d0
 	float Length() const; // stdmathvector_x360.hpp:249
+	bool Compare(const TVector& v, float fEpsilon) const;
 	bool ValidNumbers() const;
 	float LengthSquared() const; // stdmathvector_x360.hpp:202
 	float operator[](int index) const { return (&x)[index]; } // FUNCTION: SHH 0x10c91940

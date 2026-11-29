@@ -4,6 +4,7 @@
 #include "StdArchive.h"
 #include "StdDynArray.h"
 #include "StdString.h"
+#include "compression/Compression.h"
 
 enum EStdFileAccess
 {
@@ -22,9 +23,37 @@ enum EStdFileSeekMode
 
 struct TStdFileHandle;
 struct _finddata64i32_t;
+struct FileData;
+struct StdFileCallbackResults;
 
 namespace StdFile
 {
+	unsigned int Pos(const TStdFileHandle* fileHandle);
+	bool Eof(const TStdFileHandle* fileHandle);
+	int QueryBytesRead(const TStdFileHandle* fileHandle, bool reset);
+	unsigned int TimeAndDate(const TStdFileHandle* fileHandle);
+	unsigned int TimeAndDate(const char* pFilename);
+	__int64 TimeAndDate(const char* pFilename, FileData* pFileData);
+	unsigned int Length(const TStdFileHandle* fileHandle);
+	int Length(const char* pFilename);
+	bool GetReadOnly(const char* pFilename);
+	bool SetReadOnly(const char* pFilename, bool setTrue);
+	bool Rename(const char* curName, const char* newName);
+	bool Copy(const char* curName, const char* newName, bool overwrite);
+	bool Delete(const char* pFilename);
+	bool ReadAll(const char* pFilename, void*& pData, int& size, int maxSize);
+	const TStdFileHandle* AsyncOpen(EStdFileAccess AccessMode, const char* pRelativePath, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData);
+	int AsyncSeek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, int offset, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData);
+	int SetFileCompressionType(const TStdFileHandle* fileHandle, ECompressionMethod Type);
+	int AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData);
+	int AsyncWrite(const TStdFileHandle* fileHandle, int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData);
+	int Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, int offset);
+	void Init(const char* pRoot);
+	void ShutDown();
+	int SetPackMode(const TStdFileHandle* fileHandle, bool bEnable);
+	void AsyncClose(const TStdFileHandle* fileHandle, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData);
+	bool AsyncIsBusy(const TStdFileHandle* fileHandle);
+	const char* GetFilePath(const TStdFileHandle* fileHandle);
 	void SetRoot(const char* pRoot);
 	void ShutdownAsyncDiscAccessThread();
 	int FindFirst(const char* filespec, _finddata64i32_t* pInfo);

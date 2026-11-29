@@ -1038,4 +1038,16 @@ TArray<T>& TArray<T>::operator=(const TArray<T>& source)
 	return *this;
 }
 
+// Delete entries owned by the current heap before releasing the array contents.
+template <class Array>
+void ClearAndDelete(Array& array)
+{
+	for (int i = 0; i < array.Length(); ++i)
+	{
+		if (!Mem_DataIsInGlobalHeap(array[i]))
+			delete array[i];
+	}
+	array.Clear();
+}
+
 #endif
