@@ -30,6 +30,7 @@ namespace opt
 	// among them.
 	template <class T> struct IsPOD : public detail::IsPODFalse {};
 	template <class T> struct IsPOD<T*> : public detail::IsPODTrue {};
+	template <> struct IsPOD<unsigned char> : public detail::IsPODTrue {};
 	template <> struct IsPOD<bool> : public detail::IsPODTrue {};
 	template <> struct IsPOD<short> : public detail::IsPODTrue {};
 	template <> struct IsPOD<int> : public detail::IsPODTrue {};

@@ -54,4 +54,9 @@ struct TModulator
 
 TArchive& operator<<(TArchive& aArchive, TModulator*& pMod);
 
+inline float FindValuesWeight(float value, float min, float max) // FUNCTION: SHH 0x100f6df0
+{
+	return (value - min) / (max - min);
+}
+
 #endif

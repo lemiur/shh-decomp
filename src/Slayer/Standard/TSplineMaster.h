@@ -54,4 +54,9 @@ public:
 
 };
 
+inline bool TSplineMaster::IsEmpty() // FUNCTION: SHH 0x100f7100
+{
+	return m_vKnotList.IsEmpty();
+}
+
 #endif

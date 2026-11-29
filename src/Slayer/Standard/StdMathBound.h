@@ -2,13 +2,26 @@
 #define STDMATHBOUND_H
 
 #include "StdMathVector.h"
+#include "StdMathTrig.h"
 
 struct TPlane;
+struct TBoundSphere;
 
 struct TBoundBox
 {
 	TVectorP m_vMin;
 	TVectorP m_vMax;
+
+	TBoundBox();
+	TBoundBox(const TBoundBox& bb);
+	TBoundBox(const TVector& vMin, const TVector& vMax);
+	TBoundBox& operator+=(const TBoundBox& bb);
+	TBoundBox operator+(const TBoundBox& bb);
+	bool Contains(const TVector& vPoint, float fExtend) const;
+	TVector GetCenter() const;
+	void ToSphere(TBoundSphere& sphere) const;
+	void FromBoxes(TBoundBox* boxes, unsigned int numBoxes);
+	void SplitQuad(TBoundBox* box) const;
 
 	void GeneratePlanes(TPlane* pDst) const;
 	void AddPoint(const TVector& vPoint);
@@ -16,7 +29,7 @@ struct TBoundBox
 	float ClosestDistanceToPoint(const TVector& vPoint) const;
 };
 
-inline void TBoundBox::Reset()
+inline void TBoundBox::Reset() // FUNCTION: SHH 0x10092ba0
 {
 	m_vMin.Set(1.0e38f, 1.0e38f, 1.0e38f);
 	m_vMax.Set(-1.0e38f, -1.0e38f, -1.0e38f);
@@ -27,7 +40,7 @@ struct TBoundSphere
 	TVectorP m_center;
 	float m_radius;
 
-	TBoundSphere() : m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f) {}
+	TBoundSphere() : m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f) {} // FUNCTION: SHH 0x10092a50
 	TBoundSphere(const TVector& center, float radius) : m_center(center), m_radius(radius) {}
 	TBoundSphere(const TBoundSphere& copy) : m_center(copy.m_center), m_radius(copy.m_radius) {}
 	TBoundSphere& operator=(const TBoundSphere& copy)
@@ -43,5 +56,88 @@ struct TBoundSphere
 	TVector GetCenter() const { return TVector(m_center); }
 	float GetRadius() const { return m_radius; }
 };
+
+inline TBoundBox::TBoundBox() // FUNCTION: SHH 0x10093320
+{
+	Reset();
+}
+
+inline TBoundBox::TBoundBox(const TBoundBox& bb) // FUNCTION: SHH 0x10092a70
+{
+	m_vMin = bb.m_vMin;
+	m_vMax = bb.m_vMax;
+}
+
+inline void TBoundBox::AddPoint(const TVector& vPoint)
+{
+	m_vMin.x = MMin(m_vMin.x, vPoint.x);
+	m_vMin.y = MMin(m_vMin.y, vPoint.y);
+	m_vMin.z = MMin(m_vMin.z, vPoint.z);
+	m_vMax.x = MMax(m_vMax.x, vPoint.x);
+	m_vMax.y = MMax(m_vMax.y, vPoint.y);
+	m_vMax.z = MMax(m_vMax.z, vPoint.z);
+}
+
+inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // STUB: SHH 0x10093360 // The two AddPoint expansions have a different instruction schedule.
+{
+	Reset();
+	AddPoint(vMin);
+	AddPoint(vMax);
+}
+
+inline TBoundBox& TBoundBox::operator+=(const TBoundBox& bb) // FUNCTION: SHH 0x10092ab0
+{
+	m_vMin.x = MMin(m_vMin.x, bb.m_vMin.x);
+	m_vMin.y = MMin(m_vMin.y, bb.m_vMin.y);
+	m_vMin.z = MMin(m_vMin.z, bb.m_vMin.z);
+	m_vMax.x = MMax(m_vMax.x, bb.m_vMax.x);
+	m_vMax.y = MMax(m_vMax.y, bb.m_vMax.y);
+	m_vMax.z = MMax(m_vMax.z, bb.m_vMax.z);
+	return *this;
+}
+
+inline TBoundBox TBoundBox::operator+(const TBoundBox& bb) // FUNCTION: SHH 0x10093570
+{
+	TBoundBox box(*this);
+	box += bb;
+	return box;
+}
+
+inline bool TBoundBox::Contains(const TVector& vPoint, float fExtend) const // FUNCTION: SHH 0x10092be0
+{
+	return vPoint.x >= m_vMin.x - fExtend && vPoint.x <= m_vMax.x + fExtend
+		&& vPoint.y >= m_vMin.y - fExtend && vPoint.y <= m_vMax.y + fExtend
+		&& vPoint.z >= m_vMin.z - fExtend && vPoint.z <= m_vMax.z + fExtend;
+}
+
+inline TVector TBoundBox::GetCenter() const // FUNCTION: SHH 0x10093680
+{
+	return TVector((m_vMin + m_vMax) * 0.5f);
+}
+
+inline void TBoundBox::ToSphere(TBoundSphere& sphere) const // FUNCTION: SHH 0x10093730
+{
+	sphere.m_center = GetCenter();
+	sphere.m_radius = (m_vMax - m_vMin).Length() * 0.5f;
+}
+
+inline void TBoundBox::FromBoxes(TBoundBox* boxes, unsigned int numBoxes) // STUB: SHH 0x10093890 // The bounding-box temporaries have a different copy and accumulation schedule.
+{
+	TBoundBox box = boxes[0];
+	for (unsigned int i = 1; i < numBoxes; ++i)
+		box = box + boxes[i];
+	*this = box;
+}
+
+inline void TBoundBox::SplitQuad(TBoundBox* box) const // STUB: SHH 0x10093a70 // Aligned vector temporaries and their argument staging differ.
+{
+	TVectorP center = (m_vMin + m_vMax) * 0.5f;
+	TVector vMin(m_vMin);
+	TVector vMax(m_vMax);
+	box[0] = TBoundBox(TVector(center.x, vMin.y, center.z), vMax);
+	box[1] = TBoundBox(TVector(vMin.x, vMin.y, center.z), TVector(center.x, vMax.y, vMax.z));
+	box[2] = TBoundBox(vMin, TVector(center.x, vMax.y, center.z));
+	box[3] = TBoundBox(TVector(center.x, vMin.y, vMin.z), TVector(vMax.x, vMax.y, center.z));
+}
 
 #endif

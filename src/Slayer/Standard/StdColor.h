@@ -1,6 +1,8 @@
 #ifndef STDCOLOR_H
 #define STDCOLOR_H
 
+#include "StdArchive.h"
+
 struct TRGB;
 struct TRGBA;
 struct TColor {
@@ -191,5 +193,90 @@ inline unsigned int TRGB::ConvertToLong() const // FUNCTION: SHH 0x10c94650
 }
 
 void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount);
+
+inline const TColor TColor::White()
+{
+	return TColor(255, 255, 255, 255);
+}
+
+inline unsigned int TColor::GetUlong() const
+{
+	return reinterpret_cast<const unsigned int&>(*this);
+}
+
+inline void TColor::Set(unsigned int col)
+{
+	reinterpret_cast<unsigned int&>(*this) = col;
+}
+
+inline bool TColor::operator!=(const TColor& pSrc) const
+{
+	return pSrc.GetUlong() != GetUlong();
+}
+
+inline TColor::TColor(const TRGB& pSrc)
+{
+	Set(pSrc);
+}
+
+inline void TColor::Set(const TRGB& pSrc) // FUNCTION: SHH 0x100beb70
+{
+	unsigned int conv;
+
+	conv = (unsigned int)(pSrc.r * 255.0f);
+	if (conv > 255) r = 255;
+	else r = (unsigned char)conv;
+	conv = (unsigned int)(pSrc.g * 255.0f);
+	if (conv > 255) g = 255;
+	else g = (unsigned char)conv;
+	conv = (unsigned int)(pSrc.b * 255.0f);
+	if (conv > 255) b = 255;
+	else b = (unsigned char)conv;
+	a = 255;
+}
+
+inline void TColor::Set(const TRGBA& pSrc) // FUNCTION: SHH 0x100bec90
+{
+	unsigned int conv;
+
+	conv = (unsigned int)(pSrc.a * 255.0f);
+	if (conv > 255) a = 255;
+	else a = (unsigned char)conv;
+	conv = (unsigned int)(pSrc.r * 255.0f);
+	if (conv > 255) r = 255;
+	else r = (unsigned char)conv;
+	conv = (unsigned int)(pSrc.g * 255.0f);
+	if (conv > 255) g = 255;
+	else g = (unsigned char)conv;
+	conv = (unsigned int)(pSrc.b * 255.0f);
+	if (conv > 255) b = 255;
+	else b = (unsigned char)conv;
+}
+
+inline TRGBA::TRGBA(const TColor& pSrc) // FUNCTION: SHH 0x100bee00
+	: a(pSrc.a * (1.0f / 255.0f)), r(pSrc.r * (1.0f / 255.0f)),
+	  g(pSrc.g * (1.0f / 255.0f)), b(pSrc.b * (1.0f / 255.0f))
+{
+}
+
+inline void TRGBA::Set(const TColor& pSrc) // FUNCTION: SHH 0x100beec0
+{
+	a = pSrc.a * (1.0f / 255.0f);
+	r = pSrc.r * (1.0f / 255.0f);
+	g = pSrc.g * (1.0f / 255.0f);
+	b = pSrc.b * (1.0f / 255.0f);
+}
+
+inline TArchive& operator<<(TArchive& aArchive, TColor& aColor) // FUNCTION: SHH 0x100bef80
+{
+	unsigned int tmp = aColor.GetUlong();
+
+	aArchive.LabelBegin("TColor");
+	aArchive << tmp;
+	aArchive.LabelEnd();
+	if (aArchive.IsReading())
+		aColor.Set(tmp);
+	return aArchive;
+}
 
 #endif

@@ -26,6 +26,10 @@ namespace StringsManager
 		struct empty_ctor_helper {
 		}; // sizeof 0x1
 	private:
+		friend TStrHashNode& EmptyStrHashNode();
+		friend void CreateStrHashNode(TStrHashNode** p, const char* value, int length);
+		friend void DestroyStrHashNode(TStrHashNode** p);
+
 		TStrHashNode(const TStrHashNode&);
 		TStrHashNode(const char* value, int length); // stdstrhashnode.cpp:671
 		TStrHashNode(empty_ctor_helper); // stdstrhashnode.cpp:715
@@ -39,6 +43,12 @@ namespace StringsManager
 	}; // sizeof 0xC
 
 	TStrHashNode& EmptyStrHashNode();
+	void CreateStrHashNode(TStrHashNode** p, const char* value, int length);
+	void DestroyStrHashNode(TStrHashNode** p);
+	void GetDebugInfo(unsigned int& numBytesInUse, unsigned int& numStringsInUse,
+		unsigned int& lgBlockCount, unsigned int& medBlockCount, unsigned int& smBlockCount,
+		unsigned int& lgBlocksAllocated, unsigned int& medBlocksAllocated, unsigned int& smBlocksAllocated,
+		unsigned int& bytesWasted, unsigned int& largeStringBytes);
 }
 
 #endif

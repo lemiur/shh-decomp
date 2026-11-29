@@ -3,7 +3,45 @@
 
 #include "StdDynArray.h"
 
+#include "compression/Compression.h"
+
 struct TStdFileHandle;
+
+struct TStdFileHandle
+{
+	TStdFileHandle();
+	bool IsValid();
+	void Reset();
+
+	TStdFileHandle* m_pNext;
+	int m_fileReferenceId;
+	int m_requestId;
+	unsigned char** m_pMemoryFile;
+	void* m_pSyncHandle;
+	bool m_syncReadMode;
+	bool m_syncWriteMode;
+	char m_syncFullPath[256];
+	int m_syncError;
+	bool m_bIsMemoryFile;
+	bool m_memoryFileReading;
+	int m_memoryFileReadPos;
+	const unsigned char* m_pMemoryFileReadSource;
+	int m_memoryFileReadLength;
+	TArray<unsigned char> m_dMemoryFile;
+	int m_totalBytesSerialized;
+	bool m_bInUse;
+	bool m_bIsPakFile;
+	bool m_bIsCompressed;
+	bool unk153;
+	unsigned char* m_pCompressedData;
+	int m_uncompressedFileReadPos;
+	int m_numCompressedBlocks;
+	int m_compressedBlockNum;
+	int m_uncompressedBlockOffset;
+	ECompressionMethod m_CompressionType;
+	unsigned char* m_uncompressedBlock;
+	TStdFileHandle* m_pPrev;
+};
 
 struct TFileHandleMgr
 {
@@ -30,5 +68,9 @@ private:
 	};
 	TArray<TUncompressedBlock*> m_uncompressedBlocks;
 };
+
+inline TFileHandleMgr::TUncompressedBlock::TUncompressedBlock() : m_inUse(false)
+{
+}
 
 #endif

@@ -1,7 +1,10 @@
 #ifndef STDCONTAINERMANAGER_H
 #define STDCONTAINERMANAGER_H
 
+#include "StdHash.h"
+
 struct TStdContainerManaged {
+	friend struct TStdContainerManager;
 	enum EManagedFlags {
 		MANAGED_None = 0,
 		MANAGED_Registered = 1,
@@ -114,5 +117,353 @@ protected:
 public:
 	static void QSort(void* pData, int left, int numElements, int (*proc)(const void*, const void*), const unsigned int elementSize); // stdcontainermanager.h:477
 }; // sizeof 0x20
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TStdContainerManaged::SetManagedFlags(unsigned short flags)
+{
+	m_eManagedFlags = flags;
+}
+
+inline unsigned short TStdContainerManaged::GetManagedFlags()
+{
+	return m_eManagedFlags;
+}
+
+inline void TStdContainerManaged::OnHeapResetComplete()
+{
+}
+
+inline TStdContainerManager* TStdContainerManager::GetInstance()
+{
+	return s_pInstance;
+}
+
+template <class T>
+inline void THashInternal<T>::SetDivisor(unsigned int _divisor)
+{
+	ASSERTMSG(!ppNode, TString("Divisor already initialized!"));
+	divisor = _divisor;
+	ASSERTMSG(divisor >= 1 && divisor < MAX_HASH_LEN, TString("Too many nodes!"));
+	ppNode = new THashNode*[divisor];
+	MemSet(ppNode, 0, divisor * sizeof(*ppNode));
+	nCount = 0;
+}
+
+template <class T>
+inline THashInternal<T>::iterator::iterator(const iterator& i)
+	: pHash(i.pHash), pNode(i.pNode), nIndex(i.nIndex)
+{
+}
+
+template <class T>
+inline THashInternal<T>::iterator::iterator(THashInternal<T>* _pHash, THashNode* _pNode, int _nIndex)
+	: pHash(_pHash), pNode(_pNode), nIndex(_nIndex)
+{
+}
+
+template <class T>
+inline THashInternal<T>::iterator::iterator(THashInternal<T>* _pHash)
+	: pHash(_pHash), pNode(0), nIndex(-1)
+{
+	(*this)++;
+}
+
+template <class T>
+typename THashInternal<T>::iterator& THashInternal<T>::iterator::operator++()
+{
+	if (pHash)
+	{
+		if (pNode)
+			pNode = pNode->pNext;
+
+		if (!pNode)
+		{
+			for (++nIndex; nIndex < (int)pHash->divisor; ++nIndex)
+			{
+				pNode = pHash->ppNode[nIndex];
+				if (pNode)
+					break;
+			}
+		}
+
+		if (!pNode)
+			pHash = 0;
+	}
+
+	return *this;
+}
+
+template <class T>
+inline typename THashInternal<T>::iterator THashInternal<T>::iterator::operator++(int)
+{
+	iterator old(*this);
+	++(*this);
+	return old;
+}
+
+template <class T>
+inline T& THashInternal<T>::iterator::second() const
+{
+	return pNode->object;
+}
+
+template <class T>
+inline bool THashInternal<T>::iterator::operator!=(iterator i) const
+{
+	return pHash != i.pHash || pNode != i.pNode;
+}
+
+template <class T>
+inline THashInternal<T>::THashInternal()
+{
+	m_pFreeList = 0;
+	m_pPreAllocList = 0;
+	divisor = 0;
+	nCount = 0;
+	m_nNumPreAllocated = 0;
+	ppNode = 0;
+}
+
+template <class T>
+inline THashInternal<T>::~THashInternal()
+{
+	Purge();
+}
+
+template <class T>
+inline void THashInternal<T>::Purge()
+{
+	Clear();
+	delete[] ppNode;
+	ppNode = 0;
+	divisor = 0;
+}
+
+template <class T>
+inline unsigned int THashInternal<T>::GetDivisor() const
+{
+	return divisor;
+}
+
+template <class T>
+inline typename THashInternal<T>::iterator THashInternal<T>::begin()
+{
+	return iterator(this);
+}
+
+template <class T>
+inline typename THashInternal<T>::iterator THashInternal<T>::end()
+{
+	return iterator(0);
+}
+
+template <class T>
+bool THashInternal<T>::Insert(unsigned int key, T object)
+{
+	unsigned int nIndex = key % divisor;
+	THashNode* pNode = static_cast<THashNode*>(AllocNode());
+	pNode->key = key;
+	pNode->object = object;
+	pNode->pNext = ppNode[nIndex];
+	ppNode[nIndex] = pNode;
+	++nCount;
+	return true;
+}
+
+template <class T>
+inline bool THashInternal<T>::Contains(unsigned int key)
+{
+	return FindItem(key) != end();
+}
+
+template <class T>
+inline typename THashInternal<T>::iterator THashInternal<T>::FindItem(unsigned int key)
+{
+	iterator iReturn = end();
+	unsigned int nIndex = key % divisor;
+
+	for (THashNode* pNode = ppNode[nIndex]; pNode; pNode = pNode->pNext)
+	{
+		if (pNode->key == key)
+			iReturn = iterator(this, pNode, nIndex);
+	}
+	return iReturn;
+}
+
+template <class T>
+bool THashInternal<T>::Remove(unsigned int key)
+{
+	unsigned int pos = key % divisor;
+	THashNode* pScan = ppNode[pos];
+	THashNode* pPrev = 0;
+
+	while (pScan)
+	{
+		if (pScan->key == key)
+		{
+			if (pPrev)
+				pPrev->pNext = pScan->pNext;
+			else
+				ppNode[pos] = pScan->pNext;
+			FreeNode(pScan);
+			--nCount;
+			return true;
+		}
+		pPrev = pScan;
+		pScan = pScan->pNext;
+	}
+	return false;
+}
+
+template <class T>
+void THashInternal<T>::PreAllocate(unsigned int nNodes)
+{
+	if (m_pPreAllocList)
+		return;
+
+	m_pPreAllocList = new THashNode[nNodes];
+	m_nNumPreAllocated = nNodes;
+	for (unsigned int i = 0; i < nNodes; ++i)
+	{
+		THashNode* pNode = &m_pPreAllocList[i];
+		FreeNode(pNode);
+	}
+}
+
+template <class T>
+void THashInternal<T>::OnMapUnload()
+{
+	for (unsigned int i = 0; i < divisor; ++i)
+	{
+		THashNode* pScan = ppNode[i];
+		THashNode* pPrev = 0;
+		while (pScan)
+		{
+			THashNode* pSucc = pScan->pNext;
+			if (!Mem_DataIsInGlobalHeap(pScan))
+			{
+				if (pPrev)
+					pPrev->pNext = pScan->pNext;
+				else
+					ppNode[i] = pScan->pNext;
+				delete pScan;
+			}
+			else
+				pPrev = pScan;
+			pScan = pSucc;
+		}
+	}
+}
+
+template <class T>
+inline void* THashInternal<T>::AllocNode()
+{
+	if (m_pFreeList)
+	{
+		THashNode* pNode = m_pFreeList;
+		m_pFreeList = m_pFreeList->pNext;
+		pNode->pNext = 0;
+		return pNode;
+	}
+	return new THashNode;
+}
+
+template <class T>
+inline void THashInternal<T>::FreeNode(THashNode* pNode)
+{
+	pNode->object = T();
+	pNode->key = 0;
+	pNode->pNext = m_pFreeList;
+	m_pFreeList = pNode;
+}
+
+template <class T>
+inline void THashInternal<T>::Clear()
+{
+	for (unsigned int i = 0; i < divisor; ++i)
+	{
+		THashNode* pNode = ppNode[i];
+		if (pNode)
+		{
+			while (pNode)
+			{
+				THashNode* pNext = pNode;
+				pNode = pNode->pNext;
+				FreeNode(pNext);
+			}
+			ppNode[i] = 0;
+		}
+	}
+	nCount = 0;
+}
 
 #endif

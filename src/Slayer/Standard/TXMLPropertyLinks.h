@@ -75,4 +75,41 @@ private:
 
 };
 
+inline TXMLPropDataLink::TXMLPropDataLink(const TString& value) : m_value(value)
+{
+}
+
+inline TXMLPropValueLink::TXMLPropValueLink(const TString& value) : TXMLPropDataLink(value)
+{
+}
+
+inline TXMLPropAttrLink::TXMLPropAttrLink(const TString& name, const TString& value)
+	: TXMLPropDataLink(value), m_attrName(name)
+{
+}
+
+inline void TXMLPropNodeLink::AddChild(TXMLPropNodeLink* pNode)
+{
+	if (!m_ppLastChild)
+		m_ppLastChild = &m_pChild;
+	while (*m_ppLastChild)
+		m_ppLastChild = &(*m_ppLastChild)->m_pSibling;
+	*m_ppLastChild = pNode;
+}
+
+inline void TXMLPropNodeLink::AddAttr(TXMLPropAttrLink* pAttr)
+{
+	m_attrList.Add(pAttr);
+}
+
+inline void TXMLPropNodeLink::SetValue(TXMLPropValueLink* pValue)
+{
+	m_pValue = pValue;
+}
+
+inline const TString& TXMLPropNodeLink::GetName() const
+{
+	return m_name;
+}
+
 #endif

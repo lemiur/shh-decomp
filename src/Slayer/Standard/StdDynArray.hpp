@@ -186,22 +186,22 @@ inline int TArray<T>::Length() const // FUNCTION: SHH 0x10097400 // FUNCTION: SH
 }
 
 
+template <class T>
+void TArray<T>::SetLength(int nElement, T const& value)
+{
+	int nOldLength = Length();
+	if (nOldLength > nElement)
+		Erase(Begin() + nElement, End());
+	else if (nOldLength < nElement)
+	{
+		if (nElement > maxItem)
+			Expand(nElement);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (int i = nItem; i < nElement; ++i)
+			new (&pData[i]) T(value);
+		nItem = nElement;
+	}
+}
 
 
 
@@ -308,11 +308,11 @@ inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // FUNCTION: SHH 0x1009db
 
 
 
-
-
-
-
-
+template <class T>
+inline T& TArray<T>::Back()
+{
+	return At(Length() - 1);
+}
 
 
 

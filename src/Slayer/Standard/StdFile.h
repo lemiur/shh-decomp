@@ -31,6 +31,8 @@ namespace StdFile
 	int FindClose(int handle);
 	const TStdFileHandle* MemoryFileOpen(EStdFileAccess accessMode, const unsigned char* pMemoryFile, unsigned int size);
 	int GetError(const TStdFileHandle* fileHandle);
+	const TStdFileHandle* Open(EStdFileAccess FileAccess, const char* pRelativePath, bool bHdd);
+	void Close(const TStdFileHandle* fileHandle);
 	void MemoryFileGetData(const TStdFileHandle* fileHandle, unsigned char*& pData, unsigned int& size);
 	void MemoryFileClose(const TStdFileHandle* fileHandle);
 }
