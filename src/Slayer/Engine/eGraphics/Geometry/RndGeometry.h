@@ -65,6 +65,7 @@ private:
 	bool m_useIndex16;
 	unsigned int m_primitiveType;
 	unsigned int m_numIndices;
+	unsigned int unk90; // Vertex count passed to the PC indexed draw.
 	unsigned int m_numPrimitives;
 	void* m_pIndexBuffer;
 	TRndBlendShapeMapper m_blendShapeData;

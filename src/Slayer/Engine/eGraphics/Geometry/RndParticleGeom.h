@@ -89,6 +89,30 @@ struct TRndParticleGroup : public TRndDynamicRenderable
 	void AddToGroup(TRndParticleGeom* pGeom, unsigned short renderList);
 };
 
+inline TRndParticleGroup::TRndParticleGroup() // STUB: SHH 0x10ff6e20 // The particle group's base initialization and constructor code generation still differ.
+{
+	// The constructor sets the particle group's render state on thread zero.
+	enum { DEPTH_WRITE = 0x10, BLENDED = 0x20, CULLABLE = 0x80,
+		SHADOW_RECEIVER = 0x1000000, PARTICLE_FLAGS = 0x40000000,
+		LIGHTING_FLAGS = 0x83c000 };
+	m_type = RND_RENDERABLE_PARTICLEGROUP;
+	RemoveStateFlag(DEPTH_WRITE, 0);
+	AddStateFlag(BLENDED, 0);
+	RemoveStateFlag(CULLABLE, 0);
+	RemoveStateFlag(SHADOW_RECEIVER, 0);
+	AddAndRemoveStateFlag(PARTICLE_FLAGS, LIGHTING_FLAGS, 0);
+}
+
+inline void TRndParticleGroup::Render() {} // FUNCTION: SHH 0x10ff6f40
+inline void TRndParticleGroup::PrepareRender() {} // FUNCTION: SHH 0x10ff6f50
+inline TRndParticleGroup::~TRndParticleGroup() {}
+
+inline void TRndParticleGroup::SetLength(unsigned int length) // STUB: SHH 0x10ff7000 // The group initializer that reserves particle geometry storage is unrecovered.
+{
+	for (int i = 0; i < sizeof(m_particle) / sizeof(m_particle[0]); ++i)
+		m_particle[i].SetAllocLength(length);
+}
+
 inline void TRndParticleGeom::operator delete(void* p) // STUB: SHH 0x1105b700 // Emission depends on the deleting destructor and the PC pool deallocator.
 {
 	Mem_Free(p);

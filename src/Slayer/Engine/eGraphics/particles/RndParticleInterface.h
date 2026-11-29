@@ -2,6 +2,8 @@
 #define RNDPARTICLEINTERFACE_H
 
 #include "FXTemplate.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include "StdSimple.h"
 
 template <class T> struct TResource;
 struct TRndTexture;
@@ -49,5 +51,40 @@ struct TParticleSynthInterface
 	virtual const char* QueryBlendShapeName(TResource<TRndModel>&, int) const = 0;
 	static const char* GetTypeName(TFXType anFXType);
 };
+
+inline TParticleSynthInterface* TParticleSynthInterface::GetInterface()
+{
+	return IStandard->base.pIF->pParticleSynth;
+}
+
+inline void TParticleSynthInterface::SetInterface(TParticleSynthInterface* pInterface)
+{
+	IStandard->base.pIF->pParticleSynth = pInterface;
+}
+
+inline TParticleSynthInterface::~TParticleSynthInterface() // FUNCTION: SHH 0x10fe8b00
+{
+}
+
+inline void TParticleSynthInterface::SetMatrixSeries(TMatrix4*, int) // FUNCTION: SHH 0x10fe8b20
+{
+}
+
+inline bool TParticleSynthInterface::Template_Exists(const char*) // FUNCTION: SHH 0x10fe8b30
+{
+	return false;
+}
+
+inline const char* TParticleSynthInterface::GetTypeName(TFXType anFXType) // STUB: SHH 0x10ff7060 // The original caller that emits the inline particle type lookup is unrecovered.
+{
+	switch (anFXType)
+	{
+	case FXNONE: return "FXNONE";
+	case FXPARTICLE: return "FXPARTICLE";
+	case FXMESH: return "FXMESH";
+	case FXSTRIP: return "FXSTRIP";
+	default: return 0;
+	}
+}
 
 #endif

@@ -5,6 +5,7 @@
 #include "../material/RndMaterial.h"
 #include "../platform_specific/dx9/RndIMM_DX9.h"
 
+struct TColor;
 struct TRndImmMaterial;
 struct TRndImmBankPool;
 struct TRndImmHandleCoordinator;
@@ -32,8 +33,10 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetPosition(float x, float y, float z);
 	void SetUV(float u, float v);
 	void SetColor(const TRGBA& color);
+	void SetColor(const TColor& color);
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
+	void NextAndBreakStrip();
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -138,6 +141,8 @@ public:
 	static void End();
 	static void SetWorldMtx(const TMatrix4* pMatrix);
 	static void SetDebugVisualHintWireFrame(bool w);
+	static void SetMaterial(TResource<TRndMaterial> material);
+	static void SetTextureOverride(TResource<TRndTexture>& pTexture);
 	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	static void EndAndRenderNow();
 };

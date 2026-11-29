@@ -107,6 +107,8 @@ struct TRndRenderable;
 struct TRndMaterial;
 struct TRndSceneLink;
 struct TRndSceneList {
+	friend struct TRndMeshDynamic;
+	friend struct TRndMeshRef;
 	// vfptr /* +0x000 */, 1-slot vtable
 private:
 	TRndSceneList& operator=(TRndSceneList& other); // rndscene.cpp:353
@@ -156,6 +158,7 @@ struct TRndCameraCache
 
 struct TRndAgent;
 struct TRndScene {
+	friend struct TRndFont;
 	struct TRndAgentInput {
 		unsigned int m_ownerID; /* +0x000 */
 		TRndAgent* m_pAgent; /* +0x004 */

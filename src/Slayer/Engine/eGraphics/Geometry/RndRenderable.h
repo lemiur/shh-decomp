@@ -240,6 +240,13 @@ struct TRndSectorList
 
 struct TRndBoneData;
 struct TRndBlendShapeData;
+struct TRndBlendShapeData
+{
+	unsigned int m_numBlendShapes;
+	char** m_pBlendShapeNames;
+private:
+	float* m_pBlendShapeWeights[2];
+};
 struct TRndPSDData;
 
 struct TRndDynamicRenderable : public TRndStaticRenderable

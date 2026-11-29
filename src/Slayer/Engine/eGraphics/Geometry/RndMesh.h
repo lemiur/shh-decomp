@@ -9,12 +9,14 @@ template <class T> struct TResource;
 struct TRndMaterial;
 struct TRndGeometry;
 struct TRndMeshStatic;
+struct TArchive;
 struct TRndClothMesh;
 struct TRndCameraBase;
 struct TRndClothMeshInterface;
 struct TRndMesh {
 	// vfptr /* +0x000 */, 1-slot vtable
 	friend struct TRndModel;
+	friend struct TRndMeshRef;
 protected:
 	char* m_pName; /* +0x004 */
 	TIDString m_name; /* +0x008 */
@@ -163,6 +165,11 @@ private:
 
 public:
 	TRndMeshStatic();
+	void LoadFromArchive(TArchive& archive, TResource<TRndMaterial>* ppParentModelMaterials, bool ignoreMaterials);
+	void MemoryImagePostLoad();
+	void SetupFlagsAndPatchClothMeshes();
+	void CreateFromTemplate(const TRndMeshStatic* pTemplate, const TResource<TRndModel>& pParentModel);
+	bool IsValidForCurrentCamera(TRndCameraBase* pCamera) const;
 	virtual ~TRndMeshStatic();
 	virtual void Render();
 	virtual void PrepareRender();
@@ -178,7 +185,62 @@ public:
 	virtual void SetReflectionPlane(TRndReflectionPlane* plane);
 };
 
+struct TRndMeshDynamic : public TRndMesh, public TRndDynamicRenderable
+{
+	virtual void Render(); // override, rndmesh.cpp:285
+	virtual void PrepareRender();
+	void CreateFromTemplate(const TRndMeshStatic* pTemplate, const TResource<TRndModel>& pParentModel); // rndmesh.cpp:991
+	virtual void AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint); // override, rndmesh.cpp:1247
+	virtual void RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType); // override, rndmesh.cpp:1282
+	virtual void SynchronizeForMultiThreading(); // override, rndmesh.cpp:1358
+	virtual void AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex); // override, rndmesh.cpp:1337
+	virtual void AddStateFlag(unsigned int flag, const unsigned int threadIndex); // override, rndmesh.cpp:1313
+	virtual void RemoveStateFlag(unsigned int flag, const unsigned int threadIndex); // override, rndmesh.cpp:1325
+	TRndMeshDynamic(); // rndmesh.cpp:63
+	virtual ~TRndMeshDynamic();
+	bool AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame); // rndmesh.cpp:1226
+	virtual void SetReflectionPlane(TRndReflectionPlane* plane); // override, rndmesh.cpp:1350
+};
+
+struct TRndGeometryRef;
+struct TRndMeshRef : public TRndDynamicRenderable
+{
+	friend struct TRndModel;
+private:
+	const TRndMesh* m_pTemplate;
+	TRndGeometryRef* m_pGeometries;
+public:
+	TRndGeometryRef* GetGeometryList() const;
+	TRndGeometryRef* GetGeometry(unsigned short idx) const;
+	virtual void Render(); // override, rndmesh.cpp:296
+	virtual void PrepareRender();
+	void CreateFromTemplate(const TRndMeshStatic* pTemplate); // rndmesh.cpp:888
+	virtual void AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint); // override, rndmesh.cpp:1384
+	virtual void RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType); // override, rndmesh.cpp:1426
+	virtual void SynchronizeForMultiThreading(); // override, rndmesh.cpp:1456
+	virtual ~TRndMeshRef(); // override, rndmesh.cpp:159
+	virtual void MapUnloadCleanup(); // override, rndmesh.cpp:916
+	bool AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame); // rndmesh.cpp:1368
+	const TIDString& GetNameID() const;
+	const char* GetName() const;
+	TRndMeshRef(const char* modelName, const char* meshName); // rndmesh.cpp:69
+	TRndMeshRef(const TRndMeshStatic* pMesh); // rndmesh.cpp:127
+	virtual void MarkForDeletion(); // override, rndmesh.cpp:1419
+	virtual bool IsCurrentlyVisibleToCamera() const; // override, rndmesh.cpp:166
+};
+
 inline const TIDString& TRndMesh::GetNameID() const { return m_name; }
 inline unsigned int TRndMesh::GetFlags(unsigned int flags) const { return m_flags & flags; }
+
+inline const TRndMeshStatic* TRndMesh::GetTemplate() const { return m_pTemplate; }
+inline const char* TRndMesh::GetName() const { return m_pName; }
+inline unsigned short TRndMesh::GetNumGeometries() const { return m_numGeometries; }
+inline TRndGeometry* TRndMesh::GetGeometryList() const { return m_pGeometries; }
+inline TResource<TRndMaterial>* TRndMesh::GetMaterialList() const { return m_pMaterials; }
+
+inline void TRndMeshStatic::PrepareRender() {} // FUNCTION: SHH 0x1104f5b0
+inline void TRndMeshDynamic::PrepareRender() {} // FUNCTION: SHH 0x1104f6c0
+inline void TRndMeshRef::PrepareRender() {} // FUNCTION: SHH 0x1104f830
+inline TRndMeshDynamic::~TRndMeshDynamic() {} // STUB: SHH 0x1104f710 // The base-destructor and exception frame still differ.
 
 #endif

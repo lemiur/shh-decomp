@@ -145,6 +145,11 @@ private:
 	friend struct TRndRenderAgent;
 	friend struct TRndParticleMaterial;
 	friend struct TRndParticleMaterialGroup;
+	friend struct TRndFont;
+	friend struct TRndMesh;
+	friend struct TRndMeshStatic;
+	friend struct TRndMeshDynamic;
+	friend struct TRndMeshRef;
 	TRndSortNodeCategorized* m_pSortNode; /* +0x004 */
 public:
 	TRndMaterial(); // rndmaterial.cpp:239
@@ -366,6 +371,23 @@ inline void TRndMaterial::SetTexture(unsigned short textureIdx, TResource<TRndTe
 {
 	ASSERTMSG(textureIdx < m_numTextures, TString("Out of range texture slot while trying to set texture"));
 	m_pTextures[textureIdx] = pTexture;
+}
+
+inline void TRndMaterial::SetNumTextures(unsigned short numTextures)
+{
+	if (numTextures)
+	{
+		m_numTextures = numTextures;
+		m_pTextures = new TResource<TRndTexture>[numTextures];
+		m_pUAddressModes = new TRndUVAddressType[numTextures];
+		m_pVAddressModes = new TRndUVAddressType[numTextures];
+		for (unsigned short i = 0; i < m_numTextures; ++i)
+		{
+			m_pTextures[i] = TResource<TRndTexture>();
+			m_pUAddressModes[i] = RND_UVADDRESS_WRAP;
+			m_pVAddressModes[i] = RND_UVADDRESS_WRAP;
+		}
+	}
 }
 
 #endif

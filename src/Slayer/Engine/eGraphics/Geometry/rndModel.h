@@ -14,6 +14,7 @@ struct TFileName;
 
 struct TRndModel : public TRndDynamicRenderable
 {
+	friend struct TParticleSynthSlayerInterface;
 protected:
 	char* m_pName;
 	TIDString m_name;

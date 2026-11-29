@@ -91,6 +91,13 @@ public:
 	static void EndFrame();
 };
 
+inline void TRndVisualHintManager::Remove(eRndVisualHintType hintType)
+{
+	m_hintQueue[0].Remove(hintType);
+	m_hintQueue[0].Clean();
+	m_hintQueue[1].Clean();
+}
+
 inline eRndVisualHintType TRndVisualHint::GetType()
 {
 	return m_type;
