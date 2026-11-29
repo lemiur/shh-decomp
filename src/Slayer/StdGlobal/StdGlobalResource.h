@@ -1,7 +1,10 @@
-// StdGlobalResource.h -- handles to the resource manager's entries. Partial: the layout and interface of
-// TResource; the bodies (stdglobalresource.h:507-550) are not recovered yet.
+// StdGlobalResource.h -- the resource manager and the handles to its entries. Partial: TResourceManager has only
+// the functions this tree calls, and most bodies of TResource (stdglobalresource.h:507-627) are not recovered yet.
 #ifndef STDGLOBALRESOURCE_H
 #define STDGLOBALRESOURCE_H
+
+#include "../Standard/StdFileName.h"
+#include "../Standard/StdIDString.hpp"
 
 enum RESOURCETYPE {
 	RESOURCETYPE_RENDERSCENE = 0,
@@ -52,33 +55,576 @@ enum RESOURCETYPE {
 	RESOURCETYPE_COUNT = 45,
 }; // sizeof 0x4 // sizeof 0x4
 
-struct TResource_Base;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TResource_Base
+{
+
+	TResource_Base(); // stdglobalresource.h:77
+
+
+
+
+
+
+
+	const TIDString& GetName() const; // stdglobalresource.h:85
+	unsigned short GetType() const; // stdglobalresource.h:86
+
+	TFileName m_resourceManagerFilename; /* +0x000 */
+	TIDString m_filename; /* +0x040 */
+	unsigned short m_type; /* +0x04C */
+	unsigned short m_lockCount; /* +0x04E */
+	int m_streamGroup; /* +0x050 */
+	unsigned int m_flags; /* +0x054 */
+	void* m_pData; /* +0x058 */
+	void* m_pStreamedData; /* +0x05C */
+	float m_origSize; /* +0x060 */
+	int m_fileSize; /* +0x064 */
+	unsigned int m_pakFilePos; /* +0x068 */
+	unsigned int m_unCompressedSize; /* +0x06C */
+	unsigned short m_untrackedBytes[5]; /* +0x070 */
+	int m_refinementCategory; /* +0x07C */
+	bool m_hasBeenLoaded; /* +0x080 */
+}; // sizeof 0x84
+
+// Partial: only the functions this tree calls so far. The class has a virtual destructor and about 1.25 MB of
+// members (m_resources[9500]); nothing here may depend on its layout.
+struct TResourceManager
+{
+	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
+	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
+	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); // stdglobalresource.cpp:1704
+	bool Unlock(void* pData); // stdglobalresource.cpp:3787
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template <class T>
-struct TResource {
+struct TResource
+{
 	TResource_Base* m_pResBase; /* +0x000 */
-	TResource(TResource_Base* pData); // stdglobalresource.h:507
-	bool IsPtrValid() const; // stdglobalresource.h:509
+
+	TResource(TResource_Base* pData = 0) : m_pResBase(pData) {} // emitted out of line at 0x1118d880
+
+	bool IsPtrValid() const { return m_pResBase && m_pResBase->m_pData; }
+
 protected:
-	bool IsMemoryValid() const;
+
+
+	bool IsMemoryValid() const; // stdglobalresource.h:514
 public:
-	bool CanBeStreamed() const;
-	bool IsLoaded() const;
-	bool IsResourceValid() const;
-	const T* operator->() const;
+
+
+
+
+
+
+	bool CanBeStreamed() const; // stdglobalresource.h:522
+	bool IsLoaded() const; // stdglobalresource.h:523
+
+
+	bool IsResourceValid() const; // stdglobalresource.h:526
+
+
+
+
+
+
+
 	T* operator->(); // stdglobalresource.h:534
-	bool operator==(const TResource<T>&) const;
-	bool operator!=(const TResource<T>&) const;
-	const T* GetPtr() const;
-	T* GetPtr();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	bool operator==(const TResource<T>& other) const; // stdglobalresource.h:552
+	bool operator!=(const TResource<T>& other) const; // stdglobalresource.h:553
+
+	T* GetPtr(); // stdglobalresource.h:555
+	const T* GetPtr() const; // stdglobalresource.h:556
 	T* GetNonConstPtr() const;
-	T& operator*();
-	TResource_Base* GetResourceBase();
-	void InvalidateMemory();
-	void SetPtr(T*);
-	bool Allocate(RESOURCETYPE);
-	bool Allocate(T*, RESOURCETYPE);
-	bool Free(bool);
+
+	const T* operator->() const; // stdglobalresource.h:559
+	T& operator*(); // stdglobalresource.h:560
+
+	TResource_Base* GetResourceBase(); // stdglobalresource.h:562
+
+
+	void InvalidateMemory(); // stdglobalresource.h:565
+
+
+	void SetPtr(T* pData); // stdglobalresource.h:568
+
+
+
+
+
+
+
+
+
+	bool Allocate(T* data, RESOURCETYPE resourceType); // stdglobalresource.h:578
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	bool Allocate(RESOURCETYPE resourceType); // stdglobalresource.h:593
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	bool Free(bool onlyFreeBase); // stdglobalresource.h:608
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	static const TResource<T> Null;
 }; // sizeof 0x4
 

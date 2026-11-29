@@ -134,4 +134,22 @@ struct TRGBA {
 	static void CapColors(int, TRGBA*);
 }; // sizeof 0x10
 
+// stdcolor.h:382, emitted out of line at 0x10eba7e0 (SHV_IPointSpline.obj)
+inline TRGB::TRGB(const TRGBA& source)
+{
+	r = source.r;
+	g = source.g;
+	b = source.b;
+}
+
+// StdColor.cpp
+extern const TRGBA g_colorRed;
+extern const TRGBA g_colorGreen;
+extern const TRGBA g_colorBlue;
+extern const TRGBA g_colorWhite;
+extern const TRGBA g_colorBlack;
+extern const TRGBA g_colorYellow;
+extern const TRGBA g_colorCyan;
+extern const TRGBA g_colorMagenta;
+
 #endif
