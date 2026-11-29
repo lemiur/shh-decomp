@@ -6,9 +6,9 @@
 #include "StdAudioBuffer.h"
 #include "Lib/Common/StdAudioDebug.h"
 #include <limits.h>
-
+#include "StdAudioEvent.h"
+#include <TXMLPropertyFormatter.h>
 namespace StdAudio { struct StdAudioEvent; }
-struct TXMLPropertyFormatter;
 namespace StdAudio
 {
 template <class T>
@@ -682,7 +682,7 @@ inline SA_ERROR StdAudioPatchBase<T>::ReleaseOutputBuffer() // FUNCTION: SHH 0x1
 struct StdAudioPatchFloat : public StdAudioPatchBase<float>
 {
 	StdAudioPatchFloat();
-	virtual ~StdAudioPatchFloat();
+	virtual ~StdAudioPatchFloat() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 };
@@ -695,7 +695,7 @@ struct StdAudioPatchByte : public StdAudioPatchBase<char>
 		m_MinorType.m_Intrinsic = SA_INTRINSIC_BYTE;
 		m_MinorType.m_BitsPerSample = 8;
 	}
-	virtual ~StdAudioPatchByte();
+	virtual ~StdAudioPatchByte() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 };
@@ -709,7 +709,7 @@ struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
 		m_MinorType.m_Intrinsic = SA_INTRINSIC_INT16;
 		m_MinorType.m_BitsPerSample = 16;
 	}
-	virtual ~StdAudioPatchInt16();
+	virtual ~StdAudioPatchInt16() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 };
@@ -729,6 +729,190 @@ template <class T>
 inline bool StdAudioPatchBase<T>::HasWriters()
 {
 	return m_InputRangeBegin != m_InputRangeEnd || m_nWriters != 0;
+}
+
+template <class T>
+inline StdAudioPatchBase<T>::StdAudioPatchBase()
+{
+	m_idReader = 0;
+	m_MajorType = SA_PATCH_AUDIO;
+	m_MinorType.m_Format = SA_PATCH_RAW;
+	m_MinorType.m_NumChannels = 1;
+	m_nInputAlignment = 4;
+	m_nOutputAlignment = 4;
+	m_nActualBufferLength = m_Buffer.Length();
+	m_Buffer.Resize(0);
+	m_bBufferEnabled.Set(false);
+	unk5C.Set(false);
+	Reset();
+}
+
+template <class T>
+inline StdAudioPatchBase<T>::~StdAudioPatchBase()
+{
+	if (unk5C)
+	{
+		STDAUDIO_DEBUG("Patch destroyed while I/O operation is pending:");
+		DumpToDebug();
+	}
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::Reset()
+{
+	m_InputRangeBegin = 0;
+	m_InputRangeEnd = 0;
+	m_OutputRangeEnd = 0;
+	m_OutputRangeBegin = 0;
+	m_nWriters = 0;
+	m_nReaders = 0;
+	m_bInputJustReceivedHeartbeat = false;
+	m_bOutputJustReceivedHeartbeat = false;
+	m_BufferLengthThisCycle = m_Buffer.Length();
+	m_BufferLengthNextCycle = m_Buffer.Length();
+	if (m_BufferLengthThisCycle)
+	{
+		for (unsigned int i = 0; i < m_BufferLengthThisCycle; ++i)
+			*m_Buffer.GetElement(i) = T();
+	}
+	return StdAudioProcess::Reset();
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::AddReader(int idReader)
+{
+	if (!m_idReader || m_idReader == idReader)
+	{
+		m_idReader = idReader;
+		return SA_ERROR_OK;
+	}
+	return SA_WARNING_NOT_IMPLEMENTED;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::RemoveReader(int)
+{
+	return SA_WARNING_NOT_IMPLEMENTED;
+}
+
+template <class T>
+unsigned int StdAudioPatchBase<T>::GetSize()
+{
+	return m_nActualBufferLength;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::Resize(unsigned int newSize)
+{
+	m_nActualBufferLength = newSize;
+	if (IsPlaying())
+		m_Buffer.Resize(newSize);
+	if (!m_Buffer.Length())
+		return SA_ERROR_OUT_OF_MEMORY;
+	Reset();
+	return SA_ERROR_OK;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::EnableBuffer()
+{
+	SA_ERROR status;
+	while ((status = m_LockBufferResize.Lock(m_Id)) == SA_ERROR_CANNOT_LOCK)
+		StdAudioRest::Rest();
+	if (IsError(status))
+		return status;
+
+	// The PC checks the buffer size's sign bit before resizing.
+	if (m_nActualBufferLength & (1u << 31))
+	{
+		m_bBufferEnabled.Set(false);
+		m_LockBufferResize.Unlock();
+	}
+	m_Buffer.Resize(m_nActualBufferLength);
+	m_bInputJustReceivedHeartbeat = true;
+	m_bOutputJustReceivedHeartbeat = true;
+	m_BufferLengthThisCycle = m_nActualBufferLength;
+	m_BufferLengthNextCycle = m_nActualBufferLength;
+	m_bBufferEnabled.Set(true);
+	m_LockBufferResize.Unlock();
+	return SA_ERROR_OK;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::DisableBuffer()
+{
+	SA_ERROR status;
+	while ((status = m_LockBufferResize.Lock(m_Id)) == SA_ERROR_CANNOT_LOCK)
+		StdAudioRest::Rest();
+	if (IsError(status))
+		return status;
+	m_bBufferEnabled.Set(false);
+	m_Buffer.Resize(0);
+	m_LockBufferResize.Unlock();
+	return SA_ERROR_OK;
+}
+
+template <class T>
+bool StdAudioPatchBase<T>::IsBufferEnabled()
+{
+	return m_bBufferEnabled.Get();
+}
+
+template <class T>
+unsigned int StdAudioPatchBase<T>::Length()
+{
+	return m_nActualBufferLength;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::Purge()
+{
+	Reset();
+	return SA_ERROR_OK;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::ProcessEvent(StdAudioEvent* pCurrentEvent)
+{
+	switch (pCurrentEvent->m_EventType)
+	{
+	case SA_EVENT_STOP:
+		if (unk5C)
+			break;
+		if (IsBufferEnabled())
+			DisableBuffer();
+		break;
+	case SA_EVENT_START:
+		if (IsPlaying())
+			break;
+		if (!IsBufferEnabled())
+			EnableBuffer();
+		break;
+	}
+	return StdAudioProcess::ProcessEvent(pCurrentEvent);
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::Detach()
+{
+	DisableBuffer();
+	Reset();
+	m_idReader = 0;
+	return StdAudioProcess::Detach();
+}
+
+template <class T>
+void StdAudioPatchBase<T>::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_EnumAttr("MajorType", reinterpret_cast<unsigned int&>(m_MajorType), g_MajorPatchTypeMap);
+	f.XML_EnumAttr("MinorFormatType", reinterpret_cast<unsigned int&>(m_MinorType.m_Format), g_MinorPatchFormatTypeMap);
+	f.XML_EnumAttr("IntrinsicType", reinterpret_cast<unsigned int&>(m_MinorType.m_Intrinsic), g_IntrinsicTypeMap);
+	f.XML_Attr("InputAlignment", m_nInputAlignment);
+	f.XML_Attr("OutputAlignment", m_nOutputAlignment);
+	f.XML_Attr("BitsPerSample", m_MinorType.m_BitsPerSample);
+	f.XML_Attr("NumChannels", m_MinorType.m_NumChannels);
+	f.XML_Attr("SampleRate", m_MinorType.m_SampleRate);
 }
 }
 

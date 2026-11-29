@@ -12,7 +12,7 @@ namespace StdAudio
 struct StdAudioOscillator : public StdAudioEmitter
 {
 	StdAudioOscillator();
-	virtual ~StdAudioOscillator();
+	virtual ~StdAudioOscillator() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 	int m_kFrequency;
@@ -25,8 +25,8 @@ struct StdAudioOscillator : public StdAudioEmitter
 
 struct StdAudioTriangle : public StdAudioOscillator
 {
-	StdAudioTriangle();
-	virtual ~StdAudioTriangle();
+	StdAudioTriangle() {}
+	virtual ~StdAudioTriangle() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 	virtual SA_ERROR Attach();
@@ -37,8 +37,8 @@ struct StdAudioTriangle : public StdAudioOscillator
 
 struct StdAudioNoise : public StdAudioEmitter
 {
-	StdAudioNoise();
-	virtual ~StdAudioNoise();
+	StdAudioNoise() {}
+	virtual ~StdAudioNoise() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 	virtual SA_ERROR Heartbeat(const double& timeToWork);

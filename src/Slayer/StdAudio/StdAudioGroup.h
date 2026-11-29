@@ -19,8 +19,8 @@ namespace StdAudio
 {
 struct StdAudioGroup : public StdAudioProcess
 {
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); }
+	static const char* XML_GetName() { return "StdAudioGroup"; }
 	StdAudioGroup();
 	virtual ~StdAudioGroup();
 	virtual int MoveToContext(StdAudioContext& context, THashMulti<int>& idHash);

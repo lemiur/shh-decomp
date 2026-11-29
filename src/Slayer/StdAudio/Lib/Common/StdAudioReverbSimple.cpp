@@ -6,6 +6,7 @@ namespace
 // Inferred name for the default wet mix stored with the reverb implementation.
 const float s_DefaultWetness = 0.2f;
 }
+#include <TXMLPropertyFormatter.hpp>
 
 
 
@@ -24,9 +25,8 @@ const float s_DefaultWetness = 0.2f;
 
 
 
-
-StdAudio::StdAudioReverbSimple::StdAudioReverbSimple() // STUB: SHH 0x10c5a110
-{ // The delay-line allocation still differs in its exception frame.
+StdAudio::StdAudioReverbSimple::StdAudioReverbSimple() // FUNCTION: SHH 0x10c5a110
+{
 	m_fWetness = s_DefaultWetness;
 	m_ppfWetness = 0;
 	m_ppfInput = 0;
@@ -59,8 +59,8 @@ StdAudio::StdAudioReverbSimple::~StdAudioReverbSimple() // FUNCTION: SHH 0x10c5a
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::SetDelayLineLength(int nDelayLineLength) // STUB: SHH 0x10c5a2e0
-{ // The lock and resize sequence still differs in its stack frame.
+StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::SetDelayLineLength(int nDelayLineLength) // FUNCTION: SHH 0x10c5a2e0
+{
 	// BUG: the original leaves the item locked after resizing its delay line.
 	Lock();
 	if (m_pbfDelayLine)
@@ -256,14 +256,14 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::CreatePlugs() // FUNCTION: SH
 
 
 
-// void StdAudio::StdAudioReverbSimple::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5a920
-// The serializer needs the Standard XML formatter and field layout.
-
-
-
-
-
-
+void StdAudio::StdAudioReverbSimple::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5a920
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("DelayLineLength", m_nDelayLineLength);
+	f.XML_Attr("Wetness", m_fWetness);
+	if (f.XML_IsReading())
+		SetDelayLineLength(m_nDelayLineLength);
+}
 
 
 

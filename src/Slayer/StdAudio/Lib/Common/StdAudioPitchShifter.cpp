@@ -4,7 +4,7 @@
 #include "StdAudioProperty.h"
 #include "../../StdAudioMath.h"
 #include "../../StdAudioEvent.h"
-
+#include <TXMLPropertyFormatter.hpp>
 namespace
 {
 const float DefaultPitch = 0.0f;
@@ -268,13 +268,13 @@ void StdAudio::StdAudioPitchShifter::SetPlugControlVariable(StdAudio::StdAudioSt
 
 
 
-// void StdAudio::StdAudioPitchShifter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4d530
-// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
-
-
-
-
-
+void StdAudio::StdAudioPitchShifter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4d530
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Pitch", m_fPitch);
+	f.XML_Attr("PitchVarMax", m_fPitchMax);
+	f.XML_Attr("PitchVarMin", m_fPitchMin);
+}
 
 
 // void StdAudio::StdAudioPitchShifter::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4d590

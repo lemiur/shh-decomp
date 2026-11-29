@@ -8,6 +8,7 @@
 struct TXMLPropertyFormatter;
 namespace StdAudio { struct StdAudioPatchMinorType; }
 struct TVector;
+struct TMatrix4;
 namespace StdAudio { struct StdAudioCurve; }
 namespace StdAudio { struct StdAudioString; }
 namespace StdAudio { struct StdAudioPatchFloat; }
@@ -15,6 +16,15 @@ namespace StdAudio { struct StdAudioPatchFloat; }
 namespace StdAudio
 {
 extern const char* SA_STRINGS_SCALE[8];
+
+struct StdAudioListener : public StdAudioItem
+{
+	StdAudioListener() {}
+	virtual ~StdAudioListener() {}
+	virtual const char* XML_GetInstName() const;
+	virtual SA_ERROR Set(TMatrix4* pMatrix);
+	TMatrix4* Get();
+};
 
 struct StdAudioPositioner : public StdAudioPositionerBase
 {

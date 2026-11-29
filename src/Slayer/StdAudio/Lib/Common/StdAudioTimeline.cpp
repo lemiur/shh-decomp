@@ -1,7 +1,7 @@
 #include "../../StdAudioCue.h"
 #include "../../StdAudioEvent.h"
 #include "../../StdAudioContext.h"
-
+#include <TXMLPropertyFormatter.hpp>
 #include "StdAudioDebug.h"
 #include "StdAudioLockAuto.h"
 #include "../../../Standard/StdMemory.h"
@@ -48,12 +48,12 @@ bool StdAudio::StdAudioTimeline::DoesProduceSound() // FUNCTION: SHH 0x10c62980
 	return true;
 }
 
-// void StdAudio::StdAudioTimeline::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c62990
-// The XML unsigned and bool attribute templates are unresolved.
-
-
-
-
+void StdAudio::StdAudioTimeline::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c62990
+{
+	StdAudioGroup::XML_Serialize(f);
+	f.XML_Attr("ParentID", reinterpret_cast<unsigned int&>(m_idParent));
+	f.XML_Attr("Fermata", m_bFermata);
+}
 
 double StdAudio::StdAudioTimeline::GetOffset() // FUNCTION: SHH 0x10c629e0
 {

@@ -103,6 +103,14 @@ struct StdAudioKnob : public StdAudioKnobBase<float>
 	static const char* XML_GetName() { return "StdAudioKnob"; }
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 };
+
+struct StdAudioKnobInt : public StdAudioKnobBase<int>
+{
+	StdAudioKnobInt() {}
+	virtual ~StdAudioKnobInt() {}
+	virtual const char* XML_GetInstName() const;
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+};
 }
 
 #endif

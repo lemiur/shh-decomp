@@ -4,7 +4,7 @@
 #include "../../StdAudioPatch.h"
 #include "../../StdAudioMath.h"
 #include "StdAudioProperty.h"
-
+#include <TXMLPropertyFormatter.hpp>
 namespace
 {
 // Inferred names for the default pitch and volume controls.
@@ -546,16 +546,17 @@ void StdAudio::StdAudioPitchGain::SetPlugControlVariable(StdAudio::StdAudioStrin
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
 
-// void StdAudio::StdAudioPitchGain::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4b670
-// The XML float attribute template is unresolved.
-
-
-
-
-
-
-
-
+void StdAudio::StdAudioPitchGain::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4b670
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Pitch", m_fPitch);
+	f.XML_Attr("PitchVarMax", m_fPitchMax);
+	f.XML_Attr("PitchVarMin", m_fPitchMin);
+	f.XML_Attr("Volume", m_fVolume);
+	f.XML_Attr("VolVarMax", m_fVolumeMax);
+	f.XML_Attr("VolVarMin", m_fVolumeMin);
+	m_fVolumeScalar = m_fVolume;
+}
 
 
 

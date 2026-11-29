@@ -95,6 +95,8 @@ struct StdAudioItem : public StdAudioObject
 protected:
 	StdAudioString m_Name;
 };
+
+unsigned long StdAudioAdlerChecksum(const char* pData, unsigned int length);
 // Inferred name for the typed lock retry used when attaching an audio item.
 template <class T>
 inline T* StdAudioItem::LockTurn(int id)

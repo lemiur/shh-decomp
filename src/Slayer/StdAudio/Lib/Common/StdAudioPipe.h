@@ -28,6 +28,10 @@ protected:
 	StdAudioPatchMinorType m_MinorType;
 	StdAudioPatchFloat* m_ppOutput;
 };
+
+struct StdAudioRateConverter : public StdAudioPipe
+{
+};
 }
 
 #endif

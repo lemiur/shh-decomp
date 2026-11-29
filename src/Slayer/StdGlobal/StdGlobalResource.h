@@ -120,6 +120,7 @@ struct TResourceManager
 	static bool RegisterAssetType(unsigned int type, bool unk1, AssetSerializeFunc serialize, AssetFreeFunc unk3,
 		AssetFreeFunc freeAsset, AssetNameFunc getName, AssetDependenciesFunc getDependencies, AssetFreeFunc unk7);
 	TResource_Base* GetResource(const TIDString& filename, unsigned int type);
+	bool QueryResourceExists(const TFileName& filename, unsigned int type);
 	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams);
 	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044

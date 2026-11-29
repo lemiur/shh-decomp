@@ -116,6 +116,12 @@ protected:
 	unsigned int m_nDelayedHeartbeats;
 };
 
+struct StdAudioDecoderXMA : public StdAudioDecoder
+{
+	StdAudioDecoderXMA() {}
+	virtual ~StdAudioDecoderXMA() {}
+	virtual const char* XML_GetInstName() const;
+};
 }
 
 #endif

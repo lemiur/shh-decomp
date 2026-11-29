@@ -1,7 +1,7 @@
 #include "../../StdAudioGroup.h"
 #include "../../StdAudioMath.h"
 #include "StdAudioProperty.h"
-
+#include <TXMLPropertyFormatter.hpp>
 static const char* sg_SelTypeNames[] = { "Random", "RandomNoRepeat", "Sequential", 0 };
 
 
@@ -42,12 +42,12 @@ StdAudio::StdAudioSelector::~StdAudioSelector() // FUNCTION: SHH 0x10c5ced0
 
 }
 
-// void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cef0
-// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
-
-
-
-
+void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cef0
+{
+	StdAudioGroup::XML_Serialize(f);
+	f.XML_Attr("LastSelection", m_nLastSelection);
+	f.XML_EnumAttr("SelectionType", reinterpret_cast<unsigned int&>(m_SelType), sg_SelTypeNames);
+}
 
 
 // void StdAudio::StdAudioSelector::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cf40

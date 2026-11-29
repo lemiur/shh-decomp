@@ -56,6 +56,10 @@ struct StdAudioPatchMinorType : public StdAudioObject
 	unsigned char m_BitsPerSample;
 	unsigned short m_SampleRate;
 };
+
+extern const char* g_MajorPatchTypeMap[];
+extern const char* g_MinorPatchFormatTypeMap[];
+extern const char* g_IntrinsicTypeMap[];
 inline bool StdAudioPatchMinorType::operator!=(const StdAudioPatchMinorType& other) const // FUNCTION: SHH 0x10c49d70
 {
 	return m_Format != other.m_Format || m_Intrinsic != other.m_Intrinsic

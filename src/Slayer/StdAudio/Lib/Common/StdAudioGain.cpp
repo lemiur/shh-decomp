@@ -4,7 +4,7 @@
 #include "StdAudioProperty.h"
 #include "../../StdAudioMath.h"
 #include "../../StdAudioFilter.h"
-
+#include <TXMLPropertyFormatter.hpp>
 namespace
 {
 const float DefaultVolume = 0.0f;
@@ -341,13 +341,13 @@ void StdAudio::StdAudioGain::SetPlugControlVariable(StdAudio::StdAudioString sPl
 
 
 
-// void StdAudio::StdAudioGain::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3e060
-// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
-
-
-
-
-
+void StdAudio::StdAudioGain::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3e060
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Volume", m_fVolume);
+	f.XML_Attr("VolVarMax", m_fVolumeMax);
+	f.XML_Attr("VolVarMin", m_fVolumeMin);
+}
 
 
 // void StdAudio::StdAudioGain::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3e0c0

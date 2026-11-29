@@ -50,6 +50,7 @@ struct TXMLPropNodeLink
 	void AddSibling(TXMLPropNodeLink*);
 	void AddChild(TXMLPropNodeLink*);
 	void AddAttr(TXMLPropAttrLink* pAttr);
+	template <class T> void SerializeAttribute(const char* name, const T& value);
 	void SetValue(TXMLPropValueLink* pValue);
 	bool MeetsCriteria(const char* name, const char* selectAttrValue, const char* selectAttrName) const;
 	const TString& GetName() const;

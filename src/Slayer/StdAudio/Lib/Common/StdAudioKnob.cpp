@@ -1,13 +1,13 @@
 #include "../../StdAudioKnob.h"
-
-// STUB: SHH 0x10c48130 ?XML_Serialize@StdAudioKnob@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z
-// The knob attributes need the Standard formatter declaration.
-
-
-
-
-
-
+#include <TXMLPropertyFormatter.hpp>
+void StdAudio::StdAudioKnob::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c48130
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Minimum", m_Min);
+	f.XML_Attr("Maximum", m_Max);
+	f.XML_Attr("Current", m_Current);
+	f.XML_Attr("Step", m_Step);
+}
 
 
 

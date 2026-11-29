@@ -4,7 +4,7 @@
 #include "../../StdAudioCurve.h"
 #include "StdAudioDebug.h"
 #include <limits.h>
-
+#include <TXMLPropertyFormatter.hpp>
 
 
 
@@ -157,11 +157,11 @@ void StdAudio::StdAudioFunction::SetPlugControlVariable(StdAudioString sPlugName
 		StdAudioProcess::SetPlugControlVariable(sPlugName, fValue);
 }
 
-// void StdAudio::StdAudioFunction::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3c7f0
-// The serializer needs the Standard XML formatter declaration and property buffer type.
-
-
-
+void StdAudio::StdAudioFunction::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3c7f0
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Curve", m_Curve);
+}
 
 long StdAudio::StdAudioFunction::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c3c830
 {

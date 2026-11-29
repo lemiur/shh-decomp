@@ -1,7 +1,7 @@
 #include "../../StdAudioFilter.h"
 #include "../../StdAudioPatch.h"
 #include "StdAudioProperty.h"
-
+#include <TXMLPropertyFormatter.hpp>
 namespace
 {
 const float defaultTrimmerValue = 0.0f;
@@ -160,13 +160,13 @@ StdAudio::SA_ERROR StdAudio::StdAudioTrimmer::Detach() // FUNCTION: SHH 0x10c63f
 }
 
 
-// void StdAudio::StdAudioTrimmer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c63fe0
-// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
-
-
-
-
-
+void StdAudio::StdAudioTrimmer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c63fe0
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Value", m_fTarget);
+	if (f.XML_IsReading())
+		m_fValue = m_fTarget;
+}
 
 
 

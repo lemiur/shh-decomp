@@ -6,7 +6,7 @@
 #include "StdAudioProperty.h"
 #include "freeverb/components/revmodel.h"
 #include <string.h>
-
+#include <TXMLPropertyFormatter.hpp>
 namespace
 {
 // Inferred names for the reverb parameter defaults.
@@ -473,15 +473,15 @@ bool StdAudio::StdAudioReverbParams::operator!=(const StdAudio::StdAudioReverbPa
 	return !(*this == ref);
 }
 
-// void StdAudio::StdAudioReverbParams::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10c59570
-// The XML float attribute template is unresolved.
-
-
-
-
-
-
-
+void StdAudio::StdAudioReverbParams::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10c59570
+{
+	formatter.XML_Attr("Dry", m_fDry);
+	formatter.XML_Attr("Wet", m_fWet);
+	formatter.XML_Attr("Width", m_fWidth);
+	formatter.XML_Attr("Mode", m_fMode);
+	formatter.XML_Attr("RoomSize", m_fRoomSize);
+	formatter.XML_Attr("Damp", m_fDamp);
+}
 
 void StdAudio::StdAudioReverbParams::SwapEndian() // FUNCTION: SHH 0x10c59600
 {

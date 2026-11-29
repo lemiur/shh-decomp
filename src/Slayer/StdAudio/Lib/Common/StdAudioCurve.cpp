@@ -1,7 +1,7 @@
 // flags: /Oi
 #include "../../StdAudioCurve.h"
 #include "StdAudioDebug.h"
-
+#include <TXMLPropertyFormatter.hpp>
 #include "../../../Standard/StdDynArray.hpp"
 #include <math.h>
 using namespace StdAudio;
@@ -60,12 +60,12 @@ bool StdAudioCurvePoint::operator!=(const StdAudioCurvePoint& ref) const // FUNC
 }
 
 
-// STUB: SHH 0x10c2fe30 StdAudioCurvePoint::XML_Serialize needs the XML float and enum attributes.
-
-
-
-
-
+void StdAudio::StdAudioCurvePoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2fe30
+{
+	f.XML_Attr("X", m_fX);
+	f.XML_Attr("Y", m_fY);
+	f.XML_EnumAttr("InterpType", reinterpret_cast<unsigned int&>(m_InterpType), sg_InterpTypeNames);
+}
 
 
 float (*StdAudioCurvePoint::GetInterpFunction(InterpType interpType))(float, float, float, float, float) // FUNCTION: SHH 0x10c2fe80

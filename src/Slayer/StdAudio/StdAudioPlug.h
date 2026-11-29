@@ -14,7 +14,7 @@ namespace StdAudio
 struct StdAudioPlug : public StdAudioItem
 {
 	StdAudioPlug();
-	virtual ~StdAudioPlug();
+	virtual ~StdAudioPlug() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);

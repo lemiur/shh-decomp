@@ -3,7 +3,7 @@
 #include "../../StdAudioPatch.h"
 #include "StdAudioProperty.h"
 #include "StdAudioDebug.h"
-
+#include <TXMLPropertyFormatter.hpp>
 namespace
 {
 // Inferred names for the filter defaults and the XML enumeration table.
@@ -208,13 +208,13 @@ void StdAudio::StdAudioStateVariableFilter::SetPlugControlVariable(StdAudio::Std
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
 
-// void StdAudio::StdAudioStateVariableFilter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5f0e0
-// XML attribute and enum templates are unresolved.
-
-
-
-
-
+void StdAudio::StdAudioStateVariableFilter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5f0e0
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Frequency", m_fFrequency);
+	f.XML_Attr("Q", m_fQ);
+	f.XML_EnumAttr("FilterType", reinterpret_cast<unsigned int&>(m_FilterType), s_FilterTypeNames);
+}
 
 // void StdAudio::StdAudioStateVariableFilter::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5f150
 // XML formatter mode and enum attribute templates are unresolved.

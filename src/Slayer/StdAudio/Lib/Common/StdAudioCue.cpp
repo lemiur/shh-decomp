@@ -6,7 +6,7 @@
 #include "StdAudioProperty.h"
 #include "../../StdAudioContext.h"
 #include "../../../Standard/StdMemory.h"
-
+#include <TXMLPropertyFormatter.hpp>
 
 
 
@@ -153,13 +153,13 @@ StdAudio::SA_ERROR StdAudio::StdAudioCue::DeleteDependents() // FUNCTION: SHH 0x
 	}
 	return error;
 }
-// void StdAudio::StdAudioCue::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2efb0
-// The XML integer attribute template is unresolved.
-
-
-
-
-
+void StdAudio::StdAudioCue::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2efb0
+{
+	StdAudioTimeline::XML_Serialize(f);
+	f.XML_Attr("Timeline", m_idInternalTimeline);
+	f.XML_Attr("PitchGain", m_idPitchGain);
+	f.XML_Attr("Positioner", m_idPositioner);
+}
 
 
 
