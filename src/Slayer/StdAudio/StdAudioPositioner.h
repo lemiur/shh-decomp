@@ -16,6 +16,7 @@ namespace StdAudio { struct StdAudioPatchFloat; }
 namespace StdAudio
 {
 extern const char* SA_STRINGS_SCALE[8];
+extern const char* SA_STRINGS_SCALE[8];
 
 struct StdAudioListener : public StdAudioItem
 {

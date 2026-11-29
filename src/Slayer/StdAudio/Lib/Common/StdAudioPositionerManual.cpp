@@ -1,6 +1,6 @@
 #include "../../StdAudioPositioner.h"
 #include <stdio.h>
-
+#include <TXMLPropertyFormatter.hpp>
 
 
 
@@ -137,31 +137,31 @@ float StdAudio::StdAudioPositionerManual::Get(unsigned int nTrimmerIndex) const 
 
 }
 
-// void StdAudio::StdAudioPositionerManual::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c52cd0
-// The serializer needs the Standard XML formatter declaration.
+void StdAudio::StdAudioPositionerManual::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c52cd0 // Manual positioner XML name scopes still differ in their emitted frame.
+{
+	StdAudioProcess::XML_Serialize(f);
+	for (unsigned int i = 0; i < m_nChannels; ++i)
+		f.XML_Attr(SA_STRINGS_SCALE[i], m_fScale[i]);
+}
 
 
 
 
 
-
-
-
-
-// void StdAudio::StdAudioPositionerManual::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c52d40
-// The property serializer needs the Standard XML formatter and flag mapping.
-
-
-
-
-
-
-
-
-
-
-
-
+void StdAudio::StdAudioPositionerManual::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c52d40 // Manual positioner property serialization still differs in the emitted name-scope frame.
+{
+	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
+	TString attrName;
+	for (unsigned int i = 0; i < m_nChannels; ++i)
+	{
+		float fScale = m_fScale[i];
+		if (bReadOrBinary || fScale != 1.0)
+		{
+			attrName.Set("Scale%d", i);
+			f.XML_Attr(attrName.GetBufPtr(), fScale);
+		}
+	}
+}
 
 
 

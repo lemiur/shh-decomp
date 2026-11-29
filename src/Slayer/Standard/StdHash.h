@@ -29,6 +29,8 @@ public:
 
 		iterator() : pHash(0), pNode(0), nIndex(-1) { (*this)++; }
 		iterator(const THash<T>* hash);
+		iterator(const THash<T>* _pHash, THashNode* _pNode, int _nIndex)
+			: pHash(_pHash), pNode(_pNode), nIndex(_nIndex) {}
 		iterator(const iterator& source)
 		{
 			pHash = source.pHash;
@@ -91,6 +93,9 @@ public:
 	unsigned int GetDivisor() const { return divisor; }
 	iterator begin() const { return iterator(this); }
 	iterator end() const { return iterator(); }
+	bool Contains(unsigned int key);
+	bool Find(T& object, unsigned int key);
+	iterator FindItem(unsigned int key) const;
 
 	bool Insert(unsigned int key, T object)
 	{
@@ -212,11 +217,6 @@ inline typename THash<T>::iterator THash<T>::FindItem(unsigned int key) const
 	}
 	return iterator(0);
 }
-
-
-
-
-
 
 
 
@@ -426,5 +426,37 @@ protected:
 	bool m_bPoolPersistentNodes;
 	THashNode* m_pFreeNodes;
 };
+
+template <class T>
+inline bool THash<T>::Contains(unsigned int key)
+{
+	return FindItem(key) != iterator(0);
+}
+
+template <class T>
+inline bool THash<T>::Find(T& object, unsigned int key)
+{
+	bool found = false;
+	iterator i = FindItem(key);
+	if (i != iterator(0))
+	{
+		object = i.second();
+		found = true;
+	}
+	return found;
+}
+
+template <class T>
+inline typename THash<T>::iterator THash<T>::FindItem(unsigned int key) const
+{
+	iterator i(0);
+	unsigned int nIndex = key % divisor;
+	for (THashNode* pNode = ppNode[nIndex]; pNode; pNode = pNode->pNext)
+	{
+		if (pNode->key == key)
+			i = iterator(this, pNode, nIndex);
+	}
+	return i;
+}
 
 #endif

@@ -979,4 +979,22 @@ namespace detail
 	}
 }
 
+template <class T>
+bool TArray<T>::FindItem(T const& value, int& index) const
+{
+	for (index = 0; index < nItem; ++index)
+	{
+		if (pData[index] == value)
+			return true;
+	}
+	return false;
+}
+
+template <class T>
+inline T& TArray<T>::AddAndGet(T const& value)
+{
+	Add(value);
+	return (*this)[Length() - 1];
+}
+
 #endif

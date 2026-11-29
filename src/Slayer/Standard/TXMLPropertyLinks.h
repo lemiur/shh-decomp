@@ -3,6 +3,7 @@
 
 #include "StdString.h"
 #include "StdDynArray.h"
+#include "TXMLSerializationDelegates.hpp"
 
 struct TArchive;
 
@@ -51,6 +52,7 @@ struct TXMLPropNodeLink
 	void AddChild(TXMLPropNodeLink*);
 	void AddAttr(TXMLPropAttrLink* pAttr);
 	template <class T> void SerializeAttribute(const char* name, const T& value);
+	template <class T> bool DeserializeAttribute(const char* attrName, T& data) const;
 	void SetValue(TXMLPropValueLink* pValue);
 	bool MeetsCriteria(const char* name, const char* selectAttrValue, const char* selectAttrName) const;
 	const TString& GetName() const;
@@ -111,6 +113,30 @@ inline void TXMLPropNodeLink::SetValue(TXMLPropValueLink* pValue)
 inline const TString& TXMLPropNodeLink::GetName() const
 {
 	return m_name;
+}
+
+template <class T>
+void TXMLPropNodeLink::SerializeAttribute(const char* attrName, const T& data)
+{
+	TString value;
+	XML_SerializationDelegate(value, data);
+	if (!value.IsEmpty())
+	{
+		TXMLPropAttrLink* pAttr = new TXMLPropAttrLink(attrName, value);
+		AddAttr(pAttr);
+	}
+}
+
+template <class T>
+inline bool TXMLPropNodeLink::DeserializeAttribute(const char* attrName, T& data) const
+{
+	TXMLPropAttrLink* pAttr = FindAttr(attrName);
+	if (pAttr)
+	{
+		XML_DeserializationDelegate(data, pAttr->GetValue());
+		return true;
+	}
+	return false;
 }
 
 #endif

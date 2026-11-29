@@ -42,7 +42,7 @@ StdAudio::StdAudioSelector::~StdAudioSelector() // FUNCTION: SHH 0x10c5ced0
 
 }
 
-void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cef0
+void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cef0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioGroup::XML_Serialize(f);
 	f.XML_Attr("LastSelection", m_nLastSelection);
@@ -50,12 +50,12 @@ void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // STUB
 }
 
 
-// void StdAudio::StdAudioSelector::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cf40
-// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
-
-
-
-
+void StdAudio::StdAudioSelector::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5cf40
+{
+	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
+	if (bReadOrBinary || m_SelType != SelType_RandomNoRepeat)
+		f.XML_EnumAttr("SelectionType", reinterpret_cast<unsigned int&>(m_SelType), sg_SelTypeNames);
+}
 
 
 

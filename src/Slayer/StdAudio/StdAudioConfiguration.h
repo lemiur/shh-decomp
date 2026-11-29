@@ -75,6 +75,9 @@ struct StdAudioConfigReverbPresets
 
 struct StdAudioConfigFile
 {
+	static const unsigned long FILEID = 0x47464341; // "ACFG" in little-endian files.
+	static const unsigned short CURRENT_VERSION = 7;
+
 	unsigned long m_nFileID;
 	const char* m_pName;
 	unsigned short m_nFileVersion;
@@ -122,6 +125,16 @@ protected:
 	StdAudioConfigFile* m_pConfigFileData;
 	TArray<StdAudioItem*> m_GlobalItemList;
 };
+
+inline const char* StdAudioConfiguration::GetName() const
+{
+	return m_pConfigFileData == 0 ? 0 : m_pConfigFileData->m_pName;
+}
+
+inline int StdAudioConfiguration::GetNextId() const
+{
+	return m_pConfigFileData == 0 ? 0 : m_pConfigFileData->m_NextId;
+}
 
 extern int s_nLowHungerChokePoint;
 extern int s_nHighHungerChokePoint;

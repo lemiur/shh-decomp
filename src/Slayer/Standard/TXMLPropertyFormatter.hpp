@@ -190,4 +190,50 @@ void TXMLPropertyFormatter::XML_ElementInstanceList(const Factory& factory, TArr
 	}
 }
 
+#include "TXMLPropertyTextStream.hpp"
+#include "TXMLPropertyBinaryStream.hpp"
+
+template <class T>
+inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& list, int max)
+{
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		m_textReader.XML_ElementList(*this, name, list, max);
+		break;
+	case FORMAT_BinaryRead:
+		m_binaryReader.XML_ElementList(*this, name, list, max);
+		break;
+	case FORMAT_TextWrite:
+		m_textWriter.XML_ElementList(*this, name, list, max);
+		break;
+	case FORMAT_BinaryWrite:
+		m_binaryWriter.XML_ElementList(*this, name, list, max);
+		break;
+	default:
+		ASSERT(FALSE);
+		break;
+	}
+}
+
+template <class T>
+inline bool TXMLPropertyFormatter::XML_EnumAttr(const char* attrName, T& data, const char* const* enumList)
+{
+	ValidateName(attrName);
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		return m_textReader.XML_EnumAttr(*this, attrName, data, enumList);
+	case FORMAT_TextWrite:
+		return m_textWriter.XML_EnumAttr(*this, attrName, data, enumList);
+	case FORMAT_BinaryRead:
+		return m_binaryReader.XML_Attr(*this, attrName, data);
+	case FORMAT_BinaryWrite:
+		return m_binaryWriter.XML_Attr(*this, attrName, data);
+	default:
+		ASSERT(FALSE);
+		return false;
+	}
+}
+
 #endif

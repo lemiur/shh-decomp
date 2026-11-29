@@ -105,7 +105,12 @@ struct TResource_Base
 // Partial: only the functions this tree calls so far. The class has a virtual destructor and about 1.25 MB of
 // members (m_resources[9500]); nothing here may depend on its layout.
 struct TArchiveReadFile;
-struct TFileDependency;
+struct TFileDependency
+{
+	TIDString m_strFileName;
+	unsigned short m_iFileType;
+	short m_iStreamGroup;
+};
 struct TTextReaderParams;
 template <class T> struct TArray;
 
@@ -128,6 +133,9 @@ struct TResourceManager
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
 	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); // stdglobalresource.cpp:1704
 	bool Unlock(void* pData); // stdglobalresource.cpp:3787
+	bool QueryPath(const char* filename, unsigned int type, TFileName& path);
+	const char* QueryResourceTypeExtension(unsigned int type);
+	int QueryStreamingGroup();
 };
 
 

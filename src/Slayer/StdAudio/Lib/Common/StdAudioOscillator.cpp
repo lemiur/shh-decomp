@@ -3,7 +3,7 @@
 #include "../../StdAudioKnob.h"
 #include "../../StdAudioPatch.h"
 #include <math.h>
-
+#include <TXMLPropertyFormatter.hpp>
 
 
 
@@ -179,5 +179,10 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 
 
 
-// void StdAudio::StdAudioOscillator::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c48cc0
-// The serializer needs the Standard XML formatter and validation helper.
+void StdAudio::StdAudioOscillator::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c48cc0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Current", m_fCurrent);
+	f.XML_Attr("Max", m_fMax);
+	f.XML_Attr("Step", m_fStep);
+}

@@ -19,6 +19,7 @@ struct TMatrix4 {
 	const TVector& GetTranslation() const { return rl; }
 	static const TMatrix4 IDENTITY;
 	void Identity();
+	static const TMatrix4 IDENTITY;
 }; // sizeof 0x40
 
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);

@@ -10,7 +10,7 @@ namespace
 // Inferred name for the exponent-bias seed of the inverse-square-root approximation.
 const int INVERSE_SQRT_SEED = 0x5F3759DF;
 }
-
+#include <TXMLPropertyFormatter.hpp>
 namespace StdAudio
 {
 // GLOBAL: SHH 0x118f38c8
@@ -86,17 +86,17 @@ StdAudio::StdAudioPositioner::~StdAudioPositioner() // FUNCTION: SHH 0x10c50b90
 
 
 
-// void StdAudio::StdAudioPositioner::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c50c30
-// The serializer needs the Standard XML formatter and property buffer type.
-
-
-
-
-
-
-
-
-
+void StdAudio::StdAudioPositioner::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c50c30 // Positioner serialization still differs in the function-pointer dispatch and frame.
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Channels", m_nChannels);
+	TString attrName;
+	for (unsigned int i = 0; i < m_nChannels; ++i)
+	{
+		attrName.Set("Scale%d", i);
+		f.XML_Attr(attrName.GetBufPtr(), m_fScale[i]);
+	}
+}
 
 
 

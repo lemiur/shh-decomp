@@ -14,6 +14,8 @@ struct TXMLPropertyBinaryStream
 struct TXMLPropertyBinaryStreamReader : public TXMLPropertyBinaryStream
 {
 	TXMLPropertyBinaryStreamReader(TArchive* archive);
+	template <class T> bool XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data);
+	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max);
 	bool XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName);
 	template <class T, class Factory>
 	void XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& factory, TArray<T*>& items, int limit);
@@ -22,6 +24,8 @@ struct TXMLPropertyBinaryStreamReader : public TXMLPropertyBinaryStream
 struct TXMLPropertyBinaryStreamWriter : public TXMLPropertyBinaryStream
 {
 	TXMLPropertyBinaryStreamWriter(TArchive* archive);
+	template <class T> bool XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data);
+	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max);
 	bool XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName);
 	template <class T, class Factory>
 	void XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& factory, TArray<T*>& items, int limit);

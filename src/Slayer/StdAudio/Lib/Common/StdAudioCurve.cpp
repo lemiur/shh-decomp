@@ -60,7 +60,7 @@ bool StdAudioCurvePoint::operator!=(const StdAudioCurvePoint& ref) const // FUNC
 }
 
 
-void StdAudio::StdAudioCurvePoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2fe30
+void StdAudio::StdAudioCurvePoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2fe30 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	f.XML_Attr("X", m_fX);
 	f.XML_Attr("Y", m_fY);
@@ -114,23 +114,23 @@ StdAudioCurve::~StdAudioCurve() // FUNCTION: SHH 0x10c30040
 }
 
 
-// STUB: SHH 0x10c300b0 StdAudioCurve::XML_Serialize needs the XML element-list template.
+void StdAudioCurve::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c300b0 // Curve list serialization retains a 12-byte stack-frame difference.
+{
+	StdAudioItem::XML_Serialize(f);
+	TArray<StdAudioCurvePoint> points;
+	m_Points.ToTArray(points);
+	f.XML_ElementList("Point", points, INT_MAX);
+	m_Points.FromTArray(points);
+}
 
 
-
-
-
-
-
-
-
-// STUB: SHH 0x10c30150 StdAudioCurve::SerializeProperties needs the XML element-list template.
-
-
-
-
-
-
+void StdAudioCurve::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c30150 // Curve list serialization retains a 12-byte stack-frame difference.
+{
+	TArray<StdAudioCurvePoint> points;
+	m_Points.ToTArray(points);
+	f.XML_ElementList("Point", points, INT_MAX);
+	m_Points.FromTArray(points);
+}
 
 
 

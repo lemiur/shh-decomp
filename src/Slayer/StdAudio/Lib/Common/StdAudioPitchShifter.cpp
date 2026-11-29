@@ -268,7 +268,7 @@ void StdAudio::StdAudioPitchShifter::SetPlugControlVariable(StdAudio::StdAudioSt
 
 
 
-void StdAudio::StdAudioPitchShifter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4d530
+void StdAudio::StdAudioPitchShifter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4d530 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Pitch", m_fPitch);
@@ -277,16 +277,16 @@ void StdAudio::StdAudioPitchShifter::XML_Serialize(TXMLPropertyFormatter& f) // 
 }
 
 
-// void StdAudio::StdAudioPitchShifter::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4d590
-// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
-
-
-
-
-
-
-
-
+void StdAudio::StdAudioPitchShifter::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4d590 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+{
+	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
+	if (bReadOrBinary || m_fPitch != DefaultPitch)
+		f.XML_Attr("Pitch", m_fPitch);
+	if (bReadOrBinary || m_fPitchMin != DefaultPitchMin)
+		f.XML_Attr("PitchVarMin", m_fPitchMin);
+	if (bReadOrBinary || m_fPitchMax != DefaultPitchMax)
+		f.XML_Attr("PitchVarMax", m_fPitchMax);
+}
 
 
 

@@ -1,0 +1,97 @@
+#ifndef TXMLPROPERTYTEXTSTREAM_HPP
+#define TXMLPROPERTYTEXTSTREAM_HPP
+
+#include "TXMLPropertyFormatter.h"
+#include "TXMLPropertyLinks.h"
+
+template <class T>
+inline bool TXMLPropertyTextStreamReader::XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data)
+{
+	ValidateName(attrName);
+	return GetCurrentNode()->DeserializeAttribute(attrName, data);
+}
+
+template <class T>
+inline bool TXMLPropertyTextStreamReader::XML_EnumAttr(TXMLPropertyFormatter& f, const char* attrName, T& data, const char* const* enumList)
+{
+	ValidateName(attrName);
+	TString value;
+	if (!GetCurrentNode()->DeserializeAttribute(attrName, value))
+		return false;
+
+	for (unsigned int i = 0; enumList[i]; ++i)
+	{
+		if (StrICmp(value.GetBufPtr(), enumList[i]) == 0)
+		{
+			data = static_cast<T>(i);
+			return true;
+		}
+	}
+	return false;
+}
+
+template <class T>
+inline bool TXMLPropertyTextStreamWriter::XML_EnumAttr(TXMLPropertyFormatter& f, const char* attrName, T& data, const char* const* enumList)
+{
+	unsigned int length = 0;
+	for (unsigned int i = 0; enumList[i]; ++i)
+		++length;
+	if (data < length)
+	{
+		TString value(enumList[data]);
+		if (!value.IsEmpty())
+			GetCurrentNode()->SerializeAttribute(attrName, value);
+	}
+	return true;
+}
+
+template <class T>
+inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
+{
+	int num = 0;
+	const TXMLPropNodeLink* pFirst = FindChild(name, 0, 0);
+	if (pFirst)
+	{
+		const TXMLPropNodeLink* pChild = pFirst;
+		do
+		{
+			++num;
+			pChild = pChild->GetSibling(name);
+		}
+		while (pChild && num < max);
+	}
+	if (num)
+	{
+		const TXMLPropNodeLink* pChild = pFirst;
+		int i = 0;
+		if (list.Capacity() < num)
+			list.SetAllocLength(num);
+		do
+		{
+			const TXMLPropNodeLink* pParent = m_pCurrent;
+			m_pCurrent = pChild;
+			T& item = list.AddAndGet(T());
+			item.XML_Serialize(f);
+			m_pCurrent = pParent;
+			pChild = pChild->GetSibling(name);
+		}
+		while (++i < num);
+	}
+}
+
+template <class T>
+inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
+{
+	const TXMLPropNodeLink* pParent = m_pCurrent;
+	int num = list.Length();
+	for (int i = 0; i < num && i < max; ++i)
+	{
+		TXMLPropNodeLink* pChild = new TXMLPropNodeLink(name);
+		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
+		m_pCurrent = pChild;
+		list[i].XML_Serialize(f);
+		m_pCurrent = pParent;
+	}
+}
+
+#endif

@@ -80,6 +80,7 @@ struct StdAudioItem : public StdAudioObject
 	bool m_bPossessionsCreated : 1;
 	template <class T> T* Lock(int id);
 	template <class T> T* LockTurn(int id);
+	template <class T> T* LockTurn(int id, unsigned int maxRetries);
 	SA_ERROR Lock();
 	SA_ERROR Lock(const StdAudioString);
 	SA_ERROR LockTurn();
@@ -103,6 +104,16 @@ inline T* StdAudioItem::LockTurn(int id)
 {
 	T* pItem;
 	while ((pItem = Lock<T>(id)) == reinterpret_cast<T*>(SA_ERROR_CANNOT_LOCK))
+		StdAudioRest::Rest();
+	return pItem;
+}
+
+template <class T>
+inline T* StdAudioItem::LockTurn(int id, unsigned int maxRetries)
+{
+	T* pItem;
+	unsigned int retries = 0;
+	while ((pItem = Lock<T>(id)) == reinterpret_cast<T*>(SA_ERROR_CANNOT_LOCK) && retries++ < maxRetries)
 		StdAudioRest::Rest();
 	return pItem;
 }

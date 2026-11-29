@@ -153,7 +153,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioCue::DeleteDependents() // FUNCTION: SHH 0x
 	}
 	return error;
 }
-void StdAudio::StdAudioCue::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2efb0
+void StdAudio::StdAudioCue::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2efb0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioTimeline::XML_Serialize(f);
 	f.XML_Attr("Timeline", m_idInternalTimeline);

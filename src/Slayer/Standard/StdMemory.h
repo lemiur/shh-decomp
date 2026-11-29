@@ -36,6 +36,24 @@ void Mem_PopCategory(const char* pBuffer); // stdmemory.cpp:668
 
 struct TMemoryCategory;
 TMemoryCategory* Mem_GetCurrentCategory();
+
+namespace memory
+{
+struct TScopeMemTracker
+{
+	TScopeMemTracker(const char* cat, TMemoryGroup group) : m_cat(cat), m_group(group)
+	{
+		Mem_PushCategory(cat, group);
+	}
+	~TScopeMemTracker()
+	{
+		Mem_PopCategory(m_cat);
+	}
+
+	const char* m_cat;
+	TMemoryGroup m_group;
+};
+}
 short Mem_GetCurrentRefinementCategory();
 
 #endif

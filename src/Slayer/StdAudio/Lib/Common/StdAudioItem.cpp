@@ -368,7 +368,7 @@ bool StdAudioItem::PossessionsExist() // FUNCTION: SHH 0x10c41c90
 	return m_bPossessionsCreated;
 }
 
-void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c41cb0 // Resolve formatter and property-list temporary stack slots.
+void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c41cb0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	int oldId = m_Id;
 	if (f.XML_IsReading() && m_Type != SA_ITEM_CONTEXT)
@@ -425,7 +425,7 @@ void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c41c
 
 
 
-				STDAUDIO_DEBUG(TString("Object type changed during serialization on item %d", m_Id).GetBufPtr());
+				STDAUDIO_DEBUG(*TString("Object type changed during serialization on item %d", m_Id));
 			delete pItem;
 		}
 		else if (!IsError(pItem))
