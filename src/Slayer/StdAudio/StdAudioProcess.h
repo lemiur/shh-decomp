@@ -54,6 +54,8 @@ struct StdAudioProcess : public StdAudioItem
 	virtual SA_ERROR GetInputType(SA_PATCH_MAJOR_TYPE** ppMajorType, StdAudioPatchMinorType** ppMinorType);
 	virtual SA_ERROR GetOutputType(SA_PATCH_MAJOR_TYPE** ppMajorType, StdAudioPatchMinorType** ppMinorType);
 	template <class T> T* CacheInputPatch(StdAudioString sPlugName);
+	template <class T> T* GetInputPatch();
+	template <class T> T* GetOutputPatch();
 	StdAudioPlug* GetNamedPlug(const StdAudioString& sPlugName, const int idPlugs);
 	virtual float GetPlugControlVariable(StdAudioString) const;
 	virtual void SetPlugControlVariable(StdAudioString, float);

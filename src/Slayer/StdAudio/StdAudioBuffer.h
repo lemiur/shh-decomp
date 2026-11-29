@@ -17,7 +17,12 @@ struct StdAudioBuffer : public StdAudioObject
 			StdAudioMemory::Free(m_Buffer);
 	}
 	void Resize(unsigned int newSize);
-	unsigned int Length();
+	unsigned int Length()
+	{
+		if (!m_Buffer)
+			return 0;
+		return m_Length;
+	}
 	T* GetElement(unsigned int);
 	T* operator[](unsigned int offset);
 	T* Begin() { return m_Buffer; }

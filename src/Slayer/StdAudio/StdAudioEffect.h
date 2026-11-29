@@ -4,6 +4,7 @@
 #include "Lib/Common/StdAudioPipe.h"
 #include "StdAudioError.h"
 #include "StdAudioPatchType.h"
+#include "Lib/Common/StdAudioReverbFree.h"
 
 namespace StdAudio { struct StdAudioPatchFloat; }
 namespace StdAudio { struct StdAudioString; }
@@ -44,8 +45,8 @@ struct StdAudioPitchGain : public StdAudioEffect
 {
 	StdAudioPitchGain();
 	virtual ~StdAudioPitchGain();
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c4c4b0
+	static const char* XML_GetName() { return "StdAudioPitchGain"; }
 	virtual SA_ERROR Attach();
 	virtual SA_ERROR Detach();
 	virtual SA_ERROR CreatePlugs();
@@ -234,6 +235,98 @@ struct StdAudioPitchShifter : public StdAudioEffect
 
 
 
+};
+
+struct StdAudioStateVariableFilter : public StdAudioEffect
+{
+	enum FilterType
+	{
+		FilterType_Low = 0,
+		FilterType_Band = 1,
+		FilterType_High = 2,
+		FilterType_Notch = 3,
+	};
+	StdAudioStateVariableFilter();
+	virtual ~StdAudioStateVariableFilter();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c5f8d0
+	static const char* XML_GetName() { return "StdAudioStateVariableFilter"; }
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR CreatePlugs();
+	virtual SA_ERROR CreatePatches();
+	virtual float GetPlugControlVariable(StdAudioString plugName) const;
+	virtual void SetPlugControlVariable(StdAudioString plugName, float fValue);
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void SerializeProperties(TXMLPropertyFormatter& f);
+	virtual long SetProperties(const char* pProperties);
+	virtual long GetProperties(char* pProperties, bool bSwapEndian) const;
+	virtual SA_ERROR ProcessEvent(StdAudioEvent* pCurrentEvent);
+	virtual void Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	virtual unsigned int CalculateRequestedInputSamples(unsigned int nActualOutputSamples);
+	virtual SA_ERROR PollControlPatches();
+	void SetFilterType(StdAudioStateVariableFilter::FilterType FType);
+	StdAudioStateVariableFilter::FilterType GetFilterType() const;
+	static const char* const* GetFilterTypeNames();
+	StdAudioStateVariableFilter::FilterType m_FilterType;
+	StdAudioPatchFloat* m_ppfVolume;
+	StdAudioPatchFloat* m_ppfVolumeMax;
+	StdAudioPatchFloat* m_ppfVolumeMin;
+	float m_fVolume;
+	float m_fVolumeStart;
+	float m_fVolumeEnd;
+	float m_fVolumeAccel;
+	float m_fVolumeMax;
+	float m_fVolumeMin;
+	float m_fRandomVolMod;
+	float m_fLow;
+	float m_fBand;
+	float m_fHigh;
+	float m_fNotch;
+	float m_fFrequency;
+	float m_fQ;
+	float m_fDelay1;
+	float m_fDelay2;
+	StdAudioPatchFloat* m_ppfFrequency;
+	StdAudioPatchFloat* m_ppfQ;
+};
+
+class revmodel;
+
+struct StdAudioReverbFree : public StdAudioEffect
+{
+	StdAudioReverbFree();
+	virtual ~StdAudioReverbFree();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c5a0b0
+	static const char* XML_GetName() { return "StdAudioReverbFree"; }
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR CreatePlugs();
+	virtual SA_ERROR CreatePatches();
+	virtual float GetPlugControlVariable(StdAudioString) const;
+	virtual void SetPlugControlVariable(StdAudioString, float);
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void SerializeProperties(TXMLPropertyFormatter& f);
+	virtual long SetProperties(const char* pProperties);
+	virtual long GetProperties(char* pProperties, bool bSwapEndian) const;
+	virtual SA_ERROR PollControlPatches();
+	virtual unsigned int CalculateRequestedInputSamples(unsigned int nActualOutputSamples);
+	virtual unsigned int CalculateRequestedOutputSamples(const double& timeToWork);
+	virtual void Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	void RenderMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	void RenderStereo(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	void Render6Channel(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	void Render8Channel(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput);
+	StdAudioReverbParams m_Params;
+	StdAudioPatchFloat* m_ppfDry;
+	StdAudioPatchFloat* m_ppfWet;
+	StdAudioPatchFloat* m_ppfWidth;
+	StdAudioPatchFloat* m_ppfMode;
+	StdAudioPatchFloat* m_ppfRoomSize;
+	StdAudioPatchFloat* m_ppfDamp;
+	revmodel* pReverbEngine;
+	float* m_pfStereoIn;
+	float* m_pfStereoOut;
+	unsigned int m_nStereoSize;
 };
 }
 

@@ -60,8 +60,8 @@ struct StdAudioTimeline : public StdAudioGroup
 {
 	StdAudioTimeline();
 	virtual ~StdAudioTimeline();
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c63a70
+	static const char* XML_GetName() { return "StdAudioTimeline"; }
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual double GetOffset();
 	virtual double GetLength();

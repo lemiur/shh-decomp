@@ -7,6 +7,7 @@
 #include "StdAudioGroup.h"
 #include "StdAudioPatchType.h"
 #include "StdAudioLock.h"
+#include "../StdGlobal/StdGlobalResource.h"
 
 namespace StdAudio { struct StdAudioEvent; }
 struct TXMLPropertyFormatter;
@@ -22,10 +23,10 @@ namespace StdAudio
 {
 struct StdAudioSource : public StdAudioEmitter
 {
-	StdAudioSource();
-	virtual ~StdAudioSource();
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	StdAudioSource() : m_pParentPlayer(0) {} // FUNCTION: SHH 0x10c5c7f0
+	virtual ~StdAudioSource() {} // FUNCTION: SHH 0x10c5c910
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c5c9c0
+	static const char* XML_GetName() { return "StdAudioSource"; }
 	StdAudioString m_FileName;
 	virtual SA_ERROR Prebuffer() = 0;
 	virtual SA_ERROR Prebuffer(StdAudioString) = 0;
@@ -38,6 +39,36 @@ struct StdAudioSource : public StdAudioEmitter
 	virtual SA_ERROR CreatePlugs() = 0;
 	StdAudioPlayer* m_pParentPlayer;
 	StdAudioSafeBool unk5C;
+};
+
+struct StdAudioSample : public StdAudioSource
+{
+	StdAudioSample();
+	virtual ~StdAudioSample();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c5ca20
+	static const char* XML_GetName() { return "StdAudioSample"; }
+	virtual SA_ERROR Prebuffer();
+	virtual SA_ERROR Prebuffer(StdAudioString fileName);
+	virtual SA_ERROR ProcessEvent(StdAudioEvent* pCurrentEvent);
+	virtual SA_ERROR Heartbeat(const double& timeToWork);
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR CreatePlugs();
+	virtual SA_ERROR Reset();
+	virtual unsigned int GetDataLength();
+
+protected:
+	StdAudioObject* m_pBuffer;
+	StdAudioPatchMinorType m_MinorType;
+	unsigned int m_nReadHead;
+	unsigned int m_Length;
+	StdAudioPatchByte* m_pbOutput;
+	char m_cFileName[512];
+	TResource<StdAudioObject> m_rSampleMemory;
+	SA_ERROR LoadAsStdFile();
+	SA_ERROR LoadAsResource();
+	void FreeBuffer();
 };
 
 struct StdAudioPlayer : public StdAudioTimeline

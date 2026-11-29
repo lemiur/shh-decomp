@@ -272,10 +272,46 @@ inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int req
 
 
 
+template <class T>
+inline SA_ERROR StdAudioPatchBase<T>::AcquireInputBuffer(unsigned int requestedSize, T** inputBuffer, unsigned int& actualSize)
+{
+	++m_nWriters;
 
+	if (m_nWriters > SA_MAX_PATCH_READERS)
+		STDAUDIO_DEBUG("Maximum patch writers exceeded");
 
+	if (!IsBufferEnabled())
+		EnableBuffer();
 
+	if (!m_bInputJustReceivedHeartbeat)
+	{
+		unsigned int nInputRangeSize = m_InputRangeBegin - m_InputRangeEnd;
+		actualSize = nInputRangeSize;
+		if (inputBuffer)
+			*inputBuffer = m_Buffer.Begin() + m_InputRangeEnd;
+		if (m_nWriters >= SA_MAX_PATCH_READERS)
+			return SA_WARNING_TOO_MANY_INPUTS;
+	}
+	else
+	{
+		m_bInputJustReceivedHeartbeat = false;
+		m_InputRangeBegin += requestedSize;
+		if (m_InputRangeBegin >= m_Buffer.Length())
+			m_InputRangeBegin = m_Buffer.Length() - 1;
+		if (m_InputRangeEnd < m_OutputRangeBegin && m_InputRangeBegin >= m_OutputRangeBegin)
+			m_InputRangeBegin = m_OutputRangeBegin - 1;
+		m_InputRangeBegin = (m_InputRangeBegin / m_nInputAlignment) * m_nInputAlignment;
+		if (m_InputRangeBegin < m_InputRangeEnd)
+			m_InputRangeBegin = m_InputRangeEnd;
+		actualSize = m_InputRangeBegin - m_InputRangeEnd;
+		if (inputBuffer)
+			*inputBuffer = m_Buffer.Begin() + m_InputRangeEnd;
+	}
 
+	if (!actualSize)
+		return SA_INFORMATION_PATCH_FULL;
+	return SA_ERROR_OK;
+}
 
 
 
@@ -433,50 +469,14 @@ inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int req
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline SA_ERROR StdAudioPatchBase<T>::ReleaseInputBuffer()
+{
+	m_nWriters--;
+	if (m_nWriters > SA_MAX_PATCH_READERS)
+		STDAUDIO_DEBUG("Maximum patch writers exceeded");
+	return SA_ERROR_OK;
+}
 
 
 
@@ -714,6 +714,22 @@ struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
 	static const char* XML_GetName();
 };
 
+template <class T>
+inline bool StdAudioPatchBase<T>::IsReceivingInput()
+{
+	return m_nWriters > 0;
+}
+
+template <class T>
+inline bool StdAudioPatchBase<T>::IsSendingOutput()
+{
+	return m_nReaders > 0;
+}
+template <class T>
+inline bool StdAudioPatchBase<T>::HasWriters()
+{
+	return m_InputRangeBegin != m_InputRangeEnd || m_nWriters != 0;
+}
 }
 
 #endif
