@@ -139,9 +139,9 @@ struct TControllerInterface {
 	TControllerInterface(); // tproperty.h:105
 	~TControllerInterface(); // tproperty.h:106
 	TControllerInterface<int, void>* GetController();
-	TTrait GetTrait() { return m_nTrait; }
+	TTrait GetTrait();
 	TTrait GetTrait() const; // tproperty.h:111
-	TData* GetData() { return m_pData; }
+	TData* GetData();
 	TData* GetData() const; // tproperty.h:114
 protected:
 	TTrait m_nTrait; /* +0x000 */
@@ -338,7 +338,7 @@ struct TPropertyTemplateBase : public TBase
 	typedef TArray<TData> TDataArray;
 
 	TPropertyTemplateBase() {}
-	virtual ~TPropertyTemplateBase() {}
+
 	virtual TProperty* NewProperty() const;
 	virtual int AddItem(void* const aPropertyDataPtr, void* const aPropertyDataPtrDefault);
 	virtual void RemoveItem(void* const aPropertyDataPtr, short nArrayIndex);
