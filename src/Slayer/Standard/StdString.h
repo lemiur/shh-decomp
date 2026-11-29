@@ -111,6 +111,20 @@ struct TXString : public TString {
 };
 
 struct TArchive;
+inline bool TString::operator==(const TString& str) const
+{
+	const char* pBuf = GetBufPtr();
+	const char* pSrc = str.GetBufPtr();
+	bool same;
+	if (pBuf == pSrc)
+		same = true;
+	else if (!*pBuf && !*pSrc)
+		same = true;
+	else
+		same = false;
+	return same;
+}
+
 TArchive& operator<<(TArchive& archive, TString& string); // stdstring.cpp:1527
 TArchive& operator<<(TArchive& archive, TString*& string); // stdstring.cpp:1563
 

@@ -2,6 +2,7 @@
 #define STDMATHMATRIX_H
 
 #include "StdMathVector.h"
+#include "StdArchive.h"
 
 // Partial: the data members only (X360: standard\xbox360\stdmathmatrix_x360.hpp, stdmathmatrix.h).
 struct TMatrix4 {
@@ -14,9 +15,26 @@ struct TMatrix4 {
 	TMatrix4(const TMatrix4& src);
 	bool operator==(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:126
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
+	TVector& GetTranslation() { return rl; }
+	const TVector& GetTranslation() const { return rl; }
 	void Identity();
 }; // sizeof 0x40
 
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
+
+struct TMatrix3
+{
+	TVector rx;
+	TVector ry;
+	TVector rz;
+};
+
+inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // STUB: SHH 0x110201f0 // The event-map serializer has yet to emit this archive overload.
+{
+	archive.LabelBegin("TMatrix3");
+	archive << matrix.rx << matrix.ry << matrix.rz;
+	archive.LabelEnd();
+	return archive;
+}
 
 #endif

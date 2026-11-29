@@ -1,0 +1,162 @@
+#ifndef FXMODATTRIBUTE_H
+#define FXMODATTRIBUTE_H
+
+#include "TMinMax.h"
+#include "TProperty.h"
+
+struct TArchive;
+struct TVector;
+struct TVector2;
+struct TRGB;
+struct TRGBA;
+
+struct TFXModBehavior
+{
+private:
+	unsigned short m_aBehavior;
+public:
+	TFXModBehavior() { m_aBehavior = 0; }
+	unsigned short SetTime(int nMilliseconds);
+	unsigned short SetTime(float);
+	unsigned short GetTimeMS() const;
+	float GetTimeFloat() const;
+	void Enable(unsigned short);
+	unsigned short GetEnabled() const;
+	unsigned short& GetBehavior() { return m_aBehavior; }
+	void FixLeftover();
+};
+
+struct TFXModMapper : public TRefLinkBase
+{
+private:
+	static float sm_fAge;
+	static float sm_fNormalizedAge;
+public:
+	unsigned char m_bModIndex;
+	unsigned char m_bBlendMode;
+	TFXModBehavior m_aBehavior;
+	TFXModMapper() : m_bModIndex(0), m_bBlendMode(0) {}
+
+	virtual void Serialize(TArchive& aArchive);
+	static void SetModAge(float fAge);
+	static float GetModAge();
+	static void SetModNormalizedAge(float fNormalizedAge);
+	static float GetModNormalizedAge();
+
+};
+
+struct TFXModAttribute : public TMinMax
+{
+private:
+	enum
+	{
+		MAX_MOD_MAPPERS = 3,
+		MOD_MAP_COUNT_SHIFT = 4,
+		MOD_MAP_COUNT_MASK = 0xF0,
+		MOD_MAP_BLEND_MASK = 0x07
+	};
+	friend TArchive& operator<<(TArchive& aArchive, TFXModAttribute& V);
+	TFXModMapper m_ModMapper[MAX_MOD_MAPPERS];
+public:
+	TFXModAttribute() {} // FUNCTION: SHH 0x10feae30
+	TFXModAttribute(float max) { SetAttribute(max, 0.0f); }
+	TFXModAttribute(float, float);
+
+	~TFXModAttribute() {}
+	void operator=(float fValue) { SetAttribute(fValue, fValue); }
+
+	void Serialize(TArchive& aArchive);
+	void SetAttribute(float aMax, float aMin) { m_fMaximum = aMax; m_fMinimum = aMin; }
+	bool AlwaysZero() const;
+	void SetMaximum(float val) { m_fMaximum = val; }
+	void SetMinimum(float val) { m_fMinimum = val; }
+	float GetMaximum() const;
+	float GetMinimum() const;
+	float& GetMaxField();
+	float& GetMinField();
+	int ModMapCount() const { return (m_ModMapper[0].m_bBlendMode & MOD_MAP_COUNT_MASK) >> MOD_MAP_COUNT_SHIFT; }
+	int AddModMapper(unsigned char nModIndex, unsigned char nBlendMode, float fScaler);
+	TFXModMapper* GetModMapper(int index);
+	bool DeleteModMapper(int index);
+	__forceinline float Result() const { int nCount = ModMapCount(); float fResult; if (nCount == 0) fResult = m_fMaximum; else fResult = ComputeResult(nCount); return fResult; }
+protected:
+	float ComputeResult(int nCount) const;
+
+};
+
+struct TFXModVectorAttribute
+{
+	TFXModAttribute x;
+	TFXModAttribute y;
+	TFXModAttribute z;
+	TFXModVectorAttribute() {} // FUNCTION: SHH 0x11013b80
+	TFXModVectorAttribute(float, float, float);
+
+	~TFXModVectorAttribute() {} // FUNCTION: SHH 0x11013c00
+	void Set(float, float, float);
+	void Set(const TVector&);
+	void Result(TVector& vVector);
+	void Serialize(TArchive& aArchive);
+	void operator=(const TVector&);
+
+
+};
+
+struct TFXModRGBAttribute
+{
+	TFXModAttribute r;
+	TFXModAttribute g;
+	TFXModAttribute b;
+	TFXModRGBAttribute() {} // FUNCTION: SHH 0x11013c10
+	TFXModRGBAttribute(float, float, float);
+
+	~TFXModRGBAttribute() {} // FUNCTION: SHH 0x11013c90
+	void Result(TRGB& aColor);
+	void Result(TRGBA& aColor);
+	void Serialize(TArchive& aArchive);
+
+
+};
+
+struct TFXModTexUVAttribute
+{
+	TFXModAttribute u;
+	TFXModAttribute v;
+	TFXModTexUVAttribute() {} // FUNCTION: SHH 0x11013ca0
+	TFXModTexUVAttribute(float fU, float fV);
+
+	~TFXModTexUVAttribute() {}
+	void Set(float, float);
+	void Result(TVector2& vVector);
+	void Serialize(TArchive& aArchive);
+
+
+};
+
+TArchive& operator<<(TArchive& aArchive, TFXModAttribute& aAttribute);
+TArchive& operator<<(TArchive& aArchive, TFXModVectorAttribute& aAttribute);
+TArchive& operator<<(TArchive& aArchive, TFXModRGBAttribute& aAttribute);
+TArchive& operator<<(TArchive& aArchive, TFXModTexUVAttribute& aAttribute);
+
+struct TFXModRGBAAttribute
+{
+	TFXModAttribute a;
+	TFXModAttribute r;
+	TFXModAttribute g;
+	TFXModAttribute b;
+	TFXModRGBAAttribute();
+	TFXModRGBAAttribute(float, float, float, float);
+
+	~TFXModRGBAAttribute();
+	void Set(float, float, float, float);
+	void Set(const TRGBA&);
+	void AddModulator(unsigned char nModIndex, unsigned char nBlendMode);
+	void Result(TRGBA& aColor);
+	void Serialize(TArchive& aArchive);
+
+
+};
+
+TArchive& operator<<(TArchive& aArchive, TFXModRGBAAttribute& V);
+
+#endif

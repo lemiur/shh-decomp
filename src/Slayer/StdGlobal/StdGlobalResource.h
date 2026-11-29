@@ -104,8 +104,22 @@ struct TResource_Base
 
 // Partial: only the functions this tree calls so far. The class has a virtual destructor and about 1.25 MB of
 // members (m_resources[9500]); nothing here may depend on its layout.
+struct TArchiveReadFile;
+struct TFileDependency;
+struct TTextReaderParams;
+template <class T> struct TArray;
+
 struct TResourceManager
 {
+	typedef void* (*AssetSerializeFunc)(TArchive&, int, const TFileName&, void*);
+	typedef void (*AssetFreeFunc)(void*);
+	typedef const char* (*AssetNameFunc)(void*, int, int, char*);
+	typedef void (*AssetDependenciesFunc)(TArchiveReadFile&, TArray<TFileDependency>&);
+
+	static bool RegisterAssetType(unsigned int type, bool unk1, AssetSerializeFunc serialize, AssetFreeFunc unk3,
+		AssetFreeFunc freeAsset, AssetNameFunc getName, AssetDependenciesFunc getDependencies, AssetFreeFunc unk7);
+	TResource_Base* GetResource(const TIDString& filename, unsigned int type);
+	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams);
 	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
 	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); // stdglobalresource.cpp:1704
@@ -559,7 +573,7 @@ public:
 	const T* operator->() const; // stdglobalresource.h:559
 	T& operator*(); // stdglobalresource.h:560
 
-	TResource_Base* GetResourceBase(); // stdglobalresource.h:562
+	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562
 
 
 	void InvalidateMemory(); // stdglobalresource.h:565

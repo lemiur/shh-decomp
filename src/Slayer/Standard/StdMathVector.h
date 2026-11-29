@@ -26,7 +26,9 @@ __declspec(align(16)) struct TVector {
 	TVector operator-() const;
 	TVector operator-(const TVector& pSrc) const; // stdmathvector_x360.hpp:115
 	TVector operator*(float pMul) const; // stdmathvector_x360.hpp:57
+	TVector operator*(const TVector& pSrc) const;
 	TVector& operator*=(float pMul);
+	TVector& operator+=(const TVector& pSrc);
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
 	TVector operator%(const TVector& p2) const; // stdmathvector_x360.hpp:178
 	TVector Normal() const; // stdmathvector_x360.hpp:220
@@ -84,7 +86,6 @@ inline float TVector::Length() const
 	return (float)sqrt(LengthSquared());
 }
 
-
 inline TVector TVector::operator-(const TVector& pSrc) const
 {
 	return TVector(x - pSrc.x, y - pSrc.y, z - pSrc.z);
@@ -140,6 +141,19 @@ inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0
 	z *= inverseLength;
 	return length;
 }
+
+inline TVector& TVector::operator+=(const TVector& pSrc)
+{
+	x += pSrc.x;
+	y += pSrc.y;
+	z += pSrc.z;
+	return *this;
+}
+
+extern const TVector g_vY;
+
+struct TArchive;
+TArchive& operator<<(TArchive& aArchive, TVector& aVector);
 
 // Four-component vector used for script camera facing.
 __declspec(align(16)) struct TVector4

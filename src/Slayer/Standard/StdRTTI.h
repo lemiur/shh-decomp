@@ -27,6 +27,17 @@ struct TTypeInfoPrim {
 	virtual const char* GetTypeName() { return GetRTTIName(); } \
 	static const Class* CheckRTTI();
 
+// The PC name identifies these types without a separate ID pointer.
+#define RTTI_DECLARE_NO_ID(Class, ParentClass) \
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim(#Class, sizeof(#Class), 0); } \
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } \
+	typedef ParentClass Parent; \
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } \
+	static const char* GetRTTIName() { return #Class; } \
+	virtual const char* GetTypeName() { return GetRTTIName(); } \
+	static const Class* CheckRTTI();
+
 struct TRTTI {
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TRTTI", sizeof("TRTTI"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); }

@@ -5,9 +5,11 @@
 
 struct TIDString;
 struct TRndMeshStatic;
+template <class T> struct TResource;
 
 struct TRndModel
 {
+	void CreateFromTemplate(TResource<TRndModel>& pTemplate, char* pszName);
 	TRndMeshStatic* GetMesh(unsigned short meshIdx) const; // rndmodel.hpp:10
 	bool GetMesh(const TIDString& name, unsigned short& meshOut) const; // rndmodel.cpp:1840
 };

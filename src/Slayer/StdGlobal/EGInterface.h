@@ -93,7 +93,7 @@ struct TEInterface {
 	TEInterface(); // eginterface.h:224
 	virtual ~TEInterface(); // vtbl slot 0, eginterface.h:278
 	TIF_Math* Math();
-	TResourceManager* Res();
+	TResourceManager* Res() { return pRes; }
 	TIF_Input* Input(); // eginterface.h:299
 	TCollisionInterface* Collision(); // eginterface.h:311
 	TGameManager* Game(); // eginterface.h:316

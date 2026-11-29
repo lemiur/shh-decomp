@@ -4,6 +4,8 @@
 #ifndef STDTYPES_H
 #define STDTYPES_H
 
+typedef long Slong;
+
 #ifndef FALSE
 #define FALSE 0
 #endif
