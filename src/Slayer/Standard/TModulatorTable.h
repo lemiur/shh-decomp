@@ -36,4 +36,15 @@ public:
 
 };
 
+struct TModulatorTableArchive
+{
+	unsigned char m_LookupTable[64];
+	char m_pszName[16];
+
+	void Copy(TModulatorTable* pSrc);
+	virtual bool Serialize(TArchive& aArchive);
+};
+
+TArchive& operator<<(TArchive& archive, TModulatorTableArchive& aModulatorTableArchive);
+
 #endif

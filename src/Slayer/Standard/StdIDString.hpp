@@ -32,4 +32,14 @@ private:
 	const char* m_Str; /* +0x008 */
 }; // sizeof 0xC
 
+inline unsigned __int64 TIDString::ToUlong() const
+{
+	return ((static_cast<unsigned __int64>(m_CRC_1) << 32) | m_CRC_2) & 0x7fffffff;
+}
+
+inline bool operator==(const TIDString& lhs, const TIDString& rhs) // FUNCTION: SHH 0x1009a4b0
+{
+	return lhs.ToUlong() == rhs.ToUlong();
+}
+
 #endif

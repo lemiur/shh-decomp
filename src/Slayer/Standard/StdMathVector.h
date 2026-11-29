@@ -10,11 +10,13 @@
 //
 // VC8 under /Od /Ob1 expands an inline function only when it has no floating-point arithmetic: the constructors
 // and Set are expanded in the game code, and the arithmetic members are called.
+struct TVectorP;
 __declspec(align(16)) struct TVector {
 	float x; /* +0x000 */
 	float y; /* +0x004 */
 	float z; /* +0x008 */
 	float pad; /* +0x00C */
+	TVector(const TVectorP& pSrc);
 	TVector() {} // emitted out of line at 0x1007b960
 	TVector(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007c4b0
 	TVector(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; } // emitted out of line at 0x1007c4e0
@@ -24,6 +26,7 @@ __declspec(align(16)) struct TVector {
 	TVector operator-() const;
 	TVector operator-(const TVector& pSrc) const; // stdmathvector_x360.hpp:115
 	TVector operator*(float pMul) const; // stdmathvector_x360.hpp:57
+	TVector& operator*=(float pMul);
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
 	TVector operator%(const TVector& p2) const; // stdmathvector_x360.hpp:178
 	TVector Normal() const; // stdmathvector_x360.hpp:220
@@ -32,6 +35,8 @@ __declspec(align(16)) struct TVector {
 	float Length() const; // stdmathvector_x360.hpp:249
 	bool ValidNumbers() const;
 	float LengthSquared() const; // stdmathvector_x360.hpp:202
+	float operator[](int index) const { return (&x)[index]; } // FUNCTION: SHH 0x10c91940
+	float operator^(const TVector& pSrc) const;
 }; // sizeof 0x10
 
 inline TVector TVector::operator-() const
@@ -63,9 +68,14 @@ inline TVector TVector::Normal() const
 }
 
 // Emitted out of line at 0x1007eba0 (StdMathLineSeg.obj).
-inline float TVector::LengthSquared() const
+inline float TVector::LengthSquared() const // FUNCTION: SHH 0x1007eba0
 {
 	return x * x + y * y + z * z;
+}
+
+inline float TVector::operator^(const TVector& pSrc) const // FUNCTION: SHH 0x1007ebf0
+{
+	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
 }
 
 // Emitted out of line at 0x1007f0b0 (StdMathMatrix.obj).
@@ -106,6 +116,10 @@ struct TVectorP
 	float y;
 	float z;
 
+	TVectorP operator-(const TVectorP& pSrc) const;
+	float Normalize();
+	float LengthSquared() const { return x * x + y * y + z * z; }
+	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	TVectorP() {}
 	TVectorP(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	TVectorP(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
@@ -152,6 +166,43 @@ inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
 	z *= pMul;
 	w *= pMul;
 	return *this;
+}
+
+inline TVector::TVector(const TVectorP& pSrc)
+{
+	Set(pSrc.x, pSrc.y, pSrc.z);
+}
+
+struct TVector2
+{
+	float x;
+	float y;
+
+	TVector2() {}
+	TVector2(const TVector2& source) { x = source.x; y = source.y; }
+	TVector2(float _x, float _y) { x = _x; y = _y; }
+	void Set(float _x, float _y) { x = _x; y = _y; }
+	TVector2 operator/(float pDiv) const;
+	float LengthSquared() const { return x * x + y * y; }
+};
+
+TVector2 Normal(const TVector2& source);
+
+
+inline TVector2 TVector2::operator/(float pDiv) const // FUNCTION: SHH 0x10085750
+{
+	float reciprocal = 1.0f / pDiv;
+	return TVector2(x * reciprocal, y * reciprocal);
+}
+
+inline TVector TVector::operator+(const TVector& pSrc) const
+{
+	return TVector(x + pSrc.x, y + pSrc.y, z + pSrc.z);
+}
+
+inline TVector TVector::operator%(const TVector& p2) const
+{
+	return TVector(y * p2.z - z * p2.y, z * p2.x - x * p2.z, x * p2.y - y * p2.x);
 }
 
 #endif

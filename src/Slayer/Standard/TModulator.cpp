@@ -1,0 +1,89 @@
+// flags: /O2 /Ob2
+#include "TModulator.h"
+#include "TModulatorFunction.h"
+#include "TModulatorCos.h"
+#include "TModulatorCubic.h"
+#include "TModulatorLinear.h"
+#include "StdArchive.h"
+#include "StdAssert.h"
+#include "StdMem_Track.h"
+
+
+
+
+
+
+TModulator::TModulator() // FUNCTION: SHH 0x100f6990
+{
+}
+
+TModulator::~TModulator() // FUNCTION: SHH 0x100f6a50
+{
+}
+
+
+
+
+
+
+TArchive& operator<<(TArchive& aArchive, TModulator*& pMod) // FUNCTION: SHH 0x100f6a60
+{
+	int nType;
+	if (aArchive.IsReading())
+	{
+		aArchive << nType;
+		switch (nType)
+		{
+		case 2:
+			pMod = new TModulatorFunction;
+			break;
+
+
+		case 3:
+
+			pMod = new TModulatorCos;
+			break;
+
+
+		case 4:
+
+			pMod = new TModulatorCubic;
+			break;
+
+
+		case 5:
+
+
+			pMod = new TModulatorLinear;
+			break;
+
+		default:
+			pMod = 0;
+			break;
+		}
+	}
+
+
+
+	else
+	{
+		nType = pMod->GetType();
+		aArchive << nType;
+	}
+
+	if (pMod)
+	{
+		bool bSuccess = pMod->Serialize(aArchive);
+		ASSERTMSG(bSuccess, TErrorString("Failed to serialize modulator %s", pMod->GetName()));
+	}
+	else
+	{
+		ASSERTMSG(0, "Failed to create Modulator! -DAM");
+	}
+
+	return aArchive;
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x100f6d60 ??_ETModulator@@UAEPAXI@Z

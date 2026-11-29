@@ -2,6 +2,7 @@
 #define TSPLINEMASTER_H
 
 #include "StdDynArray.h"
+#include "StdDynArray.hpp"
 #include "StdMathVector.h"
 
 struct TArchive;
@@ -33,12 +34,12 @@ public:
 	TSplineMaster();
 
 	virtual ~TSplineMaster();
-	virtual int GetType();
+	virtual int GetType() { return 0; } // FUNCTION: SHH 0x100f8060
 	virtual TVector Interpolate(float fPortion, int nStartKnot);
-	void InterpolationAxis(unsigned char axis);
-	int GetKnotListSize();
+	void InterpolationAxis(unsigned char axis) { m_eAxisMode = axis; }
+	int GetKnotListSize() { return m_vKnotList.Length(); }
 	bool IsEmpty();
-	void ClearKnotList();
+	void ClearKnotList() { if (!m_vKnotList.IsEmpty()) m_vKnotList.Clear(); }
 	int AppendKnot(int ntime, float x, float y, float z);
 	bool DeleteKnot(int nKnot);
 	TTCBKnot* GetKnot(int nKnot);

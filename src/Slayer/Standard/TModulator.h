@@ -1,7 +1,7 @@
 #ifndef TMODULATOR_H
 #define TMODULATOR_H
 
-struct TString;
+#include "StdString.h"
 struct TArchive;
 
 enum ModFunction
@@ -34,22 +34,24 @@ struct TModulator
 
 	virtual ~TModulator();
 	virtual float GetValue(float) = 0;
-	virtual void GetValueList(int count, float* list);
-	virtual void SetFunction(ModFunction newFunc);
-	virtual ModFunction GetFunction();
+	virtual void GetValueList(int count, float* list) {} // FUNCTION: SHH 0x100f69a0
+	virtual void SetFunction(ModFunction newFunc) {} // FUNCTION: SHH 0x100f69b0
+	virtual ModFunction GetFunction() { return MF_ZERO; } // FUNCTION: SHH 0x100f69c0
 	virtual void SetProgramValue(float) = 0;
-	virtual void GenerateTable();
-	virtual void AppendKnot(int nKnot, float x, float y);
-	virtual void ClearKnots();
-	virtual bool SetName(const char* pszName);
-	virtual bool SetName(TString);
+	virtual void GenerateTable() {} // FUNCTION: SHH 0x100f69d0
+	virtual void AppendKnot(int nKnot, float x, float y) {} // FUNCTION: SHH 0x100f69e0
+	virtual void ClearKnots() {} // FUNCTION: SHH 0x100f69f0
+	virtual bool SetName(const char* pszName) { return false; } // FUNCTION: SHH 0x100f6a00
+	virtual bool SetName(TString) { return false; } // FUNCTION: SHH 0x100f6a10
 	virtual const char* GetName() = 0;
-	virtual bool IsName(const char* isname);
-	virtual int GetType();
+	virtual bool IsName(const char* isname) { return false; } // FUNCTION: SHH 0x100f6a30
+	virtual int GetType() { return 0; } // FUNCTION: SHH 0x100f6a40
 	virtual bool Serialize(TArchive&) = 0;
 
 
 
 };
+
+TArchive& operator<<(TArchive& aArchive, TModulator*& pMod);
 
 #endif

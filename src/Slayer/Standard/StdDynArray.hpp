@@ -893,4 +893,11 @@ void TArray<T>::OnHeapReset() // FUNCTION: SHH 0x100975f0
 	maxItem = maxItem_GlobalHeap;
 }
 
+template <class T>
+inline const T* TArray<T>::Data() const
+{
+	return pData;
+}
+
+
 #endif

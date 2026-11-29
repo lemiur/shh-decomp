@@ -9,6 +9,7 @@ __declspec(align(16)) struct TPlane
 	float d;
 
 	TPlane() {}
+	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pN, float pD);
 	float operator*(const TVector& pVec) const;
 	bool IsPointInside(const TVector& v, float fEpsilon) const;

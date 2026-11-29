@@ -3,15 +3,15 @@
 #include "StdAssert.h"
 #include "StdMem_Helper.h"
 
-struct TMemFileData
-{
-	unsigned char* m_pMemoryFile;
-	unsigned char* m_pBuffer;
-	unsigned int m_pos;
-	unsigned int m_fileSize;
-	bool m_isBusy;
-	bool m_initialized;
-};
+#include "StdFilePlatformData.h"
+
+
+
+
+
+
+
+
 
 
 

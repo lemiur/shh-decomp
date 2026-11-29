@@ -17,4 +17,6 @@ struct TMatrix4 {
 	void Identity();
 }; // sizeof 0x40
 
+void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
+
 #endif

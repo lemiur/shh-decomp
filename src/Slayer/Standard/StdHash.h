@@ -1,0 +1,285 @@
+#ifndef STDHASH_H
+#define STDHASH_H
+
+#include "StdAssert.h"
+#include "StdMem_Track.h"
+
+enum { MAX_HASH_LEN = 0x40000 };
+
+template <class T>
+struct THash
+{
+protected:
+	void* (*m_pfnAllocate)(int);
+	void (*m_pfnDeallocate)(void*, int);
+	struct THashNode
+	{
+		THashNode* pNext;
+		unsigned int key;
+		T object;
+
+		THashNode() : object() {}
+	};
+public:
+	struct iterator
+	{
+		const THash<T>* pHash;
+		THashNode* pNode;
+		int nIndex;
+
+		iterator() : pHash(0), pNode(0), nIndex(-1) { (*this)++; }
+		iterator(const THash<T>* hash);
+		iterator(const iterator& source)
+		{
+			pHash = source.pHash;
+			pNode = source.pNode;
+			nIndex = source.nIndex;
+		}
+
+		unsigned int first() const { return pNode->key; }
+		T& second() const { return pNode->object; }
+		iterator& operator++()
+		{
+			if (pHash)
+			{
+				if (pNode)
+					pNode = pNode->pNext;
+				if (!pNode)
+				{
+					for (++nIndex; nIndex < (int)pHash->divisor; ++nIndex)
+					{
+						pNode = pHash->ppNode[nIndex];
+						if (pNode)
+							break;
+					}
+				}
+				if (!pNode)
+					pHash = 0;
+			}
+			return *this;
+		}
+
+		iterator operator++(int);
+
+		bool operator!=(iterator other) const
+		{
+			return pHash != other.pHash || pNode != other.pNode;
+		}
+	};
+
+public:
+	THash()
+	{
+		divisor = 0;
+		nCount = 0;
+		ppNode = 0;
+		m_pFreeNodes = 0;
+		m_bPoolPersistentNodes = true;
+		m_pfnAllocate = 0;
+		m_pfnDeallocate = 0;
+	}
+
+	~THash()
+	{
+		Clear();
+		delete[] ppNode;
+		ppNode = 0;
+		divisor = 0;
+	}
+
+	void SetDivisor(unsigned int _divisor);
+	unsigned int GetDivisor() const { return divisor; }
+	iterator begin() const { return iterator(this); }
+	iterator end() const { return iterator(); }
+
+	bool Insert(unsigned int key, T object)
+	{
+		unsigned int nIndex = key % divisor;
+		THashNode* pNode = AllocNode();
+		pNode->key = key;
+		pNode->object = object;
+		pNode->pNext = ppNode[nIndex];
+		ppNode[nIndex] = pNode;
+		++nCount;
+		return true;
+	}
+
+	bool Remove(unsigned int key)
+	{
+		unsigned int pos = key % divisor;
+		THashNode* pScan = ppNode[pos];
+		THashNode* pPrev = 0;
+		while (pScan)
+		{
+			if (pScan->key == key)
+			{
+				if (pPrev)
+					pPrev->pNext = pScan->pNext;
+				else
+					ppNode[pos] = pScan->pNext;
+				FreeNode(pScan);
+				--nCount;
+				return true;
+			}
+			pPrev = pScan;
+			pScan = pScan->pNext;
+		}
+		return false;
+	}
+
+	void Clear()
+	{
+		for (unsigned int i = 0; i < divisor; ++i)
+		{
+			THashNode* pNode = ppNode[i];
+			if (pNode)
+			{
+				while (pNode)
+				{
+					THashNode* pNext = pNode;
+					pNode = pNode->pNext;
+					FreeNode(pNext);
+				}
+				ppNode[i] = 0;
+			}
+		}
+		nCount = 0;
+	}
+
+protected:
+	THashNode* AllocNode()
+	{
+		if (m_pFreeNodes)
+		{
+			THashNode* pNode = m_pFreeNodes;
+			m_pFreeNodes = m_pFreeNodes->pNext;
+			return pNode;
+		}
+		if (m_pfnAllocate)
+			return static_cast<THashNode*>(m_pfnAllocate(sizeof(THashNode)));
+		THashNode* pNode = new THashNode;
+		return pNode;
+	}
+
+	void FreeNode(THashNode* pNode)
+	{
+		if (m_bPoolPersistentNodes && Mem_DataIsInGlobalHeap(pNode))
+		{
+			pNode->pNext = m_pFreeNodes;
+			m_pFreeNodes = pNode;
+		}
+		else if (m_pfnDeallocate)
+		{
+			m_pfnDeallocate(pNode, sizeof(THashNode));
+		}
+		else
+		{
+			delete pNode;
+		}
+	}
+
+	THashNode** ppNode;
+	unsigned int divisor;
+	int nCount;
+	bool m_bPoolPersistentNodes;
+	THashNode* m_pFreeNodes;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline void THash<T>::SetDivisor(unsigned int _divisor)
+{
+
+
+
+
+	ASSERTMSG(!ppNode, "Divisor already initialized!");
+	divisor = _divisor;
+	ASSERTMSG(divisor >= 1 && divisor < MAX_HASH_LEN, "Too many nodes!");
+	ppNode = new THashNode*[divisor];
+	MemSet(ppNode, 0, divisor * sizeof(*ppNode));
+	nCount = 0;
+}
+
+
+template <class T>
+inline typename THash<T>::iterator THash<T>::iterator::operator++(int)
+{
+	iterator old(*this);
+	++(*this);
+	return old;
+}
+
+template <class T>
+THash<T>::iterator::iterator(const THash<T>* hash)
+{
+	pHash = hash;
+	pNode = 0;
+	nIndex = -1;
+	(*this)++;
+}
+#endif
