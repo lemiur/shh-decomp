@@ -35,6 +35,7 @@ void Mem_PushCategory(const char* pBuffer, TMemoryGroup group); // stdmemory.cpp
 void Mem_PopCategory(const char* pBuffer); // stdmemory.cpp:668
 
 struct TMemoryCategory;
+
 TMemoryCategory* Mem_GetCurrentCategory();
 
 namespace memory
@@ -103,7 +104,19 @@ protected:
 
 template <class T> T* TPersistentData<T>::sm_pPersistentData;
 template <class T> int TPersistentData<T>::sm_nUseCount;
+enum EPhysicalMemoryType
+{
+	EPHYSICALMEM_POOL = 0,
+	EPHYSICALMEM_VERTEXBUFFER = 1,
+	EPHYSICALMEM_TEXTURE = 2,
+	EPHYSICALMEM_AUDIO = 3,
+	EPHYSICALMEM_MISC = 4
+};
+
+const char* G_GetMemoryGroupName(TMemoryGroup group);
 void Mem_PhysicalMem_Free(void* pData);
+
+struct TFragReport;
 
 bool G_GetMemoryStack(const char** descriptions, int& count, int maxCount);
 

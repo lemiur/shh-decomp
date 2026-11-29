@@ -17,6 +17,7 @@ struct TVector;
 struct TPropertyGroupInterface;
 struct TControllerItemData;
 struct TPropertySystem {
+	friend struct TProperty;
 	static void ConvertStringList(const char* const* pszList, unsigned int nListCount, TArray<const char*>& aList); // tpropertysystem.cpp:193
 	TPropertySystem(); // tpropertysystem.cpp:15
 	virtual ~TPropertySystem(); // vtbl slot 0, tpropertysystem.cpp:22

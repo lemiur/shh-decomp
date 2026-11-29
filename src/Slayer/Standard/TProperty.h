@@ -2,6 +2,7 @@
 #define TPROPERTY_H
 
 #include "StdRTTI.h"
+#include "StdDynArray.h"
 
 template <class T> struct TArray;
 template <class T> struct THash;
@@ -18,10 +19,11 @@ struct TProperty : public TRTTI /* +0x0 */ {
 	unsigned short flags; /* +0x00C */
 	short nInstanceCount; /* +0x00E */
 	unsigned short nSlayEdPropType; /* +0x010 */
-	TPropertySystem* pPropertySystemOwner; /* +0x014 */
-	TProperty* pHashNext; /* +0x018 */
-	TProperty* m_pPropertyNext; /* +0x01C */
-	TProperty* m_pPropertyPrev; /* +0x020 */
+	const char* pszHelpText; // PC help text, +0x014
+	TPropertySystem* pPropertySystemOwner; /* +0x018 */
+	TProperty* pHashNext; /* +0x01C */
+	TProperty* m_pPropertyNext; /* +0x020 */
+	TProperty* m_pPropertyPrev; /* +0x024 */
 	TProperty(); // tproperty.cpp:17
 	virtual ~TProperty(); // override, tproperty.cpp:37
 	virtual void Init(short _offset, const char* _pszDesc, unsigned short _flags); // vtbl slot 5, tproperty.cpp:182
@@ -62,7 +64,40 @@ protected:
 	virtual void Constrain(void*, short) = 0; // vtbl slot 35
 	virtual TProperty* GetFirstProperty(); // vtbl slot 36, tproperty.cpp:41
 	virtual void SetFirstProperty(TProperty* pProperty); // vtbl slot 37, tproperty.cpp:49
-}; // sizeof 0x24
+}; // sizeof 0x28
+
+struct TProperty_GroupInterface : public TProperty
+{
+	RTTI_DECLARE_NO_ID(TProperty_GroupInterface, TProperty)
+
+	const char* pCreatedFile;
+	int nCreatedLine;
+	TArray<TProperty*> dChild;
+	bool m_bDestroyChildren;
+
+	TProperty_GroupInterface();
+	TProperty_GroupInterface(const char* _file, int _line);
+	virtual ~TProperty_GroupInterface();
+	virtual void SetConstraints(const TArray<TProperty*>& aPropertyArray);
+	virtual void InitProperty(const TProperty* pProperty);
+	virtual int GetListLength(void* const aPropertyDataPtr) const;
+	virtual unsigned int GetPropType() const;
+	virtual const char* GetPropTypeName() const;
+	virtual void SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex);
+	virtual TString GetString(void* const aPropertyDataPtr, short nArrayIndex) const;
+	virtual int GetValidChildCount(void* const aPropertyDataPtr, short nArrayIndex) const;
+	virtual bool IsChildValid(int nIndex, void* const aPropertyDataPtr, short nArrayIndex) const;
+	virtual TArray<TProperty*>* GetChildren();
+	virtual void* GetPropertyDataPtrForItem(void* const aPropertyDataPtr, short nArrayIndex) const = 0;
+	virtual void UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType);
+	virtual bool IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType);
+	virtual void UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType);
+	virtual void AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType);
+protected:
+	virtual bool IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex);
+	virtual void SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault);
+	virtual void ConstrainItem(void* aPropertyDataPtr);
+};
 
 struct TProperty;
 struct TPropertyInstanceInfo {

@@ -628,12 +628,12 @@ inline T* TArray<T>::Data()
 
 
 
-
-
-
-
-
-
+template <class T>
+void TArray<T>::InsertAtIndex(int slot, T const& value)
+{
+	ASSERTMSG(slot >= 0 && slot <= Length(), "Index out of range for InsertAtIndex!");
+	Insert(Begin() + slot, value);
+}
 
 
 

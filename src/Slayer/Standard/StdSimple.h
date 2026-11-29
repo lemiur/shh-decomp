@@ -282,6 +282,12 @@ inline void Log(const TErrorString& msg)
 	IStandard->base.pLog(msg.GetBuffer());
 }
 
+inline void Trace(const TErrorString& msg)
+{
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
+	IStandard->base.pTrace(msg.GetBuffer());
+}
+
 inline bool Abort(const TErrorString& msg) // FUNCTION: SHH 0x10094cc0
 {
 	return IStandard->base.pAbort(msg.GetBuffer());
