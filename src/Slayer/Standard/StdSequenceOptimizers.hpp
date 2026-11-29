@@ -186,4 +186,37 @@ namespace detail {
 	}
 }
 
+namespace opt
+{
+	namespace detail
+	{
+		template <class In, class Out>
+		inline void MoveBackwardsOpt(In first, In last, Out where, IsPODTag<false>)
+		{
+			typedef typename ValueOf<In>::Type T;
+			while (first != last)
+			{
+				--last;
+				--where;
+				placement_new<typename ValueOf<Out>::Type>(where, *last);
+				last->~T();
+			}
+		}
+
+		template <class T>
+		inline void MoveBackwardsOpt(T* first, T* last, T* where, IsPODTag<true>)
+		{
+			ptrdiff_t count = last - first;
+			if (count)
+				MemMove(where - count, first, count * sizeof(T));
+		}
+	}
+
+	template <class In, class Out>
+	inline void MoveBackwards(In first, In last, Out where)
+	{
+		detail::MoveBackwardsOpt(first, last, where, detail::IsPODTag<IsPOD<typename detail::ValueOf<Out>::Type>::value>());
+	}
+}
+
 #endif

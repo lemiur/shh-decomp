@@ -14,6 +14,7 @@ namespace localization
 
 	protected:
 		TText(unsigned short* value);
+		friend struct TTextTable;
 
 	private:
 		TText(const TTextModified&);

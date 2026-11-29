@@ -271,6 +271,11 @@ protected:
 	float m_generatedFromGamma;
 };
 
+inline float TRndDeviceManager::GetTimeDeltaMs()
+{
+	return s_currentTimeDeltaMs;
+}
+
 inline float TRndDeviceManager::GetTimeDeltaSecs()
 {
 	return s_currentTimeDeltaSecs;

@@ -2,6 +2,7 @@
 #define STDTRIVIALMEMORYPOOL_H
 
 #include "StdMem_Helper.h"
+#include "StdMem_Track.h"
 
 enum eTrivialMemoryPoolUse {
 	PoolUse_LevelStreaming = 0,
@@ -285,7 +286,6 @@ inline TTrivialMemoryPool::TPoolThreadLink::TPoolThreadLink()
 
 
 
-
 template <class T>
 inline T* pool_new()
 {
@@ -293,6 +293,16 @@ inline T* pool_new()
 	T* pAllocation = new T;
 	TTrivialMemoryPool::Disable();
 	return pAllocation;
+}
+
+
+template <class T>
+inline T* array_pool_new(unsigned int num)
+{
+	TTrivialMemoryPool::Enable();
+	T* pArray = new T[num];
+	TTrivialMemoryPool::Disable();
+	return pArray;
 }
 
 #endif
