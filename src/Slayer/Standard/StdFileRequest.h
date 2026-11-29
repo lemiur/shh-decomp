@@ -3,7 +3,11 @@
 
 #include "StdFile.h"
 
-struct StdFileCallbackResults;
+struct StdFileCallbackResults
+{
+	int ErrorCode;
+	float TimeSpent;
+};
 struct TAsyncFileData;
 struct TMutex;
 

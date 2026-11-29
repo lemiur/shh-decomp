@@ -9,8 +9,10 @@ struct TSynchronizationEvent
 	void Set();
 	bool IsWaiting(unsigned int milliseconds);
 	void WaitDone();
+	unsigned int WaitDone(unsigned int milliseconds);
 
 private:
+	friend struct TWaitForMultipleObjects;
 	void* m_event;
 };
 
@@ -72,9 +74,11 @@ struct TThread
 	int Resume();
 	int Suspend();
 	void Exit();
+	bool PostMessageToThread(unsigned int message, unsigned int wParam, unsigned long lParam);
 	bool WaitForThread(unsigned int milliseconds);
 
 private:
+	friend unsigned long ThreadLauncher(void* pData);
 	void* m_thread;
 	unsigned long m_threadId;
 	unsigned long (*m_proc)(void*);
@@ -83,5 +87,20 @@ private:
 	volatile bool m_bThreadHasExited; // volatile: the PDB qualifies the thread exit flag.
 	int m_result;
 };
+
+struct TWaitForMultipleObjects
+{
+	TWaitForMultipleObjects() : m_numObjs(0) {}
+	~TWaitForMultipleObjects() {}
+	void AddWaitObject(const TSynchronizationEvent& event);
+	int Wait();
+protected:
+	int m_numObjs;
+	enum { MAX_EVENT_HANDLES = 16 };
+	void* m_eventHandles[MAX_EVENT_HANDLES];
+};
+
+unsigned long ThreadLauncher(void* pData);
+extern unsigned long s_threadInfoKey;
 
 #endif

@@ -6,6 +6,8 @@ struct TArchive;
 struct TIDString {
 	struct string_literal_initialization_helper; // used before its definition
 private:
+	friend TIDString TIDStringLiteral(const char* stringLiteral);
+	friend TIDString TIDStringLiteralCaseSensitive(const char* stringLiteral);
 	TIDString(const char* stringLiteral, TIDString::string_literal_initialization_helper); // stdidstring.cpp:342
 public:
 	TIDString(const TString& s); // stdidstring.cpp:435
@@ -41,5 +43,10 @@ inline bool operator==(const TIDString& lhs, const TIDString& rhs) // FUNCTION: 
 {
 	return lhs.ToUlong() == rhs.ToUlong();
 }
+
+void ShutdownIDStringsDebugTable();
+TIDString TIDStringLiteral(const char* stringLiteral);
+TIDString TIDStringLiteralCaseSensitive(const char* stringLiteral);
+TArchive& operator<<(TArchive& a, TIDString& id);
 
 #endif

@@ -17,4 +17,6 @@ char* StrStr(const char* pString, const char* pSearch);
 char* StrChr(const char* ps1, int ch);
 char* StrRChr(const char* ps1, int ch);
 
+char* StripLeadingSpaces(const char* pSrc);
+
 #endif

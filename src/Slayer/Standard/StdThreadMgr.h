@@ -42,6 +42,7 @@ private:
 	static bool s_bInitialized;
 	static void AllocateThreadLocalStorage();
 	static void FreeThreadLocalStorage();
+	friend unsigned long ThreadLauncher(void* pData);
 	static void SetThreadName(unsigned int dwThreadID, const char* szThreadName);
 };
 

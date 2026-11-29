@@ -5,7 +5,18 @@
 #include "StdFileReadBuffer.h"
 
 struct TFileState;
-struct TDiscAccessThread;
+struct TSynchronizationEvent;
+
+struct TDiscAccessThread
+{
+	TDiscAccessThread();
+	static unsigned long AsyncDiscAccessThread(void* pData);
+	static void Shutdown();
+
+private:
+	TSynchronizationEvent* m_events[2];
+	static bool m_shutdownThread;
+};
 
 struct TFileDiscAccess
 {
@@ -19,8 +30,10 @@ struct TFileDiscAccess
 	void UpdateCurrentProcess();
 	void RegisterNextOp();
 	void UpdateLifetimes();
+	void OnMapUnload();
 	unsigned long (*GetThreadProc())(void*);
 	void* GetThreadClass();
+	inline const bool& IsResetting() const { return m_bResetting; }
 private:
 	TFileState& GetCurrentRequestFileState();
 	int LoadBlock();
@@ -53,7 +66,13 @@ private:
 	TFileRequestTable m_sortedRequestTable;
 	TDiscAccessThread* m_pThread;
 	TDiscAccessBufferPool m_bufferPool;
+	bool m_bResetting; // Name inferred from the PC map-unload path.
 
 };
+
+extern bool gEventSleepFlags[2];
+void FileSystemDiscAccessInit();
+void FileSystemDiscAccessShutdown();
+TFileDiscAccess& FileSystemDiscAccess();
 
 #endif

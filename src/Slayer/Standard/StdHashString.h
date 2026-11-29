@@ -1,0 +1,200 @@
+#ifndef STDHASHSTRING_H
+#define STDHASHSTRING_H
+
+#include "StdAssert.h"
+#include "StdMem_Track.h"
+#include "StdMem_Helper.h"
+#include "StdMemory.h"
+
+template<class T>
+struct THashNode
+{
+	T m_lpData;
+	const char* m_lpszKey;
+	THashNode* m_lpNext;
+	THashNode* m_lpPrev;
+
+	THashNode() : m_lpszKey(0), m_lpNext(0), m_lpPrev(0) {}
+};
+
+template<class T>
+struct THashAllocator
+{
+	THashNode<T>* m_dNodeAlloc;
+	THashNode<T>* m_pFreeList;
+	int m_preallocCount;
+	int m_nAllocated;
+
+	THashAllocator(int preallocCount);
+	~THashAllocator()
+	{
+		if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_dNodeAlloc))
+			delete[] m_dNodeAlloc;
+	}
+
+	THashNode<T>* Allocate();
+
+	THashNode<T>* Free(THashNode<T>* pNode)
+	{
+		THashNode<T>* pNext = pNode->m_lpNext;
+		pNode->m_lpPrev = 0;
+		pNode->m_lpNext = m_pFreeList;
+		if (m_pFreeList)
+			m_pFreeList->m_lpPrev = pNode;
+		m_pFreeList = pNode;
+		--m_nAllocated;
+		return pNext;
+	}
+
+	void PreAllocate(int count);
+	void OnMapUnload();
+};
+
+template<class T, int N>
+struct THashString
+{
+	typedef THashNode<T> TNode;
+
+	int m_iSize;
+	TNode* m_rglpNodes[N];
+	bool m_copyStrings;
+	bool m_bDeleteAllocator;
+	bool m_hashPointersOnly;
+	THashAllocator<T>* m_pAllocator;
+
+	THashString(bool copyStrings = true, THashAllocator<T>* pAllocator = 0)
+	{
+		m_iSize = N;
+		m_copyStrings = copyStrings;
+		MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
+		m_pAllocator = pAllocator;
+		m_bDeleteAllocator = false;
+		m_hashPointersOnly = false;
+	}
+
+	THashString(bool copyStrings, int preallocate);
+	virtual ~THashString()
+	{
+		Clear();
+		if (m_bDeleteAllocator && (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_pAllocator)))
+			delete m_pAllocator;
+	}
+
+	unsigned int HashKey(const char* lpszKey) const;
+	bool Compare(const char* val1, const char* val2) const
+	{
+		if (m_hashPointersOnly)
+			return val1 == val2;
+		return !StrICmp(val1, val2);
+	}
+	bool Find(T& outData, const char* lpszKey) const;
+	void Insert(const char* lpszKey, T lpData);
+	void Clear();
+};
+
+template<class T>
+inline THashNode<T>* THashAllocator<T>::Allocate()
+{
+	ASSERT(m_pFreeList);
+	++m_nAllocated;
+	THashNode<T>* pNode = m_pFreeList;
+	m_pFreeList = m_pFreeList->m_lpNext;
+	if (m_pFreeList)
+		m_pFreeList->m_lpPrev = 0;
+	pNode->m_lpNext = 0;
+	return pNode;
+}
+
+template<class T, int N>
+inline unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
+{
+	if (m_hashPointersOnly)
+		return reinterpret_cast<unsigned int>(lpszKey) % N;
+	const unsigned char* pKey = reinterpret_cast<const unsigned char*>(lpszKey);
+	int iHash = 0;
+	for (; *pKey; ++pKey)
+	{
+		unsigned char c = *pKey >= 'A' && *pKey <= 'Z' ? *pKey + ('a' - 'A') : *pKey;
+		iHash = ((iHash << 5) + c) % N;
+	}
+	return iHash;
+}
+
+template<class T, int N>
+inline bool THashString<T, N>::Find(T& outData, const char* lpszKey) const
+{
+	unsigned int key = HashKey(lpszKey);
+	TNode* pNode = m_rglpNodes[key];
+	while (pNode)
+	{
+		if (Compare(pNode->m_lpszKey, lpszKey))
+		{
+			outData = pNode->m_lpData;
+			return true;
+		}
+		pNode = pNode->m_lpNext;
+	}
+	return false;
+}
+
+template<class T, int N>
+inline void THashString<T, N>::Insert(const char* lpszKey, T lpData)
+{
+	unsigned int key = HashKey(lpszKey);
+	TNode* pNewNode;
+	if (m_pAllocator)
+		pNewNode = m_pAllocator->Allocate();
+	else
+		pNewNode = new TNode;
+
+	TNode* pNode;
+	if (!m_rglpNodes[key])
+	{
+		m_rglpNodes[key] = pNewNode;
+		pNode = m_rglpNodes[key];
+	}
+	else
+	{
+		pNode = m_rglpNodes[key];
+		while (pNode->m_lpNext)
+			pNode = pNode->m_lpNext;
+		pNode->m_lpNext = pNewNode;
+		pNode->m_lpNext->m_lpPrev = pNode;
+		pNode = pNode->m_lpNext;
+	}
+
+	pNode->m_lpData = lpData;
+	if (m_copyStrings)
+	{
+		char* pCopy = new char[StrLen(lpszKey) + 1];
+		StrCpy(pCopy, lpszKey);
+		pNode->m_lpszKey = pCopy;
+	}
+	else
+		pNode->m_lpszKey = lpszKey;
+}
+
+template<class T, int N>
+inline void THashString<T, N>::Clear()
+{
+	TNode* pNext;
+	TNode* pNode;
+	for (int i = 0; i < m_iSize; ++i)
+	{
+		pNode = m_rglpNodes[i];
+		while (pNode)
+		{
+			pNext = pNode->m_lpNext;
+			if ((!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode->m_lpszKey)) && m_copyStrings)
+				delete[] pNode->m_lpszKey;
+			if (m_pAllocator)
+				m_pAllocator->Free(pNode);
+			else if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode))
+				delete pNode;
+			pNode = pNext;
+		}
+		m_rglpNodes[i] = 0;
+	}
+}
+
+#endif
