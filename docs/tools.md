@@ -66,6 +66,19 @@ The columns are: status, VA, our and retail length, score, and the decorated nam
 
 Exit status: 1 when a unit fails to compile (its log is printed) or when `--diff` selects no function, else 0.
 
+**Concurrent runs.** `match`, `sweep`, `vtables`, `layout` and `report` compile in `build\<tool>\run-<pid>` and
+rename the object and log onto the usual names when done, so several runs on one checkout don't collide. A killed
+run's folder is removed by the next run. Runs on `src` units still wait for each other on the junction lock
+(AGENTS.md, "Original build paths"); only scratch units run truly in parallel. `gate` builds into `build\gate`.
+
+**File-static functions.** The map lists no statics, so a static is claimed with its name after the VA:
+`// FUNCTION: SHH 0x10099080 static STD_UNIQUEID_MD4::Permute` (or `STUB`). The name is the decorated name, the
+qualified name, or its last components; it must select exactly one function of the unit (a bare `Permute` in
+`StdSimple.cpp` is ambiguous and reported `MISSING`). The VA must not be a map symbol, must be 16-byte aligned
+code, and must fall on a function boundary when the functions after the preceding map symbol are walked;
+otherwise the marker is refused. Such lines are tagged `[static]`. `match`, `gate`, `sweep` and `report` compare
+them and `rules` counts them; references to a placed static resolve to its VA.
+
 **Flags from Git Bash.** Git Bash rewrites an argument that starts with `/` into a path, so `--flags="/Oi"` reaches
 the tool as `--flags=C:/Program Files/Git/Oi`. `match`, `sweep`, `layout` and `vtables` stop with exit status 2
 when a `--flags` or `--variant` value starts with a drive path. Set `MSYS_NO_PATHCONV=1` for the command
@@ -146,7 +159,7 @@ src\Slayer\StdAudio\Lib\Common\tremorlowmem\codebook.c	git:ref\tremor@a2e192f:co
 ## index
 
 ```
-index summary | objs [--all] | obj <X.obj> | addr 0x<VA> | find <text>
+index summary | objs [--all] | obj <X.obj> | addr 0x<VA> | find <text> | gaps [<X.obj>]
 ```
 
 The function table from the map:
@@ -155,7 +168,9 @@ The function table from the map:
   `--all`);
 - `obj`: one object's functions with their extents;
 - `addr`: the symbols at or below a VA;
-- `find`: a substring search over decorated names.
+- `find`: a substring search over decorated names;
+- `gaps`: the functions the map does not list (file statics), with VA and length, found by walking the code after
+  each map symbol; for one object or the whole image.
 
 ## skeleton
 
@@ -169,7 +184,9 @@ default `<main checkout>\_extracted\X360`).
 **Pairing.** Each PC function of the object is paired with its X360 procedure by decorated name. The tool tries:
 - the identical name;
 - `thiscall` `E` changed to `cdecl` `A` after the access and cv codes;
-- `stdcall`/`fastcall` free functions changed to `cdecl`.
+- `stdcall`/`fastcall` free functions changed to `cdecl`;
+- a PC-virtual `SlayEd_` method paired with the X360 non-virtual method of the same class and name (the evidence
+  file says `(X360 non-virtual)`). Those with no X360 method in the class are appended after the placed functions.
 
 **Path.** The unit path is the X360 module's primary source path (the file most of the unit's procedures are in),
 below `src`: `c:\slayer\main\srccore\gcore\gobjects\imaptrigger.cpp` becomes
@@ -219,9 +236,8 @@ file says which functions that may affect.
 **File-static functions.** The PC map lists no statics, but they are real code. Every `S_LPROC32` procedure of the
 X360 module that has lines in the unit's source and no PC function paired with it (`GetThreadPathBuffer` in
 `StdFileName`, Tremor's `_fetch_buffer`) is placed on its lines like the others, with `static` and a trailing
-`// static: not in the PC map` in place of a marker: the gate can't check a function the map doesn't place.
-Nothing compares its body yet: a call to it is a code target, which `match` counts as unverified ("How relocations
-are resolved"). The evidence file lists each under `STATIC`, with its X360 address and size. The compiler's own local
+`// static: not in the PC map` in place of a marker. To claim one, find its VA with `index gaps <X.obj>` and
+write a static marker ("match", "File-static functions"). The evidence file lists each under `STATIC`, with its X360 address and size. The compiler's own local
 procedures (`` `dynamic initializer for 'x'' ``) are not placed; the evidence file lists them under `GENERATED`
 with the lines of the definition they run.
 
