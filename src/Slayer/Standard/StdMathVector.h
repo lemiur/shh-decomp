@@ -129,6 +129,7 @@ struct TVectorP
 	TVectorP operator*(float pMul) const;
 	float Length() const;
 	TVectorP operator-(const TVectorP& pSrc) const;
+	TVectorP operator%(const TVectorP& pSrc) const;
 	TVectorP& operator+=(const TVectorP& pSrc);
 	TVectorP& operator-=(const TVectorP& pSrc);
 	float Normalize();

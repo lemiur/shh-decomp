@@ -82,4 +82,35 @@ inline void TNMFace::SetEdgeIdxs(unsigned short ei1, unsigned short ei2, unsigne
 	m_edgeindex[2] = ei3;
 }
 
+inline TNMFaceBlockerList* TNMFace::GetBlockerList()
+{
+	return &m_BlockerList;
+}
+
+inline unsigned short TNMFace::GetAtrIdx()
+{
+	return m_nFaceAtrIdx;
+}
+
+inline void TNMFace::Binary_Serialize(TArchive& archive)
+{
+	archive << m_edgeindex[0];
+	archive << m_edgeindex[1];
+	archive << m_edgeindex[2];
+	unsigned int wallDir = m_walledges[0];
+	archive << wallDir;
+	wallDir = m_walledges[1];
+	archive << wallDir;
+	wallDir = m_walledges[2];
+	archive << wallDir;
+	// The retail archive leaves the runtime wall directions untouched when reading.
+	archive << m_nFaceAtrIdx;
+}
+
+inline TArchive& operator<<(TArchive& archive, TNMFace& value)
+{
+	value.Binary_Serialize(archive);
+	return archive;
+}
+
 #endif

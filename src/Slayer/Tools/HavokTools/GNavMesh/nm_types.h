@@ -1,6 +1,8 @@
 #ifndef NM_TYPES_H
 #define NM_TYPES_H
 
+#include "../../../Standard/StdArchive.h"
+
 struct TArchive;
 
 struct TNMFaceLocater
@@ -48,5 +50,40 @@ struct TNMEdgeLocater
 	bool IsValid() const;
 	void Binary_Serialize(TArchive& archive);
 };
+
+inline bool TNMEdgeLocater::IsValid() const
+{
+	return m_area != static_cast<unsigned char>(-1) && m_edge != static_cast<unsigned short>(-1);
+}
+
+inline void TNMFaceLocater::Set(unsigned char area, unsigned short face)
+{
+	m_area = area;
+	m_face = face;
+}
+
+inline void TNMEdgeLocater::Set(unsigned char area, unsigned short edge)
+{
+	m_area = area;
+	m_edge = edge;
+}
+
+inline void TNMFaceLocater::Binary_Serialize(TArchive& archive)
+{
+	archive << m_area;
+	archive << m_face;
+}
+
+inline void TNMFaceLocater::SetFaceIndex(unsigned short face)
+{
+	m_face = face;
+}
+
+bool operator==(const TNMFaceLocater& a, const TNMFaceLocater& b);
+
+inline bool operator!=(const TNMFaceLocater& a, const TNMFaceLocater& b)
+{
+	return !(a == b);
+}
 
 #endif

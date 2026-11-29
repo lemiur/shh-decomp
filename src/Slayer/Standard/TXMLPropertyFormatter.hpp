@@ -190,6 +190,41 @@ void TXMLPropertyFormatter::XML_ElementInstanceList(const Factory& factory, TArr
 	}
 }
 
+template <class T>
+void XML_SerializationDelegate(T& data, TXMLPropertyFormatter& f);
+
+template <class T>
+inline void TXMLPropertyFormatter::XML_Element(const char* name, T& data, const char* selectAttrValue, const char* selectAttrName)
+{
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		{
+			const TXMLPropNodeLink* pParent = m_textReader.m_pCurrent;
+			const TXMLPropNodeLink* pChild = m_textReader.FindChild(name, selectAttrValue, selectAttrName);
+			if (pChild)
+			{
+				m_textReader.m_pCurrent = pChild;
+				XML_SerializationDelegate(data, *this);
+				m_textReader.m_pCurrent = pParent;
+			}
+		}
+		break;
+	case FORMAT_BinaryRead:
+		XML_SerializationDelegate(data, *this);
+		break;
+	case FORMAT_TextWrite:
+		m_textWriter.XML_Element(*this, name, data, selectAttrValue, selectAttrName);
+		break;
+	case FORMAT_BinaryWrite:
+		XML_SerializationDelegate(data, *this);
+		break;
+	default:
+		ASSERT(FALSE);
+		break;
+	}
+}
+
 #include "TXMLPropertyTextStream.hpp"
 #include "TXMLPropertyBinaryStream.hpp"
 

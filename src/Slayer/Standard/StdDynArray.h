@@ -141,6 +141,9 @@ private:
 	T* pData; /* +0x01C */
 }; // sizeof 0x20
 
+struct TArchive;
+template <class T> TArchive& operator<<(TArchive& archive, TArray<T>& array);
+
 template <class Array>
 void ClearAndDelete(Array& array);
 

@@ -96,6 +96,8 @@ bool MQuatValid(TQuat& q);
 void MVectMAXToSlayer(TVector& Vect);
 void MQuatMAXToSlayer(TQuat& Quat);
 
+TArchive& operator<<(TArchive& archive, TQuat& quat);
+
 #include "StdMathQuat.hpp"
 
 #endif

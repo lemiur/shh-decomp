@@ -48,4 +48,8 @@ public:
 	bool IsBlocked();
 };
 
+inline TNMBlockerObjectMgr::TNMBlockerObjectMgr() : m_nFreeCount(0)
+{
+}
+
 #endif

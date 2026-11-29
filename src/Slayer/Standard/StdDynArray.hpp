@@ -38,11 +38,11 @@ inline TArray<T>::TArray() : maxItem(0), nItem(0), pData(0) // FUNCTION: SHH 0x1
 {
 }
 
-
-
-
-
-
+template <class T>
+TArray<T>::TArray(const TArray<T>& srcArray) : maxItem(0), nItem(0), pData(0)
+{
+	Add(srcArray);
+}
 
 
 

@@ -61,6 +61,7 @@ inline TVector TMatrix4::operator*(const TVector& vec) const
 
 struct TMatrix3
 {
+	void RetrieveScale(TVector* scale) const;
 	TVector rx;
 	TVector ry;
 	TVector rz;

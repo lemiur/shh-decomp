@@ -163,11 +163,23 @@ struct TScriptCharacterDefImpl : public TScriptCharacterDef
 		m_classInfo->m_initialized = true; \
 		parent::InitClassInfo(); \
 		SCRIPT_CHARACTER_CONTEXT(Class);
+#include "StdArchive.h"
+
 // The script sequence category set uses the engine's fixed-size bit field.
 template <int N>
 struct TBitField
 {
 	TBitField() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); }
+	TBitField(const TBitField& src)
+	{
+		for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i)
+			m_BitArray[i] = src.m_BitArray[i];
+	}
+	void Binary_Serialize(TArchive& archive)
+	{
+		for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i)
+			archive << m_BitArray[i];
+	}
 	TBitField(unsigned int a, unsigned int b)
 	{
 		MemSet(m_BitArray, 0, sizeof(m_BitArray));

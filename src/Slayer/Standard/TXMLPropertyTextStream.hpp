@@ -94,4 +94,17 @@ inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter&
 	}
 }
 
+template <class T>
+inline void TXMLPropertyTextStreamWriter::XML_Element(TXMLPropertyFormatter& f, const char* name, T& data, const char* selectAttrValue, const char* selectAttrName)
+{
+	TXMLPropNodeLink* pChild = new TXMLPropNodeLink(name);
+	if (selectAttrValue)
+		pChild->AddAttr(new TXMLPropAttrLink(selectAttrName, selectAttrValue));
+	const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
+	const TXMLPropNodeLink* pParent = m_pCurrent;
+	m_pCurrent = pChild;
+	XML_SerializationDelegate(data, f);
+	m_pCurrent = pParent;
+}
+
 #endif

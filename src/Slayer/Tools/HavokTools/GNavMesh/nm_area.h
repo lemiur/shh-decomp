@@ -2,6 +2,7 @@
 #define NM_AREA_H
 
 #include "nm_edge.h"
+#include "../../../Standard/StdArchive.h"
 #include "nm_face.h"
 #include "../../../Standard/StdDynArray.h"
 
@@ -20,6 +21,7 @@ struct TEdgeOptions;
 
 struct TNMFaceAtr
 {
+	TNMFaceAtr() : m_vertspace(0.0f), m_windforce(0.0f, 0.0f, 0.0f), m_surfaceforce(0.0f, 0.0f, 0.0f), m_pAdvNavObj(0) {}
 	TNMFaceAtr(TSurfaceOptions& surfaceopt);
 
 	float m_vertspace;
@@ -28,15 +30,18 @@ struct TNMFaceAtr
 	TVector m_windforce;
 	TVector m_surfaceforce;
 	IObject* m_pAdvNavObj;
+	void Binary_Serialize(TArchive& archive);
 };
 
 struct TNMEdgeAtr
 {
+	TNMEdgeAtr() : m_Cost(0.0f) {}
 	TNMEdgeAtr(TEdgeOptions& edgeopt);
 
 	TBitField<64> m_Flags;
 	float m_Cost;
 	TString m_Link1;
+	void Binary_Serialize(TArchive& archive);
 };
 
 bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2);
@@ -70,6 +75,8 @@ public:
 	{
 		return faceidx == TNMEdge::INVALID_INDEX ? 0 : &m_FaceList.At(faceidx);
 	}
+	void Binary_Serialize(TArchive& archive);
+	void SetAreaIdx(unsigned char areaidx) { m_areaidx = areaidx; }
 	void FixEdgeListAreaIndexes();
 	void CacheFaceCenters();
 	void CacheVertEdgeRelationships();
@@ -86,6 +93,7 @@ public:
 	void GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigned short* pEdgeIdxs);
 	void GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const;
 	void GetConnectedEdgesAtVert(unsigned int vertidx, TArray<unsigned short>& EdgeList) const;
+	TNMFaceAtr* GetFaceAttribute(unsigned short faceidx);
 	TNMEdgeAtr* GetEdgeAttribute(unsigned short edgeidx);
 	TNMEdgeAtr* CreateEdgeAttribute(unsigned short edgeidx);
 	unsigned short FindOrAddFaceAttribute(TSurfaceOptions& faceopt);
@@ -94,5 +102,63 @@ public:
 	unsigned short FindOrAddEdgeIndex(const TNMEdge& e);
 	void BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVerts, TArray<TSurfaceOptions>& faceopts, TArray<TEdgeOptions>& edgeopts);
 };
+
+inline TNMFaceAtr* TNMArea::GetFaceAttribute(unsigned short faceidx)
+{
+	return faceidx != TNMEdge::INVALID_INDEX && m_FaceList.At(faceidx).GetAtrIdx() != TNMEdge::INVALID_INDEX
+		? &m_FaceAtrList.At(m_FaceList.At(faceidx).GetAtrIdx()) : 0;
+}
+
+inline void TNMFaceAtr::Binary_Serialize(TArchive& archive)
+{
+	archive << m_vertspace;
+	m_Flags.Binary_Serialize(archive);
+	archive << m_windforce;
+	archive << m_surfaceforce;
+	if (archive.version >= 0x000b001f)
+		m_DisallowCharFlags.Binary_Serialize(archive);
+}
+
+inline void TNMEdgeAtr::Binary_Serialize(TArchive& archive)
+{
+	m_Flags.Binary_Serialize(archive);
+	if (archive.version >= 0x000b0006)
+	{
+		archive << m_Cost;
+		archive << m_Link1;
+	}
+}
+
+inline void TNMArea::Binary_Serialize(TArchive& archive)
+{
+	archive << m_VertList;
+	archive << m_EdgeList;
+	archive << m_FaceList;
+	archive << m_FaceAtrList;
+	archive << m_EdgeAtrList;
+	if (archive.IsReading())
+	{
+		CacheFaceCenters();
+		CacheVertEdgeRelationships();
+	}
+}
+
+inline TArchive& operator<<(TArchive& archive, TNMArea& value)
+{
+	value.Binary_Serialize(archive);
+	return archive;
+}
+
+inline TArchive& operator<<(TArchive& archive, TNMFaceAtr& value)
+{
+	value.Binary_Serialize(archive);
+	return archive;
+}
+
+inline TArchive& operator<<(TArchive& archive, TNMEdgeAtr& value)
+{
+	value.Binary_Serialize(archive);
+	return archive;
+}
 
 #endif

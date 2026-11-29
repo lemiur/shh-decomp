@@ -8,7 +8,7 @@ struct TSurfaceOptions : public TOptionsList
 	TSurfaceOptions();
 	void Init(bool);
 	bool IsSceneMesh();
-	bool IsCollisionMesh();
+	bool IsCollisionMesh() { return m_bCollisionMesh; }
 	bool IsNavMesh() { return m_bNavMesh; }
 	void GetNavMeshSurfaceFlagNames(TArray<TIDString>&);
 

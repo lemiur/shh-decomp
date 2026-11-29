@@ -51,6 +51,11 @@ inline TNMFaceLocater TNMEdge::GetAreaFace1() const
 	return m_areaface[0];
 }
 
+inline TNMFaceLocater TNMEdge::GetAreaFace2() const
+{
+	return m_areaface[1];
+}
+
 inline bool TNMEdge::AddAreaFace(TNMFaceLocater face)
 {
 	for (int i = 0; i < 2; ++i)
@@ -66,5 +71,27 @@ inline bool TNMEdge::AddAreaFace(TNMFaceLocater face)
 }
 
 bool operator==(const TNMEdge& e1, const TNMEdge& e2);
+
+inline TNMEdge::TNMEdge()
+{
+	m_nV[0] = static_cast<unsigned int>(-1);
+	m_nV[1] = static_cast<unsigned int>(-1);
+	m_nEdgeAtrIdx = INVALID_INDEX;
+}
+
+inline void TNMEdge::Binary_Serialize(TArchive& archive)
+{
+	archive << m_nV[0];
+	archive << m_nV[1];
+	m_areaface[0].Binary_Serialize(archive);
+	m_areaface[1].Binary_Serialize(archive);
+	archive << m_nEdgeAtrIdx;
+}
+
+inline TArchive& operator<<(TArchive& archive, TNMEdge& value)
+{
+	value.Binary_Serialize(archive);
+	return archive;
+}
 
 #endif
