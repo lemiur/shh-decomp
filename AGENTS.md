@@ -331,7 +331,7 @@ resorts for one named function, not lane defaults.
 |---|---|---|
 | **Mechanical:** run `skeleton`/`index`/`pdb` and condense their output, read large files or logs, build marker lists, triage `match --summary` output, collect evidence | Haiku 5.5 **xhigh**; **max** when the extraction needs judgment | Opus-low quality at a quarter of the price. Keep every Haiku prompt **under 100k tokens**: above that its price rises fivefold. |
 | **Third-party code and simple Standard units:** vendored libraries with their original source, small optimised units with full PDB evidence | Haiku 5.5 **max** (bake-off ruling below) | Matched all 26 Tremor `framing` functions and half of `StdFileName` at an eighth to a quarter of Opus's price per token. It stalls on deep type closures (`IMapTrigger`), so escalate a stalled lane to Opus 5.5 medium. |
-| **Standard matching lanes:** `matcher` and `helper-recovery` passes over game units | GPT-6.2 Sol **high**, through `codex exec` (owner ruling 2026-11-28; recipe under "Trial lane" below). Fallback: Opus 5.5 **medium**, as a Claude subagent. | It tied the best Claude run in the bake-off at about a third of Opus's cost, and its trial lane banked 140 of 154, rule-clean. Use the fallback when Codex is unavailable, when it declines the lane (it sometimes answers within seconds, with about 20k tokens used and no changes), or when the lane needs to message the orchestrator mid-run (Codex runs to completion with no messages). Codex reads only the first 32 KB of this file (`project_doc_max_bytes`); a Codex brief names the sections past that point that it needs. |
+| **Standard matching lanes:** `matcher` and `helper-recovery` passes over game units | GPT-6.2 Sol **high**, through `codex exec` (owner ruling 2026-11-28; recipe under "Trial lane" below). Fallback: Opus 5.5 **medium**, as a Claude subagent. | It tied the best Claude run in the bake-off at about a third of Opus's cost, and its trial lane banked 140 of 154, rule-clean. Use the fallback when Codex is unavailable, when it declines the lane even with the brief's preface (a decline comes within seconds, with about 20k tokens used and no changes), or when the lane needs to message the orchestrator mid-run (Codex runs to completion with no messages). Codex reads only the first 32 KB of this file (`project_doc_max_bytes`); a Codex brief names the sections past that point that it needs. |
 | **Hard work:** type and header-ownership lanes (Standard types, templates), structural passes, `wall-identifier` triage, permuter interpretation | Fable 5.2 **high** | The best coding (49.1%) and agentic (60.1%) scores of the set, below Opus max's cost. |
 | **Orchestration:** lane planning, merge review against the reader test, rulings, tool design | Fable 5.2 high, or Opus 5.5 xhigh | Mistakes here spread into every lane. A merge review is a small share of the total cost. |
 
@@ -406,6 +406,9 @@ completion reports give tokens, not dollars.
       -c 'sandbox_workspace_write.writable_roots=[\"C:/slayer\"]' -s workspace-write -C <worktree> -o <result.md> --color never -
     ```
 
+    - The brief starts with [config/codex-preface.md](config/codex-preface.md), a short statement of what the
+      project is and of the Codex lanes already merged. Without it, Codex declined all three lanes of one round;
+      with it, it took the same brief it had declined. Keep its facts current when lanes merge.
     - The brief tells it to read the skill files copied into `build\skills\`, to set `TMP`/`TEMP` to the worktree's
       `build\tmp`, and not to commit.
     - The orchestrator commits its working tree and runs the merge procedure as for any lane.
