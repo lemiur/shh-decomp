@@ -16,3 +16,6 @@ cflags	/nologo /c /Od /Ob1 /Oy /Oi /MD /GF /EHsc /GR- /GS- /arch:SSE2 /W0 /D WIN
 orig_root	c:\slayer\PC
 # Original include directories (they reach __FILE__ in headers), spelled as the original project typed them.
 include_dirs	c:\slayer\pc\srccore\gcore\gobjects;c:\slayer\pc\slayer\standard
+# The Xbox 360 evidence build (June 2008 prototype): its PDB supplies names, types and source lines, never bytes.
+x360_pdb_sha256	8ab26b767c60be33140adebad9f41806677832fec14c7aa69e26b92b6ab4812a
+x360_map_sha256	b1db8d5ab8d0db8dfc883f9ace4b8fe4536d5edd693d8694acac5031ab25bbf7

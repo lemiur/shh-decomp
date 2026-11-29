@@ -13,9 +13,14 @@ typedef struct {
     char *orig_root;        // the original build root (__FILE__), "c:\slayer\PC"; "" to compile from the checkout
     char *include_dirs;     // original include directories, ";"-separated, spelled as the original project did
     uint32_t image_base;
-    // config/local.tsv (machine paths; defaults relative to the main checkout)
+    char *x360_pdb_sha256, *x360_map_sha256; // the evidence build's files ("" when the contract names none)
+    // config/local.tsv (machine paths). A key it does not set falls back to the environment (VS80COMNTOOLS for
+    // vc8_dir, DXSDK_DIR for include_extra), then to a default relative to the main checkout.
     char *retail_dir, *vc8_dir, *include_extra;
     char *x360_dir;         // the Xbox 360 evidence build (Slayer_r.map, Slayer_r.pdb)
+    char *local_path;       // the config/local.tsv that was read, or NULL
+    // Where each machine path came from: "local.tsv", the environment variable's name, or "default".
+    const char *retail_dir_from, *vc8_dir_from, *include_extra_from, *x360_dir_from;
 } Project;
 
 void project_load(Project *p);

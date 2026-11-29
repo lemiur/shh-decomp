@@ -18,7 +18,7 @@ line numbers.
 | Symbols | MAP: every function, mangled, with its obj | **full PDB** + MAP | thin PDB (18k procs) + MAP | full PDB + MAP | `nm` list, demangled | none |
 | Compiler | VS2005 14.00.50727, **installed** (SP1 .762) | XDK 6534 cl 14.00.6502, **on hand** | same | same | ppu-lv2-gcc 4.1.1 SDK **2.20.002, not on hand** | SDK 2.10.001 |
 | Binary form | plain PE DLL with relocs | plain PE (pre-XEX) | plain PE | plain PE | encrypted SELF | plain ELF |
-| Tooling maturity | x86 COFF: objdiff, plus your VC8 C toolkit (`E:\avp3-decomp\tools\c`) | PPC-BE COFF: objdiff (new), `x360_compare` | same | same | objdiff, `E:\avp-ps3-decomp` | — |
+| Tooling maturity | x86 COFF: objdiff, plus the owner's VC8 C toolkit from an earlier decomp | PPC-BE COFF: objdiff (new), `x360_compare` | same | same | objdiff, the owner's AvP PS3 decomp | — |
 | Runtime testing | native, hook injection (avp3 style) | Xenia | Xenia | Xenia | RPCS3 | RPCS3 |
 
 The deciding facts, all measured:
@@ -35,10 +35,10 @@ The deciding facts, all measured:
   - game code (1,159 modules): cl 14.00.6502, which ships in XDK 6534 (Nov 2007);
   - Havok: 14.00.6251 (XDK 6274) and 14.00.6130 (XDK 6132).
 
-  All three XDKs are in `E:\xboxXDKs`, and the compilers run (`_tools\xdk6534`). That makes X360 a credible
+  The owner has all three XDKs, and the compilers run (`_tools\xdk6534`). That makes X360 a credible
   second target, but its code is optimised and it is not the retail release.
-- PS3 is out for now. The exact SDK 2.20 toolchain is missing (only Linux 2.10 and Win 2.70 are in
-  `E:\PS3 Compiler Identification`), and AvP-PS3 work showed that the SDK patch level matters (529 exact vs 264).
+- PS3 is out for now. The exact SDK 2.20 toolchain is missing (only Linux 2.10 and Win 2.70 are on
+  hand), and AvP-PS3 work showed that the SDK patch level matters (529 exact vs 264).
   Its `SYMBOLS.TXT` (93,972 symbols) is still useful evidence for signatures. EU and DE differ slightly.
 - Online: I found no existing Homecoming or Slayer-engine decomp. The Steam006 "PC Fix" is the only documentation
   of the PC binary. objdiff supports x86 and, recently, PowerPC COFF (Xenon).

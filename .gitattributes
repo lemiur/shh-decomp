@@ -1,0 +1,6 @@
+# Text files are stored with LF and checked out with the platform's endings. Batch files keep CRLF on every
+# machine: cmd.exe misreads labels and `goto` in LF files.
+* text=auto
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.7z binary

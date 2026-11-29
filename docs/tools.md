@@ -1,7 +1,9 @@
 # Tools
 
-C programs in `tools/c`. Build them with `tools\build-tools.cmd` (VS 2026 x64, `/W4 /WX`); they land in
-`build\tools\`.
+C programs in `tools/c`. Build them with `tools\build-tools.cmd` (`/W4 /WX`); they land in `build\tools\`. The
+script finds an x64 MSVC with vswhere (VS 2026 is the tested one; set `SHH_VCVARS` to a `vcvars64.bat` to pick
+another), or uses the developer prompt it runs in. `tools\setup.cmd [<archive folder>]` builds the tools, extracts
+the inputs from the archives with 7-Zip, and runs `doctor`.
 - `lib/` is the shared core: PE image, MSVC map, COFF objects, project config, annotations, the VC8 compile
   driver, the function comparator and capstone disassembly.
 - `lib/pdb/` is the Xbox 360 PDB reader ([pdb-tool.md](pdb-tool.md)).
@@ -28,18 +30,40 @@ The stand-in definitions are in `tools\c\tests\headers`. They are test input, ne
 ## Configuration
 
 - `config/target.tsv` (versioned) is the contract: binary and map names, their SHA-256, image base, module tag,
-  compiler flags.
+  compiler flags, and the SHA-256 of the Xbox 360 PDB and map (`x360_pdb_sha256`, `x360_map_sha256`; only
+  `doctor` checks those).
 - `config/vendored.tsv` (versioned) lists the vendored third-party files with their upstream references
   ("rules", below).
-- `config/local.tsv` (not versioned) holds machine paths:
-  - `retail_dir` defaults to `<main checkout>\_extracted\WIN`;
-  - `vc8_dir` defaults to `C:\Program Files (x86)\Microsoft Visual Studio 8`;
-  - `include_extra` holds extra `INCLUDE` folders, `;`-separated. The renderer units include `d3d9.h`, so it
-    must name a DirectX SDK `Include` folder (`C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Include`
-    on the owner's machine; retail was built against the March 2008 SDK). It must not name folders under `build\`:
-    a header there shadows the one in `src\`, and the tree then compiles only in that worktree.
+- `config/local.tsv` (not versioned; template `config/local.example.tsv`) holds machine paths. A key it leaves
+  out falls back to an environment variable, then to a default:
+  - `retail_dir`: default `<main checkout>\_extracted\WIN`;
+  - `x360_dir`: default `<main checkout>\_extracted\X360` (`Slayer_r.pdb`, `Slayer_r.map`);
+  - `vc8_dir`: `%VS80COMNTOOLS%\..\..` when the VS 2005 installer set that variable, else
+    `C:\Program Files (x86)\Microsoft Visual Studio 8`;
+  - `include_extra` holds extra `INCLUDE` folders, `;`-separated: `%DXSDK_DIR%Include` when the DirectX SDK
+    installer set that variable, else none. The renderer units include `d3d9.h`, so it must name a DirectX SDK
+    `Include` folder (the June 2010 SDK works; retail was built against the March 2008 SDK). It must not name
+    folders under `build\`: a header there shadows the one in `src\`, and the tree then compiles only in that
+    worktree.
 
   A lane worktree without its own `local.tsv` uses the main checkout's.
+- `config/local.md` (not versioned, optional): notes about one machine, such as where its Ghidra, emulators or
+  other compilers are.
+
+## doctor
+
+```
+doctor               every check, one line each
+doctor --get <key>   one resolved path: root, main_root, local_tsv, retail_dir, retail_binary, retail_map,
+                     x360_dir, x360_pdb, x360_map, vc8_dir, include_extra, orig_root
+```
+
+Checks that the tools are built in this checkout, git, the retail DLL and map and the X360 PDB and map (present,
+and their SHA-256 against `config/target.tsv`), that `cl.exe` in `vc8_dir` reports 14.00.50727.762 and has its
+headers, that `include_extra` holds `d3d9.h`, and that `orig_root` (`c:\slayer\PC`) is a junction or can become
+one. Each line is `ok`, `MISSING` or `WRONG`, with the path and the fix; the machine paths say where they came
+from (`local.tsv`, an environment variable, or the default). Exit status 1 when a check fails. Nothing is
+changed. Scripts use `--get` instead of working the paths out themselves (`tests\run.cmd` does).
 
 ### Original unit paths
 
@@ -452,7 +476,7 @@ TGame: differs from the X360 PDB: sizeof 0x1f0, 62 members, 0 bases; 4 differenc
 TArray<int>: matches the X360 PDB: sizeof 0x20, 3 members, 1 bases
     base TArrayManaged: PDB +0x0 size 0x14, first member m_eManagedFlags at +0x4; ours +0x0 size 0x14, first member at +0x4
     vfptr: PDB inherited, 5-slot vtable; ours inherited, 5 slots
-classes 2: match 1, differ 1; probe E:\...\build\layout\probe_TGame.cpp (2 compiles)
+classes 2: match 1, differ 1; probe <checkout>\build\layout\probe_TGame.cpp (2 compiles)
 ```
 
 **The X360 build is evidence, not truth** (AGENTS.md, "name evidence"). A difference is a question to settle with

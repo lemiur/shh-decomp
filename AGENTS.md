@@ -14,9 +14,11 @@ the verbs of the project adapter below. **This file takes precedence over them.*
 
 ## Project adapter
 
-Every tool is a C program in `build/tools/`. Build them with `tools\build-tools.cmd` (VS 2026 x64; sources in
-`tools/c`). Usage: [docs/tools.md](docs/tools.md). A tool works on the checkout of the current directory, or on
-`SHH_ROOT` when that is set.
+Every tool is a C program in `build/tools/`. Build them with `tools\build-tools.cmd` (any x64 MSVC that vswhere
+finds, VS 2026 tested; sources in `tools/c`). On a new machine, `tools\setup.cmd` builds them, extracts the inputs
+and runs `doctor.exe`, which checks every prerequisite (README, "Setting up a machine"). Usage:
+[docs/tools.md](docs/tools.md). A tool works on the checkout of the current directory, or on `SHH_ROOT` when that
+is set.
 
 | verb | command (in `build/tools/`) |
 |---|---|
@@ -33,15 +35,17 @@ Every tool is a C program in `build/tools/`. Build them with `tools\build-tools.
 | lookup | `index.exe find <text>`, `index.exe obj <X.obj>`, `index.exe addr 0x<VA>`, `index.exe objs` |
 | `permute <function>` | none yet |
 | `rules [<unit>]` | `rules.exe [files] [--advisory]` (with files, the totals are those files'; vendored files are checked against `config/vendored.tsv`) |
+| machine check | `doctor.exe` (inputs and their hashes, VC8, DirectX headers, the `c:\slayer\PC` junction); `doctor.exe --get <key>` prints one resolved path |
 
-The X360 PDB is `_extracted\X360\Slayer_r.pdb` in the main checkout.
+The X360 PDB is `Slayer_r.pdb` in `x360_dir`, by default `_extracted\X360` in the main checkout
+(`doctor.exe --get x360_pdb` prints it).
 
 ### Toolchain
 
-- **Compiler:** Visual C++ 2005 SP1, `cl` 14.00.50727.762, in `C:\Program Files (x86)\Microsoft Visual Studio 8`.
-  SP1, not RTM, comes from both PC binaries' embedded `Microsoft.VC80.CRT` manifest, `8.0.50727.762`. The Rich
-  header records 1,856 C++ objects of build 50727; it can't tell RTM from SP1. The RTM compiler is in
-  `E:\vc8-decomp\ref-rtm` if a sweep ever needs it.
+- **Compiler:** Visual C++ 2005 SP1, `cl` 14.00.50727.762, in `vc8_dir` (by default
+  `C:\Program Files (x86)\Microsoft Visual Studio 8`; `doctor.exe` checks the version). SP1, not RTM, comes from
+  both PC binaries' embedded `Microsoft.VC80.CRT` manifest, `8.0.50727.762`. The Rich header records 1,856 C++
+  objects of build 50727; it can't tell RTM from SP1. A sweep that needs the RTM compiler points `vc8_dir` at it.
 - **Flags** (`config/target.tsv`, `cflags`): `/Od /Ob1 /Oy /MD /GF /EHsc /GR- /GS- /arch:SSE2`, plus
   `/D WIN32 /D _WINDOWS /D NDEBUG`. The `sweep` of the first three units (`IMapTrigger`, `StdFileName`, `framing`),
   each with its own flag line replaced, gave this evidence:
@@ -269,7 +273,7 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
   are DLL imports only. `Slayer\Standard\crc32.c` is the studio's own code, not zlib.
 - **Secondary:** PS3 `_extracted\PS3_EU\SYMBOLS.TXT`; the 2006 engine tools; the other Slayer games. Use them for
   names and shapes, never as source.
-- **Decompilers:** Ghidra (`E:\Pecan-MAIN-863\ghidra_12.1.3_PUBLIC`) may be used. Its output is a hint about
+- **Decompilers:** Ghidra may be used (where a machine has it: `config/local.md`). Its output is a hint about
   structure, never source. Read the assembly.
 - **Runtime:** the game is not run. The static byte gate is the proof (owner ruling 2026-11-28).
 - **Tooling language:** tools are written in C (owner preference). Avoid Python for tooling; a one-off check
@@ -291,13 +295,29 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
 - Commit messages name the change: `match: GO.cpp TGO accessors`, `tools: check base relocations`. Stage only your
   own unit of work.
 
+## Machines
+
+- Each machine keeps its own paths in the unversioned `config/local.tsv` (template
+  `config/local.example.tsv`); `doctor.exe` shows what is in use. Notes about one machine (where its Ghidra,
+  emulators, SDKs or other compilers are) go in the unversioned `config/local.md`, never in a versioned file.
+- The skills this file names are versioned in `.claude/skills/`, so every clone has them; Claude Code loads them
+  as project skills, and a Codex brief points at the same files.
+- `main` on GitHub (`origin`) is the shared history. Start each session with `git pull --ff-only`; push banked
+  work as soon as it is committed, so two machines don't bank the same functions. The repository is public:
+  commit with an address you are willing to publish, such as your GitHub noreply address.
+- Two machines don't work on the same units at once. Record which machine owns which lane where every machine
+  sees it (an issue or a draft pull request per lane), as the lane table does within one machine.
+
 ## Lanes and worktrees
 
-- Slots are `E:\Silent Hill Homecoming-wt\slot1` to `slot3`, one lane branch each, parked at `main` between
-  lanes.
-- A worktree finds the retail files through the main checkout (`git rev-parse --git-common-dir`). A
-  `config/local.tsv` (copy `config/local.example.tsv`) overrides the paths.
+- Slots are worktrees beside the main checkout, `<main checkout>-wt\slot1` to `slot3` (for example
+  `git worktree add --detach "..\<checkout name>-wt\slot1" main`), one lane branch each, parked at `main` between
+  lanes. Build the tools in each slot (`tools\build-tools.cmd`).
+- A worktree finds the inputs and `config/local.tsv` through the main checkout (`git rev-parse
+  --git-common-dir`); a slot's own `config/local.tsv` overrides them.
 - Lanes are disjoint by unit. A lane that changes a shared header owns that header until it merges.
+- The lane brief is [docs/lane-brief.md](docs/lane-brief.md): fill in `{SLOT}`, `{BRANCH}`, `{GOAL}`, `{OWN}`,
+  `{OTHERS}`, and `{MAIN}` (the main checkout's path).
 
 ## Models and effort
 
@@ -415,7 +435,7 @@ completion reports give tokens, not dollars.
     - The brief starts with [config/codex-preface.md](config/codex-preface.md), a short statement of what the
       project is and of the Codex lanes already merged. Without it, Codex declined all three lanes of one round;
       with it, it took the same brief it had declined. Keep its facts current when lanes merge.
-    - The brief tells it to read the skill files copied into `build\skills\`, to set `TMP`/`TEMP` to the worktree's
+    - The brief tells it to read the skill files in `.claude\skills\`, to set `TMP`/`TEMP` to the worktree's
       `build\tmp`, and not to commit.
     - The orchestrator commits its working tree and runs the merge procedure as for any lane.
 - No claimed function in any run was a fakematch. The review notes were invented macro names marked with the

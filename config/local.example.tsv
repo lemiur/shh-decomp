@@ -1,6 +1,12 @@
-# Copy to config/local.tsv (not versioned) to override the defaults.
-# Defaults: retail_dir = <main checkout>\_extracted\WIN; vc8_dir = C:\Program Files (x86)\Microsoft Visual Studio 8
+# Machine paths. Copy to config/local.tsv (not versioned) and keep only the lines you need; a lane worktree reads
+# the main checkout's. A key left out falls back to the environment, then to the default:
+#   retail_dir     default <main checkout>\_extracted\WIN    (g_SilentHill.sgl, g_SilentHill.map)
+#   x360_dir       default <main checkout>\_extracted\X360   (Slayer_r.pdb, Slayer_r.map)
+#   vc8_dir        %VS80COMNTOOLS%\..\.., else C:\Program Files (x86)\Microsoft Visual Studio 8
+#   include_extra  %DXSDK_DIR%\Include, else none; a folder holding the DirectX 9 headers (d3d9.h)
+# build\tools\doctor.exe prints the paths in use and where each came from.
 # key	value
-retail_dir	E:\Silent Hill Homecoming\_extracted\WIN
-vc8_dir	C:\Program Files (x86)\Microsoft Visual Studio 8
-# include_extra	E:\DXSDK_Aug09\Include
+# retail_dir	D:\Games\SHH-inputs\WIN
+# x360_dir	D:\Games\SHH-inputs\X360
+# vc8_dir	C:\Program Files (x86)\Microsoft Visual Studio 8
+# include_extra	C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Include

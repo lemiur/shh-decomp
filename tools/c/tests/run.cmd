@@ -10,9 +10,7 @@ setlocal
 cd /d "%~dp0..\..\.." || exit /b 2
 set "T=build\tools"
 set "W=build\scratch\tests"
-for /f "delims=" %%i in ('git rev-parse --path-format^=absolute --git-common-dir') do set "GITDIR=%%i"
-for %%i in ("%GITDIR%\..") do set "MAIN=%%~fi"
-set "PDB=%MAIN%\_extracted\X360\Slayer_r.pdb"
+for /f "delims=" %%i in ('"%T%\doctor.exe" --get x360_pdb') do set "PDB=%%i"
 if not exist "%PDB%" (echo run.cmd: no %PDB% & exit /b 2)
 if exist "%W%" rmdir /s /q "%W%"
 mkdir "%W%" || exit /b 2

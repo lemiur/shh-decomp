@@ -1,11 +1,11 @@
-# The project's tools, in C. Build from a VS 2026 (v18) x64 developer prompt, in tools/c:
+# The project's tools, in C. Build with tools\build-tools.cmd, or from an x64 developer prompt (VS 2026) in tools/c:
 #     cmake --workflow --preset tools
 # The executables land in <repo>/build/tools/.
 cmake_minimum_required(VERSION 3.25)
 project(shhtools LANGUAGES C)
 
 if(NOT MSVC)
-    message(FATAL_ERROR "shhtools: build with MSVC (VS 2026)")
+    message(FATAL_ERROR "shhtools: build with MSVC")
 endif()
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "shhtools: build the tools as x64")
@@ -18,7 +18,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-# capstone 5.0.7 (vendored from E:\avp3-decomp), x86 for the target, PowerPC for the Xbox 360 evidence build.
+# capstone 5.0.7 (vendored), x86 for the target, PowerPC for the Xbox 360 evidence build.
 file(GLOB CS_ARCH_SOURCES third_party/capstone/arch/X86/*.c third_party/capstone/arch/PowerPC/*.c)
 add_library(shh_capstone STATIC third_party/capstone/cs.c third_party/capstone/Mapping.c
     third_party/capstone/MCInst.c third_party/capstone/MCInstrDesc.c third_party/capstone/MCRegisterInfo.c
@@ -39,7 +39,7 @@ target_compile_options(shhcore PRIVATE ${SHH_C_FLAGS})
 target_compile_definitions(shhcore PUBLIC ${SHH_C_DEFS})
 target_link_libraries(shhcore PUBLIC shh_capstone bcrypt)
 
-foreach(t index match gate disasm rules sweep report vtables)
+foreach(t index match gate disasm rules sweep report vtables doctor)
     add_executable(${t} tools/${t}_main.c)
     target_compile_options(${t} PRIVATE ${SHH_C_FLAGS})
     target_link_libraries(${t} PRIVATE shhcore)

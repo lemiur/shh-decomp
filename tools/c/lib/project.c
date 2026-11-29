@@ -54,6 +54,33 @@ static char *kv(const StrMap *keys, const StrVec *vals, const char *k, const cha
     return xstrdup(def);
 }
 
+// A machine path: local.tsv's value, else the environment's (env_name, when the caller found one), else the default.
+static char *local_or(const StrMap *keys, const StrVec *vals, const char *k, const char *env_name, const char *def,
+                      const char **from)
+{
+    int64_t i;
+    if (strmap_get(keys, k, &i)) { *from = "local.tsv"; return xstrdup(vals->data[i]); }
+    *from = env_name ? env_name : "default";
+    return xstrdup(def);
+}
+
+// The directory an environment variable names, without its trailing separator and `up` components; NULL when
+// the variable is unset or empty.
+static char *env_dir(const char *name, int up)
+{
+    const char *env = getenv(name);
+    if (!env || !*env) return NULL;
+    char *d = path_norm(env);
+    size_t n = strlen(d);
+    while (n > 3 && d[n - 1] == '\\') d[--n] = 0;
+    for (; up > 0; up--) {
+        char *parent = path_dirname(d);
+        free(d);
+        d = parent;
+    }
+    return d;
+}
+
 static char *main_checkout(const char *root)
 {
     char *cmd = xsprintf("git -C \"%s\" rev-parse --path-format=absolute --git-common-dir", root);
@@ -92,25 +119,36 @@ void project_load(Project *p)
     char *ib = kv(&k, &v, "image_base", NULL);
     if (!parse_hex_u32(ib, &p->image_base)) die("config: bad image_base");
     free(ib);
+    p->x360_pdb_sha256 = kv(&k, &v, "x360_pdb_sha256", "");
+    p->x360_map_sha256 = kv(&k, &v, "x360_map_sha256", "");
     strmap_free(&k);
-    // local.tsv: this checkout's, else the main checkout's; else defaults.
+    // local.tsv: this checkout's, else the main checkout's; else the environment, else defaults.
     StrMap lk = {0};
     StrVec lv = {0};
     char *lp = path_join(p->root, "config\\local.tsv");
     if (!read_kv(lp, &lk, &lv)) {
         free(lp);
         lp = path_join(p->main_root, "config\\local.tsv");
-        read_kv(lp, &lk, &lv);
+        if (!read_kv(lp, &lk, &lv)) { free(lp); lp = NULL; }
     }
-    free(lp);
+    p->local_path = lp;
     char *def_retail = path_join(p->main_root, "_extracted\\WIN");
-    p->retail_dir = kv(&lk, &lv, "retail_dir", def_retail);
-    p->vc8_dir = kv(&lk, &lv, "vc8_dir", "C:\\Program Files (x86)\\Microsoft Visual Studio 8");
-    p->include_extra = kv(&lk, &lv, "include_extra", "");
+    p->retail_dir = local_or(&lk, &lv, "retail_dir", NULL, def_retail, &p->retail_dir_from);
+    // VS80COMNTOOLS, set by the VS 2005 installer, is "<vc8_dir>\Common7\Tools\".
+    char *def_vc8 = env_dir("VS80COMNTOOLS", 2);
+    p->vc8_dir = local_or(&lk, &lv, "vc8_dir", def_vc8 ? "VS80COMNTOOLS" : NULL,
+                          def_vc8 ? def_vc8 : "C:\\Program Files (x86)\\Microsoft Visual Studio 8", &p->vc8_dir_from);
+    // DXSDK_DIR, set by the DirectX SDK installer, is the SDK's root.
+    char *dx = env_dir("DXSDK_DIR", 0), *def_dx = dx ? path_join(dx, "Include") : NULL;
+    p->include_extra = local_or(&lk, &lv, "include_extra", def_dx ? "DXSDK_DIR" : NULL, def_dx ? def_dx : "",
+                                &p->include_extra_from);
     char *def_x360 = path_join(p->main_root, "_extracted\\X360");
-    p->x360_dir = kv(&lk, &lv, "x360_dir", def_x360);
+    p->x360_dir = local_or(&lk, &lv, "x360_dir", NULL, def_x360, &p->x360_dir_from);
     free(def_x360);
     free(def_retail);
+    free(def_vc8);
+    free(dx);
+    free(def_dx);
     strmap_free(&lk);
 }
 

@@ -14,3 +14,7 @@ Thumbs.db
 
 # Downloaded third-party sources (evidence; see AGENTS.md, "Third-party code").
 /ref/
+
+# Machine-local notes and Claude Code settings.
+/config/local.md
+.claude/settings.local.json
