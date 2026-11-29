@@ -1879,7 +1879,7 @@ float TOpCharArray::ToFloat(const char* buffer) // FUNCTION: SHH 0x1009db30
 
 
 
-unsigned int TOpCharArray::SimpleHash(const char* buffer) // STUB: SHH 0x1009ae50 // same size; retail tests c against A and Z with two unsigned compares, ours folds them into one range check
+unsigned int TOpCharArray::SimpleHash(const char* buffer) // STUB: SHH 0x1009ae50 // same size; VC8 folds the two compares when both test c. Byte-exact when both test the character read as unsigned char, ((unsigned char)*buffer >= 'A' && (unsigned char)*buffer <= 'Z'); the original spelling is open
 {
 	unsigned char c;
 
