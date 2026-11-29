@@ -8,7 +8,7 @@ namespace localization
 const unsigned short g_EmptyUnicodeString[1] = { 0 };
 enum { HUGE_BUFFER_SIZE = 4096 };
 static unsigned short s_buffer[HUGE_BUFFER_SIZE];
-namespace { TString Unicode2ASCII(const unsigned short* value, int length) // STUB: SHH 0x10efb6f0 // Open. The compiler emits a different anonymous-namespace symbol from the PC map entry.
+namespace { TString Unicode2ASCII(const unsigned short* value, int length) // FUNCTION: SHH 0x10efb6f0
 {
 	ASSERT(length<1024);
 	char buffer[1024];

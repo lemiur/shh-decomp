@@ -597,13 +597,13 @@ TArchive& operator<<(TArchive& a, TIDString& id) // FUNCTION: SHH 0x10c951c0
 
 // STUB: SHH 0x10c960f0 (no PDB evidence: ??Eiterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE?AU01@H@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
 
-// STUB: SHH 0x10c96160 (no PDB evidence: ??Eiterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEAAU01@XZ) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c96160 (no PDB evidence: ??Eiterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEAAU01@XZ)
 
-// STUB: SHH 0x10c96280 (no PDB evidence: ??0?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE@_K@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c96280 (no PDB evidence: ??0?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE@_K@Z)
 
 // STUB: SHH 0x10c96310 (no PDB evidence: ?FindItem@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QBE?AUiterator@1@_K@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
 
-// STUB: SHH 0x10c96420 (no PDB evidence: ?FreeNode@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@IAEXPAUTHashNode@1@@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c96420 (no PDB evidence: ?FreeNode@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@IAEXPAUTHashNode@1@@Z)
 
 // STUB: SHH 0x10c964b0 (no PDB evidence: ?SetDivisor@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEX_K@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
 
@@ -611,4 +611,4 @@ TArchive& operator<<(TArchive& a, TIDString& id) // FUNCTION: SHH 0x10c951c0
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10c95e10 ??_GTIDStringsRegistry@?A0xc90f0fe3@@QAEPAXI@Z // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c95e10 ??_GTIDStringsRegistry@?A0xc90f0fe3@@QAEPAXI@Z

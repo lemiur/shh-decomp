@@ -154,7 +154,7 @@ namespace StringsManager
 			Mem_Cat_SetStrings(false);
 		}
 
-		void* AllocateRawMemoryForStrHashNode(int length) // STUB: SHH 0x10c97140 // VC8 emits a different anonymous-namespace key for this definition.
+		void* AllocateRawMemoryForStrHashNode(int length) // FUNCTION: SHH 0x10c97140
 		{
 			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_RENDER));
 			if (!s_bBlocksAllocated)
@@ -168,7 +168,7 @@ namespace StringsManager
 			return p;
 		}
 
-		void FreeRawMemoryForStrHashNode(void* p, int length) // STUB: SHH 0x10c971f0 // VC8 emits a different anonymous-namespace key for this definition.
+		void FreeRawMemoryForStrHashNode(void* p, int length) // FUNCTION: SHH 0x10c971f0
 		{
 			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_RENDER));
 			unsigned int size = TStrHashNode::ComputeRawMemorySize(length);
