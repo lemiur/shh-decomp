@@ -49,7 +49,7 @@ void DiskEjected() // FUNCTION: SHH 0x10cbd250
 
 
 
-static void CALLBACK FileCallback(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, OVERLAPPED* lpOverlapped) // STUB: SHH 0x10cbdb60 static FileCallback // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+static void CALLBACK FileCallback(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, OVERLAPPED* lpOverlapped) // FUNCTION: SHH 0x10cbdb60 static FileCallback
 {
 	TAsyncFileData* pFileData = reinterpret_cast<TAsyncFileData*>(lpOverlapped);
 
@@ -117,7 +117,7 @@ unsigned int TFileDiscAccess::ConvertFromStdFileAttributes(unsigned int stdFileA
 
 
 
-int TFileDiscAccess::Open(EStdFileAccess AccessMode, const char* pFilename, unsigned int& size, unsigned int& lastWriteTime, int& attributes, TAsyncFileData* pFileData) // STUB: SHH 0x10cbd380 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::Open(EStdFileAccess AccessMode, const char* pFilename, unsigned int& size, unsigned int& lastWriteTime, int& attributes, TAsyncFileData* pFileData) // FUNCTION: SHH 0x10cbd380
 {
 
 
@@ -250,7 +250,7 @@ int TFileDiscAccess::Open(EStdFileAccess AccessMode, const char* pFilename, unsi
 
 
 
-int TFileDiscAccess::Close(TAsyncFileData* pFileData) // STUB: SHH 0x10cbd670 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::Close(TAsyncFileData* pFileData) // FUNCTION: SHH 0x10cbd670
 {
 
 	int result;
@@ -275,7 +275,7 @@ int TFileDiscAccess::Close(TAsyncFileData* pFileData) // STUB: SHH 0x10cbd670 //
 
 
 
-int TFileDiscAccess::ReadAsync(TAsyncFileData* pFileData, unsigned int offset, unsigned int numBytes, void* pBuffer) // STUB: SHH 0x10cbd7b0 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::ReadAsync(TAsyncFileData* pFileData, unsigned int offset, unsigned int numBytes, void* pBuffer) // FUNCTION: SHH 0x10cbd7b0
 {
 	ASSERTMSG(pFileData, "Invalid file data ptr!");
 	ASSERTMSG(pFileData->m_fileHandle, "Invalid file handle!");
@@ -322,7 +322,7 @@ int TFileDiscAccess::ReadAsync(TAsyncFileData* pFileData, unsigned int offset, u
 
 
 
-int TFileDiscAccess::WriteAsync(TAsyncFileData* pFileData, unsigned int numBytes, void* pBuffer) // STUB: SHH 0x10cbdd10 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::WriteAsync(TAsyncFileData* pFileData, unsigned int numBytes, void* pBuffer) // FUNCTION: SHH 0x10cbdd10
 {
 	ASSERTMSG(pFileData, "Invalid file data ptr!");
 	pFileData->m_isBusy = true;
@@ -361,7 +361,7 @@ int TFileDiscAccess::WriteAsync(TAsyncFileData* pFileData, unsigned int numBytes
 
 
 
-int TFileDiscAccess::SetAttributes(const char* pFilename, unsigned int attrToSet, TAsyncFileData* pFileData) // STUB: SHH 0x10cbdfe0 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::SetAttributes(const char* pFilename, unsigned int attrToSet, TAsyncFileData* pFileData) // FUNCTION: SHH 0x10cbdfe0
 {
 	ASSERTMSG(pFileData, "Invalid file data ptr!");
 	DWORD attr = ConvertFromStdFileAttributes(attrToSet);
@@ -387,7 +387,7 @@ int TFileDiscAccess::SetAttributes(const char* pFilename, unsigned int attrToSet
 
 
 
-int TFileDiscAccess::Rename(const char* pFilename, const char* pNewName, TAsyncFileData* pFileData) // STUB: SHH 0x10cbe0d0 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::Rename(const char* pFilename, const char* pNewName, TAsyncFileData* pFileData) // FUNCTION: SHH 0x10cbe0d0
 {
 	ASSERTMSG(pFileData, "Invalid file data ptr!");
 	int result;
@@ -413,7 +413,7 @@ int TFileDiscAccess::Rename(const char* pFilename, const char* pNewName, TAsyncF
 
 
 
-int TFileDiscAccess::Copy(const char* pFromFile, const char* pToFile, bool overwrite, TAsyncFileData* pFileData) // STUB: SHH 0x10cbe220 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::Copy(const char* pFromFile, const char* pToFile, bool overwrite, TAsyncFileData* pFileData) // FUNCTION: SHH 0x10cbe220
 {
 	ASSERTMSG(pFileData, "Invalid file data ptr!");
 	int result;
@@ -439,7 +439,7 @@ int TFileDiscAccess::Copy(const char* pFromFile, const char* pToFile, bool overw
 
 
 
-int TFileDiscAccess::Delete(const char* pFilename, TAsyncFileData* pFileData) // STUB: SHH 0x10cbe370 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::Delete(const char* pFilename, TAsyncFileData* pFileData) // FUNCTION: SHH 0x10cbe370
 {
 	ASSERTMSG(pFileData, "Invalid file data ptr!");
 	int result;
@@ -465,7 +465,7 @@ int TFileDiscAccess::Delete(const char* pFilename, TAsyncFileData* pFileData) //
 
 
 
-int TFileDiscAccess::SetFilePointerSync(TAsyncFileData* pFileData, int numBytes) // STUB: SHH 0x10cbe450 // The aggregate build emits StdOS\PC in __FILE__, while retail records StdOS\Pc.
+int TFileDiscAccess::SetFilePointerSync(TAsyncFileData* pFileData, int numBytes) // FUNCTION: SHH 0x10cbe450
 {
 	ASSERTMSG(pFileData, "Invalid file data ptr!");
 	ASSERTMSG(pFileData->m_fileHandle, "Invalid file handle!");

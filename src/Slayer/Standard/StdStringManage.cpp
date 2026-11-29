@@ -353,7 +353,7 @@ namespace StringsManager
 
 
 
-void StringsManager::QueryStringAllocs(int& output, bool clear) // STUB: SHH 0x10c98460 // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+void StringsManager::QueryStringAllocs(int& output, bool clear) // FUNCTION: SHH 0x10c98460
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	TStringRegistry& table = TheHashTable();
@@ -394,7 +394,7 @@ void StringsManager::UnregisterString(char* str) // STUB: SHH 0x10c98650 // The 
 
 
 
-void StringsManager::ClearStringUseCounts() // STUB: SHH 0x10c98730 // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+void StringsManager::ClearStringUseCounts() // FUNCTION: SHH 0x10c98730
 {
 	TheHashTable().ClearStringUseCounts();
 }
@@ -414,7 +414,7 @@ void StringsManager::ClearStringUseCounts() // STUB: SHH 0x10c98730 // The unit 
 
 
 
-int StringsManager::L_CompareEntry(const StringsManager::TStrEntry* p1, const StringsManager::TStrEntry* p2) // STUB: SHH 0x10c987a0 // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+int StringsManager::L_CompareEntry(const StringsManager::TStrEntry* p1, const StringsManager::TStrEntry* p2) // FUNCTION: SHH 0x10c987a0
 {
 	if (p1->useCount > p2->useCount)
 		return -1;
@@ -477,12 +477,12 @@ void StringsManager::LogStrings() // STUB: SHH 0x10c98810 // The loop temporarie
 
 }
 
-void StringsManager::Init() // STUB: SHH 0x10c99020 // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+void StringsManager::Init() // FUNCTION: SHH 0x10c99020
 {
 
 }
 
-void StringsManager::Shutdown() // STUB: SHH 0x10c99030 // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+void StringsManager::Shutdown() // FUNCTION: SHH 0x10c99030
 {
 	delete &TheHashTable();
 }
@@ -504,33 +504,33 @@ void StringsManager::Shutdown() // STUB: SHH 0x10c99030 // The unit comparison r
 
 // Compiler-generated in this object:
 // STUB: SHH 0x10c99e80 ??_G?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEPAXI@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c99fa0 ??_E?$TArray@UTStrEntry@StringsManager@@@@UAEPAXI@Z // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+// FUNCTION: SHH 0x10c99fa0 ??_E?$TArray@UTStrEntry@StringsManager@@@@UAEPAXI@Z
 
 
-// STUB: SHH 0x10c99470 ??0?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAE@XZ // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c994f0 ?OnHeapSwitch@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEXXZ // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c99500 ?OnHeapReset@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEXXZ // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c99470 ??0?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAE@XZ
+// FUNCTION: SHH 0x10c994f0 ?OnHeapSwitch@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEXXZ
+// FUNCTION: SHH 0x10c99500 ?OnHeapReset@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEXXZ
 // STUB: SHH 0x10c99510 ?Insert@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEPBDPBD@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
 // STUB: SHH 0x10c996a0 ?Erase@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXPAUTStrHashNode@3@@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
 
-// STUB: SHH 0x10c997c0 ?ClearStringUseCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXXZ // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c99830 ?AccumulateNames@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@PBD@@@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c998b0 ?AccumulateRefCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c997c0 ?ClearStringUseCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXXZ
+// FUNCTION: SHH 0x10c99830 ?AccumulateNames@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@PBD@@@Z
+// FUNCTION: SHH 0x10c998b0 ?AccumulateRefCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z
 
-// STUB: SHH 0x10c999a0 ?AccumulateUseCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c99a20 ?ComputeHashDistribution@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c999a0 ?AccumulateUseCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z
+// FUNCTION: SHH 0x10c99a20 ?ComputeHashDistribution@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z
 // STUB: SHH 0x10c99ab0 ??1?$TArray@UTStrEntry@StringsManager@@@@UAE@XZ // The shared TArray destructor emits a different sequence for the buffer cleanup.
-// STUB: SHH 0x10c99bc0 ?OnHeapSwitch@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+// FUNCTION: SHH 0x10c99bc0 ?OnHeapSwitch@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ
 // STUB: SHH 0x10c99c00 ?OnHeapReset@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ // The shared OnHeapReset body emits a different sequence for the buffer cleanup.
 // STUB: SHH 0x10c99ce0 ?Add@?$TArray@UTStrEntry@StringsManager@@@@QAEHABUTStrEntry@StringsManager@@@Z // The shared TArray::Add body stages the appended entry differently.
-// STUB: SHH 0x10c99e50 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXP6AHPBUTStrEntry@StringsManager@@0@Z@Z // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
-// STUB: SHH 0x10c99ec0 ??1?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAE@XZ // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c99e50 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXP6AHPBUTStrEntry@StringsManager@@0@Z@Z
+// FUNCTION: SHH 0x10c99ec0 ??1?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAE@XZ
 // STUB: SHH 0x10c99fe0 ?Find@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QBEPBQAUTStrHashNode@3@PBDAAI_N2@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c9a1d0 ?At@?$TArray@UTStrEntry@StringsManager@@@@QAEAAUTStrEntry@StringsManager@@H@Z // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
-// STUB: SHH 0x10c9a2c0 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXHHP6AHPBUTStrEntry@StringsManager@@0@Z@Z // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
-// STUB: SHH 0x10c9a3d0 ?Expand@?$TArray@UTStrEntry@StringsManager@@@@AAEXH@Z // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
-// STUB: SHH 0x10c9a470 ?MoveToNewBuffer@?$TArray@UTStrEntry@StringsManager@@@@AAEXXZ // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+// FUNCTION: SHH 0x10c9a1d0 ?At@?$TArray@UTStrEntry@StringsManager@@@@QAEAAUTStrEntry@StringsManager@@H@Z
+// FUNCTION: SHH 0x10c9a2c0 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXHHP6AHPBUTStrEntry@StringsManager@@0@Z@Z
+// FUNCTION: SHH 0x10c9a3d0 ?Expand@?$TArray@UTStrEntry@StringsManager@@@@AAEXH@Z
+// FUNCTION: SHH 0x10c9a470 ?MoveToNewBuffer@?$TArray@UTStrEntry@StringsManager@@@@AAEXXZ
 // STUB: SHH 0x10c9a550 ?ComputeHash@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@ABEIPBDAAI@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
 // STUB: SHH 0x10c9a5e0 ?SetAllocLength@?$TArray@UTStrEntry@StringsManager@@@@QAEXH@Z // The shared SetAllocLength body differs on the buffer allocation and copy path.
 // STUB: SHH 0x10c9a820 ?Allocate@?$TArray@UTStrEntry@StringsManager@@@@CAPAUTStrEntry@StringsManager@@H@Z // The shared TArray allocator emits a different allocation expression.
-// STUB: SHH 0x10c9a870 ?Erase@?$TArray@UTStrEntry@StringsManager@@@@QAEXPAUTStrEntry@StringsManager@@0@Z // The unit comparison reports MATCH, but the anonymous hash-table vtable cannot pass vtables.
+// FUNCTION: SHH 0x10c9a870 ?Erase@?$TArray@UTStrEntry@StringsManager@@@@QAEXPAUTStrEntry@StringsManager@@0@Z
