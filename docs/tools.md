@@ -30,7 +30,10 @@ The stand-in definitions are in `tools\c\tests\headers`. They are test input, ne
 - `config/local.tsv` (not versioned) holds machine paths:
   - `retail_dir` defaults to `<main checkout>\_extracted\WIN`;
   - `vc8_dir` defaults to `C:\Program Files (x86)\Microsoft Visual Studio 8`;
-  - `include_extra` holds extra `INCLUDE` folders, `;`-separated.
+  - `include_extra` holds extra `INCLUDE` folders, `;`-separated. The renderer units include `d3d9.h`, so it
+    must name a DirectX SDK `Include` folder (`C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Include`
+    on the owner's machine; retail was built against the March 2008 SDK). It must not name folders under `build\`:
+    a header there shadows the one in `src\`, and the tree then compiles only in that worktree.
 
   A lane worktree without its own `local.tsv` uses the main checkout's.
 
