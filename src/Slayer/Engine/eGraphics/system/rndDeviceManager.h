@@ -31,6 +31,7 @@ private:
 	static bool s_bDoingSafeDelete;
 	static bool s_bReadyForRendering;
 	static bool s_bEnableMovieSynchronization;
+	static volatile bool s_bActivated; // volatile: retail decorated name and X360 type
 
 
 
@@ -254,7 +255,7 @@ struct TRndGammaRamp
 {
 	struct TRndGammaRampEntry
 	{
-		TRndGammaRampEntry();
+		TRndGammaRampEntry() : m_base(0), m_delta(0) {}
 		unsigned short m_base;
 		unsigned short m_delta;
 	};

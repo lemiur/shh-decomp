@@ -28,7 +28,13 @@ enum eRndVisualHintType
 	RND_VISUALHINT_NUMTYPES = 14,
 };
 
-struct TRndVisualHintManagerLink;
+struct TRndVisualHintQueue;
+
+struct TRndVisualHintManagerLink
+{
+	TRndVisualHintQueue* m_pQueue;
+	TRndVisualHintManagerLink* m_pNext;
+};
 
 struct TRndVisualHint
 {
@@ -54,11 +60,13 @@ struct TRndVisualHintQueue : public TRndVisualHint
 	void Remove(eRndVisualHintType hintType);
 	void Remove(TRndVisualHint* pDeadHint);
 private:
+	friend struct TRndVisualHintManager;
 	void Add(TRndVisualHint* pHint);
 };
 
 struct TRndVisualHintManager
 {
+	enum { RND_VISUALHINT_THREAD_BUFFER_COUNT = 1 };
 	TRndVisualHintQueue m_hintQueue[2];
 	int m_threadIndex;
 	static TRndVisualHintManagerLink* s_pTempLink[2];
@@ -91,6 +99,16 @@ inline eRndVisualHintType TRndVisualHint::GetType()
 inline TRndVisualHint* TRndVisualHintQueue::GetHead() const
 {
 	return m_pNext;
+}
+
+inline eRndVisualHintLife TRndVisualHint::GetLifespan()
+{
+	return m_lifespan;
+}
+
+inline TRndVisualHintQueue& TRndVisualHintManager::GetQueue(eRndVisualHintLife lifeSpan)
+{
+	return m_hintQueue[lifeSpan];
 }
 
 #endif

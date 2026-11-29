@@ -41,6 +41,7 @@ protected:
 	virtual void Close();
 private:
 	friend struct TRndMaterial_MoviePlayback;
+	friend struct TRndDeviceManager;
 	unsigned int m_playerCommand;
 	char* m_movieFilename;
 	bool m_bOpenFromMemory;

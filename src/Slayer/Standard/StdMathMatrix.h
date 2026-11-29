@@ -17,6 +17,7 @@ struct TMatrix4 {
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
 	TVector& GetTranslation() { return rl; }
 	const TVector& GetTranslation() const { return rl; }
+	static const TMatrix4 IDENTITY;
 	void Identity();
 }; // sizeof 0x40
 

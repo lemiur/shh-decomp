@@ -65,6 +65,7 @@ protected:
 	static void FreePrivate(TRndPlaybackInterface* pPlaybackInterfaceToFree);
 private:
 	static void Init();
+	friend struct TRndDeviceManager;
 	static void Shutdown();
 	static void AddDeferredData();
 	static void DeleteDeferredData();

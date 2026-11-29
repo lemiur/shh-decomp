@@ -1,0 +1,1010 @@
+#include "rndWeatherParticleFog.h"
+#include "../Geometry/RndIMM.h"
+#include "../system/RndRenderTargetGroup.h"
+#include "../../../Standard/StdMathMatrix.h"
+#include "../../../Standard/StdMem_Track.h"
+#include "../platform_specific/dx9/RndShaderLib_DX9.h"
+#include "../../../Standard/StdMemory.h"
+bool TRndWeatherParticleFog::m_enable;
+TRndWeatherParticleFog::TSubEffect TRndWeatherParticleFog::m_theEffect;
+int TRndWeatherParticleFog::sm_cameraCut;
+TVector TRndWeatherParticleFog::sm_cameraCutPos;
+TRndImmGeometry* TRndWeatherParticleFog::m_pImmGeom;
+TRndImmGeometry* TRndWeatherParticleFog::m_pConeGeom;
+TRndTexture* TRndWeatherParticleFog::m_pOffscreenBuffer;
+TRndTexture* TRndWeatherParticleFog::m_pPenetrationBuffer;
+
+static TRndRenderTargetGroup* s_pRenderTargetGroup;
+
+static TRndVShader* g_pPartVShader;
+static TRndPShader* g_pPartPShader;
+static TRndVShader* g_pQuadVShader;
+static TRndPShader* g_pQuadPShader;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndWeatherParticleFog::TParams::TParams() // FUNCTION: SHH 0x1117e320
+	: m_color(255.0f, 255.0f, 255.0f),
+	  m_minSize(10.0f), m_maxSize(100.0f), m_fadeInTime(2.0f),
+	  m_halfDistribSizeNear(10.0f, 10.0f, 100.0f),
+	  m_halfDistribSizeFar(100.0f, 100.0f, 100.0f),
+	  m_farFadeoutBegin(75.0f), m_farFadeoutDepth(25.0f),
+	  m_nearFadeoutBegin(5.0f), m_nearFadeoutDepth(5.0f),
+	  m_maxAlpha(1.0f), m_minRotSpeed(0.1f), m_maxRotSpeed(0.5f),
+	  m_minVel(0.0f, 0.0f, 0.0f), m_maxVel(0.0f, 1.0f, 0.0f),
+	  m_divisorBase(0.0f), m_divisorMult(1.0f), m_averageNumParts(20.0f),
+	  m_systemMaxAlpha(1.0f), m_numParticles(1), m_coneRadius(100.0f), m_coneHeight(50.0f),
+	  m_windDir(-1.0f), m_maxSpeed(2.0f), m_minSpeed(0.0f),
+	  m_worldYFadeoutBegin(0.0f), m_worldYFadeoutHeight(0.0f)
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndWeatherParticleFog::TRndWeatherParticleFog() // FUNCTION: SHH 0x1117e6d0
+{
+	m_enable = false;
+	m_intensity = 0.0f;
+}
+
+
+
+TRndWeatherParticleFog::~TRndWeatherParticleFog() // FUNCTION: SHH 0x1117e710
+{
+	Release();
+}
+
+
+
+void TRndWeatherParticleFog::PreAllocateTexturesAndShaders() // STUB: SHH 0x1117e770 // The shared declaration's access differs from retail, leaving the public specialization un-emitted.
+{
+	CreateOffscreenBuffer();
+	LoadShaders();
+}
+
+
+void TRndWeatherParticleFog::Release() // FUNCTION: SHH 0x1117e780
+{
+	m_enable = false;
+	Reset(0);
+	DestroyOffscreenBuffer();
+	UnloadShaders();
+	if (m_pConeGeom)
+	{
+		m_pConeGeom->MarkForDeletion();
+		m_pConeGeom = 0;
+	}
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndWeatherParticleFog::OnMapUnload() // FUNCTION: SHH 0x1117e7d0
+{
+	if (m_pOffscreenBuffer && !Mem_DataIsInGlobalHeap(m_pOffscreenBuffer))
+	{
+		DestroyOffscreenBuffer();
+		UnloadShaders();
+	}
+	if (m_pConeGeom)
+	{
+		m_pConeGeom->MarkForDeletion();
+		m_pConeGeom = 0;
+	}
+	if (m_pImmGeom)
+	{
+		m_pImmGeom->MarkForDeletion();
+		m_pImmGeom = 0;
+	}
+
+
+}
+
+
+void TRndWeatherParticleFog::Reset(unsigned char a) // FUNCTION: SHH 0x1117e860
+{
+	m_theEffect.Reset();
+}
+
+
+void TRndWeatherParticleFog::TSubEffect::ApplyParams(const TRndWeatherParticleFog::TParams& p) // FUNCTION: SHH 0x1117e880
+{
+	m_params = p;
+}
+
+
+void TRndWeatherParticleFog::OnCameraCut(const TVector& cameraCutPos) // FUNCTION: SHH 0x1117e8b0
+{
+	sm_cameraCut = 1;
+	sm_cameraCutPos = cameraCutPos;
+
+
+
+}
+
+
+
+bool TRndWeatherParticleFog::Tick(const TMatrix4& cameraMatrix, float elapsedTime, const bool bPausedRender) // FUNCTION: SHH 0x1117e8f0
+{
+	return true;
+}
+
+
+void TRndWeatherParticleFog::TSubEffect::PushParticle(TRndImmStream& vtx, const TVector& pos, const TVector& normal, const TColor& color, float rotRadians, float particleSize) // STUB: SHH 0x1117e900 // Fog particle submission still needs billboard vertex generation and stream writes.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool TRndWeatherParticleFog::Render() // FUNCTION: SHH 0x1117ee10
+{
+	return true;
+}
+
+void TRndWeatherParticleFog::TParams::InterpolateConeParams(float front0to1) // FUNCTION: SHH 0x1117ee20
+{
+	if (front0to1 < 0.0)
+	{
+		front0to1 = 0.0f;
+	}
+	if (front0to1 > 1.0)
+	{
+		front0to1 = 1.0f;
+	}
+	float side0to1 = 1.0f - front0to1;
+	m_interpCone.m_coneAttenPower = m_frontCone.m_coneAttenPower * front0to1 + m_sideCone.m_coneAttenPower * side0to1;
+	m_interpCone.m_coneAttenRange = m_frontCone.m_coneAttenRange * front0to1 + m_sideCone.m_coneAttenRange * side0to1;
+	m_interpCone.m_coneDensityClamp = m_frontCone.m_coneDensityClamp * front0to1 + m_sideCone.m_coneDensityClamp * side0to1;
+	m_interpCone.m_coneDensityPower = m_frontCone.m_coneDensityPower * front0to1 + m_sideCone.m_coneDensityPower * side0to1;
+	m_interpCone.m_coneDensityScale = m_frontCone.m_coneDensityScale * front0to1 + m_sideCone.m_coneDensityScale * side0to1;
+}
+
+void TRndWeatherParticleFog::ApplyToBackBuffer() // STUB: SHH 0x1117efb0 // Offscreen fog compositing still needs the framebuffer and immediate-stream setup.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndWeatherParticleFog::Refresh(const float elapsedTime) // FUNCTION: SHH 0x1117f8c0
+{
+}
+
+void TRndWeatherParticleFog::PullLightParamsFromFlashlight(TRndPixelLight* pFlashLight, bool isOn, float intensity0to1) // STUB: SHH 0x1117f8d0 // Flashlight parameter extraction still needs the concrete pixel-light fields and cone conversion.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+TRndWeatherParticleFog::TSubEffect::TSubEffect() // FUNCTION: SHH 0x1117fa60
+{
+	m_numFogParticles = 0;
+}
+
+TRndWeatherParticleFog::TSubEffect::~TSubEffect() // FUNCTION: SHH 0x1117fad0
+{
+	m_pTexture.m_pResBase = 0;
+
+
+
+
+}
+
+void TRndWeatherParticleFog::TSubEffect::TickSubEffect(float elapsedTime, bool hardReset) // STUB: SHH 0x1117faf0 // Subeffect update still needs the spawn, particle lifetime and movement loops.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRndWeatherParticleFog::TSubEffect::RenderSubEffect(TRndImmStream& vtx) // STUB: SHH 0x11180750 // Subeffect rendering still needs the active-particle traversal and stream submissions.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRndWeatherParticleFog::TSubEffect::ResetParticles() // STUB: SHH 0x11180900 // Particle-array reset uses a different pointer boundary in the initialization loop.
+{
+	for (TFogParticle* pParticle = m_particles; pParticle != m_particles + MAX_FOG_PARTICLES; ++pParticle)
+	{
+		pParticle->m_visible = false;
+		pParticle->m_pos.Set(-6666666.0f, -6666666.0f, -6666666.0f);
+		pParticle->m_alpha = 1.0f;
+	}
+
+}
+void TRndWeatherParticleFog::TSubEffect::Reset() // FUNCTION: SHH 0x11180980
+{
+	ResetParticles();
+	if (m_pConeGeom)
+	{
+		m_pConeGeom->MarkForDeletion();
+		m_pConeGeom = 0;
+	}
+	if (m_pImmGeom)
+	{
+		m_pImmGeom->MarkForDeletion();
+		m_pImmGeom = 0;
+	}
+
+
+}
+
+
+
+
+
+
+void TRndWeatherParticleFog::CreateOffscreenBuffer() // STUB: SHH 0x111809e0 // The offscreen allocation path still needs dynamic texture creation and shader prerequisites.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRndWeatherParticleFog::DestroyOffscreenBuffer() // FUNCTION: SHH 0x11180af0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRndWeatherParticleFog::LoadShaders() // FUNCTION: SHH 0x11180b00
+{
+	Mem_PushCategory("Shaders", MEMORYGROUP_RENDERER_SYSTEM);
+	g_pPartVShader = TRndShaderLib::GetVShaderByName("ParticleFog", "VS_Part");
+	g_pPartPShader = TRndShaderLib::GetPShaderByName("ParticleFog", "PS_Part");
+	g_pQuadVShader = TRndShaderLib::GetVShaderByName("ParticleFog", "VS_Quad");
+	g_pQuadPShader = TRndShaderLib::GetPShaderByName("ParticleFog", "PS_Quad");
+	Mem_PopCategory("Shaders");
+
+}
+
+void TRndWeatherParticleFog::UnloadShaders() // FUNCTION: SHH 0x11180b80
+{
+	if (g_pPartVShader)
+	{
+		TRndShaderLib::ReleaseVShader(g_pPartVShader);
+		g_pPartVShader = 0;
+	}
+	if (g_pPartPShader)
+	{
+		TRndShaderLib::ReleasePShader(g_pPartPShader);
+		g_pPartPShader = 0;
+	}
+	if (g_pQuadVShader)
+	{
+		TRndShaderLib::ReleaseVShader(g_pQuadVShader);
+		g_pQuadVShader = 0;
+	}
+	if (g_pQuadPShader)
+	{
+		TRndShaderLib::ReleasePShader(g_pQuadPShader);
+		g_pQuadPShader = 0;
+	}
+}
+
+
+void TRndWeatherParticleFog::GenerateConeIntoVertexStream(float radius, float height, const TRGBA& color, int numSections) // STUB: SHH 0x11180c10 // Cone generation still needs the ring tessellation and stream writes.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TRndWeatherParticleFog::DoAllRendering(TRndCamera* pCamera) // FUNCTION: SHH 0x111812a0
+{
+	s_pRenderTargetGroup->Enable();
+	RenderParticleFogToOffscreenBuffer(pCamera);
+	ApplyToBackBuffer();
+	s_pRenderTargetGroup->Disable();
+
+
+
+
+
+
+}
+
+void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // STUB: SHH 0x111812d0 // Offscreen fog rendering still needs target ownership and the render submission pass.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+// FUNCTION: SHH 0x111826d0 ?OnMapLoad@TRndWeatherParticleSys@@UAEXXZ

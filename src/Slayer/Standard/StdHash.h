@@ -183,35 +183,35 @@ protected:
 	int nCount;
 	bool m_bPoolPersistentNodes;
 	THashNode* m_pFreeNodes;
+
+public:
+	bool Contains(unsigned int key);
+	iterator FindItem(unsigned int key) const;
 };
 
+template <class T>
+inline bool THash<T>::Contains(unsigned int key)
+{
+	return FindItem(key) != iterator(static_cast<const THash*>(0));
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline typename THash<T>::iterator THash<T>::FindItem(unsigned int key) const
+{
+	unsigned int index = key % divisor;
+	for (THashNode* pNode = ppNode[index]; pNode; pNode = pNode->pNext)
+	{
+		if (pNode->key == key)
+		{
+			iterator result(0);
+			result.pHash = this;
+			result.pNode = pNode;
+			result.nIndex = index;
+			return result;
+		}
+	}
+	return iterator(0);
+}
 
 
 

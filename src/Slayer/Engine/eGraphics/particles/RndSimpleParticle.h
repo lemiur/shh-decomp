@@ -27,6 +27,11 @@ struct TSimpleParticle : public TPointSprite
 };
 struct TSimpleParticleMaterial;
 
+struct TPointSpriteParticle : public TSimpleParticle
+{
+	static void RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera);
+};
+
 struct TSimpleParticleSystem
 {
 	friend struct TSimpleParticleMaterial;
@@ -58,6 +63,8 @@ public:
 
 struct TSimpleParticleMaterial
 {
+	friend struct TSplashParticle;
+	friend struct TRndRainSplash;
 	friend struct TSimpleParticleSystem;
 protected:
 	TResource<TRndMaterial> m_pMaterial;
@@ -103,6 +110,7 @@ public:
 	int GetNumParticlesUsed() { return m_vParticlesUsed; }
 	void SetRenderable(TRndImmGeometry* pRenderable);
 
+
 };
 
 inline void TSimpleParticleMaterial::Reset()
@@ -110,6 +118,11 @@ inline void TSimpleParticleMaterial::Reset()
 	m_pUsedHead = 0;
 	m_ppUsedHead = &m_pUsedHead;
 	m_vParticlesUsed = 0;
+}
+
+inline void TSimpleParticleMaterial::Enable(const bool isActive)
+{
+	m_bEnabled = isActive;
 }
 
 #endif

@@ -2,6 +2,7 @@
 #define RNDVISUALHINT_DEBUG_H
 
 #include "RndVisualHint.h"
+#include "../system/RndMemory.h"
 
 template <class T> struct TResource;
 struct TRndTexture;
@@ -24,6 +25,18 @@ public:
 	bool IsNoTexture();
 	void SetNoLight(bool l);
 	bool IsNoLight();
+};
+
+inline void TRndVisualHintP_Debug::SetWireFrame(bool w) { m_WireFrame = w; }
+inline void TRndVisualHintP_Debug::SetNoTexture(bool t) { m_NoTexture = t; }
+inline void TRndVisualHintP_Debug::SetNoLight(bool l) { m_NoLight = l; }
+
+struct TRndVisualHintT_Debug : public TRndVisualHintP_Debug
+{
+	TRndVisualHintT_Debug() { m_lifespan = RND_VISUALHINTLIFE_TEMPORARY; }
+	virtual ~TRndVisualHintT_Debug() {}
+	static void* operator new(size_t size) { return TRndStackPool::Push(size, RND_MEM_ALIGN_16); }
+	static void operator delete(void*) {} // FUNCTION: SHH 0x1115b360
 };
 
 #endif

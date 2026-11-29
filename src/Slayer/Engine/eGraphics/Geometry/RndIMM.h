@@ -23,6 +23,11 @@ struct TRndImmStreamFormat
 
 struct TRndImmStreamAPI : public TRndImmPlatformStream
 {
+	void SetPosition(const TVector& position);
+	void SetPosition(float x, float y, float z);
+	void SetUV(float u, float v);
+	void SetColor(const TRGBA& color);
+	void Next();
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -78,5 +83,34 @@ inline bool TRndImmGeometry::IsLightAsStatic()
 	enum { LIGHT_AS_STATIC = 0x2 };
 	return (m_flags & LIGHT_AS_STATIC) != 0;
 }
+
+enum eRndCoordSystem;
+
+struct TRndImm : protected TRndImmGeometry
+{
+	struct TRndImmHelperData
+	{
+		TResource<TRndMaterial> m_pIMMGeomMaterial;
+		TRndTexture* m_pIMMTexture;
+		unsigned int m_IMMMaterialType;
+		TRndImmGeometry* m_pIMMGeom;
+		unsigned int m_IMMRenderPipe;
+		TRndImmStream* m_pIMMStream;
+		TRndFinalBlendType m_FinalBlendType;
+		TRndAlphaTestType m_alphaTestType;
+		float m_alphaTestThreshold;
+	};
+
+protected:
+	static TRndImmHelperData s_helperData[];
+
+public:
+	static TRndImmStreamAPI* Begin(int renderPipeID, unsigned int primType, int maxVertices, eRndCoordSystem coordSystem, unsigned int vertexFormat);
+	static void End();
+	static void SetWorldMtx(const TMatrix4* pMatrix);
+	static void SetDebugVisualHintWireFrame(bool w);
+	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
+	static void EndAndRenderNow();
+};
 
 #endif

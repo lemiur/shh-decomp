@@ -1857,4 +1857,43 @@ inline unsigned int TCircularArray<T>::_PrevIndex(unsigned int _el) const
 	return prev;
 }
 
+template<class T>
+struct TNodeS_
+{
+	TNodeS_* pNext;
+	T item;
+};
+
+template<class T>
+struct TSList
+{
+	typedef TNodeS_<T> TNode;
+protected:
+	TNode* pHead;
+	TNode* pTail;
+
+public:
+	TSList()
+	{
+		pTail = 0;
+		pHead = 0;
+	}
+
+	~TSList() { Clear(); }
+	void Clear();
+};
+
+template<class T>
+inline void TSList<T>::Clear()
+{
+	while (pHead)
+	{
+		pTail = pHead;
+		pHead = pHead->pNext;
+		delete pTail;
+	}
+	pTail = 0;
+	pHead = 0;
+}
+
 #endif

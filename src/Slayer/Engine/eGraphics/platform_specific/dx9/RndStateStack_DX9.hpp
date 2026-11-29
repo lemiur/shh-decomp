@@ -1,0 +1,275 @@
+#ifndef RNDSTATESTACK_DX9_HPP
+#define RNDSTATESTACK_DX9_HPP
+
+#include "../../system/RndStateStack.hpp"
+#include "../../RndColor.h"
+#include "../../../../Standard/StdColor.h"
+
+inline void TRndDriver::SeparateAlphaBlendEnable_Set(unsigned int isEnabled) // FUNCTION: SHH 0x1114ed00
+{
+	if (InternalSet(RND_STID_SEPARATEALPHABLENDENABLE, isEnabled))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, isEnabled);
+	}
+}
+
+inline void TRndDriver::StencilFunc_Set(unsigned int testFunc, unsigned int ref, unsigned int refMask) // FUNCTION: SHH 0x1114ee60
+{
+	if (InternalSet(RND_STID_STENCILFUNC, testFunc))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILFUNC, testFunc);
+	}
+	if (InternalSet(RND_STID_STENCILREF, ref))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILREF, ref);
+	}
+	if (InternalSet(RND_STID_STENCILMASK, refMask))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILMASK, refMask);
+	}
+}
+
+inline void TRndDriver::StencilOp_Set(unsigned int stencilFail, unsigned int stencilPassZFail, unsigned int zPass) // FUNCTION: SHH 0x1114efb0
+{
+	if (InternalSet(RND_STID_STENCILFAIL, stencilFail))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILFAIL, stencilFail);
+	}
+	if (InternalSet(RND_STID_STENCILZFAIL, stencilPassZFail))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILZFAIL, stencilPassZFail);
+	}
+	if (InternalSet(RND_STID_STENCILZPASS, zPass))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILPASS, zPass);
+	}
+}
+
+inline void TRndDriver::DepthTest_Push() // FUNCTION: SHH 0x1114f100
+{
+	InternalPush(RND_STID_ZTESTENABLE);
+	InternalPush(RND_STID_ZWRITEENABLE);
+	InternalPush(RND_STID_REQUESTED_ZTESTENABLE);
+	InternalPush(RND_STID_REQUESTED_ZWRITEENABLE);
+}
+
+inline void TRndDriver::BlendFunc_Push() // FUNCTION: SHH 0x1114f140
+{
+	InternalPush(RND_STID_SRCBLEND);
+	InternalPush(RND_STID_BLENDOP);
+	InternalPush(RND_STID_DESTBLEND);
+	InternalPush(RND_STID_ALPHASRCBLEND);
+	InternalPush(RND_STID_ALPHABLENDOP);
+	InternalPush(RND_STID_ALPHADESTBLEND);
+}
+
+inline void TRndDriver::DepthFunc_Pop() // FUNCTION: SHH 0x1114f1a0
+{
+	if (InternalPop(RND_STID_ZFUNC))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ZFUNC, Current(RND_STID_ZFUNC).iValue);
+	}
+}
+
+inline void TRndDriver::SeparateAlphaBlendEnable_Pop() // FUNCTION: SHH 0x1114f5a0
+{
+	if (InternalPop(RND_STID_SEPARATEALPHABLENDENABLE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, Current(RND_STID_SEPARATEALPHABLENDENABLE).iValue);
+	}
+}
+
+inline void TRndDriver::ColorWrite_Pop() // FUNCTION: SHH 0x1114f6d0
+{
+	if (InternalPop(RND_STID_COLORWRITEENABLE0))
+	{
+		unsigned int mask = Current(RND_STID_COLORWRITEENABLE0).iValue;
+		gpD3DDevice->SetRenderState(D3DRS_COLORWRITEENABLE, Current(RND_STID_COLORWRITEENABLE0).iValue);
+	}
+
+	unsigned int disabledTargets = 0;
+	if (Current(RND_STID_COLORWRITEENABLE0).iValue == 0)
+	{
+		disabledTargets |= 1;
+	}
+	disabledTargets = ~disabledTargets;
+	TRndPlatformDriver::m_frameBufferWriteable &= disabledTargets;
+	TRndPlatformDriver::m_frameBufferWriteable |= disabledTargets & 0xF;
+	InternalPop(RND_STID_REQUESTED_COLORWRITEENABLE0);
+}
+
+inline void TRndDriver::CullMode_Pop() // FUNCTION: SHH 0x1114f7d0
+{
+	if (InternalPop(RND_STID_CULLMODE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_CULLMODE, Current(RND_STID_CULLMODE).iValue);
+	}
+}
+
+inline void TRndDriver::BlendColor_Pop() // FUNCTION: SHH 0x1114f900
+{
+	if (InternalPop(RND_STID_BLENDFACTOR))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_BLENDFACTOR, Current(RND_STID_BLENDFACTOR).iValue);
+	}
+}
+
+inline void TRndDriver::StencilWriteMask_Pop() // FUNCTION: SHH 0x1114fb90
+{
+	if (InternalPop(RND_STID_STENCILWRITEMASK))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILWRITEMASK, Current(RND_STID_STENCILWRITEMASK).iValue);
+	}
+}
+
+inline void TRndDriver::ZBias_Pop() // FUNCTION: SHH 0x1114f840
+{
+	if (InternalPop(RND_STID_ZBIAS))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_DEPTHBIAS, Current(RND_STID_ZBIAS).iValue);
+	}
+	if (InternalPop(RND_STID_ZSLOPE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, Current(RND_STID_ZSLOPE).iValue);
+	}
+}
+
+inline void TRndDriver::StencilFunc_Pop() // FUNCTION: SHH 0x1114f970
+{
+	if (InternalPop(RND_STID_STENCILFUNC))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILFUNC, Current(RND_STID_STENCILFUNC).iValue);
+	}
+	if (InternalPop(RND_STID_STENCILREF))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILREF, Current(RND_STID_STENCILREF).iValue);
+	}
+	if (InternalPop(RND_STID_STENCILMASK))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILMASK, Current(RND_STID_STENCILMASK).iValue);
+	}
+}
+
+inline void TRndDriver::StencilOp_Pop() // FUNCTION: SHH 0x1114fa80
+{
+	if (InternalPop(RND_STID_STENCILFAIL))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILFUNC, Current(RND_STID_STENCILFAIL).iValue);
+	}
+	if (InternalPop(RND_STID_STENCILZFAIL))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILREF, Current(RND_STID_STENCILZFAIL).iValue);
+	}
+	if (InternalPop(RND_STID_STENCILZPASS))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILMASK, Current(RND_STID_STENCILZPASS).iValue);
+	}
+}
+
+inline void TRndDriver::StencilTestEnable_Pop() // FUNCTION: SHH 0x1114fc00
+{
+	if (InternalPop(RND_STID_STENCILENABLE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILENABLE, Current(RND_STID_STENCILENABLE).iValue);
+	}
+	if (Current(RND_STID_STENCILENABLE).iValue != 0)
+		{
+			TRndPlatformDriver::m_frameBufferWriteable |= 1 << 4;
+	}
+	InternalPop(RND_STID_REQUESTED_STENCILENABLE);
+}
+
+inline void TRndDriver::DepthTest_Pop() // FUNCTION: SHH 0x1114f210
+{
+	if (InternalPop(RND_STID_ZTESTENABLE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ZENABLE, Current(RND_STID_ZTESTENABLE).iValue);
+	}
+	if (InternalPop(RND_STID_ZWRITEENABLE))
+	{
+		unsigned int mask = Current(RND_STID_ZWRITEENABLE).iValue;
+		gpD3DDevice->SetRenderState(D3DRS_ZWRITEENABLE, Current(RND_STID_ZWRITEENABLE).iValue);
+	}
+	if (Current(RND_STID_ZWRITEENABLE).iValue == 0)
+	{
+		TRndPlatformDriver::m_frameBufferWriteable &= ~(1 << 4);
+	}
+	else
+	{
+		TRndPlatformDriver::m_frameBufferWriteable |= 1 << 4;
+	}
+	InternalPop(RND_STID_REQUESTED_ZTESTENABLE);
+	InternalPop(RND_STID_REQUESTED_ZWRITEENABLE);
+}
+
+inline void TRndDriver::AlphaFunc_Pop() // FUNCTION: SHH 0x1114f610
+{
+	if (InternalPop(RND_STID_ALPHAFUNC) | InternalPop(RND_STID_ALPHAREF))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ALPHAFUNC, Current(RND_STID_ALPHAFUNC).iValue);
+		gpD3DDevice->SetRenderState(D3DRS_ALPHAREF, Current(RND_STID_ALPHAREF).iValue);
+	}
+}
+
+inline void TRndDriver::BlendFunc_Pop() // STUB: SHH 0x1114f350 // The six blend states are recovered, but the source and destination blend values occupy different local slots.
+{
+	if (InternalPop(RND_STID_BLENDOP))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_BLENDOP, Current(RND_STID_BLENDOP).iValue);
+	}
+	if (InternalPop(RND_STID_ALPHABLENDOP))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_BLENDOPALPHA, Current(RND_STID_ALPHABLENDOP).iValue);
+	}
+	if (InternalPop(RND_STID_SRCBLEND) | InternalPop(RND_STID_DESTBLEND))
+	{
+		const unsigned int sourceBlend = Current(RND_STID_SRCBLEND).iValue;
+		const unsigned int targetBlend = Current(RND_STID_DESTBLEND).iValue;
+		gpD3DDevice->SetRenderState(D3DRS_SRCBLEND, sourceBlend);
+		gpD3DDevice->SetRenderState(D3DRS_DESTBLEND, targetBlend);
+	}
+	if (InternalPop(RND_STID_ALPHASRCBLEND) | InternalPop(RND_STID_ALPHADESTBLEND))
+	{
+		const unsigned int sourceBlend = Current(RND_STID_ALPHASRCBLEND).iValue;
+		const unsigned int targetBlend = Current(RND_STID_ALPHADESTBLEND).iValue;
+		gpD3DDevice->SetRenderState(D3DRS_SRCBLENDALPHA, sourceBlend);
+		gpD3DDevice->SetRenderState(D3DRS_DESTBLENDALPHA, targetBlend);
+	}
+}
+
+inline void TRndDriver::BlendColor_Set(const TRndColor& color) // STUB: SHH 0x1114ed80 // The color conversion and Direct3D write are recovered, with different temporary slots.
+{
+	TColor packedColor(static_cast<unsigned char>(color.a), static_cast<unsigned char>(color.r),
+		static_cast<unsigned char>(color.g), static_cast<unsigned char>(color.b));
+
+	if (InternalSet(RND_STID_BLENDFACTOR, packedColor.GetUlong()))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_BLENDFACTOR, packedColor.GetUlong());
+	}
+}
+
+inline void TRndDriver::BlendEnable_Set(unsigned int isEnabled)
+{
+	if (InternalSet(RND_STID_ALPHABLENDENABLE, isEnabled))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, isEnabled);
+	}
+}
+
+inline void TRndDriver::AlphaTestEnable_Set(unsigned int isEnabled)
+{
+	if (InternalSet(RND_STID_ALPHATESTENABLE, isEnabled))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, isEnabled);
+	}
+}
+
+inline void TRndDriver::DepthFunc_Set(unsigned int val) // FUNCTION: SHH 0x11075bb0
+{
+	if (InternalSet(RND_STID_ZFUNC, val))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ZFUNC, val);
+	}
+}
+
+#endif

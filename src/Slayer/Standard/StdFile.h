@@ -171,4 +171,9 @@ protected:
 
 };
 
+namespace StdFile
+{
+	bool Exists(const char* pFilename, bool bAllowDirectory);
+}
+
 #endif

@@ -10,6 +10,7 @@ struct TMatrix4x4
 	TVector4 rz;
 	TVector4 rl;
 
+	TMatrix4x4() {}
 	TMatrix4x4(bool bInit) { if (bInit) Identity(); }
 	void Identity();
 	static const TMatrix4x4 IDENTITY;
