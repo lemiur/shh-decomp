@@ -6270,7 +6270,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x110495a0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??0TRndMeshStatic@@QAE@XZ	STUB	DIFF	25.00	25.00	25.00	2b8418779e0c254e781dec5d83152a87ba5f1e9c	d84045b795ecc2fc
 0x11049630	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??1TRndMeshStatic@@UAE@XZ	STUB	DIFF	91.85	91.85	91.85	2b8418779e0c254e781dec5d83152a87ba5f1e9c	8ccd56ddf87165e2
 0x110496c0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?IsCurrentlyVisibleToCamera@TRndMeshStatic@@UBE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	2b8418779e0c254e781dec5d83152a87ba5f1e9c	0a49f83583a65d52
-0x11049780	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?IsMeshValidForCamera@TRndMesh@@QBE_NPAUTRndCameraBase@@@Z	STUB	MISSING	0.00	0.00	0.00	-	29ca86ce763cce7f
+0x11049780	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?IsMeshValidForCamera@TRndMesh@@QBE_NPAUTRndCameraBase@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	10d996b53da133476dadf8ebaf706c0444ea3911	f4e20bce3dfdd943
 0x11049810	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??0TRndMeshDynamic@@QAE@XZ	STUB	DIFF	28.44	28.44	28.44	2b8418779e0c254e781dec5d83152a87ba5f1e9c	2132cb64a688566f
 0x11049880	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??0TRndMeshRef@@QAE@PBD0@Z	STUB	MISSING	0.00	0.00	0.00	-	f41366fcd1588357
 0x11049ec0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??0TRndMeshRef@@QAE@PBUTRndMeshStatic@@@Z	STUB	MISSING	0.00	0.00	0.00	-	74a3fef3e564d95a
@@ -6280,7 +6280,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1104a360	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??1TRndMesh@@UAE@XZ	STUB	MISSING	0.00	0.00	0.00	-	3160d119cd7cd6c8
 0x1104a4c0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?GetMaterial@TRndMesh@@QBEAAU?$TResource@UTRndMaterial@@@@G@Z	FUNCTION	MATCH	100.00	100.00	100.00	2b8418779e0c254e781dec5d83152a87ba5f1e9c	2573f1391fc3639d
 0x1104a660	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?SetMaterial@TRndMesh@@QAEXGAAU?$TResource@UTRndMaterial@@@@@Z	STUB	MISSING	0.00	0.00	0.00	-	197d3c1ebc6f0876
-0x1104a970	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?GetGeometry@TRndMesh@@QAEPAUTRndGeometry@@G@Z	STUB	MISSING	0.00	0.00	0.00	-	59aee202c4aa5d67
+0x1104a970	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?GetGeometry@TRndMesh@@QAEPAUTRndGeometry@@G@Z	FUNCTION	MATCH	100.00	100.00	100.00	10d996b53da133476dadf8ebaf706c0444ea3911	aa45e13ff4dafd74
 0x1104ab20	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?GetGeometry@TRndMesh@@QBEPBUTRndGeometry@@G@Z	FUNCTION	MATCH	100.00	100.00	100.00	2b8418779e0c254e781dec5d83152a87ba5f1e9c	603db57d2221c0b3
 0x1104acd0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?GetClothMeshInterface@TRndMesh@@QAEPAUTRndClothMeshInterface@@XZ	STUB	MISSING	0.00	0.00	0.00	-	953d198c6340394a
 0x1104acf0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?Render@TRndMeshStatic@@UAEXXZ	STUB	DIFF	90.55	90.55	90.55	2b8418779e0c254e781dec5d83152a87ba5f1e9c	df962bf726fb164f
@@ -6291,8 +6291,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1104b1b0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?LoadFromArchive@TRndMeshStatic@@QAEXAAUTArchive@@PAU?$TResource@UTRndMaterial@@@@_N@Z	STUB	MISSING	0.00	0.00	0.00	-	c47d5ad7d157d3de
 0x1104c090	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?EnableMaterialCustomization@TRndMesh@@QAEXXZ	STUB	MISSING	0.00	0.00	0.00	-	9b9956e16029c188
 0x1104c380	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?DisableMaterialCustomization@TRndMesh@@QAEXXZ	STUB	MISSING	0.00	0.00	0.00	-	ab7c65eeb536f47e
-0x1104c5d0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?CreatePlatformSpecificBlendShapeData@TRndMesh@@QAEXXZ	STUB	MISSING	0.00	0.00	0.00	-	4500d27eef460600
-0x1104c5e0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?DestroyPlatformSpecificBlendShapeData@TRndMesh@@QAEXXZ	STUB	MISSING	0.00	0.00	0.00	-	9dcfba0a17334d1e
+0x1104c5d0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?CreatePlatformSpecificBlendShapeData@TRndMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	10d996b53da133476dadf8ebaf706c0444ea3911	fd3ed714089dc987
+0x1104c5e0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?DestroyPlatformSpecificBlendShapeData@TRndMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	10d996b53da133476dadf8ebaf706c0444ea3911	047a20170731958e
 0x1104c5f0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?CreateFromTemplate@TRndMeshRef@@QAEXPBUTRndMeshStatic@@@Z	STUB	MISSING	0.00	0.00	0.00	-	c3135d62a5a5b8f3
 0x1104c840	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?MapUnloadCleanup@TRndMeshRef@@UAEXXZ	STUB	DIFF	43.33	43.33	43.33	2b8418779e0c254e781dec5d83152a87ba5f1e9c	c21af5a5f4a0673f
 0x1104c8d0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	?CreateFromTemplate@TRndMeshStatic@@QAEXPBU1@ABU?$TResource@UTRndModel@@@@@Z	STUB	MISSING	0.00	0.00	0.00	-	6da6711555ba0c7b
