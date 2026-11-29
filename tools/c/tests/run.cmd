@@ -4,6 +4,7 @@ rem     tools\c\tests\run.cmd
 rem It needs what the tools need: the retail DLL and map, the X360 PDB and VC8. Everything it writes goes to
 rem build\scratch\tests and build\skeleton. Exit status 1 when a check fails.
 rem   headers\*.cpp  stand-ins for a class's "needs", then the generated header: it must compile under VC8
+rem   relocations    a pointer table compared with the retail table, with and without a changed entry
 rem   rules          a small checkout for `rules`: two units, and two vendored files with their config\vendored.tsv
 setlocal
 cd /d "%~dp0..\..\.." || exit /b 2
@@ -48,6 +49,18 @@ findstr /l /c:"static char* GetThreadPathBuffer() // static: not in the PC map" 
 if errorlevel 1 (echo FAIL  skeleton StdFileName.obj: GetThreadPathBuffer is not placed & set FAIL=1) else echo ok    skeleton StdFileName.obj places the static GetThreadPathBuffer
 findstr /b /l /c:"STATIC GetThreadPathBuffer" build\skeleton\StdFileName.evidence.txt >nul
 if errorlevel 1 (echo FAIL  skeleton StdFileName.obj: the evidence file does not list GetThreadPathBuffer & set FAIL=1)
+
+rem ---- match: a static table of string pointers and a one-pointer mutation ----
+set "POINTER_TABLE=tools\c\tests\relocations\PointerTable.cpp"
+"%T%\match.exe" "%POINTER_TABLE%" --diff 0x10c5d070 > "%W%\pointer-table.log" 2>&1
+findstr /b /l /c:"MATCH   10c5d070 " "%W%\pointer-table.log" >nul
+if errorlevel 1 (echo FAIL  static string pointer table & type "%W%\pointer-table.log" & set FAIL=1) else echo ok    static string pointer table matches
+
+"%T%\match.exe" "%POINTER_TABLE%" --diff 0x10c5d070 --flags="/D SHH_TEST_WRONG_POINTER" > "%W%\wrong-pointer.log" 2>&1
+set "POINTER_FAIL=0"
+findstr /b /l /c:"DIFF    10c5d070 " "%W%\wrong-pointer.log" >nul || set "POINTER_FAIL=1"
+findstr /l /c:"selectionTypeNames +0x8 points to" "%W%\wrong-pointer.log" >nul || set "POINTER_FAIL=1"
+if %POINTER_FAIL%==1 (echo FAIL  wrong string pointer in static table & type "%W%\wrong-pointer.log" & set FAIL=1) else echo ok    a pointer to the wrong string fails the referent check
 
 rem ---- command lines ----
 "%T%\match.exe" x.cpp "--flags=C:/Program Files/Git/Oi" > "%W%\flags.log" 2>&1

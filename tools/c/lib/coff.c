@@ -7,6 +7,12 @@
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static uint32_t rd32(const uint8_t *p) { return (uint32_t)(p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24); }
 
+static int cmp_reloc_va(const void *a, const void *b)
+{
+    uint32_t x = ((const CoffReloc *)a)->va, y = ((const CoffReloc *)b)->va;
+    return x < y ? -1 : x > y;
+}
+
 bool coff_load(CoffObj *o, const char *path, char *err, size_t errsize)
 {
     memset(o, 0, sizeof(*o));
@@ -42,6 +48,7 @@ bool coff_load(CoffObj *o, const char *path, char *err, size_t errsize)
             s->rel[k].sym = rd32(r + 4);
             s->rel[k].type = rd16(r + 8);
         }
+        if (s->nrel > 1) qsort(s->rel, s->nrel, sizeof(*s->rel), cmp_reloc_va);
     }
     o->sym = xcalloc(o->nsym, sizeof(CoffSym));
     for (uint32_t i = 0; i < o->nsym; i++) {
@@ -87,9 +94,19 @@ int64_t coff_find(const CoffObj *o, const char *name)
 
 const CoffReloc *coff_reloc_at(const CoffSection *s, uint32_t va)
 {
-    for (uint32_t k = 0; k < s->nrel; k++)
-        if (s->rel[k].va == va) return &s->rel[k];
-    return NULL;
+    uint32_t i = coff_reloc_lower_bound(s, va);
+    return i < s->nrel && s->rel[i].va == va ? &s->rel[i] : NULL;
+}
+
+uint32_t coff_reloc_lower_bound(const CoffSection *s, uint32_t va)
+{
+    uint32_t lo = 0, hi = s->nrel;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2;
+        if (s->rel[mid].va < va) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
 }
 
 bool coff_sym_u32(const CoffObj *o, const char *name, uint32_t *out)

@@ -14,6 +14,7 @@ and map against `config/target.tsv` before it reads them.
   `ICharacter`, `physics::TPhantom`, `scripting::TSequence`, and three that forward-declare class templates);
 - a unit built from the generated `TArchive` and `TArchiveReadFile` emits retail's vtable (overload order);
 - `skeleton` gives the known unit paths and places `GetThreadPathBuffer`;
+- a static string-pointer table matches retail, and replacing one entry with a different pooled string fails;
 - a `--flags` or `--variant` value that Git Bash rewrote stops the tool;
 - `rules <file>` counts that file's markers only;
 - in a vendored file, a finding on an upstream line is counted and one on an added line is reported; a file whose
@@ -90,12 +91,20 @@ when a `--flags` or `--variant` value starts with a drive path. Set `MSYS_NO_PAT
 **How relocations are resolved:**
 1. By name, through the map: functions, globals, `??_C@` strings, `__real@` constants, `__imp_` thunks. A function is reached through its incremental-linking thunk (AGENTS.md, "Incremental linking"), as retail does.
 2. Inside the function: labels and jump tables.
-3. By content, for statics the map doesn't list: the retail operand gives the address, and the bytes there must
-   equal our section's bytes (up to 16). Code targets and `.bss` can't be content-checked; they are counted as
-   unverified.
+3. By content, for unmapped statics: the retail operand places the object. Its extent comes from the next COFF
+   object symbol in the section or the section end. The whole extent must fit before the next retail map symbol
+   and within the retail section's backed bytes. Ordinary bytes must agree, and each relocation is resolved by
+   these same rules. This also covers VC8's exception handler thunks and their `.xdata$x` records, including
+   filter and handler labels inside the function. An EH funclet's reference to uninitialised storage can use
+   the parent function's operands to verify the address. A visited set tracks object addresses through cycles. One
+   traversal can check up to 32 levels, 4,096 objects and 1 MiB of content.
 
 Every `DIR32` site must also be a HIGHLOW base relocation in retail, and every retail base relocation inside the
-function must be one of ours.
+function or content-checked object must be one of ours.
+
+Direct references to unmapped ordinary code or uninitialised storage still count as unverified. For compatibility,
+a direct reference to a differently named pooled string can still pass on the old 16-byte prefix check and is
+counted as unverified. A string reached through an object must resolve by name or agree over its full extent.
 
 ## gate
 

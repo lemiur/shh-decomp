@@ -5,8 +5,9 @@
 //      __imp_ thunks), or a file-static function that a "static" marker of the unit places (StaticClaims);
 //   2. inside the function itself (a jump table or label in the same section and extent);
 //   3. by content: a static or section-relative target the map does not list. The retail operand gives the
-//      address; the bytes there must equal our section's bytes (up to 16). Code targets and uninitialised data
-//      cannot be content-checked and are counted as unverified.
+//      address. The object bytes and relocation sites must agree, and its relocations are resolved recursively.
+//      This includes VC8's exception handler thunks and their metadata. Direct references to other unmapped code,
+//      uninitialised data and pooled strings accepted by the legacy prefix check count as unverified.
 // The expected bytes (ours, relocations applied) are what the gate splices into the image.
 //
 // File-static functions. The map lists no statics, so a "static" marker names its function

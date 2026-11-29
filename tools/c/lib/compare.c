@@ -55,6 +55,284 @@ static uint32_t func_end(const CoffObj *o, int sec, uint32_t start)
 
 static bool sec_is_code(const CoffSection *s) { return (s->flags & 0x20) != 0; }
 
+typedef struct CodeRange {
+    int section;
+    uint32_t start, end, va;
+    const struct CodeRange *parent;
+} CodeRange;
+
+typedef struct {
+    int section;
+    uint32_t start, va;
+} ContentVisit;
+
+typedef struct {
+    const CoffObj *obj;
+    const PeImage *pe;
+    const MapFile *map;
+    const StaticClaims *statics;
+    VEC(ContentVisit) visited;
+    uint32_t checked_bytes;
+    char why[256];
+} RelocCheck;
+
+typedef enum { TARGET_BAD, TARGET_NAME, TARGET_LABEL, TARGET_CONTENT, TARGET_UNVERIFIED } TargetKind;
+
+enum { CONTENT_MAX_DEPTH = 32, CONTENT_MAX_BYTES = 1024 * 1024, CONTENT_MAX_OBJECTS = 4096 };
+
+static bool section_symbol(const CoffSym *s, const CoffSection *sec)
+{
+    return s->name && s->storage == 3 && s->value == 0 && !strcmp(s->name, sec->name);
+}
+
+// COFF has no general data-symbol size. Data definitions (including VC8's static EH records and $SG
+// strings) partition a shared section. For section-relative references, find the object containing S + A.
+static void data_extent(const CoffObj *o, int section, uint32_t off, uint32_t *start, uint32_t *end)
+{
+    const CoffSection *sec = &o->sec[section - 1];
+    *start = 0;
+    *end = sec->size;
+    for (uint32_t i = 0; i < o->nsym; i++) {
+        const CoffSym *s = &o->sym[i];
+        if (s->section != section || !s->name || (s->storage != 2 && s->storage != 3) || section_symbol(s, sec))
+            continue;
+        if (s->value <= off && s->value > *start) *start = s->value;
+        if (s->value > off && s->value < *end) *end = s->value;
+    }
+}
+
+static bool supported_reloc(uint16_t type)
+{
+    return type == REL_I386_DIR32 || type == REL_I386_REL32 || type == REL_I386_DIR32NB;
+}
+
+static uint32_t reloc_target(const PeImage *pe, uint16_t type, uint32_t site, uint32_t word)
+{
+    if (type == REL_I386_REL32) return site + 4 + word;
+    if (type == REL_I386_DIR32NB) return pe->image_base + word;
+    return word;
+}
+
+static uint32_t reloc_word(const PeImage *pe, uint16_t type, uint32_t site, uint32_t target)
+{
+    if (type == REL_I386_REL32) return target - (site + 4);
+    if (type == REL_I386_DIR32NB) return target - pe->image_base;
+    return target;
+}
+
+static TargetKind resolve_target(RelocCheck *check, const CodeRange *code, uint32_t sym, uint32_t addend,
+                                 uint32_t retail_target, unsigned depth, uint32_t *target);
+
+static size_t base_reloc_lower_bound(const PeImage *pe, uint32_t va)
+{
+    size_t lo = 0, hi = pe->nreloc;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (pe->reloc_va[mid] < va) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static bool same_bytes(RelocCheck *check, const CoffSym *sym, const uint8_t *ours, const uint8_t *retail,
+                       uint32_t begin, uint32_t end)
+{
+    if (!memcmp(ours + begin, retail + begin, end - begin)) return true;
+    while (ours[begin] == retail[begin]) begin++;
+    snprintf(check->why, sizeof(check->why), "%s bytes differ at +0x%x", sym->name, begin);
+    return false;
+}
+
+static bool compare_contents(RelocCheck *check, const CodeRange *code, const CoffSym *sym,
+                             uint32_t start, uint32_t end, uint32_t va, unsigned depth)
+{
+    const PeImage *pe = check->pe;
+    const CoffSection *sec = &check->obj->sec[sym->section - 1];
+    bool is_code = sec_is_code(sec);
+    uint32_t size = end - start;
+    for (size_t i = 0; i < check->visited.len; i++) {
+        const ContentVisit *seen = &check->visited.data[i];
+        if (seen->section != sym->section || seen->start != start) continue;
+        if (seen->va == va) return true; // already compared, or the active comparison will verify this cycle
+        snprintf(check->why, sizeof(check->why), "%s also points to 0x%08x, expected the same object at 0x%08x",
+                 sym->name, va, seen->va);
+        return false;
+    }
+    if (depth >= CONTENT_MAX_DEPTH || size > CONTENT_MAX_BYTES - check->checked_bytes ||
+        check->visited.len >= CONTENT_MAX_OBJECTS) {
+        snprintf(check->why, sizeof(check->why), "content comparison limit at %s (retail 0x%08x)", sym->name, va);
+        return false;
+    }
+    const PeSection *retail_sec = pe_section_of(pe, va);
+    int64_t retail_off = pe_va_to_off(pe, va);
+    uint32_t next = map_next_va(check->map, va);
+    if (!retail_sec || retail_off < 0 || (uint64_t)retail_off + size > pe->size ||
+        (uint64_t)(va - retail_sec->va) + size > retail_sec->raw_size ||
+        (retail_sec->vsize && (uint64_t)(va - retail_sec->va) + size > retail_sec->vsize) ||
+        (next && size > next - va) || pe_is_code(pe, va) != is_code) {
+        snprintf(check->why, sizeof(check->why), "%s object %s (size 0x%x) exceeds retail range at 0x%08x",
+                 sec->name, sym->name, size, va);
+        return false;
+    }
+    ContentVisit node = {sym->section, start, va};
+    VEC_PUSH(check->visited, node);
+    check->checked_bytes += size;
+    CodeRange fragment = {sym->section, start, end, va, code};
+    if (is_code) code = &fragment;
+
+    const uint8_t *ours = sec->data + start, *retail = pe->data + retail_off;
+    uint32_t off = 0, k = coff_reloc_lower_bound(sec, start);
+    size_t base = base_reloc_lower_bound(pe, va);
+    if ((k && start - sec->rel[k - 1].va < 4) ||
+        (base && va - pe->reloc_va[base - 1] < 4)) {
+        snprintf(check->why, sizeof(check->why), "relocation overlaps the start of %s", sym->name);
+        return false;
+    }
+    for (; k < sec->nrel && sec->rel[k].va < end; k++) {
+        const CoffReloc *rel = &sec->rel[k];
+        uint32_t at = rel->va - start, site = va + at;
+        if (at < off || size - at < 4 || !supported_reloc(rel->type)) {
+            snprintf(check->why, sizeof(check->why), "invalid relocation in %s at +0x%x", sym->name, at);
+            return false;
+        }
+        if (!same_bytes(check, sym, ours, retail, off, at)) return false;
+        if (base < pe->nreloc && pe->reloc_va[base] <= site) {
+            if (rel->type != REL_I386_DIR32 || pe->reloc_va[base] != site) break;
+            base++;
+        } else if (rel->type == REL_I386_DIR32) {
+            snprintf(check->why, sizeof(check->why), "%s lacks a retail base relocation at +0x%x", sym->name, at);
+            return false;
+        }
+        uint32_t actual = reloc_target(pe, rel->type, site, rd32(retail + at)), target;
+        TargetKind kind = resolve_target(check, code, rel->sym, rd32(ours + at), actual, depth + 1, &target);
+        if (kind == TARGET_BAD) return false;
+        if (target != actual) {
+            snprintf(check->why, sizeof(check->why), "%s +0x%x points to 0x%08x, expected %s at 0x%08x",
+                     sym->name, at, actual, check->obj->sym[rel->sym].name, target);
+            return false;
+        }
+        off = at + 4;
+    }
+    if (base < pe->nreloc && pe->reloc_va[base] - va < size) {
+        snprintf(check->why, sizeof(check->why), "%s has an extra retail base relocation at +0x%x",
+                 sym->name, pe->reloc_va[base] - va);
+        return false;
+    }
+    return same_bytes(check, sym, ours, retail, off, size);
+}
+
+// Preserve the old prefix check for direct references to a differently named pooled string. A table
+// slot or EH record takes the full comparison path, even when its target is a pooled string.
+static bool legacy_literal_prefix(const RelocCheck *check, const CoffSym *sym, const CoffSection *sec,
+                                  uint32_t off, uint32_t end, uint32_t va)
+{
+    if (!starts_with(sym->name, "??_C@") || off >= end || sec->nrel) return false;
+    int64_t i = map_find_va(check->map, va);
+    if (i < 0 || !starts_with(check->map->sym[i].name, "??_C@")) return false;
+    int64_t retail_off = pe_va_to_off(check->pe, va);
+    uint32_t size = end - off;
+    if (size > 16) size = 16;
+    return retail_off >= 0 && (uint64_t)retail_off + size <= check->pe->size &&
+           !memcmp(sec->data + off, check->pe->data + retail_off, size);
+}
+
+// An EH funclet can refer to a local static's guard. Its .bss bytes cannot establish identity, but
+// the parent's own operands for the same symbol supply its address, including any relocation addends.
+static bool matches_parent_storage(const RelocCheck *check, const CodeRange *code, uint32_t sym,
+                                    uint32_t addend, uint32_t retail_target)
+{
+    while (code->parent) code = code->parent;
+    const CoffSection *sec = &check->obj->sec[code->section - 1];
+    const PeImage *pe = check->pe;
+    bool found = false;
+    for (uint32_t k = coff_reloc_lower_bound(sec, code->start); k < sec->nrel && sec->rel[k].va < code->end; k++) {
+        const CoffReloc *rel = &sec->rel[k];
+        if (rel->sym != sym || code->end - rel->va < 4 || !supported_reloc(rel->type)) continue;
+        uint32_t site = code->va + (rel->va - code->start);
+        int64_t off = pe_va_to_off(pe, site);
+        if (off < 0 || (uint64_t)off + 4 > pe->size || (rel->type == REL_I386_DIR32) != pe_has_reloc(pe, site))
+            return false;
+        uint32_t actual = reloc_target(pe, rel->type, site, rd32(pe->data + off));
+        if (actual - rd32(sec->data + rel->va) != retail_target - addend) return false;
+        found = true;
+    }
+    return found;
+}
+
+static TargetKind resolve_target(RelocCheck *check, const CodeRange *code, uint32_t sym, uint32_t addend,
+                                 uint32_t retail_target, unsigned depth, uint32_t *target)
+{
+    const CoffObj *o = check->obj;
+    const PeImage *pe = check->pe;
+    if (sym >= o->nsym || !o->sym[sym].name) {
+        snprintf(check->why, sizeof(check->why), "invalid relocation symbol %u", sym);
+        return TARGET_BAD;
+    }
+    const CoffSym *ts = &o->sym[sym];
+    const CoffSection *sec = ts->section > 0 && ts->section <= o->nsec ? &o->sec[ts->section - 1] : NULL;
+
+    // A placed file-static function can be addressed directly or through its incremental-linking thunk.
+    const StaticClaims *statics = check->statics;
+    for (size_t c = 0; statics && c < statics->len; c++) {
+        if (statics->data[c].sym != sym) continue;
+        uint32_t va = statics->data[c].va;
+        *target = pe_thunk_target(pe, retail_target - addend) == va ? retail_target : va + addend;
+        return TARGET_NAME;
+    }
+    bool is_section = sec && section_symbol(ts, sec);
+    if (ts->name[0] != '$' && !is_section) {
+        const MapSym *ms = map_find_name(check->map, ts->name);
+        if (ms) {
+            uint32_t thunk = pe_thunk_for(pe, ms->va);
+            *target = (thunk ? thunk : ms->va) + addend;
+            // A nested code pointer may name the same function by its entry or by any of its thunks.
+            if (depth && (retail_target - addend == ms->va ||
+                          pe_thunk_target(pe, retail_target - addend) == ms->va))
+                *target = retail_target;
+            return TARGET_NAME;
+        }
+    }
+
+    uint32_t off = ts->value + addend;
+    for (const CodeRange *range = code; range; range = range->parent) {
+        if (ts->section == range->section && off >= range->start && off < range->end) {
+            *target = range->va + (off - range->start);
+            return TARGET_LABEL;
+        }
+    }
+    if (!sec) {
+        snprintf(check->why, sizeof(check->why), "unresolved external %s", ts->name);
+        return TARGET_BAD;
+    }
+
+    bool is_code = sec_is_code(sec);
+    bool check_code = coff_sym_is_func(ts) &&
+                      (depth || starts_with(ts->name, "__ehhandler$") || !strcmp(sec->name, ".text$x"));
+    uint32_t object_off = is_section ? off : ts->value;
+    *target = retail_target;
+    if (sec->data && object_off < sec->size && (!is_code || check_code)) {
+        uint32_t start, end;
+        if (is_code) {
+            start = ts->value;
+            end = func_end(o, ts->section, start);
+            while (end > start + 1 && sec->data[end - 1] == 0xcc) end--;
+        } else {
+            data_extent(o, ts->section, object_off, &start, &end);
+        }
+        // Subtract the full addend, including a negative bias such as an array indexed from one.
+        uint32_t va = retail_target - (off - start);
+        uint32_t body = is_code ? pe_thunk_target(pe, va) : 0;
+        if (compare_contents(check, code, ts, start, end, body ? body : va, depth)) return TARGET_CONTENT;
+        if (!depth && legacy_literal_prefix(check, ts, sec, off, end, retail_target)) return TARGET_UNVERIFIED;
+        return TARGET_BAD;
+    }
+    if (!depth && (!sec->data || !sec->size || is_code)) return TARGET_UNVERIFIED;
+    if (depth && (!sec->data || !sec->size) && matches_parent_storage(check, code, sym, addend, retail_target))
+        return TARGET_LABEL;
+    snprintf(check->why, sizeof(check->why), "no comparable bytes for %s (retail 0x%08x)", ts->name, retail_target);
+    return TARGET_BAD;
+}
+
 // Compares the function at symbol index si with retail's bytes at va. r is initialised and names the function.
 static void compare_at(const CoffObj *o, const PeImage *pe, const MapFile *map, const StaticClaims *statics,
                        uint32_t va, int64_t si, bool is_static, FuncResult *r)
@@ -86,15 +364,17 @@ static void compare_at(const CoffObj *o, const PeImage *pe, const MapFile *map, 
     memcpy(r->expected, sec->data + start, r->len);
     bool referent_bad = false;
     VEC(uint32_t) our_abs = {0};
-    for (uint32_t k = 0; k < sec->nrel; k++) {
+    RelocCheck check = {.obj = o, .pe = pe, .map = map, .statics = statics};
+    CodeRange code = {fs->section, start, end, va, NULL};
+    for (uint32_t k = coff_reloc_lower_bound(sec, start); k < sec->nrel && sec->rel[k].va < end; k++) {
         const CoffReloc *rel = &sec->rel[k];
-        if (rel->va < start || rel->va >= end) continue;
-        uint32_t off = rel->va - start;
-        if (off + 4 > r->len) { note(r, "relocation past the end"); referent_bad = true; continue; }
-        uint32_t site = va + off;
-        uint32_t addend = rd32(r->expected + off);
-        const CoffSym *ts = &o->sym[rel->sym];
-        if (rel->type != REL_I386_DIR32 && rel->type != REL_I386_REL32 && rel->type != REL_I386_DIR32NB) {
+        uint32_t off = rel->va - start, site = va + off;
+        if (r->len - off < 4 || off + 4 > avail) {
+            note(r, "relocation past the end");
+            referent_bad = true;
+            continue;
+        }
+        if (!supported_reloc(rel->type)) {
             char m[96];
             snprintf(m, sizeof(m), "relocation type 0x%x at +0x%x", rel->type, off);
             note(r, m);
@@ -102,77 +382,30 @@ static void compare_at(const CoffObj *o, const PeImage *pe, const MapFile *map, 
             continue;
         }
         if (rel->type == REL_I386_DIR32) VEC_PUSH(our_abs, site);
-        bool resolved = false;
-        uint32_t target = 0;
-        // 1. by name: a file-static function that a marker of the unit places. Retail calls it directly; a thunk is
-        // accepted when retail's operand goes through one.
-        for (size_t c = 0; statics && c < statics->len && !resolved; c++) {
-            if (statics->data[c].sym != rel->sym) continue;
-            target = statics->data[c].va + addend;
-            uint32_t thunk = pe_thunk_for(pe, statics->data[c].va);
-            if (thunk && off + 4 <= avail) {
-                uint32_t rv = rd32(retail + off);
-                uint32_t rtarget = rel->type == REL_I386_REL32 ? site + 4 + rv
-                                   : rel->type == REL_I386_DIR32NB ? rv + pe->image_base : rv;
-                if (rtarget == thunk + addend) target = rtarget;
-            }
-            resolved = true;
-            r->by_name++;
-        }
-        // 1. by name, through the map
-        bool is_section_sym = ts->storage == 3 && ts->value == 0 && ts->section > 0 &&
-                              !strcmp(ts->name, o->sec[ts->section - 1].name);
-        if (!resolved && !is_section_sym && ts->name && ts->name[0] != '$') {
-            const MapSym *ms = map_find_name(map, ts->name);
-            if (ms) {
-                // Incremental linking: calls and function addresses go through the function's thunk.
-                uint32_t thunk = pe_thunk_for(pe, ms->va);
-                target = (thunk ? thunk : ms->va) + addend;
-                resolved = true;
-                r->by_name++;
-            }
-        }
-        // 2. inside this function
-        if (!resolved && ts->section == fs->section) {
-            uint32_t tgt_off = ts->value + addend;
-            if (tgt_off >= start && tgt_off < end) { target = va + (tgt_off - start); resolved = true; r->by_self++; }
-        }
-        if (resolved) {
-            uint32_t v = rel->type == REL_I386_REL32 ? target - (site + 4)
-                         : rel->type == REL_I386_DIR32NB ? target - pe->image_base : target;
-            wr32(r->expected + off, v);
-            continue;
-        }
-        // 3. by content: take the retail operand, check what it points at.
-        if (ts->section <= 0) {
-            char m[600];
-            snprintf(m, sizeof(m), "unresolved external %s at +0x%x", ts->name ? ts->name : "?", off);
+
+        uint32_t rv = rd32(retail + off), target;
+        uint32_t actual = reloc_target(pe, rel->type, site, rv);
+        check.visited.len = 0;
+        check.checked_bytes = 0;
+        TargetKind kind = resolve_target(&check, &code, rel->sym, rd32(sec->data + rel->va), actual, 0, &target);
+        switch (kind) {
+        case TARGET_NAME: r->by_name++; break;
+        case TARGET_LABEL: r->by_self++; break;
+        case TARGET_CONTENT: r->by_content++; break;
+        case TARGET_UNVERIFIED: r->unverified++; break;
+        case TARGET_BAD: {
+            char m[320];
+            snprintf(m, sizeof(m), "referent at +0x%x (retail 0x%08x): %s", off, actual, check.why);
             note(r, m);
             referent_bad = true;
+            // Preserve the byte score when the only difference is a known operand's referent.
+            if (rel->sym < o->nsym && o->sym[rel->sym].section > 0) wr32(r->expected + off, rv);
             continue;
         }
-        if (off + 4 > avail) { referent_bad = true; continue; }
-        uint32_t rv = rd32(retail + off);
-        uint32_t rtarget = rel->type == REL_I386_REL32 ? site + 4 + rv
-                           : rel->type == REL_I386_DIR32NB ? rv + pe->image_base : rv;
-        const CoffSection *tsec = &o->sec[ts->section - 1];
-        uint32_t our_off = ts->value + addend; // the address an operand points at is S + A for every type
-        if (tsec->data && !sec_is_code(tsec) && our_off < tsec->size) {
-            uint32_t n = tsec->size - our_off;
-            if (n > 16) n = 16;
-            int64_t toff = pe_va_to_off(pe, rtarget);
-            if (toff < 0 || (size_t)toff + n > pe->size || memcmp(pe->data + toff, tsec->data + our_off, n)) {
-                char m[160];
-                snprintf(m, sizeof(m), "referent at +0x%x: retail 0x%08x does not hold our %s bytes", off, rtarget,
-                         tsec->name);
-                note(r, m);
-                referent_bad = true;
-            } else
-                r->by_content++;
-        } else
-            r->unverified++;
-        wr32(r->expected + off, rv);
+        }
+        wr32(r->expected + off, reloc_word(pe, rel->type, site, target));
     }
+    VEC_FREE(check.visited);
     // Absolute addresses: the retail base relocations inside our extent must be exactly our DIR32 sites.
     sort_u32(our_abs.data, our_abs.len);
     for (size_t k = 0; k < our_abs.len; k++)
