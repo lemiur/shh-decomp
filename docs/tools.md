@@ -123,7 +123,7 @@ rules [files...] [--advisory] [--upstream]
 - R1: a type defined in two files;
 - R2: an `extern` variable in a unit, or declared in two headers;
 - R4: offset casts on `this` or `(char*)p + N`;
-- R17: `volatile` (unless the line says `// hardware`), `#pragma optimize`;
+- R17: `volatile` (unless the line says `// hardware`, or `// volatile: <evidence>` for a member the X360 PDB records as volatile), `#pragma optimize`;
 - R18: `__asm`, `_emit`.
 
 `--advisory` adds R7, placeholder names. The tool prints the claimed, MATCH-PENDING and rule-clean counts, and

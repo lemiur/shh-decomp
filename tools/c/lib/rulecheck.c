@@ -193,8 +193,11 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
         // A GCC asm statement ("asm volatile(", "__asm__ __volatile__") cannot compile under VC8, so a line holding one
         // sits in an inactive preprocessor branch (vendored upstream code for other targets): dead code, not fake code.
         bool gcc_asm = has_word(code, "__asm__") || (has_word(code, "asm") && (strstr(sq, "asmvolatile(") || strstr(sq, "asm(")));
-        if (has_word(code, "volatile") && !strstr(line, "// hardware") && !gcc_asm)
-            add(rc, rel, lineno, "R17", true, "volatile (mark genuine hardware access with // hardware)");
+        // A genuine volatile says why on its line: "// hardware" for device access, "// volatile: <evidence>" for a
+        // member the original declared volatile (the X360 PDB records the modifier).
+        if (has_word(code, "volatile") && !strstr(line, "// hardware") && !strstr(line, "// volatile:") && !gcc_asm)
+            add(rc, rel, lineno, "R17", true,
+                "volatile (mark genuine hardware access with // hardware, a PDB-recorded one with // volatile: <evidence>)");
         if (strstr(sq, "#pragmaoptimize")) add(rc, rel, lineno, "R17", true, "#pragma optimize");
         static const char *const bytep[] = {"char*", "unsignedchar*", "BYTE*", "uint8_t*", "int*", "DWORD*", "void*"};
         for (size_t k = 0; k < sizeof(bytep) / sizeof(*bytep); k++) {
