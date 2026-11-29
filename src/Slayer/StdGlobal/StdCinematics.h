@@ -3,7 +3,7 @@
 
 #include "../Standard/StdDynArray.h"
 #include "../Standard/StdFileName.h"
-#include "../Standard/StdMathQuat.hpp"
+#include "../Standard/StdMathQuat.h"
 #include "../Standard/StdString.h"
 
 template <class T> struct TResource;
