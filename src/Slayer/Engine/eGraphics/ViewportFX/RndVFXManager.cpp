@@ -62,7 +62,7 @@ void TRndVFX::UnRegister() // STUB: SHH 0x11160440 // The PC map declares this m
 }
 
 
-TRndVFX::TRndVFX() // STUB: SHH 0x111604c0 // The call to Register needs the public PC referent.
+TRndVFX::TRndVFX() // FUNCTION: SHH 0x111604c0
 {
 	Register();
 
@@ -72,7 +72,7 @@ TRndVFX::TRndVFX() // STUB: SHH 0x111604c0 // The call to Register needs the pub
 }
 
 
-TRndVFX::~TRndVFX() // STUB: SHH 0x11160500 // The call to UnRegister needs the public PC referent.
+TRndVFX::~TRndVFX() // FUNCTION: SHH 0x11160500
 {
 	UnRegister();
 }
