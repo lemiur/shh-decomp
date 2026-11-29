@@ -79,7 +79,7 @@ long StdAudio::StdAudioSelector::GetProperties(char* pProperties, bool bSwapEndi
 }
 
 
-const char* const* StdAudio::StdAudioSelector::GetSelectionTypeNames() // STUB: SHH 0x10c5d070
+const char* const* StdAudio::StdAudioSelector::GetSelectionTypeNames() // FUNCTION: SHH 0x10c5d070
 { // The selector name table contains pointer relocations the comparer cannot verify.
 	return sg_SelTypeNames;
 }

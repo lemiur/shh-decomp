@@ -1876,8 +1876,8 @@ static scripting::TScriptCharacterSequenceInfo s_AutoGenCharSeqInfo[] =
 
 
 
-// The static table contains pointer relocations that the matcher cannot follow.
-scripting::TScriptCharacterSequenceInfo* GetScriptCharacterSequenceInfo() // STUB: SHH 0x10ed9b40
+
+scripting::TScriptCharacterSequenceInfo* GetScriptCharacterSequenceInfo() // FUNCTION: SHH 0x10ed9b40
 {
 	return s_AutoGenCharSeqInfo;
 }

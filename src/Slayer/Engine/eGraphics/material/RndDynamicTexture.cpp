@@ -219,7 +219,7 @@ void TRndDynamicTexture::GetDriverMask(const TRndDynamicTextureMaskChannel mask,
 
 
 
-const char* TRndDynamicTexture::GetStringFromFormat(TRndDynamicTextureFormat format) // STUB: SHH 0x1106abd0 // Relocated static pointer table needs referent support.
+const char* TRndDynamicTexture::GetStringFromFormat(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106abd0
 {
 	ASSERT(format < RND_PROCTEXTURE_FORMAT_NUMTYPES);
 
@@ -229,7 +229,7 @@ const char* TRndDynamicTexture::GetStringFromFormat(TRndDynamicTextureFormat for
 
 
 
-TRndDynamicTextureFormat TRndDynamicTexture::GetFormatFromString(const char* strFormat) // STUB: SHH 0x1106ac10 // Relocated static pointer table needs referent support.
+TRndDynamicTextureFormat TRndDynamicTexture::GetFormatFromString(const char* strFormat) // FUNCTION: SHH 0x1106ac10
 {
 
 	TRndDynamicTextureFormat format = RND_PROCTEXTURE_FORMAT_NUMTYPES;

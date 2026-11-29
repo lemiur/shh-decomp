@@ -37,8 +37,8 @@ StdAudio::StdAudioSafeBool StdAudio::StdAudioHeart::m_bForceThreadContinuation; 
 
 
 
-void StdAudio::SetThreadName(unsigned long dwThreadID, const char* szThreadName) // STUB: SHH 0x10c406b0
-{ // The SEH metadata relocation still needs verification.
+void StdAudio::SetThreadName(unsigned long dwThreadID, const char* szThreadName) // FUNCTION: SHH 0x10c406b0
+{
 
 
 	THREADNAME_INFO info;
@@ -191,8 +191,8 @@ StdAudio::StdAudioHeart::~StdAudioHeart() // FUNCTION: SHH 0x10c40830
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioHeart::Start() // STUB: SHH 0x10c40c20
-{ // The timer-name pointer relocation still needs verification.
+StdAudio::SA_ERROR StdAudio::StdAudioHeart::Start() // FUNCTION: SHH 0x10c40c20
+{
 	m_pDefaultOutput = LockTurn<StdAudioSpeaker>(SA_DEFAULT_OUTPUT_ID);
 	if (IsError(m_pDefaultOutput))
 		STDAUDIO_DEBUG("Could not lock default output; heartbeat will not occur; no sounds will be heard");
