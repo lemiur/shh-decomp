@@ -21,6 +21,7 @@ struct TMatrix4 {
 }; // sizeof 0x40
 
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
+void Matrix4Inverse(TMatrix4* pResult, const TMatrix4* pMatrix);
 
 struct TMatrix3
 {

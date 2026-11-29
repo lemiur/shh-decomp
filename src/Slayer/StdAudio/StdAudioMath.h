@@ -25,11 +25,26 @@ inline void StdAudioMath::NextSeed()
 	m_iSeed = m_iSeed * 0x0BB38435u + 0x3619636Bu;
 }
 
+inline unsigned int StdAudioMath::RandomUnsignedInt(unsigned int iMax)
+{
+	NextSeed();
+	return m_iSeed % iMax;
+}
+
 inline float StdAudioMath::RandomFloat()
 {
 	NextSeed();
 	return static_cast<float>(m_iSeed / -2147483648.0);
 }
+inline float StdAudioMath::RandomFloat(float fMin, float fMax) // STUB: SHH 0x10c3e9c0
+{ // The owner emits this inline only when its gain event caller is compiled.
+	const float maxF = fMax > fMin ? fMax : fMin;
+	const float minF = fMin > fMax ? fMax : fMin;
+	NextSeed();
+	float temp = static_cast<float>(m_iSeed / 4294967296.0);
+	return (maxF - minF) * temp + minF;
+}
+
 inline float StdAudioMath::DecibelsToVoltage(float decibels)
 {
 	return static_cast<float>(pow(10.0, decibels / 10.0));

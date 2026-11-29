@@ -108,6 +108,41 @@ protected:
 	void FillLockedPtrArray(StdAudioArray<StdAudioItem *>& itemList);
 	bool m_bSerializeAsGroup;
 };
+struct StdAudioSelector : public StdAudioTimeline
+{
+	enum SelectionType
+{
+	    SelType_Random = 0,
+	    SelType_RandomNoRepeat = 1,
+	    SelType_Sequential = 2,
+	};
+	StdAudioSelector();
+
+	virtual ~StdAudioSelector();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10c5d680
+	static const char* XML_GetName() { return "StdAudioSelector"; }
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void SerializeProperties(TXMLPropertyFormatter& f);
+	virtual long SetProperties(const char* pProperties);
+	virtual long GetProperties(char* pProperties, bool bSwapEndian) const;
+	virtual SA_ERROR EnqueueEvent(StdAudioEvent& theEvent);
+	virtual SA_ERROR Attach();
+	virtual SA_ERROR Detach();
+	virtual SA_ERROR StopAllExcept(int exceptId);
+	void SetSelectionType(StdAudioSelector::SelectionType SelType);
+	StdAudioSelector::SelectionType GetSelectionType() const;
+	static const char* const* GetSelectionTypeNames();
+protected:
+	int Select();
+	int SelectRandom();
+	int SelectRandomNoRepeat();
+	int SelectSequential();
+	int m_nLastSelection;
+	StdAudioSelector::SelectionType m_SelType;
+
+
+
+};
 }
 
 #endif

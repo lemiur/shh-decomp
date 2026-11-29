@@ -23,7 +23,7 @@ struct StdAudioPatchBase : public StdAudioProcess
 	virtual SA_ERROR RemoveReader(int idReader);
 	virtual unsigned int GetSize();
 	virtual SA_ERROR Resize(unsigned int newSize);
-	void SetInputAlignment(const unsigned int newAlignment);
+	void SetInputAlignment(const unsigned int newAlignment) { m_nInputAlignment = static_cast<unsigned short>(newAlignment); }
 	void SetOutputAlignment(const unsigned int newAlignment) { m_nOutputAlignment = static_cast<unsigned short>(newAlignment); }
 	unsigned short GetInputAlignment();
 	unsigned short GetOutputAlignment();
@@ -686,6 +686,34 @@ struct StdAudioPatchFloat : public StdAudioPatchBase<float>
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();
 };
+struct StdAudioPatchByte : public StdAudioPatchBase<char>
+{
+	StdAudioPatchByte()
+	{
+		m_Type = SA_ITEM_PATCH;
+		m_Size = sizeof(StdAudioPatchByte);
+		m_MinorType.m_Intrinsic = SA_INTRINSIC_BYTE;
+		m_MinorType.m_BitsPerSample = 8;
+	}
+	virtual ~StdAudioPatchByte();
+	virtual const char* XML_GetInstName() const;
+	static const char* XML_GetName();
+};
+
+struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
+{
+	StdAudioPatchInt16()
+	{
+		m_Type = SA_ITEM_PATCH;
+		m_Size = sizeof(StdAudioPatchInt16);
+		m_MinorType.m_Intrinsic = SA_INTRINSIC_INT16;
+		m_MinorType.m_BitsPerSample = 16;
+	}
+	virtual ~StdAudioPatchInt16();
+	virtual const char* XML_GetInstName() const;
+	static const char* XML_GetName();
+};
+
 }
 
 #endif

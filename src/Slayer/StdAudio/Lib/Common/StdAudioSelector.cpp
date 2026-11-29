@@ -1,0 +1,262 @@
+#include "../../StdAudioGroup.h"
+#include "../../StdAudioMath.h"
+#include "StdAudioProperty.h"
+
+static const char* sg_SelTypeNames[] = { "Random", "RandomNoRepeat", "Sequential", 0 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::StdAudioSelector::StdAudioSelector() // FUNCTION: SHH 0x10c5ce80
+{
+	m_Type = SA_ITEM_SELECTOR;
+	m_nLastSelection = -1;
+	m_Size = sizeof(StdAudioSelector);
+	m_SelType = SelType_RandomNoRepeat;
+}
+
+StdAudio::StdAudioSelector::~StdAudioSelector() // FUNCTION: SHH 0x10c5ced0
+{
+
+}
+
+// void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cef0
+// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
+
+
+
+
+
+
+// void StdAudio::StdAudioSelector::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cf40
+// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
+
+
+
+
+
+
+
+
+long StdAudio::StdAudioSelector::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c5cfe0
+{
+	m_SelType = *reinterpret_cast<const SelectionType*>(pProperties);
+	return sizeof(SelectionType);
+
+}
+
+long StdAudio::StdAudioSelector::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c5d000
+{
+
+	SelectionType* pSelection = reinterpret_cast<SelectionType*>(pProperties);
+	*pSelection = m_SelType;
+	if (bSwapEndian)
+		SA_SWAP_PROPERTY_ENDIAN(reinterpret_cast<char*>(pSelection));
+	return sizeof(SelectionType);
+
+}
+
+
+const char* const* StdAudio::StdAudioSelector::GetSelectionTypeNames() // STUB: SHH 0x10c5d070
+{ // The selector name table contains pointer relocations the comparer cannot verify.
+	return sg_SelTypeNames;
+}
+
+
+
+// StdAudio::SA_ERROR StdAudio::StdAudioSelector::EnqueueEvent(StdAudio::StdAudioEvent& theEvent) // STUB: SHH 0x10c5d080
+// The StdAudioContext lookup requires the canonical THashMulti definition.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// StdAudio::SA_ERROR StdAudio::StdAudioSelector::StopAllExcept(int exceptId) // STUB: SHH 0x10c5d1c0
+// The StdAudioContext lookup requires the canonical THashMulti definition.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioSelector::Attach() // FUNCTION: SHH 0x10c5d210
+{
+	return StdAudioTimeline::Attach();
+
+
+}
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioSelector::Detach() // FUNCTION: SHH 0x10c5d230
+{
+	return StdAudioTimeline::Detach();
+
+
+}
+
+
+void StdAudio::StdAudioSelector::SetSelectionType(StdAudio::StdAudioSelector::SelectionType SelType) // FUNCTION: SHH 0x10c5d250
+{
+	m_SelType = SelType;
+}
+
+StdAudio::StdAudioSelector::SelectionType StdAudio::StdAudioSelector::GetSelectionType() const // FUNCTION: SHH 0x10c5d270
+{
+	return m_SelType;
+}
+
+int StdAudio::StdAudioSelector::Select() // FUNCTION: SHH 0x10c5d290
+{
+	switch (m_SelType)
+	{
+	case SelType_RandomNoRepeat:
+		return SelectRandomNoRepeat();
+	case SelType_Sequential:
+		return SelectSequential();
+	default:
+		return SelectRandom();
+	}
+
+}
+
+
+
+int StdAudio::StdAudioSelector::SelectRandom() // FUNCTION: SHH 0x10c5d2d0
+{
+	unsigned int nLength = LengthLockless();
+	if (nLength > 0)
+		return StdAudioMath::RandomUnsignedInt(nLength);
+	return -1;
+
+
+
+}
+
+int StdAudio::StdAudioSelector::SelectRandomNoRepeat() // FUNCTION: SHH 0x10c5d320
+{
+	unsigned int nLength = LengthLockless();
+	if (nLength > 0)
+	{
+		int nSelection;
+		do
+		{
+			nSelection = SelectRandom();
+		} while (nLength > 1 && nSelection == m_nLastSelection);
+		return nSelection;
+	}
+	return -1;
+
+
+}
+
+int StdAudio::StdAudioSelector::SelectSequential() // FUNCTION: SHH 0x10c5d370
+{
+	unsigned int nLength = LengthLockless();
+	if (nLength > 0)
+	{
+		int nSelection = m_nLastSelection + 1;
+		if (static_cast<unsigned int>(nSelection) >= nLength)
+			nSelection = 0;
+		return nSelection;
+	}
+	return -1;
+}
+
+
+
+
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10c5d6a0 ??_EStdAudioSelector@StdAudio@@UAEPAXI@Z

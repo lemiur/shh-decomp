@@ -1,6 +1,6 @@
 #include "../../StdAudioEffect.h"
 #include "../../StdAudioBuffer.h"
-
+#include "StdAudioProperty.h"
 namespace
 {
 // Inferred name for the default wet mix stored with the reverb implementation.
@@ -292,15 +292,15 @@ long StdAudio::StdAudioReverbSimple::SetProperties(const char* pProperties) // F
 }
 
 
-#define SA_SWAP_PROPERTY_ENDIAN(pBytes) \
-	{ \
-		char c = (pBytes)[0]; \
-		(pBytes)[0] = (pBytes)[3]; \
-		(pBytes)[3] = c; \
-		c = (pBytes)[1]; \
-		(pBytes)[1] = (pBytes)[2]; \
-		(pBytes)[2] = c; \
-	}
+
+
+
+
+
+
+
+
+
 
 long StdAudio::StdAudioReverbSimple::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c5ab20
 {
@@ -319,7 +319,7 @@ long StdAudio::StdAudioReverbSimple::GetProperties(char* pProperties, bool bSwap
 	return sizeof(*pDelayLength) + sizeof(*pWetness);
 }
 
-#undef SA_SWAP_PROPERTY_ENDIAN
+
 
 
 
