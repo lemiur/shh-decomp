@@ -20,6 +20,8 @@ __declspec(align(16)) struct TVector {
 	TVector(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; } // emitted out of line at 0x1007c4e0
 	void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007b9a0
 	TVector operator+(const TVector& pSrc) const; // stdmathvector_x360.hpp:109
+	static const TVector UNITY;
+	TVector operator-() const;
 	TVector operator-(const TVector& pSrc) const; // stdmathvector_x360.hpp:115
 	TVector operator*(float pMul) const; // stdmathvector_x360.hpp:57
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
@@ -30,6 +32,11 @@ __declspec(align(16)) struct TVector {
 	float Length() const; // stdmathvector_x360.hpp:249
 	float LengthSquared() const; // stdmathvector_x360.hpp:202
 }; // sizeof 0x10
+
+inline TVector TVector::operator-() const
+{
+	return TVector(-x, -y, -z);
+}
 
 // Emitted out of line at 0x1007c500 (StdMathInterpolator.obj).
 inline TVector TVector::operator*(float pMul) const
@@ -65,5 +72,14 @@ inline float TVector::Length() const
 {
 	return (float)sqrt(LengthSquared());
 }
+
+// Four-component vector used for script camera facing.
+__declspec(align(16)) struct TVector4
+{
+	float x;
+	float y;
+	float z;
+	float w;
+};
 
 #endif

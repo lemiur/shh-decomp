@@ -1,0 +1,100 @@
+#ifndef SHV_SEPULCHERCHARACTER_H
+#define SHV_SEPULCHERCHARACTER_H
+
+#include "SHV_NightmareCharacter.h"
+
+struct TTypeInfoPrim;
+namespace scripting { struct TScriptCharacterDef; }
+template <class T> struct TArray;
+struct TAIBrain;
+struct TIDString;
+struct TVector;
+struct GSound;
+struct char_script_Sepulcher : public char_script_Nightmare
+{
+	static TTypeInfoPrim GetRTTI();
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	typedef char_script_Nightmare Parent;
+	virtual bool IsTypeOf(TTypeInfoPrim) const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	static const char* GetRTTIName();
+	virtual const char* GetTypeName();
+	static const char_script_Sepulcher* CheckRTTI();
+	typedef char_script_Nightmare parent;
+	char_script_Sepulcher(scripting::TScriptCharacterDef* scriptDef);
+	virtual const char* GetScriptName() const;
+	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual void PreCache();
+	virtual void SetupClassInfo();
+	virtual void InitClassInfo();
+	virtual void InitScript();
+	virtual void InitInLevel();
+	virtual void StartFX();
+	virtual void StopFX();
+	virtual void TickScript(float elapsed);
+	virtual void ExecuteCommonMoves(float elapsed);
+	virtual bool IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun);
+	virtual void HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted);
+	virtual bool CheckActionPreconditions(EAIActionType action, TAIBrain& Brain);
+	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
+	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
+	virtual void AddStates();
+	ScriptTimer tAttackTimer;
+	ScriptTimer tMeatSackHitTimer;
+	ScriptTimer tCollapseTimer;
+	bool bIsSuspended;
+	int nNumSacksLeft;
+	bool bHitWithPunch;
+	bool bHitWhileArmStuck;
+	bool bCameraMessageSent;
+	bool bIsFinishable;
+	int nHitsWhileStunned;
+	int headBound;
+	int tailBound;
+	int lUpperArmBound;
+	int rArmBound;
+	int lArmBound;
+	int rHandBound;
+	int lHandBound;
+	unsigned int fxSepulDustFall;
+	GSound* sfxSepulVocal01;
+	GSound* sfxSepulVocal06;
+	GSound* sfxSepulVocal16;
+	GSound* sfxSepulVocal18;
+	GSound* sfxSepulVocal20;
+	GSound* sfxSepulStunLoop;
+	GSound* sfxSepulStunTail;
+	GSound* sfxSepulcherGlass;
+	int GA_SP_GrappleLift_CAM;
+	int GA_SP_GrappleStruggleLoop_CAM;
+	int GA_SP_GrappleFinisher_CAM;
+	int GA_SP_GrappleRelease_CAM;
+	virtual void InitLocals();
+	virtual void InitCollision();
+	int m_capsule_Dbind_neck;
+	int m_capsule_Dbind_thigh;
+	int m_capsule_Dbind_knee;
+	int m_capsule_Dbind_tail_1;
+	int m_capsule_Dbind_tail_2;
+	int m_capsule_Dbind_spine;
+	int m_capsule_Dbind_spine2;
+	int m_capsule_Dbind_leftArm;
+	int m_capsule_Dbind_leftForearm;
+	int m_capsule_Dbind_leftForearmRoll1;
+	int m_capsule_Dbind_leftHand;
+	int m_capsule_Dbind_leftHandIndex1;
+	int m_capsule_Dbind_rightArm;
+	int m_capsule_Dbind_rightForearm;
+	int m_capsule_Dbind_rightForearmRoll1;
+	int m_capsule_Dbind_rightHand;
+	int m_capsule_Dbind_rightHandIndex1;
+	virtual void TickStateManager(float elapsed);
+	virtual void UpdateVariables(float elapsed);
+	virtual void ExecuteFirstScriptTick(float elapsed);
+	virtual void ExecuteConditionalScripts(float elapsed);
+	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData);
+	void HandleSepulRotation();
+	static bool m_unDeadStripped;
+};
+
+#endif

@@ -159,4 +159,13 @@ enum EAIStimulusType {
 	STIMTYPE_AlarmSound = 4096,
 }; // sizeof 0x4
 
+enum EAIStalkMode {
+	STALK_None = 0,
+	STALK_Left = 1,
+	STALK_Right = 2,
+	STALK_Approach = 3,
+	STALK_Retreat = 4,
+	STALK_Idle = 5,
+};
+
 #endif

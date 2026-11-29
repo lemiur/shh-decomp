@@ -1,0 +1,380 @@
+// SHV_Feral_Functions.cpp
+#include "SHV_FeralCharacter.h"
+#include "SHV_SequenceCategories.h"
+#include "AutoGenCharSeq.h"
+
+
+
+
+
+
+void char_script_Feral::TickStateManager(float elapsed) // FUNCTION: SHH 0x1095d990
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	c.UpdateVariables(elapsed);
+	parent::TickStateManager(elapsed);
+	if (c.bFirstScriptTick)
+	{
+		c.ExecuteFirstScriptTick(elapsed);
+	}
+	c.ExecuteConditionalScripts(elapsed);
+
+
+}
+
+
+// The inlined sequence helper leaves a 16-byte stack-frame difference.
+void char_script_Feral::UpdateVariables(float elapsed) // STUB: SHH 0x1095da10
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	parent::UpdateVariables(elapsed);
+	c.bInTransition = c.IsCurSequence(sq_idx_Feral_IdleL_Trans_IdleF)
+		|| c.IsCurSequence(sq_idx_Feral_IdleL_Trans_IdleR)
+		|| c.IsCurSequence(sq_idx_Feral_IdleL_Turn_IdleR)
+		|| c.IsCurSequence(sq_idx_Feral_IdleR_Trans_IdleF)
+		|| c.IsCurSequence(sq_idx_Feral_IdleR_Trans_RunF)
+		|| c.IsCurSequence(sq_idx_Feral_IdleR_Trans_IdleL)
+		|| c.IsCurSequence(sq_idx_Feral_IdleR_Turn_IdleL)
+		|| c.IsCurSequence(sq_idx_Feral_IdleF_Trans_IdleR)
+		|| c.IsCurSequence(sq_idx_Feral_IdleF_Trans_IdleL)
+		|| c.IsCurSequence(sq_idx_Feral_IdleF_Turn_IdleR)
+		|| c.IsCurSequence(sq_idx_Feral_IdleF_Turn_IdleL)
+		|| c.IsCurSequence(sq_idx_Feral_IdleF_Trans_RunF)
+		|| c.IsCurSequence(sq_idx_Feral_IdleL_Trans_RunF);
+	c.bInTurn = c.IsCurSequence(sq_idx_Feral_TurnL)
+		|| c.IsCurSequence(sq_idx_Feral_TurnR)
+		|| c.IsCurSequence(sq_idx_Feral_TurnL_Stalk)
+		|| c.IsCurSequence(sq_idx_Feral_IdleF_Turn_IdleR)
+		|| c.IsCurSequence(sq_idx_Feral_IdleF_Turn_IdleL)
+		|| c.IsCurSequence(sq_idx_Feral_Run_TurnL90)
+		|| c.IsCurSequence(sq_idx_Feral_Run_TurnR90)
+		|| c.IsCurSequence(sq_idx_Feral_TurnL_180)
+		|| c.IsCurSequence(sq_idx_Feral_TurnR_180)
+		|| c.IsCurSequence(sq_idx_Feral_TurnL_180_Hop)
+		|| c.IsCurSequence(sq_idx_Feral_TurnR_180_Hop)
+		|| c.IsCurSequence(sq_idx_Feral_TurnL_90_Hop)
+		|| c.IsCurSequence(sq_idx_Feral_TurnR_Stalk)
+		|| c.IsCurSequence(sq_idx_Feral_TurnL_Stalk)
+		|| c.IsCurSequence(sq_idx_Feral_TurnR_180_Nav)
+		|| c.IsCurSequence(sq_idx_Feral_TurnL_180_Nav)
+		|| c.IsCurSequence(sq_idx_Feral_TurnR_90_Hop);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+void char_script_Feral::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1095dd80
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	parent::ExecuteFirstScriptTick(elapsed);
+
+}
+
+
+
+
+
+// STUB: SHH 0x1095ddb0 ?ExecuteConditionalScripts@char_script_Feral@@UAEXM@Z
+// ExecuteConditionalScripts - Requires the game-module import for GetWoundManager and the wound recording path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x1095e050 ?Stalk_UpdateState@char_script_Feral@@UAEXXZ
+// Stalk_UpdateState - The movement selection and state transitions still need reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_Feral::Action_UpdateAttackAIInput(int iStalkMode, TVector& vRetreatDir) // FUNCTION: SHH 0x1095eb30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	c.bRetreating = false;
+	c.PressButton(7);
+	// The original evaluates the target direction before choosing its movement.
+	TVector vTargetDir = c.Target_Dir(c.stalkTarget);
+	switch (iStalkMode)
+	{
+	case STALK_Left:
+		c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 1.0f, false);
+		Stalk_Anim_Speed_Max = 1.0f;
+		break;
+	case STALK_Right:
+		c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 1.0f, false);
+		Stalk_Anim_Speed_Max = 1.0f;
+		break;
+	case STALK_Approach:
+		c.AI_PressMovementLocal(TVector(0.0f, 0.0f, 1.0f), 1.0f, false);
+		Stalk_Anim_Speed_Max = 1.0f;
+		break;
+	case STALK_Retreat:
+		c.AI_PressMovementLocal(TVector(0.0f, 0.0f, -1.0f), 1.0f, false);
+		Stalk_Anim_Speed_Max = 1.5f;
+		break;
+	}
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_Feral::Bounds_Update() // FUNCTION: SHH 0x1095ed10
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	const bool bSideStalkSqCat = c.IsSqCat(TBitField<96>(_sqcat_Stalk_Left, _sqcat_Stalk_Right), -1);
+	const bool bStraighteningUp = !bSideStalkSqCat && c.bSideStalking;
+	const bool bTurningSideways = bSideStalkSqCat && !c.bSideStalking;
+	const bool bNeedRotateUpdate = bTurningSideways || bStraighteningUp;
+	if (bNeedRotateUpdate) c.tBoundUpdateTimer = 0;
+	if (c.tBoundUpdateTimer > 0) { c.tBoundUpdateTimer--; }
+	else
+	{
+		c.tBoundUpdateTimer = 10;
+		if (bNeedRotateUpdate)
+		{
+			c.bSideStalking = !c.bSideStalking;
+			c.Bounds_SetEndPoints(bTurningSideways);
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void char_script_Feral::Bounds_SetEndPoints(bool bPerpendicular) // FUNCTION: SHH 0x1095ee50
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	TVector vBoundBottomPoint;
+	TVector vBoundTopPoint;
+	float rBoundRadius = c.CharacterBound_GetRadius();
+	float rBoundHeight = c.CharacterBound_GetHeight();
+	if (bPerpendicular)
+	{
+		vBoundBottomPoint = TVector(rBoundHeight * -0.5 + rBoundRadius, rBoundRadius, 0.0f);
+		vBoundTopPoint = TVector(rBoundHeight * 0.5 - rBoundRadius, rBoundRadius, 0.0f);
+	}
+	else
+	{
+		vBoundBottomPoint = TVector(0.0f, rBoundRadius, rBoundHeight * -0.5 + rBoundRadius);
+		vBoundTopPoint = TVector(0.0f, rBoundRadius, rBoundHeight * 0.5 - rBoundRadius);
+	}
+	c.CharacterBound_SetParams(vBoundBottomPoint, vBoundTopPoint, rBoundRadius, false);
+	rBoundRadius = c.CombatBound_GetRadius();
+	// The two bound endpoints come from the character bound dimensions.
+	rBoundHeight = c.CombatBound_GetHeight();
+	if (bPerpendicular)
+	{
+		c.RemoveBoundFromWorld(combatBound);
+		c.AddBoundToWorld(combatBoundStalk);
+	}
+	else
+	{
+		c.RemoveBoundFromWorld(combatBoundStalk);
+		c.AddBoundToWorld(combatBound);
+	}
+	c.CombatBound_SetParams(vBoundBottomPoint, vBoundTopPoint, rBoundRadius);
+
+
+
+
+
+
+
+}

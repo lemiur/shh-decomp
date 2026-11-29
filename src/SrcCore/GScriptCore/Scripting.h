@@ -1,0 +1,512 @@
+#ifndef SCRIPTING_H
+#define SCRIPTING_H
+
+#include "../../Slayer/Standard/StdDynArray.h"
+#include "../../Slayer/Standard/StdRTTI.h"
+#include "../../Slayer/Standard/StdMem_Helper.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+
+namespace scripting
+{
+struct TAnimFrameManager
+{
+	void Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed);
+	bool Tick(float& elapsed, bool& looped, float speed, int nextEventFrame);
+	bool IsTweening() const;
+	float GetTween() const;
+	float GetTweenLength() const;
+	float GetTweenWeight() const;
+	int GetTweenDoneFrame() const;
+	float GetTweenAnimSpeed() const;
+	bool IsTweeningOut() const;
+	float GetTweenOut() const;
+	float GetDefaultTweenOutLength() const;
+	float GetTweenOutLength() const;
+	float GetTweenOutWeight() const;
+	void SetTweenOutLength(float length);
+	float IsDoneTweeningOut() const;
+	float GetTime() const;
+	float GetFrame() const;
+	void UpdatePrevFrame();
+	void SetPrevFrame(int);
+	int GetPreviousFrame() const;
+	float GetDuration() const;
+	int GetLastFrame() const;
+	bool IsLooping() const;
+	float GetEffectiveSpeed() const;
+	float GetSpeed() const;
+	void SetSpeed(float speed);
+	void UpdateTime(float time);
+	float GetTotalElapsed() const;
+	void CloneExecutionState(const scripting::TAnimFrameManager& fm);
+	void SetLooping(bool bLooping);
+	void SetLastFrameEvent(int FrameEvent);
+	int GetLastFrameEvent();
+private:
+	float m_duration;
+	float m_currentTime;
+	float m_tween;
+	float m_tweenLength;
+	float m_defaultTweenOutLength;
+	float m_tweenOut;
+	float m_tweenOutLength;
+	float m_tweenAnimSpeed;
+	float m_endTime;
+	int m_endFrame;
+	float m_totalElapsed;
+	float m_currentFrame;
+	int m_prevFrame;
+	int m_lastFrameEvent;
+	float m_speed;
+	bool m_bLooping;
+};
+} // namespace scripting
+
+namespace scripting
+{
+struct TScriptCharacterInfo
+{
+	bool m_initialized;
+	const char* m_bodyTable;
+	const char* m_soundTable;
+	TArray<char const *> m_reactionTable;
+	TArray<char const *> m_attackTable;
+	TArray<char const *> m_dodgeTable;
+	const char* m_grappleTable;
+	const char* m_soundDir1;
+	const char* m_soundDir2;
+	const char* m_charType1;
+	const char* m_charType2;
+	TArray<char const *> m_animPackages;
+	TArray<char const *> m_extraAnims;
+	TArray<char const *> m_categories;
+	unsigned int m_refCount;
+	struct TBoneGroup
+	{
+		TBoneGroup(int _slot, const char* _boneGroupName);
+		int slot;
+		const char* boneGroupName;
+	};
+	TArray<scripting::TScriptCharacterInfo::TBoneGroup> m_boneGroups;
+	const char* m_facialAnims[5];
+	const char* m_headbone;
+	const char* m_sightbone;
+	const char* m_lshoulderbone;
+	const char* m_rshoulderbone;
+	TScriptCharacterInfo();
+	~TScriptCharacterInfo();
+	void Cleanup();
+};
+} // namespace scripting
+
+// Script RTTI uses the generated class name as a string key.
+#define SCRIPT_RTTI_DECLARE(Class, ParentClass) \
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim(#Class, sizeof(#Class), 0); } \
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } \
+	typedef ParentClass Parent; \
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } \
+	static const char* GetRTTIName() { return #Class; } \
+	virtual const char* GetTypeName() { return GetRTTIName(); } \
+	static const Class* CheckRTTI();
+
+namespace scripting { struct TScriptCharacter; }
+template <class T> struct TArray;
+namespace scripting
+{
+struct TScriptCharacterDef
+{
+	// vfptr, 1-slot vtable
+	static scripting::TScriptCharacter* Construct(const char* scriptName);
+protected:
+	virtual scripting::TScriptCharacter* Construct() = 0;
+public:
+	static void ConstructAll(TArray<scripting::TScriptCharacter *>& dCharacters);
+	static void GetAllNames(TArray<char const *>& dCharacterNames);
+	static scripting::TScriptCharacterDef* m_scriptDefList;
+	bool m_precached;
+protected:
+	TScriptCharacterDef(const char* scriptName);
+private:
+	const char* m_scriptName;
+	scripting::TScriptCharacterDef* m_nextDef;
+};
+} // namespace scripting
+
+namespace scripting
+{
+
+template <class T>
+struct TScriptCharacterDefImpl : public TScriptCharacterDef
+{
+	TScriptCharacterDefImpl(const char* scriptName) : TScriptCharacterDef(scriptName) {}
+
+	virtual TScriptCharacter* Construct()
+	{
+		return new T(this);
+	}
+};
+}
+
+// The script generator binds the character instance before emitting each script body.
+// The original spellings of these macros are unrecorded.
+#define SCRIPT_CHARACTER_CONTEXT(Class) Class& c = *this
+
+#define SCRIPT_CHARACTER_CLASS_INFO(Class) \
+	void Class::SetupClassInfo() \
+	{ \
+		static scripting::TScriptCharacterInfo classInfo; \
+		m_classInfo = &classInfo; \
+	} \
+	void Class::InitClassInfo() \
+	{ \
+		m_classInfo->m_initialized = true; \
+		parent::InitClassInfo(); \
+		SCRIPT_CHARACTER_CONTEXT(Class);
+// The script sequence category set uses the engine's fixed-size bit field.
+template <int N>
+struct TBitField
+{
+	TBitField() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); }
+	TBitField(unsigned int a, unsigned int b)
+	{
+		MemSet(m_BitArray, 0, sizeof(m_BitArray));
+		Set(a);
+		Set(b);
+	}
+	void Set(unsigned int bit);
+
+private:
+	unsigned int m_BitArray[(N + 31) / 32];
+};
+
+namespace scripting
+{
+struct TDummyCondition
+{
+	TDummyCondition() {}
+};
+} // namespace scripting
+
+namespace scripting
+{
+struct TAnimEventCondition
+{
+	enum Type
+	{
+		None = 0,
+		Enter = 1,
+		Exit = 2,
+		AnimEnd = 3,
+	};
+	TAnimEventCondition(Type event) : m_event(event) {}
+	scripting::TAnimEventCondition::Type m_event;
+};
+} // namespace scripting
+
+namespace scripting
+{
+struct TFrameRangeCondition
+{
+	TFrameRangeCondition(int start, int end, int duration)
+	{
+		m_durationFrame = duration;
+		m_animStartFrame = start;
+		m_animEndFrame = end;
+		m_miniTween = false;
+		m_linker = false;
+	}
+	void SetSeqStart(float);
+	void SetSeqEnd(float);
+	float GetSeqStart() const;
+	float GetSeqEnd() const;
+	void SetMiniTween(bool t);
+	bool IsMiniTween() const;
+	void SetLinker(bool t);
+	bool IsLinker() const;
+	void SetupBounds();
+	int m_durationFrame;
+	float m_duration;
+	float m_seqStart;
+	float m_seqEnd;
+	int m_seqStartFrame;
+	int m_seqEndFrame;
+	int m_animStartFrame;
+	int m_animEndFrame;
+	float m_animStart;
+	float m_animEnd;
+	float m_animSpeed;
+	bool m_miniTween;
+	bool m_linker;
+};
+} // namespace scripting
+
+namespace scripting
+{
+struct TScriptCharacterSequenceInfo
+{
+	const char* name;
+	const char** sequences;
+};
+} // namespace scripting
+
+namespace scripting { struct TScriptCharacter; }
+namespace scripting { struct TAnimFrameManager; }
+struct TIDString;
+namespace HavokAnimationAPI { struct THavokAnimData; }
+struct TVector;
+namespace scripting { struct TStyle; }
+struct TGMAnimMeshAHO;
+struct TString;
+namespace scripting
+{
+struct TSequence;
+
+template <class T>
+struct TSequenceEvent
+{
+	typedef void (*TCode)(TSequence*, TScriptCharacter*);
+	TSequenceEvent(T condition, TCode exec);
+	void Execute(TSequence* s, TScriptCharacter* c) const;
+
+	T m_condition;
+	TCode m_exec;
+};
+
+struct TLinkedSequence
+{
+	TLinkedSequence(int slotIndex, int seqIndex);
+	int m_slotIndex;
+	int m_seqIndex;
+};
+}
+
+struct TPoseBlendViewMapper;
+struct ICharacter;
+namespace scripting { template <class T> struct TSequenceEvent; }
+namespace scripting { struct TFrameRangeCondition; }
+namespace scripting { struct TAnimEventCondition; }
+namespace scripting { struct TJumpCondition; }
+namespace scripting { struct TLengthModCondition; }
+namespace scripting { struct TDummyCondition; }
+namespace scripting
+{
+struct TSequence
+{
+	// vfptr, 5-slot vtable
+	TSequence(short& seqIndex, const TTypeInfoPrim& ownerType);
+	virtual void Init();
+	void Cleanup(bool Force);
+	virtual void InitEvents();
+	virtual void InitFrameList();
+	void InitDefaultEvents();
+	virtual void Tick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
+	virtual void InternalTick(scripting::TScriptCharacter* c, float elapsed);
+	void Trans(scripting::TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed);
+	void OnEvent(scripting::TScriptCharacter* c, scripting::TAnimEventCondition::Type e);
+	const char* GetName() const;
+	const TIDString GetIdsName() const;
+	const char* GetAnimName() const;
+	const TBitField<96>& GetDefaultSequenceCategory() const;
+	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const;
+	float GetDefaultSpeed() const;
+	int GetMinAnimFrame() const;
+	int GetMaxAnimFrame() const;
+	int GetFirstAnimFrame() const;
+	int GetLastAnimFrame() const;
+	float GetAnimDuration() const;
+	int GetAnimTicks() const;
+	float GetSequenceDuration() const;
+	int GetSequenceTicks() const;
+	void GetAnimTranslationDelta(TVector& translation) const;
+	const TTypeInfoPrim& GetOwnerType() const;
+	short GetSeqIndex() const;
+	void SetAnim(TResource<HavokAnimationAPI::THavokAnimData>);
+	void SetupStyle();
+	scripting::TStyle* GetStyleData();
+	void PrepareMesh(TGMAnimMeshAHO* mesh, int slot, float tweenTicks, float firstFrame, float minFrame, float maxFrame, bool looping, scripting::TStyle* overriddenanim);
+	bool IsLoopingByDefault() const;
+	bool IsDefaultSequenceCategory(unsigned int cat) const;
+	void RunCharEventManagers(scripting::TScriptCharacter* c, int startFrame, int endFrame);
+	void RunSpecialEvents(int frame, int frameEventIndex, int sequenceSlot, scripting::TScriptCharacter* c);
+	void RunFrameEvents(int frame, int& frameEventIndex, int sequenceSlot, scripting::TScriptCharacter* c);
+	void RunFrameEvent(int frame, scripting::TScriptCharacter* c, int sequenceSlot);
+	void AddFrameListRepeat(float&, float, float);
+	void AddFrameListRange(float&, float, float);
+	void ClearFrameList();
+	float GetRemappedAnimationTime(float seqTime) const;
+	float GetRemappedAnimationFrame(float seqFrame) const;
+	float GetMiniTweenWeight(float seqFrame) const;
+	void SetLengthModBegin(int b);
+	int GetLengthModBegin();
+	void SetLengthModEnd(int e);
+	int GetLengthModEnd();
+	void SetLengthModMin(int m);
+	int GetLengthModMin();
+	static scripting::TSequence* GetSequenceList();
+	scripting::TSequence* GetNext();
+	int GetBoneGroup();
+	int GetSlot();
+	void SetSlot(int slot);
+	const TArray<TString>& GetScriptBinds();
+	bool IsExcluded() const;
+	void Validate();
+	void SequenceEditorTick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
+	void SetLooping(bool bLooping);
+protected:
+	int GetEventBlockAtAnimFrame(int animFrame) const;
+	int GetEventBlockAtAnimTime(float animTime) const;
+	bool m_bLooping;
+public:
+	int AddLinkedSequence(int, int);
+	const scripting::TLinkedSequence& GetLinkedSequenceInfo(int) const;
+	int GetNumLinkedSequences() const;
+	bool m_bExcluded;
+	TPoseBlendViewMapper* m_pPoseViewMap;
+	bool m_bGeneratePoseMap;
+	const char* m_pPoseViewSightBoneName;
+	void GeneratePoseMap(ICharacter* pChar);
+protected:
+	int GetEventBlockAtTime(float seqTime) const;
+	int GetEventBlockAtFrame(int seqFrame) const;
+	const char* m_name;
+	const char* m_animName;
+	float m_speed;
+	int m_startFrame;
+	int m_endFrame;
+	int m_boneGroup;
+	int m_minFrame;
+	int m_maxFrame;
+	int m_style;
+	scripting::TStyle* m_styleData;
+	int m_stylePoseCounts[4];
+	bool m_eventsInitialized;
+	TBitField<96> m_defaultCategory;
+	TArray<TString> m_ScriptBinds;
+	void SetNextJumpDur(int dur);
+	int GetNextJumpDur();
+private:
+	void SortEvents();
+	float m_animDuration;
+	int m_sequenceTicks;
+	TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> > m_tweenEvents;
+	TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> > m_frameEvents;
+	TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> > m_animEvents;
+	TArray<scripting::TLinkedSequence> m_linkedSequences;
+	short& m_seqIndex;
+	TTypeInfoPrim m_ownerType;
+	TResource<HavokAnimationAPI::THavokAnimData> m_animRef;
+	scripting::TSequence* m_next;
+	static scripting::TSequence* m_sequenceList;
+	int m_nextJumpDur;
+	int m_lengthModBegin;
+	int m_lengthModEnd;
+	int m_lengthModMin;
+	int m_slot;
+protected:
+	void AddEvent(int& curSeqFrame, scripting::TAnimEventCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
+	void AddEvent(int& curSeqFrame, scripting::TJumpCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
+	void AddEvent(int& curSeqFrame, scripting::TLengthModCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
+	void AddEvent(int& curSeqFrame, scripting::TFrameRangeCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
+	void AddEvent(int& curSeqFrame, scripting::TDummyCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
+};
+} // namespace scripting
+
+struct TTypeInfoPrim;
+namespace scripting
+{
+struct TScriptState : public TRTTI
+{
+	static TTypeInfoPrim GetRTTI();
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	typedef TRTTI Parent;
+	virtual bool IsTypeOf(TTypeInfoPrim) const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	static const char* GetRTTIName();
+	virtual const char* GetTypeName();
+	static const scripting::TScriptState* CheckRTTI();
+	TScriptState(const char* name, unsigned int stateId, int score);
+	virtual void Init();
+	virtual void Enter();
+	virtual void Exit();
+	virtual void SetAnim();
+	virtual bool ScoreControl();
+	virtual void ExecuteNavigation(float elapsed);
+	virtual void ExecuteMoves(float elapsed);
+	virtual void DuringCommitted(float elapsed);
+	const char* GetName() const;
+	int GetScore() const { return m_score; }
+	unsigned int GetStateId() const;
+private:
+	const char* m_name;
+	int m_score;
+	unsigned int m_StateId;
+};
+} // namespace scripting
+
+
+enum
+{
+	_sqcat_fullycommitted = 1,
+	_sqcat_attack = 7,
+	_sqcat_looped = 11,
+	_sqcat_grab = 15,
+	_sqcat_stunned = 38,
+	_sqcat_ceiling = 41,
+	_sqcat_leftAttack = 44,
+};
+
+#define SCRIPT_SEQUENCE(Sequence, Character, Name, Index) \
+	namespace Sequence##_namespace \
+	{ \
+	using namespace scripting; \
+	struct Sequence : public TSequence \
+	{ \
+		Sequence(); \
+		virtual void Init(); \
+		virtual void InitEvents(); \
+		virtual void InternalTick(TScriptCharacter* ch, float elapsed); \
+	}; \
+	Sequence::Sequence() : TSequence(Index, Character::GetRTTI()) { m_name = Name; }
+
+#define SCRIPT_SEQUENCE_INIT(Sequence) \
+	void Sequence::Init() \
+	{
+
+#define SCRIPT_SEQUENCE_EVENTS(Sequence) \
+	} \
+	void Sequence::InitEvents() \
+	{ \
+		if (m_eventsInitialized) \
+			return; \
+		m_eventsInitialized = true; \
+		int curSeqFrame = 0;
+
+#define SCRIPT_SEQUENCE_EVENT(Sequence, Character, Condition, Code) \
+	{ \
+		struct functor \
+		{ \
+			static void func(TSequence* seq, TScriptCharacter* ch) \
+			{ \
+				Sequence& s = static_cast<Sequence&>(*seq); \
+				Character& c = static_cast<Character&>(*ch); \
+				Code \
+			} \
+		}; \
+		Condition; \
+		AddEvent(curSeqFrame, condition, functor::func); \
+	}
+
+#define SCRIPT_SEQUENCE_TICK(Sequence, Character) \
+	} \
+	void Sequence::InternalTick(TScriptCharacter* ch, float elapsed) \
+	{ \
+		TSequence::InternalTick(ch, elapsed); \
+		Character& c = static_cast<Character&>(*ch); \
+	}
+
+#define SCRIPT_SEQUENCE_INSTANCE(Sequence) \
+	Sequence Sequence##_inst; \
+	}
+
+#endif

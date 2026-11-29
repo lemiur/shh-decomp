@@ -1,0 +1,47 @@
+// AutoGen.cpp
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x108bdda0 ?ScriptUnDeadStrip@@YAX_N@Z
+// ScriptUnDeadStrip - The generated registry needs the remaining script and sequence class declarations.

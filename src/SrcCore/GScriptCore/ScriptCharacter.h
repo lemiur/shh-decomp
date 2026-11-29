@@ -1,0 +1,354 @@
+#ifndef SCRIPTCHARACTER_H
+#define SCRIPTCHARACTER_H
+
+#include "Scripting.h"
+#include "../GCore/AIEnumValues.h"
+#include "../../Slayer/Standard/StdRTTI.h"
+#include "../../Slayer/Standard/StdIDString.hpp"
+#include "../../Slayer/Standard/StdDynArray.h"
+#include "../../Slayer/Standard/StdMathVector.h"
+#include "../../Slayer/Standard/StdString.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+
+enum EAIScriptEvent
+{
+	SE_ActionStart = 0,
+	SE_ActionEnd = 1,
+	SE_ActionTick = 2,
+	SE_ActionInterrupted = 3,
+};
+
+template <class T> struct TArray;
+struct TScrCollision;
+struct TScrScript;
+struct ScriptTimer;
+struct TScrWatch
+{
+	enum TVarType
+	{
+		type_slong = 0,
+		type_float = 1,
+		type_string = 2,
+		type_bool = 3,
+		type_sequence = 4,
+		type_collision = 5,
+		type_script = 6,
+		type_timer = 7,
+		FORCE_DWORD = 0x7FFFFFFF,
+	};
+	int index;
+	TScrWatch::TVarType type;
+	int offset;
+	char* pDesc;
+	TScrWatch();
+	TScrWatch(int _index, TScrWatch::TVarType _type, int _offset, char* _pDesc);
+	static void Internal_AddWatch(int index, void* pStartAddress, bool& variable, char* pDesc, TArray<TScrWatch>& dList);
+	static void Internal_AddWatch(int index, void* pStartAddress, int& variable, char* pDesc, TArray<TScrWatch>& dList);
+	static void Internal_AddWatch(int, void*, char*&, char*, TArray<TScrWatch>&);
+	static void Internal_AddWatch(int index, void* pStartAddress, float& variable, char* pDesc, TArray<TScrWatch>& dList);
+	static void Internal_AddWatch(int, void*, TScrCollision*&, char*, TArray<TScrWatch>&);
+	static void Internal_AddWatch(int, void*, TScrScript*&, char*, TArray<TScrWatch>&);
+	static void Internal_AddWatch(int index, void* pStartAddress, ScriptTimer& variable, char* pDesc, TArray<TScrWatch>& dList);
+};
+
+namespace scripting { struct TSequence; }
+namespace scripting
+{
+struct TPendingTransForGrappleReactor
+{
+	TPendingTransForGrappleReactor();
+	float m_tweenAnimSpeed;
+	scripting::TSequence* m_seq;
+	int m_tweenTicks;
+	int m_skipTicks;
+	bool m_shouldTransAfterTick;
+};
+} // namespace scripting
+
+namespace scripting { struct TSequence; }
+namespace scripting
+{
+struct TSequenceMapping
+{
+	TSequenceMapping();
+	TSequenceMapping(const char* name, scripting::TSequence* seq, int baseIndex);
+	bool IsValid() const;
+	TIDString GetName() const;
+	scripting::TSequence* GetSequence() const { return m_sequence; }
+	void SetSequence(scripting::TSequence* seq);
+	int GetBaseIndex() const;
+	void SetBaseIndex(int index);
+private:
+	TIDString m_name;
+	scripting::TSequence* m_sequence;
+	int m_baseIndex;
+};
+} // namespace scripting
+
+namespace scripting
+{
+struct TCollisionDef
+{
+	TCollisionDef(const TIDString& name, unsigned int zone);
+	TIDString m_name;
+	unsigned int m_zone;
+};
+} // namespace scripting
+
+namespace scripting
+{
+struct TStickyCapHierDef
+{
+	unsigned int direction;
+	int capIndex;
+};
+} // namespace scripting
+
+namespace scripting { struct TStickyCapHierDef; }
+namespace scripting
+{
+struct TStickyCapsule
+{
+	TIDString m_name;
+	TVector offset;
+	float factor;
+	float radius;
+	float minTime;
+	float maxTime;
+	float minDist;
+	float maxDist;
+	bool precisionOnly;
+	TArray<scripting::TStickyCapHierDef> m_capHierarchy;
+	int GetNextCapsule(unsigned int direction) const;
+};
+} // namespace scripting
+
+struct TTypeInfoPrim;
+namespace scripting { struct TStyle; }
+struct TIDString;
+namespace scripting { struct TScriptState; }
+namespace scripting { struct TScrSequenceInstanceData; }
+namespace scripting { struct TScriptCharacterInfo; }
+struct TScrWatch;
+struct TString;
+struct ICharacter;
+namespace HavokAnimationAPI { struct THavokAnimData; }
+struct TCharScriptData;
+struct TVector;
+struct TAIBrain;
+struct TAttackTable;
+struct TReactionGenericTable;
+struct TDodgeTable;
+struct GSound;
+template <int N0> struct TBitField;
+struct TMatrix4;
+struct THoming;
+struct TAttackEntry;
+struct TGCharInteraction;
+struct TGTargetProspect;
+struct TAITrans;
+struct TAnimatedCameraPotentialPathSet;
+struct TAttachmentInfo;
+struct TXYZ;
+struct TScriptMessage;
+struct TRGBA;
+struct IObject;
+struct IPickup;
+struct ITriggerActivate;
+struct TRGB;
+struct TProjectileInfo;
+struct TAICoverWallInfo;
+struct TAIEvents;
+struct TAIAttributes;
+namespace scripting
+{
+struct TScriptCharacter : public TRTTI
+{
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TScriptCharacter", sizeof("TScriptCharacter"), 0); }
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	typedef TRTTI Parent;
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); }
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	virtual const char* GetTypeName();
+	virtual void InitLevelSpecific();
+	virtual void OnMapUnload();
+	virtual void InitInLevel();
+	virtual void Tick(float elapsed);
+	virtual void PreCache();
+	virtual void PreCacheLevelSpecific();
+	virtual void StartFX();
+	virtual void StopFX();
+	virtual const char* GetScriptName() const;
+	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual void SetState(int nextState, bool setAnim);
+	virtual void SwitchState(int score, bool setAnim);
+	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData);
+	enum
+	{
+		MaxSequences = 33,
+	};
+	virtual bool IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun);
+	static bool s_transed[33];
+	scripting::TPendingTransForGrappleReactor m_pendingTransForGrappleReactor;
+	TCharScriptData* m_scriptData;
+	static int s_currentSlot;
+	virtual ~TScriptCharacter();
+protected:
+	virtual void Setup(ICharacter* owner);
+	virtual void InitCollision();
+	virtual void InitStickyCapsules();
+	virtual void TickScript(float elapsed);
+	virtual void AddState(scripting::TScriptState* state);
+	virtual void AddStates();
+	TScriptCharacter(scripting::TScriptCharacterDef* scriptDef);
+	scripting::TScriptCharacterInfo* m_classInfo;
+	int m_currentState;
+	bool m_currentStateUnset;
+	ICharacter* m_owner;
+	TArray<TScrWatch> m_watchList;
+	TArray<TString> m_classifications;
+	bool m_classInfoInitialized;
+	bool m_bEditorTick;
+public:
+	virtual void SetupClassInfo();
+	virtual void InitClassInfo();
+	virtual void InitScript();
+	virtual void HandleAction(EAIActionType eAction, EAIScriptEvent eEvent, float fTimeInAction, float fElapsedFrame, TAIBrain& Brain, bool bInterrupted);
+	virtual bool CheckActionPreconditions(EAIActionType eAction, TAIBrain& Brain);
+	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
+	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
+	virtual void PreCacheAnimations();
+private:
+	struct TSecondaryAnim
+	{
+		TSecondaryAnim(const char* name, TResource<HavokAnimationAPI::THavokAnimData>);
+		const char* m_name;
+		TResource<HavokAnimationAPI::THavokAnimData> m_anim;
+	};
+	scripting::TSequence* m_sequences[33];
+	TArray<scripting::TSequenceMapping> m_mySequences;
+	TArray<int> m_overriddenSequences;
+	TArray<scripting::TStyle *> m_remappedAnims;
+	scripting::TSequence* m_defaultSequence;
+	scripting::TScrSequenceInstanceData* m_seqData;
+	scripting::TAnimFrameManager m_frameManagers[33];
+	TArray<scripting::TScriptState *> m_states;
+	TArray<scripting::TCollisionDef> m_collision;
+	TArray<scripting::TStickyCapsule> m_stickyCaps;
+	TArray<scripting::TScriptCharacter::TSecondaryAnim> m_secondaryAnims;
+	scripting::TScriptCharacterDef* m_scriptDef;
+	float m_lengthModSpeed;
+public:
+	TArray<TAttackTable *> m_attackTable;
+	TArray<TReactionGenericTable *> m_reactTable;
+	TArray<TDodgeTable *> m_dodgeTable;
+	TArray<GSound *> m_dCachedSounds;
+	void Coll_EnableAllOffensive(bool enabled);
+	void Coll_EnableOffensive(int handle, bool enabled);
+	void Coll_EnableAllDefensive(bool enabled);
+	void CombatBound_Scale(float scaleRadius, float scaleHeight);
+	bool IsInGrapple();
+	bool IsInInfoBound(int type, TVector* pvGrabBoundFacing, int* pInfoBoundID, TString* pInfoBoundName);
+	bool SoundPlay(GSound* pSound, float volume);
+	int Weapon_GetID(const char* name);
+	int giRandom(int min, int max);
+	void AI_GetFacingToTarget(TVector& facing);
+	float AI_GetAngleToFacing(const TVector& facing);
+	TVector Target_Dir(int optionalTarget);
+	void PressButton(int cmd);
+	float DistToCeiling(bool bTraceDebug, int* pOptionalID);
+	void Damage(float amount, int optionalType);
+	bool CurSequence_IsCategory(unsigned int category, int slot);
+	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards);
+	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards);
+	bool AI_IsSuppressed(float fSuppressionTimeOverride);
+	void RemoveBoundFromWorld(int boundHandle);
+	void AddBoundToWorld(int boundHandle);
+	bool SetTargetingBone(int BoneIndex, int targetID);
+	bool SetTargetingBone(const char* name, int targetID);
+	float grCtrlAngle(float x, float z);
+	void Anim_SetSpeed(float speed, int slot);
+	int Sequence_GetTick(int slot);
+	void Grapple_Grab(bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
+	void Grapple_Release();
+	bool Inventory_EquipID(int PickupId, bool bInstantEquip, const char* meshName, bool secondary);
+	TSequence* CurSequence_Get(int slot);
+	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
+	bool IsCurSequence(TSequence* seqPtr) { return CurSequence_Get(0) == seqPtr; }
+	bool IsCurSequence(short seqIndex) { return CurSequence_Get(0) == GetSeqPtr(seqIndex); }
+	void ResetTargetingBone(int targetID);
+	void CharacterBound_SetParams(float Radius, float Height, bool bCharIsUpsideDown);
+	void CharacterBound_SetParams(const TVector& ep1, const TVector& ep2, float Radius, bool bCharIsUpsideDown);
+	float CharacterBound_GetHeight();
+	float CharacterBound_GetRadius();
+	void CombatBound_SetParams(float Radius, float Height);
+	void CombatBound_SetParams(const TVector& ep1, const TVector& ep2, float Radius);
+	float CombatBound_GetHeight();
+	float CombatBound_GetRadius();
+	void RenderBound_Reset();
+	void RenderBound_SetOffset(const TVector& vOffset);
+	TScriptState* GetState(int index) const { return m_states.At(index); }
+	TScriptState* GetCurrentState() const { return m_currentState == -1 ? 0 : m_states[m_currentState]; }
+	void FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head);
+	void FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulder, const char* RightShoulder);
+private:
+public:
+	void RegisterBoneGroup(int slot, const char* boneGroup);
+private:
+public:
+	bool Health_Critical();
+	float Health_GetCriticalPoints();
+	void Health_SetCritical(float critical);
+	void Health_InitialSetup(float health);
+	void Health_InitialSetup(float health, float max);
+	float Health_GetPercentage();
+	float Health_GetPoints();
+	float Health_GetMax();
+	void Health_SetAmount(float amount);
+	void Health_RestorePoints(float amount);
+	void Health_RestorePercentage(float amount);
+	void Health_SetRegenRate(float);
+	virtual void Weapon_ReloadAmmo(bool bUnlimited);
+	virtual bool Weapon_FireReady();
+	virtual bool Weapon_HasAmmo();
+	virtual bool Weapon_IsNewWeapon();
+	struct ReplicatedControls
+	{
+		bool lc;
+		bool rc;
+		bool uc;
+		bool dc;
+		float ctrlX;
+		float ctrlZ;
+		float ctrlAngle;
+		float ctrlSpeed;
+		float ctrlCameraX;
+		float ctrlCameraY;
+		float ctrlCameraSpeed;
+		float ctrlCameraAngle;
+		float ctrlAveSpeed;
+	};
+	float turnSpeed;
+	float turnPercent;
+	float animControlSpeed;
+	float impactSpeed;
+	bool bOnSolidGround;
+	bool bOnSlopingGround;
+	bool isStunned;
+	bool isDead;
+	float damageScale;
+	int stalkTarget;
+	int fallingMode;
+	bool bCharacterTarget;
+	bool dpad;
+	int iSkipTicks;
+	int wallSplat;
+	short imsReturnSeq;
+	scripting::TScriptCharacter::ReplicatedControls replicatedControls;
+	// Retail derived constructors place their first member at offset 0xB00.
+	unsigned char unkAFC[4];
+	virtual void InitLocals();
+};
+} // namespace scripting
+
+#endif
