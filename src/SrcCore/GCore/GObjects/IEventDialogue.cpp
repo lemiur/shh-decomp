@@ -38,7 +38,7 @@ IEventDialogue::~IEventDialogue() // FUNCTION: SHH 0x104ba310
 }
 
 
-void IEventDialogue::Tick(const TGTickParams& params) // STUB: SHH 0x104ba3c0
+void IEventDialogue::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104ba3c0
 {
 	if (m_playingThread && !TGO::Interface_DialogueEngine()->IsThreadPlaying(m_playingThread))
 	{
@@ -54,7 +54,7 @@ void IEventDialogue::Tick(const TGTickParams& params) // STUB: SHH 0x104ba3c0
 }
 
 
-void IEventDialogue::Trigger() // STUB: SHH 0x104ba4a0
+void IEventDialogue::Trigger() // FUNCTION: SHH 0x104ba4a0
 {
 	if (!EnablerEnabled())
 		return;

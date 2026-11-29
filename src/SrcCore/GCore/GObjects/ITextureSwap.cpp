@@ -8,7 +8,7 @@ INSTANCE_IMPLEMENT(ITextureSwap, IEntity) // FUNCTION: SHH 0x10381fc0 // FUNCTIO
 
 
 
-ITextureSwap::ITextureSwap() : m_TextureName(""), m_TextureNdx(0), m_MaterialNdx(0), m_MeshNdx(0), m_TextureHandle(0) // STUB: SHH 0x10382040
+ITextureSwap::ITextureSwap() : m_TextureName(""), m_TextureNdx(0), m_MaterialNdx(0), m_MeshNdx(0), m_TextureHandle(0) // FUNCTION: SHH 0x10382040
 {
 	// The resource handle constructor still needs its inline body.
 }

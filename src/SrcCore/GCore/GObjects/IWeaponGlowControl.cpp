@@ -5,7 +5,7 @@
 #include "StdDynArray.hpp"
 INSTANCE_IMPLEMENT(IWeaponGlowControl, IEntity) // FUNCTION: SHH 0x1044da00 // FUNCTION: SHH 0x1044da10 // FUNCTION: SHH 0x1044da20 // FUNCTION: SHH 0x1044da30 // FUNCTION: SHH 0x1044da40
 
-IWeaponGlowControl::IWeaponGlowControl() // STUB: SHH 0x1044da80
+IWeaponGlowControl::IWeaponGlowControl() // FUNCTION: SHH 0x1044da80
 {
 	m_dPickups.Clear();
 }
@@ -79,9 +79,9 @@ void IWeaponGlowControl::UnTrigger() // STUB: SHH 0x1044df30
 // FUNCTION: SHH 0x1044ed30 ??_E?$TScriptDefTemplate@UIWeaponGlowControl@@@@UAEPAXI@Z
 
 // STUB: SHH 0x1044e3c0 ?Clear@?$TArray@_N@@QAEXXZ
-// STUB: SHH 0x1044e440 ??0?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAE@XZ
+// FUNCTION: SHH 0x1044e440 ??0?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAE@XZ
 // STUB: SHH 0x1044e4c0 ??1?$TArray@U?$IInstancePtr@UIWeapon@@@@@@UAE@XZ
-// STUB: SHH 0x1044e5f0 ?Clear@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAEXXZ
-// STUB: SHH 0x1044e6b0 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@UAEXXZ
+// FUNCTION: SHH 0x1044e5f0 ?Clear@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAEXXZ
+// FUNCTION: SHH 0x1044e6b0 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@UAEXXZ
 // STUB: SHH 0x1044e6f0 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@UAEXXZ
-// STUB: SHH 0x1044e8f0 ?At@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAEAAU?$IInstancePtr@UIWeapon@@@@H@Z
+// FUNCTION: SHH 0x1044e8f0 ?At@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAEAAU?$IInstancePtr@UIWeapon@@@@H@Z
