@@ -1,17 +1,99 @@
-// rndModel.h -- a renderable model. Partial: only the functions this tree calls so far. The class derives from
-// TRndDynamicRenderable and has about 0x2C0 bytes of members; nothing here may depend on its layout.
 #ifndef RNDMODEL_H
 #define RNDMODEL_H
 
-struct TIDString;
-struct TRndMeshStatic;
-template <class T> struct TResource;
+#include "RndRenderable.h"
+#include "RndMesh.h"
+#include "../../../Standard/StdDynArray.h"
+#include "../../../StdGlobal/StdGlobalResource.h"
 
-struct TRndModel
+struct TRndCapsule;
+struct TRndMeshEntry;
+struct TArchiveReadFile;
+struct TFileDependency;
+struct TFileName;
+
+struct TRndModel : public TRndDynamicRenderable
 {
+protected:
+	char* m_pName;
+	TIDString m_name;
+	char* m_pFilename;
+	unsigned int m_flags;
+	TResource<TRndMaterial>* m_pModelMaterials;
+	unsigned short m_numModelMaterials;
+	unsigned short m_numMeshes;
+	TRndMeshStatic* m_pMeshes;
+	unsigned short m_numCapsules;
+	TRndCapsule* m_pCapsules;
+	TResource<TRndModel> m_pTemplate;
+	TRndSMData m_lightReceiverExclusionFlags;
+	TRndSMData m_shadowCasterExclusionFlags;
+	TRndConvexHull m_sunSweep;
+	TResource<TRndTexture> m_pLightmap;
+	TResource<TRndModel> m_resource;
+
+	TRndModel(const TRndModel&);
+
+public:
+	void SetNumMeshes(unsigned short numMeshes);
+	static TRndModel* LoadFromArchive(TArchive& archive, bool ignoreMaterials);
+	static TRndModel* LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreMaterials);
+	TRndModel();
+	virtual ~TRndModel();
+	virtual void Render();
+	virtual void PrepareRender() {} // FUNCTION: SHH 0x110594e0
+	virtual void MapUnloadCleanup();
+	virtual void SynchronizeForMultiThreading();
+	virtual void AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint);
+	virtual void RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType);
+	virtual void SetReflectionPlane(TRndReflectionPlane* plane);
+	virtual void AddStateFlag(unsigned int flag, const unsigned int threadIndex);
+	virtual void RemoveStateFlag(unsigned int flag, const unsigned int threadIndex);
+	virtual void AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex);
+	virtual bool IsCurrentlyVisibleToCamera() const;
+	virtual void ClearTemporaryFlags();
+	virtual void ClearSceneManagementFlags();
+	virtual const TRndSMData* GetLightReceiverExclusionFlags() { return &m_lightReceiverExclusionFlags; } // FUNCTION: SHH 0x110594a0
+	virtual const TRndSMData* GetShadowCasterExclusionFlags() { return &m_shadowCasterExclusionFlags; } // FUNCTION: SHH 0x110594c0
+	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);
+	virtual void VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants);
+	virtual void SetAsCharacter();
+	virtual void MarkForDeletion();
+	virtual void SetVisibilityForNormalCameras(bool bIsVisible);
+	virtual void SetVisibilityForReflectionCameras(bool bIsVisible);
+	virtual void LoadFromArchiveIntermediate(TArchive& archive, bool ignoreMaterials);
+
+	TArray<TRndLight*> m_dExclusionLights;
+
+	unsigned short GetNumMeshes() const;
 	void CreateFromTemplate(TResource<TRndModel>& pTemplate, char* pszName);
-	TRndMeshStatic* GetMesh(unsigned short meshIdx) const; // rndmodel.hpp:10
-	bool GetMesh(const TIDString& name, unsigned short& meshOut) const; // rndmodel.cpp:1840
+	TRndMeshStatic* GetMesh(unsigned short meshIdx) const;
+	bool GetMesh(const TIDString& name, unsigned short& meshOut) const;
+	void GetRenderableMeshes(unsigned short baseIndex, TArray<unsigned short>& dOut) const;
+	bool AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame);
+	static TRndModel* LoadFromFileAndReturnNewModel(const char* name);
+	static bool LoadFromFileIntoResource(const char* name, TResource<TRndModel>& returnedResource);
+	void ReleaseStreamingInstance();
+	void CleanUpProceduralGeometryData();
+	void MemoryImagePostLoad(bool ignoreMaterials);
+	TRndGeometry* FindGeometryStaringAtIndexLocation(unsigned int indexLocation);
+	unsigned char* ConvertIndexBufferFromTriStripToTriList(unsigned char* pOriginalIndexBufferData, unsigned int numOriginalIndices, bool index16, unsigned int& convertedLength);
+	static void SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos);
+	void SkinCapsules();
+	void RenderMeshLink(unsigned short base, unsigned short& linkTo);
+	void RenderMeshUnlink(unsigned short base, unsigned short& linkTo);
+	void RenderMeshUnlinkAll();
+	void Update();
+	void ClearPSDs();
+	void ProcessPSDs();
+	bool SetMaterialVisibility(const TIDString& name, bool visible);
+	static void* Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData);
+	static void Resource_Unload(void* pData);
+	static const char* Resource_Stat(void* pData, int bytes, int iter, char* output);
+	static void Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies);
 };
+
+unsigned int CalcLODBit(float inputScale, float& blendScale);
+float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
 
 #endif

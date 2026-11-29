@@ -20,6 +20,7 @@ struct TRndThreadSafeMergeableFlags
 	T operator&(const T val) const { return m_flags[0].m_sumFlags & val; }
 	TRndThreadSafeMergeableFlags& operator+=(const T val) { m_flags[0] += val; return *this; }
 	TRndThreadSafeMergeableFlags& operator-=(const T val) { m_flags[0] -= val; return *this; }
+	TRndMergeableFlags<T>& operator[](const unsigned int threadIndex) { return m_flags[threadIndex]; }
 };
 
 struct TRndThreadSafeFlags32

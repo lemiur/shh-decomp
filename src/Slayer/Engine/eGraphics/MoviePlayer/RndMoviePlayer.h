@@ -2,8 +2,42 @@
 #define RNDMOVIEPLAYER_H
 
 #include "RndPlaybackInterface.h"
+#include "Bink.h"
 
-struct TRndMoviePlayerPlatformSpecificData;
+struct TRndMoviePlayerPlatformSpecificData
+{
+	BINK* m_BinkHandle;
+	BINKFRAMEBUFFERS m_BinkBuffers;
+	TRndTexture* m_PtrMovieFrame[2][4];
+	bool m_bHasAlpha;
+	unsigned int m_textureSizes[4];
+	unsigned int m_Status;
+	unsigned int m_ReferenceCount;
+	TRndMoviePlayer* m_pParent;
+	TRndTexture* m_pDecodeTextures[4]; // Inferred name for the PC decode textures.
+
+	TRndMoviePlayerPlatformSpecificData();
+	~TRndMoviePlayerPlatformSpecificData();
+	void Open(const char* pFilename, bool bSoundEnabled, bool bOpenFromMemoryFile);
+	void Close();
+	void Play();
+	void Pause();
+	void Seek(unsigned int frameNum);
+	void SetVolume(unsigned int track, float volume);
+	static void OpenPreview(const char* pFilename, unsigned int& width, unsigned int& height, unsigned int& numFrames, float& frameRate, bool bOpenFromMemoryFile);
+	unsigned int GetWidth() const;
+	unsigned int GetHeight() const;
+	unsigned int GetNumFrames() const;
+	float GetFrameRate() const;
+	unsigned int GetCurrentFrameNumber() const;
+	unsigned int GetFinishedFrameID();
+	void DecodeNextFrame();
+	void PrintUsageInformation();
+private:
+	void LockTexturesForBink();
+	void UnlockTexturesForBink();
+	void CopyDecompressedFrameToRenderableFrame();
+};
 struct TRndPShader;
 
 struct TRndMoviePlayerTextureFrame
@@ -70,6 +104,9 @@ private:
 	static void OnMapUnload();
 	static void Init();
 	static void Shutdown();
+	static void BinkDummyOpen();
+	static void FreeGlobals();
+	static bool m_bAllIOIsSuspended;
 	static void SynchronizeAndUpdateMovies();
 	static void DecodeNextFrame();
 	static void RenderAllCompositeFrames();

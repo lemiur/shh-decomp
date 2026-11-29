@@ -83,4 +83,7 @@ public:
 
 };
 
+inline TResource<TFXTemplate>& TFXInstance::GetTemplate() { return m_pTemplate; }
+inline const TResource<TFXTemplate>& TFXInstance::GetTemplate() const { return m_pTemplate; }
+
 #endif

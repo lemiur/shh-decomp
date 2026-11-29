@@ -85,7 +85,7 @@ public:
 	void SynchronizeForMultithreading();
 	void ReferenceCountIncrement();
 	void ReferenceCountDecrement();
-	unsigned int GetReferenceCount() const;
+	unsigned int GetReferenceCount() const { return m_ReferenceCount; }
 
 protected:
 	static void CopyBase(const TRndTextureProcedure* pBase, TRndTextureProcedure* pInstance);

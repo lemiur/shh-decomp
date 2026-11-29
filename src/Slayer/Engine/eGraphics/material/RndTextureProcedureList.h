@@ -20,6 +20,7 @@ struct TRndTextureProcedureList
 	void ClearList();
 
 private:
+	friend class TRndTextureProcedureManager;
 	TRndTextureProcedureList();
 	~TRndTextureProcedureList();
 

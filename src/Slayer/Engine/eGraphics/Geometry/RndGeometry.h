@@ -44,6 +44,7 @@ struct TRndVtxStream
 struct TArchive;
 struct TRndGeometry : public TRndRenderable
 {
+	friend struct TRndModel;
 protected:
 	unsigned int m_flags;
 	TRndVtxFormat* m_pVtxFormat;

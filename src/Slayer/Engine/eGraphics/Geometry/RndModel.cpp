@@ -1,0 +1,2583 @@
+#include "rndModel.h"
+#include "RndGeometry.h"
+#include "../system/RndCameraState.hpp"
+#include "../system/rndDeviceManager.h"
+#include "StdDynArray.hpp"
+#include <d3d9.h>
+namespace
+{
+	enum { RND_MESH_RENDER_LINKED = 0x200 };
+}
+
+TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The model layout is known. The scene-mask constructors and resource setup need their PC inline bodies.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+TRndModel::~TRndModel() // STUB: SHH 0x110507d0 // The memory-image and streaming ownership branches for model destruction remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::CleanUpProceduralGeometryData() // STUB: SHH 0x110515a0 // The cloth mesh pre-unload interface and blend-shape cleanup are still open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+unsigned short TRndModel::GetNumMeshes() const // FUNCTION: SHH 0x11051630
+{
+	return m_numMeshes;
+}
+
+
+
+bool TRndModel::IsCurrentlyVisibleToCamera() const // STUB: SHH 0x11051650 // The PC camera visibility bitset construction and intersection need the scene-mask inline helpers.
+{
+	return false;
+
+
+}
+
+void TRndModel::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 0x110516f0
+{
+	for (int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].SetReflectionPlane(plane);
+
+	m_pReflectionPlane = plane;
+
+
+
+
+}
+
+void TRndModel::SetNumMeshes(unsigned short numMeshes) // STUB: SHH 0x11051770 // Mesh array allocation, ownership and parent attachment still need the renderer pool helpers.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::Render() // FUNCTION: SHH 0x11051970
+{
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].Render();
+
+
+}
+
+TRndModel* TRndModel::LoadFromFileAndReturnNewModel(const char* name) // STUB: SHH 0x110519e0 // The resource manager model-load path needs the PC IStandard interface layout.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	return 0;
+}
+
+
+
+bool TRndModel::LoadFromFileIntoResource(const char* name, TResource<TRndModel>& returnedResource) // STUB: SHH 0x11051af0 // The resource manager load-into-resource call needs the PC IStandard interface layout.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	return false;
+}
+
+
+
+
+TRndModel* TRndModel::LoadFromArchive(TArchive& archive, bool ignoreMaterials) // STUB: SHH 0x11051bb0 // Selecting the intermediate or streamed model load needs the PC application options layout.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+	return 0;
+}
+
+
+
+TRndGeometry* TRndModel::FindGeometryStaringAtIndexLocation(unsigned int indexLocation) // STUB: SHH 0x11051c30 // The mesh and geometry traversal is present. The retail local slots and predicate instruction order differ.
+{
+
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+	{
+		TRndMeshStatic* pMesh = &m_pMeshes[i];
+		for (unsigned int j = 0; j < pMesh->m_numGeometries; ++j)
+		{
+			TRndGeometry* pGeometry = &pMesh->m_pGeometries[j];
+			if (pGeometry->m_numIndices && pGeometry->m_primitiveType == D3DPT_TRIANGLESTRIP &&
+			    pGeometry->m_renderRangeStart == indexLocation)
+				return pGeometry;
+		}
+	}
+	return 0;
+
+}
+
+
+
+
+unsigned char* TRndModel::ConvertIndexBufferFromTriStripToTriList(unsigned char* pOriginalIndexBufferData, unsigned int numOriginalIndices, bool index16, unsigned int& convertedLength) // STUB: SHH 0x11051ce0 // The strip-to-list conversion and geometry range updates are present. Retail's geometry-loop and assert layout still differ.
+{
+	unsigned char* pList = 0;
+	unsigned int nTriangles = 0;
+	unsigned int nWritten = 0;
+
+	for (unsigned int i = 0; i < numOriginalIndices - 2; ++i)
+	{
+		if (index16)
+		{
+			const unsigned short* pIndices = reinterpret_cast<const unsigned short*>(pOriginalIndexBufferData);
+			unsigned short a = pIndices[i];
+			unsigned short b = pIndices[i + 1];
+			unsigned short c = pIndices[i + 2];
+			if (a != b && b != c && a != c)
+				++nTriangles;
+		}
+		else
+		{
+			const unsigned int* pIndices = reinterpret_cast<const unsigned int*>(pOriginalIndexBufferData);
+			unsigned int a = pIndices[i];
+			unsigned int b = pIndices[i + 1];
+			unsigned int c = pIndices[i + 2];
+			if (a != b && b != c && a != c)
+				++nTriangles;
+		}
+	}
+
+	if (index16)
+		pList = reinterpret_cast<unsigned char*>(new unsigned short[nTriangles * 3]);
+	else
+		pList = reinterpret_cast<unsigned char*>(new unsigned int[nTriangles * 3]);
+
+	for (unsigned int i = 0; i < numOriginalIndices - 2; ++i)
+	{
+		TRndGeometry* pGeometry = FindGeometryStaringAtIndexLocation(i);
+		ASSERT(pGeometry);
+		bool forwardWinding = true;
+		unsigned int firstTriangle = nWritten;
+		unsigned int start = pGeometry->m_renderRangeStart;
+		unsigned int end = start + pGeometry->m_renderRangeCount + 2;
+		pGeometry->m_primitiveType = static_cast<unsigned int>(-1);
+		pGeometry->m_renderRangeStart = nWritten * 3;
+
+		for (unsigned int j = start; j < end - 2; ++j)
+		{
+			if (index16)
+			{
+				const unsigned short* pIndices = reinterpret_cast<const unsigned short*>(pOriginalIndexBufferData);
+				unsigned short* pTriangles = reinterpret_cast<unsigned short*>(pList);
+				unsigned short a = pIndices[j];
+				unsigned short b = pIndices[j + 1];
+				unsigned short c = pIndices[j + 2];
+
+				if (a != b && b != c && a != c)
+				{
+					if (forwardWinding)
+					{
+						pTriangles[nWritten * 3] = a;
+						pTriangles[nWritten * 3 + 1] = b;
+					}
+					else
+					{
+						pTriangles[nWritten * 3] = b;
+						pTriangles[nWritten * 3 + 1] = a;
+					}
+					pTriangles[nWritten * 3 + 2] = c;
+					++nWritten;
+				}
+			}
+			else
+			{
+				const unsigned int* pIndices = reinterpret_cast<const unsigned int*>(pOriginalIndexBufferData);
+				unsigned int* pTriangles = reinterpret_cast<unsigned int*>(pList);
+				unsigned int a = pIndices[j];
+				unsigned int b = pIndices[j + 1];
+				unsigned int c = pIndices[j + 2];
+
+				if (a != b && b != c && a != c)
+				{
+					if (forwardWinding)
+					{
+						pTriangles[nWritten * 3] = a;
+						pTriangles[nWritten * 3 + 1] = b;
+					}
+					else
+					{
+						pTriangles[nWritten * 3] = b;
+						pTriangles[nWritten * 3 + 1] = a;
+					}
+					pTriangles[nWritten * 3 + 2] = c;
+					++nWritten;
+				}
+			}
+			forwardWinding = !forwardWinding;
+		}
+
+		unsigned int nGeometryTriangles = nWritten - firstTriangle;
+		pGeometry->m_renderRangeCount = nGeometryTriangles;
+		pGeometry->m_numIndices = nGeometryTriangles * 3;
+		pGeometry->m_numPrimitives = nGeometryTriangles;
+		i = end - 1;
+	}
+
+	convertedLength = nWritten * 3 * (index16 ? sizeof(unsigned short) : sizeof(unsigned int));
+	return pList;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreMaterials) // STUB: SHH 0x11052160 // The memory image layout and Direct3D buffer reconstruction remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	return 0;
+}
+
+
+
+void TRndModel::MemoryImagePostLoad(bool ignoreMaterials) // STUB: SHH 0x11052d20 // The post-load resource and geometry pointer fixups remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::LoadFromArchiveIntermediate(TArchive& archive, bool ignoreMaterials) // STUB: SHH 0x110531d0 // The intermediate archive's bone, geometry and material data layout remains open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void TRndModel::CreateFromTemplate(TResource<TRndModel>& pTemplateModel, char* pStreamingName) // STUB: SHH 0x11054740 // The streaming copy needs the renderer pool helpers and the original bone and blend-shape ownership.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::ReleaseStreamingInstance() // STUB: SHH 0x11055480 // Streaming teardown needs the matching model-resource and pool ownership helpers.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void* TRndModel::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x110557a0 // Resource memory-category lookup needs the PC IStandard interface layout.
+{
+
+
+
+
+
+
+	return 0;
+}
+
+
+
+void TRndModel::Resource_Unload(void* pData) // FUNCTION: SHH 0x11055830
+{
+	TRndModel* pModel = static_cast<TRndModel*>(pData);
+	pModel->MarkForDeletion();
+
+
+}
+
+
+const char* TRndModel::Resource_Stat(void* pData, int bytes, int iter, char* output) // STUB: SHH 0x11055850 // The model resource-stat formatting and iteration remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	return 0;
+}
+
+void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x110559d0 // The archive dependency extraction and file dependency record remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void TRndDynamicRenderable::SetUpMatrix() const // FUNCTION: SHH 0x11055c00
+{
+	TRndCameraState::SetWorldMtx(m_worldTransform);
+
+
+
+}
+
+bool TRndModel::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // STUB: SHH 0x11055c70 // The scene list insertion API still has different access in the shared scene header.
+{
+
+
+
+
+	return false;
+
+
+
+
+
+}
+
+
+
+bool TRndModel::GetMesh(const TIDString& name, unsigned short& meshOut) const // FUNCTION: SHH 0x11055cb0
+{
+	unsigned short numMeshes = m_numMeshes;
+
+
+	TRndMeshStatic* pMesh = m_pMeshes;
+
+	for (unsigned short i = 0; i < numMeshes; ++i)
+	{
+		if (pMesh->GetNameID() == name)
+		{
+			meshOut = i;
+			return true;
+		}
+		++pMesh;
+	}
+	return false;
+}
+
+
+
+
+void TRndModel::GetRenderableMeshes(unsigned short baseIndex, TArray<unsigned short>& dOut) const // FUNCTION: SHH 0x11055d30
+{
+	unsigned short numMeshes = m_numMeshes;
+	for (unsigned short i = baseIndex; i < numMeshes; ++i)
+	{
+		if (m_pMeshes[i].GetFlags(RND_MESH_RENDER_LINKED))
+			dOut.Add(i);
+	}
+
+
+}
+
+
+void TRndModel::SetVisibilityForNormalCameras(bool bIsVisible) // FUNCTION: SHH 0x11055da0
+{
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].SetVisibilityForNormalCameras(bIsVisible);
+
+
+}
+
+void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: SHH 0x11055e10
+{
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].SetVisibilityForReflectionCameras(bIsVisible);
+
+
+}
+
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // The PC bone data layout and skinning matrix helpers remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void TRndModel::SkinCapsules() // STUB: SHH 0x11056080 // The capsule layout and transformed skinning endpoints remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void TRndModel::RenderMeshLink(unsigned short base, unsigned short& linkTo) // FUNCTION: SHH 0x11056340
+{
+	m_pMeshes[linkTo].m_flags |= RND_MESH_RENDER_LINKED;
+
+
+
+}
+void TRndModel::RenderMeshUnlink(unsigned short base, unsigned short& linkTo) // FUNCTION: SHH 0x11056390
+{
+	m_pMeshes[linkTo].m_flags &= ~RND_MESH_RENDER_LINKED;
+
+
+
+}
+void TRndModel::RenderMeshUnlinkAll() // FUNCTION: SHH 0x110563e0
+{
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].m_flags &= ~RND_MESH_RENDER_LINKED;
+
+
+
+}
+void TRndModel::Update() // STUB: SHH 0x11056450 // The bone and PSD update dependencies remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::ClearPSDs() // STUB: SHH 0x110566f0 // The PSD resource layout and blend-shape reset remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::ProcessPSDs() // STUB: SHH 0x110569a0 // PSD evaluation needs the authored pose and blend-shape helpers.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+bool TRndModel::SetMaterialVisibility(const TIDString& name, bool) // FUNCTION: SHH 0x11056d70
+{
+	return true;
+
+
+}
+
+void TRndModel::SetAsCharacter() // FUNCTION: SHH 0x11056d80
+{
+	unsigned short numMeshes = m_numMeshes;
+	TRndMeshStatic* pMesh = m_pMeshes;
+
+	while (numMeshes--)
+	{
+		pMesh->SetAsCharacter();
+		++pMesh;
+	}
+
+	enum { STATE_CHARACTER = 0x4000, STATE_STATIC_OR_PROP = 0x18000 };
+	m_stateFlags += STATE_CHARACTER;
+	m_stateFlags -= STATE_STATIC_OR_PROP;
+
+
+}
+
+
+
+void TRndModel::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // STUB: SHH 0x11056e10 // The per-mesh material matching and hint ownership still need reconstruction.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // STUB: SHH 0x11056f90 // The per-mesh material matching and hint-removal path still need reconstruction.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndModel::MapUnloadCleanup() // STUB: SHH 0x11057120 // The mesh walk and hint cleanup are present. The nested loop locals still differ.
+{
+	unsigned short remainingMeshes = m_numMeshes;
+	TRndMeshStatic* pMesh = m_pMeshes;
+	int i = 0;
+
+	while (remainingMeshes--)
+	{
+		TRndGeometry* pGeometry = pMesh->m_pGeometries;
+		unsigned int numGeometries = pMesh->m_numGeometries;
+		while (numGeometries--)
+		{
+			pGeometry->MapUnloadCleanup();
+			++pGeometry;
+		}
+		pMesh->MapUnloadCleanup();
+		++pMesh;
+	}
+	for (i = 0; i < 1; ++i)
+		m_visualHints[i].OnMapUnload();
+
+
+
+
+
+}
+
+
+void TRndModel::MarkForDeletion() // STUB: SHH 0x110571f0 // The shared device manager's AddDeadRenderable access produces a different decorated target.
+{
+	TRndDeviceManager::AddDeadRenderable(this);
+}
+
+
+unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION: SHH 0x11059790
+{
+	union
+	{
+		float scale;
+		unsigned int bits;
+	};
+
+	scale = inputScale;
+	unsigned int exponent = bits >> 23;
+	if (exponent < 127)
+	{
+		if (scale >= 0.25)
+			blendScale = 1.0 - (scale - 0.25) / 0.75;
+		else
+			blendScale = 1.0f;
+		return 1;
+	}
+
+	blendScale = 0.0f;
+	if (exponent >= 133)
+		return 128;
+	return 1 << (exponent - 126);
+
+
+
+}
+
+float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // The projected sphere calculation is present. The transformed-vector copy needs the original Set overload.
+{
+	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
+	{
+		const TBoundSphere& sphere = pRenderable->m_boundSphere[0];
+		TVector center = sphere.GetCenter();
+		TVector transformedCenter;
+		Matrix4Transform(&transformedCenter, &camMtx, &center);
+		float distance = transformedCenter.z < 0.0f ? -transformedCenter.z : transformedCenter.z;
+		if (distance > 0.0f)
+			return distance / (sphere.GetRadius() * yProj);
+	}
+	return 0.0f;
+
+
+
+}
+
+
+void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // STUB: SHH 0x11057210 // The LOD calculation is present. The mesh accessors and transform locals differ in retail.
+{
+	if (!(m_stateFlags & 4) && m_lodBitField != static_cast<unsigned int>(-1))
+	{
+		float modelScale = CalcLODScale(this, camMtx, verticalScale);
+		unsigned int numMeshes = GetNumMeshes();
+		for (unsigned int i = 0; i < numMeshes; ++i)
+		{
+			TRndMeshStatic* pMesh = GetMesh(static_cast<unsigned short>(i));
+			float scale = modelScale;
+			enum { RND_MESH_USE_MODEL_LOD = 0x800 };
+			if (!pMesh->GetFlags(RND_MESH_USE_MODEL_LOD))
+				scale = CalcLODScale(pMesh, camMtx, verticalScale);
+			float blendScale;
+			unsigned int lod = CalcLODBit(scale * pMesh->m_lodScale, blendScale);
+			pMesh->m_lodBlendAmount = blendScale;
+			enum { RND_LOD_ACTIVE = 0x80000000 };
+			if (pMesh->m_lodBitField & lod)
+				pMesh->m_lodBitField |= RND_LOD_ACTIVE;
+			else
+				pMesh->m_lodBitField &= ~RND_LOD_ACTIVE;
+		}
+	}
+
+
+
+
+
+
+
+}
+
+void TRndModel::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11057390
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndModel::ClearTemporaryFlags() // FUNCTION: SHH 0x110573a0
+{
+	enum { TEMPORARY_STATE_FLAGS = 0x3 };
+	ClearFlags(0, TEMPORARY_STATE_FLAGS);
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].ClearTemporaryFlags();
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::ClearSceneManagementFlags() // STUB: SHH 0x11057440 // The scene mask zeroing needs the shared scene-mask clear operation.
+{
+
+
+
+
+
+
+
+}
+
+
+
+void TRndModel::AddStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x110574f0
+{
+	m_stateFlags[threadIndex] += flag;
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].AddStateFlag(flag, threadIndex);
+
+
+
+
+
+}
+
+void TRndModel::RemoveStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x11057580
+{
+	m_stateFlags[threadIndex] -= flag;
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].RemoveStateFlag(flag, threadIndex);
+
+
+
+
+
+}
+
+void TRndModel::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex) // FUNCTION: SHH 0x11057610
+{
+	m_stateFlags[threadIndex] -= removeFlag;
+	m_stateFlags[threadIndex] += addFlag;
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+		m_pMeshes[i].AddAndRemoveStateFlag(addFlag, removeFlag, threadIndex);
+
+
+
+
+
+
+}
+
+void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // STUB: SHH 0x110576c0 // The model's light hint dispatch and per-mesh projector constants remain open.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x110594f0 ??_ETRndModel@@UAEPAXI@Z
+// STUB: SHH 0x1105a180 ??_ETRndMeshStatic@@UAEPAXI@Z // The mesh-array owner still needs to emit the deleting destructor.
+
+// Out-of-line instances owned by this object.
+// STUB: SHH 0x11059530 ?CopyAndMergeFlags@TRndRenderable@@QAEXPBU1@@Z // The PC flag merge needs the shared renderable helper body.
+// STUB: SHH 0x110595c0 ??0TRndCapsule@@QAE@XZ // The capsule member layout and default transform initialization remain open.
+// STUB: SHH 0x110599c0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z // The model resource allocator needs the canonical Allocate template and constructor call.
+// STUB: SHH 0x11059b00 ?Contains@?$TArray@PAX@@QBE_NABQAX@Z // The unrecovered memory-image load path has yet to emit this TArray lookup.
+// STUB: SHH 0x11059b60 ??$array_pool_new@UTRndMeshStatic@@@@YAPAUTRndMeshStatic@@I@Z // The mesh allocation path needs the canonical array pool constructor template.
+// STUB: SHH 0x11059c70 ??$pool_new@UTRndModel@@@@YAPAUTRndModel@@XZ // The model load path needs the canonical renderer pool constructor template.
+// STUB: SHH 0x11059d20 ??$array_pool_new@UTMatrix4@@@@YAPAUTMatrix4@@I@Z // The bone matrix allocation path needs the canonical array pool template.
+// STUB: SHH 0x11059de0 ??$array_pool_new@M@@YAPAMI@Z // The streaming copy has yet to emit this float array pool instance.
+// STUB: SHH 0x11059e40 ??$array_pool_new@PAD@@YAPAPADI@Z // The streaming copy has yet to emit this string-pointer array pool instance.
+// STUB: SHH 0x11059ea0 ??$pool_new@UTRndBoneData@@@@YAPAUTRndBoneData@@XZ // The typed bone data and its pool constructor remain open.
+// STUB: SHH 0x11059ee0 ??$array_pool_new@W4TRndEulerRotOrder@@@@YAPAW4TRndEulerRotOrder@@I@Z // The bone rotation-order array needs its typed pool instance.
+// STUB: SHH 0x11059f40 ??$array_pool_new@PAI@@YAPAPAII@Z // The mesh stream pointer array needs its typed pool instance.
+// STUB: SHH 0x11059fa0 ??$array_pool_new@I@@YAPAII@Z // The model data index array needs its typed pool instance.
+// STUB: SHH 0x1105a000 ??$pool_new@UTRndBlendShapeData@@@@YAPAUTRndBlendShapeData@@XZ // The blend-shape data and its pool constructor remain open.
+// STUB: SHH 0x1105a040 ??$pool_new@UTRndPSDData@@@@YAPAUTRndPSDData@@XZ // The PSD record and its pool constructor remain open.
+// STUB: SHH 0x1105a080 ??$array_pool_new@UTRndCapsule@@@@YAPAUTRndCapsule@@I@Z // The capsule constructor and typed array allocation remain open.

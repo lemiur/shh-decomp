@@ -1891,12 +1891,61 @@ public:
 		iterator(const iterator& other) : pNode(other.pNode) {}
 		T operator*() const { return pNode->item; }
 		iterator operator++() { pNode = pNode->pNext; return *this; }
+		iterator operator++(int) { TNode* pOld = pNode; pNode = pNode->pNext; return iterator(pOld); }
 		int operator!=(iterator other) const { return pNode != other.pNode; }
 	};
 
 	iterator begin() const { return iterator(pHead); }
 	iterator end() const { return iterator(); }
+	bool Contains(const T& item) const { return GetNodeOf(item) != 0; }
+	iterator Remove(const T& item);
+	iterator Remove(iterator it);
+
+	TNode* GetNodeOf(const T& item) const
+	{
+		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+			if (pNode->item == item)
+				return pNode;
+		return 0;
+	}
+
+	TNode* GetNodeOfPrev(TNode* pNode) const
+	{
+		if (pHead != pNode)
+		{
+			for (TNode* pPrev = pHead; pPrev; pPrev = pPrev->pNext)
+				if (pPrev->pNext == pNode)
+					return pPrev;
+		}
+		return 0;
+	}
 };
+
+template<class T>
+inline typename TSList<T>::iterator TSList<T>::Remove(const T& item)
+{
+	return Remove(iterator(GetNodeOf(item)));
+}
+
+template<class T>
+inline typename TSList<T>::iterator TSList<T>::Remove(iterator it)
+{
+	if (it != iterator())
+	{
+		TNode* pNode = it.pNode;
+		TNode* pNext = pNode->pNext;
+		TNode* pPrev = GetNodeOfPrev(pNode);
+		if (pPrev)
+			pPrev->pNext = pNext;
+		if (pHead == pNode)
+			pHead = pNext;
+		if (pTail == pNode)
+			pTail = pPrev;
+		delete pNode;
+		it = iterator(pNext);
+	}
+	return it;
+}
 
 template<class T>
 inline void TSList<T>::Clear()

@@ -35,9 +35,32 @@ struct TFXMeshInstance;
 template <class T> struct TArray;
 struct TParticle;
 struct TOptionsList;
+
+struct TParticlePageManager
+{
+	TParticlePage* m_pageList;
+	TParticlePage* m_freePageList;
+	int m_numPages;
+
+	void Init(int numPages);
+	void FreePage(TParticlePage* pPage);
+	void ClearList(TParticlePage** ppFirstPage);
+	TParticle* AddParticle(TParticlePage** ppPage);
+	void DeleteParticle(TParticlePage* pPage, TParticle* pParticle);
+	void Reset();
+	void Shutdown();
+};
+
+float LENGTH_RECIPROCAL(const TVector& vec);
+void InitializeParticles(int numberOfParticles);
+void ShutdownParticles();
+int GetNumberOfActiveParticles();
+int GetNumberOfActivePages();
+int GetTotalNumberOfPages();
+int GetTotalNumberOfParticles();
 struct TFXParticleInstance : public TFXInstance
 {
-	RTTI_DECLARE_NO_ID(TFXParticleInstance, TFXInstance)
+	RTTI_DECLARE_NO_ID(TFXParticleInstance, TFXInstance) // FUNCTION: SHH 0x110092a0 // FUNCTION: SHH 0x110092d0 // FUNCTION: SHH 0x11009350 // FUNCTION: SHH 0x11009380
 	TColor m_colorMod;
 protected:
 	TParticlePage* m_pPageList;
@@ -80,7 +103,8 @@ public:
 	TFXParticleInstance();
 	TFXParticleInstance(TResource<TFXTemplate>& pTemplate);
 	virtual ~TFXParticleInstance();
-	virtual TFXType GetType() const;
+	static void OnMapUnload();
+	virtual TFXType GetType() const { return FXPARTICLE; } // FUNCTION: SHH 0x110093a0
 	virtual bool Init(TResource<TFXTemplate>& pTemplate);
 	virtual void UpdateEmitter(TResource<TFXParticleTemplate>);
 	virtual bool SetTemplate(TResource<TFXTemplate>& pTemplate);
@@ -91,7 +115,10 @@ public:
 	virtual bool IsActive() const;
 	virtual void FreeDependents();
 	virtual int Tick(float fElapsedTime, const TMatrix4& tmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty);
-	virtual int Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade);
+	virtual int Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade) // FUNCTION: SHH 0x110093c0
+	{
+		return Render(tmCamera, tmObject, fFade, 0);
+	}
 	virtual int Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade, unsigned int groupFlags);
 	void RenderPages(TRndCamera* pCamera, TParticlePage* pPages, int maxParticles);
 	void PostRenderPages();
@@ -118,8 +145,8 @@ public:
 	void SetCommonParams(TFXParticleCommonParams);
 	void SetScale(float);
 	virtual void GetOptionsList(TOptionsList& aOptionsList);
-	virtual float GetAge();
-	virtual float GetNormalizedAge();
+	virtual float GetAge() { return m_Age; } // FUNCTION: SHH 0x11009400
+	virtual float GetNormalizedAge() { return m_NormalizedAge; } // FUNCTION: SHH 0x11009420
 };
 
 #endif

@@ -3,6 +3,7 @@
 #define RNDMESH_H
 
 #include "../../../Standard/StdIDString.hpp"
+#include "RndRenderable.h"
 
 template <class T> struct TResource;
 struct TRndMaterial;
@@ -13,6 +14,7 @@ struct TRndCameraBase;
 struct TRndClothMeshInterface;
 struct TRndMesh {
 	// vfptr /* +0x000 */, 1-slot vtable
+	friend struct TRndModel;
 protected:
 	char* m_pName; /* +0x004 */
 	TIDString m_name; /* +0x008 */
@@ -147,10 +149,55 @@ private:
 	void RestoreMaterialsFromTemplate(); // rndmesh.cpp:1047
 }; // sizeof 0x34
 
-// Partial: the second base (TRndStaticRenderable, at +0x34 in the X360 build) and the members are not declared yet;
-// nothing here may depend on the layout.
-struct TRndMeshStatic : public TRndMesh /* +0x0 */
+struct TRndSector;
+struct TPlane;
+
+// The model and mesh embed this hull. Its declaration belongs with the scene hull methods.
+struct TRndConvexHull
 {
+protected:
+	unsigned short m_memoryOwned;
+private:
+	unsigned short m_numPlanes;
+	TPlane* m_pPlanes;
+	TIDString m_name;
+	unsigned short m_numVertices;
+	unsigned short m_planeFlags;
+	TVector* m_pVertices;
+	TBoundSphere m_bound;
+
+	TRndConvexHull& operator=(const TRndConvexHull&);
+public:
+	TRndConvexHull();
+	~TRndConvexHull();
+	void LoadFromArchive(TArchive& archive);
 };
+
+struct TRndMeshStatic : public TRndMesh, public TRndStaticRenderable
+{
+private:
+	TRndSector* m_pRootSector;
+	TRndConvexHull m_sunSweep;
+	friend struct TRndModel;
+
+public:
+	TRndMeshStatic();
+	virtual ~TRndMeshStatic();
+	virtual void Render();
+	virtual void PrepareRender();
+	virtual void AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint);
+	virtual void RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType);
+	virtual void SynchronizeForMultiThreading();
+	virtual void AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex);
+	virtual void AddStateFlag(unsigned int flag, const unsigned int threadIndex);
+	virtual void RemoveStateFlag(unsigned int flag, const unsigned int threadIndex);
+	virtual void SetVisibilityForNormalCameras(bool bIsVisible);
+	virtual void SetVisibilityForReflectionCameras(bool bIsVisible);
+	virtual bool IsCurrentlyVisibleToCamera() const;
+	virtual void SetReflectionPlane(TRndReflectionPlane* plane);
+};
+
+inline const TIDString& TRndMesh::GetNameID() const { return m_name; }
+inline unsigned int TRndMesh::GetFlags(unsigned int flags) const { return m_flags & flags; }
 
 #endif

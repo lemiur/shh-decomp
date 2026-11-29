@@ -171,6 +171,12 @@ struct TRndRenderable
 };
 
 // Helper name inferred from the flag tested by IsZPrePassable.
+inline void TRndRenderable::ClearFlags(const unsigned int sortFlags, const unsigned int stateFlags)
+{
+	m_sortFlags -= static_cast<unsigned short>(sortFlags);
+	m_stateFlags -= stateFlags;
+}
+
 inline void TRndRenderable::DisableZPrePass()
 {
 	enum { NO_Z_PREPASS = 0x20000000 };
@@ -193,6 +199,8 @@ inline bool TRndRenderable::IsStatic() const
 
 struct TRndStaticRenderable : public TRndRenderable
 {
+	friend struct TRndModel;
+	friend float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
 protected:
 	TRndSMData m_smFlags;
 	TRndPlaneCache m_clipCache;

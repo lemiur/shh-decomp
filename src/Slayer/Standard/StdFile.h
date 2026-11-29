@@ -61,6 +61,10 @@ namespace StdFile
 	int FindClose(int handle);
 	const TStdFileHandle* MemoryFileOpen(EStdFileAccess accessMode, const unsigned char* pMemoryFile, unsigned int size);
 	int GetError(const TStdFileHandle* fileHandle);
+	unsigned int Pos(const TStdFileHandle* fileHandle);
+	unsigned int Length(const TStdFileHandle* fileHandle);
+	int Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode mode, int offset);
+	int SetFileCompressionType(const TStdFileHandle* fileHandle, ECompressionMethod method);
 	const TStdFileHandle* Open(EStdFileAccess FileAccess, const char* pRelativePath, bool bHdd);
 	void Close(const TStdFileHandle* fileHandle);
 	int Serialize(const TStdFileHandle* fileHandle, int size, void* data);
