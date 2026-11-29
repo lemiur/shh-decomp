@@ -1,0 +1,5660 @@
+#include "StdGlobalResource.h"
+#include "StdGlobalStream.h"
+#include "EGInterface.h"
+#include "../Standard/StdTimer.h"
+#include "../Standard/StdMem_util.h"
+#include "../Engine/eGraphics/material/RndSTImageBase.h"
+
+#include "StdDynArray.hpp"
+#include "../Standard/StdTextReader.h"
+#include "../StdAssetManagement/AssetTree.h"
+#include "../StdOS/PC/StdThreading_PCXbox.h"
+#include "../StdOS/StdThreading.h"
+
+bool TResourceManager::s_bUseResourceManager = true;
+unsigned int TResourceManager::s_streamingThread;
+TSynchronizationEvent* TResourceManager::s_pIOSyncEvent;
+bool TResourceManager::m_callbackSystemInitialized;
+bool TResourceManager::m_assetIsStandardText[RESOURCETYPE_COUNT];
+bool TResourceManager::m_assetIsRawData[RESOURCETYPE_COUNT];
+bool TResourceManager::m_assetRequiresEndianSwap[RESOURCETYPE_COUNT];
+bool TResourceManager::m_callbackIsInitialized[RESOURCETYPE_COUNT];
+bool TResourceManager::m_callbackCanBeImmediateApplied[RESOURCETYPE_COUNT];
+TResourceManager::TLoadCallback TResourceManager::m_callbackLoad[RESOURCETYPE_COUNT];
+TResourceManager::TInitCallback TResourceManager::m_callbackInit[RESOURCETYPE_COUNT];
+TResourceManager::TUnloadCallback TResourceManager::m_callbackUnload[RESOURCETYPE_COUNT];
+TResourceManager::TAssetStatCallback TResourceManager::m_callbackStat[RESOURCETYPE_COUNT];
+TResourceManager::TDependencyCallback TResourceManager::m_callbackDep[RESOURCETYPE_COUNT];
+TResourceManager::TMapUnloadCallback TResourceManager::m_callbackMapUnload[RESOURCETYPE_COUNT];
+
+bool s_bUnloadingMap;
+static unsigned int s_numGlobalResources;
+static float s_gameTitleMemoryBudget[MEMORYGROUP_MAX] = { 175.0f, 50.0f, 25.0f, 10.0f, 5.0f, 10.0f, 10.0f, 15.0f, 100.0f, 0.0f, 0.0f };
+static unsigned char* s_pAlignedReadBuffer;
+TResource_Base* s_pLastResToLoad;
+static int s_globalPakLoadDepth;
+static int s_levelPakLoadDepth;
+
+struct TRawResourceData
+{
+	int size;
+	void* pBuffer;
+};
+
+enum { PACKED_ASSET_PAD_BYTES = 2048, RESOURCE_KEY_GROUP_SHIFT = 24 };
+
+#define RunningFromMainThread (Threading_GetCurrentThreadIndex() == 0)
+
+
+
+
+#include <stdio.h>
+
+static TArray<TString> s_looseAssetFiles;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+EUntrackedMemCat TResourceManager::GetUntrackedCategory(unsigned int resType) // FUNCTION: SHH 0x10f120e0
+{
+	switch (resType)
+	{
+	case RESOURCETYPE_SKELETON_ANIM:
+		return UNTRACKED_HavokAnim;
+	case RESOURCETYPE_HAVOK_COLLISION:
+		return UNTRACKED_HavokCollision;
+	case RESOURCETYPE_HAVOK_DATA:
+		return UNTRACKED_HavokData;
+	case RESOURCETYPE_SKELETON_MODEL:
+		return UNTRACKED_SkinnedModel;
+	default:
+		return UNTRACKED_Uncategorized;
+	}
+}
+
+const char* TResourceManager::GetUntrackedCategoryName(unsigned int resType) // FUNCTION: SHH 0x10f12150
+{
+	switch (resType)
+	{
+	case RESOURCETYPE_SKELETON_ANIM:
+		return "Animation";
+	case RESOURCETYPE_HAVOK_COLLISION:
+		return "Havok Collision";
+	case RESOURCETYPE_HAVOK_DATA:
+		return "Havok Data";
+	case RESOURCETYPE_SKELETON_MODEL:
+		return "Models";
+	default:
+		return "Unknown";
+	}
+}
+
+
+
+
+bool Report_LoadTextureHeader(const TResource_Base& res, TSYTImageHeader& header) // STUB: SHH 0x10f121c0 // Open. The file handle and success flag still occupy different stack slots.
+{
+	TFileName path;
+	IStandard->base.pIF->pRes->QueryPath(res.m_filename.ToCharPtr(), res.m_type, path);
+
+	bool bSuccess = false;
+	const TStdFileHandle* pFile = StdFile::Open(ReadAccess, path.GetFilePath(KEEP_EXT), false);
+	if (!StdFile::GetError(pFile))
+	{
+		StdFile::Serialize(pFile, sizeof(header), &header);
+		bSuccess = StdFile::GetError(pFile) == 0;
+		StdFile::Close(pFile);
+	}
+	return bSuccess;
+}
+
+
+
+// STUB: SHH 0x10f122b0 void TResourceManager::PreCacheGlobalResources() // Open. The PC global precache list, its options, and the dependency walk remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::BeginPreCaching() // FUNCTION: SHH 0x10f12940
+{
+	m_isPrecaching = true;
+}
+
+// STUB: SHH 0x10f12960 void TResourceManager::DonePreCaching() // Open. The PC streaming and logging option offsets need reconciliation with TStaticParams.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f12b00 void TResourceManager::HandleMissingStreamingResource(const TIDString, unsigned int, unsigned int&, int&) // Open. The streaming-group fallback and missing-resource flag changes remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f12db0 void TResourceManager::PreCacheDependencies(TResource_Base& resource) // Open. The dependency callback and archive fallback need a complete typed body.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f13230 TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsigned int type) // Open. The fallback hash lookup reads the PC enableStreaming field at +0x85, which the shared layout does not expose.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f13530 TResource_Base* TResourceManager::AddResource(const TIDString& filename, unsigned int type, unsigned int flags) // Open. The PC resource flags, path resolution branches, and stream-group key need a complete body.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources) // STUB: SHH 0x10f13350 // Open. The batch copy and hash operations agree, and the reference and hash temporaries still produce different stack slots.
+{
+	if (m_numResources + dBatchResources.Length() >= MAX_RESOURCES)
+	{
+		Abort(TErrorString("Reached maximum number of resources (%d).", MAX_RESOURCES));
+		return;
+	}
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AddResFromPakEntry");
+	MemCpy(&m_resources[m_numResources], &dBatchResources[0], sizeof(TResource_Base) * dBatchResources.Length());
+	for (unsigned int i = 0; i < (unsigned int)dBatchResources.Length(); ++i)
+	{
+		TResource_Base& entry = dBatchResources[i];
+		unsigned int key = (unsigned int)(entry.m_filename.ToUlong() + entry.m_type +
+			(unsigned int)((entry.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
+		m_resourceHash.Insert(key, &entry);
+	}
+	m_numResources += dBatchResources.Length();
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f14030 TResource_Base* TResourceManager::GetResource(const TIDString& filename, unsigned int type) // Open. The fallback resource lookup and preload conditions remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::DisableResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14430
+{
+	TResource_Base* pResource = FindResource(filename, type);
+	if (pResource)
+		DisableResource(pResource);
+
+
+}
+
+
+
+
+
+
+
+
+void TResourceManager::DisableResource(void* pData) // FUNCTION: SHH 0x10f144c0
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		if (pData && m_resources[i].m_pData == pData)
+			DisableResource(&m_resources[i]);
+	}
+
+
+}
+
+TResource_Base* TResourceManager::PreCache(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f14530
+{
+	return PreCache(TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
+}
+
+// STUB: SHH 0x10f145b0 void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filename, unsigned int type, int nDepth) // Open. The SlayEd dependency traversal and streaming-cache callbacks remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::SetSlayEdStreamingCacheManager(TSlayEdStreamingCacheManager* pStreamingCacheManager) // FUNCTION: SHH 0x10f14730
+{
+	m_pSlayEdStreamingCacheManager = pStreamingCacheManager;
+}
+
+TSlayEdStreamingCacheManager* TResourceManager::GetSlayEdStreamingCacheManager() // FUNCTION: SHH 0x10f14750
+{
+	return m_pSlayEdStreamingCacheManager;
+}
+
+// STUB: SHH 0x10f14770 TResource_Base* TResourceManager::PreCache(const TIDString& filename, unsigned int type, unsigned int flags) // Open. The precache guards, streaming flags, and dependency callbacks need a complete typed body.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::DisableResource(TResource_Base* pResource) // FUNCTION: SHH 0x10f14470
+{
+	ASSERT(pResource);
+	pResource->m_flags |= RESOURCEFLAG_DISABLED;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f14d80 void TResourceManager::LoadFromPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams) // Open. The pak header checks, compression selection, and payload callback remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::LoadFromGlobalPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f150d0
+{
+	if (resource->m_pData)
+		return true;
+
+	++s_globalPakLoadDepth;
+	if (RunningFromMainThread == false)
+		s_pIOSyncEvent->WaitDone();
+	StdFile::SetFileCompressionType(pakHandle, COMP_NONE);
+
+	int filePos = StdFile::Pos(pakHandle);
+	int seekDistance = resource->m_pakFilePos - filePos;
+	if (seekDistance > 0 && seekDistance <= PACKED_ASSET_PAD_BYTES)
+		StdFile::Serialize(pakHandle, seekDistance, s_pAlignedReadBuffer);
+	else
+		StdFile::Seek(pakHandle, SeekPosStart, resource->m_pakFilePos);
+
+	LoadFromPakFile(pakHandle, resource, textReaderParams);
+	s_pLastResToLoad = resource;
+	if (--s_globalPakLoadDepth)
+	{
+		StdFile::SetFileCompressionType(pakHandle, COMP_NONE);
+		StdFile::Seek(pakHandle, SeekPosStart, filePos);
+	}
+
+	bytesRead = resource->m_fileSize;
+	return resource->m_pData != 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::LoadFromLevelPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f151e0
+{
+	if (resource->m_pData)
+		return true;
+
+	++s_levelPakLoadDepth;
+	if (RunningFromMainThread == false)
+		s_pIOSyncEvent->WaitDone();
+	StdFile::SetFileCompressionType(pakHandle, COMP_NONE);
+
+	int filePos = StdFile::Pos(pakHandle);
+	int seekDistance = resource->m_pakFilePos - filePos;
+	if (seekDistance > 0 && seekDistance <= PACKED_ASSET_PAD_BYTES)
+		StdFile::Serialize(pakHandle, seekDistance, s_pAlignedReadBuffer);
+	else
+		StdFile::Seek(pakHandle, SeekPosStart, resource->m_pakFilePos);
+
+	LoadFromPakFile(pakHandle, resource, textReaderParams);
+	s_pLastResToLoad = resource;
+	if (--s_levelPakLoadDepth)
+	{
+		StdFile::SetFileCompressionType(pakHandle, COMP_NONE);
+		StdFile::Seek(pakHandle, SeekPosStart, filePos);
+	}
+
+	bytesRead = resource->m_fileSize;
+	return resource->m_pData != 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) // FUNCTION: SHH 0x10f152f0
+{
+	if (!pResource)
+		return false;
+
+	static char filename[256];
+	sprintf(filename, "%s%s", pResource->m_filename.ToCharPtr(), pResMgr->QueryResourceTypeExtension(pResource->m_type));
+	for (unsigned int i = 0; i < (unsigned int)s_looseAssetFiles.Length(); ++i)
+	{
+		if (!StrICmp(*s_looseAssetFiles[i], filename))
+			return true;
+	}
+	return false;
+}
+
+
+
+
+
+
+// STUB: SHH 0x10f15390 bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // Open. The loose-file archive path and resource callback lifecycle remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f159b0 bool TResourceManager::Lock(TResource_Base* resource, TTextReaderParams* textReaderParams) // Open. The resource-lock state transitions and pak-versus-loose load paths remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent) // FUNCTION: SHH 0x10f16350
+{
+	if (s_bUnloadingMap && resource && !(resource->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD))
+		return true;
+
+	if (resource)
+	{
+		if (unlockAll)
+			resource->m_lockCount = 0;
+		else if (resource->m_lockCount)
+			--resource->m_lockCount;
+
+		if (!resource->m_lockCount && resource->m_pData &&
+			(!IStandard->base.pIF->pStreamMgr || IStandard->base.pIF->pStreamMgr->AllowDataDeletion(resource->m_pData)) &&
+			(unloadEvenIfPersistent || !Mem_DataIsInGlobalHeap(resource->m_pData)))
+		{
+			if (m_callbackUnload[resource->m_type])
+				m_callbackUnload[resource->m_type](resource->m_pData);
+			resource->m_pData = 0;
+		}
+		return true;
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f16460 bool TResourceManager::IsPackMode() // Open. The PC setPackMode field at +0x180 does not line up with the shared TStaticParams declaration.
+
+
+
+
+// STUB: SHH 0x10f164b0 void TResourceManager::GetDependencies(TResource_Base* resource, TArray<TFileDependency>& fileDependencies) // Open. The dependency archive parsing and callbacks remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f16880 void TResourceManager::SortResourcesForPakFile(TArray<TResource_Base *>& sortedResources) // Open. The pak dependency sort and grouping rules remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f16f10 void TResourceManager::ConsolidateStreamingResources() // Open. The streaming deduplication and hash-entry updates remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f170d0 void TResourceManager::RegisterStreamingResources() // Open. The PC enableStreaming field at +0x85 does not line up with the shared TStaticParams declaration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f171a0 void TResourceManager::LoadGlobalResources() // Open. The PC log-memory option at +0x150 needs a canonical TStaticParams member.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f171f0 void TResourceManager::LoadAllResources(bool bGlobalOnly) // Open. The resource-type selection table and PC streaming options remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f1abd0 bool TResourceManager::ReadPakFile(TFileName, EPakFileType) // Open. The PC pak-header schema and archive-to-resource batch transfer remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::PrintResources() // FUNCTION: SHH 0x10f1b430
+{
+
+
+
+
+
+
+}
+
+
+
+
+
+void TResourceManager::AddAssetForDelete(TResource_Base* pBase) // FUNCTION: SHH 0x10f1b440
+{
+	if (pBase && pBase->m_pData)
+		m_callbackUnload[pBase->m_type](pBase->m_pData);
+}
+
+
+
+
+void TResourceManager::DeleteDeferredAssets() // FUNCTION: SHH 0x10f1b470
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+bool TResourceManager::FlagAssetForEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b480
+{
+	m_assetRequiresEndianSwap[type] = true;
+	return true;
+}
+
+
+bool TResourceManager::QueryAssetEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b4a0
+{
+	return m_assetRequiresEndianSwap[type];
+}
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f1b530 void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // Open. The asset-tree serializer and archive paths still need to be wired to their PC specializations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImmediatelyLoaded, void*(*& _load)(TArchive&, int, const TFileName&, void*), void (*& _init)(void*), void (*& _unload)(void*)) // FUNCTION: SHH 0x10f1bad0
+{
+	canBeImmediatelyLoaded = false;
+	if (!m_callbackSystemInitialized || type >= RESOURCETYPE_COUNT || !m_callbackIsInitialized[type])
+		return false;
+	canBeImmediatelyLoaded = m_callbackCanBeImmediateApplied[type];
+	_load = m_callbackLoad[type];
+	_init = m_callbackInit[type];
+	_unload = m_callbackUnload[type];
+	return true;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f1bb40 TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResourceManagerMode, unsigned int platform) // Open. The constructor still needs the PC pack-mode option offsets and the packed global-resource preload sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
+{
+	DestroyCompressionBuffers();
+	delete s_pIOSyncEvent;
+	s_pIOSyncEvent = 0;
+
+	if (s_pAlignedReadBuffer)
+	{
+		delete s_pAlignedReadBuffer;
+		s_pAlignedReadBuffer = 0;
+	}
+
+	delete m_pTree;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+// STUB: SHH 0x10f1c3d0 void TResourceManager::InitPackMode(const char* szMapName) // Open. The PC pack-mode guard reads setPackMode at +0x180, outside its location in the shared layout.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f1c4e0 void TResourceManager::Reset() // Open. The asset-tree replacement path and retail assertion anchoring remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f1c710 void TResourceManager::BeginStreamGroup(int idxGroup) // Open. The PC streaming-option access and nested group checks remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f1c950 void TResourceManager::EndStreamGroup() // Open. The PC streaming-option access and stack-pop checks remain open.
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::BeginGlobalPreCachePhase() // FUNCTION: SHH 0x10f1ca80
+{
+	m_bIsGlobalPreCachePhase = true;
+	m_isPrecaching = true;
+}
+
+
+
+void TResourceManager::EndGlobalPreCachePhase() // FUNCTION: SHH 0x10f1caa0
+{
+	m_bIsGlobalPreCachePhase = false;
+	s_numGlobalResources = m_numResources;
+}
+
+
+
+void* TResourceManager::Lock(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cad0
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, 0);
+	return pResource->m_pData;
+}
+
+
+
+
+void* TResourceManager::Lock(const TIDString& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cb70
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, 0);
+	return pResource->m_pData;
+
+}
+
+
+
+TTextReader* TResourceManager::Lock_Ext(const TFileName& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cbb0
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, &params);
+	return static_cast<TTextReader*>(pResource->m_pData);
+}
+
+
+
+
+TTextReader* TResourceManager::Lock_Ext(const TIDString& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cc50
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, &params);
+	return static_cast<TTextReader*>(pResource->m_pData);
+
+}
+
+
+
+bool TResourceManager::Unlock(void* pData) // FUNCTION: SHH 0x10f1cca0
+{
+	m_unlocking = true;
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		if (m_resources[i].m_pData == pData)
+		{
+			bool unlocked = Unlock(&m_resources[i], false, false);
+			m_unlocking = false;
+			return unlocked;
+		}
+	}
+	m_unlocking = false;
+	return true;
+}
+
+
+
+void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)) // STUB: SHH 0x10f1cd30 // Open. The archive local and exception frame still differ from the PC build.
+{
+	const TStdFileHandle* pFile = StdFile::Open(ReadAccess, filename.GetFilePath(KEEP_EXT), false);
+	if (StdFile::GetError(pFile))
+		Abort(TErrorString("Can't manual archive file %s, as it can't be found on disk!", filename.GetFilePath(KEEP_EXT)));
+
+	TArchiveReadFile archive(pFile, false);
+	void* pResult = callback(filename, archive);
+	StdFile::Close(pFile);
+	return pResult;
+}
+
+
+
+
+
+
+
+bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameOnly, unsigned int type, TArray<TFileName>& dFullPaths) // FUNCTION: SHH 0x10f1ce60
+{
+	dFullPaths.Clear();
+	if (m_pTree)
+	{
+		m_pTree->QueryWildcards(filenameOnly.GetFilePath(REMOVE_EXT), type, dFullPaths);
+		return dFullPaths.Length() > 0;
+	}
+	else
+	{
+		Abort("NYI");
+		return false;
+	}
+}
+
+
+void TResourceManager::SetDefaultResource(unsigned int type, void* pData) // FUNCTION: SHH 0x10f1cf30
+{
+	if (type < 0 || type >= RESOURCETYPE_COUNT)
+		return;
+	m_pDefaultResource[type] = pData;
+
+}
+
+
+void* TResourceManager::GetDefaultResource(unsigned int type) // FUNCTION: SHH 0x10f1cf60
+{
+	if (type < 0 || type >= RESOURCETYPE_COUNT)
+		return 0;
+	return m_pDefaultResource[type];
+
+}
+
+
+bool TResourceManager::IsLoadComplete() const // FUNCTION: SHH 0x10f1cf90
+{
+	return m_loadComplete;
+}
+
+
+// STUB: SHH 0x10f1cfb0 void TResourceManager::SetLoadComplete() // Open. The load-completion reporting and per-resource callback pass remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f1d600
+{
+}
+
+
+// STUB: SHH 0x10f1d610 int TResourceManager::QueryStreamingGroup() // Open. The PC enableStreaming field at +0x85 conflicts with the shared TStaticParams layout.
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::TrackObject(const char* className, int ID, const TIDString& instanceName, TRACKING_STAGE stage) // FUNCTION: SHH 0x10f1d690
+{
+
+
+
+}
+
+
+
+// STUB: SHH 0x10f1d6a0 void TResourceManager::ForEachResourceOfType_DirAndNameOnly(unsigned int type, void (*callback)(const char*, const char*, const char*, void*), void* pAppData) // Open. The path conversion and per-resource callback argument lifetimes remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TResourceManager::GetNumResources() // FUNCTION: SHH 0x10f1d8a0
+{
+
+	return m_numResources;
+}
+
+
+
+TResource_Base* TResourceManager::GetResourceNum(int iResource) // FUNCTION: SHH 0x10f1d8c0
+{
+
+	return &m_resources[iResource];
+}
+
+
+
+bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileName& filename) // FUNCTION: SHH 0x10f1d8e0
+{
+	if (!m_pTree && !m_fnQueryLooseAssetPath)
+		Abort("NYI");
+
+	bool bFound = false;
+	if (m_pTree)
+		bFound = m_pTree->QueryAssetPath(pResName, type, filename);
+	if (!bFound && m_fnQueryLooseAssetPath)
+		bFound = m_fnQueryLooseAssetPath(pResName, type, &filename);
+	return bFound;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::QueryIsResourceAddress(const void* pData, unsigned int type) // FUNCTION: SHH 0x10f1da40
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		if (m_resources[i].m_pData == pData && m_resources[i].m_type == type)
+			return true;
+	}
+	return false;
+
+}
+
+
+const char* TResourceManager::QueryResourceTypeExtension(unsigned int type) // FUNCTION: SHH 0x10f1dab0
+{
+	if (m_pTree)
+		return m_pTree->QueryAssetExt(type);
+	Abort("NYI");
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::QueryTypeFromExtension(const char* pszExt, unsigned int& type) // FUNCTION: SHH 0x10f1dbb0
+{
+	if (m_pTree)
+		return m_pTree->QueryTypeExt(pszExt, type);
+	return false;
+}
+
+
+
+bool TResourceManager::QueryResourceExists(const TFileName& fullName, unsigned int type) // FUNCTION: SHH 0x10f1dbf0
+{
+	if (!m_pTree && !m_fnQueryLooseAssetPath)
+		Abort("NYI");
+
+	bool bFound = false;
+	if (m_pTree)
+		bFound = m_pTree->QueryAssetExists(fullName.GetFile(REMOVE_EXT), type);
+	if (!bFound && m_fnQueryLooseAssetPath)
+		bFound = m_fnQueryLooseAssetPath(fullName.GetFile(REMOVE_EXT), type, 0);
+	return bFound;
+}
+
+
+
+
+
+
+
+bool TResourceManager::QueryResourceNameFromData(TFileName& output, void* pData, unsigned int type) // FUNCTION: SHH 0x10f1dcf0
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		if (m_resources[i].m_pData == pData && m_resources[i].m_type == type)
+		{
+			output = m_resources[i].m_resourceManagerFilename;
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+TMemoryGroup TResourceManager::QueryMemoryCategoryFromResourcePath(const char* pPath) // FUNCTION: SHH 0x10f1dda0
+{
+	TMemoryGroup group = MEMORYGROUP_UNCATEGORIZED;
+	if (StrStr(pPath, "chars") || StrStr(pPath, "weapons"))
+		group = MEMORYGROUP_CHARACTER_ART;
+	else if (StrStr(pPath, "effects") || StrStr(pPath, "interface") ||
+		StrStr(pPath, "particlesynth") || StrStr(pPath, "renderdebug"))
+		group = MEMORYGROUP_FX_UI;
+	else
+		group = MEMORYGROUP_ENVIRONMENT_ART;
+	return group;
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::QueryResourceMemCategory(const char* pPath, char* pCategoryName, TMemoryGroup& MemGroup) // FUNCTION: SHH 0x10f1de50
+{
+	MemGroup = MEMORYGROUP_UNCATEGORIZED;
+	bool bFound = false;
+	TMemoryCategory* pCategory = Mem_GetCurrentCategory();
+	if (pCategory)
+	{
+		MemGroup = QueryMemoryCategoryFromResourcePath(pPath);
+		if (pCategory->group != MemGroup || StrICmp(pCategoryName, pCategory->pName))
+			bFound = true;
+	}
+	return bFound;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TWarningCategory TResourceManager::GetCurrentDeparthmentWarningCategory(TWarningCategory defaultCat) // FUNCTION: SHH 0x10f1dfe0
+{
+	if (m_dWarningCategory.Length())
+		return m_dWarningCategory[m_dWarningCategory.Length() - 1];
+	return defaultCat;
+}
+
+
+void TResourceManager::_MissingAsset(const TIDString& name, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1e030
+{
+	if (flags & RESOURCEFLAG_SILENT)
+		return;
+
+	TWarningCategory category = WARNING_Programming;
+	if (m_dWarningCategory.Length())
+		category = m_dWarningCategory[m_dWarningCategory.Length() - 1];
+	Warning(category, TString("Couldn't load resource '%s' (extension=%s, type=%d)",
+		name.ToCharPtr(), QueryResourceTypeExtension(type), type));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::_StdText_Unload(void* pData) // FUNCTION: SHH 0x10f1e2b0
+{
+	if (pData != &TTextReader::s_NullReader)
+		delete static_cast<TTextReader*>(pData);
+}
+
+
+
+void TResourceManager::RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)) // FUNCTION: SHH 0x10f1e3b0
+{
+	m_fnQueryLooseAssetPath = fnQueryLooseAssetPath;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::SuspendStreamGroup(bool suspended) // FUNCTION: SHH 0x10f1c690
+{
+	if (suspended)
+		--m_suspendStreamingCount;
+	else
+		++m_suspendStreamingCount;
+	ASSERT(m_suspendStreamingCount <= 1);
+}
+
+
+
+bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
+{
+	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
+	if (pResMgr->m_dRefinement.Length() <= pResMgr->m_refinementCategory)
+	{
+		int start = pResMgr->m_dRefinement.Length();
+		pResMgr->m_dRefinement.SetLength(pResMgr->m_refinementCategory + 1, TMemoryRefinement());
+
+		for (int i = start; i < pResMgr->m_dRefinement.Length(); ++i)
+			MemSet(&pResMgr->m_dRefinement[i], 0, sizeof(TMemoryRefinement));
+	}
+
+	pResMgr->m_dRefinement[refinement].bytes += (size + 31) & ~15;
+	pResMgr->m_dRefinement[refinement].category = category;
+	++pResMgr->m_dRefinement[refinement].allocs;
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+char* GetAssetSubcategoryString(int subcategory) // FUNCTION: SHH 0x10f1e510
+{
+	switch (subcategory)
+	{
+	case 2:
+		return "Character";
+	case 3:
+		return "Weapon";
+	case 1:
+		return "Level";
+	case 4:
+		return "Prop";
+	case 5:
+		return "FX";
+	case 6:
+		return "UI";
+	default:
+		return "Uncategorized elements";
+	}
+}
+
+
+
+
+
+
+// STUB: SHH 0x10f1e580 void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApproximatedAggregates& approxAggregates) // Open. The category-specific texture totals and refinement lookup still need reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f1e6e0 void TResourceManager::LogMemoryStats() // Open. The per-type memory accounting, budget lookup, and formatted report remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileName& filename, void* pData) // FUNCTION: SHH 0x10f1d9e0
+{
+	ASSERT(pData != NULL);
+	PackageSystem::TAssetTree* pTree = static_cast<PackageSystem::TAssetTree*>(pData);
+	return pTree->QueryAssetPath(pResName, type, filename);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const char* TResourceManager::QueryResourceTypeExtension(unsigned int type, void* pData) // FUNCTION: SHH 0x10f1db60
+{
+	ASSERT(pData != NULL);
+	PackageSystem::TAssetTree* pTree = static_cast<PackageSystem::TAssetTree*>(pData);
+	return pTree->QueryAssetExt(type);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::BeginDebugLock() // FUNCTION: SHH 0x10f1dec0
+{
+	ASSERT(!m_debugLock);
+	m_debugLock = true;
+}
+
+
+void TResourceManager::EndDebugLock() // FUNCTION: SHH 0x10f1df10
+{
+	ASSERT(m_debugLock);
+	m_debugLock = false;
+}
+
+
+void TResourceManager::Push_DepartmentWarningCategory(TWarningCategory category) // FUNCTION: SHH 0x10f1df60
+{
+	m_dWarningCategory.Add(category);
+	ASSERT(m_dWarningCategory.Length() < 8);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void* TResourceManager::_StdText_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f1e160
+{
+	ASSERTMSG(pExtendedData, TString("No extended data!  Unknown text reader parameters."));
+	TTimerManager::PushTimer(__FILE__, __LINE__, "LockTextFile");
+	TTextReader* pReader = new TTextReader(archive, archiveLength, *static_cast<TTextReaderParams*>(pExtendedData));
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	return pReader;
+}
+
+
+
+
+
+
+
+
+
+
+
+void* TResourceManager::_RawData_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f1e2f0
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "LockRawFile");
+
+	Mem_PushCategory("ResourceRawData", MEMORYGROUP_PROGRAMMING);
+
+	TRawResourceData* pData = static_cast<TRawResourceData*>(__Mem_Allocate(archiveLength + sizeof(TRawResourceData), 16, __FILE__, __LINE__));
+	Mem_PopCategory("ResourceRawData");
+
+	pData->size = archiveLength;
+	pData->pBuffer = pData + 1;
+
+	archive.Serialize(pData->pBuffer, archiveLength);
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	return pData;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static float QueryMemoryBudget(TMemoryGroup GroupIndex) // STUB: SHH 0x10f22320 static QueryMemoryBudget // Open. VC8 omits this file-static budget lookup until its caller, LogMemoryStats, is reconstructed.
+{
+	ASSERT(GroupIndex < MEMORYGROUP_MAX);
+	return s_gameTitleMemoryBudget[GroupIndex];
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f22360
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+// STUB: SHH 0x10f22370 void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // Open. The map-unload callback and lock-release order remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f22650 void TResourceManager::LogStreamGroups(TString) // Open. The per-group output and file handling remain open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f11d20 (no PDB evidence: ?AdjustTextureSizeForDownresing@@YAHHAAUTSYTImageHeader@@@Z) // Open. The PC texture format, mip-count, and block-size branches need a typed reconstruction.
+
+
+
+// STUB: SHH 0x10f173d0 (no PDB evidence: ?CreateXBox360CompressedFile@@YA_NGAAUTString@@0@Z) // Open. The Windows writer for Xbox 360 compression needs its format and library calls recovered.
+
+// STUB: SHH 0x10f17670 (no PDB evidence: ?WritePakFiles@TResourceManager@@QAEXABUTFileName@@@Z) // Open. The platform-specific pak output selection and sorting remain open.
+
+// STUB: SHH 0x10f17c90 (no PDB evidence: ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z) // Open. The pak writer still needs the PC header and compression records, padding, and per-entry lifecycle.
+
+// STUB: SHH 0x10f1a810 (no PDB evidence: ?HandlePakCreation@TResourceManager@@QAEXXZ) // Open. The PC pack-creation option fields and output path need recovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10f28520 (no PDB evidence: ?Remove@?$TArray@PAUTResource_Base@@@@QAE_NH@Z) // Open. The shared array Remove uses a different bounds and erase sequence.
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10f27640 ??_GTResourceManager@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f28a40 ??_G?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f28a80 ??_G?$TArray@W4TWarningCategory@@@@UAEPAXI@Z
+
+bool TResourceManager::RegisterAssetTypeAsRawData(unsigned int type) // FUNCTION: SHH 0x10f1b4f0
+{
+	m_assetIsStandardText[type] = false;
+	m_assetIsRawData[type] = true;
+	return RegisterAssetType(type, false, _RawData_Load, 0, _RawData_Unload, 0, 0, 0);
+}
+
+void TResourceManager::_RawData_Unload(void* pData) // FUNCTION: SHH 0x10f1e390
+{
+	if (pData)
+		Mem_Free(pData);
+}
+
+unsigned int TResourceManager::GetPackedAssetPadBytes() // FUNCTION: SHH 0x10f22be0
+{
+	return PACKED_ASSET_PAD_BYTES;
+}
+
+void TResourceManager::CreateCompressionBuffers() // FUNCTION: SHH 0x10f22c80
+{
+	Mem_PushCategory("Streaming Compression Buffers", MEMORYGROUP_FIXED_OVERHEAD);
+	Mem_PopCategory("Streaming Compression Buffers");
+}
+
+void TResourceManager::DestroyCompressionBuffers() // FUNCTION: SHH 0x10f22cb0
+{
+
+}
+
+unsigned int TResourceManager::GetCompressionBufferSize() // FUNCTION: SHH 0x10f22bf0
+{
+	return 0;
+}
+
+unsigned int TResourceManager::GetDecompressionBufferSize() // FUNCTION: SHH 0x10f22c00
+{
+	return 0;
+}
+
+unsigned int TResourceManager::GetTemporaryBufferSize() // FUNCTION: SHH 0x10f22c10
+{
+	return 0;
+}
+
+bool TResourceManager::LockCompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c20
+{
+	return false;
+}
+
+bool TResourceManager::LockDecompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c30
+{
+	return false;
+}
+
+bool TResourceManager::LockTemporaryBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c40
+{
+	return false;
+}
+
+void TResourceManager::ReleaseCompressionBuffer() // FUNCTION: SHH 0x10f22c50
+{
+
+}
+
+void TResourceManager::ReleaseDecompressionBuffer() // FUNCTION: SHH 0x10f22c60
+{
+
+}
+
+void TResourceManager::ReleaseTemporaryBuffer() // FUNCTION: SHH 0x10f22c70
+{
+
+}
+
+bool TResourceManager::RegisterAssetTypeAsStandardText(unsigned int type) // FUNCTION: SHH 0x10f1b4b0
+{
+	m_assetIsStandardText[type] = true;
+	m_assetIsRawData[type] = false;
+	return RegisterAssetType(type, false, _StdText_Load, 0, _StdText_Unload, 0, 0, 0);
+}
+
+bool TResourceManager::RegisterAssetType(unsigned int type, bool canBeImmediatelyLoaded, void*(*_load)(TArchive&, int, const TFileName&, void*), void (*_init)(void*), void (*_unload)(void*), const char*(*_stat64i32)(void*, int, int, char*), void (*_dep)(TArchiveReadFile&, TArray<TFileDependency>&), void (*_mapUnload)(void*)) // FUNCTION: SHH 0x10f1b980
+{
+	if (!m_callbackSystemInitialized)
+	{
+		m_callbackSystemInitialized = true;
+		MemSet(m_assetIsStandardText, 0, sizeof(m_assetIsStandardText));
+		MemSet(m_assetIsRawData, 0, sizeof(m_assetIsRawData));
+		MemSet(m_assetRequiresEndianSwap, 0, sizeof(m_assetRequiresEndianSwap));
+		MemSet(m_callbackIsInitialized, 0, sizeof(m_callbackIsInitialized));
+		MemSet(m_callbackCanBeImmediateApplied, 0, sizeof(m_callbackCanBeImmediateApplied));
+		MemSet(m_callbackLoad, 0, sizeof(m_callbackLoad));
+		MemSet(m_callbackInit, 0, sizeof(m_callbackInit));
+		MemSet(m_callbackUnload, 0, sizeof(m_callbackUnload));
+		MemSet(m_callbackStat, 0, sizeof(m_callbackStat));
+		MemSet(m_callbackMapUnload, 0, sizeof(m_callbackMapUnload));
+	}
+	if (type >= RESOURCETYPE_COUNT)
+		return false;
+
+	m_callbackIsInitialized[type] = true;
+	m_callbackCanBeImmediateApplied[type] = canBeImmediatelyLoaded;
+	m_callbackLoad[type] = _load;
+	m_callbackInit[type] = _init;
+	m_callbackUnload[type] = _unload;
+	m_callbackStat[type] = _stat64i32;
+	m_callbackDep[type] = _dep;
+	m_callbackMapUnload[type] = _mapUnload;
+	return true;
+}
+
+void TResourceManager::GetResourceFilename(TResource_Base* pResource, TFileName& outFilename) // FUNCTION: SHH 0x10f1dd80
+{
+	outFilename = pResource->m_resourceManagerFilename;
+}
+
+void TResourceManager::Pop_DepartmentWarningCategory() // STUB: SHH 0x10f1dfc0 // Open. The shared enum-array Pop expansion reserves a different stack frame.
+{
+	m_dWarningCategory.Pop();
+}
+
+void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION: SHH 0x10f1e3d0
+{
+	MemCpy(s_gameTitleMemoryBudget, pBudget, sizeof(s_gameTitleMemoryBudget));
+}
+// STUB: SHH 0x10f270b0 ?SwapEndian@TSYTImageHeader@@QAEXXZ // Open. Retail repeats a scalar byte-swap expansion with one scratch byte, while the shared helper uses two.
+// FUNCTION: SHH 0x10f27680 ??1?$THash@PAUTResource_Base@@@@QAE@XZ
+// FUNCTION: SHH 0x10f276d0 ?SetDivisor@?$THash@PAUTResource_Base@@@@QAEXI@Z
+// STUB: SHH 0x10f278b0 ?Insert@?$THash@PAUTResource_Base@@@@QAE_NIPAUTResource_Base@@@Z // Open. The shared hash operation emits different stack slots or helper expansion.
+// STUB: SHH 0x10f27940 ?Find@?$THash@PAUTResource_Base@@@@QAEPAUTResource_Base@@I@Z // Open. The shared hash iterator construction and return temporaries differ.
+// FUNCTION: SHH 0x10f279d0 ?Remove@?$THash@PAUTResource_Base@@@@QAE_NI@Z
+// FUNCTION: SHH 0x10f27a90 ??0?$TArray@UTMemoryRefinement@TResourceManager@@@@QAE@XZ
+// STUB: SHH 0x10f27b10 ??1?$TArray@UTMemoryRefinement@TResourceManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f27c20 ?Clear@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXXZ
+// STUB: SHH 0x10f27cc0 ?Reset@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f27d90 ?OnHeapSwitch@?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEXXZ
+// STUB: SHH 0x10f27dd0 ?OnHeapReset@?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f27eb0 ?SetLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXHABUTMemoryRefinement@TResourceManager@@@Z
+// FUNCTION: SHH 0x10f27fc0 ??0?$TArray@W4TWarningCategory@@@@QAE@XZ
+// STUB: SHH 0x10f28040 ??1?$TArray@W4TWarningCategory@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f28150 ?OnHeapSwitch@?$TArray@W4TWarningCategory@@@@UAEXXZ
+// STUB: SHH 0x10f28190 ?OnHeapReset@?$TArray@W4TWarningCategory@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// STUB: SHH 0x10f28270 ?Add@?$TArray@W4TWarningCategory@@@@QAEHABW4TWarningCategory@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// STUB: SHH 0x10f283c0 ?Pop@?$TArray@W4TWarningCategory@@@@QAE?AW4TWarningCategory@@XZ // Open. The shared array Pop uses a different last-element and erase temporary.
+// FUNCTION: SHH 0x10f28420 ?SetLength@?$TArray@PAUTResource_Base@@@@QAEXHABQAUTResource_Base@@@Z
+// STUB: SHH 0x10f28590 ??$Deserialize@UTAssetTree@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTAssetTree@0@_N@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// FUNCTION: SHH 0x10f28ac0 ??0iterator@?$THash@PAUTResource_Base@@@@QAE@PBU1@@Z
+// FUNCTION: SHH 0x10f28b10 ??Eiterator@?$THash@PAUTResource_Base@@@@QAE?AU01@H@Z
+// FUNCTION: SHH 0x10f28b80 ??Eiterator@?$THash@PAUTResource_Base@@@@QAEAAU01@XZ
+// STUB: SHH 0x10f28c50 ?FindItem@?$THash@PAUTResource_Base@@@@QBE?AUiterator@1@I@Z // Open. The shared hash iterator construction and return temporaries differ.
+// STUB: SHH 0x10f28d10 ?AllocNode@?$THash@PAUTResource_Base@@@@IAEPAUTHashNode@1@XZ // Open. The shared hash node allocator has a different allocation and local initialization path.
+// FUNCTION: SHH 0x10f28d90 ?FreeNode@?$THash@PAUTResource_Base@@@@IAEXPAUTHashNode@1@@Z
+// FUNCTION: SHH 0x10f28e20 ?At@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEAAUTMemoryRefinement@TResourceManager@@H@Z
+// FUNCTION: SHH 0x10f28f10 ?Erase@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXPAUTMemoryRefinement@TResourceManager@@0@Z
+// FUNCTION: SHH 0x10f29020 ?Expand@?$TArray@UTMemoryRefinement@TResourceManager@@@@AAEXH@Z
+// FUNCTION: SHH 0x10f290c0 ?At@?$TArray@W4TWarningCategory@@@@QAEAAW4TWarningCategory@@H@Z
+// FUNCTION: SHH 0x10f291b0 ?Erase@?$TArray@W4TWarningCategory@@@@QAEXPAW4TWarningCategory@@0@Z
+// FUNCTION: SHH 0x10f292b0 ?Expand@?$TArray@W4TWarningCategory@@@@AAEXH@Z
+// FUNCTION: SHH 0x10f29350 ?MoveToNewBuffer@?$TArray@W4TWarningCategory@@@@AAEXXZ
+// FUNCTION: SHH 0x10f29420 ?At@?$TArray@UTResource_Base@@@@QAEAAUTResource_Base@@H@Z
+// STUB: SHH 0x10f29520 ??$XML_DeserializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// STUB: SHH 0x10f297d0 ??$XML_DeserializeText@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAssetTree@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// STUB: SHH 0x10f298c0 ??$XML_SerializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// FUNCTION: SHH 0x10f299f0 ?Clear@?$THash@PAUTResource_Base@@@@QAEXXZ
+// STUB: SHH 0x10f29a90 ?SetAllocLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// STUB: SHH 0x10f29cd0 ?SetAllocLength@?$TArray@W4TWarningCategory@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// STUB: SHH 0x10f29ef0 ?Allocate@?$TArray@W4TWarningCategory@@@@CAPAW4TWarningCategory@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// STUB: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// STUB: SHH 0x10f2a050 ??$Deserialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@PBUTXMLPropNodeLink@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// STUB: SHH 0x10f2a230 ?Allocate@?$TArray@UTMemoryRefinement@TResourceManager@@@@CAPAUTMemoryRefinement@TResourceManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// STUB: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+
+// Template instances emitted by this object.
+template THash<TResource_Base *>::~THash();
+template void THash<TResource_Base *>::SetDivisor(unsigned int _divisor);
+template bool THash<TResource_Base *>::Insert(unsigned int key, TResource_Base* object);
+template TResource_Base* THash<TResource_Base *>::Find(unsigned int key);
+template bool THash<TResource_Base *>::Remove(unsigned int key);
+template TArray<TWarningCategory>::TArray();
+template TArray<TWarningCategory>::~TArray();
+template void TArray<TWarningCategory>::OnHeapSwitch();
+template void TArray<TWarningCategory>::OnHeapReset();
+template int TArray<TWarningCategory>::Add(const TWarningCategory& value);
+template TWarningCategory TArray<TWarningCategory>::Pop();
+template void TArray<TResource_Base *>::SetLength(int nElement, TResource_Base* const& value);
+template THash<TResource_Base *>::iterator::iterator(const THash<TResource_Base *>* _pHash);
+template THash<TResource_Base *>::iterator& THash<TResource_Base *>::iterator::operator++();
+template THash<TResource_Base *>::iterator THash<TResource_Base *>::FindItem(unsigned int key) const;
+template THash<TResource_Base *>::THashNode* THash<TResource_Base *>::AllocNode();
+template void THash<TResource_Base *>::FreeNode(THash<TResource_Base *>::THashNode* pNode);
+template TWarningCategory& TArray<TWarningCategory>::At(int _idx);
+template void TArray<TWarningCategory>::Erase(TWarningCategory* first, TWarningCategory* last);
+template void TArray<TWarningCategory>::Expand(int newCount);
+template void TArray<TWarningCategory>::MoveToNewBuffer();
+template TResource_Base& TArray<TResource_Base>::At(int _idx);
+template void THash<TResource_Base *>::Clear();
+template void TArray<TWarningCategory>::SetAllocLength(int nElement);
+template TWarningCategory* TArray<TWarningCategory>::Allocate(int numElements);
+
+
+
+
+
+
+
+template bool TArray<TResource_Base*>::Remove(int index);
+
+bool ShouldApplyDownRes(TResource_Base& resource) // FUNCTION: SHH 0x10f120a0
+{
+	if (resource.GetType() == RESOURCETYPE_TEXTURE &&
+		!(resource.m_flags & RESOURCEFLAG_NO_DOWNRES) &&
+		!(resource.m_flags & RESOURCEFLAG_ALREADY_DOWNRESSED))
+		return true;
+	return false;
+}
+
+template TArray<TResourceManager::TMemoryRefinement>::TArray();
+template void TArray<TResourceManager::TMemoryRefinement>::Clear();
+template void TArray<TResourceManager::TMemoryRefinement>::Reset();

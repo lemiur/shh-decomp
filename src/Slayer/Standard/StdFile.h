@@ -71,7 +71,17 @@ namespace StdFile
 
 
 struct TConstraintTime;
-struct TConstraintBuffer;
+struct TConstraintBuffer
+{
+	void* pBuffer; /* +0x000 */
+	unsigned int fileSize; /* +0x004 */
+	unsigned int bufferSize; /* +0x008 */
+	unsigned int pos; /* +0x00C */
+	unsigned int offset; /* +0x010 */
+	unsigned int bytesRead; /* +0x014 */
+	unsigned int numSerializeOps; /* +0x018 */
+}; // sizeof 0x1C
+
 
 struct TEIFFChunkHeader
 {

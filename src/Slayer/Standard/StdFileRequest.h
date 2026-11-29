@@ -8,6 +8,12 @@ struct StdFileCallbackResults
 	int ErrorCode;
 	float TimeSpent;
 };
+struct StdFileAsyncCallbackResults
+{
+	volatile int ErrorCode; // volatile: X360 PDB asynchronous result member.
+	volatile float TimeSpent; // volatile: X360 PDB asynchronous result member.
+	volatile bool bOperationComplete; // volatile: X360 PDB asynchronous result member.
+}; // sizeof 0xC
 struct TAsyncFileData;
 struct TMutex;
 
