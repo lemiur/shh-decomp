@@ -1,0 +1,1464 @@
+#include "RndIMM.h"
+#include "../Helpers/Rnd2DPrim.h"
+#include "../system/RndCameraState.hpp"
+#include "../system/rndDeviceManager.h"
+#include "../system/RndResourceManager.h"
+#include "StdMem_Track.h"
+#include "StdMemory.h"
+#include "../system/RndMemory.h"
+#include <d3d9.h>
+
+enum eIMMBankType
+{
+	IMMBANKTYPE_VERTEX = 0,
+	IMMBANKTYPE_INDEX = 1,
+	IMMBANKTYPE_MAX = 2
+};
+
+enum
+{
+	RND_IMM_NUM_BUFFER_SETS = 1,
+	RND_IMM_MAX_BANKS = 33,
+	RND_IMM_UNUSED_ELEMENT = 255,
+	RND_IMM_UNUSED_HANDLE = 255,
+	RND_IMM_HAS_WORLD_MATRIX = 4
+};
+
+struct TRndImmBank
+{
+	unsigned int m_allocatedSpace;
+	unsigned int m_totalSpace;
+	void* m_pBuffer;
+	void Create(int allocatedBytes, eIMMBankType bankType);
+	void Destroy(eIMMBankType bankType);
+};
+
+struct TRndImmBankPool
+{
+	TRndImmBank m_bank[RND_IMM_NUM_BUFFER_SETS][RND_IMM_MAX_BANKS];
+	unsigned short m_numBanksAllocated;
+	unsigned short m_bankType;
+	void Create(unsigned int allocatedBanks, int allocatedBytes, int remainderBytes, eIMMBankType bankType);
+	void Destroy();
+	void OnMapUnload();
+	unsigned int GetBuffer(unsigned int numElements, int elementSize, void** ppBuffer);
+};
+
+struct TRndImmGeometryBatch
+{
+	TRndImmGeometry* m_pHandles;
+	TRndImmGeometryBatch* m_pNext;
+	unsigned int m_numHandles;
+	TRndImmGeometryBatch(unsigned int numHandles);
+	~TRndImmGeometryBatch();
+};
+
+struct TRndImmMaterial
+{
+	TResource<TRndMaterial> m_pMaterial;
+	TRndImmMaterial* m_pNext;
+};
+
+struct TRndMaterial_IMM;
+
+struct TRndImmMaterialBatch
+{
+	TRndImmMaterial* m_pImmMaterials;
+	TResource<TRndMaterial_IMM>* m_pMaterials;
+	unsigned int m_numMaterials;
+	TRndImmMaterialBatch* m_pNext;
+	TRndImmMaterialBatch(unsigned int numMaterials);
+	~TRndImmMaterialBatch();
+};
+
+struct TRndImmHandleCoordinator
+{
+	TRndImmGeometry* m_pFreeHandle;
+	TRndImmGeometry** m_ppDeadHandle;
+	TRndImmGeometry* m_pDeadHandle[RND_IMM_NUM_BUFFER_SETS];
+	TRndImmGeometryBatch* m_pGeomHandleBatch;
+	TRndImmGeometryBatch** m_ppGeomHandleBatch;
+	TRndImmMaterial* m_pFreeMaterial;
+	TRndImmMaterialBatch* m_pMaterialBatch;
+	TRndImmMaterialBatch** m_ppMaterialBatch;
+	TRndImmHandleCoordinator();
+};
+
+struct TRndInstancedImmGeometry : public TRndDynamicRenderable
+{
+	TRndImmGeometry* m_pTemplateGeometry;
+	TRndInstancedImmGeometry();
+	virtual ~TRndInstancedImmGeometry();
+	void AddToRenderList(int renderPipeID);
+	virtual void Render();
+	virtual void PrepareRender();
+	virtual void SynchronizeForMultiThreading();
+};
+
+// GLOBAL: SHH 0x11dfd6c0
+TRndImmBankPool TRndImmStream::s_bankPool[IMMBANKTYPE_MAX][RND_IMM_NUM_BUFFER_SETS];
+// GLOBAL: SHH 0x11dfd9e4
+bool TRndImmStream::s_bDiscardDynamicBuffer[RND_IMM_NUM_BUFFER_SETS];
+
+
+static unsigned int s_bankBufferIndex[RND_IMM_NUM_BUFFER_SETS];
+
+
+
+
+
+
+
+
+
+
+
+TRndImmGeometryBatch::TRndImmGeometryBatch(unsigned int numHandles) // STUB: SHH 0x11044e80 // Handle-batch construction needs the original aligned allocation and public geometry constructor.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+TRndImmGeometryBatch::~TRndImmGeometryBatch() // STUB: SHH 0x11044f70 // Handle-batch destruction needs the public geometry destructor and array cleanup shape.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndImmBank::Create(const int allocatedBytes, eIMMBankType bankType) // FUNCTION: SHH 0x11045020
+{
+	m_totalSpace = allocatedBytes;
+	m_allocatedSpace = 0;
+	m_pBuffer = 0;
+}
+
+
+void TRndImmBank::Destroy(eIMMBankType bankType) // FUNCTION: SHH 0x11045050
+{
+	if (bankType == IMMBANKTYPE_VERTEX)
+	{
+		TRndResourceManager::Destroy(static_cast<TRndVertexBufferResource*>(m_pBuffer));
+	}
+	else
+	{
+		TRndResourceManager::Destroy(static_cast<TRndIndexBufferResource*>(m_pBuffer));
+	}
+	m_allocatedSpace = 0;
+	m_totalSpace = 0;
+	m_pBuffer = 0;
+}
+void TRndImmBankPool::Create(const unsigned int allocatedBanks, const int allocatedBytes, const int remainderBytes, eIMMBankType bankType) // FUNCTION: SHH 0x110450a0
+{
+	m_numBanksAllocated = static_cast<unsigned short>(allocatedBanks);
+	m_bankType = static_cast<unsigned short>(bankType);
+	for (unsigned int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		unsigned int j;
+		for (j = 0; j < allocatedBanks - 1; ++j)
+		{
+			m_bank[i][j].Create(allocatedBytes, bankType);
+		}
+		m_bank[i][j].Create(remainderBytes, bankType);
+	}
+
+
+
+
+}
+
+void TRndImmBankPool::Destroy() // FUNCTION: SHH 0x11045150
+{
+	for (unsigned int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		for (unsigned int j = 0; j < m_numBanksAllocated; ++j)
+		{
+			m_bank[i][j].Destroy(static_cast<eIMMBankType>(m_bankType));
+		}
+	}
+	m_numBanksAllocated = 0;
+
+}
+
+
+void TRndImmBankPool::OnMapUnload() // FUNCTION: SHH 0x110451d0
+{
+	for (unsigned int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		for (unsigned int j = 0; j < m_numBanksAllocated; ++j)
+		{
+			void* pBuffer = m_bank[i][j].m_pBuffer;
+			if (Mem_DataIsInGlobalHeap(pBuffer))
+				continue;
+			if (m_bankType == IMMBANKTYPE_VERTEX)
+				TRndResourceManager::Destroy(static_cast<TRndVertexBufferResource*>(pBuffer));
+			else
+				TRndResourceManager::Destroy(static_cast<TRndIndexBufferResource*>(pBuffer));
+			m_bank[i][j].m_allocatedSpace = 0;
+			m_bank[i][j].m_pBuffer = 0;
+		}
+	}
+
+}
+
+
+unsigned int TRndImmBankPool::GetBuffer(const unsigned int numElements, const int elementSize, void** ppBuffer) // STUB: SHH 0x110452c0 // The bank allocation path agrees structurally and its working locals still differ.
+{
+	const unsigned int bufferIndex = s_bankBufferIndex[0];
+	for (unsigned short i = 0; i < m_numBanksAllocated; ++i)
+	{
+		TRndImmBank* pBank = &m_bank[bufferIndex][i];
+		unsigned int lengthAllocated = pBank->m_allocatedSpace;
+		unsigned int offsetElements = lengthAllocated / elementSize;
+		if (lengthAllocated % elementSize)
+		{
+			++offsetElements;
+		}
+		unsigned int offsetInBytes = offsetElements * elementSize;
+		unsigned int requestedBytes = numElements * elementSize;
+		unsigned int newLength = offsetInBytes + requestedBytes;
+		if (newLength <= pBank->m_totalSpace)
+		{
+			pBank->m_allocatedSpace = newLength;
+			if (!pBank->m_pBuffer)
+			{
+				Mem_PushCategory("IMM Bank", MEMORYGROUP_RENDERER_SYSTEM);
+				TRndHeap::PushCategory("IMM Bank");
+				if (m_bankType == IMMBANKTYPE_VERTEX)
+				{
+					pBank->m_pBuffer = TRndResourceManager::CreateVertexBuffer(pBank->m_totalSpace, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, true);
+				}
+				else
+				{
+					pBank->m_pBuffer = TRndResourceManager::CreateIndexBuffer(pBank->m_totalSpace, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, 0, true);
+				}
+				TRndHeap::PopCategory();
+				Mem_PopCategory("IMM Bank");
+			}
+			*ppBuffer = pBank->m_pBuffer;
+			return offsetElements;
+		}
+	}
+	*ppBuffer = 0;
+	return 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TRndImmStream::Init(const int memoryAllowance) // FUNCTION: SHH 0x11045420
+{
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		unsigned int maxVertices;
+		unsigned int vertexBudget;
+		if (i == 1)
+		{
+			maxVertices = 8192;
+			vertexBudget = memoryAllowance;
+		}
+		else
+		{
+			maxVertices = 8192;
+			vertexBudget = memoryAllowance;
+		}
+		unsigned int bankSize = maxVertices * 16;
+		unsigned int numBanksAllocated = vertexBudget / bankSize;
+
+
+		ASSERT(numBanksAllocated < RND_IMM_MAX_BANKS);
+		unsigned int remainder;
+		if (memoryAllowance % bankSize)
+		{
+			remainder = memoryAllowance - numBanksAllocated * bankSize;
+			++numBanksAllocated;
+		}
+		else
+		{
+			remainder = bankSize;
+		}
+		s_bankPool[IMMBANKTYPE_VERTEX][i].Create(numBanksAllocated, bankSize, remainder, IMMBANKTYPE_VERTEX);
+		s_bankPool[IMMBANKTYPE_INDEX][i].Create(numBanksAllocated, maxVertices * sizeof(unsigned short), remainder / 16 * sizeof(unsigned short), IMMBANKTYPE_INDEX);
+		s_bDiscardDynamicBuffer[i] = false;
+	}
+
+
+}
+
+
+
+void TRndImmStream::ShutDown() // FUNCTION: SHH 0x11045540
+{
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		s_bankPool[IMMBANKTYPE_VERTEX][i].Destroy();
+		s_bankPool[IMMBANKTYPE_INDEX][i].Destroy();
+	}
+
+}
+
+
+void TRndImmStream::OnMapUnload() // FUNCTION: SHH 0x11045590
+{
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		s_bankPool[IMMBANKTYPE_VERTEX][i].OnMapUnload();
+		s_bankPool[IMMBANKTYPE_INDEX][i].OnMapUnload();
+	}
+}
+
+
+
+void TRndImmGeometry::Init(const int numHandles, const int numPreAllocHandles, const int numPreAllocMaterials, const int memoryAllowance, const int resolutionWidth, const int resolutionHeight, const int virtualScreenWidth, const int virtualScreenHeight) // STUB: SHH 0x110455e0 // Renderer initialization still needs the handle batches, coordinate matrices and stream capacities.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::ShutDown() // STUB: SHH 0x11045bf0 // Geometry shutdown still needs the handle and material batch cleanup.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::OnMapUnload() // STUB: SHH 0x11045d30 // Map-unload cleanup still needs the queued geometry and bank traversal.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+// STUB: SHH 0x11046050 ??0TRndImmGeometry@@QAE@XZ // Retail publishes the constructor where the shared declaration is protected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x11046240 ??1TRndImmGeometry@@UAE@XZ // Retail publishes the destructor where the shared declaration is protected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndImmGeometry::FreeVtxData() // STUB: SHH 0x11046330 // The release path has the expected calls and a smaller stack frame than retail.
+{
+	if (m_handlePoolIndex != RND_IMM_UNUSED_HANDLE)
+	{
+		FreeMaterial();
+		TRndImmStream* pStream = m_dataStream[m_renderBufferIndex];
+		pStream[0].Destroy();
+		pStream[1].Destroy();
+		m_handlePoolIndex = RND_IMM_UNUSED_HANDLE;
+	}
+
+
+
+
+}
+
+
+void TRndImmGeometry::FreeMaterial() // STUB: SHH 0x11048d90 // The material free list needs the PC critical-section category for immediate materials.
+{
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::MarkForDeletion() // STUB: SHH 0x110463a0 // The AddDeadRenderable declaration is private and retail calls its public symbol.
+{
+	TRndDeviceManager::AddDeadRenderable(this);
+}
+
+
+void TRndImmStreamFormat::Clean() // FUNCTION: SHH 0x110463c0
+{
+	for (int i = 0; i < static_cast<int>(sizeof(m_element) / sizeof(m_element[0])); ++i)
+	{
+		for (int j = 0; j < static_cast<int>(sizeof(m_element[i]) / sizeof(m_element[i][0])); ++j)
+		{
+			m_element[i][j].m_offset = RND_IMM_UNUSED_ELEMENT;
+		}
+	}
+	m_stride = 0;
+
+}
+
+
+void TRndImmStreamFormat::SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID) // STUB: SHH 0x11046420 // The stream-format decoder still needs the PC declaration usage mapping.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::SetVertexFormat(const TRndVtxFormat* pFormat) // STUB: SHH 0x11046610 // The vertex-format setter still needs its stream and fallback handling.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::SetWorldMtx(const TMatrix4* pMatrix) // STUB: SHH 0x11046690 // The world-matrix setter still needs the coordinate-system and transform flags.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::SetBound(const TBoundSphere& bound) // STUB: SHH 0x110467a0 // The bound setter still needs the plane-cache and state-flag operations.
+{
+
+
+
+
+
+}
+
+
+TRndImmMaterial* TRndImmGeometry::CreateMaterial(TRndTexture* pTexture, const unsigned int renderStateFlags, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // STUB: SHH 0x11046830 // The immediate-material allocator still needs the pool acquisition and blend state initialization.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	return 0;
+}
+
+
+void TRndImmGeometry::InitialiseBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem) // STUB: SHH 0x11046af0 // The geometry batch initializer still needs PC stream setup and buffer callbacks.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem) // STUB: SHH 0x11046e60 // The batch creator still needs the handle allocation paths and pool coordinator.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	return 0;
+}
+
+
+void TRndImmGeometry::SetMaterial(const TResource<TRndMaterial>& pMaterial, TRndImmMaterial* pImmMaterial) // STUB: SHH 0x110470a0 // The material assignment still differs in resource accessor expansion and local placement.
+{
+	FreeMaterial();
+	if (pImmMaterial)
+	{
+		m_pMaterial = pImmMaterial->m_pMaterial;
+	}
+	else
+	{
+		m_pMaterial = pMaterial;
+	}
+	m_pMaterial->AttachToRenderable(this);
+	m_pImmMaterial = pImmMaterial;
+}
+
+
+void TRndImmGeometry::AddToRenderList(const int renderPipeID, const int numVerts) // STUB: SHH 0x11047110 // Render-list submission still needs the immediate-mode visibility and range checks.
+{
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::PrepareRender() // STUB: SHH 0x11047310 // The shared override declaration is private and retail emits a public PrepareRender symbol.
+{
+	TRndCameraState::SetWorldMtx((m_flags & RND_IMM_HAS_WORLD_MATRIX) ? m_worldTransform : 0);
+}
+
+
+void TRndImmGeometry::SwapBuffers() // STUB: SHH 0x110473a0 // Buffer swapping still needs the pool update and deferred cleanup paths.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::SynchronizeForMultiThreading() // STUB: SHH 0x11047520 // The shared override declaration is private and retail emits a public synchronization symbol.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+void TRndInstancedImmGeometry::AddToRenderList(const int renderPipeID) // STUB: SHH 0x11047530 // Instanced submission still needs the geometry flags and render-list operations.
+{
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndInstancedImmGeometry::Render() // FUNCTION: SHH 0x11047660
+{
+	m_pTemplateGeometry->Render();
+}
+
+
+void TRndInstancedImmGeometry::PrepareRender() // FUNCTION: SHH 0x11047690
+{
+	TRndCameraState::SetWorldMtx(m_worldTransform);
+}
+
+
+void TRndInstancedImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11047700
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+TRndImmMaterialBatch::TRndImmMaterialBatch(unsigned int numMaterials) // STUB: SHH 0x11047710 // Material-batch construction still needs the allocation and material ownership loop.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+TRndImmMaterialBatch::~TRndImmMaterialBatch() // STUB: SHH 0x11047a00 // Material-batch destruction still needs the allocation teardown loop.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void TRndImm::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // STUB: SHH 0x11047b60 // Immediate quad emission still needs the PC stream color and vertex writes.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // STUB: SHH 0x11047d90 // Geometry quad emission still needs the PC stream locking and vertex writes.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+// Compiler-generated in this object:
+// STUB: SHH 0x11048d70 ??_ETRndImmGeometry@@UAEPAXI@Z // The geometry deleting destructor inherits the protected-versus-public symbol discrepancy.
+
+TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x11049510
+	: m_pIMMTexture(0), m_IMMMaterialType(-1), m_pIMMGeom(0), m_IMMRenderPipe(0), m_pIMMStream(0),
+	  m_FinalBlendType(RND_FINALBLEND_INVALID), m_alphaTestType(RND_ALPHATEST_NONE), m_alphaTestThreshold(0.0f)
+{
+}
+
+TRndImm::TRndImmHelperData TRndImm::s_helperData[RND_IMM_NUM_BUFFER_SETS];
+
+
+// Out-of-line instances owned by this object.
+// STUB: SHH 0x11048e30 ?SetColor@TRndImmStreamAPI@@QAEXIIII@Z // The packed-color overload needs the TColor overload in the shared stream declaration.
+// STUB: SHH 0x11048e80 ??C?$TResource@UTRndMaterial_IMM@@@@QAEPAUTRndMaterial_IMM@@XZ // This material handle instance is emitted by the unrecovered material pool paths.
+// STUB: SHH 0x11048fe0 ?Allocate@?$TResource@UTRndMaterial_IMM@@@@QAE_NW4RESOURCETYPE@@@Z // This material handle instance is emitted by the unrecovered material pool paths.
+// STUB: SHH 0x110491c0 ?Free@?$TResource@UTRndMaterial_IMM@@@@QAE_N_N@Z // This material handle instance is emitted by the unrecovered material pool paths.
+
+TRndImmHandleCoordinator::TRndImmHandleCoordinator() // FUNCTION: SHH 0x11049460
+{
+	m_pFreeHandle = 0;
+	m_ppDeadHandle = 0;
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		m_pDeadHandle[i] = 0;
+	}
+	m_pGeomHandleBatch = 0;
+	m_ppGeomHandleBatch = &m_pGeomHandleBatch;
+	m_pFreeMaterial = 0;
+	m_pMaterialBatch = 0;
+	m_ppMaterialBatch = &m_pMaterialBatch;
+}
+TRndImmHandleCoordinator TRndImmGeometry::s_handleCoordinator[RND_IMM_NUM_BUFFER_SETS];

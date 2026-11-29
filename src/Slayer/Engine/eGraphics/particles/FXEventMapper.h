@@ -77,4 +77,19 @@ public:
 
 };
 
+inline TFXType TFXEventMapper::GetTemplateType()
+{
+	return m_aTemplateType;
+}
+
+inline TString& TFXEventMapper::GetTemplateName()
+{
+	return m_strTemplateName;
+}
+
+inline TString& TFXEventMapper::GetParentMeshName()
+{
+	return m_strParentMesh;
+}
+
 #endif

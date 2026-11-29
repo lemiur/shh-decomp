@@ -6,6 +6,10 @@
 #include "../platform_specific/dx9/RndIMM_DX9.h"
 
 struct TRndImmMaterial;
+struct TRndImmBankPool;
+struct TRndImmHandleCoordinator;
+struct TRndInstancedImmGeometry;
+enum eRndCoordSystem;
 struct TRndVtxFormat;
 
 struct TRndImmVtxElementData
@@ -19,6 +23,7 @@ struct TRndImmStreamFormat
 	TRndImmVtxElementData m_element[13][4];
 	unsigned char m_stride;
 	void Clean();
+	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
 };
 
 struct TRndImmStreamAPI : public TRndImmPlatformStream
@@ -27,6 +32,7 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetPosition(float x, float y, float z);
 	void SetUV(float u, float v);
 	void SetColor(const TRGBA& color);
+	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
 protected:
 	TRndImmStreamFormat m_format;
@@ -41,11 +47,22 @@ struct TRndImmStream : public TRndImmStreamAPI
 private:
 	void Clean();
 	void Destroy();
+	static void Init(int memoryAllowance);
+	static void ShutDown();
+	static void OnMapUnload();
+	static TRndImmBankPool s_bankPool[2][1];
+	static bool s_bDiscardDynamicBuffer[1];
+	friend struct TRndImmGeometry;
 };
 
 struct TRndImmGeometry : public TRndDynamicRenderable
 {
 private:
+	friend struct TRndInstancedImmGeometry;
+	static TRndImmHandleCoordinator s_handleCoordinator[];
+	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
+	void SetMaterial(const TResource<TRndMaterial>&, TRndImmMaterial*);
+	void FreeMaterial();
 	void (*m_setConstants)();
 	TRndImmGeometry* m_pNextFree;
 	TRndImmGeometry* m_pNextToDie;
@@ -68,10 +85,20 @@ protected:
 	unsigned char m_handlePoolIndex;
 	unsigned char m_renderBufferIndex;
 
+	void FreeVtxData();
+	void InitialiseBatch(unsigned int, int, unsigned int, unsigned int, eRndCoordSystem);
+	static TRndImmGeometry* CreateBatch(unsigned int, int, unsigned int, unsigned int, eRndCoordSystem);
 	TRndImmGeometry();
 	virtual ~TRndImmGeometry();
 
 public:
+	static void Init(int, int, int, int, int, int, int, int);
+	static void ShutDown();
+	static void OnMapUnload();
+	static void SwapBuffers();
+	void SetWorldMtx(const TMatrix4* pMatrix);
+	void SetBound(const TBoundSphere& bound);
+	void AddSquare(const TVector&, const TVector&, const TVector&, const TVector&, const TColor&, const TColor&, const TColor&, const TColor&, const TVector2&, const TVector2&, const TVector2&, const TVector2&);
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
@@ -90,6 +117,7 @@ struct TRndImm : protected TRndImmGeometry
 {
 	struct TRndImmHelperData
 	{
+		TRndImmHelperData();
 		TResource<TRndMaterial> m_pIMMGeomMaterial;
 		TRndTexture* m_pIMMTexture;
 		unsigned int m_IMMMaterialType;
@@ -106,6 +134,7 @@ protected:
 
 public:
 	static TRndImmStreamAPI* Begin(int renderPipeID, unsigned int primType, int maxVertices, eRndCoordSystem coordSystem, unsigned int vertexFormat);
+	static void AddSquare(const TVector&, const TVector&, const TVector&, const TVector&, const TColor&, const TColor&, const TColor&, const TColor&, const TVector2&, const TVector2&, const TVector2&, const TVector2&);
 	static void End();
 	static void SetWorldMtx(const TMatrix4* pMatrix);
 	static void SetDebugVisualHintWireFrame(bool w);

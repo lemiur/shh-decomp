@@ -1881,6 +1881,21 @@ public:
 
 	~TSList() { Clear(); }
 	void Clear();
+	void PushBack(const T& item);
+
+	struct iterator
+	{
+		TNode* pNode;
+		iterator(TNode* node) : pNode(node) {}
+		iterator() : pNode(0) {}
+		iterator(const iterator& other) : pNode(other.pNode) {}
+		T operator*() const { return pNode->item; }
+		iterator operator++() { pNode = pNode->pNext; return *this; }
+		int operator!=(iterator other) const { return pNode != other.pNode; }
+	};
+
+	iterator begin() const { return iterator(pHead); }
+	iterator end() const { return iterator(); }
 };
 
 template<class T>
@@ -1894,6 +1909,24 @@ inline void TSList<T>::Clear()
 	}
 	pTail = 0;
 	pHead = 0;
+}
+
+template<class T>
+inline void TSList<T>::PushBack(const T& item)
+{
+	TNode* pNode = new TNode;
+	pNode->pNext = 0;
+	pNode->item = item;
+	if (pTail)
+	{
+		pTail->pNext = pNode;
+		pTail = pNode;
+	}
+	else
+	{
+		pHead = pNode;
+		pTail = pNode;
+	}
 }
 
 template <class T>

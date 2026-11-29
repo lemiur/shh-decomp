@@ -6,6 +6,8 @@
 
 enum { MAX_HASH_LEN = 0x40000 };
 
+template <class T> struct TArray;
+
 template <class T>
 struct THash
 {
@@ -102,6 +104,7 @@ public:
 	bool Find(T& object, unsigned int key);
 	T Find(unsigned int key);
 	iterator FindItem(unsigned int key) const;
+	int Accumulate(TArray<T>& array) const;
 
 	bool Insert(unsigned int key, T object)
 	{
@@ -253,9 +256,6 @@ protected:
 template <class T>
 inline void THash<T>::SetDivisor(unsigned int _divisor)
 {
-
-
-
 
 	ASSERTMSG(!ppNode, "Divisor already initialized!");
 	divisor = _divisor;
@@ -464,6 +464,21 @@ inline T THash<T>::Find(unsigned int key)
 {
 	iterator iter = FindItem(key);
 	return iter == iterator(static_cast<const THash*>(0)) ? T() : iter.second();
+}
+
+template <class T>
+inline int THash<T>::Accumulate(TArray<T>& array) const
+{
+	int count = 0;
+	for (unsigned int i = 0; i < divisor; ++i)
+	{
+		for (THashNode* pNode = ppNode[i]; pNode; pNode = pNode->pNext)
+		{
+			array.Add(pNode->object);
+			++count;
+		}
+	}
+	return count;
 }
 
 #endif

@@ -40,6 +40,7 @@ protected:
 	virtual void Open();
 	virtual void Close();
 private:
+	friend struct TRndPlaybackInterface;
 	friend struct TRndMaterial_MoviePlayback;
 	friend struct TRndDeviceManager;
 	unsigned int m_playerCommand;

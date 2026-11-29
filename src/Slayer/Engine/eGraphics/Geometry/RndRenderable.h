@@ -177,6 +177,12 @@ inline void TRndRenderable::DisableZPrePass()
 	m_stateFlags += NO_Z_PREPASS;
 }
 
+inline bool TRndRenderable::IsInvisible() const
+{
+	enum { INVISIBLE_FLAGS = 0x6 };
+	return (m_stateFlags & INVISIBLE_FLAGS) != 0;
+}
+
 inline unsigned int TRndRenderable::GetBoneGroupID() const { return m_boneGroupID; }
 
 inline bool TRndRenderable::IsStatic() const

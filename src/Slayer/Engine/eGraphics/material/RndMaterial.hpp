@@ -5,10 +5,10 @@
 #include "../RndColor.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "../Geometry/RndIMM.h"
-
-
-
-
+inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11066ee0
+{
+	return !pRenderable->IsInvisible();
+}
 
 
 
