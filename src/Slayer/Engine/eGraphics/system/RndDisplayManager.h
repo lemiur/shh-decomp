@@ -16,6 +16,7 @@ struct TRndThreadSafeMergeableFlags
 	// The PC renderer has one render thread.
 	TRndMergeableFlags<T> m_flags[1];
 
+	T operator&(const T val) const { return m_flags[0].m_sumFlags & val; }
 	TRndThreadSafeMergeableFlags& operator+=(const T val) { m_flags[0] += val; return *this; }
 };
 

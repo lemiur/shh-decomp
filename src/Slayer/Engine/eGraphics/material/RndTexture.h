@@ -8,6 +8,8 @@
 struct TRndTexture
 {
 	static TResource<TRndTexture> CreateFromAsset(const char* assetName); // rndtexture.cpp:319
+	void SetAutoplay(bool bAuto);
+	void SetFrame(unsigned int frame);
 };
 
 #endif

@@ -1,0 +1,235 @@
+#include "RndMaterial_IMM.h"
+#include "../../../Standard/StdMem_Track.h"
+#include "../platform_specific/dx9/RndShaderLib_DX9.h"
+#include "../Geometry/RndRenderable.h"
+#include "RndMaterial.hpp"
+
+// The record groups the textured and untextured vertex shaders for each geometry mode.
+struct TRndImmVertexShaderBatch
+{
+	TRndVShader* m_pVShaderTextured;
+	TRndVShader* m_pVShaderUntextured;
+};
+
+// GLOBAL: SHH 0x11e01dc8
+unsigned int refCount;
+// GLOBAL: SHH 0x11e01dc0
+TRndPShader* pPShaderTextured;
+// GLOBAL: SHH 0x11e01dc4
+TRndPShader* pPShaderUntextured;
+static TRndImmVertexShaderBatch pVertexShaders[1];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndMaterial_IMM::TRndMaterial_IMM() // FUNCTION: SHH 0x1109e130
+{
+	m_type = RND_MATERIAL_IMM;
+	m_subTypeID = 0;
+	m_name = EnumToString(m_type);
+	m_diffuseMultiplier.r = m_diffuseMultiplier.g = m_diffuseMultiplier.b = m_diffuseMultiplier.a = 1.0f;
+	LoadShaders();
+}
+
+
+
+
+
+
+TRndMaterial_IMM::~TRndMaterial_IMM() // FUNCTION: SHH 0x1109e220
+{
+	UnloadShaders();
+}
+
+
+
+void TRndMaterial_IMM::LoadShaders() // FUNCTION: SHH 0x1109e270
+{
+	if (refCount == 0)
+	{
+		pVertexShaders[0].m_pVShaderTextured = TRndShaderLib::GetVShaderByName("M_IMM", "VS_T");
+		pVertexShaders[0].m_pVShaderUntextured = TRndShaderLib::GetVShaderByName("M_IMM", "VS_U");
+		pPShaderTextured = TRndShaderLib::GetPShaderByName("M_IMM", "PS_T");
+		pPShaderUntextured = TRndShaderLib::GetPShaderByName("M_IMM", "PS_U");
+	}
+	++refCount;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_IMM::UnloadShaders() // FUNCTION: SHH 0x1109e2f0
+{
+	if (--refCount == 0)
+	{
+		for (unsigned int i = 0; i < 1; ++i)
+		{
+			TRndShaderLib::ReleaseVShader(pVertexShaders[i].m_pVShaderTextured);
+			TRndShaderLib::ReleaseVShader(pVertexShaders[i].m_pVShaderUntextured);
+		}
+		TRndShaderLib::ReleasePShader(pPShaderTextured);
+		TRndShaderLib::ReleasePShader(pPShaderUntextured);
+	}
+}
+
+
+
+
+
+
+void TRndMaterial_IMM::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1109e370
+{
+
+	TRndMaterial::LoadFromArchive(archive, ignoreTextures);
+
+	void* pParameterBlock = LoadParameterBlockFromArchive(archive);
+	const float* pData = static_cast<const float*>(pParameterBlock);
+
+	m_diffuseMultiplier = TRndColorConvert(pData);
+	m_diffuseMultiplier.a = 1.0f;
+
+	delete[] static_cast<char*>(pParameterBlock);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndMaterial_IMM::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109e690
+{
+	AttachCommonToRenderable(pRenderable);
+}
+
+
+
+
+void TRndMaterial_IMM::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109e6b0
+{
+}
+
+// STUB: SHH 0x1109e440 ?Enable@TRndMaterial_IMM@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
+// FUNCTION: SHH 0x1109ea10 ??_GTRndMaterial_IMM@@UAEPAXI@Z
+// STUB: SHH 0x1109ea50 ?ProcessVisualHints@TRndMaterial_IMM@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
+
+void TRndMaterial_IMM::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109e6c0
+{
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
+
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
+
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
+
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		enum { PS_AMBIENT_TINT_AND_LERP = 96, PS_AMBIENT_ADD = 97 };
+		ApplyDebugLighting(bDisableLighting, PS_AMBIENT_TINT_AND_LERP, PS_AMBIENT_ADD, bUseSunlight, numProjectors, numPerPixels);
+		// The immediate material always binds the first geometry mode's shaders.
+		const TRndMaterialGeomHint objectMode = ObjectMode(pRenderable);
+
+		if (m_pTextures && m_pTextures[0].IsPtrValid())
+		{
+			TRndDriver::SetVertexShader(pVertexShaders[0].m_pVShaderTextured);
+			TRndDriver::SetPixelShader(pPShaderTextured);
+		}
+		else
+		{
+			TRndDriver::SetVertexShader(pVertexShaders[0].m_pVShaderUntextured);
+			TRndDriver::SetPixelShader(pPShaderUntextured);
+		}
+
+		enum { VS_WORLD_VIEW_PROJ = 0, VS_WORLD = 4, VS_SKINNING = 14, VS_FOG = 93 };
+		CommonRender(pRenderable, VS_WORLD_VIEW_PROJ, VS_WORLD, VS_SKINNING, VS_FOG);
+		pRenderable->Render();
+	}
+
+	ResetDebugHints(pRenderable);
+}

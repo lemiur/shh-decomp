@@ -32,4 +32,12 @@ inline TRndColorConvert::TRndColorConvert(const float* pColStream)
 	a = pColStream[3];
 }
 
+inline TRndColorConvert::TRndColorConvert(const float cr, const float cg, const float cb, const float ca)
+{
+	r = cr;
+	g = cg;
+	b = cb;
+	a = ca;
+}
+
 #endif

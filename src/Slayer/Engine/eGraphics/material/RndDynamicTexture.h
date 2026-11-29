@@ -122,4 +122,10 @@ private:
 	unsigned int __ExternalTextureHashKey; /* +0x024 */
 }; // sizeof 0x28
 
+inline TResource<TRndTexture>& TRndDynamicTexture::GetTextureResourceHandle()
+{
+	__pTResourceHandle->SetPtr(m_pTexture);
+	return *__pTResourceHandle;
+}
+
 #endif

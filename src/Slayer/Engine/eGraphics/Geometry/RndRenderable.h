@@ -4,6 +4,10 @@
 #include "../Scene/RndScene.h"
 #include "../system/RndDisplayManager.h"
 #include "../VisualHints/RndVisualHint.h"
+#include "../Scene/RndCamera.h"
+#include "../Scene/RndConvexHull.h"
+#include "../../../Standard/StdMathBound.h"
+#include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdIDString.hpp"
 
 template <class T> struct TResource;
@@ -172,5 +176,70 @@ inline void TRndRenderable::DisableZPrePass()
 	enum { NO_Z_PREPASS = 0x20000000 };
 	m_stateFlags += NO_Z_PREPASS;
 }
+
+inline unsigned int TRndRenderable::GetBoneGroupID() const { return m_boneGroupID; }
+
+inline bool TRndRenderable::IsStatic() const
+{
+	enum { STATIC_RENDERABLE = 0x10000 };
+	return (m_stateFlags & STATIC_RENDERABLE) != 0;
+}
+
+struct TRndStaticRenderable : public TRndRenderable
+{
+protected:
+	TRndSMData m_smFlags;
+	TRndPlaneCache m_clipCache;
+	TBoundSphere m_boundSphere[1];
+	TBoundBox m_boundBox[1];
+	unsigned int m_lodBitField;
+	float m_lodScale;
+	float m_lodBlendAmount;
+
+	TRndStaticRenderable();
+	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);
+	virtual void ClearSceneManagementFlags();
+	virtual const TRndSMData* GetLightReceiverExclusionFlags();
+	virtual const TRndSMData* GetShadowCasterExclusionFlags();
+	void InitBoundSphereAndBoundBox(const TBoundSphere& sphere, const TBoundBox& box);
+
+public:
+	void GetBoundSphere(TBoundSphere& bound) const;
+	void GetBoundBox(TBoundBox& bound) const;
+	void SetBoundSphere(const TBoundSphere& bound);
+	void SetBoundBox(const TBoundBox& bound);
+};
+
+struct TRndSectorList
+{
+	unsigned int m_mask[2];
+	TRndSectorList();
+	void operator+=(unsigned int secId);
+	void Clear();
+	unsigned int GetIndex(unsigned int secIdx);
+	bool IsValid();
+};
+
+struct TRndBoneData;
+struct TRndBlendShapeData;
+struct TRndPSDData;
+
+struct TRndDynamicRenderable : public TRndStaticRenderable
+{
+protected:
+	TBoundSphere m_templateBoundSphere;
+	void SetTemplateBoundSphere(const TBoundSphere& bound);
+
+public:
+	TRndBoneData* m_pBoneData;
+	TRndBlendShapeData* m_pBlendShapeData;
+	TRndPSDData* m_pPSDData;
+	TRndSectorList m_currentSectors;
+	TMatrix4 m_worldTransform[1];
+
+	TRndDynamicRenderable();
+	TMatrix4& GetWorldTransform();
+	const TMatrix4& GetWorldTransform() const;
+};
 
 #endif

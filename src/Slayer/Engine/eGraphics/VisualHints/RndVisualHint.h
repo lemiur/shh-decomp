@@ -83,4 +83,14 @@ public:
 	static void EndFrame();
 };
 
+inline eRndVisualHintType TRndVisualHint::GetType()
+{
+	return m_type;
+}
+
+inline TRndVisualHint* TRndVisualHintQueue::GetHead() const
+{
+	return m_pNext;
+}
+
 #endif
