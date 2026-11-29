@@ -1,5 +1,9 @@
 #ifndef EGLOBALCONSOLEINTERFACE_H
 #define EGLOBALCONSOLEINTERFACE_H
+#include "../Standard/StdMathVector.h"
+#include "../Standard/StdRTTI.h"
+
+#include "../Standard/StdString.h"
 
 enum DBGALIGN
 {
@@ -82,5 +86,62 @@ struct TConsoleInterface {
 	}; // sizeof 0x4
 	virtual TConsoleInterface::TCommandContainer& Commands() = 0; // vtbl slot 40
 }; // sizeof 0x4
+
+enum DBGWFLAG
+{
+	DBGWFLAG_SIZE_INTERACTIVE = 0x001,
+	DBGWFLAG_SIZE_WILLPROVIDE = 0x002,
+	DBGWFLAG_SIZE_FITCONTENT_MORE_X = 0x004,
+	DBGWFLAG_SIZE_FITCONTENT_MORE_Y = 0x008,
+	DBGWFLAG_SIZE_FITCONTENT_MORE = 0x00c,
+	DBGWFLAG_SIZE_FITCONTENT_LESS_X = 0x010,
+	DBGWFLAG_SIZE_FITCONTENT_LESS_Y = 0x020,
+	DBGWFLAG_SIZE_FITCONTENT_LESS = 0x030,
+	DBGWFLAG_SIZE_FITCONTENT = 0x03c,
+	DBGWFLAG_DOCK_TOP = 0x040,
+	DBGWFLAG_DOCK_LEFT = 0x080,
+	DBGWFLAG_DOCK_RIGHT = 0x100,
+	DBGWFLAG_DOCK_BOTTOM = 0x200
+};
+
+extern TConsoleInterface* g_lpConsole;
+void DestroyConsole(TConsoleInterface* console);
+
+struct TConsoleCommand
+{
+protected:
+	TString m_strUsage;
+
+public:
+	virtual bool Execute(const TArray<TString>& dArgs) = 0;
+	virtual const TString& GetUsage() const;
+	virtual const char* GetDescription() const = 0;
+	virtual void GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches);
+};
+
+struct TConsoleDebugDisplay : public TRTTI
+{
+	typedef TRTTI Parent;
+
+	static TTypeInfoPrim GetRTTI();
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	virtual bool IsTypeOf(TTypeInfoPrim type) const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	static const char* GetRTTIName();
+	virtual const char* GetTypeName();
+
+	void* m_hDbgWnd;
+	TVector2 m_vLastExtent;
+
+	TConsoleDebugDisplay();
+	virtual ~TConsoleDebugDisplay();
+	virtual void OnMapUnload();
+	virtual void Show();
+	virtual void Hide();
+	virtual bool CanDisplay();
+	virtual void GetExtent(TVector2* extent, const TVector2& currentExtent);
+	virtual void DrawDebugInfo(const TRectangle& rc, const TVector2& origin);
+	virtual void PostRender();
+};
 
 #endif

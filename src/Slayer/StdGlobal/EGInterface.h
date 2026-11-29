@@ -37,6 +37,7 @@ struct TLoadLogInterface;
 struct TDebugProfile;
 struct TShellInterface;
 struct THavokUtilInterface;
+struct TString;
 struct TInstantProfiler;
 struct TFunctionProfilers;
 struct TSaxParserInterface;
@@ -100,5 +101,10 @@ struct TEInterface {
 	TConsoleInterface* Console(); // eginterface.h:321
 	THavokUtilInterface* HavokUtil();
 }; // sizeof 0x19C
+
+struct THavokUtilInterface
+{
+	virtual void CreateHavokNativeFile(int type, TString, TString, bool, bool);
+};
 
 #endif

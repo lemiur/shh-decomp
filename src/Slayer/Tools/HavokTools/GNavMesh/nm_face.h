@@ -1,0 +1,58 @@
+#ifndef NM_FACE_H
+#define NM_FACE_H
+
+#include "nm_faceblocker.h"
+#include "../../../Standard/StdMathBound.h"
+
+struct TArchive;
+
+struct TNMFace
+{
+	enum TNMFace_EdgeWallDir
+	{
+		EdgeCoplanar,
+		EdgeWallConcave,
+		EdgeWallConvex
+	};
+	enum { EDGE_COUNT = 3 };
+
+private:
+	unsigned short m_edgeindex[EDGE_COUNT];
+	TNMFace_EdgeWallDir m_walledges[EDGE_COUNT];
+	unsigned short m_nFaceAtrIdx;
+	TVector m_center;
+	TBoundBox m_bound;
+	TNMFaceBlockerList m_BlockerList;
+	unsigned int m_faceFlags;
+	float m_fBlockerStatusChangeTime;
+
+public:
+	TNMFace();
+	TNMFace(unsigned short ei1, unsigned short ei2, unsigned short ei3, unsigned short atrIdx);
+	~TNMFace();
+	void SetEnabled(bool bEnabled);
+	bool IsEnabled();
+	unsigned int GetFaceFlags();
+	void SetFaceFlags(unsigned int flags);
+	void SetCenter(TVector& center);
+	const TVector& GetCenter();
+	void CalcBoundBox(unsigned char& areaidx);
+	void SetBound(TBoundBox& box);
+	TBoundBox& GetBound();
+	float GetBlockerStatusChangeTime() const;
+	void SetBlockerStatusChangeTime(float fTime);
+	TNMFaceBlockerList* GetBlockerList();
+	void SetEdgeDirections(TNMFace_EdgeWallDir edge1, TNMFace_EdgeWallDir edge2, TNMFace_EdgeWallDir edge3);
+	void SetAtrIdx(unsigned short atrIdx);
+	void SetEdgeIdxs(unsigned short ei1, unsigned short ei2, unsigned short ei3);
+	unsigned short GetEdgeIdx(unsigned char faceedge) const;
+	unsigned short GetAtrIdx();
+	void Binary_Serialize(TArchive& archive);
+};
+
+inline unsigned short TNMFace::GetEdgeIdx(unsigned char faceedge) const
+{
+	return m_edgeindex[MMin(MMax(faceedge, 0), EDGE_COUNT - 1)];
+}
+
+#endif

@@ -13,6 +13,7 @@ struct TBoundBox
 	TVectorP m_vMax;
 
 	TBoundBox();
+	bool operator==(const TBoundBox& other);
 	TBoundBox(const TBoundBox& bb);
 	TBoundBox(const TVector& vMin, const TVector& vMax);
 	TBoundBox& operator+=(const TBoundBox& bb);
@@ -145,6 +146,11 @@ inline void TBoundSphere::ToBoundBox(TBoundBox& retVal) const // FUNCTION: SHH 0
 	TVector radius(m_radius, m_radius, m_radius);
 	retVal.m_vMin = m_center - radius;
 	retVal.m_vMax = m_center + radius;
+}
+
+inline bool TBoundBox::operator==(const TBoundBox& bb) // FUNCTION: SHH 0x10072280
+{
+	return m_vMin == bb.m_vMin && m_vMax == bb.m_vMax;
 }
 
 #endif

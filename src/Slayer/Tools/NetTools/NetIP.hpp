@@ -1,0 +1,57 @@
+#ifndef NETIP_HPP
+#define NETIP_HPP
+#include <stdlib.h>
+#include "../../Standard/StdString.h"
+
+namespace net_tools
+{
+struct TIPAddress
+{
+	TIPAddress(unsigned int addr);
+	unsigned int GetAddr() const { return m_addr; }
+
+	static bool IsLoopback(const TIPAddress& addr);
+	static TString GenerateIPString(const TIPAddress& addr);
+	static TString GenerateIPString(unsigned int addr);
+	static TIPAddress Parse(const char* addr);
+
+private:
+	unsigned int m_addr;
+};
+
+inline TIPAddress TIPAddress::Parse(const char* addr) // FUNCTION: SHH 0x111b86f0
+{
+	short nDecimals = 0;
+	for (unsigned int i = 0; i < StrLen(addr); i++)
+	{
+		if (addr[i] == '.')
+			nDecimals++;
+		if (nDecimals > 3)
+			break;
+	}
+
+	if (nDecimals != 3)
+		return TIPAddress(0);
+
+	unsigned int ip = 0;
+	for (int i = 24; i >= 0; i -= 8)
+	{
+		int cur = atoi(addr);
+		ip |= (cur & 0xff) << i;
+		if (!i)
+			break;
+		addr = StrChr(addr, '.');
+		if (!addr)
+		{
+			ip = 0;
+			break;
+		}
+		addr++;
+	}
+
+	TIPAddress out(ip);
+	return out;
+}
+}
+
+#endif

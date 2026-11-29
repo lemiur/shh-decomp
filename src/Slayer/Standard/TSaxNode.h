@@ -8,6 +8,7 @@ struct TXMLAttribute;
 
 struct TSaxNode
 {
+	friend struct TParsifalSaxParser;
 private:
 	TSaxNode();
 	TSaxNode(const TXMLLeafData* pData, const TSaxNameAttribMap* pAttribute);

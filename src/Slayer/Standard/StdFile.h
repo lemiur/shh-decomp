@@ -26,6 +26,7 @@ struct _finddata64i32_t;
 namespace StdFile
 {
 	void SetRoot(const char* pRoot);
+	void ShutdownAsyncDiscAccessThread();
 	int FindFirst(const char* filespec, _finddata64i32_t* pInfo);
 	int FindNext(int handle, _finddata64i32_t* pInfo);
 	int FindClose(int handle);

@@ -113,6 +113,7 @@ TVector2Int Normal(const TVector2Int& source);
 
 struct TVectorP
 {
+	bool operator==(const TVectorP& other) const { return x == other.x && y == other.y && z == other.z; }
 	float x;
 	float y;
 	float z;

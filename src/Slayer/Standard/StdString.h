@@ -111,6 +111,13 @@ struct TXString : public TString {
 };
 
 struct TArchive;
+inline int TString::InStr(const char* pSrc) const
+{
+	const char* pBuf = GetBufPtr();
+	const char* pFound = StrStr(pBuf, pSrc);
+	return pFound ? pFound - pBuf : -1;
+}
+
 inline bool TString::operator==(const TString& str) const
 {
 	const char* pBuf = GetBufPtr();

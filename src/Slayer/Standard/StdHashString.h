@@ -6,6 +6,8 @@
 #include "StdMem_Helper.h"
 #include "StdMemory.h"
 
+template<class T> struct TArray;
+
 template<class T>
 struct THashNode
 {
@@ -88,6 +90,11 @@ struct THashString
 		return !StrICmp(val1, val2);
 	}
 	bool Find(T& outData, const char* lpszKey) const;
+	T Find(const char* lpszKey) const;
+	bool Find(T*& outData, const char* lpszKey) const;
+	bool Remove(const char* key);
+	void ClearAndDelete();
+	void AccumulateNames(TArray<const char*>& dName) const;
 	void Insert(const char* lpszKey, T lpData);
 	void Clear();
 };

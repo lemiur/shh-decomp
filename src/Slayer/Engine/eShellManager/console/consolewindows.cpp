@@ -1,0 +1,275 @@
+#include "consolewindows.h"
+#include "consoleascii.h"
+#include "../../eGraphics/system/rndDeviceManager.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TConsoleWindow::TConsoleWindow(char* lpszName, TConsoleDebugDisplay* lpDisplay, unsigned int ulFlags, unsigned int ulKey1, bool fCtrl, bool fAlt) : m_ulFlags(ulFlags), m_fVisible(false), m_strName(lpszName), m_ulKey1(ulKey1), m_fCtrl(fCtrl), m_fAlt(fAlt), m_lpDisplay(lpDisplay), m_ulStyle(1), m_rgbaBackground(1.0f, 0.0f, 0.0f, 0.0f), m_rgbaForeground(0.8f, 0.0f, 0.0f, 0.0f) // FUNCTION: SHH 0x10f61310
+{
+	m_vOffset.Set(0.0f, 0.0f);
+	m_vExtent.Set(100.0f, 50.0f);
+
+	m_strKeys.Set("%s%s%s", m_fAlt ? "ALT+" : "", m_fCtrl ? "CTRL+" : "", m_ulKey1 ? (g_rglpszKeys[m_ulKey1] ? g_rglpszKeys[m_ulKey1] : "?") : "");
+}
+
+TConsoleWindow::~TConsoleWindow() // FUNCTION: SHH 0x10f61530
+{
+	delete m_lpDisplay;
+	m_lpDisplay = 0;
+}
+
+// STUB: SHH 0x10f615d0 // The original TRndFont API declaration belongs to the renderer lane. (void TConsoleWindow::SetClientExtent(const TVector2& vExtent))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TConsoleWindow::SetDocking(unsigned int ulDocking) // FUNCTION: SHH 0x10f617b0
+{
+	if (!ulDocking)
+	{
+		m_ulFlags &= ~(DBGWFLAG_DOCK_TOP | DBGWFLAG_DOCK_LEFT | DBGWFLAG_DOCK_RIGHT | DBGWFLAG_DOCK_BOTTOM);
+	}
+	else
+	{
+		if (ulDocking & DBGWFLAG_DOCK_TOP)
+		{
+			m_ulFlags &= ~DBGWFLAG_DOCK_BOTTOM;
+			ulDocking &= ~DBGWFLAG_DOCK_BOTTOM;
+		}
+		if (ulDocking & DBGWFLAG_DOCK_LEFT)
+		{
+			m_ulFlags &= ~DBGWFLAG_DOCK_RIGHT;
+			ulDocking &= ~DBGWFLAG_DOCK_RIGHT;
+		}
+		if (ulDocking & DBGWFLAG_DOCK_RIGHT)
+		{
+			m_ulFlags &= ~DBGWFLAG_DOCK_LEFT;
+			ulDocking &= ~DBGWFLAG_DOCK_LEFT;
+		}
+		if (ulDocking & DBGWFLAG_DOCK_BOTTOM)
+		{
+			m_ulFlags &= ~DBGWFLAG_DOCK_TOP;
+			ulDocking &= ~DBGWFLAG_DOCK_TOP;
+		}
+		m_ulFlags |= ulDocking;
+		Dock();
+	}
+
+
+
+
+}
+
+
+
+void TConsoleWindow::Dock() // STUB: SHH 0x10f61890 // The PC window origin and docking coordinate staging remain unresolved.
+{
+	float width, height;
+	TRndDeviceManager::GetCanvasResolution(width, height, 0);
+
+	if (m_ulFlags & DBGWFLAG_DOCK_TOP)
+		SetOffset(int(m_vOffset.x), 0);
+	if (m_ulFlags & DBGWFLAG_DOCK_LEFT)
+		SetOffset(0, int(m_vOffset.y));
+	if (m_ulFlags & DBGWFLAG_DOCK_RIGHT)
+		SetOffset(int(width - m_vExtent.x), int(m_vOffset.y));
+	if (m_ulFlags & DBGWFLAG_DOCK_BOTTOM)
+		SetOffset(int(m_vOffset.x), int(height - m_vExtent.y));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+// STUB: SHH 0x10f61990 // Rendering still needs the console font and rectangle drawing state recovered from the retail path. (void TConsoleWindow::Render())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10f62810 ??_GTConsoleWindow@@UAEPAXI@Z

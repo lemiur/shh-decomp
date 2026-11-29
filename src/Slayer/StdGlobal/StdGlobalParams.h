@@ -463,10 +463,15 @@ struct TDynamicParams {
 	int unk20C;
 
 protected:
+	friend struct TGameManager;
 	TDynamicParams(); // stdglobalparams.h:424
 	~TDynamicParams(); // stdglobalparams.h:428
 	void Defaults(); // stdglobalparams.cpp:337
 	void InitConsole(); // stdglobalparams.cpp:99
 }; // sizeof 0x1FC
+
+inline TDynamicParams::~TDynamicParams()
+{
+}
 
 #endif

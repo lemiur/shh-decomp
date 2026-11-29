@@ -3,6 +3,7 @@
 
 struct TXMLLeafData
 {
+	friend struct TParsifalSaxParser;
 private:
 	friend struct TXMLAttribute;
 	TXMLLeafData(const char* qName);

@@ -1,0 +1,66 @@
+#ifndef HAVOKREFLECTION_H
+#define HAVOKREFLECTION_H
+
+// ABI declarations for the Havok reflection objects used by HavokMaterial.cpp.
+class hkClass;
+class hkStatisticsCollector;
+class hkTypeInfo;
+class hkTypeInfoRegistry;
+class hkClassNameRegistry;
+
+class hkBaseObject
+{
+public:
+	virtual ~hkBaseObject();
+};
+
+class hkReferencedObject : public hkBaseObject
+{
+public:
+	virtual void calcStatistics(hkStatisticsCollector* collector) const;
+	virtual void calcContentStatistics(hkStatisticsCollector* collector, const hkClass* cls) const;
+
+	unsigned short m_memSizeAndFlags;
+	short m_referenceCount;
+};
+
+template<class T>
+class hkSingleton : public hkReferencedObject
+{
+public:
+	static T* s_instance;
+	static T& getInstance() { return *s_instance; }
+};
+
+class hkBool
+{
+public:
+	operator bool() const { return m_bool != 0; }
+
+private:
+	char m_bool;
+};
+
+class hkClass
+{
+public:
+	hkBool isSuperClass(const hkClass& k) const;
+};
+
+class hkVtableClassRegistry : public hkSingleton<hkVtableClassRegistry>
+{
+public:
+	virtual void registerVtable(const void* vtable, const hkClass* klass);
+	virtual const hkClass* getClassFromVirtualInstance(const void* obj) const;
+};
+
+class hkBuiltinTypeRegistry : public hkSingleton<hkBuiltinTypeRegistry>
+{
+public:
+	virtual hkTypeInfoRegistry* getLoadedObjectRegistry() = 0;
+	virtual hkClassNameRegistry* getClassNameRegistry() = 0;
+	virtual hkVtableClassRegistry* getVtableClassRegistry() = 0;
+	virtual void addType(hkTypeInfo* info, hkClass* klass);
+};
+
+#endif

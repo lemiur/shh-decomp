@@ -26,4 +26,24 @@ struct TSaxXMLHandlerInterface
 	virtual void Event_Error(ErrorCodes errorCode, const TString& errorString) {} // FUNCTION: SHH 0x10cb2880
 };
 
+struct TTextReader;
+
+struct TSaxParserInterface
+{
+	virtual ~TSaxParserInterface() {}
+	virtual bool Parse(TSaxXMLHandlerInterface* pEventHandler, const char* pDataBuffer, int nDataBufferSize) = 0;
+	virtual bool Parse(TSaxXMLHandlerInterface* pEventHandler, TTextReader* pDataReader) = 0;
+};
+
+enum SAX_PARSER_TYPES
+{
+	SAX_PARSIFAL
+};
+
+namespace xml
+{
+	TSaxParserInterface* CreateSaxParser();
+	void DestroySaxParser(TSaxParserInterface* pParser);
+}
+
 #endif

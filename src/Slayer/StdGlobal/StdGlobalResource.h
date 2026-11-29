@@ -111,6 +111,8 @@ template <class T> struct TArray;
 
 struct TResourceManager
 {
+	virtual ~TResourceManager();
+	void Tick(float& elapse, unsigned int& flags);
 	static bool s_bUseResourceManager;
 	typedef void* (*AssetSerializeFunc)(TArchive&, int, const TFileName&, void*);
 	typedef void (*AssetFreeFunc)(void*);

@@ -1,0 +1,429 @@
+#include "gamemanager.h"
+#include "gamemodules.h"
+#include "../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
+#include "../../Standard/StdFile.h"
+#include "../../Standard/TXMLPropertyArchiveHandler.h"
+#include "../../Standard/StdMem_Track.h"
+#include "../../Standard/StdSimple.h"
+#include "input/input.h"
+#include "gameconstants.h"
+#include "../../StdGlobal/StdGlobalParams.h"
+#include "../../StdGlobal/EGlobalConsoleInterface.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TGameManager::m_flags;
+unsigned __int64 TGameManager::m_previousFrameMiliseconds;
+float TGameManager::m_timeElapsed;
+float TGameManager::m_timePrevElapsedInput;
+TGameLinkManager TGameManager::m_loaders;
+TGameLinkManager TGameManager::m_unLoaders;
+TGameLinkManager TGameManager::m_tickers;
+void* TGameManager::m_ScriptExportInterface;
+TConstantContainer TGameManager::m_constants;
+
+
+
+
+
+
+
+
+
+
+
+void THavokUtilInterface::CreateHavokNativeFile(int type, TString, TString, bool, bool) // FUNCTION: SHH 0x10f6a510
+{
+}
+
+
+
+
+
+
+
+void THavokUtilInterfaceGame::CreateHavokNativeFile(int type, TString source, TString destination, bool overwrite, bool compress) // FUNCTION: SHH 0x10f6aa90
+{
+	_CreateHavokNativeFile(type, source, destination, overwrite, compress);
+}
+
+
+void TGameManager::InitDefaultModules() // FUNCTION: SHH 0x10f691b0
+{
+
+
+	m_loaders.Add("INPUT", GAMEMODULES::GameInitInput, GAME_LINK_SYSTEM, "Init_Input", TIMERCAT_INIT);
+	m_loaders.Add("NETWORK", GAMEMODULES::GameInitNetwork, GAME_LINK_SYSTEM, "Init_Network", TIMERCAT_INIT);
+	m_loaders.Add("RESOURCEMANAGER", GAMEMODULES::GameInitResourceManager, GAME_LINK_SYSTEM, "Init_ResMgr", TIMERCAT_INIT);
+	m_loaders.Add("MAPSEQUENCE", GAMEMODULES::GameInitMapSequence, GAME_LINK_NORMAL, "Init_MapSequence", TIMERCAT_INIT);
+	m_loaders.Add("INITRESOLUTION", GAMEMODULES::GameInitResolution, GAME_LINK_SYSTEM, "Init_Resolution", TIMERCAT_INIT);
+	m_loaders.Add("INITCONSOLE", GAMEMODULES::GameInitConsole, GAME_LINK_SYSTEM, "Init_Console", TIMERCAT_INIT);
+	m_loaders.Add("READPAKFILE", GAMEMODULES::GameInitPackMode, GAME_LINK_SYSTEM, "Init_ReadPAK", TIMERCAT_INIT);
+	m_loaders.Add("STREAMMANAGER", GAMEMODULES::GameInitStreamManager, GAME_LINK_SYSTEM, "Init_StreamMgr", TIMERCAT_INIT);
+	m_loaders.Add("STRING", GAMEMODULES::GameInitString, GAME_LINK_NORMAL, "Init_String", TIMERCAT_INIT);
+	m_loaders.Add("LOADINGSCREEN", GAMEMODULES::GameInitLoadingScreen, GAME_LINK_SYSTEM, "Loadingscreen", TIMERCAT_INIT);
+	m_loaders.Add("WEATHER", GAMEMODULES::GameInitWeatherSystem, GAME_LINK_SYSTEM, "Init_Weather", TIMERCAT_INIT);
+	m_loaders.Add("SYSTEMCOMPONENTS", GAMEMODULES::GameInitSystemComponent, GAME_LINK_SYSTEM, "Init_Components", TIMERCAT_INIT);
+	m_loaders.Add("GAME", 0, GAME_LINK_NORMAL, "Init_Game", TIMERCAT_INIT);
+	m_loaders.Add("FIRSTMAP", GAMEMODULES::GameInitFirstMap, GAME_LINK_NORMAL, "Init_FirstMap", TIMERCAT_INIT);
+	m_loaders.Add("COMPLETELOAD", 0, GAME_LINK_NORMAL, "Init_Completed", TIMERCAT_INIT);
+	m_loaders.Add("FILESYSTEM", GAMEMODULES::GameInitFileSystem, GAME_LINK_SYSTEM, "Init_FileSystem", TIMERCAT_INIT);
+
+
+	m_unLoaders.Add("GAME", 0, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+	m_unLoaders.Add("SYSTEMCOMPONENTS", GAMEMODULES::GameUnInitSystemComponent, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+	m_unLoaders.Add("WEATHER", GAMEMODULES::GameUnInitWeatherSystem, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+	m_unLoaders.Add("INITRESOLUTION", GAMEMODULES::GameUnInitResolution, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+	m_unLoaders.Add("RESOURCEMANAGER", GAMEMODULES::GameUnInitResourceManager, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+	m_unLoaders.Add("STREAMMANAGER", GAMEMODULES::GameUnInitStreamManager, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+	m_unLoaders.Add("STRING", GAMEMODULES::GameUnInitString, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+	m_unLoaders.Add("NETWORK", GAMEMODULES::GameUnInitNetwork, GAME_LINK_NORMAL, 0, TIMERCAT_UNCATEGORIZED);
+
+
+	m_tickers.Add("RESOURCEMANAGER", GAMEMODULES::GameUpdateResourceManager, GAME_LINK_SYSTEM, "Tick_ResMgr", TIMERCAT_SYSTEM);
+	m_tickers.Add("STREAMMANAGER", GAMEMODULES::GameUpdateStreaming, GAME_LINK_SYSTEM, "Tick_StreamMgr", TIMERCAT_SYSTEM);
+	m_tickers.Add("INPUT", GAMEMODULES::GameUpdateInput, GAME_LINK_SYSTEM, "SysUpdate_Input", TIMERCAT_SYSTEM);
+	m_tickers.Add("CONSOLE", GAMEMODULES::GameUpdateConsole, GAME_LINK_SYSTEM, "SysUpdate_Console", TIMERCAT_SYSTEM);
+	m_tickers.Add("GAME", 0, GAME_LINK_NORMAL, "SysUpdate_Game", TIMERCAT_SYSTEM);
+	m_tickers.Add("DISPLAY", GAMEMODULES::GameUpdateDisplay, GAME_LINK_SYSTEM, "SysUpdate_Render", TIMERCAT_RENDERING);
+}
+
+
+// STUB: SHH 0x10f69500 // The PC platform initialization sequence and static parameters remain open. (void TGameManager::Init(int argc, const char** argv))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameManager::ReInit() // FUNCTION: SHH 0x10f69d70
+{
+	SetupGameSpecificModules();
+}
+
+
+void TGameManager::Destroy() // FUNCTION: SHH 0x10f69d80
+{
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		delete IStandard->base.pIF->pStaticParams;
+		IStandard->base.pIF->pStaticParams = 0;
+	}
+
+	if (IStandard->base.pIF->pDynamicParams)
+	{
+		delete IStandard->base.pIF->pDynamicParams;
+		IStandard->base.pIF->pDynamicParams = 0;
+	}
+
+	if (IStandard->base.pIF->lpConsole)
+	{
+		DestroyConsole(IStandard->base.pIF->lpConsole);
+		IStandard->base.pIF->lpConsole = 0;
+	}
+
+	delete IStandard->base.pIF->pHavokUtilInterface;
+	IStandard->base.pIF->pHavokUtilInterface = 0;
+	TTimerManager::Shutdown();
+
+	if (IStandard->base.pIF->pInput)
+	{
+		delete IStandard->base.pIF->pInput;
+		IStandard->base.pIF->pInput = 0;
+	}
+
+	m_ScriptExportInterface = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TGameManager::Load(bool firstTime, const bool firstTimeLoad) // FUNCTION: SHH 0x10f69f00
+{
+	IStandard->base.pIF->pSaxParser = TSaxParser::CreateParser(SAX_PARSIFAL);
+	IStandard->base.pIF->pXMLPropertySystem = new TXMLPropertyArchiveHandler;
+
+	m_loaders.Exec(m_timeElapsed, m_flags);
+
+
+	TTimerManager::LockGroup(false);
+	TTimerManager::PopGroup(TIMERCAT_INIT);
+
+
+	LogTimer();
+
+
+
+
+
+	return true;
+}
+
+
+
+bool TGameManager::Unload(bool done) // FUNCTION: SHH 0x10f69fd0
+{
+	TSaxParser::DestroyParser(IStandard->base.pIF->pSaxParser);
+	IStandard->base.pIF->pSaxParser = 0;
+
+	delete IStandard->base.pIF->pXMLPropertySystem;
+	IStandard->base.pIF->pXMLPropertySystem = 0;
+
+	m_unLoaders.Exec(m_timeElapsed, m_flags);
+	return true;
+}
+
+
+
+bool TGameManager::Frame() // STUB: SHH 0x10f6a060 // The PC quit flag is at +0x74. The shared static-parameter layout places it at +0x64.
+{
+	enum { quitRequested = 0x01, stopFrameLoop = 0x20 };
+
+	float elapsed = 1.0f / 60.0f;
+
+	unsigned __int64 clocks = TTimerManager::GetClocks();
+	if (m_previousFrameMiliseconds)
+		elapsed = TTimerManager::ConvertDeltaClocksToSec(clocks, m_previousFrameMiliseconds);
+	m_previousFrameMiliseconds = clocks;
+
+	m_timeElapsed = elapsed;
+	m_tickers.Exec(m_timeElapsed, m_flags);
+
+	if (m_flags & quitRequested)
+	{
+		IStandard->base.pIF->pStaticParams->quit = true;
+		return false;
+	}
+
+	if (m_flags & stopFrameLoop)
+		return false;
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+bool TGameManager::CloseThreads() // FUNCTION: SHH 0x10f6a120
+{
+	StdFile::ShutdownAsyncDiscAccessThread();
+	return true;
+}
+// STUB: SHH 0x10f6a570 ??0TDynamicParams@@IAE@XZ // PC parameter layout and initialization remain open.
+// STUB: SHH 0x10f6a620 ??0TStaticParams@@QAE@XZ // PC parameter layout and initialization remain open.
+// STUB: SHH 0x10f6ab50 ??1TStaticParams@@QAE@XZ // PC member lifetimes depend on the parameter layout.
+// FUNCTION: SHH 0x10f6aed0 ??_GTDynamicParams@@IAEPAXI@Z

@@ -6,6 +6,7 @@
 
 struct TXMLAttribute : public TXMLLeafData
 {
+	friend struct TParsifalSaxParser;
 protected:
 	TXMLAttribute(const char* qName, const char* value);
 	TXMLAttribute(const char* uri, const char* localName, const char* qName, const char* value);
@@ -19,9 +20,10 @@ public:
 
 struct TSaxNameAttribMap
 {
+	friend struct TParsifalSaxParser;
 private:
 	TArray<TXMLAttribute>* m_dataMap;
-	TSaxNameAttribMap();
+	TSaxNameAttribMap() : m_dataMap(0) {}
 
 public:
 	const TXMLAttribute* GetAttribute(const char* qName) const;
