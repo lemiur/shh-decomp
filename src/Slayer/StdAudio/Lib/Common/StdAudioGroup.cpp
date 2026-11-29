@@ -536,7 +536,7 @@ SA_ERROR StdAudioGroup::Detach() // FUNCTION: SHH 0x10c3f7d0
 	{
 		id = GetLockless(t);
 		StdAudioProcess* pProcess = LockTurn<StdAudioProcess>(id);
-		StdAudioItem* pItem = pProcess; // NOTE: Retail retains the item pointer for diagnostics.
+		StdAudioItem* pItem = pProcess; // unused: retail keeps the store
 		if (IsError(pProcess))
 			return SA_ERROR_CANNOT_ATTACH;
 

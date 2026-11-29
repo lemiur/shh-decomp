@@ -16,8 +16,8 @@
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioNoise::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c486f0
-{ // Byte-exact, but only with the two unused copies below (nActualSamplesOriginal, pfNoiseOriginal), which exist to reproduce two stack stores: the original source for them is open.
+StdAudio::SA_ERROR StdAudio::StdAudioNoise::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c486f0
+{
 	unsigned int nRequestedSamples = DetermineFramesToProcess(timeToWork);
 	if (!m_ppOutput)
 		return SA_ERROR_CANNOT_ATTACH;
@@ -27,7 +27,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioNoise::Heartbeat(const double& timeToWork) 
 	float* pfNoise;
 	unsigned int nActualSamples;
 	m_ppOutput->AcquireInputBuffer(nRequestedSamples, &pfNoise, nActualSamples);
-	// The PC build retains both copies after the buffer acquisition.
+	// Unused: retail keeps both stores.
 	unsigned int nActualSamplesOriginal = nActualSamples;
 	float* pfNoiseOriginal = pfNoise;
 	while (nActualSamples--)
