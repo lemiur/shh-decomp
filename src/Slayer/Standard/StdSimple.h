@@ -274,4 +274,45 @@ inline void Warning(TWarningCategory category, const TErrorString& msg) // FUNCT
 	IStandard->base.pWarning(category, msg.GetBuffer());
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TRectangle
+{
+	float x; /* +0x000 */
+	float y; /* +0x004 */
+	float width; /* +0x008 */
+	float height; /* +0x00C */
+	TRectangle() {}
+	TRectangle(const TRectangle& pSrc) { x = pSrc.x; y = pSrc.y; width = pSrc.width; height = pSrc.height; } // emitted out of line at 0x11075b60
+	TRectangle(float pX, float pY, float pW, float pH) { x = pX; y = pY; width = pW; height = pH; } // emitted out of line at 0x11145b60
+	void Set(const TRectangle&);
+	void Set(float pX, float pY, float pW, float pH) { x = pX; y = pY; width = pW; height = pH; }
+	bool Constrain(const TRectangle&);
+	void Extend(const TRectangle&);
+	bool operator==(const TRectangle&) const;
+	bool operator!=(const TRectangle&) const;
+}; // sizeof 0x10
+
 #endif
