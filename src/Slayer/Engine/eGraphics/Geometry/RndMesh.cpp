@@ -42,7 +42,7 @@ bool TRndMeshStatic::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x11049
 
 
 
-bool TRndMesh::IsMeshValidForCamera(TRndCameraBase* pCamera) const // STUB: SHH 0x11049780 // The existing shared header's member access produces a different decorated name from retail.
+bool TRndMesh::IsMeshValidForCamera(TRndCameraBase* pCamera) const // FUNCTION: SHH 0x11049780
 {
 	if (!pCamera->IsLight() && !(m_flags & MESH_VISIBLE))
 		return false;
@@ -244,7 +244,7 @@ void TRndMesh::SetMaterial(unsigned short idx, TResource<TRndMaterial>& pMateria
 
 
 
-TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) // STUB: SHH 0x1104a970 // The existing shared header's member access produces a different decorated name from retail.
+TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) // FUNCTION: SHH 0x1104a970
 {
 	ASSERTMSG(idx < m_numGeometries, TString("Invalid geometry index %d. The number of geometries for this mesh is %d!!Trying to get out-of-range geometry", idx, m_numGeometries));
 	ASSERTMSG(m_pGeometries, TString("Geometry is NULL for this mesh!! This mesh might not be loaded correctly!"));
@@ -851,7 +851,7 @@ void TRndMeshRef::Render() // STUB: SHH 0x1104adf0 // The template material and 
 
 
 
-void TRndMesh::CreatePlatformSpecificBlendShapeData() // STUB: SHH 0x1104c5d0 // The existing shared header's member access produces a different decorated name from retail.
+void TRndMesh::CreatePlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5d0
 {
 
 
@@ -872,7 +872,7 @@ void TRndMesh::CreatePlatformSpecificBlendShapeData() // STUB: SHH 0x1104c5d0 //
 
 
 
-void TRndMesh::DestroyPlatformSpecificBlendShapeData() // STUB: SHH 0x1104c5e0 // The existing shared header's member access produces a different decorated name from retail.
+void TRndMesh::DestroyPlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5e0
 {
 
 

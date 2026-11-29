@@ -32,10 +32,10 @@ public:
 	TRndMesh(); // rndmesh.cpp:175
 protected:
 	TRndClothMesh* m_pClothMesh; /* +0x030 */
+public:
 	bool IsMeshValidForCamera(TRndCameraBase* pCamera) const; // rndmesh.cpp:46
 	void CreatePlatformSpecificBlendShapeData(); // rndmesh.cpp:855
 	void DestroyPlatformSpecificBlendShapeData(); // rndmesh.cpp:876
-public:
 	virtual ~TRndMesh(); // vtbl slot 0, rndmesh.cpp:198
 
 
@@ -133,7 +133,7 @@ public:
 	unsigned short GetNumGeometries() const; // rndmesh.h:129
 	TResource<TRndMaterial>& GetMaterial(unsigned short idx) const; // rndmesh.cpp:222
 	const TRndGeometry* GetGeometry(unsigned short idx) const; // rndmesh.cpp:257
-private:
+	// Public on PC (retail ?GetGeometry@TRndMesh@@QAE...); the X360 PDB records it private.
 	TRndGeometry* GetGeometry(unsigned short idx); // rndmesh.cpp:248
 public:
 	TRndClothMeshInterface* GetClothMeshInterface(); // rndmesh.cpp:267
