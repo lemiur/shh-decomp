@@ -17,6 +17,7 @@ public:
 class hkReferencedObject : public hkBaseObject
 {
 public:
+	void removeReference() const;
 	virtual void calcStatistics(hkStatisticsCollector* collector) const;
 	virtual void calcContentStatistics(hkStatisticsCollector* collector, const hkClass* cls) const;
 
@@ -29,12 +30,17 @@ class hkSingleton : public hkReferencedObject
 {
 public:
 	static T* s_instance;
+	static void replaceInstance(T* instance);
+	static void* operator new(unsigned int size);
+	static void operator delete(void* p);
 	static T& getInstance() { return *s_instance; }
 };
 
 class hkBool
 {
 public:
+	hkBool() {}
+	hkBool(bool value) : m_bool(value) {}
 	operator bool() const { return m_bool != 0; }
 
 private:

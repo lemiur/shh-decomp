@@ -20,6 +20,7 @@ struct TBoundBox
 	TBoundBox operator+(const TBoundBox& bb);
 	bool Contains(const TVector& vPoint, float fExtend) const;
 	TVector GetCenter() const;
+	float GetMaxRadius() const;
 	void ToSphere(TBoundSphere& sphere) const;
 	void FromBoxes(TBoundBox* boxes, unsigned int numBoxes);
 	void SplitQuad(TBoundBox* box) const;
@@ -114,6 +115,16 @@ inline bool TBoundBox::Contains(const TVector& vPoint, float fExtend) const // F
 inline TVector TBoundBox::GetCenter() const // FUNCTION: SHH 0x10093680
 {
 	return TVector((m_vMin + m_vMax) * 0.5f);
+}
+
+inline float TBoundBox::GetMaxRadius() const
+{
+	float x, y, z;
+	z = m_vMax.z - m_vMin.z;
+	y = m_vMax.y - m_vMin.y;
+	x = m_vMax.x - m_vMin.x;
+	float maxXY = MMax(x, y);
+	return MMax(maxXY, z) * 0.5;
 }
 
 inline void TBoundBox::ToSphere(TBoundSphere& sphere) const // FUNCTION: SHH 0x10093730

@@ -65,6 +65,7 @@ namespace StdFile
 	unsigned int Length(const TStdFileHandle* fileHandle);
 	int Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode mode, int offset);
 	int SetFileCompressionType(const TStdFileHandle* fileHandle, ECompressionMethod method);
+	bool Copy(const char* curName, const char* newName, bool overwrite);
 	const TStdFileHandle* Open(EStdFileAccess FileAccess, const char* pRelativePath, bool bHdd);
 	void Close(const TStdFileHandle* fileHandle);
 	int Serialize(const TStdFileHandle* fileHandle, int size, void* data);

@@ -2,7 +2,7 @@
 // flags: /O2 /Ob2
 #include "StdMathMatrix.h"
 #include "StdMathTrig.h"
-#include "StdMathQuat.hpp"
+#include "StdMathQuat.h"
 #include "StdSimple.h"
 #include "StdMem_Helper.h"
 #include "./PC/StdMathMatrix_pc.hpp"

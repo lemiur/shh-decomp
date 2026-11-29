@@ -17,6 +17,7 @@ __declspec(align(16)) struct TVector {
 	float z; /* +0x008 */
 	float pad; /* +0x00C */
 	TVector(const TVectorP& pSrc);
+	void Set(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
 	TVector() {} // emitted out of line at 0x1007b960
 	TVector(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007c4b0
 	TVector(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; } // emitted out of line at 0x1007c4e0
@@ -173,6 +174,7 @@ inline TVector& TVector::operator+=(const TVector& pSrc)
 }
 
 extern const TVector g_vY;
+void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);
 
 struct TArchive;
 TArchive& operator<<(TArchive& aArchive, TVector& aVector);
@@ -184,6 +186,21 @@ __declspec(align(16)) struct TVector4
 	float y;
 	float z;
 	float w;
+
+	void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
+	TVector4 operator-() const
+	{
+		TVector4 result;
+		result.Set(-x, -y, -z, -w);
+		return result;
+	}
+	TVector4 Abs() const
+	{
+		TVector4 result;
+		result.Set(x < 0.0f ? -x : x, y < 0.0f ? -y : y,
+			z < 0.0f ? -z : z, w < 0.0f ? -w : w);
+		return result;
+	}
 
 	void Set(float pX, float pY, float pZ, float pW)
 	{

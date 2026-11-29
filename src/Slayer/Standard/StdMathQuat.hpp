@@ -1,16 +1,42 @@
 #ifndef STDMATHQUAT_HPP
 #define STDMATHQUAT_HPP
 
-#include "StdMathVector.h"
-
-struct TMatrix4;
-
-struct TQuat : public TVector4
+inline bool TQuat::IsIdentity() const
 {
-};
+	return x == 0.0f && y == 0.0f && z == 0.0f && w == 1.0f;
+}
 
-TQuat MQuatFromMatrix(const TMatrix4& mat);
-TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest);
-TMatrix4 MMatrixFromQuat(const TQuat& q);
+inline TQuat TQuat::operator*(float s) const
+{
+	return TQuat(x * s, y * s, z * s, w * s);
+}
+
+inline TQuat TQuat::operator~() const
+{
+	return TQuat(-x, -y, -z, w);
+}
+
+inline TQuat TQuat::operator*(const TVector& v) const
+{
+	return *this * TQuat(v.x, v.y, v.z, 0.0f);
+}
+
+inline TQuat TQuat::operator+(const TQuat& q) const
+{
+	return TQuat(x + q.x, y + q.y, z + q.z, w + q.w);
+}
+
+inline TQuat& TQuat::MakeClosest(const TQuat& qto)
+{
+	float dot = qto.x * x + qto.y * y + qto.z * z + qto.w * w;
+	if (dot < 0.0f)
+	{
+		x = -x;
+		y = -y;
+		z = -z;
+		w = -w;
+	}
+	return *this;
+}
 
 #endif

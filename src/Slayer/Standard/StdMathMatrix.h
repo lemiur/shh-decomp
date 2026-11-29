@@ -4,6 +4,8 @@
 #include "StdMathVector.h"
 #include "StdArchive.h"
 
+struct TMatrix3;
+
 // Partial: the data members only (X360: standard\xbox360\stdmathmatrix_x360.hpp, stdmathmatrix.h).
 struct TMatrix4 {
 	TVector rx; /* +0x000 */
@@ -13,6 +15,18 @@ struct TMatrix4 {
 	TMatrix4() {}
 	TMatrix4(bool bIdentity) { if (bIdentity) Identity(); }
 	TMatrix4(const TMatrix4& src);
+	TMatrix4(const TVector& pX, const TVector& pY, const TVector& pZ, const TVector& pL)
+	{
+		rx = pX;
+		ry = pY;
+		rz = pZ;
+		rl = pL;
+	}
+	TMatrix4(const TMatrix3& pMat, const TVector& pLoc);
+	const TMatrix3* Get_Matrix3() const { return reinterpret_cast<const TMatrix3*>(this); }
+	TMatrix3* Get_Matrix3() { return reinterpret_cast<TMatrix3*>(this); }
+	TMatrix4 operator*(const TMatrix4& mat) const;
+	TVector operator*(const TVector& vec) const;
 	bool operator==(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:126
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
 	TVector& GetTranslation() { return rl; }
@@ -26,7 +40,22 @@ struct TMatrix4 {
 }; // sizeof 0x40
 
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
+void Matrix4Mul(TMatrix4* pResult, const TMatrix4* pLeft, const TMatrix4* pRight);
 void Matrix4Inverse(TMatrix4* pResult, const TMatrix4* pMatrix);
+
+inline TMatrix4 TMatrix4::operator*(const TMatrix4& mat) const
+{
+	TMatrix4 result;
+	Matrix4Mul(&result, this, &mat);
+	return result;
+}
+
+inline TVector TMatrix4::operator*(const TVector& vec) const
+{
+	TVector result;
+	Matrix4Transform(&result, this, &vec);
+	return result;
+}
 
 struct TMatrix3
 {
@@ -42,6 +71,20 @@ struct TMatrix3
 	TVector operator*(const TVector& p) const;
 	void ExtractScale(TVector* pDst);
 };
+
+inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc)
+{
+	*Get_Matrix3() = pMat;
+	rl = pLoc;
+}
+
+inline void TMatrix4::Identity()
+{
+	rx.Set(1.0f, 0.0f, 0.0f);
+	ry.Set(0.0f, 1.0f, 0.0f);
+	rz.Set(0.0f, 0.0f, 1.0f);
+	rl.Zero();
+}
 
 inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // STUB: SHH 0x110201f0 // The event-map serializer has yet to emit this archive overload.
 {
