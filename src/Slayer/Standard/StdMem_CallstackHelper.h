@@ -1,0 +1,35 @@
+#ifndef STDMEM_CALLSTACKHELPER_H
+#define STDMEM_CALLSTACKHELPER_H
+
+struct TStdMem_MapFileInterface
+{
+	struct TStackEntry
+{
+		char m_functionName[64];
+		unsigned int m_functionAddress;
+		unsigned int m_addressOffset;
+		char m_moduleName[64];
+		TStdMem_MapFileInterface::TStackEntry* m_pNext;
+		TStackEntry()
+		{
+			m_functionName[0] = '\0';
+			m_moduleName[0] = '\0';
+			m_functionAddress = 0;
+			m_addressOffset = 0;
+			m_pNext = 0;
+		}
+	};
+	static void ProcessMapFile(const char* szMapFile, unsigned int* pForAddresses, unsigned int nNumAddress, TStdMem_MapFileInterface::TStackEntry* pDestEntries);
+	static void GetCallstackInfoForAddresses(const char* szMapFile, unsigned int* pAddresses, unsigned int nNumAddresses, TStdMem_MapFileInterface::TStackEntry* pDestEntries);
+protected:
+	static bool ProcessLine(const char* szLine, unsigned int nLineLen, TStdMem_MapFileInterface::TStackEntry& entry);
+	static TStdMem_MapFileInterface::TStackEntry* m_pEntryHead;
+	static TStdMem_MapFileInterface::TStackEntry* m_pEntryTail;
+	static bool m_bMapFileRead;
+	static unsigned int m_nNumEntries;
+	static unsigned int m_preferredLoadAddress;
+};
+
+bool IsHex(char c);
+
+#endif

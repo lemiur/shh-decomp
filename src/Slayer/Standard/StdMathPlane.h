@@ -1,0 +1,42 @@
+#ifndef STDMATHPLANE_H
+#define STDMATHPLANE_H
+
+#include "StdMathVector.h"
+
+__declspec(align(16)) struct TPlane
+{
+	TVectorP n;
+	float d;
+
+	TPlane() {}
+	void Set(const TVector& pN, float pD);
+	float operator*(const TVector& pVec) const;
+	bool IsPointInside(const TVector& v, float fEpsilon) const;
+	void ProjectPoint(TVector& vPoint) const;
+};
+
+inline void TPlane::Set(const TVector& pN, float pD) // FUNCTION: SHH 0x10c8b260
+{
+	n = TVectorP(pN);
+	d = pD;
+}
+
+inline float TPlane::operator*(const TVector& pVec) const
+{
+	return n.x * pVec.x + n.y * pVec.y + n.z * pVec.z;
+}
+
+inline bool TPlane::IsPointInside(const TVector& v, float fEpsilon) const // FUNCTION: SHH 0x10c8b2c0
+{
+	TVector normal(n.x, n.y, n.z);
+	float dot = v.x * normal.x + v.y * normal.y + v.z * normal.z;
+	return dot < d + fEpsilon;
+}
+
+inline void TPlane::ProjectPoint(TVector& vPoint) const
+{
+	float distance = *this * vPoint - d;
+	vPoint -= TVector(n.x * distance, n.y * distance, n.z * distance);
+}
+
+#endif

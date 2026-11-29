@@ -1,0 +1,32 @@
+#ifndef TXMLATTRIBUTE_H
+#define TXMLATTRIBUTE_H
+
+#include "TXMLLeafData.h"
+#include "StdDynArray.hpp"
+
+struct TXMLAttribute : public TXMLLeafData
+{
+protected:
+	TXMLAttribute(const char* qName, const char* value);
+	TXMLAttribute(const char* uri, const char* localName, const char* qName, const char* value);
+
+private:
+	const char* m_value;
+
+public:
+	const char* GetValue() const { return m_value; }
+};
+
+struct TSaxNameAttribMap
+{
+private:
+	TArray<TXMLAttribute>* m_dataMap;
+	TSaxNameAttribMap();
+
+public:
+	const TXMLAttribute* GetAttribute(const char* qName) const;
+	const TXMLAttribute* GetAttribute(int attributeIdx) const;
+	int Length() const { return m_dataMap ? m_dataMap->Length() : 0; }
+};
+
+#endif

@@ -1,0 +1,506 @@
+// StdMem_MapFileInterface.cpp -- resolve stack addresses against a linker map.
+#include "StdMem_CallstackHelper.h"
+#include "StdAssert.h"
+#include "StdMem_Helper.h"
+#include "StdMem_Track.h"
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
+
+// GLOBAL: SHH 0x11a72490
+TStdMem_MapFileInterface::TStackEntry* TStdMem_MapFileInterface::m_pEntryHead;
+// GLOBAL: SHH 0x11a72494
+TStdMem_MapFileInterface::TStackEntry* TStdMem_MapFileInterface::m_pEntryTail;
+// GLOBAL: SHH 0x11a72498
+bool TStdMem_MapFileInterface::m_bMapFileRead;
+// GLOBAL: SHH 0x11a7249c
+unsigned int TStdMem_MapFileInterface::m_nNumEntries;
+// GLOBAL: SHH 0x11a724a0
+unsigned int TStdMem_MapFileInterface::m_preferredLoadAddress;
+
+// Bytes read by the Win32 map-file reader.
+static DWORD s_dummy;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned int* pForAddresses, unsigned int nNumAddress, TStackEntry* pDestEntries) // STUB: SHH 0x10103780 // Buffered read loop, assertion placement and static counter referent remain unresolved.
+{
+	TStackEntry* pEntry = m_pEntryHead;
+	while (pEntry)
+	{
+		TStackEntry* pNext = pEntry->m_pNext;
+		delete pEntry;
+		pEntry = pNext;
+	}
+
+	if (pForAddresses)
+	{
+		if (!nNumAddress)
+		{
+			ASSERTMSG(0, "Provided an address array but no count!");
+			return;
+		}
+		if (!pDestEntries)
+		{
+			ASSERTMSG(0, "Provided an address array but no destination entries!");
+			return;
+		}
+	}
+
+	m_pEntryHead = 0;
+	m_pEntryTail = 0;
+	m_bMapFileRead = false;
+	m_nNumEntries = 0;
+	m_preferredLoadAddress = 0;
+
+	TStackEntry previousEntry;
+	TStackEntry currentEntry;
+	const unsigned int nBufferSize = 1024;
+	char szTempBuffer[nBufferSize + 1] = "";
+	char szLineBuffer[nBufferSize + 1] = "";
+	unsigned int nPosInLine = 0;
+	// NOTE: The original initializes this index but scans addresses with a loop-local index.
+	unsigned int nInputAddrIndex = 0;
+	bool bStopParsing = false;
+	unsigned int n = 0;
+
+	HANDLE hMapFile = CreateFileA(szMapFile, GENERIC_READ, 0, 0, OPEN_EXISTING, 0, 0);
+	if (!hMapFile || hMapFile == INVALID_HANDLE_VALUE)
+	{
+		return;
+	}
+
+	DWORD nLength = 0;
+	nLength = GetFileSize(hMapFile, &nLength);
+	unsigned int nTotalRead = 0;
+	while (nTotalRead < nLength && !bStopParsing)
+	{
+		unsigned int nReadThisTime = 0;
+		if (nTotalRead + nBufferSize < nLength)
+		{
+			nReadThisTime = nBufferSize;
+			ReadFile(hMapFile, szTempBuffer, nBufferSize, &s_dummy, 0);
+			nTotalRead += nBufferSize;
+			szTempBuffer[nBufferSize] = '\0';
+		}
+		else
+		{
+			nReadThisTime = nLength - nTotalRead;
+			ReadFile(hMapFile, szTempBuffer, nReadThisTime, &s_dummy, 0);
+			szTempBuffer[nReadThisTime] = '\0';
+			nTotalRead = nLength;
+		}
+
+		for (unsigned int i = 0; i < nReadThisTime; ++i)
+		{
+			bool bProcLine = false;
+			unsigned int nProcLineLen = 0;
+			char c = szTempBuffer[i];
+			if (c == '\r')
+			{
+				continue;
+			}
+			if (c == '\n')
+			{
+				if (nPosInLine > 0)
+				{
+					szLineBuffer[nPosInLine] = '\0';
+					bProcLine = true;
+					nProcLineLen = nPosInLine;
+					nPosInLine = 0;
+				}
+			}
+			else
+			{
+				szLineBuffer[nPosInLine++] = c;
+				if (nPosInLine >= nBufferSize)
+				{
+					ASSERTMSG(0, "Hit maximum line length!");
+					szLineBuffer[nBufferSize] = '\0';
+					bProcLine = true;
+					nProcLineLen = nBufferSize;
+					nPosInLine = 0;
+				}
+			}
+
+			if (bProcLine)
+			{
+				++n;
+				if (StrNCmp(szLineBuffer, " Static symbols", sizeof(" Static symbols") - 1) == 0)
+				{
+					bStopParsing = true;
+					break;
+				}
+				if (ProcessLine(szLineBuffer, nProcLineLen, currentEntry))
+				{
+					if (pForAddresses)
+					{
+						for (unsigned int i = 0; i < nNumAddress; ++i)
+						{
+							unsigned int addrWeCareAbout = pForAddresses[i];
+							unsigned int prevAddr = previousEntry.m_functionAddress;
+							unsigned int currentAddr = currentEntry.m_functionAddress;
+							if (currentAddr >= addrWeCareAbout && prevAddr <= addrWeCareAbout)
+							{
+								pDestEntries[i] = previousEntry;
+								pDestEntries[i].m_addressOffset = currentAddr - addrWeCareAbout;
+							}
+						}
+					}
+					else
+					{
+						TStackEntry* pNewEntry = new TStackEntry;
+						*pNewEntry = currentEntry;
+						pNewEntry->m_pNext = 0;
+						if (m_pEntryTail)
+						{
+							m_pEntryTail->m_pNext = pNewEntry;
+						}
+						else
+						{
+							m_pEntryHead = pNewEntry;
+						}
+						m_pEntryTail = pNewEntry;
+						++m_nNumEntries;
+					}
+					previousEntry = currentEntry;
+				}
+			}
+		}
+	}
+
+	m_bMapFileRead = true;
+	CloseHandle(hMapFile);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IsHex(char c) // FUNCTION: SHH 0x10103f00
+{
+	if ((c >= '0' && c <= '9')
+		|| (c >= 'a' && c <= 'f')
+		|| (c >= 'A' && c <= 'F'))
+	{
+		return true;
+	}
+	return false;
+}
+
+
+
+bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLineLen, TStackEntry& entry) // STUB: SHH 0x10103f50 // Tokenizer state dispatch and local stack layout differ.
+{
+	if (nLineLen == 0)
+	{
+		return false;
+	}
+	if (StrStr(szLine, " Preferred load address is"))
+	{
+		sscanf(szLine, " Preferred load address is %8x", &m_preferredLoadAddress);
+		return false;
+	}
+
+	const unsigned int nMaxColSize = 1024;
+	char szCols[4][nMaxColSize + 1];
+	unsigned int nColChar = 0;
+	unsigned int nColumn = 0;
+	// NOTE: This name-reading flag is initialized and unused in the retail parser.
+	bool bReadingFuncName = true;
+	bool bDoneReadingName = false;
+	bool bLastCharWasSpecial = false;
+	unsigned int iChar;
+	for (iChar = 0; iChar < nLineLen; ++iChar)
+	{
+		char c = szLine[iChar];
+		if (c == '\n')
+		{
+			return false;
+		}
+		else if ((c == ' ' || c == '\t') && (nColumn < 3 || nColChar == 0))
+		{
+			if (nColChar == 0)
+			{
+				continue;
+			}
+			else
+			{
+				szCols[nColumn++][nColChar] = '\0';
+				nColChar = 0;
+				if (nColumn == 4)
+				{
+					break;
+				}
+				continue;
+			}
+		}
+
+		switch (nColumn)
+		{
+		case 0:
+			szCols[nColumn][nColChar++] = c;
+			break;
+		case 1:
+			if (nColChar == 0)
+			{
+				bDoneReadingName = false;
+			}
+			if (bDoneReadingName)
+			{
+				continue;
+			}
+			if (bLastCharWasSpecial && (c == '0' || c == 'Q' || c == 'A' || c == 'U'
+				|| c == 'Z' || c == 'X' || c == 'P' || c == 'H' || c == 'B'))
+			{
+				continue;
+			}
+			if (c == '?' || c == '$' || c == '@')
+			{
+				if (c == '@' && szLine[iChar + 1] == '@')
+				{
+					bDoneReadingName = true;
+				}
+				if (bLastCharWasSpecial || nColChar == 0)
+				{
+					continue;
+				}
+				szCols[nColumn][nColChar++] = '@';
+				bLastCharWasSpecial = true;
+			}
+			else
+			{
+				bLastCharWasSpecial = false;
+				szCols[nColumn][nColChar++] = c;
+			}
+			break;
+		case 2:
+			if (IsHex(c))
+			{
+				szCols[nColumn][nColChar++] = c;
+			}
+			break;
+		case 3:
+			if (c == 'f' && szLine[iChar + 1] == ' '
+				&& (szLine[iChar + 2] == ' ' || szLine[iChar + 2] == 'i') && szLine[iChar + 3] == ' ')
+			{
+				iChar += 3;
+				continue;
+			}
+			if (nColChar < sizeof(entry.m_moduleName))
+			{
+				szCols[nColumn][nColChar++] = c;
+			}
+			else
+			{
+				szCols[nColumn][sizeof(entry.m_moduleName) - 1] = '\0';
+			}
+			break;
+		}
+
+		if (nColChar >= nMaxColSize)
+		{
+			ASSERTMSG(0, "Column is too long!");
+			szCols[nColumn++][nMaxColSize] = '\0';
+			nColChar = 0;
+			if (nColumn == 4)
+			{
+				break;
+			}
+		}
+	}
+
+	if (iChar == nLineLen)
+	{
+		szCols[nColumn++][nColChar] = '\0';
+	}
+	if (nColumn == 4)
+	{
+		if (!StrStr(szCols[0], ":"))
+		{
+			return false;
+		}
+		if (StrLen(szCols[2]) != 8)
+		{
+			return false;
+		}
+
+		TStackEntry* pEntry = &entry;
+		sscanf(szCols[2], "%8x", &pEntry->m_functionAddress);
+		if (StrLen(szCols[1]) > 0)
+		{
+			StrNCpy(pEntry->m_functionName, szCols[1], sizeof(pEntry->m_functionName) - 1);
+		}
+		if (StrLen(szCols[3]) > 0)
+		{
+			StrNCpy(pEntry->m_moduleName, szCols[3], sizeof(pEntry->m_moduleName) - 1);
+		}
+		return true;
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TStdMem_MapFileInterface::GetCallstackInfoForAddresses(const char* szMapFile, unsigned int* pAddresses, unsigned int nNumAddresses, TStackEntry* pDestEntries) // FUNCTION: SHH 0x10104570
+{
+	ProcessMapFile(szMapFile, pAddresses, nNumAddresses, pDestEntries);
+}

@@ -73,6 +73,59 @@ inline float TVector::Length() const
 	return (float)sqrt(LengthSquared());
 }
 
+
+inline TVector TVector::operator-(const TVector& pSrc) const
+{
+	return TVector(x - pSrc.x, y - pSrc.y, z - pSrc.z);
+}
+
+// Integer coordinates, with squared length evaluated in floating point.
+struct TVector2Int
+{
+	int x;
+	int y;
+
+	TVector2Int() {}
+	TVector2Int(const TVector2Int& source) { x = source.x; y = source.y; }
+	TVector2Int(int _x, int _y) { x = _x; y = _y; }
+	void Set(int _x, int _y) { x = _x; y = _y; }
+	TVector2Int Normal() const;
+	float Normalize();
+	float Length() const;
+
+	float LengthSquared() const;
+};
+
+TVector2Int Normal(const TVector2Int& source);
+
+
+struct TVectorP
+{
+	float x;
+	float y;
+	float z;
+
+	TVectorP() {}
+	TVectorP(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
+	TVectorP(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
+};
+
+
+inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0
+{
+	float length = x * x + y * y + z * z;
+	if (length == 0.0f)
+	{
+		return 0.0f;
+	}
+	length = sqrtf(length);
+	float inverseLength = 1.0f / length;
+	x *= inverseLength;
+	y *= inverseLength;
+	z *= inverseLength;
+	return length;
+}
+
 // Four-component vector used for script camera facing.
 __declspec(align(16)) struct TVector4
 {
@@ -80,6 +133,24 @@ __declspec(align(16)) struct TVector4
 	float y;
 	float z;
 	float w;
+
+	void Set(float pX, float pY, float pZ, float pW)
+	{
+		x = pX;
+		y = pY;
+		z = pZ;
+		w = pW;
+	}
+	TVector4& operator*=(float pMul);
 };
+
+inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
+{
+	x *= pMul;
+	y *= pMul;
+	z *= pMul;
+	w *= pMul;
+	return *this;
+}
 
 #endif

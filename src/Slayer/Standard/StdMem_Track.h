@@ -2,6 +2,7 @@
 #define STDMEM_TRACK_H
 
 void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource);
+unsigned int Mem_GetAllocationSize(void* pData);
 void Mem_Free(void* pData); // stdmem_track.h:352
 bool Mem_DataIsInGlobalHeap(const void* pData); // stdmem_track.h:516
 

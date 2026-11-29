@@ -152,4 +152,44 @@ extern const TRGBA g_colorYellow;
 extern const TRGBA g_colorCyan;
 extern const TRGBA g_colorMagenta;
 
+
+inline void TRGB::Set(float _r, float _g, float _b) // FUNCTION: SHH 0x10c944e0
+{
+	r = _r;
+	g = _g;
+	b = _b;
+}
+
+inline void TRGB::Set(unsigned short nColor) // FUNCTION: SHH 0x10c94510
+{
+	r = (nColor >> 11) / 31.0f;
+	// NOTE: The original masks green with 0x2f.
+	g = ((nColor >> 5) & 0x2f) / 63.0f;
+	b = (nColor & 0x1f) / 31.0f;
+}
+
+inline void TRGB::Set(unsigned int nColor) // FUNCTION: SHH 0x10c94580
+{
+	r = (nColor >> 16) / 255.0f;
+	g = ((nColor >> 8) & 0xff) / 255.0f;
+	b = (nColor & 0xff) / 255.0f;
+}
+
+inline unsigned short TRGB::ConvertToShort() const // STUB: SHH 0x10c945f0 // Optimised RGB565 scaling uses different floating-point scheduling and integer conversions.
+{
+	int nRed = static_cast<int>(r * 31.0f);
+	int nGreen = static_cast<int>(g * 63.0f);
+	int nBlue = static_cast<int>(b * 31.0f);
+	return ((nRed * 64 + nGreen) * 32) + nBlue;
+}
+
+inline unsigned int TRGB::ConvertToLong() const // FUNCTION: SHH 0x10c94650
+{
+	return ((((0xff00 + static_cast<unsigned int>(r * 255.0f)) << 8)
+		+ static_cast<unsigned int>(g * 255.0f)) << 8)
+		+ static_cast<unsigned int>(b * 255.0f);
+}
+
+void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount);
+
 #endif

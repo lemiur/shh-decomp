@@ -1,0 +1,39 @@
+#ifndef TMODULATORTABLE_H
+#define TMODULATORTABLE_H
+
+#include "TModulator.h"
+
+struct TVector;
+struct TModulatorTableArchive;
+
+struct TModulatorTable : public TModulator
+{
+protected:
+	unsigned char m_LookupTable[64];
+	char m_pszName[16];
+public:
+	TModulatorTable();
+
+	virtual ~TModulatorTable();
+	virtual float GetValue(float aTime);
+	virtual void GetValueList(int count, float* list);
+	virtual void GenerateTable() {}
+	virtual void AppendKnot(int, float, float) {}
+	virtual int GetKnotCount() { return 0; }
+	virtual bool GetKnotPos(int, TVector&) { return false; }
+	virtual void ClearKnots() {}
+	virtual int GetType() { return 1; }
+	virtual void SetProgramValue(float fValue);
+	virtual bool SetName(const char* pszName);
+	virtual bool SetName(TString);
+	virtual const char* GetName();
+	virtual bool IsName(const char* isname);
+	virtual unsigned char GetTableEntry(int nIndex);
+	virtual void CopyArchive(TModulatorTableArchive* pSrc);
+	virtual bool Serialize(TArchive& aArchive);
+
+
+
+};
+
+#endif

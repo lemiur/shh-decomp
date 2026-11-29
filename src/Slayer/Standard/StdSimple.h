@@ -240,6 +240,25 @@ struct TIF_Standard {
 }; // sizeof 0x10F4
 
 extern TIF_Standard* IStandard;
+
+inline TCrashDescriptionHelper::TCrashDescriptionHelper(const char* pszDesc, bool bTrace)
+{
+	IStandard->base.PushCrashDescription(this, pszDesc, bTrace);
+}
+
+inline TCrashDescriptionHelper::~TCrashDescriptionHelper()
+{
+	IStandard->base.PopCrashDescription(this);
+}
+
+// The macro's name is unrecorded. The PDB retains the generated local names.
+#define CRASH_TRACE_LOCAL2(prefix, n) prefix##n
+#define CRASH_TRACE_LOCAL(prefix, n) CRASH_TRACE_LOCAL2(prefix, n)
+#define CRASH_TRACE_STRING2(n) #n
+#define CRASH_TRACE_STRING(n) CRASH_TRACE_STRING2(n)
+#define CRASH_TRACE() TCrashDescriptionHelper CRASH_TRACE_LOCAL(aCrashDescriptionHelperA_, __LINE__)(__FILE__ "(" CRASH_TRACE_STRING(__LINE__) ") : " __FUNCTION__, true)
+#define CRASH_TRACE_LABEL(pDesc) TCrashDescriptionHelper CRASH_TRACE_LOCAL(aCrashDescriptionHelperB_, __LINE__)(pDesc, false)
+
 extern int g_numEngineWarnings; // StdAssert.cpp
 
 bool CmpInterface(const TIF_Standard* i1, const TIF_Standard* i2); // stdsimple.cpp:293

@@ -47,6 +47,8 @@ struct TArchive {
 	virtual void MarkSkip(bool) = 0; // vtbl slot 33
 }; // sizeof 0x14
 
+TArchive& operator<<(TArchive& archive, TString& string);
+
 unsigned int Version_GetTech(); // stdarchive.cpp:5
 
 #endif
