@@ -137,4 +137,14 @@ protected:
 	bool m_bIgnoreControllerAdds; /* +0x00C */
 }; // sizeof 0x10
 
+inline bool TPropertySystem::IsDefaultTemplateProperty(const TProperty* prop) const
+{
+	return false;
+}
+
+inline void TPropertySystem::Prop_AddGrpEnd()
+{
+	Prop_Group_End__();
+}
+
 #endif

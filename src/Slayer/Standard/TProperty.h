@@ -2,6 +2,7 @@
 #define TPROPERTY_H
 
 #include "StdRTTI.h"
+#include "StdAssert.h"
 #include "StdDynArray.h"
 
 template <class T> struct TArray;
@@ -107,6 +108,29 @@ struct TPropertyInstanceInfo {
 	TPropertyInstanceInfo();
 }; // sizeof 0x8
 
+inline TPropertyInstanceInfo::TPropertyInstanceInfo(TProperty* _pParent, void* _aPropertyDataPtr)
+	: pParent(_pParent), aPropertyDataPtr(_aPropertyDataPtr)
+{
+}
+
+struct TControllerHandler
+{
+	void* (*aConstructor)();
+	void (*aDestructor)(void*);
+
+	TControllerHandler() : aConstructor(0), aDestructor(0) {}
+	TControllerHandler(void* (*_aConstructor)(), void (*_aDestructor)(void*))
+		: aConstructor(_aConstructor), aDestructor(_aDestructor) {}
+	TControllerHandler(const TControllerHandler& aControllerHandler)
+		: aConstructor(aControllerHandler.aConstructor), aDestructor(aControllerHandler.aDestructor) {}
+};
+
+struct TControllerItemData
+{
+	const char* pszDesc;
+	TControllerHandler aControllerHandler;
+};
+
 // Only TControllerInterface<int,void> is recorded (tproperty.h:105-114), so which template parameter is the
 // trait and which the data type is read off that one instance.
 template <class TTrait, class TData>
@@ -124,6 +148,41 @@ protected:
 	TData* m_pData; /* +0x004 */
 }; // sizeof 0x8
 
+template <class TTrait, class TData>
+inline TControllerInterface<TTrait, TData>::TControllerInterface()
+	: m_nTrait(-1), m_pData(0)
+{
+}
+
+template <class TTrait, class TData>
+inline TControllerInterface<TTrait, TData>::~TControllerInterface()
+{
+}
+
+template <class TTrait, class TData>
+inline TTrait TControllerInterface<TTrait, TData>::GetTrait()
+{
+	return m_nTrait;
+}
+
+template <class TTrait, class TData>
+inline TTrait TControllerInterface<TTrait, TData>::GetTrait() const
+{
+	return m_nTrait;
+}
+
+template <class TTrait, class TData>
+inline TData* TControllerInterface<TTrait, TData>::GetData()
+{
+	return m_pData;
+}
+
+template <class TTrait, class TData>
+inline TData* TControllerInterface<TTrait, TData>::GetData() const
+{
+	return m_pData;
+}
+
 struct TRefLinkBase
 {
 
@@ -137,6 +196,136 @@ struct TRefLinkBase
 
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// TPropertyTemplateBase
 template <class TClass, class TData, class TBase, class TValue>
 struct TPropertyTemplateBase : public TBase
 {
@@ -149,6 +338,7 @@ struct TPropertyTemplateBase : public TBase
 	typedef TArray<TData> TDataArray;
 
 	TPropertyTemplateBase() {}
+	virtual ~TPropertyTemplateBase() {}
 	virtual TProperty* NewProperty() const;
 	virtual int AddItem(void* const aPropertyDataPtr, void* const aPropertyDataPtrDefault);
 	virtual void RemoveItem(void* const aPropertyDataPtr, short nArrayIndex);
@@ -168,14 +358,125 @@ protected:
 	virtual void ConstrainItem(void*, short) = 0;
 };
 
-struct TControllerHandler
-{
-	void* (*aConstructor)();
-	void (*aDestructor)(void*);
 
-	TControllerHandler();
-	TControllerHandler(void* (*_aConstructor)(), void (*_aDestructor)(void*));
-	TControllerHandler(const TControllerHandler& aControllerHandler);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class TClass, class TData, class TBase, class TValue>
+inline TArray<TData>& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetList(void* const aPropertyDataPtr) const
+{
+	ASSERT(aPropertyDataPtr);
+	return *static_cast<TDataArray*>(this->GetPropertyDataPtr(aPropertyDataPtr));
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline TData& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetData(void* const aPropertyDataPtr, short nArrayIndex) const {
+	ASSERT(aPropertyDataPtr);
+	return this->maxItem ? GetList(aPropertyDataPtr)[nArrayIndex] : *static_cast<TData*>(this->GetPropertyDataPtr(aPropertyDataPtr));
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline int TPropertyTemplateBase<TClass, TData, TBase, TValue>::AddItem(void* const aPropertyDataPtr, void* const aPropertyDataPtrDefault)
+{
+	int nIndex = GetList(aPropertyDataPtr).Add(TData());
+
+	this->SetToDefault(aPropertyDataPtr, aPropertyDataPtrDefault, nIndex);
+
+	return nIndex;
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::RemoveItem(void* const aPropertyDataPtr, short nArrayIndex)
+{
+	GetList(aPropertyDataPtr).Remove(nArrayIndex);
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline int TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetListLength(void* const aPropertyDataPtr) const
+{
+	return GetList(aPropertyDataPtr).Length();
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex)
+{
+	SetValue(aPropertyDataPtr, GetValue(aPropertyDataPtrDefault, nArrayIndex), nArrayIndex);
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex)
+{
+	if (this->maxItem && nArrayIndex == -1)
+	{
+		SerializeList(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault);
+	}
+	else
+	{
+		SerializeItem(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, nArrayIndex);
+	}
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Constrain(void* aPropertyDataPtr, short nArrayIndex)
+{
+	if (this->maxItem && nArrayIndex == -1)
+	{
+		int nCount = GetListLength(aPropertyDataPtr);
+		for (int i = 0; i < nCount; ++i)
+		{
+			ConstrainItem(aPropertyDataPtr, i);
+		}
+	}
+	else
+	{
+		ConstrainItem(aPropertyDataPtr, nArrayIndex);
+	}
+}
 
 #endif

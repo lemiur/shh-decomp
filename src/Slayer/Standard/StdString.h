@@ -176,4 +176,9 @@ inline bool EqualsI(const TString& str1, const TString& str2) // FUNCTION: SHH 0
 	return StrICmp(str1.GetBufPtr(), str2.GetBufPtr()) == 0;
 }
 
+inline bool EqualsI(const char* str1, const char* str2)
+{
+	return StrICmp(str1, str2) == 0;
+}
+
 #endif
