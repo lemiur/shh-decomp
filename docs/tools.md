@@ -344,7 +344,7 @@ Per sequence it decodes:
 | constructor | the owner class (the `TTypeInfoPrim` name string), the index global and the sequence name |
 | `Init` | `m_defaultCategory.Set(<category>)` (names from `Scripting.h` and `SHV_SequenceCategories.h`), `m_ScriptBinds.Add(TString("..."))`, and stores to `m_animName`, `m_speed` and the other `TSequence` members up to `m_stylePoseCounts`; with or without an exception frame |
 | `InitEvents` | the events in order: `TDummyCondition`, `TAnimEventCondition`, `TFrameRangeCondition`, `TJumpCondition` and `TLengthModCondition` |
-| functors | an empty body, or direct calls on `c` or `s` with constant `int`, `bool` and `float` arguments |
+| functors | an empty body; direct calls on `c` or `s` with constant `int`, `bool`, `float` and string arguments and sequence indices; stores of constants to `c`'s members (`c.bSawMotorIsOn = false;`, `c.IV.PackTweenOut = true;`) |
 | `InternalTick` | the macro's body, then the tick's own statements under the same rule as the functors (between `SCRIPT_SEQUENCE_TICK` and `SCRIPT_SEQUENCE_INSTANCE`) |
 
 Every function is written as a `STUB`: match the unit, then promote what matches. What seqgen cannot decode is a
@@ -356,8 +356,15 @@ Every function is written as a `STUB`: match the unit, then promote what matches
 The output is `build\seqgen\<X>.cpp`; `--write` also copies it to
 `src\SrcSilentHill\GScript_SilentHill\<X>.cpp`, never over an existing file. It prints a line per sequence with
 what it left open, and a `needs:` line per method the functors call, so missing declarations can be added to the
-character headers before the first compile. The include is `SHV_<Character>Character.h`, plus
-`SHV_SequenceCategories.h` when a category from it is used.
+character headers before the first compile, and an `index:` line per sequence index they pass (each needs its
+`extern` in `AutoGenCharSeq.h`). The include is `SHV_<Character>Character.h`, plus `SHV_SequenceCategories.h` and
+`AutoGenCharSeq.h` when they are needed.
+
+Member stores need the owner class's PC member offsets, which differ from the X360 build's. seqgen takes the
+members' names and types from the X360 PDB (the class, its bases, and one level into members of struct type such
+as `IV`) and measures their offsets in our header with a probe (`lib/probe.h`). The table is cached in
+`build\seqgen\members_<class>.tsv` (offset, kind `b`/`i`/`f`, name); delete it after changing the character's
+header. Members are named only for sequences whose owner is the object's first owner class.
 
 ## Markers on the definition line
 

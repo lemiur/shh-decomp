@@ -5,10 +5,11 @@
 // line records, and lays every sequence out on them.
 // Per sequence it decodes:
 //   the constructor   the owner class (the TTypeInfoPrim name), the index global and the sequence name;
-//   Init              m_defaultCategory.Set(<category>) and stores to the TSequence members it knows;
-//   InitEvents        TDummyCondition, TAnimEventCondition and TFrameRangeCondition events, in order;
-//   the functors      an empty body, or direct calls with constant arguments on the character or the sequence;
-//   InternalTick      the macro's fixed body.
+//   Init              m_defaultCategory.Set(<category>), m_ScriptBinds.Add, and stores to the TSequence members it knows;
+//   InitEvents        dummy, anim-event, frame-range, jump and length-mod events, in order;
+//   the functors      an empty body; direct calls with constant, string or sequence-index arguments on the character
+//                     or the sequence; stores of constants to the character's members (offsets probed in our header);
+//   InternalTick      the macro's body, then statements read like the functors'.
 // Whatever it cannot decode is written as a STUB with a "// seqgen:" note: an event whose functor it cannot read
 // gets an empty body, and a sequence whose constructor or events it cannot read is left as marker lines only.
 // Every function it decodes is marked STUB too: match the unit, then promote what matches.
@@ -16,6 +17,10 @@
 // over an existing file). It prints one line per sequence and what it left open.
 #include "project.h"
 #include "disasm.h"
+#include "pdb.h"
+#include "probe.h"
+
+#include <windows.h>
 
 #include <ctype.h>
 #include <stdio.h>
@@ -146,6 +151,171 @@ static const char *sequence_member(uint32_t off)
     case 0x48: return "m_stylePoseCounts[3]";
     default: return NULL;
     }
+}
+
+// ---- the owner class's members (PC offsets, from our headers) ---------------------------------------------------
+// The names and types come from the X360 PDB (the class, its bases, and one level into members of struct type);
+// the offsets from a probe of our header (lib/probe.h), since the PC layout differs from the X360 one. The table is
+// cached in build\seqgen\members_<class>.tsv.
+
+typedef struct {
+    uint32_t off;
+    char kind;    // 'b' bool, 'i' an integer type, 'f' float
+    char *name;   // "bSawMotorIsOn", "IV.PackTweenOut"
+} Member;
+
+static VEC(Member) g_members;
+static const Project *g_project;
+static char *g_members_cls; // the class the member table is for
+
+static char scalar_kind(const char *type)
+{
+    if (!strcmp(type, "bool")) return 'b';
+    if (!strcmp(type, "float")) return 'f';
+    static const char *const ints[] = {"int", "unsigned int", "short", "unsigned short", "long", "unsigned long",
+                                       "char", "unsigned char", "signed char"};
+    for (size_t k = 0; k < sizeof(ints) / sizeof(ints[0]); k++)
+        if (!strcmp(type, ints[k])) return 'i';
+    return 0;
+}
+
+// "/* +0x12AA */ bool bSawMotorIsOn;" -> type and name; false for arrays, functions and anything else.
+static bool member_line(const char *l, char *type, size_t tcap, char *name, size_t ncap)
+{
+    const char *c = strstr(l, "/* +0x");
+    if (!c || !(c = strstr(c, "*/ "))) return false;
+    c += 3;
+    const char *semi = strchr(c, ';');
+    if (!semi || memchr(c, '(', (size_t)(semi - c)) || memchr(c, '[', (size_t)(semi - c)) ||
+        memchr(c, ':', (size_t)(semi - c)))
+        return false;
+    const char *sp = semi;
+    while (sp > c && sp[-1] != ' ') sp--;
+    if (sp == c) return false;
+    snprintf(name, ncap, "%.*s", (int)(semi - sp), sp);
+    snprintf(type, tcap, "%.*s", (int)(sp - 1 - c), c);
+    return true;
+}
+
+static void collect_members(pdb_file *pdb, const char *cls, const char *prefix, int depth, StrVec *names, StrVec *kinds)
+{
+    uint32_t ti = pdb_udt_by_name(pdb, cls);
+    if (!ti) return;
+    sb out = {0};
+    pdb_print_udt(pdb, ti, &out);
+    char *text = xstrdup(sb_str(&out));
+    sb_free(&out);
+    char *ctx = NULL; // strtok_s: the struct-typed members recurse
+    for (char *l = strtok_s(text, "\n", &ctx); l; l = strtok_s(NULL, "\n", &ctx)) {
+        char type[256], name[128];
+        if (starts_with(l, "struct ")) continue;
+        if (!member_line(l, type, sizeof(type), name, sizeof(name))) continue;
+        char kind = scalar_kind(type);
+        char *full = xsprintf("%s%s", prefix, name);
+        if (kind) { VEC_PUSH(*names, full); VEC_PUSH(*kinds, xsprintf("%c", kind)); }
+        else if (depth < 1 && !strpbrk(type, "*&<") && pdb_udt_by_name(pdb, type)) {
+            char *pre = xsprintf("%s.", full);
+            // One level into a struct-typed member: its fields, through the member's name.
+            StrVec n2 = {0}, k2 = {0};
+            collect_members(pdb, type, pre, depth + 1, &n2, &k2);
+            for (size_t q = 0; q < n2.len; q++) { VEC_PUSH(*names, n2.data[q]); VEC_PUSH(*kinds, k2.data[q]); }
+            VEC_FREE(n2);
+            VEC_FREE(k2);
+            free(pre);
+            free(full);
+        } else
+            free(full);
+    }
+    free(text);
+}
+
+// The base classes of cls, nearest first, as the PDB names them.
+static void base_chain(pdb_file *pdb, const char *cls, StrVec *out)
+{
+    char cur[256];
+    snprintf(cur, sizeof(cur), "%s", cls);
+    for (int guard = 0; guard < 16; guard++) {
+        uint32_t ti = pdb_udt_by_name(pdb, cur);
+        if (!ti) return;
+        sb o = {0};
+        pdb_print_udt(pdb, ti, &o);
+        const char *t = sb_str(&o), *pub = strstr(t, " : public ");
+        char base[256] = "";
+        if (pub && sscanf(pub + 10, "%255s", base) == 1) {
+            VEC_PUSH(*out, xstrdup(base));
+            snprintf(cur, sizeof(cur), "%s", base);
+        }
+        sb_free(&o);
+        if (!*base) return;
+    }
+}
+
+static void load_members(const char *cls, const char *header_rel)
+{
+    char *rel = xsprintf("build\\seqgen\\members_%s.tsv", cls);
+    char *path = project_path(g_project, rel);
+    size_t size;
+    char *text = (char *)read_file(path, &size);
+    if (!text) {
+        char *xpdb = path_join(g_project->x360_dir, "Slayer_r.pdb");
+        wchar_t w[MAX_PATH];
+        MultiByteToWideChar(CP_ACP, 0, xpdb, -1, w, MAX_PATH);
+        pdb_file pdb;
+        char err[512];
+        if (pdb_open(&pdb, w, err, sizeof(err))) die("%s: %s", xpdb, err);
+        StrVec names = {0}, kinds = {0}, chain = {0};
+        collect_members(&pdb, cls, "", 0, &names, &kinds);
+        base_chain(&pdb, cls, &chain);
+        for (size_t q = 0; q < chain.len; q++) collect_members(&pdb, chain.data[q], "", 0, &names, &kinds);
+        pdb_close(&pdb);
+        Probe pr = {0};
+        char *hdr = project_path(g_project, header_rel);
+        probe_add_header(&pr, hdr);
+        int t = probe_add_type(&pr, cls);
+        VEC(int) item = {0};
+        for (size_t q = 0; q < names.len; q++) VEC_PUSH(item, probe_add_offset(&pr, t, -1, names.data[q]));
+        char *bdir = project_path(g_project, "build\\seqgen");
+        make_dirs(bdir);
+        char *pname = xsprintf("members_%s", cls);
+        bool built = probe_run(&pr, g_project, run_dir(bdir), pname, NULL);
+        probe_publish(&pr, bdir);
+        sb o = {0};
+        if (built)
+            for (size_t q = 0; q < names.len; q++) {
+                const ProbeItem *it = &pr.items.data[item.data[q]];
+                if (it->status == PROBE_OK) sb_printf(&o, "%x\t%s\t%s\n", it->value, kinds.data[q], names.data[q]);
+            }
+        else
+            printf("warning: the member probe of %s does not compile (log %s); member stores stay open\n", cls,
+                   pr.log_path);
+        write_file(path, sb_str(&o), strlen(sb_str(&o)));
+        text = xstrdup(sb_str(&o));
+        sb_free(&o);
+        probe_free(&pr);
+    }
+    for (char *l = strtok(text, "\n"); l; l = strtok(NULL, "\n")) {
+        Member m = {0};
+        char kind, name[256];
+        if (sscanf(l, "%x\t%c\t%255s", &m.off, &kind, name) == 3) {
+            m.kind = kind;
+            m.name = xstrdup(name);
+            VEC_PUSH(g_members, m);
+        }
+    }
+    free(text);
+}
+
+// The member at a PC offset with the store's width (1 byte: bool or char; 4 bytes: int-like or float).
+static const Member *member_at(uint32_t off, int width)
+{
+    const Member *best = NULL;
+    for (size_t k = 0; k < g_members.len; k++) {
+        const Member *m = &g_members.data[k];
+        if (m->off != off) continue;
+        if (width == 1 && m->kind == 'b') return m;
+        if (width == 4 && (m->kind == 'i' || m->kind == 'f')) best = m;
+    }
+    return best;
 }
 
 // ---- reading the code -------------------------------------------------------------------------------------------
@@ -289,13 +459,35 @@ static bool split_method(const char *dec, char *name, char *cls, char *params)
     return true;
 }
 
-// The parameter codes one at a time: H I F G D E M N _N; anything else stops.
+static bool has_back(char back[][4], int n, const char *t)
+{
+    for (int k = 0; k < n; k++)
+        if (!strcmp(back[k], t)) return true;
+    return false;
+}
+
+// The parameter codes one at a time: H I F G D E M N _N, and PBD (const char*); a digit repeats an earlier
+// multi-character type, as the decoration does. Anything else stops.
 static int param_list(const char *codes, char out[][4], int max)
 {
     int n = 0;
+    char back[10][4];
+    int nback = 0;
     for (const char *c = codes; *c && n < max;) {
-        if (c[0] == '_' && c[1] == 'N') { strcpy(out[n++], "_N"); c += 2; }
-        else if (strchr("HIFGDEMN", *c)) { out[n][0] = *c; out[n][1] = 0; n++; c++; }
+        if (c[0] == '_' && c[1] == 'N') {
+            strcpy(out[n++], "_N");
+            if (nback < 10 && !has_back(back, nback, "_N")) strcpy(back[nback++], "_N");
+            c += 2;
+        }
+        else if (!strncmp(c, "PBD", 3)) {
+            strcpy(out[n++], "PBD");
+            if (nback < 10 && !has_back(back, nback, "PBD")) strcpy(back[nback++], "PBD");
+            c += 3;
+        } else if (*c >= '0' && *c <= '9') {
+            if (*c - '0' >= nback) return -1;
+            strcpy(out[n++], back[*c - '0']);
+            c++;
+        } else if (strchr("HIFGDEMN", *c)) { out[n][0] = *c; out[n][1] = 0; n++; c++; }
         else return -1;
     }
     return n;
@@ -310,7 +502,7 @@ typedef struct {
 
 // The statements of a functor (c in [ebp - 8], the sequence in [ebp - 4]) or of a tick (tick != 0: c in [ebp - 4],
 // the sequence is this, in [ebp - 8]), after the store that starts them.
-static void functor_body(uint32_t va, Body *b, bool tick)
+static void functor_body(uint32_t va, Body *b, bool tick, bool members)
 {
     InsnVec v = {0};
     code_of(va, &v);
@@ -329,6 +521,13 @@ static void functor_body(uint32_t va, Body *b, bool tick)
         const Insn *in = &v.data[i];
         long long imm;
         if (op_is(in, "mov") && strstr(in->text, "esp, ebp")) break;
+        if (op_is(in, "push") && starts_with(sym_of(in), "??_C@")) {
+            char *str = string_at((uint32_t)strtoul(in->text + 7, NULL, 16));
+            if (!str || strlen(str) > 60) { free(str); b->why = "string argument"; goto done; }
+            if (nargs < 16) snprintf(args[nargs++], 64, "S%s", str);
+            free(str);
+            continue;
+        }
         if (op_is(in, "push") && parse_imm(in->text + 4, &imm) && !strstr(in->text, "; ")) {
             if (nargs < 16) snprintf(args[nargs++], 64, "%lld", imm);
             continue;
@@ -358,6 +557,51 @@ static void functor_body(uint32_t va, Body *b, bool tick)
             i++;
             continue;
         }
+        // A store of a constant to one of c's members: mov e?x, [c]; mov byte/dword ptr [e?x + off], imm (or a float
+        // through movss). The names come from the owner class's member table.
+        {
+            const char *cslot = tick ? "dword ptr [ebp - 4]" : "dword ptr [ebp - 8]";
+            if (members && starts_with(in->text, "mov    e") && in->text[9] == 'x' && strstr(in->text, cslot) &&
+                in->text[8] != 'c' && i + 1 < v.len) {
+                char reg[4];
+                snprintf(reg, sizeof(reg), "%.3s", in->text + 7);
+                const Insn *nx = &v.data[i + 1];
+                char pb[48], pd[48];
+                snprintf(pb, sizeof(pb), "mov    byte ptr [%s + ", reg);
+                snprintf(pd, sizeof(pd), "mov    dword ptr [%s + ", reg);
+                uint32_t off;
+                long long val;
+                if ((starts_with(nx->text, pb) && parse_member_store(nx->text, "byte", &off, &val)) ||
+                    (starts_with(nx->text, pd) && parse_member_store(nx->text, "dword", &off, &val))) {
+                    int width = starts_with(nx->text, pb) ? 1 : 4;
+                    const Member *m = member_at(off, width);
+                    if (!m || nargs || (m->kind == 'b' && val != 0 && val != 1) || m->kind == 'f') {
+                        b->why = "member store";
+                        goto done;
+                    }
+                    VEC_PUSH(b->stmt, m->kind == 'b' ? xsprintf("c.%s = %s;", m->name, val ? "true" : "false")
+                                                    : xsprintf("c.%s = %lld;", m->name, val));
+                    i++;
+                    continue;
+                }
+                // mov e?x, [c]; movss xmm0, [__real@...]; movss dword ptr [e?x + off], xmm0
+                if (i + 2 < v.len && starts_with(nx->text, "movss  xmm0, dword ptr [0x") && strstr(nx->text, "__real@")) {
+                    const Insn *st = &v.data[i + 2];
+                    char ps[48];
+                    snprintf(ps, sizeof(ps), "movss  dword ptr [%s + ", reg);
+                    if (starts_with(st->text, ps) && strstr(st->text, "], xmm0")) {
+                        uint32_t foff = (uint32_t)strtoul(st->text + strlen(ps), NULL, 0);
+                        const Member *m = member_at(foff, 4);
+                        if (!m || m->kind != 'f' || nargs) { b->why = "member store"; goto done; }
+                        char *ft = float_text((uint32_t)strtoul(strstr(nx->text, "__real@") + 7, NULL, 16));
+                        VEC_PUSH(b->stmt, xsprintf("c.%s = %s;", m->name, ft));
+                        free(ft);
+                        i += 2;
+                        continue;
+                    }
+                }
+            }
+        }
         if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 8]")) { self = tick ? "" : "c."; continue; }
         if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 4]")) { self = tick ? "c." : "s."; continue; }
         if (op_is(in, "call") && *sym_of(in)) {
@@ -370,7 +614,10 @@ static void functor_body(uint32_t va, Body *b, bool tick)
             for (int k = 0; k < np; k++) {
                 const char *a = args[nargs - 1 - k], *code = plist[k];
                 char one[80];
-                if (a[0] == 'I') {
+                if (a[0] == 'S') {
+                    if (strcmp(code, "PBD")) { b->why = "string argument"; goto done; }
+                    snprintf(one, sizeof(one), "\"%s\"", a + 1);
+                } else if (a[0] == 'I') {
                     if (strcmp(code, "F")) { b->why = "index argument"; goto done; }
                     snprintf(one, sizeof(one), "%s", a + 1);
                 } else if (!strcmp(code, "_N")) snprintf(one, sizeof(one), "%s", strcmp(a, "0") ? "true" : "false");
@@ -665,6 +912,7 @@ int main(int argc, char **argv)
     project_load_retail(&p, &pe, &map);
     disasm_set_image(&pe);
     g_pe = &pe;
+    g_project = &p;
     g_map = &map;
     char *base = xstrndup(obj, strlen(obj) - 4);
     char *evrel = xsprintf("build\\skeleton\\%s.evidence.txt", base);
@@ -713,6 +961,17 @@ int main(int argc, char **argv)
         bool whole = !s->ctor_why && !s->events_why;
         if (s->owner && !owner_header && starts_with(s->owner, "char_script_"))
             owner_header = xsprintf("SHV_%sCharacter.h", s->owner + 12);
+        if (s->owner && owner_header && !g_members_cls) {
+            char *rel = xsprintf("src\\SrcSilentHill\\GScript_SilentHill\\%s", owner_header);
+            char *abs = project_path(&p, rel);
+            if (file_exists(abs)) {
+                load_members(s->owner, rel);
+                g_members_cls = xstrdup(s->owner);
+            }
+            free(abs);
+            free(rel);
+        }
+        bool mem = g_members_cls && s->owner && !strcmp(s->owner, g_members_cls);
         int lc = first_line(s->ctor), li = first_line(s->init), le = first_line(s->events),
             lt = first_line(s->tick);
         bool appended = !lc || !li || !le || !lt;
@@ -772,7 +1031,7 @@ int main(int argc, char **argv)
             else if (e->kind == 'L') snprintf(cond, sizeof(cond), "TLengthModCondition condition(%lld)", e->a);
             else snprintf(cond, sizeof(cond), "TFrameRangeCondition condition(%lld, %lld, %lld)", e->a, e->b, e->c);
             Body b;
-            functor_body(e->functor, &b, false);
+            functor_body(e->functor, &b, false, mem);
             // The event's lines: its functor's records after the first; statements at those with an offset.
             const EvFn *ff = ev_at(e->functor);
             int lopen = le + 1 + (int)q, stl[16], nstl = 0;
@@ -824,7 +1083,7 @@ int main(int argc, char **argv)
         // The tick: the macro's body, then its own statements (between SCRIPT_SEQUENCE_TICK and
         // SCRIPT_SEQUENCE_INSTANCE), each on a later line record of the tick when there is one.
         Body tb;
-        functor_body(s->tick, &tb, true);
+        functor_body(s->tick, &tb, true, mem);
         put(&L, lt, xsprintf("SCRIPT_SEQUENCE_TICK(%s, %s)", s->name, s->owner));
         mark(&L, lt, s->tick, false, tb.why ? xsprintf("tick %s", tb.why) : NULL);
         if (tb.why) { printf(", tick open (%s)", tb.why); open++; }
