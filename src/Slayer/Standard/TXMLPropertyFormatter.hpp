@@ -7,11 +7,11 @@
 #include "StdAssert.h"
 #include <windows.h>
 
-inline TXMLPropNodeLink* TXMLPropertyTextStream::GetCurrentNode()
-{
-	ASSERT(m_pCurrent);
-	return const_cast<TXMLPropNodeLink*>(m_pCurrent);
-}
+
+
+
+
+
 
 
 

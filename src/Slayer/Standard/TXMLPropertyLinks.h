@@ -56,11 +56,11 @@ struct TXMLPropNodeLink
 	void SetValue(TXMLPropValueLink* pValue);
 	bool MeetsCriteria(const char* name, const char* selectAttrValue, const char* selectAttrName) const;
 	const TString& GetName() const;
-	TXMLPropNodeLink* GetSibling();
-	const TXMLPropNodeLink* GetSibling() const;
+	TXMLPropNodeLink* GetSibling() { return m_pSibling; }
+	const TXMLPropNodeLink* GetSibling() const { return m_pSibling; }
 	const TXMLPropNodeLink* GetSibling(const char* name) const;
-	TXMLPropNodeLink* GetChild();
-	const TXMLPropNodeLink* GetChild() const;
+	TXMLPropNodeLink* GetChild() { return m_pChild; }
+	const TXMLPropNodeLink* GetChild() const { return m_pChild; }
 	static void SetAttributesOnSeparateLines(bool);
 	static bool GetAttributesOnSeparateLines();
 private:

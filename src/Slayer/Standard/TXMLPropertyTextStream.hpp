@@ -4,6 +4,26 @@
 #include "TXMLPropertyFormatter.h"
 #include "TXMLPropertyLinks.h"
 
+
+
+
+
+
+
+
+
+inline TXMLPropNodeLink* TXMLPropertyTextStream::GetCurrentNode() { ASSERT(m_pCurrent); return const_cast<TXMLPropNodeLink*>(m_pCurrent); }
+inline const TXMLPropNodeLink* TXMLPropertyTextStream::GetCurrentNode() const { ASSERT(m_pCurrent); return m_pCurrent; }
+
+// Inline, but VC8 /Ob1 keeps the loop out of line; its callers reserve its locals.
+inline const TXMLPropNodeLink* TXMLPropertyTextStream::FindChild(const char* name, const char* attrName, const char* attrValue) const // STUB: SHH 0x101b2e50
+{
+	for (const TXMLPropNodeLink* pChild = GetCurrentNode()->GetChild(); pChild; pChild = pChild->GetSibling())
+		if (pChild->MeetsCriteria(name, attrName, attrValue))
+			return pChild;
+	return 0;
+}
+
 template <class T>
 inline bool TXMLPropertyTextStreamReader::XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data)
 {
