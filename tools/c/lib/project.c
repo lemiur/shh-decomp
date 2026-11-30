@@ -419,9 +419,15 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
     char *orig = orig_spelling(p, src_path, unit_path);
     const char *cl_src = orig ? orig : src_path;
     char *srcdir = path_dirname(cl_src);
-    // Original include directories, as the original project spelled them (they reach __FILE__ in headers).
+    // Original include directories, as the original project spelled them (they reach __FILE__ in headers). They
+    // lead through the junction, so a file outside src (a layout probe) gets them too once the junction is set up.
+    bool junction = orig != NULL;
+    if (!junction && *p->orig_root && *p->include_dirs) {
+        InitOnceExecuteOnce(&g_orig_once, orig_setup, (PVOID)p, NULL);
+        junction = g_orig_ok;
+    }
     char *incdirs = xstrdup("");
-    if (orig && *p->include_dirs) {
+    if (junction && *p->include_dirs) {
         char *list = xstrdup(p->include_dirs);
         for (char *d = strtok(list, ";"); d; d = strtok(NULL, ";")) {
             char *t = xsprintf("%s /I\"%s\"", incdirs, trim(d));
