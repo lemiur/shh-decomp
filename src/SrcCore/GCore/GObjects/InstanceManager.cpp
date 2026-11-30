@@ -123,3 +123,5 @@ template void THash<TScriptDef*>::FreeNode(THash<TScriptDef*>::THashNode*);
 // FUNCTION: SHH 0x1031f050 ??_E?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1031f5f0 ?Add@?$TArray@PAUTScriptDef@@@@QAEXABU1@@Z
 template void TArray<TScriptDef*>::Add(TArray<TScriptDef*> const&);
+// FUNCTION: SHH 0x1031e1a0 ??4?$TArray@PAUTScriptDef@@@@QAEAAU0@ABU0@@Z
+template TArray<TScriptDef*>& TArray<TScriptDef*>::operator=(TArray<TScriptDef*> const&);

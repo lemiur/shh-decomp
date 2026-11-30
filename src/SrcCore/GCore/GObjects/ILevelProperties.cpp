@@ -84,3 +84,5 @@ template void TArray<TXMLEffectsGroup*>::Add<TXMLEffectsGroup* const*>(TXMLEffec
 template void TArray<TXMLSpecialFX*>::Erase(TXMLSpecialFX**, TXMLSpecialFX**);
 // FUNCTION: SHH 0x10361920 ?Add@?$TArray@PAUTXMLEffectsGroup@@@@QAEXABU1@@Z
 template void TArray<TXMLEffectsGroup*>::Add(TArray<TXMLEffectsGroup*> const&);
+// FUNCTION: SHH 0x103611a0 ??4?$TArray@PAUTXMLEffectsGroup@@@@QAEAAU0@ABU0@@Z
+template TArray<TXMLEffectsGroup*>& TArray<TXMLEffectsGroup*>::operator=(TArray<TXMLEffectsGroup*> const&);

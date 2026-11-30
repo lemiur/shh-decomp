@@ -129,3 +129,7 @@ template void TArray<TEmotionSystem_FacialSequence>::Add(TArray<TEmotionSystem_F
 template void TArray<TEmotionSystem_FacialMood>::Add(TArray<TEmotionSystem_FacialMood> const&);
 // FUNCTION: SHH 0x10880fa0 ?Add@?$TArray@UTEmotionSystem_Pose@@@@QAEXABU1@@Z
 template void TArray<TEmotionSystem_Pose>::Add(TArray<TEmotionSystem_Pose> const&);
+// FUNCTION: SHH 0x1087c180 ??4?$TArray@UTEmotionSystem_FacialSequence@@@@QAEAAU0@ABU0@@Z
+template TArray<TEmotionSystem_FacialSequence>& TArray<TEmotionSystem_FacialSequence>::operator=(TArray<TEmotionSystem_FacialSequence> const&);
+// FUNCTION: SHH 0x10880ec0 ??4?$TArray@UTEmotionSystem_Pose@@@@QAEAAU0@ABU0@@Z
+template TArray<TEmotionSystem_Pose>& TArray<TEmotionSystem_Pose>::operator=(TArray<TEmotionSystem_Pose> const&);

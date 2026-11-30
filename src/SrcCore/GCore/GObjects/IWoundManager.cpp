@@ -50,3 +50,5 @@ template void TArray<TResource<TRndMaterial> >::Add<TResource<TRndMaterial> cons
 // FUNCTION: SHH 0x102ecbd0 ??_G?$TArray@PAUTChunk@ChunkSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10303ce0 ?Add@?$TArray@U?$TResource@UTRndMaterial@@@@@@QAEXABU1@@Z
 template void TArray<TResource<TRndMaterial> >::Add(TArray<TResource<TRndMaterial> > const&);
+// FUNCTION: SHH 0x10303c00 ??4?$TArray@U?$TResource@UTRndMaterial@@@@@@QAEAAU0@ABU0@@Z
+template TArray<TResource<TRndMaterial> >& TArray<TResource<TRndMaterial> >::operator=(TArray<TResource<TRndMaterial> > const&);

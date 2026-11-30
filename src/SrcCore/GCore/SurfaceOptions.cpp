@@ -111,3 +111,5 @@ template void opt::Destroy<TIDString*>(TIDString*, TIDString*);
 template void TArray<TString>::Reset();
 // FUNCTION: SHH 0x10078c80 ?Add@?$TArray@UTString@@@@QAEXABU1@@Z
 template void TArray<TString>::Add(TArray<TString> const&);
+// FUNCTION: SHH 0x10079980 ??4?$TArray@UTString@@@@QAEAAU0@ABU0@@Z
+template TArray<TString>& TArray<TString>::operator=(TArray<TString> const&);

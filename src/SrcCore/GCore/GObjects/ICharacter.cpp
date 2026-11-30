@@ -266,3 +266,9 @@ template void TArray<TAttackTable*>::Add(TArray<TAttackTable*> const&);
 template void TArray<TDodgeTable*>::Add(TArray<TDodgeTable*> const&);
 // FUNCTION: SHH 0x105489c0 ?Add@?$TArray@PAUTReactionTable@@@@QAEXABU1@@Z
 template void TArray<TReactionTable*>::Add(TArray<TReactionTable*> const&);
+// FUNCTION: SHH 0x1053d4e0 ??4?$TArray@PAUTAttackTable@@@@QAEAAU0@ABU0@@Z
+template TArray<TAttackTable*>& TArray<TAttackTable*>::operator=(TArray<TAttackTable*> const&);
+// FUNCTION: SHH 0x1053dd60 ??4?$TArray@PAUTDodgeTable@@@@QAEAAU0@ABU0@@Z
+template TArray<TDodgeTable*>& TArray<TDodgeTable*>::operator=(TArray<TDodgeTable*> const&);
+// FUNCTION: SHH 0x10540810 ??4?$TArray@PAUTReactionTable@@@@QAEAAU0@ABU0@@Z
+template TArray<TReactionTable*>& TArray<TReactionTable*>::operator=(TArray<TReactionTable*> const&);

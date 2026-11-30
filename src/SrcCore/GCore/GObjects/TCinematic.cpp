@@ -46,3 +46,5 @@ template TCineList** TArray<TCineList*>::Allocate(int);
 template void TArray<T_Keyframe*>::Add(TArray<T_Keyframe*> const&);
 // FUNCTION: SHH 0x107b07b0 ?Add@?$TArray@PAUTCine_Event@@@@QAEXABU1@@Z
 template void TArray<TCine_Event*>::Add(TArray<TCine_Event*> const&);
+// FUNCTION: SHH 0x107af960 ??4?$TArray@PAUT_Keyframe@@@@QAEAAU0@ABU0@@Z
+template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*> const&);

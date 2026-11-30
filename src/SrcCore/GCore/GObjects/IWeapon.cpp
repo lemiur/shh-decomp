@@ -126,3 +126,5 @@ template void TArray<TFXHandle*>::Add(TArray<TFXHandle*> const&);
 template void TArray<TShootRangeInformation>::Add(TArray<TShootRangeInformation> const&);
 // FUNCTION: SHH 0x10449e50 ?Add@?$TArray@PAUTWeaponComponentBase@@@@QAEXABU1@@Z
 template void TArray<TWeaponComponentBase*>::Add(TArray<TWeaponComponentBase*> const&);
+// FUNCTION: SHH 0x10448fc0 ??4?$TArray@PAUTWeaponComponentBase@@@@QAEAAU0@ABU0@@Z
+template TArray<TWeaponComponentBase*>& TArray<TWeaponComponentBase*>::operator=(TArray<TWeaponComponentBase*> const&);

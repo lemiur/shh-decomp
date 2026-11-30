@@ -27,3 +27,5 @@ template void TArray<TAIStateBase*>::Add<TAIStateBase* const*>(TAIStateBase* con
 template void TArray<TAIStateBase*>::Reset();
 // FUNCTION: SHH 0x10890d90 ?Add@?$TArray@PAUTAIStateBase@@@@QAEXABU1@@Z
 template void TArray<TAIStateBase*>::Add(TArray<TAIStateBase*> const&);
+// FUNCTION: SHH 0x10893800 ??4?$TArray@PAUTAIStateBase@@@@QAEAAU0@ABU0@@Z
+template TArray<TAIStateBase*>& TArray<TAIStateBase*>::operator=(TArray<TAIStateBase*> const&);

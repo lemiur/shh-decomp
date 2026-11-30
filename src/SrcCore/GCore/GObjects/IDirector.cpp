@@ -48,3 +48,5 @@ template void THash<TDirectorItem*>::Clear();
 template void THash<TDirectorItem*>::FreeNode(THash<TDirectorItem*>::THashNode*);
 // FUNCTION: SHH 0x107678d0 ?Add@?$TArray@PAUTDirectorItem@@@@QAEXABU1@@Z
 template void TArray<TDirectorItem*>::Add(TArray<TDirectorItem*> const&);
+// FUNCTION: SHH 0x10766430 ??4?$TArray@PAUTDirectorItem@@@@QAEAAU0@ABU0@@Z
+template TArray<TDirectorItem*>& TArray<TDirectorItem*>::operator=(TArray<TDirectorItem*> const&);

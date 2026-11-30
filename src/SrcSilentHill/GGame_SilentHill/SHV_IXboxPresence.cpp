@@ -75,3 +75,7 @@ template void TArray<TSilentHillRP_Mode>::Add<TSilentHillRP_Mode const*>(TSilent
 template void TArray<TSilentHillRP_LocationEntry>::Add(TArray<TSilentHillRP_LocationEntry> const&);
 // FUNCTION: SHH 0x10e49850 ?Add@?$TArray@UTSilentHillRP_Mode@@@@QAEXABU1@@Z
 template void TArray<TSilentHillRP_Mode>::Add(TArray<TSilentHillRP_Mode> const&);
+// FUNCTION: SHH 0x10e487f0 ??4?$TArray@UTSilentHillRP_LocationEntry@@@@QAEAAU0@ABU0@@Z
+template TArray<TSilentHillRP_LocationEntry>& TArray<TSilentHillRP_LocationEntry>::operator=(TArray<TSilentHillRP_LocationEntry> const&);
+// FUNCTION: SHH 0x10e48a40 ??4?$TArray@UTSilentHillRP_Mode@@@@QAEAAU0@ABU0@@Z
+template TArray<TSilentHillRP_Mode>& TArray<TSilentHillRP_Mode>::operator=(TArray<TSilentHillRP_Mode> const&);

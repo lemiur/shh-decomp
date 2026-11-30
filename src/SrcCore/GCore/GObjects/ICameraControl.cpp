@@ -86,3 +86,5 @@ template IInstancePtr<IScreenShake>* TArray<IInstancePtr<IScreenShake> >::Alloca
 // FUNCTION: SHH 0x104a3b30 ??_G?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104a9620 ?Add@?$TArray@PAUTCameraControlComponentBase@@@@QAEXABU1@@Z
 template void TArray<TCameraControlComponentBase*>::Add(TArray<TCameraControlComponentBase*> const&);
+// FUNCTION: SHH 0x104a7820 ??4?$TArray@PAUTCameraControlComponentBase@@@@QAEAAU0@ABU0@@Z
+template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBase*>::operator=(TArray<TCameraControlComponentBase*> const&);

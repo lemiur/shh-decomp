@@ -119,3 +119,5 @@ template void opt::Destroy<TInteractiveMeshScriptBind*>(TInteractiveMeshScriptBi
 // FUNCTION: SHH 0x101ec3d0 ??_G?$TArray@UTInteractiveMeshScriptBind@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e5e70 ?Add@?$TArray@PAUIInstance@@@@QAEXABU1@@Z
 template void TArray<IInstance*>::Add(TArray<IInstance*> const&);
+// FUNCTION: SHH 0x101e2590 ??4?$TArray@PAUIInstance@@@@QAEAAU0@ABU0@@Z
+template TArray<IInstance*>& TArray<IInstance*>::operator=(TArray<IInstance*> const&);

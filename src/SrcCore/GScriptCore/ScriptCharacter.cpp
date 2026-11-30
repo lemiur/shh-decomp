@@ -203,3 +203,5 @@ template void TArray<scripting::TStickyCapHierDef>::Reset();
 template void ClearAndDelete<TArray<GSound*> >(TArray<GSound*>&);
 // FUNCTION: SHH 0x111a2450 ?Add@?$TArray@UTStickyCapHierDef@scripting@@@@QAEXABU1@@Z
 template void TArray<scripting::TStickyCapHierDef>::Add(TArray<scripting::TStickyCapHierDef> const&);
+// FUNCTION: SHH 0x111a4860 ??4?$TArray@UTStickyCapHierDef@scripting@@@@QAEAAU0@ABU0@@Z
+template TArray<scripting::TStickyCapHierDef>& TArray<scripting::TStickyCapHierDef>::operator=(TArray<scripting::TStickyCapHierDef> const&);

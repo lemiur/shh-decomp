@@ -143,3 +143,7 @@ template TTextMessageBound* TArray<TTextMessageBound>::Allocate(int);
 template void TArray<TTextMessageBoundHull>::Add(TArray<TTextMessageBoundHull> const&);
 // FUNCTION: SHH 0x10d699a0 ?Add@?$TArray@UTTextMessageBoundData@@@@QAEXABU1@@Z
 template void TArray<TTextMessageBoundData>::Add(TArray<TTextMessageBoundData> const&);
+// FUNCTION: SHH 0x10d684c0 ??4?$TArray@UTTextMessageBoundData@@@@QAEAAU0@ABU0@@Z
+template TArray<TTextMessageBoundData>& TArray<TTextMessageBoundData>::operator=(TArray<TTextMessageBoundData> const&);
+// FUNCTION: SHH 0x10d68940 ??4?$TArray@UTTextMessageBoundHull@@@@QAEAAU0@ABU0@@Z
+template TArray<TTextMessageBoundHull>& TArray<TTextMessageBoundHull>::operator=(TArray<TTextMessageBoundHull> const&);

@@ -73,3 +73,5 @@ template void TArray<TFontCharacter*>::Add<TFontCharacter* const*>(TFontCharacte
 template void ClearAndDelete<TArray<TFont*> >(TArray<TFont*>&);
 // FUNCTION: SHH 0x107e8d70 ?Add@?$TArray@PAUTFontCharacter@@@@QAEXABU1@@Z
 template void TArray<TFontCharacter*>::Add(TArray<TFontCharacter*> const&);
+// FUNCTION: SHH 0x107e8190 ??4?$TArray@PAUTFontCharacter@@@@QAEAAU0@ABU0@@Z
+template TArray<TFontCharacter*>& TArray<TFontCharacter*>::operator=(TArray<TFontCharacter*> const&);

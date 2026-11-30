@@ -118,3 +118,5 @@ template THashAllocator<TFXHandle*>::~THashAllocator();
 // FUNCTION: SHH 0x10717eb0 ??_E?$THashString@PAUTFXHandle@@$0GF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10721c90 ?Add@?$TArray@PAUTCharEventNode@@@@QAEXABU1@@Z
 template void TArray<TCharEventNode*>::Add(TArray<TCharEventNode*> const&);
+// FUNCTION: SHH 0x10720800 ??4?$TArray@PAUTCharEventNode@@@@QAEAAU0@ABU0@@Z
+template TArray<TCharEventNode*>& TArray<TCharEventNode*>::operator=(TArray<TCharEventNode*> const&);

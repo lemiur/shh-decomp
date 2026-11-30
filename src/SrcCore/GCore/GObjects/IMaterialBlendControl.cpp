@@ -75,3 +75,5 @@ template TTypeInfoPrim TScriptDefTemplate<IMaterialBlendControl>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IMaterialBlendControl>::CreateDefaultInstance();
 // FUNCTION: SHH 0x102af300 ?Add@?$TArray@PAUTRndRenderable@@@@QAEXABU1@@Z
 template void TArray<TRndRenderable*>::Add(TArray<TRndRenderable*> const&);
+// FUNCTION: SHH 0x102ae890 ??4?$TArray@PAUTRndRenderable@@@@QAEAAU0@ABU0@@Z
+template TArray<TRndRenderable*>& TArray<TRndRenderable*>::operator=(TArray<TRndRenderable*> const&);

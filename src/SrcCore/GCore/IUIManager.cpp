@@ -176,3 +176,13 @@ template void TArray<_UI::TUIScreen*>::Add(TArray<_UI::TUIScreen*> const&);
 template void TArray<_UI::TUITextColor*>::Add(TArray<_UI::TUITextColor*> const&);
 // FUNCTION: SHH 0x107df3a0 ?Add@?$TArray@PAUTUIFont@_UI@@@@QAEXABU1@@Z
 template void TArray<_UI::TUIFont*>::Add(TArray<_UI::TUIFont*> const&);
+// FUNCTION: SHH 0x107dd350 ??4?$TArray@PAUTUIController@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIController*>& TArray<_UI::TUIController*>::operator=(TArray<_UI::TUIController*> const&);
+// FUNCTION: SHH 0x107dd590 ??4?$TArray@PAUTUIScreenItem@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIScreenItem*>& TArray<_UI::TUIScreenItem*>::operator=(TArray<_UI::TUIScreenItem*> const&);
+// FUNCTION: SHH 0x107dd7d0 ??4?$TArray@PAUTUIScreen@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIScreen*>& TArray<_UI::TUIScreen*>::operator=(TArray<_UI::TUIScreen*> const&);
+// FUNCTION: SHH 0x107ddab0 ??4?$TArray@PAUTUITextColor@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUITextColor*>& TArray<_UI::TUITextColor*>::operator=(TArray<_UI::TUITextColor*> const&);
+// FUNCTION: SHH 0x107ddde0 ??4?$TArray@PAUTUIFont@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIFont*>& TArray<_UI::TUIFont*>::operator=(TArray<_UI::TUIFont*> const&);

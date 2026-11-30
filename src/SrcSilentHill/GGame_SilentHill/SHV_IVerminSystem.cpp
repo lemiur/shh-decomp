@@ -73,3 +73,9 @@ template void TArray<TSplineCR*>::Add(TArray<TSplineCR*> const&);
 template void TArray<IInstancePtr<IPointSpline> >::Add(TArray<IInstancePtr<IPointSpline> > const&);
 // FUNCTION: SHH 0x10ed72a0 ?Add@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEXABU1@@Z
 template void TArray<IInstancePtr<IBound> >::Add(TArray<IInstancePtr<IBound> > const&);
+// FUNCTION: SHH 0x10ed3e40 ??4?$TArray@PAUTSplineCR@@@@QAEAAU0@ABU0@@Z
+template TArray<TSplineCR*>& TArray<TSplineCR*>::operator=(TArray<TSplineCR*> const&);
+// FUNCTION: SHH 0x10ed43d0 ??4?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAEAAU0@ABU0@@Z
+template TArray<IInstancePtr<IPointSpline> >& TArray<IInstancePtr<IPointSpline> >::operator=(TArray<IInstancePtr<IPointSpline> > const&);
+// FUNCTION: SHH 0x10ed44b0 ??4?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEAAU0@ABU0@@Z
+template TArray<IInstancePtr<IBound> >& TArray<IInstancePtr<IBound> >::operator=(TArray<IInstancePtr<IBound> > const&);

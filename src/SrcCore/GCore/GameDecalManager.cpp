@@ -161,3 +161,11 @@ template void TArray<TOverlapData>::Add(TArray<TOverlapData> const&);
 template void TArray<TLightEffectInfo>::Add(TArray<TLightEffectInfo> const&);
 // FUNCTION: SHH 0x101bb6f0 ?Add@?$TArray@PAUTDecalTemplate@@@@QAEXABU1@@Z
 template void TArray<TDecalTemplate*>::Add(TArray<TDecalTemplate*> const&);
+// FUNCTION: SHH 0x101b80c0 ??4?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEAAU0@ABU0@@Z
+template TArray<IInstancePtr<IObject> >& TArray<IInstancePtr<IObject> >::operator=(TArray<IInstancePtr<IObject> > const&);
+// FUNCTION: SHH 0x101b85f0 ??4?$TArray@UTOverlapData@@@@QAEAAU0@ABU0@@Z
+template TArray<TOverlapData>& TArray<TOverlapData>::operator=(TArray<TOverlapData> const&);
+// FUNCTION: SHH 0x101b86d0 ??4?$TArray@UTLightEffectInfo@@@@QAEAAU0@ABU0@@Z
+template TArray<TLightEffectInfo>& TArray<TLightEffectInfo>::operator=(TArray<TLightEffectInfo> const&);
+// FUNCTION: SHH 0x101b93e0 ??4?$TArray@PAUTDecalTemplate@@@@QAEAAU0@ABU0@@Z
+template TArray<TDecalTemplate*>& TArray<TDecalTemplate*>::operator=(TArray<TDecalTemplate*> const&);

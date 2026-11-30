@@ -96,3 +96,5 @@ template void TArray<TCollisionSound>::Add<TCollisionSound const*>(TCollisionSou
 // FUNCTION: SHH 0x1083f5c0 ??_E?$TArray@UTCollisionSound@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10843d10 ?Add@?$TArray@UTCollisionSound@@@@QAEXABU1@@Z
 template void TArray<TCollisionSound>::Add(TArray<TCollisionSound> const&);
+// FUNCTION: SHH 0x10843c30 ??4?$TArray@UTCollisionSound@@@@QAEAAU0@ABU0@@Z
+template TArray<TCollisionSound>& TArray<TCollisionSound>::operator=(TArray<TCollisionSound> const&);

@@ -71,3 +71,5 @@ template TUVScrollMesh* TArray<TUVScrollMesh>::Allocate(int);
 // FUNCTION: SHH 0x102bb9c0 ??_G?$TArray@UTUVScrollMesh@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x102bd890 ?Add@?$TArray@PAUTRndMeshStatic@@@@QAEXABU1@@Z
 template void TArray<TRndMeshStatic*>::Add(TArray<TRndMeshStatic*> const&);
+// FUNCTION: SHH 0x102bcee0 ??4?$TArray@PAUTRndMeshStatic@@@@QAEAAU0@ABU0@@Z
+template TArray<TRndMeshStatic*>& TArray<TRndMeshStatic*>::operator=(TArray<TRndMeshStatic*> const&);

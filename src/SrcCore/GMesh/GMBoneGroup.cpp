@@ -36,3 +36,5 @@ template void TArray<TBoneNameSerializer::TBoneGroup const*>::Add<TBoneNameSeria
 // FUNCTION: SHH 0x10c02910 ??_G?$TArray@PBUTBoneGroup@TBoneNameSerializer@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c058c0 ?Add@?$TArray@PBUTBoneGroup@TBoneNameSerializer@@@@QAEXABU1@@Z
 template void TArray<TBoneNameSerializer::TBoneGroup const*>::Add(TArray<TBoneNameSerializer::TBoneGroup const*> const&);
+// FUNCTION: SHH 0x10c057e0 ??4?$TArray@PBUTBoneGroup@TBoneNameSerializer@@@@QAEAAU0@ABU0@@Z
+template TArray<TBoneNameSerializer::TBoneGroup const*>& TArray<TBoneNameSerializer::TBoneGroup const*>::operator=(TArray<TBoneNameSerializer::TBoneGroup const*> const&);

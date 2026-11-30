@@ -100,3 +100,5 @@ template void TArray<ICharacter*>::Reset();
 template void TArray<IObject*>::Add(TArray<IObject*> const&);
 // FUNCTION: SHH 0x101414c0 ?Add@?$TArray@PAUICharacter@@@@QAEXABU1@@Z
 template void TArray<ICharacter*>::Add(TArray<ICharacter*> const&);
+// FUNCTION: SHH 0x101443e0 ??4?$TArray@PAUICharacter@@@@QAEAAU0@ABU0@@Z
+template TArray<ICharacter*>& TArray<ICharacter*>::operator=(TArray<ICharacter*> const&);

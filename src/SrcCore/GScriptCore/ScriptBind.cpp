@@ -61,3 +61,7 @@ template void TArray<TAnimBind>::Erase(TAnimBind*, TAnimBind*);
 template void TArray<TScriptBind>::Add(TArray<TScriptBind> const&);
 // FUNCTION: SHH 0x11197800 ?Add@?$TArray@UTInteractiveMeshScriptBind@@@@QAEXABU1@@Z
 template void TArray<TInteractiveMeshScriptBind>::Add(TArray<TInteractiveMeshScriptBind> const&);
+// FUNCTION: SHH 0x11196690 ??4?$TArray@UTScriptBind@@@@QAEAAU0@ABU0@@Z
+template TArray<TScriptBind>& TArray<TScriptBind>::operator=(TArray<TScriptBind> const&);
+// FUNCTION: SHH 0x111968b0 ??4?$TArray@UTInteractiveMeshScriptBind@@@@QAEAAU0@ABU0@@Z
+template TArray<TInteractiveMeshScriptBind>& TArray<TInteractiveMeshScriptBind>::operator=(TArray<TInteractiveMeshScriptBind> const&);
