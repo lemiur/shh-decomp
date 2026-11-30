@@ -11,7 +11,7 @@ struct TIDString;
 struct TVector;
 struct char_script_Nightmare : public char_script_BaseCharacter
 {
-	static TTypeInfoPrim GetRTTI();
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Nightmare", sizeof("char_script_Nightmare"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const;
 	typedef char_script_BaseCharacter Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim) const;

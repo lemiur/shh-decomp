@@ -279,6 +279,7 @@ public:
 	void ResetTargetingBone(int targetID);
 	void CharacterBound_SetParams(float Radius, float Height, bool bCharIsUpsideDown);
 	void CharacterBound_SetParams(const TVector& ep1, const TVector& ep2, float Radius, bool bCharIsUpsideDown);
+	void CharacterBound_ResetParams();
 	float CharacterBound_GetHeight();
 	float CharacterBound_GetRadius();
 	void CombatBound_SetParams(float Radius, float Height);
