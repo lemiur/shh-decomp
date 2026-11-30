@@ -95,8 +95,8 @@ inline void TXMLPropNodeLink::AddChild(TXMLPropNodeLink* pNode)
 {
 	if (!m_ppLastChild)
 		m_ppLastChild = &m_pChild;
-	while (*m_ppLastChild)
-		m_ppLastChild = &(*m_ppLastChild)->m_pSibling;
+	for (; *m_ppLastChild; m_ppLastChild = &(*m_ppLastChild)->m_pSibling)
+		;
 	*m_ppLastChild = pNode;
 }
 

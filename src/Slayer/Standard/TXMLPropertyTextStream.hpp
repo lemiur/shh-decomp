@@ -83,13 +83,13 @@ template <class T>
 inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
 {
 	const TXMLPropNodeLink* pParent = m_pCurrent;
-	int num = list.Length();
-	for (int i = 0; i < num && i < max; ++i)
+	for (int i = 0; i < list.Length() && i < max; ++i)
 	{
 		TXMLPropNodeLink* pChild = new TXMLPropNodeLink(name);
 		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
 		m_pCurrent = pChild;
-		list[i].XML_Serialize(f);
+		T& item = list[i];
+		item.XML_Serialize(f);
 		m_pCurrent = pParent;
 	}
 }
