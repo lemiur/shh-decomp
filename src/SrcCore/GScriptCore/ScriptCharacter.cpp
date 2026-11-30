@@ -1,0 +1,192 @@
+#include "ScriptCharacter.h"
+#include "StdDynArray.hpp"
+#include "Scripting.h"
+#include "StdSequenceOptimizers.hpp"
+
+namespace scripting { struct TStickyCapHierDef; }
+namespace scripting { struct TSequenceMapping; }
+namespace scripting { struct TStyle; }
+namespace scripting { struct TScriptState; }
+namespace scripting { struct TCollisionDef; }
+namespace scripting { struct TStickyCapsule; }
+namespace scripting { struct TSequence; }
+struct TAttackTable;
+struct GSound;
+
+// FUNCTION: SHH 0x1119e3b0 ??0?$TArray@UTScrWatch@@@@QAE@XZ
+template TArray<TScrWatch>::TArray();
+// FUNCTION: SHH 0x1119e430 ??1?$TArray@UTScrWatch@@@@UAE@XZ
+template TArray<TScrWatch>::~TArray();
+// FUNCTION: SHH 0x1119e540 ?OnHeapSwitch@?$TArray@UTScrWatch@@@@UAEXXZ
+template void TArray<TScrWatch>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119e580 ?OnHeapReset@?$TArray@UTScrWatch@@@@UAEXXZ
+template void TArray<TScrWatch>::OnHeapReset();
+// FUNCTION: SHH 0x1119e660 ??0?$TArray@UTStickyCapHierDef@scripting@@@@QAE@XZ
+template TArray<scripting::TStickyCapHierDef>::TArray();
+// FUNCTION: SHH 0x1119e6e0 ??1?$TArray@UTStickyCapHierDef@scripting@@@@UAE@XZ
+template TArray<scripting::TStickyCapHierDef>::~TArray();
+// FUNCTION: SHH 0x1119e7f0 ?OnHeapSwitch@?$TArray@UTStickyCapHierDef@scripting@@@@UAEXXZ
+template void TArray<scripting::TStickyCapHierDef>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119e830 ?OnHeapReset@?$TArray@UTStickyCapHierDef@scripting@@@@UAEXXZ
+template void TArray<scripting::TStickyCapHierDef>::OnHeapReset();
+// FUNCTION: SHH 0x1119e910 ?Add@?$TArray@UTStickyCapHierDef@scripting@@@@QAEHABUTStickyCapHierDef@scripting@@@Z
+template int TArray<scripting::TStickyCapHierDef>::Add(scripting::TStickyCapHierDef const&);
+// FUNCTION: SHH 0x1119ea70 ??0?$TArray@UTSequenceMapping@scripting@@@@QAE@XZ
+template TArray<scripting::TSequenceMapping>::TArray();
+// FUNCTION: SHH 0x1119eaf0 ??1?$TArray@UTSequenceMapping@scripting@@@@UAE@XZ
+template TArray<scripting::TSequenceMapping>::~TArray();
+// FUNCTION: SHH 0x1119ebf0 ?Reset@?$TArray@UTSequenceMapping@scripting@@@@QAEXXZ
+template void TArray<scripting::TSequenceMapping>::Reset();
+// FUNCTION: SHH 0x1119ecb0 ?OnHeapSwitch@?$TArray@UTSequenceMapping@scripting@@@@UAEXXZ
+template void TArray<scripting::TSequenceMapping>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119ecf0 ?OnHeapReset@?$TArray@UTSequenceMapping@scripting@@@@UAEXXZ
+template void TArray<scripting::TSequenceMapping>::OnHeapReset();
+// FUNCTION: SHH 0x1119edc0 ?SetLength@?$TArray@UTSequenceMapping@scripting@@@@QAEXHABUTSequenceMapping@scripting@@@Z
+template void TArray<scripting::TSequenceMapping>::SetLength(int, scripting::TSequenceMapping const&);
+// FUNCTION: SHH 0x1119eef0 ??0?$TArray@PAUTStyle@scripting@@@@QAE@XZ
+template TArray<scripting::TStyle*>::TArray();
+// FUNCTION: SHH 0x1119ef70 ??1?$TArray@PAUTStyle@scripting@@@@UAE@XZ
+template TArray<scripting::TStyle*>::~TArray();
+// FUNCTION: SHH 0x1119f060 ?Reset@?$TArray@PAUTStyle@scripting@@@@QAEXXZ
+template void TArray<scripting::TStyle*>::Reset();
+// FUNCTION: SHH 0x1119f110 ?OnHeapSwitch@?$TArray@PAUTStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle*>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119f150 ?OnHeapReset@?$TArray@PAUTStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle*>::OnHeapReset();
+// FUNCTION: SHH 0x1119f210 ?SetLength@?$TArray@PAUTStyle@scripting@@@@QAEXHABQAUTStyle@scripting@@@Z
+template void TArray<scripting::TStyle*>::SetLength(int, scripting::TStyle* const&);
+// FUNCTION: SHH 0x1119f310 ??0?$TArray@PAUTScriptState@scripting@@@@QAE@XZ
+template TArray<scripting::TScriptState*>::TArray();
+// FUNCTION: SHH 0x1119f390 ??1?$TArray@PAUTScriptState@scripting@@@@UAE@XZ
+template TArray<scripting::TScriptState*>::~TArray();
+// FUNCTION: SHH 0x1119f480 ?OnHeapSwitch@?$TArray@PAUTScriptState@scripting@@@@UAEXXZ
+template void TArray<scripting::TScriptState*>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119f4c0 ?OnHeapReset@?$TArray@PAUTScriptState@scripting@@@@UAEXXZ
+template void TArray<scripting::TScriptState*>::OnHeapReset();
+// FUNCTION: SHH 0x1119f580 ?Add@?$TArray@PAUTScriptState@scripting@@@@QAEHABQAUTScriptState@scripting@@@Z
+template int TArray<scripting::TScriptState*>::Add(scripting::TScriptState* const&);
+// FUNCTION: SHH 0x1119f6e0 ??0?$TArray@UTCollisionDef@scripting@@@@QAE@XZ
+template TArray<scripting::TCollisionDef>::TArray();
+// FUNCTION: SHH 0x1119f760 ??1?$TArray@UTCollisionDef@scripting@@@@UAE@XZ
+template TArray<scripting::TCollisionDef>::~TArray();
+// FUNCTION: SHH 0x1119f860 ?OnHeapSwitch@?$TArray@UTCollisionDef@scripting@@@@UAEXXZ
+template void TArray<scripting::TCollisionDef>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119f8a0 ?OnHeapReset@?$TArray@UTCollisionDef@scripting@@@@UAEXXZ
+template void TArray<scripting::TCollisionDef>::OnHeapReset();
+// FUNCTION: SHH 0x1119f970 ?Add@?$TArray@UTCollisionDef@scripting@@@@QAEHABUTCollisionDef@scripting@@@Z
+template int TArray<scripting::TCollisionDef>::Add(scripting::TCollisionDef const&);
+// FUNCTION: SHH 0x1119fb30 ??0?$TArray@UTStickyCapsule@scripting@@@@QAE@XZ
+template TArray<scripting::TStickyCapsule>::TArray();
+// FUNCTION: SHH 0x1119fbb0 ??1?$TArray@UTStickyCapsule@scripting@@@@UAE@XZ
+template TArray<scripting::TStickyCapsule>::~TArray();
+// FUNCTION: SHH 0x1119fcb0 ?OnHeapSwitch@?$TArray@UTStickyCapsule@scripting@@@@UAEXXZ
+template void TArray<scripting::TStickyCapsule>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119fcf0 ?OnHeapReset@?$TArray@UTStickyCapsule@scripting@@@@UAEXXZ
+template void TArray<scripting::TStickyCapsule>::OnHeapReset();
+// FUNCTION: SHH 0x1119fdc0 ?Add@?$TArray@UTStickyCapsule@scripting@@@@QAEHABUTStickyCapsule@scripting@@@Z
+template int TArray<scripting::TStickyCapsule>::Add(scripting::TStickyCapsule const&);
+// FUNCTION: SHH 0x111a0520 ??$ClearAndDelete@U?$TArray@PAUTScriptState@scripting@@@@@@YAXAAU?$TArray@PAUTScriptState@scripting@@@@@Z
+template void ClearAndDelete<TArray<scripting::TScriptState*> >(TArray<scripting::TScriptState*>&);
+// FUNCTION: SHH 0x111a05e0 ??0?$TArray@PAUTSequence@scripting@@@@QAE@XZ
+template TArray<scripting::TSequence*>::TArray();
+// FUNCTION: SHH 0x111a0660 ??1?$TArray@PAUTSequence@scripting@@@@UAE@XZ
+template TArray<scripting::TSequence*>::~TArray();
+// FUNCTION: SHH 0x111a0750 ?OnHeapSwitch@?$TArray@PAUTSequence@scripting@@@@UAEXXZ
+template void TArray<scripting::TSequence*>::OnHeapSwitch();
+// FUNCTION: SHH 0x111a0790 ?OnHeapReset@?$TArray@PAUTSequence@scripting@@@@UAEXXZ
+template void TArray<scripting::TSequence*>::OnHeapReset();
+// FUNCTION: SHH 0x111a0850 ?Add@?$TArray@PAUTSequence@scripting@@@@QAEHABQAUTSequence@scripting@@@Z
+template int TArray<scripting::TSequence*>::Add(scripting::TSequence* const&);
+// FUNCTION: SHH 0x111a0f00 ??0?$TArray@UTStickyCapHierDef@scripting@@@@QAE@ABU0@@Z
+template TArray<scripting::TStickyCapHierDef>::TArray(TArray<scripting::TStickyCapHierDef> const&);
+// FUNCTION: SHH 0x111a0fd0 ?At@?$TArray@UTStickyCapHierDef@scripting@@@@QBEABUTStickyCapHierDef@scripting@@H@Z
+template scripting::TStickyCapHierDef const& TArray<scripting::TStickyCapHierDef>::At(int)const ;
+// FUNCTION: SHH 0x111a10c0 ?Expand@?$TArray@UTStickyCapHierDef@scripting@@@@AAEXH@Z
+template void TArray<scripting::TStickyCapHierDef>::Expand(int);
+// FUNCTION: SHH 0x111a1160 ?MoveToNewBuffer@?$TArray@UTStickyCapHierDef@scripting@@@@AAEXXZ
+template void TArray<scripting::TStickyCapHierDef>::MoveToNewBuffer();
+// FUNCTION: SHH 0x111a1240 ?Erase@?$TArray@UTSequenceMapping@scripting@@@@QAEXPAUTSequenceMapping@scripting@@0@Z
+template void TArray<scripting::TSequenceMapping>::Erase(scripting::TSequenceMapping*, scripting::TSequenceMapping*);
+// FUNCTION: SHH 0x111a1340 ?Expand@?$TArray@UTSequenceMapping@scripting@@@@AAEXH@Z
+template void TArray<scripting::TSequenceMapping>::Expand(int);
+// FUNCTION: SHH 0x111a13e0 ??$Destroy@PAUTSequenceMapping@scripting@@@opt@@YAXPAUTSequenceMapping@scripting@@0@Z
+template void opt::Destroy<scripting::TSequenceMapping*>(scripting::TSequenceMapping*, scripting::TSequenceMapping*);
+// FUNCTION: SHH 0x111a1440 ?Erase@?$TArray@PAUTStyle@scripting@@@@QAEXPAPAUTStyle@scripting@@0@Z
+template void TArray<scripting::TStyle*>::Erase(scripting::TStyle**, scripting::TStyle**);
+// FUNCTION: SHH 0x111a1520 ?Expand@?$TArray@PAUTStyle@scripting@@@@AAEXH@Z
+template void TArray<scripting::TStyle*>::Expand(int);
+// FUNCTION: SHH 0x111a15c0 ?Clear@?$TArray@PAUTScriptState@scripting@@@@QAEXXZ
+template void TArray<scripting::TScriptState*>::Clear();
+// FUNCTION: SHH 0x111a1640 ?At@?$TArray@PAUTScriptState@scripting@@@@QAEAAPAUTScriptState@scripting@@H@Z
+template scripting::TScriptState*& TArray<scripting::TScriptState*>::At(int);
+// FUNCTION: SHH 0x111a1730 ?Expand@?$TArray@PAUTScriptState@scripting@@@@AAEXH@Z
+template void TArray<scripting::TScriptState*>::Expand(int);
+// FUNCTION: SHH 0x111a17d0 ?MoveToNewBuffer@?$TArray@PAUTScriptState@scripting@@@@AAEXXZ
+template void TArray<scripting::TScriptState*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x111a1880 ?Expand@?$TArray@UTCollisionDef@scripting@@@@AAEXH@Z
+template void TArray<scripting::TCollisionDef>::Expand(int);
+// FUNCTION: SHH 0x111a1920 ?MoveToNewBuffer@?$TArray@UTCollisionDef@scripting@@@@AAEXXZ
+template void TArray<scripting::TCollisionDef>::MoveToNewBuffer();
+// FUNCTION: SHH 0x111a1a10 ??$Destroy@PAUTCollisionDef@scripting@@@opt@@YAXPAUTCollisionDef@scripting@@0@Z
+template void opt::Destroy<scripting::TCollisionDef*>(scripting::TCollisionDef*, scripting::TCollisionDef*);
+// FUNCTION: SHH 0x111a1a70 ?At@?$TArray@UTStickyCapsule@scripting@@@@QAEAAUTStickyCapsule@scripting@@H@Z
+template scripting::TStickyCapsule& TArray<scripting::TStickyCapsule>::At(int);
+// FUNCTION: SHH 0x111a1b60 ?At@?$TArray@UTStickyCapsule@scripting@@@@QBEABUTStickyCapsule@scripting@@H@Z
+template scripting::TStickyCapsule const& TArray<scripting::TStickyCapsule>::At(int)const ;
+// FUNCTION: SHH 0x111a1c50 ?Expand@?$TArray@UTStickyCapsule@scripting@@@@AAEXH@Z
+template void TArray<scripting::TStickyCapsule>::Expand(int);
+// FUNCTION: SHH 0x111a1cf0 ?MoveToNewBuffer@?$TArray@UTStickyCapsule@scripting@@@@AAEXXZ
+template void TArray<scripting::TStickyCapsule>::MoveToNewBuffer();
+// FUNCTION: SHH 0x111a1d70 ??$Destroy@PAUTStickyCapsule@scripting@@@opt@@YAXPAUTStickyCapsule@scripting@@0@Z
+template void opt::Destroy<scripting::TStickyCapsule*>(scripting::TStickyCapsule*, scripting::TStickyCapsule*);
+// FUNCTION: SHH 0x111a2090 ?SetLength@?$TArray@PAUTAttackTable@@@@QAEXHABQAUTAttackTable@@@Z
+template void TArray<TAttackTable*>::SetLength(int, TAttackTable* const&);
+// FUNCTION: SHH 0x111a2190 ?Clear@?$TArray@PAUGSound@@@@QAEXXZ
+template void TArray<GSound*>::Clear();
+// FUNCTION: SHH 0x111a2210 ?At@?$TArray@PAUTSequence@scripting@@@@QAEAAPAUTSequence@scripting@@H@Z
+template scripting::TSequence*& TArray<scripting::TSequence*>::At(int);
+// FUNCTION: SHH 0x111a2300 ?Expand@?$TArray@PAUTSequence@scripting@@@@AAEXH@Z
+template void TArray<scripting::TSequence*>::Expand(int);
+// FUNCTION: SHH 0x111a23a0 ?MoveToNewBuffer@?$TArray@PAUTSequence@scripting@@@@AAEXXZ
+template void TArray<scripting::TSequence*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x111a24e0 ?SetAllocLength@?$TArray@UTStickyCapHierDef@scripting@@@@QAEXH@Z
+template void TArray<scripting::TStickyCapHierDef>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a2710 ?Allocate@?$TArray@UTStickyCapHierDef@scripting@@@@CAPAUTStickyCapHierDef@scripting@@H@Z
+template scripting::TStickyCapHierDef* TArray<scripting::TStickyCapHierDef>::Allocate(int);
+// FUNCTION: SHH 0x111a2760 ?SetAllocLength@?$TArray@UTSequenceMapping@scripting@@@@QAEXH@Z
+template void TArray<scripting::TSequenceMapping>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a2940 ?SetAllocLength@?$TArray@PAUTStyle@scripting@@@@QAEXH@Z
+template void TArray<scripting::TStyle*>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a2af0 ?SetAllocLength@?$TArray@PAUTScriptState@scripting@@@@QAEXH@Z
+template void TArray<scripting::TScriptState*>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a2ca0 ?Allocate@?$TArray@PAUTScriptState@scripting@@@@CAPAPAUTScriptState@scripting@@H@Z
+template scripting::TScriptState** TArray<scripting::TScriptState*>::Allocate(int);
+// FUNCTION: SHH 0x111a2cf0 ?SetAllocLength@?$TArray@UTCollisionDef@scripting@@@@QAEXH@Z
+template void TArray<scripting::TCollisionDef>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a2ed0 ?Allocate@?$TArray@UTCollisionDef@scripting@@@@CAPAUTCollisionDef@scripting@@H@Z
+template scripting::TCollisionDef* TArray<scripting::TCollisionDef>::Allocate(int);
+// FUNCTION: SHH 0x111a3090 ?Allocate@?$TArray@UTStickyCapsule@scripting@@@@CAPAUTStickyCapsule@scripting@@H@Z
+template scripting::TStickyCapsule* TArray<scripting::TStickyCapsule>::Allocate(int);
+// FUNCTION: SHH 0x111a3420 ?SetAllocLength@?$TArray@PAUTSequence@scripting@@@@QAEXH@Z
+template void TArray<scripting::TSequence*>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a35d0 ?Allocate@?$TArray@PAUTSequence@scripting@@@@CAPAPAUTSequence@scripting@@H@Z
+template scripting::TSequence** TArray<scripting::TSequence*>::Allocate(int);
+// FUNCTION: SHH 0x111a37f0 ?Erase@?$TArray@UTStickyCapHierDef@scripting@@@@QAEXPAUTStickyCapHierDef@scripting@@0@Z
+template void TArray<scripting::TStickyCapHierDef>::Erase(scripting::TStickyCapHierDef*, scripting::TStickyCapHierDef*);
+// FUNCTION: SHH 0x111a38f0 ??$Add@PBUTStickyCapHierDef@scripting@@@?$TArray@UTStickyCapHierDef@scripting@@@@QAEXPBUTStickyCapHierDef@scripting@@0@Z
+template void TArray<scripting::TStickyCapHierDef>::Add<scripting::TStickyCapHierDef const*>(scripting::TStickyCapHierDef const*, scripting::TStickyCapHierDef const*);
+// FUNCTION: SHH 0x111a3930 ?Allocate@?$TArray@UTSequenceMapping@scripting@@@@CAPAUTSequenceMapping@scripting@@H@Z
+template scripting::TSequenceMapping* TArray<scripting::TSequenceMapping>::Allocate(int);
+// FUNCTION: SHH 0x111a3a40 ?Allocate@?$TArray@PAUTStyle@scripting@@@@CAPAPAUTStyle@scripting@@H@Z
+template scripting::TStyle** TArray<scripting::TStyle*>::Allocate(int);
+// FUNCTION: SHH 0x111a3a90 ?Erase@?$TArray@PAUTScriptState@scripting@@@@QAEXPAPAUTScriptState@scripting@@0@Z
+template void TArray<scripting::TScriptState*>::Erase(scripting::TScriptState**, scripting::TScriptState**);
+// FUNCTION: SHH 0x111a3b70 ?Erase@?$TArray@UTCollisionDef@scripting@@@@QAEXPAUTCollisionDef@scripting@@0@Z
+template void TArray<scripting::TCollisionDef>::Erase(scripting::TCollisionDef*, scripting::TCollisionDef*);
+// FUNCTION: SHH 0x111a3d20 ?Erase@?$TArray@UTStickyCapsule@scripting@@@@QAEXPAUTStickyCapsule@scripting@@0@Z
+template void TArray<scripting::TStickyCapsule>::Erase(scripting::TStickyCapsule*, scripting::TStickyCapsule*);
+// FUNCTION: SHH 0x111a3f10 ?Erase@?$TArray@PAUTSequence@scripting@@@@QAEXPAPAUTSequence@scripting@@0@Z
+template void TArray<scripting::TSequence*>::Erase(scripting::TSequence**, scripting::TSequence**);
+// FUNCTION: SHH 0x111a4b60 ?Reset@?$TArray@UTStickyCapHierDef@scripting@@@@QAEXXZ
+template void TArray<scripting::TStickyCapHierDef>::Reset();
+// FUNCTION: SHH 0x111a0b30 ??_E?$TArray@UTScrWatch@@@@UAEPAXI@Z
