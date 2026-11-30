@@ -80,6 +80,13 @@ their original spelling), then the unit's own folder. An angle include of a head
 original directories is therefore found through it, as in the original build, and its `__FILE__` carries that
 spelling: `<TProperty.h>` from `Slayer\Standard\TPropertySystem.cpp` is `c:\slayer\pc\slayer\standard\TProperty.h`.
 
+The original projects did not all spell their include directories alike: retail's `__FILE__` strings name
+`Slayer\Standard` headers as `c:\slayer\pc\slayer\standard\`, `c:\slayer\PC\Slayer\Standard\`,
+`c:\slayer\PC\Slayer\standard\` and `c:\slayer\PC\slayer\standard\` (VC8 resolves `..` in `__FILE__`, so a relative
+include cannot give these). A unit names its own project's directories with `// include: <directory>` lines in its
+first 40 lines (on blank lines, to keep the layout), searched before `include_dirs`; the header is then included by
+name (`#include "StdHashMulti.h"` with `// include: c:\slayer\PC\Slayer\Standard` in the StdAudio and Engine units).
+
 ## match
 
 ```

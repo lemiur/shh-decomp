@@ -309,7 +309,9 @@ void project_headers(const Project *p, StrVec *out)
     }
 }
 
-static void unit_options(const char *src_path, bool use_flags, char **flags, char **path)
+// The unit's directives in its first 40 lines: "// flags:", "// path:" and any number of "// include:" (an original
+// include directory of the unit's own project, spelled as that project spelled it; searched before include_dirs).
+static void unit_options(const char *src_path, bool use_flags, char **flags, char **path, char **includes)
 {
     char *text = (char *)read_file(src_path, NULL);
     char *line = text;
@@ -321,6 +323,11 @@ static void unit_options(const char *src_path, bool use_flags, char **flags, cha
         if (starts_with(l, "// path:")) {
             if (*path) die("%s:%d: duplicate // path: directive", src_path, lineno);
             *path = xstrdup(trim(l + 8));
+        }
+        if (starts_with(l, "// include:")) {
+            char *t = xsprintf("%s /I\"%s\"", *includes ? *includes : "", trim(l + 11));
+            free(*includes);
+            *includes = t;
         }
         line = nl ? nl + 1 : NULL;
     }
@@ -413,8 +420,8 @@ static char *orig_spelling(const Project *p, const char *path, const char *unit_
 int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
                  const char *extra_flags, bool use_unit_flags)
 {
-    char *uf = NULL, *unit_path = NULL;
-    unit_options(src_path, use_unit_flags, &uf, &unit_path);
+    char *uf = NULL, *unit_path = NULL, *unit_inc = NULL;
+    unit_options(src_path, use_unit_flags, &uf, &unit_path, &unit_inc);
     char *inc = project_path(p, "include");
     char *orig = orig_spelling(p, src_path, unit_path);
     const char *cl_src = orig ? orig : src_path;
@@ -426,7 +433,7 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
         InitOnceExecuteOnce(&g_orig_once, orig_setup, (PVOID)p, NULL);
         junction = g_orig_ok;
     }
-    char *incdirs = xstrdup("");
+    char *incdirs = xstrdup(junction && unit_inc ? unit_inc : "");
     if (junction && *p->include_dirs) {
         char *list = xstrdup(p->include_dirs);
         for (char *d = strtok(list, ";"); d; d = strtok(NULL, ";")) {
@@ -441,6 +448,7 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
     char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\"%s /I\"%s\" /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
                          uf ? uf : "", extra_flags ? extra_flags : "", inc, incdirs, srcdir, obj_path, cl_src);
     free(incdirs);
+    free(unit_inc);
     free(orig);
     char *path = xsprintf("%s\\VC\\bin;%s\\Common7\\IDE;C:\\Windows\\System32", p->vc8_dir, p->vc8_dir);
     char *include = xsprintf("%s\\VC\\include;%s\\VC\\PlatformSDK\\Include%s%s", p->vc8_dir, p->vc8_dir,
