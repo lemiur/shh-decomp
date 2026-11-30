@@ -25,4 +25,23 @@ struct TItemBase {
 	virtual void Process(void*, const char*) = 0; // vtbl slot 1
 }; // sizeof 0xC
 
+struct TTableRep_Homing {
+	unsigned char nTicks; /* +0x000 */
+	unsigned char offset; /* +0x001 */
+	short degreesPerSecond; /* +0x002 */
+	short scootDistance; /* +0x004 */
+	short maxScootMove; /* +0x006 */
+	void Clear(); // attacktable.h:97
+}; // sizeof 0x8
+
+struct TTableRep_MomentumAttack {
+	short x; /* +0x000 */
+	short y; /* +0x002 */
+	short z; /* +0x004 */
+	short block; /* +0x006 */
+	unsigned char bSpecified; /* +0x008 */
+	unsigned char pad_2; /* +0x009 */
+	void Clear(); // attacktable.h:76
+}; // sizeof 0xA
+
 #endif

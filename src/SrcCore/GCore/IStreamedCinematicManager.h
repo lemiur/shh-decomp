@@ -3,6 +3,7 @@
 
 #include "StdIDString.hpp"
 #include "StdDynArray.h"
+#include "GSound.h"
 
 struct ICharacter;
 struct IObject;
@@ -31,5 +32,28 @@ struct TStreamedCinematicObject {
 	TStreamedCinematicObject(); // istreamedcinematicmanager.cpp:113
 	~TStreamedCinematicObject(); // istreamedcinematicmanager.cpp:117
 }; // sizeof 0x70
+
+struct IStreamedCinematicManager;
+struct TCineMusic {
+	TCineMusic(); // istreamedcinematicmanager.cpp:1885
+	~TCineMusic(); // istreamedcinematicmanager.cpp:1897
+	void Init(IStreamedCinematicManager* manager, const char* name, bool bAutoPlay); // istreamedcinematicmanager.cpp:1903
+	void Reset(); // istreamedcinematicmanager.cpp:1925
+	void Play(); // istreamedcinematicmanager.cpp:1933
+	void Stop(); // istreamedcinematicmanager.cpp:1959
+	bool ReadyToStart(float elapsed); // istreamedcinematicmanager.cpp:1946
+	void StoreVolume(); // istreamedcinematicmanager.cpp:1977
+	void RestoreVolume(); // istreamedcinematicmanager.cpp:1987
+	void AdjustElapsed(float time, float& elapsed, float& m_audioTimeElapsedLastFrame); // istreamedcinematicmanager.cpp:1996
+	float m_fSavedVolumeMusic; /* +0x000 */
+	IStreamedCinematicManager* m_manager; /* +0x004 */
+	GSound mSound; /* +0x008 */
+	const char* m_name; /* +0x030 */
+	unsigned int m_audioHandle; /* +0x034 */
+	unsigned int m_fadeBus; /* +0x038 */
+	float m_fTimeWaitedForMusic; /* +0x03C */
+	bool m_bAutoPlay; /* +0x040 */
+	bool m_MusicStarted; /* +0x041 */
+}; // sizeof 0x44
 
 #endif

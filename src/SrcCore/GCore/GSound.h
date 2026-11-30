@@ -60,4 +60,36 @@ private:
 	TSoundFadeCtrl* m_pFadeCtrl; /* +0x024 */
 }; // sizeof 0x28
 
+struct TSoundFadeCtrl {
+	enum FadeCtrlState {
+		FCS_READY = 0,
+		FCS_FADING_IN = 1,
+		FCS_FADING_OUT = 2,
+		FCS_FADED_OUT = 3,
+	}; // sizeof 0x4
+	enum FadeType {
+		FT_LINEAR = 0,
+		FT_EQUALPOWER = 1,
+	}; // sizeof 0x4
+	TSoundFadeCtrl(); // gsound.cpp:439
+	void Reset(); // gsound.cpp:449
+	TSoundFadeCtrl::FadeCtrlState GetState(); // gsound.h:190
+	float GetVolume(); // gsound.h:191
+	void BeginFade(float fDuration, TSoundFadeCtrl::FadeType Type, bool bFadeOut); // gsound.cpp:457
+	TSoundFadeCtrl::FadeCtrlState Update(float fTimeElapsed); // gsound.cpp:497
+protected:
+	void CalcFadeInTimeOffset(); // gsound.cpp:541
+	void CalcFadeOutTimeOffset(); // gsound.cpp:562
+	void CalcFadeInVolume(float fFadeAmount); // gsound.cpp:588
+	void CalcFadeOutVolume(float fFadeAmount); // gsound.cpp:606
+public:
+	TSoundFadeCtrl::FadeType m_Type; /* +0x000 */
+	float m_fDuration; /* +0x004 */
+	float m_fMultiplier; /* +0x008 */
+protected:
+	TSoundFadeCtrl::FadeCtrlState m_State; /* +0x00C */
+	float m_fVolume; /* +0x010 */
+	float m_fElapsed; /* +0x014 */
+}; // sizeof 0x18
+
 #endif

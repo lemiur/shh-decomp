@@ -76,4 +76,47 @@ struct TInternalLinkedMesh {
 	TInternalLinkedMesh(); // iinteractivemesh.cpp:3956
 }; // sizeof 0xAC
 
+struct TIDString;
+struct TProfiled {
+	TArray<TIDString> m_dProfileName; /* +0x000 */
+	void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:148
+}; // sizeof 0x20
+
+struct TCharacterClassRestrictions {
+	TArray<TString> m_dDisallowCharacterClassNames; /* +0x000 */
+	TArray<enum EAICharClass> m_dDisallowCharClasses; /* +0x020 */
+	TArray<TString> m_dAllowCharacterClassNames; /* +0x040 */
+	TArray<enum EAICharClass> m_dAllowCharClasses; /* +0x060 */
+	void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:156
+}; // sizeof 0x80
+
+struct TInteractiveFeedback {
+	TArray<TIDString> m_dOnTouchText; /* +0x000 */
+	int m_indexOnTouchText; /* +0x020 */
+	float m_delayOnTouchText; /* +0x024 */
+	TArray<TIDString> m_dOnTouchNotEquipedText; /* +0x028 */
+	int m_indexOnTouchNotEquipedText; /* +0x048 */
+	float m_delayOnTouchNotEquipedText; /* +0x04C */
+	TArray<TIDString> m_dOnTouchMissingRequirementText; /* +0x050 */
+	int m_indexOnTouchMissingRequirementText; /* +0x070 */
+	float m_delayOnTouchMissingRequirementText; /* +0x074 */
+	TArray<TIDString> m_dOnTouchHasRequirementText; /* +0x078 */
+	int m_indexOnTouchHasRequirementText; /* +0x098 */
+	float m_delayOnTouchHasRequirementText; /* +0x09C */
+	TArray<TIDString> m_dOnSuccessText; /* +0x0A0 */
+	int m_indexOnSuccessText; /* +0x0C0 */
+	float m_onSuccessTextTime; /* +0x0C4 */
+	TArray<TIDString> m_dOnFailedText; /* +0x0C8 */
+	int m_indexOnFailedText; /* +0x0E8 */
+	float m_onFailedTextTime; /* +0x0EC */
+	TArray<TIDString> m_dOnFailedMissingRequirementText; /* +0x0F0 */
+	int m_indexOnFailedMissingRequirementText; /* +0x110 */
+	float m_onFailedMissingRequirementTextTime; /* +0x114 */
+	TArray<TIDString> m_dOnFailedNotEquipedText; /* +0x118 */
+	int m_indexOnFailedNotEquipedText; /* +0x138 */
+	float m_onFailedNotEquipedTextTime; /* +0x13C */
+	TInteractiveFeedback(); // iinteractivemesh.cpp:1791
+	void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:1795
+}; // sizeof 0x140
+
 #endif
