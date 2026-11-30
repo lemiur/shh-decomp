@@ -79,3 +79,6 @@ template _UI::TUITextLine** TArray<_UI::TUITextLine*>::Allocate(int);
 template void TArray<_UI::TUILightScreenItem*>::SetAllocLength(int);
 template _UI::TUILightScreenItem** TArray<_UI::TUILightScreenItem*>::Allocate(int);
 template void TArray<_UI::TUILightScreenItem*>::Erase(_UI::TUILightScreenItem**, _UI::TUILightScreenItem**);
+// FUNCTION: SHH 0x10806a60 ??_E?$TArray@PAUTUIControllerComponent@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10806aa0 ??_G?$TArray@PAUTUITextLine@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10806ae0 ??_G?$TArray@PAUTUILightScreenItem@_UI@@@@UAEPAXI@Z

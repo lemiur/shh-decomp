@@ -54,3 +54,4 @@ template void TArray<TRndImmGeometry*>::SetAllocLength(int);
 template TRndImmGeometry** TArray<TRndImmGeometry*>::Allocate(int);
 template void TArray<physics::TSectorShape*>::Erase(physics::TSectorShape**, physics::TSectorShape**);
 template void TArray<TRndImmGeometry*>::Erase(TRndImmGeometry**, TRndImmGeometry**);
+// FUNCTION: SHH 0x10fa5140 ??_E?$TArray@PAUTSectorShape@physics@@@@UAEPAXI@Z

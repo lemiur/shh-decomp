@@ -23,3 +23,4 @@ template void TArray<_UI::TUINonLocalizedTextScreenItem*>::MoveToNewBuffer();
 template void TArray<_UI::TUINonLocalizedTextScreenItem*>::SetAllocLength(int);
 template _UI::TUINonLocalizedTextScreenItem** TArray<_UI::TUINonLocalizedTextScreenItem*>::Allocate(int);
 template void TArray<_UI::TUINonLocalizedTextScreenItem*>::Erase(_UI::TUINonLocalizedTextScreenItem**, _UI::TUINonLocalizedTextScreenItem**);
+// FUNCTION: SHH 0x10dce5a0 ??_G?$TArray@PAUTUINonLocalizedTextScreenItem@_UI@@@@UAEPAXI@Z

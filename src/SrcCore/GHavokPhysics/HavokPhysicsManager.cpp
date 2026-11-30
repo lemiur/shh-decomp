@@ -11,3 +11,4 @@ template TArray<physics::TObjectInterface*>::TArray();
 template TArray<physics::TObjectInterface*>::~TArray();
 template void TArray<physics::TObjectInterface*>::OnHeapSwitch();
 template void TArray<physics::TObjectInterface*>::OnHeapReset();
+// FUNCTION: SHH 0x10f96970 ??_G?$TArray@PAUTObjectInterface@physics@@@@UAEPAXI@Z

@@ -294,3 +294,4 @@ template void TArray<IPickup*>::Erase(IPickup**, IPickup**);
 template void TArray<IPickup*>::Expand(int);
 template IPickup** TArray<IPickup*>::Allocate(int);
 template void TArray<IPickup*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x101a1930 ??_E?$TArray@PBUTStatisticsNode@TStatisticsManager@@@@UAEPAXI@Z

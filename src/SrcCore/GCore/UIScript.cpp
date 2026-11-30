@@ -31,3 +31,4 @@ template void TArray<_UI::TUIScript*>::Expand(int);
 template void TArray<_UI::TUIScript*>::MoveToNewBuffer();
 template void TArray<_UI::TUIScript*>::SetAllocLength(int);
 template _UI::TUIScript** TArray<_UI::TUIScript*>::Allocate(int);
+// FUNCTION: SHH 0x10897fc0 ??_G?$TArray@PAUTUIScript@_UI@@@@UAEPAXI@Z

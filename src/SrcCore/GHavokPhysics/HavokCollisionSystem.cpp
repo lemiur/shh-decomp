@@ -71,3 +71,5 @@ template void TArray<physics::TCollisionRep*>::SetAllocLength(int);
 template physics::TCollisionRep** TArray<physics::TCollisionRep*>::Allocate(int);
 template void TArray<physics::TConstraint*>::Erase(physics::TConstraint**, physics::TConstraint**);
 template void TArray<physics::TCollisionRep*>::Erase(physics::TCollisionRep**, physics::TCollisionRep**);
+// FUNCTION: SHH 0x10f7c040 ??_G?$TArray@PAUTPhantom@physics@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f7c080 ??_G?$TArray@PAUTConstraint@physics@@@@UAEPAXI@Z

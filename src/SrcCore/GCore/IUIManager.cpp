@@ -161,3 +161,8 @@ template void TArray<_UI::TUITextColor*>::Add<_UI::TUITextColor* const*>(_UI::TU
 template void TArray<_UI::TUIFont*>::SetAllocLength(int);
 template _UI::TUIFont** TArray<_UI::TUIFont*>::Allocate(int);
 template void TArray<_UI::TUIFont*>::Add<_UI::TUIFont* const*>(_UI::TUIFont* const*, _UI::TUIFont* const*);
+// FUNCTION: SHH 0x107d98b0 ??_G?$TArray@PAUTUIController@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d98f0 ??_E?$TArray@PAUTUIScreenItem@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d9930 ??_G?$TArray@PAUTUIScreen@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d9970 ??_G?$TArray@PAUTUITextColor@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d99b0 ??_G?$TArray@PAUTUIFont@_UI@@@@UAEPAXI@Z

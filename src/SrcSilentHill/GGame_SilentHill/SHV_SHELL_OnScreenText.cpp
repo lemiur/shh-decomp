@@ -60,3 +60,5 @@ template void TArray<_UI::TSubtitleData*>::SetAllocLength(int);
 template _UI::TSubtitleData** TArray<_UI::TSubtitleData*>::Allocate(int);
 template void TArray<_UI::TTextMessageData*>::SetAllocLength(int);
 template _UI::TTextMessageData** TArray<_UI::TTextMessageData*>::Allocate(int);
+// FUNCTION: SHH 0x10da9fe0 ??_E?$TArray@PAUTSubtitleData@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10daa020 ??_E?$TArray@PAUTTextMessageData@_UI@@@@UAEPAXI@Z

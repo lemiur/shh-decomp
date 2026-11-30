@@ -8,3 +8,6 @@ template void TArray<TSplineCR*>::Reset();
 template TArray<TSplineCR*>::TArray(TArray<TSplineCR*> const&);
 // FUNCTION: SHH 0x10ed7be0 ??$Add@PBQAUTSplineCR@@@?$TArray@PAUTSplineCR@@@@QAEXPBQAUTSplineCR@@0@Z
 template void TArray<TSplineCR*>::Add<TSplineCR* const*>(TSplineCR* const*, TSplineCR* const*);
+
+#include "StdDynArray.hpp"
+struct TSplineCR;

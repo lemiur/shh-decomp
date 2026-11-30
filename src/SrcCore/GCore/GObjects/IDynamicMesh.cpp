@@ -25,3 +25,4 @@ template void TArray<physics::TRigidBody*>::Erase(physics::TRigidBody**, physics
 template void TArray<physics::TRigidBody*>::Expand(int);
 template physics::TRigidBody** TArray<physics::TRigidBody*>::Allocate(int);
 template void TArray<physics::TRigidBody*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1029ad00 ??_E?$TArray@PAUTRigidBody@physics@@@@UAEPAXI@Z

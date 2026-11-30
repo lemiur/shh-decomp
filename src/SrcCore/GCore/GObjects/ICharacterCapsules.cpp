@@ -61,3 +61,4 @@ template void TArray<TRegisterCapsule*>::SetAllocLength(int);
 template TRegisterCapsule** TArray<TRegisterCapsule*>::Allocate(int);
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::Erase(TMeshCapsuleInfo::TCapsule const**, TMeshCapsuleInfo::TCapsule const**);
 template TMeshCapsuleInfo::TCapsule const** TArray<TMeshCapsuleInfo::TCapsule const*>::Allocate(int);
+// FUNCTION: SHH 0x10564770 ??_G?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@UAEPAXI@Z

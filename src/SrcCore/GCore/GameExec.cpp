@@ -90,3 +90,6 @@ template void TArray<TManager_Base*>::Erase(TManager_Base**, TManager_Base**);
 // FUNCTION: SHH 0x101e5b80 ??_E?$TArray@PAUTResource_Base@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e5bc0 ??_E?$TArray@PAUTString@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e5c00 ??_G?$TArray@PAUTManager_Base@@@@UAEPAXI@Z
+
+#include "StdDynArray.hpp"
+struct IInstance;

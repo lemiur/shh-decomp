@@ -56,3 +56,5 @@ template void TArray<_UI::TTipIcon*>::MoveToNewBuffer();
 template void TArray<_UI::TTipIcon*>::SetAllocLength(int);
 template _UI::TTipIcon** TArray<_UI::TTipIcon*>::Allocate(int);
 template void TArray<_UI::TTipIcon*>::Erase(_UI::TTipIcon**, _UI::TTipIcon**);
+// FUNCTION: SHH 0x10d6de50 ??_G?$TArray@PAUTTipIcon@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d6de90 ??_E?$TArray@PAUTImbeddedTipIcon@_UI@@@@UAEPAXI@Z

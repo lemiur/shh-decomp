@@ -50,3 +50,5 @@ template void TArray<_UI::TUIStreamingScreenItem*>::Erase(_UI::TUIStreamingScree
 template void TArray<_UI::TUIInputTrigger*>::SetAllocLength(int);
 template _UI::TUIInputTrigger** TArray<_UI::TUIInputTrigger*>::Allocate(int);
 template void TArray<_UI::TUIInputTrigger*>::Erase(_UI::TUIInputTrigger**, _UI::TUIInputTrigger**);
+// FUNCTION: SHH 0x107f9a10 ??_E?$TArray@PAUTUIInputTrigger@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f9a50 ??_G?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAEPAXI@Z

@@ -25,3 +25,4 @@ template void TArray<Sessions::TPCSessionStorageProcess*>::Expand(int);
 template void TArray<Sessions::TPCSessionStorageProcess*>::MoveToNewBuffer();
 template void TArray<Sessions::TPCSessionStorageProcess*>::SetAllocLength(int);
 template Sessions::TPCSessionStorageProcess** TArray<Sessions::TPCSessionStorageProcess*>::Allocate(int);
+// FUNCTION: SHH 0x10c14ff0 ??_E?$TArray@PAUTPCSessionStorageProcess@Sessions@@@@UAEPAXI@Z

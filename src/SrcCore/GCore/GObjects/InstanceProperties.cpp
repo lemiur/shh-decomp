@@ -51,3 +51,4 @@ template void TArray<InstanceTemplates::TXMLPropertyBase*>::SetAllocLength(int);
 template void TArray<InstanceTemplates::TXMLPropertyBase*>::Expand(int);
 template void TArray<InstanceTemplates::TXMLPropertyBase*>::MoveToNewBuffer();
 template InstanceTemplates::TXMLPropertyBase** TArray<InstanceTemplates::TXMLPropertyBase*>::Allocate(int);
+// FUNCTION: SHH 0x102b1ff0 ??_E?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@UAEPAXI@Z

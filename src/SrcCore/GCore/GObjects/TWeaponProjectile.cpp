@@ -55,3 +55,4 @@ template physics::TCollisionRep*& TArray<physics::TCollisionRep*>::At(int);
 template void TArray<TMeshBoundInfo::TBound const*>::SetAllocLength(int);
 template TMeshBoundInfo::TBound const** TArray<TMeshBoundInfo::TBound const*>::Allocate(int);
 template void TArray<TMeshBoundInfo::TBound const*>::Erase(TMeshBoundInfo::TBound const**, TMeshBoundInfo::TBound const**);
+// FUNCTION: SHH 0x104cfa90 ??_E?$TArray@PAUTCollisionRep@physics@@@@UAEPAXI@Z

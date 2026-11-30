@@ -28,3 +28,4 @@ template void TArray<ChunkSystem::TCachedChunkMesh*>::MoveToNewBuffer();
 template void TArray<ChunkSystem::TCachedChunkMesh*>::SetAllocLength(int);
 template ChunkSystem::TCachedChunkMesh** TArray<ChunkSystem::TCachedChunkMesh*>::Allocate(int);
 template void TArray<ChunkSystem::TCachedChunkMesh*>::Erase(ChunkSystem::TCachedChunkMesh**, ChunkSystem::TCachedChunkMesh**);
+// FUNCTION: SHH 0x1050bed0 ??_E?$TArray@PAUTCachedChunkMesh@ChunkSystem@@@@UAEPAXI@Z

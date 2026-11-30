@@ -26,3 +26,4 @@ template char_script_BaseCharacter* rtti_cast<char_script_BaseCharacter>(TRTTI*)
 template scripting::TScriptCharacter*& TArray<scripting::TScriptCharacter*>::At(int);
 template void TArray<scripting::TScriptCharacter*>::Erase(scripting::TScriptCharacter**, scripting::TScriptCharacter**);
 template scripting::TScriptCharacter** TArray<scripting::TScriptCharacter*>::Allocate(int);
+// FUNCTION: SHH 0x109dc070 ??_E?$TArray@PAUTScriptCharacter@scripting@@@@UAEPAXI@Z
