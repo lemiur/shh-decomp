@@ -16,6 +16,7 @@ struct TProperty;
 struct TGMMeshSpec;
 struct TTypeInfoPrim;
 struct TProperty_FlagBit;
+struct IInstance;
 
 // FUNCTION: SHH 0x1031c3b0 ?Find@?$THashString@PAUTScriptDef@@$0ON@@@QBEPAUTScriptDef@@PBD@Z
 // FUNCTION: SHH 0x1031c8e0 ?Find@?$THashString@PAUTProperty@@$0FOJ@@@QBEPAUTProperty@@PBD@Z

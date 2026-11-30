@@ -1,6 +1,8 @@
 #include "StdDynArray.hpp"
+#include "../IInstancePtr.hpp"
 
 struct TRndLight;
+struct IDynamicLight;
 
 // FUNCTION: SHH 0x102a3b40 ??0?$TArray@PAUTRndLight@@@@QAE@XZ
 // FUNCTION: SHH 0x102a3bc0 ??1?$TArray@PAUTRndLight@@@@UAE@XZ
@@ -28,3 +30,5 @@ template void TArray<TRndLight*>::Expand(int);
 template void TArray<TRndLight*>::MoveToNewBuffer();
 template void TArray<TRndLight*>::SetAllocLength(int);
 template TRndLight** TArray<TRndLight*>::Allocate(int);
+// FUNCTION: SHH 0x102a3340 ??1?$IInstancePtr@UIDynamicLight@@@@QAE@XZ
+template IInstancePtr<IDynamicLight>::~IInstancePtr();

@@ -1,8 +1,10 @@
 #include "StdDynArray.hpp"
+#include "IInstancePtr.hpp"
 
 struct TAIObjectBase;
 struct TAIDebugMsg;
 struct TAI;
+struct IAIHint;
 
 // FUNCTION: SHH 0x1066f080 ??0?$TArray@PAUTAIObjectBase@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1066f3b0 ??0?$TArray@PAUTAIDebugMsg@@@@QAE@ABU0@@Z
@@ -50,3 +52,5 @@ template TArray<void*>::TArray();
 template TArray<void*>::~TArray();
 template void TArray<void*>::OnHeapSwitch();
 template void TArray<void*>::OnHeapReset();
+// FUNCTION: SHH 0x1066f650 ?Clear@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IAIHint> >::Clear();

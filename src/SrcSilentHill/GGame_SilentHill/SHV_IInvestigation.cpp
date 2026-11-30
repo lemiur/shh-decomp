@@ -1,6 +1,9 @@
 #include "StdDynArray.hpp"
+#include "../../SrcCore/GCore/IInstancePtr.hpp"
 
 struct IInvestigationFocusPoint;
+struct IInvestigation;
+struct IInvestigationPuzzleController;
 
 // FUNCTION: SHH 0x10e5c5e0 ??0?$TArray@PAUIInvestigationFocusPoint@@@@QAE@XZ
 // FUNCTION: SHH 0x10e5c660 ??1?$TArray@PAUIInvestigationFocusPoint@@@@UAE@XZ
@@ -26,3 +29,21 @@ template void TArray<IInvestigationFocusPoint*>::MoveToNewBuffer();
 template void TArray<IInvestigationFocusPoint*>::SetAllocLength(int);
 template IInvestigationFocusPoint** TArray<IInvestigationFocusPoint*>::Allocate(int);
 template void TArray<IInvestigationFocusPoint*>::Erase(IInvestigationFocusPoint**, IInvestigationFocusPoint**);
+// FUNCTION: SHH 0x10e5bdb0 ??0?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAE@XZ
+template TArray<IInstancePtr<IInvestigationFocusPoint> >::TArray();
+// FUNCTION: SHH 0x10e5be30 ?Clear@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IInvestigationFocusPoint> >::Clear();
+// FUNCTION: SHH 0x10e5c090 ??1?$IInstancePtr@UIInvestigationFocusPoint@@@@QAE@XZ
+template IInstancePtr<IInvestigationFocusPoint>::~IInstancePtr();
+// FUNCTION: SHH 0x10e5c0a0 ??1?$IInstancePtr@UIInvestigation@@@@QAE@XZ
+template IInstancePtr<IInvestigation>::~IInstancePtr();
+// FUNCTION: SHH 0x10e5c450 ??1?$IInstancePtr@UIInvestigationPuzzleController@@@@QAE@XZ
+template IInstancePtr<IInvestigationPuzzleController>::~IInstancePtr();
+// FUNCTION: SHH 0x10e5ca30 ?At@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEAAU?$IInstancePtr@UIInvestigationFocusPoint@@@@H@Z
+template IInstancePtr<IInvestigationFocusPoint>& TArray<IInstancePtr<IInvestigationFocusPoint> >::At(int);
+// FUNCTION: SHH 0x10e5cb20 ?Expand@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@AAEXH@Z
+template void TArray<IInstancePtr<IInvestigationFocusPoint> >::Expand(int);
+// FUNCTION: SHH 0x10e5e210 ?Allocate@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@CAPAU?$IInstancePtr@UIInvestigationFocusPoint@@@@H@Z
+template IInstancePtr<IInvestigationFocusPoint>* TArray<IInstancePtr<IInvestigationFocusPoint> >::Allocate(int);
+// FUNCTION: SHH 0x10e5e930 ?Erase@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEXPAU?$IInstancePtr@UIInvestigationFocusPoint@@@@0@Z
+template void TArray<IInstancePtr<IInvestigationFocusPoint> >::Erase(IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*);

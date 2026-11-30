@@ -1,6 +1,8 @@
 #include "StdDynArray.hpp"
+#include "IInstancePtr.hpp"
 
 struct IPartnerManager;
+struct IAIHint;
 
 // FUNCTION: SHH 0x106cdf40 ?Add@?$TArray@PAUIPartnerManager@@@@QAEHABQAUIPartnerManager@@@Z
 // FUNCTION: SHH 0x106ce0a0 ?Remove@?$TArray@PAUIPartnerManager@@@@QAE_NH@Z
@@ -28,3 +30,5 @@ template TArray<IPartnerManager*>::TArray();
 template void TArray<IPartnerManager*>::OnHeapSwitch();
 template void TArray<IPartnerManager*>::OnHeapReset();
 template TArray<IPartnerManager*>::~TArray();
+// FUNCTION: SHH 0x106ce600 ?At@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QBEABU?$IInstancePtr@UIAIHint@@@@H@Z
+template IInstancePtr<IAIHint> const& TArray<IInstancePtr<IAIHint> >::At(int)const ;

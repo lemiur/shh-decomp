@@ -7,6 +7,7 @@
 
 struct TCine_Event;
 struct TRTTI;
+struct IObject;
 
 // FUNCTION: SHH 0x1079ce60 ??0?$TArray@PAUTCine_Event@@@@QAE@XZ
 // FUNCTION: SHH 0x1079cee0 ??1?$TArray@PAUTCine_Event@@@@UAE@XZ

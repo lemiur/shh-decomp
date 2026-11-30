@@ -93,3 +93,4 @@ template void TArray<TManager_Base*>::Erase(TManager_Base**, TManager_Base**);
 
 #include "StdDynArray.hpp"
 struct IInstance;
+

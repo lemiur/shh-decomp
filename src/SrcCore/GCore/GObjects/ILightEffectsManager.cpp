@@ -1,4 +1,5 @@
 #include "StdDynArray.hpp"
+#include "../IInstancePtr.hpp"
 
 struct ILightEffectsManager;
 
@@ -14,3 +15,5 @@ template TArray<ILightEffectsManager*>::~TArray();
 template void TArray<ILightEffectsManager*>::OnHeapSwitch();
 template void TArray<ILightEffectsManager*>::OnHeapReset();
 template ILightEffectsManager*& TArray<ILightEffectsManager*>::At(int);
+// FUNCTION: SHH 0x107c1b30 ??1?$IInstancePtr@UILightEffectsManager@@@@QAE@XZ
+template IInstancePtr<ILightEffectsManager>::~IInstancePtr();

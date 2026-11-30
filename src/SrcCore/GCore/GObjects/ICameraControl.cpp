@@ -1,9 +1,11 @@
 #include "StdDynArray.hpp"
 #include "StdFileName.h"
+#include "../IInstancePtr.hpp"
 
 struct ICameraControl;
 struct TCameraControlComponentBase;
 struct TFileName;
+struct IScreenShake;
 
 // FUNCTION: SHH 0x104a1a80 ??0?$TArray@PAUICameraControl@@@@QAE@XZ
 // FUNCTION: SHH 0x104a1b00 ??1?$TArray@PAUICameraControl@@@@UAE@XZ
@@ -59,3 +61,26 @@ template void TArray<TCameraControlComponentBase*>::Reset();
 template void TArray<TCameraControlComponentBase*>::Erase(TCameraControlComponentBase**, TCameraControlComponentBase**);
 template void TArray<TFileName>::Erase(TFileName*, TFileName*);
 template void TArray<TCameraControlComponentBase*>::Add<TCameraControlComponentBase* const*>(TCameraControlComponentBase* const*, TCameraControlComponentBase* const*);
+// FUNCTION: SHH 0x104a0bb0 ??0?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAE@XZ
+template TArray<IInstancePtr<IScreenShake> >::TArray();
+// FUNCTION: SHH 0x104a0c30 ??1?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@UAE@XZ
+template TArray<IInstancePtr<IScreenShake> >::~TArray();
+// FUNCTION: SHH 0x104a0d60 ?Reset@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IScreenShake> >::Reset();
+// FUNCTION: SHH 0x104a0e50 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IScreenShake> >::OnHeapSwitch();
+// FUNCTION: SHH 0x104a0e90 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IScreenShake> >::OnHeapReset();
+// FUNCTION: SHH 0x104a2890 ??1?$IInstancePtr@UIScreenShake@@@@QAE@XZ
+template IInstancePtr<IScreenShake>::~IInstancePtr();
+// FUNCTION: SHH 0x104a41f0 ?At@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAEAAU?$IInstancePtr@UIScreenShake@@@@H@Z
+template IInstancePtr<IScreenShake>& TArray<IInstancePtr<IScreenShake> >::At(int);
+// FUNCTION: SHH 0x104a42e0 ?Remove@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAE_NH@Z
+template bool TArray<IInstancePtr<IScreenShake> >::Remove(int);
+// FUNCTION: SHH 0x104a43e0 ?Expand@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@AAEXH@Z
+template void TArray<IInstancePtr<IScreenShake> >::Expand(int);
+// FUNCTION: SHH 0x104a6c30 ?Erase@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAEXPAU?$IInstancePtr@UIScreenShake@@@@0@Z
+template void TArray<IInstancePtr<IScreenShake> >::Erase(IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*);
+// FUNCTION: SHH 0x104a6f20 ?Allocate@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@CAPAU?$IInstancePtr@UIScreenShake@@@@H@Z
+template IInstancePtr<IScreenShake>* TArray<IInstancePtr<IScreenShake> >::Allocate(int);
+// FUNCTION: SHH 0x104a3b30 ??_G?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@UAEPAXI@Z

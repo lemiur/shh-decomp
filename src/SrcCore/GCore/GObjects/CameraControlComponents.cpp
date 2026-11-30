@@ -1,6 +1,9 @@
 #include "StdDynArray.hpp"
+#include "../IInstancePtr.hpp"
 
 struct TCameraControlComponentBase;
+struct ICameraControlHelper;
+struct ICameraControl;
 
 // FUNCTION: SHH 0x10481c40 ??0?$TArray@PAUTCameraControlComponentBase@@@@QAE@XZ
 // FUNCTION: SHH 0x10481cc0 ??1?$TArray@PAUTCameraControlComponentBase@@@@UAE@XZ
@@ -14,3 +17,7 @@ template TArray<TCameraControlComponentBase*>::~TArray();
 template void TArray<TCameraControlComponentBase*>::OnHeapSwitch();
 template void TArray<TCameraControlComponentBase*>::OnHeapReset();
 template TCameraControlComponentBase*& TArray<TCameraControlComponentBase*>::At(int);
+// FUNCTION: SHH 0x10481830 ??1?$IInstancePtr@UICameraControlHelper@@@@QAE@XZ
+template IInstancePtr<ICameraControlHelper>::~IInstancePtr();
+// FUNCTION: SHH 0x10483120 ??1?$IInstancePtr@UICameraControl@@@@QAE@XZ
+template IInstancePtr<ICameraControl>::~IInstancePtr();

@@ -12,6 +12,8 @@ struct TIDString;
 struct TInteractiveRequirements;
 struct IPickup;
 struct TRTTI;
+struct IInteractiveMeshTrigger;
+struct IInteractiveMesh;
 
 // FUNCTION: SHH 0x103d9560 ?Contains@?$TArray@UTIDString@@@@QBE_NABUTIDString@@@Z
 // FUNCTION: SHH 0x103d9cd0 ??0?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAE@XZ
@@ -102,3 +104,7 @@ template void TArray<IInstancePtr<IPickup> >::Expand(int);
 template void TArray<IInstancePtr<IPickup> >::Add<IInstancePtr<IPickup> const*>(IInstancePtr<IPickup> const*, IInstancePtr<IPickup> const*);
 template TMeshAttachmentInfo::TAttachment* TArray<TMeshAttachmentInfo::TAttachment>::Allocate(int);
 template IInstancePtr<IPickup>* TArray<IInstancePtr<IPickup> >::Allocate(int);
+// FUNCTION: SHH 0x103df6c0 ??1?$IInstancePtr@UIInteractiveMeshTrigger@@@@QAE@XZ
+template IInstancePtr<IInteractiveMeshTrigger>::~IInstancePtr();
+// FUNCTION: SHH 0x103df960 ??1?$IInstancePtr@UIInteractiveMesh@@@@QAE@XZ
+template IInstancePtr<IInteractiveMesh>::~IInstancePtr();

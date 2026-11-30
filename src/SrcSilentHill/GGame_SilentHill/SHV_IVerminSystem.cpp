@@ -10,4 +10,62 @@ template TArray<TSplineCR*>::TArray(TArray<TSplineCR*> const&);
 template void TArray<TSplineCR*>::Add<TSplineCR* const*>(TSplineCR* const*, TSplineCR* const*);
 
 #include "StdDynArray.hpp"
+#include "../../SrcCore/GCore/IInstancePtr.hpp"
 struct TSplineCR;
+struct IPointSpline;
+struct IBound;
+
+// FUNCTION: SHH 0x10ecd2f0 ??0?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAE@XZ
+template TArray<IInstancePtr<IPointSpline> >::TArray();
+// FUNCTION: SHH 0x10ecd370 ??1?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@UAE@XZ
+template TArray<IInstancePtr<IPointSpline> >::~TArray();
+// FUNCTION: SHH 0x10ecd4a0 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IPointSpline> >::OnHeapSwitch();
+// FUNCTION: SHH 0x10ecd4e0 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IPointSpline> >::OnHeapReset();
+// FUNCTION: SHH 0x10ecd5e0 ?Remove@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAE_NH@Z
+template bool TArray<IInstancePtr<IPointSpline> >::Remove(int);
+// FUNCTION: SHH 0x10ecd650 ??0?$TArray@U?$IInstancePtr@UIBound@@@@@@QAE@XZ
+template TArray<IInstancePtr<IBound> >::TArray();
+// FUNCTION: SHH 0x10ecd6d0 ??1?$TArray@U?$IInstancePtr@UIBound@@@@@@UAE@XZ
+template TArray<IInstancePtr<IBound> >::~TArray();
+// FUNCTION: SHH 0x10ecd800 ?Clear@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IBound> >::Clear();
+// FUNCTION: SHH 0x10ecd8c0 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIBound@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IBound> >::OnHeapSwitch();
+// FUNCTION: SHH 0x10ecd900 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIBound@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IBound> >::OnHeapReset();
+// FUNCTION: SHH 0x10ecfe40 ?At@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAEAAU?$IInstancePtr@UIPointSpline@@@@H@Z
+template IInstancePtr<IPointSpline>& TArray<IInstancePtr<IPointSpline> >::At(int);
+// FUNCTION: SHH 0x10ecff30 ?Erase@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAEXPAU?$IInstancePtr@UIPointSpline@@@@0@Z
+template void TArray<IInstancePtr<IPointSpline> >::Erase(IInstancePtr<IPointSpline>*, IInstancePtr<IPointSpline>*);
+// FUNCTION: SHH 0x10ed0050 ?At@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEAAU?$IInstancePtr@UIBound@@@@H@Z
+template IInstancePtr<IBound>& TArray<IInstancePtr<IBound> >::At(int);
+// FUNCTION: SHH 0x10ed0140 ?Expand@?$TArray@U?$IInstancePtr@UIBound@@@@@@AAEXH@Z
+template void TArray<IInstancePtr<IBound> >::Expand(int);
+// FUNCTION: SHH 0x10ed02c0 ??1?$IInstancePtr@UIBound@@@@QAE@XZ
+template IInstancePtr<IBound>::~IInstancePtr();
+// FUNCTION: SHH 0x10ed4760 ?Allocate@?$TArray@U?$IInstancePtr@UIBound@@@@@@CAPAU?$IInstancePtr@UIBound@@@@H@Z
+template IInstancePtr<IBound>* TArray<IInstancePtr<IBound> >::Allocate(int);
+// FUNCTION: SHH 0x10ed6ce0 ??0?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAE@ABU0@@Z
+template TArray<IInstancePtr<IPointSpline> >::TArray(TArray<IInstancePtr<IPointSpline> > const&);
+// FUNCTION: SHH 0x10ed6db0 ?Reset@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IPointSpline> >::Reset();
+// FUNCTION: SHH 0x10ed70d0 ??1?$IInstancePtr@UIPointSpline@@@@QAE@XZ
+template IInstancePtr<IPointSpline>::~IInstancePtr();
+// FUNCTION: SHH 0x10ed70e0 ??0?$TArray@U?$IInstancePtr@UIBound@@@@@@QAE@ABU0@@Z
+template TArray<IInstancePtr<IBound> >::TArray(TArray<IInstancePtr<IBound> > const&);
+// FUNCTION: SHH 0x10ed71b0 ?Reset@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IBound> >::Reset();
+// FUNCTION: SHH 0x10ed7330 ?Erase@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEXPAU?$IInstancePtr@UIBound@@@@0@Z
+template void TArray<IInstancePtr<IBound> >::Erase(IInstancePtr<IBound>*, IInstancePtr<IBound>*);
+// FUNCTION: SHH 0x10ed8400 ?Expand@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@AAEXH@Z
+template void TArray<IInstancePtr<IPointSpline> >::Expand(int);
+// FUNCTION: SHH 0x10ed8580 ??$Add@PBU?$IInstancePtr@UIPointSpline@@@@@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAEXPBU?$IInstancePtr@UIPointSpline@@@@0@Z
+template void TArray<IInstancePtr<IPointSpline> >::Add<IInstancePtr<IPointSpline> const*>(IInstancePtr<IPointSpline> const*, IInstancePtr<IPointSpline> const*);
+// FUNCTION: SHH 0x10ed85c0 ??$Add@PBU?$IInstancePtr@UIBound@@@@@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEXPBU?$IInstancePtr@UIBound@@@@0@Z
+template void TArray<IInstancePtr<IBound> >::Add<IInstancePtr<IBound> const*>(IInstancePtr<IBound> const*, IInstancePtr<IBound> const*);
+// FUNCTION: SHH 0x10ed9240 ?Allocate@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@CAPAU?$IInstancePtr@UIPointSpline@@@@H@Z
+template IInstancePtr<IPointSpline>* TArray<IInstancePtr<IPointSpline> >::Allocate(int);
+// FUNCTION: SHH 0x10ecf940 ??_E?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10ecf980 ??_E?$TArray@U?$IInstancePtr@UIBound@@@@@@UAEPAXI@Z

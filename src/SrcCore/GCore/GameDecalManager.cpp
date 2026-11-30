@@ -149,3 +149,10 @@ template void TArray<TDecalSurfaceParams*>::Erase(TDecalSurfaceParams**, TDecalS
 // FUNCTION: SHH 0x101b4490 ??_G?$TArray@PAUTDecalSurfaceParams@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101b44d0 ??_G?$TArray@PAUTDecalTemplate@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101b55e0 ??_G?$TArray@PAUTXMLPropAttrLink@@@@UAEPAXI@Z
+
+#include "IInstancePtr.hpp"
+#include "StdDynArray.hpp"
+#include "IObject.h"
+#include "ILightEffectsManager.h"
+struct IObject;
+struct TDecalTemplate;

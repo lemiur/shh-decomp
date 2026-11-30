@@ -5,6 +5,12 @@
 #include "ICharacterManager.h"
 #include "IObject.h"
 #include "InstanceManager.h"
+struct IAIHint;
+struct ICharacterGoto;
+struct IContainmentRegion;
+struct ICharacterSpawnLocation;
+struct ICharacter;
+struct ITriggerForceTarget;
 
 // FUNCTION: SHH 0x1026d530 ?Reset@?$TArray@I@@QAEXXZ
 // FUNCTION: SHH 0x1026d5e0 ?Contains@?$TArray@I@@QBE_NABI@Z
@@ -73,3 +79,80 @@ template IInstancePtr<ICharacter>* TArray<IInstancePtr<ICharacter> >::Allocate(i
 template IInstancePtr<ITriggerForceTarget>* TArray<IInstancePtr<ITriggerForceTarget> >::Allocate(int);
 template IInstance* TScriptDefTemplate<ICharacterManager>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<ICharacterManager>::GetTypeInfo();
+// FUNCTION: SHH 0x1026d640 ??0?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAE@XZ
+template TArray<IInstancePtr<IAIHint> >::TArray();
+// FUNCTION: SHH 0x1026d6c0 ??1?$TArray@U?$IInstancePtr@UIAIHint@@@@@@UAE@XZ
+template TArray<IInstancePtr<IAIHint> >::~TArray();
+// FUNCTION: SHH 0x1026d7f0 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IAIHint> >::OnHeapSwitch();
+// FUNCTION: SHH 0x1026d830 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IAIHint> >::OnHeapReset();
+// FUNCTION: SHH 0x1026e4c0 ??1?$IInstancePtr@UICharacterGoto@@@@QAE@XZ
+template IInstancePtr<ICharacterGoto>::~IInstancePtr();
+// FUNCTION: SHH 0x1026e4d0 ??1?$IInstancePtr@UIContainmentRegion@@@@QAE@XZ
+template IInstancePtr<IContainmentRegion>::~IInstancePtr();
+// FUNCTION: SHH 0x1026e4e0 ??0?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAE@XZ
+template TArray<IInstancePtr<IContainmentRegion> >::TArray();
+// FUNCTION: SHH 0x1026e560 ??1?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@UAE@XZ
+template TArray<IInstancePtr<IContainmentRegion> >::~TArray();
+// FUNCTION: SHH 0x1026e690 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IContainmentRegion> >::OnHeapSwitch();
+// FUNCTION: SHH 0x1026e6d0 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@UAEXXZ
+template void TArray<IInstancePtr<IContainmentRegion> >::OnHeapReset();
+// FUNCTION: SHH 0x1026edb0 ??0?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAE@XZ
+template TArray<IInstancePtr<ICharacterSpawnLocation> >::TArray();
+// FUNCTION: SHH 0x1026ee30 ??1?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@UAE@XZ
+template TArray<IInstancePtr<ICharacterSpawnLocation> >::~TArray();
+// FUNCTION: SHH 0x1026ef60 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@UAEXXZ
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::OnHeapSwitch();
+// FUNCTION: SHH 0x1026efa0 ?OnHeapReset@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@UAEXXZ
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::OnHeapReset();
+// FUNCTION: SHH 0x10271000 ??0?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAE@ABU0@@Z
+template TArray<IInstancePtr<IAIHint> >::TArray(TArray<IInstancePtr<IAIHint> > const&);
+// FUNCTION: SHH 0x102710d0 ?At@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEAAU?$IInstancePtr@UIAIHint@@@@H@Z
+template IInstancePtr<IAIHint>& TArray<IInstancePtr<IAIHint> >::At(int);
+// FUNCTION: SHH 0x10271860 ??0?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAE@ABU0@@Z
+template TArray<IInstancePtr<IContainmentRegion> >::TArray(TArray<IInstancePtr<IContainmentRegion> > const&);
+// FUNCTION: SHH 0x10271930 ?At@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAEAAU?$IInstancePtr@UIContainmentRegion@@@@H@Z
+template IInstancePtr<IContainmentRegion>& TArray<IInstancePtr<IContainmentRegion> >::At(int);
+// FUNCTION: SHH 0x10271da0 ?At@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEAAU?$IInstancePtr@UICharacterSpawnLocation@@@@H@Z
+template IInstancePtr<ICharacterSpawnLocation>& TArray<IInstancePtr<ICharacterSpawnLocation> >::At(int);
+// FUNCTION: SHH 0x1027acf0 ?Reset@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IAIHint> >::Reset();
+// FUNCTION: SHH 0x1027af80 ?Erase@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXPAU?$IInstancePtr@UIAIHint@@@@0@Z
+template void TArray<IInstancePtr<IAIHint> >::Erase(IInstancePtr<IAIHint>*, IInstancePtr<IAIHint>*);
+// FUNCTION: SHH 0x1027b0a0 ??$Add@PBU?$IInstancePtr@UIAIHint@@@@@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXPBU?$IInstancePtr@UIAIHint@@@@0@Z
+template void TArray<IInstancePtr<IAIHint> >::Add<IInstancePtr<IAIHint> const*>(IInstancePtr<IAIHint> const*, IInstancePtr<IAIHint> const*);
+// FUNCTION: SHH 0x1027b0e0 ??1?$IInstancePtr@UIAIHint@@@@QAE@XZ
+template IInstancePtr<IAIHint>::~IInstancePtr();
+// FUNCTION: SHH 0x1027bb20 ?Reset@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAEXXZ
+template void TArray<IInstancePtr<IContainmentRegion> >::Reset();
+// FUNCTION: SHH 0x1027bdb0 ?Erase@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAEXPAU?$IInstancePtr@UIContainmentRegion@@@@0@Z
+template void TArray<IInstancePtr<IContainmentRegion> >::Erase(IInstancePtr<IContainmentRegion>*, IInstancePtr<IContainmentRegion>*);
+// FUNCTION: SHH 0x1027bed0 ??$Add@PBU?$IInstancePtr@UIContainmentRegion@@@@@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAEXPBU?$IInstancePtr@UIContainmentRegion@@@@0@Z
+template void TArray<IInstancePtr<IContainmentRegion> >::Add<IInstancePtr<IContainmentRegion> const*>(IInstancePtr<IContainmentRegion> const*, IInstancePtr<IContainmentRegion> const*);
+// FUNCTION: SHH 0x1027c700 ??0?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAE@ABU0@@Z
+template TArray<IInstancePtr<ICharacterSpawnLocation> >::TArray(TArray<IInstancePtr<ICharacterSpawnLocation> > const&);
+// FUNCTION: SHH 0x1027c7d0 ?Reset@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEXXZ
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::Reset();
+// FUNCTION: SHH 0x1027caf0 ?Erase@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEXPAU?$IInstancePtr@UICharacterSpawnLocation@@@@0@Z
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::Erase(IInstancePtr<ICharacterSpawnLocation>*, IInstancePtr<ICharacterSpawnLocation>*);
+// FUNCTION: SHH 0x1027cc10 ??1?$IInstancePtr@UICharacterSpawnLocation@@@@QAE@XZ
+template IInstancePtr<ICharacterSpawnLocation>::~IInstancePtr();
+// FUNCTION: SHH 0x1027d710 ?Expand@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@AAEXH@Z
+template void TArray<IInstancePtr<IAIHint> >::Expand(int);
+// FUNCTION: SHH 0x1027dd40 ?Expand@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@AAEXH@Z
+template void TArray<IInstancePtr<IContainmentRegion> >::Expand(int);
+// FUNCTION: SHH 0x1027e400 ?Expand@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@AAEXH@Z
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::Expand(int);
+// FUNCTION: SHH 0x1027e580 ??$Add@PBU?$IInstancePtr@UICharacterSpawnLocation@@@@@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEXPBU?$IInstancePtr@UICharacterSpawnLocation@@@@0@Z
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::Add<IInstancePtr<ICharacterSpawnLocation> const*>(IInstancePtr<ICharacterSpawnLocation> const*, IInstancePtr<ICharacterSpawnLocation> const*);
+// FUNCTION: SHH 0x1027edc0 ?Allocate@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@CAPAU?$IInstancePtr@UIAIHint@@@@H@Z
+template IInstancePtr<IAIHint>* TArray<IInstancePtr<IAIHint> >::Allocate(int);
+// FUNCTION: SHH 0x1027f0d0 ?Allocate@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@CAPAU?$IInstancePtr@UIContainmentRegion@@@@H@Z
+template IInstancePtr<IContainmentRegion>* TArray<IInstancePtr<IContainmentRegion> >::Allocate(int);
+// FUNCTION: SHH 0x1027f500 ?Allocate@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@CAPAU?$IInstancePtr@UICharacterSpawnLocation@@@@H@Z
+template IInstancePtr<ICharacterSpawnLocation>* TArray<IInstancePtr<ICharacterSpawnLocation> >::Allocate(int);
+// FUNCTION: SHH 0x10270890 ??_E?$TArray@U?$IInstancePtr@UIAIHint@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10270990 ??_E?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10270a50 ??_G?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@UAEPAXI@Z
