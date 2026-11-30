@@ -75,6 +75,11 @@ The compiler receives `<orig_root>\<path below src>` with that spelling. Use an 
 preserve the source line numbers. This keeps the compile setting with its unit and applies it in every tool
 that compiles the unit, including flag sweeps that replace the unit's flags.
 
+The include search order is `include\`, then the original directories of `include_dirs` (`config/target.tsv`, in
+their original spelling), then the unit's own folder. An angle include of a header that sits in one of the
+original directories is therefore found through it, as in the original build, and its `__FILE__` carries that
+spelling: `<TProperty.h>` from `Slayer\Standard\TPropertySystem.cpp` is `c:\slayer\pc\slayer\standard\TProperty.h`.
+
 ## match
 
 ```

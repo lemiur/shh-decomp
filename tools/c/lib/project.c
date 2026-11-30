@@ -430,8 +430,10 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
         }
         free(list);
     }
-    char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\" /I\"%s\"%s /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
-                         uf ? uf : "", extra_flags ? extra_flags : "", inc, srcdir, incdirs, obj_path, cl_src);
+    // The original directories come before the unit's own folder: an angle include of a header that sits in one
+    // of them (<TProperty.h> from Slayer\Standard) was found through it, and its spelling reaches __FILE__.
+    char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\"%s /I\"%s\" /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
+                         uf ? uf : "", extra_flags ? extra_flags : "", inc, incdirs, srcdir, obj_path, cl_src);
     free(incdirs);
     free(orig);
     char *path = xsprintf("%s\\VC\\bin;%s\\Common7\\IDE;C:\\Windows\\System32", p->vc8_dir, p->vc8_dir);
