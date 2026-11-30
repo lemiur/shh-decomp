@@ -575,28 +575,28 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10eeedb0 ?InsertAtIndex@?$TArray@UTString@@@@QAEXHABUTString@@@Z
 // FUNCTION: SHH 0x10eeeeb0 ?InsertAtIndex@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z
 // FUNCTION: SHH 0x10eeefb0 ??0?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAE@XZ
-// STUB: SHH 0x10eef030 ??1?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAE@XZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10eef030 ??1?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAE@XZ
 // STUB: SHH 0x10eef140 ??4?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEAAU0@ABU0@@Z // Shared array assignment uses a different clearing and copy path.
 // FUNCTION: SHH 0x10eef220 ?OnHeapSwitch@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEXXZ
-// STUB: SHH 0x10eef260 ?OnHeapReset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEXXZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10eef260 ?OnHeapReset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEXXZ
 // STUB: SHH 0x10eef340 ?Add@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXABU1@@Z // Shared array growth, element construction and exception cleanup differ.
 // STUB: SHH 0x10eef3d0 ?Add@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEHABUTInitialTransform@TAnimatedCinematicData@@@Z // Shared array growth, element construction and exception cleanup differ.
 // FUNCTION: SHH 0x10eef630 ?InsertAtIndex@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXHABUTInitialTransform@TAnimatedCinematicData@@@Z
 // FUNCTION: SHH 0x10eef730 ??0?$TArray@UTShot@TAnimatedCinematicData@@@@QAE@XZ
-// STUB: SHH 0x10eef7b0 ??1?$TArray@UTShot@TAnimatedCinematicData@@@@UAE@XZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10eef7b0 ??1?$TArray@UTShot@TAnimatedCinematicData@@@@UAE@XZ
 // FUNCTION: SHH 0x10eef8c0 ?OnHeapSwitch@?$TArray@UTShot@TAnimatedCinematicData@@@@UAEXXZ
-// STUB: SHH 0x10eef900 ?OnHeapReset@?$TArray@UTShot@TAnimatedCinematicData@@@@UAEXXZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10eef900 ?OnHeapReset@?$TArray@UTShot@TAnimatedCinematicData@@@@UAEXXZ
 // STUB: SHH 0x10eef9e0 ?Add@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXABU1@@Z // Shared array growth, element construction and exception cleanup differ.
 // STUB: SHH 0x10eefa70 ?Add@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEHABUTShot@TAnimatedCinematicData@@@Z // Shared array growth, element construction and exception cleanup differ.
 // FUNCTION: SHH 0x10eefbd0 ??0?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAE@XZ
-// STUB: SHH 0x10eefc50 ??1?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAE@XZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10eefc50 ??1?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAE@XZ
 // FUNCTION: SHH 0x10eefd40 ?OnHeapSwitch@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAEXXZ
-// STUB: SHH 0x10eefd80 ?OnHeapReset@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAEXXZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10eefd80 ?OnHeapReset@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAEXXZ
 // STUB: SHH 0x10eefe40 ?Add@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEHABQAUTCinematicObject@TAnimatedCinematicData@@@Z // Shared array growth, element construction and exception cleanup differ.
 // FUNCTION: SHH 0x10eeffa0 ??$ClearAndDelete@U?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@@@YAXAAU?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@@Z
 // STUB: SHH 0x10ef01e0 ?Insert@?$TArray@UTString@@@@QAEPAUTString@@PAU2@ABU2@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
 // STUB: SHH 0x10ef04a0 ?Insert@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@PAU2@ABU2@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
-// STUB: SHH 0x10ef0770 ?Reset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXXZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10ef0770 ?Reset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXXZ
 // FUNCTION: SHH 0x10ef0840 ?At@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEAAUTInitialTransform@TAnimatedCinematicData@@H@Z
 // STUB: SHH 0x10ef0930 ?Insert@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEPAUTInitialTransform@TAnimatedCinematicData@@PAU23@ABU23@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
 // FUNCTION: SHH 0x10ef0cc0 ?Erase@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXPAUTInitialTransform@TAnimatedCinematicData@@0@Z
@@ -612,12 +612,12 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10ef1340 ?Expand@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@AAEXH@Z
 // FUNCTION: SHH 0x10ef13e0 ?MoveToNewBuffer@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@AAEXXZ
 // STUB: SHH 0x10ef1490 ?SetAllocLength@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
-// STUB: SHH 0x10ef15f0 ?Allocate@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@CAPAUTInitialTransform@TAnimatedCinematicData@@H@Z // Shared array allocation emits different level-heap routing.
+// FUNCTION: SHH 0x10ef15f0 ?Allocate@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@CAPAUTInitialTransform@TAnimatedCinematicData@@H@Z
 // FUNCTION: SHH 0x10ef1640 ??$UninitializedCopy@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z
 // STUB: SHH 0x10ef1700 ?SetAllocLength@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
-// STUB: SHH 0x10ef1930 ?Allocate@?$TArray@UTShot@TAnimatedCinematicData@@@@CAPAUTShot@TAnimatedCinematicData@@H@Z // Shared array allocation emits different level-heap routing.
+// FUNCTION: SHH 0x10ef1930 ?Allocate@?$TArray@UTShot@TAnimatedCinematicData@@@@CAPAUTShot@TAnimatedCinematicData@@H@Z
 // STUB: SHH 0x10ef1980 ?SetAllocLength@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
-// STUB: SHH 0x10ef1b30 ?Allocate@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@CAPAPAUTCinematicObject@TAnimatedCinematicData@@H@Z // Shared array allocation emits different level-heap routing.
+// FUNCTION: SHH 0x10ef1b30 ?Allocate@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@CAPAPAUTCinematicObject@TAnimatedCinematicData@@H@Z
 // STUB: SHH 0x10ef1b80 ??$MoveBackwardsOpt@PAUTString@@PAU1@@detail@opt@@YAXPAUTString@@00U?$IsPODTag@$0A@@01@@Z // The backward-move instance is emitted by the missing pointer-position Insert overload.
 // FUNCTION: SHH 0x10ef1c40 ??$Move@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z
 // FUNCTION: SHH 0x10ef1d00 ?Erase@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXPAUTShot@TAnimatedCinematicData@@0@Z

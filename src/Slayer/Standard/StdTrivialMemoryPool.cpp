@@ -1395,11 +1395,11 @@ void TTrivialMemoryPool::InitializeMemory(void* pData, int size, int sizeIncludi
 
 }
 
-// STUB: SHH 0x10103550 (no PDB evidence: ??1?$TArray@M@@UAE@XZ) // The float array destructor differs in cleanup temporaries.
+// FUNCTION: SHH 0x10103550 ??1?$TArray@M@@UAE@XZ
 
 // FUNCTION: SHH 0x10103640 (no PDB evidence: ?OnHeapSwitch@?$TArray@M@@UAEXXZ)
 
-// STUB: SHH 0x10103680 (no PDB evidence: ?OnHeapReset@?$TArray@M@@UAEXXZ) // The float array's heap reset differs in cleanup temporaries.
+// FUNCTION: SHH 0x10103680 ?OnHeapReset@?$TArray@M@@UAEXXZ
 
 
 // Compiler-generated in this object:

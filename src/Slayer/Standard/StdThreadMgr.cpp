@@ -254,18 +254,18 @@ const char* TThreadManager::GetThreadNameByIndex(int threadIndex) // FUNCTION: S
 
 #include <StdDynArray.hpp>
 
-// STUB: SHH 0x10cbc4f0 ?Reset@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXXZ // Open. The shared TArray Reset differs in the temporary slots used for the range.
+// FUNCTION: SHH 0x10cbc4f0 ?Reset@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXXZ
 // STUB: SHH 0x10cbc5a0 ?Add@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEHABQ6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@Z // Open. The shared TArray Add uses a different growth path.
 // STUB: SHH 0x10cbc700 ?At@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEAAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@ZH@Z // Open. The instructions agree, but the assertion file path resolves to a different string.
 // FUNCTION: SHH 0x10cbc7f0 ?Expand@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@AAEXH@Z
 // FUNCTION: SHH 0x10cbc890 ?MoveToNewBuffer@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@AAEXXZ
 // STUB: SHH 0x10cbc940 ?SetAllocLength@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXH@Z // Open. The shared TArray SetAllocLength uses a different resize branch.
-// STUB: SHH 0x10cbcaf0 ?Allocate@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@CAPAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@ZH@Z // Open. The shared TArray Allocate differs in the allocation-size check.
+// FUNCTION: SHH 0x10cbcaf0 ?Allocate@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@CAPAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@ZH@Z
 // FUNCTION: SHH 0x10cbcb40 ?Erase@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXPAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z2@Z
 // FUNCTION: SHH 0x10cbcc20 ??0?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAE@XZ
 // FUNCTION: SHH 0x10cbcca0 ?OnHeapSwitch@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@UAEXXZ
-// STUB: SHH 0x10cbcce0 ?OnHeapReset@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@UAEXXZ // Open. The shared TArray OnHeapReset differs in local stack offsets.
-// STUB: SHH 0x10cbcde0 ??1?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@UAE@XZ // Open. The shared TArray destructor differs in local stack offsets.
+// FUNCTION: SHH 0x10cbcce0 ?OnHeapReset@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@UAEXXZ
+// FUNCTION: SHH 0x10cbcde0 ??1?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@UAE@XZ
 
 template TThreadManagerNotifyCallback& TArray<TThreadManagerNotifyCallback>::At(int);
 template void TArray<TThreadManagerNotifyCallback>::Erase(TThreadManagerNotifyCallback*, TThreadManagerNotifyCallback*);

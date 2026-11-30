@@ -52,9 +52,9 @@ void TNodeGraphManager::PopNodeGraph() // STUB: SHH 0x10cba350 // The shared arr
 // FUNCTION: SHH 0x10cba440 ??_ETNodeGraphTypeTreeItemArray@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cba860 ??_E?$TArray@UTNodeGraphTypeTreeItem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cba480 ??0?$TArray@UTNodeGraphTypeTreeItem@@@@QAE@XZ
-// STUB: SHH 0x10cba500 ??1?$TArray@UTNodeGraphTypeTreeItem@@@@UAE@XZ // The tree-item array destructor has different inlined destruction temporaries.
+// FUNCTION: SHH 0x10cba500 ??1?$TArray@UTNodeGraphTypeTreeItem@@@@UAE@XZ
 // FUNCTION: SHH 0x10cba600 ?OnHeapSwitch@?$TArray@UTNodeGraphTypeTreeItem@@@@UAEXXZ
-// STUB: SHH 0x10cba640 ?OnHeapReset@?$TArray@UTNodeGraphTypeTreeItem@@@@UAEXXZ // The tree-item array heap reset has different inlined destruction temporaries.
+// FUNCTION: SHH 0x10cba640 ?OnHeapReset@?$TArray@UTNodeGraphTypeTreeItem@@@@UAEXXZ
 // FUNCTION: SHH 0x10cba710 ?At@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEAAUTNodeGraphTypeTreeItem@@H@Z
 // STUB: SHH 0x10cba800 ?Pop@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEPAUTNodeGraphTypeTreeItem@@XZ // The shared Pop template computes the erase range with an extra temporary.
 // STUB: SHH 0x10cba8a0 ?Add@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEHABUTNodeGraphTypeTreeItem@@@Z // Tree-item insertion expands a different deep-copy sequence.
@@ -69,13 +69,13 @@ void TNodeGraphManager::PopNodeGraph() // STUB: SHH 0x10cba350 // The shared arr
 // FUNCTION: SHH 0x10cbb1d0 ?MoveToNewBuffer@?$TArray@PAUTNodeGraphTypeTreeItem@@@@AAEXXZ
 // STUB: SHH 0x10cbb280 ?Add@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXABU1@@Z // The current caller and inline paths do not emit this template instance out of line.
 // STUB: SHH 0x10cbb310 ?SetAllocLength@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXH@Z // Tree-item array resizing expands a different allocation and move sequence.
-// STUB: SHH 0x10cbb4c0 ?Allocate@?$TArray@UTNodeGraphTypeTreeItem@@@@CAPAUTNodeGraphTypeTreeItem@@H@Z // Tree-item allocation uses a different raw-storage temporary.
+// FUNCTION: SHH 0x10cbb4c0 ?Allocate@?$TArray@UTNodeGraphTypeTreeItem@@@@CAPAUTNodeGraphTypeTreeItem@@H@Z
 // FUNCTION: SHH 0x10cbb510 ??$UninitializedCopy@PAUTNodeGraphTypeTreeItem@@PAU1@@opt@@YAXPAUTNodeGraphTypeTreeItem@@00@Z
 // STUB: SHH 0x10cbb580 ?SetAllocLength@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEXH@Z // Tree-item pointer array resizing expands a different allocation and move sequence.
-// STUB: SHH 0x10cbb730 ?Allocate@?$TArray@PAUTNodeGraphTypeTreeItem@@@@CAPAPAUTNodeGraphTypeTreeItem@@H@Z // Tree-item pointer allocation uses a different raw-storage temporary.
+// FUNCTION: SHH 0x10cbb730 ?Allocate@?$TArray@PAUTNodeGraphTypeTreeItem@@@@CAPAPAUTNodeGraphTypeTreeItem@@H@Z
 // FUNCTION: SHH 0x10cbb780 ?Erase@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXPAUTNodeGraphTypeTreeItem@@0@Z
 // FUNCTION: SHH 0x10cbb890 ??$Add@PBUTNodeGraphTypeTreeItem@@@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXPBUTNodeGraphTypeTreeItem@@0@Z
 // FUNCTION: SHH 0x10cbb8d0 ??$Move@PAUTNodeGraphTypeTreeItem@@PAU1@@opt@@YAXPAUTNodeGraphTypeTreeItem@@00@Z
 // STUB: SHH 0x10cbb960 ??4?$TArray@UTNodeGraphTypeTreeItem@@@@QAEAAU0@ABU0@@Z // The current caller and inline paths do not emit this template instance out of line.
 // FUNCTION: SHH 0x10cbba40 ??$placement_new@UTNodeGraphTypeTreeItem@@U1@@@YAPAUTNodeGraphTypeTreeItem@@PAXABU0@@Z
-// STUB: SHH 0x10cbbb00 ?Reset@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXXZ // The current caller and inline paths do not emit this template instance out of line.
+// FUNCTION: SHH 0x10cbbb00 ?Reset@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXXZ

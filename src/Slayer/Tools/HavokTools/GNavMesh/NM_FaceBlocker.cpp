@@ -185,9 +185,9 @@ bool TNMFaceBlockerList::IsBlocked() // FUNCTION: SHH 0x10072d30
 // FUNCTION: SHH 0x10073510 ??_E?$TArray@I@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10072eb0 ??0?$TArray@I@@QAE@XZ
-// STUB: SHH 0x10072fd0 ??1?$TArray@I@@UAE@XZ // The unsigned array destructor differs in cleanup temporaries.
+// FUNCTION: SHH 0x10072fd0 ??1?$TArray@I@@UAE@XZ
 // FUNCTION: SHH 0x100730f0 ?OnHeapSwitch@?$TArray@I@@UAEXXZ
-// STUB: SHH 0x10073130 ?OnHeapReset@?$TArray@I@@UAEXXZ // The unsigned array's heap reset differs in cleanup temporaries.
+// FUNCTION: SHH 0x10073130 ?OnHeapReset@?$TArray@I@@UAEXXZ
 // STUB: SHH 0x100731f0 ?Add@?$TArray@I@@QAEHABI@Z // The unsigned array's Add expands placement and buffer access differently.
 template bool TArray<unsigned int>::Remove(int);
 // STUB: SHH 0x10073340 ?Remove@?$TArray@I@@QAE_NH@Z // The emitted unsigned array Remove has a different inline Erase path.
@@ -200,7 +200,7 @@ template bool TArray<unsigned int>::Remove(int);
 // FUNCTION: SHH 0x10073a20 ?At@?$TArray@PAUIObject@@@@QAEAAPAUIObject@@H@Z
 // FUNCTION: SHH 0x10073b10 ?Expand@?$TArray@PAUIObject@@@@AAEXH@Z
 // FUNCTION: SHH 0x10073bb0 ?MoveToNewBuffer@?$TArray@PAUIObject@@@@AAEXXZ
-// STUB: SHH 0x10073c60 ?Allocate@?$TArray@I@@CAPAIH@Z // The unsigned array's conditional allocator needs a separate return temporary.
+// FUNCTION: SHH 0x10073c60 ?Allocate@?$TArray@I@@CAPAIH@Z
 // STUB: SHH 0x10073cb0 ?SetAllocLength@?$TArray@PAUIObject@@@@QAEXH@Z // The object-pointer array's SetAllocLength differs in allocation and copy emission.
-// STUB: SHH 0x10073e60 ?Allocate@?$TArray@PAUIObject@@@@CAPAPAUIObject@@H@Z // The object-pointer array's conditional allocator needs a separate return temporary.
+// FUNCTION: SHH 0x10073e60 ?Allocate@?$TArray@PAUIObject@@@@CAPAPAUIObject@@H@Z
 // FUNCTION: SHH 0x10073eb0 ?Erase@?$TArray@PAUIObject@@@@QAEXPAPAUIObject@@0@Z

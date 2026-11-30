@@ -138,9 +138,9 @@ bool PackageSystem::TAssetConfiguration::EnumerateEntries(const TTargetPlatform 
 // FUNCTION: SHH 0x10bce670 ??_GTEntry@TAssetConfiguration@PackageSystem@@QAEPAXI@Z
 // FUNCTION: SHH 0x10bceab0 ??4TEntry@TAssetConfiguration@PackageSystem@@QAEAAU012@ABU012@@Z
 // FUNCTION: SHH 0x10bcd790 ??0?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10bcd810 ??1?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAE@XZ // The entry-array destructor has different inlined destruction temporaries.
+// FUNCTION: SHH 0x10bcd810 ??1?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bcd930 ?OnHeapSwitch@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bcd970 ?OnHeapReset@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAEXXZ // The entry-array heap reset has different inlined destruction temporaries.
+// FUNCTION: SHH 0x10bcd970 ?OnHeapReset@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAEXXZ
 // STUB: SHH 0x10bcda60 ?Add@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEHABUTEntry@TAssetConfiguration@PackageSystem@@@Z // Entry insertion still differs in its copy and exception cleanup.
 // STUB: SHH 0x10bcdc20 ?Add@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAEHABUTAssetType@TAssetConfiguration@PackageSystem@@@Z // Asset-type insertion expands different copy and growth paths.
 // FUNCTION: SHH 0x10bcdf80 ?Expand@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@AAEXH@Z
@@ -148,10 +148,10 @@ bool PackageSystem::TAssetConfiguration::EnumerateEntries(const TTargetPlatform 
 // FUNCTION: SHH 0x10bce0a0 ?Expand@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bce140 ?MoveToNewBuffer@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@AAEXXZ
 // STUB: SHH 0x10bce200 ?SetAllocLength@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEXH@Z // Entry-array resizing expands a different allocation and move sequence.
-// STUB: SHH 0x10bce360 ?Allocate@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@CAPAUTEntry@TAssetConfiguration@PackageSystem@@H@Z // Entry allocation uses a different raw-storage temporary.
+// FUNCTION: SHH 0x10bce360 ?Allocate@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@CAPAUTEntry@TAssetConfiguration@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bce3b0 ??$UninitializedCopy@PAUTEntry@TAssetConfiguration@PackageSystem@@PAU123@@opt@@YAXPAUTEntry@TAssetConfiguration@PackageSystem@@00@Z
 // STUB: SHH 0x10bce470 ?SetAllocLength@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAEXH@Z // Asset-type array resizing expands a different allocation and move sequence.
-// STUB: SHH 0x10bce620 ?Allocate@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@CAPAUTAssetType@TAssetConfiguration@PackageSystem@@H@Z // Asset-type allocation uses a different raw-storage temporary.
+// FUNCTION: SHH 0x10bce620 ?Allocate@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@CAPAUTAssetType@TAssetConfiguration@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bce710 ?Erase@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEXPAUTEntry@TAssetConfiguration@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bce820 ??$Move@PAUTEntry@TAssetConfiguration@PackageSystem@@PAU123@@opt@@YAXPAUTEntry@TAssetConfiguration@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bce8f0 ?Erase@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAEXPAUTAssetType@TAssetConfiguration@PackageSystem@@0@Z

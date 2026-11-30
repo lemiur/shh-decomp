@@ -947,7 +947,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c28c80 ??1?$StdAudioBuffer@D@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c28cf0 ?Resize@?$StdAudioBuffer@D@StdAudio@@QAEXI@Z
 // FUNCTION: SHH 0x10c28de0 ??0?$TArray@PAUStdAudioItem@StdAudio@@@@QAE@XZ
-// STUB: SHH 0x10c28e60 ??1?$TArray@PAUStdAudioItem@StdAudio@@@@UAE@XZ // Resolve inherited inline array cleanup and allocator temporaries.
+// FUNCTION: SHH 0x10c28e60 ??1?$TArray@PAUStdAudioItem@StdAudio@@@@UAE@XZ
 // FUNCTION: SHH 0x10c28f50 ?OnHeapSwitch@?$TArray@PAUStdAudioItem@StdAudio@@@@UAEXXZ
-// STUB: SHH 0x10c28f90 ?OnHeapReset@?$TArray@PAUStdAudioItem@StdAudio@@@@UAEXXZ // Resolve inherited inline array cleanup and allocator temporaries.
+// FUNCTION: SHH 0x10c28f90 ?OnHeapReset@?$TArray@PAUStdAudioItem@StdAudio@@@@UAEXXZ
 // FUNCTION: SHH 0x10c29050 ??_G?$TArray@PAUStdAudioItem@StdAudio@@@@UAEPAXI@Z

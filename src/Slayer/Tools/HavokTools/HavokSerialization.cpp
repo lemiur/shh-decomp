@@ -979,9 +979,9 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // STUB: SHH 0x108b3d90 ??0?$TArray@M@@QAE@ABU0@@Z // The retail caller that emits this template instance still needs recovery.
 // STUB: SHH 0x108b3e60 ?SetLength@?$TArray@G@@QAEXHABG@Z // The retail caller that emits this template instance still needs recovery.
 // FUNCTION: SHH 0x108b3f70 ??0?$TArray@PAVhkpPhysicsSystem@@@@QAE@XZ
-// STUB: SHH 0x108b3ff0 ??1?$TArray@PAVhkpPhysicsSystem@@@@UAE@XZ // The existing array template puts inline destruction temporaries in different stack slots.
+// FUNCTION: SHH 0x108b3ff0 ??1?$TArray@PAVhkpPhysicsSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x108b40e0 ?OnHeapSwitch@?$TArray@PAVhkpPhysicsSystem@@@@UAEXXZ
-// STUB: SHH 0x108b4120 ?OnHeapReset@?$TArray@PAVhkpPhysicsSystem@@@@UAEXXZ // The existing array template puts inline destruction temporaries in different stack slots.
+// FUNCTION: SHH 0x108b4120 ?OnHeapReset@?$TArray@PAVhkpPhysicsSystem@@@@UAEXXZ
 // STUB: SHH 0x108b41e0 ?Add@?$TArray@PAVhkpPhysicsSystem@@@@QAEHABQAVhkpPhysicsSystem@@@Z // The retail caller that emits this template instance still needs recovery.
 // STUB: SHH 0x108b4340 ??1?$TArray@UTFace@TFaceContainer@physics@@@@UAE@XZ // The retail caller that emits this template instance still needs recovery.
 // STUB: SHH 0x108b4440 ?OnHeapSwitch@?$TArray@UTFace@TFaceContainer@physics@@@@UAEXXZ // The retail caller that emits this template instance still needs recovery.

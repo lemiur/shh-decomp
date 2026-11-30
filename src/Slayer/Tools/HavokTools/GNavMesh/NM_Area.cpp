@@ -709,28 +709,28 @@ TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0
 // FUNCTION: SHH 0x108a4740 ?At@?$TArray@UTEdgeOptions@@@@QAEAAUTEdgeOptions@@H@Z
 // STUB: SHH 0x108a4830 ??4?$TArray@G@@QAEAAU0@ABU0@@Z // The shared array assignment emits different element copy or cleanup code.
 // STUB: SHH 0x108a4910 ?SetAllocLength@?$TArray@UTBoundBox@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
-// STUB: SHH 0x108a4b00 ?Allocate@?$TArray@UTBoundBox@@@@CAPAUTBoundBox@@H@Z // The shared array allocation uses a different branch and size calculation.
+// FUNCTION: SHH 0x108a4b00 ?Allocate@?$TArray@UTBoundBox@@@@CAPAUTBoundBox@@H@Z
 // STUB: SHH 0x108a4b50 ?SetAllocLength@?$TArray@UTNMFaceSector@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
-// STUB: SHH 0x108a4cc0 ?Allocate@?$TArray@UTNMFaceSector@@@@CAPAUTNMFaceSector@@H@Z // The shared array allocation uses a different branch and size calculation.
+// FUNCTION: SHH 0x108a4cc0 ?Allocate@?$TArray@UTNMFaceSector@@@@CAPAUTNMFaceSector@@H@Z
 // FUNCTION: SHH 0x108a4d10 ??$UninitializedCopy@PAUTNMFaceSector@@PAU1@@opt@@YAXPAUTNMFaceSector@@00@Z
 // STUB: SHH 0x108a4dd0 ?SetAllocLength@?$TArray@UTNMEdge@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // FUNCTION: SHH 0x108a5030 ?Erase@?$TArray@UTNMEdge@@@@QAEXPAUTNMEdge@@0@Z
-// STUB: SHH 0x108a5150 ?Allocate@?$TArray@UTNMEdge@@@@CAPAUTNMEdge@@H@Z // The shared array allocation uses a different branch and size calculation.
+// FUNCTION: SHH 0x108a5150 ?Allocate@?$TArray@UTNMEdge@@@@CAPAUTNMEdge@@H@Z
 // STUB: SHH 0x108a51a0 ?SetAllocLength@?$TArray@UTNMFace@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // FUNCTION: SHH 0x108a5310 ?Erase@?$TArray@UTNMFace@@@@QAEXPAUTNMFace@@0@Z
-// STUB: SHH 0x108a5400 ?Allocate@?$TArray@UTNMFace@@@@CAPAUTNMFace@@H@Z // The shared array allocation uses a different branch and size calculation.
+// FUNCTION: SHH 0x108a5400 ?Allocate@?$TArray@UTNMFace@@@@CAPAUTNMFace@@H@Z
 // FUNCTION: SHH 0x108a5450 ??$UninitializedCopy@PAUTNMFace@@PAU1@@opt@@YAXPAUTNMFace@@00@Z
 // STUB: SHH 0x108a5510 ?SetAllocLength@?$TArray@UTNMFaceAtr@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // STUB: SHH 0x108a56c0 ?Erase@?$TArray@UTNMFaceAtr@@@@QAEXPAUTNMFaceAtr@@0@Z // The shared array emits different element removal and move code.
-// STUB: SHH 0x108a57c0 ?Allocate@?$TArray@UTNMFaceAtr@@@@CAPAUTNMFaceAtr@@H@Z // The shared array allocation uses a different branch and size calculation.
+// FUNCTION: SHH 0x108a57c0 ?Allocate@?$TArray@UTNMFaceAtr@@@@CAPAUTNMFaceAtr@@H@Z
 // FUNCTION: SHH 0x108a5810 ??$UninitializedCopy@PAUTNMFaceAtr@@PAU1@@opt@@YAXPAUTNMFaceAtr@@00@Z
 // STUB: SHH 0x108a58d0 ?SetAllocLength@?$TArray@UTNMEdgeAtr@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // STUB: SHH 0x108a5a80 ?Erase@?$TArray@UTNMEdgeAtr@@@@QAEXPAUTNMEdgeAtr@@0@Z // The shared array emits different element removal and move code.
 // FUNCTION: SHH 0x108a5b60 ??$Destroy@PAUTNMEdgeAtr@@@opt@@YAXPAUTNMEdgeAtr@@0@Z
-// STUB: SHH 0x108a5bd0 ?Allocate@?$TArray@UTNMEdgeAtr@@@@CAPAUTNMEdgeAtr@@H@Z // The shared array allocation uses a different branch and size calculation.
+// FUNCTION: SHH 0x108a5bd0 ?Allocate@?$TArray@UTNMEdgeAtr@@@@CAPAUTNMEdgeAtr@@H@Z
 // FUNCTION: SHH 0x108a5c20 ??$UninitializedCopy@PAUTNMEdgeAtr@@PAU1@@opt@@YAXPAUTNMEdgeAtr@@00@Z
 // FUNCTION: SHH 0x108a5ce0 ?Erase@?$TArray@U?$TArray@G@@@@QAEXPAU?$TArray@G@@0@Z
-// STUB: SHH 0x108a5e00 ?Allocate@?$TArray@U?$TArray@G@@@@CAPAU?$TArray@G@@H@Z // The shared array allocation uses a different branch and size calculation.
+// FUNCTION: SHH 0x108a5e00 ?Allocate@?$TArray@U?$TArray@G@@@@CAPAU?$TArray@G@@H@Z
 // FUNCTION: SHH 0x108a5e50 ??$UninitializedCopy@PAU?$TArray@G@@PAU1@@opt@@YAXPAU?$TArray@G@@00@Z
 // FUNCTION: SHH 0x108a5f10 ??$Move@PAU?$TArray@G@@PAU1@@opt@@YAXPAU?$TArray@G@@00@Z
 // STUB: SHH 0x108a6170 ?Reset@?$TArray@G@@QAEXXZ // The shared array emits different heap cleanup or unwind referents.

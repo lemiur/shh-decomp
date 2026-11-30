@@ -132,7 +132,7 @@ bool TPropertySystemCommandParser::ParsePropertyXML(TTextReader* pPropertyText, 
 // FUNCTION: SHH 0x10cc0f70 ?Expand@?$TArray@UTPropertyPair@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cc1010 ?MoveToNewBuffer@?$TArray@UTPropertyPair@@@@AAEXXZ
 // STUB: SHH 0x10cc1090 ?SetAllocLength@?$TArray@UTPropertyPair@@@@QAEXH@Z // The shared TArray allocation and buffer-copy sequence differs from retail.
-// STUB: SHH 0x10cc1200 ?Allocate@?$TArray@UTPropertyPair@@@@CAPAUTPropertyPair@@H@Z // The shared TArray allocator emits a different allocation expression.
+// FUNCTION: SHH 0x10cc1200 ?Allocate@?$TArray@UTPropertyPair@@@@CAPAUTPropertyPair@@H@Z
 // FUNCTION: SHH 0x10cc1250 ??$UninitializedCopy@PAUTPropertyPair@@PAU1@@opt@@YAXPAUTPropertyPair@@00@Z
 // FUNCTION: SHH 0x10cc1330 ?Erase@?$TArray@UTPropertyPair@@@@QAEXPAUTPropertyPair@@0@Z
 // FUNCTION: SHH 0x10cc1430 ??$Destroy@PAUTPropertyPair@@@opt@@YAXPAUTPropertyPair@@0@Z

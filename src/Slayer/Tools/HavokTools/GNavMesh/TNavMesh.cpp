@@ -842,33 +842,33 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108aa860 ?OnHeapSwitch@?$TArray@UTNMFaceSector@@@@UAEXXZ
 // STUB: SHH 0x108aa8a0 ?OnHeapReset@?$TArray@UTNMFaceSector@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
 // FUNCTION: SHH 0x108aa970 ??0?$TArray@UTNMEdge@@@@QAE@XZ
-// STUB: SHH 0x108aa9f0 ??1?$TArray@UTNMEdge@@@@UAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x108aa9f0 ??1?$TArray@UTNMEdge@@@@UAE@XZ
 // FUNCTION: SHH 0x108aab00 ?OnHeapSwitch@?$TArray@UTNMEdge@@@@UAEXXZ
-// STUB: SHH 0x108aab40 ?OnHeapReset@?$TArray@UTNMEdge@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
+// FUNCTION: SHH 0x108aab40 ?OnHeapReset@?$TArray@UTNMEdge@@@@UAEXXZ
 // FUNCTION: SHH 0x108aac20 ??0?$TArray@UTNMFace@@@@QAE@XZ
-// STUB: SHH 0x108aaca0 ??1?$TArray@UTNMFace@@@@UAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x108aaca0 ??1?$TArray@UTNMFace@@@@UAE@XZ
 // FUNCTION: SHH 0x108aada0 ?OnHeapSwitch@?$TArray@UTNMFace@@@@UAEXXZ
-// STUB: SHH 0x108aade0 ?OnHeapReset@?$TArray@UTNMFace@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
+// FUNCTION: SHH 0x108aade0 ?OnHeapReset@?$TArray@UTNMFace@@@@UAEXXZ
 // FUNCTION: SHH 0x108aaeb0 ??0?$TArray@UTNMFaceAtr@@@@QAE@XZ
-// STUB: SHH 0x108aaf30 ??1?$TArray@UTNMFaceAtr@@@@UAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x108aaf30 ??1?$TArray@UTNMFaceAtr@@@@UAE@XZ
 // STUB: SHH 0x108ab040 ??4?$TArray@UTNMFaceAtr@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108ab120 ?Clear@?$TArray@UTNMFaceAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ab1c0 ?OnHeapSwitch@?$TArray@UTNMFaceAtr@@@@UAEXXZ
-// STUB: SHH 0x108ab200 ?OnHeapReset@?$TArray@UTNMFaceAtr@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
+// FUNCTION: SHH 0x108ab200 ?OnHeapReset@?$TArray@UTNMFaceAtr@@@@UAEXXZ
 // FUNCTION: SHH 0x108ab2e0 ??0?$TArray@UTNMEdgeAtr@@@@QAE@XZ
-// STUB: SHH 0x108ab360 ??1?$TArray@UTNMEdgeAtr@@@@UAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x108ab360 ??1?$TArray@UTNMEdgeAtr@@@@UAE@XZ
 // STUB: SHH 0x108ab460 ??4?$TArray@UTNMEdgeAtr@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108ab540 ?Clear@?$TArray@UTNMEdgeAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ab5d0 ?OnHeapSwitch@?$TArray@UTNMEdgeAtr@@@@UAEXXZ
-// STUB: SHH 0x108ab610 ?OnHeapReset@?$TArray@UTNMEdgeAtr@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
+// FUNCTION: SHH 0x108ab610 ?OnHeapReset@?$TArray@UTNMEdgeAtr@@@@UAEXXZ
 // FUNCTION: SHH 0x108ab6e0 ??0?$TArray@U?$TArray@G@@@@QAE@XZ
-// STUB: SHH 0x108ab760 ??1?$TArray@U?$TArray@G@@@@UAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x108ab760 ??1?$TArray@U?$TArray@G@@@@UAE@XZ
 // FUNCTION: SHH 0x108ab890 ?OnHeapSwitch@?$TArray@U?$TArray@G@@@@UAEXXZ
-// STUB: SHH 0x108ab8d0 ?OnHeapReset@?$TArray@U?$TArray@G@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
+// FUNCTION: SHH 0x108ab8d0 ?OnHeapReset@?$TArray@U?$TArray@G@@@@UAEXXZ
 // FUNCTION: SHH 0x108ab9d0 ??0?$TArray@UTNMArea@@@@QAE@XZ
-// STUB: SHH 0x108aba50 ??1?$TArray@UTNMArea@@@@UAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x108aba50 ??1?$TArray@UTNMArea@@@@UAE@XZ
 // FUNCTION: SHH 0x108abb50 ?OnHeapSwitch@?$TArray@UTNMArea@@@@UAEXXZ
-// STUB: SHH 0x108abb90 ?OnHeapReset@?$TArray@UTNMArea@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
+// FUNCTION: SHH 0x108abb90 ?OnHeapReset@?$TArray@UTNMArea@@@@UAEXXZ
 // STUB: SHH 0x108abc60 ?Add@?$TArray@UTNMArea@@@@QAEHABUTNMArea@@@Z // The shared insertion differs in its copy and expansion path.
 // STUB: SHH 0x108abed0 ??$?6UTNMArea@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMArea@@@@@Z // The shared array serializer differs in element and archive helper expansions.
 // FUNCTION: SHH 0x108ac090 ?Binary_Serialize@TNMArea@@QAEXAAUTArchive@@@Z
@@ -889,11 +889,11 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108ad310 ??0?$TArray@UTNMFace@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108ad3e0 ?SetLength@?$TArray@UTNMFace@@@@QAEXHABUTNMFace@@@Z
 // FUNCTION: SHH 0x108ad520 ??0?$TArray@UTNMFaceAtr@@@@QAE@ABU0@@Z
-// STUB: SHH 0x108ad5f0 ?Reset@?$TArray@UTNMFaceAtr@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
+// FUNCTION: SHH 0x108ad5f0 ?Reset@?$TArray@UTNMFaceAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ad6c0 ?SetLength@?$TArray@UTNMFaceAtr@@@@QAEXHABUTNMFaceAtr@@@Z
 // STUB: SHH 0x108ad800 ?Add@?$TArray@UTNMFaceAtr@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108ad890 ??0?$TArray@UTNMEdgeAtr@@@@QAE@ABU0@@Z
-// STUB: SHH 0x108ad960 ?Reset@?$TArray@UTNMEdgeAtr@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
+// FUNCTION: SHH 0x108ad960 ?Reset@?$TArray@UTNMEdgeAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ada20 ?SetLength@?$TArray@UTNMEdgeAtr@@@@QAEXHABUTNMEdgeAtr@@@Z
 // STUB: SHH 0x108adb60 ?Add@?$TArray@UTNMEdgeAtr@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108adbf0 ??0?$TArray@U?$TArray@G@@@@QAE@ABU0@@Z
@@ -915,7 +915,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // STUB: SHH 0x108ae630 ?Add@?$TArray@U?$TArray@G@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108ae6c0 ?Erase@?$TArray@UTNMArea@@@@QAEXPAUTNMArea@@0@Z
 // STUB: SHH 0x108ae7c0 ?SetAllocLength@?$TArray@UTNMArea@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
-// STUB: SHH 0x108ae980 ?Allocate@?$TArray@UTNMArea@@@@CAPAUTNMArea@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x108ae980 ?Allocate@?$TArray@UTNMArea@@@@CAPAUTNMArea@@H@Z
 // FUNCTION: SHH 0x108ae9d0 ??$UninitializedCopy@PAUTNMArea@@PAU1@@opt@@YAXPAUTNMArea@@00@Z
 // STUB: SHH 0x108aec00 ??4?$TArray@UTBoundBox@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108aece0 ??$Add@PBUTBoundBox@@@?$TArray@UTBoundBox@@@@QAEXPBUTBoundBox@@0@Z
@@ -928,7 +928,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // STUB: SHH 0x108af080 ??4?$TArray@U?$TArray@G@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108af160 ??$Add@PBU?$TArray@G@@@?$TArray@U?$TArray@G@@@@QAEXPBU?$TArray@G@@0@Z
 // STUB: SHH 0x108af1a0 ?Reset@?$TArray@UTNMFaceSector@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
-// STUB: SHH 0x108af260 ?Reset@?$TArray@UTNMEdge@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
-// STUB: SHH 0x108af330 ?Reset@?$TArray@UTNMFace@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
-// STUB: SHH 0x108af3f0 ?Reset@?$TArray@U?$TArray@G@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
-// STUB: SHH 0x108af4e0 ??$MoveOpt@PAUTNMArea@@PAU1@@detail@opt@@YAXPAUTNMArea@@00U?$IsPODTag@$0A@@01@@Z // The shared sequence optimizer emits a different copy or destruction loop.
+// FUNCTION: SHH 0x108af260 ?Reset@?$TArray@UTNMEdge@@@@QAEXXZ
+// FUNCTION: SHH 0x108af330 ?Reset@?$TArray@UTNMFace@@@@QAEXXZ
+// FUNCTION: SHH 0x108af3f0 ?Reset@?$TArray@U?$TArray@G@@@@QAEXXZ
+// FUNCTION: SHH 0x108af4e0 ??$MoveOpt@PAUTNMArea@@PAU1@@detail@opt@@YAXPAUTNMArea@@00U?$IsPODTag@$0A@@01@@Z

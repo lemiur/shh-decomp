@@ -610,10 +610,10 @@ void TFXGroupTemplate::GetOptionsList(TOptionsList&) // STUB: SHH 0x110102a0 // 
 
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x11010d80 ??0?$TArray@PAUTFXEventMapper@@@@QAE@XZ
-// STUB: SHH 0x11010e00 ??1?$TArray@PAUTFXEventMapper@@@@UAE@XZ // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11010e00 ??1?$TArray@PAUTFXEventMapper@@@@UAE@XZ
 // FUNCTION: SHH 0x11010ef0 ?Clear@?$TArray@PAUTFXEventMapper@@@@QAEXXZ
 // FUNCTION: SHH 0x11010f70 ?OnHeapSwitch@?$TArray@PAUTFXEventMapper@@@@UAEXXZ
-// STUB: SHH 0x11010fb0 ?OnHeapReset@?$TArray@PAUTFXEventMapper@@@@UAEXXZ // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11010fb0 ?OnHeapReset@?$TArray@PAUTFXEventMapper@@@@UAEXXZ
 // STUB: SHH 0x11011070 ?Add@?$TArray@PAUTFXEventMapper@@@@QAEHABQAUTFXEventMapper@@@Z // The shared TArray body compiles with different locals or unwind data for this instance.
 // STUB: SHH 0x110111d0 ?Remove@?$TArray@PAUTFXEventMapper@@@@QAE_NH@Z // The unrecovered caller path still needs to emit this TArray instance.
 // FUNCTION: SHH 0x11011280 ?At@?$TArray@PAUTFXEventMapper@@@@QAEAAPAUTFXEventMapper@@H@Z
@@ -621,4 +621,4 @@ void TFXGroupTemplate::GetOptionsList(TOptionsList&) // STUB: SHH 0x110102a0 // 
 // FUNCTION: SHH 0x11011450 ?Expand@?$TArray@PAUTFXEventMapper@@@@AAEXH@Z
 // FUNCTION: SHH 0x110114f0 ?MoveToNewBuffer@?$TArray@PAUTFXEventMapper@@@@AAEXXZ
 // STUB: SHH 0x110115a0 ?SetAllocLength@?$TArray@PAUTFXEventMapper@@@@QAEXH@Z // The shared TArray body compiles with different locals or unwind data for this instance.
-// STUB: SHH 0x11011750 ?Allocate@?$TArray@PAUTFXEventMapper@@@@CAPAPAUTFXEventMapper@@H@Z // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11011750 ?Allocate@?$TArray@PAUTFXEventMapper@@@@CAPAPAUTFXEventMapper@@H@Z

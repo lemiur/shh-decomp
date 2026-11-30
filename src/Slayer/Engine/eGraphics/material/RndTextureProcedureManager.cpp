@@ -427,21 +427,21 @@ inline TRndTextureProcedureList::TRndTextureProcedureList() : m_ReferenceCount(0
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x11071c90 ??0?$TArray@PAVTRndTextureProcedure@@@@QAE@XZ
 // FUNCTION: SHH 0x11071d10 ??0?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAE@XZ
-// STUB: SHH 0x11071d90 ??1?$TArray@UAssociation@TRndTextureProcedureManager@@@@UAE@XZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11071d90 ??1?$TArray@UAssociation@TRndTextureProcedureManager@@@@UAE@XZ
 // FUNCTION: SHH 0x11071ea0 ?Clear@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAEXXZ
 // FUNCTION: SHH 0x11071f40 ?OnHeapSwitch@?$TArray@UAssociation@TRndTextureProcedureManager@@@@UAEXXZ
-// STUB: SHH 0x11071f80 ?OnHeapReset@?$TArray@UAssociation@TRndTextureProcedureManager@@@@UAEXXZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11071f80 ?OnHeapReset@?$TArray@UAssociation@TRndTextureProcedureManager@@@@UAEXXZ
 // STUB: SHH 0x11072060 ?Remove@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAE_NH@Z // The original caller has yet to emit this out-of-line instance.
 // FUNCTION: SHH 0x110720d0 ??0?$TArray@PAUTRndTextureProcedureList@@@@QAE@XZ
-// STUB: SHH 0x11072150 ??1?$TArray@PAUTRndTextureProcedureList@@@@UAE@XZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11072150 ??1?$TArray@PAUTRndTextureProcedureList@@@@UAE@XZ
 // FUNCTION: SHH 0x11072240 ?Clear@?$TArray@PAUTRndTextureProcedureList@@@@QAEXXZ
 // FUNCTION: SHH 0x110722c0 ?OnHeapSwitch@?$TArray@PAUTRndTextureProcedureList@@@@UAEXXZ
-// STUB: SHH 0x11072300 ?OnHeapReset@?$TArray@PAUTRndTextureProcedureList@@@@UAEXXZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11072300 ?OnHeapReset@?$TArray@PAUTRndTextureProcedureList@@@@UAEXXZ
 // STUB: SHH 0x110723c0 ?Remove@?$TArray@PAUTRndTextureProcedureList@@@@QAE_NH@Z // The original caller has yet to emit this out-of-line instance.
 // FUNCTION: SHH 0x11072430 ??0?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@QAE@XZ
-// STUB: SHH 0x110724b0 ??1?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAE@XZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x110724b0 ??1?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAE@XZ
 // FUNCTION: SHH 0x110725b0 ?OnHeapSwitch@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAEXXZ
-// STUB: SHH 0x110725f0 ?OnHeapReset@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAEXXZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x110725f0 ?OnHeapReset@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAEXXZ
 // STUB: SHH 0x110726c0 ?Add@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@QAEHABUProcedureListTemplate@TRndTextureProcedureManager@@@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
 // STUB: SHH 0x110728a0 ?Remove@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@QAE_NH@Z // The original caller has yet to emit this out-of-line instance.
 // FUNCTION: SHH 0x110729d0 ?At@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAEAAUAssociation@TRndTextureProcedureManager@@H@Z
@@ -459,10 +459,10 @@ inline TRndTextureProcedureList::TRndTextureProcedureList() : m_ReferenceCount(0
 // FUNCTION: SHH 0x110738e0 ?MoveToNewBuffer@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@AAEXXZ
 // FUNCTION: SHH 0x110739d0 ??$Destroy@PAUProcedureListTemplate@TRndTextureProcedureManager@@@opt@@YAXPAUProcedureListTemplate@TRndTextureProcedureManager@@0@Z
 // FUNCTION: SHH 0x11073a40 ?Expand@?$TArray@UAssociation@TRndTextureProcedureManager@@@@AAEXH@Z
-// STUB: SHH 0x11073ae0 ?Allocate@?$TArray@UAssociation@TRndTextureProcedureManager@@@@CAPAUAssociation@TRndTextureProcedureManager@@H@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11073ae0 ?Allocate@?$TArray@UAssociation@TRndTextureProcedureManager@@@@CAPAUAssociation@TRndTextureProcedureManager@@H@Z
 // FUNCTION: SHH 0x11073b30 ?MoveToNewBuffer@?$TArray@UAssociation@TRndTextureProcedureManager@@@@AAEXXZ
 // FUNCTION: SHH 0x11073c10 ?Expand@?$TArray@PAUTRndTextureProcedureList@@@@AAEXH@Z
-// STUB: SHH 0x11073cb0 ?Allocate@?$TArray@PAUTRndTextureProcedureList@@@@CAPAPAUTRndTextureProcedureList@@H@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11073cb0 ?Allocate@?$TArray@PAUTRndTextureProcedureList@@@@CAPAPAUTRndTextureProcedureList@@H@Z
 // FUNCTION: SHH 0x11073d00 ?MoveToNewBuffer@?$TArray@PAUTRndTextureProcedureList@@@@AAEXXZ
-// STUB: SHH 0x11073db0 ?Allocate@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@CAPAUProcedureListTemplate@TRndTextureProcedureManager@@H@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11073db0 ?Allocate@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@CAPAUProcedureListTemplate@TRndTextureProcedureManager@@H@Z
 // FUNCTION: SHH 0x11073e00 ??$Move@PAUProcedureListTemplate@TRndTextureProcedureManager@@PAU12@@opt@@YAXPAUProcedureListTemplate@TRndTextureProcedureManager@@00@Z

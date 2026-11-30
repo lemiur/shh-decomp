@@ -454,15 +454,15 @@ short PackageSystem::TDirectoryTree::BuildSubDir(const TArray<TString>& stack, c
 // FUNCTION: SHH 0x10be1c10 ?Expand@?$TArray@UTTreeFileListEntry@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10be1cb0 ?MoveToNewBuffer@?$TArray@UTTreeFileListEntry@PackageSystem@@@@AAEXXZ
 // STUB: SHH 0x10be2580 ?SetAllocLength@?$TArray@UTTreeFileListEntry@PackageSystem@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
-// STUB: SHH 0x10be26e0 ?Allocate@?$TArray@UTTreeFileListEntry@PackageSystem@@@@CAPAUTTreeFileListEntry@PackageSystem@@H@Z // Shared array allocation emits different level-heap routing.
+// FUNCTION: SHH 0x10be26e0 ?Allocate@?$TArray@UTTreeFileListEntry@PackageSystem@@@@CAPAUTTreeFileListEntry@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10be2730 ??$UninitializedCopy@PAUTTreeFileListEntry@PackageSystem@@PAU12@@opt@@YAXPAUTTreeFileListEntry@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10be2e20 ?Erase@?$TArray@UTTreeFileListEntry@PackageSystem@@@@QAEXPAUTTreeFileListEntry@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10be2f40 ??$Move@PAUTTreeFileListEntry@PackageSystem@@PAU12@@opt@@YAXPAUTTreeFileListEntry@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10be33f0 ??4TTreeFileListEntry@PackageSystem@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10be4000 ??0?$TArray@UTTreeFileListEntry@PackageSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x10be4080 ?OnHeapSwitch@?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10be40c0 ?OnHeapReset@?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAEXXZ // Shared array cleanup emits a different erase path or referent.
-// STUB: SHH 0x10be41f0 ??1?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAE@XZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10be40c0 ?OnHeapReset@?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAEXXZ
+// FUNCTION: SHH 0x10be41f0 ??1?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAE@XZ
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10be0bf0 ??1TSubDirPair@TDirectoryTree@PackageSystem@@QAE@XZ
 // FUNCTION: SHH 0x10be2990 ??_GTTreeFileListEntry@PackageSystem@@QAEPAXI@Z
@@ -639,7 +639,7 @@ template void TArray<TDirectoryTree::TSubDirPair>::Erase(TDirectoryTree::TSubDir
 template void TArray<TTreeFileListEntry>::Erase(TTreeFileListEntry*, TTreeFileListEntry*);
 // FUNCTION: SHH 0x10be0c10 ??0?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAE@XZ
 // STUB: SHH 0x10be0c90 ?Add@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@QAEHABUTPathFilePair@Helpers@PackageSystem@@@Z // Shared array growth, element construction and exception cleanup differ.
-// STUB: SHH 0x10be0ed0 ?Reset@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEXXZ // Shared array cleanup emits a different erase path or referent.
+// FUNCTION: SHH 0x10be0ed0 ?Reset@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEXXZ
 // STUB: SHH 0x10be0fa0 ?Add@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEHABUTSubdirectory@TAssetTree@PackageSystem@@@Z // Shared array growth, element construction and exception cleanup differ.
 // STUB: SHH 0x10be1180 ?Add@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@QAEHABUTSubDirPair@TDirectoryTree@PackageSystem@@@Z // Shared array growth, element construction and exception cleanup differ.
 // FUNCTION: SHH 0x10be16d0 ?Expand@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@AAEXH@Z
@@ -650,13 +650,13 @@ template void TArray<TTreeFileListEntry>::Erase(TTreeFileListEntry*, TTreeFileLi
 // FUNCTION: SHH 0x10be1a00 ?Expand@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10be1aa0 ?MoveToNewBuffer@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@AAEXXZ
 // STUB: SHH 0x10be1de0 ?SetAllocLength@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
-// STUB: SHH 0x10be1f50 ?Allocate@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@CAPAUTPathFilePair@Helpers@PackageSystem@@H@Z // Shared array allocation emits different level-heap routing.
+// FUNCTION: SHH 0x10be1f50 ?Allocate@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@CAPAUTPathFilePair@Helpers@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10be1fa0 ??$UninitializedCopy@PAUTPathFilePair@Helpers@PackageSystem@@PAU123@@opt@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00@Z
 // STUB: SHH 0x10be2080 ?SetAllocLength@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
-// STUB: SHH 0x10be21e0 ?Allocate@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@CAPAUTSubdirectory@TAssetTree@PackageSystem@@H@Z // Shared array allocation emits different level-heap routing.
+// FUNCTION: SHH 0x10be21e0 ?Allocate@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@CAPAUTSubdirectory@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10be2230 ??$UninitializedCopy@PAUTSubdirectory@TAssetTree@PackageSystem@@PAU123@@opt@@YAXPAUTSubdirectory@TAssetTree@PackageSystem@@00@Z
 // STUB: SHH 0x10be22f0 ?SetAllocLength@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
-// STUB: SHH 0x10be2460 ?Allocate@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@CAPAUTSubDirPair@TDirectoryTree@PackageSystem@@H@Z // Shared array allocation emits different level-heap routing.
+// FUNCTION: SHH 0x10be2460 ?Allocate@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@CAPAUTSubDirPair@TDirectoryTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10be24b0 ??$UninitializedCopy@PAUTSubDirPair@TDirectoryTree@PackageSystem@@PAU123@@opt@@YAXPAUTSubDirPair@TDirectoryTree@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10be2a20 ?Erase@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@QAEXPAUTPathFilePair@Helpers@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10be2b20 ?Erase@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEXPAUTSubdirectory@TAssetTree@PackageSystem@@0@Z

@@ -231,5 +231,5 @@ void TNMPathNodeManager::GetPathNodeIdx(TNMFaceLocater areaface, TArray<unsigned
 // STUB: SHH 0x10075b90 ??$Move@PAUTNM_PathNode@@PAU1@@opt@@YAXPAUTNM_PathNode@@00@Z // The original adjacency cleanup has yet to emit the path-node move algorithm.
 // FUNCTION: SHH 0x10075c50 ??0?$TArray@UTNM_PathNode@@@@QAE@XZ
 // FUNCTION: SHH 0x10075cd0 ?OnHeapSwitch@?$TArray@UTNM_PathNode@@@@UAEXXZ
-// STUB: SHH 0x10075d10 ?OnHeapReset@?$TArray@UTNM_PathNode@@@@UAEXXZ // The shared TArray::OnHeapReset uses a different path-node destruction sequence.
-// STUB: SHH 0x10075e30 ??1?$TArray@UTNM_PathNode@@@@UAE@XZ // The shared TArray destructor uses a different path-node buffer cleanup sequence.
+// FUNCTION: SHH 0x10075d10 ?OnHeapReset@?$TArray@UTNM_PathNode@@@@UAEXXZ
+// FUNCTION: SHH 0x10075e30 ??1?$TArray@UTNM_PathNode@@@@UAE@XZ

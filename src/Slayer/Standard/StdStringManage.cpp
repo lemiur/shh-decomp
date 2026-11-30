@@ -519,9 +519,9 @@ void StringsManager::Shutdown() // FUNCTION: SHH 0x10c99030
 
 // FUNCTION: SHH 0x10c999a0 ?AccumulateUseCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z
 // FUNCTION: SHH 0x10c99a20 ?ComputeHashDistribution@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@H@@@Z
-// STUB: SHH 0x10c99ab0 ??1?$TArray@UTStrEntry@StringsManager@@@@UAE@XZ // The shared TArray destructor emits a different sequence for the buffer cleanup.
+// FUNCTION: SHH 0x10c99ab0 ??1?$TArray@UTStrEntry@StringsManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10c99bc0 ?OnHeapSwitch@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ
-// STUB: SHH 0x10c99c00 ?OnHeapReset@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ // The shared OnHeapReset body emits a different sequence for the buffer cleanup.
+// FUNCTION: SHH 0x10c99c00 ?OnHeapReset@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ
 // STUB: SHH 0x10c99ce0 ?Add@?$TArray@UTStrEntry@StringsManager@@@@QAEHABUTStrEntry@StringsManager@@@Z // The shared TArray::Add body stages the appended entry differently.
 // FUNCTION: SHH 0x10c99e50 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXP6AHPBUTStrEntry@StringsManager@@0@Z@Z
 // FUNCTION: SHH 0x10c99ec0 ??1?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAE@XZ
@@ -532,5 +532,5 @@ void StringsManager::Shutdown() // FUNCTION: SHH 0x10c99030
 // FUNCTION: SHH 0x10c9a470 ?MoveToNewBuffer@?$TArray@UTStrEntry@StringsManager@@@@AAEXXZ
 // STUB: SHH 0x10c9a550 ?ComputeHash@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@ABEIPBDAAI@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
 // STUB: SHH 0x10c9a5e0 ?SetAllocLength@?$TArray@UTStrEntry@StringsManager@@@@QAEXH@Z // The shared SetAllocLength body differs on the buffer allocation and copy path.
-// STUB: SHH 0x10c9a820 ?Allocate@?$TArray@UTStrEntry@StringsManager@@@@CAPAUTStrEntry@StringsManager@@H@Z // The shared TArray allocator emits a different allocation expression.
+// FUNCTION: SHH 0x10c9a820 ?Allocate@?$TArray@UTStrEntry@StringsManager@@@@CAPAUTStrEntry@StringsManager@@H@Z
 // FUNCTION: SHH 0x10c9a870 ?Erase@?$TArray@UTStrEntry@StringsManager@@@@QAEXPAUTStrEntry@StringsManager@@0@Z

@@ -200,12 +200,12 @@ TSystemsManagerData& TSystemsManager::GetSystemsManagerData(ESystemManagerType e
 // FUNCTION: SHH 0x10107ca0 ??_E?$TArray@PAUTSystemsManagerItemBase@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10107930 ??0?$TArray@PAUTSystemsManagerItemBase@@@@QAE@XZ
-// STUB: SHH 0x101079b0 ??1?$TArray@PAUTSystemsManagerItemBase@@@@UAE@XZ // The inlined destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x101079b0 ??1?$TArray@PAUTSystemsManagerItemBase@@@@UAE@XZ
 // FUNCTION: SHH 0x10107aa0 ?OnHeapSwitch@?$TArray@PAUTSystemsManagerItemBase@@@@UAEXXZ
-// STUB: SHH 0x10107ae0 ?OnHeapReset@?$TArray@PAUTSystemsManagerItemBase@@@@UAEXXZ // The inlined destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x10107ae0 ?OnHeapReset@?$TArray@PAUTSystemsManagerItemBase@@@@UAEXXZ
 // FUNCTION: SHH 0x10107ba0 ?SetLength@?$TArray@PAUTSystemsManagerItemBase@@@@QAEXHABQAUTSystemsManagerItemBase@@@Z
 // FUNCTION: SHH 0x10107ce0 ?At@?$TArray@PAUTSystemsManagerItemBase@@@@QAEAAPAUTSystemsManagerItemBase@@H@Z
 // FUNCTION: SHH 0x10107dd0 ?Erase@?$TArray@PAUTSystemsManagerItemBase@@@@QAEXPAPAUTSystemsManagerItemBase@@0@Z
 // FUNCTION: SHH 0x10107eb0 ?Expand@?$TArray@PAUTSystemsManagerItemBase@@@@AAEXH@Z
 // STUB: SHH 0x10107f50 ?SetAllocLength@?$TArray@PAUTSystemsManagerItemBase@@@@QAEXH@Z // The allocation and buffer-move inline expansions differ.
-// STUB: SHH 0x10108100 ?Allocate@?$TArray@PAUTSystemsManagerItemBase@@@@CAPAPAUTSystemsManagerItemBase@@H@Z // The raw byte-array allocation has a different result temporary.
+// FUNCTION: SHH 0x10108100 ?Allocate@?$TArray@PAUTSystemsManagerItemBase@@@@CAPAPAUTSystemsManagerItemBase@@H@Z

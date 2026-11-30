@@ -396,8 +396,8 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10f00f80 ?GetType@TMesh@TMeshBoundInfo@@UBE?AW4TBoundType@2@XZ
 // FUNCTION: SHH 0x10f01010 ??0?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAE@XZ
 // FUNCTION: SHH 0x10f01090 ?OnHeapSwitch@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@UAEXXZ
-// STUB: SHH 0x10f010d0 ?OnHeapReset@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@UAEXXZ // The shared heap reset differs in destruction and restoration code.
-// STUB: SHH 0x10f011e0 ??1?$TArray@UTFaceInformation@TMeshBoundInfo@@@@UAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x10f010d0 ?OnHeapReset@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@UAEXXZ
+// FUNCTION: SHH 0x10f011e0 ??1?$TArray@UTFaceInformation@TMeshBoundInfo@@@@UAE@XZ
 // FUNCTION: SHH 0x10f01540 ??0?$TArray@_N@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10f01610 ?Expand@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f016b0 ?MoveToNewBuffer@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@AAEXXZ
@@ -436,7 +436,7 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10f04c80 ?SetLength@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEXHABUTCapsule@TMeshCapsuleInfo@@@Z
 // FUNCTION: SHH 0x10f04dc0 ??0?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAE@ABU0@@Z
 // STUB: SHH 0x10f04e90 ?SetAllocLength@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
-// STUB: SHH 0x10f05040 ?Allocate@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@CAPAUTFaceInformation@TMeshBoundInfo@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x10f05040 ?Allocate@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@CAPAUTFaceInformation@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f05090 ??$UninitializedCopy@PAUTFaceInformation@TMeshBoundInfo@@PAU12@@opt@@YAXPAUTFaceInformation@TMeshBoundInfo@@00@Z
 // FUNCTION: SHH 0x10f05170 ?At@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEAAUTSphere@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f05260 ?Erase@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEXPAUTSphere@TMeshBoundInfo@@0@Z
@@ -475,26 +475,26 @@ template bool TArray<unsigned short>::Remove(int index);
 // STUB: SHH 0x10f07a70 ?Add@?$TArray@UTCapsule@TMeshBoundInfo@@@@QAEHABUTCapsule@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
 // STUB: SHH 0x10f07cf0 ?SetAllocLength@?$TArray@UTCapsule@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
 // STUB: SHH 0x10f07e60 ?SetAllocLength@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
-// STUB: SHH 0x10f080a0 ?Allocate@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@CAPAUTCapsule@TMeshCapsuleInfo@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x10f080a0 ?Allocate@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@CAPAUTCapsule@TMeshCapsuleInfo@@H@Z
 // FUNCTION: SHH 0x10f080f0 ?MoveToNewBuffer@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10f08170 ??$UninitializedCopy@PAUTCapsule@TMeshCapsuleInfo@@PAU12@@opt@@YAXPAUTCapsule@TMeshCapsuleInfo@@00@Z
-// STUB: SHH 0x10f08230 ?Reset@?$TArray@M@@QAEXXZ // The shared reset differs in its destroy and free sequence.
-// STUB: SHH 0x10f082e0 ?Reset@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
+// FUNCTION: SHH 0x10f08230 ?Reset@?$TArray@M@@QAEXXZ
+// FUNCTION: SHH 0x10f082e0 ?Reset@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXXZ
 // FUNCTION: SHH 0x10f083a0 ??$Add@PBUTFaceInformation@TMeshBoundInfo@@@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXPBUTFaceInformation@TMeshBoundInfo@@0@Z
 // FUNCTION: SHH 0x10f083e0 ??$MoveOpt@PAUTFaceInformation@TMeshBoundInfo@@PAU12@@detail@opt@@YAXPAUTFaceInformation@TMeshBoundInfo@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10f084f0 ?Allocate@?$TArray@UTSphere@TMeshBoundInfo@@@@CAPAUTSphere@TMeshBoundInfo@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x10f084f0 ?Allocate@?$TArray@UTSphere@TMeshBoundInfo@@@@CAPAUTSphere@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f08540 ?MoveToNewBuffer@?$TArray@UTSphere@TMeshBoundInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10f085c0 ??$UninitializedCopy@PAUTSphere@TMeshBoundInfo@@PAU12@@opt@@YAXPAUTSphere@TMeshBoundInfo@@00@Z
-// STUB: SHH 0x10f08680 ?Allocate@?$TArray@UTCylinder@TMeshBoundInfo@@@@CAPAUTCylinder@TMeshBoundInfo@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x10f08680 ?Allocate@?$TArray@UTCylinder@TMeshBoundInfo@@@@CAPAUTCylinder@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f086d0 ?MoveToNewBuffer@?$TArray@UTCylinder@TMeshBoundInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10f08750 ??$UninitializedCopy@PAUTCylinder@TMeshBoundInfo@@PAU12@@opt@@YAXPAUTCylinder@TMeshBoundInfo@@00@Z
-// STUB: SHH 0x10f08810 ?Allocate@?$TArray@UTBox@TMeshBoundInfo@@@@CAPAUTBox@TMeshBoundInfo@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x10f08810 ?Allocate@?$TArray@UTBox@TMeshBoundInfo@@@@CAPAUTBox@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f08860 ?MoveToNewBuffer@?$TArray@UTBox@TMeshBoundInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10f088e0 ??$UninitializedCopy@PAUTBox@TMeshBoundInfo@@PAU12@@opt@@YAXPAUTBox@TMeshBoundInfo@@00@Z
-// STUB: SHH 0x10f089a0 ?Allocate@?$TArray@UTCapsule@TMeshBoundInfo@@@@CAPAUTCapsule@TMeshBoundInfo@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x10f089a0 ?Allocate@?$TArray@UTCapsule@TMeshBoundInfo@@@@CAPAUTCapsule@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f089f0 ?MoveToNewBuffer@?$TArray@UTCapsule@TMeshBoundInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10f08a70 ??$UninitializedCopy@PAUTCapsule@TMeshBoundInfo@@PAU12@@opt@@YAXPAUTCapsule@TMeshBoundInfo@@00@Z
-// STUB: SHH 0x10f08b30 ?Allocate@?$TArray@UTMesh@TMeshBoundInfo@@@@CAPAUTMesh@TMeshBoundInfo@@H@Z // The shared allocation has a different size check and allocator argument setup.
+// FUNCTION: SHH 0x10f08b30 ?Allocate@?$TArray@UTMesh@TMeshBoundInfo@@@@CAPAUTMesh@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f08b80 ??$UninitializedCopy@PAUTMesh@TMeshBoundInfo@@PAU12@@opt@@YAXPAUTMesh@TMeshBoundInfo@@00@Z
 // FUNCTION: SHH 0x10f08c50 ??$MoveOpt@PAUTCapsule@TMeshCapsuleInfo@@PAU12@@detail@opt@@YAXPAUTCapsule@TMeshCapsuleInfo@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10f08d40 ??$MoveOpt@PAUTSphere@TMeshBoundInfo@@PAU12@@detail@opt@@YAXPAUTSphere@TMeshBoundInfo@@00U?$IsPODTag@$0A@@01@@Z

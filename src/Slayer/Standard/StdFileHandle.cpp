@@ -253,11 +253,11 @@ void TFileHandleMgr::MoveToFreeList(TStdFileHandle* pHandle) // FUNCTION: SHH 0x
 
 // FUNCTION: SHH 0x100b54f0 ??0?$TArray@E@@QAE@XZ
 
-// STUB: SHH 0x100b5570 ??1?$TArray@E@@UAE@XZ // The byte-array destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x100b5570 ??1?$TArray@E@@UAE@XZ
 
 // FUNCTION: SHH 0x100b5710 ?OnHeapSwitch@?$TArray@E@@UAEXXZ
 
-// STUB: SHH 0x100b5750 ?OnHeapReset@?$TArray@E@@UAEXXZ // The byte-array destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x100b5750 ?OnHeapReset@?$TArray@E@@UAEXXZ
 
 
 // Compiler-generated in this object:
@@ -265,15 +265,15 @@ void TFileHandleMgr::MoveToFreeList(TStdFileHandle* pHandle) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x100b5b20 ??_G?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100b6170 ??1TStdFileHandle@@QAE@XZ
 
-// STUB: SHH 0x100b5660 ?Reset@?$TArray@E@@QAEXXZ // The byte-array destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x100b5660 ?Reset@?$TArray@E@@QAEXXZ
 // FUNCTION: SHH 0x100b5800 ??0?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@QAE@XZ
 // FUNCTION: SHH 0x100b5880 ?OnHeapSwitch@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@UAEXXZ
-// STUB: SHH 0x100b58c0 ?OnHeapReset@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@UAEXXZ // The inlined destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x100b58c0 ?OnHeapReset@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@UAEXXZ
 // STUB: SHH 0x100b5980 ?Add@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@QAEHABQAUTUncompressedBlock@TFileHandleMgr@@@Z // The placement copy and its temporary lifetime still differ.
-// STUB: SHH 0x100b5b60 ??1?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@UAE@XZ // The inlined destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x100b5b60 ??1?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@UAE@XZ
 // FUNCTION: SHH 0x100b5c50 ?At@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@QAEAAPAUTUncompressedBlock@TFileHandleMgr@@H@Z
 // FUNCTION: SHH 0x100b5d40 ?Expand@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@AAEXH@Z
 // FUNCTION: SHH 0x100b5de0 ?MoveToNewBuffer@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@AAEXXZ
 // STUB: SHH 0x100b5e90 ?SetAllocLength@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@QAEXH@Z // The allocation and buffer-move inline expansions differ.
-// STUB: SHH 0x100b6040 ?Allocate@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@CAPAPAUTUncompressedBlock@TFileHandleMgr@@H@Z // The raw byte-array allocation has a different result temporary.
+// FUNCTION: SHH 0x100b6040 ?Allocate@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@CAPAPAUTUncompressedBlock@TFileHandleMgr@@H@Z
 // FUNCTION: SHH 0x100b6090 ?Erase@?$TArray@PAUTUncompressedBlock@TFileHandleMgr@@@@QAEXPAPAUTUncompressedBlock@TFileHandleMgr@@0@Z

@@ -157,13 +157,13 @@ void TRndTextureProcedure::XML_Serialize(TXMLPropertyFormatter& formatter) // FU
 // FUNCTION: SHH 0x1106de70 ??_ETRndTextureProcedure@@UAEPAXI@Z
 // FUNCTION: SHH 0x1106e160 ??_G?$TArray@UInputMapping@TRndTextureProcedure@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1106deb0 ??0?$TArray@UInputMapping@TRndTextureProcedure@@@@QAE@XZ
-// STUB: SHH 0x1106df30 ??1?$TArray@UInputMapping@TRndTextureProcedure@@@@UAE@XZ // The managed-heap array destructor still differs.
+// FUNCTION: SHH 0x1106df30 ??1?$TArray@UInputMapping@TRndTextureProcedure@@@@UAE@XZ
 // FUNCTION: SHH 0x1106e040 ?OnHeapSwitch@?$TArray@UInputMapping@TRndTextureProcedure@@@@UAEXXZ
-// STUB: SHH 0x1106e080 ?OnHeapReset@?$TArray@UInputMapping@TRndTextureProcedure@@@@UAEXXZ // The managed-heap reset path still differs.
+// FUNCTION: SHH 0x1106e080 ?OnHeapReset@?$TArray@UInputMapping@TRndTextureProcedure@@@@UAEXXZ
 // FUNCTION: SHH 0x1106e1a0 ?At@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEAAUInputMapping@TRndTextureProcedure@@H@Z
 // STUB: SHH 0x1106e290 ?Add@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEHABUInputMapping@TRndTextureProcedure@@@Z // The managed-heap input mapping insertion still differs.
 // STUB: SHH 0x1106e3f0 ?SetAllocLength@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEXH@Z // The managed-heap input mapping resize still differs.
 // FUNCTION: SHH 0x1106e620 ?Erase@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEXPAUInputMapping@TRndTextureProcedure@@0@Z
 // FUNCTION: SHH 0x1106e720 ?Expand@?$TArray@UInputMapping@TRndTextureProcedure@@@@AAEXH@Z
-// STUB: SHH 0x1106e7c0 ?Allocate@?$TArray@UInputMapping@TRndTextureProcedure@@@@CAPAUInputMapping@TRndTextureProcedure@@H@Z // The managed-heap input mapping allocation still differs.
+// FUNCTION: SHH 0x1106e7c0 ?Allocate@?$TArray@UInputMapping@TRndTextureProcedure@@@@CAPAUInputMapping@TRndTextureProcedure@@H@Z
 // FUNCTION: SHH 0x1106e810 ?MoveToNewBuffer@?$TArray@UInputMapping@TRndTextureProcedure@@@@AAEXXZ

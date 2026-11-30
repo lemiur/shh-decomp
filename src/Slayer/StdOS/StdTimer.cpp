@@ -1636,7 +1636,7 @@ float TProfiler::GetRecentMicroseconds() // FUNCTION: SHH 0x10c1c010
 // STUB: SHH 0x10c1b230 ?LogTimer@TTimerManagerContext@@AAEXAAU?$TArray@PAUTTimer@@@@PAUTTimer@@HPAPBUTStdFileHandle@@@Z // The recursive report formatting and file output still need recovery.
 // STUB: SHH 0x10c1b860 ?ActivateTimer@TTimerManagerContext@@AAEXPAUTTimer@@_N@Z // The active timer accounting and suspension deltas still need recovery.
 // STUB: SHH 0x10c1d020 ?Init@?$TPersistentData@UTTimerManagerPersistent@@@@SA_NXZ // The existing persistent-data template reserves a smaller frame and places the cleanup temporary differently.
-// STUB: SHH 0x10c1d280 ?Reset@?$TArray@PAUTTimer@@@@QAEXXZ // The existing array reset template assigns its inlined destruction temporaries to different stack slots.
+// FUNCTION: SHH 0x10c1d280 ?Reset@?$TArray@PAUTTimer@@@@QAEXXZ
 // STUB: SHH 0x10c1d330 ?Add@?$TArray@PAUTTimer@@@@QAEHABQAUTTimer@@@Z // The existing array insertion template expands the grow and copy paths differently.
 // STUB: SHH 0x10c1d490 ?Pop@?$TArray@PAUTTimer@@@@QAEPAUTTimer@@XZ // The retail caller that emits this template instance still needs recovery.
 // FUNCTION: SHH 0x10c1d4f0 ??$ClearAndDelete@U?$TArray@PAUTTimer@@@@@@YAXAAU?$TArray@PAUTTimer@@@@@Z
@@ -1645,7 +1645,7 @@ float TProfiler::GetRecentMicroseconds() // FUNCTION: SHH 0x10c1c010
 // STUB: SHH 0x10c1d730 ?SetAllocLength@?$TArray@PAUTTimer@@@@QAEXH@Z // The existing array allocation template differs in the grow branch and cleanup sequence.
 // FUNCTION: SHH 0x10c1d8e0 ?Expand@?$TArray@PAUTTimer@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c1d980 ?MoveToNewBuffer@?$TArray@PAUTTimer@@@@AAEXXZ
-// STUB: SHH 0x10c1da30 ?Allocate@?$TArray@PAUTTimer@@@@CAPAPAUTTimer@@H@Z // The existing array allocation helper differs in size calculation and result transfer.
+// FUNCTION: SHH 0x10c1da30 ?Allocate@?$TArray@PAUTTimer@@@@CAPAPAUTTimer@@H@Z
 
 
 

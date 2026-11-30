@@ -1563,10 +1563,10 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 // FUNCTION: SHH 0x110eddb0 ?Init@?$TRndStructPool@UTRndPixelLight@@@@QAEXII@Z
 // FUNCTION: SHH 0x110edf80 ?Shutdown@?$TRndStructPool@UTRndPixelLight@@@@QAEXXZ
 // FUNCTION: SHH 0x110ee080 ?Clear@?$TArray@PAUTRndProjectorLight@@@@QAEXXZ
-// STUB: SHH 0x110ee100 ?Reset@?$TArray@PAUTRndProjectorLight@@@@QAEXXZ // The shared array reset emits a different buffer-release frame.
+// FUNCTION: SHH 0x110ee100 ?Reset@?$TArray@PAUTRndProjectorLight@@@@QAEXXZ
 // STUB: SHH 0x110ee1b0 ?Add@?$TArray@PAUTRndProjectorLight@@@@QAEHABQAUTRndProjectorLight@@@Z // No reconstructed caller emits this array instance in its retail owner.
 // FUNCTION: SHH 0x110ee310 ?Clear@?$TArray@PAUTRndPixelLight@@@@QAEXXZ
-// STUB: SHH 0x110ee390 ?Reset@?$TArray@PAUTRndPixelLight@@@@QAEXXZ // The shared array reset emits a different buffer-release frame.
+// FUNCTION: SHH 0x110ee390 ?Reset@?$TArray@PAUTRndPixelLight@@@@QAEXXZ
 // STUB: SHH 0x110ee440 ?Add@?$TArray@PAUTRndPixelLight@@@@QAEHABQAUTRndPixelLight@@@Z // The shared array append emits different capacity-growth code.
 // FUNCTION: SHH 0x110ee5a0 ?Clear@?$TArray@UTRndLightAssociation@@@@QAEXXZ
 // STUB: SHH 0x110ee640 ?Add@?$TArray@UTRndLightAssociation@@@@QAEHABUTRndLightAssociation@@@Z // The shared array append emits different capacity-growth code.
@@ -1584,20 +1584,20 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 // FUNCTION: SHH 0x110ef340 ?Expand@?$TArray@UTRndLightAssociation@@@@AAEXH@Z
 // FUNCTION: SHH 0x110ef3e0 ?MoveToNewBuffer@?$TArray@UTRndLightAssociation@@@@AAEXXZ
 // FUNCTION: SHH 0x110ef4c0 ?Erase@?$TArray@PAUTRndProjectorLight@@@@QAEXPAPAUTRndProjectorLight@@0@Z
-// STUB: SHH 0x110ef5a0 ?Allocate@?$TArray@PAUTRndProjectorLight@@@@CAPAPAUTRndProjectorLight@@H@Z // The shared array allocator emits a different allocation size and helper sequence.
+// FUNCTION: SHH 0x110ef5a0 ?Allocate@?$TArray@PAUTRndProjectorLight@@@@CAPAPAUTRndProjectorLight@@H@Z
 // FUNCTION: SHH 0x110ef5f0 ?Erase@?$TArray@PAUTRndPixelLight@@@@QAEXPAPAUTRndPixelLight@@0@Z
-// STUB: SHH 0x110ef6d0 ?Allocate@?$TArray@PAUTRndPixelLight@@@@CAPAPAUTRndPixelLight@@H@Z // The shared array allocator emits a different allocation size and helper sequence.
+// FUNCTION: SHH 0x110ef6d0 ?Allocate@?$TArray@PAUTRndPixelLight@@@@CAPAPAUTRndPixelLight@@H@Z
 // FUNCTION: SHH 0x110ef720 ?Erase@?$TArray@UTRndLightAssociation@@@@QAEXPAUTRndLightAssociation@@0@Z
-// STUB: SHH 0x110ef820 ?Allocate@?$TArray@UTRndLightAssociation@@@@CAPAUTRndLightAssociation@@H@Z // The shared array allocator emits a different allocation size and helper sequence.
+// FUNCTION: SHH 0x110ef820 ?Allocate@?$TArray@UTRndLightAssociation@@@@CAPAUTRndLightAssociation@@H@Z
 // FUNCTION: SHH 0x110ef890 ??0?$TArray@PAUTRndProjectorLight@@@@QAE@XZ
 // FUNCTION: SHH 0x110ef910 ?OnHeapSwitch@?$TArray@PAUTRndProjectorLight@@@@UAEXXZ
-// STUB: SHH 0x110ef950 ?OnHeapReset@?$TArray@PAUTRndProjectorLight@@@@UAEXXZ // The shared array cleanup emits a different heap-reset or buffer-release sequence.
-// STUB: SHH 0x110efa50 ??1?$TArray@PAUTRndProjectorLight@@@@UAE@XZ // The shared array cleanup emits a different heap-reset or buffer-release sequence.
+// FUNCTION: SHH 0x110ef950 ?OnHeapReset@?$TArray@PAUTRndProjectorLight@@@@UAEXXZ
+// FUNCTION: SHH 0x110efa50 ??1?$TArray@PAUTRndProjectorLight@@@@UAE@XZ
 // FUNCTION: SHH 0x110efb40 ??0?$TArray@PAUTRndPixelLight@@@@QAE@XZ
 // FUNCTION: SHH 0x110efbc0 ?OnHeapSwitch@?$TArray@PAUTRndPixelLight@@@@UAEXXZ
-// STUB: SHH 0x110efc00 ?OnHeapReset@?$TArray@PAUTRndPixelLight@@@@UAEXXZ // The shared array cleanup emits a different heap-reset or buffer-release sequence.
-// STUB: SHH 0x110efd00 ??1?$TArray@PAUTRndPixelLight@@@@UAE@XZ // The shared array cleanup emits a different heap-reset or buffer-release sequence.
+// FUNCTION: SHH 0x110efc00 ?OnHeapReset@?$TArray@PAUTRndPixelLight@@@@UAEXXZ
+// FUNCTION: SHH 0x110efd00 ??1?$TArray@PAUTRndPixelLight@@@@UAE@XZ
 // FUNCTION: SHH 0x110efdf0 ??0?$TArray@UTRndLightAssociation@@@@QAE@XZ
 // FUNCTION: SHH 0x110efe70 ?OnHeapSwitch@?$TArray@UTRndLightAssociation@@@@UAEXXZ
-// STUB: SHH 0x110efeb0 ?OnHeapReset@?$TArray@UTRndLightAssociation@@@@UAEXXZ // The shared array cleanup emits a different heap-reset or buffer-release sequence.
-// STUB: SHH 0x110effd0 ??1?$TArray@UTRndLightAssociation@@@@UAE@XZ // The shared array cleanup emits a different heap-reset or buffer-release sequence.
+// FUNCTION: SHH 0x110efeb0 ?OnHeapReset@?$TArray@UTRndLightAssociation@@@@UAEXXZ
+// FUNCTION: SHH 0x110effd0 ??1?$TArray@UTRndLightAssociation@@@@UAE@XZ

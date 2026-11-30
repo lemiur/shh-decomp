@@ -188,12 +188,12 @@ void* TMemoryImageAsset_Base::LoadStandard(const TFileName& filename) // FUNCTIO
 // FUNCTION: SHH 0x10f424b0 ??_E?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10f42200 ??0?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@QAE@XZ
-// STUB: SHH 0x10f42280 ??1?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAE@XZ // The inlined element-destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x10f42280 ??1?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10f42390 ?OnHeapSwitch@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAEXXZ
-// STUB: SHH 0x10f423d0 ?OnHeapReset@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAEXXZ // The inlined element-destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x10f423d0 ?OnHeapReset@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAEXXZ
 // STUB: SHH 0x10f424f0 ?Add@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@QAEHABUTStackEntry@TSimpleMemoryImageManager@@@Z // The placement copy and its temporary lifetime still differ.
 // FUNCTION: SHH 0x10f42660 ?Erase@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@QAEXPAUTStackEntry@TSimpleMemoryImageManager@@0@Z
 // FUNCTION: SHH 0x10f42770 ?Expand@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f42810 ?MoveToNewBuffer@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@AAEXXZ
 // STUB: SHH 0x10f428f0 ?SetAllocLength@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@QAEXH@Z // The allocation and buffer-move inline expansions differ.
-// STUB: SHH 0x10f42b30 ?Allocate@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@CAPAUTStackEntry@TSimpleMemoryImageManager@@H@Z // The raw byte-array allocation has a different result temporary.
+// FUNCTION: SHH 0x10f42b30 ?Allocate@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@CAPAUTStackEntry@TSimpleMemoryImageManager@@H@Z

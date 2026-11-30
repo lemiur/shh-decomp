@@ -1533,15 +1533,15 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // STUB: SHH 0x10ff7a40 // The shared hash template emits different code for node allocation. ?Allocate@?$THashAllocator@F@@QAEPAU?$THashNode@F@@XZ
 // STUB: SHH 0x10ff7b00 // The shared hash template emits different code for node allocation. ?Allocate@?$THashAllocator@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEPAU?$THashNode@PAUTEntryGroup@TParticleGroupAssetTrack@@@@XZ
 // FUNCTION: SHH 0x10ff7bc0 ??0?$TArray@PAUTRndParticleGeom@@@@QAE@XZ
-// STUB: SHH 0x10ff7c40 // The shared array implementation emits different code for the destructor and heap-reset path. ??1?$TArray@PAUTRndParticleGeom@@@@UAE@XZ
+// FUNCTION: SHH 0x10ff7c40 ??1?$TArray@PAUTRndParticleGeom@@@@UAE@XZ
 // FUNCTION: SHH 0x10ff7d30 ?OnHeapSwitch@?$TArray@PAUTRndParticleGeom@@@@UAEXXZ
-// STUB: SHH 0x10ff7d70 // The shared array implementation emits different code for the heap callback and its array state changes. ?OnHeapReset@?$TArray@PAUTRndParticleGeom@@@@UAEXXZ
+// FUNCTION: SHH 0x10ff7d70 ?OnHeapReset@?$TArray@PAUTRndParticleGeom@@@@UAEXXZ
 // STUB: SHH 0x10ff7e30 // The shared array implementation emits different code for the capacity-change path. ?SetAllocLength@?$TArray@PAUTRndParticleGeom@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ff7fe0 ??0?$TArray@PAUTFXInstance@@@@QAE@XZ
-// STUB: SHH 0x10ff8060 // The shared array implementation emits different code for the destructor and heap-reset path. ??1?$TArray@PAUTFXInstance@@@@UAE@XZ
+// FUNCTION: SHH 0x10ff8060 ??1?$TArray@PAUTFXInstance@@@@UAE@XZ
 // FUNCTION: SHH 0x10ff8150 ?Clear@?$TArray@PAUTFXInstance@@@@QAEXXZ
 // FUNCTION: SHH 0x10ff81d0 ?OnHeapSwitch@?$TArray@PAUTFXInstance@@@@UAEXXZ
-// STUB: SHH 0x10ff8210 // The shared array implementation emits different code for the heap callback and its array state changes. ?OnHeapReset@?$TArray@PAUTFXInstance@@@@UAEXXZ
+// FUNCTION: SHH 0x10ff8210 ?OnHeapReset@?$TArray@PAUTFXInstance@@@@UAEXXZ
 // STUB: SHH 0x10ff82d0 // The shared array implementation emits different code for the element insertion and growth path. ?Add@?$TArray@PAUTFXInstance@@@@QAEHABQAUTFXInstance@@@Z
 // STUB: SHH 0x10ff8430 // The owning call site for the element removal path is unrecovered. ?Remove@?$TArray@PAUTFXInstance@@@@QAE_NH@Z
 // STUB: SHH 0x10ff84a0 // The original particle instance cast and its calling path are unrecovered. ??$rtti_cast@UTFXParticleInstance@@@@YAPAUTFXParticleInstance@@PAUTRTTI@@@Z
@@ -1553,7 +1553,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // STUB: SHH 0x10ff8890 // The owning call site for the owning pointer-array cleanup is unrecovered. ??$ClearAndDelete@U?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@@YAXAAU?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@Z
 // STUB: SHH 0x10ff89b0 // The owning call site for the owning pointer-array cleanup is unrecovered. ??$ClearAndDelete@U?$TArray@PAUTString@@@@@@YAXAAU?$TArray@PAUTString@@@@@Z
 // FUNCTION: SHH 0x10ff8b50 ?Erase@?$TArray@PAUTRndParticleGeom@@@@QAEXPAPAUTRndParticleGeom@@0@Z
-// STUB: SHH 0x10ff8c30 // The shared array implementation emits different code for the element allocation path. ?Allocate@?$TArray@PAUTRndParticleGeom@@@@CAPAPAUTRndParticleGeom@@H@Z
+// FUNCTION: SHH 0x10ff8c30 ?Allocate@?$TArray@PAUTRndParticleGeom@@@@CAPAPAUTRndParticleGeom@@H@Z
 // FUNCTION: SHH 0x10ff8c80 ?At@?$TArray@PAUTFXInstance@@@@QAEAAPAUTFXInstance@@H@Z
 // FUNCTION: SHH 0x10ff8d70 ?Erase@?$TArray@PAUTFXInstance@@@@QAEXPAPAUTFXInstance@@0@Z
 // FUNCTION: SHH 0x10ff8e50 ?Expand@?$TArray@PAUTFXInstance@@@@AAEXH@Z
@@ -1564,7 +1564,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // STUB: SHH 0x10ff9220 // The owning call site for the buffer growth path is unrecovered. ?Expand@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXH@Z
 // STUB: SHH 0x10ff92c0 // The owning call site for the buffer move and element copy path is unrecovered. ?MoveToNewBuffer@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXXZ
 // STUB: SHH 0x10ff9370 // The shared array implementation emits different code for the capacity-change path. ?SetAllocLength@?$TArray@PAUTFXInstance@@@@QAEXH@Z
-// STUB: SHH 0x10ff9520 // The shared array implementation emits different code for the element allocation path. ?Allocate@?$TArray@PAUTFXInstance@@@@CAPAPAUTFXInstance@@H@Z
+// FUNCTION: SHH 0x10ff9520 ?Allocate@?$TArray@PAUTFXInstance@@@@CAPAPAUTFXInstance@@H@Z
 // STUB: SHH 0x10ff9570 // The owning call site for the capacity-change path is unrecovered. ?SetAllocLength@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXH@Z
 // STUB: SHH 0x10ff9720 // The owning call site for the element allocation path is unrecovered. ?Allocate@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@CAPAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z
 // STUB: SHH 0x10ff9770 // The owning call site for the element removal path is unrecovered. ?Erase@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXPAPAUTEntryGroup@TParticleGroupAssetTrack@@0@Z

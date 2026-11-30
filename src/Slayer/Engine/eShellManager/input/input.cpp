@@ -398,7 +398,7 @@ void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned
 
 // STUB: SHH 0x10f45300 ??4?$TArray@UTInputData@@@@QAEAAU0@ABU0@@Z // The shared array assignment uses a different temporary order in the element copy.
 
-// STUB: SHH 0x10f45cb0 ?Reset@?$TArray@UTInputData@@@@QAEXXZ // The shared Reset uses different temporary slots in its inline destruction path.
+// FUNCTION: SHH 0x10f45cb0 ?Reset@?$TArray@UTInputData@@@@QAEXXZ
 
 // STUB: SHH 0x10f45d80 ?Add@?$TArray@UTInputData@@@@QAEXABU1@@Z // The shared array Add overload uses different append and copy temporary slots.
 
@@ -418,23 +418,23 @@ void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned
 // FUNCTION: SHH 0x10f45c30 ??_G?$TArray@UTObjectState@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f45c70 ??_G?$TArray@PAUTInputDevice@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f45170 ??0?$TArray@UTInputData@@@@QAE@XZ
-// STUB: SHH 0x10f451f0 ??1?$TArray@UTInputData@@@@UAE@XZ // The shared destructor uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10f451f0 ??1?$TArray@UTInputData@@@@UAE@XZ
 // FUNCTION: SHH 0x10f453e0 ?OnHeapSwitch@?$TArray@UTInputData@@@@UAEXXZ
-// STUB: SHH 0x10f45420 ?OnHeapReset@?$TArray@UTInputData@@@@UAEXXZ // The shared OnHeapReset uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10f45420 ?OnHeapReset@?$TArray@UTInputData@@@@UAEXXZ
 // FUNCTION: SHH 0x10f45500 ?SetLength@?$TArray@UTInputData@@@@QAEXHABUTInputData@@@Z
 // FUNCTION: SHH 0x10f45610 ??0?$TArray@UTObjectState@@@@QAE@XZ
-// STUB: SHH 0x10f45690 ??1?$TArray@UTObjectState@@@@UAE@XZ // The shared destructor uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10f45690 ??1?$TArray@UTObjectState@@@@UAE@XZ
 // FUNCTION: SHH 0x10f457a0 ?OnHeapSwitch@?$TArray@UTObjectState@@@@UAEXXZ
-// STUB: SHH 0x10f457e0 ?OnHeapReset@?$TArray@UTObjectState@@@@UAEXXZ // The shared OnHeapReset uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10f457e0 ?OnHeapReset@?$TArray@UTObjectState@@@@UAEXXZ
 // FUNCTION: SHH 0x10f458c0 ??0?$TArray@PAUTInputDevice@@@@QAE@XZ
-// STUB: SHH 0x10f45940 ??1?$TArray@PAUTInputDevice@@@@UAE@XZ // The shared pointer-array destructor uses different temporary slots on the release path.
+// FUNCTION: SHH 0x10f45940 ??1?$TArray@PAUTInputDevice@@@@UAE@XZ
 // FUNCTION: SHH 0x10f45a30 ?OnHeapSwitch@?$TArray@PAUTInputDevice@@@@UAEXXZ
-// STUB: SHH 0x10f45a70 ?OnHeapReset@?$TArray@PAUTInputDevice@@@@UAEXXZ // The shared pointer-array OnHeapReset uses different temporary slots on the release path.
+// FUNCTION: SHH 0x10f45a70 ?OnHeapReset@?$TArray@PAUTInputDevice@@@@UAEXXZ
 // FUNCTION: SHH 0x10f45b30 ??$ClearAndDelete@U?$TArray@PAUTInputDevice@@@@@@YAXAAU?$TArray@PAUTInputDevice@@@@@Z
 // FUNCTION: SHH 0x10f45f90 ?Erase@?$TArray@UTInputData@@@@QAEXPAUTInputData@@0@Z
 // FUNCTION: SHH 0x10f460a0 ?Expand@?$TArray@UTInputData@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f46140 ?Clear@?$TArray@PAUTInputDevice@@@@QAEXXZ
 // STUB: SHH 0x10f461c0 ?SetAllocLength@?$TArray@UTInputData@@@@QAEXH@Z // The shared SetAllocLength has a different resize and element lifetime sequence.
-// STUB: SHH 0x10f46510 ?Allocate@?$TArray@UTInputData@@@@CAPAUTInputData@@H@Z // The shared Allocate generates different size and allocator argument code.
+// FUNCTION: SHH 0x10f46510 ?Allocate@?$TArray@UTInputData@@@@CAPAUTInputData@@H@Z
 
 

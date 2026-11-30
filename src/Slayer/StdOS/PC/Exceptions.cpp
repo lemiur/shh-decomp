@@ -1621,11 +1621,11 @@ void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION
 
 // STUB: SHH 0x10c11040 (no PDB evidence: ?SetAllocLength@?$TArray@UTFunctionInfo@@@@QAEXH@Z) // The function-record array's SetAllocLength differs in its POD buffer copy.
 
-// STUB: SHH 0x10c11290 (no PDB evidence: ?Allocate@?$TArray@UTFunctionInfo@@@@CAPAUTFunctionInfo@@H@Z) // The function-record array's conditional allocator needs a separate return temporary.
+// FUNCTION: SHH 0x10c11290 ?Allocate@?$TArray@UTFunctionInfo@@@@CAPAUTFunctionInfo@@H@Z
 
 // STUB: SHH 0x10c112e0 (no PDB evidence: ?SetAllocLength@?$TArray@UTDllInfo@@@@QAEXH@Z) // The DLL-record array's SetAllocLength differs in allocation and copy emission.
 
-// STUB: SHH 0x10c11450 (no PDB evidence: ?Allocate@?$TArray@UTDllInfo@@@@CAPAUTDllInfo@@H@Z) // The DLL-record array's conditional allocator needs a separate return temporary.
+// FUNCTION: SHH 0x10c11450 ?Allocate@?$TArray@UTDllInfo@@@@CAPAUTDllInfo@@H@Z
 
 // FUNCTION: SHH 0x10c114a0 (no PDB evidence: ??$UninitializedCopy@PAUTDllInfo@@PAU1@@opt@@YAXPAUTDllInfo@@00@Z)
 
@@ -1641,17 +1641,17 @@ void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION
 
 // FUNCTION: SHH 0x10c11910 (no PDB evidence: ?OnHeapSwitch@?$TArray@UTFunctionInfo@@@@UAEXXZ)
 
-// STUB: SHH 0x10c11950 (no PDB evidence: ?OnHeapReset@?$TArray@UTFunctionInfo@@@@UAEXXZ) // The function-record array's heap reset differs in cleanup temporaries.
+// FUNCTION: SHH 0x10c11950 ?OnHeapReset@?$TArray@UTFunctionInfo@@@@UAEXXZ
 
-// STUB: SHH 0x10c11a70 (no PDB evidence: ??1?$TArray@UTFunctionInfo@@@@UAE@XZ) // The function-record array destructor differs in cleanup temporaries.
+// FUNCTION: SHH 0x10c11a70 ??1?$TArray@UTFunctionInfo@@@@UAE@XZ
 
 // FUNCTION: SHH 0x10c11b80 (no PDB evidence: ??0?$TArray@UTDllInfo@@@@QAE@XZ)
 
 // FUNCTION: SHH 0x10c11c00 (no PDB evidence: ?OnHeapSwitch@?$TArray@UTDllInfo@@@@UAEXXZ)
 
-// STUB: SHH 0x10c11c40 (no PDB evidence: ?OnHeapReset@?$TArray@UTDllInfo@@@@UAEXXZ) // The DLL-record array's heap reset differs in cleanup temporaries.
+// FUNCTION: SHH 0x10c11c40 ?OnHeapReset@?$TArray@UTDllInfo@@@@UAEXXZ
 
-// STUB: SHH 0x10c11d50 (no PDB evidence: ??1?$TArray@UTDllInfo@@@@UAE@XZ) // The DLL-record array destructor differs in cleanup temporaries.
+// FUNCTION: SHH 0x10c11d50 ??1?$TArray@UTDllInfo@@@@UAE@XZ
 
 
 // Compiler-generated in this object:

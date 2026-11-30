@@ -371,11 +371,11 @@ float StdAudioCurvePoint::__InterpFunction_Falloff(float fX1, float fY1, float f
 
 // FUNCTION: SHH 0x10c31090 ??0?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAE@XZ
 // Needs the array or XML instance emitted by curve serialization.
-// STUB: SHH 0x10c31110 ??1?$TArray@UStdAudioCurvePoint@StdAudio@@@@UAE@XZ // TArray curve-point destruction differs in the inlined destruction path.
+// FUNCTION: SHH 0x10c31110 ??1?$TArray@UStdAudioCurvePoint@StdAudio@@@@UAE@XZ
 // Needs the array or XML instance emitted by curve serialization.
 // FUNCTION: SHH 0x10c31240 ?OnHeapSwitch@?$TArray@UStdAudioCurvePoint@StdAudio@@@@UAEXXZ
 // Needs the array or XML instance emitted by curve serialization.
-// STUB: SHH 0x10c31280 ?OnHeapReset@?$TArray@UStdAudioCurvePoint@StdAudio@@@@UAEXXZ // TArray heap reset differs in the inlined curve-point destruction path.
+// FUNCTION: SHH 0x10c31280 ?OnHeapReset@?$TArray@UStdAudioCurvePoint@StdAudio@@@@UAEXXZ
 // Needs the array or XML instance emitted by curve serialization.
 // STUB: SHH 0x10c31380 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
 // Needs the array or XML instance emitted by curve serialization.

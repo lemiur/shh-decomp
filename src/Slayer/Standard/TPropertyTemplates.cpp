@@ -2160,7 +2160,7 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // STUB: SHH 0x100f5680 ?Add@?$TArray@UTControllerHandler@@@@QAEHABUTControllerHandler@@@Z
 // FUNCTION: SHH 0x100f5810 ?Clear@?$TArray@U?$TControllerInterface@HX@@@@QAEXXZ
 // FUNCTION: SHH 0x100f58d0 ?SetLength@?$TArray@U?$TControllerInterface@HX@@@@QAEXHABU?$TControllerInterface@HX@@@Z
-// STUB: SHH 0x100f59e0 ?Reset@?$TArray@PBD@@QAEXXZ
+// FUNCTION: SHH 0x100f59e0 ?Reset@?$TArray@PBD@@QAEXXZ
 // STUB: SHH 0x100f5a90 ?Add@?$TArray@PBD@@QAEXABU1@@Z
 // FUNCTION: SHH 0x100f5b20 ?At@?$TArray@H@@QBEABHH@Z
 // FUNCTION: SHH 0x100f5c10 ?At@?$TArray@PAUTProperty_FlagBit@@@@QBEABQAUTProperty_FlagBit@@H@Z
@@ -2173,9 +2173,9 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // FUNCTION: SHH 0x100f61c0 ?MoveToNewBuffer@?$TArray@UTControllerHandler@@@@AAEXXZ
 // FUNCTION: SHH 0x100f6240 ??$Add@PBQBD@?$TArray@PBD@@QAEXPBQBD0@Z
 // STUB: SHH 0x100f6280 ?SetAllocLength@?$TArray@PAUTProperty_Group@@@@QAEXH@Z
-// STUB: SHH 0x100f6430 ?Allocate@?$TArray@PAUTProperty_Group@@@@CAPAPAUTProperty_Group@@H@Z
+// FUNCTION: SHH 0x100f6430 ?Allocate@?$TArray@PAUTProperty_Group@@@@CAPAPAUTProperty_Group@@H@Z
 // STUB: SHH 0x100f6480 ?SetAllocLength@?$TArray@UTControllerHandler@@@@QAEXH@Z
-// STUB: SHH 0x100f65e0 ?Allocate@?$TArray@UTControllerHandler@@@@CAPAUTControllerHandler@@H@Z
+// FUNCTION: SHH 0x100f65e0 ?Allocate@?$TArray@UTControllerHandler@@@@CAPAUTControllerHandler@@H@Z
 // FUNCTION: SHH 0x100f6630 ??$UninitializedCopy@PAUTControllerHandler@@PAU1@@opt@@YAXPAUTControllerHandler@@00@Z
 // FUNCTION: SHH 0x100f66d0 ?Erase@?$TArray@PAUTProperty_Group@@@@QAEXPAPAUTProperty_Group@@0@Z
 // FUNCTION: SHH 0x100f67b0 ?Erase@?$TArray@UTControllerHandler@@@@QAEXPAUTControllerHandler@@0@Z

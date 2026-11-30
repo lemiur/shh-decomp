@@ -404,12 +404,12 @@ template void TArray<StdAudioCue*>::Erase(StdAudioCue**, StdAudioCue**);
 // FUNCTION: SHH 0x10c1fdb0 ?Expand@?$TArray@PAUStdAudioCue@StdAudio@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c1fe50 ?MoveToNewBuffer@?$TArray@PAUStdAudioCue@StdAudio@@@@AAEXXZ
 // STUB: SHH 0x10c1ff00 ?SetAllocLength@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEXH@Z // TArray reallocation differs in its element-copy expansion.
-// STUB: SHH 0x10c20070 ?Allocate@?$TArray@UStdAudioCurvePoint@StdAudio@@@@CAPAUStdAudioCurvePoint@StdAudio@@H@Z // TArray allocation still differs in the placement-allocation sequence.
+// FUNCTION: SHH 0x10c20070 ?Allocate@?$TArray@UStdAudioCurvePoint@StdAudio@@@@CAPAUStdAudioCurvePoint@StdAudio@@H@Z
 // FUNCTION: SHH 0x10c200c0 ??$UninitializedCopy@PAUStdAudioCurvePoint@StdAudio@@PAU12@@opt@@YAXPAUStdAudioCurvePoint@StdAudio@@00@Z
 // STUB: SHH 0x10c20170 ?SetAllocLength@?$TArray@PAUStdAudioItem@StdAudio@@@@QAEXH@Z // TArray pointer reallocation differs in its copy and lifetime expansion.
-// STUB: SHH 0x10c20320 ?Allocate@?$TArray@PAUStdAudioItem@StdAudio@@@@CAPAPAUStdAudioItem@StdAudio@@H@Z // TArray allocation still differs in the placement-allocation sequence.
+// FUNCTION: SHH 0x10c20320 ?Allocate@?$TArray@PAUStdAudioItem@StdAudio@@@@CAPAPAUStdAudioItem@StdAudio@@H@Z
 // STUB: SHH 0x10c20370 ?SetAllocLength@?$TArray@PAUStdAudioCue@StdAudio@@@@QAEXH@Z // TArray pointer reallocation differs in its copy and lifetime expansion.
-// STUB: SHH 0x10c20520 ?Allocate@?$TArray@PAUStdAudioCue@StdAudio@@@@CAPAPAUStdAudioCue@StdAudio@@H@Z // TArray allocation still differs in the placement-allocation sequence.
+// FUNCTION: SHH 0x10c20520 ?Allocate@?$TArray@PAUStdAudioCue@StdAudio@@@@CAPAPAUStdAudioCue@StdAudio@@H@Z
 // FUNCTION: SHH 0x10c20570 ?Erase@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEXPAUStdAudioCurvePoint@StdAudio@@0@Z
 // FUNCTION: SHH 0x10c206a0 ?Erase@?$TArray@PAUStdAudioItem@StdAudio@@@@QAEXPAPAUStdAudioItem@StdAudio@@0@Z
 // FUNCTION: SHH 0x10c20780 ?Erase@?$TArray@PAUStdAudioCue@StdAudio@@@@QAEXPAPAUStdAudioCue@StdAudio@@0@Z

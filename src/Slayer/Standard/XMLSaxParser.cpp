@@ -372,15 +372,15 @@ void xml::DestroySaxParser(TSaxParserInterface* pParser) // FUNCTION: SHH 0x10ca
 // FUNCTION: SHH 0x10cb10a0 ??_E?$TArray@UTXMLAttribute@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cb10e0 ??_E?$TArray@UTNameValue@xml@@@@UAEPAXI@Z
 // STUB: SHH 0x10cb06d0 ?Pop@?$TArray@UTString@@@@QAE?AUTString@@XZ // The shared TArray::Pop return and destruction sequence differs.
-// STUB: SHH 0x10cb0790 ??1?$TArray@UTXMLAttribute@@@@UAE@XZ // The shared destructor uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10cb0790 ??1?$TArray@UTXMLAttribute@@@@UAE@XZ
 // FUNCTION: SHH 0x10cb08a0 ?OnHeapSwitch@?$TArray@UTXMLAttribute@@@@UAEXXZ
-// STUB: SHH 0x10cb08e0 ?OnHeapReset@?$TArray@UTXMLAttribute@@@@UAEXXZ // The shared OnHeapReset uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10cb08e0 ?OnHeapReset@?$TArray@UTXMLAttribute@@@@UAEXXZ
 // STUB: SHH 0x10cb09c0 ?Add@?$TArray@UTXMLAttribute@@@@QAEHABUTXMLAttribute@@@Z // The shared Add has a different growth branch and copy-constructor sequence.
 // FUNCTION: SHH 0x10cb0b40 ??0?$TArray@UTNameValue@xml@@@@QAE@XZ
-// STUB: SHH 0x10cb0bc0 ??1?$TArray@UTNameValue@xml@@@@UAE@XZ // The shared destructor uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10cb0bc0 ??1?$TArray@UTNameValue@xml@@@@UAE@XZ
 // FUNCTION: SHH 0x10cb0cc0 ?Clear@?$TArray@UTNameValue@xml@@@@QAEXXZ
 // FUNCTION: SHH 0x10cb0d50 ?OnHeapSwitch@?$TArray@UTNameValue@xml@@@@UAEXXZ
-// STUB: SHH 0x10cb0d90 ?OnHeapReset@?$TArray@UTNameValue@xml@@@@UAEXXZ // The shared OnHeapReset uses different temporary slots for element destruction.
+// FUNCTION: SHH 0x10cb0d90 ?OnHeapReset@?$TArray@UTNameValue@xml@@@@UAEXXZ
 // STUB: SHH 0x10cb0e60 ?Add@?$TArray@UTNameValue@xml@@@@QAEHABUTNameValue@xml@@@Z // The shared Add has a different growth branch and copy sequence for name/value pairs.
 // STUB: SHH 0x10cb1120 ?SetAllocLength@?$TArray@UTXMLAttribute@@@@QAEXH@Z // The shared SetAllocLength has a different resize and element lifetime sequence.
 // FUNCTION: SHH 0x10cb1370 ?Expand@?$TArray@UTXMLAttribute@@@@AAEXH@Z
@@ -390,9 +390,9 @@ void xml::DestroySaxParser(TSaxParserInterface* pParser) // FUNCTION: SHH 0x10ca
 // FUNCTION: SHH 0x10cb1690 ?MoveToNewBuffer@?$TArray@UTNameValue@xml@@@@AAEXXZ
 // FUNCTION: SHH 0x10cb1710 ??$Destroy@PAUTNameValue@xml@@@opt@@YAXPAUTNameValue@xml@@0@Z
 // FUNCTION: SHH 0x10cb17c0 ?Erase@?$TArray@UTXMLAttribute@@@@QAEXPAUTXMLAttribute@@0@Z
-// STUB: SHH 0x10cb18d0 ?Allocate@?$TArray@UTXMLAttribute@@@@CAPAUTXMLAttribute@@H@Z // The shared Allocate generates different size and allocator argument code.
+// FUNCTION: SHH 0x10cb18d0 ?Allocate@?$TArray@UTXMLAttribute@@@@CAPAUTXMLAttribute@@H@Z
 // STUB: SHH 0x10cb1920 ?SetAllocLength@?$TArray@UTNameValue@xml@@@@QAEXH@Z // The shared SetAllocLength has a different resize and element lifetime sequence.
-// STUB: SHH 0x10cb1a90 ?Allocate@?$TArray@UTNameValue@xml@@@@CAPAUTNameValue@xml@@H@Z // The shared Allocate generates different size and allocator argument code.
+// FUNCTION: SHH 0x10cb1a90 ?Allocate@?$TArray@UTNameValue@xml@@@@CAPAUTNameValue@xml@@H@Z
 // FUNCTION: SHH 0x10cb1ae0 ??$UninitializedCopy@PAUTNameValue@xml@@PAU12@@opt@@YAXPAUTNameValue@xml@@00@Z
 // FUNCTION: SHH 0x10cb1bc0 ?Erase@?$TArray@UTNameValue@xml@@@@QAEXPAUTNameValue@xml@@0@Z
 // FUNCTION: SHH 0x10cb1cc0 ??$MoveOpt@PAUTNameValue@xml@@PAU12@@detail@opt@@YAXPAUTNameValue@xml@@00U?$IsPODTag@$0A@@01@@Z

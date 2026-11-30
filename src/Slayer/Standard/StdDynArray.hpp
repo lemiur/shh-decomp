@@ -72,7 +72,7 @@ inline TArray<T>::~TArray() // FUNCTION: SHH 0x10097550
 	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
 	{
 		opt::Destroy(Begin(), End());
-		operator delete[](pData);
+		delete[] (char*)pData;
 	}
 }
 
@@ -135,7 +135,7 @@ void TArray<T>::Reset()
 	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
 	{
 		opt::Destroy(Begin(), End());
-		operator delete[](pData);
+		delete[] (char*)pData;
 	}
 	maxItem = 0; nItem = 0;
 	pData = 0;
@@ -545,7 +545,7 @@ void TArray<T>::Expand(int newCount) // FUNCTION: SHH 0x100978a0
 template <class T>
 T* TArray<T>::Allocate(int numElements) // FUNCTION: SHH 0x10097450
 {
-	return numElements ? static_cast<T*>(operator new[](numElements * sizeof(T))) : 0;
+	return numElements ? (T*)new char[numElements * sizeof(T)] : 0;
 
 
 
@@ -744,7 +744,7 @@ void TArray<T>::SetAllocLength(int nElement) // FUNCTION: SHH 0x100977b0
 	else
 	{
 		opt::Move(Begin(), End(), pNewData);
-		operator delete[](pData);
+		delete[] (char*)pData;
 	}
 	pData = pNewData;
 }
@@ -884,7 +884,7 @@ void TArray<T>::OnHeapReset() // FUNCTION: SHH 0x100975f0
 		if (!Mem_DataIsInGlobalHeap(pData))
 		{
 			opt::Destroy(Begin(), End());
-			operator delete[](pData);
+			delete[] (char*)pData;
 		}
 	}
 

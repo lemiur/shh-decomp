@@ -357,9 +357,9 @@ THavokFaceProperty::THavokFaceProperty(unsigned int type) : TBaseFaceProperty(ty
 
 // STUB: SHH 0x108b81b0 ?Init@TSurfaceEdgePropertyManager@@QAE_NXZ // The PC-only material name array and group normalization still need recovery.
 // FUNCTION: SHH 0x108b9770 ??0?$TArray@PAUTBasePropertyGroup@@@@QAE@XZ
-// STUB: SHH 0x108b97f0 ??1?$TArray@PAUTBasePropertyGroup@@@@UAE@XZ // The existing array template puts inline destruction temporaries in different stack slots.
+// FUNCTION: SHH 0x108b97f0 ??1?$TArray@PAUTBasePropertyGroup@@@@UAE@XZ
 // FUNCTION: SHH 0x108b98e0 ?OnHeapSwitch@?$TArray@PAUTBasePropertyGroup@@@@UAEXXZ
-// STUB: SHH 0x108b9920 ?OnHeapReset@?$TArray@PAUTBasePropertyGroup@@@@UAEXXZ // The existing array template puts inline destruction temporaries in different stack slots.
+// FUNCTION: SHH 0x108b9920 ?OnHeapReset@?$TArray@PAUTBasePropertyGroup@@@@UAEXXZ
 // STUB: SHH 0x108b99e0 ?Add@?$TArray@PAUTBasePropertyGroup@@@@QAEXABU1@@Z // The retail caller that emits this template instance still needs recovery.
 // STUB: SHH 0x108b9a70 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyFormatter@@QAEXABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z // The formatter template dispatch uses different inlined locals and stack slots.
 // STUB: SHH 0x108b9bd0 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyFormatter@@QAEXABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z // The formatter template dispatch uses different inlined locals and stack slots.
@@ -373,9 +373,9 @@ THavokFaceProperty::THavokFaceProperty(unsigned int type) : TBaseFaceProperty(ty
 // STUB: SHH 0x108bb0b0 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
 // FUNCTION: SHH 0x108bb5e0 ??0?$TArray@PAUTBaseProperty@@@@QAE@XZ
 // FUNCTION: SHH 0x108bb660 ?OnHeapSwitch@?$TArray@PAUTBaseProperty@@@@UAEXXZ
-// STUB: SHH 0x108bb6a0 ?OnHeapReset@?$TArray@PAUTBaseProperty@@@@UAEXXZ // The existing array template puts inline destruction temporaries in different stack slots.
+// FUNCTION: SHH 0x108bb6a0 ?OnHeapReset@?$TArray@PAUTBaseProperty@@@@UAEXXZ
 // FUNCTION: SHH 0x108bb760 ??_G?$TArray@PAUTBaseProperty@@@@UAEPAXI@Z
-// STUB: SHH 0x108bb7a0 ??1?$TArray@PAUTBaseProperty@@@@UAE@XZ // The existing array template puts inline destruction temporaries in different stack slots.
+// FUNCTION: SHH 0x108bb7a0 ??1?$TArray@PAUTBaseProperty@@@@UAE@XZ
 // STUB: SHH 0x108bb890 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
 // STUB: SHH 0x108bb9b0 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
 // STUB: SHH 0x108bbbb0 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.

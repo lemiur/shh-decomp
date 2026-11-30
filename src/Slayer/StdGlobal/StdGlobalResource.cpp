@@ -5571,16 +5571,16 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // STUB: SHH 0x10f27940 ?Find@?$THash@PAUTResource_Base@@@@QAEPAUTResource_Base@@I@Z // Open. The shared hash iterator construction and return temporaries differ.
 // FUNCTION: SHH 0x10f279d0 ?Remove@?$THash@PAUTResource_Base@@@@QAE_NI@Z
 // FUNCTION: SHH 0x10f27a90 ??0?$TArray@UTMemoryRefinement@TResourceManager@@@@QAE@XZ
-// STUB: SHH 0x10f27b10 ??1?$TArray@UTMemoryRefinement@TResourceManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f27b10 ??1?$TArray@UTMemoryRefinement@TResourceManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10f27c20 ?Clear@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXXZ
-// STUB: SHH 0x10f27cc0 ?Reset@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f27cc0 ?Reset@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f27d90 ?OnHeapSwitch@?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEXXZ
-// STUB: SHH 0x10f27dd0 ?OnHeapReset@?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f27dd0 ?OnHeapReset@?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f27eb0 ?SetLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXHABUTMemoryRefinement@TResourceManager@@@Z
 // FUNCTION: SHH 0x10f27fc0 ??0?$TArray@W4TWarningCategory@@@@QAE@XZ
-// STUB: SHH 0x10f28040 ??1?$TArray@W4TWarningCategory@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f28040 ??1?$TArray@W4TWarningCategory@@@@UAE@XZ
 // FUNCTION: SHH 0x10f28150 ?OnHeapSwitch@?$TArray@W4TWarningCategory@@@@UAEXXZ
-// STUB: SHH 0x10f28190 ?OnHeapReset@?$TArray@W4TWarningCategory@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f28190 ?OnHeapReset@?$TArray@W4TWarningCategory@@@@UAEXXZ
 // STUB: SHH 0x10f28270 ?Add@?$TArray@W4TWarningCategory@@@@QAEHABW4TWarningCategory@@@Z // Open. The shared array insertion has a different placement-copy expansion.
 // STUB: SHH 0x10f283c0 ?Pop@?$TArray@W4TWarningCategory@@@@QAE?AW4TWarningCategory@@XZ // Open. The shared array Pop uses a different last-element and erase temporary.
 // FUNCTION: SHH 0x10f28420 ?SetLength@?$TArray@PAUTResource_Base@@@@QAEXHABQAUTResource_Base@@@Z
@@ -5605,10 +5605,10 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // FUNCTION: SHH 0x10f299f0 ?Clear@?$THash@PAUTResource_Base@@@@QAEXXZ
 // STUB: SHH 0x10f29a90 ?SetAllocLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
 // STUB: SHH 0x10f29cd0 ?SetAllocLength@?$TArray@W4TWarningCategory@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f29ef0 ?Allocate@?$TArray@W4TWarningCategory@@@@CAPAW4TWarningCategory@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f29ef0 ?Allocate@?$TArray@W4TWarningCategory@@@@CAPAW4TWarningCategory@@H@Z
 // STUB: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
 // STUB: SHH 0x10f2a050 ??$Deserialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@PBUTXMLPropNodeLink@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-// STUB: SHH 0x10f2a230 ?Allocate@?$TArray@UTMemoryRefinement@TResourceManager@@@@CAPAUTMemoryRefinement@TResourceManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f2a230 ?Allocate@?$TArray@UTMemoryRefinement@TResourceManager@@@@CAPAUTMemoryRefinement@TResourceManager@@H@Z
 // STUB: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
 
 // Template instances emitted by this object.

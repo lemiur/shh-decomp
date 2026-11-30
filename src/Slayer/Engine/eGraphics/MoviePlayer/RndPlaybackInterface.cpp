@@ -481,10 +481,10 @@ void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0
 // FUNCTION: SHH 0x1117bf50 ?Clear@?$TSList@PAUTRndPlaybackInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x1117bfc0 ?PushBack@?$TSList@PAUTRndPlaybackInterface@@@@QAEXABQAUTRndPlaybackInterface@@@Z
 // FUNCTION: SHH 0x1117c050 ??0?$TArray@PAUTRndPlaybackInterface@@@@QAE@XZ
-// STUB: SHH 0x1117c0d0 ??1?$TArray@PAUTRndPlaybackInterface@@@@UAE@XZ // The shared TArray body compiles with different locals or unwind data for this instance.
-// STUB: SHH 0x1117c1c0 ?Reset@?$TArray@PAUTRndPlaybackInterface@@@@QAEXXZ // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x1117c0d0 ??1?$TArray@PAUTRndPlaybackInterface@@@@UAE@XZ
+// FUNCTION: SHH 0x1117c1c0 ?Reset@?$TArray@PAUTRndPlaybackInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x1117c270 ?OnHeapSwitch@?$TArray@PAUTRndPlaybackInterface@@@@UAEXXZ
-// STUB: SHH 0x1117c2b0 ?OnHeapReset@?$TArray@PAUTRndPlaybackInterface@@@@UAEXXZ // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x1117c2b0 ?OnHeapReset@?$TArray@PAUTRndPlaybackInterface@@@@UAEXXZ
 // STUB: SHH 0x1117c3b0 ?FindItem@?$THash@PAUTRndPlaybackInterface@@@@QBE?AUiterator@1@I@Z // The shared THash code emits this instance with different locals, call boundaries or unwind data.
 // STUB: SHH 0x1117c470 ?AllocNode@?$THash@PAUTRndPlaybackInterface@@@@IAEPAUTHashNode@1@XZ // The shared THash code emits this instance with different locals, call boundaries or unwind data.
 // FUNCTION: SHH 0x1117c4f0 ?FreeNode@?$THash@PAUTRndPlaybackInterface@@@@IAEXPAUTHashNode@1@@Z
@@ -493,5 +493,5 @@ void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0
 // FUNCTION: SHH 0x1117c7d0 ?Expand@?$TArray@PAUTRndPlaybackInterface@@@@AAEXH@Z
 // FUNCTION: SHH 0x1117c870 ?MoveToNewBuffer@?$TArray@PAUTRndPlaybackInterface@@@@AAEXXZ
 // STUB: SHH 0x1117c920 ?SetAllocLength@?$TArray@PAUTRndPlaybackInterface@@@@QAEXH@Z // The shared TArray body compiles with different locals or unwind data for this instance.
-// STUB: SHH 0x1117cad0 ?Allocate@?$TArray@PAUTRndPlaybackInterface@@@@CAPAPAUTRndPlaybackInterface@@H@Z // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x1117cad0 ?Allocate@?$TArray@PAUTRndPlaybackInterface@@@@CAPAPAUTRndPlaybackInterface@@H@Z
 // FUNCTION: SHH 0x1117cb20 ?Erase@?$TArray@PAUTRndPlaybackInterface@@@@QAEXPAPAUTRndPlaybackInterface@@0@Z

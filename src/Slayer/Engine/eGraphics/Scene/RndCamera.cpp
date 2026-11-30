@@ -1192,12 +1192,12 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // FUNCTION: SHH 0x110e46e0 ?Expand@?$TArray@PAUTRndCamera@@@@AAEXH@Z
 // FUNCTION: SHH 0x110e4780 ?MoveToNewBuffer@?$TArray@PAUTRndCamera@@@@AAEXXZ
 // STUB: SHH 0x110e4830 ?SetAllocLength@?$TArray@PAUTRndCamera@@@@QAEXH@Z // The container specialization still differs in the allocation, bounds checking, or ownership path.
-// STUB: SHH 0x110e49e0 ?Allocate@?$TArray@PAUTRndCamera@@@@CAPAPAUTRndCamera@@H@Z // The container specialization still differs in the allocation, bounds checking, or ownership path.
+// FUNCTION: SHH 0x110e49e0 ?Allocate@?$TArray@PAUTRndCamera@@@@CAPAPAUTRndCamera@@H@Z
 // FUNCTION: SHH 0x110e4a30 ?Erase@?$TArray@PAUTRndCamera@@@@QAEXPAPAUTRndCamera@@0@Z
 // FUNCTION: SHH 0x110e4b10 ??0?$TArray@PAUTRndCamera@@@@QAE@XZ
 // FUNCTION: SHH 0x110e4b90 ?OnHeapSwitch@?$TArray@PAUTRndCamera@@@@UAEXXZ
-// STUB: SHH 0x110e4bd0 ?OnHeapReset@?$TArray@PAUTRndCamera@@@@UAEXXZ // The container specialization still differs in the allocation, bounds checking, or ownership path.
-// STUB: SHH 0x110e4cd0 ??1?$TArray@PAUTRndCamera@@@@UAE@XZ // The container specialization still differs in the allocation, bounds checking, or ownership path.
+// FUNCTION: SHH 0x110e4bd0 ?OnHeapReset@?$TArray@PAUTRndCamera@@@@UAEXXZ
+// FUNCTION: SHH 0x110e4cd0 ??1?$TArray@PAUTRndCamera@@@@UAE@XZ
 // STUB: SHH 0x110e3d00 ??$DuplicateFX@UTRndVFXMotionBlur@@@@YAPAUTRndVFX@@PAUTRndVFXMotionBlur@@@Z // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x110e3df0 ??$DuplicateFX@UTRndVFXCinemaFilters@@@@YAPAUTRndVFX@@PAUTRndVFXCinemaFilters@@@Z // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x110e3ea0 ??$DuplicateFX@UTRndVFXDepthOfField@@@@YAPAUTRndVFX@@PAUTRndVFXDepthOfField@@@Z // The PC helper body and its original caller have not both been recovered.

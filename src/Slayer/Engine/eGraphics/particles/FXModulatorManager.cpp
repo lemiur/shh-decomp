@@ -667,9 +667,9 @@ void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x11024e50 ??0?$TArray@UTModulatorTableArchive@@@@QAE@XZ
-// STUB: SHH 0x11024ed0 ??1?$TArray@UTModulatorTableArchive@@@@UAE@XZ // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11024ed0 ??1?$TArray@UTModulatorTableArchive@@@@UAE@XZ
 // FUNCTION: SHH 0x11024fe0 ?OnHeapSwitch@?$TArray@UTModulatorTableArchive@@@@UAEXXZ
-// STUB: SHH 0x11025020 ?OnHeapReset@?$TArray@UTModulatorTableArchive@@@@UAEXXZ // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11025020 ?OnHeapReset@?$TArray@UTModulatorTableArchive@@@@UAEXXZ
 // STUB: SHH 0x11025100 ??$?6UTModulatorTableArchive@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTModulatorTableArchive@@@@@Z // The shared TArray body compiles with different locals or unwind data for this instance.
 // FUNCTION: SHH 0x11025260 ?SetLength@?$TArray@UTModulatorTableArchive@@@@QAEXHABUTModulatorTableArchive@@@Z
 // FUNCTION: SHH 0x110253b0 ?At@?$TArray@UTModulatorTableArchive@@@@QAEAAUTModulatorTableArchive@@H@Z
@@ -679,6 +679,6 @@ void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 // FUNCTION: SHH 0x11025860 ?Expand@?$TArray@UTModulatorTableArchive@@@@AAEXH@Z
 // STUB: SHH 0x11025900 ?MoveToNewBuffer@?$TArray@UTModulatorTableArchive@@@@AAEXXZ // The unrecovered caller path still needs to emit this TArray instance.
 // STUB: SHH 0x11025a10 ?SetAllocLength@?$TArray@UTModulatorTableArchive@@@@QAEXH@Z // The shared TArray body compiles with different locals or unwind data for this instance.
-// STUB: SHH 0x11025b70 ?Allocate@?$TArray@UTModulatorTableArchive@@@@CAPAUTModulatorTableArchive@@H@Z // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11025b70 ?Allocate@?$TArray@UTModulatorTableArchive@@@@CAPAUTModulatorTableArchive@@H@Z
 // FUNCTION: SHH 0x11025bc0 ??$UninitializedCopy@PAUTModulatorTableArchive@@PAU1@@opt@@YAXPAUTModulatorTableArchive@@00@Z
 // FUNCTION: SHH 0x11025c90 ??$Move@PAUTModulatorTableArchive@@PAU1@@opt@@YAXPAUTModulatorTableArchive@@00@Z

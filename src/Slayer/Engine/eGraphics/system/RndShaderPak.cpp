@@ -497,11 +497,11 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 
 // FUNCTION: SHH 0x11158070 (no PDB evidence: ??0?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAE@XZ)
 
-// STUB: SHH 0x111580f0 (no PDB evidence: ??1?$TArray@UTPakFileEntry@TRndShaderPak@@@@UAE@XZ) // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x111580f0 ??1?$TArray@UTPakFileEntry@TRndShaderPak@@@@UAE@XZ
 
 // FUNCTION: SHH 0x11158200 (no PDB evidence: ?OnHeapSwitch@?$TArray@UTPakFileEntry@TRndShaderPak@@@@UAEXXZ)
 
-// STUB: SHH 0x11158240 (no PDB evidence: ?OnHeapReset@?$TArray@UTPakFileEntry@TRndShaderPak@@@@UAEXXZ) // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11158240 ?OnHeapReset@?$TArray@UTPakFileEntry@TRndShaderPak@@@@UAEXXZ
 
 // STUB: SHH 0x11158320 (no PDB evidence: ?Add@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEHABUTPakFileEntry@TRndShaderPak@@@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
 
@@ -517,7 +517,7 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 
 // STUB: SHH 0x11159450 (no PDB evidence: ?SetAllocLength@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEXH@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
 
-// STUB: SHH 0x11159680 (no PDB evidence: ?Allocate@?$TArray@UTPakFileEntry@TRndShaderPak@@@@CAPAUTPakFileEntry@TRndShaderPak@@H@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159680 ?Allocate@?$TArray@UTPakFileEntry@TRndShaderPak@@@@CAPAUTPakFileEntry@TRndShaderPak@@H@Z
 
 // FUNCTION: SHH 0x11159890 (no PDB evidence: ?Erase@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEXPAUTPakFileEntry@TRndShaderPak@@0@Z)
 
@@ -549,17 +549,17 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 // FUNCTION: SHH 0x11158b40 ?Expand@?$TArray@PAUTRndVShader@@@@AAEXH@Z
 // FUNCTION: SHH 0x11158be0 ?MoveToNewBuffer@?$TArray@PAUTRndVShader@@@@AAEXXZ
 // STUB: SHH 0x11159050 ?SetAllocLength@?$TArray@PAUTRndPShader@@@@QAEXH@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
-// STUB: SHH 0x11159200 ?Allocate@?$TArray@PAUTRndPShader@@@@CAPAPAUTRndPShader@@H@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159200 ?Allocate@?$TArray@PAUTRndPShader@@@@CAPAPAUTRndPShader@@H@Z
 // STUB: SHH 0x11159250 ?SetAllocLength@?$TArray@PAUTRndVShader@@@@QAEXH@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
-// STUB: SHH 0x11159400 ?Allocate@?$TArray@PAUTRndVShader@@@@CAPAPAUTRndVShader@@H@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159400 ?Allocate@?$TArray@PAUTRndVShader@@@@CAPAPAUTRndVShader@@H@Z
 // FUNCTION: SHH 0x111596d0 ?Erase@?$TArray@PAUTRndPShader@@@@QAEXPAPAUTRndPShader@@0@Z
 // FUNCTION: SHH 0x111597b0 ?Erase@?$TArray@PAUTRndVShader@@@@QAEXPAPAUTRndVShader@@0@Z
 // FUNCTION: SHH 0x111599a0 ??0?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE@XZ
 // FUNCTION: SHH 0x11159a10 ??0?$TArray@PAUTRndPShader@@@@QAE@XZ
 // FUNCTION: SHH 0x11159a90 ?OnHeapSwitch@?$TArray@PAUTRndPShader@@@@UAEXXZ
-// STUB: SHH 0x11159ad0 ?OnHeapReset@?$TArray@PAUTRndPShader@@@@UAEXXZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
-// STUB: SHH 0x11159bd0 ??1?$TArray@PAUTRndPShader@@@@UAE@XZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159ad0 ?OnHeapReset@?$TArray@PAUTRndPShader@@@@UAEXXZ
+// FUNCTION: SHH 0x11159bd0 ??1?$TArray@PAUTRndPShader@@@@UAE@XZ
 // FUNCTION: SHH 0x11159cc0 ??0?$TArray@PAUTRndVShader@@@@QAE@XZ
 // FUNCTION: SHH 0x11159d40 ?OnHeapSwitch@?$TArray@PAUTRndVShader@@@@UAEXXZ
-// STUB: SHH 0x11159d80 ?OnHeapReset@?$TArray@PAUTRndVShader@@@@UAEXXZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
-// STUB: SHH 0x11159e80 ??1?$TArray@PAUTRndVShader@@@@UAE@XZ // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159d80 ?OnHeapReset@?$TArray@PAUTRndVShader@@@@UAEXXZ
+// FUNCTION: SHH 0x11159e80 ??1?$TArray@PAUTRndVShader@@@@UAE@XZ

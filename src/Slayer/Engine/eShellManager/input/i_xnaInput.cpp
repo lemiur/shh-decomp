@@ -499,5 +499,5 @@ TObjectState* TInputDeviceXboxController::GetObjectState(INPUT_OBJECT object, un
 // FUNCTION: SHH 0x10f487c0 ?Expand@?$TArray@PAUTInputDevice@@@@AAEXH@Z
 // STUB: SHH 0x10f48860 ?SetAllocLength@?$TArray@UTObjectState@@@@QAEXH@Z // The shared TArray state-buffer resize differs on allocation and copying.
 // STUB: SHH 0x10f48aa0 ?SetAllocLength@?$TArray@PAUTInputDevice@@@@QAEXH@Z // The shared TArray device-pointer resize differs on allocation and copying.
-// STUB: SHH 0x10f48c50 ?Allocate@?$TArray@UTObjectState@@@@CAPAUTObjectState@@H@Z // The shared TArray state allocator emits a different allocation expression.
-// STUB: SHH 0x10f48ca0 ?Allocate@?$TArray@PAUTInputDevice@@@@CAPAPAUTInputDevice@@H@Z // The shared TArray device-pointer allocator emits a different allocation expression.
+// FUNCTION: SHH 0x10f48c50 ?Allocate@?$TArray@UTObjectState@@@@CAPAUTObjectState@@H@Z
+// FUNCTION: SHH 0x10f48ca0 ?Allocate@?$TArray@PAUTInputDevice@@@@CAPAPAUTInputDevice@@H@Z

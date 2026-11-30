@@ -1066,7 +1066,7 @@ TStreamManager::TStreamManager() // FUNCTION: SHH 0x10f2c4d0
 
 
 
-TStreamManager::~TStreamManager() // STUB: SHH 0x10f2c6b0 // Open. The destructor control flow agrees, and the array cleanup frame shifts the unwind funclets.
+TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 {
 	ASSERTMSG(IsShutdownComplete(), "Cannot delete the StreamMgr without first shutting it down!");
 	delete s_pIOSyncEvent;
@@ -4296,47 +4296,47 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 
 
 // FUNCTION: SHH 0x10f35660 ??0?$TArray@UStreamingBucket@TStreamManager@@@@QAE@XZ
-// STUB: SHH 0x10f356e0 ??1?$TArray@UStreamingBucket@TStreamManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
-// STUB: SHH 0x10f357e0 ?Reset@?$TArray@UStreamingBucket@TStreamManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f356e0 ??1?$TArray@UStreamingBucket@TStreamManager@@@@UAE@XZ
+// FUNCTION: SHH 0x10f357e0 ?Reset@?$TArray@UStreamingBucket@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f358a0 ?OnHeapSwitch@?$TArray@UStreamingBucket@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f358e0 ?OnHeapReset@?$TArray@UStreamingBucket@TStreamManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f358e0 ?OnHeapReset@?$TArray@UStreamingBucket@TStreamManager@@@@UAEXXZ
 // STUB: SHH 0x10f359b0 ?Add@?$TArray@UStreamingBucket@TStreamManager@@@@QAEHABUStreamingBucket@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
 // STUB: SHH 0x10f35b40 ?Remove@?$TArray@UStreamingBucket@TStreamManager@@@@QAE_NH@Z // Open. The shared array Remove uses a different bounds and erase sequence.
 // FUNCTION: SHH 0x10f35bb0 ??0?$TArray@UStreamingGroup@TStreamManager@@@@QAE@XZ
-// STUB: SHH 0x10f35c30 ??1?$TArray@UStreamingGroup@TStreamManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
-// STUB: SHH 0x10f35d30 ?Reset@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f35c30 ??1?$TArray@UStreamingGroup@TStreamManager@@@@UAE@XZ
+// FUNCTION: SHH 0x10f35d30 ?Reset@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f35df0 ?OnHeapSwitch@?$TArray@UStreamingGroup@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f35e30 ?OnHeapReset@?$TArray@UStreamingGroup@TStreamManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f35e30 ?OnHeapReset@?$TArray@UStreamingGroup@TStreamManager@@@@UAEXXZ
 // STUB: SHH 0x10f35f00 ?Add@?$TArray@UStreamingGroup@TStreamManager@@@@QAEHABUStreamingGroup@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
 // FUNCTION: SHH 0x10f36090 ??0?$TArray@UStreamingSector@TStreamManager@@@@QAE@XZ
-// STUB: SHH 0x10f36110 ??1?$TArray@UStreamingSector@TStreamManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
-// STUB: SHH 0x10f36220 ?Reset@?$TArray@UStreamingSector@TStreamManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f36110 ??1?$TArray@UStreamingSector@TStreamManager@@@@UAE@XZ
+// FUNCTION: SHH 0x10f36220 ?Reset@?$TArray@UStreamingSector@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f362f0 ?OnHeapSwitch@?$TArray@UStreamingSector@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f36330 ?OnHeapReset@?$TArray@UStreamingSector@TStreamManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f36330 ?OnHeapReset@?$TArray@UStreamingSector@TStreamManager@@@@UAEXXZ
 // STUB: SHH 0x10f36410 ?Add@?$TArray@UStreamingSector@TStreamManager@@@@QAEHABUStreamingSector@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
 // FUNCTION: SHH 0x10f36570 ??0?$TArray@UStreamingCallback@TStreamManager@@@@QAE@XZ
-// STUB: SHH 0x10f365f0 ??1?$TArray@UStreamingCallback@TStreamManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
-// STUB: SHH 0x10f36700 ?Reset@?$TArray@UStreamingCallback@TStreamManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f365f0 ??1?$TArray@UStreamingCallback@TStreamManager@@@@UAE@XZ
+// FUNCTION: SHH 0x10f36700 ?Reset@?$TArray@UStreamingCallback@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f367d0 ?OnHeapSwitch@?$TArray@UStreamingCallback@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f36810 ?OnHeapReset@?$TArray@UStreamingCallback@TStreamManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f36810 ?OnHeapReset@?$TArray@UStreamingCallback@TStreamManager@@@@UAEXXZ
 // STUB: SHH 0x10f368f0 ?Add@?$TArray@UStreamingCallback@TStreamManager@@@@QAEHABUStreamingCallback@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
-// STUB: SHH 0x10f36a50 ?Reset@?$TArray@PAUTResource_Base@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f36a50 ?Reset@?$TArray@PAUTResource_Base@@@@QAEXXZ
 // FUNCTION: SHH 0x10f36b00 ??0?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAE@XZ
-// STUB: SHH 0x10f36b80 ??1?$TArray@UStreamingResourceCatalog@TStreamManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
-// STUB: SHH 0x10f36c90 ?Reset@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f36b80 ??1?$TArray@UStreamingResourceCatalog@TStreamManager@@@@UAE@XZ
+// FUNCTION: SHH 0x10f36c90 ?Reset@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f36d60 ?OnHeapSwitch@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f36da0 ?OnHeapReset@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f36da0 ?OnHeapReset@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f36e80 ?SetLength@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAEXHABUStreamingResourceCatalog@TStreamManager@@@Z
 // FUNCTION: SHH 0x10f36f90 ??0?$TArray@UStreamingInstanceData@TStreamManager@@@@QAE@XZ
-// STUB: SHH 0x10f37010 ??1?$TArray@UStreamingInstanceData@TStreamManager@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
-// STUB: SHH 0x10f37120 ?Reset@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f37010 ??1?$TArray@UStreamingInstanceData@TStreamManager@@@@UAE@XZ
+// FUNCTION: SHH 0x10f37120 ?Reset@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f371f0 ?OnHeapSwitch@?$TArray@UStreamingInstanceData@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f37230 ?OnHeapReset@?$TArray@UStreamingInstanceData@TStreamManager@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f37230 ?OnHeapReset@?$TArray@UStreamingInstanceData@TStreamManager@@@@UAEXXZ
 // STUB: SHH 0x10f37310 ?Add@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEHABUStreamingInstanceData@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
 // STUB: SHH 0x10f37460 ?Remove@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAE_NH@Z // Open. The shared array Remove uses a different bounds and erase sequence.
-// STUB: SHH 0x10f37530 ??1?$TArray@UTDuplicateResource@@@@UAE@XZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f37530 ??1?$TArray@UTDuplicateResource@@@@UAE@XZ
 // FUNCTION: SHH 0x10f37630 ?OnHeapSwitch@?$TArray@UTDuplicateResource@@@@UAEXXZ
-// STUB: SHH 0x10f37670 ?OnHeapReset@?$TArray@UTDuplicateResource@@@@UAEXXZ // Open. The shared array destruction and heap-reset code uses different element-destruction temporaries.
+// FUNCTION: SHH 0x10f37670 ?OnHeapReset@?$TArray@UTDuplicateResource@@@@UAEXXZ
 // STUB: SHH 0x10f37740 ?Add@?$TArray@UTDuplicateResource@@@@QAEHABUTDuplicateResource@@@Z // Open. The shared array insertion has a different placement-copy expansion.
 // STUB: SHH 0x10f37900 ?Add@?$TArray@UStreamingStatusAttributes@@@@QAEHABUStreamingStatusAttributes@@@Z // Open. The shared array insertion has a different placement-copy expansion.
 // FUNCTION: SHH 0x10f37cf0 ?At@?$TArray@UStreamingBucket@TStreamManager@@@@QAEAAUStreamingBucket@TStreamManager@@H@Z
@@ -4368,26 +4368,26 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 // FUNCTION: SHH 0x10f39150 ?Expand@?$TArray@UStreamingStatusAttributes@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f391f0 ?MoveToNewBuffer@?$TArray@UStreamingStatusAttributes@@@@AAEXXZ
 // STUB: SHH 0x10f39310 ?SetAllocLength@?$TArray@UStreamingBucket@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f394e0 ?Allocate@?$TArray@UStreamingBucket@TStreamManager@@@@CAPAUStreamingBucket@TStreamManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f394e0 ?Allocate@?$TArray@UStreamingBucket@TStreamManager@@@@CAPAUStreamingBucket@TStreamManager@@H@Z
 // STUB: SHH 0x10f39530 ?SetAllocLength@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f39700 ?Allocate@?$TArray@UStreamingGroup@TStreamManager@@@@CAPAUStreamingGroup@TStreamManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f39700 ?Allocate@?$TArray@UStreamingGroup@TStreamManager@@@@CAPAUStreamingGroup@TStreamManager@@H@Z
 // STUB: SHH 0x10f39750 ?SetAllocLength@?$TArray@UStreamingSector@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f39980 ?Allocate@?$TArray@UStreamingSector@TStreamManager@@@@CAPAUStreamingSector@TStreamManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f39980 ?Allocate@?$TArray@UStreamingSector@TStreamManager@@@@CAPAUStreamingSector@TStreamManager@@H@Z
 // STUB: SHH 0x10f399d0 ?SetAllocLength@?$TArray@UStreamingCallback@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f39c00 ?Allocate@?$TArray@UStreamingCallback@TStreamManager@@@@CAPAUStreamingCallback@TStreamManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f39c00 ?Allocate@?$TArray@UStreamingCallback@TStreamManager@@@@CAPAUStreamingCallback@TStreamManager@@H@Z
 // STUB: SHH 0x10f39c50 ?SetAllocLength@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
 // STUB: SHH 0x10f39e80 ?SetAllocLength@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f3a0b0 ?Allocate@?$TArray@UStreamingInstanceData@TStreamManager@@@@CAPAUStreamingInstanceData@TStreamManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f3a0b0 ?Allocate@?$TArray@UStreamingInstanceData@TStreamManager@@@@CAPAUStreamingInstanceData@TStreamManager@@H@Z
 // STUB: SHH 0x10f3a100 ?SetAllocLength@?$TArray@UTDuplicateResource@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f3a2e0 ?Allocate@?$TArray@UTDuplicateResource@@@@CAPAUTDuplicateResource@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f3a2e0 ?Allocate@?$TArray@UTDuplicateResource@@@@CAPAUTDuplicateResource@@H@Z
 // STUB: SHH 0x10f3a330 ?SetAllocLength@?$TArray@UStreamingStatusAttributes@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f3a510 ?Allocate@?$TArray@UStreamingStatusAttributes@@@@CAPAUStreamingStatusAttributes@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f3a510 ?Allocate@?$TArray@UStreamingStatusAttributes@@@@CAPAUStreamingStatusAttributes@@H@Z
 // FUNCTION: SHH 0x10f3a560 ??$Move@PAUStreamingBucket@TStreamManager@@PAU12@@opt@@YAXPAUStreamingBucket@TStreamManager@@00@Z
 // FUNCTION: SHH 0x10f3a610 ?Erase@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXPAUStreamingGroup@TStreamManager@@0@Z
 // FUNCTION: SHH 0x10f3a700 ??$Move@PAUStreamingGroup@TStreamManager@@PAU12@@opt@@YAXPAUStreamingGroup@TStreamManager@@00@Z
 // FUNCTION: SHH 0x10f3a7b0 ?Erase@?$TArray@UStreamingSector@TStreamManager@@@@QAEXPAUStreamingSector@TStreamManager@@0@Z
 // FUNCTION: SHH 0x10f3a8b0 ?Erase@?$TArray@UStreamingCallback@TStreamManager@@@@QAEXPAUStreamingCallback@TStreamManager@@0@Z
-// STUB: SHH 0x10f3a9b0 ?Allocate@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@CAPAUStreamingResourceCatalog@TStreamManager@@H@Z // Open. The shared array allocator emits a shorter allocation expression and uses a different argument temporary.
+// FUNCTION: SHH 0x10f3a9b0 ?Allocate@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@CAPAUStreamingResourceCatalog@TStreamManager@@H@Z
 // FUNCTION: SHH 0x10f3aa00 ?Erase@?$TArray@UTDuplicateResource@@@@QAEXPAUTDuplicateResource@@0@Z
 // FUNCTION: SHH 0x10f3ab00 ??$Move@PAUTDuplicateResource@@PAU1@@opt@@YAXPAUTDuplicateResource@@00@Z
 // FUNCTION: SHH 0x10f3abc0 ?Erase@?$TArray@UStreamingStatusAttributes@@@@QAEXPAUStreamingStatusAttributes@@0@Z

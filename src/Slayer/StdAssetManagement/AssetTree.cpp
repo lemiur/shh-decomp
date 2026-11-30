@@ -1228,22 +1228,22 @@ bool TAssetTree::FoundDuplicates() const
 // STUB: SHH 0x10bd6430 ?Allocate@?$THashAllocator@PAUTDuplicateTracker@PackageSystem@@@@QAEPAU?$THashNode@PAUTDuplicateTracker@PackageSystem@@@@XZ // Allocation and free-list setup still differ in inlined assertion and node temporaries.
 // FUNCTION: SHH 0x10bd64f0 ?Free@?$THashAllocator@PAUTDuplicateTracker@PackageSystem@@@@QAEPAU?$THashNode@PAUTDuplicateTracker@PackageSystem@@@@PAU2@@Z
 // FUNCTION: SHH 0x10bd6570 ?Sort_CmpProc_LessThan@?$TArray@UTString@@@@SAHPBUTString@@0@Z
-// STUB: SHH 0x10bd6600 ??1?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd6600 ??1?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd6700 ?OnHeapSwitch@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd6740 ?OnHeapReset@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd6740 ?OnHeapReset@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd6810 ??0?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10bd6890 ??1?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd6890 ??1?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd6990 ?OnHeapSwitch@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd69d0 ?OnHeapReset@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd69d0 ?OnHeapReset@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAEXXZ
 // STUB: SHH 0x10bd6aa0 ?Add@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEHABUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
 // FUNCTION: SHH 0x10bd6d70 ??0?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10bd6df0 ??1?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd6df0 ??1?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd6f00 ?OnHeapSwitch@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd6f40 ?OnHeapReset@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd6f40 ?OnHeapReset@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd7020 ??0?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10bd70a0 ??1?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd70a0 ??1?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd71a0 ?OnHeapSwitch@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd71e0 ?OnHeapReset@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd71e0 ?OnHeapReset@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAEXXZ
 // STUB: SHH 0x10bd72b0 ??0?$THashMulti@PBD@@QAE@XZ // Hash bucket or node allocation still emits a different inline sequence.
 // FUNCTION: SHH 0x10bd7310 ??1?$THashMulti@PBD@@QAE@XZ
 // STUB: SHH 0x10bd7360 ?SetDivisor@?$THashMulti@PBD@@QAEXI@Z // The function bytes agree, but the assert refers to a differently spelled include path.
@@ -1252,20 +1252,20 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd7600 ?Clear@?$TArray@UTFileName@@@@QAEXXZ
 // FUNCTION: SHH 0x10bd76c0 ?GetNextWithKey@?$THashNodeMulti@PBD@@QAEPAU1@I@Z
 // FUNCTION: SHH 0x10bd7710 ??0?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10bd7790 ??1?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd7790 ??1?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd7890 ?OnHeapSwitch@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd78d0 ?OnHeapReset@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd78d0 ?OnHeapReset@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAEXXZ
 // STUB: SHH 0x10bd79a0 ?Add@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEHABUTFileDirPair@TAssetTree@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
 // STUB: SHH 0x10bd7b60 ??$XML_ElementList@UTSubdirectory@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTSubdirectory@TAssetTree@PackageSystem@@AAHH@Z // XML list dispatch and binary size serialization differ.
 // STUB: SHH 0x10bd7d70 ??$XML_ElementList@UTAssetGroup@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTAssetGroup@TAssetTree@PackageSystem@@AAHH@Z // XML list dispatch and binary size serialization differ.
 // STUB: SHH 0x10bd7f80 ??$XML_ElementList@UTFileDirPair@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@H@Z // XML list dispatch and binary size serialization differ.
 // FUNCTION: SHH 0x10bd8180 ??0?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10bd8200 ??1?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd8200 ??1?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd8300 ?OnHeapSwitch@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd8340 ?OnHeapReset@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
-// STUB: SHH 0x10bd8410 ??1?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd8340 ?OnHeapReset@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@UAEXXZ
+// FUNCTION: SHH 0x10bd8410 ??1?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd8500 ?OnHeapSwitch@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd8540 ?OnHeapReset@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd8540 ?OnHeapReset@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAEXXZ
 // STUB: SHH 0x10bd8600 ?Add@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEHABQAUTDuplicateTracker@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
 // FUNCTION: SHH 0x10bd8760 ??$ClearAndDelete@U?$TArray@PAUTDuplicateTracker@PackageSystem@@@@@@YAXAAU?$TArray@PAUTDuplicateTracker@PackageSystem@@@@@Z
 // FUNCTION: SHH 0x10bd8840 ??_E?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAEPAXI@Z
@@ -1279,9 +1279,9 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd8a80 ?At@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEAAUTFileTimePair@Helpers@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bd8b70 ?At@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@QAEAAUTPathFilePair@Helpers@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bd8c60 ??$Destroy@PAUTPathFilePair@Helpers@PackageSystem@@@opt@@YAXPAUTPathFilePair@Helpers@PackageSystem@@0@Z
-// STUB: SHH 0x10bd8d10 ??1?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@UAE@XZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd8d10 ??1?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd8e10 ?OnHeapSwitch@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd8e50 ?OnHeapReset@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@UAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bd8e50 ?OnHeapReset@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd8f20 ??_G?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd8f60 ??$Destroy@PAUTFileTimePair@Helpers@PackageSystem@@@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bd8fc0 ??0?$TArray@PBD@@QAE@ABU0@@Z
@@ -1308,16 +1308,16 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bda2a0 ?MoveToNewBuffer@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@AAEXXZ
 // STUB: SHH 0x10bda350 ?Add@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
 // STUB: SHH 0x10bda3e0 ?SetAllocLength@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
-// STUB: SHH 0x10bda5d0 ?Allocate@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@CAPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@H@Z // The allocation-size calculation still differs in the shared array template.
+// FUNCTION: SHH 0x10bda5d0 ?Allocate@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@CAPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bda620 ?Clear@?$THashMulti@PBD@@QAEXXZ
 // FUNCTION: SHH 0x10bda6d0 ?SetLength@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEXHABUTFileDirPair@TAssetTree@PackageSystem@@@Z
 // STUB: SHH 0x10bda810 ?SetAllocLength@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
-// STUB: SHH 0x10bda980 ?Allocate@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@CAPAUTFileDirPair@TAssetTree@PackageSystem@@H@Z // The allocation-size calculation still differs in the shared array template.
+// FUNCTION: SHH 0x10bda980 ?Allocate@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@CAPAUTFileDirPair@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bda9d0 ??$UninitializedCopy@PAUTFileDirPair@TAssetTree@PackageSystem@@PAU123@@opt@@YAXPAUTFileDirPair@TAssetTree@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bdaa90 ??$_Sort@PAUTPathFilePair@Helpers@PackageSystem@@H@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@0H@Z
 // FUNCTION: SHH 0x10bdac50 ??$_Sort@PAUTFileTimePair@Helpers@PackageSystem@@H@std@@YAXPAUTFileTimePair@Helpers@PackageSystem@@0H@Z
 // STUB: SHH 0x10bdadf0 ?SetAllocLength@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
-// STUB: SHH 0x10bdafa0 ?Allocate@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@CAPAPAUTDuplicateTracker@PackageSystem@@H@Z // The allocation-size calculation still differs in the shared array template.
+// FUNCTION: SHH 0x10bdafa0 ?Allocate@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@CAPAPAUTDuplicateTracker@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bdaff0 ??$_Sort@PAUTString@@H@std@@YAXPAUTString@@0H@Z
 // FUNCTION: SHH 0x10bdb170 ?Erase@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bdb280 ??$Add@PBUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXPBUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@0@Z
@@ -1334,7 +1334,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bdc510 ??$placement_new@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@U1234@@@YAPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@PAXABU0123@@Z
 // FUNCTION: SHH 0x10bdc5d0 ??$MoveOpt@PAUTFileDirPair@TAssetTree@PackageSystem@@PAU123@@detail@opt@@YAXPAUTFileDirPair@TAssetTree@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10bdc6a0 ??$_Median@PAUTPathFilePair@Helpers@PackageSystem@@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00@Z
-// STUB: SHH 0x10bdc7c0 ??$_Make_heap@PAUTPathFilePair@Helpers@PackageSystem@@HU123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@0PAH0@Z // The VC8 STL instantiation still differs in inlined comparison, copy or frame layout.
+// FUNCTION: SHH 0x10bdc7c0 ??$_Make_heap@PAUTPathFilePair@Helpers@PackageSystem@@HU123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@0PAH0@Z
 // FUNCTION: SHH 0x10bdc8a0 ??$_Sort_heap@PAUTPathFilePair@Helpers@PackageSystem@@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bdc920 ??$_Insertion_sort1@PAUTPathFilePair@Helpers@PackageSystem@@U123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bdcad0 ??$_Median@PAUTFileTimePair@Helpers@PackageSystem@@@std@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00@Z
@@ -1348,7 +1348,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bdd0d0 ??$_Insertion_sort1@PAUTString@@U1@@std@@YAXPAUTString@@00@Z
 // FUNCTION: SHH 0x10bdd210 ??0TPathFilePair@Helpers@PackageSystem@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x10bdd290 ??4TPathFilePair@Helpers@PackageSystem@@QAEAAU012@ABU012@@Z
-// STUB: SHH 0x10bdd2d0 ?Reset@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bdd2d0 ?Reset@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXXZ
 // FUNCTION: SHH 0x10bdd390 ??$_Med3@PAUTPathFilePair@Helpers@PackageSystem@@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bdd430 ??$swap@UTPathFilePair@Helpers@PackageSystem@@@std@@YAXAAUTPathFilePair@Helpers@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bdd510 ??$_Adjust_heap@PAUTPathFilePair@Helpers@PackageSystem@@HU123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@HHU123@@Z
@@ -1369,7 +1369,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bde330 ??$_Copy_backward_opt@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@std@@YAPAUTFileTimePair@Helpers@PackageSystem@@PAU123@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 // FUNCTION: SHH 0x10bde3d0 ??$_Push_heap@PAUTString@@HU1@@std@@YAXPAUTString@@HHU1@@Z
 // FUNCTION: SHH 0x10bde4b0 ??$_Pop_heap_0@PAUTString@@U1@@std@@YAXPAUTString@@00@Z
-// STUB: SHH 0x10bde560 ?Reset@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXXZ // The array destruction or heap reset still uses different inlined temporary offsets.
+// FUNCTION: SHH 0x10bde560 ?Reset@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXXZ
 // STUB: SHH 0x10bde620 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
 // STUB: SHH 0x10bde6b0 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEHABUTFileTimePair@Helpers@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
 // FUNCTION: SHH 0x10bde8a0 ?Erase@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXPAUTFileTimePair@Helpers@PackageSystem@@0@Z
@@ -1379,7 +1379,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bdebe0 ?MoveToNewBuffer@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bdec60 ??$Add@PBUTFileTimePair@Helpers@PackageSystem@@@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXPBUTFileTimePair@Helpers@PackageSystem@@0@Z
 // STUB: SHH 0x10bdeca0 ?SetAllocLength@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
-// STUB: SHH 0x10bdee10 ?Allocate@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@CAPAUTFileTimePair@Helpers@PackageSystem@@H@Z // The allocation-size calculation still differs in the shared array template.
+// FUNCTION: SHH 0x10bdee10 ?Allocate@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@CAPAUTFileTimePair@Helpers@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bdee60 ??$UninitializedCopy@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bdef30 ??$MoveOpt@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@detail@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
 // STUB: SHH 0x10bd3790 static ValidateName // The retail assertion embeds the uppercase Standard include path.

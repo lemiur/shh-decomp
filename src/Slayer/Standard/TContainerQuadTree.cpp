@@ -623,10 +623,10 @@ void TContainerQuadTree::ComputeMaxLeafObject(const TContainerQuadTree* node, un
 
 
 // FUNCTION: SHH 0x100a49f0 ??0?$TArray@PAUTQuadTreeDataInterface@@@@QAE@XZ
-// STUB: SHH 0x100a4a70 ??1?$TArray@PAUTQuadTreeDataInterface@@@@UAE@XZ // The shared TArray destructor emits a different sequence for the buffer cleanup.
+// FUNCTION: SHH 0x100a4a70 ??1?$TArray@PAUTQuadTreeDataInterface@@@@UAE@XZ
 // FUNCTION: SHH 0x100a4b60 ?Clear@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x100a4be0 ?OnHeapSwitch@?$TArray@PAUTQuadTreeDataInterface@@@@UAEXXZ
-// STUB: SHH 0x100a4c20 ?OnHeapReset@?$TArray@PAUTQuadTreeDataInterface@@@@UAEXXZ // The shared OnHeapReset body emits a different sequence for the buffer cleanup.
+// FUNCTION: SHH 0x100a4c20 ?OnHeapReset@?$TArray@PAUTQuadTreeDataInterface@@@@UAEXXZ
 // STUB: SHH 0x100a4ce0 ?Add@?$TArray@PAUTQuadTreeDataInterface@@@@QAEHABQAUTQuadTreeDataInterface@@@Z // The shared TArray::Add body stages the appended pointer differently.
 // STUB: SHH 0x100a4e40 ?SetAllocLength@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXH@Z // The shared SetAllocLength body differs on the buffer allocation and copy path.
 // STUB: SHH 0x100a4ff0 ?Add@?$TArray@PBUTContainerQuadTree@@@@QAEHABQBUTContainerQuadTree@@@Z // The shared TArray::Add body stages the appended pointer differently.
@@ -634,10 +634,10 @@ void TContainerQuadTree::ComputeMaxLeafObject(const TContainerQuadTree* node, un
 // FUNCTION: SHH 0x100a5280 ?At@?$TArray@PAUTQuadTreeDataInterface@@@@QBEABQAUTQuadTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a5370 ?Erase@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXPAPAUTQuadTreeDataInterface@@0@Z
 // FUNCTION: SHH 0x100a5450 ?Expand@?$TArray@PAUTQuadTreeDataInterface@@@@AAEXH@Z
-// STUB: SHH 0x100a54f0 ?Allocate@?$TArray@PAUTQuadTreeDataInterface@@@@CAPAPAUTQuadTreeDataInterface@@H@Z // The shared TArray allocator emits a different allocation expression.
+// FUNCTION: SHH 0x100a54f0 ?Allocate@?$TArray@PAUTQuadTreeDataInterface@@@@CAPAPAUTQuadTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a5540 ?MoveToNewBuffer@?$TArray@PAUTQuadTreeDataInterface@@@@AAEXXZ
 // FUNCTION: SHH 0x100a55f0 ?Expand@?$TArray@PBUTContainerQuadTree@@@@AAEXH@Z
 // FUNCTION: SHH 0x100a5690 ?MoveToNewBuffer@?$TArray@PBUTContainerQuadTree@@@@AAEXXZ
 // STUB: SHH 0x100a5740 ?SetAllocLength@?$TArray@PBUTContainerQuadTree@@@@QAEXH@Z // The shared SetAllocLength body differs on the buffer allocation and copy path.
-// STUB: SHH 0x100a58f0 ?Allocate@?$TArray@PBUTContainerQuadTree@@@@CAPAPBUTContainerQuadTree@@H@Z // The shared TArray allocator emits a different allocation expression.
+// FUNCTION: SHH 0x100a58f0 ?Allocate@?$TArray@PBUTContainerQuadTree@@@@CAPAPBUTContainerQuadTree@@H@Z
 // FUNCTION: SHH 0x100a5940 ?Erase@?$TArray@PBUTContainerQuadTree@@@@QAEXPAPBUTContainerQuadTree@@0@Z

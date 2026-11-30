@@ -1823,14 +1823,14 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // FUNCTION: SHH 0x10c85190 ??1?$StdAudioArray@UTString@@@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c851b0 ??1?$StdAudioArray@PAUStdAudioCue@StdAudio@@@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c851d0 ??0?$TArray@UStdAudioHierarchy@StdAudio@@@@QAE@XZ
-// STUB: SHH 0x10c85250 ??1?$TArray@UStdAudioHierarchy@StdAudio@@@@UAE@XZ // The array destruction and heap-reset layout still differs.
+// FUNCTION: SHH 0x10c85250 ??1?$TArray@UStdAudioHierarchy@StdAudio@@@@UAE@XZ
 // FUNCTION: SHH 0x10c85350 ?Clear@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEXXZ
 // FUNCTION: SHH 0x10c853e0 ?OnHeapSwitch@?$TArray@UStdAudioHierarchy@StdAudio@@@@UAEXXZ
-// STUB: SHH 0x10c85420 ?OnHeapReset@?$TArray@UStdAudioHierarchy@StdAudio@@@@UAEXXZ // The array destruction and heap-reset layout still differs.
+// FUNCTION: SHH 0x10c85420 ?OnHeapReset@?$TArray@UStdAudioHierarchy@StdAudio@@@@UAEXXZ
 // FUNCTION: SHH 0x10c854f0 ??0?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAE@XZ
-// STUB: SHH 0x10c85570 ??1?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAE@XZ // The array destruction and heap-reset layout still differs.
+// FUNCTION: SHH 0x10c85570 ??1?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAE@XZ
 // FUNCTION: SHH 0x10c85660 ?OnHeapSwitch@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAEXXZ
-// STUB: SHH 0x10c856a0 ?OnHeapReset@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAEXXZ // The array destruction and heap-reset layout still differs.
+// FUNCTION: SHH 0x10c856a0 ?OnHeapReset@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAEXXZ
 // STUB: SHH 0x10c85760 ?Add@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEHABQAUStdAudioConfiguration@StdAudio@@@Z // The retail typed-array insertion and copy expansion still differ.
 // FUNCTION: SHH 0x10c858c0 ?FindItem@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QBE_NABQAUStdAudioConfiguration@StdAudio@@AAH@Z
 // STUB: SHH 0x10c85930 ?Add@?$TArray@PAUTResource_Base@@@@QAEHABQAUTResource_Base@@@Z // The retail typed-array insertion and copy expansion still differ.
@@ -1842,9 +1842,9 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // FUNCTION: SHH 0x10c85e60 ?Remove@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NI@Z
 // STUB: SHH 0x10c85f20 ??$XML_Deserialize@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SA_NPBDAAUStdAudioHierarchy@StdAudio@@ABUTFileName@@_N@Z // Hierarchy XML resource selection and archive dispatch are unresolved.
 // FUNCTION: SHH 0x10c86ce0 ??0?$TArray@PAUStdAudioCue@StdAudio@@@@QAE@XZ
-// STUB: SHH 0x10c86d60 ??1?$TArray@PAUStdAudioCue@StdAudio@@@@UAE@XZ // The array destruction and heap-reset layout still differs.
+// FUNCTION: SHH 0x10c86d60 ??1?$TArray@PAUStdAudioCue@StdAudio@@@@UAE@XZ
 // FUNCTION: SHH 0x10c86e50 ?OnHeapSwitch@?$TArray@PAUStdAudioCue@StdAudio@@@@UAEXXZ
-// STUB: SHH 0x10c86e90 ?OnHeapReset@?$TArray@PAUStdAudioCue@StdAudio@@@@UAEXXZ // The array destruction and heap-reset layout still differs.
+// FUNCTION: SHH 0x10c86e90 ?OnHeapReset@?$TArray@PAUStdAudioCue@StdAudio@@@@UAEXXZ
 // FUNCTION: SHH 0x10c86f50 ??_G?$TArray@UStdAudioHierarchy@StdAudio@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c86f90 ??_G?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c86fd0 ??_G?$TArray@PAUStdAudioCue@StdAudio@@@@UAEPAXI@Z
@@ -1868,9 +1868,9 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // STUB: SHH 0x10c883b0 ??4StdAudioHierarchy@StdAudio@@QAEAAU01@ABU01@@Z // The hierarchy assignment depends on the recursive array copy.
 // STUB: SHH 0x10c88410 ??4?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEAAU0@ABU0@@Z // The recursive hierarchy array operation is not instantiated.
 // STUB: SHH 0x10c884f0 ?SetAllocLength@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEXH@Z // Array allocation and typed relocation differ from the shared helper.
-// STUB: SHH 0x10c886a0 ?Allocate@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@CAPAPAUStdAudioConfiguration@StdAudio@@H@Z // The retail array backing-store allocator expands differently.
+// FUNCTION: SHH 0x10c886a0 ?Allocate@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@CAPAPAUStdAudioConfiguration@StdAudio@@H@Z
 // STUB: SHH 0x10c886f0 ?SetAllocLength@?$TArray@PAUTResource_Base@@@@QAEXH@Z // Array allocation and typed relocation differ from the shared helper.
-// STUB: SHH 0x10c888a0 ?Allocate@?$TArray@PAUTResource_Base@@@@CAPAPAUTResource_Base@@H@Z // The retail array backing-store allocator expands differently.
+// FUNCTION: SHH 0x10c888a0 ?Allocate@?$TArray@PAUTResource_Base@@@@CAPAPAUTResource_Base@@H@Z
 // FUNCTION: SHH 0x10c888f0 ?Clear@?$THash@UConfigCueInfo@TSoundAPI@@@@QAEXXZ
 // STUB: SHH 0x10c88990 ??$XML_DeserializeBinary@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // Binary archive header and hierarchy read dispatch are unresolved.
 // STUB: SHH 0x10c88be0 ??$XML_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The text-archive overload needs SAX parser and stream setup.
@@ -1898,7 +1898,7 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // STUB: SHH 0x10c8a320 ?At@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEAAUStdAudioHierarchy@StdAudio@@H@Z // The recursive hierarchy array operation is not instantiated.
 // STUB: SHH 0x10c8a410 ??$XML_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUStdAudioHierarchy@StdAudio@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The text reader overload needs SAX parser node and archive setup.
 // STUB: SHH 0x10c8a500 ?SetAllocLength@?$TArray@UTFileDependency@@@@QAEXH@Z // Array allocation and typed relocation differ from the shared helper.
-// STUB: SHH 0x10c8a6e0 ?Allocate@?$TArray@UTFileDependency@@@@CAPAUTFileDependency@@H@Z // The retail array backing-store allocator expands differently.
+// FUNCTION: SHH 0x10c8a6e0 ?Allocate@?$TArray@UTFileDependency@@@@CAPAUTFileDependency@@H@Z
 // STUB: SHH 0x10c8a730 ?Allocate@?$TArray@UStdAudioHierarchy@StdAudio@@@@CAPAUStdAudioHierarchy@StdAudio@@H@Z // The retail array backing-store allocator expands differently.
 // STUB: SHH 0x10c8a780 ?MoveToNewBuffer@?$TArray@UStdAudioHierarchy@StdAudio@@@@AAEXXZ // The recursive hierarchy array operation is not instantiated.
 // STUB: SHH 0x10c8a800 ??$Add@PBUStdAudioHierarchy@StdAudio@@@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEXPBUStdAudioHierarchy@StdAudio@@0@Z // The recursive hierarchy array operation is not instantiated.

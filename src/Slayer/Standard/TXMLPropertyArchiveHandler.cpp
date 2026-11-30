@@ -110,10 +110,10 @@ void TXMLPropertyArchiveHandler::Event_Error(TSaxXMLHandlerInterface::ErrorCodes
 // FUNCTION: SHH 0x10cb2c60 ??_G?$TArray@PAUTXMLPropNodeLink@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10cb2910 ??0?$TArray@PAUTXMLPropNodeLink@@@@QAE@XZ
-// STUB: SHH 0x10cb2990 ??1?$TArray@PAUTXMLPropNodeLink@@@@UAE@XZ // The inlined destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x10cb2990 ??1?$TArray@PAUTXMLPropNodeLink@@@@UAE@XZ
 // FUNCTION: SHH 0x10cb2a80 ?Clear@?$TArray@PAUTXMLPropNodeLink@@@@QAEXXZ
 // FUNCTION: SHH 0x10cb2b00 ?OnHeapSwitch@?$TArray@PAUTXMLPropNodeLink@@@@UAEXXZ
-// STUB: SHH 0x10cb2b40 ?OnHeapReset@?$TArray@PAUTXMLPropNodeLink@@@@UAEXXZ // The inlined destruction temporaries occupy different stack slots.
+// FUNCTION: SHH 0x10cb2b40 ?OnHeapReset@?$TArray@PAUTXMLPropNodeLink@@@@UAEXXZ
 // STUB: SHH 0x10cb2c00 ?Pop@?$TArray@PAUTXMLPropNodeLink@@@@QAEPAUTXMLPropNodeLink@@XZ // Retail saves one End() result, while the shared implementation evaluates End() twice.
 // FUNCTION: SHH 0x10cb2ca0 ?At@?$TArray@PAUTXMLPropNodeLink@@@@QAEAAPAUTXMLPropNodeLink@@H@Z
 // STUB: SHH 0x10cb2d90 ?Add@?$TArray@PAUTXMLPropNodeLink@@@@QAEHABQAUTXMLPropNodeLink@@@Z // The placement copy and its temporary lifetime still differ.
@@ -121,4 +121,4 @@ void TXMLPropertyArchiveHandler::Event_Error(TSaxXMLHandlerInterface::ErrorCodes
 // FUNCTION: SHH 0x10cb2fd0 ?Expand@?$TArray@PAUTXMLPropNodeLink@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cb3070 ?MoveToNewBuffer@?$TArray@PAUTXMLPropNodeLink@@@@AAEXXZ
 // STUB: SHH 0x10cb3120 ?SetAllocLength@?$TArray@PAUTXMLPropNodeLink@@@@QAEXH@Z // The allocation and buffer-move inline expansions differ.
-// STUB: SHH 0x10cb32d0 ?Allocate@?$TArray@PAUTXMLPropNodeLink@@@@CAPAPAUTXMLPropNodeLink@@H@Z // The raw byte-array allocation has a different result temporary.
+// FUNCTION: SHH 0x10cb32d0 ?Allocate@?$TArray@PAUTXMLPropNodeLink@@@@CAPAPAUTXMLPropNodeLink@@H@Z

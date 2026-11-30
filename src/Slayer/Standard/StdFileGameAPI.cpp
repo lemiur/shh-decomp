@@ -1704,7 +1704,7 @@ int StdFile::FindClose(int nHandle) // FUNCTION: SHH 0x100b3460
 
 // STUB: SHH 0x100b48d0 ?SetAllocLength@?$TArray@E@@QAEXH@Z // The shared SetAllocLength has a different resize and element lifetime sequence.
 
-// STUB: SHH 0x100b4a70 ?Allocate@?$TArray@E@@CAPAEH@Z // The shared Allocate generates different size and allocator argument code.
+// FUNCTION: SHH 0x100b4a70 ?Allocate@?$TArray@E@@CAPAEH@Z
 
 
 // STUB: SHH 0x100b4490 ?Add@?$TArray@E@@QAEHABE@Z // The shared Add has a different growth branch and insertion sequence.

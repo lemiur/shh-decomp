@@ -613,22 +613,22 @@ template void TArray<const TOctTreeNode*>::SetAllocLength(int);
 // FUNCTION: SHH 0x100a1300 ??_ETOctTreePointFilter@@UAEPAXI@Z
 // FUNCTION: SHH 0x100a1340 ??0?$TArray@PAUTOctTreeDataInterface@@@@QAE@XZ
 // FUNCTION: SHH 0x100a13c0 ?OnHeapSwitch@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ
-// STUB: SHH 0x100a1400 ?OnHeapReset@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ // The shared array reset has different stack allocation for the heap-state temporaries.
+// FUNCTION: SHH 0x100a1400 ?OnHeapReset@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ
 // STUB: SHH 0x100a14c0 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEXABU1@@Z // The shared array append has a different range-copy schedule.
 // STUB: SHH 0x100a1550 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEHABQAUTOctTreeDataInterface@@@Z // The shared element append expands a different growth and copy path for object pointers.
 // STUB: SHH 0x100a16b0 ?SetAllocLength@?$TArray@PAUTOctTreeDataInterface@@@@QAEXH@Z // The shared array resize has a different allocation branch and temporary layout.
 // STUB: SHH 0x100a1860 ?Add@?$TArray@PBUTOctTreeNode@@@@QAEHABQBUTOctTreeNode@@@Z // The shared element append expands a different growth and copy path for const node pointers.
 // FUNCTION: SHH 0x100a19c0 ??_G?$TArray@PAUTOctTreeDataInterface@@@@UAEPAXI@Z
-// STUB: SHH 0x100a1a00 ??1?$TArray@PAUTOctTreeDataInterface@@@@UAE@XZ // The shared array destructor has different stack allocation for the heap-state temporaries.
+// FUNCTION: SHH 0x100a1a00 ??1?$TArray@PAUTOctTreeDataInterface@@@@UAE@XZ
 // FUNCTION: SHH 0x100a1af0 ?At@?$TArray@PAUTOctTreeDataInterface@@@@QAEAAPAUTOctTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a1be0 ?At@?$TArray@PAUTOctTreeDataInterface@@@@QBEABQAUTOctTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a1cd0 ?Erase@?$TArray@PAUTOctTreeDataInterface@@@@QAEXPAPAUTOctTreeDataInterface@@0@Z
 // FUNCTION: SHH 0x100a1db0 ?Expand@?$TArray@PAUTOctTreeDataInterface@@@@AAEXH@Z
-// STUB: SHH 0x100a1e50 ?Allocate@?$TArray@PAUTOctTreeDataInterface@@@@CAPAPAUTOctTreeDataInterface@@H@Z // The shared allocator folds the pointer-array size calculation differently.
+// FUNCTION: SHH 0x100a1e50 ?Allocate@?$TArray@PAUTOctTreeDataInterface@@@@CAPAPAUTOctTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a1ea0 ?MoveToNewBuffer@?$TArray@PAUTOctTreeDataInterface@@@@AAEXXZ
 // FUNCTION: SHH 0x100a1f50 ??$Add@PBQAUTOctTreeDataInterface@@@?$TArray@PAUTOctTreeDataInterface@@@@QAEXPBQAUTOctTreeDataInterface@@0@Z
 // FUNCTION: SHH 0x100a1f90 ?Expand@?$TArray@PBUTOctTreeNode@@@@AAEXH@Z
 // FUNCTION: SHH 0x100a2030 ?MoveToNewBuffer@?$TArray@PBUTOctTreeNode@@@@AAEXXZ
 // STUB: SHH 0x100a20e0 ?SetAllocLength@?$TArray@PBUTOctTreeNode@@@@QAEXH@Z // The shared array resize has a different allocation branch and temporary layout.
-// STUB: SHH 0x100a2290 ?Allocate@?$TArray@PBUTOctTreeNode@@@@CAPAPBUTOctTreeNode@@H@Z // The shared allocator folds the pointer-array size calculation differently.
+// FUNCTION: SHH 0x100a2290 ?Allocate@?$TArray@PBUTOctTreeNode@@@@CAPAPBUTOctTreeNode@@H@Z
 // FUNCTION: SHH 0x100a22e0 ?Erase@?$TArray@PBUTOctTreeNode@@@@QAEXPAPBUTOctTreeNode@@0@Z
