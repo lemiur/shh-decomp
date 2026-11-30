@@ -1,0 +1,53 @@
+#include "StdDynArray.hpp"
+#include "InstanceProperties.h"
+
+namespace InstanceTemplates { struct TXMLPropertyBase; }
+namespace InstanceTemplates { struct TXMLPropertyTemplate; }
+
+// FUNCTION: SHH 0x102b1ba0 ??0?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAE@XZ
+// FUNCTION: SHH 0x102b1c20 ??1?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@UAE@XZ
+// FUNCTION: SHH 0x102b1d10 ?OnHeapSwitch@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@UAEXXZ
+// FUNCTION: SHH 0x102b1d50 ?OnHeapReset@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@UAEXXZ
+// FUNCTION: SHH 0x102b2030 ?At@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QBEABQAUTXMLPropertyBase@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b2120 ?At@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEAAUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b2210 ?At@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QBEABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b26e0 ?SetLength@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEXHABUTXMLPropertyTemplate@InstanceTemplates@@@Z
+// FUNCTION: SHH 0x102b2820 ?Add@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEHABUTXMLPropertyTemplate@InstanceTemplates@@@Z
+// FUNCTION: SHH 0x102b2b30 ?Erase@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEXPAUTXMLPropertyTemplate@InstanceTemplates@@0@Z
+// FUNCTION: SHH 0x102b2ce0 ?SetAllocLength@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEXH@Z
+// FUNCTION: SHH 0x102b2e40 ?Expand@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@AAEXH@Z
+// FUNCTION: SHH 0x102b2ee0 ?MoveToNewBuffer@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@AAEXXZ
+// FUNCTION: SHH 0x102b2f60 ??0?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x102b30b0 ?Allocate@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@CAPAUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b3400 ?Reset@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAEXXZ
+// FUNCTION: SHH 0x102b34b0 ?Add@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAEHABQAUTXMLPropertyBase@InstanceTemplates@@@Z
+// FUNCTION: SHH 0x102b3610 ?Erase@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAEXPAPAUTXMLPropertyBase@InstanceTemplates@@0@Z
+// FUNCTION: SHH 0x102b36f0 ??$Add@PBQAUTXMLPropertyBase@InstanceTemplates@@@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAEXPBQAUTXMLPropertyBase@InstanceTemplates@@0@Z
+// FUNCTION: SHH 0x102b3730 ?SetAllocLength@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAEXH@Z
+// FUNCTION: SHH 0x102b38e0 ?Expand@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@AAEXH@Z
+// FUNCTION: SHH 0x102b3980 ?MoveToNewBuffer@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@AAEXXZ
+// FUNCTION: SHH 0x102b3a30 ?Allocate@?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@CAPAPAUTXMLPropertyBase@InstanceTemplates@@H@Z
+
+template TArray<InstanceTemplates::TXMLPropertyBase*>::TArray();
+template TArray<InstanceTemplates::TXMLPropertyBase*>::~TArray();
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::OnHeapSwitch();
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::OnHeapReset();
+template InstanceTemplates::TXMLPropertyBase* const& TArray<InstanceTemplates::TXMLPropertyBase*>::At(int)const ;
+template InstanceTemplates::TXMLPropertyTemplate& TArray<InstanceTemplates::TXMLPropertyTemplate>::At(int);
+template InstanceTemplates::TXMLPropertyTemplate const& TArray<InstanceTemplates::TXMLPropertyTemplate>::At(int)const ;
+template void TArray<InstanceTemplates::TXMLPropertyTemplate>::SetLength(int, InstanceTemplates::TXMLPropertyTemplate const&);
+template int TArray<InstanceTemplates::TXMLPropertyTemplate>::Add(InstanceTemplates::TXMLPropertyTemplate const&);
+template void TArray<InstanceTemplates::TXMLPropertyTemplate>::Erase(InstanceTemplates::TXMLPropertyTemplate*, InstanceTemplates::TXMLPropertyTemplate*);
+template void TArray<InstanceTemplates::TXMLPropertyTemplate>::SetAllocLength(int);
+template void TArray<InstanceTemplates::TXMLPropertyTemplate>::Expand(int);
+template void TArray<InstanceTemplates::TXMLPropertyTemplate>::MoveToNewBuffer();
+template TArray<InstanceTemplates::TXMLPropertyBase*>::TArray(TArray<InstanceTemplates::TXMLPropertyBase*> const&);
+template InstanceTemplates::TXMLPropertyTemplate* TArray<InstanceTemplates::TXMLPropertyTemplate>::Allocate(int);
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::Reset();
+template int TArray<InstanceTemplates::TXMLPropertyBase*>::Add(InstanceTemplates::TXMLPropertyBase* const&);
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::Erase(InstanceTemplates::TXMLPropertyBase**, InstanceTemplates::TXMLPropertyBase**);
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::Add<InstanceTemplates::TXMLPropertyBase* const*>(InstanceTemplates::TXMLPropertyBase* const*, InstanceTemplates::TXMLPropertyBase* const*);
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::SetAllocLength(int);
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::Expand(int);
+template void TArray<InstanceTemplates::TXMLPropertyBase*>::MoveToNewBuffer();
+template InstanceTemplates::TXMLPropertyBase** TArray<InstanceTemplates::TXMLPropertyBase*>::Allocate(int);

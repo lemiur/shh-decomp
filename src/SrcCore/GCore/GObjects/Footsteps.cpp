@@ -1,0 +1,12 @@
+#include "StdDynArray.hpp"
+#include "StdHash.h"
+
+struct TFXHandle;
+
+// FUNCTION: SHH 0x105962b0 ?Clear@?$TArray@PAUTFXHandle@@@@QAEXXZ
+// FUNCTION: SHH 0x10597220 ??Eiterator@?$THash@PAUTFXHandle@@@@QAE?AU01@H@Z
+// FUNCTION: SHH 0x10597290 ??Eiterator@?$THash@PAUTFXHandle@@@@QAEAAU01@XZ
+
+template void TArray<TFXHandle*>::Clear();
+template THash<TFXHandle*>::iterator THash<TFXHandle*>::iterator::operator++(int);
+template THash<TFXHandle*>::iterator& THash<TFXHandle*>::iterator::operator++();

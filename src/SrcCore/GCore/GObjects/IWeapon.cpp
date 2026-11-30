@@ -1,0 +1,66 @@
+#include "StdDynArray.hpp"
+#include "IWeapon.h"
+#include "InstanceManager.h"
+
+struct TWeaponComponentBase;
+struct TFXHandle;
+
+// FUNCTION: SHH 0x104434a0 ??0?$TArray@I@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10443600 ??0?$TArray@PAUTWeaponComponentBase@@@@QAE@XZ
+// FUNCTION: SHH 0x10443680 ??1?$TArray@PAUTWeaponComponentBase@@@@UAE@XZ
+// FUNCTION: SHH 0x10443770 ?Reset@?$TArray@PAUTWeaponComponentBase@@@@QAEXXZ
+// FUNCTION: SHH 0x10443820 ?OnHeapSwitch@?$TArray@PAUTWeaponComponentBase@@@@UAEXXZ
+// FUNCTION: SHH 0x10443860 ?OnHeapReset@?$TArray@PAUTWeaponComponentBase@@@@UAEXXZ
+// FUNCTION: SHH 0x10443920 ?Add@?$TArray@PAUTWeaponComponentBase@@@@QAEHABQAUTWeaponComponentBase@@@Z
+// FUNCTION: SHH 0x10443d10 ??0?$TArray@PAUTFXHandle@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10443de0 ??1?$TArray@PAUTFXHandle@@@@UAE@XZ
+// FUNCTION: SHH 0x10443ed0 ?OnHeapSwitch@?$TArray@PAUTFXHandle@@@@UAEXXZ
+// FUNCTION: SHH 0x10443f10 ?OnHeapReset@?$TArray@PAUTFXHandle@@@@UAEXXZ
+// FUNCTION: SHH 0x10446740 ??_G?$TArray@PAUTWeaponComponentBase@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x104467c0 ??_E?$TArray@PAUTFXHandle@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10446880 ??$Add@PBI@?$TArray@I@@QAEXPBI0@Z
+// FUNCTION: SHH 0x104468c0 ?At@?$TArray@PAUTWeaponComponentBase@@@@QAEAAPAUTWeaponComponentBase@@H@Z
+// FUNCTION: SHH 0x104469b0 ?At@?$TArray@PAUTWeaponComponentBase@@@@QBEABQAUTWeaponComponentBase@@H@Z
+// FUNCTION: SHH 0x10446aa0 ?Expand@?$TArray@PAUTWeaponComponentBase@@@@AAEXH@Z
+// FUNCTION: SHH 0x10446b40 ?MoveToNewBuffer@?$TArray@PAUTWeaponComponentBase@@@@AAEXXZ
+// FUNCTION: SHH 0x104490a0 ?SetAllocLength@?$TArray@PAUTWeaponComponentBase@@@@QAEXH@Z
+// FUNCTION: SHH 0x10449250 ?Allocate@?$TArray@PAUTWeaponComponentBase@@@@CAPAPAUTWeaponComponentBase@@H@Z
+// FUNCTION: SHH 0x104493c0 ??$Add@PBQAUTFXHandle@@@?$TArray@PAUTFXHandle@@@@QAEXPBQAUTFXHandle@@0@Z
+// FUNCTION: SHH 0x10449ee0 ?Erase@?$TArray@PAUTWeaponComponentBase@@@@QAEXPAPAUTWeaponComponentBase@@0@Z
+// FUNCTION: SHH 0x1044a4f0 ?Add@?$TArray@PAUTFXHandle@@@@QAEHABQAUTFXHandle@@@Z
+// FUNCTION: SHH 0x1044a650 ?SetAllocLength@?$TArray@PAUTFXHandle@@@@QAEXH@Z
+// FUNCTION: SHH 0x1044c780 ??$Add@PBQAUTWeaponComponentBase@@@?$TArray@PAUTWeaponComponentBase@@@@QAEXPBQAUTWeaponComponentBase@@0@Z
+// FUNCTION: SHH 0x1044c9c0 ?Erase@?$TArray@PAUTFXHandle@@@@QAEXPAPAUTFXHandle@@0@Z
+// FUNCTION: SHH 0x1044caa0 ?Expand@?$TArray@PAUTFXHandle@@@@AAEXH@Z
+// FUNCTION: SHH 0x1044cb40 ?Allocate@?$TArray@PAUTFXHandle@@@@CAPAPAUTFXHandle@@H@Z
+// FUNCTION: SHH 0x1044cb90 ?MoveToNewBuffer@?$TArray@PAUTFXHandle@@@@AAEXXZ
+// FUNCTION: SHH 0x1044d7e0 ?GetTypeInfo@?$TScriptDefTemplate@UIWeapon@@@@UAE?AUTTypeInfoPrim@@XZ
+
+template TArray<unsigned int>::TArray(TArray<unsigned int> const&);
+template TArray<TWeaponComponentBase*>::TArray();
+template TArray<TWeaponComponentBase*>::~TArray();
+template void TArray<TWeaponComponentBase*>::Reset();
+template void TArray<TWeaponComponentBase*>::OnHeapSwitch();
+template void TArray<TWeaponComponentBase*>::OnHeapReset();
+template int TArray<TWeaponComponentBase*>::Add(TWeaponComponentBase* const&);
+template TArray<TFXHandle*>::TArray(TArray<TFXHandle*> const&);
+template TArray<TFXHandle*>::~TArray();
+template void TArray<TFXHandle*>::OnHeapSwitch();
+template void TArray<TFXHandle*>::OnHeapReset();
+template void TArray<unsigned int>::Add<unsigned int const*>(unsigned int const*, unsigned int const*);
+template TWeaponComponentBase*& TArray<TWeaponComponentBase*>::At(int);
+template TWeaponComponentBase* const& TArray<TWeaponComponentBase*>::At(int)const ;
+template void TArray<TWeaponComponentBase*>::Expand(int);
+template void TArray<TWeaponComponentBase*>::MoveToNewBuffer();
+template void TArray<TWeaponComponentBase*>::SetAllocLength(int);
+template TWeaponComponentBase** TArray<TWeaponComponentBase*>::Allocate(int);
+template void TArray<TFXHandle*>::Add<TFXHandle* const*>(TFXHandle* const*, TFXHandle* const*);
+template void TArray<TWeaponComponentBase*>::Erase(TWeaponComponentBase**, TWeaponComponentBase**);
+template int TArray<TFXHandle*>::Add(TFXHandle* const&);
+template void TArray<TFXHandle*>::SetAllocLength(int);
+template void TArray<TWeaponComponentBase*>::Add<TWeaponComponentBase* const*>(TWeaponComponentBase* const*, TWeaponComponentBase* const*);
+template void TArray<TFXHandle*>::Erase(TFXHandle**, TFXHandle**);
+template void TArray<TFXHandle*>::Expand(int);
+template TFXHandle** TArray<TFXHandle*>::Allocate(int);
+template void TArray<TFXHandle*>::MoveToNewBuffer();
+template TTypeInfoPrim TScriptDefTemplate<IWeapon>::GetTypeInfo();
