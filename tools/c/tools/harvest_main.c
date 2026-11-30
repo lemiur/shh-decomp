@@ -458,7 +458,8 @@ typedef struct {
     VEC(uint32_t) marked;   // every FUNCTION or STUB marker's VA
     VEC(uint32_t) claimed;  // every FUNCTION marker's VA
     StrMap body_claimed;    // template body -> claimed instances
-    StrMap unit_objs;       // lowercase object name of every unit
+    StrMap unit_objs;       // lowercase object name of every unit -> index into unit_paths
+    StrVec unit_paths;
     VEC(Inst) insts;        // every game template instance in the map
 } World;
 
@@ -485,7 +486,8 @@ static void world_load(World *w)
             char *obj = xsprintf("%.*s.obj", (int)(strlen(path_basename(files.data[i])) - 4),
                                  path_basename(files.data[i]));
             char *lo = lower(obj);
-            strmap_put(&w->unit_objs, lo, 1);
+            strmap_put(&w->unit_objs, lo, (int64_t)w->unit_paths.len);
+            VEC_PUSH(w->unit_paths, xstrdup(files.data[i]));
             free(lo);
             free(obj);
         }
@@ -540,6 +542,23 @@ static int cmp_rows(const void *a, const void *b)
     return strcmp(x->obj, y->obj);
 }
 
+// Notes the class whose vtable an instance brings: a constructor's or a destructor's class, named up to its own "::"
+// outside its template arguments ("TArray<scripting::TLinkedSequence>").
+static void note_vtable_class(StrMap *classes, const Inst *in)
+{
+    if (!strstr(in->und, "::~") && strstr(in->name, "??0") != in->name) return;
+    const char *q = after_callconv(in->und);
+    const char *e = q;
+    for (int depth = 0; *e; e++) {
+        if (*e == '<') depth++;
+        else if (*e == '>') depth--;
+        else if (!depth && e[0] == ':' && e[1] == ':') break;
+    }
+    char *cls = *e ? xstrndup(q, (size_t)(e - q)) : xstrdup(q);
+    strmap_put(classes, cls, 1);
+    free(cls);
+}
+
 // One object's block. Returns the number of instances it instantiates (markers written).
 static size_t object_block(World *w, pdb_file *pdb, const HeaderIndex *h, const char *obj, sb *out, StrVec *left_out,
                            size_t *harvest_count)
@@ -551,7 +570,12 @@ static size_t object_block(World *w, pdb_file *pdb, const HeaderIndex *h, const 
     *harvest_count = 0;
     for (size_t i = 0; i < w->insts.len; i++) {
         const Inst *in = &w->insts.data[i];
-        if (_stricmp(in->owner, obj) || !harvestable(w, in)) continue;
+        if (_stricmp(in->owner, obj)) continue;
+        if (!harvestable(w, in)) {
+            // A constructor or destructor the unit already emits brings its class's vtable too.
+            if (bsearch_u32(w->marked.data, w->marked.len, in->va)) note_vtable_class(&ctor_classes, in);
+            continue;
+        }
         (*harvest_count)++;
         char *tmpl, *args, *why = NULL;
         if (!instance_template(in->und, &tmpl, &args)) continue;
@@ -565,16 +589,7 @@ static size_t object_block(World *w, pdb_file *pdb, const HeaderIndex *h, const 
             for (size_t k = 0; k < fresh.forwards.len; k++) add_unique(&d.forwards, &d.seen, "fw:", fresh.forwards.data[k]);
             char *line = instantiation(in->und);
             VEC_PUSH(lines, line);
-            if (line) {
-                if (strstr(in->und, "::~") || strstr(in->name, "??0") == in->name) {
-                    // The class that will have its vtable emitted.
-                    const char *q = after_callconv(in->und);
-                    const char *e = strstr(q, "::");
-                    char *cls = e ? xstrndup(q, (size_t)(e - q)) : xstrdup(q);
-                    strmap_put(&ctor_classes, cls, 1);
-                    free(cls);
-                }
-            }
+            if (line) note_vtable_class(&ctor_classes, in);
             VEC_PUSH(take, in);
         }
         free(tmpl);
@@ -733,9 +748,10 @@ int main(int argc, char **argv)
     size_t hv = 0;
     size_t kept = object_block(&w, &pdb, &h, obj, &block, &left, &hv);
     char *lo = lower(obj);
-    bool has_unit = strmap_get(&w.unit_objs, lo, NULL);
+    int64_t ui = -1;
+    bool has_unit = strmap_get(&w.unit_objs, lo, &ui);
     free(lo);
-    char *unit = has_unit ? NULL : skeleton_unit_path(&w.p, obj);
+    char *unit = has_unit ? path_norm(w.unit_paths.data[ui]) : skeleton_unit_path(&w.p, obj);
     // Includes spelled for the unit's folder.
     sb text = {0};
     const char *b = sb_str(&block);
@@ -763,9 +779,9 @@ int main(int argc, char **argv)
            left.len);
     for (size_t i = 0; i < left.len; i++) printf("  left out: %s\n", left.data[i]);
     printf("  wrote %s\n", out_path);
-    if (has_unit) printf("  %s has a unit: paste the block into it (includes spelled from src)\n", obj);
+    if (has_unit) printf("  %s has a unit, %s: paste the block into it\n", obj, unit);
     else if (unit) printf("  unit: %s\n", unit);
-    if (write && unit && kept) {
+    if (write && !has_unit && unit && kept) {
         char *abs = project_path(&w.p, unit);
         if (file_exists(abs)) printf("  %s exists: not written\n", unit);
         else {
