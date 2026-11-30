@@ -299,6 +299,12 @@ static const char *template_header(const HeaderIndex *h, const char *tmpl)
         {"opt::", "src\\Slayer\\Standard\\StdSequenceOptimizers.hpp"},
         {"rtti_cast", "src\\Slayer\\Standard\\StdRTTI.h"},
         {"IInstancePtr", "src\\SrcCore\\GCore\\IInstancePtr.hpp"},
+        // The XML formatter's member templates; its .hpp includes the stream classes' bodies.
+        {"TXMLPropertyFormatter::", "src\\Slayer\\Standard\\TXMLPropertyFormatter.hpp"},
+        {"TXMLPropertyTextStreamReader::", "src\\Slayer\\Standard\\TXMLPropertyFormatter.hpp"},
+        {"TXMLPropertyTextStreamWriter::", "src\\Slayer\\Standard\\TXMLPropertyFormatter.hpp"},
+        {"TXMLPropertyBinaryStreamReader::", "src\\Slayer\\Standard\\TXMLPropertyFormatter.hpp"},
+        {"TXMLPropertyBinaryStreamWriter::", "src\\Slayer\\Standard\\TXMLPropertyFormatter.hpp"},
     };
     for (size_t i = 0; i < sizeof(fixed) / sizeof(fixed[0]); i++)
         if (!strcmp(tmpl, fixed[i][0]) || (ends_with_ci(fixed[i][0], "::") && starts_with(tmpl, fixed[i][0])))
