@@ -5,6 +5,7 @@
 // plus the STUB counts, a row per unit, and the lost matches of config/ledger.tsv (lib/ledger.h).
 //   report [--write] [-j N]      --write updates the ledger
 //   report --kinds [--top N]     what the game's functions and the claimed ones are made of (no build)
+//   report --objdiff <file>      the progress as an objdiff report.json, from the map and the ledger (no build)
 // The numbers come from the comparator; only `gate` on a committed tree banks them. Exit 1 when a unit fails to
 // compile.
 #include "unitrun.h"
@@ -357,16 +358,156 @@ static int report_kinds(const Project *p, const PeImage *pe, const MapFile *map,
     return 0;
 }
 
+// ---- --objdiff --------------------------------------------------------------------------------------------------
+// The progress as an objdiff report (report.proto, version 2; JSON with the proto's field names, 64-bit counts as
+// strings, as objdiff writes them), for the progress sites that read objdiff reports. It builds nothing: the game
+// functions and their sizes come from the map, their state from config/ledger.tsv (report --write). A function is
+// matched when it is claimed (FUNCTION) and its bytes match (MATCH or PENDING); otherwise its fuzzy match is its
+// current score. One unit per game object, named after its unit's path, or unbuilt/<object> when it has none; an
+// unbuilt object lists no functions (all would be 0%), only its totals.
+
+typedef struct {
+    uint64_t total, matched, fuzzy_weighted; // fuzzy_weighted: sum of size * score (hundredths)
+    uint32_t funcs, matched_funcs;
+} ObjMeasure;
+
+static void json_str(FILE *f, const char *s)
+{
+    fputc('"', f);
+    for (; *s; s++) {
+        if (*s == '"' || *s == '\\') fputc('\\', f);
+        if ((unsigned char)*s >= 0x20) fputc(*s, f);
+    }
+    fputc('"', f);
+}
+
+static void json_measures(FILE *f, const ObjMeasure *m, uint32_t units, uint32_t complete_units, uint64_t complete_code)
+{
+    double fuzzy = m->total ? (double)m->fuzzy_weighted / 100.0 / (double)m->total : 0.0;
+    fprintf(f,
+            "{\"fuzzy_match_percent\":%.4f,\"total_code\":\"%llu\",\"matched_code\":\"%llu\","
+            "\"matched_code_percent\":%.4f,\"total_data\":\"0\",\"matched_data\":\"0\",\"matched_data_percent\":0,"
+            "\"total_functions\":%u,\"matched_functions\":%u,\"matched_functions_percent\":%.4f,"
+            "\"complete_code\":\"%llu\",\"complete_code_percent\":%.4f,\"complete_data\":\"0\","
+            "\"complete_data_percent\":0,\"total_units\":%u,\"complete_units\":%u}",
+            fuzzy, (unsigned long long)m->total, (unsigned long long)m->matched, pct(m->matched, m->total),
+            m->funcs, m->matched_funcs, pct(m->matched_funcs, m->funcs), (unsigned long long)complete_code,
+            pct(complete_code, m->total), units, complete_units);
+}
+
+static int report_objdiff(const Project *p, const PeImage *pe, const MapFile *map, const char *out_path)
+{
+    char *ledger_path = project_path(p, "config\\ledger.tsv");
+    Ledger ledger = {0};
+    ledger_load(&ledger, ledger_path);
+    // The game's objects in map order, and their functions.
+    StrMap obj_index = {0};
+    StrVec objs = {0};
+    for (size_t i = 0; i < map->nsym; i++) {
+        const MapSym *s = &map->sym[i];
+        if (!s->is_func || !map_owner_is_game(s->owner) || !pe_is_code(pe, s->va) || (i && map->sym[i - 1].va == s->va))
+            continue;
+        if (!strmap_get(&obj_index, s->owner, NULL)) {
+            strmap_put(&obj_index, s->owner, (int64_t)objs.len);
+            VEC_PUSH(objs, xstrdup(s->owner));
+        }
+    }
+    FILE *f = fopen(out_path, "wb");
+    if (!f) die("cannot write %s", out_path);
+    ObjMeasure all = {0};
+    uint32_t complete_units = 0;
+    uint64_t complete_code = 0;
+    fputs("{\"units\":[", f);
+    for (size_t o = 0; o < objs.len; o++) {
+        const char *obj = objs.data[o];
+        ObjMeasure m = {0};
+        char *unit = NULL;
+        // First pass: the measures and the unit's source path; second pass: the functions.
+        for (int pass = 0; pass < 2; pass++) {
+            bool first_fn = true;
+            for (size_t i = 0; i < map->nsym; i++) {
+                const MapSym *s = &map->sym[i];
+                if (!s->is_func || _stricmp(s->owner, obj) || !pe_is_code(pe, s->va) ||
+                    (i && map->sym[i - 1].va == s->va))
+                    continue;
+                uint32_t size = map_func_extent(map, pe, i);
+                const LedgerRow *r = ledger_find(&ledger, s->va);
+                bool matched = r && !strcmp(r->kind, "FUNCTION") && (!strcmp(r->status, "MATCH") || !strcmp(r->status, "PENDING"));
+                int score = matched ? 10000 : r ? r->current : 0;
+                if (pass == 0) {
+                    m.total += size;
+                    m.funcs++;
+                    m.fuzzy_weighted += (uint64_t)size * (uint64_t)score;
+                    if (matched) { m.matched += size; m.matched_funcs++; }
+                    if (r && !unit && strcmp(r->unit, "-")) unit = xstrdup(r->unit);
+                    continue;
+                }
+                if (!unit) continue; // an unbuilt object: its totals only
+                fputs(first_fn ? "" : ",", f);
+                first_fn = false;
+                fputs("{\"name\":", f);
+                json_str(f, s->name);
+                fprintf(f, ",\"size\":\"%u\",\"fuzzy_match_percent\":%.2f,\"metadata\":{\"virtual_address\":\"%u\"}}",
+                        size, score / 100.0, s->va);
+            }
+            if (pass == 0) {
+                bool complete = m.funcs && m.matched_funcs == m.funcs;
+                complete_units += complete;
+                if (complete) complete_code += m.total;
+                // The unit's name: its source path without src/ and the extension, or unbuilt/<object>.
+                char name[512];
+                if (unit) {
+                    const char *u = starts_with(unit, "src/") ? unit + 4 : unit;
+                    const char *dot = strrchr(u, '.');
+                    snprintf(name, sizeof(name), "%.*s", (int)(dot ? dot - u : (ptrdiff_t)strlen(u)), u);
+                } else
+                    snprintf(name, sizeof(name), "unbuilt/%.*s", (int)(strlen(obj) - 4), obj);
+                fputs(o ? "," : "", f);
+                fputs("{\"name\":", f);
+                json_str(f, name);
+                fputs(",\"measures\":", f);
+                json_measures(f, &m, 1, complete, complete ? m.total : 0);
+                fputs(",\"sections\":[{\"name\":\".text\",\"size\":", f);
+                fprintf(f, "\"%llu\",\"fuzzy_match_percent\":%.4f}],\"metadata\":{\"complete\":%s",
+                        (unsigned long long)m.total, m.total ? (double)m.fuzzy_weighted / 100.0 / (double)m.total : 0.0,
+                        complete ? "true" : "false");
+                if (unit) {
+                    fputs(",\"source_path\":", f);
+                    json_str(f, unit);
+                }
+                fputs("},\"functions\":[", f);
+            }
+        }
+        fputs("]}", f);
+        all.total += m.total;
+        all.matched += m.matched;
+        all.fuzzy_weighted += m.fuzzy_weighted;
+        all.funcs += m.funcs;
+        all.matched_funcs += m.matched_funcs;
+        free(unit);
+    }
+    fputs("],\"measures\":", f);
+    json_measures(f, &all, (uint32_t)objs.len, complete_units, complete_code);
+    fputs(",\"version\":2,\"categories\":[]}\n", f);
+    fclose(f);
+    printf("wrote %s: %u of %u functions, %llu of %llu bytes matched (%.3f%%); %u of %zu units complete\n", out_path,
+           all.matched_funcs, all.funcs, (unsigned long long)all.matched, (unsigned long long)all.total,
+           pct(all.matched, all.total), complete_units, objs.len);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     set_tool_name("report");
     bool write = false, kinds = false;
+    const char *objdiff = NULL;
     int jobs = 0;
     size_t top = 20;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--write")) write = true;
         else if (!strcmp(argv[i], "--kinds")) kinds = true;
         else if (!strcmp(argv[i], "--top") && i + 1 < argc) top = (size_t)atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--objdiff") && i + 1 < argc) objdiff = argv[++i];
         else if (!strcmp(argv[i], "-j") && i + 1 < argc) jobs = atoi(argv[++i]);
         else if (starts_with(argv[i], "-j") && argv[i][2]) jobs = atoi(argv[i] + 2);
         else { fprintf(stderr, "usage: report [--write] [-j N] | report --kinds [--top N]\n"); return 2; }
@@ -378,6 +519,7 @@ int main(int argc, char **argv)
     MapFile map;
     project_load_retail(&p, &pe, &map);
     if (kinds) return report_kinds(&p, &pe, &map, top);
+    if (objdiff) return report_objdiff(&p, &pe, &map, objdiff);
     // Every unit is built afresh in this run's own folder, so that two reports do not collide; the objects and logs
     // are then moved to build\report.
     char *bdir = project_path(&p, "build\\report");

@@ -425,6 +425,7 @@ match: the gate decides.
 ```
 report [--write] [-j N]
 report --kinds [--top N]
+report --objdiff <report.json>
 ```
 
 The project's two numbers (AGENTS.md, "Objective and scores"), from one run: every unit is built into a fresh
@@ -457,6 +458,31 @@ stubs: 0 (MATCH 0, DIFF 0, MISSING 0, ERROR 0)
 
 Then the ledger: its row counts, the lost matches and the regressions (below). `--write` saves it. Exit status: 1
 when a unit fails to compile, else 0.
+
+### report --objdiff
+
+```
+report --objdiff <report.json>
+```
+
+The progress as an objdiff report (objdiff's `report.proto`, version 2, written as JSON with the proto's field
+names and 64-bit counts as strings, as objdiff writes them), for the progress sites that read objdiff reports. It
+builds nothing: the game functions and their sizes come from the map, their state from `config/ledger.tsv`, so run
+`report --write` first.
+
+- One unit per game object, named after its unit's path without `src/` and the extension
+  (`SrcSilentHill/GScript_SilentHill/SHV_Alex_SeqIMS`), or `unbuilt/<object>` when it has no unit yet. A unit's
+  `metadata` gives its `source_path` and `complete` (every function matched).
+- A function is matched when it is claimed (`FUNCTION`) and its bytes match (`MATCH` or `PENDING`); its
+  `fuzzy_match_percent` is 100, else its current score, else 0. Functions are listed for built units only; an unbuilt
+  unit carries its totals.
+- Sizes are map extents, and file statics (not in the map) are not counted, so the figures differ slightly from the
+  gate's.
+- There is no data measure (`total_data` 0).
+
+`progress/report.json` is this report, committed; `.github/workflows/progress.yml` hands it to decmp.dev and
+ByteMatch when it changes (CI cannot build the project). After banking work: `report --write`, then
+`report --objdiff progress\report.json`, and commit both files.
 
 ### report --kinds
 
