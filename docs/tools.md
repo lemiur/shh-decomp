@@ -326,6 +326,38 @@ The summary line counts:
 - order inversions (map order and line order disagree);
 - procedures from another X360 module.
 
+## seqgen
+
+```
+seqgen <X.obj> [--write]
+```
+
+A draft unit for a script-sequence object (`SHV_*_Seq*.obj`, the `seq_<name>_namespace::seq_<name>` classes of
+`GScript_SilentHill`), written with the `SCRIPT_SEQUENCE` macros of `SrcCore\GScriptCore\Scripting.h` and decoded
+from the retail code. Run `skeleton <X.obj>` first: seqgen reads its evidence file for the X360 line records and
+lays each sequence out on them.
+
+Per sequence it decodes:
+
+| function | what it reads |
+|---|---|
+| constructor | the owner class (the `TTypeInfoPrim` name string), the index global and the sequence name |
+| `Init` | `m_defaultCategory.Set(<category>)` (names from `Scripting.h` and `SHV_SequenceCategories.h`), and stores to `m_animName`, `m_speed` and the other `TSequence` members up to `m_style` |
+| `InitEvents` | the events in order: `TDummyCondition`, `TAnimEventCondition` and `TFrameRangeCondition` |
+| functors | an empty body, or direct calls on `c` or `s` with constant `int`, `bool` and `float` arguments |
+| `InternalTick` | the macro's body; a tick with its own code stays open |
+
+Every function is written as a `STUB`: match the unit, then promote what matches. What seqgen cannot decode is a
+`STUB` with a `// seqgen: <reason>` note:
+- a functor it cannot read gets an empty body, so the unit still compiles and `InitEvents` can still match;
+- a sequence whose constructor or events it cannot read is written as marker lines only.
+
+The output is `build\seqgen\<X>.cpp`; `--write` also copies it to
+`src\SrcSilentHill\GScript_SilentHill\<X>.cpp`, never over an existing file. It prints a line per sequence with
+what it left open, and a `needs:` line per method the functors call, so missing declarations can be added to the
+character headers before the first compile. The include is `SHV_<Character>Character.h`, plus
+`SHV_SequenceCategories.h` when a category from it is used.
+
 ## Markers on the definition line
 
 `match`, `gate` and `rules` accept a marker either on its own line or as a trailing comment on the definition line

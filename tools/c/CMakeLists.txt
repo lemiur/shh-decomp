@@ -39,7 +39,7 @@ target_compile_options(shhcore PRIVATE ${SHH_C_FLAGS})
 target_compile_definitions(shhcore PUBLIC ${SHH_C_DEFS})
 target_link_libraries(shhcore PUBLIC shh_capstone bcrypt)
 
-foreach(t index match gate disasm rules sweep vtables doctor)
+foreach(t index match gate disasm rules sweep vtables doctor seqgen)
     add_executable(${t} tools/${t}_main.c)
     target_compile_options(${t} PRIVATE ${SHH_C_FLAGS})
     target_link_libraries(${t} PRIVATE shhcore)
