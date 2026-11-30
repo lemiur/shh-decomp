@@ -4,12 +4,17 @@
 //   bytes matched             every FUNCTION-claimed function that is MATCH, with the byte count
 // plus the STUB counts, a row per unit, and the lost matches of config/ledger.tsv (lib/ledger.h).
 //   report [--write] [-j N]      --write updates the ledger
+//   report --kinds [--top N]     what the game's functions and the claimed ones are made of (no build)
 // The numbers come from the comparator; only `gate` on a committed tree banks them. Exit 1 when a unit fails to
 // compile.
 #include "unitrun.h"
 #include "rulecheck.h"
 #include "ledger.h"
+#include "pdb.h"
 
+#include <windows.h>
+#include <dbghelp.h>
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -68,16 +73,303 @@ static void print_row(const LedgerRow *r, int a, const char *a_name, int b, cons
     printf("  %s (%s)%s\n", r->name, r->unit, !strcmp(r->status, "ABSENT") ? " [no marker now]" : "");
 }
 
+// ---- --kinds ----------------------------------------------------------------------------------------------------
+// Every game function (first map symbol at a VA, as the coverage counts them) falls into one kind, by its
+// undecorated name and, for constructors, destructors and operator=, by the Xbox 360 PDB: a special member whose
+// procedures there all lack line records is the compiler's implicit one.
+enum {
+    K_DELETING, K_IMPLICIT, K_THUNK, K_INIT, K_HELPER, // compiler-generated: no source of their own
+    K_SEQUENCE, K_TEMPLATE, K_ORDINARY, K_COUNT
+};
+#define K_GENERATED_END K_SEQUENCE
+static const char *const kind_label[K_COUNT] = {
+    "  deleting destructors (??_G, ??_E)",
+    "  implicit constructors, destructors, operator=",
+    "  thunks (vcall, adjustor)",
+    "  dynamic initialisers, atexit destructors",
+    "  other helpers (vector iterators, closures)",
+    "script sequences (*_namespace scopes)",
+    "template instances",
+    "ordinary",
+};
+
+// Stamped out by the type-info and heap macros: one macro line in a class's source, a function in the binary.
+static bool is_macro_boilerplate(const char *decorated)
+{
+    static const char *const names[] = {"?GetTypeInfo@",       "?IsTypeOf@",         "?GetTypeName@",
+                                        "?GetParentTypeInfo@", "?OnHeapReset@",      "?OnHeapSwitch@",
+                                        "?GetClassScriptDef@", "?GetScriptDef@",     "?GetScriptSize@",
+                                        "?GetScriptName@",     "?GetSingleton@"};
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+        if (starts_with(decorated, names[i])) return true;
+    return false;
+}
+
+// A name in one spelling for both sources: without the struct/class/union/enum keywords and without spaces
+// ("TArray<struct PackageSystem::TPackage *>" and the PDB's "TArray<PackageSystem::TPackage *>" agree).
+static char *kind_norm(const char *s, size_t n)
+{
+    static const char *const tags[] = {"struct ", "class ", "union ", "enum "};
+    char *o = xmalloc(n + 1), *d = o;
+    for (size_t i = 0; i < n;) {
+        bool boundary = i == 0 || !(isalnum((unsigned char)s[i - 1]) || s[i - 1] == '_');
+        size_t skip = 0;
+        for (size_t t = 0; boundary && t < 4 && !skip; t++)
+            if (!strncmp(s + i, tags[t], strlen(tags[t]))) skip = strlen(tags[t]);
+        if (skip) { i += skip; continue; }
+        if (s[i] != ' ') *d++ = s[i];
+        i++;
+    }
+    *d = 0;
+    return o;
+}
+
+// The part of an undecorated signature after its (first) calling convention, or the whole of it.
+static const char *after_callconv(const char *u)
+{
+    static const char *const cc[] = {"__thiscall ", "__cdecl ", "__stdcall ", "__fastcall "};
+    const char *best = NULL;
+    size_t best_len = 0;
+    for (size_t i = 0; i < 4; i++) {
+        const char *q = strstr(u, cc[i]);
+        if (q && (!best || q < best)) { best = q; best_len = strlen(cc[i]); }
+    }
+    return best ? best + best_len : u;
+}
+
+// The qualified function name: up to the parameter list, the first "(" outside template arguments. An operator's
+// own symbol ("operator<", "operator()") does not count as a bracket.
+static char *kind_qname(const char *u)
+{
+    const char *start = after_callconv(u), *s = start;
+    int depth = 0;
+    for (; *s; s++) {
+        if (!strncmp(s, "operator", 8)) {
+            s += 8;
+            if (s[0] == '(' && s[1] == ')') { s++; continue; }
+            while (*s && strchr("<>=!+-*/%^&|~[],", *s)) s++;
+            if (!*s) break;
+            s--;
+            continue;
+        }
+        if (*s == '<') depth++;
+        else if (*s == '>') depth--;
+        else if (*s == '(' && depth == 0) break;
+    }
+    return kind_norm(start, (size_t)(s - start));
+}
+
+// A template body's key: the signature with every outermost template argument list emptied, so the instances of
+// one member of one template share it ("TArray<>::At(int)").
+static char *template_body(const char *u)
+{
+    const char *s = after_callconv(u);
+    char *o = xmalloc(strlen(s) + 1), *d = o;
+    int depth = 0;
+    for (; *s; s++) {
+        if (*s == '<') { if (!depth++) { *d++ = '<'; *d++ = '>'; } }
+        else if (*s == '>') { if (depth) depth--; }
+        else if (!depth && *s != ' ') *d++ = *s;
+    }
+    *d = 0;
+    return o;
+}
+
+typedef struct {
+    size_t n[2];       // [0] game functions, [1] claimed
+    uint64_t bytes[2];
+} KindTally;
+
+typedef struct {
+    char *body;
+    size_t instances, claimed;
+    uint64_t bytes, open_bytes;
+} TemplateBody;
+
+static int cmp_body_open_bytes(const void *a, const void *b)
+{
+    const TemplateBody *x = a, *y = b;
+    if (x->open_bytes != y->open_bytes) return x->open_bytes < y->open_bytes ? 1 : -1;
+    return strcmp(x->body, y->body);
+}
+
+static void kind_add(KindTally *t, bool claimed, uint64_t bytes)
+{
+    t->n[0]++;
+    t->bytes[0] += bytes;
+    if (claimed) { t->n[1]++; t->bytes[1] += bytes; }
+}
+
+static void kind_row(const char *label, const KindTally *t)
+{
+    printf("%-50s %8zu %10llu %8zu %10llu\n", label, t->n[0], (unsigned long long)t->bytes[0], t->n[1],
+           (unsigned long long)t->bytes[1]);
+}
+
+static double pct(uint64_t a, uint64_t b) { return b ? 100.0 * (double)a / (double)b : 0.0; }
+
+static int report_kinds(const Project *p, const PeImage *pe, const MapFile *map, size_t top)
+{
+    // The claimed functions: every FUNCTION marker in src (units and headers).
+    StrVec files = {0};
+    project_headers(p, &files);
+    project_units(p, &files);
+    AnnVec anns = {0};
+    for (size_t i = 0; i < files.len; i++) {
+        char *abs = project_path(p, files.data[i]);
+        annotations_scan(p, abs, &anns);
+        free(abs);
+        free(files.data[i]);
+    }
+    VEC_FREE(files);
+    VEC(uint32_t) claimed = {0};
+    size_t claimed_statics = 0;
+    for (size_t i = 0; i < anns.len; i++) {
+        if (anns.data[i].kind != ANN_FUNCTION) continue;
+        if (anns.data[i].static_name) claimed_statics++;
+        else VEC_PUSH(claimed, anns.data[i].va);
+    }
+    sort_u32(claimed.data, claimed.len);
+
+    // The X360 PDB's procedures by name: bit 1, one of them has line records; bit 2, one has none.
+    char *xpdb_path = path_join(p->x360_dir, "Slayer_r.pdb");
+    wchar_t wpdb[MAX_PATH];
+    MultiByteToWideChar(CP_ACP, 0, xpdb_path, -1, wpdb, MAX_PATH);
+    pdb_file pdb;
+    char err[512];
+    if (pdb_open(&pdb, wpdb, err, sizeof(err))) die("%s: %s", xpdb_path, err);
+    StrMap x360 = {0};
+    for (uint32_t m = 0; m < pdb.num_mods; m++) {
+        pdb_proc *v;
+        uint32_t n;
+        pdb_module_procs(&pdb, m, &v, &n);
+        for (uint32_t i = 0; i < n; i++) {
+            char *q = kind_norm(v[i].qname, strlen(v[i].qname));
+            int64_t bits = 0;
+            strmap_get(&x360, q, &bits);
+            strmap_put(&x360, q, bits | (v[i].line_min ? 1 : 2));
+            free(q);
+            pdb_proc_free(&v[i]);
+        }
+        free(v);
+    }
+    pdb_close(&pdb);
+
+    KindTally kt[K_COUNT] = {0}, boiler = {0};
+    StrMap body_index = {0};
+    VEC(TemplateBody) bodies = {0};
+    size_t claimed_in_map = 0;
+    char und[8192];
+    for (size_t i = 0; i < map->nsym; i++) {
+        const MapSym *s = &map->sym[i];
+        if (!s->is_func || !map_owner_is_game(s->owner) || !pe_is_code(pe, s->va) ||
+            (i && map->sym[i - 1].va == s->va))
+            continue;
+        uint64_t bytes = map_func_extent(map, pe, i);
+        bool is_claimed = bsearch_u32(claimed.data, claimed.len, s->va);
+        claimed_in_map += is_claimed;
+        if (!UnDecorateSymbolName(s->name, und, sizeof(und), UNDNAME_COMPLETE)) snprintf(und, sizeof(und), "%s", s->name);
+        bool sequence = strstr(s->name, "_namespace@@") != NULL;
+        int k;
+        if (strstr(und, "`scalar deleting destructor'") || strstr(und, "`vector deleting destructor'")) k = K_DELETING;
+        else if (strstr(und, "[thunk]") || strstr(und, "`vcall'") || strstr(und, "`adjustor")) k = K_THUNK;
+        else if (strstr(und, "`dynamic initializer for") || strstr(und, "`dynamic atexit destructor for")) k = K_INIT;
+        else if (strstr(und, "iterator'") || strstr(und, "closure'") || strstr(und, "`vbase destructor'") ||
+                 strstr(und, "`local static"))
+            k = K_HELPER;
+        else if (sequence) k = K_SEQUENCE;
+        else if (strchr(und, '`')) k = K_ORDINARY; // a local class's member, inside a written function
+        else {
+            char *q = kind_qname(und);
+            const char *member = pdb_unqualified(q);
+            k = strchr(q, '<') ? K_TEMPLATE : K_ORDINARY;
+            if (member != q && member - q >= 2) {
+                // The class's own name, without its scope or template arguments.
+                char *cls = xmalloc((size_t)(member - q - 1));
+                memcpy(cls, q, (size_t)(member - q - 2));
+                cls[member - q - 2] = 0;
+                char *base = xstrdup(pdb_unqualified(cls));
+                char *lt = strchr(base, '<');
+                if (lt) *lt = 0;
+                bool special = *base && (!strcmp(member, base) || (member[0] == '~' && !strcmp(member + 1, base)) ||
+                                         !strcmp(member, "operator="));
+                int64_t bits = 0;
+                if (special && strmap_get(&x360, q, &bits) && bits == 2) k = K_IMPLICIT;
+                free(base);
+                free(cls);
+            }
+            free(q);
+        }
+        kind_add(&kt[k], is_claimed, bytes);
+        if (k >= K_GENERATED_END && k != K_SEQUENCE && is_macro_boilerplate(s->name)) kind_add(&boiler, is_claimed, bytes);
+        if (k == K_TEMPLATE) {
+            char *body = template_body(und);
+            int64_t bi;
+            if (!strmap_get(&body_index, body, &bi)) {
+                TemplateBody tb = {xstrdup(body), 0, 0, 0, 0};
+                VEC_PUSH(bodies, tb);
+                bi = (int64_t)bodies.len - 1;
+                strmap_put(&body_index, body, bi);
+            }
+            TemplateBody *tb = &bodies.data[bi];
+            tb->instances++;
+            tb->bytes += bytes;
+            if (is_claimed) tb->claimed++;
+            else tb->open_bytes += bytes;
+            free(body);
+        }
+    }
+
+    KindTally gen = {0}, all = {0};
+    for (int k = 0; k < K_COUNT; k++)
+        for (int c = 0; c < 2; c++) {
+            all.n[c] += kt[k].n[c];
+            all.bytes[c] += kt[k].bytes[c];
+            if (k < K_GENERATED_END) { gen.n[c] += kt[k].n[c]; gen.bytes[c] += kt[k].bytes[c]; }
+        }
+    printf("%-50s %8s %10s %8s %10s\n", "kind (bytes are map extents)", "game", "bytes", "claimed", "bytes");
+    kind_row("compiler-generated (no source of their own)", &gen);
+    for (int k = 0; k < K_COUNT; k++) kind_row(kind_label[k], &kt[k]);
+    kind_row("all", &all);
+    kind_row("of templates and ordinary: type-info, heap macros", &boiler);
+
+    size_t bodies_claimed = 0, instances_claimed = 0;
+    for (size_t i = 0; i < bodies.len; i++) {
+        bodies_claimed += bodies.data[i].claimed > 0;
+        instances_claimed += bodies.data[i].claimed;
+    }
+    printf("\ntemplate instances: %zu from %zu distinct bodies; claimed %zu, from %zu bodies\n",
+           kt[K_TEMPLATE].n[0], bodies.len, instances_claimed, bodies_claimed);
+    printf("claimed markers: %zu at game functions, %zu file statics (not in the map's count), %zu elsewhere\n",
+           claimed_in_map, claimed_statics, claimed.len - claimed_in_map);
+    printf("claimed share: functions %.2f%% (%.2f%% without compiler-generated), bytes %.3f%% (%.3f%%) by map "
+           "extent (the gate counts compiled bytes)\n",
+           pct(all.n[1], all.n[0]), pct(all.n[1] - gen.n[1], all.n[0] - gen.n[0]), pct(all.bytes[1], all.bytes[0]),
+           pct(all.bytes[1] - gen.bytes[1], all.bytes[0] - gen.bytes[0]));
+
+    if (top) {
+        qsort(bodies.data, bodies.len, sizeof(TemplateBody), cmp_body_open_bytes);
+        printf("\ntemplate bodies by unclaimed bytes (top %zu): instances, claimed, unclaimed bytes, body\n", top);
+        for (size_t i = 0; i < bodies.len && i < top; i++)
+            printf("%6zu %6zu %9llu  %s\n", bodies.data[i].instances, bodies.data[i].claimed,
+                   (unsigned long long)bodies.data[i].open_bytes, bodies.data[i].body);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     set_tool_name("report");
-    bool write = false;
+    bool write = false, kinds = false;
     int jobs = 0;
+    size_t top = 20;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--write")) write = true;
+        else if (!strcmp(argv[i], "--kinds")) kinds = true;
+        else if (!strcmp(argv[i], "--top") && i + 1 < argc) top = (size_t)atoi(argv[++i]);
         else if (!strcmp(argv[i], "-j") && i + 1 < argc) jobs = atoi(argv[++i]);
         else if (starts_with(argv[i], "-j") && argv[i][2]) jobs = atoi(argv[i] + 2);
-        else { fprintf(stderr, "usage: report [--write] [-j N]\n"); return 2; }
+        else { fprintf(stderr, "usage: report [--write] [-j N] | report --kinds [--top N]\n"); return 2; }
     }
     if (jobs < 1) jobs = cpu_count();
     Project p;
@@ -85,6 +377,7 @@ int main(int argc, char **argv)
     PeImage pe;
     MapFile map;
     project_load_retail(&p, &pe, &map);
+    if (kinds) return report_kinds(&p, &pe, &map, top);
     // Every unit is built afresh in this run's own folder, so that two reports do not collide; the objects and logs
     // are then moved to build\report.
     char *bdir = project_path(&p, "build\\report");

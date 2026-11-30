@@ -124,6 +124,15 @@ if %SCOPE%==1 (echo FAIL  rules R1: a second definition must be found, and names
 findstr /b /l /c:"warning:" "%W%\rules-tree.log" >nul
 if not errorlevel 1 (echo FAIL  config\vendored.tsv names a reference that cannot be read & findstr /b /l /c:"warning:" "%W%\rules-tree.log" & set FAIL=1) else echo ok    every reference in config\vendored.tsv can be read
 
+rem ---- report --kinds: the game-code columns are retail's and do not move with progress ----
+"%T%\report.exe" --kinds --top 0 > "%W%\kinds.log" 2>&1
+set KINDS=0
+findstr /r /c:"^all  *76516  *14103613 " "%W%\kinds.log" >nul || set KINDS=1
+findstr /r /c:"deleting destructors (??_G, ??_E)  *3118  *163453 " "%W%\kinds.log" >nul || set KINDS=1
+findstr /r /c:"implicit constructors, destructors, operator=  *904  *103714 " "%W%\kinds.log" >nul || set KINDS=1
+findstr /r /c:"script sequences (\*_namespace scopes)  *20974  *1782717 " "%W%\kinds.log" >nul || set KINDS=1
+if %KINDS%==1 (echo FAIL  report --kinds: the game's functions by kind & type "%W%\kinds.log" & set FAIL=1) else echo ok    report --kinds: 76516 game functions, 3118 deleting destructors, 904 implicit members, 20974 sequence functions
+
 if %FAIL%==0 (echo all checks passed) else echo SOME CHECKS FAILED
 exit /b %FAIL%
 

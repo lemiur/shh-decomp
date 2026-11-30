@@ -23,6 +23,8 @@ if not exist "%SHH_VCVARS%" (
     echo build-tools: %SHH_VCVARS% not found.
     exit /b 1
 )
+rem vcvars64.bat runs vswhere.exe itself and expects it on PATH.
+if exist "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" set "PATH=%PATH%;%ProgramFiles(x86)%\Microsoft Visual Studio\Installer"
 call "%SHH_VCVARS%" >nul || exit /b 1
 :build
 where cmake >nul 2>&1 || (echo build-tools: no cmake. Install the "C++ CMake tools for Windows" component. & exit /b 1)

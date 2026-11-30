@@ -386,6 +386,7 @@ match: the gate decides.
 
 ```
 report [--write] [-j N]
+report --kinds [--top N]
 ```
 
 The project's two numbers (AGENTS.md, "Objective and scores"), from one run: every unit is built into a fresh
@@ -418,6 +419,42 @@ stubs: 0 (MATCH 0, DIFF 0, MISSING 0, ERROR 0)
 
 Then the ledger: its row counts, the lost matches and the regressions (below). `--write` saves it. Exit status: 1
 when a unit fails to compile, else 0.
+
+### report --kinds
+
+```
+report --kinds [--top N]
+```
+
+What the game's functions and the claimed ones are made of. It builds nothing: it reads the `FUNCTION` markers,
+the retail map and the X360 PDB, and takes about two seconds. Each game function (as the coverage counts them) has
+one kind, from its name undecorated by dbghelp:
+
+| kind | what |
+|---|---|
+| deleting destructors | `` `scalar deleting destructor' `` and `` `vector deleting destructor' `` (`??_G`, `??_E`) |
+| implicit constructors, destructors, `operator=` | a special member whose X360 procedures all lack line records: the compiler wrote it |
+| thunks | `` `vcall' `` and adjustor thunks |
+| dynamic initialisers, atexit destructors | `??__E`, `??__F` (most are file statics and absent from the map) |
+| other helpers | vector constructor and destructor iterators, closures |
+| script sequences | functions in a `*_namespace` scope: the sequence classes of `GScript_SilentHill` (`seq_<name>_namespace::seq_<name>` and their event functors) |
+| template instances | a qualified name with template arguments |
+| ordinary | the rest, including members of local classes and special members the X360 build lacks |
+
+The first five are the compiler-generated rows: they have no source of their own and match once the declarations
+that produce them are right. A further row counts the template and ordinary functions the type-info and heap
+macros stamp out (`GetTypeInfo`, `IsTypeOf`, `GetTypeName`, `GetParentTypeInfo`, `OnHeapReset`, `OnHeapSwitch`,
+the script-definition accessors). Bytes are map extents, so they differ a little from the gate's compiled bytes.
+
+Below the table:
+- template instances and the distinct bodies they come from (each signature with its template argument lists
+  emptied, `TArray<>::At(int)`), claimed and in all;
+- claimed markers at game functions, at file statics (which the map does not list, so they are outside the
+  function count), and elsewhere;
+- the claimed share by functions and by bytes, with and without the compiler-generated rows;
+- the `--top` template bodies (default 20; 0 for none) with the most unclaimed bytes: instances, claimed
+  instances, unclaimed bytes and the body. One correct definition in a header serves every instance (each still
+  needs its types right and its marker in the unit that emits it), so this ranks the headers worth finishing.
 
 ## The ledger
 
