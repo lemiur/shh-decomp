@@ -25,3 +25,5 @@ template TArray<TAIStateBase*>* TArray<TArray<TAIStateBase*> >::Allocate(int);
 template void TArray<TArray<TAIStateBase*> >::Erase(TArray<TAIStateBase*>*, TArray<TAIStateBase*>*);
 template void TArray<TAIStateBase*>::Add<TAIStateBase* const*>(TAIStateBase* const*, TAIStateBase* const*);
 template void TArray<TAIStateBase*>::Reset();
+// FUNCTION: SHH 0x10890d90 ?Add@?$TArray@PAUTAIStateBase@@@@QAEXABU1@@Z
+template void TArray<TAIStateBase*>::Add(TArray<TAIStateBase*> const&);

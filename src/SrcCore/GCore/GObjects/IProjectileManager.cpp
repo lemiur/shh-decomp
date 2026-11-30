@@ -72,3 +72,5 @@ template void TArray<TWeaponProjectile*>::Add<TWeaponProjectile* const*>(TWeapon
 template void TArray<TProjectileTemplate*>::Add<TProjectileTemplate* const*>(TProjectileTemplate* const*, TProjectileTemplate* const*);
 // FUNCTION: SHH 0x104c2270 ?Add@?$TArray@PAUTWeaponProjectile@@@@QAEXABU1@@Z
 template void TArray<TWeaponProjectile*>::Add(const TArray<TWeaponProjectile*>&);
+// FUNCTION: SHH 0x104c23b0 ?Add@?$TArray@PAUTProjectileTemplate@@@@QAEXABU1@@Z
+template void TArray<TProjectileTemplate*>::Add(TArray<TProjectileTemplate*> const&);

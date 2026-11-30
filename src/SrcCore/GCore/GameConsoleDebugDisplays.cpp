@@ -356,3 +356,7 @@ template void TArray<TProfRecord>::Erase(TProfRecord*, TProfRecord*);
 template void TArray<TFXHandleRecord>::Erase(TFXHandleRecord*, TFXHandleRecord*);
 // FUNCTION: SHH 0x101a1480 ??_E?$TArray@UTProfRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101a1720 ??_E?$TArray@UTFXHandleRecord@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1019b6d0 ?Add@?$TArray@PAUTProfiler@@@@QAEXABU1@@Z
+template void TArray<TProfiler*>::Add(TArray<TProfiler*> const&);
+// FUNCTION: SHH 0x101a2a10 ?Add@?$TArray@PAUIPickup@@@@QAEXABU1@@Z
+template void TArray<IPickup*>::Add(TArray<IPickup*> const&);

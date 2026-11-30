@@ -22,3 +22,5 @@ template void TArray<InstanceTemplates::TXMLPropertyTemplate>::Add<InstanceTempl
 template IInstance* TScriptDefTemplate<IInstance>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IInstance>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IInstance>::CreateDefaultInstance();
+// FUNCTION: SHH 0x103389c0 ?Add@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEXABU1@@Z
+template void TArray<InstanceTemplates::TXMLPropertyTemplate>::Add(TArray<InstanceTemplates::TXMLPropertyTemplate> const&);

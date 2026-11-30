@@ -73,3 +73,5 @@ template TMaterialBlendMesh* TArray<TMaterialBlendMesh>::Allocate(int);
 template IInstance* TScriptDefTemplate<IMaterialBlendControl>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IMaterialBlendControl>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IMaterialBlendControl>::CreateDefaultInstance();
+// FUNCTION: SHH 0x102af300 ?Add@?$TArray@PAUTRndRenderable@@@@QAEXABU1@@Z
+template void TArray<TRndRenderable*>::Add(TArray<TRndRenderable*> const&);

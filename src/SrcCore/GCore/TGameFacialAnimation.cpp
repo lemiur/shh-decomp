@@ -119,3 +119,13 @@ template void TArray<TEmotionSystem_FacialSequence>::OnHeapReset();
 template TArray<TEmotionSystem_FacialMood>::TArray();
 template void TArray<TEmotionSystem_FacialMood>::OnHeapSwitch();
 template TArray<TEmotionSystem_FacialMood>::~TArray();
+// FUNCTION: SHH 0x1087b0a0 ?Add@?$TArray@UTEmotionSystem_Expression@@@@QAEXABU1@@Z
+template void TArray<TEmotionSystem_Expression>::Add(TArray<TEmotionSystem_Expression> const&);
+// FUNCTION: SHH 0x1087ca40 ?Add@?$TArray@G@@QAEXABU1@@Z
+template void TArray<unsigned short>::Add(TArray<unsigned short> const&);
+// FUNCTION: SHH 0x1087ceb0 ?Add@?$TArray@UTEmotionSystem_FacialSequence@@@@QAEXABU1@@Z
+template void TArray<TEmotionSystem_FacialSequence>::Add(TArray<TEmotionSystem_FacialSequence> const&);
+// FUNCTION: SHH 0x1087d720 ?Add@?$TArray@UTEmotionSystem_FacialMood@@@@QAEXABU1@@Z
+template void TArray<TEmotionSystem_FacialMood>::Add(TArray<TEmotionSystem_FacialMood> const&);
+// FUNCTION: SHH 0x10880fa0 ?Add@?$TArray@UTEmotionSystem_Pose@@@@QAEXABU1@@Z
+template void TArray<TEmotionSystem_Pose>::Add(TArray<TEmotionSystem_Pose> const&);

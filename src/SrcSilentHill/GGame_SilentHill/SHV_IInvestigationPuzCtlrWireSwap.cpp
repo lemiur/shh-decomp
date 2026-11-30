@@ -91,3 +91,7 @@ template void TArray<TXMLWirePuzzleMeshData>::Reset();
 template void TArray<TXMLWirePuzzleMeshData>::Add<TXMLWirePuzzleMeshData const*>(TXMLWirePuzzleMeshData const*, TXMLWirePuzzleMeshData const*);
 // FUNCTION: SHH 0x10e994b0 ??_E?$TArray@U?$TArray@UTXMLWirePuzzleMeshData@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e995f0 ??_E?$TArray@UTXMLWirePuzzleMeshData@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e9c160 ?Add@?$TArray@UTXMLWirePuzzleMeshData@@@@QAEXABU1@@Z
+template void TArray<TXMLWirePuzzleMeshData>::Add(TArray<TXMLWirePuzzleMeshData> const&);
+// FUNCTION: SHH 0x10e9ca00 ?Add@?$TArray@PAUTGMMesh@@@@QAEXABU1@@Z
+template void TArray<TGMMesh*>::Add(TArray<TGMMesh*> const&);

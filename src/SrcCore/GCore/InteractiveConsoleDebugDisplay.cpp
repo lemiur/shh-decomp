@@ -54,3 +54,5 @@ template void TArray<TI_C_D_D_Element*>::MoveToNewBuffer();
 template void TArray<TI_C_D_D_Element*>::SetAllocLength(int);
 template TI_C_D_D_Element** TArray<TI_C_D_D_Element*>::Allocate(int);
 template void TArray<TI_C_D_D_Element*>::Add<TI_C_D_D_Element* const*>(TI_C_D_D_Element* const*, TI_C_D_D_Element* const*);
+// FUNCTION: SHH 0x10238820 ?Add@?$TArray@PAUTI_C_D_D_Element@@@@QAEXABU1@@Z
+template void TArray<TI_C_D_D_Element*>::Add(TArray<TI_C_D_D_Element*> const&);

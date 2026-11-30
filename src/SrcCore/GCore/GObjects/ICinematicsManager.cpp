@@ -24,3 +24,5 @@ template int TArray<IStreamedCinematicManager*>::Idx(IStreamedCinematicManager* 
 template void TArray<ICutscene*>::SetAllocLength(int);
 template ICutscene** TArray<ICutscene*>::Allocate(int);
 template void TArray<ICutscene*>::Erase(ICutscene**, ICutscene**);
+// FUNCTION: SHH 0x1075b100 ?Add@?$TArray@PAUICutscene@@@@QAEXABU1@@Z
+template void TArray<ICutscene*>::Add(TArray<ICutscene*> const&);

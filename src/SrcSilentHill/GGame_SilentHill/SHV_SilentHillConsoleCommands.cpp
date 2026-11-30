@@ -7,3 +7,5 @@ struct TDialogueTreeResponse;
 
 template void TArray<TDialogueTreeResponse*>::Reset();
 template void TArray<TDialogueTreeResponse*>::Add<TDialogueTreeResponse* const*>(TDialogueTreeResponse* const*, TDialogueTreeResponse* const*);
+// FUNCTION: SHH 0x10df7470 ?Add@?$TArray@PAUTDialogueTreeResponse@@@@QAEXABU1@@Z
+template void TArray<TDialogueTreeResponse*>::Add(TArray<TDialogueTreeResponse*> const&);

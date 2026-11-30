@@ -153,3 +153,11 @@ template void TArray<TDecalSurfaceParams*>::Erase(TDecalSurfaceParams**, TDecalS
 // FUNCTION: SHH 0x101b55e0 ??_G?$TArray@PAUTXMLPropAttrLink@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101b4230 ??$ClearAndDelete@U?$TArray@PAUTDecalTemplate@@@@@@YAXAAU?$TArray@PAUTDecalTemplate@@@@@Z
 template void ClearAndDelete<TArray<TDecalTemplate*> >(TArray<TDecalTemplate*>&);
+// FUNCTION: SHH 0x101b81a0 ?Add@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEXABU1@@Z
+template void TArray<IInstancePtr<IObject> >::Add(TArray<IInstancePtr<IObject> > const&);
+// FUNCTION: SHH 0x101ba9f0 ?Add@?$TArray@UTOverlapData@@@@QAEXABU1@@Z
+template void TArray<TOverlapData>::Add(TArray<TOverlapData> const&);
+// FUNCTION: SHH 0x101bae70 ?Add@?$TArray@UTLightEffectInfo@@@@QAEXABU1@@Z
+template void TArray<TLightEffectInfo>::Add(TArray<TLightEffectInfo> const&);
+// FUNCTION: SHH 0x101bb6f0 ?Add@?$TArray@PAUTDecalTemplate@@@@QAEXABU1@@Z
+template void TArray<TDecalTemplate*>::Add(TArray<TDecalTemplate*> const&);

@@ -117,3 +117,5 @@ template void TArray<TInteractiveMeshScriptBind>::OnHeapReset();
 template void opt::Destroy<TInteractiveMeshScriptBind*>(TInteractiveMeshScriptBind*, TInteractiveMeshScriptBind*);
 // FUNCTION: SHH 0x101e5d80 ??_G?$TArray@UTScriptBind@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101ec3d0 ??_G?$TArray@UTInteractiveMeshScriptBind@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e5e70 ?Add@?$TArray@PAUIInstance@@@@QAEXABU1@@Z
+template void TArray<IInstance*>::Add(TArray<IInstance*> const&);

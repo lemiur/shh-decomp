@@ -116,3 +116,5 @@ template THashAllocator<GSound*>::~THashAllocator();
 template THashAllocator<TFXHandle*>::~THashAllocator();
 // FUNCTION: SHH 0x10717e70 ??_G?$THashString@PAUGSound@@$0GF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10717eb0 ??_E?$THashString@PAUTFXHandle@@$0GF@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10721c90 ?Add@?$TArray@PAUTCharEventNode@@@@QAEXABU1@@Z
+template void TArray<TCharEventNode*>::Add(TArray<TCharEventNode*> const&);

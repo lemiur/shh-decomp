@@ -109,3 +109,5 @@ template void TArray<bool>::Erase(bool*, bool*);
 template void TArray<TIDString>::Erase(TIDString*, TIDString*);
 template void opt::Destroy<TIDString*>(TIDString*, TIDString*);
 template void TArray<TString>::Reset();
+// FUNCTION: SHH 0x10078c80 ?Add@?$TArray@UTString@@@@QAEXABU1@@Z
+template void TArray<TString>::Add(TArray<TString> const&);

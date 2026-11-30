@@ -156,3 +156,15 @@ template IInstancePtr<ICharacterSpawnLocation>* TArray<IInstancePtr<ICharacterSp
 // FUNCTION: SHH 0x10270890 ??_E?$TArray@U?$IInstancePtr@UIAIHint@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10270990 ??_E?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10270a50 ??_G?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10277c90 ?Add@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXABU1@@Z
+template void TArray<IInstancePtr<IAIHint> >::Add(TArray<IInstancePtr<IAIHint> > const&);
+// FUNCTION: SHH 0x10278640 ?Add@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAEXABU1@@Z
+template void TArray<IInstancePtr<IContainmentRegion> >::Add(TArray<IInstancePtr<IContainmentRegion> > const&);
+// FUNCTION: SHH 0x102787b0 ?Add@?$TArray@U?$IInstancePtr@UITriggerForceTarget@@@@@@QAEXABU1@@Z
+template void TArray<IInstancePtr<ITriggerForceTarget> >::Add(TArray<IInstancePtr<ITriggerForceTarget> > const&);
+// FUNCTION: SHH 0x1027ac60 ?Add@?$TArray@H@@QAEXABU1@@Z
+template void TArray<int>::Add(TArray<int> const&);
+// FUNCTION: SHH 0x1027b2b0 ?Add@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QAEXABU1@@Z
+template void TArray<IInstancePtr<ICharacter> >::Add(TArray<IInstancePtr<ICharacter> > const&);
+// FUNCTION: SHH 0x1027c8c0 ?Add@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEXABU1@@Z
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::Add(TArray<IInstancePtr<ICharacterSpawnLocation> > const&);

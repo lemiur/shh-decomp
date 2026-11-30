@@ -32,3 +32,5 @@ template TRecordedRumble* TArray<TRecordedRumble>::Allocate(int);
 // FUNCTION: SHH 0x1037e0d0 ?Erase@?$TArray@UTRecordedRumble@@@@QAEXPAUTRecordedRumble@@0@Z
 template void TArray<TRecordedRumble>::Erase(TRecordedRumble*, TRecordedRumble*);
 // FUNCTION: SHH 0x1037d8d0 ??_E?$TArray@UTRecordedRumble@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1037da90 ?Add@?$TArray@E@@QAEXABU1@@Z
+template void TArray<unsigned char>::Add(TArray<unsigned char> const&);

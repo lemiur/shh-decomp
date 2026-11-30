@@ -50,3 +50,5 @@ template void TArray<TTypeInfoPrim>::Add<TTypeInfoPrim const*>(TTypeInfoPrim con
 template void TArray<TInstHandleData*>::SetAllocLength(int);
 template TInstHandleData** TArray<TInstHandleData*>::Allocate(int);
 template void TArray<TInstHandleData*>::Erase(TInstHandleData**, TInstHandleData**);
+// FUNCTION: SHH 0x10222ab0 ?Add@?$TArray@UTTypeInfoPrim@@@@QAEXABU1@@Z
+template void TArray<TTypeInfoPrim>::Add(TArray<TTypeInfoPrim> const&);

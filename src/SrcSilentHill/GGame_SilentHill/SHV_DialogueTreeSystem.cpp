@@ -213,3 +213,9 @@ template void TArray<TDialogueTreeTrigger*>::Erase(TDialogueTreeTrigger**, TDial
 template void ClearAndDelete<TArray<TDialogueTreeConversation*> >(TArray<TDialogueTreeConversation*>&);
 // FUNCTION: SHH 0x10d49fb0 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeVariableListener@@@@@@YAXAAU?$TArray@PAUTDialogueTreeVariableListener@@@@@Z
 template void ClearAndDelete<TArray<TDialogueTreeVariableListener*> >(TArray<TDialogueTreeVariableListener*>&);
+// FUNCTION: SHH 0x10d4fb40 ?Add@?$TArray@PAUTDialogueTreeTopic@@@@QAEXABU1@@Z
+template void TArray<TDialogueTreeTopic*>::Add(TArray<TDialogueTreeTopic*> const&);
+// FUNCTION: SHH 0x10d51700 ?Add@?$TArray@PAUTDialogueTreeConversation@@@@QAEXABU1@@Z
+template void TArray<TDialogueTreeConversation*>::Add(TArray<TDialogueTreeConversation*> const&);
+// FUNCTION: SHH 0x10d51a70 ?Add@?$TArray@PAUTDialogueTreeVariableListener@@@@QAEXABU1@@Z
+template void TArray<TDialogueTreeVariableListener*>::Add(TArray<TDialogueTreeVariableListener*> const&);

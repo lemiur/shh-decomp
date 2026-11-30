@@ -52,3 +52,5 @@ template IInstancePtr<IRagdollAttachment>* TArray<IInstancePtr<IRagdollAttachmen
 // FUNCTION: SHH 0x1029c4c0 ??1?$IInstancePtr@UIDynamicMesh@@@@QAE@XZ
 template IInstancePtr<IDynamicMesh>::~IInstancePtr();
 // FUNCTION: SHH 0x1029acc0 ??_E?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1029b0b0 ?Add@?$TArray@PAUTRigidBody@physics@@@@QAEXABU1@@Z
+template void TArray<physics::TRigidBody*>::Add(TArray<physics::TRigidBody*> const&);

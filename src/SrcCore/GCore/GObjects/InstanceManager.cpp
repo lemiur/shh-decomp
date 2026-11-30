@@ -121,3 +121,5 @@ template TGMMeshSpec* TArray<TGMMeshSpec>::Allocate(int);
 template IInstancePtr<IInstance>* TArray<IInstancePtr<IInstance> >::Allocate(int);
 template void THash<TScriptDef*>::FreeNode(THash<TScriptDef*>::THashNode*);
 // FUNCTION: SHH 0x1031f050 ??_E?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1031f5f0 ?Add@?$TArray@PAUTScriptDef@@@@QAEXABU1@@Z
+template void TArray<TScriptDef*>::Add(TArray<TScriptDef*> const&);

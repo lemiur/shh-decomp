@@ -43,3 +43,5 @@ template void TArray<TIDString>::Reset();
 template void TArray<TOption*>::Erase(TOption**, TOption**);
 template TOption** TArray<TOption*>::Allocate(int);
 template void TArray<TIDString>::Add<TIDString const*>(TIDString const*, TIDString const*);
+// FUNCTION: SHH 0x100c6f00 ?Add@?$TArray@UTIDString@@@@QAEXABU1@@Z
+template void TArray<TIDString>::Add(TArray<TIDString> const&);

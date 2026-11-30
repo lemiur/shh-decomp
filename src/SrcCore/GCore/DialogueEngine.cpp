@@ -96,3 +96,7 @@ template void TArray<ICharacter*>::Erase(ICharacter**, ICharacter**);
 template void TArray<ICharacter*>::Add<ICharacter* const*>(ICharacter* const*, ICharacter* const*);
 template void TArray<TDialogueLine*>::Erase(TDialogueLine**, TDialogueLine**);
 template void TArray<ICharacter*>::Reset();
+// FUNCTION: SHH 0x10133cb0 ?Add@?$TArray@PAUIObject@@@@QAEXABU1@@Z
+template void TArray<IObject*>::Add(TArray<IObject*> const&);
+// FUNCTION: SHH 0x101414c0 ?Add@?$TArray@PAUICharacter@@@@QAEXABU1@@Z
+template void TArray<ICharacter*>::Add(TArray<ICharacter*> const&);

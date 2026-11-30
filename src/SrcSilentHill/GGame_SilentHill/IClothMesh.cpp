@@ -37,3 +37,5 @@ template TClothMesh* TArray<TClothMesh>::Allocate(int);
 // FUNCTION: SHH 0x10edc640 ?Erase@?$TArray@UTClothMesh@@@@QAEXPAUTClothMesh@@0@Z
 template void TArray<TClothMesh>::Erase(TClothMesh*, TClothMesh*);
 // FUNCTION: SHH 0x10edbf40 ??_E?$TArray@UTClothMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10edc9f0 ?Add@?$TArray@_N@@QAEXABU1@@Z
+template void TArray<bool>::Add(TArray<bool> const&);

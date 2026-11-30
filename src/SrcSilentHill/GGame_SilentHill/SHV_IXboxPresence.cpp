@@ -71,3 +71,7 @@ template void TArray<TSilentHillRP_Mode>::MoveToNewBuffer();
 template void TArray<TSilentHillRP_Mode>::Add<TSilentHillRP_Mode const*>(TSilentHillRP_Mode const*, TSilentHillRP_Mode const*);
 // FUNCTION: SHH 0x10e47100 ??_G?$TArray@UTSilentHillRP_LocationEntry@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e47140 ??_G?$TArray@UTSilentHillRP_Mode@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e491d0 ?Add@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXABU1@@Z
+template void TArray<TSilentHillRP_LocationEntry>::Add(TArray<TSilentHillRP_LocationEntry> const&);
+// FUNCTION: SHH 0x10e49850 ?Add@?$TArray@UTSilentHillRP_Mode@@@@QAEXABU1@@Z
+template void TArray<TSilentHillRP_Mode>::Add(TArray<TSilentHillRP_Mode> const&);

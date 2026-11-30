@@ -118,3 +118,11 @@ template TShootRangeInformation* TArray<TShootRangeInformation>::Allocate(int);
 template void TArray<TShootRangeInformation>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10446780 ??_G?$TArray@UTWeaponAnimationData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10446800 ??_E?$TArray@UTShootRangeInformation@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10443570 ?Add@?$TArray@I@@QAEXABU1@@Z
+template void TArray<unsigned int>::Add(TArray<unsigned int> const&);
+// FUNCTION: SHH 0x10446d40 ?Add@?$TArray@PAUTFXHandle@@@@QAEXABU1@@Z
+template void TArray<TFXHandle*>::Add(TArray<TFXHandle*> const&);
+// FUNCTION: SHH 0x10446dd0 ?Add@?$TArray@UTShootRangeInformation@@@@QAEXABU1@@Z
+template void TArray<TShootRangeInformation>::Add(TArray<TShootRangeInformation> const&);
+// FUNCTION: SHH 0x10449e50 ?Add@?$TArray@PAUTWeaponComponentBase@@@@QAEXABU1@@Z
+template void TArray<TWeaponComponentBase*>::Add(TArray<TWeaponComponentBase*> const&);

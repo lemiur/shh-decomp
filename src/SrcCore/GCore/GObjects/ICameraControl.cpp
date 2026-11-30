@@ -84,3 +84,5 @@ template void TArray<IInstancePtr<IScreenShake> >::Erase(IInstancePtr<IScreenSha
 // FUNCTION: SHH 0x104a6f20 ?Allocate@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@CAPAU?$IInstancePtr@UIScreenShake@@@@H@Z
 template IInstancePtr<IScreenShake>* TArray<IInstancePtr<IScreenShake> >::Allocate(int);
 // FUNCTION: SHH 0x104a3b30 ??_G?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x104a9620 ?Add@?$TArray@PAUTCameraControlComponentBase@@@@QAEXABU1@@Z
+template void TArray<TCameraControlComponentBase*>::Add(TArray<TCameraControlComponentBase*> const&);

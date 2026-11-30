@@ -42,3 +42,7 @@ template void TArray<T_Keyframe*>::Add<T_Keyframe* const*>(T_Keyframe* const*, T
 template void TArray<TCine_Event*>::Add<TCine_Event* const*>(TCine_Event* const*, TCine_Event* const*);
 template void TArray<TCineList*>::SetAllocLength(int);
 template TCineList** TArray<TCineList*>::Allocate(int);
+// FUNCTION: SHH 0x107b05f0 ?Add@?$TArray@PAUT_Keyframe@@@@QAEXABU1@@Z
+template void TArray<T_Keyframe*>::Add(TArray<T_Keyframe*> const&);
+// FUNCTION: SHH 0x107b07b0 ?Add@?$TArray@PAUTCine_Event@@@@QAEXABU1@@Z
+template void TArray<TCine_Event*>::Add(TArray<TCine_Event*> const&);

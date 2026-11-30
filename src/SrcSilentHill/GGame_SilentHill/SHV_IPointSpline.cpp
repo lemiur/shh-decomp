@@ -90,3 +90,5 @@ template TSplineCR** TArray<TSplineCR*>::Allocate(int);
 template void TArray<TStrippedIPointSpline*>::SetAllocLength(int);
 template TStrippedIPointSpline** TArray<TStrippedIPointSpline*>::Allocate(int);
 template void TArray<TStrippedIPointSpline*>::Erase(TStrippedIPointSpline**, TStrippedIPointSpline**);
+// FUNCTION: SHH 0x10ebec90 ?Add@?$TArray@PAUTControlPoint@@@@QAEXABU1@@Z
+template void TArray<TControlPoint*>::Add(TArray<TControlPoint*> const&);

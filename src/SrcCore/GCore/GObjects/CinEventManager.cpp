@@ -32,3 +32,5 @@ template void TArray<TCinEventNode*>::MoveToNewBuffer();
 template void TArray<TCinEventNode*>::SetAllocLength(int);
 template TCinEventNode** TArray<TCinEventNode*>::Allocate(int);
 template void TArray<TCinEventNode*>::Add<TCinEventNode* const*>(TCinEventNode* const*, TCinEventNode* const*);
+// FUNCTION: SHH 0x10749070 ?Add@?$TArray@PAUTCinEventNode@@@@QAEXABU1@@Z
+template void TArray<TCinEventNode*>::Add(TArray<TCinEventNode*> const&);

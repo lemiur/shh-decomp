@@ -54,3 +54,7 @@ template void TArray<void*>::OnHeapSwitch();
 template void TArray<void*>::OnHeapReset();
 // FUNCTION: SHH 0x1066f650 ?Clear@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXXZ
 template void TArray<IInstancePtr<IAIHint> >::Clear();
+// FUNCTION: SHH 0x1066f8e0 ?Add@?$TArray@PAUTAIObjectBase@@@@QAEXABU1@@Z
+template void TArray<TAIObjectBase*>::Add(TArray<TAIObjectBase*> const&);
+// FUNCTION: SHH 0x1066fae0 ?Add@?$TArray@PAUTAIDebugMsg@@@@QAEXABU1@@Z
+template void TArray<TAIDebugMsg*>::Add(TArray<TAIDebugMsg*> const&);

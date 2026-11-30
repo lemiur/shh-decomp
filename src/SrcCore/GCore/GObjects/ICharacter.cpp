@@ -260,3 +260,9 @@ template void THashString<TCharacterBoneInfo const*, 37>::Clear();
 template THashAllocator<TCharacterBoneInfo const*>::~THashAllocator();
 // FUNCTION: SHH 0x1055c600 ??_E?$THashString@PBUTCharacterLoadInfo@@$0CF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1055c9b0 ??_E?$THashString@PBUTCharacterBoneInfo@@$0CF@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10545f20 ?Add@?$TArray@PAUTAttackTable@@@@QAEXABU1@@Z
+template void TArray<TAttackTable*>::Add(TArray<TAttackTable*> const&);
+// FUNCTION: SHH 0x105465c0 ?Add@?$TArray@PAUTDodgeTable@@@@QAEXABU1@@Z
+template void TArray<TDodgeTable*>::Add(TArray<TDodgeTable*> const&);
+// FUNCTION: SHH 0x105489c0 ?Add@?$TArray@PAUTReactionTable@@@@QAEXABU1@@Z
+template void TArray<TReactionTable*>::Add(TArray<TReactionTable*> const&);

@@ -69,3 +69,5 @@ template void TArray<TUVScrollMesh>::SetAllocLength(int);
 // FUNCTION: SHH 0x102bdf40 ?Allocate@?$TArray@UTUVScrollMesh@@@@CAPAUTUVScrollMesh@@H@Z
 template TUVScrollMesh* TArray<TUVScrollMesh>::Allocate(int);
 // FUNCTION: SHH 0x102bb9c0 ??_G?$TArray@UTUVScrollMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x102bd890 ?Add@?$TArray@PAUTRndMeshStatic@@@@QAEXABU1@@Z
+template void TArray<TRndMeshStatic*>::Add(TArray<TRndMeshStatic*> const&);

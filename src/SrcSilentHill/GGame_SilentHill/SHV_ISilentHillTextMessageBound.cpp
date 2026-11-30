@@ -139,3 +139,7 @@ template void TArray<TTextMessageBound>::SetAllocLength(int);
 // FUNCTION: SHH 0x10d6a2b0 ?Allocate@?$TArray@UTTextMessageBound@@@@CAPAUTTextMessageBound@@H@Z
 template TTextMessageBound* TArray<TTextMessageBound>::Allocate(int);
 // FUNCTION: SHH 0x10d630e0 ??_E?$TArray@UTTextMessageBound@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d68a20 ?Add@?$TArray@UTTextMessageBoundHull@@@@QAEXABU1@@Z
+template void TArray<TTextMessageBoundHull>::Add(TArray<TTextMessageBoundHull> const&);
+// FUNCTION: SHH 0x10d699a0 ?Add@?$TArray@UTTextMessageBoundData@@@@QAEXABU1@@Z
+template void TArray<TTextMessageBoundData>::Add(TArray<TTextMessageBoundData> const&);
