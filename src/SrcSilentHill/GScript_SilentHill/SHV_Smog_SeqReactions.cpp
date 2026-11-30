@@ -1,6 +1,6 @@
 // SHV_Smog_SeqReactions.cpp
 #include "SHV_SmogCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -116,7 +116,7 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_R4_Back) // FUNCTION: SHH 0x109eb670
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_R4_Back) // FUNCTION: SHH 0x109eb6b0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Back, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109eb7f0
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Back, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109eb810 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Back, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Smog_OnFront, 0, 10, false);) // FUNCTION: SHH 0x109eb810
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Back, char_script_Smog, TFrameRangeCondition condition(0, 44, -1), ) // FUNCTION: SHH 0x109eb840
@@ -142,7 +142,7 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_R4_Front) // FUNCTION: SHH 0x109eb930
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_R4_Front) // FUNCTION: SHH 0x109eb970
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Front, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ebab0
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Front, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109ebad0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Front, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Smog_OnBack, 0, 10, false);) // FUNCTION: SHH 0x109ebad0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_R4_Front, char_script_Smog, TFrameRangeCondition condition(0, 29, -1), ) // FUNCTION: SHH 0x109ebb00
@@ -646,11 +646,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Knife_GR) // FUNCTION: SHH 0x109ee
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109ee530
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109ee560 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.ClearImmunity(0);
+		c.Blend(sq_idx_Smog_Death_OnBack, 0, 10, false);
 
-
-
-
+		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x109ee560
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(0, 56, -1), ) // FUNCTION: SHH 0x109ee5a0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(57, 57, 0), ) // STUB: SHH 0x109ee5c0 // seqgen: functor unexpected prologue
 
@@ -681,18 +681,18 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Pipe_GR) // FUNCTION: SHH 0x109ee970
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Pipe_GR) // FUNCTION: SHH 0x109ee9d0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109eeca0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109eecc0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109eecc0 // seqgen: functor statement
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109eed10
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109eed40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.ClearImmunity(0);
+		c.Blend(sq_idx_Smog_Death_OnBack, 0, 10, false);
 
-
-
-
+		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x109eed40
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(0, 46, -1), ) // FUNCTION: SHH 0x109eed80
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x109eeda0 // seqgen: functor unexpected prologue
 
@@ -724,18 +724,18 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Axe_GR) // FUNCTION: SHH 0x109ef150
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Axe_GR) // FUNCTION: SHH 0x109ef1b0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ef3d0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ef3f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ef3f0 // seqgen: functor statement
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109ef440
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109ef470 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.ClearImmunity(0);
+		c.Blend(sq_idx_Smog_Death_OnBack, 0, 10, false);
 
-
-
-
+		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x109ef470
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(0, 41, -1), ) // FUNCTION: SHH 0x109ef4b0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x109ef4d0 // seqgen: functor unexpected prologue
 

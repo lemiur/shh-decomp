@@ -1,6 +1,6 @@
 // SHV_BloodBoss_SeqReaction.cpp
 #include "SHV_BloodBossCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -322,11 +322,11 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_TransFromStun) // FUNCTION: SHH 0x109586e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransFromStun) // FUNCTION: SHH 0x10958710
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109587f0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10958810 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10958810
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10958850
 
 
@@ -348,11 +348,11 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_TransFromStun_Two) // FUNCTION: SHH 0x1095
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransFromStun_Two) // FUNCTION: SHH 0x10958970
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10958a50
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10958a70 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10958a70
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10958ab0
 
 
@@ -376,7 +376,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitFront) // FUNCTION: SHH 0x10958ba0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitFront) // FUNCTION: SHH 0x10958bf0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10958c90
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10958cb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Bi_Stunned, 0, 10, false);) // FUNCTION: SHH 0x10958cb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10958ce0
@@ -405,7 +405,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitLeft) // FUNCTION: SHH 0x10958dc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitLeft) // FUNCTION: SHH 0x10958e10
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10958eb0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10958ed0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Bi_Stunned, 0, 10, false);) // FUNCTION: SHH 0x10958ed0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10958f00
@@ -434,7 +434,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitRight) // FUNCTION: SHH 0x10958fe0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitRight) // FUNCTION: SHH 0x10959030
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109590d0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109590f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Bi_Stunned, 0, 10, false);) // FUNCTION: SHH 0x109590f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959120
@@ -463,7 +463,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitBack) // FUNCTION: SHH 0x10959200
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitBack) // FUNCTION: SHH 0x10959250
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109592f0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10959310 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Bi_Stunned, 0, 10, false);) // FUNCTION: SHH 0x10959310
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959340
@@ -492,7 +492,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitTop) // FUNCTION: SHH 0x10959420
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitTop) // FUNCTION: SHH 0x10959470
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10959510
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10959530 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Bi_Stunned, 0, 10, false);) // FUNCTION: SHH 0x10959530
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959560
@@ -712,7 +712,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Ceiling_R1_Top) // FUNCTION: SHH 0x1095a
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Ceiling_R1_Top) // FUNCTION: SHH 0x1095a880
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095a960
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095a980 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1095a980
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit),
@@ -739,7 +739,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingFallToStun) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingFallToStun) // FUNCTION: SHH 0x1095ab10
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095ac90
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095acb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1095acb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1095acf0 // seqgen: functor statement
@@ -771,7 +771,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingSteamFall) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingSteamFall) // FUNCTION: SHH 0x1095aea0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095b020
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095b040 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1095b040
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1095b080 // seqgen: functor statement
@@ -828,7 +828,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_TransToStun) // FUNCTION: SHH 0x1095b420
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TransToStun) // FUNCTION: SHH 0x1095b460
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095b540
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095b560 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1095b560
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1095b5a0 // seqgen: functor statement
@@ -892,10 +892,10 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_TransFromStun) // FUNCTION: SHH 0x1095b9
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TransFromStun) // FUNCTION: SHH 0x1095b950
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095ba30
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095ba50 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Hud_UntriggerStrugglePrompt();
 
-
-
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1095ba50
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x1095ba90
 
 
@@ -920,7 +920,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_StunShake) // FUNCTION: SHH 0x1095bb8
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_StunShake) // FUNCTION: SHH 0x1095bbd0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095bc70
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095bc90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Quad_Stunned, 0, 10, false);) // FUNCTION: SHH 0x1095bc90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095bcc0

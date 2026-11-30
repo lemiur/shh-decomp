@@ -1,6 +1,6 @@
 // SHV_PyrHead_SeqAttack.cpp
 #include "SHV_PyramidHeadCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -68,8 +68,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_StabForward) // FUNCTION: SHH 0x10a619a0
 	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a61cd0 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TFrameRangeCondition condition(61, -1, -1), ) // FUNCTION: SHH 0x10a61d00
-SCRIPT_SEQUENCE_TICK(seq_PH_StabForward, char_script_PyramidHead) // STUB: SHH 0x10a61d20 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_PH_StabForward, char_script_PyramidHead) // FUNCTION: SHH 0x10a61d20
+	c.Melee_OfferPerfectDefense("DodgeRoll_R", 25, 35, 5);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_StabForward)
 
@@ -94,7 +94,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_Smash) // FUNCTION: SHH 0x10a61e00
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a62060 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a62090 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_PH_Smash_Trans_Idle, 0, 0, false);) // FUNCTION: SHH 0x10a62090
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(0, 84, -1), ) // FUNCTION: SHH 0x10a620c0
@@ -104,8 +104,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_Smash) // FUNCTION: SHH 0x10a61e00
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(94, 94, 0), ) // STUB: SHH 0x10a62130 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(95, -1, -1), ) // FUNCTION: SHH 0x10a62160
-SCRIPT_SEQUENCE_TICK(seq_PH_Smash, char_script_PyramidHead) // STUB: SHH 0x10a62180 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_PH_Smash, char_script_PyramidHead) // FUNCTION: SHH 0x10a62180
+	c.Melee_OfferPerfectDefense("DodgeRoll_R", 60, 75, 5);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_Smash)
 
@@ -129,7 +129,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_Slice_Left) // FUNCTION: SHH 0x10a62260
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a624a0
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a624c0 // seqgen: functor statement
 
-	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a624f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Trans(sq_idx_PH_Slice_Right, 0, 100, 0.0f, false);) // FUNCTION: SHH 0x10a624f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10a62530
@@ -139,8 +139,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_Slice_Left) // FUNCTION: SHH 0x10a62260
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(62, 62, 0), ) // STUB: SHH 0x10a625a0 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(95, 100, -1), ) // FUNCTION: SHH 0x10a625d0
-SCRIPT_SEQUENCE_TICK(seq_PH_Slice_Left, char_script_PyramidHead) // STUB: SHH 0x10a625f0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_PH_Slice_Left, char_script_PyramidHead) // FUNCTION: SHH 0x10a625f0
+	c.Melee_OfferPerfectDefense("DodgeRoll_L", 23, 43, 5);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_Slice_Left)
 
@@ -177,7 +177,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_Slice_Right) // FUNCTION: SHH 0x10a626d0
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(124, 124, 0), ) // STUB: SHH 0x10a62b00 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(125, -1, -1), ) // FUNCTION: SHH 0x10a62b30
-SCRIPT_SEQUENCE_TICK(seq_PH_Slice_Right, char_script_PyramidHead) // STUB: SHH 0x10a62b50 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_PH_Slice_Right, char_script_PyramidHead) // FUNCTION: SHH 0x10a62b50
+	c.Melee_OfferPerfectDefense("DodgeRoll_R", 100, 104, 5);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_Slice_Right)

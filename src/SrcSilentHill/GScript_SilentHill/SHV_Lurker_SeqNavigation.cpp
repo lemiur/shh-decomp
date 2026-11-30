@@ -1,6 +1,6 @@
 // SHV_Lurker_SeqNavigation.cpp
 #include "SHV_LurkerCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -391,7 +391,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_IMS_Drain_SlitherOut) // FUNCTION: SHH 0x109b7f9
 
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_IMS_Drain_SlitherOut) // FUNCTION: SHH 0x109b7fe0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_SlitherOut, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109b8120
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_SlitherOut, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109b8140 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_SlitherOut, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Lurker_Slither_To_Raised, 0, 10, false);) // FUNCTION: SHH 0x109b8140
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_SlitherOut, char_script_Lurker, TFrameRangeCondition condition(0, 25, -1), ) // FUNCTION: SHH 0x109b8170
 

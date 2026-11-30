@@ -87,10 +87,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nightmare_TurnL) // FUNCTION: SHH 0x10bc85b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nightmare_TurnL) // FUNCTION: SHH 0x10bc85f0
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL, char_script_Nightmare, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc86b0
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc86d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10bc86d0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bc8700 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10bc8700
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL, char_script_Nightmare, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc8730
@@ -112,10 +112,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nightmare_TurnR) // FUNCTION: SHH 0x10bc87d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nightmare_TurnR) // FUNCTION: SHH 0x10bc8810
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR, char_script_Nightmare, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc88d0
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc88f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10bc88f0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bc8920 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10bc8920
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR, char_script_Nightmare, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc8950
@@ -158,10 +158,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nightmare_TurnL_Stalk) // FUNCTION: SHH 0x10bc8b70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nightmare_TurnL_Stalk) // FUNCTION: SHH 0x10bc8bb0
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL_Stalk, char_script_Nightmare, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc8c70
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc8c90 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10bc8c90
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bc8cc0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10bc8cc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnL_Stalk, char_script_Nightmare, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc8cf0
@@ -183,10 +183,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nightmare_TurnR_Stalk) // FUNCTION: SHH 0x10bc8d90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nightmare_TurnR_Stalk) // FUNCTION: SHH 0x10bc8dd0
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR_Stalk, char_script_Nightmare, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc8e90
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc8eb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10bc8eb0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bc8ee0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR_Stalk, char_script_Nightmare, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10bc8ee0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nightmare_TurnR_Stalk, char_script_Nightmare, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc8f10

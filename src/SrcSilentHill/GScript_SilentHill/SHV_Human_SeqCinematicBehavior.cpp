@@ -1,6 +1,6 @@
 // SHV_Human_SeqCinematicBehavior.cpp
 #include "SHV_HumanCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -69,7 +69,7 @@ SCRIPT_SEQUENCE_INIT(seq_Human_R3_Fear_In) // FUNCTION: SHH 0x10b07710
 
 SCRIPT_SEQUENCE_EVENTS(seq_Human_R3_Fear_In) // FUNCTION: SHH 0x10b07740
 	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b077e0
-	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b07800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Human_R3_Fear_Loop, 0, 10, false);) // FUNCTION: SHH 0x10b07800
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_In, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b07830
@@ -142,7 +142,7 @@ SCRIPT_SEQUENCE_INIT(seq_Human_Cower_In) // FUNCTION: SHH 0x10b07ce0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Human_Cower_In) // FUNCTION: SHH 0x10b07d10
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b07db0
-	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b07dd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Human_Cower_Loop, 0, 10, false);) // FUNCTION: SHH 0x10b07dd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_In, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b07e00

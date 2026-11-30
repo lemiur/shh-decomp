@@ -1,6 +1,6 @@
 // SHV_BloodBoss_SeqGrapple.cpp
 #include "SHV_BloodBossCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -21,7 +21,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1094cc20
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094cf40
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094cf60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1094cf60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1094cfa0 // seqgen: functor statement
@@ -38,7 +38,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094d030 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Trans(sq_idx_BloodBoss_Quad_CeilingGrab_DiveFail, 0, 0, 0.0f, false);) // FUNCTION: SHH 0x1094d030
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x1094d070
@@ -48,9 +48,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(51, 51, 0), ) // STUB: SHH 0x1094d1c0 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(51, 51, 0),
+		c.Hud_TriggerStrugglePrompt(6);
+		c.AI_Offer_Dodge("DodgeRoll_BLR_NoStalk", 0, true);) // FUNCTION: SHH 0x1094d1c0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(52, 89, -1), ) // FUNCTION: SHH 0x1094d200
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(90, 90, 0), ) // STUB: SHH 0x1094d220 // seqgen: functor statement
@@ -196,7 +196,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dc
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AnimCam_Stop();) // FUNCTION: SHH 0x1094de90
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094deb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Quad_StruggleFail_GA, 0, 0, false);) // FUNCTION: SHH 0x1094deb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1094dee0
@@ -235,7 +235,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AnimCam_Stop();) // FUNCTION: SHH 0x1094e230
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094e250 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Quad_StruggleSucceed_GA, 0, 0, false);) // FUNCTION: SHH 0x1094e250
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x1094e280

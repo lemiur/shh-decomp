@@ -1,6 +1,6 @@
 // SHV_Asphyxia_SeqGrapple.cpp
 #include "SHV_AsphyxiaCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -21,7 +21,7 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_Grab_Attempt) // FUNCTION: SHH 0x10a80320
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_Grab_Attempt) // FUNCTION: SHH 0x10a80350
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a80620
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a80640 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(5, 0.5f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a80640
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a80680
 
@@ -52,8 +52,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Grab_Attempt) // FUNCTION: SHH 0x10a80350
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TFrameRangeCondition condition(62, -1, -1), ) // FUNCTION: SHH 0x10a80ba0
-SCRIPT_SEQUENCE_TICK(seq_Asph_Grab_Attempt, char_script_Asphyxia) // STUB: SHH 0x10a80bc0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_Grab_Attempt, char_script_Asphyxia) // FUNCTION: SHH 0x10a80bc0
+	c.Melee_OfferPerfectDefense("DodgeRoll_L", 35, 45, 10);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Grab_Attempt)
 
@@ -68,7 +68,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_Asph_Grapple) // FUNCTION: SHH 0x10a80c50
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_Grapple) // FUNCTION: SHH 0x10a80c80
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a80d40
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a80d60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a80d60 // seqgen: functor statement
 
 
 
@@ -164,11 +164,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_Strug_Win) // FUNCTION: SHH 0x10a815b0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a81790 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.AnimCam_Stop();
+		c.Grapple_Release();
 
-
-
-
+		c.Blend(sq_idx_Asph_Taunt2, 10, 0, false);) // FUNCTION: SHH 0x10a81790
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TFrameRangeCondition condition(0, 18, -1), ) // FUNCTION: SHH 0x10a817d0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x10a817f0 // seqgen: functor unexpected prologue
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TFrameRangeCondition condition(20, -1, -1), ) // FUNCTION: SHH 0x10a818e0

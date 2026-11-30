@@ -1,6 +1,6 @@
 // SHV_Asphyxia_SeqAttk.cpp
 #include "SHV_AsphyxiaCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -41,7 +41,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_SlashL) // FUNCTION: SHH 0x10a7cca0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashL, char_script_Asphyxia, TFrameRangeCondition condition(39, 39, 0), ) // STUB: SHH 0x10a7d1d0 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashL, char_script_Asphyxia, TFrameRangeCondition condition(40, 49, -1), ) // FUNCTION: SHH 0x10a7d250
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashL, char_script_Asphyxia, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a7d270 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashL, char_script_Asphyxia, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a7d270 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashL, char_script_Asphyxia, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10a7d2b0
 SCRIPT_SEQUENCE_TICK(seq_Asph_SlashL, char_script_Asphyxia) // STUB: SHH 0x10a7d2d0 // seqgen: tick statement
@@ -83,7 +83,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_SlashR) // FUNCTION: SHH 0x10a7d3e0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashR, char_script_Asphyxia, TFrameRangeCondition condition(39, 39, 0), ) // STUB: SHH 0x10a7d900 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashR, char_script_Asphyxia, TFrameRangeCondition condition(40, 49, -1), ) // FUNCTION: SHH 0x10a7d980
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashR, char_script_Asphyxia, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a7d9a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashR, char_script_Asphyxia, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a7d9a0 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_SlashR, char_script_Asphyxia, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10a7d9e0
 SCRIPT_SEQUENCE_TICK(seq_Asph_SlashR, char_script_Asphyxia) // STUB: SHH 0x10a7da00 // seqgen: tick statement
@@ -162,7 +162,7 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_TailWhip) // FUNCTION: SHH 0x10a7e180
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_TailWhip) // FUNCTION: SHH 0x10a7e1b0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_TailWhip, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a7e520
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_TailWhip, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a7e540 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_TailWhip, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a7e540 // seqgen: functor statement
 
 
 
@@ -285,7 +285,7 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_OverheadSmash) // FUNCTION: SHH 0x10a7f1a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_OverheadSmash) // FUNCTION: SHH 0x10a7f1d0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a7f4a0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a7f4c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a7f4c0 // seqgen: functor statement
 
 
 
@@ -314,7 +314,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_OverheadSmash) // FUNCTION: SHH 0x10a7f1d0
 		c.ClearImmunity(0);
 		c.Anim_SetSpeed(0.5f, 0);) // FUNCTION: SHH 0x10a7f740
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TFrameRangeCondition condition(132, -1, -1), ) // FUNCTION: SHH 0x10a7f780
-SCRIPT_SEQUENCE_TICK(seq_Asph_OverheadSmash, char_script_Asphyxia) // STUB: SHH 0x10a7f7a0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_OverheadSmash, char_script_Asphyxia) // FUNCTION: SHH 0x10a7f7a0
+	c.Melee_OfferPerfectDefense("DodgeRoll_BLR", 49, 50, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_OverheadSmash)

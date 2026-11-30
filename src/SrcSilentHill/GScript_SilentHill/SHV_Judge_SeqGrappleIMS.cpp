@@ -17,7 +17,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Idle_GR) // FUNCTION: SHH 0x10931830
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GR) // FUNCTION: SHH 0x10931860
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931920
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931940 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931940 // seqgen: functor call arguments
 
 
 

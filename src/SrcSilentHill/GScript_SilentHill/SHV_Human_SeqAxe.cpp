@@ -44,7 +44,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Ground_QuickChop) // FUNCTION: SHH 0x10afdc00
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10afdef0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10afdf60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10afdf60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10afdf90
@@ -55,11 +55,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Ground_QuickChop) // FUNCTION: SHH 0x10afdc00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TFrameRangeCondition condition(14, 25, -1), ) // FUNCTION: SHH 0x10afe020
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TFrameRangeCondition condition(26, 26, 0), ) // STUB: SHH 0x10afe040 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TFrameRangeCondition condition(26, 26, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10afe040
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TFrameRangeCondition condition(27, 32, -1), ) // FUNCTION: SHH 0x10afe070
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10afe090 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TFrameRangeCondition condition(33, 33, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10afe090
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop, char_script_Human, TFrameRangeCondition condition(40, -1, -1), ) // FUNCTION: SHH 0x10afe0c0
@@ -88,10 +88,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Ground_QuickChop_Heavy) // FUNCTION: SHH 0x10afe2
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10afe350 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10afe3c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearLabel();
 
-
-
+		c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10afe3c0
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.ClearLabel();
 
@@ -141,7 +141,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Ground_HardChop) // FUNCTION: SHH 0x10afe6a0
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10afe990 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10afea00 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10afea00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10afea30
@@ -152,7 +152,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Ground_HardChop) // FUNCTION: SHH 0x10afe6a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TFrameRangeCondition condition(14, 34, -1), ) // FUNCTION: SHH 0x10afeac0
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x10afeae0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TFrameRangeCondition condition(35, 35, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10afeae0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Ground_HardChop, char_script_Human, TFrameRangeCondition condition(36, 39, -1), ) // FUNCTION: SHH 0x10afeb10
@@ -190,7 +190,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Tail_QuickChop) // FUNCTION: SHH 0x10afede0
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10aff0d0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10aff140 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10aff140
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10aff170
@@ -201,11 +201,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Tail_QuickChop) // FUNCTION: SHH 0x10afede0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TFrameRangeCondition condition(14, 25, -1), ) // FUNCTION: SHH 0x10aff200
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TFrameRangeCondition condition(26, 26, 0), ) // STUB: SHH 0x10aff220 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TFrameRangeCondition condition(26, 26, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10aff220
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TFrameRangeCondition condition(27, 32, -1), ) // FUNCTION: SHH 0x10aff250
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10aff270 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TFrameRangeCondition condition(33, 33, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10aff270
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop, char_script_Human, TFrameRangeCondition condition(40, -1, -1), ) // FUNCTION: SHH 0x10aff2a0
@@ -234,10 +234,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Tail_QuickChop_Heavy) // FUNCTION: SHH 0x10aff430
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10aff530 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10aff5a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearLabel();
 
-
-
+		c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10aff5a0
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Tail_QuickChop_Heavy, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.ClearLabel();
 
@@ -295,7 +295,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_1) // FUNCTION: SHH 0x10aff890
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10affbd0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10affc40 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10affc40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10affc70
@@ -306,10 +306,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_1) // FUNCTION: SHH 0x10aff890
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(34, 37, -1), ) // FUNCTION: SHH 0x10affd00
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10affd20 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(38, 38, 0),
+		c.Anim_SetSpeed(1.0f, 0);
 
-
-
+		c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10affd20
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(39, 44, -1), ) // FUNCTION: SHH 0x10affd60
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10affd80 // seqgen: functor statement
 
@@ -330,8 +330,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_1) // FUNCTION: SHH 0x10aff890
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(50, -1, -1), c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10affea0
 
-SCRIPT_SEQUENCE_TICK(seq_Axe_Light_1, char_script_Human) // STUB: SHH 0x10affed0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Axe_Light_1, char_script_Human) // FUNCTION: SHH 0x10affed0
+	c.Melee_OfferPerfectDefense("Dodge_L", 36, -1, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Light_1)
 
@@ -356,7 +356,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_2) // FUNCTION: SHH 0x10b00050
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b003e0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b00450 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b00450
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b00480
@@ -367,7 +367,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_2) // FUNCTION: SHH 0x10b00050
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(36, 37, -1), ) // FUNCTION: SHH 0x10b00510
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10b00530 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(38, 38, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10b00530
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(39, 42, -1), ) // FUNCTION: SHH 0x10b00560
@@ -388,8 +388,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_2) // FUNCTION: SHH 0x10b00050
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(64, -1, -1), c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10b00680
 
-SCRIPT_SEQUENCE_TICK(seq_Axe_Light_2, char_script_Human) // STUB: SHH 0x10b006b0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Axe_Light_2, char_script_Human) // FUNCTION: SHH 0x10b006b0
+	c.Melee_OfferPerfectDefense("Dodge_R", 36, -1, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Light_2)
 
@@ -416,15 +416,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Heavy_1) // FUNCTION: SHH 0x10b00840
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b00cc0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b00d30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.Inventory_EnableOffensive(false, false);
 
-
-
+		c.ClearLabel();) // FUNCTION: SHH 0x10b00d30
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b00d60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(0, 25, -1), ) // FUNCTION: SHH 0x10b00d90
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(26, 50, -1), ) // STUB: SHH 0x10b00db0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(26, 50, -1), c.Melee_ChargeUpAttack("Charged_Axe_Heavy", 38, 50, 50, 0.075f, 1.0f, 0.1f);) // FUNCTION: SHH 0x10b00db0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(51, 51, 0), c.Anim_SetSpeed(1.3f, 0);) // FUNCTION: SHH 0x10b00e00
 
@@ -432,13 +432,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Heavy_1) // FUNCTION: SHH 0x10b00840
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(57, 57, 0), ) // STUB: SHH 0x10b00e50 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(58, 59, -1), ) // FUNCTION: SHH 0x10b00e90
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10b00eb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10b00eb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(61, 66, -1), ) // FUNCTION: SHH 0x10b00ee0
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(67, 67, 0), ) // STUB: SHH 0x10b00f00 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(68, 68, 0), ) // FUNCTION: SHH 0x10b00f40
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(69, 69, 0), ) // STUB: SHH 0x10b00f60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(69, 69, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b00f60
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_1, char_script_Human, TFrameRangeCondition condition(70, -1, -1), ) // FUNCTION: SHH 0x10b00f90
 SCRIPT_SEQUENCE_TICK(seq_Axe_Heavy_1, char_script_Human) // STUB: SHH 0x10b00fb0 // seqgen: tick statement
@@ -477,10 +477,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Heavy_2) // FUNCTION: SHH 0x10b01190
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b013d0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b01440 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.Inventory_EnableOffensive(false, false);
 
-
-
+		c.ClearLabel();) // FUNCTION: SHH 0x10b01440
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b01470
 
 
@@ -541,10 +541,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Heavy_3) // FUNCTION: SHH 0x10b01810
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b01a50 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b01ac0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.Inventory_EnableOffensive(false, false);
 
-
-
+		c.ClearLabel();) // FUNCTION: SHH 0x10b01ac0
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Heavy_3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b01af0
 
 
@@ -754,18 +754,18 @@ SCRIPT_SEQUENCE_INIT(seq_Axe_Counter_Up) // FUNCTION: SHH 0x10b03c90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Axe_Counter_Up) // FUNCTION: SHH 0x10b03d80
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b03f90
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b03fb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b03fb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b03fe0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TFrameRangeCondition condition(0, 14, -1), ) // FUNCTION: SHH 0x10b04010
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x10b04030 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TFrameRangeCondition condition(15, 15, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10b04030
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TFrameRangeCondition condition(16, 24, -1), ) // FUNCTION: SHH 0x10b04060
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TFrameRangeCondition condition(25, 25, 0), ) // STUB: SHH 0x10b04080 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TFrameRangeCondition condition(25, 25, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b04080
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Up, char_script_Human, TFrameRangeCondition condition(26, -1, -1), ) // FUNCTION: SHH 0x10b040b0
@@ -793,18 +793,18 @@ SCRIPT_SEQUENCE_INIT(seq_Axe_Counter_Down) // FUNCTION: SHH 0x10b04190
 
 SCRIPT_SEQUENCE_EVENTS(seq_Axe_Counter_Down) // FUNCTION: SHH 0x10b04280
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b04490
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b044b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b044b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b044e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TFrameRangeCondition condition(0, 17, -1), ) // FUNCTION: SHH 0x10b04510
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TFrameRangeCondition condition(18, 18, 0), ) // STUB: SHH 0x10b04530 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TFrameRangeCondition condition(18, 18, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10b04530
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TFrameRangeCondition condition(19, 29, -1), ) // FUNCTION: SHH 0x10b04560
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TFrameRangeCondition condition(30, 30, 0), ) // STUB: SHH 0x10b04580 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TFrameRangeCondition condition(30, 30, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b04580
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Down, char_script_Human, TFrameRangeCondition condition(31, -1, -1), ) // FUNCTION: SHH 0x10b045b0
@@ -832,18 +832,18 @@ SCRIPT_SEQUENCE_INIT(seq_Axe_Counter_Left) // FUNCTION: SHH 0x10b04690
 
 SCRIPT_SEQUENCE_EVENTS(seq_Axe_Counter_Left) // FUNCTION: SHH 0x10b04780
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b04990
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b049b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b049b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b049e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TFrameRangeCondition condition(0, 19, -1), ) // FUNCTION: SHH 0x10b04a10
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TFrameRangeCondition condition(20, 20, 0), ) // STUB: SHH 0x10b04a30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TFrameRangeCondition condition(20, 20, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10b04a30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TFrameRangeCondition condition(21, 29, -1), ) // FUNCTION: SHH 0x10b04a60
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TFrameRangeCondition condition(30, 30, 0), ) // STUB: SHH 0x10b04a80 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TFrameRangeCondition condition(30, 30, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b04a80
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Left, char_script_Human, TFrameRangeCondition condition(31, -1, -1), ) // FUNCTION: SHH 0x10b04ab0
@@ -871,18 +871,18 @@ SCRIPT_SEQUENCE_INIT(seq_Axe_Counter_Right) // FUNCTION: SHH 0x10b04b90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Axe_Counter_Right) // FUNCTION: SHH 0x10b04c80
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b04e90
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b04eb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b04eb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b04ee0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TFrameRangeCondition condition(0, 14, -1), ) // FUNCTION: SHH 0x10b04f10
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x10b04f30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TFrameRangeCondition condition(15, 15, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10b04f30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TFrameRangeCondition condition(16, 29, -1), ) // FUNCTION: SHH 0x10b04f60
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TFrameRangeCondition condition(30, 30, 0), ) // STUB: SHH 0x10b04f80 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TFrameRangeCondition condition(30, 30, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b04f80
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Counter_Right, char_script_Human, TFrameRangeCondition condition(31, -1, -1), ) // FUNCTION: SHH 0x10b04fb0

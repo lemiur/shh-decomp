@@ -254,4 +254,12 @@ extern short sq_idx_Swarm_OnBack_Getup;
 extern short sq_idx_Swarm_OnFront_Getup;
 extern short sq_idx_ValveTurn_Out;
 
+extern short sq_idx_Amnion_BF_LBackHandTurn;
+extern short sq_idx_Amnion_BF_RBackHandTurn;
+extern short sq_idx_Feral_Idle;
+extern short sq_idx_Feral_Omni_Run;
+extern short sq_idx_Feral_Stalk_Idle;
+extern short sq_idx_Feral_WalkF;
+extern short sq_idx_ValveTurnMash_Out_Early;
+
 #endif

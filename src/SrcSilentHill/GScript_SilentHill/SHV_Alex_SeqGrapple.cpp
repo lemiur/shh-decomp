@@ -1,6 +1,6 @@
 // SHV_Alex_SeqGrapple.cpp
 #include "SHV_AlexCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -18,7 +18,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Feral_Knife_GA) // FUNCTION: SHH 0x108e90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Feral_Knife_GA) // FUNCTION: SHH 0x108e90e0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Knife_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108e91c0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108e91e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108e91e0 // seqgen: functor statement
 
 
 
@@ -52,7 +52,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Feral_Pipe_GA) // FUNCTION: SHH 0x108e935
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Feral_Pipe_GA) // FUNCTION: SHH 0x108e9400
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Pipe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108e9580
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108e95a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108e95a0 // seqgen: functor statement
 
 
 
@@ -88,10 +88,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Feral_Saw_GA) // FUNCTION: SHH 0x108e9750
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Feral_Saw_GA) // FUNCTION: SHH 0x108e9800
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Saw_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108e98e0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Saw_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108e9900 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Saw_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.Grapple_Grab(true, false, false);) // FUNCTION: SHH 0x108e9900
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Saw_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x108e9950
 
 
@@ -120,7 +120,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Feral_Axe_GA) // FUNCTION: SHH 0x108e9a40
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Feral_Axe_GA) // FUNCTION: SHH 0x108e9af0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Axe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108e9bd0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108e9bf0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108e9bf0 // seqgen: functor statement
 
 
 
@@ -154,7 +154,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Axehead_Pipe_GA) // FUNCTION: SHH 0x108e9
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Pipe_GA) // FUNCTION: SHH 0x108e9e10
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ea0e0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ea100 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ea100 // seqgen: functor statement
 
 
 
@@ -202,7 +202,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108e
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108ea530
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ea6b0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ea6d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ea6d0 // seqgen: functor statement
 
 
 
@@ -244,7 +244,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Axehead_Axe_GA) // FUNCTION: SHH 0x108ea8
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Axe_GA) // FUNCTION: SHH 0x108ea940
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108eab60
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108eab80 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108eab80 // seqgen: functor statement
 
 
 
@@ -266,9 +266,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Axe_GA) // FUNCTION: SHH 0x108e
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(198, -1, -1), ) // FUNCTION: SHH 0x108ead30
-SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex) // STUB: SHH 0x108ead50 // seqgen: tick call arguments
-
-
+SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex) // FUNCTION: SHH 0x108ead50
+	c.Anim_Translate(true, false, true);
+	c.Anim_Translate(true, false, false);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Axehead_Axe_GA)
 
@@ -337,7 +337,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Nurse_Pipe_GA) // FUNCTION: SHH 0x108eb37
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Pipe_GA) // FUNCTION: SHH 0x108eb420
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108eb640
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108eb660 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108eb660 // seqgen: functor statement
 
 
 
@@ -376,7 +376,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Nurse_Axe_GA) // FUNCTION: SHH 0x108eb8b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Axe_GA) // FUNCTION: SHH 0x108eb960
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ebb80
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ebba0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ebba0 // seqgen: functor statement
 
 
 
@@ -415,7 +415,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Nurse_Saw_GA) // FUNCTION: SHH 0x108ebdf0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Saw_GA) // FUNCTION: SHH 0x108ebea0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Saw_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ec0c0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Saw_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ec0e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Saw_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ec0e0 // seqgen: functor statement
 
 
 
@@ -459,7 +459,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Knife_GA) // FUNCTION: SHH 0x108ec33
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Knife_GA) // FUNCTION: SHH 0x108ec3d0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ec4b0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ec4d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ec4d0 // seqgen: functor statement
 
 
 
@@ -492,7 +492,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Pipe_GA) // FUNCTION: SHH 0x108ec640
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Pipe_GA) // FUNCTION: SHH 0x108ec6e0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ec7c0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ec7e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ec7e0 // seqgen: functor statement
 
 
 
@@ -525,7 +525,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Axe_GA) // FUNCTION: SHH 0x108ec950
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Axe_GA) // FUNCTION: SHH 0x108ec9f0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ecad0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ecaf0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ecaf0 // seqgen: functor statement
 
 
 
@@ -597,7 +597,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_BiPry_Into_GA) // FUNCTION: SHH 0x108ecfe0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Into_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108ed290 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Into_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Alex_Pipe_BiPry_Struggle_GA, 0, 10, false);) // FUNCTION: SHH 0x108ed290
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Into_GA, char_script_Alex, TFrameRangeCondition condition(0, 109, -1), ) // FUNCTION: SHH 0x108ed2c0
@@ -633,7 +633,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_BiPry_Struggle_GA) // FUNCTION: SHH 0x108ed
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108ed5e0 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108ed600 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Alex_Pipe_BiPry_Suc_GA, 0, 10, false);) // FUNCTION: SHH 0x108ed600
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TFrameRangeCondition condition(121, -1, -1), ) // FUNCTION: SHH 0x108ed630
@@ -680,9 +680,9 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Pipe_BiPry_Suc_GA) // FUNCTION: SHH 0x108ed770
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_BiPry_Suc_GA) // FUNCTION: SHH 0x108ed800
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Suc_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ed960
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Suc_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ed980 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Suc_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.Target_Trans("BloodBoss_Pipe_BiPry_Suc_GR", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x108ed980
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Suc_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetCamera(1.0f);) // FUNCTION: SHH 0x108ed9c0
 
 
@@ -708,9 +708,9 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Pipe_BiPry_Fail_GA) // FUNCTION: SHH 0x108edad0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_BiPry_Fail_GA) // FUNCTION: SHH 0x108edb60
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Fail_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108edc40
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Fail_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108edc60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Fail_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.Target_Trans("BloodBoss_Pipe_BiPry_Fail_GR", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x108edc60
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Fail_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108edca0 // seqgen: functor statement
 
 
@@ -786,7 +786,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Knife_Finish) // FUNCTION: SHH 0x108ee120
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_NDL_Knife_Finish) // FUNCTION: SHH 0x108ee1b0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Knife_Finish, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ee330
-	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ee350 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ee350 // seqgen: functor statement
 
 
 
@@ -820,7 +820,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Pipe_Finish) // FUNCTION: SHH 0x108ee520
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_NDL_Pipe_Finish) // FUNCTION: SHH 0x108ee5b0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Pipe_Finish, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ee730
-	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ee750 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ee750 // seqgen: functor statement
 
 
 
@@ -854,7 +854,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Axe_Finish) // FUNCTION: SHH 0x108ee920
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_NDL_Axe_Finish) // FUNCTION: SHH 0x108ee9b0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Axe_Finish, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108eeb30
-	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108eeb50 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108eeb50 // seqgen: functor statement
 
 
 
@@ -919,9 +919,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Axe_Finish)
 
 
 short sq_idx_GA_SAM_Knife_Finish;
-SCRIPT_SEQUENCE(seq_GA_SAM_Knife_Finish, char_script_Alex, "GA_SAM_Knife_Finish", sq_idx_GA_SAM_Knife_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Knife_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Knife_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Knife_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(0, 238, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(239, 239, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(240, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Knife_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Knife_Finish) short sq_idx_GA_SAM_Pipe_Finish; // FUNCTION: SHH 0x108eecd0 // FUNCTION: SHH 0x108eed20 // FUNCTION: SHH 0x108eedb0 // FUNCTION: SHH 0x108eef30 // STUB: SHH 0x108eef50 // seqgen: functor call arguments // FUNCTION: SHH 0x108ef000 // FUNCTION: SHH 0x108ef030 // FUNCTION: SHH 0x108ef060 // FUNCTION: SHH 0x108ef080 // FUNCTION: SHH 0x108ef0a0 // FUNCTION: SHH 0x108ef0c0
-SCRIPT_SEQUENCE(seq_GA_SAM_Pipe_Finish, char_script_Alex, "GA_SAM_Pipe_Finish", sq_idx_GA_SAM_Pipe_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Pipe_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Pipe_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Pipe_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(0, 265, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(266, 266, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(267, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Pipe_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Pipe_Finish) short sq_idx_GA_SAM_Axe_Finish; // FUNCTION: SHH 0x108ef0f0 // FUNCTION: SHH 0x108ef140 // FUNCTION: SHH 0x108ef1d0 // FUNCTION: SHH 0x108ef350 // STUB: SHH 0x108ef370 // seqgen: functor call arguments // FUNCTION: SHH 0x108ef420 // FUNCTION: SHH 0x108ef450 // FUNCTION: SHH 0x108ef480 // FUNCTION: SHH 0x108ef4a0 // FUNCTION: SHH 0x108ef4c0 // FUNCTION: SHH 0x108ef4e0
-SCRIPT_SEQUENCE(seq_GA_SAM_Axe_Finish, char_script_Alex, "GA_SAM_Axe_Finish", sq_idx_GA_SAM_Axe_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Axe_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Axe_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Axe_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TFrameRangeCondition condition(0, 133, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TFrameRangeCondition condition(134, 134, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TFrameRangeCondition condition(135, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Axe_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Axe_Finish) // FUNCTION: SHH 0x108ef510 // FUNCTION: SHH 0x108ef560 // FUNCTION: SHH 0x108ef5f0 // FUNCTION: SHH 0x108ef770 // STUB: SHH 0x108ef790 // seqgen: functor call arguments // FUNCTION: SHH 0x108ef840 // FUNCTION: SHH 0x108ef870 // FUNCTION: SHH 0x108ef8a0 // FUNCTION: SHH 0x108ef8c0 // FUNCTION: SHH 0x108ef8e0 // FUNCTION: SHH 0x108ef900
+SCRIPT_SEQUENCE(seq_GA_SAM_Knife_Finish, char_script_Alex, "GA_SAM_Knife_Finish", sq_idx_GA_SAM_Knife_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Knife_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Knife_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Knife_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(0, 238, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(239, 239, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(240, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Knife_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Knife_Finish) short sq_idx_GA_SAM_Pipe_Finish; // FUNCTION: SHH 0x108eecd0 // FUNCTION: SHH 0x108eed20 // FUNCTION: SHH 0x108eedb0 // FUNCTION: SHH 0x108eef30 // STUB: SHH 0x108eef50 // seqgen: functor statement // FUNCTION: SHH 0x108ef000 // FUNCTION: SHH 0x108ef030 // FUNCTION: SHH 0x108ef060 // FUNCTION: SHH 0x108ef080 // FUNCTION: SHH 0x108ef0a0 // FUNCTION: SHH 0x108ef0c0
+SCRIPT_SEQUENCE(seq_GA_SAM_Pipe_Finish, char_script_Alex, "GA_SAM_Pipe_Finish", sq_idx_GA_SAM_Pipe_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Pipe_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Pipe_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Pipe_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(0, 265, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(266, 266, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(267, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Pipe_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Pipe_Finish) short sq_idx_GA_SAM_Axe_Finish; // FUNCTION: SHH 0x108ef0f0 // FUNCTION: SHH 0x108ef140 // FUNCTION: SHH 0x108ef1d0 // FUNCTION: SHH 0x108ef350 // STUB: SHH 0x108ef370 // seqgen: functor statement // FUNCTION: SHH 0x108ef420 // FUNCTION: SHH 0x108ef450 // FUNCTION: SHH 0x108ef480 // FUNCTION: SHH 0x108ef4a0 // FUNCTION: SHH 0x108ef4c0 // FUNCTION: SHH 0x108ef4e0
+SCRIPT_SEQUENCE(seq_GA_SAM_Axe_Finish, char_script_Alex, "GA_SAM_Axe_Finish", sq_idx_GA_SAM_Axe_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Axe_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Axe_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Axe_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TFrameRangeCondition condition(0, 133, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TFrameRangeCondition condition(134, 134, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Axe_Finish, char_script_Alex, TFrameRangeCondition condition(135, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Axe_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Axe_Finish) // FUNCTION: SHH 0x108ef510 // FUNCTION: SHH 0x108ef560 // FUNCTION: SHH 0x108ef5f0 // FUNCTION: SHH 0x108ef770 // STUB: SHH 0x108ef790 // seqgen: functor statement // FUNCTION: SHH 0x108ef840 // FUNCTION: SHH 0x108ef870 // FUNCTION: SHH 0x108ef8a0 // FUNCTION: SHH 0x108ef8c0 // FUNCTION: SHH 0x108ef8e0 // FUNCTION: SHH 0x108ef900
 
 
 
@@ -945,7 +945,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Knife_GA) // FUNCTION: SHH 0x108ef9
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Knife_GA) // FUNCTION: SHH 0x108efa60
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108efb40
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108efb60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108efb60 // seqgen: functor statement
 
 
 
@@ -979,7 +979,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Pipe_GA) // FUNCTION: SHH 0x108efcd
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Pipe_GA) // FUNCTION: SHH 0x108efdb0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108efe90
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108efeb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108efeb0 // seqgen: functor statement
 
 
 
@@ -1013,7 +1013,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Axe_GA) // FUNCTION: SHH 0x108f0020
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Axe_GA) // FUNCTION: SHH 0x108f0100
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f01e0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f0200 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f0200 // seqgen: functor statement
 
 
 

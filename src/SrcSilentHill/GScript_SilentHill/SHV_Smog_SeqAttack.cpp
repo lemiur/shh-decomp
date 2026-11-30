@@ -1,7 +1,7 @@
 // SHV_Smog_SeqAttack.cpp
 #include "SHV_SmogCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -122,7 +122,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_BellowAttack_In) // FUNCTION: SHH 0x109dd500
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_In, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109dd900 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_In, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Smog_BellowAttack, 0, 10, false);) // FUNCTION: SHH 0x109dd900
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_In, char_script_Smog, TFrameRangeCondition condition(0, 134, -1), ) // FUNCTION: SHH 0x109dd930
@@ -172,7 +172,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_BellowAttack) // FUNCTION: SHH 0x109ddaf0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109dddf0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Tween(sq_idx_Smog_BellowAttack_Out, 0, 0, false);) // FUNCTION: SHH 0x109dddf0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109dde20
@@ -291,7 +291,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_BellowAttack_AimBlends)
 
 
 short sq_idx_Smog_Taunt_Vomit;
-SCRIPT_SEQUENCE(seq_Smog_Taunt_Vomit, char_script_Smog, "Smog_Taunt_Vomit", sq_idx_Smog_Taunt_Vomit) SCRIPT_SEQUENCE_INIT(seq_Smog_Taunt_Vomit) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "Smog_RSaw"; m_speed = 1.4f; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Taunt_Vomit) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.CurSequence_SetCategory(4, false, -1);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Taunt_Vomit, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Taunt_Vomit) // FUNCTION: SHH 0x109dea00 // FUNCTION: SHH 0x109dea50 // FUNCTION: SHH 0x109dea90 // FUNCTION: SHH 0x109deb70 // STUB: SHH 0x109deb90 // seqgen: functor statement // FUNCTION: SHH 0x109debd0 // STUB: SHH 0x109dec00 // seqgen: functor statement // FUNCTION: SHH 0x109dec30 // FUNCTION: SHH 0x109dec50
+SCRIPT_SEQUENCE(seq_Smog_Taunt_Vomit, char_script_Smog, "Smog_Taunt_Vomit", sq_idx_Smog_Taunt_Vomit) SCRIPT_SEQUENCE_INIT(seq_Smog_Taunt_Vomit) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "Smog_RSaw"; m_speed = 1.4f; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Taunt_Vomit) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.CurSequence_SetCategory(4, false, -1);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Smog_VomitBlast, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Taunt_Vomit, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Taunt_Vomit) // FUNCTION: SHH 0x109dea00 // FUNCTION: SHH 0x109dea50 // FUNCTION: SHH 0x109dea90 // FUNCTION: SHH 0x109deb70 // STUB: SHH 0x109deb90 // seqgen: functor statement // FUNCTION: SHH 0x109debd0 // FUNCTION: SHH 0x109dec00 // FUNCTION: SHH 0x109dec30 // FUNCTION: SHH 0x109dec50
 
 
 
@@ -388,7 +388,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_SmokeBurst) // FUNCTION: SHH 0x109df3d0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_SmokeBurst, char_script_Smog, TFrameRangeCondition condition(110, 110, 0), ) // STUB: SHH 0x109dfb20 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_SmokeBurst, char_script_Smog, TFrameRangeCondition condition(111, -1, -1), ) // FUNCTION: SHH 0x109dfbd0
-SCRIPT_SEQUENCE_TICK(seq_Smog_SmokeBurst, char_script_Smog) // STUB: SHH 0x109dfbf0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Smog_SmokeBurst, char_script_Smog) // FUNCTION: SHH 0x109dfbf0
+	c.Melee_OfferPerfectDefense("DodgeRoll_B", 62, 62, 47);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_SmokeBurst)

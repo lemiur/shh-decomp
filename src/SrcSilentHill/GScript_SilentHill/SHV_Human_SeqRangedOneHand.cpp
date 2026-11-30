@@ -147,10 +147,10 @@ SCRIPT_SEQUENCE_INIT(seq_Pistol_TurnL) // FUNCTION: SHH 0x10b56950
 
 SCRIPT_SEQUENCE_EVENTS(seq_Pistol_TurnL) // FUNCTION: SHH 0x10b56990
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnL, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b56a50
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b56a70 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b56a70
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b56aa0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b56aa0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnL, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b56ad0
@@ -173,10 +173,10 @@ SCRIPT_SEQUENCE_INIT(seq_Pistol_TurnR) // FUNCTION: SHH 0x10b56b70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Pistol_TurnR) // FUNCTION: SHH 0x10b56bb0
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b56c70
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b56c90 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b56c90
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b56cc0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b56cc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_TurnR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b56cf0
@@ -207,7 +207,7 @@ SCRIPT_SEQUENCE_INIT(seq_Pistol_Whip) // FUNCTION: SHH 0x10b56d90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Pistol_Whip) // FUNCTION: SHH 0x10b56dd0
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b57080
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b570a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b570a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b570d0 // seqgen: functor statement
@@ -220,10 +220,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Pistol_Whip) // FUNCTION: SHH 0x10b56dd0
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(13, 24, -1), c.Anim_SetSpeed(0.75f, 0);) // FUNCTION: SHH 0x10b57140
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(25, 34, -1), ) // FUNCTION: SHH 0x10b57170
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x10b57190 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(35, 35, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10b57190
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(36, 40, -1), ) // FUNCTION: SHH 0x10b571c0
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b571e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(41, 41, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b571e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Whip, char_script_Human, TFrameRangeCondition condition(42, 60, -1), ) // FUNCTION: SHH 0x10b57210
 SCRIPT_SEQUENCE_TICK(seq_Pistol_Whip, char_script_Human) // FUNCTION: SHH 0x10b57230
@@ -284,14 +284,14 @@ SCRIPT_SEQUENCE_INIT(seq_Pistol_Aim_TurnL) // FUNCTION: SHH 0x10b575b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Pistol_Aim_TurnL) // FUNCTION: SHH 0x10b575f0
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnL, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b576b0
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b576d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Anim_Translate(false, false, false);
 
+		c.Anim_Translate(false, false, true);) // FUNCTION: SHH 0x10b576d0
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.Anim_Translate(true, false, false);
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b57710 // seqgen: functor call arguments
-
-
-
+		c.Anim_Translate(true, false, true);) // FUNCTION: SHH 0x10b57710
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnL, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b57750
 SCRIPT_SEQUENCE_TICK(seq_Pistol_Aim_TurnL, char_script_Human) // FUNCTION: SHH 0x10b57770
 
@@ -312,14 +312,14 @@ SCRIPT_SEQUENCE_INIT(seq_Pistol_Aim_TurnR) // FUNCTION: SHH 0x10b577f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Pistol_Aim_TurnR) // FUNCTION: SHH 0x10b57830
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b578f0
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b57910 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Anim_Translate(false, false, false);
 
+		c.Anim_Translate(false, false, true);) // FUNCTION: SHH 0x10b57910
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.Anim_Translate(true, false, false);
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b57950 // seqgen: functor call arguments
-
-
-
+		c.Anim_Translate(true, false, true);) // FUNCTION: SHH 0x10b57950
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Aim_TurnR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b57990
 SCRIPT_SEQUENCE_TICK(seq_Pistol_Aim_TurnR, char_script_Human) // FUNCTION: SHH 0x10b579b0
 

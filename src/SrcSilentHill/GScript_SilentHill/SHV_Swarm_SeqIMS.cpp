@@ -1,6 +1,6 @@
 // SHV_Swarm_SeqIMS.cpp
 #include "SHV_SwarmCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -299,7 +299,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Incubator_Leap) // FUNCTION: SHH 0x109d4cf0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Incubator_Leap, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109d4dd0 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Incubator_Leap, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109d4df0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Incubator_Leap, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Swarm_Hover, 0, 10, false);) // FUNCTION: SHH 0x109d4df0
 
 
 
@@ -336,7 +336,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Stunned_OnBack) // FUNCTION: SHH 0x109d4f00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109d5060 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Swarm_OnBack_Getup, 0, 4, false);) // FUNCTION: SHH 0x109d5060
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109d5090
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Stunned_OnBack, char_script_Swarm) // FUNCTION: SHH 0x109d50b0
 
@@ -408,7 +408,7 @@ SCRIPT_SEQUENCE_INIT(seq_Swarm_Stunned_OnFront) // FUNCTION: SHH 0x109d58c0
 	m_animName = "Swm_Stunned_OnFront";
 SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Stunned_OnFront) // FUNCTION: SHH 0x109d58f0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnFront, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d5990
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnFront, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109d59b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnFront, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Swarm_OnFront_Getup, 0, 4, false);) // FUNCTION: SHH 0x109d59b0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnFront, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109d59e0
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Stunned_OnFront, char_script_Swarm) // FUNCTION: SHH 0x109d5a00
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Stunned_OnFront)

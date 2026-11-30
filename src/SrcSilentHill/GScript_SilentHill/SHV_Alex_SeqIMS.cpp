@@ -107,7 +107,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle) // FUNCTION: SHH 0x10bc9a00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bc9c60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Success", "attachmentPoint1", false);) // FUNCTION: SHH 0x10bc9c60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9c90
@@ -331,7 +331,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bcae40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Idle", "attachmentPoint1", false);) // FUNCTION: SHH 0x10bcae40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x10bcae70
@@ -566,7 +566,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb990
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10bcbc70
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bcbc90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("JudgeDies", "attachmentPoint1", false);) // FUNCTION: SHH 0x10bcbc90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10bcbcc0

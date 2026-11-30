@@ -1,6 +1,6 @@
 // SHV_Alex_SeqAttack.cpp
 #include "SHV_AlexCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -31,7 +31,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_Finish_Axehead_Attempt) // FUNCTION: SHH 0x
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_Finish_Axehead_Attempt, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108d4d70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_Finish_Axehead_Attempt, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Pipe_Heavy1, 35, 3, false);) // FUNCTION: SHH 0x108d4d70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_Finish_Axehead_Attempt, char_script_Alex, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x108d4da0
@@ -98,10 +98,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_AmnionFinisherStart) // FUNCTION: SHH 0x108d5450
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_AmnionFinisherStart) // FUNCTION: SHH 0x108d5480
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_AmnionFinisherStart, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108d5540
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_AmnionFinisherStart, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108d5560 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_AmnionFinisherStart, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Hud_UntriggerStrugglePrompt();
 
-
-
+		c.Target_Trans("Amnion_DeathSeq", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x108d5560
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_AmnionFinisherStart, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x108d55a0
 
 

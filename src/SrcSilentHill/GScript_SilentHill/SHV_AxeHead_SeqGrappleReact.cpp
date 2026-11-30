@@ -21,7 +21,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_AxeHead_Pipe_GR) // FUNCTION: SHH 0x10997
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_AxeHead_Pipe_GR) // FUNCTION: SHH 0x10997f10
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Pipe_GR, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109981c0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Pipe_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109981e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Pipe_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x109981e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Pipe_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10998220 // seqgen: functor unexpected prologue
 
@@ -62,7 +62,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x1099
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x10998750
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10998a00
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10998a20 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10998a20 // seqgen: functor statement
 
 
 
@@ -114,7 +114,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_AxeHead_Axe_GR) // FUNCTION: SHH 0x109992
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_AxeHead_Axe_GR) // FUNCTION: SHH 0x10999320
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Axe_GR, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109995d0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Axe_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109995f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Axe_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x109995f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Axe_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10999630 // seqgen: functor unexpected prologue
 

@@ -57,12 +57,12 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_In) // FUNCTION: SHH 0x10b7fc40
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_In) // FUNCTION: SHH 0x10b7fc70
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b7fd50
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b7fd70 // seqgen: functor call arguments
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);
+		c.IMS_SetInterruptionMode(0);) // FUNCTION: SHH 0x10b7fd70
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b7fdb0
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b7fdd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Turn", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b7fdd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_In, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b7fe00
@@ -84,7 +84,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Idle) // FUNCTION: SHH 0x10b7fea0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Idle) // FUNCTION: SHH 0x10b7fee0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b7ffa0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b7ffc0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b7ffc0 // seqgen: functor statement
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b80010
@@ -118,7 +118,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b8016
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b80190
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80270
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80290 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80290 // seqgen: functor statement
 
 
 
@@ -132,7 +132,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b80
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b80350
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b80370 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("HandSwitch1", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b80370
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TFrameRangeCondition condition(0, 130, -1), ) // FUNCTION: SHH 0x10b803a0
@@ -153,12 +153,12 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_HandSwitch1) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_HandSwitch1) // FUNCTION: SHH 0x10b80470
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80550
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80570 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b80570
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b805b0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b805d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Turn2", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b805d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, TFrameRangeCondition condition(130, 248, -1), ) // FUNCTION: SHH 0x10b80600
@@ -178,12 +178,12 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Rotate2) // FUNCTION: SHH 0x10b806
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Rotate2) // FUNCTION: SHH 0x10b806d0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b807b0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b807d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b807d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b80810
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b80830 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("HandSwitch2", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b80830
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, TFrameRangeCondition condition(248, 380, -1), ) // FUNCTION: SHH 0x10b80860
@@ -203,12 +203,12 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_HandSwitch2) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_HandSwitch2) // FUNCTION: SHH 0x10b80930
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80a10
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80a30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b80a30
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b80a70
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b80a90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Turn3", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b80a90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, TFrameRangeCondition condition(420, -1, -1), ) // FUNCTION: SHH 0x10b80ac0
@@ -228,12 +228,12 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Rotate3) // FUNCTION: SHH 0x10b80b
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Rotate3) // FUNCTION: SHH 0x10b80b90
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80d10
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80d30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b80d30
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b80d70
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b80d90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("HoldOpen", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b80d90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, TFrameRangeCondition condition(0, 65, -1), ) // FUNCTION: SHH 0x10b80dc0
@@ -258,14 +258,14 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b8
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b80ee0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80fc0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80fe0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80fe0 // seqgen: functor statement
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b81030 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.IMS_SwitchState("OutNew", "attachmentPoint1", false);
 
-
-
+		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b81030
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b81070 // seqgen: functor statement
 
 
@@ -308,10 +308,10 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Out) // FUNCTION: SHH 0x10b81310
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Out) // FUNCTION: SHH 0x10b81340
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Out, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b81420
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b81440 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.IMS_ClearIMS();) // FUNCTION: SHH 0x10b81440
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b81480
 
 
@@ -367,15 +367,15 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_In_Female) // FUNCTION: SHH 0x10b81570
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_In_Female) // FUNCTION: SHH 0x10b815a0
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_In_Female, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b81660
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_In_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b81680 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_In_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);
+		c.Inventory_FadeDown(-1.0f);
 
+		c.IMS_SetInterruptionMode(0);) // FUNCTION: SHH 0x10b81680
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_In_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.ClearImmunity(0);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_In_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b816e0 // seqgen: functor statement
-
-
-
+		c.IMS_SwitchState("Turn", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b816e0
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_In_Female, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b81720
 SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_In_Female, char_script_Human) // FUNCTION: SHH 0x10b81740
 
@@ -407,7 +407,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate_Female) // FUNCTION: SHH 0x10b81
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b81b80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Turn2", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b81b80
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b81bb0
@@ -441,7 +441,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate2_Female) // FUNCTION: SHH 0x10b8
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b82030
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b82050 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Turn3", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b82050
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2_Female, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b82080
@@ -472,7 +472,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate3_Female) // FUNCTION: SHH 0x10b8
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b824e0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b82500 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("HoldOpen", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b82500
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3_Female, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b82530
@@ -529,7 +529,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Out_Early_Female) // FUNCTION: SHH 0x10b8
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Out_Early_Female) // FUNCTION: SHH 0x10b82ad0
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Out_Early_Female, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b82bb0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Out_Early_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b82bd0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Out_Early_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b82bd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Out_Early_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b82c10
@@ -564,7 +564,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Door_OpenLeft) // FUNCTION: SHH 0x10b82d20
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Door_OpenLeft) // FUNCTION: SHH 0x10b82d50
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenLeft, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b82e30
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b82e50 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b82e50
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b82e90
 
@@ -591,7 +591,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Door_OpenRight) // FUNCTION: SHH 0x10b82f80
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Door_OpenRight) // FUNCTION: SHH 0x10b82fb0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenRight, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b83090
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b830b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b830b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Door_OpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b830f0
 
@@ -625,7 +625,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Vault) // FUNCTION: SHH 0x10b831e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Vault) // FUNCTION: SHH 0x10b83230
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Vault, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b83310
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Vault, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b83330 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Vault, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b83330
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Vault, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b83370
 
@@ -658,7 +658,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_GapJump_SixFeet) // FUNCTION: SHH 0x10b83460
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_GapJump_SixFeet) // FUNCTION: SHH 0x10b834a0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_SixFeet, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b83580
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_SixFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b835a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_SixFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b835a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_SixFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b835e0
 
@@ -685,7 +685,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_GapJump_TwelveFeet) // FUNCTION: SHH 0x10b83
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_GapJump_TwelveFeet) // FUNCTION: SHH 0x10b83710
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_TwelveFeet, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b837f0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_TwelveFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b83810 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_TwelveFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b83810
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_GapJump_TwelveFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b83850
 
@@ -718,7 +718,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Crouch_FourFeet) // FUNCTION: SHH 0x10b83940
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Crouch_FourFeet) // FUNCTION: SHH 0x10b83980
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Crouch_FourFeet, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b83a60
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Crouch_FourFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b83a80 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Crouch_FourFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b83a80
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Crouch_FourFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b83ac0
 
@@ -752,7 +752,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ledge_4ftUp) // FUNCTION: SHH 0x10b83bb0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ledge_4ftUp) // FUNCTION: SHH 0x10b83bf0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftUp, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b83cd0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b83cf0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b83cf0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b83d30
 
@@ -779,7 +779,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ledge_4ftDown) // FUNCTION: SHH 0x10b83e20
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ledge_4ftDown) // FUNCTION: SHH 0x10b83e60
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftDown, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b83f40
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b83f60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b83f60
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_4ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b83fa0
 
@@ -808,7 +808,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ledge_8ftUp) // FUNCTION: SHH 0x10b84090
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ledge_8ftUp) // FUNCTION: SHH 0x10b840d0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftUp, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b841b0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b841d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b841d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b84210
 
@@ -835,7 +835,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ledge_8ftDown) // FUNCTION: SHH 0x10b84300
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ledge_8ftDown) // FUNCTION: SHH 0x10b84340
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftDown, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b84420
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b84440 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b84440
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_8ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b84480
 
@@ -862,7 +862,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ledge_12ftDown) // FUNCTION: SHH 0x10b84570
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ledge_12ftDown) // FUNCTION: SHH 0x10b845b0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_12ftDown, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b84690
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_12ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b846b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_12ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b846b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ledge_12ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b846f0
 
@@ -894,7 +894,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ladder_12ftUp) // FUNCTION: SHH 0x10b847e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ladder_12ftUp) // FUNCTION: SHH 0x10b84820
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftUp, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b84900
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b84920 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b84920
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b84960
 
@@ -921,7 +921,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ladder_12ftDown) // FUNCTION: SHH 0x10b84a60
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ladder_12ftDown) // FUNCTION: SHH 0x10b84aa0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftDown, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b84b80
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b84ba0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b84ba0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_12ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b84be0
 
@@ -949,7 +949,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ladder_20ftUp) // FUNCTION: SHH 0x10b84ce0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ladder_20ftUp) // FUNCTION: SHH 0x10b84d20
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftUp, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b84e00
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b84e20 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b84e20
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b84e60
 
@@ -976,7 +976,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_Ladder_20ftDown) // FUNCTION: SHH 0x10b84f60
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_Ladder_20ftDown) // FUNCTION: SHH 0x10b84fa0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftDown, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b85080
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b850a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b850a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_Ladder_20ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b850e0
 
@@ -1009,7 +1009,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_SqueezeThrough_Short) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_SqueezeThrough_Short) // FUNCTION: SHH 0x10b85220
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_SqueezeThrough_Short, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b85300
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_SqueezeThrough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b85320 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_SqueezeThrough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b85320
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_SqueezeThrough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b85360
 
@@ -1059,11 +1059,11 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Car_Panicked) // FUNCTION: SHH 0x10b85450
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Car_Panicked) // FUNCTION: SHH 0x10b85480
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Panicked, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b85560
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Panicked, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b85580 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Panicked, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b85580
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Panicked, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b855c0
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Panicked, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b855e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Panicked, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Scared", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b855e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Panicked, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b85610
@@ -1084,11 +1084,11 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Car_Scared) // FUNCTION: SHH 0x10b856b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Car_Scared) // FUNCTION: SHH 0x10b856e0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Scared, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b857c0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Scared, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b857e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Scared, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b857e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Scared, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b85820
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Scared, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b85840 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Scared, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Panicked", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b85840
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Scared, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b85870
@@ -1109,11 +1109,11 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Car_Wave) // FUNCTION: SHH 0x10b85910
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Car_Wave) // FUNCTION: SHH 0x10b85940
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Wave, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b85a20
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Wave, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b85a40 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Wave, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b85a40
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Wave, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b85a80
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Wave, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b85aa0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Wave, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Scared", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b85aa0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_Wave, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b85ad0
@@ -1134,11 +1134,11 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Chair_Idle) // FUNCTION: SHH 0x10b85b70
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Chair_Idle) // FUNCTION: SHH 0x10b85ba0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Idle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b85c80
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b85ca0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b85ca0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b85ce0
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b85d00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Thrash", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b85d00
 
 
 
@@ -1160,11 +1160,11 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Chair_Thrash) // FUNCTION: SHH 0x10b85dd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Chair_Thrash) // FUNCTION: SHH 0x10b85e00
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Thrash, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b85ee0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Thrash, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b85f00 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Thrash, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b85f00
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Thrash, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b85f40
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Thrash, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b85f60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Thrash, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Squirm", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b85f60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Thrash, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b85f90
@@ -1185,11 +1185,11 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Chair_Squirm) // FUNCTION: SHH 0x10b86030
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Chair_Squirm) // FUNCTION: SHH 0x10b86060
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Squirm, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b86140
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Squirm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b86160 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Squirm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b86160
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Squirm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b861a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Squirm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b861c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Squirm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Headshake", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b861c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_Squirm, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b861f0
@@ -1210,11 +1210,11 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Chair_HeadShake) // FUNCTION: SHH 0x10b86290
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Chair_HeadShake) // FUNCTION: SHH 0x10b862c0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_HeadShake, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b863a0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_HeadShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b863c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_HeadShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10b863c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_HeadShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b86400
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_HeadShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b86420 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_HeadShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Idle", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b86420
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Chair_HeadShake, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b86450

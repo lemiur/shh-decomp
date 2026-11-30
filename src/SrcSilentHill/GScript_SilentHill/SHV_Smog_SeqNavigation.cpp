@@ -1,6 +1,6 @@
 // SHV_Smog_SeqNavigation.cpp
 #include "SHV_SmogCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -141,10 +141,10 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_TurnL) // FUNCTION: SHH 0x109e2d10
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_TurnL) // FUNCTION: SHH 0x109e2d50
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnL, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109e2e10
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnL, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109e2e30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnL, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x109e2e30
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnL, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109e2e60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnL, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109e2e60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnL, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109e2e90
@@ -168,10 +168,10 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_TurnR) // FUNCTION: SHH 0x109e2f30
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_TurnR) // FUNCTION: SHH 0x109e2f70
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnR, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109e3030
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109e3050 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x109e3050
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109e3080 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109e3080
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_TurnR, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109e30b0
@@ -190,7 +190,7 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Blister_Layer) // FUNCTION: SHH 0x109e3150
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Blister_Layer) // FUNCTION: SHH 0x109e3170
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109e3210
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109e3230 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer, 23, 10, 10, 5, 1.0f, true);) // FUNCTION: SHH 0x109e3230
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer, char_script_Smog, TFrameRangeCondition condition(5, 178, -1), ) // FUNCTION: SHH 0x109e3270

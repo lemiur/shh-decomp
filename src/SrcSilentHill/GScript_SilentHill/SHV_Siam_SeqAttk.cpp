@@ -1,7 +1,7 @@
 // SHV_Siam_SeqAttk.cpp
 #include "SHV_SiamCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -40,7 +40,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_Backhand_Left) // FUNCTION: SHH 0x10a43c40
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(100, 100, 0), ) // FUNCTION: SHH 0x10a44210
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(101, 130, -1), ) // FUNCTION: SHH 0x10a44230
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(131, 131, 0), ) // STUB: SHH 0x10a44250 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(131, 131, 0), ) // STUB: SHH 0x10a44250 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(132, -1, -1), ) // FUNCTION: SHH 0x10a44290
 SCRIPT_SEQUENCE_TICK(seq_SAM_Backhand_Left, char_script_Siam) // STUB: SHH 0x10a442b0 // seqgen: tick statement
@@ -127,7 +127,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_SuperPunch) // FUNCTION: SHH 0x10a44bd0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a450a0 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(44, 51, -1), ) // FUNCTION: SHH 0x10a45120
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a45140 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a45140 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(53, -1, -1), ) // FUNCTION: SHH 0x10a45180
 SCRIPT_SEQUENCE_TICK(seq_SAM_SuperPunch, char_script_Siam) // STUB: SHH 0x10a451a0 // seqgen: tick unexpected prologue
@@ -217,8 +217,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_LeftHook) // FUNCTION: SHH 0x10a459f0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(56, 56, 0), ) // STUB: SHH 0x10a45e00 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(57, 71, -1), ) // FUNCTION: SHH 0x10a45e80
-SCRIPT_SEQUENCE_TICK(seq_SAM_LeftHook, char_script_Siam) // STUB: SHH 0x10a45ea0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_SAM_LeftHook, char_script_Siam) // FUNCTION: SHH 0x10a45ea0
+	c.Melee_OfferPerfectDefense("Dodge_R", 43, 43, 10);
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_LeftHook)
@@ -269,8 +269,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_LeftHook_Combo) // FUNCTION: SHH 0x10a46140
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(112, -1, -1), ) // FUNCTION: SHH 0x10a46510
-SCRIPT_SEQUENCE_TICK(seq_SAM_LeftHook_Combo, char_script_Siam) // STUB: SHH 0x10a46530 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_SAM_LeftHook_Combo, char_script_Siam) // FUNCTION: SHH 0x10a46530
+	c.Melee_OfferPerfectDefense("Dodge_L", 23, 23, 10);
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_LeftHook_Combo)
@@ -361,9 +361,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_GroundPummel) // FUNCTION: SHH 0x10a46c70
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(108, 108, 0), ) // STUB: SHH 0x10a47b60 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(109, -1, -1), ) // FUNCTION: SHH 0x10a47de0
-SCRIPT_SEQUENCE_TICK(seq_SAM_GroundPummel, char_script_Siam) // STUB: SHH 0x10a47e00 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_SAM_GroundPummel, char_script_Siam) // FUNCTION: SHH 0x10a47e00
 
-
+	c.Melee_OfferPerfectDefense("DodgeRoll_R", 40, 40, 40);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_GroundPummel)
 
@@ -437,7 +437,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_StunRecover_Atk) // FUNCTION: SHH 0x10a49710
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a499d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a499d0 // seqgen: functor statement
 
 
 
@@ -452,7 +452,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_StunRecover_Atk) // FUNCTION: SHH 0x10a49710
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(56, 56, 0), ) // STUB: SHH 0x10a49af0 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(57, -1, -1), ) // FUNCTION: SHH 0x10a49b70
-SCRIPT_SEQUENCE_TICK(seq_SAM_StunRecover_Atk, char_script_Siam) // STUB: SHH 0x10a49b90 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_SAM_StunRecover_Atk, char_script_Siam) // FUNCTION: SHH 0x10a49b90
+	c.Melee_OfferPerfectDefense("DodgeRoll_B", 34, 34, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_StunRecover_Atk)

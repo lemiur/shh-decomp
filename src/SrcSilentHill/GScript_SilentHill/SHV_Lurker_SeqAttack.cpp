@@ -44,8 +44,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Scratch_Left) // FUNCTION: SHH 0x109b0fc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Left, char_script_Lurker, TFrameRangeCondition condition(25, -1, -1), ) // FUNCTION: SHH 0x109b1710
-SCRIPT_SEQUENCE_TICK(seq_Lurker_Scratch_Left, char_script_Lurker) // STUB: SHH 0x109b1730 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Lurker_Scratch_Left, char_script_Lurker) // FUNCTION: SHH 0x109b1730
+	c.Melee_OfferPerfectDefense("Dodge_B", 16, 19, 16);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Scratch_Left)
 
@@ -90,8 +90,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Scratch_Right) // FUNCTION: SHH 0x109b1800
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Right, char_script_Lurker, TFrameRangeCondition condition(25, -1, -1), ) // FUNCTION: SHH 0x109b1f50
-SCRIPT_SEQUENCE_TICK(seq_Lurker_Scratch_Right, char_script_Lurker) // STUB: SHH 0x109b1f70 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Lurker_Scratch_Right, char_script_Lurker) // FUNCTION: SHH 0x109b1f70
+	c.Melee_OfferPerfectDefense("Dodge_BR", 16, 19, 16);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Scratch_Right)
 
@@ -140,8 +140,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Swipe_Left) // FUNCTION: SHH 0x109b2040
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TFrameRangeCondition condition(57, -1, -1), ) // FUNCTION: SHH 0x109b2800
-SCRIPT_SEQUENCE_TICK(seq_Lurker_Swipe_Left, char_script_Lurker) // STUB: SHH 0x109b2820 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Lurker_Swipe_Left, char_script_Lurker) // FUNCTION: SHH 0x109b2820
+	c.Melee_OfferPerfectDefense("Dodge_L_LRK", 23, 28, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Swipe_Left)
 
@@ -228,7 +228,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Leap) // FUNCTION: SHH 0x109b2ff0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Leap, char_script_Lurker, TFrameRangeCondition condition(54, -1, -1), ) // FUNCTION: SHH 0x109b37b0
-SCRIPT_SEQUENCE_TICK(seq_Lurker_Leap, char_script_Lurker) // STUB: SHH 0x109b37d0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Lurker_Leap, char_script_Lurker) // FUNCTION: SHH 0x109b37d0
+	c.Melee_OfferPerfectDefense("Dodge_L_LRK", 27, -1, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Leap)

@@ -1,6 +1,6 @@
 // SHV_PyrHead_SeqNavigation.cpp
 #include "SHV_PyramidHeadCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -163,7 +163,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_TurnR) // FUNCTION: SHH 0x10a63f80
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a641a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_PH_Idle, 0, 20, false);) // FUNCTION: SHH 0x10a641a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TFrameRangeCondition condition(0, 240, -1), ) // FUNCTION: SHH 0x10a641d0
@@ -201,7 +201,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_TurnL) // FUNCTION: SHH 0x10a64370
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a64590 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_PH_Idle, 0, 20, false);) // FUNCTION: SHH 0x10a64590
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TFrameRangeCondition condition(0, 240, -1), ) // FUNCTION: SHH 0x10a645c0
@@ -232,7 +232,7 @@ SCRIPT_SEQUENCE_INIT(seq_PH_Smash_Trans_Idle) // FUNCTION: SHH 0x10a64730
 
 SCRIPT_SEQUENCE_EVENTS(seq_PH_Smash_Trans_Idle) // FUNCTION: SHH 0x10a64760
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash_Trans_Idle, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a64800
-	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash_Trans_Idle, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a64820 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash_Trans_Idle, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_PH_Idle, 0, 0, false);) // FUNCTION: SHH 0x10a64820
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash_Trans_Idle, char_script_PyramidHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a64850

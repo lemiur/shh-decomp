@@ -1,7 +1,7 @@
 // SHV_Asphyxia_SeqReaction.cpp
 #include "SHV_AsphyxiaCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -196,7 +196,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Tail) // FUNCTION: SHH 0x10a85ea0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85ff0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Asph_Stunned_Loop, 0, 0, false);) // FUNCTION: SHH 0x10a85ff0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a86020
@@ -234,7 +234,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Tail) // FUNCTION: SHH 0x10a86120
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86200 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86230 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Asph_Taunt2, 20, 20, false);) // FUNCTION: SHH 0x10a86230
 
 
 
@@ -358,13 +358,13 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R_Stunned) // FUNCTION: SHH 0x10a86960
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R_Stunned) // FUNCTION: SHH 0x10a869c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a86aa0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86ac0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a86ac0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a86b00
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86b20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Asph_Stunned_Loop, 0, 10, false);) // FUNCTION: SHH 0x10a86b20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a86b50

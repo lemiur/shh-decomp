@@ -144,10 +144,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnL) // FUNCTION: SHH 0x10b41060
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnL) // FUNCTION: SHH 0x10b410a0
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b41160
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b41180 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b41180
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b411b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b411b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b411e0
@@ -169,10 +169,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnR) // FUNCTION: SHH 0x10b41280
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnR) // FUNCTION: SHH 0x10b412c0
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b41380
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b413a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b413a0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b413d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b413d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b41400
@@ -322,10 +322,10 @@ SCRIPT_SEQUENCE_INIT(seq_Hurt_TurnL) // FUNCTION: SHH 0x10b42080
 
 SCRIPT_SEQUENCE_EVENTS(seq_Hurt_TurnL) // FUNCTION: SHH 0x10b420c0
 	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnL, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b42180
-	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b421a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b421a0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b421d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b421d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnL, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b42200
@@ -347,10 +347,10 @@ SCRIPT_SEQUENCE_INIT(seq_Hurt_TurnR) // FUNCTION: SHH 0x10b422a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Hurt_TurnR) // FUNCTION: SHH 0x10b422e0
 	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b423a0
-	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b423c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b423c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b423f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b423f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Hurt_TurnR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b42420
@@ -395,10 +395,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnL_Stalk) // FUNCTION: SHH 0x10b42640
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnL_Stalk) // FUNCTION: SHH 0x10b42680
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Stalk, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b42740
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b42760 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b42760
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b42790 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b42790
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Stalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b427c0
@@ -420,10 +420,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnR_Stalk) // FUNCTION: SHH 0x10b42860
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnR_Stalk) // FUNCTION: SHH 0x10b428a0
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Stalk, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b42960
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b42980 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b42980
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b429b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Stalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b429b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Stalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b429e0
@@ -468,10 +468,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnL_Wade) // FUNCTION: SHH 0x10b42bf0
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnL_Wade) // FUNCTION: SHH 0x10b42c20
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Wade, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b42ce0
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b42d00 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b42d00
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b42d30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b42d30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Wade, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b42d60
@@ -493,10 +493,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnR_Wade) // FUNCTION: SHH 0x10b42e00
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnR_Wade) // FUNCTION: SHH 0x10b42e30
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Wade, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b42ef0
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b42f10 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b42f10
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b42f40 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Wade, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b42f40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Wade, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b42f70
@@ -541,10 +541,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnL_Tread) // FUNCTION: SHH 0x10b43180
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnL_Tread) // FUNCTION: SHH 0x10b431b0
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Tread, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b43270
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b43290 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b43290
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b432c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b432c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnL_Tread, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b432f0
@@ -566,10 +566,10 @@ SCRIPT_SEQUENCE_INIT(seq_TurnR_Tread) // FUNCTION: SHH 0x10b43390
 
 SCRIPT_SEQUENCE_EVENTS(seq_TurnR_Tread) // FUNCTION: SHH 0x10b433c0
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Tread, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b43480
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b434a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b434a0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b434d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Tread, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b434d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_TurnR_Tread, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b43500

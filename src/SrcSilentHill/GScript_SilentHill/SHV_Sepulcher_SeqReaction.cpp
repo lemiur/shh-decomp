@@ -1,6 +1,6 @@
 // SHV_Sepulcher_SeqReaction.cpp
 #include "SHV_SepulcherCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -85,7 +85,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_R2_Slam_LArm) // FUNCTION: SHH 0x10a776c0
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_R2_Slam_LArm) // FUNCTION: SHH 0x10a77700
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Slam_LArm, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a777a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Slam_LArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a777c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Slam_LArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sepul_Upr_R3_Collapse, 20, 10, false);) // FUNCTION: SHH 0x10a777c0
 
 
 
@@ -108,7 +108,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_R2_Slam_RArm) // FUNCTION: SHH 0x10a77890
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_R2_Slam_RArm) // FUNCTION: SHH 0x10a778d0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Slam_RArm, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a77970
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Slam_RArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a77990 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Slam_RArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sepul_Upr_R3_Collapse, 20, 10, false);) // FUNCTION: SHH 0x10a77990
 
 
 
@@ -131,7 +131,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_R2_Smash_LArm) // FUNCTION: SHH 0x10a77a60
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_R2_Smash_LArm) // FUNCTION: SHH 0x10a77aa0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Smash_LArm, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a77b40
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Smash_LArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a77b60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Smash_LArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sepul_Upr_R3_Collapse, 20, 10, false);) // FUNCTION: SHH 0x10a77b60
 
 
 
@@ -154,7 +154,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_R2_Smash_RArm) // FUNCTION: SHH 0x10a77c30
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_R2_Smash_RArm) // FUNCTION: SHH 0x10a77c70
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Smash_RArm, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a77d10
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Smash_RArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a77d30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R2_Smash_RArm, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sepul_Upr_R3_Collapse, 20, 10, false);) // FUNCTION: SHH 0x10a77d30
 
 
 

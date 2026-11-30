@@ -1,7 +1,7 @@
 // SHV_Sepulcher_SeqAttack.cpp
 #include "SHV_SepulcherCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -51,8 +51,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_LeftPunch) // FUNCTION: SHH 0x10a6a2a0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6ab40 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6abb0
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher) // STUB: SHH 0x10a6abd0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6abd0
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 37, 38, 23);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_LeftPunch)
 
@@ -98,8 +98,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RightPunch) // FUNCTION: SHH 0x10a6acc0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6b560 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6b5d0
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightPunch, char_script_Sepulcher) // STUB: SHH 0x10a6b5f0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6b5f0
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 37, 38, 23);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RightPunch)
 
@@ -126,8 +126,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RightBackhand) // FUNCTION: SHH 0x10a6b6d0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a6ba30 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(56, -1, -1), ) // FUNCTION: SHH 0x10a6baa0
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher) // STUB: SHH 0x10a6bac0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6bac0
+	c.Melee_OfferPerfectDefense("Dodge_LR_Sepul", 34, 35, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RightBackhand)
 
@@ -154,8 +154,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_LeftBackhand) // FUNCTION: SHH 0x10a6bba0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a6bf00 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(56, -1, -1), ) // FUNCTION: SHH 0x10a6bf70
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher) // STUB: SHH 0x10a6bf90 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6bf90
+	c.Melee_OfferPerfectDefense("Dodge_LR_Sepul", 34, 35, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_LeftBackhand)
 
@@ -175,7 +175,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_Punch_Recovery) // FUNCTION: SHH 0x10a6c020
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_Punch_Recovery) // FUNCTION: SHH 0x10a6c050
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Punch_Recovery, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6c130
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Punch_Recovery, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6c150 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Punch_Recovery, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Trans(sq_idx_Sepul_Susp_Punch_Recovery_Out, 0, 0, 0.0f, false);) // FUNCTION: SHH 0x10a6c150
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Punch_Recovery, char_script_Sepulcher, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a6c190
@@ -319,8 +319,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cbb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(61, -1, -1), ) // FUNCTION: SHH 0x10a6d470
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher) // STUB: SHH 0x10a6d490 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher) // FUNCTION: SHH 0x10a6d490
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 59, 62, 25);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_GlassAttack)
 
@@ -419,8 +419,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftPunch) // FUNCTION: SHH 0x10a6e730
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6eaa0 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6eb10
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher) // STUB: SHH 0x10a6eb30 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6eb30
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 37, 38, 23);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftPunch)
 
@@ -449,8 +449,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightPunch) // FUNCTION: SHH 0x10a6ec20
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6ef90 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6f000
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightPunch, char_script_Sepulcher) // STUB: SHH 0x10a6f020 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6f020
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 37, 38, 23);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightPunch)
 
@@ -477,8 +477,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightBackhand) // FUNCTION: SHH 0x10a6f100
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10a6f470 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(46, -1, -1), ) // FUNCTION: SHH 0x10a6f4e0
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher) // STUB: SHH 0x10a6f500 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6f500
+	c.Melee_OfferPerfectDefense("Dodge_R_Sepul", 36, 37, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightBackhand)
 
@@ -505,8 +505,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftBackhand) // FUNCTION: SHH 0x10a6f5e0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10a6f950 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(46, -1, -1), ) // FUNCTION: SHH 0x10a6f9c0
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher) // STUB: SHH 0x10a6f9e0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6f9e0
+	c.Melee_OfferPerfectDefense("Dodge_L_Sepul", 36, 37, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftBackhand)
 
@@ -536,8 +536,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSwipe) // FUNCTION: SHH 0x10a6fac0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(49, -1, -1), ) // FUNCTION: SHH 0x10a6fed0
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher) // STUB: SHH 0x10a6fef0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher) // FUNCTION: SHH 0x10a6fef0
+	c.Melee_OfferPerfectDefense("Dodge_L_Sepul", 38, 39, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightSwipe)
 
@@ -575,8 +575,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSlam) // STUB: SHH 0x10a6ffd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a70680 // seqgen: functor unexpected prologue
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher) // STUB: SHH 0x10a707a0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher) // FUNCTION: SHH 0x10a707a0
+	c.Melee_OfferPerfectDefense("Dodge_L_Sepul", 34, 35, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftSlam)
 
@@ -614,8 +614,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSlam) // STUB: SHH 0x10a70880
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a70f30 // seqgen: functor unexpected prologue
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSlam, char_script_Sepulcher) // STUB: SHH 0x10a71050 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSlam, char_script_Sepulcher) // FUNCTION: SHH 0x10a71050
+	c.Melee_OfferPerfectDefense("Dodge_R_Sepul", 34, 35, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightSlam)
 
@@ -653,8 +653,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSmash) // STUB: SHH 0x10a71130
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a717e0 // seqgen: functor unexpected prologue
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher) // STUB: SHH 0x10a71900 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher) // FUNCTION: SHH 0x10a71900
+	c.Melee_OfferPerfectDefense("Dodge_L_Sepul", 34, 35, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftSmash)
 
@@ -692,7 +692,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSmash) // STUB: SHH 0x10a719e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a72090 // seqgen: functor unexpected prologue
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSmash, char_script_Sepulcher) // STUB: SHH 0x10a721b0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSmash, char_script_Sepulcher) // FUNCTION: SHH 0x10a721b0
+	c.Melee_OfferPerfectDefense("Dodge_R_Sepul", 34, 35, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightSmash)

@@ -1,7 +1,7 @@
 // SHV_HumanFemale_SeqNavigation.cpp
 #include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -105,10 +105,10 @@ SCRIPT_SEQUENCE_INIT(seq_Female_TurnL) // FUNCTION: SHH 0x10b88750
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_TurnL) // FUNCTION: SHH 0x10b887f0
 	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b888b0
-	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b888d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b888d0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b88900 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b88900
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b88930
@@ -131,10 +131,10 @@ SCRIPT_SEQUENCE_INIT(seq_Female_TurnR) // FUNCTION: SHH 0x10b889d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_TurnR) // FUNCTION: SHH 0x10b88a70
 	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b88b30
-	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b88b50 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10b88b50
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b88b80 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10b88b80
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b88bb0
@@ -231,7 +231,7 @@ SCRIPT_SEQUENCE_INIT(seq_Female_Cine_Cower_In) // FUNCTION: SHH 0x10b89340
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_Cine_Cower_In) // FUNCTION: SHH 0x10b893c0
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89460
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b89480 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Tween(sq_idx_Female_Cine_Cower_Loop, 0, 0, false);) // FUNCTION: SHH 0x10b89480
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_In, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b894b0

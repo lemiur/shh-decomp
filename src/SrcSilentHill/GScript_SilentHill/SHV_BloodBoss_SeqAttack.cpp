@@ -1,7 +1,7 @@
 // SHV_BloodBoss_SeqAttack.cpp
 #include "SHV_BloodBossCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -42,8 +42,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_SwingLArm) // FUNCTION: SHH 0x10943800
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(86, -1, -1), ) // FUNCTION: SHH 0x10943d10
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss) // STUB: SHH 0x10943d30 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss) // FUNCTION: SHH 0x10943d30
+	c.Melee_OfferPerfectDefense("Dodge_R", 46, 64, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_SwingLArm)
 
@@ -91,8 +91,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_SwingRArm) // FUNCTION: SHH 0x10943e00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(136, -1, -1), ) // FUNCTION: SHH 0x10944510
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss) // STUB: SHH 0x10944530 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss) // FUNCTION: SHH 0x10944530
+	c.Melee_OfferPerfectDefense("Dodge_L", 46, 64, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_SwingRArm)
 
@@ -125,8 +125,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_BackhandLArm) // FUNCTION: SHH 0x1094460
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_BackhandLArm, char_script_BloodBoss, TFrameRangeCondition condition(141, -1, -1), ) // FUNCTION: SHH 0x10944a10
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandLArm, char_script_BloodBoss) // STUB: SHH 0x10944a30 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandLArm, char_script_BloodBoss) // FUNCTION: SHH 0x10944a30
+	c.Melee_OfferPerfectDefense("Dodge_L", 76, 93, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_BackhandLArm)
 
@@ -159,8 +159,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_BackhandRArm) // FUNCTION: SHH 0x10944b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_BackhandRArm, char_script_BloodBoss, TFrameRangeCondition condition(141, -1, -1), ) // FUNCTION: SHH 0x10944f10
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandRArm, char_script_BloodBoss) // STUB: SHH 0x10944f30 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandRArm, char_script_BloodBoss) // FUNCTION: SHH 0x10944f30
+	c.Melee_OfferPerfectDefense("Dodge_R", 76, 93, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_BackhandRArm)
 
@@ -199,8 +199,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_BackhandLArm_Trans) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_BackhandLArm_Trans, char_script_BloodBoss, TFrameRangeCondition condition(141, -1, -1), ) // FUNCTION: SHH 0x109455f0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandLArm_Trans, char_script_BloodBoss) // STUB: SHH 0x10945610 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandLArm_Trans, char_script_BloodBoss) // FUNCTION: SHH 0x10945610
+	c.Melee_OfferPerfectDefense("Dodge_L", 76, 93, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_BackhandLArm_Trans)
 
@@ -239,8 +239,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_BackhandRArm_Trans) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_BackhandRArm_Trans, char_script_BloodBoss, TFrameRangeCondition condition(141, -1, -1), ) // FUNCTION: SHH 0x10945cd0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandRArm_Trans, char_script_BloodBoss) // STUB: SHH 0x10945cf0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_BackhandRArm_Trans, char_script_BloodBoss) // FUNCTION: SHH 0x10945cf0
+	c.Melee_OfferPerfectDefense("Dodge_R", 76, 93, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_BackhandRArm_Trans)
 
@@ -439,8 +439,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_PushBackAttack) // FUNCTION: SHH 0x109
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_PushBackAttack, char_script_BloodBoss, TFrameRangeCondition condition(46, -1, -1), ) // FUNCTION: SHH 0x109478d0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_PushBackAttack, char_script_BloodBoss) // STUB: SHH 0x109478f0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_PushBackAttack, char_script_BloodBoss) // FUNCTION: SHH 0x109478f0
+	c.Melee_OfferPerfectDefense("Dodge_B_Bld", 20, 34, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_PushBackAttack)
 
@@ -487,8 +487,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_SpinFierceAttack) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_SpinFierceAttack, char_script_BloodBoss, TFrameRangeCondition condition(46, -1, -1), ) // FUNCTION: SHH 0x10947f80
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_SpinFierceAttack, char_script_BloodBoss) // STUB: SHH 0x10947fa0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_SpinFierceAttack, char_script_BloodBoss) // FUNCTION: SHH 0x10947fa0
+	c.Melee_OfferPerfectDefense("Dodge_B_Bld", 15, 34, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_SpinFierceAttack)
 
@@ -542,13 +542,13 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_HopFAttack_In) // FUNCTION: SHH 0x109482
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_HopFAttack_In) // FUNCTION: SHH 0x10948290
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_In, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10948370
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10948390 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 1.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10948390
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x109483d0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109483f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Trans(sq_idx_BloodBoss_Quad_HopFAttack_Mid, 0, 0, 0.0f, false);) // FUNCTION: SHH 0x109483f0
 
 
 
@@ -645,7 +645,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_HopFAttack_Out) // FUNCTION: SHH 0x109
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Out, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10948a80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Out, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10948a80 // seqgen: functor call arguments
 
 
 
@@ -684,8 +684,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_SwipeLArm) // FUNCTION: SHH 0x10948bf0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_SwipeLArm, char_script_BloodBoss, TFrameRangeCondition condition(43, -1, -1), ) // FUNCTION: SHH 0x10948ee0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_SwipeLArm, char_script_BloodBoss) // STUB: SHH 0x10948f00 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_SwipeLArm, char_script_BloodBoss) // FUNCTION: SHH 0x10948f00
+	c.Melee_OfferPerfectDefense("Dodge_R_Bld", 18, 31, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_SwipeLArm)
 
@@ -714,8 +714,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_SwipeRArm) // FUNCTION: SHH 0x10948fe0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_SwipeRArm, char_script_BloodBoss, TFrameRangeCondition condition(43, -1, -1), ) // FUNCTION: SHH 0x109492d0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_SwipeRArm, char_script_BloodBoss) // STUB: SHH 0x109492f0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_SwipeRArm, char_script_BloodBoss) // FUNCTION: SHH 0x109492f0
+	c.Melee_OfferPerfectDefense("Dodge_L_Bld", 18, 31, 1);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_SwipeRArm)
 
@@ -789,7 +789,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_ChargeLoop) // FUNCTION: SHH 0x109499a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ChargeLoop) // FUNCTION: SHH 0x109499d0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeLoop, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10949a70
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeLoop, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10949a90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeLoop, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_BloodBoss_Quad_ChargeOut, 0, 10, false);) // FUNCTION: SHH 0x10949a90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeLoop, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10949ac0
@@ -878,7 +878,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_IMS_WallCharge_In) // FUNCTION: SHH 0x
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallCharge_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AHO_StopAlignment();) // FUNCTION: SHH 0x1094a4b0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallCharge_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094a4d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallCharge_In, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Trans(sq_idx_BloodBoss_Quad_IMS_WallCharge_Loop, 0, 0, 0.0f, false);) // FUNCTION: SHH 0x1094a4d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallCharge_In, char_script_BloodBoss, TFrameRangeCondition condition(0, 90, -1), ) // FUNCTION: SHH 0x1094a510
@@ -968,19 +968,19 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_IMS_WallClimbUp) // FUNCTION: SHH 0x1094
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_IMS_WallClimbUp) // FUNCTION: SHH 0x1094abe0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094acc0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094ace0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.IMS_SetInterruptionMode(1);
 
-
-
+		c.Immunity(99, 1.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1094ace0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit),
 		c.IMS_Interrupt();
 
 		c.ClearImmunity(0);) // FUNCTION: SHH 0x1094ad20
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094ad50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.SetQuadOnCeiling(true);
+		c.Phys_RestoreCollisions();
 
-
-
-
+		c.Blend(sq_idx_BloodBoss_Quad_CeilingTaunt, 0, 10, false);) // FUNCTION: SHH 0x1094ad50
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1094ad90
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_IMS_WallClimbUp, char_script_BloodBoss) // FUNCTION: SHH 0x1094adb0
 

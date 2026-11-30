@@ -1,6 +1,6 @@
 // SHV_Lurker_SeqReaction.cpp
 #include "SHV_LurkerCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -17,7 +17,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_OnFront) // FUNCTION: SHH 0x109bb220
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_OnFront) // FUNCTION: SHH 0x109bb250
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_OnFront, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109bb310
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_OnFront, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bb330 // seqgen: functor unexpected prologue
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_OnFront, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bb430 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_OnFront, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Lurker_OnFront_Recovery2, 0, 10, false);) // FUNCTION: SHH 0x109bb430
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_OnFront, char_script_Lurker, TFrameRangeCondition condition(50, 100, -1), ) // FUNCTION: SHH 0x109bb460
 SCRIPT_SEQUENCE_TICK(seq_Lurker_OnFront, char_script_Lurker) // FUNCTION: SHH 0x109bb480
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_OnFront)
@@ -72,7 +72,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_FakeDeath_Raised) // FUNCTION: SHH 0x109bb9d0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Raised, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109bbab0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bbad0 // seqgen: functor unexpected prologue
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x109bbbd0
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bbbf0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Lurker_OnFront, 0, 10, false);) // FUNCTION: SHH 0x109bbbf0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Raised, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109bbc20
 SCRIPT_SEQUENCE_TICK(seq_Lurker_FakeDeath_Raised, char_script_Lurker) // FUNCTION: SHH 0x109bbc40
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_FakeDeath_Raised)
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_FakeDeath_Low) // FUNCTION: SHH 0x109bbcc0
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_FakeDeath_Low) // FUNCTION: SHH 0x109bbcf0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Low, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109bbdb0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Low, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bbdd0 // seqgen: functor unexpected prologue
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Low, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bbed0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Low, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Lurker_OnFront, 0, 10, false);) // FUNCTION: SHH 0x109bbed0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_FakeDeath_Low, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109bbf00
 SCRIPT_SEQUENCE_TICK(seq_Lurker_FakeDeath_Low, char_script_Lurker) // FUNCTION: SHH 0x109bbf20
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_FakeDeath_Low)

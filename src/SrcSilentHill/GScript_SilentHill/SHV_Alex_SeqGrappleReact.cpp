@@ -1,6 +1,6 @@
 // SHV_Alex_SeqGrappleReact.cpp
 #include "SHV_AlexCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -235,10 +235,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_Asph_Grapple) // FUNCTION: SHH 0x108f3a50
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f3b30 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108f3b50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.Trans(sq_idx_GR_Asph_GrappleP2, 0, 0, 0.0f, false);
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x108f3bb0
+		c.Target_Trans("GA_Asph_GrappleP2", 0, 0, false, 0, 0.0f, false, 0);) SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x108f3b50 // FUNCTION: SHH 0x108f3bb0
 SCRIPT_SEQUENCE_TICK(seq_GR_Asph_Grapple, char_script_Alex) // STUB: SHH 0x108f3bd0 // seqgen: tick statement
 
 
@@ -371,10 +371,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleLift) // FUNCTION: SHH 0x108f4850
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108f4a10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.Trans(sq_idx_GA_Sepul_GrappleStruggleLoop, 0, 0, 0.0f, false);
 
-
-
+		c.Target_Trans("GR_Sepul_GrappleStruggleLoop", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x108f4a10
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TFrameRangeCondition condition(0, 58, -1), ) // FUNCTION: SHH 0x108f4a70
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TFrameRangeCondition condition(59, 59, 0), c.Hud_TriggerStrugglePrompt(5);) // FUNCTION: SHH 0x108f4a90
 
@@ -441,7 +441,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleFinisher) // FUNCTION: SHH 0x108f4f60
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.Grapple_Release();
 		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x108f5170
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f51a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.TriggerCamera("SepulcherBossCam", true, true);) // FUNCTION: SHH 0x108f51a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x108f51d0
@@ -449,7 +449,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleFinisher) // FUNCTION: SHH 0x108f4f60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(51, 92, -1), ) // FUNCTION: SHH 0x108f52e0
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(93, 93, 0), ) // STUB: SHH 0x108f5300 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(93, 93, 0), c.Grapple_Release(); c.Blend(sq_idx_OnBack_GetUp, 0, 10, false);) // FUNCTION: SHH 0x108f5300
 
 
 SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleFinisher, char_script_Alex) // FUNCTION: SHH 0x108f5340
@@ -472,7 +472,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleRelease) // FUNCTION: SHH 0x108f5460
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleRelease, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.Grapple_Release();
 		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x108f5500
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleRelease, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f5530 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleRelease, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.TriggerCamera("SepulcherBossCam", true, true);) // FUNCTION: SHH 0x108f5530
 
 
 SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleRelease, char_script_Alex) // FUNCTION: SHH 0x108f5560
@@ -493,7 +493,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_Throw_GR) // FUNCTION: SHH 0x108f55e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_Throw_GR) // FUNCTION: SHH 0x108f5680
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f57c0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108f57e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnFront_Idle, 0, 10, false);) // FUNCTION: SHH 0x108f57e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TFrameRangeCondition condition(0, 110, -1), ) // FUNCTION: SHH 0x108f5810

@@ -1,7 +1,7 @@
 // SHV_Amnion_SeqNavigation.cpp
 #include "SHV_AmnionCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -37,7 +37,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_IdleToWalkF) // FUNCTION: SHH 0x10aa2b50
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_IdleToWalkF) // FUNCTION: SHH 0x10aa2b80
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkF, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aa2e10
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkF, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aa2e30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkF, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Amnion_HF_WalkF, 0, 10, false);) // FUNCTION: SHH 0x10aa2e30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkF, char_script_Amnion, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x10aa2e60
@@ -64,7 +64,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_IdleToWalkB) // FUNCTION: SHH 0x10aa3230
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_IdleToWalkB) // FUNCTION: SHH 0x10aa3270
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkB, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aa3310
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkB, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aa3330 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkB, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Amnion_HF_WalkB, 0, 10, false);) // FUNCTION: SHH 0x10aa3330
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_IdleToWalkB, char_script_Amnion, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10aa3360
@@ -520,7 +520,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_RArmStuckToIdle) // FUNCTION: SHH 0x10aac7e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmStuckToIdle) // FUNCTION: SHH 0x10aac810
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aac990
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10aac9b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10aac9b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10aac9f0
@@ -574,7 +574,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_IdleToWalkF) // FUNCTION: SHH 0x10aacd60
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToWalkF) // FUNCTION: SHH 0x10aacd90
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkF, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aad020
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkF, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aad040 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkF, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Amnion_BF_WalkF, 0, 10, false);) // FUNCTION: SHH 0x10aad040
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkF, char_script_Amnion, TFrameRangeCondition condition(0, 22, -1), ) // FUNCTION: SHH 0x10aad070
@@ -602,7 +602,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_IdleToWalkB) // FUNCTION: SHH 0x10aad440
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToWalkB) // FUNCTION: SHH 0x10aad480
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkB, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aad520
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkB, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aad540 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkB, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Amnion_BF_WalkB, 0, 10, false);) // FUNCTION: SHH 0x10aad540
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToWalkB, char_script_Amnion, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10aad570
@@ -1008,11 +1008,11 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_StunToIdle) // FUNCTION: SHH 0x10ab36f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_StunToIdle) // FUNCTION: SHH 0x10ab3720
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab3800
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab3820 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.Health_RestorePoints(5e+01f);
 
-
-
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10ab3820
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10ab3870 // seqgen: functor statement
 
 

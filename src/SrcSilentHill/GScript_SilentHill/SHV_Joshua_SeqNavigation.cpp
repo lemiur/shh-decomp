@@ -1,6 +1,6 @@
 // SHV_Joshua_SeqNavigation.cpp
 #include "SHV_JoshuaCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -63,10 +63,10 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_TurnL_90) // FUNCTION: SHH 0x10921280
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_TurnL_90) // FUNCTION: SHH 0x109212b0
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10921370
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10921390 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10921390
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109213c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109213c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109213f0
@@ -87,10 +87,10 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_TurnR_90) // FUNCTION: SHH 0x10921490
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_TurnR_90) // FUNCTION: SHH 0x109214c0
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10921580
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109215a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x109215a0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109215d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109215d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10921600
@@ -111,10 +111,10 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_TurnL_180) // FUNCTION: SHH 0x109216a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_TurnL_180) // FUNCTION: SHH 0x109216d0
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_180, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10921790
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109217b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x109217b0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109217e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109217e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_180, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10921810
@@ -135,10 +135,10 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_TurnR_180) // FUNCTION: SHH 0x109218b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_TurnR_180) // FUNCTION: SHH 0x109218e0
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x109219a0
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109219c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x109219c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109219f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109219f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10921a20
@@ -159,10 +159,10 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_TurnR_180_torun) // FUNCTION: SHH 0x10921ac0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_TurnR_180_torun) // FUNCTION: SHH 0x10921af0
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180_torun, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10921bb0
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180_torun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10921bd0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180_torun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10921bd0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180_torun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10921c00 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180_torun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10921c00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_180_torun, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10921c30
@@ -184,7 +184,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_TurnR_90_ToRun) // FUNCTION: SHH 0x10921cd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_TurnR_90_ToRun) // FUNCTION: SHH 0x10921d10
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90_ToRun, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10921db0
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90_ToRun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10921dd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90_ToRun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_RunF, 0, 0, false);) // FUNCTION: SHH 0x10921dd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnR_90_ToRun, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10921e00
@@ -206,7 +206,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_TurnL_90_ToRun) // FUNCTION: SHH 0x10921ea0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_TurnL_90_ToRun) // FUNCTION: SHH 0x10921ee0
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90_ToRun, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10921f80
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90_ToRun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10921fa0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90_ToRun, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_RunF, 0, 0, false);) // FUNCTION: SHH 0x10921fa0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_TurnL_90_ToRun, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10921fd0
@@ -246,7 +246,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Idle_Look1) // FUNCTION: SHH 0x109221e0
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Idle_Look1) // FUNCTION: SHH 0x10922210
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look1, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x109222b0
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look1, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109222d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look1, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x109222d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look1, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10922300
@@ -267,7 +267,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Idle_Look2) // FUNCTION: SHH 0x109223a0
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Idle_Look2) // FUNCTION: SHH 0x109223d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look2, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10922470
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look2, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10922490 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look2, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x10922490
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Look2, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109224c0
@@ -289,7 +289,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Idle_Sway) // FUNCTION: SHH 0x10922560
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Idle_Sway) // FUNCTION: SHH 0x10922590
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Sway, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10922630
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Sway, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10922650 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Sway, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x10922650
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Idle_Sway, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10922680
@@ -329,7 +329,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Cower_To_Idle) // FUNCTION: SHH 0x10922890
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Cower_To_Idle) // FUNCTION: SHH 0x109228c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Cower_To_Idle, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10922960
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Cower_To_Idle, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10922980 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Cower_To_Idle, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x10922980
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Cower_To_Idle, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109229b0
@@ -349,10 +349,10 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Drawing) // FUNCTION: SHH 0x10922a50
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Drawing) // FUNCTION: SHH 0x10922a80
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10922b40
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10922b60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10922b60 // seqgen: functor call arguments
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10922ba0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10922ba0 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10922bd0
@@ -371,7 +371,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Drawing_To_Idle) // FUNCTION: SHH 0x10922c70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Drawing_To_Idle) // FUNCTION: SHH 0x10922ca0
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing_To_Idle, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10922d40
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing_To_Idle, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10922d60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing_To_Idle, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x10922d60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing_To_Idle, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10922d90
@@ -390,7 +390,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Beckon1) // FUNCTION: SHH 0x10922e30
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Beckon1) // FUNCTION: SHH 0x10922e60
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon1, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10922f00
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon1, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10922f20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon1, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x10922f20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon1, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10922f50
@@ -410,7 +410,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Beckon2) // FUNCTION: SHH 0x10922ff0
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Beckon2) // FUNCTION: SHH 0x10923020
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon2, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x109230c0
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon2, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109230e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon2, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x109230e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon2, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10923110
@@ -430,7 +430,7 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Beckon3) // FUNCTION: SHH 0x109231b0
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Beckon3) // FUNCTION: SHH 0x109231e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon3, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10923280
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon3, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109232a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon3, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Josh_Idle, 0, 10, false);) // FUNCTION: SHH 0x109232a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Beckon3, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109232d0

@@ -21,10 +21,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Feral_Knife_GR) // FUNCTION: SHH 0x109704
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Feral_Knife_GR) // FUNCTION: SHH 0x10970490
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Knife_GR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10970740
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Knife_GR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10970760 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Knife_GR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.SnapFriction();) // FUNCTION: SHH 0x10970760
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Knife_GR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.ClearImmunity(0);
 		c.Grapple_Release();
@@ -62,10 +62,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Feral_Pipe_GR) // FUNCTION: SHH 0x10970bb
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Feral_Pipe_GR) // FUNCTION: SHH 0x10970c10
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Pipe_GR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10970e20
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Pipe_GR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10970e40 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Pipe_GR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.SnapFriction();) // FUNCTION: SHH 0x10970e40
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Feral_Pipe_GR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.ClearImmunity(0);
 		c.Grapple_Release();

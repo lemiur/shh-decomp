@@ -1,6 +1,6 @@
 // SHV_Elle_SeqIMS.cpp
 #include "SHV_ElleCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -36,7 +36,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Elle_Chair_Stand_Idle) // FUNCTION: SHH 0x10913740
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10913940 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Elle_Chair_Stand_Look, 0, 0, false);) // FUNCTION: SHH 0x10913940
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10913970
@@ -69,7 +69,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Elle_Chair_Stand_Look) // FUNCTION: SHH 0x10913a40
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10913c40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Elle_Chair_Stand_HeadShake, 0, 0, false);) // FUNCTION: SHH 0x10913c40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10913c70
@@ -102,7 +102,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Elle_Chair_Stand_HeadShake) // FUNCTION: SHH 0x10913d
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10913f40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Elle_Chair_Stand_Idle, 0, 0, false);) // FUNCTION: SHH 0x10913f40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10913f70
@@ -124,7 +124,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Elle_Car_UpsideDown) // FUNCTION: SHH 0x10914010
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Elle_Car_UpsideDown) // FUNCTION: SHH 0x10914050
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_UpsideDown, char_script_Elle, TDummyCondition condition, ) // FUNCTION: SHH 0x10914110
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_UpsideDown, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10914130 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_UpsideDown, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10914130
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Elle_Car_UpsideDown, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10914170
 

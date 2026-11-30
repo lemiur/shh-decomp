@@ -1,6 +1,6 @@
 // SHV_Feral_SeqAttack.cpp
 #include "SHV_FeralCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -296,7 +296,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Knockdown_AttemptL) // FUNCTION: SHH 0x10964c00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(27, 30, -1), ) // FUNCTION: SHH 0x10964f40
-SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptL, char_script_Feral) // STUB: SHH 0x10964f60 // seqgen: tick call arguments
+SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptL, char_script_Feral) // STUB: SHH 0x10964f60 // seqgen: tick statement
 
 
 
@@ -335,7 +335,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Knockdown_AttemptR) // FUNCTION: SHH 0x10965060
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(27, 30, -1), ) // FUNCTION: SHH 0x109653a0
-SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptR, char_script_Feral) // STUB: SHH 0x109653c0 // seqgen: tick call arguments
+SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptR, char_script_Feral) // STUB: SHH 0x109653c0 // seqgen: tick statement
 
 
 
@@ -413,8 +413,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe) // FUNCTION: SHH 0x109654c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10965b60
-SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe, char_script_Feral) // STUB: SHH 0x10965b80 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe, char_script_Feral) // FUNCTION: SHH 0x10965b80
+	c.Melee_OfferPerfectDefense("Dodge_L", 13, 13, 10);
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ClawSwipe)
@@ -466,8 +466,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe_StalkLeft) // FUNCTION: SHH 0x10965c5
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TFrameRangeCondition condition(40, -1, -1), ) // FUNCTION: SHH 0x10966000
-SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral) // STUB: SHH 0x10966020 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral) // FUNCTION: SHH 0x10966020
+	c.Melee_OfferPerfectDefense("Dodge_L", 23, -1, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ClawSwipe_StalkLeft)
 
@@ -518,8 +518,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe_StalkRight) // FUNCTION: SHH 0x109660
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TFrameRangeCondition condition(40, -1, -1), ) // FUNCTION: SHH 0x109664b0
-SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe_StalkRight, char_script_Feral) // STUB: SHH 0x109664d0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe_StalkRight, char_script_Feral) // FUNCTION: SHH 0x109664d0
+	c.Melee_OfferPerfectDefense("Dodge_L", 23, -1, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ClawSwipe_StalkRight)
 
@@ -608,8 +608,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_HeadButt_Left) // FUNCTION: SHH 0x109665b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(36, -1, -1), ) // FUNCTION: SHH 0x10966d60
-SCRIPT_SEQUENCE_TICK(seq_Feral_HeadButt_Left, char_script_Feral) // STUB: SHH 0x10966d80 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_HeadButt_Left, char_script_Feral) // FUNCTION: SHH 0x10966d80
+	c.Melee_OfferPerfectDefense("Dodge_L", 20, -1, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_HeadButt_Left)
 
@@ -644,8 +644,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_HeadButt_Right) // FUNCTION: SHH 0x10966e60
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Right, char_script_Feral, TFrameRangeCondition condition(30, 30, 0), ) // STUB: SHH 0x10967150 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Right, char_script_Feral, TFrameRangeCondition condition(31, -1, -1), ) // FUNCTION: SHH 0x10967180
-SCRIPT_SEQUENCE_TICK(seq_Feral_HeadButt_Right, char_script_Feral) // STUB: SHH 0x109671a0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_HeadButt_Right, char_script_Feral) // FUNCTION: SHH 0x109671a0
+	c.Melee_OfferPerfectDefense("Dodge_R", 20, -1, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_HeadButt_Right)
 
@@ -841,10 +841,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Attack) // FUNCTION: SHH 0x10967280
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109673b0 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109673e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.Blend(sq_idx_Feral_RunF_Attack2, 0, 10, false);
 
-
-
+		c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x109673e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10967430
 SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Attack, char_script_Feral) // STUB: SHH 0x10967450 // seqgen: tick statement
 
@@ -882,10 +882,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Attack2) // FUNCTION: SHH 0x109675f0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10967720 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10967750 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.BlendFromCommittedState(-1, -1);
 
-
-
+		c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x10967750
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10967790
 SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Attack2, char_script_Feral) // STUB: SHH 0x109677b0 // seqgen: tick statement
 
@@ -1074,7 +1074,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Charge) // FUNCTION: SHH 0x10968760
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10968930 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10968960 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_Charge1, 0, 0, false);) // FUNCTION: SHH 0x10968960
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x10968990
@@ -1206,6 +1206,6 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_QuickBite) // FUNCTION: SHH 0x10969080
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10969470
-SCRIPT_SEQUENCE_TICK(seq_Feral_QuickBite, char_script_Feral) // STUB: SHH 0x10969490 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_QuickBite, char_script_Feral) // FUNCTION: SHH 0x10969490
+	c.Melee_OfferPerfectDefense("Dodge_L", 14, 24, 5);
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_QuickBite)

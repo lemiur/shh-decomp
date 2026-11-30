@@ -24,12 +24,12 @@ SCRIPT_SEQUENCE_INIT(seq_CINE_Doctor_SelfMutilate) // FUNCTION: SHH 0x109077f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_CINE_Doctor_SelfMutilate) // FUNCTION: SHH 0x10907840
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_SelfMutilate, char_script_Doctor, TDummyCondition condition, ) // FUNCTION: SHH 0x10907900
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_SelfMutilate, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10907920 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_SelfMutilate, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10907920 // seqgen: functor statement
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_SelfMutilate, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10907960 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_SelfMutilate, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_SetWorldCollision(true, true);) // FUNCTION: SHH 0x10907960
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_SelfMutilate, char_script_Doctor, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10907990
@@ -52,10 +52,10 @@ SCRIPT_SEQUENCE_INIT(seq_CINE_Doctor_Grieving_01) // FUNCTION: SHH 0x10907a30
 
 SCRIPT_SEQUENCE_EVENTS(seq_CINE_Doctor_Grieving_01) // FUNCTION: SHH 0x10907a80
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_01, char_script_Doctor, TDummyCondition condition, ) // FUNCTION: SHH 0x10907b40
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_01, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10907b60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_01, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_SetWorldCollision(false, true);) // FUNCTION: SHH 0x10907b60
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_01, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10907b90 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_01, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_SetWorldCollision(true, true);) // FUNCTION: SHH 0x10907b90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_01, char_script_Doctor, TFrameRangeCondition condition(0, 120, -1), ) // FUNCTION: SHH 0x10907bc0
@@ -78,10 +78,10 @@ SCRIPT_SEQUENCE_INIT(seq_CINE_Doctor_Grieving_02) // FUNCTION: SHH 0x10907c60
 
 SCRIPT_SEQUENCE_EVENTS(seq_CINE_Doctor_Grieving_02) // FUNCTION: SHH 0x10907cb0
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_02, char_script_Doctor, TDummyCondition condition, ) // FUNCTION: SHH 0x10907d70
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_02, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10907d90 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_02, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_SetWorldCollision(false, true);) // FUNCTION: SHH 0x10907d90
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_02, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10907dc0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_02, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_SetWorldCollision(true, true);) // FUNCTION: SHH 0x10907dc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_02, char_script_Doctor, TFrameRangeCondition condition(120, -1, -1), ) // FUNCTION: SHH 0x10907df0
@@ -103,10 +103,10 @@ SCRIPT_SEQUENCE_INIT(seq_CINE_Doctor_Grieving_Dismissal) // FUNCTION: SHH 0x1090
 
 SCRIPT_SEQUENCE_EVENTS(seq_CINE_Doctor_Grieving_Dismissal) // FUNCTION: SHH 0x10907ed0
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_Dismissal, char_script_Doctor, TDummyCondition condition, ) // FUNCTION: SHH 0x10907f90
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_Dismissal, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10907fb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_Dismissal, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_SetWorldCollision(false, true);) // FUNCTION: SHH 0x10907fb0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_Dismissal, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10907fe0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_Dismissal, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_SetWorldCollision(true, true);) // FUNCTION: SHH 0x10907fe0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_CINE_Doctor_Grieving_Dismissal, char_script_Doctor, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10908010

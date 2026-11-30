@@ -21,7 +21,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Idle) // FUNCTION: SHH 0x1099bf10
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Idle) // FUNCTION: SHH 0x1099bf40
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099bfe0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099c000 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099c000
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099c030
@@ -43,7 +43,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Idle_B) // FUNCTION: SHH 0x1099c0d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Idle_B) // FUNCTION: SHH 0x1099c100
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_B, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099c1c0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_B, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099c1e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_B, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099c1e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_B, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1099c210
@@ -68,7 +68,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Idle_C) // FUNCTION: SHH 0x1099c2e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Idle_C) // FUNCTION: SHH 0x1099c310
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_C, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099c3d0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_C, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099c3f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_C, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099c3f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Idle_C, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1099c420
@@ -94,7 +94,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_WalkF_1) // FUNCTION: SHH 0x1099c4f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_1) // FUNCTION: SHH 0x1099c530
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_1, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099c5f0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_1, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099c610 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_1, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099c610
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_1, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099c640 // seqgen: functor unexpected prologue
@@ -121,7 +121,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_WalkF_2) // FUNCTION: SHH 0x1099c750
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_2) // FUNCTION: SHH 0x1099c790
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_2, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099c850
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_2, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099c870 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_2, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099c870
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_2, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099c8a0 // seqgen: functor unexpected prologue
@@ -148,7 +148,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_WalkF_3) // FUNCTION: SHH 0x1099c9b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_3) // FUNCTION: SHH 0x1099c9f0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_3, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099cab0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_3, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099cad0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_3, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099cad0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_3, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099cb00 // seqgen: functor unexpected prologue
@@ -175,7 +175,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_WalkF_4) // FUNCTION: SHH 0x1099cc10
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_4) // FUNCTION: SHH 0x1099cc50
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_4, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099cd10
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_4, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099cd30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_4, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099cd30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_4, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099cd60 // seqgen: functor unexpected prologue
@@ -202,7 +202,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_RunF) // FUNCTION: SHH 0x1099ce70
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_RunF) // FUNCTION: SHH 0x1099ceb0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_RunF, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099cf50
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_RunF, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099cf70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_RunF, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099cf70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_RunF, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099cfa0
@@ -227,7 +227,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Omni_Walk) // FUNCTION: SHH 0x1099d040
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Omni_Walk) // FUNCTION: SHH 0x1099d090
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Walk, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099d130
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Walk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099d150 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Walk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099d150
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Walk, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099d180
@@ -250,7 +250,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Omni_Run) // FUNCTION: SHH 0x1099d220
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Omni_Run) // FUNCTION: SHH 0x1099d270
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Run, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099d330
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Run, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099d350 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Run, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBH", 0, true, true, 0);) // FUNCTION: SHH 0x1099d350
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Run, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x1099d380
@@ -273,7 +273,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_TurnL) // FUNCTION: SHH 0x1099d440
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_TurnL) // FUNCTION: SHH 0x1099d470
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099d510
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099d530 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099d530
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099d560
@@ -294,7 +294,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_TurnR) // FUNCTION: SHH 0x1099d600
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_TurnR) // FUNCTION: SHH 0x1099d630
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099d6d0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099d6f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099d6f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099d720
@@ -316,11 +316,11 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_TurnL_Stalk) // FUNCTION: SHH 0x1099d7c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_TurnL_Stalk) // FUNCTION: SHH 0x1099d800
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL_Stalk, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099d8c0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099d8e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.PlayDialogLine("EBL", 0, true, true, 0);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1099d920 // seqgen: functor call arguments
+		c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1099d8e0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1099d920
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnL_Stalk, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099d950
@@ -342,11 +342,11 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_TurnR_Stalk) // FUNCTION: SHH 0x1099d9f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_TurnR_Stalk) // FUNCTION: SHH 0x1099da30
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR_Stalk, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099daf0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099db10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.PlayDialogLine("EBL", 0, true, true, 0);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1099db50 // seqgen: functor call arguments
+		c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1099db10
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1099db50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_TurnR_Stalk, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099db80
@@ -370,7 +370,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Omni_Stalk) // FUNCTION: SHH 0x1099dc20
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Omni_Stalk) // FUNCTION: SHH 0x1099dc60
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Stalk, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x1099dd00
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1099dd20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Stalk, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099dd20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Omni_Stalk, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1099dd50

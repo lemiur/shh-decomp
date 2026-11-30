@@ -32,8 +32,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Grapple_Attempt) // FUNCTION: SHH 0x10a74280
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TFrameRangeCondition condition(51, 51, 0), ) // STUB: SHH 0x10a745b0 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TFrameRangeCondition condition(52, -1, -1), ) // FUNCTION: SHH 0x10a74610
-SCRIPT_SEQUENCE_TICK(seq_Sepul_Grapple_Attempt, char_script_Sepulcher) // STUB: SHH 0x10a74630 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Grapple_Attempt, char_script_Sepulcher) // FUNCTION: SHH 0x10a74630
+	c.Melee_OfferPerfectDefense("DodgeRoll_BLR", 38, 39, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Grapple_Attempt)
 
@@ -48,7 +48,7 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a746c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a746f0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74790
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a747b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a747b0 // seqgen: functor statement
 
 
 

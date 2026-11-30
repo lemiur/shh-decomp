@@ -1,7 +1,7 @@
 // SHV_Amnion_SeqAttack.cpp
 #include "SHV_AmnionCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -48,7 +48,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_LArmSwipe) // FUNCTION: SHH 0x10a8e510
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(52, 74, -1), ) // FUNCTION: SHH 0x10a8eaf0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(75, 75, 0), ) // STUB: SHH 0x10a8eb10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(75, 75, 0), ) // STUB: SHH 0x10a8eb10 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(76, 84, -1), ) // FUNCTION: SHH 0x10a8eb50
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x10a8eb70 // seqgen: functor statement
@@ -60,8 +60,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_LArmSwipe) // FUNCTION: SHH 0x10a8e510
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(102, -1, -1), ) // FUNCTION: SHH 0x10a8ecb0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_LArmSwipe, char_script_Amnion) // STUB: SHH 0x10a8ecd0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_LArmSwipe, char_script_Amnion) // FUNCTION: SHH 0x10a8ecd0
+	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 34, 34, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_LArmSwipe)
 
@@ -100,7 +100,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmSwipe) // FUNCTION: SHH 0x10a8edb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(52, 79, -1), ) // FUNCTION: SHH 0x10a8f390
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(80, 80, 0), ) // STUB: SHH 0x10a8f3b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(80, 80, 0), ) // STUB: SHH 0x10a8f3b0 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(81, 84, -1), ) // FUNCTION: SHH 0x10a8f3f0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x10a8f410 // seqgen: functor statement
@@ -112,8 +112,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmSwipe) // FUNCTION: SHH 0x10a8edb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(102, -1, -1), ) // FUNCTION: SHH 0x10a8f550
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmSwipe, char_script_Amnion) // STUB: SHH 0x10a8f570 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmSwipe, char_script_Amnion) // FUNCTION: SHH 0x10a8f570
+	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 34, 34, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmSwipe)
 
@@ -303,8 +303,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale) // FUNCTION: SHH 0x10a90560
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TFrameRangeCondition condition(142, -1, -1), ) // FUNCTION: SHH 0x10a90fb0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale, char_script_Amnion) // STUB: SHH 0x10a90fd0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale, char_script_Amnion) // FUNCTION: SHH 0x10a90fd0
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 36, 36, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmImpale)
 
@@ -362,8 +362,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_LArmImpale_ComboEnder) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion, TFrameRangeCondition condition(79, -1, -1), ) // FUNCTION: SHH 0x10a91a80
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion) // STUB: SHH 0x10a91aa0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion) // FUNCTION: SHH 0x10a91aa0
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 40, 40, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_LArmImpale_ComboEnder)
 
@@ -425,8 +425,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale_ComboEnder) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TFrameRangeCondition condition(142, -1, -1), ) // FUNCTION: SHH 0x10a925e0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion) // STUB: SHH 0x10a92600 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion) // FUNCTION: SHH 0x10a92600
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 36, 36, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmImpale_ComboEnder)
 
@@ -477,8 +477,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_GroundAttack) // FUNCTION: SHH 0x10a926e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundAttack, char_script_Amnion, TFrameRangeCondition condition(54, -1, -1), ) // FUNCTION: SHH 0x10a92cb0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_GroundAttack, char_script_Amnion) // STUB: SHH 0x10a92cd0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_GroundAttack, char_script_Amnion) // FUNCTION: SHH 0x10a92cd0
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 40, 40, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_GroundAttack)
 
@@ -494,14 +494,14 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_GroundPoundStarter) // FUNCTION: SHH 0x10a92d
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_GroundPoundStarter) // FUNCTION: SHH 0x10a92db0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a93120
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a93140 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a93140
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a93180 // seqgen: functor statement
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a931c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Amnion_HF_RArmImpale, 0, 10, false);) // FUNCTION: SHH 0x10a931c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TFrameRangeCondition condition(0, 45, -1), ) // FUNCTION: SHH 0x10a931f0
@@ -532,8 +532,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_GroundPoundStarter) // FUNCTION: SHH 0x10a9
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TFrameRangeCondition condition(80, -1, -1), ) // FUNCTION: SHH 0x10a93570
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion) // STUB: SHH 0x10a93590 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion) // FUNCTION: SHH 0x10a93590
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 40, 40, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_GroundPoundStarter)
 
@@ -550,7 +550,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_ClearOut) // FUNCTION: SHH 0x10a93620
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_ClearOut) // FUNCTION: SHH 0x10a93680
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOut, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a93b30
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOut, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a93b50 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOut, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 1.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a93b50
 
 
 
@@ -618,8 +618,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_ClearOut) // FUNCTION: SHH 0x10a93680
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOut, char_script_Amnion, TFrameRangeCondition condition(121, 155, -1), ) // FUNCTION: SHH 0x10a945b0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_ClearOut, char_script_Amnion) // STUB: SHH 0x10a945d0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_ClearOut, char_script_Amnion) // FUNCTION: SHH 0x10a945d0
+	c.Melee_OfferPerfectDefense("DodgeRoll_B", 80, 80, 35);
 
 
 
@@ -665,7 +665,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_ClearOutFake) // FUNCTION: SHH 0x10a94660
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_ClearOutFake) // FUNCTION: SHH 0x10a946a0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOutFake, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a94780
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOutFake, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a947a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOutFake, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a947a0 // seqgen: functor statement
 
 
 
@@ -677,8 +677,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_ClearOutFake) // FUNCTION: SHH 0x10a946a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOutFake, char_script_Amnion, TFrameRangeCondition condition(45, 0, -1), ) // FUNCTION: SHH 0x10a94840
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_ClearOutFake, char_script_Amnion) // STUB: SHH 0x10a94860 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_ClearOutFake, char_script_Amnion) // FUNCTION: SHH 0x10a94860
+	c.Melee_OfferPerfectDefense("DodgeRoll_B", 45, 45, 45);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_ClearOutFake)
 
@@ -724,15 +724,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSwipe) // FUNCTION: SHH 0x10a94950
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(54, 57, -1), ) // FUNCTION: SHH 0x10a952e0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a95300 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(58, 58, 0),
+		c.AI_Blend(true, sq_idx_Amnion_BF_LBackHand, 0, 0, false, 24);
+		c.AI_Blend(true, sq_idx_Amnion_BF_LBackHandTurn, 0, 0, false, 24);) // FUNCTION: SHH 0x10a95300
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(59, 86, -1), ) // FUNCTION: SHH 0x10a95350
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(87, 87, 0), ) // STUB: SHH 0x10a95370 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(88, -1, -1), ) // FUNCTION: SHH 0x10a95460
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSwipe, char_script_Amnion) // STUB: SHH 0x10a95480 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSwipe, char_script_Amnion) // FUNCTION: SHH 0x10a95480
+	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 29, 29, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LArmSwipe)
 
@@ -777,15 +777,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSwipe) // FUNCTION: SHH 0x10a95570
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(54, 54, 0), ) // STUB: SHH 0x10a96040 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(54, 54, 0),
+		c.AI_Blend(true, sq_idx_Amnion_BF_RBackHand, 0, 0, false, 24);
+		c.AI_Blend(true, sq_idx_Amnion_BF_RBackHandTurn, 0, 0, false, 24);) // FUNCTION: SHH 0x10a96040
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(55, 84, -1), ) // FUNCTION: SHH 0x10a96090
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x10a960b0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(86, -1, -1), ) // FUNCTION: SHH 0x10a961a0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSwipe, char_script_Amnion) // STUB: SHH 0x10a961c0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSwipe, char_script_Amnion) // FUNCTION: SHH 0x10a961c0
+	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 29, 29, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RArmSwipe)
 
@@ -834,8 +834,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHand) // FUNCTION: SHH 0x10a962a0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(99, 99, 0), ) // STUB: SHH 0x10a96cc0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(100, -1, -1), ) // FUNCTION: SHH 0x10a96db0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHand, char_script_Amnion) // STUB: SHH 0x10a96dd0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHand, char_script_Amnion) // FUNCTION: SHH 0x10a96dd0
+	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 30, 30, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LBackHand)
 
@@ -959,8 +959,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHand) // FUNCTION: SHH 0x10a98090
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(91, 91, 0), ) // STUB: SHH 0x10a98c60 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(92, -1, -1), ) // FUNCTION: SHH 0x10a98d50
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHand, char_script_Amnion) // STUB: SHH 0x10a98d70 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHand, char_script_Amnion) // FUNCTION: SHH 0x10a98d70
+	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 30, 30, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RBackHand)
 
@@ -1060,7 +1060,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSnap) // FUNCTION: SHH 0x10a99cc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(32, 41, -1), ) // FUNCTION: SHH 0x10a9a2e0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a9a300 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a9a300 // seqgen: functor call arguments
 
 
 
@@ -1068,8 +1068,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSnap) // FUNCTION: SHH 0x10a99cc0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a9a360 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10a9a450
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSnap, char_script_Amnion) // STUB: SHH 0x10a9a470 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSnap, char_script_Amnion) // FUNCTION: SHH 0x10a9a470
+	c.Melee_OfferPerfectDefense("Dodge_LR_Amn", 15, 15, 14);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LArmSnap)
 
@@ -1103,7 +1103,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSnap) // FUNCTION: SHH 0x10a9a550
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(32, 41, -1), ) // FUNCTION: SHH 0x10a9ac30
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a9ac50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a9ac50 // seqgen: functor call arguments
 
 
 
@@ -1111,8 +1111,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSnap) // FUNCTION: SHH 0x10a9a550
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a9acb0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(53, -1, -1), ) // FUNCTION: SHH 0x10a9ada0
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSnap, char_script_Amnion) // STUB: SHH 0x10a9adc0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSnap, char_script_Amnion) // FUNCTION: SHH 0x10a9adc0
+	c.Melee_OfferPerfectDefense("Dodge_LR_Amn", 15, 15, 14);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RArmSnap)
 
@@ -1237,7 +1237,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c180
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c1e0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a9c550
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a9c570 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a9c570 // seqgen: functor statement
 
 
 

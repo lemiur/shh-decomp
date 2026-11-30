@@ -1,6 +1,6 @@
 // SHV_AxeHead_SeqAttack.cpp
 #include "SHV_AxeHeadCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -37,8 +37,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_SliceUp) // FUNCTION: SHH 0x10993490
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TFrameRangeCondition condition(40, -1, -1), ) // FUNCTION: SHH 0x109938a0
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceUp, char_script_AxeHead) // STUB: SHH 0x109938c0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceUp, char_script_AxeHead) // FUNCTION: SHH 0x109938c0
+	c.Melee_OfferPerfectDefense("Dodge_BLR", 16, 20, 16);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceUp)
 
@@ -76,8 +76,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_SliceLeft) // FUNCTION: SHH 0x109939a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TFrameRangeCondition condition(47, -1, -1), ) // FUNCTION: SHH 0x10993db0
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceLeft, char_script_AxeHead) // STUB: SHH 0x10993dd0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceLeft, char_script_AxeHead) // FUNCTION: SHH 0x10993dd0
+	c.Melee_OfferPerfectDefense("Dodge_BL", 26, 28, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceLeft)
 
@@ -120,15 +120,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_SliceRight) // FUNCTION: SHH 0x10993eb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(48, 63, -1), ) // FUNCTION: SHH 0x10994360
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(64, 64, 0), ) // STUB: SHH 0x10994380 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(64, 64, 0), ) // STUB: SHH 0x10994380 // seqgen: functor call arguments
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(65, 73, -1), ) // STUB: SHH 0x109943c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(65, 73, -1), ) // STUB: SHH 0x109943c0 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(74, -1, -1), ) // FUNCTION: SHH 0x10994400
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceRight, char_script_AxeHead) // STUB: SHH 0x10994420 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceRight, char_script_AxeHead) // FUNCTION: SHH 0x10994420
+	c.Melee_OfferPerfectDefense("Dodge_BR", 27, 30, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceRight)
 
@@ -177,8 +177,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_ClawSwipe) // FUNCTION: SHH 0x10994500
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TFrameRangeCondition condition(48, -1, -1), ) // FUNCTION: SHH 0x109948d0
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_ClawSwipe, char_script_AxeHead) // STUB: SHH 0x109948f0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_ClawSwipe, char_script_AxeHead) // FUNCTION: SHH 0x109948f0
+	c.Melee_OfferPerfectDefense("Dodge_L", 28, 30, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_ClawSwipe)
 
@@ -220,8 +220,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_GrappleAttempt) // FUNCTION: SHH 0x109949c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TFrameRangeCondition condition(90, -1, -1), ) // FUNCTION: SHH 0x10994d60
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_GrappleAttempt, char_script_AxeHead) // STUB: SHH 0x10994d80 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_GrappleAttempt, char_script_AxeHead) // FUNCTION: SHH 0x10994d80
+	c.Melee_OfferPerfectDefense("DodgeRoll_BLR", 70, 75, 30);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_GrappleAttempt)
 
@@ -286,8 +286,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Desperation) // FUNCTION: SHH 0x10995060
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(99, -1, -1), ) // FUNCTION: SHH 0x10995590
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_Desperation, char_script_AxeHead) // STUB: SHH 0x109955b0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Desperation, char_script_AxeHead) // FUNCTION: SHH 0x109955b0
+	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 75, 80, 30);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Desperation)
 
@@ -340,8 +340,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Crouch_Idle) // FUNCTION: SHH 0x10995b30
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Idle, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10995bd0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Idle, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10995bf0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Idle, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10995c10
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_Crouch_Idle, char_script_AxeHead) // STUB: SHH 0x10995c30 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Crouch_Idle, char_script_AxeHead) // FUNCTION: SHH 0x10995c30
+	c.AI_Blend(true, sq_idx_AxeHead_Crouch_Attack, 0, 10, false, 24);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Crouch_Idle)
 
