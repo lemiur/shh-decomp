@@ -1306,7 +1306,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bda110 ?At@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEAAPAUTDuplicateTracker@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bda200 ?Expand@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bda2a0 ?MoveToNewBuffer@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@AAEXXZ
-// STUB: SHH 0x10bda350 ?Add@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bda350 ?Add@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
 // FUNCTION: SHH 0x10bda3e0 ?SetAllocLength@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10bda5d0 ?Allocate@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@CAPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bda620 ?Clear@?$THashMulti@PBD@@QAEXXZ
@@ -1370,7 +1370,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bde3d0 ??$_Push_heap@PAUTString@@HU1@@std@@YAXPAUTString@@HHU1@@Z
 // FUNCTION: SHH 0x10bde4b0 ??$_Pop_heap_0@PAUTString@@U1@@std@@YAXPAUTString@@00@Z
 // FUNCTION: SHH 0x10bde560 ?Reset@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXXZ
-// STUB: SHH 0x10bde620 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bde620 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
 // FUNCTION: SHH 0x10bde6b0 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEHABUTFileTimePair@Helpers@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bde8a0 ?Erase@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXPAUTFileTimePair@Helpers@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bde990 ??$_Pop_heap@PAUTPathFilePair@Helpers@PackageSystem@@HU123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00U123@PAH@Z

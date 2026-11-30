@@ -400,7 +400,7 @@ void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned
 
 // FUNCTION: SHH 0x10f45cb0 ?Reset@?$TArray@UTInputData@@@@QAEXXZ
 
-// STUB: SHH 0x10f45d80 ?Add@?$TArray@UTInputData@@@@QAEXABU1@@Z // The shared array Add overload uses different append and copy temporary slots.
+// FUNCTION: SHH 0x10f45d80 ?Add@?$TArray@UTInputData@@@@QAEXABU1@@Z // The shared array Add overload uses different append and copy temporary slots.
 
 // FUNCTION: SHH 0x10f45e10 ?Add@?$TArray@UTInputData@@@@QAEHABUTInputData@@@Z
 

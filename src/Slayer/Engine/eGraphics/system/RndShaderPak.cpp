@@ -491,7 +491,7 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 	}
 }
 
-// STUB: SHH 0x11157fb0 (no PDB evidence: ?Add@?$TArray@PAUTRefFile@@@@QAEXABU1@@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11157fb0 (no PDB evidence: ?Add@?$TArray@PAUTRefFile@@@@QAEXABU1@@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
 
 // FUNCTION: SHH 0x11158040 (no PDB evidence: ?Sort@?$TArray@PAUTRefFile@@@@QAEXP6AHPBQAUTRefFile@@0@Z@Z)
 

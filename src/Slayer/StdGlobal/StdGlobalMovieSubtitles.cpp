@@ -126,7 +126,7 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 // FUNCTION: SHH 0x10f0a7c0 ?Add@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEHABUTLineEntry@TMovieSubtitleManager@@@Z
 // FUNCTION: SHH 0x10f0a950 ?InsertAtIndex@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXHABUTLineEntry@TMovieSubtitleManager@@@Z
 // FUNCTION: SHH 0x10f0aa50 ?Reset@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXXZ
-// STUB: SHH 0x10f0ab10 ?Add@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXABU1@@Z // The current caller and inline paths do not emit this template instance out of line.
+// FUNCTION: SHH 0x10f0ab10 ?Add@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXABU1@@Z // The current caller and inline paths do not emit this template instance out of line.
 // STUB: SHH 0x10f0aba0 ?Insert@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEPAUTLineEntry@TMovieSubtitleManager@@PAU23@ABU23@@Z // The current caller and inline paths do not emit this template instance out of line.
 // FUNCTION: SHH 0x10f0ae50 ?Erase@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXPAUTLineEntry@TMovieSubtitleManager@@0@Z
 // FUNCTION: SHH 0x10f0af40 ?Expand@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@AAEXH@Z

@@ -2161,7 +2161,7 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // FUNCTION: SHH 0x100f5810 ?Clear@?$TArray@U?$TControllerInterface@HX@@@@QAEXXZ
 // FUNCTION: SHH 0x100f58d0 ?SetLength@?$TArray@U?$TControllerInterface@HX@@@@QAEXHABU?$TControllerInterface@HX@@@Z
 // FUNCTION: SHH 0x100f59e0 ?Reset@?$TArray@PBD@@QAEXXZ
-// STUB: SHH 0x100f5a90 ?Add@?$TArray@PBD@@QAEXABU1@@Z
+// FUNCTION: SHH 0x100f5a90 ?Add@?$TArray@PBD@@QAEXABU1@@Z
 // FUNCTION: SHH 0x100f5b20 ?At@?$TArray@H@@QBEABHH@Z
 // FUNCTION: SHH 0x100f5c10 ?At@?$TArray@PAUTProperty_FlagBit@@@@QBEABQAUTProperty_FlagBit@@H@Z
 // FUNCTION: SHH 0x100f5d00 ?At@?$TArray@PAUTProperty_Group@@@@QBEABQAUTProperty_Group@@H@Z

@@ -614,7 +614,7 @@ template void TArray<const TOctTreeNode*>::SetAllocLength(int);
 // FUNCTION: SHH 0x100a1340 ??0?$TArray@PAUTOctTreeDataInterface@@@@QAE@XZ
 // FUNCTION: SHH 0x100a13c0 ?OnHeapSwitch@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ
 // FUNCTION: SHH 0x100a1400 ?OnHeapReset@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ
-// STUB: SHH 0x100a14c0 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEXABU1@@Z // The shared array append has a different range-copy schedule.
+// FUNCTION: SHH 0x100a14c0 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEXABU1@@Z // The shared array append has a different range-copy schedule.
 // FUNCTION: SHH 0x100a1550 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEHABQAUTOctTreeDataInterface@@@Z
 // FUNCTION: SHH 0x100a16b0 ?SetAllocLength@?$TArray@PAUTOctTreeDataInterface@@@@QAEXH@Z
 // FUNCTION: SHH 0x100a1860 ?Add@?$TArray@PBUTOctTreeNode@@@@QAEHABQBUTOctTreeNode@@@Z

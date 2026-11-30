@@ -891,11 +891,11 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108ad520 ??0?$TArray@UTNMFaceAtr@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108ad5f0 ?Reset@?$TArray@UTNMFaceAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ad6c0 ?SetLength@?$TArray@UTNMFaceAtr@@@@QAEXHABUTNMFaceAtr@@@Z
-// STUB: SHH 0x108ad800 ?Add@?$TArray@UTNMFaceAtr@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x108ad800 ?Add@?$TArray@UTNMFaceAtr@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108ad890 ??0?$TArray@UTNMEdgeAtr@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108ad960 ?Reset@?$TArray@UTNMEdgeAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ada20 ?SetLength@?$TArray@UTNMEdgeAtr@@@@QAEXHABUTNMEdgeAtr@@@Z
-// STUB: SHH 0x108adb60 ?Add@?$TArray@UTNMEdgeAtr@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x108adb60 ?Add@?$TArray@UTNMEdgeAtr@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108adbf0 ??0?$TArray@U?$TArray@G@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108adcc0 ??$WriteArrayHeader@UTNMEdge@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTNMEdge@@@@@Z
 // FUNCTION: SHH 0x108add80 ??$WriteArrayHeader@UTNMFace@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTNMFace@@@@@Z
@@ -906,13 +906,13 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108ae1b0 ?MoveToNewBuffer@?$TArray@UTNMArea@@@@AAEXXZ
 // STUB: SHH 0x108ae230 ??$Destroy@PAUTNMArea@@@opt@@YAXPAUTNMArea@@0@Z // The shared sequence optimizer emits a different copy or destruction loop.
 // FUNCTION: SHH 0x108ae2b0 ??$WriteArrayHeader@UTNMArea@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTNMArea@@@@@Z
-// STUB: SHH 0x108ae370 ?Add@?$TArray@UTBoundBox@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
-// STUB: SHH 0x108ae400 ?Add@?$TArray@UTNMFaceSector@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
-// STUB: SHH 0x108ae490 ?Add@?$TArray@UTNMEdge@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
-// STUB: SHH 0x108ae520 ?Add@?$TArray@UTNMFace@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x108ae370 ?Add@?$TArray@UTBoundBox@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x108ae400 ?Add@?$TArray@UTNMFaceSector@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x108ae490 ?Add@?$TArray@UTNMEdge@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x108ae520 ?Add@?$TArray@UTNMFace@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108ae5b0 ??$Add@PBUTNMFaceAtr@@@?$TArray@UTNMFaceAtr@@@@QAEXPBUTNMFaceAtr@@0@Z
 // FUNCTION: SHH 0x108ae5f0 ??$Add@PBUTNMEdgeAtr@@@?$TArray@UTNMEdgeAtr@@@@QAEXPBUTNMEdgeAtr@@0@Z
-// STUB: SHH 0x108ae630 ?Add@?$TArray@U?$TArray@G@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x108ae630 ?Add@?$TArray@U?$TArray@G@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108ae6c0 ?Erase@?$TArray@UTNMArea@@@@QAEXPAUTNMArea@@0@Z
 // FUNCTION: SHH 0x108ae7c0 ?SetAllocLength@?$TArray@UTNMArea@@@@QAEXH@Z
 // FUNCTION: SHH 0x108ae980 ?Allocate@?$TArray@UTNMArea@@@@CAPAUTNMArea@@H@Z

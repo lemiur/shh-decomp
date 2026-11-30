@@ -368,7 +368,7 @@ void TFXStripTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x1101d680
 // FUNCTION: SHH 0x1101dd70 ?Clear@?$TArray@U?$TResource@UTRndTexture@@@@@@QAEXXZ
 // FUNCTION: SHH 0x1101de10 ?Add@?$TArray@U?$TResource@UTRndTexture@@@@@@QAEHABU?$TResource@UTRndTexture@@@@@Z
 // FUNCTION: SHH 0x1101df60 ?Reset@?$TArray@UTStripFXSineWave@@@@QAEXXZ
-// STUB: SHH 0x1101e030 ?Add@?$TArray@UTStripFXSineWave@@@@QAEXABU1@@Z // The range Add helper's inline stack frame differs.
+// FUNCTION: SHH 0x1101e030 ?Add@?$TArray@UTStripFXSineWave@@@@QAEXABU1@@Z // The range Add helper's inline stack frame differs.
 // FUNCTION: SHH 0x1101e0c0 ?Add@?$TArray@UTStripFXSineWave@@@@QAEHABUTStripFXSineWave@@@Z
 // FUNCTION: SHH 0x1101e270 ?Erase@?$TArray@UTStripFXSineWave@@@@QAEXPAUTStripFXSineWave@@0@Z
 // FUNCTION: SHH 0x1101e390 ?Expand@?$TArray@U?$TResource@UTRndTexture@@@@@@AAEXH@Z

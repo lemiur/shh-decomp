@@ -70,3 +70,5 @@ template TProjectileTemplate** TArray<TProjectileTemplate*>::Allocate(int);
 template void TArray<TProjectileTemplate*>::MoveToNewBuffer();
 template void TArray<TWeaponProjectile*>::Add<TWeaponProjectile* const*>(TWeaponProjectile* const*, TWeaponProjectile* const*);
 template void TArray<TProjectileTemplate*>::Add<TProjectileTemplate* const*>(TProjectileTemplate* const*, TProjectileTemplate* const*);
+// FUNCTION: SHH 0x104c2270 ?Add@?$TArray@PAUTWeaponProjectile@@@@QAEXABU1@@Z
+template void TArray<TWeaponProjectile*>::Add(const TArray<TWeaponProjectile*>&);

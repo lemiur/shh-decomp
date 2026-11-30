@@ -579,14 +579,14 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // STUB: SHH 0x10eef140 ??4?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEAAU0@ABU0@@Z // Shared array assignment uses a different clearing and copy path.
 // FUNCTION: SHH 0x10eef220 ?OnHeapSwitch@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEXXZ
 // FUNCTION: SHH 0x10eef260 ?OnHeapReset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEXXZ
-// STUB: SHH 0x10eef340 ?Add@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXABU1@@Z // Shared array growth, element construction and exception cleanup differ.
+// FUNCTION: SHH 0x10eef340 ?Add@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXABU1@@Z // Shared array growth, element construction and exception cleanup differ.
 // FUNCTION: SHH 0x10eef3d0 ?Add@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEHABUTInitialTransform@TAnimatedCinematicData@@@Z
 // FUNCTION: SHH 0x10eef630 ?InsertAtIndex@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXHABUTInitialTransform@TAnimatedCinematicData@@@Z
 // FUNCTION: SHH 0x10eef730 ??0?$TArray@UTShot@TAnimatedCinematicData@@@@QAE@XZ
 // FUNCTION: SHH 0x10eef7b0 ??1?$TArray@UTShot@TAnimatedCinematicData@@@@UAE@XZ
 // FUNCTION: SHH 0x10eef8c0 ?OnHeapSwitch@?$TArray@UTShot@TAnimatedCinematicData@@@@UAEXXZ
 // FUNCTION: SHH 0x10eef900 ?OnHeapReset@?$TArray@UTShot@TAnimatedCinematicData@@@@UAEXXZ
-// STUB: SHH 0x10eef9e0 ?Add@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXABU1@@Z // Shared array growth, element construction and exception cleanup differ.
+// FUNCTION: SHH 0x10eef9e0 ?Add@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXABU1@@Z // Shared array growth, element construction and exception cleanup differ.
 // FUNCTION: SHH 0x10eefa70 ?Add@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEHABUTShot@TAnimatedCinematicData@@@Z
 // FUNCTION: SHH 0x10eefbd0 ??0?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAE@XZ
 // FUNCTION: SHH 0x10eefc50 ??1?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAE@XZ
