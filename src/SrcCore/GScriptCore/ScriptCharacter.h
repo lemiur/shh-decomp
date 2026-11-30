@@ -333,6 +333,15 @@ public:
 	bool gbCommand_WasOn(int cmd, int lBackTicks, int lLow, int lHigh);
 	int giCommand_On(unsigned int ulCommand, unsigned int ulBackTicks);
 	void Trans(short seqIndex, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	bool BoundInWorld(int boundHandle) const;
+	void Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength);
+	void Coll_EnableDefensive(int capIndex, bool enabled);
+	void Inventory_PlayAnimation(const char* anim, int pickupID, float fTweenTime, int skipTicks, bool loop, float speed);
+	void PlayRumble(const char* name, float time, float fadeUpTime, float fadeDownTime, bool bLoop, float range);
+	bool Rotate_FaceTarget(int idToFace, float degreesPerSecond, int priority, float offsetAngle);
+	bool TargetInFOV(float angleRange, int facing, bool bUseHeadAlignment, int iOptionalTargetID);
+	bool Target_DistanceBeyond(float rThreshold, int TargetId);
+	void Target_SetTarget(int id);
 	int AI_GetCharClass();
 	bool Target_CurSequence_Named(const char* name, int optionalID);
 	void Damage_Kill();

@@ -51,8 +51,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Grapple_Tell) // FUNCTION: SHH 0x109ca350
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Tell, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109ca500
-SCRIPT_SEQUENCE_TICK(seq_Swarm_Grapple_Tell, char_script_Swarm) // STUB: SHH 0x109ca520 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_Grapple_Tell, char_script_Swarm) // FUNCTION: SHH 0x109ca520
+	c.Rotate_FaceTarget(c.stalkTarget, 5e+01f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Grapple_Tell)
 
 
@@ -80,15 +80,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Grapple_Attempt) // FUNCTION: SHH 0x109ca610
 
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x109ca840
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt, char_script_Swarm, TFrameRangeCondition condition(0, 34, -1), ) // FUNCTION: SHH 0x109ca860
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt, char_script_Swarm, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x109ca880 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt, char_script_Swarm, TFrameRangeCondition condition(35, 35, 0),
+		c.nSwarmTargetableStatus = 0;
+		c.SetSqCat(30, false);
 
 
-
-
-
-
-
-
+		c.Swarm_StartFlyingToAttachment(c.nAttachID, 0.3f);
+		c.Swarm_SetStartTangentOffset(0.0f, 2e+01f, 0.0f, 1.0f);
+		c.Swarm_SetEndTangentOffset(0.0f, 1e+02f, 0.0f, 2.0f);
+		c.Swarm_SetEndOffset(-5e+01f, 0.0f, 0.0f, 2.0f);) // FUNCTION: SHH 0x109ca880
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt, char_script_Swarm, TFrameRangeCondition condition(36, -1, -1), ) // FUNCTION: SHH 0x109ca940
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Grapple_Attempt, char_script_Swarm) // STUB: SHH 0x109ca960 // seqgen: tick statement
 
@@ -124,14 +124,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Grapple_Attempt_Flying) // FUNCTION: SHH 0x109c
 		c.Swarm_DetachMyself();
 		c.nAttachID = -1;) // FUNCTION: SHH 0x109cac80
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TFrameRangeCondition condition(0, 34, -1), ) // FUNCTION: SHH 0x109cacc0
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x109cace0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TFrameRangeCondition condition(35, 35, 0),
+		c.SetSqCat(30, false);
 
 
-
-
-
-
-
+		c.Swarm_StartFlyingToAttachment(c.nAttachID, 0.3f);
+		c.Swarm_SetStartTangentOffset(0.0f, 2e+01f, 0.0f, 1.0f);
+		c.Swarm_SetEndTangentOffset(0.0f, 1e+02f, 0.0f, 2.0f);
+		c.Swarm_SetEndOffset(-5e+01f, 0.0f, 0.0f, 2.0f);) // FUNCTION: SHH 0x109cace0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TFrameRangeCondition condition(36, -1, -1), ) // FUNCTION: SHH 0x109cada0
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm) // STUB: SHH 0x109cadc0 // seqgen: tick statement
 
@@ -153,7 +153,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Hover) // FUNCTION: SHH 0x109caed0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Hover, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109cb000 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Hover, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableDefensive(c.m_capsule_Dbind_spine, false);) // FUNCTION: SHH 0x109cb000
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Hover, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109cb030
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Hover, char_script_Swarm) // STUB: SHH 0x109cb050 // seqgen: tick statement
 
@@ -201,8 +201,8 @@ SCRIPT_SEQUENCE_INIT(seq_Swarm_Grapple_Attach) // FUNCTION: SHH 0x109cb280
 	m_animName = "Swm_Fly_Forward";
 SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Grapple_Attach) // FUNCTION: SHH 0x109cb2c0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attach, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109cb320
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attach, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109cb340 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attach, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.nSwarmTargetableStatus = 0; c.Swarm_StartFlyingToAttachment(c.nAttachID, 0.3f);) // FUNCTION: SHH 0x109cb340
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Grapple_Attach, char_script_Swarm) // STUB: SHH 0x109cb380 // seqgen: tick unexpected prologue
 
 

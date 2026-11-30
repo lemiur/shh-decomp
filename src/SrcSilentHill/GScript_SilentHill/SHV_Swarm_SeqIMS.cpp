@@ -349,7 +349,7 @@ SCRIPT_SEQUENCE_INIT(seq_Swarm_Stunned_OnBack_Death) // FUNCTION: SHH 0x109d5130
 	m_animName = "Swm_Stunned_OnBack";
 SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Stunned_OnBack_Death) // FUNCTION: SHH 0x109d5160
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d5220
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109d5240 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Rotate_FaceTarget(c.stalkTarget, 1e+02f, 0, 0.0f);) // FUNCTION: SHH 0x109d5240
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109d5280 // seqgen: functor unexpected prologue

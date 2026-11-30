@@ -370,9 +370,9 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_StunnedF) // FUNCTION: SHH 0x10a36770
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedF) // FUNCTION: SHH 0x10a367c0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a369e0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a36a00 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDoNotSetDeathAnimation = true;
+		c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a36a00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
@@ -560,7 +560,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_Stunned) // FUNCTION: SHH 0x10a37ad0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Nurse_Stunned_Idle, 0, 10, false);) // FUNCTION: SHH 0x10a37d40
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TFrameRangeCondition condition(0, 10, -1), ) // STUB: SHH 0x10a37d70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TFrameRangeCondition condition(0, 10, -1), c.Rotate_FaceTarget(c.stalkTarget, 1e+02f, 0, 0.0f);) // FUNCTION: SHH 0x10a37d70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TFrameRangeCondition condition(11, 40, -1), ) // FUNCTION: SHH 0x10a37db0
@@ -635,9 +635,9 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_HighF) // FUNCTION: SHH 0x10a382b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighF) // FUNCTION: SHH 0x10a382f0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a38510
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a38530 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDoNotSetDeathAnimation = true;
+		c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a38530
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
@@ -679,9 +679,9 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_HighL) // FUNCTION: SHH 0x10a38760
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighL) // FUNCTION: SHH 0x10a387a0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a389c0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a389e0 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDoNotSetDeathAnimation = true;
+		c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a389e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
@@ -986,7 +986,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_OnBack) // FUNCTION: SHH 0x10a3a760
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_OnBack) // FUNCTION: SHH 0x10a3a7b0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnBack, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a3a930
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnBack, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a3a950 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnBack, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 1.0f);) // FUNCTION: SHH 0x10a3a950
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnBack, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a3a980
@@ -1108,7 +1108,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_OnFront) // FUNCTION: SHH 0x10a3b270
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_OnFront) // FUNCTION: SHH 0x10a3b2c0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnFront, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a3b440
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnFront, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a3b460 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnFront, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 1.0f);) // FUNCTION: SHH 0x10a3b460
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnFront, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a3b490

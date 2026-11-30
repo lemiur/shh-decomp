@@ -278,4 +278,6 @@ extern short sq_idx_OnFront_GetUp;
 extern short sq_idx_R3_Hit_High_Front_Up;
 extern short sq_idx_R_OnBack;
 
+extern short sq_idx_Feral_ArmMaul_Death_Idle_GA;
+
 #endif

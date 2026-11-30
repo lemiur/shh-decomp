@@ -273,8 +273,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Taunt) // FUNCTION: SHH 0x10a83460
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt, char_script_Asphyxia, TFrameRangeCondition condition(70, 70, 0), ) // STUB: SHH 0x10a83970 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt, char_script_Asphyxia, TFrameRangeCondition condition(71, -1, -1), ) // FUNCTION: SHH 0x10a839e0
-SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt, char_script_Asphyxia) // STUB: SHH 0x10a83a00 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt, char_script_Asphyxia) // FUNCTION: SHH 0x10a83a00
+	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt)
 
@@ -348,8 +348,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Taunt3) // FUNCTION: SHH 0x10a83eb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt3, char_script_Asphyxia, TFrameRangeCondition condition(71, -1, -1), ) // FUNCTION: SHH 0x10a841a0
-SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt3, char_script_Asphyxia) // STUB: SHH 0x10a841c0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt3, char_script_Asphyxia) // FUNCTION: SHH 0x10a841c0
+	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt3)
 

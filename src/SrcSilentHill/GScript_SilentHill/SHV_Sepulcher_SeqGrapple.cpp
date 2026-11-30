@@ -48,7 +48,7 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a746c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a746f0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74790
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a747b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a747b0 // seqgen: functor call arguments
 
 
 

@@ -104,7 +104,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_Throw_GA) // FUNCTION: SHH 0x10aa23a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_Throw_GA) // FUNCTION: SHH 0x10aa23d0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GA, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aa24b0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GA, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10aa24d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GA, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10aa24d0 // seqgen: functor call arguments
 
 
 

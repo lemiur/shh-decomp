@@ -213,10 +213,10 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_Collapse_Loop) // FUNCTION: SHH 0x10a78240
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_Collapse_Loop) // FUNCTION: SHH 0x10a78290
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Loop, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a78350
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Loop, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a78370 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Loop, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a78370 // seqgen: functor member argument
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Loop, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a783a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Loop, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a783a0 // seqgen: functor member argument
 
 
 
@@ -240,10 +240,10 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_Finishable) // FUNCTION: SHH 0x10a784c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_Finishable) // FUNCTION: SHH 0x10a78500
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Finishable, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a785c0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Finishable, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a785e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Finishable, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a785e0 // seqgen: functor member argument
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Finishable, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a78610 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Finishable, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a78610 // seqgen: functor member argument
 
 
 
@@ -365,7 +365,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_Collapse_Recover) // FUNCTION: SHH 0x10a78e
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Recover, char_script_Sepulcher, TFrameRangeCondition condition(0, 45, -1), ) // FUNCTION: SHH 0x10a79030
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Recover, char_script_Sepulcher, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x10a79050 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Recover, char_script_Sepulcher, TFrameRangeCondition condition(46, 46, 0), c.RemoveBoundFromWorld(c.headBound);) // FUNCTION: SHH 0x10a79050
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_Recover, char_script_Sepulcher, TFrameRangeCondition condition(47, -1, -1), ) // FUNCTION: SHH 0x10a79080
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_Collapse_Recover, char_script_Sepulcher) // FUNCTION: SHH 0x10a790a0

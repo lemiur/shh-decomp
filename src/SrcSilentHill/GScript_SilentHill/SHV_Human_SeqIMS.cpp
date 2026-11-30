@@ -58,7 +58,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lever_Pull) // FUNCTION: SHH 0x10b13270
 
 SCRIPT_SEQUENCE_EVENTS(seq_Lever_Pull) // FUNCTION: SHH 0x10b132a0
 	SCRIPT_SEQUENCE_EVENT(seq_Lever_Pull, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b13360
-	SCRIPT_SEQUENCE_EVENT(seq_Lever_Pull, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b13380 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Lever_Pull, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b13380 // seqgen: functor call arguments
 
 
 
@@ -84,7 +84,7 @@ SCRIPT_SEQUENCE_INIT(seq_Electric_Lever_Pull) // FUNCTION: SHH 0x10b134c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Electric_Lever_Pull) // FUNCTION: SHH 0x10b134f0
 	SCRIPT_SEQUENCE_EVENT(seq_Electric_Lever_Pull, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b135b0
-	SCRIPT_SEQUENCE_EVENT(seq_Electric_Lever_Pull, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b135d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Electric_Lever_Pull, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b135d0 // seqgen: functor call arguments
 
 
 
@@ -466,7 +466,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurn_NightmareDoor) // FUNCTION: SHH 0x10b15520
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_NightmareDoor) // FUNCTION: SHH 0x10b15550
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_NightmareDoor, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b15610
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_NightmareDoor, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b15630 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_NightmareDoor, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b15630 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_NightmareDoor, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("OutNew", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b15670
@@ -913,7 +913,7 @@ SCRIPT_SEQUENCE_INIT(seq_WallTearDown_In) // FUNCTION: SHH 0x10b187b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_WallTearDown_In) // FUNCTION: SHH 0x10b187e0
 	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b188a0
-	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b188c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b188c0 // seqgen: functor call arguments
 
 
 
@@ -1119,7 +1119,7 @@ SCRIPT_SEQUENCE_INIT(seq_PipePry_In) // FUNCTION: SHH 0x10b19860
 
 SCRIPT_SEQUENCE_EVENTS(seq_PipePry_In) // FUNCTION: SHH 0x10b19890
 	SCRIPT_SEQUENCE_EVENT(seq_PipePry_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b19950
-	SCRIPT_SEQUENCE_EVENT(seq_PipePry_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b19970 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PipePry_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b19970 // seqgen: functor call arguments
 
 
 
@@ -1218,7 +1218,7 @@ SCRIPT_SEQUENCE_INIT(seq_PipePry_Struggle) // FUNCTION: SHH 0x10b1a100
 
 SCRIPT_SEQUENCE_EVENTS(seq_PipePry_Struggle) // FUNCTION: SHH 0x10b1a130
 	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Struggle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1a210
-	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a230 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a230 // seqgen: functor call arguments
 
 
 
@@ -1248,7 +1248,7 @@ SCRIPT_SEQUENCE_INIT(seq_PipePry_Pry) // FUNCTION: SHH 0x10b1a3b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_PipePry_Pry) // FUNCTION: SHH 0x10b1a3e0
 	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Pry, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1a4a0
-	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Pry, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a4c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Pry, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a4c0 // seqgen: functor call arguments
 
 
 
@@ -1273,7 +1273,7 @@ SCRIPT_SEQUENCE_INIT(seq_PipePry_Out) // FUNCTION: SHH 0x10b1a5e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_PipePry_Out) // FUNCTION: SHH 0x10b1a610
 	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Out, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1a6d0
-	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a6f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a6f0 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PipePry_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b1a730
@@ -1304,7 +1304,7 @@ SCRIPT_SEQUENCE_INIT(seq_FleshWall_In) // FUNCTION: SHH 0x10b1a800
 
 SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_In) // FUNCTION: SHH 0x10b1a830
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1a990
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a9b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1a9b0 // seqgen: functor call arguments
 
 
 
@@ -1352,7 +1352,7 @@ SCRIPT_SEQUENCE_INIT(seq_FleshWall_Idle) // FUNCTION: SHH 0x10b1adc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Idle) // FUNCTION: SHH 0x10b1ae00
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1aee0
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1af00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1af00 // seqgen: functor call arguments
 
 
 
@@ -1364,7 +1364,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Idle) // FUNCTION: SHH 0x10b1ae00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b1af80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b1af80 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b1afc0
@@ -1404,7 +1404,7 @@ SCRIPT_SEQUENCE_INIT(seq_FleshWall_Tug) // FUNCTION: SHH 0x10b1b210
 
 SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Tug) // FUNCTION: SHH 0x10b1b240
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Tug, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1b3c0
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Tug, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1b3e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Tug, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1b3e0 // seqgen: functor call arguments
 
 
 
@@ -1451,7 +1451,7 @@ SCRIPT_SEQUENCE_INIT(seq_FleshWall_Struggle) // FUNCTION: SHH 0x10b1b6d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Struggle) // FUNCTION: SHH 0x10b1b700
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Struggle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1b7e0
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1b800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1b800 // seqgen: functor call arguments
 
 
 
@@ -1463,7 +1463,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Struggle) // FUNCTION: SHH 0x10b1b700
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b1b870 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b1b870 // seqgen: functor member argument
 
 
 
@@ -1536,7 +1536,7 @@ SCRIPT_SEQUENCE_INIT(seq_FleshWall_Out) // FUNCTION: SHH 0x10b1c040
 
 SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Out) // FUNCTION: SHH 0x10b1c070
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Out, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1c1d0
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1c1f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1c1f0 // seqgen: functor call arguments
 
 
 
@@ -1579,7 +1579,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeWallSmash1) // FUNCTION: SHH 0x10b1c4f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeWallSmash1) // FUNCTION: SHH 0x10b1c520
 	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash1, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1c730
-	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1c750 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1c750 // seqgen: functor call arguments
 
 
 
@@ -1655,7 +1655,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeWallSmash2) // FUNCTION: SHH 0x10b1cd40
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeWallSmash2) // FUNCTION: SHH 0x10b1cd70
 	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash2, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1cf80
-	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1cfa0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1cfa0 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.IMS_SwitchState("Idle2", "attachmentPoint1", false);) // FUNCTION: SHH 0x10b1cfe0
@@ -1731,7 +1731,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeWallSmash3) // FUNCTION: SHH 0x10b1d580
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeWallSmash3) // FUNCTION: SHH 0x10b1d5b0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash3, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1d7c0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1d7e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1d7e0 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmash3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b1d820
@@ -1761,7 +1761,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeWallSmashOut) // FUNCTION: SHH 0x10b1d980
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeWallSmashOut) // FUNCTION: SHH 0x10b1d9b0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmashOut, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1da70
-	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmashOut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1da90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmashOut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b1da90 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeWallSmashOut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b1dad0
@@ -2382,7 +2382,7 @@ SCRIPT_SEQUENCE_INIT(seq_Push_Object) // FUNCTION: SHH 0x10b21cd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Push_Object) // FUNCTION: SHH 0x10b21d00
 	SCRIPT_SEQUENCE_EVENT(seq_Push_Object, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b21e60
-	SCRIPT_SEQUENCE_EVENT(seq_Push_Object, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b21e80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Push_Object, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b21e80 // seqgen: functor call arguments
 
 
 
@@ -2412,7 +2412,7 @@ SCRIPT_SEQUENCE_INIT(seq_MetalCage_FreakOut) // FUNCTION: SHH 0x10b22000
 
 SCRIPT_SEQUENCE_EVENTS(seq_MetalCage_FreakOut) // FUNCTION: SHH 0x10b22030
 	SCRIPT_SEQUENCE_EVENT(seq_MetalCage_FreakOut, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b22190
-	SCRIPT_SEQUENCE_EVENT(seq_MetalCage_FreakOut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b221b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_MetalCage_FreakOut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b221b0 // seqgen: functor call arguments
 
 
 
@@ -3168,7 +3168,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_UnlockLeft) // FUNCTION: SHH 0x10b25ee0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockLeft, char_script_Human, TFrameRangeCondition condition(0, 40, -1), ) // FUNCTION: SHH 0x10b26130
-	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockLeft, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b26150 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockLeft, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b26150 // seqgen: functor member argument
 
 	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockLeft, char_script_Human, TFrameRangeCondition condition(42, -1, -1), ) // FUNCTION: SHH 0x10b26180
 SCRIPT_SEQUENCE_TICK(seq_Door_UnlockLeft, char_script_Human) // FUNCTION: SHH 0x10b261a0
@@ -3201,7 +3201,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_UnlockRight) // FUNCTION: SHH 0x10b26250
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockRight, char_script_Human, TFrameRangeCondition condition(0, 40, -1), ) // FUNCTION: SHH 0x10b264a0
-	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockRight, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b264c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockRight, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b264c0 // seqgen: functor member argument
 
 	SCRIPT_SEQUENCE_EVENT(seq_Door_UnlockRight, char_script_Human, TFrameRangeCondition condition(42, -1, -1), ) // FUNCTION: SHH 0x10b264f0
 SCRIPT_SEQUENCE_TICK(seq_Door_UnlockRight, char_script_Human) // FUNCTION: SHH 0x10b26510
@@ -3678,7 +3678,7 @@ SCRIPT_SEQUENCE_INIT(seq_Vault_ThreeFeet_Window) // FUNCTION: SHH 0x10b27ed0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Vault_ThreeFeet_Window) // FUNCTION: SHH 0x10b27f10
 	SCRIPT_SEQUENCE_EVENT(seq_Vault_ThreeFeet_Window, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b28230
-	SCRIPT_SEQUENCE_EVENT(seq_Vault_ThreeFeet_Window, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b28250 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Vault_ThreeFeet_Window, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b28250 // seqgen: functor call arguments
 
 
 
@@ -4107,7 +4107,7 @@ SCRIPT_SEQUENCE_INIT(seq_Ledge_8ftDown) // FUNCTION: SHH 0x10b2b080
 
 SCRIPT_SEQUENCE_EVENTS(seq_Ledge_8ftDown) // FUNCTION: SHH 0x10b2b0c0
 	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftDown, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b2b240
-	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b2b260 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftDown, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b2b260 // seqgen: functor call arguments
 
 
 
@@ -4435,7 +4435,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Button_Press) // FUNCTION: SHH 0x10b2d780
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Button_Press) // FUNCTION: SHH 0x10b2d7b0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Button_Press, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b2d870
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Button_Press, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b2d890 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Button_Press, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b2d890 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Button_Press, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b2d8e0

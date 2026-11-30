@@ -246,11 +246,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale) // FUNCTION: SHH 0x10a90560
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a90a90 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a90b00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bHFImpaleHit = false;
 
 
-
-
+		c.AddBoundToWorld(c.m_HFFrontRDLeg);) // FUNCTION: SHH 0x10a90b00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a90b40
@@ -294,7 +294,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale) // FUNCTION: SHH 0x10a90560
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TFrameRangeCondition condition(56, 80, -1), ) // FUNCTION: SHH 0x10a90e60
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TFrameRangeCondition condition(81, 81, 0), ) // STUB: SHH 0x10a90e80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TFrameRangeCondition condition(81, 81, 0), c.AddBoundToWorld(c.m_HFFrontRDLeg);) // FUNCTION: SHH 0x10a90e80
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TFrameRangeCondition condition(82, 140, -1), ) // FUNCTION: SHH 0x10a90eb0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale, char_script_Amnion, TFrameRangeCondition condition(141, 141, 0), ) // STUB: SHH 0x10a90ed0 // seqgen: functor unexpected prologue
@@ -416,7 +416,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale_ComboEnder) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TFrameRangeCondition condition(56, 80, -1), ) // FUNCTION: SHH 0x10a92490
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TFrameRangeCondition condition(81, 81, 0), ) // STUB: SHH 0x10a924b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TFrameRangeCondition condition(81, 81, 0), c.AddBoundToWorld(c.m_HFFrontRDLeg);) // FUNCTION: SHH 0x10a924b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TFrameRangeCondition condition(82, 140, -1), ) // FUNCTION: SHH 0x10a924e0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TFrameRangeCondition condition(141, 141, 0), ) // STUB: SHH 0x10a92500 // seqgen: functor unexpected prologue
@@ -442,7 +442,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_GroundAttack) // FUNCTION: SHH 0x10a92690
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_GroundAttack) // FUNCTION: SHH 0x10a926e0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundAttack, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a92990
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundAttack, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a929b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundAttack, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AddBoundToWorld(c.m_HFFrontLDLeg);) // FUNCTION: SHH 0x10a929b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundAttack, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a929e0 // seqgen: functor statement
@@ -497,10 +497,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_GroundPoundStarter) // FUNCTION: SHH 0x10a9
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a93140
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a93180 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.AddBoundToWorld(c.m_HFFrontLDLeg);) // FUNCTION: SHH 0x10a93180
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Amnion_HF_RArmImpale, 0, 10, false);) // FUNCTION: SHH 0x10a931c0
 
 
@@ -1128,16 +1128,16 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_AcidSpit) // FUNCTION: SHH 0x10a9ae50
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_AcidSpit) // FUNCTION: SHH 0x10a9aea0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a9b3b0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a9b3d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bFirstAcidProjFired = false;
+		c.AddBoundToWorld(c.m_OriginBound);
 
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a9b3d0
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bAllowAcidProjectile = false;
+		c.RemoveBoundFromWorld(c.m_OriginBound);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a9b430 // seqgen: functor statement
-
-
-
-
+		c.ClearImmunity(0);) // FUNCTION: SHH 0x10a9b430
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a9b470
 
 

@@ -175,8 +175,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Jump_Right) // FUNCTION: SHH 0x109d78b0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Jump_Right, char_script_Swarm, TFrameRangeCondition condition(0, 42, -1), ) // FUNCTION: SHH 0x109d7a40
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Jump_Right, char_script_Swarm, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x109d7a60 // seqgen: functor call arguments
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Jump_Right, char_script_Swarm, TFrameRangeCondition condition(44, -1, -1), ) // FUNCTION: SHH 0x109d7aa0
-SCRIPT_SEQUENCE_TICK(seq_Swarm_Jump_Right, char_script_Swarm) // STUB: SHH 0x109d7ac0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_Jump_Right, char_script_Swarm) // FUNCTION: SHH 0x109d7ac0
+	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Jump_Right)
 
 
@@ -193,8 +193,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Jump_Left) // FUNCTION: SHH 0x109d7b90
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Jump_Left, char_script_Swarm, TFrameRangeCondition condition(0, 42, -1), ) // FUNCTION: SHH 0x109d7d20
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Jump_Left, char_script_Swarm, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x109d7d40 // seqgen: functor call arguments
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Jump_Left, char_script_Swarm, TFrameRangeCondition condition(44, -1, -1), ) // FUNCTION: SHH 0x109d7d80
-SCRIPT_SEQUENCE_TICK(seq_Swarm_Jump_Left, char_script_Swarm) // STUB: SHH 0x109d7da0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_Jump_Left, char_script_Swarm) // FUNCTION: SHH 0x109d7da0
+	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Jump_Left)
 
 
@@ -208,8 +208,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Scurry_Right) // FUNCTION: SHH 0x109d7e70
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Scurry_Right, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d7f10
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Scurry_Right, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 8);) // FUNCTION: SHH 0x109d7f30
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Scurry_Right, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109d7f60
-SCRIPT_SEQUENCE_TICK(seq_Swarm_Scurry_Right, char_script_Swarm) // STUB: SHH 0x109d7f80 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_Scurry_Right, char_script_Swarm) // FUNCTION: SHH 0x109d7f80
+	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Scurry_Right)
 
 
@@ -223,6 +223,6 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Scurry_Left) // FUNCTION: SHH 0x109d8050
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Scurry_Left, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d80f0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Scurry_Left, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 8);) // FUNCTION: SHH 0x109d8110
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Scurry_Left, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109d8140
-SCRIPT_SEQUENCE_TICK(seq_Swarm_Scurry_Left, char_script_Swarm) // STUB: SHH 0x109d8160 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_Scurry_Left, char_script_Swarm) // FUNCTION: SHH 0x109d8160
+	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Scurry_Left)

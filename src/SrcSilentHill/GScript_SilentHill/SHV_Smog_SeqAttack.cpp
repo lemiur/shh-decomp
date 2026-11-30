@@ -17,7 +17,7 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_RibAttack) // FUNCTION: SHH 0x109dc910
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_RibAttack) // FUNCTION: SHH 0x109dc940
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_RibAttack, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109dcb60
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_RibAttack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109dcb80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_RibAttack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AddBoundToWorld(c.m_headBoundHandle);) // FUNCTION: SHH 0x109dcb80
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_RibAttack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109dcbb0 // seqgen: functor statement

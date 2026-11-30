@@ -18,7 +18,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_GR) // FUNCTION: SHH 0x108f2
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_GR) // FUNCTION: SHH 0x108f20e0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f21a0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f21c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 0.05f);) // FUNCTION: SHH 0x108f21c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f2200 // seqgen: functor call

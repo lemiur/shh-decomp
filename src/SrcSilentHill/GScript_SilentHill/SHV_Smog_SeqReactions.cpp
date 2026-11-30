@@ -639,10 +639,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Knife_GR) // FUNCTION: SHH 0x109ee19
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Knife_GR) // FUNCTION: SHH 0x109ee1f0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ee4c0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ee4e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);
 
-
-
+		c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x109ee4e0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109ee530
 
 
@@ -681,10 +681,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Pipe_GR) // FUNCTION: SHH 0x109ee970
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Pipe_GR) // FUNCTION: SHH 0x109ee9d0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109eeca0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109eecc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x109eecc0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109eed10
 
 
@@ -724,10 +724,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Smog_Axe_GR) // FUNCTION: SHH 0x109ef150
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Axe_GR) // FUNCTION: SHH 0x109ef1b0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ef3d0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ef3f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x109ef3f0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109ef440
 
 

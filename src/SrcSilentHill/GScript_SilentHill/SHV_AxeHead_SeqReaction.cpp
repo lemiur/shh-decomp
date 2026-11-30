@@ -750,10 +750,10 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_R_OnBack) // FUNCTION: SHH 0x109a6ed0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R_OnBack) // FUNCTION: SHH 0x109a6f10
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R_OnBack, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a6ff0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R_OnBack, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a7010 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R_OnBack, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 2.0f);
 
-
-
+		c.Phys_EnableMomentumDistance(true, true, 7, 3.0f, 1.0f);) // FUNCTION: SHH 0x109a7010
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R_OnBack, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
 		c.GrowingBound_Enable(false, 0, 0.1f);
 
@@ -782,11 +782,11 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Death_FallForward) // FUNCTION: SHH 0x109a7180
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Death_FallForward) // FUNCTION: SHH 0x109a71d0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallForward, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a7290
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallForward, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a72b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallForward, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 2.0f);
+		c.Phys_EnableMomentumDistance(true, true, 7, 3.0f, 1.0f);
 
-
-
-
+		c.SnapFriction();) // FUNCTION: SHH 0x109a72b0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallForward, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
 		c.GrowingBound_Enable(false, 0, 0.1f);
 
@@ -811,11 +811,11 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Death_FallBackward) // FUNCTION: SHH 0x109a73f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Death_FallBackward) // FUNCTION: SHH 0x109a7440
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallBackward, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a7500
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallBackward, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a7520 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallBackward, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 2.0f);
+		c.Phys_EnableMomentumDistance(true, true, 7, 3.0f, 1.0f);
 
-
-
-
+		c.SnapFriction();) // FUNCTION: SHH 0x109a7520
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Death_FallBackward, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
 		c.GrowingBound_Enable(false, 0, 0.1f);
 
@@ -839,10 +839,10 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_OnFront_Death) // FUNCTION: SHH 0x109a7660
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_OnFront_Death) // FUNCTION: SHH 0x109a76a0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnFront_Death, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a7760
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnFront_Death, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a7780 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnFront_Death, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 2.0f);
 
-
-
+		c.SnapFriction();) // FUNCTION: SHH 0x109a7780
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnFront_Death, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109a77c0
 
 
@@ -866,9 +866,9 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_OnBack_Death) // FUNCTION: SHH 0x109a7890
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_OnBack_Death) // FUNCTION: SHH 0x109a78d0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnBack_Death, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a7990
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnBack_Death, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a79b0 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnBack_Death, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 2.0f);
+		c.SnapFriction();) // FUNCTION: SHH 0x109a79b0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_OnBack_Death, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x109a79f0
 
 

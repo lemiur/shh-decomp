@@ -469,10 +469,10 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_RArmImpale_StuckIdle) // FUNCTION: SHH 0x10aa
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale_StuckIdle) // FUNCTION: SHH 0x10aac1c0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_StuckIdle, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aac420
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_StuckIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10aac440 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_StuckIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RemoveBoundFromWorld(c.m_HFFrontRDLeg);) // FUNCTION: SHH 0x10aac440
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_StuckIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10aac470 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_StuckIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AddBoundToWorld(c.m_HFFrontRDLeg);) // FUNCTION: SHH 0x10aac470
 
 
 

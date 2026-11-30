@@ -145,7 +145,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft_Rotate) // FUNCTION: SHH 0x10a22870
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(0, 20, -1), ) // STUB: SHH 0x10a22bf0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(0, 20, -1), c.Rotate_FaceTarget(c.stalkTarget, 1e+03f, 0, 0.0f);) // FUNCTION: SHH 0x10a22bf0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(21, 45, -1), ) // FUNCTION: SHH 0x10a22c30
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(46, 46, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10a22c50

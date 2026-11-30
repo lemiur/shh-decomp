@@ -69,7 +69,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake_GA) // FUNCTION: SHH 0x1096b130
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
 		c.Target_Trans("Feral_ArmMaul_Shake_Knife_GR", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x1096b230
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096b270 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096b270 // seqgen: functor call arguments
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(1, 53, -1), ) // FUNCTION: SHH 0x1096b2c0
@@ -100,7 +100,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shake2_GA) // FUNCTION: SHH 0x1096b3d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake2_GA) // FUNCTION: SHH 0x1096b420
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096b4e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096b500 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096b500 // seqgen: functor call arguments
 
 
 
@@ -340,15 +340,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Finisher_GA) // FUNCTION: SHH 0x1096cc80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Finisher_GA) // FUNCTION: SHH 0x1096ccd0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096ce30
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096ce50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096ce50 // seqgen: functor call arguments
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1096cec0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.RemoveBoundFromWorld(c.combatBound);
 
-
-
+		c.Blend(sq_idx_Feral_ArmMaul_Death_Idle_GA, 0, 0, false);) // FUNCTION: SHH 0x1096cec0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TFrameRangeCondition condition(0, 60, -1), ) // FUNCTION: SHH 0x1096cf00
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TFrameRangeCondition condition(61, 61, 0), c.Grapple_Release();) // FUNCTION: SHH 0x1096cf20
 
@@ -371,10 +371,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096cfe
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096d020
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096d100
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096d120 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RemoveBoundFromWorld(c.combatBound);) // FUNCTION: SHH 0x1096d120
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096d150 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096d150 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(1, 69, -1), ) // FUNCTION: SHH 0x1096d1a0
 SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral) // FUNCTION: SHH 0x1096d1c0
@@ -404,7 +404,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_GA) // FUNCTION: SHH 0x1096d240
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_GA) // FUNCTION: SHH 0x1096d290
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096d350
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096d370 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096d370 // seqgen: functor call arguments
 
 
 
@@ -438,7 +438,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_GA) // FUNCTION: SHH 0x1096d4e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_GA) // FUNCTION: SHH 0x1096d540
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096d640
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096d660 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096d660 // seqgen: functor call arguments
 
 
 
@@ -463,7 +463,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_GA) // FUNCTION: SHH 0x1096d540
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1096d800 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096d820 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096d820 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(1, 53, -1), ) // FUNCTION: SHH 0x1096d870
 SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_GA, char_script_Feral) // STUB: SHH 0x1096d890 // seqgen: tick statement
@@ -525,7 +525,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Knockoff_GA) // FUNCTION: SHH 0x1096db40
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Knockoff_GA) // FUNCTION: SHH 0x1096dba0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096dc80
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096dca0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096dca0 // seqgen: functor call arguments
 
 
 
@@ -558,7 +558,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Finisher_GA) // FUNCTION: SHH 0x1096de30
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GA) // FUNCTION: SHH 0x1096de80
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096df60
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096df80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096df80 // seqgen: functor call arguments
 
 
 
@@ -606,10 +606,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096e2
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096e250
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096e330
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096e350 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RemoveBoundFromWorld(c.combatBound);) // FUNCTION: SHH 0x1096e350
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096e380 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096e380 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(1, -1, -1), ) // FUNCTION: SHH 0x1096e3d0
 SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral) // FUNCTION: SHH 0x1096e3f0
@@ -640,7 +640,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Takedown_GA) // FUNCTION: SHH 0x1096e470
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Takedown_GA) // FUNCTION: SHH 0x1096e4c0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096e620
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096e640 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096e640 // seqgen: functor call arguments
 
 
 
@@ -672,7 +672,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Shake_GA) // FUNCTION: SHH 0x1096e7c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Shake_GA) // FUNCTION: SHH 0x1096e810
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096e8d0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096e8f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096e8f0 // seqgen: functor call arguments
 
 
 
@@ -702,7 +702,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Dismount_GA) // FUNCTION: SHH 0x1096ea70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Dismount_GA) // FUNCTION: SHH 0x1096eac0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096ec20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096ec40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096ec40 // seqgen: functor call arguments
 
 
 
@@ -732,7 +732,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Finish_GA) // FUNCTION: SHH 0x1096edc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Finish_GA) // FUNCTION: SHH 0x1096ee10
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finish_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096eed0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finish_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096eef0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finish_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096eef0 // seqgen: functor call arguments
 
 
 
@@ -759,10 +759,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_BackMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_BackMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096f080
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096f160
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096f180 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RemoveBoundFromWorld(c.combatBound);) // FUNCTION: SHH 0x1096f180
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096f1b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096f1b0 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(1, -1, -1), ) // FUNCTION: SHH 0x1096f200
 SCRIPT_SEQUENCE_TICK(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral) // FUNCTION: SHH 0x1096f220

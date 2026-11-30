@@ -19,7 +19,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Pipe_BiPry_Into_GR) // FUNCTION: SHH 0x1094f3
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Into_GR) // FUNCTION: SHH 0x1094f410
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094f5f0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094f610 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094f610 // seqgen: functor call arguments
 
 
 

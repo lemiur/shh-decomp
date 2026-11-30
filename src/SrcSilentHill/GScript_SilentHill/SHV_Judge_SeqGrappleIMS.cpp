@@ -45,7 +45,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Struggle_Straps_GR) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GR) // FUNCTION: SHH 0x10931aa0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931b00
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931b20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.Inventory_PlayAnimation("drill_rotate", c.IV.Current_PickupID, 0.0f, 0, true, 1.0f);) // FUNCTION: SHH 0x10931b20
 
 
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge) // FUNCTION: SHH 0x10931b70
@@ -66,10 +66,10 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Straps_Reverse_GR) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Straps_Reverse_GR) // FUNCTION: SHH 0x10931c20
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931cc0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931ce0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Inventory_PlayAnimation("drill_rotate", c.IV.Current_PickupID, 0.0f, 0, true, 1.0f);
 
-
-
+		c.Phys_TurnOffAllCollisions();) // FUNCTION: SHH 0x10931ce0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10931d30
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge) // FUNCTION: SHH 0x10931d50
 
@@ -89,10 +89,10 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_GR) // FUNCTION: SHH 0x10931dd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GR) // FUNCTION: SHH 0x10931e00
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931ea0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931ec0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Inventory_PlayAnimation("drill_rotate", c.IV.Current_PickupID, 0.0f, 0, true, 1.0f);
 
-
-
+		c.Phys_TurnOffAllCollisions();) // FUNCTION: SHH 0x10931ec0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GR, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10931f10
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GR, char_script_Judge) // FUNCTION: SHH 0x10931f30
 
@@ -112,10 +112,10 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_Reverse_GR) // FUNCTION: SHH 0x10931fb0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_Reverse_GR) // FUNCTION: SHH 0x10931fe0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10932080
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109320a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Inventory_PlayAnimation("drill_rotate", c.IV.Current_PickupID, 0.0f, 0, true, 1.0f);
 
-
-
+		c.Phys_TurnOffAllCollisions();) // FUNCTION: SHH 0x109320a0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x109320f0
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge) // FUNCTION: SHH 0x10932110
 
@@ -135,10 +135,10 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_GR) // FUNCTION: SHH 0x10932190
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GR) // FUNCTION: SHH 0x109321c0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10932260
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10932280 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Inventory_PlayAnimation("drill_rotate", c.IV.Current_PickupID, 0.0f, 0, true, 1.0f);
 
-
-
+		c.Phys_TurnOffAllCollisions();) // FUNCTION: SHH 0x10932280
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GR, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109322d0
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GR, char_script_Judge) // FUNCTION: SHH 0x109322f0
 
@@ -158,10 +158,10 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_Reverse_GR) // FUNCTION: SHH 0x1093237
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_Reverse_GR) // FUNCTION: SHH 0x109323a0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10932440
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10932460 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Inventory_PlayAnimation("drill_rotate", c.IV.Current_PickupID, 0.0f, 0, true, 1.0f);
 
-
-
+		c.Phys_TurnOffAllCollisions();) // FUNCTION: SHH 0x10932460
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x109324b0
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge) // FUNCTION: SHH 0x109324d0
 

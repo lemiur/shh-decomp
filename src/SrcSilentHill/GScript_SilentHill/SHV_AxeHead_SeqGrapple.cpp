@@ -12,7 +12,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996c90
 	m_animName = "GA_AHD_Choke_Grab";
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996cc0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10996da0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10996dc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10996dc0 // seqgen: functor call arguments
 
 
 

@@ -521,7 +521,7 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Fire) // FUNCTION: SHH 0x10b5d1e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Fire) // FUNCTION: SHH 0x10b5d2c0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Fire, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b5d360
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Fire, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b5d380 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Fire, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_PlayAnimation("Shotgun_Fire", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5d380
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Fire, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b5d3c0
@@ -612,16 +612,16 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Reload_3rd) // FUNCTION: SHH 0x10b5dd00
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_3rd) // FUNCTION: SHH 0x10b5ddc0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b5df70
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b5df90 // seqgen: functor statement
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5dfe0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.TwoHandWeaponIK_Enable(false);
+		c.Inventory_PlayAnimation("Shotgun_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5df90
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5dfe0 // seqgen: functor member argument
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x10b5e0b0
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e0d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e0d0 // seqgen: functor member argument
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b5e100 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5e130
@@ -642,17 +642,17 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Reload_1st) // FUNCTION: SHH 0x10b5e1d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_1st) // FUNCTION: SHH 0x10b5e290
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b5e440
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b5e460 // seqgen: functor statement
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5e4b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.TwoHandWeaponIK_Enable(false);
+		c.Inventory_PlayAnimation("Shotgun_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5e460
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5e4b0 // seqgen: functor member argument
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x10b5e580
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e5a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e5a0 // seqgen: functor member argument
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b5e5d0 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5e600
@@ -676,9 +676,9 @@ SCRIPT_SEQUENCE_INIT(seq_Rifle_Reload_3rd) // FUNCTION: SHH 0x10b5e6a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_3rd) // FUNCTION: SHH 0x10b5e770
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b5e8d0
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b5e8f0 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.TwoHandWeaponIK_Enable(false);
+		c.Inventory_PlayAnimation("Rifle_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5e8f0
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5e940 // seqgen: functor statement
 
 
@@ -702,9 +702,9 @@ SCRIPT_SEQUENCE_INIT(seq_Rifle_Reload_1st) // FUNCTION: SHH 0x10b5ead0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_1st) // FUNCTION: SHH 0x10b5eb90
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b5ecf0
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b5ed10 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.TwoHandWeaponIK_Enable(false);
+		c.Inventory_PlayAnimation("Rifle_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5ed10
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5ed60 // seqgen: functor statement
 
 

@@ -152,10 +152,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8d330
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8d410
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8d430 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.SnapFriction();
 
-
-
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x10b8d430
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b8d470
 
 
@@ -582,10 +582,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8fe30
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8fef0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8ff10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.SnapFriction();
 
-
-
+		c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x10b8ff10
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b8ff50
 
 
@@ -674,7 +674,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Pipe_GR) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Pipe_GR) // STUB: SHH 0x10b908b0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b90970
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b90990 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SnapFriction(); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x10b90990
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b90a00
 
@@ -762,7 +762,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Shotgun_GR) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Shotgun_GR) // STUB: SHH 0x10b91320
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b913e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b91400 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SnapFriction(); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x10b91400
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b91470
 
@@ -966,7 +966,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Takedown_GR) // FUNCTION: SHH 0x10b92b30
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Takedown_GR) // FUNCTION: SHH 0x10b92be0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b92ca0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b92cc0 // seqgen: functor statement // FUNCTION: SHH 0x10b92cf0 // FUNCTION: SHH 0x10b92d20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b92cc0 // FUNCTION: SHH 0x10b92cf0 // FUNCTION: SHH 0x10b92d20
 SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Takedown_GR, char_script_Human) // FUNCTION: SHH 0x10b92d40
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Takedown_GR)

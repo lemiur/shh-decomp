@@ -352,10 +352,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_RunF) // FUNCTION: SHH 0x10975b40
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF) // FUNCTION: SHH 0x10975b90
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10975db0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10975dd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10975dd0 // seqgen: functor member argument
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10975e00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10975e00 // seqgen: functor member argument
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x10975e30
@@ -388,10 +388,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_RunF_Nav) // FUNCTION: SHH 0x10975ff0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Nav) // FUNCTION: SHH 0x10976020
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976100
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976120 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976120 // seqgen: functor member argument
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10976150 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10976150 // seqgen: functor member argument
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x10976180

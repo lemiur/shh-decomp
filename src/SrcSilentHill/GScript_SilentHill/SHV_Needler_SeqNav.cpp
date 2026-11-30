@@ -380,11 +380,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Leap) // FUNCTION: SHH 0x10a06ae0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Leap, char_script_Needler, TFrameRangeCondition condition(0, 60, -1), ) // FUNCTION: SHH 0x10a06db0
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Leap, char_script_Needler, TFrameRangeCondition condition(61, 61, 0), ) // STUB: SHH 0x10a06dd0 // seqgen: functor statement
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Leap, char_script_Needler, TFrameRangeCondition condition(61, 61, 0),
+		c.EnableInvertedGravity(false);
+		c.bInvertedGravityDebug = true;
+		c.RemoveBoundFromWorld(c.m_leftBladeBoundHandle);
+		c.RemoveBoundFromWorld(c.m_rightBladeBoundHandle); c.Phys_AddVeloc(0.0f, 1.5e+02f, 0.0f);) // FUNCTION: SHH 0x10a06dd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Leap, char_script_Needler, TFrameRangeCondition condition(62, -1, -1), ) // FUNCTION: SHH 0x10a06e40
