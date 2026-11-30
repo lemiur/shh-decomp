@@ -373,6 +373,36 @@ as `IV`) and measures their offsets in our header with a probe (`lib/probe.h`). 
 `build\seqgen\members_<class>.tsv` (offset, kind `b`/`i`/`f`, name); delete it after changing the character's
 header. Members are named only for sequences whose owner is the object's first owner class.
 
+## harvest
+
+```
+harvest [--all] [--top N]
+harvest <X.obj> [--write]
+```
+
+Template instances that already match at another instance, gathered into their own objects' units. A template
+body is one member of one template, with the instance's own arguments written as `T` and every template argument
+list emptied (`TArray<>::SetLength(int,T const &)`). When one instance of a body is claimed, the others differ only
+in their arguments: they match once their object's unit emits them with the same arguments.
+
+With no object it ranks the objects by such instances that no marker names yet: how many there are, how many it
+can declare from src, and whether the object has a unit. With an object it writes the block that emits them:
+- the headers and declarations the arguments need. A type the instance uses only through a pointer or reference
+  gets a forward declaration, in its namespace (`namespace _UI { struct TUIFont; }`); a nested one needs its outer
+  class's header. Every other type needs the header in src that defines it. The templates' own bodies come from
+  their headers (`StdDynArray.hpp` for `TArray` and `ClearAndDelete`);
+- a `STUB` marker per instance;
+- an explicit instantiation per instance, so the unit emits what retail's object emitted:
+  `template TArray<TWeaponProjectile*>::TArray();`. Deleting destructors have no line of their own: they come
+  with the class's vtable, which the constructor or destructor brings. They are kept only when one of those is in
+  the block.
+
+An instance it cannot declare is left out and listed with the reason (`TProjectileManager: no header in src
+defines it`). The block goes to `build\harvest\<X>.cpp`. With `--write`, an object with no unit gets one at the
+path `skeleton` gives it, holding only the block; it is never written over an existing file. For an object that
+has a unit, paste the block into it. Then match the unit and promote what matches. When the rest of the unit is
+reconstructed, its own code emits most of these instances, and their explicit instantiations can go.
+
 ## Markers on the definition line
 
 `match`, `gate` and `rules` accept a marker either on its own line or as a trailing comment on the definition line

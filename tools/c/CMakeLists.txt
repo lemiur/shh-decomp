@@ -72,6 +72,10 @@ if(SHHPDB_SOURCES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/pdb_main.c")
     add_executable(report tools/report_main.c)
     target_compile_options(report PRIVATE ${SHH_C_FLAGS})
     target_link_libraries(report PRIVATE shhcore shhpdb dbghelp)
+    # harvest: template instances whose body matches elsewhere, instantiated in their objects' units.
+    add_executable(harvest tools/harvest_main.c)
+    target_compile_options(harvest PRIVATE ${SHH_C_FLAGS})
+    target_link_libraries(harvest PRIVATE shhcore shhpdb dbghelp)
     # layout: a header's class layout (a VC8 probe compile) against the PDB's.
     add_executable(layout tools/layout_main.c)
     target_compile_options(layout PRIVATE ${SHH_C_FLAGS})
