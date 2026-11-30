@@ -1,6 +1,6 @@
 #include "RndClothMesh.h"
 #include "RndClothMeshData.hpp"
-#include "../../../Standard/StdHashMulti.h"
+#include "StdHashMulti.h"
 #include "../../../Standard/StdList.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
 #include "../system/rndDeviceManager.h"
@@ -18,7 +18,7 @@ bool TRndClothMeshInterface::m_bGlobalClothEnable[1];
 TSList<TRndClothMeshInterface*> TRndClothMeshInterface::m_currentListOfInterfaces;
 // GLOBAL: SHH 0x11dfd504
 THashMulti<TRndClothMeshInterface::TRndClothSharedResource> TRndClothMeshInterface::m_sharedResourcesHash;
-
+// include: c:\slayer\PC\Slayer\Standard
 
 
 
@@ -2002,8 +2002,8 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x1103c630 ?Clear@?$TSList@PAUTRndClothMeshInterface@@@@QAEXXZ
 // STUB: SHH 0x1103c6a0 ?Remove@?$TSList@PAUTRndClothMeshInterface@@@@QAE?AUiterator@1@ABQAUTRndClothMeshInterface@@@Z // The shared list or hash expansion differs in this specialization.
 // FUNCTION: SHH 0x1103c720 ?PushBack@?$TSList@PAUTRndClothMeshInterface@@@@QAEXABQAUTRndClothMeshInterface@@@Z
-// STUB: SHH 0x1103c7b0 ?SetDivisor@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z // The shared list or hash expansion differs in this specialization.
-// STUB: SHH 0x1103c8f0 ?Find@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QBEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@I@Z // The shared list or hash expansion differs in this specialization.
+// FUNCTION: SHH 0x1103c7b0 ?SetDivisor@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z
+// FUNCTION: SHH 0x1103c8f0 ?Find@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QBEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@I@Z
 // STUB: SHH 0x1103c990 ?Remove@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z // The shared list or hash specialization lacks a reconstructed emitting caller.
 // STUB: SHH 0x1103ca90 ?Insert@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXIUTRndClothSharedResource@TRndClothMeshInterface@@@Z // The shared list or hash expansion differs in this specialization.
 // FUNCTION: SHH 0x1103cb60 ?Clear@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXXZ

@@ -1,9 +1,9 @@
 #include "RndProcGeometryAgent.h"
 #include "../Geometry/RndGeometry.h"
 #include "../Geometry/RndMesh.h"
-#include "../../../Standard/StdHashMulti.h"
+#include "StdHashMulti.h"
 #include "../system/RndResourceManager.h"
-
+// include: c:\slayer\PC\Slayer\Standard
 // GLOBAL: SHH 0x11e55de8
 TRndProcGeometryVtxBank TRndProcGeometryAgent::s_pBanks[MAX_NUM_PROC_GEOMETRY_VTX_BANKS];
 // GLOBAL: SHH 0x11e55ee8
@@ -1042,7 +1042,7 @@ void TRndProcGeometryAgent::Execute() // STUB: SHH 0x11121a40 // The procedural 
 // FUNCTION: SHH 0x11122ba0 ?Clear@?$THashMulti@PAUTRndModel@@@@QAEXXZ
 // STUB: SHH 0x11122c50 ?GetNewNode@?$THashMulti@PAUTRndRenderable@@@@AAEPAU?$THashNodeMulti@PAUTRndRenderable@@@@XZ // The hash specialization needs its original instantiation path or container helper.
 // FUNCTION: SHH 0x11122d00 ?FreeNode@?$THashMulti@PAUTRndRenderable@@@@AAEXPAU?$THashNodeMulti@PAUTRndRenderable@@@@@Z
-// STUB: SHH 0x11122da0 ?Find@?$THashMulti@PAUTRndRenderable@@@@QBEPAU?$THashNodeMulti@PAUTRndRenderable@@@@IPAUTRndRenderable@@@Z // The hash specialization needs its original instantiation path or container helper.
+// FUNCTION: SHH 0x11122da0 ?Find@?$THashMulti@PAUTRndRenderable@@@@QBEPAU?$THashNodeMulti@PAUTRndRenderable@@@@IPAUTRndRenderable@@@Z
 // STUB: SHH 0x11122e50 ?GetNewNode@?$THashMulti@PAUTRndModel@@@@AAEPAU?$THashNodeMulti@PAUTRndModel@@@@XZ // The hash specialization needs its original instantiation path or container helper.
 // FUNCTION: SHH 0x11122f00 ?FreeNode@?$THashMulti@PAUTRndModel@@@@AAEXPAU?$THashNodeMulti@PAUTRndModel@@@@@Z
 // STUB: SHH 0x11122fa0 ?Find@?$THashMulti@PAUTRndModel@@@@QBEPAU?$THashNodeMulti@PAUTRndModel@@@@IPAUTRndModel@@@Z // The hash specialization needs its original instantiation path or container helper.

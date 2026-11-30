@@ -1,4 +1,4 @@
-#include "../../../Standard/StdHashMulti.h"
+#include "StdHashMulti.h"
 #include "../../StdAudioContext.h"
 #include <TXMLPropertyFormatter.hpp>
 #include <StdDynArray.h>
@@ -12,7 +12,7 @@
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdMemory.h"
 #include "../../../StdGlobal/EGInterface.h"
-
+// include: c:\slayer\PC\Slayer\Standard
 using namespace StdAudio;
 
 // GLOBAL: SHH 0x11b7bfc0
@@ -1259,24 +1259,24 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 // FUNCTION: SHH 0x10c2d0f0 ?Release@?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c2d150 ??1?$StdAudioArray@PAUStdAudioItem@StdAudio@@@StdAudio@@QAE@XZ
 // STUB: SHH 0x10c2d170 ??_G?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@UAEPAXI@Z // Resolve the pool deleting destructor's call and extent.
-// STUB: SHH 0x10c2d1b0 ??0?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z // Resolve the assertion's original StdHashMulti.h path.
+// FUNCTION: SHH 0x10c2d1b0 ??0?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z
 // FUNCTION: SHH 0x10c2d2d0 ??1?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAE@XZ
-// STUB: SHH 0x10c2d320 ?SetDivisor@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXI@Z // Resolve the assertion's original StdHashMulti.h path.
-// STUB: SHH 0x10c2d460 ?Find@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QBEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@I@Z // Resolve the assertion's original StdHashMulti.h path.
+// FUNCTION: SHH 0x10c2d320 ?SetDivisor@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXI@Z
+// FUNCTION: SHH 0x10c2d460 ?Find@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QBEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@I@Z
 // STUB: SHH 0x10c2d500 ?Insert@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXIPAUStdAudioItem@StdAudio@@@Z // Recover node acquisition temporaries and the assert file reference.
-// STUB: SHH 0x10c2d5c0 ??0?$THashMulti@H@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z // Resolve the assertion's original StdHashMulti.h path.
+// FUNCTION: SHH 0x10c2d5c0 ??0?$THashMulti@H@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z
 // FUNCTION: SHH 0x10c2d6e0 ??1?$THashMulti@H@@QAE@XZ
-// STUB: SHH 0x10c2d730 ?SetDivisor@?$THashMulti@H@@QAEXI@Z // Resolve the assertion's original StdHashMulti.h path.
-// STUB: SHH 0x10c2d870 ?Find@?$THashMulti@H@@QBEPAU?$THashNodeMulti@H@@I@Z // Resolve the assertion's original StdHashMulti.h path.
+// FUNCTION: SHH 0x10c2d730 ?SetDivisor@?$THashMulti@H@@QAEXI@Z
+// FUNCTION: SHH 0x10c2d870 ?Find@?$THashMulti@H@@QBEPAU?$THashNodeMulti@H@@I@Z
 // STUB: SHH 0x10c2d910 ?Insert@?$THashMulti@H@@QAEXIH@Z // Recover node acquisition temporaries and the assert file reference.
 // FUNCTION: SHH 0x10c2d9d0 ?GetNextWithKey@?$THashNodeMulti@H@@QAEPAU1@I@Z
 // STUB: SHH 0x10c2da20 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyFormatter@@QAEXABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover the formatter's text and binary instance-list delegation.
 // STUB: SHH 0x10c2db80 ?GetNewNode@?$THashMulti@PAUStdAudioItem@StdAudio@@@@AAEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@XZ // Recover the free-list node acquisition branch and initialization order.
-// STUB: SHH 0x10c2dc30 ?Find@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QBEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@IPAUStdAudioItem@StdAudio@@@Z // Resolve the assertion's original StdHashMulti.h path.
-// STUB: SHH 0x10c2dce0 ?Remove@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@@Z // Resolve the assertion's original StdHashMulti.h path.
+// FUNCTION: SHH 0x10c2dc30 ?Find@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QBEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@IPAUStdAudioItem@StdAudio@@@Z
+// FUNCTION: SHH 0x10c2dce0 ?Remove@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@@Z
 // STUB: SHH 0x10c2df00 ?GetNewNode@?$THashMulti@H@@AAEPAU?$THashNodeMulti@H@@XZ // Recover the free-list node acquisition branch and initialization order.
-// STUB: SHH 0x10c2dfb0 ?Find@?$THashMulti@H@@QBEPAU?$THashNodeMulti@H@@IH@Z // Resolve the assertion's original StdHashMulti.h path.
-// STUB: SHH 0x10c2e060 ?Remove@?$THashMulti@H@@QAEXPAU?$THashNodeMulti@H@@@Z // Resolve the assertion's original StdHashMulti.h path.
+// FUNCTION: SHH 0x10c2dfb0 ?Find@?$THashMulti@H@@QBEPAU?$THashNodeMulti@H@@IH@Z
+// FUNCTION: SHH 0x10c2e060 ?Remove@?$THashMulti@H@@QAEXPAU?$THashNodeMulti@H@@@Z
 // STUB: SHH 0x10c2e280 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover text-reader instance-list element traversal.
 // STUB: SHH 0x10c2e370 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover binary-reader instance-list count and object construction.
 // STUB: SHH 0x10c2e490 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover text-writer instance-list node and name serialization.

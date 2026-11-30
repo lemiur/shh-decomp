@@ -6,13 +6,13 @@
 #include "../Standard/StdDynArray.hpp"
 #include "../Standard/StdFile.h"
 #include "../Standard/StdFileName.h"
-#include "../Standard/StdHashMulti.h"
+#include "StdHashMulti.h"
 #include "../Standard/StdTrivialMemoryPool.h"
 #include "../Standard/TXMLPropertyFormatter.hpp"
 #include <stdio.h>
 #include "../Standard/StdTimer.h"
 #include <algorithm>
-
+// include: c:\slayer\PC\Slayer\Standard
 using namespace PackageSystem;
 using namespace PackageSystem::Helpers;
 
@@ -1246,8 +1246,8 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd71e0 ?OnHeapReset@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAEXXZ
 // STUB: SHH 0x10bd72b0 ??0?$THashMulti@PBD@@QAE@XZ // Hash bucket or node allocation still emits a different inline sequence.
 // FUNCTION: SHH 0x10bd7310 ??1?$THashMulti@PBD@@QAE@XZ
-// STUB: SHH 0x10bd7360 ?SetDivisor@?$THashMulti@PBD@@QAEXI@Z // The function bytes agree, but the assert refers to a differently spelled include path.
-// STUB: SHH 0x10bd74a0 ?Find@?$THashMulti@PBD@@QBEPAU?$THashNodeMulti@PBD@@I@Z // The function bytes agree, but the assert refers to a differently spelled include path.
+// FUNCTION: SHH 0x10bd7360 ?SetDivisor@?$THashMulti@PBD@@QAEXI@Z
+// FUNCTION: SHH 0x10bd74a0 ?Find@?$THashMulti@PBD@@QBEPAU?$THashNodeMulti@PBD@@I@Z
 // STUB: SHH 0x10bd7540 ?Insert@?$THashMulti@PBD@@QAEXIPBD@Z // Hash bucket or node allocation still emits a different inline sequence.
 // FUNCTION: SHH 0x10bd7600 ?Clear@?$TArray@UTFileName@@@@QAEXXZ
 // FUNCTION: SHH 0x10bd76c0 ?GetNextWithKey@?$THashNodeMulti@PBD@@QAEPAU1@I@Z
