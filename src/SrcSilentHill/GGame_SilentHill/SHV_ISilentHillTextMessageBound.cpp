@@ -5,6 +5,7 @@
 struct TTextMessageBoundData;
 struct TTextMessageBoundHull;
 struct TTextMessageBoundSector;
+struct TTextMessageBound;
 
 // FUNCTION: SHH 0x10d61a30 ??0?$TArray@UTTextMessageBoundData@@@@QAE@XZ
 template TArray<TTextMessageBoundData>::TArray();
@@ -111,3 +112,30 @@ template void TArray<TTextMessageBoundData>::Add<TTextMessageBoundData const*>(T
 // FUNCTION: SHH 0x10d62fc0 ??_G?$TArray@UTTextMessageBoundData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d63060 ??_G?$TArray@UTTextMessageBoundHull@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d630a0 ??_G?$TArray@UTTextMessageBoundSector@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d627e0 ??0?$TArray@UTTextMessageBound@@@@QAE@XZ
+template TArray<TTextMessageBound>::TArray();
+// FUNCTION: SHH 0x10d62860 ??1?$TArray@UTTextMessageBound@@@@UAE@XZ
+template TArray<TTextMessageBound>::~TArray();
+// FUNCTION: SHH 0x10d62960 ?Clear@?$TArray@UTTextMessageBound@@@@QAEXXZ
+template void TArray<TTextMessageBound>::Clear();
+// FUNCTION: SHH 0x10d629f0 ?OnHeapSwitch@?$TArray@UTTextMessageBound@@@@UAEXXZ
+template void TArray<TTextMessageBound>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d62a30 ?OnHeapReset@?$TArray@UTTextMessageBound@@@@UAEXXZ
+template void TArray<TTextMessageBound>::OnHeapReset();
+// FUNCTION: SHH 0x10d63af0 ?At@?$TArray@UTTextMessageBound@@@@QAEAAUTTextMessageBound@@H@Z
+template TTextMessageBound& TArray<TTextMessageBound>::At(int);
+// FUNCTION: SHH 0x10d63bf0 ?Add@?$TArray@UTTextMessageBound@@@@QAEHABUTTextMessageBound@@@Z
+template int TArray<TTextMessageBound>::Add(TTextMessageBound const&);
+// FUNCTION: SHH 0x10d63e90 ??$Destroy@PAUTTextMessageBound@@@opt@@YAXPAUTTextMessageBound@@0@Z
+template void opt::Destroy<TTextMessageBound*>(TTextMessageBound*, TTextMessageBound*);
+// FUNCTION: SHH 0x10d69360 ?Remove@?$TArray@UTTextMessageBound@@@@QAE_NH@Z
+template bool TArray<TTextMessageBound>::Remove(int);
+// FUNCTION: SHH 0x10d693d0 ?Expand@?$TArray@UTTextMessageBound@@@@AAEXH@Z
+template void TArray<TTextMessageBound>::Expand(int);
+// FUNCTION: SHH 0x10d6a030 ?Erase@?$TArray@UTTextMessageBound@@@@QAEXPAUTTextMessageBound@@0@Z
+template void TArray<TTextMessageBound>::Erase(TTextMessageBound*, TTextMessageBound*);
+// FUNCTION: SHH 0x10d6a130 ?SetAllocLength@?$TArray@UTTextMessageBound@@@@QAEXH@Z
+template void TArray<TTextMessageBound>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d6a2b0 ?Allocate@?$TArray@UTTextMessageBound@@@@CAPAUTTextMessageBound@@H@Z
+template TTextMessageBound* TArray<TTextMessageBound>::Allocate(int);
+// FUNCTION: SHH 0x10d630e0 ??_E?$TArray@UTTextMessageBound@@@@UAEPAXI@Z
