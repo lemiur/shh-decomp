@@ -3,7 +3,7 @@
 # them, from the ledger: build\tools\report.exe --write, then build\tools\report.exe --objdiff progress\report.json,
 # and committed. This workflow only hands the committed file on:
 #   - bytematch.dev reads the artifact <version>_report from successful push runs on the default branch;
-#   - decmp.dev receives it from decmp/upload-action, which proves the run is this repository's with GitHub's OIDC
+#   - decmp.dev receives it from decmp's uploader script, which proves the run is this repository's with GitHub's OIDC
 #     token (no secret). Its first upload creates the project with the name and platform below.
 name: progress
 
@@ -29,9 +29,16 @@ jobs:
           name: pc_report
           path: progress/report.json
 
-      - uses: decmp/upload-action@v1
-        with:
-          report: progress/report.json
-          version: pc
-          name: "Silent Hill: Homecoming"
-          platform: win32
+      # decmp's script form (its decmp/upload-action@v1 manifest does not load): the uploader at a pinned version,
+      # checked against its published SHA-256.
+      - name: Upload to decmp.dev
+        run: |
+          curl -fsSL https://api.decmp.dev/action/v1.1.0.mjs -o decmp.mjs
+          echo "10fb0039a067b4ffe67510959356a691efa6efbb0aae16450c04f8c64da0a5f8  decmp.mjs" | sha256sum -c
+          node decmp.mjs
+        env:
+          DECMP_REPORT: progress/report.json
+          DECMP_VERSION: pc
+          DECMP_NAME: "Silent Hill: Homecoming"
+          DECMP_PLATFORM: win32
+          GITHUB_TOKEN: ${{ github.token }}
