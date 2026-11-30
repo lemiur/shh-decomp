@@ -24,7 +24,3 @@ template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::OnHeapSwitc
 // FUNCTION: SHH 0x10e82db0 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@UAEXXZ
 template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::OnHeapReset();
 // FUNCTION: SHH 0x10e82eb0 ??_E?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@UAEPAXI@Z
-
-#include "../../SrcCore/GCore/IInstancePtr.hpp"
-#include "StdDynArray.hpp"
-struct IInvestigationPuzzle_DigitLock;

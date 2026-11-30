@@ -1,6 +1,9 @@
 #include "StdDynArray.hpp"
+#include "../../SrcCore/GCore/IInstancePtr.hpp"
 
 struct TSplineCR;
+struct IPointSpline;
+struct IBound;
 
 // FUNCTION: SHH 0x10eccb90 ?Reset@?$TArray@PAUTSplineCR@@@@QAEXXZ
 template void TArray<TSplineCR*>::Reset();
@@ -9,11 +12,6 @@ template TArray<TSplineCR*>::TArray(TArray<TSplineCR*> const&);
 // FUNCTION: SHH 0x10ed7be0 ??$Add@PBQAUTSplineCR@@@?$TArray@PAUTSplineCR@@@@QAEXPBQAUTSplineCR@@0@Z
 template void TArray<TSplineCR*>::Add<TSplineCR* const*>(TSplineCR* const*, TSplineCR* const*);
 
-#include "StdDynArray.hpp"
-#include "../../SrcCore/GCore/IInstancePtr.hpp"
-struct TSplineCR;
-struct IPointSpline;
-struct IBound;
 
 // FUNCTION: SHH 0x10ecd2f0 ??0?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAE@XZ
 template TArray<IInstancePtr<IPointSpline> >::TArray();

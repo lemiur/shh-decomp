@@ -1,6 +1,9 @@
 #include "StdDynArray.hpp"
 #include "IPoint.h"
 #include "StdRTTI.h"
+#include "../GScriptCore/ScriptBind.h"
+#include "Manager_Base.h"
+#include "StdSequenceOptimizers.hpp"
 
 struct IInstance;
 struct TResource_Base;
@@ -9,6 +12,7 @@ struct TManager_Base;
 struct IObject;
 struct ISectorInfo;
 struct TRTTI;
+struct TInteractiveMeshScriptBind;
 
 // FUNCTION: SHH 0x101e2420 ??0?$TArray@PAUIInstance@@@@QAE@XZ
 template TArray<IInstance*>::TArray();
@@ -91,13 +95,6 @@ template void TArray<TManager_Base*>::Erase(TManager_Base**, TManager_Base**);
 // FUNCTION: SHH 0x101e5bc0 ??_E?$TArray@PAUTString@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e5c00 ??_G?$TArray@PAUTManager_Base@@@@UAEPAXI@Z
 
-#include "StdDynArray.hpp"
-#include "../GScriptCore/ScriptBind.h"
-#include "Manager_Base.h"
-#include "StdSequenceOptimizers.hpp"
-struct IInstance;
-struct TManager_Base;
-struct TInteractiveMeshScriptBind;
 
 
 // FUNCTION: SHH 0x101e3bc0 ??0?$TArray@UTScriptBind@@@@QAE@XZ

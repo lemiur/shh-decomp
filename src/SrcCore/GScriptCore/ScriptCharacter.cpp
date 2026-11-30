@@ -2,6 +2,7 @@
 #include "StdDynArray.hpp"
 #include "Scripting.h"
 #include "StdSequenceOptimizers.hpp"
+#include "../GCore/GSound.h"
 
 namespace scripting { struct TStickyCapHierDef; }
 namespace scripting { struct TSequenceMapping; }
@@ -191,10 +192,6 @@ template void TArray<scripting::TSequence*>::Erase(scripting::TSequence**, scrip
 template void TArray<scripting::TStickyCapHierDef>::Reset();
 // FUNCTION: SHH 0x111a0b30 ??_E?$TArray@UTScrWatch@@@@UAEPAXI@Z
 
-#include "ScriptCharacter.h"
-#include "StdDynArray.hpp"
-#include "../GCore/GSound.h"
-struct GSound;
 // FUNCTION: SHH 0x111a0b70 ??_G?$TArray@UTStickyCapHierDef@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0bb0 ??_G?$TArray@UTSequenceMapping@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0bf0 ??_G?$TArray@PAUTStyle@scripting@@@@UAEPAXI@Z

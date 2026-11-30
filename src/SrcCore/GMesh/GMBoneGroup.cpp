@@ -33,5 +33,4 @@ template void TArray<TBoneNameSerializer::TBoneGroup const*>::Reset();
 // FUNCTION: SHH 0x10c06010 ??$Add@PBQBUTBoneGroup@TBoneNameSerializer@@@?$TArray@PBUTBoneGroup@TBoneNameSerializer@@@@QAEXPBQBUTBoneGroup@TBoneNameSerializer@@0@Z
 template void TArray<TBoneNameSerializer::TBoneGroup const*>::Add<TBoneNameSerializer::TBoneGroup const* const*>(TBoneNameSerializer::TBoneGroup const* const*, TBoneNameSerializer::TBoneGroup const* const*);
 
-#include "StdDynArray.hpp"
 // FUNCTION: SHH 0x10c02910 ??_G?$TArray@PBUTBoneGroup@TBoneNameSerializer@@@@UAEPAXI@Z

@@ -32,7 +32,4 @@ template void TArray<mesh::TPropertiesBaseContainer*>::OnHeapReset();
 // FUNCTION: SHH 0x104295a0 ??1?$TArray@PAUTPropertiesBaseContainer@mesh@@@@UAE@XZ
 template TArray<mesh::TPropertiesBaseContainer*>::~TArray();
 
-#include "IMesh.h"
-#include "InstanceManager.h"
-#include "StdDynArray.hpp"
 // FUNCTION: SHH 0x10429560 ??_G?$TArray@PAUTPropertiesBaseContainer@mesh@@@@UAEPAXI@Z
