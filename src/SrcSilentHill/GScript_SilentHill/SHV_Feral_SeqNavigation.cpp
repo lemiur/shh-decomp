@@ -727,11 +727,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleL_Trans_RunF) // FUNCTION: SHH 0x10977fa0
 		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109780a0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109780e0 // seqgen: functor statement
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);
+		c.SwitchState(8, false);) // FUNCTION: SHH 0x109780e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_RunF, 0, 10, false);) // FUNCTION: SHH 0x10978130

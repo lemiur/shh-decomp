@@ -280,4 +280,6 @@ extern short sq_idx_R_OnBack;
 
 extern short sq_idx_Feral_ArmMaul_Death_Idle_GA;
 
+extern short sq_idx_Knife_Combo2;
+
 #endif

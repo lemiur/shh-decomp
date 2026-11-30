@@ -419,7 +419,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Pistol_Reload_3rd) // FUNCTION: SHH 0x10b580d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_3rd, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b58340
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b58360 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b58360
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_3rd, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b58390
@@ -451,7 +451,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Pistol_Reload_1st) // FUNCTION: SHH 0x10b58470
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_1st, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b586e0
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b58700 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b58700
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_Reload_1st, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b58730

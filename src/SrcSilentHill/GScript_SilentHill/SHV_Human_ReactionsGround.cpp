@@ -389,12 +389,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_OnBack_GetUp) // FUNCTION: SHH 0x10b9da60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10b9dd80
-	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(55, 79, -1), ) // STUB: SHH 0x10b9dda0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(55, 79, -1), c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b9dda0
 
-	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(80, 80, 0), ) // STUB: SHH 0x10b9ddd0 // seqgen: functor statement
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(81, -1, -1), ) // STUB: SHH 0x10b9de10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(80, 80, 0),
+		c.Melee_OfferDefenses();
+		c.SetSqCat(14, false);) // FUNCTION: SHH 0x10b9ddd0
+	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(81, -1, -1), c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b9de10
 
 SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp, char_script_Human) // STUB: SHH 0x10b9de40 // seqgen: tick unexpected prologue
 
@@ -531,7 +531,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_OnBack_GetUp_Handspring) // FUNCTION: SHH 0x10b9ea90
 	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(48, 48, 0), c.SetSqCat(14, false);) // FUNCTION: SHH 0x10b9ec90
 
 	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(49, 76, -1), ) // FUNCTION: SHH 0x10b9ecc0
-	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(77, -1, -1), ) // STUB: SHH 0x10b9ece0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(77, -1, -1), c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b9ece0
 SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp_Handspring, char_script_Human) // FUNCTION: SHH 0x10b9ed10
 SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_GetUp_Handspring)
 
@@ -553,6 +553,6 @@ SCRIPT_SEQUENCE_EVENTS(seq_OnFront_GetUp_Handspring) // FUNCTION: SHH 0x10b9edd0
 	SCRIPT_SEQUENCE_EVENT(seq_OnFront_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(57, 57, 0), c.SetSqCat(17, false);) // FUNCTION: SHH 0x10b9efd0
 
 	SCRIPT_SEQUENCE_EVENT(seq_OnFront_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(58, 76, -1), ) // FUNCTION: SHH 0x10b9f000
-	SCRIPT_SEQUENCE_EVENT(seq_OnFront_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(77, -1, -1), ) // STUB: SHH 0x10b9f020 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_OnFront_GetUp_Handspring, char_script_Human, TFrameRangeCondition condition(77, -1, -1), c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b9f020
 SCRIPT_SEQUENCE_TICK(seq_OnFront_GetUp_Handspring, char_script_Human) // FUNCTION: SHH 0x10b9f050
 SCRIPT_SEQUENCE_INSTANCE(seq_OnFront_GetUp_Handspring)

@@ -1,7 +1,7 @@
 // SHV_Human_SeqKnife.cpp
 #include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -563,7 +563,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Opener) // FUNCTION: SHH 0x10b38010
 
 
 		c.Inventory_EnableOffensive(false, false); c.Inventory_CapsuleScale(1.0f, 1.0f);) // FUNCTION: SHH 0x10b38560
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Opener, char_script_Human, TFrameRangeCondition condition(23, 27, -1), ) // STUB: SHH 0x10b385a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Opener, char_script_Human, TFrameRangeCondition condition(23, 27, -1), ) // STUB: SHH 0x10b385a0 // seqgen: functor call arguments
 
 
 

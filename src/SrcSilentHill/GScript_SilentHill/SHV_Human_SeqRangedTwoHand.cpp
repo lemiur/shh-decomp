@@ -369,9 +369,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Hook) // FUNCTION: SHH 0x10b5c110
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TFrameRangeCondition condition(19, 26, -1), ) // FUNCTION: SHH 0x10b5c490
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TFrameRangeCondition condition(27, 27, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b5c4b0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TFrameRangeCondition condition(28, 33, -1), ) // STUB: SHH 0x10b5c4e0 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TFrameRangeCondition condition(28, 33, -1),
+		c.Anim_SetSpeed(0.4f, 0);
+		c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b5c4e0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TFrameRangeCondition condition(34, -1, -1), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10b5c520
 
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Hook, char_script_Human) // STUB: SHH 0x10b5c550 // seqgen: tick statement
@@ -623,7 +623,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_3rd) // FUNCTION: SHH 0x10b5ddc0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x10b5e0b0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e0d0 // seqgen: functor member argument
 
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b5e100 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b5e100
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5e130
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Reload_3rd, char_script_Human) // FUNCTION: SHH 0x10b5e150
 SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_Reload_3rd)
@@ -654,7 +654,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_1st) // FUNCTION: SHH 0x10b5e290
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x10b5e580
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e5a0 // seqgen: functor member argument
 
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b5e5d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b5e5d0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5e600
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Reload_1st, char_script_Human) // FUNCTION: SHH 0x10b5e620
 SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_Reload_1st)
@@ -683,7 +683,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_3rd) // FUNCTION: SHH 0x10b5e770
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b5e9e0
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b5ea00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b5ea00
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5ea30
 SCRIPT_SEQUENCE_TICK(seq_Rifle_Reload_3rd, char_script_Human) // FUNCTION: SHH 0x10b5ea50
 SCRIPT_SEQUENCE_INSTANCE(seq_Rifle_Reload_3rd)
@@ -709,7 +709,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_1st) // FUNCTION: SHH 0x10b5eb90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b5ee00
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10b5ee20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b5ee20
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5ee50
 SCRIPT_SEQUENCE_TICK(seq_Rifle_Reload_1st, char_script_Human) // FUNCTION: SHH 0x10b5ee70
 SCRIPT_SEQUENCE_INSTANCE(seq_Rifle_Reload_1st)

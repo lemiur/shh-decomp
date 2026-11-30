@@ -113,10 +113,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094d6b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.Blend(sq_idx_BloodBoss_Quad_Stunned, 0, 10, false);
 
-
-
+		c.SwitchState(11, true);) // FUNCTION: SHH 0x1094d6b0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(0, 5, -1), ) // FUNCTION: SHH 0x1094d6f0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(6, 6, 0), ) // STUB: SHH 0x1094d710 // seqgen: functor statement
 

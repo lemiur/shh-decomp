@@ -3597,10 +3597,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_BossDoor_Open) // FUNCTION: SHH 0x10b274f0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BossDoor_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b27690 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BossDoor_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.Flashlight_Release();) // FUNCTION: SHH 0x10b27690
 	SCRIPT_SEQUENCE_EVENT(seq_BossDoor_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b276c0
 
 

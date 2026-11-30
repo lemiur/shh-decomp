@@ -805,10 +805,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ChargeKnockOut) // FUNCTION: SHH 0x109
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095b330 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.Trans(sq_idx_BloodBoss_Quad_Stunned, 0, 0, 0.0f, false);
 
-
-
+		c.SwitchState(11, true);) // FUNCTION: SHH 0x1095b330
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095b380
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss) // FUNCTION: SHH 0x1095b3a0
 

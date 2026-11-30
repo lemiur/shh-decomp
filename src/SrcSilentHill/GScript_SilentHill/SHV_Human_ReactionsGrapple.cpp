@@ -1354,7 +1354,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Fail) // FUNCTION: SHH 0x10b956d0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) // FUNCTION: SHH 0x10b95920
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.Grapple_Release();) // FUNCTION: SHH 0x10b95940
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(61, 75, -1), ) // STUB: SHH 0x10b95960 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(61, 75, -1), c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b95960
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(76, -1, -1), ) // STUB: SHH 0x10b95990 // seqgen: functor statement
 

@@ -621,11 +621,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_NDL_Elev_Release) // FUNCTION: SHH 0x10a154f0
 		c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);
 
 		c.AI_Enable(false);) // FUNCTION: SHH 0x10a155d0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_Elev_Release, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a15610 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Elev_Release, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 
+		c.ClearImmunity(0);
 
-
-
+		c.bIsUsingElevatorNav = false; c.SwitchState(12, true);) // FUNCTION: SHH 0x10a15610
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Elev_Release, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a15650
 SCRIPT_SEQUENCE_TICK(seq_NDL_Elev_Release, char_script_Needler) // FUNCTION: SHH 0x10a15670
 
