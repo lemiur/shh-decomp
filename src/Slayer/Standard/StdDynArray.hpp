@@ -638,19 +638,19 @@ void TArray<T>::InsertAtIndex(int slot, T const& value)
 
 
 
-
 template <class T>
 inline bool TArray<T>::Remove(int index)
 {
 	if (index < 0 || index >= nItem)
 		return false;
+
+
 	T* pItem = Begin() + index;
-	Erase(pItem, pItem + 1);
+	T* pLast = pItem + 1;
+	Erase(pItem, pLast);
+
 	return true;
 }
-
-
-
 
 
 
@@ -783,10 +783,10 @@ inline void TArray<T>::Push(T const& value) // FUNCTION: SHH 0x10097a90
 template <class T>
 inline T TArray<T>::Pop() // FUNCTION: SHH 0x10097770
 {
-	T* last = End() - 1;
-	T value = *last;
-	Erase(last, End());
-	return value;
+	T* pEnd = End();
+	T item = *(pEnd - 1);
+	Erase(pEnd - 1, pEnd);
+	return item;
 }
 
 

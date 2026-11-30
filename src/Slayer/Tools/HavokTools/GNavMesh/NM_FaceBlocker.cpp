@@ -190,7 +190,7 @@ bool TNMFaceBlockerList::IsBlocked() // FUNCTION: SHH 0x10072d30
 // FUNCTION: SHH 0x10073130 ?OnHeapReset@?$TArray@I@@UAEXXZ
 // FUNCTION: SHH 0x100731f0 ?Add@?$TArray@I@@QAEHABI@Z
 template bool TArray<unsigned int>::Remove(int);
-// STUB: SHH 0x10073340 ?Remove@?$TArray@I@@QAE_NH@Z // The emitted unsigned array Remove has a different inline Erase path.
+// FUNCTION: SHH 0x10073340 ?Remove@?$TArray@I@@QAE_NH@Z
 // FUNCTION: SHH 0x100733b0 ?Add@?$TArray@PAUIObject@@@@QAEHABQAUIObject@@@Z
 // FUNCTION: SHH 0x10073550 ?At@?$TArray@I@@QAEAAIH@Z
 // FUNCTION: SHH 0x10073640 ?Erase@?$TArray@I@@QAEXPAI0@Z

@@ -2907,7 +2907,7 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 // FUNCTION: SHH 0x10f5e2f0 ?MoveToNewBuffer@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@AAEXXZ
 // FUNCTION: SHH 0x10f5e3d0 ?Clear@?$TArray@PAUTConsoleWindow@@@@QAEXXZ
 // FUNCTION: SHH 0x10f5e450 ?At@?$TArray@PAUTConsoleWindow@@@@QAEAAPAUTConsoleWindow@@H@Z
-// STUB: SHH 0x10f5e540 ?Remove@?$TArray@PAUTConsoleWindow@@@@QAE_NH@Z
+// FUNCTION: SHH 0x10f5e540 ?Remove@?$TArray@PAUTConsoleWindow@@@@QAE_NH@Z
 // FUNCTION: SHH 0x10f5e5b0 ?Idx@?$TArray@PAUTConsoleWindow@@@@QBEHABQAUTConsoleWindow@@@Z
 // FUNCTION: SHH 0x10f5e610 ?Expand@?$TArray@PAUTConsoleWindow@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f5e6b0 ?MoveToNewBuffer@?$TArray@PAUTConsoleWindow@@@@AAEXXZ

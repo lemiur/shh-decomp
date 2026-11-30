@@ -370,7 +370,7 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10f07fe0 ??4TCapsule@TMeshCapsuleInfo@@QAEAAU01@ABU01@@Z
 
 // FUNCTION: SHH 0x10efee30 ?Clear@?$TArray@M@@QAEXXZ
-// STUB: SHH 0x10efeeb0 ?Remove@?$TArray@G@@QAE_NH@Z // The shared removal differs in iterator and erase code.
+// FUNCTION: SHH 0x10efeeb0 ?Remove@?$TArray@G@@QAE_NH@Z
 // FUNCTION: SHH 0x10efef20 ?Add@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEHABUTFaceInformation@TMeshBoundInfo@@@Z
 // STUB: SHH 0x10eff1b0 ??$XML_ElementList@UTAttachment@TMeshAttachmentInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAttachment@TMeshAttachmentInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.
 // STUB: SHH 0x10eff3b0 ??$XML_ElementList@UTCapsule@TMeshCapsuleInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCapsule@TMeshCapsuleInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.

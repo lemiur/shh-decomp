@@ -4247,7 +4247,7 @@ bool TStreamManager::AllowDataDeletion(void* pData) // FUNCTION: SHH 0x10f33200
 
 
 
-// STUB: SHH 0x10f374d0 (no PDB evidence: ?Pop@?$TArray@H@@QAEHXZ) // Open. The shared array Pop uses a different last-element and erase temporary.
+// FUNCTION: SHH 0x10f374d0 ?Pop@?$TArray@H@@QAEHXZ
 
 
 // Compiler-generated in this object:
@@ -4301,7 +4301,7 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 // FUNCTION: SHH 0x10f358a0 ?OnHeapSwitch@?$TArray@UStreamingBucket@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f358e0 ?OnHeapReset@?$TArray@UStreamingBucket@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f359b0 ?Add@?$TArray@UStreamingBucket@TStreamManager@@@@QAEHABUStreamingBucket@TStreamManager@@@Z
-// STUB: SHH 0x10f35b40 ?Remove@?$TArray@UStreamingBucket@TStreamManager@@@@QAE_NH@Z // Open. The shared array Remove uses a different bounds and erase sequence.
+// FUNCTION: SHH 0x10f35b40 ?Remove@?$TArray@UStreamingBucket@TStreamManager@@@@QAE_NH@Z
 // FUNCTION: SHH 0x10f35bb0 ??0?$TArray@UStreamingGroup@TStreamManager@@@@QAE@XZ
 // FUNCTION: SHH 0x10f35c30 ??1?$TArray@UStreamingGroup@TStreamManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10f35d30 ?Reset@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXXZ
@@ -4333,7 +4333,7 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 // FUNCTION: SHH 0x10f371f0 ?OnHeapSwitch@?$TArray@UStreamingInstanceData@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f37230 ?OnHeapReset@?$TArray@UStreamingInstanceData@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f37310 ?Add@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEHABUStreamingInstanceData@TStreamManager@@@Z
-// STUB: SHH 0x10f37460 ?Remove@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAE_NH@Z // Open. The shared array Remove uses a different bounds and erase sequence.
+// FUNCTION: SHH 0x10f37460 ?Remove@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAE_NH@Z
 // FUNCTION: SHH 0x10f37530 ??1?$TArray@UTDuplicateResource@@@@UAE@XZ
 // FUNCTION: SHH 0x10f37630 ?OnHeapSwitch@?$TArray@UTDuplicateResource@@@@UAEXXZ
 // FUNCTION: SHH 0x10f37670 ?OnHeapReset@?$TArray@UTDuplicateResource@@@@UAEXXZ

@@ -5431,7 +5431,7 @@ void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f223
 
 
 
-// STUB: SHH 0x10f28520 (no PDB evidence: ?Remove@?$TArray@PAUTResource_Base@@@@QAE_NH@Z) // Open. The shared array Remove uses a different bounds and erase sequence.
+// FUNCTION: SHH 0x10f28520 ?Remove@?$TArray@PAUTResource_Base@@@@QAE_NH@Z
 
 
 // Compiler-generated in this object:
@@ -5555,7 +5555,7 @@ void TResourceManager::GetResourceFilename(TResource_Base* pResource, TFileName&
 	outFilename = pResource->m_resourceManagerFilename;
 }
 
-void TResourceManager::Pop_DepartmentWarningCategory() // STUB: SHH 0x10f1dfc0 // Open. The shared enum-array Pop expansion reserves a different stack frame.
+void TResourceManager::Pop_DepartmentWarningCategory() // FUNCTION: SHH 0x10f1dfc0
 {
 	m_dWarningCategory.Pop();
 }
@@ -5582,7 +5582,7 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // FUNCTION: SHH 0x10f28150 ?OnHeapSwitch@?$TArray@W4TWarningCategory@@@@UAEXXZ
 // FUNCTION: SHH 0x10f28190 ?OnHeapReset@?$TArray@W4TWarningCategory@@@@UAEXXZ
 // FUNCTION: SHH 0x10f28270 ?Add@?$TArray@W4TWarningCategory@@@@QAEHABW4TWarningCategory@@@Z
-// STUB: SHH 0x10f283c0 ?Pop@?$TArray@W4TWarningCategory@@@@QAE?AW4TWarningCategory@@XZ // Open. The shared array Pop uses a different last-element and erase temporary.
+// FUNCTION: SHH 0x10f283c0 ?Pop@?$TArray@W4TWarningCategory@@@@QAE?AW4TWarningCategory@@XZ
 // FUNCTION: SHH 0x10f28420 ?SetLength@?$TArray@PAUTResource_Base@@@@QAEXHABQAUTResource_Base@@@Z
 // STUB: SHH 0x10f28590 ??$Deserialize@UTAssetTree@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTAssetTree@0@_N@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
 // FUNCTION: SHH 0x10f28ac0 ??0iterator@?$THash@PAUTResource_Base@@@@QAE@PBU1@@Z

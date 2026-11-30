@@ -281,7 +281,7 @@ void TTrajectory::GenerateQuadraticTrajectory(const TVector& initialPosition, co
 		m_dDeltas.Push(deltas.Pop());
 }
 
-bool TTrajectory::Tick(TVector& delta) // STUB: SHH 0x1007d3d0 // The shared Pop expansion stages its vector return differently.
+bool TTrajectory::Tick(TVector& delta) // FUNCTION: SHH 0x1007d3d0
 {
 	if (m_dDeltas.Length())
 	{
@@ -354,7 +354,7 @@ template void opt::detail::MoveOpt(TVector*, TVector*, TVector*, opt::detail::Is
 // FUNCTION: SHH 0x1007d000 ?Erase@?$TArray@UTVector@@@@QAEXPAUTVector@@0@Z
 // STUB: SHH 0x1007d080 ?MoveToNewBuffer@?$TArray@UTVector@@@@AAEXXZ // The shared buffer migration expands a different sequence copy.
 // STUB: SHH 0x1007d100 ?SetAllocLength@?$TArray@UTVector@@@@QAEXH@Z // The shared resize expands a different vector migration path.
-// STUB: SHH 0x1007d310 ?Pop@?$TArray@UTVector@@@@QAE?AUTVector@@XZ // The shared Pop helper uses a different schedule for its aligned vector return.
+// FUNCTION: SHH 0x1007d310 ?Pop@?$TArray@UTVector@@@@QAE?AUTVector@@XZ
 // FUNCTION: SHH 0x1007d360 ?Expand@?$TArray@UTVector@@@@AAEXH@Z
 // FUNCTION: SHH 0x1007d490 ?Add@?$TArray@UTVector@@@@QAEHABUTVector@@@Z
 // FUNCTION: SHH 0x1007d5d0 ?Push@?$TArray@UTVector@@@@QAEXABUTVector@@@Z

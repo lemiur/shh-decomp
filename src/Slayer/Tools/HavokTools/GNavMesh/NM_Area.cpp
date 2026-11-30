@@ -668,9 +668,9 @@ TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0
 // STUB: SHH 0x108a1d50 ?OnHeapReset@?$TArray@UTBoundBox@@@@UAEXXZ // The shared array emits different heap cleanup or unwind referents.
 // FUNCTION: SHH 0x108a1e10 ?SetLength@?$TArray@UTBoundBox@@@@QAEXHABUTBoundBox@@@Z
 // FUNCTION: SHH 0x108a1f50 ?Add@?$TArray@UTBoundBox@@@@QAEHABUTBoundBox@@@Z
-// STUB: SHH 0x108a2150 ?Remove@?$TArray@UTBoundBox@@@@QAE_NH@Z // The shared array emits different element removal and move code.
+// FUNCTION: SHH 0x108a2150 ?Remove@?$TArray@UTBoundBox@@@@QAE_NH@Z
 // STUB: SHH 0x108a21c0 ?Add@?$TArray@UTNMFaceSector@@@@QAEHABUTNMFaceSector@@@Z // The shared array emits different element construction and insertion code.
-// STUB: SHH 0x108a2390 ?Remove@?$TArray@UTNMFaceSector@@@@QAE_NH@Z // The shared array emits different element removal and move code.
+// FUNCTION: SHH 0x108a2390 ?Remove@?$TArray@UTNMFaceSector@@@@QAE_NH@Z
 // FUNCTION: SHH 0x108a2400 ?Add@?$TArray@UTNMEdge@@@@QAEHABUTNMEdge@@@Z
 // FUNCTION: SHH 0x108a25a0 ?Clear@?$TArray@UTNMFace@@@@QAEXXZ
 // STUB: SHH 0x108a2630 ?Add@?$TArray@UTNMFace@@@@QAEHABUTNMFace@@@Z // The shared array emits different element construction and insertion code.

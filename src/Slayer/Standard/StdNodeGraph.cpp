@@ -42,7 +42,7 @@ void TNodeGraphManager::PushNodeGraphGroup(const char* pszGroup) // FUNCTION: SH
 	PushNodeGraph(0, pszGroup);
 }
 
-void TNodeGraphManager::PopNodeGraph() // STUB: SHH 0x10cba350 // The shared array Pop path leaves an extra stack slot in the caller.
+void TNodeGraphManager::PopNodeGraph() // FUNCTION: SHH 0x10cba350
 {
 	m_aNodeGraphTreeStack.Pop();
 }
@@ -56,7 +56,7 @@ void TNodeGraphManager::PopNodeGraph() // STUB: SHH 0x10cba350 // The shared arr
 // FUNCTION: SHH 0x10cba600 ?OnHeapSwitch@?$TArray@UTNodeGraphTypeTreeItem@@@@UAEXXZ
 // FUNCTION: SHH 0x10cba640 ?OnHeapReset@?$TArray@UTNodeGraphTypeTreeItem@@@@UAEXXZ
 // FUNCTION: SHH 0x10cba710 ?At@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEAAUTNodeGraphTypeTreeItem@@H@Z
-// STUB: SHH 0x10cba800 ?Pop@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEPAUTNodeGraphTypeTreeItem@@XZ // The shared Pop template computes the erase range with an extra temporary.
+// FUNCTION: SHH 0x10cba800 ?Pop@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEPAUTNodeGraphTypeTreeItem@@XZ
 // FUNCTION: SHH 0x10cba8a0 ?Add@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEHABUTNodeGraphTypeTreeItem@@@Z
 // FUNCTION: SHH 0x10cbab60 ??$Destroy@PAUTNodeGraphTypeTreeItem@@@opt@@YAXPAUTNodeGraphTypeTreeItem@@0@Z
 // FUNCTION: SHH 0x10cbabd0 ?At@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEAAPAUTNodeGraphTypeTreeItem@@H@Z

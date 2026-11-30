@@ -371,7 +371,7 @@ void xml::DestroySaxParser(TSaxParserInterface* pParser) // FUNCTION: SHH 0x10ca
 // FUNCTION: SHH 0x10cb0650 ??_GTSaxParserImpl@xml@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cb10a0 ??_E?$TArray@UTXMLAttribute@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cb10e0 ??_E?$TArray@UTNameValue@xml@@@@UAEPAXI@Z
-// STUB: SHH 0x10cb06d0 ?Pop@?$TArray@UTString@@@@QAE?AUTString@@XZ // The shared TArray::Pop return and destruction sequence differs.
+// FUNCTION: SHH 0x10cb06d0 ?Pop@?$TArray@UTString@@@@QAE?AUTString@@XZ
 // FUNCTION: SHH 0x10cb0790 ??1?$TArray@UTXMLAttribute@@@@UAE@XZ
 // FUNCTION: SHH 0x10cb08a0 ?OnHeapSwitch@?$TArray@UTXMLAttribute@@@@UAEXXZ
 // FUNCTION: SHH 0x10cb08e0 ?OnHeapReset@?$TArray@UTXMLAttribute@@@@UAEXXZ

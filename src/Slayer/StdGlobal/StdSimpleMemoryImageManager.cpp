@@ -107,7 +107,7 @@ void TSimpleMemoryImageManager::Block_Range_Define(void* pAddress, int len) // F
 
 
 
-void TSimpleMemoryImageManager::Block_Range_End() // STUB: SHH 0x10f41cf0 // The retail body inlines the aggregate TArray::Pop.
+void TSimpleMemoryImageManager::Block_Range_End() // FUNCTION: SHH 0x10f41cf0
 {
 	m_address = m_dStack.Pop();
 }

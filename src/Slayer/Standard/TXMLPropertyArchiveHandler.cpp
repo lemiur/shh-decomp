@@ -75,7 +75,7 @@ bool TXMLPropertyArchiveHandler::Event_StartElement(const TSaxNode& node) // STU
 
 
 
-bool TXMLPropertyArchiveHandler::Event_EndElement(const TString& name) // STUB: SHH 0x10cb2400 // The Pop call is correct, but the compiler reserves four extra stack bytes.
+bool TXMLPropertyArchiveHandler::Event_EndElement(const TString& name) // FUNCTION: SHH 0x10cb2400
 {
 	m_nodeStack.Pop();
 
@@ -114,7 +114,7 @@ void TXMLPropertyArchiveHandler::Event_Error(TSaxXMLHandlerInterface::ErrorCodes
 // FUNCTION: SHH 0x10cb2a80 ?Clear@?$TArray@PAUTXMLPropNodeLink@@@@QAEXXZ
 // FUNCTION: SHH 0x10cb2b00 ?OnHeapSwitch@?$TArray@PAUTXMLPropNodeLink@@@@UAEXXZ
 // FUNCTION: SHH 0x10cb2b40 ?OnHeapReset@?$TArray@PAUTXMLPropNodeLink@@@@UAEXXZ
-// STUB: SHH 0x10cb2c00 ?Pop@?$TArray@PAUTXMLPropNodeLink@@@@QAEPAUTXMLPropNodeLink@@XZ // Retail saves one End() result, while the shared implementation evaluates End() twice.
+// FUNCTION: SHH 0x10cb2c00 ?Pop@?$TArray@PAUTXMLPropNodeLink@@@@QAEPAUTXMLPropNodeLink@@XZ
 // FUNCTION: SHH 0x10cb2ca0 ?At@?$TArray@PAUTXMLPropNodeLink@@@@QAEAAPAUTXMLPropNodeLink@@H@Z
 // FUNCTION: SHH 0x10cb2d90 ?Add@?$TArray@PAUTXMLPropNodeLink@@@@QAEHABQAUTXMLPropNodeLink@@@Z
 // FUNCTION: SHH 0x10cb2ef0 ?Erase@?$TArray@PAUTXMLPropNodeLink@@@@QAEXPAPAUTXMLPropNodeLink@@0@Z
