@@ -79,9 +79,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_Taunt_Pound) // FUNCTION: SHH 0x10a4bb20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(76, -1, -1), ) // FUNCTION: SHH 0x10a4c370
-SCRIPT_SEQUENCE_TICK(seq_SAM_Taunt_Pound, char_script_Siam) // STUB: SHH 0x10a4c390 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_SAM_Taunt_Pound, char_script_Siam) // FUNCTION: SHH 0x10a4c390
 
-
+	if (c.Target_DistanceWithin(200.0f, -1)) c.BlendFromCommittedState(-1, -1);
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Taunt_Pound)

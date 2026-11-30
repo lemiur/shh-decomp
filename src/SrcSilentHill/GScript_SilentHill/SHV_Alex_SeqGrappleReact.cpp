@@ -497,7 +497,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_Throw_GR) // FUNCTION: SHH 0x108f5680
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TFrameRangeCondition condition(0, 110, -1), ) // FUNCTION: SHH 0x108f5810
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TFrameRangeCondition condition(111, 111, 0), c.Damage(2e+01f, 0);) // FUNCTION: SHH 0x108f5830
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TFrameRangeCondition condition(111, 111, 0), c.Damage(20.0f, 0);) // FUNCTION: SHH 0x108f5830
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GR, char_script_Alex, TFrameRangeCondition condition(112, -1, -1), ) // FUNCTION: SHH 0x108f5860
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_Throw_GR, char_script_Alex) // FUNCTION: SHH 0x108f5880

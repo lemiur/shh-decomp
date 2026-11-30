@@ -560,7 +560,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_Stunned) // FUNCTION: SHH 0x10a37ad0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Nurse_Stunned_Idle, 0, 10, false);) // FUNCTION: SHH 0x10a37d40
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TFrameRangeCondition condition(0, 10, -1), c.Rotate_FaceTarget(c.stalkTarget, 1e+02f, 0, 0.0f);) // FUNCTION: SHH 0x10a37d70
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TFrameRangeCondition condition(0, 10, -1), c.Rotate_FaceTarget(c.stalkTarget, 100.0f, 0, 0.0f);) // FUNCTION: SHH 0x10a37d70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TFrameRangeCondition condition(11, 40, -1), ) // FUNCTION: SHH 0x10a37db0
@@ -587,7 +587,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_Stunned_Idle) // FUNCTION: SHH 0x10a37eb0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_Stunned_Idle) // FUNCTION: SHH 0x10a37f00
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned_Idle, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a37fc0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned_Idle, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Stun_Change(5e+01f);) // FUNCTION: SHH 0x10a37fe0
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned_Idle, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Stun_Change(50.0f);) // FUNCTION: SHH 0x10a37fe0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned_Idle, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Nurse_Stunned_Getup, 0, 10, false);) // FUNCTION: SHH 0x10a38010

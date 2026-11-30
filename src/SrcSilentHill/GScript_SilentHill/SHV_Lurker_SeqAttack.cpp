@@ -1,6 +1,6 @@
 // SHV_Lurker_SeqAttack.cpp
 #include "SHV_LurkerCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -136,8 +136,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Swipe_Left) // FUNCTION: SHH 0x109b2040
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TFrameRangeCondition condition(29, 55, -1), ) // FUNCTION: SHH 0x109b2790
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TFrameRangeCondition condition(56, 56, 0), ) // STUB: SHH 0x109b27b0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TFrameRangeCondition condition(56, 56, 0),
+		if (c.Target_IsSqCat(2, -1)) c.AI_Blend(true, sq_idx_Lurker_Swipe_Right, 0, 0, false, 24);) // FUNCTION: SHH 0x109b27b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TFrameRangeCondition condition(57, -1, -1), ) // FUNCTION: SHH 0x109b2800
 SCRIPT_SEQUENCE_TICK(seq_Lurker_Swipe_Left, char_script_Lurker) // FUNCTION: SHH 0x109b2820

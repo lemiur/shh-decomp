@@ -128,8 +128,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_WalkF_Forced) // FUNCTION: SHH 0x10a82990
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_WalkF_Forced, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a82ad0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_WalkF_Forced, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a82af0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_WalkF_Forced, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		if (c.TargetInFOV(180.0f, 4, false, c.stalkTarget)) c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a82af0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_WalkF_Forced, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a82b40
@@ -174,9 +174,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_WalkB_Forced) // FUNCTION: SHH 0x10a82ce0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_WalkB_Forced, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a82dd0
-SCRIPT_SEQUENCE_TICK(seq_Asph_WalkB_Forced, char_script_Asphyxia) // STUB: SHH 0x10a82df0 // seqgen: tick statement
-
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_WalkB_Forced, char_script_Asphyxia) // FUNCTION: SHH 0x10a82df0
+	c.Rotate_FacePlayer(350.0f, 0, 0.0f);
+	if (c.Target_DistanceBeyond(175.0f, c.stalkTarget)) c.Blend(sq_idx_Asph_Taunt3, 0, 10, false);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_WalkB_Forced)
 
@@ -270,11 +270,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Taunt) // FUNCTION: SHH 0x10a83460
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt, char_script_Asphyxia, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a83920 // seqgen: functor statement
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt, char_script_Asphyxia, TFrameRangeCondition condition(56, 69, -1), ) // FUNCTION: SHH 0x10a83950
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt, char_script_Asphyxia, TFrameRangeCondition condition(70, 70, 0), ) // STUB: SHH 0x10a83970 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt, char_script_Asphyxia, TFrameRangeCondition condition(70, 70, 0), ) // STUB: SHH 0x10a83970 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt, char_script_Asphyxia, TFrameRangeCondition condition(71, -1, -1), ) // FUNCTION: SHH 0x10a839e0
 SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt, char_script_Asphyxia) // FUNCTION: SHH 0x10a83a00
-	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
+	c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt)
 
@@ -306,8 +306,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Taunt2) // FUNCTION: SHH 0x10a83ae0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt2, char_script_Asphyxia, TFrameRangeCondition condition(65, 65, 0), ) // STUB: SHH 0x10a83d40 // seqgen: functor call arguments
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt2, char_script_Asphyxia, TFrameRangeCondition condition(66, -1, -1), ) // FUNCTION: SHH 0x10a83d80
-SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt2, char_script_Asphyxia) // STUB: SHH 0x10a83da0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt2, char_script_Asphyxia) // FUNCTION: SHH 0x10a83da0
+	if (c.TargetInFOV(120.0f, 0, false, c.stalkTarget)) c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt2)
 
@@ -349,7 +349,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Taunt3) // FUNCTION: SHH 0x10a83eb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt3, char_script_Asphyxia, TFrameRangeCondition condition(71, -1, -1), ) // FUNCTION: SHH 0x10a841a0
 SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt3, char_script_Asphyxia) // FUNCTION: SHH 0x10a841c0
-	c.Rotate_FaceTarget(c.stalkTarget, 2.5e+02f, 0, 0.0f);
+	c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt3)
 
@@ -403,9 +403,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Idle_Forced) // FUNCTION: SHH 0x10a842b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Idle_Forced, char_script_Asphyxia, TFrameRangeCondition condition(301, -1, -1), ) // FUNCTION: SHH 0x10a848a0
-SCRIPT_SEQUENCE_TICK(seq_Asph_Idle_Forced, char_script_Asphyxia) // STUB: SHH 0x10a848c0 // seqgen: tick statement
-
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_Idle_Forced, char_script_Asphyxia) // FUNCTION: SHH 0x10a848c0
+	if (c.TargetInFOV(200.0f, 4, false, c.stalkTarget)) c.Blend(sq_idx_Asph_Taunt2, 0, 10, false);
+	if (c.Target_DistanceBeyond(175.0f, c.stalkTarget)) c.Blend(sq_idx_Asph_Taunt3, 0, 10, false);
 
 
 

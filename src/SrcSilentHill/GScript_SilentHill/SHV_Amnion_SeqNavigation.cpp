@@ -1010,7 +1010,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_StunToIdle) // FUNCTION: SHH 0x10ab3720
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab3800
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-		c.Health_RestorePoints(5e+01f);
+		c.Health_RestorePoints(50.0f);
 
 		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10ab3820
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10ab3870 // seqgen: functor statement

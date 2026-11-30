@@ -203,7 +203,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurn_Rotate) // FUNCTION: SHH 0x10b13e00
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_Rotate) // FUNCTION: SHH 0x10b13e30
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b13ef0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b13f10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b13f10 // seqgen: functor member argument
 
 
 
@@ -258,8 +258,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_HandSwitch1) // FUNCTION: SHH 0x10b142f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_HandSwitch1, char_script_Human, TFrameRangeCondition condition(130, 248, -1), ) // FUNCTION: SHH 0x10b14420
-SCRIPT_SEQUENCE_TICK(seq_ValveTurn_HandSwitch1, char_script_Human) // STUB: SHH 0x10b14440 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_ValveTurn_HandSwitch1, char_script_Human) // FUNCTION: SHH 0x10b14440
+	if (c.gbCommand_WasOn(6, 5, 0, 2)) { c.IMS_Interrupt(); c.Blend(sq_idx_ValveTurn_Out, 0, 10, false); }
 
 
 
@@ -284,8 +284,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_Rotate2) // FUNCTION: SHH 0x10b14520
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate2, char_script_Human, TFrameRangeCondition condition(248, 380, -1), ) // FUNCTION: SHH 0x10b14610
-SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Rotate2, char_script_Human) // STUB: SHH 0x10b14630 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Rotate2, char_script_Human) // FUNCTION: SHH 0x10b14630
+	if (c.gbCommand_WasOn(6, 5, 0, 2)) { c.IMS_Interrupt(); c.Blend(sq_idx_ValveTurn_Out, 0, 10, false); }
 
 
 
@@ -314,8 +314,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_HandSwitch2) // FUNCTION: SHH 0x10b14710
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_HandSwitch2, char_script_Human, TFrameRangeCondition condition(420, -1, -1), ) // FUNCTION: SHH 0x10b14840
-SCRIPT_SEQUENCE_TICK(seq_ValveTurn_HandSwitch2, char_script_Human) // STUB: SHH 0x10b14860 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_ValveTurn_HandSwitch2, char_script_Human) // FUNCTION: SHH 0x10b14860
+	if (c.gbCommand_WasOn(6, 5, 0, 2)) { c.IMS_Interrupt(); c.Blend(sq_idx_ValveTurn_Out, 0, 10, false); }
 
 
 
@@ -351,8 +351,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_Rotate3) // FUNCTION: SHH 0x10b14940
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate3, char_script_Human, TFrameRangeCondition condition(66, 66, 0), ) // FUNCTION: SHH 0x10b14c00
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate3, char_script_Human, TFrameRangeCondition condition(67, 130, -1), ) // FUNCTION: SHH 0x10b14c20
-SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Rotate3, char_script_Human) // STUB: SHH 0x10b14c40 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Rotate3, char_script_Human) // FUNCTION: SHH 0x10b14c40
+	if (c.gbCommand_WasOn(6, 5, 0, 2)) { c.IMS_Interrupt(); c.Blend(sq_idx_ValveTurn_Out, 0, 10, false); }
 
 
 
@@ -383,7 +383,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b14d30
 
 
 		c.Blend(sq_idx_ValveTurn_Out, 0, 10, false);) // FUNCTION: SHH 0x10b14e60
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b14ea0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b14ea0 // seqgen: functor member argument
 
 
 
@@ -945,8 +945,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_WallTearDown_Idle) // FUNCTION: SHH 0x10b18a30
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b18b80 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		if (!c.IMS_IsUsingIMS(0)) c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10b18b80
 
 
 
@@ -984,8 +984,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_WallTearDown_Tug) // FUNCTION: SHH 0x10b18d10
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Tug, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b18f10 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Tug, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		if (!c.IMS_IsUsingIMS(0)) c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10b18f10
 
 
 
@@ -1023,7 +1023,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_WallTearDown_Struggle) // FUNCTION: SHH 0x10b190c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b19230 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b19230 // seqgen: functor member argument
 
 
 
@@ -1059,8 +1059,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_WallTearDown_Break) // FUNCTION: SHH 0x10b193c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Break, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b19520 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_WallTearDown_Break, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		if (!c.IMS_IsUsingIMS(0)) c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10b19520
 
 
 
@@ -1357,8 +1357,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Idle) // FUNCTION: SHH 0x10b1ae00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b1af50 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		if (!c.IMS_IsUsingIMS(0)) c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10b1af50
 
 
 
@@ -1411,8 +1411,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Tug) // FUNCTION: SHH 0x10b1b240
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Tug, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b1b430 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Tug, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		if (!c.IMS_IsUsingIMS(0)) c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10b1b430
 
 
 
@@ -1456,8 +1456,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Struggle) // FUNCTION: SHH 0x10b1b700
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b1b840 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		if (!c.IMS_IsUsingIMS(0)) c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10b1b840
 
 
 

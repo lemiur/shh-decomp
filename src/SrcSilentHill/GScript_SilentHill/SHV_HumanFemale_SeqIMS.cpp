@@ -118,7 +118,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b8016
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b80190
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80270
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80290 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80290 // seqgen: functor member argument
 
 
 

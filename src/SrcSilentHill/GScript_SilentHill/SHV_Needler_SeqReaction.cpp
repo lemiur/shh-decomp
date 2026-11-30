@@ -748,7 +748,7 @@ SCRIPT_SEQUENCE_INIT(seq_NDL_Ceil_Death_Land) // FUNCTION: SHH 0x10a15de0
 
 SCRIPT_SEQUENCE_EVENTS(seq_NDL_Ceil_Death_Land) // FUNCTION: SHH 0x10a15e20
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Land, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a15ec0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Land, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Damage(1e+03f, 0);) // FUNCTION: SHH 0x10a15ee0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Land, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Damage(1000.0f, 0);) // FUNCTION: SHH 0x10a15ee0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Land, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a15f10
@@ -886,7 +886,7 @@ SCRIPT_SEQUENCE_INIT(seq_NDL_FallLand_OnBack) // FUNCTION: SHH 0x10a16910
 
 SCRIPT_SEQUENCE_EVENTS(seq_NDL_FallLand_OnBack) // FUNCTION: SHH 0x10a16950
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_FallLand_OnBack, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a169f0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_FallLand_OnBack, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Damage(1e+03f, 0);) // FUNCTION: SHH 0x10a16a10
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_FallLand_OnBack, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Damage(1000.0f, 0);) // FUNCTION: SHH 0x10a16a10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_FallLand_OnBack, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a16a40

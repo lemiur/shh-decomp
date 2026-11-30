@@ -100,7 +100,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_ToiletTub) // FUNCTION: SHH 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_ToiletTub, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f6d60
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_ToiletTub, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-		c.InvestigationCamera_SetFOV(4e+01f, 0.0f);
+		c.InvestigationCamera_SetFOV(40.0f, 0.0f);
 		c.SetupNPoseBlendRatios(0.0f, 0.0f);
 
 		c.UpdateBlendRatio(0, 1.0f);) // FUNCTION: SHH 0x108f6d80
@@ -515,7 +515,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_WheelOfFate) // FUNCTION: SH
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WheelOfFate, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f8890
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WheelOfFate, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-		c.InvestigationCamera_SetFOV(8e+01f, 0.0f);
+		c.InvestigationCamera_SetFOV(80.0f, 0.0f);
 		c.SetupNPoseBlendRatios(0.0f, -0.6f);
 
 

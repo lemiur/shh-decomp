@@ -1,7 +1,7 @@
 // SHV_Human_SeqPipe.cpp
 #include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -722,7 +722,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Pipe_Opener) // FUNCTION: SHH 0x10b4cac0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pipe_Opener, char_script_Human, TFrameRangeCondition condition(41, 44, -1), ) // FUNCTION: SHH 0x10b4d200
-	SCRIPT_SEQUENCE_EVENT(seq_Pipe_Opener, char_script_Human, TFrameRangeCondition condition(45, 49, -1), ) // STUB: SHH 0x10b4d220 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_Opener, char_script_Human, TFrameRangeCondition condition(45, 49, -1), ) // STUB: SHH 0x10b4d220 // seqgen: functor call arguments
 
 
 
@@ -786,7 +786,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Pipe_Combo2) // FUNCTION: SHH 0x10b4d4a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pipe_Combo2, char_script_Human, TFrameRangeCondition condition(21, 30, -1), ) // FUNCTION: SHH 0x10b4daf0
-	SCRIPT_SEQUENCE_EVENT(seq_Pipe_Combo2, char_script_Human, TFrameRangeCondition condition(31, 35, -1), ) // STUB: SHH 0x10b4db10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_Combo2, char_script_Human, TFrameRangeCondition condition(31, 35, -1), ) // STUB: SHH 0x10b4db10 // seqgen: functor call arguments
 
 
 

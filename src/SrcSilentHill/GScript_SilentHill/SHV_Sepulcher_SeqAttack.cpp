@@ -38,7 +38,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_LeftPunch) // FUNCTION: SHH 0x10a6a2a0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10a6a7c0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(34, 38, -1), ) // FUNCTION: SHH 0x10a6a8a0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), c.Sepulcher_AlertMeatSacks(45.0f, 0, 6e+02f);) // FUNCTION: SHH 0x10a6a8c0
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), c.Sepulcher_AlertMeatSacks(45.0f, 0, 600.0f);) // FUNCTION: SHH 0x10a6a8c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(40, 42, -1), ) // FUNCTION: SHH 0x10a6a900
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a6a920 // seqgen: functor statement
@@ -85,7 +85,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RightPunch) // FUNCTION: SHH 0x10a6acc0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10a6b1e0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(34, 38, -1), ) // FUNCTION: SHH 0x10a6b2c0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), c.Sepulcher_AlertMeatSacks(45.0f, 0, 6e+02f);) // FUNCTION: SHH 0x10a6b2e0
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), c.Sepulcher_AlertMeatSacks(45.0f, 0, 600.0f);) // FUNCTION: SHH 0x10a6b2e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(40, 42, -1), ) // FUNCTION: SHH 0x10a6b320
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a6b340 // seqgen: functor statement

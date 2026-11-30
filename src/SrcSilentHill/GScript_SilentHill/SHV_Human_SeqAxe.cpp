@@ -1,7 +1,7 @@
 // SHV_Human_SeqAxe.cpp
 #include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -315,7 +315,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_1) // FUNCTION: SHH 0x10aff890
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(46, 49, -1), ) // STUB: SHH 0x10affdd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_1, char_script_Human, TFrameRangeCondition condition(46, 49, -1), ) // STUB: SHH 0x10affdd0 // seqgen: functor call arguments
 
 
 
@@ -376,7 +376,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Axe_Light_2) // FUNCTION: SHH 0x10b00050
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(44, 59, -1), ) // FUNCTION: SHH 0x10b005d0
-	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(60, 63, -1), ) // STUB: SHH 0x10b005f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_Light_2, char_script_Human, TFrameRangeCondition condition(60, 63, -1), ) // STUB: SHH 0x10b005f0 // seqgen: functor call arguments
 
 
 

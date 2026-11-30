@@ -606,7 +606,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_LeftSide_Ground_Stunned) // FUNCTION: SHH 0x10987
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.Blend(sq_idx_FRL_LeftSide_Recovery, 0, 10, false);
 
-		c.Stun_Change(6e+01f);) // FUNCTION: SHH 0x10987d30
+		c.Stun_Change(60.0f);) // FUNCTION: SHH 0x10987d30
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10987d70
 SCRIPT_SEQUENCE_TICK(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral) // FUNCTION: SHH 0x10987d90
 
@@ -697,7 +697,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_RightSide_Ground_Stunned) // FUNCTION: SHH 0x1098
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.Blend(sq_idx_FRL_RightSide_Recovery, 0, 10, false);
 
-		c.Stun_Change(6e+01f);) // FUNCTION: SHH 0x109885b0
+		c.Stun_Change(60.0f);) // FUNCTION: SHH 0x109885b0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground_Stunned, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109885f0
 SCRIPT_SEQUENCE_TICK(seq_FRL_RightSide_Ground_Stunned, char_script_Feral) // FUNCTION: SHH 0x10988610
 

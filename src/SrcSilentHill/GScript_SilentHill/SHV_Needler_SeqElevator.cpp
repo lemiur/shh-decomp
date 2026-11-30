@@ -38,7 +38,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_Elev_JumpSide) // FUNCTION: SHH 0x10a01390
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpSide, char_script_Needler, TFrameRangeCondition condition(0, 66, -1), ) // FUNCTION: SHH 0x10a01640
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpSide, char_script_Needler, TFrameRangeCondition condition(67, 67, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 2e+01f, 0.2f);) // FUNCTION: SHH 0x10a01660
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpSide, char_script_Needler, TFrameRangeCondition condition(67, 67, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // FUNCTION: SHH 0x10a01660
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpSide, char_script_Needler, TFrameRangeCondition condition(68, -1, -1), ) // FUNCTION: SHH 0x10a016b0
 SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_Elev_JumpSide, char_script_Needler) // FUNCTION: SHH 0x10a016d0
@@ -72,7 +72,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_Elev_JumpFront) // FUNCTION: SHH 0x10a01790
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a01a20
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TFrameRangeCondition condition(0, 63, -1), ) // FUNCTION: SHH 0x10a01a40
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TFrameRangeCondition condition(64, 64, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 2e+01f, 0.2f);) // FUNCTION: SHH 0x10a01a60
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TFrameRangeCondition condition(64, 64, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // FUNCTION: SHH 0x10a01a60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TFrameRangeCondition condition(65, -1, -1), ) // FUNCTION: SHH 0x10a01ab0

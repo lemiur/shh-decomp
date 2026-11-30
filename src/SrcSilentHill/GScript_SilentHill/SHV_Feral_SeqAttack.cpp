@@ -378,7 +378,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe) // FUNCTION: SHH 0x109654c0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(9, 9, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x109659b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(10, 17, -1), ) // FUNCTION: SHH 0x109659e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(18, 18, 0), c.Home(20, 0, 0, 25.0f, 1e+02f, 0);) // FUNCTION: SHH 0x10965a00
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(18, 18, 0), c.Home(20, 0, 0, 25.0f, 100.0f, 0);) // FUNCTION: SHH 0x10965a00
 
 
 

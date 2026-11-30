@@ -23,7 +23,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_SwingLArm) // FUNCTION: SHH 0x109437c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_SwingLArm) // FUNCTION: SHH 0x10943800
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10943ab0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Rotate_FaceTarget(c.stalkTarget, 4e+02f, 0, 5.0f);) // FUNCTION: SHH 0x10943ad0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Rotate_FaceTarget(c.stalkTarget, 400.0f, 0, 5.0f);) // FUNCTION: SHH 0x10943ad0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10943b10
@@ -58,7 +58,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_SwingRArm) // FUNCTION: SHH 0x10943dc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_SwingRArm) // FUNCTION: SHH 0x10943e00
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10944150
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Rotate_FaceTarget(c.stalkTarget, 4e+02f, 0, 5.0f);) // FUNCTION: SHH 0x10944170
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Rotate_FaceTarget(c.stalkTarget, 400.0f, 0, 5.0f);) // FUNCTION: SHH 0x10944170
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109441b0
@@ -378,7 +378,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_OverheadSwing) // FUNCTION: SHH 0x10946c
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(83, 83, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true);) // FUNCTION: SHH 0x10947050
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(84, 86, -1), ) // FUNCTION: SHH 0x10947080
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(87, 87, 0), c.FX_ScreenShake(0, 1.0f, 15.0f, 6e+01f, 0.4f);) // FUNCTION: SHH 0x109470a0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(87, 87, 0), c.FX_ScreenShake(0, 1.0f, 15.0f, 60.0f, 0.4f);) // FUNCTION: SHH 0x109470a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(88, 88, 0), ) // STUB: SHH 0x109470f0 // seqgen: functor unexpected prologue
 

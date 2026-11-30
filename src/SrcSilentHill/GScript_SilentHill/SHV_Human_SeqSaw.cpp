@@ -545,7 +545,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Attempt) // FUNCTION: SHH 0x10b64540
 
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Attempt, char_script_Human, TFrameRangeCondition condition(22, 30, -1),
 		c.Inventory_PlayAnimation("Saw_Heavy", c.IV.Current_PickupID, 0.0f, 0, false, 3.0f);
-		c.PlayRumble("FallHeavy", 0.4f, 0.0f, 0.0f, false, 6e+01f);
+		c.PlayRumble("FallHeavy", 0.4f, 0.0f, 0.0f, false, 60.0f);
 		c.Anim_SetSpeed(0.35f, 0);) // FUNCTION: SHH 0x10b64b50
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Attempt, char_script_Human, TFrameRangeCondition condition(31, 34, -1),
 		c.StopRumble("FallHeavy");

@@ -282,4 +282,23 @@ extern short sq_idx_Feral_ArmMaul_Death_Idle_GA;
 
 extern short sq_idx_Knife_Combo2;
 
+extern short sq_idx_Amnion_BF_TwoArmSmash;
+extern short sq_idx_Amnion_HF_Taunt;
+extern short sq_idx_Asph_Scream;
+extern short sq_idx_Axe_Heavy_3;
+extern short sq_idx_Axe_Light_2;
+extern short sq_idx_Feral_Feasting_AlertF;
+extern short sq_idx_Feral_Knockdown_AttemptR;
+extern short sq_idx_Knife_Combo3;
+extern short sq_idx_Knife_Ender4;
+extern short sq_idx_Lurker_OnFront_Recovery;
+extern short sq_idx_Lurker_Swipe_Right;
+extern short sq_idx_Nurse_Lunge;
+extern short sq_idx_Nurse_SliceLeftM13;
+extern short sq_idx_Nurse_SliceRight;
+extern short sq_idx_Nurse_SliceRightM13;
+extern short sq_idx_Pipe_Combo2;
+extern short sq_idx_Pipe_Heavy3;
+extern short sq_idx_Swarm_Grapple_Failed;
+
 #endif

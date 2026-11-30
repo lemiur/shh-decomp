@@ -333,6 +333,8 @@ public:
 	bool gbCommand_WasOn(int cmd, int lBackTicks, int lLow, int lHigh);
 	int giCommand_On(unsigned int ulCommand, unsigned int ulBackTicks);
 	void Trans(short seqIndex, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	bool AI_FriendlyInWayOfTarget(int targetID, float fAngleThreshold);
+	int GetID();
 	bool BoundInWorld(int boundHandle) const;
 	void Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength);
 	void Coll_EnableDefensive(int capIndex, bool enabled);

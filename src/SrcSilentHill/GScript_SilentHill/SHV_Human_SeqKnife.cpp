@@ -621,7 +621,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Combo2) // FUNCTION: SHH 0x10b38790
 
 		c.Inventory_EnableOffensive(false, false); c.Inventory_CapsuleScale(1.0f, 1.0f);) // FUNCTION: SHH 0x10b38d30
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Combo2, char_script_Human, TFrameRangeCondition condition(19, 23, -1), ) // FUNCTION: SHH 0x10b38d70
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Combo2, char_script_Human, TFrameRangeCondition condition(24, 28, -1), ) // STUB: SHH 0x10b38d90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Combo2, char_script_Human, TFrameRangeCondition condition(24, 28, -1), ) // STUB: SHH 0x10b38d90 // seqgen: functor call arguments
 
 
 
@@ -679,7 +679,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Combo3) // FUNCTION: SHH 0x10b38fa0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Combo3, char_script_Human, TFrameRangeCondition condition(20, 20, 0),
 		c.Inventory_EnableOffensive(false, false); c.Inventory_CapsuleScale(1.0f, 1.0f);) // FUNCTION: SHH 0x10b39540
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Combo3, char_script_Human, TFrameRangeCondition condition(21, 22, -1), ) // FUNCTION: SHH 0x10b39580
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Combo3, char_script_Human, TFrameRangeCondition condition(23, 27, -1), ) // STUB: SHH 0x10b395a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Combo3, char_script_Human, TFrameRangeCondition condition(23, 27, -1), ) // STUB: SHH 0x10b395a0 // seqgen: functor call arguments
 
 
 

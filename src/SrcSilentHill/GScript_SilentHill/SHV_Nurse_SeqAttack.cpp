@@ -33,7 +33,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft) // FUNCTION: SHH 0x10a21930
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft, char_script_Nurse, TFrameRangeCondition condition(52, 59, -1), ) // FUNCTION: SHH 0x10a21d00
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a21d20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a21d20 // seqgen: functor call arguments
 
 
 
@@ -105,7 +105,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft_Step) // FUNCTION: SHH 0x10a22100
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Step, char_script_Nurse, TFrameRangeCondition condition(27, 34, -1), ) // FUNCTION: SHH 0x10a22640
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Step, char_script_Nurse, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x10a22660 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Step, char_script_Nurse, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x10a22660 // seqgen: functor call arguments
 
 
 
@@ -145,7 +145,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft_Rotate) // FUNCTION: SHH 0x10a22870
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(0, 20, -1), c.Rotate_FaceTarget(c.stalkTarget, 1e+03f, 0, 0.0f);) // FUNCTION: SHH 0x10a22bf0
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(0, 20, -1), c.Rotate_FaceTarget(c.stalkTarget, 1000.0f, 0, 0.0f);) // FUNCTION: SHH 0x10a22bf0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(21, 45, -1), ) // FUNCTION: SHH 0x10a22c30
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(46, 46, 0), c.Inventory_EnableOffensive(true, false);) // FUNCTION: SHH 0x10a22c50
@@ -154,7 +154,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft_Rotate) // FUNCTION: SHH 0x10a22870
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(51, 51, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10a22ca0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(52, 59, -1), ) // FUNCTION: SHH 0x10a22cd0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a22cf0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a22cf0 // seqgen: functor call arguments
 
 
 
@@ -199,7 +199,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRight) // FUNCTION: SHH 0x10a22f00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight, char_script_Nurse, TFrameRangeCondition condition(27, 49, -1), ) // FUNCTION: SHH 0x10a232d0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a232f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a232f0 // seqgen: functor call arguments
 
 
 
@@ -241,7 +241,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRight_Step) // FUNCTION: SHH 0x10a234e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight_Step, char_script_Nurse, TFrameRangeCondition condition(34, 59, -1), ) // FUNCTION: SHH 0x10a238b0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight_Step, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a238d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight_Step, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a238d0 // seqgen: functor call arguments
 
 
 
@@ -719,7 +719,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeftM13) // FUNCTION: SHH 0x10a26840
 
 		c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10a26bf0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13, char_script_Nurse, TFrameRangeCondition condition(52, 59, -1), ) // FUNCTION: SHH 0x10a26c30
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a26c50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a26c50 // seqgen: functor call arguments
 
 
 
@@ -837,7 +837,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRightM13) // FUNCTION: SHH 0x10a278d0
 
 		c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10a27c80
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13, char_script_Nurse, TFrameRangeCondition condition(27, 49, -1), ) // FUNCTION: SHH 0x10a27cc0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a27ce0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a27ce0 // seqgen: functor call arguments
 
 
 
@@ -886,7 +886,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRightM13_Step) // FUNCTION: SHH 0x10a27fb0
 
 		c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10a28360
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13_Step, char_script_Nurse, TFrameRangeCondition condition(34, 46, -1), ) // FUNCTION: SHH 0x10a283a0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13_Step, char_script_Nurse, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x10a283c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13_Step, char_script_Nurse, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x10a283c0 // seqgen: functor call arguments
 
 
 

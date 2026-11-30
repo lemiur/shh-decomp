@@ -610,7 +610,7 @@ SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe4a0
 SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe4f0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fe7c0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter),
-		c.Phys_AddVeloc(0.0f, 0.0f, 1.5e+02f);
+		c.Phys_AddVeloc(0.0f, 0.0f, 150.0f);
 
 		c.SetStickToGround(false);) // FUNCTION: SHH 0x109fe7e0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fe820

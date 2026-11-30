@@ -610,7 +610,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_Taunt) // FUNCTION: SHH 0x109544a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_Taunt, char_script_BloodBoss, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x109546d0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_Taunt, char_script_BloodBoss, TFrameRangeCondition condition(49, 49, 0), c.FX_ScreenShake(0, 2.0f, 4.0f, 3e+01f, 0.2f);) // FUNCTION: SHH 0x109546f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_Taunt, char_script_BloodBoss, TFrameRangeCondition condition(49, 49, 0), c.FX_ScreenShake(0, 2.0f, 4.0f, 30.0f, 0.2f);) // FUNCTION: SHH 0x109546f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_Taunt, char_script_BloodBoss, TFrameRangeCondition condition(50, 56, -1), ) // FUNCTION: SHH 0x10954740
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_Taunt, char_script_BloodBoss, TFrameRangeCondition condition(57, 57, 0), ) // STUB: SHH 0x10954760 // seqgen: functor unexpected prologue
@@ -638,7 +638,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TauntAfterKnockDown) // FUNCTION: SHH 0x
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x10954bb0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TFrameRangeCondition condition(49, 49, 0), c.FX_ScreenShake(0, 2.0f, 4.0f, 3e+01f, 0.2f);) // FUNCTION: SHH 0x10954bd0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TFrameRangeCondition condition(49, 49, 0), c.FX_ScreenShake(0, 2.0f, 4.0f, 30.0f, 0.2f);) // FUNCTION: SHH 0x10954bd0
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TFrameRangeCondition condition(50, 56, -1), ) // FUNCTION: SHH 0x10954c20
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TFrameRangeCondition condition(57, 57, 0), ) // STUB: SHH 0x10954c40 // seqgen: functor unexpected prologue
@@ -724,7 +724,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingTaunt) // FUNCTION: SHH 0x10955
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingTaunt, char_script_BloodBoss, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10955610
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingTaunt, char_script_BloodBoss, TFrameRangeCondition condition(38, 38, 0), c.FX_ScreenShake(0, 2.0f, 4.0f, 3e+01f, 0.2f);) // FUNCTION: SHH 0x10955630
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingTaunt, char_script_BloodBoss, TFrameRangeCondition condition(38, 38, 0), c.FX_ScreenShake(0, 2.0f, 4.0f, 30.0f, 0.2f);) // FUNCTION: SHH 0x10955630
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingTaunt, char_script_BloodBoss, TFrameRangeCondition condition(39, 44, -1), ) // FUNCTION: SHH 0x10955680
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingTaunt, char_script_BloodBoss, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x109556a0 // seqgen: functor unexpected prologue

@@ -168,11 +168,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Pipe_GA) // FUNCTION: SHH 0x108
 
 		c.Grapple_Release();) // FUNCTION: SHH 0x108ea1a0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TFrameRangeCondition condition(0, 42, -1), ) // FUNCTION: SHH 0x108ea1d0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TFrameRangeCondition condition(43, 43, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 2e+01f, 0.2f);) // FUNCTION: SHH 0x108ea1f0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TFrameRangeCondition condition(43, 43, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // FUNCTION: SHH 0x108ea1f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TFrameRangeCondition condition(44, 98, -1), ) // FUNCTION: SHH 0x108ea240
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TFrameRangeCondition condition(99, 99, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 2e+01f, 0.2f);) // FUNCTION: SHH 0x108ea260
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TFrameRangeCondition condition(99, 99, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // FUNCTION: SHH 0x108ea260
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, TFrameRangeCondition condition(100, 170, -1), ) // FUNCTION: SHH 0x108ea2b0
@@ -258,11 +258,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Axe_GA) // FUNCTION: SHH 0x108e
 
 		c.Grapple_Release();) // FUNCTION: SHH 0x108eac20
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(0, 43, -1), ) // FUNCTION: SHH 0x108eac50
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(44, 44, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 2e+01f, 0.2f);) // FUNCTION: SHH 0x108eac70
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(44, 44, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // FUNCTION: SHH 0x108eac70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(45, 196, -1), ) // FUNCTION: SHH 0x108eacc0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(197, 197, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 2e+01f, 0.2f);) // FUNCTION: SHH 0x108eace0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(197, 197, 0), c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // FUNCTION: SHH 0x108eace0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, TFrameRangeCondition condition(198, -1, -1), ) // FUNCTION: SHH 0x108ead30
