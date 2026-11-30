@@ -20,7 +20,7 @@ TVector TFXParticleEmitter::s_DirVector;
 
 
 // TFXParticleEmitter::TFXParticleEmitter
-TFXParticleEmitter::TFXParticleEmitter() // STUB: SHH 0x10feab10 // The inline constructor initializers produce a different frame size.
+TFXParticleEmitter::TFXParticleEmitter() // FUNCTION: SHH 0x10feab10
 {
 	m_nEmissionCap = 0;
 	m_fEmissionRate.SetAttribute(5.0f, 0.0f);

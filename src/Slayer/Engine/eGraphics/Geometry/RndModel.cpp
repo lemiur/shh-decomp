@@ -521,7 +521,7 @@ TRndModel* TRndModel::LoadFromArchive(TArchive& archive, bool ignoreMaterials) /
 
 
 
-TRndGeometry* TRndModel::FindGeometryStaringAtIndexLocation(unsigned int indexLocation) // STUB: SHH 0x11051c30 // The mesh and geometry traversal is present. The retail local slots and predicate instruction order differ.
+TRndGeometry* TRndModel::FindGeometryStaringAtIndexLocation(unsigned int indexLocation) // FUNCTION: SHH 0x11051c30
 {
 
 	for (unsigned int i = 0; i < m_numMeshes; ++i)
@@ -2258,7 +2258,7 @@ void TRndModel::MapUnloadCleanup() // STUB: SHH 0x11057120 // The mesh walk and 
 }
 
 
-void TRndModel::MarkForDeletion() // STUB: SHH 0x110571f0 // The shared device manager's AddDeadRenderable access produces a different decorated target.
+void TRndModel::MarkForDeletion() // FUNCTION: SHH 0x110571f0
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }

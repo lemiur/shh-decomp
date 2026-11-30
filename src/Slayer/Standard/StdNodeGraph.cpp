@@ -62,7 +62,7 @@ void TNodeGraphManager::PopNodeGraph() // STUB: SHH 0x10cba350 // The shared arr
 // FUNCTION: SHH 0x10cbabd0 ?At@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEAAPAUTNodeGraphTypeTreeItem@@H@Z
 // STUB: SHH 0x10cbacc0 ?Add@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEHABQAUTNodeGraphTypeTreeItem@@@Z // Tree-item pointer insertion expands a different copy sequence.
 // FUNCTION: SHH 0x10cbae20 ?Erase@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEXPAPAUTNodeGraphTypeTreeItem@@0@Z
-// STUB: SHH 0x10cbaf00 ??0?$TArray@UTNodeGraphTypeTreeItem@@@@QAE@ABU0@@Z // The current caller and inline paths do not emit this template instance out of line.
+// FUNCTION: SHH 0x10cbaf00 ??0?$TArray@UTNodeGraphTypeTreeItem@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10cbafd0 ?Expand@?$TArray@UTNodeGraphTypeTreeItem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cbb070 ?MoveToNewBuffer@?$TArray@UTNodeGraphTypeTreeItem@@@@AAEXXZ
 // FUNCTION: SHH 0x10cbb130 ?Expand@?$TArray@PAUTNodeGraphTypeTreeItem@@@@AAEXH@Z

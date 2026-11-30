@@ -566,7 +566,7 @@ void TAnimatedCinematicData::IntegrateSequentialShot(TAnimatedCinematicData* pNe
 // FUNCTION: SHH 0x10eeec70 ??0TCinematicObject@TAnimatedCinematicData@@QAE@XZ
 // FUNCTION: SHH 0x10eeed10 ??4TCinematicObject@TAnimatedCinematicData@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10ef0080 ??_G?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEPAXI@Z
-// STUB: SHH 0x10ef00c0 ??0TInitialTransform@TAnimatedCinematicData@@QAE@ABU01@@Z // The initial transform copy needs the original vector and quaternion copy behavior.
+// FUNCTION: SHH 0x10ef00c0 ??0TInitialTransform@TAnimatedCinematicData@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10ef0160 ??_E?$TArray@UTShot@TAnimatedCinematicData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ef01a0 ??_E?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAEPAXI@Z
 
@@ -601,7 +601,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // STUB: SHH 0x10ef0930 ?Insert@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEPAUTInitialTransform@TAnimatedCinematicData@@PAU23@ABU23@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
 // FUNCTION: SHH 0x10ef0cc0 ?Erase@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXPAUTInitialTransform@TAnimatedCinematicData@@0@Z
 // FUNCTION: SHH 0x10ef0dc0 ?Expand@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@AAEXH@Z
-// STUB: SHH 0x10ef0e60 ?MoveToNewBuffer@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@AAEXXZ // Shared array buffer movement uses a different copy or erase referent.
+// FUNCTION: SHH 0x10ef0e60 ?MoveToNewBuffer@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@AAEXXZ
 // FUNCTION: SHH 0x10ef0ee0 ??$Add@PBUTInitialTransform@TAnimatedCinematicData@@@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXPBUTInitialTransform@TAnimatedCinematicData@@0@Z
 // FUNCTION: SHH 0x10ef0f20 ?At@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEAAUTShot@TAnimatedCinematicData@@H@Z
 // FUNCTION: SHH 0x10ef1010 ?Expand@?$TArray@UTShot@TAnimatedCinematicData@@@@AAEXH@Z
@@ -613,13 +613,13 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10ef13e0 ?MoveToNewBuffer@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@AAEXXZ
 // STUB: SHH 0x10ef1490 ?SetAllocLength@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
 // STUB: SHH 0x10ef15f0 ?Allocate@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@CAPAUTInitialTransform@TAnimatedCinematicData@@H@Z // Shared array allocation emits different level-heap routing.
-// STUB: SHH 0x10ef1640 ??$UninitializedCopy@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z // Initial-transform copy construction emits a different helper call set.
+// FUNCTION: SHH 0x10ef1640 ??$UninitializedCopy@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z
 // STUB: SHH 0x10ef1700 ?SetAllocLength@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
 // STUB: SHH 0x10ef1930 ?Allocate@?$TArray@UTShot@TAnimatedCinematicData@@@@CAPAUTShot@TAnimatedCinematicData@@H@Z // Shared array allocation emits different level-heap routing.
 // STUB: SHH 0x10ef1980 ?SetAllocLength@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
 // STUB: SHH 0x10ef1b30 ?Allocate@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@CAPAPAUTCinematicObject@TAnimatedCinematicData@@H@Z // Shared array allocation emits different level-heap routing.
 // STUB: SHH 0x10ef1b80 ??$MoveBackwardsOpt@PAUTString@@PAU1@@detail@opt@@YAXPAUTString@@00U?$IsPODTag@$0A@@01@@Z // The backward-move instance is emitted by the missing pointer-position Insert overload.
-// STUB: SHH 0x10ef1c40 ??$Move@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z // The inlined initial-transform copy and floating-point fields differ.
+// FUNCTION: SHH 0x10ef1c40 ??$Move@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z
 // FUNCTION: SHH 0x10ef1d00 ?Erase@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXPAUTShot@TAnimatedCinematicData@@0@Z
 // FUNCTION: SHH 0x10ef1e00 ?Erase@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEXPAPAUTCinematicObject@TAnimatedCinematicData@@0@Z
-// STUB: SHH 0x10ef1ee0 ??$placement_new@UTInitialTransform@TAnimatedCinematicData@@U12@@@YAPAUTInitialTransform@TAnimatedCinematicData@@PAXABU01@@Z // The initial-transform placement copy still differs in member initialization.
+// FUNCTION: SHH 0x10ef1ee0 ??$placement_new@UTInitialTransform@TAnimatedCinematicData@@U12@@@YAPAUTInitialTransform@TAnimatedCinematicData@@PAXABU01@@Z

@@ -995,7 +995,7 @@ void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // S
 
 
 
-void TConsole::VariableImpl::GetByPattern(const char* const pattern, TArray<TString>& outList) // STUB: SHH 0x10f4f1b0
+void TConsole::VariableImpl::GetByPattern(const char* const pattern, TArray<TString>& outList) // FUNCTION: SHH 0x10f4f1b0
 {
 	for (unsigned int i = 0; i < Count(); ++i)
 	{
@@ -1013,7 +1013,7 @@ void TConsole::VariableImpl::GetByPattern(const char* const pattern, TArray<TStr
 }
 
 
-bool TConsole::VariableImpl::SetOrPrint(const char* const name, const char* const value) // STUB: SHH 0x10f4f280
+bool TConsole::VariableImpl::SetOrPrint(const char* const name, const char* const value) // FUNCTION: SHH 0x10f4f280
 {
 	cvar* lpVar = m_Variables.Find(name);
 	if (!lpVar)

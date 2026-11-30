@@ -25,7 +25,7 @@ struct TPerlinNoiseSpec
 	float m_threshHigh;
 };
 
-inline TPerlinNoiseSpec::TPerlinNoiseSpec() // STUB: SHH 0x10085660 // Member initialization matches the stores but reserves a different stack frame.
+inline TPerlinNoiseSpec::TPerlinNoiseSpec() // FUNCTION: SHH 0x10085660
 	: m_phaseVector(0.0f, 1.0f, 0.0f), m_iterations(1), m_noiseType(0)
 {
 	m_matrix.Identity();

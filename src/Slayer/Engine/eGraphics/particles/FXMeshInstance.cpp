@@ -30,7 +30,7 @@ TFXMeshInstance::~TFXMeshInstance() // FUNCTION: SHH 0x10ffca00
 
 }
 // TFXMeshInstance::Init
-bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // STUB: SHH 0x10ffcaf0 // The inline color and vector initialization uses different temporary slots.
+bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffcaf0
 {
 	m_fAge = 0.0f;
 	m_aColor.Set(1.0f, 1.0f, 1.0f, 1.0f);

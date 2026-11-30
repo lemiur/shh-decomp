@@ -113,8 +113,8 @@ const unsigned int saiLegalChannels[] = { 1, 2, 6, 0 }; // GLOBAL: SHH 0x116eac5
 
 
 
-StdAudio::StdAudioSpeaker::StdAudioSpeaker() // STUB: SHH 0x10c5d6e0
-{ // The constructor has an unresolved inline frame allocation.
+StdAudio::StdAudioSpeaker::StdAudioSpeaker() // FUNCTION: SHH 0x10c5d6e0
+{
 
 	m_Type = SA_ITEM_SPEAKER;
 	m_bSerializeInContext = false;

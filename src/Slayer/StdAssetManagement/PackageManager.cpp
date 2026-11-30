@@ -481,7 +481,7 @@ void TPackage::OptimizeStrings() // STUB: SHH 0x10be6380 // The body still diffe
 
 // Header-owned functions emitted by this object.
 // FUNCTION: SHH 0x10be7190 ??4TStrTable@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x10be7260 ??0?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAE@ABU0@@Z // The compiler does not emit this out-of-line array copy constructor.
+// FUNCTION: SHH 0x10be7260 ??0?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10be7330 ??0?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAE@XZ
 // STUB: SHH 0x10be73b0 ??1?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@UAE@XZ // The shared array emits different heap cleanup or unwind referents.
 // STUB: SHH 0x10be74c0 ??4?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEAAU0@ABU0@@Z // The shared array assignment emits different element copy or cleanup code.

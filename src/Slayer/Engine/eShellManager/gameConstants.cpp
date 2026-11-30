@@ -908,7 +908,7 @@ TConstantContainer::TConstantContainer() // FUNCTION: SHH 0x10f65020
 {
 }
 
-TConstantContainer::~TConstantContainer() // STUB: SHH 0x10f65120 // PC teardown still needs the original hash bucket cleanup and deletion boundaries.
+TConstantContainer::~TConstantContainer() // FUNCTION: SHH 0x10f65120
 {
 	m_Constants.ClearAndDelete();
 }
@@ -923,7 +923,7 @@ void TConstantContainer::Add(const char* const name, const char* const value) //
 
 }
 
-bool TConstantContainer::AddConstant(const char* const name, bool* varRef) // STUB: SHH 0x10f65240 // The PC cvar hash lookup reserves an inline frame before binding the boolean.
+bool TConstantContainer::AddConstant(const char* const name, bool* varRef) // FUNCTION: SHH 0x10f65240
 {
 
 
@@ -938,7 +938,7 @@ bool TConstantContainer::AddConstant(const char* const name, bool* varRef) // ST
 
 }
 
-bool TConstantContainer::AddConstant(const char* const name, TString* varRef) // STUB: SHH 0x10f65300 // The PC cvar hash lookup reserves an inline frame before binding the string.
+bool TConstantContainer::AddConstant(const char* const name, TString* varRef) // FUNCTION: SHH 0x10f65300
 {
 
 
@@ -953,7 +953,7 @@ bool TConstantContainer::AddConstant(const char* const name, TString* varRef) //
 
 }
 
-bool TConstantContainer::AddConstant(const char* const name, float* varRef, const float low, const float high) // STUB: SHH 0x10f653c0 // The PC cvar hash lookup reserves an inline frame before binding the float and range.
+bool TConstantContainer::AddConstant(const char* const name, float* varRef, const float low, const float high) // FUNCTION: SHH 0x10f653c0
 {
 
 
@@ -971,7 +971,7 @@ bool TConstantContainer::AddConstant(const char* const name, float* varRef, cons
 
 }
 
-bool TConstantContainer::AddConstant(const char* const name, int* varRef, const int low, const int high) // STUB: SHH 0x10f654c0 // The PC cvar hash lookup reserves an inline frame before binding the integer and range.
+bool TConstantContainer::AddConstant(const char* const name, int* varRef, const int low, const int high) // FUNCTION: SHH 0x10f654c0
 {
 
 
@@ -989,7 +989,7 @@ bool TConstantContainer::AddConstant(const char* const name, int* varRef, const 
 
 }
 
-void TConstantContainer::SetDelayed(const char* const name, cvar* constant) // STUB: SHH 0x10f655b0 // The original by-reference hash lookup and removal helpers still affect the frame.
+void TConstantContainer::SetDelayed(const char* const name, cvar* constant) // FUNCTION: SHH 0x10f655b0
 {
 	TString* initializer;
 	if (m_Unprocessed.Find(initializer, name))

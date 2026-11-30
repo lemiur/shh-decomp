@@ -638,8 +638,8 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a1840 ??1TNMEdgeAtr@@QAE@XZ
 // STUB: SHH 0x108a2f00 ??_E?$TArray@UTBoundBox@@@@UAEPAXI@Z // The deleting destructor differs in its cleanup sequence.
 // FUNCTION: SHH 0x108a2f40 ??0TNMFace@@QAE@ABU0@@Z
-// STUB: SHH 0x108a3070 ??0TNMFaceAtr@@QAE@ABU0@@Z // The face attribute copy expands its vector and string members differently.
-// STUB: SHH 0x108a31b0 ??0TNMEdgeAtr@@QAE@ABU0@@Z // The compiler does not emit this out-of-line edge attribute copy constructor.
+// FUNCTION: SHH 0x108a3070 ??0TNMFaceAtr@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x108a31b0 ??0TNMEdgeAtr@@QAE@ABU0@@Z
 // STUB: SHH 0x108a5fe0 ??4TNMFaceAtr@@QAEAAU0@ABU0@@Z // The compiler does not emit this out-of-line face attribute assignment.
 // STUB: SHH 0x108a60f0 ??4TNMEdgeAtr@@QAEAAU0@ABU0@@Z // The compiler does not emit this out-of-line edge attribute assignment.
 
@@ -678,7 +678,7 @@ TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0
 // STUB: SHH 0x108a2ac0 ?Add@?$TArray@UTNMEdgeAtr@@@@QAEHABUTNMEdgeAtr@@@Z // The shared array emits different element construction and insertion code.
 // FUNCTION: SHH 0x108a2c80 ?Clear@?$TArray@U?$TArray@G@@@@QAEXXZ
 // STUB: SHH 0x108a2d40 ?Add@?$TArray@U?$TArray@G@@@@QAEHABU?$TArray@G@@@Z // The shared array emits different element construction and insertion code.
-// STUB: SHH 0x108a3230 ??0?$TArray@G@@QAE@ABU0@@Z // The compiler does not emit this out-of-line array copy constructor.
+// FUNCTION: SHH 0x108a3230 ??0?$TArray@G@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108a3300 ?At@?$TArray@UTBoundBox@@@@QAEAAUTBoundBox@@H@Z
 // STUB: SHH 0x108a33f0 ?Erase@?$TArray@UTBoundBox@@@@QAEXPAUTBoundBox@@0@Z // The shared array emits different element removal and move code.
 // FUNCTION: SHH 0x108a34f0 ?Expand@?$TArray@UTBoundBox@@@@AAEXH@Z
@@ -697,9 +697,9 @@ TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0
 // STUB: SHH 0x108a3e40 ??$Destroy@PAUTNMFace@@@opt@@YAXPAUTNMFace@@0@Z // The destruction loop differs in its element helper call and iteration.
 // FUNCTION: SHH 0x108a3eb0 ?At@?$TArray@UTNMFaceAtr@@@@QAEAAUTNMFaceAtr@@H@Z
 // FUNCTION: SHH 0x108a3fa0 ?Expand@?$TArray@UTNMFaceAtr@@@@AAEXH@Z
-// STUB: SHH 0x108a4040 ?MoveToNewBuffer@?$TArray@UTNMFaceAtr@@@@AAEXXZ // The shared array buffer migration emits different copy and release code.
+// FUNCTION: SHH 0x108a4040 ?MoveToNewBuffer@?$TArray@UTNMFaceAtr@@@@AAEXXZ
 // FUNCTION: SHH 0x108a40c0 ?Expand@?$TArray@UTNMEdgeAtr@@@@AAEXH@Z
-// STUB: SHH 0x108a4160 ?MoveToNewBuffer@?$TArray@UTNMEdgeAtr@@@@AAEXXZ // The shared array buffer migration emits different copy and release code.
+// FUNCTION: SHH 0x108a4160 ?MoveToNewBuffer@?$TArray@UTNMEdgeAtr@@@@AAEXXZ
 // FUNCTION: SHH 0x108a41e0 ?At@?$TArray@U?$TArray@G@@@@QAEAAU?$TArray@G@@H@Z
 // FUNCTION: SHH 0x108a42d0 ?At@?$TArray@U?$TArray@G@@@@QBEABU?$TArray@G@@H@Z
 // STUB: SHH 0x108a43c0 ?SetAllocLength@?$TArray@U?$TArray@G@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
@@ -723,22 +723,22 @@ TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0
 // STUB: SHH 0x108a5510 ?SetAllocLength@?$TArray@UTNMFaceAtr@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // STUB: SHH 0x108a56c0 ?Erase@?$TArray@UTNMFaceAtr@@@@QAEXPAUTNMFaceAtr@@0@Z // The shared array emits different element removal and move code.
 // STUB: SHH 0x108a57c0 ?Allocate@?$TArray@UTNMFaceAtr@@@@CAPAUTNMFaceAtr@@H@Z // The shared array allocation uses a different branch and size calculation.
-// STUB: SHH 0x108a5810 ??$UninitializedCopy@PAUTNMFaceAtr@@PAU1@@opt@@YAXPAUTNMFaceAtr@@00@Z // The shared helper emits different element copy or construction code.
+// FUNCTION: SHH 0x108a5810 ??$UninitializedCopy@PAUTNMFaceAtr@@PAU1@@opt@@YAXPAUTNMFaceAtr@@00@Z
 // STUB: SHH 0x108a58d0 ?SetAllocLength@?$TArray@UTNMEdgeAtr@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // STUB: SHH 0x108a5a80 ?Erase@?$TArray@UTNMEdgeAtr@@@@QAEXPAUTNMEdgeAtr@@0@Z // The shared array emits different element removal and move code.
 // FUNCTION: SHH 0x108a5b60 ??$Destroy@PAUTNMEdgeAtr@@@opt@@YAXPAUTNMEdgeAtr@@0@Z
 // STUB: SHH 0x108a5bd0 ?Allocate@?$TArray@UTNMEdgeAtr@@@@CAPAUTNMEdgeAtr@@H@Z // The shared array allocation uses a different branch and size calculation.
-// STUB: SHH 0x108a5c20 ??$UninitializedCopy@PAUTNMEdgeAtr@@PAU1@@opt@@YAXPAUTNMEdgeAtr@@00@Z // The shared helper emits different element copy or construction code.
+// FUNCTION: SHH 0x108a5c20 ??$UninitializedCopy@PAUTNMEdgeAtr@@PAU1@@opt@@YAXPAUTNMEdgeAtr@@00@Z
 // FUNCTION: SHH 0x108a5ce0 ?Erase@?$TArray@U?$TArray@G@@@@QAEXPAU?$TArray@G@@0@Z
 // STUB: SHH 0x108a5e00 ?Allocate@?$TArray@U?$TArray@G@@@@CAPAU?$TArray@G@@H@Z // The shared array allocation uses a different branch and size calculation.
 // FUNCTION: SHH 0x108a5e50 ??$UninitializedCopy@PAU?$TArray@G@@PAU1@@opt@@YAXPAU?$TArray@G@@00@Z
 // FUNCTION: SHH 0x108a5f10 ??$Move@PAU?$TArray@G@@PAU1@@opt@@YAXPAU?$TArray@G@@00@Z
 // STUB: SHH 0x108a6170 ?Reset@?$TArray@G@@QAEXXZ // The shared array emits different heap cleanup or unwind referents.
-// STUB: SHH 0x108a6220 ??$Move@PAUTNMFaceAtr@@PAU1@@opt@@YAXPAUTNMFaceAtr@@00@Z // The shared helper emits different element copy or construction code.
+// FUNCTION: SHH 0x108a6220 ??$Move@PAUTNMFaceAtr@@PAU1@@opt@@YAXPAUTNMFaceAtr@@00@Z
 // STUB: SHH 0x108a62e0 ??$MoveOpt@PAUTNMFaceSector@@PAU1@@detail@opt@@YAXPAUTNMFaceSector@@00U?$IsPODTag@$0A@@01@@Z // The shared helper emits different element copy or construction code.
 // STUB: SHH 0x108a63b0 ??$MoveOpt@PAUTNMFace@@PAU1@@detail@opt@@YAXPAUTNMFace@@00U?$IsPODTag@$0A@@01@@Z // The shared helper emits different element copy or construction code.
-// STUB: SHH 0x108a6480 ??$MoveOpt@PAUTNMEdgeAtr@@PAU1@@detail@opt@@YAXPAUTNMEdgeAtr@@00U?$IsPODTag@$0A@@01@@Z // The shared helper emits different element copy or construction code.
-// STUB: SHH 0x108a6550 ??$placement_new@UTNMEdgeAtr@@U1@@@YAPAUTNMEdgeAtr@@PAXABU0@@Z // The shared helper emits different element copy or construction code.
+// FUNCTION: SHH 0x108a6480 ??$MoveOpt@PAUTNMEdgeAtr@@PAU1@@detail@opt@@YAXPAUTNMEdgeAtr@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x108a6550 ??$placement_new@UTNMEdgeAtr@@U1@@@YAPAUTNMEdgeAtr@@PAXABU0@@Z
 
 template TArray<TBoundBox>::~TArray();
 template void TArray<TBoundBox>::Reset();

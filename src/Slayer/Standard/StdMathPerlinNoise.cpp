@@ -40,7 +40,7 @@ void TPerlinNoise::ForceCleanup() // FUNCTION: SHH 0x100830f0
 
 	m_instanceCount = 0;
 }
-TPerlinNoise::TPerlinNoise(int dims) // STUB: SHH 0x10083180 // Constructor initialization still reserves a different stack frame.
+TPerlinNoise::TPerlinNoise(int dims) // FUNCTION: SHH 0x10083180
 {
 	ASSERT(dims>0 && dims<4);
 

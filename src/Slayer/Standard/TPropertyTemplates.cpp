@@ -77,7 +77,7 @@ TString TProperty_Integer::GetString(void* const pCurrent, short nArrayIndex) co
 	return TString("%d", GetValue(pCurrent, nArrayIndex));
 }
 
-TString TProperty_Integer::GetConstraintsString() const // STUB: SHH 0x100eaf30
+TString TProperty_Integer::GetConstraintsString() const // FUNCTION: SHH 0x100eaf30
 {
 	return TString("min: %d, max: %d %s", nMin, nMax, TProperty::GetConstraintsString().GetBufPtr());
 }
@@ -127,7 +127,7 @@ TString TProperty_ShortInteger::GetString(void* const pCurrent, short nArrayInde
 	return TString("%d", GetValue(pCurrent, nArrayIndex));
 }
 
-TString TProperty_ShortInteger::GetConstraintsString() const // STUB: SHH 0x100eb2c0
+TString TProperty_ShortInteger::GetConstraintsString() const // FUNCTION: SHH 0x100eb2c0
 {
 	return TString("min: %d, max: %d %s", nMin, nMax, TProperty::GetConstraintsString().GetBufPtr());
 }
@@ -295,7 +295,7 @@ TString TProperty_String::GetString(void* const pCurrent, short nArrayIndex) con
 	return GetValue(pCurrent, nArrayIndex);
 }
 
-TString TProperty_String::GetConstraintsString() const // STUB: SHH 0x100ec050
+TString TProperty_String::GetConstraintsString() const // FUNCTION: SHH 0x100ec050
 {
 	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
 }
@@ -349,7 +349,7 @@ TString TProperty_LongString::GetString(void* const pCurrent, short nArrayIndex)
 	return GetValue(pCurrent, nArrayIndex);
 }
 
-TString TProperty_LongString::GetConstraintsString() const // STUB: SHH 0x100ec460
+TString TProperty_LongString::GetConstraintsString() const // FUNCTION: SHH 0x100ec460
 {
 	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
 }
@@ -1303,7 +1303,7 @@ void* TProperty_FilterGroupInterface::GetPropertyDataPtrForFilterIndex(void* con
 	return static_cast<char*>(aPropertyDataPtr) + offset;
 }
 
-void TProperty_FilterGroupInterface::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100efcc0
+void TProperty_FilterGroupInterface::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100efcc0
 {
 	int nIndex = m_aDropStringArray.Idx(*strValue);
 
@@ -1311,12 +1311,12 @@ void TProperty_FilterGroupInterface::SetString(const TString& strValue, void* co
 	Constrain(aPropertyDataPtr, nArrayIndex);
 }
 
-TString TProperty_FilterGroupInterface::GetString(void* const aPropertyDataPtr, short nArrayIndex) const // STUB: SHH 0x100efd30
+TString TProperty_FilterGroupInterface::GetString(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100efd30
 {
 	return TString(m_aDropStringArray[GetFilterIndex(aPropertyDataPtr, nArrayIndex)]);
 }
 
-int TProperty_FilterGroupInterface::GetValidChildCount(void* const aPropertyDataPtr, short nArrayIndex) const // STUB: SHH 0x100efd90
+int TProperty_FilterGroupInterface::GetValidChildCount(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100efd90
 {
 	int nFilterIndex = GetFilterIndex(aPropertyDataPtr, nArrayIndex);
 	int nFirst = m_aFilterIndexArray[nFilterIndex];
@@ -1325,7 +1325,7 @@ int TProperty_FilterGroupInterface::GetValidChildCount(void* const aPropertyData
 	return nLast - nFirst;
 }
 
-bool TProperty_FilterGroupInterface::IsChildValid(int nIndex, void* const aPropertyDataPtr, short nArrayIndex) const // STUB: SHH 0x100efdf0
+bool TProperty_FilterGroupInterface::IsChildValid(int nIndex, void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100efdf0
 {
 	int nFilterIndex = GetFilterIndex(aPropertyDataPtr, nArrayIndex);
 
@@ -1390,7 +1390,7 @@ int& TProperty_FilterGroup::GetFilterData(void* const aPropertyDataPtr, short nA
 	return *static_cast<int*>(GetPropertyDataPtrForFilterIndex(aPropertyDataPtr, nArrayIndex));
 }
 
-int TProperty_FilterGroup::GetFilterIndex(void* const aPropertyDataPtr, short nArrayIndex) const // STUB: SHH 0x100f01f0
+int TProperty_FilterGroup::GetFilterIndex(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100f01f0
 {
 	bool bUninit = true;
 
@@ -1450,7 +1450,7 @@ int TProperty_FilterGroupBool::GetFilterIndex(void* const aPropertyDataPtr, shor
 
 
 
-void TProperty_FilterGroupBool::SetFilterIndex(int nFilterIndex, void* const aPropertyDataPtr, short nArrayIndex) const // STUB: SHH 0x100f0480
+void TProperty_FilterGroupBool::SetFilterIndex(int nFilterIndex, void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100f0480
 {
 	GetFilterData(aPropertyDataPtr, nArrayIndex) = nFilterIndex;
 }
@@ -2158,7 +2158,7 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // FUNCTION: SHH 0x100f54b0 ?Idx@?$TArray@UTIDString@@@@QBEHABUTIDString@@@Z
 // STUB: SHH 0x100f5520 ?Add@?$TArray@PAUTProperty_Group@@@@QAEHABQAUTProperty_Group@@@Z
 // STUB: SHH 0x100f5680 ?Add@?$TArray@UTControllerHandler@@@@QAEHABUTControllerHandler@@@Z
-// STUB: SHH 0x100f5810 ?Clear@?$TArray@U?$TControllerInterface@HX@@@@QAEXXZ
+// FUNCTION: SHH 0x100f5810 ?Clear@?$TArray@U?$TControllerInterface@HX@@@@QAEXXZ
 // FUNCTION: SHH 0x100f58d0 ?SetLength@?$TArray@U?$TControllerInterface@HX@@@@QAEXHABU?$TControllerInterface@HX@@@Z
 // STUB: SHH 0x100f59e0 ?Reset@?$TArray@PBD@@QAEXXZ
 // STUB: SHH 0x100f5a90 ?Add@?$TArray@PBD@@QAEXABU1@@Z
@@ -2176,10 +2176,10 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // STUB: SHH 0x100f6430 ?Allocate@?$TArray@PAUTProperty_Group@@@@CAPAPAUTProperty_Group@@H@Z
 // STUB: SHH 0x100f6480 ?SetAllocLength@?$TArray@UTControllerHandler@@@@QAEXH@Z
 // STUB: SHH 0x100f65e0 ?Allocate@?$TArray@UTControllerHandler@@@@CAPAUTControllerHandler@@H@Z
-// STUB: SHH 0x100f6630 ??$UninitializedCopy@PAUTControllerHandler@@PAU1@@opt@@YAXPAUTControllerHandler@@00@Z
+// FUNCTION: SHH 0x100f6630 ??$UninitializedCopy@PAUTControllerHandler@@PAU1@@opt@@YAXPAUTControllerHandler@@00@Z
 // FUNCTION: SHH 0x100f66d0 ?Erase@?$TArray@PAUTProperty_Group@@@@QAEXPAPAUTProperty_Group@@0@Z
 // FUNCTION: SHH 0x100f67b0 ?Erase@?$TArray@UTControllerHandler@@@@QAEXPAUTControllerHandler@@0@Z
-// STUB: SHH 0x100f68b0 ??$Move@PAUTControllerHandler@@PAU1@@opt@@YAXPAUTControllerHandler@@00@Z
+// FUNCTION: SHH 0x100f68b0 ??$Move@PAUTControllerHandler@@PAU1@@opt@@YAXPAUTControllerHandler@@00@Z
 template TArray<char const *>& TArray<char const *>::operator=(const TArray<char const *>& srcArray);
 template int TArray<char const *>::Idx(const char* const& value) const;
 template int TArray<TIDString>::Idx(const TIDString& value) const;

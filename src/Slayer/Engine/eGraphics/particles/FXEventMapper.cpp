@@ -122,7 +122,7 @@ TFXEventMapper::~TFXEventMapper() // FUNCTION: SHH 0x1101f2f0
 {
 }
 // TFXEventMapper::Clear
-void TFXEventMapper::Clear() // STUB: SHH 0x1101f350 // The vector reset uses a different compiler frame.
+void TFXEventMapper::Clear() // FUNCTION: SHH 0x1101f350
 {
 	m_strTemplateName.Empty();
 	m_Start.Clear();

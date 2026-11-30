@@ -1364,7 +1364,7 @@ void TRndMeshDynamic::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104df20
 
 
 
-bool TRndMeshRef::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // STUB: SHH 0x1104df30 // The shared scene-list method access decorates differently from retail.
+bool TRndMeshRef::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x1104df30
 {
 
 	TRndSceneList* pList = TRndScene::GetSceneList(groupBitVector);
