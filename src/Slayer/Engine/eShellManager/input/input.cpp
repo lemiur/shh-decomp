@@ -434,7 +434,7 @@ void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned
 // FUNCTION: SHH 0x10f45f90 ?Erase@?$TArray@UTInputData@@@@QAEXPAUTInputData@@0@Z
 // FUNCTION: SHH 0x10f460a0 ?Expand@?$TArray@UTInputData@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f46140 ?Clear@?$TArray@PAUTInputDevice@@@@QAEXXZ
-// STUB: SHH 0x10f461c0 ?SetAllocLength@?$TArray@UTInputData@@@@QAEXH@Z // The shared SetAllocLength has a different resize and element lifetime sequence.
+// FUNCTION: SHH 0x10f461c0 ?SetAllocLength@?$TArray@UTInputData@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f46510 ?Allocate@?$TArray@UTInputData@@@@CAPAUTInputData@@H@Z
 
 

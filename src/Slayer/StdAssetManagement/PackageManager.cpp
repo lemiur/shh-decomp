@@ -531,20 +531,20 @@ void TPackage::OptimizeStrings() // STUB: SHH 0x10be6380 // The body still diffe
 // FUNCTION: SHH 0x10bea760 ?Expand@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bea800 ?MoveToNewBuffer@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bea8e0 ?SetLength@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEXHABUTAssetReference_Internal@TPackage@PackageSystem@@@Z
-// STUB: SHH 0x10beaa10 ?SetAllocLength@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
+// FUNCTION: SHH 0x10beaa10 ?SetAllocLength@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10beab70 ?Allocate@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@CAPAUTAssetReference_Internal@TPackage@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10beabc0 ??$Add@PBUTAssetReference_Internal@TPackage@PackageSystem@@@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEXPBUTAssetReference_Internal@TPackage@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10beac00 ??$UninitializedCopy@PAUTAssetReference_Internal@TPackage@PackageSystem@@PAU123@@opt@@YAXPAUTAssetReference_Internal@TPackage@PackageSystem@@00@Z
-// STUB: SHH 0x10beaca0 ?SetAllocLength@?$TArray@PAUTPackage@PackageSystem@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
+// FUNCTION: SHH 0x10beaca0 ?SetAllocLength@?$TArray@PAUTPackage@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10beae50 ?Allocate@?$TArray@PAUTPackage@PackageSystem@@@@CAPAPAUTPackage@PackageSystem@@H@Z
 // STUB: SHH 0x10beaea0 ??$SerializeMain@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTPackage@PackageSystem@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z // The package XML archive template body is still missing.
 // STUB: SHH 0x10beb0a0 ??$Serialize@UTPackage@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTPackage@PackageSystem@@AAUTArchive@@@Z // The package XML archive template body is still missing.
 // STUB: SHH 0x10beb1b0 ??$Deserialize@UTPackage@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTPackage@PackageSystem@@PBUTXMLPropNodeLink@@@Z // The package XML archive template body is still missing.
 // FUNCTION: SHH 0x10beb390 ?SetLength@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEXHABUTAssetRefSerializer@TPackage@PackageSystem@@@Z
-// STUB: SHH 0x10beb500 ?SetAllocLength@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
+// FUNCTION: SHH 0x10beb500 ?SetAllocLength@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10beb670 ?Allocate@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@CAPAUTAssetRefSerializer@TPackage@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10beb6c0 ??$UninitializedCopy@PAUTAssetRefSerializer@TPackage@PackageSystem@@PAU123@@opt@@YAXPAUTAssetRefSerializer@TPackage@PackageSystem@@00@Z
-// STUB: SHH 0x10beb7b0 ?SetAllocLength@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
+// FUNCTION: SHH 0x10beb7b0 ?SetAllocLength@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10beb9f0 ?Allocate@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@CAPAUTAssetReference@TPackage@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bebc10 ?At@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEAAUTAssetReference_Internal@TPackage@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bebd00 ??$Move@PAUTAssetReference_Internal@TPackage@PackageSystem@@PAU123@@opt@@YAXPAUTAssetReference_Internal@TPackage@PackageSystem@@00@Z

@@ -1642,7 +1642,7 @@ float TProfiler::GetRecentMicroseconds() // FUNCTION: SHH 0x10c1c010
 // FUNCTION: SHH 0x10c1d4f0 ??$ClearAndDelete@U?$TArray@PAUTTimer@@@@@@YAXAAU?$TArray@PAUTTimer@@@@@Z
 // FUNCTION: SHH 0x10c1d5d0 ?Clear@?$TArray@PAUTTimer@@@@QAEXXZ
 // FUNCTION: SHH 0x10c1d650 ?Erase@?$TArray@PAUTTimer@@@@QAEXPAPAUTTimer@@0@Z
-// STUB: SHH 0x10c1d730 ?SetAllocLength@?$TArray@PAUTTimer@@@@QAEXH@Z // The existing array allocation template differs in the grow branch and cleanup sequence.
+// FUNCTION: SHH 0x10c1d730 ?SetAllocLength@?$TArray@PAUTTimer@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c1d8e0 ?Expand@?$TArray@PAUTTimer@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c1d980 ?MoveToNewBuffer@?$TArray@PAUTTimer@@@@AAEXXZ
 // FUNCTION: SHH 0x10c1da30 ?Allocate@?$TArray@PAUTTimer@@@@CAPAPAUTTimer@@H@Z

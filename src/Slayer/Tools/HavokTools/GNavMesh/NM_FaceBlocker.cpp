@@ -194,13 +194,13 @@ template bool TArray<unsigned int>::Remove(int);
 // STUB: SHH 0x100733b0 ?Add@?$TArray@PAUIObject@@@@QAEHABQAUIObject@@@Z // The object-pointer array's Add expands placement and buffer access differently.
 // FUNCTION: SHH 0x10073550 ?At@?$TArray@I@@QAEAAIH@Z
 // FUNCTION: SHH 0x10073640 ?Erase@?$TArray@I@@QAEXPAI0@Z
-// STUB: SHH 0x10073720 ?SetAllocLength@?$TArray@I@@QAEXH@Z // The unsigned array's SetAllocLength differs in allocation and copy emission.
+// FUNCTION: SHH 0x10073720 ?SetAllocLength@?$TArray@I@@QAEXH@Z
 // FUNCTION: SHH 0x100738d0 ?Expand@?$TArray@I@@AAEXH@Z
 // FUNCTION: SHH 0x10073970 ?MoveToNewBuffer@?$TArray@I@@AAEXXZ
 // FUNCTION: SHH 0x10073a20 ?At@?$TArray@PAUIObject@@@@QAEAAPAUIObject@@H@Z
 // FUNCTION: SHH 0x10073b10 ?Expand@?$TArray@PAUIObject@@@@AAEXH@Z
 // FUNCTION: SHH 0x10073bb0 ?MoveToNewBuffer@?$TArray@PAUIObject@@@@AAEXXZ
 // FUNCTION: SHH 0x10073c60 ?Allocate@?$TArray@I@@CAPAIH@Z
-// STUB: SHH 0x10073cb0 ?SetAllocLength@?$TArray@PAUIObject@@@@QAEXH@Z // The object-pointer array's SetAllocLength differs in allocation and copy emission.
+// FUNCTION: SHH 0x10073cb0 ?SetAllocLength@?$TArray@PAUIObject@@@@QAEXH@Z
 // FUNCTION: SHH 0x10073e60 ?Allocate@?$TArray@PAUIObject@@@@CAPAPAUIObject@@H@Z
 // FUNCTION: SHH 0x10073eb0 ?Erase@?$TArray@PAUIObject@@@@QAEXPAPAUIObject@@0@Z

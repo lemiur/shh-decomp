@@ -187,7 +187,7 @@ void TRndTextureProcedure_ProjectedDamage::PushInstruction(const TRndTextureProc
 // STUB: SHH 0x1107d3a0 ?Add@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@QAEHABVInstruction@TRndTextureProcedure_ProjectedDamage@@@Z // The array insertion path expands a different instruction copy and allocation sequence.
 // FUNCTION: SHH 0x1107d7e0 ?Expand@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@AAEXH@Z
 // FUNCTION: SHH 0x1107d880 ?MoveToNewBuffer@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@AAEXXZ
-// STUB: SHH 0x1107d900 ?SetAllocLength@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@QAEXH@Z // The array resize path expands different typed instruction buffer bookkeeping.
+// FUNCTION: SHH 0x1107d900 ?SetAllocLength@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@QAEXH@Z
 // FUNCTION: SHH 0x1107da60 ?Allocate@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@CAPAVInstruction@TRndTextureProcedure_ProjectedDamage@@H@Z
 // FUNCTION: SHH 0x1107dab0 ??$UninitializedCopy@PAVInstruction@TRndTextureProcedure_ProjectedDamage@@PAV12@@opt@@YAXPAVInstruction@TRndTextureProcedure_ProjectedDamage@@00@Z
 // FUNCTION: SHH 0x1107dc40 ?Erase@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@QAEXPAVInstruction@TRndTextureProcedure_ProjectedDamage@@0@Z

@@ -1572,15 +1572,15 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 // STUB: SHH 0x110ee640 ?Add@?$TArray@UTRndLightAssociation@@@@QAEHABUTRndLightAssociation@@@Z // The shared array append emits different capacity-growth code.
 // FUNCTION: SHH 0x110ee7a0 ??$pool_new@UTRndSceneList@@@@YAPAUTRndSceneList@@XZ
 // FUNCTION: SHH 0x110ee840 ?At@?$TArray@PAUTRndProjectorLight@@@@QAEAAPAUTRndProjectorLight@@H@Z
-// STUB: SHH 0x110ee930 ?SetAllocLength@?$TArray@PAUTRndProjectorLight@@@@QAEXH@Z // The shared array capacity change emits a different resize and allocation sequence.
+// FUNCTION: SHH 0x110ee930 ?SetAllocLength@?$TArray@PAUTRndProjectorLight@@@@QAEXH@Z
 // STUB: SHH 0x110eeae0 ?Expand@?$TArray@PAUTRndProjectorLight@@@@AAEXH@Z // No reconstructed caller emits this array instance in its retail owner.
 // STUB: SHH 0x110eeb80 ?MoveToNewBuffer@?$TArray@PAUTRndProjectorLight@@@@AAEXXZ // No reconstructed caller emits this array instance in its retail owner.
 // FUNCTION: SHH 0x110eec30 ?At@?$TArray@PAUTRndPixelLight@@@@QAEAAPAUTRndPixelLight@@H@Z
-// STUB: SHH 0x110eed20 ?SetAllocLength@?$TArray@PAUTRndPixelLight@@@@QAEXH@Z // The shared array capacity change emits a different resize and allocation sequence.
+// FUNCTION: SHH 0x110eed20 ?SetAllocLength@?$TArray@PAUTRndPixelLight@@@@QAEXH@Z
 // FUNCTION: SHH 0x110eeed0 ?Expand@?$TArray@PAUTRndPixelLight@@@@AAEXH@Z
 // FUNCTION: SHH 0x110eef70 ?MoveToNewBuffer@?$TArray@PAUTRndPixelLight@@@@AAEXXZ
 // FUNCTION: SHH 0x110ef020 ?At@?$TArray@UTRndLightAssociation@@@@QAEAAUTRndLightAssociation@@H@Z
-// STUB: SHH 0x110ef110 ?SetAllocLength@?$TArray@UTRndLightAssociation@@@@QAEXH@Z // The shared array capacity change emits a different resize and allocation sequence.
+// FUNCTION: SHH 0x110ef110 ?SetAllocLength@?$TArray@UTRndLightAssociation@@@@QAEXH@Z
 // FUNCTION: SHH 0x110ef340 ?Expand@?$TArray@UTRndLightAssociation@@@@AAEXH@Z
 // FUNCTION: SHH 0x110ef3e0 ?MoveToNewBuffer@?$TArray@UTRndLightAssociation@@@@AAEXXZ
 // FUNCTION: SHH 0x110ef4c0 ?Erase@?$TArray@PAUTRndProjectorLight@@@@QAEXPAPAUTRndProjectorLight@@0@Z

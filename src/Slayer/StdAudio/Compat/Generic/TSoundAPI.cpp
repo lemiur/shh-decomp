@@ -1867,9 +1867,9 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // STUB: SHH 0x10c881f0 ?Add@?$TArray@UTFileDependency@@@@QAEHABUTFileDependency@@@Z // The retail typed-array insertion and copy expansion still differ.
 // STUB: SHH 0x10c883b0 ??4StdAudioHierarchy@StdAudio@@QAEAAU01@ABU01@@Z // The hierarchy assignment depends on the recursive array copy.
 // STUB: SHH 0x10c88410 ??4?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEAAU0@ABU0@@Z // The recursive hierarchy array operation is not instantiated.
-// STUB: SHH 0x10c884f0 ?SetAllocLength@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEXH@Z // Array allocation and typed relocation differ from the shared helper.
+// FUNCTION: SHH 0x10c884f0 ?SetAllocLength@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c886a0 ?Allocate@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@CAPAPAUStdAudioConfiguration@StdAudio@@H@Z
-// STUB: SHH 0x10c886f0 ?SetAllocLength@?$TArray@PAUTResource_Base@@@@QAEXH@Z // Array allocation and typed relocation differ from the shared helper.
+// FUNCTION: SHH 0x10c886f0 ?SetAllocLength@?$TArray@PAUTResource_Base@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c888a0 ?Allocate@?$TArray@PAUTResource_Base@@@@CAPAPAUTResource_Base@@H@Z
 // FUNCTION: SHH 0x10c888f0 ?Clear@?$THash@UConfigCueInfo@TSoundAPI@@@@QAEXXZ
 // STUB: SHH 0x10c88990 ??$XML_DeserializeBinary@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // Binary archive header and hierarchy read dispatch are unresolved.
@@ -1897,7 +1897,7 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // STUB: SHH 0x10c8a1e0 ?SetLength@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEXHABUStdAudioHierarchy@StdAudio@@@Z // The recursive hierarchy array operation is not instantiated.
 // STUB: SHH 0x10c8a320 ?At@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEAAUStdAudioHierarchy@StdAudio@@H@Z // The recursive hierarchy array operation is not instantiated.
 // STUB: SHH 0x10c8a410 ??$XML_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUStdAudioHierarchy@StdAudio@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The text reader overload needs SAX parser node and archive setup.
-// STUB: SHH 0x10c8a500 ?SetAllocLength@?$TArray@UTFileDependency@@@@QAEXH@Z // Array allocation and typed relocation differ from the shared helper.
+// FUNCTION: SHH 0x10c8a500 ?SetAllocLength@?$TArray@UTFileDependency@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c8a6e0 ?Allocate@?$TArray@UTFileDependency@@@@CAPAUTFileDependency@@H@Z
 // STUB: SHH 0x10c8a730 ?Allocate@?$TArray@UStdAudioHierarchy@StdAudio@@@@CAPAUStdAudioHierarchy@StdAudio@@H@Z // The retail array backing-store allocator expands differently.
 // STUB: SHH 0x10c8a780 ?MoveToNewBuffer@?$TArray@UStdAudioHierarchy@StdAudio@@@@AAEXXZ // The recursive hierarchy array operation is not instantiated.

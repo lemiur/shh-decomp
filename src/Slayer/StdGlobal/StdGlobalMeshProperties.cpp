@@ -435,7 +435,7 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10f04b40 ?SetLength@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXHABUTAttachment@TMeshAttachmentInfo@@@Z
 // FUNCTION: SHH 0x10f04c80 ?SetLength@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEXHABUTCapsule@TMeshCapsuleInfo@@@Z
 // FUNCTION: SHH 0x10f04dc0 ??0?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAE@ABU0@@Z
-// STUB: SHH 0x10f04e90 ?SetAllocLength@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
+// FUNCTION: SHH 0x10f04e90 ?SetAllocLength@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f05040 ?Allocate@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@CAPAUTFaceInformation@TMeshBoundInfo@@H@Z
 // FUNCTION: SHH 0x10f05090 ??$UninitializedCopy@PAUTFaceInformation@TMeshBoundInfo@@PAU12@@opt@@YAXPAUTFaceInformation@TMeshBoundInfo@@00@Z
 // FUNCTION: SHH 0x10f05170 ?At@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEAAUTSphere@TMeshBoundInfo@@H@Z
@@ -467,14 +467,14 @@ template bool TArray<unsigned short>::Remove(int index);
 // STUB: SHH 0x10f06d70 ?Add@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x10f06e00 ?Erase@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXPAUTFaceInformation@TMeshBoundInfo@@0@Z
 // STUB: SHH 0x10f06f00 ?Add@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEHABUTSphere@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
-// STUB: SHH 0x10f07150 ?SetAllocLength@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
+// FUNCTION: SHH 0x10f07150 ?SetAllocLength@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEXH@Z
 // STUB: SHH 0x10f072c0 ?Add@?$TArray@UTCylinder@TMeshBoundInfo@@@@QAEHABUTCylinder@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
-// STUB: SHH 0x10f07510 ?SetAllocLength@?$TArray@UTCylinder@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
+// FUNCTION: SHH 0x10f07510 ?SetAllocLength@?$TArray@UTCylinder@TMeshBoundInfo@@@@QAEXH@Z
 // STUB: SHH 0x10f07680 ?Add@?$TArray@UTBox@TMeshBoundInfo@@@@QAEHABUTBox@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
 // STUB: SHH 0x10f07900 ?SetAllocLength@?$TArray@UTBox@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
 // STUB: SHH 0x10f07a70 ?Add@?$TArray@UTCapsule@TMeshBoundInfo@@@@QAEHABUTCapsule@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
 // STUB: SHH 0x10f07cf0 ?SetAllocLength@?$TArray@UTCapsule@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
-// STUB: SHH 0x10f07e60 ?SetAllocLength@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
+// FUNCTION: SHH 0x10f07e60 ?SetAllocLength@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f080a0 ?Allocate@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@CAPAUTCapsule@TMeshCapsuleInfo@@H@Z
 // FUNCTION: SHH 0x10f080f0 ?MoveToNewBuffer@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10f08170 ??$UninitializedCopy@PAUTCapsule@TMeshCapsuleInfo@@PAU12@@opt@@YAXPAUTCapsule@TMeshCapsuleInfo@@00@Z

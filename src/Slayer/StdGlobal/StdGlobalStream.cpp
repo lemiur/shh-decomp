@@ -4367,20 +4367,20 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 // FUNCTION: SHH 0x10f390f0 ??$Destroy@PAUTDuplicateResource@@@opt@@YAXPAUTDuplicateResource@@0@Z
 // FUNCTION: SHH 0x10f39150 ?Expand@?$TArray@UStreamingStatusAttributes@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f391f0 ?MoveToNewBuffer@?$TArray@UStreamingStatusAttributes@@@@AAEXXZ
-// STUB: SHH 0x10f39310 ?SetAllocLength@?$TArray@UStreamingBucket@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// FUNCTION: SHH 0x10f39310 ?SetAllocLength@?$TArray@UStreamingBucket@TStreamManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f394e0 ?Allocate@?$TArray@UStreamingBucket@TStreamManager@@@@CAPAUStreamingBucket@TStreamManager@@H@Z
-// STUB: SHH 0x10f39530 ?SetAllocLength@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// FUNCTION: SHH 0x10f39530 ?SetAllocLength@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f39700 ?Allocate@?$TArray@UStreamingGroup@TStreamManager@@@@CAPAUStreamingGroup@TStreamManager@@H@Z
-// STUB: SHH 0x10f39750 ?SetAllocLength@?$TArray@UStreamingSector@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// FUNCTION: SHH 0x10f39750 ?SetAllocLength@?$TArray@UStreamingSector@TStreamManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f39980 ?Allocate@?$TArray@UStreamingSector@TStreamManager@@@@CAPAUStreamingSector@TStreamManager@@H@Z
-// STUB: SHH 0x10f399d0 ?SetAllocLength@?$TArray@UStreamingCallback@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// FUNCTION: SHH 0x10f399d0 ?SetAllocLength@?$TArray@UStreamingCallback@TStreamManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f39c00 ?Allocate@?$TArray@UStreamingCallback@TStreamManager@@@@CAPAUStreamingCallback@TStreamManager@@H@Z
-// STUB: SHH 0x10f39c50 ?SetAllocLength@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
-// STUB: SHH 0x10f39e80 ?SetAllocLength@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// FUNCTION: SHH 0x10f39c50 ?SetAllocLength@?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAEXH@Z
+// FUNCTION: SHH 0x10f39e80 ?SetAllocLength@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f3a0b0 ?Allocate@?$TArray@UStreamingInstanceData@TStreamManager@@@@CAPAUStreamingInstanceData@TStreamManager@@H@Z
-// STUB: SHH 0x10f3a100 ?SetAllocLength@?$TArray@UTDuplicateResource@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// FUNCTION: SHH 0x10f3a100 ?SetAllocLength@?$TArray@UTDuplicateResource@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f3a2e0 ?Allocate@?$TArray@UTDuplicateResource@@@@CAPAUTDuplicateResource@@H@Z
-// STUB: SHH 0x10f3a330 ?SetAllocLength@?$TArray@UStreamingStatusAttributes@@@@QAEXH@Z // Open. The shared array allocation and move path uses a different buffer lifetime.
+// FUNCTION: SHH 0x10f3a330 ?SetAllocLength@?$TArray@UStreamingStatusAttributes@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f3a510 ?Allocate@?$TArray@UStreamingStatusAttributes@@@@CAPAUStreamingStatusAttributes@@H@Z
 // FUNCTION: SHH 0x10f3a560 ??$Move@PAUStreamingBucket@TStreamManager@@PAU12@@opt@@YAXPAUStreamingBucket@TStreamManager@@00@Z
 // FUNCTION: SHH 0x10f3a610 ?Erase@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXPAUStreamingGroup@TStreamManager@@0@Z

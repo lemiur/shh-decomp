@@ -301,7 +301,7 @@ void TFunctionProfiler::Output() // FUNCTION: SHH 0x10095750
 // FUNCTION: SHH 0x100965f0 ?OnHeapSwitch@?$TArray@PAUTEntry@TFunctionProfiler@@@@UAEXXZ
 // FUNCTION: SHH 0x10096630 ?OnHeapReset@?$TArray@PAUTEntry@TFunctionProfiler@@@@UAEXXZ
 // STUB: SHH 0x100966f0 ?Add@?$TArray@PAUTEntry@TFunctionProfiler@@@@QAEHABQAUTEntry@TFunctionProfiler@@@Z // The shared TArray::Add body stages the appended entry pointer differently.
-// STUB: SHH 0x10096850 ?SetAllocLength@?$TArray@PAUTEntry@TFunctionProfiler@@@@QAEXH@Z // The shared SetAllocLength body differs on the buffer allocation and copy path.
+// FUNCTION: SHH 0x10096850 ?SetAllocLength@?$TArray@PAUTEntry@TFunctionProfiler@@@@QAEXH@Z
 // FUNCTION: SHH 0x10096a00 ?Sort@?$TArray@PAUTEntry@TFunctionProfiler@@@@QAEXP6AHPBQAUTEntry@TFunctionProfiler@@0@Z@Z
 // FUNCTION: SHH 0x10096a70 ?At@?$TArray@PAUTEntry@TFunctionProfiler@@@@QAEAAPAUTEntry@TFunctionProfiler@@H@Z
 // FUNCTION: SHH 0x10096b60 ?Erase@?$TArray@PAUTEntry@TFunctionProfiler@@@@QAEXPAPAUTEntry@TFunctionProfiler@@0@Z

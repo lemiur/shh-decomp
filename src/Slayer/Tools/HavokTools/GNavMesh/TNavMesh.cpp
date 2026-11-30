@@ -914,7 +914,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108ae5f0 ??$Add@PBUTNMEdgeAtr@@@?$TArray@UTNMEdgeAtr@@@@QAEXPBUTNMEdgeAtr@@0@Z
 // STUB: SHH 0x108ae630 ?Add@?$TArray@U?$TArray@G@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108ae6c0 ?Erase@?$TArray@UTNMArea@@@@QAEXPAUTNMArea@@0@Z
-// STUB: SHH 0x108ae7c0 ?SetAllocLength@?$TArray@UTNMArea@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
+// FUNCTION: SHH 0x108ae7c0 ?SetAllocLength@?$TArray@UTNMArea@@@@QAEXH@Z
 // FUNCTION: SHH 0x108ae980 ?Allocate@?$TArray@UTNMArea@@@@CAPAUTNMArea@@H@Z
 // FUNCTION: SHH 0x108ae9d0 ??$UninitializedCopy@PAUTNMArea@@PAU1@@opt@@YAXPAUTNMArea@@00@Z
 // STUB: SHH 0x108aec00 ??4?$TArray@UTBoundBox@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.

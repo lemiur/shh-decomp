@@ -207,5 +207,5 @@ TSystemsManagerData& TSystemsManager::GetSystemsManagerData(ESystemManagerType e
 // FUNCTION: SHH 0x10107ce0 ?At@?$TArray@PAUTSystemsManagerItemBase@@@@QAEAAPAUTSystemsManagerItemBase@@H@Z
 // FUNCTION: SHH 0x10107dd0 ?Erase@?$TArray@PAUTSystemsManagerItemBase@@@@QAEXPAPAUTSystemsManagerItemBase@@0@Z
 // FUNCTION: SHH 0x10107eb0 ?Expand@?$TArray@PAUTSystemsManagerItemBase@@@@AAEXH@Z
-// STUB: SHH 0x10107f50 ?SetAllocLength@?$TArray@PAUTSystemsManagerItemBase@@@@QAEXH@Z // The allocation and buffer-move inline expansions differ.
+// FUNCTION: SHH 0x10107f50 ?SetAllocLength@?$TArray@PAUTSystemsManagerItemBase@@@@QAEXH@Z
 // FUNCTION: SHH 0x10108100 ?Allocate@?$TArray@PAUTSystemsManagerItemBase@@@@CAPAPAUTSystemsManagerItemBase@@H@Z

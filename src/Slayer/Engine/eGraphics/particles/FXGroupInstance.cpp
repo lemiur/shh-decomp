@@ -1536,7 +1536,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // FUNCTION: SHH 0x10ff7c40 ??1?$TArray@PAUTRndParticleGeom@@@@UAE@XZ
 // FUNCTION: SHH 0x10ff7d30 ?OnHeapSwitch@?$TArray@PAUTRndParticleGeom@@@@UAEXXZ
 // FUNCTION: SHH 0x10ff7d70 ?OnHeapReset@?$TArray@PAUTRndParticleGeom@@@@UAEXXZ
-// STUB: SHH 0x10ff7e30 // The shared array implementation emits different code for the capacity-change path. ?SetAllocLength@?$TArray@PAUTRndParticleGeom@@@@QAEXH@Z
+// FUNCTION: SHH 0x10ff7e30 ?SetAllocLength@?$TArray@PAUTRndParticleGeom@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ff7fe0 ??0?$TArray@PAUTFXInstance@@@@QAE@XZ
 // FUNCTION: SHH 0x10ff8060 ??1?$TArray@PAUTFXInstance@@@@UAE@XZ
 // FUNCTION: SHH 0x10ff8150 ?Clear@?$TArray@PAUTFXInstance@@@@QAEXXZ
@@ -1563,7 +1563,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // STUB: SHH 0x10ff9110 // The owning call site for the sort overload is unrecovered. ?Sort@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXHHP6AHPBQAUTEntryGroup@TParticleGroupAssetTrack@@0@Z@Z
 // STUB: SHH 0x10ff9220 // The owning call site for the buffer growth path is unrecovered. ?Expand@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXH@Z
 // STUB: SHH 0x10ff92c0 // The owning call site for the buffer move and element copy path is unrecovered. ?MoveToNewBuffer@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXXZ
-// STUB: SHH 0x10ff9370 // The shared array implementation emits different code for the capacity-change path. ?SetAllocLength@?$TArray@PAUTFXInstance@@@@QAEXH@Z
+// FUNCTION: SHH 0x10ff9370 ?SetAllocLength@?$TArray@PAUTFXInstance@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ff9520 ?Allocate@?$TArray@PAUTFXInstance@@@@CAPAPAUTFXInstance@@H@Z
 // STUB: SHH 0x10ff9570 // The owning call site for the capacity-change path is unrecovered. ?SetAllocLength@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXH@Z
 // STUB: SHH 0x10ff9720 // The owning call site for the element allocation path is unrecovered. ?Allocate@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@CAPAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z

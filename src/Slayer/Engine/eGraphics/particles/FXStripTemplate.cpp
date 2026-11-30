@@ -376,8 +376,8 @@ void TFXStripTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x1101d680
 // FUNCTION: SHH 0x1101e500 ?Expand@?$TArray@UTStripFXSineWave@@@@AAEXH@Z
 // FUNCTION: SHH 0x1101e5a0 ?MoveToNewBuffer@?$TArray@UTStripFXSineWave@@@@AAEXXZ
 // FUNCTION: SHH 0x1101e6a0 ??$Add@PBUTStripFXSineWave@@@?$TArray@UTStripFXSineWave@@@@QAEXPBUTStripFXSineWave@@0@Z
-// STUB: SHH 0x1101e6e0 ?SetAllocLength@?$TArray@U?$TResource@UTRndTexture@@@@@@QAEXH@Z // Recover resource-array resizing and cleanup.
+// FUNCTION: SHH 0x1101e6e0 ?SetAllocLength@?$TArray@U?$TResource@UTRndTexture@@@@@@QAEXH@Z
 // FUNCTION: SHH 0x1101e900 ?Allocate@?$TArray@U?$TResource@UTRndTexture@@@@@@CAPAU?$TResource@UTRndTexture@@@@H@Z
-// STUB: SHH 0x1101e950 ?SetAllocLength@?$TArray@UTStripFXSineWave@@@@QAEXH@Z // Recover sine-wave array resizing and cleanup.
+// FUNCTION: SHH 0x1101e950 ?SetAllocLength@?$TArray@UTStripFXSineWave@@@@QAEXH@Z
 // FUNCTION: SHH 0x1101ebc0 ?Allocate@?$TArray@UTStripFXSineWave@@@@CAPAUTStripFXSineWave@@H@Z
 // FUNCTION: SHH 0x1101ec10 ?Erase@?$TArray@U?$TResource@UTRndTexture@@@@@@QAEXPAU?$TResource@UTRndTexture@@@@0@Z

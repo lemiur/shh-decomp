@@ -515,7 +515,7 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 
 // FUNCTION: SHH 0x11158f70 (no PDB evidence: ?MoveToNewBuffer@?$TArray@UTPakFileEntry@TRndShaderPak@@@@AAEXXZ)
 
-// STUB: SHH 0x11159450 (no PDB evidence: ?SetAllocLength@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEXH@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159450 ?SetAllocLength@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEXH@Z
 
 // FUNCTION: SHH 0x11159680 ?Allocate@?$TArray@UTPakFileEntry@TRndShaderPak@@@@CAPAUTPakFileEntry@TRndShaderPak@@H@Z
 
@@ -548,9 +548,9 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 // FUNCTION: SHH 0x11158a50 ?At@?$TArray@PAUTRndVShader@@@@QAEAAPAUTRndVShader@@H@Z
 // FUNCTION: SHH 0x11158b40 ?Expand@?$TArray@PAUTRndVShader@@@@AAEXH@Z
 // FUNCTION: SHH 0x11158be0 ?MoveToNewBuffer@?$TArray@PAUTRndVShader@@@@AAEXXZ
-// STUB: SHH 0x11159050 ?SetAllocLength@?$TArray@PAUTRndPShader@@@@QAEXH@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159050 ?SetAllocLength@?$TArray@PAUTRndPShader@@@@QAEXH@Z
 // FUNCTION: SHH 0x11159200 ?Allocate@?$TArray@PAUTRndPShader@@@@CAPAPAUTRndPShader@@H@Z
-// STUB: SHH 0x11159250 ?SetAllocLength@?$TArray@PAUTRndVShader@@@@QAEXH@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11159250 ?SetAllocLength@?$TArray@PAUTRndVShader@@@@QAEXH@Z
 // FUNCTION: SHH 0x11159400 ?Allocate@?$TArray@PAUTRndVShader@@@@CAPAPAUTRndVShader@@H@Z
 // FUNCTION: SHH 0x111596d0 ?Erase@?$TArray@PAUTRndPShader@@@@QAEXPAPAUTRndPShader@@0@Z
 // FUNCTION: SHH 0x111597b0 ?Erase@?$TArray@PAUTRndVShader@@@@QAEXPAPAUTRndVShader@@0@Z

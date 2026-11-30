@@ -259,7 +259,7 @@ const char* TThreadManager::GetThreadNameByIndex(int threadIndex) // FUNCTION: S
 // STUB: SHH 0x10cbc700 ?At@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEAAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@ZH@Z // Open. The instructions agree, but the assertion file path resolves to a different string.
 // FUNCTION: SHH 0x10cbc7f0 ?Expand@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@AAEXH@Z
 // FUNCTION: SHH 0x10cbc890 ?MoveToNewBuffer@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@AAEXXZ
-// STUB: SHH 0x10cbc940 ?SetAllocLength@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXH@Z // Open. The shared TArray SetAllocLength uses a different resize branch.
+// FUNCTION: SHH 0x10cbc940 ?SetAllocLength@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXH@Z
 // FUNCTION: SHH 0x10cbcaf0 ?Allocate@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@CAPAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@ZH@Z
 // FUNCTION: SHH 0x10cbcb40 ?Erase@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXPAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z2@Z
 // FUNCTION: SHH 0x10cbcc20 ??0?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAE@XZ

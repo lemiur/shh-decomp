@@ -678,7 +678,7 @@ void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 // FUNCTION: SHH 0x11025760 ?Erase@?$TArray@UTModulatorTableArchive@@@@QAEXPAUTModulatorTableArchive@@0@Z
 // FUNCTION: SHH 0x11025860 ?Expand@?$TArray@UTModulatorTableArchive@@@@AAEXH@Z
 // STUB: SHH 0x11025900 ?MoveToNewBuffer@?$TArray@UTModulatorTableArchive@@@@AAEXXZ // The unrecovered caller path still needs to emit this TArray instance.
-// STUB: SHH 0x11025a10 ?SetAllocLength@?$TArray@UTModulatorTableArchive@@@@QAEXH@Z // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11025a10 ?SetAllocLength@?$TArray@UTModulatorTableArchive@@@@QAEXH@Z
 // FUNCTION: SHH 0x11025b70 ?Allocate@?$TArray@UTModulatorTableArchive@@@@CAPAUTModulatorTableArchive@@H@Z
 // FUNCTION: SHH 0x11025bc0 ??$UninitializedCopy@PAUTModulatorTableArchive@@PAU1@@opt@@YAXPAUTModulatorTableArchive@@00@Z
 // FUNCTION: SHH 0x11025c90 ??$Move@PAUTModulatorTableArchive@@PAU1@@opt@@YAXPAUTModulatorTableArchive@@00@Z

@@ -1619,11 +1619,11 @@ void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION
 
 // FUNCTION: SHH 0x10c10fc0 (no PDB evidence: ?MoveToNewBuffer@?$TArray@UTDllInfo@@@@AAEXXZ)
 
-// STUB: SHH 0x10c11040 (no PDB evidence: ?SetAllocLength@?$TArray@UTFunctionInfo@@@@QAEXH@Z) // The function-record array's SetAllocLength differs in its POD buffer copy.
+// FUNCTION: SHH 0x10c11040 ?SetAllocLength@?$TArray@UTFunctionInfo@@@@QAEXH@Z
 
 // FUNCTION: SHH 0x10c11290 ?Allocate@?$TArray@UTFunctionInfo@@@@CAPAUTFunctionInfo@@H@Z
 
-// STUB: SHH 0x10c112e0 (no PDB evidence: ?SetAllocLength@?$TArray@UTDllInfo@@@@QAEXH@Z) // The DLL-record array's SetAllocLength differs in allocation and copy emission.
+// FUNCTION: SHH 0x10c112e0 ?SetAllocLength@?$TArray@UTDllInfo@@@@QAEXH@Z
 
 // FUNCTION: SHH 0x10c11450 ?Allocate@?$TArray@UTDllInfo@@@@CAPAUTDllInfo@@H@Z
 

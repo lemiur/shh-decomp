@@ -620,5 +620,5 @@ void TFXGroupTemplate::GetOptionsList(TOptionsList&) // STUB: SHH 0x110102a0 // 
 // FUNCTION: SHH 0x11011370 ?Erase@?$TArray@PAUTFXEventMapper@@@@QAEXPAPAUTFXEventMapper@@0@Z
 // FUNCTION: SHH 0x11011450 ?Expand@?$TArray@PAUTFXEventMapper@@@@AAEXH@Z
 // FUNCTION: SHH 0x110114f0 ?MoveToNewBuffer@?$TArray@PAUTFXEventMapper@@@@AAEXXZ
-// STUB: SHH 0x110115a0 ?SetAllocLength@?$TArray@PAUTFXEventMapper@@@@QAEXH@Z // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x110115a0 ?SetAllocLength@?$TArray@PAUTFXEventMapper@@@@QAEXH@Z
 // FUNCTION: SHH 0x11011750 ?Allocate@?$TArray@PAUTFXEventMapper@@@@CAPAPAUTFXEventMapper@@H@Z

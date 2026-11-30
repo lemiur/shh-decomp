@@ -68,10 +68,10 @@ void TNodeGraphManager::PopNodeGraph() // STUB: SHH 0x10cba350 // The shared arr
 // FUNCTION: SHH 0x10cbb130 ?Expand@?$TArray@PAUTNodeGraphTypeTreeItem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cbb1d0 ?MoveToNewBuffer@?$TArray@PAUTNodeGraphTypeTreeItem@@@@AAEXXZ
 // STUB: SHH 0x10cbb280 ?Add@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXABU1@@Z // The current caller and inline paths do not emit this template instance out of line.
-// STUB: SHH 0x10cbb310 ?SetAllocLength@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXH@Z // Tree-item array resizing expands a different allocation and move sequence.
+// FUNCTION: SHH 0x10cbb310 ?SetAllocLength@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10cbb4c0 ?Allocate@?$TArray@UTNodeGraphTypeTreeItem@@@@CAPAUTNodeGraphTypeTreeItem@@H@Z
 // FUNCTION: SHH 0x10cbb510 ??$UninitializedCopy@PAUTNodeGraphTypeTreeItem@@PAU1@@opt@@YAXPAUTNodeGraphTypeTreeItem@@00@Z
-// STUB: SHH 0x10cbb580 ?SetAllocLength@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEXH@Z // Tree-item pointer array resizing expands a different allocation and move sequence.
+// FUNCTION: SHH 0x10cbb580 ?SetAllocLength@?$TArray@PAUTNodeGraphTypeTreeItem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10cbb730 ?Allocate@?$TArray@PAUTNodeGraphTypeTreeItem@@@@CAPAPAUTNodeGraphTypeTreeItem@@H@Z
 // FUNCTION: SHH 0x10cbb780 ?Erase@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXPAUTNodeGraphTypeTreeItem@@0@Z
 // FUNCTION: SHH 0x10cbb890 ??$Add@PBUTNodeGraphTypeTreeItem@@@?$TArray@UTNodeGraphTypeTreeItem@@@@QAEXPBUTNodeGraphTypeTreeItem@@0@Z

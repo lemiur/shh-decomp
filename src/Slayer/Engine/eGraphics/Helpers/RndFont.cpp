@@ -873,7 +873,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 
 // FUNCTION: SHH 0x10fe2950 (no PDB evidence: ?At@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@QBEABUTUnicodeMapRec@?A0x504ec43a@@H@Z)
 
-// STUB: SHH 0x10fe2a40 // The shared array implementation emits different code for the capacity-change path. (no PDB evidence: ?SetAllocLength@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@QAEXH@Z)
+// FUNCTION: SHH 0x10fe2a40 ?SetAllocLength@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@QAEXH@Z
 
 // FUNCTION: SHH 0x10fe2c60 (no PDB evidence: ?Expand@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@AAEXH@Z)
 
@@ -923,7 +923,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // FUNCTION: SHH 0x10fe0170 ?OnHeapReset@?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEXXZ
 // STUB: SHH 0x10fe0250 // The shared array implementation emits different code for the element insertion and growth path. ?Add@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEHABUTNormalizedCharCoords@TRndFont@@@Z
 // STUB: SHH 0x10fe03d0 // The shared array implementation emits different code for the element insertion and growth path. ?Add@?$TArray@PAUTRndFont@@@@QAEHABQAUTRndFont@@@Z
-// STUB: SHH 0x10fe0530 // The shared array implementation emits different code for the capacity-change path. ?SetAllocLength@?$TArray@PAUTRndFont@@@@QAEXH@Z
+// FUNCTION: SHH 0x10fe0530 ?SetAllocLength@?$TArray@PAUTRndFont@@@@QAEXH@Z
 // STUB: SHH 0x10fe06e0 // The owning call site for the capacity-change path is unrecovered. ?SetAllocLengthAndClear@?$TArray@PAUTRndFont@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fe0ba0 ??0?$TArray@PAUTUnicodeMap@TRndFont@@@@QAE@XZ
 // FUNCTION: SHH 0x10fe0c20 ??1?$TArray@PAUTUnicodeMap@TRndFont@@@@UAE@XZ
@@ -939,7 +939,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // STUB: SHH 0x10fe1a00 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHintP_Texture@@UAEPAUTRndVisualHint@@XZ
 // STUB: SHH 0x10fe1ab0 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHintT_Texture@@UAEPAUTRndVisualHint@@XZ
 // FUNCTION: SHH 0x10fe2200 ?At@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QBEABUTNormalizedCharCoords@TRndFont@@H@Z
-// STUB: SHH 0x10fe22f0 // The shared array implementation emits different code for the capacity-change path. ?SetAllocLength@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEXH@Z
+// FUNCTION: SHH 0x10fe22f0 ?SetAllocLength@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fe2540 ?Expand@?$TArray@UTNormalizedCharCoords@TRndFont@@@@AAEXH@Z
 // FUNCTION: SHH 0x10fe25e0 ?MoveToNewBuffer@?$TArray@UTNormalizedCharCoords@TRndFont@@@@AAEXXZ
 // FUNCTION: SHH 0x10fe26d0 ?Erase@?$TArray@PAUTRndFont@@@@QAEXPAPAUTRndFont@@0@Z
@@ -956,7 +956,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // STUB: SHH 0x10fe34b0 // The owning call site for the buffer move and element copy path is unrecovered. ?MoveToNewBuffer@?$TArray@UTCharCoords@@@@AAEXXZ
 // FUNCTION: SHH 0x10fe3590 ?Erase@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEXPAUTNormalizedCharCoords@TRndFont@@0@Z
 // FUNCTION: SHH 0x10fe36a0 ?Allocate@?$TArray@UTNormalizedCharCoords@TRndFont@@@@CAPAUTNormalizedCharCoords@TRndFont@@H@Z
-// STUB: SHH 0x10fe3aa0 // The shared array implementation emits different code for the capacity-change path. ?SetAllocLength@?$TArray@PAUTUnicodeMap@TRndFont@@@@QAEXH@Z
+// FUNCTION: SHH 0x10fe3aa0 ?SetAllocLength@?$TArray@PAUTUnicodeMap@TRndFont@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fe3c50 ?Allocate@?$TArray@PAUTUnicodeMap@TRndFont@@@@CAPAPAUTUnicodeMap@TRndFont@@H@Z
 // STUB: SHH 0x10fe3ca0 // The owning call site for the element removal path is unrecovered. ?Erase@?$TArray@UTCharCoords@@@@QAEXPAUTCharCoords@@0@Z
 // STUB: SHH 0x10fe3da0 // The owning call site for the element allocation path is unrecovered. ?Allocate@?$TArray@UTCharCoords@@@@CAPAUTCharCoords@@H@Z

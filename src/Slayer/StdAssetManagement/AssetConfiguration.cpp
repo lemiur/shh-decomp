@@ -147,10 +147,10 @@ bool PackageSystem::TAssetConfiguration::EnumerateEntries(const TTargetPlatform 
 // FUNCTION: SHH 0x10bce020 ?MoveToNewBuffer@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bce0a0 ?Expand@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bce140 ?MoveToNewBuffer@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@AAEXXZ
-// STUB: SHH 0x10bce200 ?SetAllocLength@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEXH@Z // Entry-array resizing expands a different allocation and move sequence.
+// FUNCTION: SHH 0x10bce200 ?SetAllocLength@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10bce360 ?Allocate@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@CAPAUTEntry@TAssetConfiguration@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bce3b0 ??$UninitializedCopy@PAUTEntry@TAssetConfiguration@PackageSystem@@PAU123@@opt@@YAXPAUTEntry@TAssetConfiguration@PackageSystem@@00@Z
-// STUB: SHH 0x10bce470 ?SetAllocLength@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAEXH@Z // Asset-type array resizing expands a different allocation and move sequence.
+// FUNCTION: SHH 0x10bce470 ?SetAllocLength@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10bce620 ?Allocate@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@CAPAUTAssetType@TAssetConfiguration@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bce710 ?Erase@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEXPAUTEntry@TAssetConfiguration@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bce820 ??$Move@PAUTEntry@TAssetConfiguration@PackageSystem@@PAU123@@opt@@YAXPAUTEntry@TAssetConfiguration@PackageSystem@@00@Z

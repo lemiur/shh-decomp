@@ -303,7 +303,7 @@ bool Dir_GetCurrent(TString& dir) // FUNCTION: SHH 0x10c15fc0
 // STUB: SHH 0x10c16140 ?Add@?$TArray@PAUTRefFile@@@@QAEHABQAUTRefFile@@@Z // Open. The shared TArray Add uses a different growth path.
 // FUNCTION: SHH 0x10c162a0 ?Expand@?$TArray@PAUTRefFile@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c16340 ?MoveToNewBuffer@?$TArray@PAUTRefFile@@@@AAEXXZ
-// STUB: SHH 0x10c163f0 ?SetAllocLength@?$TArray@PAUTRefFile@@@@QAEXH@Z // Open. The shared TArray SetAllocLength uses a different resize branch.
+// FUNCTION: SHH 0x10c163f0 ?SetAllocLength@?$TArray@PAUTRefFile@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c165a0 ?Allocate@?$TArray@PAUTRefFile@@@@CAPAPAUTRefFile@@H@Z
 // FUNCTION: SHH 0x10c165f0 ?Erase@?$TArray@PAUTRefFile@@@@QAEXPAPAUTRefFile@@0@Z
 

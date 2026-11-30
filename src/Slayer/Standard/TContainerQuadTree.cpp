@@ -628,7 +628,7 @@ void TContainerQuadTree::ComputeMaxLeafObject(const TContainerQuadTree* node, un
 // FUNCTION: SHH 0x100a4be0 ?OnHeapSwitch@?$TArray@PAUTQuadTreeDataInterface@@@@UAEXXZ
 // FUNCTION: SHH 0x100a4c20 ?OnHeapReset@?$TArray@PAUTQuadTreeDataInterface@@@@UAEXXZ
 // STUB: SHH 0x100a4ce0 ?Add@?$TArray@PAUTQuadTreeDataInterface@@@@QAEHABQAUTQuadTreeDataInterface@@@Z // The shared TArray::Add body stages the appended pointer differently.
-// STUB: SHH 0x100a4e40 ?SetAllocLength@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXH@Z // The shared SetAllocLength body differs on the buffer allocation and copy path.
+// FUNCTION: SHH 0x100a4e40 ?SetAllocLength@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXH@Z
 // STUB: SHH 0x100a4ff0 ?Add@?$TArray@PBUTContainerQuadTree@@@@QAEHABQBUTContainerQuadTree@@@Z // The shared TArray::Add body stages the appended pointer differently.
 // FUNCTION: SHH 0x100a5190 ?At@?$TArray@PAUTQuadTreeDataInterface@@@@QAEAAPAUTQuadTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a5280 ?At@?$TArray@PAUTQuadTreeDataInterface@@@@QBEABQAUTQuadTreeDataInterface@@H@Z
@@ -638,6 +638,6 @@ void TContainerQuadTree::ComputeMaxLeafObject(const TContainerQuadTree* node, un
 // FUNCTION: SHH 0x100a5540 ?MoveToNewBuffer@?$TArray@PAUTQuadTreeDataInterface@@@@AAEXXZ
 // FUNCTION: SHH 0x100a55f0 ?Expand@?$TArray@PBUTContainerQuadTree@@@@AAEXH@Z
 // FUNCTION: SHH 0x100a5690 ?MoveToNewBuffer@?$TArray@PBUTContainerQuadTree@@@@AAEXXZ
-// STUB: SHH 0x100a5740 ?SetAllocLength@?$TArray@PBUTContainerQuadTree@@@@QAEXH@Z // The shared SetAllocLength body differs on the buffer allocation and copy path.
+// FUNCTION: SHH 0x100a5740 ?SetAllocLength@?$TArray@PBUTContainerQuadTree@@@@QAEXH@Z
 // FUNCTION: SHH 0x100a58f0 ?Allocate@?$TArray@PBUTContainerQuadTree@@@@CAPAPBUTContainerQuadTree@@H@Z
 // FUNCTION: SHH 0x100a5940 ?Erase@?$TArray@PBUTContainerQuadTree@@@@QAEXPAPBUTContainerQuadTree@@0@Z

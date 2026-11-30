@@ -1307,16 +1307,16 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bda200 ?Expand@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bda2a0 ?MoveToNewBuffer@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@AAEXXZ
 // STUB: SHH 0x10bda350 ?Add@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
-// STUB: SHH 0x10bda3e0 ?SetAllocLength@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bda3e0 ?SetAllocLength@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10bda5d0 ?Allocate@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@CAPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bda620 ?Clear@?$THashMulti@PBD@@QAEXXZ
 // FUNCTION: SHH 0x10bda6d0 ?SetLength@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEXHABUTFileDirPair@TAssetTree@PackageSystem@@@Z
-// STUB: SHH 0x10bda810 ?SetAllocLength@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bda810 ?SetAllocLength@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10bda980 ?Allocate@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@CAPAUTFileDirPair@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bda9d0 ??$UninitializedCopy@PAUTFileDirPair@TAssetTree@PackageSystem@@PAU123@@opt@@YAXPAUTFileDirPair@TAssetTree@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bdaa90 ??$_Sort@PAUTPathFilePair@Helpers@PackageSystem@@H@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@0H@Z
 // FUNCTION: SHH 0x10bdac50 ??$_Sort@PAUTFileTimePair@Helpers@PackageSystem@@H@std@@YAXPAUTFileTimePair@Helpers@PackageSystem@@0H@Z
-// STUB: SHH 0x10bdadf0 ?SetAllocLength@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bdadf0 ?SetAllocLength@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10bdafa0 ?Allocate@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@CAPAPAUTDuplicateTracker@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bdaff0 ??$_Sort@PAUTString@@H@std@@YAXPAUTString@@0H@Z
 // FUNCTION: SHH 0x10bdb170 ?Erase@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEXPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@0@Z
@@ -1378,7 +1378,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bdeb40 ?Expand@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bdebe0 ?MoveToNewBuffer@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bdec60 ??$Add@PBUTFileTimePair@Helpers@PackageSystem@@@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXPBUTFileTimePair@Helpers@PackageSystem@@0@Z
-// STUB: SHH 0x10bdeca0 ?SetAllocLength@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXH@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bdeca0 ?SetAllocLength@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10bdee10 ?Allocate@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@CAPAUTFileTimePair@Helpers@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bdee60 ??$UninitializedCopy@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bdef30 ??$MoveOpt@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@detail@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z

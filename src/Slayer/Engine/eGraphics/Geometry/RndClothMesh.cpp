@@ -2061,28 +2061,28 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x1103ef20 ?FreeNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEXPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@@Z
 // FUNCTION: SHH 0x1103efc0 ?At@?$TArray@PAUTRndClothMeshData_Vertex@@@@QAEAAPAUTRndClothMeshData_Vertex@@H@Z
 // FUNCTION: SHH 0x1103f0b0 ?At@?$TArray@PAUTRndClothMeshData_Vertex@@@@QBEABQAUTRndClothMeshData_Vertex@@H@Z
-// STUB: SHH 0x1103f1a0 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Vertex@@@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x1103f1a0 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Vertex@@@@QAEXH@Z
 // FUNCTION: SHH 0x1103f350 ?Expand@?$TArray@PAUTRndClothMeshData_Vertex@@@@AAEXH@Z
 // FUNCTION: SHH 0x1103f3f0 ?MoveToNewBuffer@?$TArray@PAUTRndClothMeshData_Vertex@@@@AAEXXZ
 // FUNCTION: SHH 0x1103f4a0 ?At@?$TArray@PAUTRndClothMeshData_Triangle@@@@QAEAAPAUTRndClothMeshData_Triangle@@H@Z
 // FUNCTION: SHH 0x1103f590 ?At@?$TArray@PAUTRndClothMeshData_Triangle@@@@QBEABQAUTRndClothMeshData_Triangle@@H@Z
-// STUB: SHH 0x1103f680 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Triangle@@@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x1103f680 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Triangle@@@@QAEXH@Z
 // FUNCTION: SHH 0x1103f830 ?Expand@?$TArray@PAUTRndClothMeshData_Triangle@@@@AAEXH@Z
 // FUNCTION: SHH 0x1103f8d0 ?MoveToNewBuffer@?$TArray@PAUTRndClothMeshData_Triangle@@@@AAEXXZ
 // FUNCTION: SHH 0x1103f980 ?At@?$TArray@PAUTRndClothMeshData_Constraint@@@@QAEAAPAUTRndClothMeshData_Constraint@@H@Z
-// STUB: SHH 0x1103fa70 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Constraint@@@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x1103fa70 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Constraint@@@@QAEXH@Z
 // FUNCTION: SHH 0x1103fc20 ?Expand@?$TArray@PAUTRndClothMeshData_Constraint@@@@AAEXH@Z
 // FUNCTION: SHH 0x1103fcc0 ?MoveToNewBuffer@?$TArray@PAUTRndClothMeshData_Constraint@@@@AAEXXZ
 // FUNCTION: SHH 0x1103fd70 ?At@?$TArray@PAUTRndClothMeshData_Sphere@@@@QAEAAPAUTRndClothMeshData_Sphere@@H@Z
-// STUB: SHH 0x1103fe60 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Sphere@@@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x1103fe60 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Sphere@@@@QAEXH@Z
 // FUNCTION: SHH 0x11040010 ?Expand@?$TArray@PAUTRndClothMeshData_Sphere@@@@AAEXH@Z
 // FUNCTION: SHH 0x110400b0 ?MoveToNewBuffer@?$TArray@PAUTRndClothMeshData_Sphere@@@@AAEXXZ
 // FUNCTION: SHH 0x11040160 ?At@?$TArray@PAUTRndClothMeshData_Capsule@@@@QAEAAPAUTRndClothMeshData_Capsule@@H@Z
-// STUB: SHH 0x11040250 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Capsule@@@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x11040250 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_Capsule@@@@QAEXH@Z
 // FUNCTION: SHH 0x11040400 ?Expand@?$TArray@PAUTRndClothMeshData_Capsule@@@@AAEXH@Z
 // FUNCTION: SHH 0x110404a0 ?MoveToNewBuffer@?$TArray@PAUTRndClothMeshData_Capsule@@@@AAEXXZ
 // FUNCTION: SHH 0x11040550 ?At@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@QAEAAPAUTRndClothMeshData_TaperedCapsule@@H@Z
-// STUB: SHH 0x11040640 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x11040640 ?SetAllocLength@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@QAEXH@Z
 // FUNCTION: SHH 0x110407f0 ?Expand@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@AAEXH@Z
 // FUNCTION: SHH 0x11040890 ?MoveToNewBuffer@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@AAEXXZ
 // FUNCTION: SHH 0x11040940 ?Erase@?$TArray@PAUTRndClothMeshData_Vertex@@@@QAEXPAPAUTRndClothMeshData_Vertex@@0@Z

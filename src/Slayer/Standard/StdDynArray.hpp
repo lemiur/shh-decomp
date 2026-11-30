@@ -736,7 +736,7 @@ void TArray<T>::SetAllocLength(int nElement) // FUNCTION: SHH 0x100977b0
 		Erase(Begin() + nElement, End());
 
 	maxItem = nElement;
-	T* pNewData = Allocate(nElement);
+	T* pNewData = Allocate(maxItem);
 	if (Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData))
 	{
 		opt::UninitializedCopy(Begin(), End(), pNewData);

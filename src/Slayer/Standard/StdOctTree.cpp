@@ -616,7 +616,7 @@ template void TArray<const TOctTreeNode*>::SetAllocLength(int);
 // FUNCTION: SHH 0x100a1400 ?OnHeapReset@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ
 // STUB: SHH 0x100a14c0 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEXABU1@@Z // The shared array append has a different range-copy schedule.
 // STUB: SHH 0x100a1550 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEHABQAUTOctTreeDataInterface@@@Z // The shared element append expands a different growth and copy path for object pointers.
-// STUB: SHH 0x100a16b0 ?SetAllocLength@?$TArray@PAUTOctTreeDataInterface@@@@QAEXH@Z // The shared array resize has a different allocation branch and temporary layout.
+// FUNCTION: SHH 0x100a16b0 ?SetAllocLength@?$TArray@PAUTOctTreeDataInterface@@@@QAEXH@Z
 // STUB: SHH 0x100a1860 ?Add@?$TArray@PBUTOctTreeNode@@@@QAEHABQBUTOctTreeNode@@@Z // The shared element append expands a different growth and copy path for const node pointers.
 // FUNCTION: SHH 0x100a19c0 ??_G?$TArray@PAUTOctTreeDataInterface@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100a1a00 ??1?$TArray@PAUTOctTreeDataInterface@@@@UAE@XZ
@@ -629,6 +629,6 @@ template void TArray<const TOctTreeNode*>::SetAllocLength(int);
 // FUNCTION: SHH 0x100a1f50 ??$Add@PBQAUTOctTreeDataInterface@@@?$TArray@PAUTOctTreeDataInterface@@@@QAEXPBQAUTOctTreeDataInterface@@0@Z
 // FUNCTION: SHH 0x100a1f90 ?Expand@?$TArray@PBUTOctTreeNode@@@@AAEXH@Z
 // FUNCTION: SHH 0x100a2030 ?MoveToNewBuffer@?$TArray@PBUTOctTreeNode@@@@AAEXXZ
-// STUB: SHH 0x100a20e0 ?SetAllocLength@?$TArray@PBUTOctTreeNode@@@@QAEXH@Z // The shared array resize has a different allocation branch and temporary layout.
+// FUNCTION: SHH 0x100a20e0 ?SetAllocLength@?$TArray@PBUTOctTreeNode@@@@QAEXH@Z
 // FUNCTION: SHH 0x100a2290 ?Allocate@?$TArray@PBUTOctTreeNode@@@@CAPAPBUTOctTreeNode@@H@Z
 // FUNCTION: SHH 0x100a22e0 ?Erase@?$TArray@PBUTOctTreeNode@@@@QAEXPAPBUTOctTreeNode@@0@Z
