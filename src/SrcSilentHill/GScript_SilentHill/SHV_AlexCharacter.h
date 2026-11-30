@@ -14,7 +14,7 @@ struct IAlex;
 struct TMatrix4;
 struct char_script_Alex : public char_script_Human
 {
-	static TTypeInfoPrim GetRTTI();
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Alex", sizeof("char_script_Alex"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const;
 	typedef char_script_Human Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim) const;

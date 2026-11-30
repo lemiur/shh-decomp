@@ -1,0 +1,380 @@
+// SHV_AxeHead_SeqAttack.cpp
+#include "SHV_AxeHeadCharacter.h"
+
+
+
+
+
+short sq_idx_AxeHead_SliceUp;
+SCRIPT_SEQUENCE(seq_AxeHead_SliceUp, char_script_AxeHead, "AxeHead_SliceUp", sq_idx_AxeHead_SliceUp) // FUNCTION: SHH 0x109933f0
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_SliceUp) // FUNCTION: SHH 0x10993440
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_upAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "ahd_backupattack";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_SliceUp) // FUNCTION: SHH 0x10993490
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109936a0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109936c0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10993710 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TFrameRangeCondition condition(0, 29, -1), ) // FUNCTION: SHH 0x10993750
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TFrameRangeCondition condition(30, 30, 0), ) // STUB: SHH 0x10993770 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TFrameRangeCondition condition(31, 38, -1), ) // FUNCTION: SHH 0x10993800
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TFrameRangeCondition condition(39, 39, 0), ) // STUB: SHH 0x10993820 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceUp, char_script_AxeHead, TFrameRangeCondition condition(40, -1, -1), ) // FUNCTION: SHH 0x109938a0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceUp, char_script_AxeHead) // STUB: SHH 0x109938c0 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceUp)
+
+
+
+short sq_idx_AxeHead_SliceLeft;
+SCRIPT_SEQUENCE(seq_AxeHead_SliceLeft, char_script_AxeHead, "AxeHead_SliceLeft", sq_idx_AxeHead_SliceLeft) // FUNCTION: SHH 0x10993900
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_SliceLeft) // FUNCTION: SHH 0x10993950
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_leftAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "AHD_SliceL";
+	m_speed = 1.1f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_SliceLeft) // FUNCTION: SHH 0x109939a0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10993bb0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10993bd0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10993c20 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TFrameRangeCondition condition(0, 31, -1), ) // FUNCTION: SHH 0x10993c60
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TFrameRangeCondition condition(32, 32, 0), ) // STUB: SHH 0x10993c80 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TFrameRangeCondition condition(33, 45, -1), ) // FUNCTION: SHH 0x10993d10
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x10993d30 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceLeft, char_script_AxeHead, TFrameRangeCondition condition(47, -1, -1), ) // FUNCTION: SHH 0x10993db0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceLeft, char_script_AxeHead) // STUB: SHH 0x10993dd0 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceLeft)
+
+
+
+short sq_idx_AxeHead_SliceRight;
+SCRIPT_SEQUENCE(seq_AxeHead_SliceRight, char_script_AxeHead, "AxeHead_SliceRight", sq_idx_AxeHead_SliceRight) // FUNCTION: SHH 0x10993e10
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_SliceRight) // FUNCTION: SHH 0x10993e60
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_rightAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "AHD_SliceR";
+	m_speed = 1.1f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_SliceRight) // FUNCTION: SHH 0x10993eb0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109941b0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Nav_Reset();) // FUNCTION: SHH 0x109941d0
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109941f0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(0, 34, -1), ) // FUNCTION: SHH 0x10994220
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x10994240 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(36, 46, -1), ) // FUNCTION: SHH 0x109942c0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x109942e0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(48, 63, -1), ) // FUNCTION: SHH 0x10994360
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(64, 64, 0), ) // STUB: SHH 0x10994380 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(65, 73, -1), ) // STUB: SHH 0x109943c0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_SliceRight, char_script_AxeHead, TFrameRangeCondition condition(74, -1, -1), ) // FUNCTION: SHH 0x10994400
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceRight, char_script_AxeHead) // STUB: SHH 0x10994420 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceRight)
+
+
+
+short sq_idx_AxeHead_ClawSwipe;
+SCRIPT_SEQUENCE(seq_AxeHead_ClawSwipe, char_script_AxeHead, "AxeHead_ClawSwipe", sq_idx_AxeHead_ClawSwipe) // FUNCTION: SHH 0x10994460
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_ClawSwipe) // FUNCTION: SHH 0x109944b0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_leftAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "AHD_ClawSwipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_ClawSwipe) // FUNCTION: SHH 0x10994500
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10994720
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Nav_Reset();) // FUNCTION: SHH 0x10994740
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) // FUNCTION: SHH 0x10994760
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10994780
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TFrameRangeCondition condition(0, 34, -1), ) // FUNCTION: SHH 0x109947b0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x109947d0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TFrameRangeCondition condition(36, 46, -1), ) // FUNCTION: SHH 0x10994840
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x10994860 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_ClawSwipe, char_script_AxeHead, TFrameRangeCondition condition(48, -1, -1), ) // FUNCTION: SHH 0x109948d0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_ClawSwipe, char_script_AxeHead) // STUB: SHH 0x109948f0 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_ClawSwipe)
+
+
+
+short sq_idx_AxeHead_GrappleAttempt;
+SCRIPT_SEQUENCE(seq_AxeHead_GrappleAttempt, char_script_AxeHead, "AxeHead_GrappleAttempt", sq_idx_AxeHead_GrappleAttempt) // FUNCTION: SHH 0x10994930
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_GrappleAttempt) // FUNCTION: SHH 0x10994980
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "AHD_Choke_Attempt";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_GrappleAttempt) // FUNCTION: SHH 0x109949c0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10994bd0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Nav_Reset();) // FUNCTION: SHH 0x10994bf0
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10994c10
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TFrameRangeCondition condition(0, 79, -1), ) // FUNCTION: SHH 0x10994c40
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TFrameRangeCondition condition(80, 80, 0), ) // STUB: SHH 0x10994c60 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TFrameRangeCondition condition(81, 88, -1), ) // FUNCTION: SHH 0x10994cd0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TFrameRangeCondition condition(89, 89, 0), ) // STUB: SHH 0x10994cf0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_GrappleAttempt, char_script_AxeHead, TFrameRangeCondition condition(90, -1, -1), ) // FUNCTION: SHH 0x10994d60
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_GrappleAttempt, char_script_AxeHead) // STUB: SHH 0x10994d80 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_GrappleAttempt)
+
+
+
+short sq_idx_AxeHead_Scream;
+SCRIPT_SEQUENCE(seq_AxeHead_Scream, char_script_AxeHead, "AxeHead_Scream", sq_idx_AxeHead_Scream) // FUNCTION: SHH 0x10994dc0
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Scream) // FUNCTION: SHH 0x10994e10
+	m_defaultCategory.Set(_sqcat_attack);
+
+	m_animName = "AHD_Shriek";
+	m_speed = 1.75f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Scream) // FUNCTION: SHH 0x10994e50
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Scream, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10994f10
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Scream, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Nav_Reset();) // FUNCTION: SHH 0x10994f30
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Scream, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10994f50
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Scream, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10994f80
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Scream, char_script_AxeHead) // FUNCTION: SHH 0x10994fa0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Scream)
+
+
+
+short sq_idx_AxeHead_Desperation;
+SCRIPT_SEQUENCE(seq_AxeHead_Desperation, char_script_AxeHead, "AxeHead_Desperation", sq_idx_AxeHead_Desperation) // FUNCTION: SHH 0x10994fd0
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Desperation) // FUNCTION: SHH 0x10995020
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "AHD_Chomp";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Desperation) // FUNCTION: SHH 0x10995060
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10995310
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Nav_Reset();) // FUNCTION: SHH 0x10995330
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10995350 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(0, 7, -1), ) // FUNCTION: SHH 0x109953e0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(8, 8, 0), c.CurSequence_SetCategory(66, true, -1);) // FUNCTION: SHH 0x10995400
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(9, 79, -1), ) // FUNCTION: SHH 0x10995430
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(80, 80, 0), ) // STUB: SHH 0x10995450 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(81, 97, -1), ) // FUNCTION: SHH 0x109954e0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(98, 98, 0), ) // STUB: SHH 0x10995500 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Desperation, char_script_AxeHead, TFrameRangeCondition condition(99, -1, -1), ) // FUNCTION: SHH 0x10995590
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Desperation, char_script_AxeHead) // STUB: SHH 0x109955b0 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Desperation)
+
+
+
+short sq_idx_AxeHead_DoorChop;
+SCRIPT_SEQUENCE(seq_AxeHead_DoorChop, char_script_AxeHead, "AxeHead_DoorChop", sq_idx_AxeHead_DoorChop) // FUNCTION: SHH 0x109955f0
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_DoorChop) // FUNCTION: SHH 0x10995640
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "AHD_Smash";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_DoorChop) // FUNCTION: SHH 0x10995680
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10995890
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Nav_Reset();) // FUNCTION: SHH 0x109958b0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109958d0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TFrameRangeCondition condition(0, 36, -1), ) // FUNCTION: SHH 0x10995900
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TFrameRangeCondition condition(37, 37, 0), ) // STUB: SHH 0x10995920 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TFrameRangeCondition condition(38, 47, -1), ) // FUNCTION: SHH 0x109959b0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x109959d0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_DoorChop, char_script_AxeHead, TFrameRangeCondition condition(49, -1, -1), ) // FUNCTION: SHH 0x10995a50
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_DoorChop, char_script_AxeHead) // FUNCTION: SHH 0x10995a70
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_DoorChop)
+
+
+
+short sq_idx_AxeHead_Crouch_Idle;
+SCRIPT_SEQUENCE(seq_AxeHead_Crouch_Idle, char_script_AxeHead, "AxeHead_Crouch_Idle", sq_idx_AxeHead_Crouch_Idle) // FUNCTION: SHH 0x10995aa0
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Crouch_Idle) // FUNCTION: SHH 0x10995af0
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "AHD_CrouchIdle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Crouch_Idle) // FUNCTION: SHH 0x10995b30
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Idle, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10995bd0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Idle, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10995bf0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Idle, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10995c10
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Crouch_Idle, char_script_AxeHead) // STUB: SHH 0x10995c30 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Crouch_Idle)
+
+
+
+short sq_idx_AxeHead_Crouch_Attack;
+SCRIPT_SEQUENCE(seq_AxeHead_Crouch_Attack, char_script_AxeHead, "AxeHead_Crouch_Attack", sq_idx_AxeHead_Crouch_Attack) // FUNCTION: SHH 0x10995c80
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Crouch_Attack) // FUNCTION: SHH 0x10995cd0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "AHD_CrouchAttack";
+
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Crouch_Attack) // FUNCTION: SHH 0x10995d00
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10995f10
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+
+
+		c.Nav_Reset();
+
+		c.AI_RestoreDefaultAwarenessRadii();) // FUNCTION: SHH 0x10995f30
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10995f60
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TFrameRangeCondition condition(0, 23, -1), ) // FUNCTION: SHH 0x10995f90
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x10995fb0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TFrameRangeCondition condition(25, 32, -1), ) // FUNCTION: SHH 0x10996020
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10996040 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Crouch_Attack, char_script_AxeHead, TFrameRangeCondition condition(34, -1, -1), ) // FUNCTION: SHH 0x109960b0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Crouch_Attack, char_script_AxeHead) // FUNCTION: SHH 0x109960d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Crouch_Attack)

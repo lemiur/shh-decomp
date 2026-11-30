@@ -1,0 +1,110 @@
+// SHV_AxeHead_SeqGrapple.cpp
+#include "SHV_AxeHeadCharacter.h"
+
+
+
+
+short sq_idx_AxeHead_Suspend_Grab_GA;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, "AxeHead_Suspend_Grab_GA", sq_idx_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996c40
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996c90
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GA_AHD_Choke_Grab";
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996cc0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10996da0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10996dc0 // seqgen: functor call arguments
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10996e60 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10996e90
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10996eb0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead) // FUNCTION: SHH 0x10996ed0
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Grab_GA)
+
+
+
+short sq_idx_AxeHead_Suspend_Loop_GA;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead, "AxeHead_Suspend_Loop_GA", sq_idx_AxeHead_Suspend_Loop_GA) // FUNCTION: SHH 0x10996f00
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Loop_GA) // FUNCTION: SHH 0x10996f50
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GA_AHD_Choke_Hold";
+	m_speed = 1.25f;
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Loop_GA) // FUNCTION: SHH 0x10996f90
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10997050
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10997070 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x109970e0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10997100
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead) // FUNCTION: SHH 0x10997120
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Loop_GA)
+
+
+
+short sq_idx_AxeHead_Suspend_Release_GA;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, "AxeHead_Suspend_Release_GA", sq_idx_AxeHead_Suspend_Release_GA) // FUNCTION: SHH 0x10997150
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Release_GA) // FUNCTION: SHH 0x109971a0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GA_AHD_Choke_Release";
+	m_speed = 1.15f;
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Release_GA) // FUNCTION: SHH 0x109971e0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10997360
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10997380 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x109973f0
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10997410
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10997440
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10997460 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TFrameRangeCondition condition(49, -1, -1), ) // FUNCTION: SHH 0x10997560
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead) // FUNCTION: SHH 0x10997580
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Release_GA)
+
+
+
+short sq_idx_AxeHead_Suspend_FinisherA_GA;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead, "AxeHead_Suspend_FinisherA_GA", sq_idx_AxeHead_Suspend_FinisherA_GA) // FUNCTION: SHH 0x109975b0
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_FinisherA_GA) // FUNCTION: SHH 0x10997600
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GA_AHD_Choke_Finisher";
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_FinisherA_GA) // FUNCTION: SHH 0x10997630
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109976f0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10997710 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+		c.GrowingBound_Enable(false, 0, 0.1f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109977a0 // FUNCTION: SHH 0x109977e0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead) // FUNCTION: SHH 0x10997800
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_FinisherA_GA)
+
+
+
+short sq_idx_AxeHead_Suspend_FinisherB_GA;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead, "AxeHead_Suspend_FinisherB_GA", sq_idx_AxeHead_Suspend_FinisherB_GA) // FUNCTION: SHH 0x10997830
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_FinisherB_GA) // FUNCTION: SHH 0x10997880
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GA_AHD_Choke_DeathIdle";
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_FinisherB_GA) // FUNCTION: SHH 0x109978b0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10997990
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109979b0 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10997a20
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10997a40
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10997a70
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead) // FUNCTION: SHH 0x10997a90
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_FinisherB_GA)

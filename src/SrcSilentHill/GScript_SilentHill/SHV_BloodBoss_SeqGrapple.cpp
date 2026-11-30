@@ -1,0 +1,330 @@
+// SHV_BloodBoss_SeqGrapple.cpp
+#include "SHV_BloodBossCharacter.h"
+
+
+
+
+
+
+
+
+
+short sq_idx_BloodBoss_Quad_CeilingGrab_Dive;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, "BloodBoss_Quad_CeilingGrab_Dive", sq_idx_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1094cb80
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1094cbd0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_falling);
+	m_defaultCategory.Set(_sqcat_ceiling);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_CeilingDiveGrab";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1094cc20
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094cf40
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094cf60 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1094cfa0 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094d030 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x1094d070
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x1094d090 // seqgen: functor unexpected prologue
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(51, 51, 0), ) // STUB: SHH 0x1094d1c0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(52, 89, -1), ) // FUNCTION: SHH 0x1094d200
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(90, 90, 0), ) // STUB: SHH 0x1094d220 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(91, 91, 0), ) // FUNCTION: SHH 0x1094d250
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(92, 92, 0), ) // STUB: SHH 0x1094d270 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(93, -1, -1), ) // FUNCTION: SHH 0x1094d310
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss) // STUB: SHH 0x1094d330 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingGrab_Dive)
+
+short sq_idx_BloodBoss_Quad_CeilingGrab_DiveFail;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, "BloodBoss_Quad_CeilingGrab_DiveFail", sq_idx_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH 0x1094d3e0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH 0x1094d430
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_CeilingDiveGrab_Fail";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH 0x1094d460
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094d5e0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094d600 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1094d670 // seqgen: functor statement
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094d6b0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(0, 5, -1), ) // FUNCTION: SHH 0x1094d6f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(6, 6, 0), ) // STUB: SHH 0x1094d710 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(7, -1, -1), ) // FUNCTION: SHH 0x1094d740
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss) // FUNCTION: SHH 0x1094d760
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingGrab_DiveFail)
+
+short sq_idx_BloodBoss_Quad_CeilingGrab_GA;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, "BloodBoss_Quad_CeilingGrab_GA", sq_idx_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d790
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d7e0
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GA_BB_Struggle_Into";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d810
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094d8f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094d910 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit),
+
+		c.AnimCam_Stop();
+
+		c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x1094da30
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094da70 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1094dbd0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094dbf0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingGrab_GA)
+
+short sq_idx_BloodBoss_Quad_Struggle_GA;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, "BloodBoss_Quad_Struggle_GA", sq_idx_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dc20
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dc70
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GA_BB_OnTopStruggle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dca0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094dd80
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094dda0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AnimCam_Stop();) // FUNCTION: SHH 0x1094de90
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094deb0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1094dee0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss) // STUB: SHH 0x1094df00 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Struggle_GA)
+
+short sq_idx_BloodBoss_Quad_ReverseStruggle_GA;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, "BloodBoss_Quad_ReverseStruggle_GA", sq_idx_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0x1094dfd0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0x1094e020
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GA_BB_OnTopStruggle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0x1094e050
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094e130
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094e150 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AnimCam_Stop();) // FUNCTION: SHH 0x1094e230
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094e250 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x1094e280
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss) // STUB: SHH 0x1094e2a0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_ReverseStruggle_GA)
+
+short sq_idx_BloodBoss_Quad_StruggleFail_GA;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, "BloodBoss_Quad_StruggleFail_GA", sq_idx_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x1094e370
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x1094e3c0
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GA_BB_Struggle_Fail";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x1094e3f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094e550
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094e570 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AnimCam_Stop();) // FUNCTION: SHH 0x1094e6a0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TFrameRangeCondition condition(0, 10, -1), ) // FUNCTION: SHH 0x1094e6c0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TFrameRangeCondition condition(11, 11, 0), ) // STUB: SHH 0x1094e6e0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TFrameRangeCondition condition(12, -1, -1), ) // FUNCTION: SHH 0x1094e7d0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094e7f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StruggleFail_GA)
+
+short sq_idx_BloodBoss_Quad_StruggleSucceed_GA;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, "BloodBoss_Quad_StruggleSucceed_GA", sq_idx_BloodBoss_Quad_StruggleSucceed_GA) // FUNCTION: SHH 0x1094e820
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_StruggleSucceed_GA) // FUNCTION: SHH 0x1094e870
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GA_BB_Struggle_Suc";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StruggleSucceed_GA) // FUNCTION: SHH 0x1094e8a0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094e980
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094e9a0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1094ead0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.TriggerAppropriateGoto();
+
+		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1094eb00
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1094eb30
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094eb50
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StruggleSucceed_GA)

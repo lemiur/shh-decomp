@@ -1,0 +1,168 @@
+// SHV_Judge_SeqGrappleIMS.cpp
+#include "SHV_JudgeCharacter.h"
+
+
+
+
+
+short sq_idx_IMS_Alex_Chair_Idle_GR;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, "IMS_Alex_Chair_Idle_GR", sq_idx_IMS_Alex_Chair_Idle_GR) // FUNCTION: SHH 0x109317e0
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Idle_GR) // FUNCTION: SHH 0x10931830
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+
+
+	m_animName = "IMS_TortureChairS1_Drill_Judge";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GR) // FUNCTION: SHH 0x10931860
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931920
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931940 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109319b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109319d0
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge) // FUNCTION: SHH 0x109319f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Idle_GR)
+
+
+
+short sq_idx_IMS_Alex_Chair_Struggle_Straps_GR;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge, "IMS_Alex_Chair_Struggle_Straps_GR", sq_idx_IMS_Alex_Chair_Struggle_Straps_GR) // FUNCTION: SHH 0x10931a20
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Struggle_Straps_GR) // FUNCTION: SHH 0x10931a70
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+
+
+	m_animName = "IMS_TortureChairS1_Struggle_Judge";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GR) // FUNCTION: SHH 0x10931aa0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931b00
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931b20 // seqgen: functor statement
+
+
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GR, char_script_Judge) // FUNCTION: SHH 0x10931b70
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Struggle_Straps_GR)
+
+
+
+short sq_idx_IMS_Alex_Chair_Straps_Reverse_GR;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, "IMS_Alex_Chair_Straps_Reverse_GR", sq_idx_IMS_Alex_Chair_Straps_Reverse_GR) // FUNCTION: SHH 0x10931ba0
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Straps_Reverse_GR) // FUNCTION: SHH 0x10931bf0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+
+
+	m_animName = "IMS_TortureChairS1_Struggle_Judge";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Straps_Reverse_GR) // FUNCTION: SHH 0x10931c20
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931cc0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931ce0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10931d30
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GR, char_script_Judge) // FUNCTION: SHH 0x10931d50
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Straps_Reverse_GR)
+
+
+
+short sq_idx_IMS_Alex_Losing_GR;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Losing_GR, char_script_Judge, "IMS_Alex_Losing_GR", sq_idx_IMS_Alex_Losing_GR) // FUNCTION: SHH 0x10931d80
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_GR) // FUNCTION: SHH 0x10931dd0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+
+
+	m_animName = "IMS_TortureChairS2_Loose_Judge";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GR) // FUNCTION: SHH 0x10931e00
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10931ea0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10931ec0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GR, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10931f10
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GR, char_script_Judge) // FUNCTION: SHH 0x10931f30
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Losing_GR)
+
+
+
+short sq_idx_IMS_Alex_Losing_Reverse_GR;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, "IMS_Alex_Losing_Reverse_GR", sq_idx_IMS_Alex_Losing_Reverse_GR) // FUNCTION: SHH 0x10931f60
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_Reverse_GR) // FUNCTION: SHH 0x10931fb0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+
+
+	m_animName = "IMS_TortureChairS2_Loose_Judge";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_Reverse_GR) // FUNCTION: SHH 0x10931fe0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10932080
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109320a0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x109320f0
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_Reverse_GR, char_script_Judge) // FUNCTION: SHH 0x10932110
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Losing_Reverse_GR)
+
+
+
+short sq_idx_IMS_Alex_Winning_GR;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Winning_GR, char_script_Judge, "IMS_Alex_Winning_GR", sq_idx_IMS_Alex_Winning_GR) // FUNCTION: SHH 0x10932140
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_GR) // FUNCTION: SHH 0x10932190
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+
+
+	m_animName = "IMS_TortureChairS2_Win_Judge";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GR) // FUNCTION: SHH 0x109321c0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10932260
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10932280 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GR, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109322d0
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GR, char_script_Judge) // FUNCTION: SHH 0x109322f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Winning_GR)
+
+
+
+short sq_idx_IMS_Alex_Winning_Reverse_GR;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, "IMS_Alex_Winning_Reverse_GR", sq_idx_IMS_Alex_Winning_Reverse_GR) // FUNCTION: SHH 0x10932320
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_Reverse_GR) // FUNCTION: SHH 0x10932370
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+
+
+	m_animName = "IMS_TortureChairS2_Win_Judge";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_Reverse_GR) // FUNCTION: SHH 0x109323a0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10932440
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10932460 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x109324b0
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_Reverse_GR, char_script_Judge) // FUNCTION: SHH 0x109324d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Winning_Reverse_GR)

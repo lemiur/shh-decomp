@@ -1,0 +1,334 @@
+// SHV_Siam_SeqNav.cpp
+#include "SHV_SiamCharacter.h"
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_SAM_Idle;
+SCRIPT_SEQUENCE(seq_SAM_Idle, char_script_Siam, "SAM_Idle", sq_idx_SAM_Idle) // FUNCTION: SHH 0x10a4b3e0
+
+SCRIPT_SEQUENCE_INIT(seq_SAM_Idle) // FUNCTION: SHH 0x10a4b430
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_animName = "SAM_Stalk_Idle";
+	m_speed = 0.5f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_SAM_Idle) // FUNCTION: SHH 0x10a4b470
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Idle, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a4b4f0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Idle, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a4b510
+SCRIPT_SEQUENCE_TICK(seq_SAM_Idle, char_script_Siam) // FUNCTION: SHH 0x10a4b530
+
+SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Idle)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_SAM_Fidget_LookL;
+SCRIPT_SEQUENCE(seq_SAM_Fidget_LookL, char_script_Siam, "SAM_Fidget_LookL", sq_idx_SAM_Fidget_LookL) SCRIPT_SEQUENCE_INIT(seq_SAM_Fidget_LookL) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Fidget_LookL"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Fidget_LookL) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookL, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookL, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookL, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Fidget_LookL, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Fidget_LookL) short sq_idx_SAM_Fidget_LookR; // FUNCTION: SHH 0x10a4b560 // FUNCTION: SHH 0x10a4b5b0 // FUNCTION: SHH 0x10a4b5e0 // FUNCTION: SHH 0x10a4b680 // FUNCTION: SHH 0x10a4b6a0 // FUNCTION: SHH 0x10a4b6d0 // FUNCTION: SHH 0x10a4b6f0
+SCRIPT_SEQUENCE(seq_SAM_Fidget_LookR, char_script_Siam, "SAM_Fidget_LookR", sq_idx_SAM_Fidget_LookR) SCRIPT_SEQUENCE_INIT(seq_SAM_Fidget_LookR) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Fidget_LookR"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Fidget_LookR) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookR, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookR, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookR, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Fidget_LookR, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Fidget_LookR) short sq_idx_SAM_Taunt_Bob; // FUNCTION: SHH 0x10a4b720 // FUNCTION: SHH 0x10a4b770 // FUNCTION: SHH 0x10a4b7a0 // FUNCTION: SHH 0x10a4b840 // FUNCTION: SHH 0x10a4b860 // FUNCTION: SHH 0x10a4b890 // FUNCTION: SHH 0x10a4b8b0
+SCRIPT_SEQUENCE(seq_SAM_Taunt_Bob, char_script_Siam, "SAM_Taunt_Bob", sq_idx_SAM_Taunt_Bob) SCRIPT_SEQUENCE_INIT(seq_SAM_Taunt_Bob) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Stalk_Idle2"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Taunt_Bob) SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Bob, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Bob, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Bob, char_script_Siam, TFrameRangeCondition condition(0, 120, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Taunt_Bob, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Taunt_Bob) // FUNCTION: SHH 0x10a4b8e0 // FUNCTION: SHH 0x10a4b930 // FUNCTION: SHH 0x10a4b960 // FUNCTION: SHH 0x10a4ba00 // FUNCTION: SHH 0x10a4ba20 // FUNCTION: SHH 0x10a4ba50 // FUNCTION: SHH 0x10a4ba70
+
+
+
+
+short sq_idx_SAM_Taunt_Pound;
+SCRIPT_SEQUENCE(seq_SAM_Taunt_Pound, char_script_Siam, "SAM_Taunt_Pound", sq_idx_SAM_Taunt_Pound) // FUNCTION: SHH 0x10a4baa0
+SCRIPT_SEQUENCE_INIT(seq_SAM_Taunt_Pound) // FUNCTION: SHH 0x10a4baf0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "SAM_fidget_poundb";
+
+SCRIPT_SEQUENCE_EVENTS(seq_SAM_Taunt_Pound) // FUNCTION: SHH 0x10a4bb20
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a4bd30
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a4bd50 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a4bda0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(0, 35, -1), ) // FUNCTION: SHH 0x10a4bdd0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(36, 36, 0), ) // STUB: SHH 0x10a4bdf0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(37, 74, -1), ) // FUNCTION: SHH 0x10a4c0a0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(75, 75, 0), ) // STUB: SHH 0x10a4c0c0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(76, -1, -1), ) // FUNCTION: SHH 0x10a4c370
+SCRIPT_SEQUENCE_TICK(seq_SAM_Taunt_Pound, char_script_Siam) // STUB: SHH 0x10a4c390 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Taunt_Pound)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_SAM_TurnL_90;
+SCRIPT_SEQUENCE(seq_SAM_TurnL_90, char_script_Siam, "SAM_TurnL_90", sq_idx_SAM_TurnL_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnL_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnL_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnL_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(0, 58, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(59, 59, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(60, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnL_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnL_90) short sq_idx_SAM_TurnR_90; // FUNCTION: SHH 0x10a4c3e0 // FUNCTION: SHH 0x10a4c430 // FUNCTION: SHH 0x10a4c460 // FUNCTION: SHH 0x10a4c5e0 // STUB: SHH 0x10a4c600 // seqgen: functor statement // STUB: SHH 0x10a4c620 // seqgen: functor statement // FUNCTION: SHH 0x10a4c640 // FUNCTION: SHH 0x10a4c670 // STUB: SHH 0x10a4c690 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4c910 // FUNCTION: SHH 0x10a4c930
+SCRIPT_SEQUENCE(seq_SAM_TurnR_90, char_script_Siam, "SAM_TurnR_90", sq_idx_SAM_TurnR_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnR_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnR_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnR_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(61, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnR_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnR_90) short sq_idx_SAM_TurnL_180; // FUNCTION: SHH 0x10a4c960 // FUNCTION: SHH 0x10a4c9b0 // FUNCTION: SHH 0x10a4c9e0 // FUNCTION: SHH 0x10a4cb60 // STUB: SHH 0x10a4cb80 // seqgen: functor statement // STUB: SHH 0x10a4cba0 // seqgen: functor statement // FUNCTION: SHH 0x10a4cbc0 // FUNCTION: SHH 0x10a4cbf0 // STUB: SHH 0x10a4cc10 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4ce90 // FUNCTION: SHH 0x10a4ceb0
+SCRIPT_SEQUENCE(seq_SAM_TurnL_180, char_script_Siam, "SAM_TurnL_180", sq_idx_SAM_TurnL_180) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnL_180) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnL_180"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnL_180) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(0, 80, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(81, 81, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(82, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnL_180, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnL_180) short sq_idx_SAM_TurnR_180; // FUNCTION: SHH 0x10a4cee0 // FUNCTION: SHH 0x10a4cf30 // FUNCTION: SHH 0x10a4cf60 // FUNCTION: SHH 0x10a4d0e0 // STUB: SHH 0x10a4d100 // seqgen: functor statement // STUB: SHH 0x10a4d120 // seqgen: functor statement // FUNCTION: SHH 0x10a4d140 // FUNCTION: SHH 0x10a4d170 // STUB: SHH 0x10a4d190 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4d410 // FUNCTION: SHH 0x10a4d430
+SCRIPT_SEQUENCE(seq_SAM_TurnR_180, char_script_Siam, "SAM_TurnR_180", sq_idx_SAM_TurnR_180) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnR_180) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnR_180"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnR_180) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(0, 81, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(82, 82, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(83, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnR_180, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnR_180) // FUNCTION: SHH 0x10a4d460 // FUNCTION: SHH 0x10a4d4b0 // FUNCTION: SHH 0x10a4d4e0 // FUNCTION: SHH 0x10a4d660 // STUB: SHH 0x10a4d680 // seqgen: functor statement // STUB: SHH 0x10a4d6a0 // seqgen: functor statement // FUNCTION: SHH 0x10a4d6c0 // FUNCTION: SHH 0x10a4d6f0 // STUB: SHH 0x10a4d710 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4d990 // FUNCTION: SHH 0x10a4d9b0
+
+
+
+
+
+
+
+
+
+
+short sq_idx_SAM_WalkF;
+SCRIPT_SEQUENCE(seq_SAM_WalkF, char_script_Siam, "SAM_WalkF", sq_idx_SAM_WalkF) // FUNCTION: SHH 0x10a4d9e0
+
+SCRIPT_SEQUENCE_INIT(seq_SAM_WalkF) // FUNCTION: SHH 0x10a4da30
+	m_defaultCategory.Set(_sqcat_walk);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+	m_animName = "SAM_StalkF";
+
+SCRIPT_SEQUENCE_EVENTS(seq_SAM_WalkF) // FUNCTION: SHH 0x10a4da70
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_WalkF, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a4daf0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_WalkF, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a4db10
+SCRIPT_SEQUENCE_TICK(seq_SAM_WalkF, char_script_Siam) // FUNCTION: SHH 0x10a4db30
+
+SCRIPT_SEQUENCE_INSTANCE(seq_SAM_WalkF)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_SAM_RunF;
+SCRIPT_SEQUENCE(seq_SAM_RunF, char_script_Siam, "SAM_RunF", sq_idx_SAM_RunF) // FUNCTION: SHH 0x10a4db60
+
+SCRIPT_SEQUENCE_INIT(seq_SAM_RunF) // FUNCTION: SHH 0x10a4dbb0
+	m_defaultCategory.Set(_sqcat_run);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+	m_animName = "SAM_RunF";
+	m_speed = 0.9f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_SAM_RunF) // FUNCTION: SHH 0x10a4dc10
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a4e080
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a4e0a0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(0, 1, -1), ) // FUNCTION: SHH 0x10a4e0e0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(2, 2, 0), ) // STUB: SHH 0x10a4e100 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(3, 7, -1), ) // FUNCTION: SHH 0x10a4e380
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(8, 8, 0), ) // STUB: SHH 0x10a4e3a0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(9, 32, -1), ) // FUNCTION: SHH 0x10a4e620
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10a4e640 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(34, 39, -1), ) // FUNCTION: SHH 0x10a4e6d0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a4e6f0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(41, 43, -1), ) // FUNCTION: SHH 0x10a4e780
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(44, 44, 0), ) // STUB: SHH 0x10a4e7a0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(45, 50, -1), ) // FUNCTION: SHH 0x10a4e820
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(51, 51, 0), ) // STUB: SHH 0x10a4e840 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(52, -1, -1), ) // FUNCTION: SHH 0x10a4e8c0
+SCRIPT_SEQUENCE_TICK(seq_SAM_RunF, char_script_Siam) // STUB: SHH 0x10a4e8e0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_SAM_RunF)
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_SAM_Omni_Stalk;
+SCRIPT_SEQUENCE(seq_SAM_Omni_Stalk, char_script_Siam, "SAM_Omni_Stalk", sq_idx_SAM_Omni_Stalk) // FUNCTION: SHH 0x10a4eaa0
+
+SCRIPT_SEQUENCE_INIT(seq_SAM_Omni_Stalk) // FUNCTION: SHH 0x10a4eaf0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+	m_animName = "SAM_StalkF, SAM_StalkR, SAM_StalkB, SAM_StalkL, SAM_Stalk_Idle";
+	m_style = 7;
+
+SCRIPT_SEQUENCE_EVENTS(seq_SAM_Omni_Stalk) // FUNCTION: SHH 0x10a4eb30
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Omni_Stalk, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a4ebb0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Omni_Stalk, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a4ebd0
+SCRIPT_SEQUENCE_TICK(seq_SAM_Omni_Stalk, char_script_Siam) // FUNCTION: SHH 0x10a4ebf0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Omni_Stalk)
+
+
+
+short sq_idx_SAM_Omni_IdleToStalk;
+SCRIPT_SEQUENCE(seq_SAM_Omni_IdleToStalk, char_script_Siam, "SAM_Omni_IdleToStalk", sq_idx_SAM_Omni_IdleToStalk) // FUNCTION: SHH 0x10a4ec20
+
+SCRIPT_SEQUENCE_INIT(seq_SAM_Omni_IdleToStalk) // FUNCTION: SHH 0x10a4ec70
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+	m_animName = "SAM_StalkF_Into, SAM_StalkR_Into, SAM_StalkB, SAM_StalkL_Into, SAM_Stalk_Idle";
+	m_style = 7;
+
+SCRIPT_SEQUENCE_EVENTS(seq_SAM_Omni_IdleToStalk) // FUNCTION: SHH 0x10a4ecb0
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Omni_IdleToStalk, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a4ed30
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Omni_IdleToStalk, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a4ed50
+SCRIPT_SEQUENCE_TICK(seq_SAM_Omni_IdleToStalk, char_script_Siam) // FUNCTION: SHH 0x10a4ed70
+
+SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Omni_IdleToStalk)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_SAM_IMS_Vault3ft;
+SCRIPT_SEQUENCE(seq_SAM_IMS_Vault3ft, char_script_Siam, "SAM_IMS_Vault3ft", sq_idx_SAM_IMS_Vault3ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_Vault3ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_VaultOver"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_Vault3ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_Vault3ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_Vault3ft) short sq_idx_SAM_IMS_JumpGap12ft; // FUNCTION: SHH 0x10a4eda0 // FUNCTION: SHH 0x10a4edf0 // FUNCTION: SHH 0x10a4ee20 // FUNCTION: SHH 0x10a4ef00 // FUNCTION: SHH 0x10a4ef20 // FUNCTION: SHH 0x10a4ef50 // FUNCTION: SHH 0x10a4ef80 // FUNCTION: SHH 0x10a4efb0 // FUNCTION: SHH 0x10a4efd0
+SCRIPT_SEQUENCE(seq_SAM_IMS_JumpGap12ft, char_script_Siam, "SAM_IMS_JumpGap12ft", sq_idx_SAM_IMS_JumpGap12ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_JumpGap12ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_Long_Jump"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_JumpGap12ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_JumpGap12ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_JumpGap12ft) short sq_idx_SAM_IMS_StepUp4ft; // FUNCTION: SHH 0x10a4f000 // FUNCTION: SHH 0x10a4f050 // FUNCTION: SHH 0x10a4f080 // FUNCTION: SHH 0x10a4f160 // FUNCTION: SHH 0x10a4f180 // FUNCTION: SHH 0x10a4f1b0 // FUNCTION: SHH 0x10a4f1e0 // FUNCTION: SHH 0x10a4f210 // FUNCTION: SHH 0x10a4f230
+SCRIPT_SEQUENCE(seq_SAM_IMS_StepUp4ft, char_script_Siam, "SAM_IMS_StepUp4ft", sq_idx_SAM_IMS_StepUp4ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_StepUp4ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_Step_Up_4ft"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_StepUp4ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp4ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp4ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp4ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp4ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp4ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_StepUp4ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_StepUp4ft) short sq_idx_SAM_IMS_StepUp8ft; // FUNCTION: SHH 0x10a4f260 // FUNCTION: SHH 0x10a4f2b0 // FUNCTION: SHH 0x10a4f2e0 // FUNCTION: SHH 0x10a4f3c0 // FUNCTION: SHH 0x10a4f3e0 // FUNCTION: SHH 0x10a4f410 // FUNCTION: SHH 0x10a4f440 // FUNCTION: SHH 0x10a4f470 // FUNCTION: SHH 0x10a4f490
+SCRIPT_SEQUENCE(seq_SAM_IMS_StepUp8ft, char_script_Siam, "SAM_IMS_StepUp8ft", sq_idx_SAM_IMS_StepUp8ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_StepUp8ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_Step_Up_8ft"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_StepUp8ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp8ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp8ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp8ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp8ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepUp8ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_StepUp8ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_StepUp8ft) short sq_idx_SAM_IMS_StepDown4ft; // FUNCTION: SHH 0x10a4f4c0 // FUNCTION: SHH 0x10a4f510 // FUNCTION: SHH 0x10a4f540 // FUNCTION: SHH 0x10a4f620 // FUNCTION: SHH 0x10a4f640 // FUNCTION: SHH 0x10a4f670 // FUNCTION: SHH 0x10a4f6a0 // FUNCTION: SHH 0x10a4f6d0 // FUNCTION: SHH 0x10a4f6f0
+SCRIPT_SEQUENCE(seq_SAM_IMS_StepDown4ft, char_script_Siam, "SAM_IMS_StepDown4ft", sq_idx_SAM_IMS_StepDown4ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_StepDown4ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_Step_Down_4ft"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_StepDown4ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown4ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown4ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown4ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown4ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown4ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_StepDown4ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_StepDown4ft) short sq_idx_SAM_IMS_StepDown8ft; // FUNCTION: SHH 0x10a4f720 // FUNCTION: SHH 0x10a4f770 // FUNCTION: SHH 0x10a4f7a0 // FUNCTION: SHH 0x10a4f880 // FUNCTION: SHH 0x10a4f8a0 // FUNCTION: SHH 0x10a4f8d0 // FUNCTION: SHH 0x10a4f900 // FUNCTION: SHH 0x10a4f930 // FUNCTION: SHH 0x10a4f950
+SCRIPT_SEQUENCE(seq_SAM_IMS_StepDown8ft, char_script_Siam, "SAM_IMS_StepDown8ft", sq_idx_SAM_IMS_StepDown8ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_StepDown8ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_Step_Down_8ft"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_StepDown8ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown8ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown8ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown8ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown8ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_StepDown8ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_StepDown8ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_StepDown8ft) // FUNCTION: SHH 0x10a4f980 // FUNCTION: SHH 0x10a4f9d0 // FUNCTION: SHH 0x10a4fa00 // FUNCTION: SHH 0x10a4fae0 // FUNCTION: SHH 0x10a4fb00 // FUNCTION: SHH 0x10a4fb30 // FUNCTION: SHH 0x10a4fb60 // FUNCTION: SHH 0x10a4fb90 // FUNCTION: SHH 0x10a4fbb0

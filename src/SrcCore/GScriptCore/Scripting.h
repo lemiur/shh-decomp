@@ -307,8 +307,22 @@ struct ICharacter;
 namespace scripting { template <class T> struct TSequenceEvent; }
 namespace scripting { struct TFrameRangeCondition; }
 namespace scripting { struct TAnimEventCondition; }
-namespace scripting { struct TJumpCondition; }
-namespace scripting { struct TLengthModCondition; }
+namespace scripting
+{
+struct TJumpCondition
+{
+	TJumpCondition(int length) : m_length(length) {}
+	int m_length;
+};
+} // namespace scripting
+namespace scripting
+{
+struct TLengthModCondition
+{
+	TLengthModCondition(int minLength) : m_minLength(minLength) {}
+	int m_minLength;
+};
+} // namespace scripting
 namespace scripting { struct TDummyCondition; }
 namespace scripting
 {
@@ -561,10 +575,11 @@ enum
 	void Sequence::InternalTick(TScriptCharacter* ch, float elapsed) \
 	{ \
 		TSequence::InternalTick(ch, elapsed); \
-		Character& c = static_cast<Character&>(*ch); \
-	}
+		Character& c = static_cast<Character&>(*ch);
 
+// The tick's own statements, if any, go between SCRIPT_SEQUENCE_TICK and SCRIPT_SEQUENCE_INSTANCE.
 #define SCRIPT_SEQUENCE_INSTANCE(Sequence) \
+	} \
 	Sequence Sequence##_inst; \
 	}
 

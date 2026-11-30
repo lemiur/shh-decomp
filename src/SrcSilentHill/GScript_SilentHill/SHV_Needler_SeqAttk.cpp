@@ -1,0 +1,800 @@
+// SHV_Needler_SeqAttk.cpp
+#include "SHV_NeedlerCharacter.h"
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Needler_LegL_Stab;
+SCRIPT_SEQUENCE(seq_Needler_LegL_Stab, char_script_Needler, "Needler_LegL_Stab", sq_idx_Needler_LegL_Stab) // FUNCTION: SHH 0x109f98b0
+
+SCRIPT_SEQUENCE_INIT(seq_Needler_LegL_Stab) // FUNCTION: SHH 0x109f9900
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_LegL_Stab";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Needler_LegL_Stab) // FUNCTION: SHH 0x109f9940
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109f9da0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109f9dc0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableAllDefensive(true);) // FUNCTION: SHH 0x109f9df0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109f9e10
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(0, 18, -1), c.Anim_SetSpeed(2.5f, 0);) // FUNCTION: SHH 0x109f9e40
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(19, 23, -1), c.Anim_SetSpeed(0.4f, 0);) // FUNCTION: SHH 0x109f9e70
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(24, 25, -1), c.Anim_SetSpeed(0.15f, 0);) // FUNCTION: SHH 0x109f9ea0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(26, 33, -1), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x109f9ed0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(34, 34, 0), ) // STUB: SHH 0x109f9f00 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(35, 39, -1), ) // FUNCTION: SHH 0x109f9fb0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x109f9fd0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(41, 52, -1), ) // STUB: SHH 0x109fa1a0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(53, 53, 0), c.Anim_SetSpeed(0.1f, 0);) // FUNCTION: SHH 0x109fa1e0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(54, 55, -1), ) // FUNCTION: SHH 0x109fa210
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(56, 56, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x109fa230
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(57, -1, -1), ) // FUNCTION: SHH 0x109fa260
+SCRIPT_SEQUENCE_TICK(seq_Needler_LegL_Stab, char_script_Needler) // STUB: SHH 0x109fa280 // seqgen: tick statement
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegL_Stab)
+
+
+
+short sq_idx_Needler_LegR_Swipe;
+SCRIPT_SEQUENCE(seq_Needler_LegR_Swipe, char_script_Needler, "Needler_LegR_Swipe", sq_idx_Needler_LegR_Swipe) // FUNCTION: SHH 0x109fa2e0
+
+SCRIPT_SEQUENCE_INIT(seq_Needler_LegR_Swipe) // FUNCTION: SHH 0x109fa330
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_LegR_Swipe";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Needler_LegR_Swipe) // FUNCTION: SHH 0x109fa360
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fa770
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109fa790 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableAllDefensive(true);) // FUNCTION: SHH 0x109fa7d0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fa7f0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(0, 8, -1), ) // FUNCTION: SHH 0x109fa820
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(9, 9, 0), c.Anim_SetSpeed(0.35f, 0);) // FUNCTION: SHH 0x109fa840
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(10, 15, -1), ) // FUNCTION: SHH 0x109fa870
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(16, 16, 0), c.Anim_SetSpeed(0.8f, 0);) // FUNCTION: SHH 0x109fa890
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(17, 19, -1), ) // FUNCTION: SHH 0x109fa8c0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(20, 20, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x109fa8e0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(21, 27, -1), ) // FUNCTION: SHH 0x109fa910
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(28, 28, 0), ) // STUB: SHH 0x109fa930 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(29, 38, -1), ) // FUNCTION: SHH 0x109fa9e0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(39, 39, 0), ) // STUB: SHH 0x109faa00 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_Swipe, char_script_Needler, TFrameRangeCondition condition(40, -1, -1), ) // FUNCTION: SHH 0x109faa90
+SCRIPT_SEQUENCE_TICK(seq_Needler_LegR_Swipe, char_script_Needler) // STUB: SHH 0x109faab0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegR_Swipe)
+
+
+
+short sq_idx_Needler_LegL_AttackL;
+SCRIPT_SEQUENCE(seq_Needler_LegL_AttackL, char_script_Needler, "Needler_LegL_AttackL", sq_idx_Needler_LegL_AttackL) // FUNCTION: SHH 0x109fab10
+
+SCRIPT_SEQUENCE_INIT(seq_Needler_LegL_AttackL) // FUNCTION: SHH 0x109fab60
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_LegL_AttackL";
+	m_speed = 0.5f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Needler_LegL_AttackL) // FUNCTION: SHH 0x109faba0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fae30
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fae50
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TFrameRangeCondition condition(0, 9, -1), ) // FUNCTION: SHH 0x109fae80
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TFrameRangeCondition condition(10, 10, 0), c.Anim_SetSpeed(0.75f, 0);) // FUNCTION: SHH 0x109faea0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TFrameRangeCondition condition(11, 14, -1), ) // FUNCTION: SHH 0x109faed0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x109faef0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TFrameRangeCondition condition(16, 18, -1), ) // FUNCTION: SHH 0x109faf70
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x109faf90 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_AttackL, char_script_Needler, TFrameRangeCondition condition(20, -1, -1), ) // FUNCTION: SHH 0x109fb000
+SCRIPT_SEQUENCE_TICK(seq_Needler_LegL_AttackL, char_script_Needler) // STUB: SHH 0x109fb020 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegL_AttackL)
+
+
+
+short sq_idx_Needler_LegR_AttackR;
+SCRIPT_SEQUENCE(seq_Needler_LegR_AttackR, char_script_Needler, "Needler_LegR_AttackR", sq_idx_Needler_LegR_AttackR) // FUNCTION: SHH 0x109fb060
+
+SCRIPT_SEQUENCE_INIT(seq_Needler_LegR_AttackR) // FUNCTION: SHH 0x109fb0b0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_LegR_AttackR";
+	m_speed = 0.5f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Needler_LegR_AttackR) // FUNCTION: SHH 0x109fb0f0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fb380
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fb3a0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TFrameRangeCondition condition(0, 9, -1), ) // FUNCTION: SHH 0x109fb3d0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TFrameRangeCondition condition(10, 10, 0), c.Anim_SetSpeed(0.75f, 0);) // FUNCTION: SHH 0x109fb3f0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TFrameRangeCondition condition(11, 14, -1), ) // FUNCTION: SHH 0x109fb420
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x109fb440 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TFrameRangeCondition condition(16, 19, -1), ) // FUNCTION: SHH 0x109fb4c0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x109fb4e0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegR_AttackR, char_script_Needler, TFrameRangeCondition condition(20, -1, -1), ) // FUNCTION: SHH 0x109fb550
+SCRIPT_SEQUENCE_TICK(seq_Needler_LegR_AttackR, char_script_Needler) // STUB: SHH 0x109fb570 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegR_AttackR)
+
+
+
+short sq_idx_NDL_HeavyLegAtk_Start;
+SCRIPT_SEQUENCE(seq_NDL_HeavyLegAtk_Start, char_script_Needler, "NDL_HeavyLegAtk_Start", sq_idx_NDL_HeavyLegAtk_Start) // FUNCTION: SHH 0x109fb5b0
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_HeavyLegAtk_Start) // FUNCTION: SHH 0x109fb600
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Attk_Antic";
+	m_speed = 0.75f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_HeavyLegAtk_Start) // FUNCTION: SHH 0x109fb640
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Start, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fb780
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Start, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fb7a0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Start, char_script_Needler, TFrameRangeCondition condition(0, 44, -1), ) // FUNCTION: SHH 0x109fb7d0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Start, char_script_Needler, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x109fb7f0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Start, char_script_Needler, TFrameRangeCondition condition(46, -1, -1), ) // FUNCTION: SHH 0x109fb830
+SCRIPT_SEQUENCE_TICK(seq_NDL_HeavyLegAtk_Start, char_script_Needler) // STUB: SHH 0x109fb850 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_HeavyLegAtk_Start)
+
+
+
+short sq_idx_NDL_HeavyLegAtk_Walk;
+SCRIPT_SEQUENCE(seq_NDL_HeavyLegAtk_Walk, char_script_Needler, "NDL_HeavyLegAtk_Walk", sq_idx_NDL_HeavyLegAtk_Walk) // FUNCTION: SHH 0x109fb890
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_HeavyLegAtk_Walk) // FUNCTION: SHH 0x109fb8e0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Attk_Walk";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_HeavyLegAtk_Walk) // FUNCTION: SHH 0x109fb920
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Walk, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fb9c0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Walk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fb9e0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk_Walk, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109fba10
+SCRIPT_SEQUENCE_TICK(seq_NDL_HeavyLegAtk_Walk, char_script_Needler) // FUNCTION: SHH 0x109fba30
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_HeavyLegAtk_Walk)
+
+
+
+short sq_idx_NDL_HeavyLegAtk;
+SCRIPT_SEQUENCE(seq_NDL_HeavyLegAtk, char_script_Needler, "NDL_HeavyLegAtk", sq_idx_NDL_HeavyLegAtk) // FUNCTION: SHH 0x109fba60
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_HeavyLegAtk) // FUNCTION: SHH 0x109fbab0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Leg_Hvy_Attk";
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_HeavyLegAtk) // FUNCTION: SHH 0x109fbae0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fbf90
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109fbfb0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109fc020 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fc090
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(0, 6, -1), ) // FUNCTION: SHH 0x109fc0c0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(7, 7, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x109fc0e0
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(8, 16, -1), ) // FUNCTION: SHH 0x109fc110
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(17, 17, 0), ) // STUB: SHH 0x109fc130 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(18, 19, -1), ) // FUNCTION: SHH 0x109fc200
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(20, 20, 0), ) // STUB: SHH 0x109fc220 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(21, 21, 0), ) // STUB: SHH 0x109fc390 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(22, 23, -1), ) // FUNCTION: SHH 0x109fc480
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x109fc4a0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(25, 25, 0), ) // STUB: SHH 0x109fc610 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(26, 114, -1), ) // FUNCTION: SHH 0x109fc680
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(115, 115, 0), ) // STUB: SHH 0x109fc6a0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(116, -1, -1), ) // FUNCTION: SHH 0x109fc6e0
+SCRIPT_SEQUENCE_TICK(seq_NDL_HeavyLegAtk, char_script_Needler) // STUB: SHH 0x109fc700 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_HeavyLegAtk)
+
+
+
+
+
+
+
+
+short sq_idx_NDL_RaiseUp;
+SCRIPT_SEQUENCE(seq_NDL_RaiseUp, char_script_Needler, "NDL_RaiseUp", sq_idx_NDL_RaiseUp) // FUNCTION: SHH 0x109fc740
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_RaiseUp) // FUNCTION: SHH 0x109fc790
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Attk_Antic";
+	m_speed = 1.25f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_RaiseUp) // FUNCTION: SHH 0x109fc7d0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_RaiseUp, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fc870
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_RaiseUp, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fc890 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_RaiseUp, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109fc8c0
+SCRIPT_SEQUENCE_TICK(seq_NDL_RaiseUp, char_script_Needler) // FUNCTION: SHH 0x109fc8e0
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_RaiseUp)
+
+
+
+short sq_idx_NDL_Kill_Order_Walk;
+SCRIPT_SEQUENCE(seq_NDL_Kill_Order_Walk, char_script_Needler, "NDL_Kill_Order_Walk", sq_idx_NDL_Kill_Order_Walk) // FUNCTION: SHH 0x109fc910
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_Kill_Order_Walk) // FUNCTION: SHH 0x109fc960
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_run);
+
+
+	m_animName = "NDL_Attk_Walk";
+	m_speed = 1.2f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_Kill_Order_Walk) // FUNCTION: SHH 0x109fc9b0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Order_Walk, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fca50
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Order_Walk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fca70 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Order_Walk, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109fcaa0
+SCRIPT_SEQUENCE_TICK(seq_NDL_Kill_Order_Walk, char_script_Needler) // STUB: SHH 0x109fcac0 // seqgen: tick statement
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_Order_Walk)
+
+
+
+short sq_idx_NDL_Kill_Order_Walk2;
+SCRIPT_SEQUENCE(seq_NDL_Kill_Order_Walk2, char_script_Needler, "NDL_Kill_Order_Walk2", sq_idx_NDL_Kill_Order_Walk2) // FUNCTION: SHH 0x109fcb60
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_Kill_Order_Walk2) // FUNCTION: SHH 0x109fcbb0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_run);
+
+
+	m_animName = "NDL_Attk_Walk";
+	m_speed = 1.2f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_Kill_Order_Walk2) // FUNCTION: SHH 0x109fcc00
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Order_Walk2, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fcca0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Order_Walk2, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fccc0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Order_Walk2, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109fccf0
+SCRIPT_SEQUENCE_TICK(seq_NDL_Kill_Order_Walk2, char_script_Needler) // STUB: SHH 0x109fcd10 // seqgen: tick statement
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_Order_Walk2)
+
+
+
+short sq_idx_NDL_BackLeg_Stab;
+SCRIPT_SEQUENCE(seq_NDL_BackLeg_Stab, char_script_Needler, "NDL_BackLeg_Stab", sq_idx_NDL_BackLeg_Stab) // FUNCTION: SHH 0x109fcdb0
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_BackLeg_Stab) // FUNCTION: SHH 0x109fce00
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "ndl_armr_stab";
+	m_speed = 1.2f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_BackLeg_Stab) // FUNCTION: SHH 0x109fce40
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fd060
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x109fd080
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109fd0a0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fd0d0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x109fd100
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x109fd120 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TFrameRangeCondition condition(39, 45, -1), ) // FUNCTION: SHH 0x109fd150
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x109fd170 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_BackLeg_Stab, char_script_Needler, TFrameRangeCondition condition(47, -1, -1), ) // FUNCTION: SHH 0x109fd1a0
+SCRIPT_SEQUENCE_TICK(seq_NDL_BackLeg_Stab, char_script_Needler) // STUB: SHH 0x109fd1c0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_BackLeg_Stab)
+
+
+
+
+short sq_idx_NDL_LeapF_Start;
+SCRIPT_SEQUENCE(seq_NDL_LeapF_Start, char_script_Needler, "NDL_LeapF_Start", sq_idx_NDL_LeapF_Start) // FUNCTION: SHH 0x109fd200
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_LeapF_Start) // FUNCTION: SHH 0x109fd250
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Attk_Antic";
+	m_speed = 1.25f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_LeapF_Start) // FUNCTION: SHH 0x109fd290
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Start, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fd330
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Start, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fd350 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Start, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109fd380
+SCRIPT_SEQUENCE_TICK(seq_NDL_LeapF_Start, char_script_Needler) // FUNCTION: SHH 0x109fd3a0
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_LeapF_Start)
+
+
+short sq_idx_NDL_LeapF_Attack;
+SCRIPT_SEQUENCE(seq_NDL_LeapF_Attack, char_script_Needler, "NDL_LeapF_Attack", sq_idx_NDL_LeapF_Attack) // FUNCTION: SHH 0x109fd3d0
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_LeapF_Attack) // FUNCTION: SHH 0x109fd420
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Ndl_leg_ram";
+	m_speed = 1.2f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_LeapF_Attack) // FUNCTION: SHH 0x109fd460
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fd6e0
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x109fd700
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109fd720 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fd760
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TFrameRangeCondition condition(0, 3, -1), c.Phys_Nudge(0.0f, 0.0f, 1.5f);) // FUNCTION: SHH 0x109fd790
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TFrameRangeCondition condition(4, 4, 0), ) // STUB: SHH 0x109fd7d0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TFrameRangeCondition condition(5, 10, -1), c.Phys_Nudge(0.0f, 0.0f, 1.5f);) // FUNCTION: SHH 0x109fd830
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TFrameRangeCondition condition(11, 11, 0), ) // STUB: SHH 0x109fd870 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TFrameRangeCondition condition(12, 20, -1), c.Phys_Nudge(0.0f, 0.0f, 1.5f);) // FUNCTION: SHH 0x109fd8d0
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_LeapF_Attack, char_script_Needler, TFrameRangeCondition condition(21, -1, -1), ) // FUNCTION: SHH 0x109fd910
+SCRIPT_SEQUENCE_TICK(seq_NDL_LeapF_Attack, char_script_Needler) // STUB: SHH 0x109fd930 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_LeapF_Attack)
+
+
+
+short sq_idx_NDL_Kill_Start;
+SCRIPT_SEQUENCE(seq_NDL_Kill_Start, char_script_Needler, "NDL_Kill_Start", sq_idx_NDL_Kill_Start) // FUNCTION: SHH 0x109fd970
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_Kill_Start) // FUNCTION: SHH 0x109fd9c0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Attk_Antic";
+	m_speed = 1.25f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_Kill_Start) // FUNCTION: SHH 0x109fda00
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Start, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fdaa0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Start, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fdac0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_Start, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109fdaf0
+SCRIPT_SEQUENCE_TICK(seq_NDL_Kill_Start, char_script_Needler) // FUNCTION: SHH 0x109fdb10
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_Start)
+
+
+short sq_idx_NDL_Kill_LeapF;
+SCRIPT_SEQUENCE(seq_NDL_Kill_LeapF, char_script_Needler, "NDL_Kill_LeapF", sq_idx_NDL_Kill_LeapF) // FUNCTION: SHH 0x109fdb40
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_Kill_LeapF) // FUNCTION: SHH 0x109fdb90
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Ndl_leg_ram";
+	m_speed = 1.2f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_Kill_LeapF) // FUNCTION: SHH 0x109fdbd0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fde50
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x109fde70
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109fde90 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109fded0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TFrameRangeCondition condition(0, 3, -1), c.Phys_Nudge(0.0f, 0.0f, 1.5f);) // FUNCTION: SHH 0x109fdf00
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TFrameRangeCondition condition(4, 4, 0), ) // STUB: SHH 0x109fdf40 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TFrameRangeCondition condition(5, 10, -1), c.Phys_Nudge(0.0f, 0.0f, 1.5f);) // FUNCTION: SHH 0x109fdfa0
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TFrameRangeCondition condition(11, 11, 0), ) // STUB: SHH 0x109fdfe0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TFrameRangeCondition condition(12, 20, -1), c.Phys_Nudge(0.0f, 0.0f, 1.5f);) // FUNCTION: SHH 0x109fe040
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Kill_LeapF, char_script_Needler, TFrameRangeCondition condition(21, -1, -1), ) // FUNCTION: SHH 0x109fe080
+SCRIPT_SEQUENCE_TICK(seq_NDL_Kill_LeapF, char_script_Needler) // STUB: SHH 0x109fe0a0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_LeapF)
+
+
+
+
+
+
+
+
+short sq_idx_Needler_Ceil_Drop;
+SCRIPT_SEQUENCE(seq_Needler_Ceil_Drop, char_script_Needler, "Needler_Ceil_Drop", sq_idx_Needler_Ceil_Drop) // FUNCTION: SHH 0x109fe0e0
+
+SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_Drop) // FUNCTION: SHH 0x109fe130
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Ceil_Idle";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Drop) // FUNCTION: SHH 0x109fe180
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fe2e0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109fe300 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fe320
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TFrameRangeCondition condition(0, 22, -1), ) // STUB: SHH 0x109fe350 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TFrameRangeCondition condition(23, 23, 0), ) // STUB: SHH 0x109fe3a0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TFrameRangeCondition condition(24, -1, -1), ) // FUNCTION: SHH 0x109fe3d0
+SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Drop, char_script_Needler) // STUB: SHH 0x109fe3f0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Drop)
+
+
+
+short sq_idx_Needler_Ceil_Attk;
+SCRIPT_SEQUENCE(seq_Needler_Ceil_Attk, char_script_Needler, "Needler_Ceil_Attk", sq_idx_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe450
+
+SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe4a0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_ceiling);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "NDL_ceiling_attack";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe4f0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fe7c0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Phys_AddVeloc(0.0f, 0.0f, 1.5e+02f);
+
+		c.SetStickToGround(false);) // FUNCTION: SHH 0x109fe7e0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fe820
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.SetStickToGround(true);) // FUNCTION: SHH 0x109fe850
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(0, 13, -1), ) // STUB: SHH 0x109fe870 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(14, 14, 0), ) // STUB: SHH 0x109fe8d0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(15, 25, -1), ) // FUNCTION: SHH 0x109fe910
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(26, 26, 0), ) // STUB: SHH 0x109fe930 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(27, 33, -1), ) // FUNCTION: SHH 0x109fe9c0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(34, 34, 0), ) // STUB: SHH 0x109fe9e0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(35, -1, -1), ) // FUNCTION: SHH 0x109fea50
+SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Attk, char_script_Needler) // STUB: SHH 0x109fea70 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Attk)
+
+
+
+
+
+
+
+
+short sq_idx_NDL_Grab_Attempt;
+SCRIPT_SEQUENCE(seq_NDL_Grab_Attempt, char_script_Needler, "NDL_Grab_Attempt", sq_idx_NDL_Grab_Attempt) // FUNCTION: SHH 0x109feb30
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_Grab_Attempt) // FUNCTION: SHH 0x109feb80
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "NDL_Grapple_Attempt";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_Grab_Attempt) // FUNCTION: SHH 0x109febc0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109feda0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fedc0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(0, 32, -1), ) // FUNCTION: SHH 0x109fedf0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x109fee10 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(34, 39, -1), ) // FUNCTION: SHH 0x109feec0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x109feee0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x109fef50
+SCRIPT_SEQUENCE_TICK(seq_NDL_Grab_Attempt, char_script_Needler) // STUB: SHH 0x109fef70 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Grab_Attempt)
+
+
+
+short sq_idx_GA_NDL_Grab_Connect;
+SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Connect, char_script_Needler, "GA_NDL_Grab_Connect", sq_idx_GA_NDL_Grab_Connect) // FUNCTION: SHH 0x109fefb0
+SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Grab_Connect) // FUNCTION: SHH 0x109ff000
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "GA_NDL_Grapple_Grab";
+
+SCRIPT_SEQUENCE_EVENTS(seq_GA_NDL_Grab_Connect) // FUNCTION: SHH 0x109ff030
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Connect, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109ff0f0
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Connect, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ff110 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Connect, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109ff160 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Connect, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109ff1b0
+SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Grab_Connect, char_script_Needler) // FUNCTION: SHH 0x109ff1d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Grab_Connect)
+
+
+
+short sq_idx_GA_NDL_Grab_Struggle;
+SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Struggle, char_script_Needler, "GA_NDL_Grab_Struggle", sq_idx_GA_NDL_Grab_Struggle) // FUNCTION: SHH 0x109ff200
+SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Grab_Struggle) // FUNCTION: SHH 0x109ff250
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "GA_NDL_Grapple_Struggle";
+	m_speed = 0.3f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_GA_NDL_Grab_Struggle) // FUNCTION: SHH 0x109ff290
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Struggle, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109ff330
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Struggle, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109ff350
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Struggle, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109ff380
+SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Grab_Struggle, char_script_Needler) // FUNCTION: SHH 0x109ff3a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Grab_Struggle)
+
+
+
+short sq_idx_GA_NDL_Grab_Fail;
+SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Fail, char_script_Needler, "GA_NDL_Grab_Fail", sq_idx_GA_NDL_Grab_Fail) // FUNCTION: SHH 0x109ff3d0
+SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Grab_Fail) // FUNCTION: SHH 0x109ff420
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "GA_NDL_Grapple_Fail";
+
+SCRIPT_SEQUENCE_EVENTS(seq_GA_NDL_Grab_Fail) // FUNCTION: SHH 0x109ff460
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109ff680
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ff6a0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableAllDefensive(true);) // FUNCTION: SHH 0x109ff6d0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109ff6f0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TFrameRangeCondition condition(0, 59, -1), ) // FUNCTION: SHH 0x109ff720
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TFrameRangeCondition condition(60, 60, 0), c.Anim_SetSpeed(0.4f, 0);) // FUNCTION: SHH 0x109ff740
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TFrameRangeCondition condition(61, 79, -1), ) // FUNCTION: SHH 0x109ff770
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TFrameRangeCondition condition(80, 80, 0), c.Anim_SetSpeed(0.75f, 0);) // FUNCTION: SHH 0x109ff790
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Fail, char_script_Needler, TFrameRangeCondition condition(81, -1, -1), ) // FUNCTION: SHH 0x109ff7c0
+SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Grab_Fail, char_script_Needler) // FUNCTION: SHH 0x109ff7e0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Grab_Fail)
+
+
+
+short sq_idx_GA_NDL_Grab_Win;
+SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Win, char_script_Needler, "GA_NDL_Grab_Win", sq_idx_GA_NDL_Grab_Win) // FUNCTION: SHH 0x109ff810
+
+SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Grab_Win) // FUNCTION: SHH 0x109ff860
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "GA_NDL_Grapple_Succ";
+	m_speed = 1.35f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_GA_NDL_Grab_Win) // FUNCTION: SHH 0x109ff8b0
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Win, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109ff950
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Win, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109ff970
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GA_NDL_Grab_Win, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109ff9a0
+SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Grab_Win, char_script_Needler) // FUNCTION: SHH 0x109ff9c0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Grab_Win)

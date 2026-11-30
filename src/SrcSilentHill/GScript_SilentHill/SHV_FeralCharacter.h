@@ -11,7 +11,7 @@ struct TIDString;
 struct GSound;
 struct char_script_Feral : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI();
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Feral", sizeof("char_script_Feral"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const;
 	typedef char_script_Nightmare Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim) const;

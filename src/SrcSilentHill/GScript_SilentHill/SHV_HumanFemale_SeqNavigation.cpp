@@ -1,0 +1,353 @@
+// SHV_HumanFemale_SeqNavigation.cpp
+#include "SHV_HumanCharacter.h"
+#include "SHV_SequenceCategories.h"
+
+
+
+
+
+
+
+short sq_idx_Female_Idle;
+SCRIPT_SEQUENCE(seq_Female_Idle, char_script_Human, "Female_Idle", sq_idx_Female_Idle) // FUNCTION: SHH 0x10b87f30
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Idle) // FUNCTION: SHH 0x10b87f80
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+
+
+	m_animName = "ELL_Idle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Idle) // FUNCTION: SHH 0x10b87fb0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Idle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b88030
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Idle, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b88050
+SCRIPT_SEQUENCE_TICK(seq_Female_Idle, char_script_Human) // FUNCTION: SHH 0x10b88070
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Idle)
+
+
+
+short sq_idx_Female_Look;
+SCRIPT_SEQUENCE(seq_Female_Look, char_script_Human, "Female_Look", sq_idx_Female_Look) // FUNCTION: SHH 0x10b880a0
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Look) // FUNCTION: SHH 0x10b880f0
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+
+
+	m_animName = "ELL_Idle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Look) // FUNCTION: SHH 0x10b88120
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b88200 // STUB: SHH 0x10b88220 // seqgen: functor statement // STUB: SHH 0x10b88280 // seqgen: functor statement // STUB: SHH 0x10b882a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b882d0
+SCRIPT_SEQUENCE_TICK(seq_Female_Look, char_script_Human) // FUNCTION: SHH 0x10b882f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Look)
+
+
+
+
+short sq_idx_Female_Omni_NavF;
+SCRIPT_SEQUENCE(seq_Female_Omni_NavF, char_script_Human, "Female_Omni_NavF", sq_idx_Female_Omni_NavF) // FUNCTION: SHH 0x10b88320
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Omni_NavF) // STUB: SHH 0x10b88370 // seqgen: animation name
+	m_defaultCategory.Set(_sqcat_walk);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+	m_ScriptBinds.Add(TString("charElle"));
+
+
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Omni_NavF) // FUNCTION: SHH 0x10b88420
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Omni_NavF, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b884a0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Omni_NavF, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b884c0
+SCRIPT_SEQUENCE_TICK(seq_Female_Omni_NavF, char_script_Human) // FUNCTION: SHH 0x10b884e0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Omni_NavF)
+
+
+
+short sq_idx_Female_Omni_NavB;
+SCRIPT_SEQUENCE(seq_Female_Omni_NavB, char_script_Human, "Female_Omni_NavB", sq_idx_Female_Omni_NavB) // FUNCTION: SHH 0x10b88510
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Omni_NavB) // STUB: SHH 0x10b88560 // seqgen: animation name
+	m_defaultCategory.Set(_sqcat_walk);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+	m_ScriptBinds.Add(TString("charElle"));
+
+
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Omni_NavB) // FUNCTION: SHH 0x10b88610
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Omni_NavB, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b88690
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Omni_NavB, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b886b0
+SCRIPT_SEQUENCE_TICK(seq_Female_Omni_NavB, char_script_Human) // FUNCTION: SHH 0x10b886d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Omni_NavB)
+
+
+
+
+short sq_idx_Female_TurnL;
+SCRIPT_SEQUENCE(seq_Female_TurnL, char_script_Human, "Female_TurnL", sq_idx_Female_TurnL) // FUNCTION: SHH 0x10b88700
+
+SCRIPT_SEQUENCE_INIT(seq_Female_TurnL) // FUNCTION: SHH 0x10b88750
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_TurnL_inplace";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_TurnL) // FUNCTION: SHH 0x10b887f0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b888b0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b888d0 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b88900 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnL, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b88930
+SCRIPT_SEQUENCE_TICK(seq_Female_TurnL, char_script_Human) // FUNCTION: SHH 0x10b88950
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_TurnL)
+
+
+
+short sq_idx_Female_TurnR;
+SCRIPT_SEQUENCE(seq_Female_TurnR, char_script_Human, "Female_TurnR", sq_idx_Female_TurnR) // FUNCTION: SHH 0x10b88980
+
+SCRIPT_SEQUENCE_INIT(seq_Female_TurnR) // FUNCTION: SHH 0x10b889d0
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_TurnR_inplace";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_TurnR) // FUNCTION: SHH 0x10b88a70
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b88b30
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b88b50 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b88b80 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_TurnR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b88bb0
+SCRIPT_SEQUENCE_TICK(seq_Female_TurnR, char_script_Human) // FUNCTION: SHH 0x10b88bd0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_TurnR)
+
+
+
+
+
+
+
+short sq_idx_Female_Death;
+SCRIPT_SEQUENCE(seq_Female_Death, char_script_Human, "Female_Death", sq_idx_Female_Death) // FUNCTION: SHH 0x10b88c00
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Death) // FUNCTION: SHH 0x10b88c50
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_knockedfacedown);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_R4_HighFL";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Death) // FUNCTION: SHH 0x10b88cf0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b88df0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b88e10 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b88e30 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b88e50
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TFrameRangeCondition condition(-1, -1, 0), c.Anim_SetSpeed(0.0f, 0);) // FUNCTION: SHH 0x10b88e70
+
+SCRIPT_SEQUENCE_TICK(seq_Female_Death, char_script_Human) // FUNCTION: SHH 0x10b88ea0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Death)
+
+
+
+
+short sq_idx_Female_Cine_Gesture_Help;
+SCRIPT_SEQUENCE(seq_Female_Cine_Gesture_Help, char_script_Human, "Female_Cine_Gesture_Help", sq_idx_Female_Cine_Gesture_Help) // FUNCTION: SHH 0x10b88ed0
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Cine_Gesture_Help) // FUNCTION: SHH 0x10b88f20
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_Guesture_Help";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Cine_Gesture_Help) // FUNCTION: SHH 0x10b88fa0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Gesture_Help, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89040
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Gesture_Help, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b89060
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Gesture_Help, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b89090
+SCRIPT_SEQUENCE_TICK(seq_Female_Cine_Gesture_Help, char_script_Human) // FUNCTION: SHH 0x10b890b0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Cine_Gesture_Help)
+
+
+
+short sq_idx_Female_Cine_Gesture_Point;
+SCRIPT_SEQUENCE(seq_Female_Cine_Gesture_Point, char_script_Human, "Female_Cine_Gesture_Point", sq_idx_Female_Cine_Gesture_Point) // FUNCTION: SHH 0x10b890e0
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Cine_Gesture_Point) // FUNCTION: SHH 0x10b89130
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_Guesture_Point";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Cine_Gesture_Point) // FUNCTION: SHH 0x10b891b0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Gesture_Point, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89250
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Gesture_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b89270
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Gesture_Point, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b892a0
+SCRIPT_SEQUENCE_TICK(seq_Female_Cine_Gesture_Point, char_script_Human) // FUNCTION: SHH 0x10b892c0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Cine_Gesture_Point)
+
+
+
+
+short sq_idx_Female_Cine_Cower_In;
+SCRIPT_SEQUENCE(seq_Female_Cine_Cower_In, char_script_Human, "Female_Cine_Cower_In", sq_idx_Female_Cine_Cower_In) // FUNCTION: SHH 0x10b892f0
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Cine_Cower_In) // FUNCTION: SHH 0x10b89340
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_Cower_In";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Cine_Cower_In) // FUNCTION: SHH 0x10b893c0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_In, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89460
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b89480 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_In, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b894b0
+SCRIPT_SEQUENCE_TICK(seq_Female_Cine_Cower_In, char_script_Human) // FUNCTION: SHH 0x10b894d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Cine_Cower_In)
+
+
+
+short sq_idx_Female_Cine_Cower_Loop;
+SCRIPT_SEQUENCE(seq_Female_Cine_Cower_Loop, char_script_Human, "Female_Cine_Cower_Loop", sq_idx_Female_Cine_Cower_Loop) // FUNCTION: SHH 0x10b89500
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Cine_Cower_Loop) // FUNCTION: SHH 0x10b89550
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_Cower_Idle";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Cine_Cower_Loop) // FUNCTION: SHH 0x10b895e0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_Loop, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89660
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_Loop, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b89680
+SCRIPT_SEQUENCE_TICK(seq_Female_Cine_Cower_Loop, char_script_Human) // FUNCTION: SHH 0x10b896a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Cine_Cower_Loop)
+
+
+
+short sq_idx_Female_Cine_Cower_Out;
+SCRIPT_SEQUENCE(seq_Female_Cine_Cower_Out, char_script_Human, "Female_Cine_Cower_Out", sq_idx_Female_Cine_Cower_Out) // FUNCTION: SHH 0x10b896d0
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Cine_Cower_Out) // FUNCTION: SHH 0x10b89720
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charElle & notLevelM04"));
+	m_animName = "ELL_Cower_Out";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Cine_Cower_Out) // FUNCTION: SHH 0x10b897a0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_Out, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89840
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b89860
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Cine_Cower_Out, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b89890
+SCRIPT_SEQUENCE_TICK(seq_Female_Cine_Cower_Out, char_script_Human) // FUNCTION: SHH 0x10b898b0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Cine_Cower_Out)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Female_Duck;
+SCRIPT_SEQUENCE(seq_Female_Duck, char_script_Human, "Female_Duck", sq_idx_Female_Duck) // FUNCTION: SHH 0x10b898e0
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Duck) // FUNCTION: SHH 0x10b89930
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_vulnerable);
+	m_ScriptBinds.Add(TString("charElle"));
+	m_animName = "ELL_Guesture_Help";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Duck) // FUNCTION: SHH 0x10b899c0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89ba0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b89bc0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TFrameRangeCondition condition(28, 58, -1), ) // FUNCTION: SHH 0x10b89c10
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TFrameRangeCondition condition(59, 89, -1), c.Anim_SetSpeed(0.4f, 0);) // FUNCTION: SHH 0x10b89c30
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TFrameRangeCondition condition(90, 100, -1), c.Anim_SetSpeed(0.6f, 0);) // FUNCTION: SHH 0x10b89c60
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TFrameRangeCondition condition(101, 101, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10b89c90
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TFrameRangeCondition condition(102, -1, -1), ) // FUNCTION: SHH 0x10b89cc0
+SCRIPT_SEQUENCE_TICK(seq_Female_Duck, char_script_Human) // FUNCTION: SHH 0x10b89ce0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Duck)
+
+
+
+short sq_idx_Female_Point;
+SCRIPT_SEQUENCE(seq_Female_Point, char_script_Human, "Female_Point", sq_idx_Female_Point) // FUNCTION: SHH 0x10b89d10
+
+SCRIPT_SEQUENCE_INIT(seq_Female_Point) // FUNCTION: SHH 0x10b89d60
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charElle"));
+	m_animName = "ELL_Guesture_Point";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Female_Point) // FUNCTION: SHH 0x10b89de0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89ea0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b89ec0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b89f50
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b89f80
+SCRIPT_SEQUENCE_TICK(seq_Female_Point, char_script_Human) // FUNCTION: SHH 0x10b89fa0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Female_Point)

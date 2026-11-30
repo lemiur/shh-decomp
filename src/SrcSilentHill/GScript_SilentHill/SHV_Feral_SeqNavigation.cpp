@@ -1,0 +1,1838 @@
+// SHV_Feral_SeqNavigation.cpp
+#include "SHV_FeralCharacter.h"
+#include "SHV_SequenceCategories.h"
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_Idle;
+SCRIPT_SEQUENCE(seq_Feral_Idle, char_script_Feral, "Feral_Idle", sq_idx_Feral_Idle) // FUNCTION: SHH 0x109739c0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Idle) // FUNCTION: SHH 0x10973a10
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_IdleF_v3";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Idle) // FUNCTION: SHH 0x10973a40
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Idle, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10973b00
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10973b20 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10973c10 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Idle, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10973c40
+SCRIPT_SEQUENCE_TICK(seq_Feral_Idle, char_script_Feral) // FUNCTION: SHH 0x10973c60
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Idle)
+
+
+
+short sq_idx_Feral_Stalk_Idle;
+SCRIPT_SEQUENCE(seq_Feral_Stalk_Idle, char_script_Feral, "Feral_Stalk_Idle", sq_idx_Feral_Stalk_Idle) // FUNCTION: SHH 0x10973c90
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Stalk_Idle) // FUNCTION: SHH 0x10973ce0
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+
+	m_animName = "FRL_stalk_Idle3";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Stalk_Idle) // FUNCTION: SHH 0x10973d20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stalk_Idle, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10973de0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stalk_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10973e00 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stalk_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10973ef0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stalk_Idle, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10973f20
+SCRIPT_SEQUENCE_TICK(seq_Feral_Stalk_Idle, char_script_Feral) // FUNCTION: SHH 0x10973f40
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Stalk_Idle)
+
+
+
+short sq_idx_Feral_IdleL;
+SCRIPT_SEQUENCE(seq_Feral_IdleL, char_script_Feral, "Feral_IdleL", sq_idx_Feral_IdleL) // FUNCTION: SHH 0x10973f70
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleL) // FUNCTION: SHH 0x10973fc0
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_Stalk_Right);
+	m_animName = "FRL_IdleR";
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleL) // FUNCTION: SHH 0x10974000
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109740c0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109740e0 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109741d0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10974200
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL, char_script_Feral) // FUNCTION: SHH 0x10974220
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL)
+
+
+
+short sq_idx_Feral_IdleR;
+SCRIPT_SEQUENCE(seq_Feral_IdleR, char_script_Feral, "Feral_IdleR", sq_idx_Feral_IdleR) // FUNCTION: SHH 0x10974250
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleR) // FUNCTION: SHH 0x109742a0
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_Stalk_Left);
+	m_animName = "FRL_IdleL";
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleR) // FUNCTION: SHH 0x109742e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109743a0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109743c0 // seqgen: functor unexpected prologue
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109744b0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109744e0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR, char_script_Feral) // FUNCTION: SHH 0x10974500
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR)
+
+
+
+short sq_idx_Feral_Dazed_Idle;
+SCRIPT_SEQUENCE(seq_Feral_Dazed_Idle, char_script_Feral, "Feral_Dazed_Idle", sq_idx_Feral_Dazed_Idle) // FUNCTION: SHH 0x10974530
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Dazed_Idle) // FUNCTION: SHH 0x10974580
+	m_defaultCategory.Set(_sqcat_idle);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_Dazed_Idle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Dazed_Idle) // FUNCTION: SHH 0x109745d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109746b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109746d0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109747b0 // seqgen: functor statement
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10974860 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109748b0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Dazed_Idle, char_script_Feral) // FUNCTION: SHH 0x109748d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Dazed_Idle)
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_Omni_Walk;
+SCRIPT_SEQUENCE(seq_Feral_Omni_Walk, char_script_Feral, "Feral_Omni_Walk", sq_idx_Feral_Omni_Walk) // FUNCTION: SHH 0x10974900
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Omni_Walk) // FUNCTION: SHH 0x10974950
+	m_defaultCategory.Set(_sqcat_walk);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_WalkF, FRL_WalkF, FRL_Idle, FRL_WalkF, FRL_Idle";
+	m_style = 7;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Omni_Walk) // FUNCTION: SHH 0x109749a0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Walk, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10974a40
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Walk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10974a60 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Walk, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10974a90
+SCRIPT_SEQUENCE_TICK(seq_Feral_Omni_Walk, char_script_Feral) // FUNCTION: SHH 0x10974ab0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Omni_Walk)
+
+
+
+short sq_idx_Feral_Omni_Run;
+SCRIPT_SEQUENCE(seq_Feral_Omni_Run, char_script_Feral, "Feral_Omni_Run", sq_idx_Feral_Omni_Run) // FUNCTION: SHH 0x10974ae0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Omni_Run) // FUNCTION: SHH 0x10974b30
+	m_defaultCategory.Set(_sqcat_run);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_RunF_v2, FRL_RunF_v2, FRL_Idle, FRL_RunF_v2, FRL_Idle";
+	m_style = 7;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Omni_Run) // FUNCTION: SHH 0x10974b80
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Run, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10974c20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Run, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10974c40 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Run, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10974c70
+SCRIPT_SEQUENCE_TICK(seq_Feral_Omni_Run, char_script_Feral) // FUNCTION: SHH 0x10974c90
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Omni_Run)
+
+
+
+
+short sq_idx_Feral_StalkF;
+SCRIPT_SEQUENCE(seq_Feral_StalkF, char_script_Feral, "Feral_StalkF", sq_idx_Feral_StalkF) // FUNCTION: SHH 0x10974cc0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_StalkF) // FUNCTION: SHH 0x10974d10
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+
+	m_animName = "FRL_stalkF_v2";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_StalkF) // FUNCTION: SHH 0x10974d40
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10974e20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10974e40 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10974f20 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10974f50 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10974f80
+SCRIPT_SEQUENCE_TICK(seq_Feral_StalkF, char_script_Feral) // FUNCTION: SHH 0x10974fa0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkF)
+
+
+
+short sq_idx_Feral_StalkB;
+SCRIPT_SEQUENCE(seq_Feral_StalkB, char_script_Feral, "Feral_StalkB", sq_idx_Feral_StalkB) // FUNCTION: SHH 0x10974fd0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_StalkB) // FUNCTION: SHH 0x10975020
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+
+	m_animName = "FRL_StalkB";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_StalkB) // FUNCTION: SHH 0x10975050
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkB, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10975130
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10975150 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10975230 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10975260 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkB, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10975290
+SCRIPT_SEQUENCE_TICK(seq_Feral_StalkB, char_script_Feral) // FUNCTION: SHH 0x109752b0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkB)
+
+
+
+short sq_idx_Feral_StalkL;
+SCRIPT_SEQUENCE(seq_Feral_StalkL, char_script_Feral, "Feral_StalkL", sq_idx_Feral_StalkL) // FUNCTION: SHH 0x109752e0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_StalkL) // FUNCTION: SHH 0x10975330
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+	m_defaultCategory.Set(_sqcat_Stalk_Left);
+	m_animName = "FRL_stalkL_v2";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_StalkL) // FUNCTION: SHH 0x10975370
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10975450
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10975470 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10975550 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10975580 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109755b0
+SCRIPT_SEQUENCE_TICK(seq_Feral_StalkL, char_script_Feral) // FUNCTION: SHH 0x109755d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkL)
+
+
+
+short sq_idx_Feral_StalkR;
+SCRIPT_SEQUENCE(seq_Feral_StalkR, char_script_Feral, "Feral_StalkR", sq_idx_Feral_StalkR) // FUNCTION: SHH 0x10975600
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_StalkR) // FUNCTION: SHH 0x10975650
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+	m_defaultCategory.Set(_sqcat_Stalk_Right);
+	m_animName = "FRL_stalkR_v2";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_StalkR) // FUNCTION: SHH 0x10975690
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10975770
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10975790 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10975870 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109758a0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_StalkR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109758d0
+SCRIPT_SEQUENCE_TICK(seq_Feral_StalkR, char_script_Feral) // FUNCTION: SHH 0x109758f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkR)
+
+
+
+short sq_idx_Feral_Omni_Stalk;
+SCRIPT_SEQUENCE(seq_Feral_Omni_Stalk, char_script_Feral, "Feral_Omni_Stalk", sq_idx_Feral_Omni_Stalk) // FUNCTION: SHH 0x10975920
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Omni_Stalk) // FUNCTION: SHH 0x10975970
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stalk);
+
+	m_animName = "FRL_stalkF_v2, FRL_stalkL_v2, FRL_StalkB, FRL_stalkR_v2, FRL_IdleF_v3";
+	m_style = 7;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Omni_Stalk) // FUNCTION: SHH 0x109759b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Stalk, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10975a50
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Stalk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10975a70 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Omni_Stalk, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10975aa0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Omni_Stalk, char_script_Feral) // FUNCTION: SHH 0x10975ac0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Omni_Stalk)
+
+
+
+short sq_idx_Feral_RunF;
+SCRIPT_SEQUENCE(seq_Feral_RunF, char_script_Feral, "Feral_RunF", sq_idx_Feral_RunF) // FUNCTION: SHH 0x10975af0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_RunF) // FUNCTION: SHH 0x10975b40
+	m_defaultCategory.Set(_sqcat_run);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_RunF_v2";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF) // FUNCTION: SHH 0x10975b90
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10975db0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10975dd0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10975e00 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10975e30 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x10975e60
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), c.CurSequence_SetCategory(1, false, -1);) // FUNCTION: SHH 0x10975e80
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TFrameRangeCondition condition(18, 20, -1), ) // FUNCTION: SHH 0x10975eb0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TFrameRangeCondition condition(21, 21, 0), c.CurSequence_SetCategory(1, true, -1);) // FUNCTION: SHH 0x10975ed0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF, char_script_Feral, TFrameRangeCondition condition(22, -1, -1), ) // FUNCTION: SHH 0x10975f00
+SCRIPT_SEQUENCE_TICK(seq_Feral_RunF, char_script_Feral) // STUB: SHH 0x10975f20 // seqgen: tick statement
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF)
+
+
+
+short sq_idx_Feral_RunF_Nav;
+SCRIPT_SEQUENCE(seq_Feral_RunF_Nav, char_script_Feral, "Feral_RunF_Nav", sq_idx_Feral_RunF_Nav) // FUNCTION: SHH 0x10975fa0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_RunF_Nav) // FUNCTION: SHH 0x10975ff0
+	m_defaultCategory.Set(_sqcat_run);
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_RunF_v2";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Nav) // FUNCTION: SHH 0x10976020
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976100
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976120 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10976150 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10976180 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Nav, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109761b0
+SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Nav, char_script_Feral) // FUNCTION: SHH 0x109761d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF_Nav)
+
+
+short sq_idx_Feral_WalkF;
+SCRIPT_SEQUENCE(seq_Feral_WalkF, char_script_Feral, "Feral_WalkF", sq_idx_Feral_WalkF) // FUNCTION: SHH 0x10976200
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_WalkF) // FUNCTION: SHH 0x10976250
+	m_defaultCategory.Set(_sqcat_run);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_WalkF";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_WalkF) // FUNCTION: SHH 0x10976290
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_WalkF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976350
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_WalkF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976370 // seqgen: functor unexpected prologue
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_WalkF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10976460 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_WalkF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109764a0
+SCRIPT_SEQUENCE_TICK(seq_Feral_WalkF, char_script_Feral) // FUNCTION: SHH 0x109764c0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_WalkF)
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_TurnL;
+SCRIPT_SEQUENCE(seq_Feral_TurnL, char_script_Feral, "Feral_TurnL", sq_idx_Feral_TurnL) // FUNCTION: SHH 0x109764f0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL) // FUNCTION: SHH 0x10976540
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+
+	m_animName = "FRL_TurnL90";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL) // FUNCTION: SHH 0x10976570
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976650
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976670 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109766b0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109766f0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10976740
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL, char_script_Feral) // STUB: SHH 0x10976760 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL)
+
+
+
+short sq_idx_Feral_TurnR;
+SCRIPT_SEQUENCE(seq_Feral_TurnR, char_script_Feral, "Feral_TurnR", sq_idx_Feral_TurnR) // FUNCTION: SHH 0x10976930
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR) // FUNCTION: SHH 0x10976980
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+
+	m_animName = "FRL_TurnR90";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR) // FUNCTION: SHH 0x109769b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976a90
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976ab0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10976af0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10976b30 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10976b80
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR, char_script_Feral) // STUB: SHH 0x10976ba0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR)
+
+
+
+short sq_idx_Feral_TurnL_Stalk;
+SCRIPT_SEQUENCE(seq_Feral_TurnL_Stalk, char_script_Feral, "Feral_TurnL_Stalk", sq_idx_Feral_TurnL_Stalk) // FUNCTION: SHH 0x10976d70
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_Stalk) // FUNCTION: SHH 0x10976dc0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleFToR_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_Stalk) // FUNCTION: SHH 0x10976df0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_Stalk, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976ed0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_Stalk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976ef0 // seqgen: functor unexpected prologue
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_Stalk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10976fe0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_Stalk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10977030 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_Stalk, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10977080
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_Stalk, char_script_Feral) // STUB: SHH 0x109770a0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_Stalk)
+
+
+
+short sq_idx_Feral_TurnR_Stalk;
+SCRIPT_SEQUENCE(seq_Feral_TurnR_Stalk, char_script_Feral, "Feral_TurnR_Stalk", sq_idx_Feral_TurnR_Stalk) // FUNCTION: SHH 0x10977150
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_Stalk) // FUNCTION: SHH 0x109771a0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleFToL_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_Stalk) // FUNCTION: SHH 0x109771d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_Stalk, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109772b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_Stalk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109772d0 // seqgen: functor unexpected prologue
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_Stalk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109773c0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_Stalk, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10977410 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_Stalk, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10977460
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_Stalk, char_script_Feral) // STUB: SHH 0x10977480 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_Stalk)
+
+
+
+
+short sq_idx_Feral_IdleL_Trans_IdleF;
+SCRIPT_SEQUENCE(seq_Feral_IdleL_Trans_IdleF, char_script_Feral, "Feral_IdleL_Trans_IdleF", sq_idx_Feral_IdleL_Trans_IdleF) // FUNCTION: SHH 0x10977530
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleL_Trans_IdleF) // FUNCTION: SHH 0x10977580
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleRToF_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleL_Trans_IdleF) // FUNCTION: SHH 0x109775b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10977690
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109776b0 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109777a0 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109777e0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10977830
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Trans_IdleF, char_script_Feral) // FUNCTION: SHH 0x10977850
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Trans_IdleF)
+
+
+
+short sq_idx_Feral_IdleL_Trans_IdleR;
+SCRIPT_SEQUENCE(seq_Feral_IdleL_Trans_IdleR, char_script_Feral, "Feral_IdleL_Trans_IdleR", sq_idx_Feral_IdleL_Trans_IdleR) // FUNCTION: SHH 0x10977880
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleL_Trans_IdleR) // FUNCTION: SHH 0x109778d0
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleRToL_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleL_Trans_IdleR) // FUNCTION: SHH 0x10977900
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109779e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10977a00 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10977af0 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10977b30 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10977b80
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Trans_IdleR, char_script_Feral) // FUNCTION: SHH 0x10977ba0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Trans_IdleR)
+
+
+
+short sq_idx_Feral_IdleL_Turn_IdleR;
+SCRIPT_SEQUENCE(seq_Feral_IdleL_Turn_IdleR, char_script_Feral, "Feral_IdleL_Turn_IdleR", sq_idx_Feral_IdleL_Turn_IdleR) // FUNCTION: SHH 0x10977bd0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleL_Turn_IdleR) // FUNCTION: SHH 0x10977c20
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleRToL_Turn";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleL_Turn_IdleR) // FUNCTION: SHH 0x10977c50
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Turn_IdleR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10977d30
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Turn_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10977d50 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Turn_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10977e40 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Turn_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10977e80 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Turn_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10977ed0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Turn_IdleR, char_script_Feral) // FUNCTION: SHH 0x10977ef0
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Turn_IdleR)
+
+
+
+short sq_idx_Feral_IdleL_Trans_RunF;
+SCRIPT_SEQUENCE(seq_Feral_IdleL_Trans_RunF, char_script_Feral, "Feral_IdleL_Trans_RunF", sq_idx_Feral_IdleL_Trans_RunF) // FUNCTION: SHH 0x10977f20
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleL_Trans_RunF) // FUNCTION: SHH 0x10977f70
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleRToFRun_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleL_Trans_RunF) // FUNCTION: SHH 0x10977fa0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10978080
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109780a0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109780e0 // seqgen: functor statement
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10978130 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10978160
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Trans_RunF, char_script_Feral) // STUB: SHH 0x10978180 // seqgen: tick statement
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Trans_RunF)
+
+
+
+short sq_idx_Feral_IdleR_Trans_IdleF;
+SCRIPT_SEQUENCE(seq_Feral_IdleR_Trans_IdleF, char_script_Feral, "Feral_IdleR_Trans_IdleF", sq_idx_Feral_IdleR_Trans_IdleF) // FUNCTION: SHH 0x10978200
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleR_Trans_IdleF) // FUNCTION: SHH 0x10978250
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleLToF_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleR_Trans_IdleF) // FUNCTION: SHH 0x10978280
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10978360
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10978380 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10978470 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109784b0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10978500
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Trans_IdleF, char_script_Feral) // FUNCTION: SHH 0x10978520
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Trans_IdleF)
+
+
+
+short sq_idx_Feral_IdleF_Trans_IdleR;
+SCRIPT_SEQUENCE(seq_Feral_IdleF_Trans_IdleR, char_script_Feral, "Feral_IdleF_Trans_IdleR", sq_idx_Feral_IdleF_Trans_IdleR) // FUNCTION: SHH 0x10978550
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleF_Trans_IdleR) // FUNCTION: SHH 0x109785a0
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+
+	m_animName = "FRL_IdleFToR_Turn";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Trans_IdleR) // FUNCTION: SHH 0x109785d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109786b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109786d0 // seqgen: functor unexpected prologue
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109787c0 // seqgen: functor call arguments
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10978800 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10978830
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Trans_IdleR, char_script_Feral) // FUNCTION: SHH 0x10978850
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Trans_IdleR)
+
+
+
+short sq_idx_Feral_IdleF_Trans_IdleL;
+SCRIPT_SEQUENCE(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, "Feral_IdleF_Trans_IdleL", sq_idx_Feral_IdleF_Trans_IdleL) // FUNCTION: SHH 0x10978880
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleF_Trans_IdleL) // FUNCTION: SHH 0x109788d0
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+
+	m_animName = "FRL_IdleFToL_Turn";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Trans_IdleL) // FUNCTION: SHH 0x10978900
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10978a80
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10978aa0 // seqgen: functor unexpected prologue
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10978b90 // seqgen: functor call arguments
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10978bd0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x10978c00
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), ) // FUNCTION: SHH 0x10978c20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x10978c40
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Trans_IdleL, char_script_Feral) // FUNCTION: SHH 0x10978c60
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Trans_IdleL)
+
+
+
+short sq_idx_Feral_IdleF_Turn_IdleR;
+SCRIPT_SEQUENCE(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, "Feral_IdleF_Turn_IdleR", sq_idx_Feral_IdleF_Turn_IdleR) // FUNCTION: SHH 0x10978c90
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleF_Turn_IdleR) // FUNCTION: SHH 0x10978ce0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+
+	m_animName = "FRL_Run_TurnL90v2";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Turn_IdleR) // FUNCTION: SHH 0x10978d10
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10978df0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10978e10 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10978f10 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10978f80 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10978fb0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleR, char_script_Feral) // STUB: SHH 0x10978fd0 // seqgen: tick statement
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Turn_IdleR)
+
+
+
+short sq_idx_Feral_IdleF_Turn_IdleL;
+SCRIPT_SEQUENCE(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, "Feral_IdleF_Turn_IdleL", sq_idx_Feral_IdleF_Turn_IdleL) // FUNCTION: SHH 0x109790a0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleF_Turn_IdleL) // FUNCTION: SHH 0x109790f0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+
+	m_animName = "FRL_Run_TurnR90v2";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Turn_IdleL) // FUNCTION: SHH 0x10979120
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10979200
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10979220 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10979320 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10979390 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109793c0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleL, char_script_Feral) // STUB: SHH 0x109793e0 // seqgen: tick statement
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Turn_IdleL)
+
+
+
+short sq_idx_Feral_IdleR_Trans_RunF;
+SCRIPT_SEQUENCE(seq_Feral_IdleR_Trans_RunF, char_script_Feral, "Feral_IdleR_Trans_RunF", sq_idx_Feral_IdleR_Trans_RunF) // FUNCTION: SHH 0x109794b0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleR_Trans_RunF) // FUNCTION: SHH 0x10979500
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleLToRunF_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleR_Trans_RunF) // FUNCTION: SHH 0x10979530
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10979610
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10979630 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10979670 // seqgen: functor statement
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109796b0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109796e0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Trans_RunF, char_script_Feral) // STUB: SHH 0x10979700 // seqgen: tick statement
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Trans_RunF)
+
+
+
+short sq_idx_Feral_IdleR_Trans_IdleL;
+SCRIPT_SEQUENCE(seq_Feral_IdleR_Trans_IdleL, char_script_Feral, "Feral_IdleR_Trans_IdleL", sq_idx_Feral_IdleR_Trans_IdleL) // FUNCTION: SHH 0x10979780
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleR_Trans_IdleL) // FUNCTION: SHH 0x109797d0
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleLToR_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleR_Trans_IdleL) // FUNCTION: SHH 0x10979800
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109798e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10979900 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109799f0 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10979a30 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_IdleL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10979a80
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Trans_IdleL, char_script_Feral) // FUNCTION: SHH 0x10979aa0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Trans_IdleL)
+
+
+
+short sq_idx_Feral_IdleR_Turn_IdleL;
+SCRIPT_SEQUENCE(seq_Feral_IdleR_Turn_IdleL, char_script_Feral, "Feral_IdleR_Turn_IdleL", sq_idx_Feral_IdleR_Turn_IdleL) // FUNCTION: SHH 0x10979ad0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleR_Turn_IdleL) // FUNCTION: SHH 0x10979b20
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleLToR_Turn";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleR_Turn_IdleL) // FUNCTION: SHH 0x10979b50
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Turn_IdleL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10979c30
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Turn_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10979c50 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Turn_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10979d40 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Turn_IdleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10979d80 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Turn_IdleL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10979dd0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Turn_IdleL, char_script_Feral) // FUNCTION: SHH 0x10979df0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Turn_IdleL)
+
+
+
+
+short sq_idx_Feral_IdleF_Trans_RunF;
+SCRIPT_SEQUENCE(seq_Feral_IdleF_Trans_RunF, char_script_Feral, "Feral_IdleF_Trans_RunF", sq_idx_Feral_IdleF_Trans_RunF) // FUNCTION: SHH 0x10979e20
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_IdleF_Trans_RunF) // FUNCTION: SHH 0x10979e70
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_IdleFToRunF_Trans";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Trans_RunF) // FUNCTION: SHH 0x10979ea0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_RunF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10979f80
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10979fa0 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10979fd0 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097a000 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Trans_RunF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097a050
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Trans_RunF, char_script_Feral) // FUNCTION: SHH 0x1097a070
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Trans_RunF)
+
+
+
+short sq_idx_Feral_Run_TurnL90;
+SCRIPT_SEQUENCE(seq_Feral_Run_TurnL90, char_script_Feral, "Feral_Run_TurnL90", sq_idx_Feral_Run_TurnL90) // FUNCTION: SHH 0x1097a0a0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Run_TurnL90) // FUNCTION: SHH 0x1097a0f0
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_Run_TurnL90";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Run_TurnL90) // FUNCTION: SHH 0x1097a120
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Run_TurnL90, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097a1c0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Run_TurnL90, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097a1e0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Run_TurnL90, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097a230
+SCRIPT_SEQUENCE_TICK(seq_Feral_Run_TurnL90, char_script_Feral) // STUB: SHH 0x1097a250 // seqgen: tick call arguments
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Run_TurnL90)
+
+
+
+short sq_idx_Feral_Run_TurnR90;
+SCRIPT_SEQUENCE(seq_Feral_Run_TurnR90, char_script_Feral, "Feral_Run_TurnR90", sq_idx_Feral_Run_TurnR90) // FUNCTION: SHH 0x1097a290
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Run_TurnR90) // FUNCTION: SHH 0x1097a2e0
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+
+	m_animName = "FRL_Run_TurnR90";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Run_TurnR90) // FUNCTION: SHH 0x1097a310
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Run_TurnR90, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097a3b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Run_TurnR90, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097a3d0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Run_TurnR90, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097a420
+SCRIPT_SEQUENCE_TICK(seq_Feral_Run_TurnR90, char_script_Feral) // STUB: SHH 0x1097a440 // seqgen: tick call arguments
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Run_TurnR90)
+
+
+
+short sq_idx_Feral_TurnL_180;
+SCRIPT_SEQUENCE(seq_Feral_TurnL_180, char_script_Feral, "Feral_TurnL_180", sq_idx_Feral_TurnL_180) // FUNCTION: SHH 0x1097a480
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_180) // FUNCTION: SHH 0x1097a4d0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_TurnL180";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_180) // FUNCTION: SHH 0x1097a500
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097a5e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097a600 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097a630 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097a660 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097a6b0
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180, char_script_Feral) // STUB: SHH 0x1097a6d0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_180)
+
+
+
+short sq_idx_Feral_TurnR_180_Nav;
+SCRIPT_SEQUENCE(seq_Feral_TurnR_180_Nav, char_script_Feral, "Feral_TurnR_180_Nav", sq_idx_Feral_TurnR_180_Nav) // FUNCTION: SHH 0x1097a780
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_180_Nav) // FUNCTION: SHH 0x1097a7d0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_TurnR180";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Nav) // FUNCTION: SHH 0x1097a800
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097a8e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097a900 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097a930 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097a960 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097a9b0
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Nav, char_script_Feral) // STUB: SHH 0x1097a9d0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180_Nav)
+
+
+
+short sq_idx_Feral_TurnL_180_Nav;
+SCRIPT_SEQUENCE(seq_Feral_TurnL_180_Nav, char_script_Feral, "Feral_TurnL_180_Nav", sq_idx_Feral_TurnL_180_Nav) // FUNCTION: SHH 0x1097aba0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_180_Nav) // FUNCTION: SHH 0x1097abf0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_TurnL180";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_180_Nav) // FUNCTION: SHH 0x1097ac20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097ad00
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097ad20 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097ad50 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097ad80 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097add0
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180_Nav, char_script_Feral) // STUB: SHH 0x1097adf0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_180_Nav)
+
+
+
+short sq_idx_Feral_TurnR_180;
+SCRIPT_SEQUENCE(seq_Feral_TurnR_180, char_script_Feral, "Feral_TurnR_180", sq_idx_Feral_TurnR_180) // FUNCTION: SHH 0x1097afc0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_180) // FUNCTION: SHH 0x1097b010
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_TurnR180";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180) // FUNCTION: SHH 0x1097b040
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097b120
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097b140 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097b170 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097b1a0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097b1f0
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180, char_script_Feral) // STUB: SHH 0x1097b210 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180)
+
+
+short sq_idx_Feral_TurnR_180_Hop;
+SCRIPT_SEQUENCE(seq_Feral_TurnR_180_Hop, char_script_Feral, "Feral_TurnR_180_Hop", sq_idx_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b2c0
+
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b310
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_Hop_TurnR180";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b340
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097b4c0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097b4e0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097b520 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097b550 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x1097b5a0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), ) // STUB: SHH 0x1097b5c0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097b5e0
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Hop, char_script_Feral) // STUB: SHH 0x1097b600 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180_Hop)
+
+
+
+short sq_idx_Feral_TurnR_90_Hop;
+SCRIPT_SEQUENCE(seq_Feral_TurnR_90_Hop, char_script_Feral, "Feral_TurnR_90_Hop", sq_idx_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b6c0
+
+
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b710
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_Hop_TurnR90";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b740
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097b8c0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097b8e0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097b920 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097b950 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x1097b9a0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), ) // STUB: SHH 0x1097b9c0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097b9e0
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_90_Hop, char_script_Feral) // STUB: SHH 0x1097ba00 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_90_Hop)
+
+
+
+
+short sq_idx_Feral_TurnL_180_Hop;
+SCRIPT_SEQUENCE(seq_Feral_TurnL_180_Hop, char_script_Feral, "Feral_TurnL_180_Hop", sq_idx_Feral_TurnL_180_Hop) // FUNCTION: SHH 0x1097bb10
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_180_Hop) // FUNCTION: SHH 0x1097bb60
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_Hop_TurnL180";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_180_Hop) // FUNCTION: SHH 0x1097bb90
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Hop, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097bc70
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097bc90 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097bcc0 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097bcf0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Hop, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097bd40
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180_Hop, char_script_Feral) // FUNCTION: SHH 0x1097bd60
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_180_Hop)
+
+
+
+short sq_idx_Feral_TurnL_90_Hop;
+SCRIPT_SEQUENCE(seq_Feral_TurnL_90_Hop, char_script_Feral, "Feral_TurnL_90_Hop", sq_idx_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097bd90
+
+
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097bde0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_smoothinterp);
+
+	m_animName = "FRL_Hop_TurnL90";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097be10
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097bf90
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097bfb0 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097bfe0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097c010 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x1097c060
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), ) // STUB: SHH 0x1097c080 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097c0a0
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_90_Hop, char_script_Feral) // STUB: SHH 0x1097c0c0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_90_Hop)
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_Stride_Left;
+SCRIPT_SEQUENCE(seq_Feral_Stride_Left, char_script_Feral, "Feral_Stride_Left", sq_idx_Feral_Stride_Left) // FUNCTION: SHH 0x1097c1d0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Stride_Left) // FUNCTION: SHH 0x1097c220
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_RunF_StrideL";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Stride_Left) // FUNCTION: SHH 0x1097c260
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stride_Left, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097c300
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stride_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097c320 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stride_Left, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097c350
+SCRIPT_SEQUENCE_TICK(seq_Feral_Stride_Left, char_script_Feral) // FUNCTION: SHH 0x1097c370
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Stride_Left)
+
+
+
+short sq_idx_Feral_Stride_Right;
+SCRIPT_SEQUENCE(seq_Feral_Stride_Right, char_script_Feral, "Feral_Stride_Right", sq_idx_Feral_Stride_Right) // FUNCTION: SHH 0x1097c3a0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Stride_Right) // FUNCTION: SHH 0x1097c3f0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_RunF_StrideR";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Stride_Right) // FUNCTION: SHH 0x1097c430
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stride_Right, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097c4d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stride_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097c4f0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Stride_Right, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097c520
+SCRIPT_SEQUENCE_TICK(seq_Feral_Stride_Right, char_script_Feral) // FUNCTION: SHH 0x1097c540
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Stride_Right)
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_Jump_Launch;
+SCRIPT_SEQUENCE(seq_Feral_Jump_Launch, char_script_Feral, "Feral_Jump_Launch", sq_idx_Feral_Jump_Launch) // FUNCTION: SHH 0x1097c570
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Jump_Launch) // FUNCTION: SHH 0x1097c5c0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_attack);
+
+	m_animName = "FRL_Jump_Up";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Jump_Launch) // FUNCTION: SHH 0x1097c600
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_Launch, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097c6a0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_Launch, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097c6c0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_Launch, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097c6f0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Jump_Launch, char_script_Feral) // FUNCTION: SHH 0x1097c710
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Jump_Launch)
+
+
+
+short sq_idx_Feral_Jump_In_Air;
+SCRIPT_SEQUENCE(seq_Feral_Jump_In_Air, char_script_Feral, "Feral_Jump_In_Air", sq_idx_Feral_Jump_In_Air) // FUNCTION: SHH 0x1097c740
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Jump_In_Air) // FUNCTION: SHH 0x1097c790
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_inair);
+
+	m_animName = "FRL_Jump_InAir";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Jump_In_Air) // FUNCTION: SHH 0x1097c7e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_In_Air, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097c880
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_In_Air, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1097c8a0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_In_Air, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097c8d0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Jump_In_Air, char_script_Feral) // STUB: SHH 0x1097c8f0 // seqgen: tick statement
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Jump_In_Air)
+
+
+
+short sq_idx_Feral_Jump_Landing;
+SCRIPT_SEQUENCE(seq_Feral_Jump_Landing, char_script_Feral, "Feral_Jump_Landing", sq_idx_Feral_Jump_Landing) // FUNCTION: SHH 0x1097c950
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Jump_Landing) // FUNCTION: SHH 0x1097c9a0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_Jump_Land";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Jump_Landing) // FUNCTION: SHH 0x1097c9e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_Landing, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097ca80
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_Landing, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1097caa0
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Jump_Landing, char_script_Feral, TFrameRangeCondition condition(0, 17, -1), ) // FUNCTION: SHH 0x1097cad0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Jump_Landing, char_script_Feral) // FUNCTION: SHH 0x1097caf0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Jump_Landing)
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_Feasting;
+SCRIPT_SEQUENCE(seq_Feral_Feasting, char_script_Feral, "Feral_Feasting", sq_idx_Feral_Feasting) // FUNCTION: SHH 0x1097cb20
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Feasting) // FUNCTION: SHH 0x1097cb70
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_Feeding";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Feasting) // FUNCTION: SHH 0x1097cbb0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097cc70
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097cc90 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097cd70 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097cda0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting, char_script_Feral) // STUB: SHH 0x1097cdc0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting)
+
+
+
+short sq_idx_Feral_Feasting2;
+SCRIPT_SEQUENCE(seq_Feral_Feasting2, char_script_Feral, "Feral_Feasting2", sq_idx_Feral_Feasting2) // FUNCTION: SHH 0x1097cf10
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Feasting2) // FUNCTION: SHH 0x1097cf60
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_Feeding2";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Feasting2) // FUNCTION: SHH 0x1097cfa0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting2, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097d060
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097d080 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097d160 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting2, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097d190
+SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting2, char_script_Feral) // STUB: SHH 0x1097d1b0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting2)
+
+
+
+short sq_idx_Feral_Feasting_AlertL;
+SCRIPT_SEQUENCE(seq_Feral_Feasting_AlertL, char_script_Feral, "Feral_Feasting_AlertL", sq_idx_Feral_Feasting_AlertL) // FUNCTION: SHH 0x1097d300
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Feasting_AlertL) // FUNCTION: SHH 0x1097d350
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_Feeding_AlertL";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Feasting_AlertL) // FUNCTION: SHH 0x1097d390
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097d470
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097d490 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097d570 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1097d5a0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097d5d0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting_AlertL, char_script_Feral) // FUNCTION: SHH 0x1097d5f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting_AlertL)
+
+
+
+short sq_idx_Feral_Feasting_AlertR;
+SCRIPT_SEQUENCE(seq_Feral_Feasting_AlertR, char_script_Feral, "Feral_Feasting_AlertR", sq_idx_Feral_Feasting_AlertR) // FUNCTION: SHH 0x1097d620
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Feasting_AlertR) // FUNCTION: SHH 0x1097d670
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_Feeding_AlertR";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Feasting_AlertR) // FUNCTION: SHH 0x1097d6b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097d790
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097d7b0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097d890 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1097d8c0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097d8f0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting_AlertR, char_script_Feral) // FUNCTION: SHH 0x1097d910
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting_AlertR)
+
+
+
+short sq_idx_Feral_Feasting_AlertF;
+SCRIPT_SEQUENCE(seq_Feral_Feasting_AlertF, char_script_Feral, "Feral_Feasting_AlertF", sq_idx_Feral_Feasting_AlertF) // FUNCTION: SHH 0x1097d940
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Feasting_AlertF) // FUNCTION: SHH 0x1097d990
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "FRL_Feeding_AlertF";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Feasting_AlertF) // FUNCTION: SHH 0x1097d9d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097dab0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097dad0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097dbb0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1097dbe0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Feasting_AlertF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097dc10
+SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting_AlertF, char_script_Feral) // FUNCTION: SHH 0x1097dc30
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting_AlertF)
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_Shake;
+SCRIPT_SEQUENCE(seq_Feral_Shake, char_script_Feral, "Feral_Shake", sq_idx_Feral_Shake) // FUNCTION: SHH 0x1097dc60
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Shake) // FUNCTION: SHH 0x1097dcb0
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_Idle_Tremor";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Shake) // FUNCTION: SHH 0x1097dce0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Shake, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097dd60
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Shake, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097dd80
+SCRIPT_SEQUENCE_TICK(seq_Feral_Shake, char_script_Feral) // FUNCTION: SHH 0x1097dda0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Shake)
+
+
+
+short sq_idx_Feral_Shake_IdleR;
+SCRIPT_SEQUENCE(seq_Feral_Shake_IdleR, char_script_Feral, "Feral_Shake_IdleR", sq_idx_Feral_Shake_IdleR) // FUNCTION: SHH 0x1097ddd0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Shake_IdleR) // FUNCTION: SHH 0x1097de20
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_IdleR_HeadShake";
+	m_style = 1;
+	m_speed = 5.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Shake_IdleR) // FUNCTION: SHH 0x1097de60
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Shake_IdleR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097dee0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Shake_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097df00
+SCRIPT_SEQUENCE_TICK(seq_Feral_Shake_IdleR, char_script_Feral) // FUNCTION: SHH 0x1097df20
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Shake_IdleR)
+
+
+
+short sq_idx_Feral_Shake_IdleL;
+SCRIPT_SEQUENCE(seq_Feral_Shake_IdleL, char_script_Feral, "Feral_Shake_IdleL", sq_idx_Feral_Shake_IdleL) // FUNCTION: SHH 0x1097df50
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Shake_IdleL) // FUNCTION: SHH 0x1097dfa0
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_IdleL_HeadShake";
+	m_style = 1;
+	m_speed = 5.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Shake_IdleL) // FUNCTION: SHH 0x1097dfe0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Shake_IdleL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097e060
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Shake_IdleL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097e080
+SCRIPT_SEQUENCE_TICK(seq_Feral_Shake_IdleL, char_script_Feral) // FUNCTION: SHH 0x1097e0a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Shake_IdleL)
+
+
+
+short sq_idx_Feral_Walk_L;
+SCRIPT_SEQUENCE(seq_Feral_Walk_L, char_script_Feral, "Feral_Walk_L", sq_idx_Feral_Walk_L) // FUNCTION: SHH 0x1097e0d0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Walk_L) // FUNCTION: SHH 0x1097e120
+	m_defaultCategory.Set(_sqcat_looped);
+
+	m_animName = "FRL_L_WalkF_HeadL";
+	m_style = 1;
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Walk_L) // FUNCTION: SHH 0x1097e160
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Walk_L, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097e1e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Walk_L, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097e200
+SCRIPT_SEQUENCE_TICK(seq_Feral_Walk_L, char_script_Feral) // FUNCTION: SHH 0x1097e220
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Walk_L)

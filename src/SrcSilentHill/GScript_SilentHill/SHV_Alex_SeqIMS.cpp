@@ -1,0 +1,715 @@
+// SHV_Alex_SeqIMS.cpp
+#include "SHV_AlexCharacter.h"
+
+
+
+
+
+
+
+short sq_idx_Gurney_Struggle_Pre_Idle;
+SCRIPT_SEQUENCE(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, "Gurney_Struggle_Pre_Idle", sq_idx_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9300
+
+SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9350
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "ims_alx_gurney_struggle_idle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9390
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc9430
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Flashlight_Enable(false);) // FUNCTION: SHH 0x10bc9450
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9470
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Pre_Idle, char_script_Alex) // FUNCTION: SHH 0x10bc9490
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Pre_Idle)
+
+
+
+
+short sq_idx_Gurney_Struggle_Idle;
+SCRIPT_SEQUENCE(seq_Gurney_Struggle_Idle, char_script_Alex, "Gurney_Struggle_Idle", sq_idx_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc94c0
+
+
+
+
+SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9510
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "ims_alx_gurney_struggle_idle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9550
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc9610
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc9630 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bc97f0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9820
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Idle, char_script_Alex) // STUB: SHH 0x10bc9840 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Idle)
+
+
+
+short sq_idx_Gurney_Struggle;
+SCRIPT_SEQUENCE(seq_Gurney_Struggle, char_script_Alex, "Gurney_Struggle", sq_idx_Gurney_Struggle) // FUNCTION: SHH 0x10bc9980
+
+SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle) // FUNCTION: SHH 0x10bc99d0
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "IMS_ALX_Gurney_Struggle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle) // FUNCTION: SHH 0x10bc9a00
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc9ac0
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc9ae0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bc9c60 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9c90
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle, char_script_Alex) // STUB: SHH 0x10bc9cb0 // seqgen: tick statement
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle)
+
+
+
+short sq_idx_Gurney_Struggle_Success;
+SCRIPT_SEQUENCE(seq_Gurney_Struggle_Success, char_script_Alex, "Gurney_Struggle_Success", sq_idx_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9d60
+
+SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9db0
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "ims_alx_gurney_struggle_suc";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9de0
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc9ec0
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc9ee0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10bca060
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bca090 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TFrameRangeCondition condition(0, 445, -1), ) // FUNCTION: SHH 0x10bca0b0
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Success, char_script_Alex) // FUNCTION: SHH 0x10bca0d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Success)
+
+
+
+
+
+
+
+
+
+
+short sq_idx_IMS_Alex_Chair_Idle_GA;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, "IMS_Alex_Chair_Idle_GA", sq_idx_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca100
+
+
+
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca150
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_speed = 1.0f;
+	m_animName = "IMS_TortureChairS1_Drill_Alex";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca1b0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bca270
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bca290 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bca480 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bca4b0
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex) // STUB: SHH 0x10bca4d0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Idle_GA)
+
+
+
+short sq_idx_IMS_Alex_Chair_Struggle_Straps_GA;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, "IMS_Alex_Chair_Struggle_Straps_GA", sq_idx_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0x10bca6c0
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0x10bca710
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+
+	m_animName = "IMS_TortureChairS1_Struggle_Alex";
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0x10bca750
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bca8d0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bca8f0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bca950 // seqgen: functor statement
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x10bca9c0
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(0, 264, -1), ) // FUNCTION: SHH 0x10bca9e0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(265, 265, 0), ) // STUB: SHH 0x10bcaa00 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(266, -1, -1), ) // FUNCTION: SHH 0x10bcaa30
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex) // STUB: SHH 0x10bcaa50 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Struggle_Straps_GA)
+
+
+
+short sq_idx_IMS_Alex_Chair_Straps_Reverse_GA;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, "IMS_Alex_Chair_Straps_Reverse_GA", sq_idx_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x10bcac10
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x10bcac60
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+
+	m_animName = "IMS_TortureChairS1_Struggle_Alex";
+	m_speed = 1.5f;
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x10bcacb0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcad90
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcadb0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bcae40 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x10bcae70
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10bcae90
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcaeb0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Straps_Reverse_GA)
+
+
+
+short sq_idx_IMS_Alex_Losing_GA;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Losing_GA, char_script_Alex, "IMS_Alex_Losing_GA", sq_idx_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcafa0
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcaff0
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+
+	m_animName = "IMS_TortureChairS2_Loose_Alex";
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcb030
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcb110
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcb130 // seqgen: functor statement
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bcb220 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10bcb250
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bcb270
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GA, char_script_Alex) // STUB: SHH 0x10bcb290 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Losing_GA)
+
+
+
+short sq_idx_IMS_Alex_Losing_Reverse_GA;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, "IMS_Alex_Losing_Reverse_GA", sq_idx_IMS_Alex_Losing_Reverse_GA) // FUNCTION: SHH 0x10bcb4c0
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_Reverse_GA) // FUNCTION: SHH 0x10bcb510
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+
+	m_animName = "IMS_TortureChairS2_Loose_Alex";
+	m_speed = 0.3f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_Reverse_GA) // FUNCTION: SHH 0x10bcb560
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcb640
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcb660 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10bcb700
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10bcb720
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10bcb740
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcb760 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Losing_Reverse_GA)
+
+
+short sq_idx_IMS_Alex_Winning_GA;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Winning_GA, char_script_Alex, "IMS_Alex_Winning_GA", sq_idx_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb8f0
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb940
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+
+	m_animName = "IMS_TortureChairS2_Win_Alex";
+	m_speed = 0.3f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb990
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcbbb0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcbbd0 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10bcbc70
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bcbc90 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10bcbcc0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10bcbce0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(51, 99, -1), ) // FUNCTION: SHH 0x10bcbd20
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(100, 100, 0), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10bcbd40
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x10bcbd60
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GA, char_script_Alex) // STUB: SHH 0x10bcbd80 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Winning_GA)
+
+
+
+short sq_idx_IMS_Alex_Winning_Reverse_GA;
+SCRIPT_SEQUENCE(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, "IMS_Alex_Winning_Reverse_GA", sq_idx_IMS_Alex_Winning_Reverse_GA) // FUNCTION: SHH 0x10bcbf60
+
+SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_Reverse_GA) // FUNCTION: SHH 0x10bcbfb0
+	m_defaultCategory.Set(_sqcat_suspended);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+
+	m_animName = "IMS_TortureChairS2_Win_Alex";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_Reverse_GA) // FUNCTION: SHH 0x10bcc000
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcc0c0
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcc0e0 // seqgen: functor statement
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10bcc180
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10bcc1a0
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcc1c0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Winning_Reverse_GA)

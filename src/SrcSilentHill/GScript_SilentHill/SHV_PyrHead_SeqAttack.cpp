@@ -1,0 +1,183 @@
+// SHV_PyrHead_SeqAttack.cpp
+#include "SHV_PyramidHeadCharacter.h"
+
+
+
+
+short sq_idx_PH_StabUp;
+SCRIPT_SEQUENCE(seq_PH_StabUp, char_script_PyramidHead, "PH_StabUp", sq_idx_PH_StabUp) // FUNCTION: SHH 0x10a614b0
+
+SCRIPT_SEQUENCE_INIT(seq_PH_StabUp) // FUNCTION: SHH 0x10a61500
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_leftAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "pyh_2hndsword_stabu";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_PH_StabUp) // FUNCTION: SHH 0x10a61550
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a61770
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a61790
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a617b0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a617e0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TFrameRangeCondition condition(0, 30, -1), ) // FUNCTION: SHH 0x10a61810
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TFrameRangeCondition condition(31, 31, 0), ) // STUB: SHH 0x10a61830 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TFrameRangeCondition condition(32, 162, -1), ) // FUNCTION: SHH 0x10a61860
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TFrameRangeCondition condition(163, 163, 0), ) // STUB: SHH 0x10a61880 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabUp, char_script_PyramidHead, TFrameRangeCondition condition(164, -1, -1), ) // FUNCTION: SHH 0x10a618b0
+SCRIPT_SEQUENCE_TICK(seq_PH_StabUp, char_script_PyramidHead) // FUNCTION: SHH 0x10a618d0
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_PH_StabUp)
+
+
+
+short sq_idx_PH_StabForward;
+SCRIPT_SEQUENCE(seq_PH_StabForward, char_script_PyramidHead, "PH_StabForward", sq_idx_PH_StabForward) // FUNCTION: SHH 0x10a61900
+
+SCRIPT_SEQUENCE_INIT(seq_PH_StabForward) // FUNCTION: SHH 0x10a61950
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_leftAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "pyh_2hndsword_stabf";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_PH_StabForward) // FUNCTION: SHH 0x10a619a0
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a61bc0
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a61be0
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a61c00 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a61c30
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TFrameRangeCondition condition(0, 44, -1), ) // FUNCTION: SHH 0x10a61c60
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10a61c80 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TFrameRangeCondition condition(46, 59, -1), ) // FUNCTION: SHH 0x10a61cb0
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a61cd0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_StabForward, char_script_PyramidHead, TFrameRangeCondition condition(61, -1, -1), ) // FUNCTION: SHH 0x10a61d00
+SCRIPT_SEQUENCE_TICK(seq_PH_StabForward, char_script_PyramidHead) // STUB: SHH 0x10a61d20 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_PH_StabForward)
+
+
+
+short sq_idx_PH_Smash;
+SCRIPT_SEQUENCE(seq_PH_Smash, char_script_PyramidHead, "PH_Smash", sq_idx_PH_Smash) // FUNCTION: SHH 0x10a61d60
+
+SCRIPT_SEQUENCE_INIT(seq_PH_Smash) // FUNCTION: SHH 0x10a61db0
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_leftAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "pyh_overheadsmash";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_PH_Smash) // FUNCTION: SHH 0x10a61e00
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a62020
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a62040
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a62060 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a62090 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(0, 84, -1), ) // FUNCTION: SHH 0x10a620c0
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x10a620e0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(86, 93, -1), ) // FUNCTION: SHH 0x10a62110
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(94, 94, 0), ) // STUB: SHH 0x10a62130 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Smash, char_script_PyramidHead, TFrameRangeCondition condition(95, -1, -1), ) // FUNCTION: SHH 0x10a62160
+SCRIPT_SEQUENCE_TICK(seq_PH_Smash, char_script_PyramidHead) // STUB: SHH 0x10a62180 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_PH_Smash)
+
+
+
+short sq_idx_PH_Slice_Left;
+SCRIPT_SEQUENCE(seq_PH_Slice_Left, char_script_PyramidHead, "PH_Slice_Left", sq_idx_PH_Slice_Left) // FUNCTION: SHH 0x10a621c0
+
+SCRIPT_SEQUENCE_INIT(seq_PH_Slice_Left) // FUNCTION: SHH 0x10a62210
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_leftAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "pyh_doubleswing";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_PH_Slice_Left) // FUNCTION: SHH 0x10a62260
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a62480
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a624a0
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a624c0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a624f0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10a62530
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10a62550 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(49, 61, -1), ) // FUNCTION: SHH 0x10a62580
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(62, 62, 0), ) // STUB: SHH 0x10a625a0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Left, char_script_PyramidHead, TFrameRangeCondition condition(95, 100, -1), ) // FUNCTION: SHH 0x10a625d0
+SCRIPT_SEQUENCE_TICK(seq_PH_Slice_Left, char_script_PyramidHead) // STUB: SHH 0x10a625f0 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_PH_Slice_Left)
+
+
+
+short sq_idx_PH_Slice_Right;
+SCRIPT_SEQUENCE(seq_PH_Slice_Right, char_script_PyramidHead, "PH_Slice_Right", sq_idx_PH_Slice_Right) // FUNCTION: SHH 0x10a62630
+
+SCRIPT_SEQUENCE_INIT(seq_PH_Slice_Right) // FUNCTION: SHH 0x10a62680
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_leftAttack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "pyh_doubleswing";
+	m_speed = 0.1f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_PH_Slice_Right) // FUNCTION: SHH 0x10a626d0
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a629a0
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a629c0
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a629e0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a62a10
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(0, 102, -1), ) // FUNCTION: SHH 0x10a62a40
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(103, 103, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10a62a60
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(104, 113, -1), ) // FUNCTION: SHH 0x10a62a90
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(114, 114, 0), ) // STUB: SHH 0x10a62ab0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(115, 123, -1), ) // FUNCTION: SHH 0x10a62ae0
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(124, 124, 0), ) // STUB: SHH 0x10a62b00 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_PH_Slice_Right, char_script_PyramidHead, TFrameRangeCondition condition(125, -1, -1), ) // FUNCTION: SHH 0x10a62b30
+SCRIPT_SEQUENCE_TICK(seq_PH_Slice_Right, char_script_PyramidHead) // STUB: SHH 0x10a62b50 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_PH_Slice_Right)

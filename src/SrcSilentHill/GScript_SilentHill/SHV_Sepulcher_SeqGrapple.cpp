@@ -1,0 +1,145 @@
+// SHV_Sepulcher_SeqGrapple.cpp
+#include "SHV_SepulcherCharacter.h"
+#include "SHV_SequenceCategories.h"
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Sepul_Grapple_Attempt;
+SCRIPT_SEQUENCE(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, "Sepul_Grapple_Attempt", sq_idx_Sepul_Grapple_Attempt) // FUNCTION: SHH 0x10a741f0
+
+SCRIPT_SEQUENCE_INIT(seq_Sepul_Grapple_Attempt) // FUNCTION: SHH 0x10a74240
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_blockBreaker);
+	m_animName = "sp_grappleattempt";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Grapple_Attempt) // FUNCTION: SHH 0x10a74280
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74460
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a74480
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TFrameRangeCondition condition(0, 43, -1), ) // FUNCTION: SHH 0x10a744b0
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TFrameRangeCondition condition(44, 44, 0), ) // STUB: SHH 0x10a744d0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TFrameRangeCondition condition(45, 50, -1), ) // FUNCTION: SHH 0x10a74590
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TFrameRangeCondition condition(51, 51, 0), ) // STUB: SHH 0x10a745b0 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, TFrameRangeCondition condition(52, -1, -1), ) // FUNCTION: SHH 0x10a74610
+SCRIPT_SEQUENCE_TICK(seq_Sepul_Grapple_Attempt, char_script_Sepulcher) // STUB: SHH 0x10a74630 // seqgen: tick statement
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Grapple_Attempt)
+
+
+
+short sq_idx_GR_Sepul_GrappleLift;
+SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, "GR_Sepul_GrappleLift", sq_idx_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a74670
+SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a746c0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "ga_sp_grapplelift";
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a746f0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74790
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a747b0 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a74810
+SCRIPT_SEQUENCE_TICK(seq_GR_Sepul_GrappleLift, char_script_Sepulcher) // FUNCTION: SHH 0x10a74830
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_Sepul_GrappleLift)
+
+
+
+short sq_idx_GR_Sepul_GrappleStruggleLoop;
+SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, "GR_Sepul_GrappleStruggleLoop", sq_idx_GR_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x10a74860
+SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x10a748b0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "ga_sp_grapplestruggleloop";
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x10a748e0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74980
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a749a0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a74b00
+SCRIPT_SEQUENCE_TICK(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher) // FUNCTION: SHH 0x10a74b20
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_Sepul_GrappleStruggleLoop)
+
+
+
+short sq_idx_GR_Sepul_GrappleFinisher;
+SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, "GR_Sepul_GrappleFinisher", sq_idx_GR_Sepul_GrappleFinisher) // FUNCTION: SHH 0x10a74b50
+SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleFinisher) // FUNCTION: SHH 0x10a74ba0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "ga_sp_grapplefinisher";
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleFinisher) // FUNCTION: SHH 0x10a74bd0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74d30
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a74d50 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a74eb0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10a74ef0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TFrameRangeCondition condition(50, 50, 0), c.Grapple_Release();) // FUNCTION: SHH 0x10a74f10
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10a74f30
+SCRIPT_SEQUENCE_TICK(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher) // FUNCTION: SHH 0x10a74f50
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_Sepul_GrappleFinisher)
+
+
+
+short sq_idx_GR_Sepul_GrappleRelease;
+SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, "GR_Sepul_GrappleRelease", sq_idx_GR_Sepul_GrappleRelease) // FUNCTION: SHH 0x10a74f80
+SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleRelease) // FUNCTION: SHH 0x10a74fd0
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "ga_sp_grapplerelease";
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleRelease) // FUNCTION: SHH 0x10a75000
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a750c0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a750e0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a75240 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a75280
+SCRIPT_SEQUENCE_TICK(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher) // FUNCTION: SHH 0x10a752a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_Sepul_GrappleRelease)

@@ -288,6 +288,35 @@ public:
 	float CombatBound_GetRadius();
 	void RenderBound_Reset();
 	void RenderBound_SetOffset(const TVector& vOffset);
+	void ClearImmunity(int options);
+	void AnimCam_Stop();
+	void FX_ScreenShake(int type, float duration, float strength, float radius, float fallOff);
+	bool GrowingBound_Enable(bool bEnable, int boundSet, float growSpeed);
+	void AHO_StopAlignment();
+	void AddCombatBoundToWorld();
+	bool ClearLabel();
+	void CurSequence_SetCategory(unsigned int category, bool bAdd, int slot);
+	bool Home(int ticks, int degreesPerSecond, int offsetAngle, float distance, float maxMove, int priority);
+	void IMS_ClearIMS();
+	void IMS_Interrupt();
+	void Inventory_FadeDown(float time);
+	void StopLayeredSequence(int slot, int tweenOutTicks);
+	void CancelHoming(int target);
+	void Phys_EnableDeathCollision(bool enabled);
+	void IMS_Interrupt(int mode);
+	void IMS_SetInterruptionMode(int mode);
+	void Inventory_FadeUp(float time);
+	void Phys_AddVeloc(float x, float y, float z);
+	void Phys_DisableMomentum();
+	void Phys_Nudge(float x, float y, float z);
+	bool Phys_RestoreCollisions();
+	bool Phys_TurnOffAllCollisions();
+	void RemoveCombatBoundFromWorld();
+	void ResetCamera(float resetTime);
+	void SetStickToGround(bool enabled);
+	void SetupNPoseBlendRatios(float x, float y);
+	void Stun_Change(float amount);
+	void UpdateBlendRatio(int slot, float weight);
 	TScriptState* GetState(int index) const { return m_states.At(index); }
 	TScriptState* GetCurrentState() const { return m_currentState == -1 ? 0 : m_states[m_currentState]; }
 	void FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head);

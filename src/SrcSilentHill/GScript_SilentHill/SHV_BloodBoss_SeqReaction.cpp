@@ -1,0 +1,938 @@
+// SHV_BloodBoss_SeqReaction.cpp
+#include "SHV_BloodBossCharacter.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_BloodBoss_Bi_R1_LLegF;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_LLegF, char_script_BloodBoss, "BloodBoss_Bi_R1_LLegF", sq_idx_BloodBoss_Bi_R1_LLegF) // FUNCTION: SHH 0x10956d90
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_LLegF) // FUNCTION: SHH 0x10956de0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_LLeg_F";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_LLegF) // FUNCTION: SHH 0x10956e10
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegF, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10956eb0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegF, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10956ed0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegF, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10956f00
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_LLegF, char_script_BloodBoss) // FUNCTION: SHH 0x10956f20
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_LLegF)
+
+short sq_idx_BloodBoss_Bi_R1_LLegL;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_LLegL, char_script_BloodBoss, "BloodBoss_Bi_R1_LLegL", sq_idx_BloodBoss_Bi_R1_LLegL) // FUNCTION: SHH 0x10956f50
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_LLegL) // FUNCTION: SHH 0x10956fa0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_LLeg_R";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_LLegL) // FUNCTION: SHH 0x10956fd0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegL, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10957070
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegL, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957090 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegL, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109570c0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_LLegL, char_script_BloodBoss) // FUNCTION: SHH 0x109570e0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_LLegL)
+
+short sq_idx_BloodBoss_Bi_R1_LLegR;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_LLegR, char_script_BloodBoss, "BloodBoss_Bi_R1_LLegR", sq_idx_BloodBoss_Bi_R1_LLegR) // FUNCTION: SHH 0x10957110
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_LLegR) // FUNCTION: SHH 0x10957160
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_LLeg_L";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_LLegR) // FUNCTION: SHH 0x10957190
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10957230
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957250 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegR, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10957280
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_LLegR, char_script_BloodBoss) // FUNCTION: SHH 0x109572a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_LLegR)
+
+short sq_idx_BloodBoss_Bi_R1_LLegB;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_LLegB, char_script_BloodBoss, "BloodBoss_Bi_R1_LLegB", sq_idx_BloodBoss_Bi_R1_LLegB) // FUNCTION: SHH 0x109572d0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_LLegB) // FUNCTION: SHH 0x10957320
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_LLeg_B";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_LLegB) // FUNCTION: SHH 0x10957350
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegB, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109573f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegB, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957410 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_LLegB, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10957440
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_LLegB, char_script_BloodBoss) // FUNCTION: SHH 0x10957460
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_LLegB)
+
+short sq_idx_BloodBoss_Bi_R1_RLegF;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_RLegF, char_script_BloodBoss, "BloodBoss_Bi_R1_RLegF", sq_idx_BloodBoss_Bi_R1_RLegF) // FUNCTION: SHH 0x10957490
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_RLegF) // FUNCTION: SHH 0x109574e0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_RLeg_F";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_RLegF) // FUNCTION: SHH 0x10957510
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegF, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109575b0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegF, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109575d0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegF, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10957600
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_RLegF, char_script_BloodBoss) // FUNCTION: SHH 0x10957620
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_RLegF)
+
+short sq_idx_BloodBoss_Bi_R1_RLegL;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_RLegL, char_script_BloodBoss, "BloodBoss_Bi_R1_RLegL", sq_idx_BloodBoss_Bi_R1_RLegL) // FUNCTION: SHH 0x10957650
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_RLegL) // FUNCTION: SHH 0x109576a0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_RLeg_R";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_RLegL) // FUNCTION: SHH 0x109576d0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegL, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10957770
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegL, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957790 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegL, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109577c0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_RLegL, char_script_BloodBoss) // FUNCTION: SHH 0x109577e0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_RLegL)
+
+short sq_idx_BloodBoss_Bi_R1_RLegR;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_RLegR, char_script_BloodBoss, "BloodBoss_Bi_R1_RLegR", sq_idx_BloodBoss_Bi_R1_RLegR) // FUNCTION: SHH 0x10957810
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_RLegR) // FUNCTION: SHH 0x10957860
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_RLeg_L";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_RLegR) // FUNCTION: SHH 0x10957890
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10957930
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957950 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegR, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10957980
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_RLegR, char_script_BloodBoss) // FUNCTION: SHH 0x109579a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_RLegR)
+
+short sq_idx_BloodBoss_Bi_R1_RLegB;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_R1_RLegB, char_script_BloodBoss, "BloodBoss_Bi_R1_RLegB", sq_idx_BloodBoss_Bi_R1_RLegB) // FUNCTION: SHH 0x109579d0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_R1_RLegB) // FUNCTION: SHH 0x10957a20
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_RLeg_B";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_R1_RLegB) // FUNCTION: SHH 0x10957a50
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegB, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10957af0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegB, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957b10 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_R1_RLegB, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10957b40
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_R1_RLegB, char_script_BloodBoss) // FUNCTION: SHH 0x10957b60
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_R1_RLegB)
+
+short sq_idx_BloodBoss_Bi_TransToStun;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, "BloodBoss_Bi_TransToStun", sq_idx_BloodBoss_Bi_TransToStun) // FUNCTION: SHH 0x10957b90
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_TransToStun) // FUNCTION: SHH 0x10957be0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_TransToStun";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransToStun) // FUNCTION: SHH 0x10957c10
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10957d90
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10957db0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10957f30 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957fe0 // seqgen: functor call
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TFrameRangeCondition condition(0, 30, -1), ) // FUNCTION: SHH 0x10958020
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TFrameRangeCondition condition(31, 31, 0), ) // STUB: SHH 0x10958040 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TFrameRangeCondition condition(32, -1, -1), ) // FUNCTION: SHH 0x10958460
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss) // FUNCTION: SHH 0x10958480
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TransToStun)
+
+short sq_idx_BloodBoss_Bi_Stunned;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_Stunned, char_script_BloodBoss, "BloodBoss_Bi_Stunned", sq_idx_BloodBoss_Bi_Stunned) // FUNCTION: SHH 0x109584b0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_Stunned) // FUNCTION: SHH 0x10958500
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_StunnedIdle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_Stunned) // FUNCTION: SHH 0x10958560
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_Stunned, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109585e0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_Stunned, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10958600
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_Stunned, char_script_BloodBoss) // STUB: SHH 0x10958620 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_Stunned)
+
+short sq_idx_BloodBoss_Bi_TransFromStun;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, "BloodBoss_Bi_TransFromStun", sq_idx_BloodBoss_Bi_TransFromStun) // FUNCTION: SHH 0x10958690
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_TransFromStun) // FUNCTION: SHH 0x109586e0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_StunTransToIdle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransFromStun) // FUNCTION: SHH 0x10958710
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109587f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10958810 // seqgen: functor call arguments
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10958850
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10958870 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109588a0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TransFromStun, char_script_BloodBoss) // FUNCTION: SHH 0x109588c0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TransFromStun)
+
+short sq_idx_BloodBoss_Bi_TransFromStun_Two;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, "BloodBoss_Bi_TransFromStun_Two", sq_idx_BloodBoss_Bi_TransFromStun_Two) // FUNCTION: SHH 0x109588f0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_TransFromStun_Two) // FUNCTION: SHH 0x10958940
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_StunTransToIdle2";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransFromStun_Two) // FUNCTION: SHH 0x10958970
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10958a50
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10958a70 // seqgen: functor call arguments
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10958ab0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10958ad0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10958b00
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TransFromStun_Two, char_script_BloodBoss) // FUNCTION: SHH 0x10958b20
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TransFromStun_Two)
+
+short sq_idx_BloodBoss_Bi_StunHitFront;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, "BloodBoss_Bi_StunHitFront", sq_idx_BloodBoss_Bi_StunHitFront) // FUNCTION: SHH 0x10958b50
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitFront) // FUNCTION: SHH 0x10958ba0
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_Stun_F";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitFront) // FUNCTION: SHH 0x10958bf0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10958c90
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10958cb0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10958ce0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_StunHitFront, char_script_BloodBoss) // STUB: SHH 0x10958d00 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_StunHitFront)
+
+short sq_idx_BloodBoss_Bi_StunHitLeft;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, "BloodBoss_Bi_StunHitLeft", sq_idx_BloodBoss_Bi_StunHitLeft) // FUNCTION: SHH 0x10958d70
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitLeft) // FUNCTION: SHH 0x10958dc0
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_Stun_R";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitLeft) // FUNCTION: SHH 0x10958e10
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10958eb0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10958ed0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10958f00
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_StunHitLeft, char_script_BloodBoss) // STUB: SHH 0x10958f20 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_StunHitLeft)
+
+short sq_idx_BloodBoss_Bi_StunHitRight;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, "BloodBoss_Bi_StunHitRight", sq_idx_BloodBoss_Bi_StunHitRight) // FUNCTION: SHH 0x10958f90
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitRight) // FUNCTION: SHH 0x10958fe0
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_Stun_L";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitRight) // FUNCTION: SHH 0x10959030
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109590d0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109590f0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959120
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_StunHitRight, char_script_BloodBoss) // STUB: SHH 0x10959140 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_StunHitRight)
+
+short sq_idx_BloodBoss_Bi_StunHitBack;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, "BloodBoss_Bi_StunHitBack", sq_idx_BloodBoss_Bi_StunHitBack) // FUNCTION: SHH 0x109591b0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitBack) // FUNCTION: SHH 0x10959200
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_Stun_B";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitBack) // FUNCTION: SHH 0x10959250
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109592f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10959310 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959340
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_StunHitBack, char_script_BloodBoss) // STUB: SHH 0x10959360 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_StunHitBack)
+
+short sq_idx_BloodBoss_Bi_StunHitTop;
+SCRIPT_SEQUENCE(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, "BloodBoss_Bi_StunHitTop", sq_idx_BloodBoss_Bi_StunHitTop) // FUNCTION: SHH 0x109593d0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_StunHitTop) // FUNCTION: SHH 0x10959420
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Biped_R1_Stun_Top";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_StunHitTop) // FUNCTION: SHH 0x10959470
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10959510
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10959530 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959560
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_StunHitTop, char_script_BloodBoss) // STUB: SHH 0x10959580 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_StunHitTop)
+
+
+
+
+
+short sq_idx_BloodBoss_Quad_R1_F;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_F, char_script_BloodBoss, "BloodBoss_Quad_R1_F", sq_idx_BloodBoss_Quad_R1_F) // FUNCTION: SHH 0x109595f0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_F) // FUNCTION: SHH 0x10959640
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_F";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_F) // FUNCTION: SHH 0x10959680
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_F, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10959720
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_F, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10959740
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_F, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959770
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_F, char_script_BloodBoss) // FUNCTION: SHH 0x10959790
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_F)
+
+short sq_idx_BloodBoss_Quad_R1_L;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_L, char_script_BloodBoss, "BloodBoss_Quad_R1_L", sq_idx_BloodBoss_Quad_R1_L) // FUNCTION: SHH 0x109597c0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_L) // FUNCTION: SHH 0x10959810
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_R";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_L) // FUNCTION: SHH 0x10959850
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_L, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109598f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_L, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10959910
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_L, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959940
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_L, char_script_BloodBoss) // FUNCTION: SHH 0x10959960
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_L)
+
+short sq_idx_BloodBoss_Quad_R1_R;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_R, char_script_BloodBoss, "BloodBoss_Quad_R1_R", sq_idx_BloodBoss_Quad_R1_R) // FUNCTION: SHH 0x10959990
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_R) // FUNCTION: SHH 0x109599e0
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_L";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_R) // FUNCTION: SHH 0x10959a20
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_R, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10959ac0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_R, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10959ae0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_R, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959b10
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_R, char_script_BloodBoss) // FUNCTION: SHH 0x10959b30
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_R)
+
+short sq_idx_BloodBoss_Quad_R1_B;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_B, char_script_BloodBoss, "BloodBoss_Quad_R1_B", sq_idx_BloodBoss_Quad_R1_B) // FUNCTION: SHH 0x10959b60
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_B) // FUNCTION: SHH 0x10959bb0
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_B";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_B) // FUNCTION: SHH 0x10959bf0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_B, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10959c90
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_B, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10959cb0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_B, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959ce0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_B, char_script_BloodBoss) // FUNCTION: SHH 0x10959d00
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_B)
+
+short sq_idx_BloodBoss_Quad_R1_T;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_T, char_script_BloodBoss, "BloodBoss_Quad_R1_T", sq_idx_BloodBoss_Quad_R1_T) // FUNCTION: SHH 0x10959d30
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_T) // FUNCTION: SHH 0x10959d80
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_Top";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_T) // FUNCTION: SHH 0x10959dc0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_T, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10959e60
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_T, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10959e80
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_T, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10959eb0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_T, char_script_BloodBoss) // FUNCTION: SHH 0x10959ed0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_T)
+
+short sq_idx_BloodBoss_Quad_R2_FUp;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R2_FUp, char_script_BloodBoss, "BloodBoss_Quad_R2_FUp", sq_idx_BloodBoss_Quad_R2_FUp) // FUNCTION: SHH 0x10959f00
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R2_FUp) // FUNCTION: SHH 0x10959f50
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_Fup";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R2_FUp) // FUNCTION: SHH 0x10959f90
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R2_FUp, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095a030
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R2_FUp, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1095a050
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R2_FUp, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095a080
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R2_FUp, char_script_BloodBoss) // FUNCTION: SHH 0x1095a0a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R2_FUp)
+
+short sq_idx_BloodBoss_Quad_R2_FDn;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R2_FDn, char_script_BloodBoss, "BloodBoss_Quad_R2_FDn", sq_idx_BloodBoss_Quad_R2_FDn) // FUNCTION: SHH 0x1095a0d0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R2_FDn) // FUNCTION: SHH 0x1095a120
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_Fdn";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R2_FDn) // FUNCTION: SHH 0x1095a160
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R2_FDn, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095a200
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R2_FDn, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1095a220
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R2_FDn, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095a250
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R2_FDn, char_script_BloodBoss) // FUNCTION: SHH 0x1095a270
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R2_FDn)
+
+short sq_idx_BloodBoss_Quad_R1_FLt;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_FLt, char_script_BloodBoss, "BloodBoss_Quad_R1_FLt", sq_idx_BloodBoss_Quad_R1_FLt) // FUNCTION: SHH 0x1095a2a0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_FLt) // FUNCTION: SHH 0x1095a2f0
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_FL";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_FLt) // FUNCTION: SHH 0x1095a330
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_FLt, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095a3d0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_FLt, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1095a3f0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_FLt, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095a420
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_FLt, char_script_BloodBoss) // FUNCTION: SHH 0x1095a440
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_FLt)
+
+short sq_idx_BloodBoss_Quad_R1_FRt;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_FRt, char_script_BloodBoss, "BloodBoss_Quad_R1_FRt", sq_idx_BloodBoss_Quad_R1_FRt) // FUNCTION: SHH 0x1095a470
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_FRt) // FUNCTION: SHH 0x1095a4c0
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_FR";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_FRt) // FUNCTION: SHH 0x1095a500
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_FRt, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095a5a0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_FRt, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1095a5c0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_FRt, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095a5f0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_FRt, char_script_BloodBoss) // FUNCTION: SHH 0x1095a610
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_FRt)
+
+short sq_idx_BloodBoss_Quad_R3_F;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R3_F, char_script_BloodBoss, "BloodBoss_Quad_R3_F", sq_idx_BloodBoss_Quad_R3_F) // FUNCTION: SHH 0x1095a640
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R3_F) // FUNCTION: SHH 0x1095a690
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R2_F";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R3_F) // FUNCTION: SHH 0x1095a6c0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R3_F, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095a760
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R3_F, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1095a780
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R3_F, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095a7b0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R3_F, char_script_BloodBoss) // FUNCTION: SHH 0x1095a7d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R3_F)
+
+short sq_idx_BloodBoss_Quad_Ceiling_R1_Top;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, "BloodBoss_Quad_Ceiling_R1_Top", sq_idx_BloodBoss_Quad_Ceiling_R1_Top) // FUNCTION: SHH 0x1095a800
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Ceiling_R1_Top) // FUNCTION: SHH 0x1095a850
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_Ceiling_R1_Top";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Ceiling_R1_Top) // FUNCTION: SHH 0x1095a880
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095a960
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095a980 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+
+		c.EnableInvertedGravity(false);) // FUNCTION: SHH 0x1095a9c0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1095a9f0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095aa20
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Ceiling_R1_Top, char_script_BloodBoss) // FUNCTION: SHH 0x1095aa40
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Ceiling_R1_Top)
+
+short sq_idx_BloodBoss_Quad_CeilingFallToStun;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, "BloodBoss_Quad_CeilingFallToStun", sq_idx_BloodBoss_Quad_CeilingFallToStun) // FUNCTION: SHH 0x1095aa70
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingFallToStun) // FUNCTION: SHH 0x1095aac0
+	m_defaultCategory.Set(_sqcat_ceiling);
+	m_defaultCategory.Set(_sqcat_falling);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_Steamed";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingFallToStun) // FUNCTION: SHH 0x1095ab10
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095ac90
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095acb0 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1095acf0 // seqgen: functor statement
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095ad40 // seqgen: functor call
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TFrameRangeCondition condition(49, 94, -1), ) // FUNCTION: SHH 0x1095ad80
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TFrameRangeCondition condition(95, 95, 0), ) // STUB: SHH 0x1095ada0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TFrameRangeCondition condition(96, -1, -1), ) // FUNCTION: SHH 0x1095add0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss) // FUNCTION: SHH 0x1095adf0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingFallToStun)
+
+short sq_idx_BloodBoss_Quad_CeilingSteamFall;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, "BloodBoss_Quad_CeilingSteamFall", sq_idx_BloodBoss_Quad_CeilingSteamFall) // FUNCTION: SHH 0x1095ae20
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingSteamFall) // FUNCTION: SHH 0x1095ae70
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_Steamed";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingSteamFall) // FUNCTION: SHH 0x1095aea0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095b020
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095b040 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1095b080 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095b0c0 // seqgen: functor call
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TFrameRangeCondition condition(0, 98, -1), ) // FUNCTION: SHH 0x1095b110
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TFrameRangeCondition condition(99, 99, 0), c.SetQuadOnCeiling(false);) // FUNCTION: SHH 0x1095b130
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TFrameRangeCondition condition(100, -1, -1), ) // FUNCTION: SHH 0x1095b150
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss) // FUNCTION: SHH 0x1095b170
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingSteamFall)
+
+short sq_idx_BloodBoss_Quad_ChargeKnockOut;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, "BloodBoss_Quad_ChargeKnockOut", sq_idx_BloodBoss_Quad_ChargeKnockOut) // FUNCTION: SHH 0x1095b1a0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_ChargeKnockOut) // FUNCTION: SHH 0x1095b1f0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_WallCharge_Suc";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ChargeKnockOut) // FUNCTION: SHH 0x1095b220
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095b2e0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095b300 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095b330 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095b380
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ChargeKnockOut, char_script_BloodBoss) // FUNCTION: SHH 0x1095b3a0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_ChargeKnockOut)
+
+
+
+
+short sq_idx_BloodBoss_Quad_TransToStun;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, "BloodBoss_Quad_TransToStun", sq_idx_BloodBoss_Quad_TransToStun) // FUNCTION: SHH 0x1095b3d0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_TransToStun) // FUNCTION: SHH 0x1095b420
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_knockedfacedown);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_TransToStun";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TransToStun) // FUNCTION: SHH 0x1095b460
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095b540
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095b560 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1095b5a0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095b5e0 // seqgen: functor call
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095b620
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss) // FUNCTION: SHH 0x1095b640
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_TransToStun)
+
+short sq_idx_BloodBoss_Quad_Stunned;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss, "BloodBoss_Quad_Stunned", sq_idx_BloodBoss_Quad_Stunned) // FUNCTION: SHH 0x1095b670
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Stunned) // FUNCTION: SHH 0x1095b6c0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_knockedfacedown);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_StunnedIdle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Stunned) // FUNCTION: SHH 0x1095b720
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095b7c0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095b7e0 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095b840
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss) // STUB: SHH 0x1095b860 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Stunned)
+
+short sq_idx_BloodBoss_Quad_TransFromStun;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, "BloodBoss_Quad_TransFromStun", sq_idx_BloodBoss_Quad_TransFromStun) // FUNCTION: SHH 0x1095b8c0
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_TransFromStun) // FUNCTION: SHH 0x1095b910
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_StunTransToIdle";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TransFromStun) // FUNCTION: SHH 0x1095b950
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095ba30
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095ba50 // seqgen: functor call arguments
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x1095ba90
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.TriggerAppropriateGoto();
+
+		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x1095bab0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095bae0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_TransFromStun, char_script_BloodBoss) // FUNCTION: SHH 0x1095bb00
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_TransFromStun)
+
+short sq_idx_BloodBoss_Quad_R1_StunShake;
+SCRIPT_SEQUENCE(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, "BloodBoss_Quad_R1_StunShake", sq_idx_BloodBoss_Quad_R1_StunShake) // FUNCTION: SHH 0x1095bb30
+
+SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_R1_StunShake) // FUNCTION: SHH 0x1095bb80
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_knockedfacedown);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "BB_Quad_R1_StunShake";
+
+SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_R1_StunShake) // FUNCTION: SHH 0x1095bbd0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095bc70
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095bc90 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1095bcc0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_R1_StunShake, char_script_BloodBoss) // STUB: SHH 0x1095bce0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_R1_StunShake)

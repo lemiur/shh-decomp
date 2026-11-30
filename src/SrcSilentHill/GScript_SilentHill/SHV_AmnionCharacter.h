@@ -10,7 +10,7 @@ struct TAIBrain;
 struct TIDString;
 struct char_script_Amnion : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI();
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Amnion", sizeof("char_script_Amnion"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const;
 	typedef char_script_Nightmare Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim) const;

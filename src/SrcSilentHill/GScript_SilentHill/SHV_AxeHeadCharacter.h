@@ -1,0 +1,70 @@
+#ifndef SHV_AxeHeadCHARACTER_H
+#define SHV_AxeHeadCHARACTER_H
+
+#include "SHV_NightmareCharacter.h"
+
+struct char_script_AxeHead : public char_script_Nightmare
+{
+	SCRIPT_RTTI_DECLARE(char_script_AxeHead, char_script_Nightmare)
+	typedef char_script_Nightmare parent;
+	char_script_AxeHead(scripting::TScriptCharacterDef* scriptDef);
+	virtual const char* GetScriptName() const;
+	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual void PreCache();
+	virtual void SetupClassInfo();
+	virtual void InitClassInfo();
+	virtual void InitScript();
+	virtual void InitInLevel();
+	virtual void StartFX();
+	virtual void StopFX();
+	virtual void TickScript(float elapsed);
+	virtual void ExecuteCommonMoves(float elapsed);
+	virtual bool IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun);
+	virtual void HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted);
+	virtual bool CheckActionPreconditions(EAIActionType action, TAIBrain& Brain);
+	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
+	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
+	virtual void AddStates();
+	ScriptTimer tTauntTimer;
+	ScriptTimer tConsecTimeSpentReacting;
+	ScriptTimer tBufferForRecentReaction;
+	int iOnGroundTimer;
+	int iChargeTimer;
+	unsigned int fxBodyFall;
+	unsigned int fxBloodyAxe;
+	GSound* sfxSlurp;
+	GSound* sfxBreathLong;
+	int iSoundVar;
+	int iGetHealth;
+	float rBrainDistToEnemy;
+	virtual void InitLocals();
+	virtual void InitCollision();
+	int m_capsule_Dbind_righthand;
+	int m_capsule_Dbind_rightarm;
+	int m_capsule_Dbind_rightforearm;
+	int m_capsule_Dbind_rightforearm1;
+	int m_capsule_Dbind_lefthand;
+	int m_capsule_Dbind_leftarm;
+	int m_capsule_Dbind_leftforearm;
+	int m_capsule_Dbind_leftaxe2;
+	int m_capsule_Dbind_rightaxe2;
+	int m_capsule_Dbind_head;
+	int m_capsule_Dbind_spine3;
+	int m_capsule_Dbind_hips;
+	int m_capsule_Dbind_rightupleg;
+	int m_capsule_Dbind_rightleg;
+	int m_capsule_Dbind_rightfoot;
+	int m_capsule_Dbind_leftupleg;
+	int m_capsule_Dbind_leftleg;
+	int m_capsule_Dbind_leftfoot;
+	virtual void TickStateManager(float elapsed);
+	virtual void UpdateVariables(float elapsed);
+	virtual void ExecuteFirstScriptTick(float elapsed);
+	virtual void ExecuteConditionalScripts(float elapsed);
+	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData);
+	virtual void Bounds_Update();
+	virtual bool Nav_SelectWalkSequence(short& sequence);
+	static bool m_unDeadStripped;
+};
+
+#endif

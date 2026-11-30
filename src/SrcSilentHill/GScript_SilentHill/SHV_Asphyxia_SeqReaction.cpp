@@ -1,0 +1,412 @@
+// SHV_Asphyxia_SeqReaction.cpp
+#include "SHV_AsphyxiaCharacter.h"
+#include "SHV_SequenceCategories.h"
+
+
+
+
+
+
+
+
+
+short sq_idx_Asph_R1_Front;
+SCRIPT_SEQUENCE(seq_Asph_R1_Front, char_script_Asphyxia, "Asph_R1_Front", sq_idx_Asph_R1_Front) // FUNCTION: SHH 0x10a85410
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Front) // FUNCTION: SHH 0x10a85460
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Asph_R1_Front";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Front) // FUNCTION: SHH 0x10a854a0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85560
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85580 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a855b0 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a85640
+SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Front, char_script_Asphyxia) // FUNCTION: SHH 0x10a85660
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Front)
+
+
+
+short sq_idx_Asph_R2_Front;
+SCRIPT_SEQUENCE(seq_Asph_R2_Front, char_script_Asphyxia, "Asph_R2_Front", sq_idx_Asph_R2_Front) // FUNCTION: SHH 0x10a85690
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R2_Front) // FUNCTION: SHH 0x10a856e0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Asph_R2_Front";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Front) // FUNCTION: SHH 0x10a85720
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a857e0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85800 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85830 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a858c0
+SCRIPT_SEQUENCE_TICK(seq_Asph_R2_Front, char_script_Asphyxia) // FUNCTION: SHH 0x10a858e0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R2_Front)
+
+
+
+short sq_idx_Asph_R1_Left;
+SCRIPT_SEQUENCE(seq_Asph_R1_Left, char_script_Asphyxia, "Asph_R1_Left", sq_idx_Asph_R1_Left) // FUNCTION: SHH 0x10a85910
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Left) // FUNCTION: SHH 0x10a85960
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Asph_R1_Left";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Left) // FUNCTION: SHH 0x10a859a0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85a60
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85a80 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85ab0 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a85b40
+SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Left, char_script_Asphyxia) // FUNCTION: SHH 0x10a85b60
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Left)
+
+
+
+short sq_idx_Asph_R1_Right;
+SCRIPT_SEQUENCE(seq_Asph_R1_Right, char_script_Asphyxia, "Asph_R1_Right", sq_idx_Asph_R1_Right) // FUNCTION: SHH 0x10a85b90
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Right) // FUNCTION: SHH 0x10a85be0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Asph_R1_Right";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Right) // FUNCTION: SHH 0x10a85c20
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85ce0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85d00 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85d30 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a85dc0
+SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Right, char_script_Asphyxia) // FUNCTION: SHH 0x10a85de0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Right)
+
+
+
+
+
+
+
+
+
+short sq_idx_Asph_R2_Tail;
+SCRIPT_SEQUENCE(seq_Asph_R2_Tail, char_script_Asphyxia, "Asph_R2_Tail", sq_idx_Asph_R2_Tail) // FUNCTION: SHH 0x10a85e10
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R2_Tail) // FUNCTION: SHH 0x10a85e60
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Asph_R2_Tail";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Tail) // FUNCTION: SHH 0x10a85ea0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85f80
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85fa0 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85ff0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a86020
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a86040
+SCRIPT_SEQUENCE_TICK(seq_Asph_R2_Tail, char_script_Asphyxia) // FUNCTION: SHH 0x10a86060
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R2_Tail)
+
+
+
+short sq_idx_Asph_R1_Tail;
+SCRIPT_SEQUENCE(seq_Asph_R1_Tail, char_script_Asphyxia, "Asph_R1_Tail", sq_idx_Asph_R1_Tail) // FUNCTION: SHH 0x10a86090
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Tail) // FUNCTION: SHH 0x10a860e0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "Asph_R1_Tail";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Tail) // FUNCTION: SHH 0x10a86120
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a861e0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86200 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86230 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a86260
+SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Tail, char_script_Asphyxia) // FUNCTION: SHH 0x10a86280
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Tail)
+
+
+short sq_idx_Asph_Stunned_Loop;
+SCRIPT_SEQUENCE(seq_Asph_Stunned_Loop, char_script_Asphyxia, "Asph_Stunned_Loop", sq_idx_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a862b0
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a86300
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_vulnerable);
+	m_animName = "Asph_Stunned";
+	m_speed = 1.0f;
+
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a86350
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a864b0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a864d0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a86510 // seqgen: functor statement
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a86550
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(5, 5, 0), ) // FUNCTION: SHH 0x10a86570
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(6, -1, -1), ) // FUNCTION: SHH 0x10a86590
+SCRIPT_SEQUENCE_TICK(seq_Asph_Stunned_Loop, char_script_Asphyxia) // STUB: SHH 0x10a865b0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Stunned_Loop)
+
+
+short sq_idx_Asph_R1_Face;
+SCRIPT_SEQUENCE(seq_Asph_R1_Face, char_script_Asphyxia, "Asph_R1_Face", sq_idx_Asph_R1_Face) // FUNCTION: SHH 0x10a86690
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Face) // FUNCTION: SHH 0x10a866e0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_vulnerable);
+	m_animName = "Asph_R1_Face";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Face) // FUNCTION: SHH 0x10a86740
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a86800
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86820 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86860 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a868c0
+SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Face, char_script_Asphyxia) // FUNCTION: SHH 0x10a868e0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Face)
+
+
+
+
+short sq_idx_Asph_R_Stunned;
+SCRIPT_SEQUENCE(seq_Asph_R_Stunned, char_script_Asphyxia, "Asph_R_Stunned", sq_idx_Asph_R_Stunned) // FUNCTION: SHH 0x10a86910
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R_Stunned) // FUNCTION: SHH 0x10a86960
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_low);
+	m_defaultCategory.Set(_sqcat_vulnerable);
+	m_animName = "Asph_R1_Face";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R_Stunned) // FUNCTION: SHH 0x10a869c0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a86aa0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86ac0 // seqgen: functor call arguments
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a86b00
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86b20 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R_Stunned, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a86b50
+SCRIPT_SEQUENCE_TICK(seq_Asph_R_Stunned, char_script_Asphyxia) // FUNCTION: SHH 0x10a86b70
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R_Stunned)
+
+
+
+
+short sq_idx_Asph_R2_Face;
+SCRIPT_SEQUENCE(seq_Asph_R2_Face, char_script_Asphyxia, "Asph_R2_Face", sq_idx_Asph_R2_Face) // FUNCTION: SHH 0x10a86ba0
+
+SCRIPT_SEQUENCE_INIT(seq_Asph_R2_Face) // FUNCTION: SHH 0x10a86bf0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_low);
+	m_animName = "Asph_R2_Face";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Face) // STUB: SHH 0x10a86c40
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a86d20
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86d40 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a86df0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);) // STUB: SHH 0x10a86d90
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86db0 // seqgen: functor statement
+SCRIPT_SEQUENCE_TICK(seq_Asph_R2_Face, char_script_Asphyxia) // FUNCTION: SHH 0x10a86e10
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R2_Face)

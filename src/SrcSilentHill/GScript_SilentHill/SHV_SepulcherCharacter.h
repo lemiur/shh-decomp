@@ -12,7 +12,7 @@ struct TVector;
 struct GSound;
 struct char_script_Sepulcher : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI();
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Sepulcher", sizeof("char_script_Sepulcher"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const;
 	typedef char_script_Nightmare Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim) const;
