@@ -128,7 +128,7 @@ namespace StringsManager
 {
 	namespace
 	{
-		void SetupMemoryPool() // STUB: SHH 0x10c97000 // VC8 emits a different anonymous-namespace key for this definition.
+		void SetupMemoryPool() // FUNCTION: SHH 0x10c97000
 		{
 			Mem_Cat_SetStrings(true);
 			TDynBlock<LARGE_BLOCK_PAYLOAD>* pBlock = static_cast<TDynBlock<LARGE_BLOCK_PAYLOAD>*>(
@@ -137,12 +137,12 @@ namespace StringsManager
 			s_nLargeBlocksActive = BLOCK_POOL_BYTES / sizeof(*pBlock);
 			s_nBlockBoundary = reinterpret_cast<unsigned int>(pBlock);
 
-			const unsigned int largeBlockSize = sizeof(TDynBlock<LARGE_BLOCK_PAYLOAD>);
-			const unsigned int medBlockSize = sizeof(TDynBlock<MEDIUM_BLOCK_PAYLOAD>);
-			const unsigned int smallBlockSize = sizeof(TDynBlock<SMALL_BLOCK_PAYLOAD>);
-			for (unsigned int i = 0; i < BLOCK_POOL_BYTES / largeBlockSize; ++i)
+			const unsigned int nLargeBlockSize = sizeof(TDynBlock<LARGE_BLOCK_PAYLOAD>);
+			const unsigned int nMedBlockSize = sizeof(TDynBlock<MEDIUM_BLOCK_PAYLOAD>);
+			const unsigned int nSmallBlockSize = sizeof(TDynBlock<SMALL_BLOCK_PAYLOAD>);
+			for (unsigned int i = 0; i < BLOCK_POOL_BYTES / nLargeBlockSize; ++i)
 			{
-				if (i < BLOCK_POOL_BYTES / largeBlockSize - 1)
+				if (i < BLOCK_POOL_BYTES / nLargeBlockSize - 1)
 					pBlock->pNextBlock = pBlock + 1;
 				else
 					pBlock->pNextBlock = 0;
