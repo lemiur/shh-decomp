@@ -49,7 +49,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Idle_Look) // FUNCTION: SHH 0x10b34f60
 	m_animName = "ALX_Knife_Look";
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Idle_Look) // FUNCTION: SHH 0x10b34f90
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b35070 // STUB: SHH 0x10b35090 // seqgen: functor statement // STUB: SHH 0x10b350f0 // seqgen: functor statement // STUB: SHH 0x10b35110 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b35070 // STUB: SHH 0x10b35090 // seqgen: functor call arguments // FUNCTION: SHH 0x10b350f0 // STUB: SHH 0x10b35110 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b35140
 SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10b35160
 
@@ -68,7 +68,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Idle_ToStalk) // FUNCTION: SHH 0x10b351e0
 	m_speed = 1.25f;
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Idle_ToStalk) // FUNCTION: SHH 0x10b35220
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b35300 // STUB: SHH 0x10b35320 // seqgen: functor statement // STUB: SHH 0x10b35340 // seqgen: functor statement // STUB: SHH 0x10b35360 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b35300 // FUNCTION: SHH 0x10b35320 // FUNCTION: SHH 0x10b35340 // STUB: SHH 0x10b35360 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b353a0 // seqgen: functor statement
 SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b35400
 
@@ -86,7 +86,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Idle_FromStalk) // FUNCTION: SHH 0x10b35480
 	m_speed = 1.25f;
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Idle_FromStalk) // FUNCTION: SHH 0x10b354c0
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b355a0 // STUB: SHH 0x10b355c0 // seqgen: functor statement // STUB: SHH 0x10b355e0 // seqgen: functor statement // STUB: SHH 0x10b35600 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b355a0 // FUNCTION: SHH 0x10b355c0 // FUNCTION: SHH 0x10b355e0 // STUB: SHH 0x10b35600 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b35630
 SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_FromStalk, char_script_Human) // FUNCTION: SHH 0x10b35650
 
@@ -294,7 +294,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Pack) // FUNCTION: SHH 0x10b36690
 	m_speed = 0.5f;
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Pack) // FUNCTION: SHH 0x10b366d0
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Pack, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Pack, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x10b36770 // STUB: SHH 0x10b36790 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Pack, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Pack, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IV.PackTweenOut = true; c.bSawMotorIsOn = false; c.Item_UnequipSelected(false);) // FUNCTION: SHH 0x10b36770 // FUNCTION: SHH 0x10b36790
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Pack, char_script_Human, TFrameRangeCondition condition(0, 5, -1), ) // FUNCTION: SHH 0x10b367d0
 SCRIPT_SEQUENCE_TICK(seq_Knife_Pack, char_script_Human) // FUNCTION: SHH 0x10b367f0
 
@@ -1000,7 +1000,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Omni) // FUNCTION: SHH 0x10b3ace0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b3aed0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b3aed0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3af10
@@ -1041,7 +1041,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Left) // FUNCTION: SHH 0x10b3b0e0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b3b380 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b3b380
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3b3c0
@@ -1085,7 +1085,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Right) // FUNCTION: SHH 0x10b3b670
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b3b910 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b3b910
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3b950
@@ -1130,7 +1130,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Forward) // FUNCTION: SHH 0x10b3bbf0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b3bef0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b3bef0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3bf30
@@ -1175,7 +1175,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Back) // FUNCTION: SHH 0x10b3c1a0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b3c440 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b3c440
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3c480

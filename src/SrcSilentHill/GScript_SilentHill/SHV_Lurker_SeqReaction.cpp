@@ -147,9 +147,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Projectile_Decap) // FUNCTION: SHH 0x109bc590
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Projectile_Decap, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bc730 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Projectile_Decap, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109bc860 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Projectile_Decap, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109bc860
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Projectile_Decap, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bc890 // seqgen: functor statement
 
 
@@ -206,8 +206,8 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_Throat_Sliced_Standing) // FUNCTION: SHH 0x109bc
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Throat_Sliced_Standing) // FUNCTION: SHH 0x109bcf10
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Throat_Sliced_Standing, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109bd090
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Throat_Sliced_Standing, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bd0b0 // seqgen: functor unexpected prologue
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Throat_Sliced_Standing, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109bd1b0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Throat_Sliced_Standing, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109bd1b0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Throat_Sliced_Standing, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109bd1d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Throat_Sliced_Standing, char_script_Lurker, TFrameRangeCondition condition(0, 14, -1), c.Anim_SetSpeed(0.5f, 0);) // FUNCTION: SHH 0x109bd200
@@ -306,8 +306,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R1_Back) // FUNCTION: SHH 0x109be970
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Back, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bebb0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Back, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109becd0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Back, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109becd0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Back, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bed00 // seqgen: functor statement
 
@@ -337,8 +337,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R1_Front) // FUNCTION: SHH 0x109beed0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Front, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bf070 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Front, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109bf190 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Front, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109bf190
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Front, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bf1c0 // seqgen: functor statement
 
@@ -367,8 +367,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R1_Right) // FUNCTION: SHH 0x109bf360
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bf500 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109bf620 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109bf620
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bf650 // seqgen: functor statement
 
@@ -394,8 +394,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R1_Left) // FUNCTION: SHH 0x109bf7d0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bf970 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109bfa90 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109bfa90
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bfac0 // seqgen: functor statement
 
@@ -424,8 +424,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R3_Splat) // FUNCTION: SHH 0x109bfc50
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Splat, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109bfdf0 // seqgen: functor unexpected prologue
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Splat, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109bff10 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Splat, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109bff10
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Splat, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109bff40 // seqgen: functor statement
 
@@ -454,8 +454,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R3_Death_Left) // FUNCTION: SHH 0x109c00c0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Left, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109c01a0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109c01c0 // seqgen: functor unexpected prologue
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109c02d0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109c02d0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109c02f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Left, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109c0320
@@ -476,8 +476,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R3_Death_Right) // FUNCTION: SHH 0x109c03f0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Right, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109c04d0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109c04f0 // seqgen: functor unexpected prologue
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109c0600 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109c0600
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109c0620
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R3_Death_Right, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109c0650
@@ -503,10 +503,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R4_Left) // FUNCTION: SHH 0x109c0730
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109c0b60 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+		c.bDoNotSetDeathAnimation = false;
+		c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109c0b60
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109c0ba0 // seqgen: functor statement
 
 
@@ -542,10 +542,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R4_Right) // FUNCTION: SHH 0x109c0e70
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109c12a0 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+		c.bDoNotSetDeathAnimation = false;
+		c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109c12a0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109c12e0 // seqgen: functor statement
 
 
@@ -581,10 +581,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R1_FaceDown) // FUNCTION: SHH 0x109c15b0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_FaceDown, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109c1890 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_FaceDown, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+		c.bDoNotSetDeathAnimation = false;
+		c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109c1890
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R1_FaceDown, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109c18d0 // seqgen: functor statement
 
 
@@ -615,10 +615,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R4_Front) // FUNCTION: SHH 0x109c1a60
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Front, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109c1d40 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Front, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+		c.bDoNotSetDeathAnimation = false;
+		c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109c1d40
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_Front, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109c1d80 // seqgen: functor statement
 
 
@@ -684,10 +684,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_R4_ElectricFence) // FUNCTION: SHH 0x109c24b0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_ElectricFence, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109c2830 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_ElectricFence, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
+		c.bDoNotSetDeathAnimation = false;
+		c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109c2830
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_R4_ElectricFence, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109c2870 // seqgen: functor statement
 
 

@@ -173,10 +173,10 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Front) // FUNCTION: SHH 0x109a3420
 	m_speed = 1.0f;
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R4_Hit_High_Front) // FUNCTION: SHH 0x109a3460
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a3680
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a36a0 // seqgen: functor statement
-
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109a36c0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109a36a0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109a36c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109a36f0 // seqgen: functor statement
 
@@ -209,10 +209,10 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Back) // FUNCTION: SHH 0x109a3950
 	m_speed = 1.0f;
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R4_Hit_High_Back) // FUNCTION: SHH 0x109a39a0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a3bc0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a3be0 // seqgen: functor statement
-
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109a3c00 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109a3be0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109a3c00
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109a3c30 // seqgen: functor statement
 
@@ -246,10 +246,10 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Up) // FUNCTION: SHH 0x109a3e90
 	m_speed = 1.0f;
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R4_Hit_High_Up) // FUNCTION: SHH 0x109a3ee0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Up, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a4100
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a4120 // seqgen: functor statement
-
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109a4140 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109a4120
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.Phys_DisableMomentum();) // FUNCTION: SHH 0x109a4140
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109a4170 // seqgen: functor statement
 
@@ -354,9 +354,9 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Stunned) // FUNCTION: SHH 0x109a4b50
 
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Stunned) // FUNCTION: SHH 0x109a4bb0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Stunned, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x109a4c50
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Stunned, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109a4c70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Stunned, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x109a4c70
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Stunned, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109a4ca0
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_Stunned, char_script_AxeHead) // STUB: SHH 0x109a4cc0 // seqgen: tick statement
 

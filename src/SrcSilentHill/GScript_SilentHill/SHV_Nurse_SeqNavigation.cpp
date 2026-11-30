@@ -915,10 +915,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_TurnR_180) // FUNCTION: SHH 0x10a30700
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a308d0 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a308d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10a30910
@@ -964,10 +964,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30b10
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a30ce0 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a30ce0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10a30d20

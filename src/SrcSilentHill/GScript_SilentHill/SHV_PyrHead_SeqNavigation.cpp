@@ -151,16 +151,16 @@ SCRIPT_SEQUENCE_INIT(seq_PH_TurnR) // FUNCTION: SHH 0x10a63f50
 
 SCRIPT_SEQUENCE_EVENTS(seq_PH_TurnR) // FUNCTION: SHH 0x10a63f80
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a64100
-	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a64120 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a64120
 
 
-
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a64160 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a64160
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_PH_Idle, 0, 20, false);) // FUNCTION: SHH 0x10a641a0
@@ -189,16 +189,16 @@ SCRIPT_SEQUENCE_INIT(seq_PH_TurnL) // FUNCTION: SHH 0x10a64340
 
 SCRIPT_SEQUENCE_EVENTS(seq_PH_TurnL) // FUNCTION: SHH 0x10a64370
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10a644f0
-	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a64510 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a64510
 
 
-
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a64550 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a64550
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_PH_Idle, 0, 20, false);) // FUNCTION: SHH 0x10a64590

@@ -119,10 +119,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Grapple_Attempt_Flying) // FUNCTION: SHH 0x109c
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109cac30
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Swarm_Hover, 0, 4, false);) // FUNCTION: SHH 0x109cac50
 
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109cac80 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.Swarm_StopFlying();
+		c.Swarm_DetachMyself();
+		c.nAttachID = -1;) // FUNCTION: SHH 0x109cac80
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TFrameRangeCondition condition(0, 34, -1), ) // FUNCTION: SHH 0x109cacc0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x109cace0 // seqgen: functor statement
 
@@ -238,9 +238,9 @@ SCRIPT_SEQUENCE_INIT(seq_Swarm_Grapple_Failed) // FUNCTION: SHH 0x109cb4e0
 	m_animName = "Swm_Land";
 SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Grapple_Failed) // FUNCTION: SHH 0x109cb510
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Failed, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109cb5f0
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Failed, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109cb610 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Failed, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Swarm_DetachMyself();
+		c.nAttachID = -1;) // FUNCTION: SHH 0x109cb610
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Failed, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 8);) // FUNCTION: SHH 0x109cb640
 
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Grapple_Failed, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109cb670 // seqgen: functor statement

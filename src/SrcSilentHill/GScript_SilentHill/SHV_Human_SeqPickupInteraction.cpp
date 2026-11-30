@@ -126,9 +126,9 @@ SCRIPT_SEQUENCE_INIT(seq_One_Handed_Drop) // FUNCTION: SHH 0x10b46400
 
 SCRIPT_SEQUENCE_EVENTS(seq_One_Handed_Drop) // FUNCTION: SHH 0x10b46430
 	SCRIPT_SEQUENCE_EVENT(seq_One_Handed_Drop, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b464f0
-	SCRIPT_SEQUENCE_EVENT(seq_One_Handed_Drop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b46510 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_One_Handed_Drop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.IV.PackTweenOut = true; c.Item_UnequipSelected(false);) // FUNCTION: SHH 0x10b46510
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_One_Handed_Drop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b46540
@@ -264,9 +264,9 @@ SCRIPT_SEQUENCE_INIT(seq_Two_Handed_Drop) // FUNCTION: SHH 0x10b46c10
 
 SCRIPT_SEQUENCE_EVENTS(seq_Two_Handed_Drop) // FUNCTION: SHH 0x10b46c40
 	SCRIPT_SEQUENCE_EVENT(seq_Two_Handed_Drop, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b46d00
-	SCRIPT_SEQUENCE_EVENT(seq_Two_Handed_Drop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b46d20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Two_Handed_Drop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.IV.PackTweenOut = true; c.Item_UnequipSelected(false);) // FUNCTION: SHH 0x10b46d20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Two_Handed_Drop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b46d50

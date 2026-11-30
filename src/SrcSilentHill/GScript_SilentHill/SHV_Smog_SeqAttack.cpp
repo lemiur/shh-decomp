@@ -251,9 +251,9 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_BellowAttack_AimBlends) // FUNCTION: SHH 0x109de62
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_BellowAttack_AimBlends) // FUNCTION: SHH 0x109de660
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_AimBlends, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109de700
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_AimBlends, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109de720 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_AimBlends, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.rAimDirection = 0.0f;) // FUNCTION: SHH 0x109de720
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_AimBlends, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109de750
 SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack_AimBlends, char_script_Smog) // STUB: SHH 0x109de770 // seqgen: tick unexpected prologue
 

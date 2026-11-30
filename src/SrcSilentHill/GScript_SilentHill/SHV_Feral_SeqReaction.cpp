@@ -167,15 +167,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadF) // FUNCTION: SHH 0x10984c70
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10984eb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10984eb0
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10984ed0 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10984ed0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10984ef0 // seqgen: functor statement
 
 
@@ -212,15 +212,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadB) // FUNCTION: SHH 0x10985190
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109853d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109853d0
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109853f0 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109853f0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10985410 // seqgen: functor statement
 
 
@@ -256,15 +256,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadL) // FUNCTION: SHH 0x109856a0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109858e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109858e0
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10985900 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10985900
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10985920 // seqgen: functor statement
 
 
@@ -300,15 +300,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadR) // FUNCTION: SHH 0x10985bb0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10985df0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10985df0
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10985e10 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10985e10
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10985e30 // seqgen: functor statement
 
 
@@ -344,15 +344,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyF) // FUNCTION: SHH 0x109860c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10986300 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10986300
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10986320 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10986320
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10986340 // seqgen: functor statement
 
 
@@ -388,15 +388,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyB) // FUNCTION: SHH 0x109865d0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10986810 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10986810
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10986830 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10986830
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10986850 // seqgen: functor statement
 
 
@@ -432,15 +432,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyL) // FUNCTION: SHH 0x10986ae0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10986d20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10986d20
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10986d40 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10986d40
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10986d60 // seqgen: functor statement
 
 
@@ -476,15 +476,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyR) // FUNCTION: SHH 0x10986ff0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10987230 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10987230
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10987250 // seqgen: functor statement
 
 
-
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10987250
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10987270 // seqgen: functor statement
 
 
@@ -747,15 +747,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Front) // FUNCTION: SHH 0x109889a0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10988be0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10988be0
 
 
 
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10988c00 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10988c00
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10988c20 // seqgen: functor statement
 
 
@@ -792,18 +792,18 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_R4_InAir_Knife_Ender) // FUNCTION: SHH 0x10988dd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Knife_Ender) // FUNCTION: SHH 0x10988e10
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10989030
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10989050 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
 
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10989070 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10989050
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
 
+
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10989070
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10989090 // seqgen: functor statement
 
 
@@ -836,18 +836,18 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_R4_InAir_Front_Splat) // FUNCTION: SHH 0x10989240
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Front_Splat) // FUNCTION: SHH 0x10989280
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10989400
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10989420 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
 
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10989440 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10989420
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
 
+
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10989440
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10989460 // seqgen: functor statement
 
 
@@ -985,18 +985,18 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_R4_InAir_Left) // FUNCTION: SHH 0x10989d70
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Left) // FUNCTION: SHH 0x10989db0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10989fd0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10989ff0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
 
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098a010 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10989ff0
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
 
+
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098a010
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098a030 // seqgen: functor statement
 
 
@@ -1030,18 +1030,18 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_R4_InAir_Right) // FUNCTION: SHH 0x1098a290
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Right) // FUNCTION: SHH 0x1098a2d0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1098a4f0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1098a510 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
 
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098a530 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x1098a510
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 
 
+
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098a530
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098a550 // seqgen: functor statement
 
 
@@ -1126,11 +1126,11 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Leftside_Death) // FUNCTION: SHH 0x1098ac20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Leftside_Death) // FUNCTION: SHH 0x1098ac60
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Leftside_Death, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1098ace0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Leftside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1098ad00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Leftside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bPlayOnGroundDeath = false;
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Leftside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098ad30 // seqgen: functor statement
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x1098ad00
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Leftside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098ad30
 SCRIPT_SEQUENCE_TICK(seq_Feral_Leftside_Death, char_script_Feral) // FUNCTION: SHH 0x1098ad50
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Leftside_Death)
@@ -1148,11 +1148,11 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Rightside_Death) // FUNCTION: SHH 0x1098add0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Rightside_Death) // FUNCTION: SHH 0x1098ae10
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Rightside_Death, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1098ae90
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Rightside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1098aeb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Rightside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bPlayOnGroundDeath = false;
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Rightside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098aee0 // seqgen: functor statement
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x1098aeb0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Rightside_Death, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098aee0
 
 SCRIPT_SEQUENCE_TICK(seq_Feral_Rightside_Death, char_script_Feral) // FUNCTION: SHH 0x1098af00
 
@@ -1171,12 +1171,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_R4_FacePlant) // FUNCTION: SHH 0x1098af80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_FacePlant) // FUNCTION: SHH 0x1098afc0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1098b290
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1098b2b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(5, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098b2f0 // seqgen: functor statement
-
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x1098b2b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x1098b2f0
 
 
 
@@ -1216,12 +1216,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_R4_TumbleR) // FUNCTION: SHH 0x1098b5d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_TumbleR) // FUNCTION: SHH 0x1098b610
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1098b8e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1098b900 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(5, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098b940 // seqgen: functor statement
-
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x1098b900
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x1098b940
 
 
 
@@ -1260,12 +1260,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_R4_TumbleL) // FUNCTION: SHH 0x1098bc20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_TumbleL) // FUNCTION: SHH 0x1098bc60
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1098bf30
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1098bf50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(5, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098bf90 // seqgen: functor statement
-
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x1098bf50
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x1098bf90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098bfc0 // seqgen: functor statement
@@ -1343,15 +1343,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_ElectricFence) // FUNCTION: SHH 0x1098c510
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1098c800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x1098c800
 
 
 
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1098c820 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098c820
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098c840 // seqgen: functor statement
 
 

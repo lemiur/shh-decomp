@@ -50,7 +50,7 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Idle_Look) // FUNCTION: SHH 0x10b594f0
 
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Idle_Look) // FUNCTION: SHH 0x10b59620
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b59700 // STUB: SHH 0x10b59720 // seqgen: functor statement // STUB: SHH 0x10b59780 // seqgen: functor statement // STUB: SHH 0x10b597a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b59700 // STUB: SHH 0x10b59720 // seqgen: functor call arguments // FUNCTION: SHH 0x10b59780 // STUB: SHH 0x10b597a0 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b597d0
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10b597f0
 
@@ -76,7 +76,7 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Idle_ToStalk) // FUNCTION: SHH 0x10b59870
 
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Idle_ToStalk) // FUNCTION: SHH 0x10b599c0
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b59aa0 // STUB: SHH 0x10b59ac0 // seqgen: functor statement // STUB: SHH 0x10b59ae0 // seqgen: functor statement // STUB: SHH 0x10b59b00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b59aa0 // FUNCTION: SHH 0x10b59ac0 // FUNCTION: SHH 0x10b59ae0 // STUB: SHH 0x10b59b00 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b59b40 // seqgen: functor statement
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b59ba0
 
@@ -102,12 +102,12 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Idle_FromStalk) // FUNCTION: SHH 0x10b59c20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Idle_FromStalk) // FUNCTION: SHH 0x10b59d70
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b59e50
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b59e70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bIdleStalkTransition = true; c.TwoHandWeaponIK_Enable(true);) // FUNCTION: SHH 0x10b59e70
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b59ea0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bIdleStalkTransition = false; c.TwoHandWeaponIK_Enable(false);) // FUNCTION: SHH 0x10b59ea0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b59ed0 // seqgen: functor statement
@@ -592,7 +592,7 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Pack) // FUNCTION: SHH 0x10b5da20
 
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Pack) // FUNCTION: SHH 0x10b5db60
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Pack, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Pack, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x10b5dc00 // STUB: SHH 0x10b5dc20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Pack, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Pack, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IV.PackTweenOut = true; c.bSawMotorIsOn = false; c.Item_UnequipSelected(false);) // FUNCTION: SHH 0x10b5dc00 // FUNCTION: SHH 0x10b5dc20
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Pack, char_script_Human, TFrameRangeCondition condition(0, 5, -1), ) // FUNCTION: SHH 0x10b5dc60
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Pack, char_script_Human) // FUNCTION: SHH 0x10b5dc80
 

@@ -570,18 +570,18 @@ SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_Drop) // FUNCTION: SHH 0x109fe130
 
 SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Drop) // FUNCTION: SHH 0x109fe180
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x109fe2e0
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109fe300 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.bAllowCeilingBoundToggle = false;) // FUNCTION: SHH 0x109fe300
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109fe320
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TFrameRangeCondition condition(0, 22, -1), ) // STUB: SHH 0x109fe350 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TFrameRangeCondition condition(23, 23, 0), ) // STUB: SHH 0x109fe3a0 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TFrameRangeCondition condition(23, 23, 0),
+		c.EnableNormalGravity(true);
+		c.bInvertedGravityDebug = false;) // FUNCTION: SHH 0x109fe3a0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Drop, char_script_Needler, TFrameRangeCondition condition(24, -1, -1), ) // FUNCTION: SHH 0x109fe3d0
 SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Drop, char_script_Needler) // STUB: SHH 0x109fe3f0 // seqgen: tick statement
 
@@ -622,10 +622,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe4f0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(0, 13, -1), ) // STUB: SHH 0x109fe870 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(14, 14, 0), ) // STUB: SHH 0x109fe8d0 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(14, 14, 0),
+		c.EnableNormalGravity(true);
+		c.SetStickToGround(false);
+		c.bInvertedGravityDebug = false;) // FUNCTION: SHH 0x109fe8d0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(15, 25, -1), ) // FUNCTION: SHH 0x109fe910
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(26, 26, 0), ) // STUB: SHH 0x109fe930 // seqgen: functor statement
 

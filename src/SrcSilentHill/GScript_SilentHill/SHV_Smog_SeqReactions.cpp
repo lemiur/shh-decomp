@@ -208,9 +208,9 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Stunned) // FUNCTION: SHH 0x109ebe50
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Stunned) // FUNCTION: SHH 0x109ebeb0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Stunned, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ebf50
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Stunned, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ebf70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Stunned, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x109ebf70
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Stunned, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109ebfa0
 SCRIPT_SEQUENCE_TICK(seq_Smog_Stunned, char_script_Smog) // STUB: SHH 0x109ebfc0 // seqgen: tick statement
 
@@ -524,12 +524,12 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Death_OnFront) // FUNCTION: SHH 0x109ed8f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Death_OnFront) // FUNCTION: SHH 0x109ed930
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnFront, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109eda10
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnFront, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109eda30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnFront, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109eda30
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnFront, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnFront, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109eda50 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109eda50
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnFront, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Anim_SetSpeed(0.0f, 0);) // FUNCTION: SHH 0x109eda70
 
 
@@ -552,12 +552,12 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Death_OnBack) // FUNCTION: SHH 0x109edb40
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Death_OnBack) // FUNCTION: SHH 0x109edb80
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnBack, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109edc60
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109edc80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109edc80
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109edca0 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109edca0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_OnBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Anim_SetSpeed(0.0f, 0);) // FUNCTION: SHH 0x109edcc0
 
 
@@ -581,12 +581,12 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Death_FallBack) // FUNCTION: SHH 0x109edd90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Death_FallBack) // FUNCTION: SHH 0x109eddd0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallBack, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ede90
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109edeb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109edeb0
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallBack, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109eded0 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109eded0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallBack, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109edef0
 SCRIPT_SEQUENCE_TICK(seq_Smog_Death_FallBack, char_script_Smog) // FUNCTION: SHH 0x109edf10
 
@@ -606,12 +606,12 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Death_FallForward) // FUNCTION: SHH 0x109edf90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Death_FallForward) // FUNCTION: SHH 0x109edfd0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallForward, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ee090
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallForward, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ee0b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallForward, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x109ee0b0
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallForward, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallForward, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109ee0d0 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109ee0d0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Death_FallForward, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109ee0f0
 SCRIPT_SEQUENCE_TICK(seq_Smog_Death_FallForward, char_script_Smog) // FUNCTION: SHH 0x109ee110
 

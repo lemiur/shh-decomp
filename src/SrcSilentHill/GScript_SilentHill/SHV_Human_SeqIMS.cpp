@@ -1839,10 +1839,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_HoleStruggle_Struggle) // FUNCTION: SHH 0x10b1df30
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_HoleStruggle_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b1e250 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_HoleStruggle_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.DisplayButtonPressPrompt(false, -1);
 
-
-
+		c.bInCoughLayer = false;) // FUNCTION: SHH 0x10b1e250
 	SCRIPT_SEQUENCE_EVENT(seq_HoleStruggle_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b1e280 // seqgen: functor statement
 
 
@@ -1966,10 +1966,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_HoleStruggle_Fail) // FUNCTION: SHH 0x10b1ebc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_HoleStruggle_Fail, char_script_Human, TFrameRangeCondition condition(20, 69, -1), ) // FUNCTION: SHH 0x10b1f130
-	SCRIPT_SEQUENCE_EVENT(seq_HoleStruggle_Fail, char_script_Human, TFrameRangeCondition condition(70, 70, 0), ) // STUB: SHH 0x10b1f150 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_HoleStruggle_Fail, char_script_Human, TFrameRangeCondition condition(70, 70, 0),
+		c.bDoNotSetDeathAnimation = true;
+		c.IMS_ClearIMS();
+		c.Damage_Kill();) // FUNCTION: SHH 0x10b1f150
 	SCRIPT_SEQUENCE_EVENT(seq_HoleStruggle_Fail, char_script_Human, TFrameRangeCondition condition(71, -1, -1), ) // FUNCTION: SHH 0x10b1f180
 SCRIPT_SEQUENCE_TICK(seq_HoleStruggle_Fail, char_script_Human) // FUNCTION: SHH 0x10b1f1a0
 
@@ -2190,11 +2190,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sentinel_Struggle_Fail) // FUNCTION: SHH 0x10b207e0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b20c10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = true;
+		c.IMS_ClearIMS();
 
-
-
-
+		c.Damage_Kill();) // FUNCTION: SHH 0x10b20c10
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TFrameRangeCondition condition(0, 0, 0), c.PlayDialogLine("PGH", 0, false, false, 0);) // FUNCTION: SHH 0x10b20c40
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TFrameRangeCondition condition(1, 18, -1), ) // FUNCTION: SHH 0x10b20c70
@@ -2202,10 +2202,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sentinel_Struggle_Fail) // FUNCTION: SHH 0x10b207e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TFrameRangeCondition condition(20, 73, -1), ) // FUNCTION: SHH 0x10b20d90
-	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TFrameRangeCondition condition(74, 74, 0), ) // STUB: SHH 0x10b20db0 // seqgen: functor statement
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TFrameRangeCondition condition(75, -1, -1), ) // FUNCTION: SHH 0x10b20de0
+	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TFrameRangeCondition condition(74, 74, 0),
+		c.bDoNotSetDeathAnimation = true;
+		c.IMS_ClearIMS();
+		c.Damage_Kill();) SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_Fail, char_script_Human, TFrameRangeCondition condition(75, -1, -1), ) // FUNCTION: SHH 0x10b20db0 // FUNCTION: SHH 0x10b20de0
 SCRIPT_SEQUENCE_TICK(seq_Sentinel_Struggle_Fail, char_script_Human) // FUNCTION: SHH 0x10b20e00
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sentinel_Struggle_Fail)
@@ -2464,10 +2464,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_LoadingLeft) // FUNCTION: SHH 0x10b22360
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b224d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.bIMS_ForceDoubleTap = false;) // FUNCTION: SHH 0x10b224d0
 	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b22500
 
 
@@ -2497,10 +2497,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_LoadingRight) // FUNCTION: SHH 0x10b22600
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b22770 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.bIMS_ForceDoubleTap = false;) // FUNCTION: SHH 0x10b22770
 	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b227a0
 
 
@@ -2533,8 +2533,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_OpenLeft) // FUNCTION: SHH 0x10b228a0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b22ab0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bIMS_ForceDoubleTap = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x10b22ab0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b22ae0
@@ -2588,8 +2588,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_OpenRight) // FUNCTION: SHH 0x10b22d30
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b22f40 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bIMS_ForceDoubleTap = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x10b22f40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b22f70
@@ -2709,10 +2709,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_LoadingLeft_Push) // FUNCTION: SHH 0x10b236c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingLeft_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b23830 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingLeft_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.bIMS_ForceDoubleTap = false;) // FUNCTION: SHH 0x10b23830
 	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingLeft_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b23860
 
 
@@ -2742,10 +2742,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_LoadingRight_Push) // FUNCTION: SHH 0x10b23960
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingRight_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b23ad0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingRight_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.bIMS_ForceDoubleTap = false;) // FUNCTION: SHH 0x10b23ad0
 	SCRIPT_SEQUENCE_EVENT(seq_Door_LoadingRight_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b23b00
 
 
@@ -2773,10 +2773,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_OpenLeft_Push) // FUNCTION: SHH 0x10b23c00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenLeft_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b23e60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenLeft_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.bIMS_ForceDoubleTap = false;) // FUNCTION: SHH 0x10b23e60
 	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenLeft_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b23e90
 
 
@@ -2830,8 +2830,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_OpenRight_Push) // FUNCTION: SHH 0x10b24100
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenRight_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b24360 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenRight_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bIMS_ForceDoubleTap = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x10b24360
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Door_OpenRight_Push, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b24390
@@ -2952,10 +2952,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_ShoveOpenLeft) // FUNCTION: SHH 0x10b24b00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_ShoveOpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b24ca0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_ShoveOpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.bIMS_DoorShoveOpen = false;) // FUNCTION: SHH 0x10b24ca0
 	SCRIPT_SEQUENCE_EVENT(seq_Door_ShoveOpenLeft, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b24cd0
 
 
@@ -2986,10 +2986,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Door_ShoveOpenRight) // FUNCTION: SHH 0x10b24ee0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Door_ShoveOpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b25080 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Door_ShoveOpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.ClearImmunity(0);
 
-
-
+		c.bIMS_DoorShoveOpen = false;) // FUNCTION: SHH 0x10b25080
 	SCRIPT_SEQUENCE_EVENT(seq_Door_ShoveOpenRight, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b250b0
 
 

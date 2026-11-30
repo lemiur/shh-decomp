@@ -128,9 +128,9 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_AcidSpit) // FUNCTION: SHH 0x10a8f600
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_AcidSpit) // FUNCTION: SHH 0x10a8f640
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a8fb50
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a8fb70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bFirstAcidProjFired = false;) // FUNCTION: SHH 0x10a8fb70
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a8fb90 // seqgen: functor statement
 
 
@@ -1153,7 +1153,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_AcidSpit) // FUNCTION: SHH 0x10a9aea0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(31, 55, -1), ) // FUNCTION: SHH 0x10a9b5f0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(45, 47, -1), ) // FUNCTION: SHH 0x10a9b610
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10a9b630 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10a9b630 // seqgen: functor call
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(49, 55, -1), ) // FUNCTION: SHH 0x10a9b660
@@ -1237,11 +1237,11 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c180
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c1e0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a9c550
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a9c570 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.bDoBFSmashOnly = false;) // FUNCTION: SHH 0x10a9c570
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a9c5b0
 
 

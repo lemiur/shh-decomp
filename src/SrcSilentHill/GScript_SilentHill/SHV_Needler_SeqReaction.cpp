@@ -324,9 +324,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_NDL_Stunned_Loop) // FUNCTION: SHH 0x10a13570
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_Stunned_Loop, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a136c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Stunned_Loop, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.bNDLSwitchBetwStunSeqs = false;) // FUNCTION: SHH 0x10a136c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Stunned_Loop, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a136e0
 SCRIPT_SEQUENCE_TICK(seq_NDL_Stunned_Loop, char_script_Needler) // STUB: SHH 0x10a13700 // seqgen: tick statement
@@ -357,9 +357,9 @@ SCRIPT_SEQUENCE_INIT(seq_NDL_Stunned_Fidget) // FUNCTION: SHH 0x10a13800
 
 SCRIPT_SEQUENCE_EVENTS(seq_NDL_Stunned_Fidget) // FUNCTION: SHH 0x10a13850
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Stunned_Fidget, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a13910
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_Stunned_Fidget, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a13930 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Stunned_Fidget, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bNDLSwitchBetwStunSeqs = true;) // FUNCTION: SHH 0x10a13930
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Stunned_Fidget, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false);) // FUNCTION: SHH 0x10a13950
 
 
@@ -648,12 +648,12 @@ SCRIPT_SEQUENCE_INIT(seq_NDL_Ceil_Release) // FUNCTION: SHH 0x10a156f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_NDL_Ceil_Release) // FUNCTION: SHH 0x10a15750
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Release, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a157f0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Release, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a15810 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Release, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.SetStickToGround(false);
+		c.EnableNormalGravity(true);
 
 
-
-
-
+		c.bInvertedGravityDebug = false;) // FUNCTION: SHH 0x10a15810
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Release, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a15850
 SCRIPT_SEQUENCE_TICK(seq_NDL_Ceil_Release, char_script_Needler) // STUB: SHH 0x10a15870 // seqgen: tick statement
 
@@ -683,12 +683,12 @@ SCRIPT_SEQUENCE_INIT(seq_NDL_Ceil_Death_Release) // FUNCTION: SHH 0x10a15930
 
 SCRIPT_SEQUENCE_EVENTS(seq_NDL_Ceil_Death_Release) // FUNCTION: SHH 0x10a15990
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Release, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a15a30
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Release, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a15a50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Release, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.SetStickToGround(false);
+		c.EnableNormalGravity(true);
 
 
-
-
-
+		c.bInvertedGravityDebug = false;) // FUNCTION: SHH 0x10a15a50
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Ceil_Death_Release, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a15a90
 SCRIPT_SEQUENCE_TICK(seq_NDL_Ceil_Death_Release, char_script_Needler) // STUB: SHH 0x10a15ab0 // seqgen: tick statement
 

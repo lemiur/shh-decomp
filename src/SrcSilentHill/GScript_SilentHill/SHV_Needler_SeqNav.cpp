@@ -1,6 +1,6 @@
 // SHV_Needler_SeqNav.cpp
 #include "SHV_NeedlerCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -25,9 +25,9 @@ SCRIPT_SEQUENCE_INIT(seq_Needler_Idle) // FUNCTION: SHH 0x10a039e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Needler_Idle) // FUNCTION: SHH 0x10a03a20
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Idle, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a03ac0
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Idle, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a03ae0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Idle, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bAllowCeilingBoundToggle = false;) // FUNCTION: SHH 0x10a03ae0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Idle, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a03b00
 SCRIPT_SEQUENCE_TICK(seq_Needler_Idle, char_script_Needler) // FUNCTION: SHH 0x10a03b20
 
@@ -80,8 +80,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Idle_TempStun)
 
 
 short sq_idx_Needler_TurnL;
-SCRIPT_SEQUENCE(seq_Needler_TurnL, char_script_Needler, "Needler_TurnL", sq_idx_Needler_TurnL) SCRIPT_SEQUENCE_INIT(seq_Needler_TurnL) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "NDL_TurnL"; SCRIPT_SEQUENCE_EVENTS(seq_Needler_TurnL) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Needler_TurnL, char_script_Needler) SCRIPT_SEQUENCE_INSTANCE(seq_Needler_TurnL) short sq_idx_Needler_TurnR; // FUNCTION: SHH 0x10a03d10 // FUNCTION: SHH 0x10a03d60 // FUNCTION: SHH 0x10a03d90 // FUNCTION: SHH 0x10a03e70 // STUB: SHH 0x10a03e90 // seqgen: functor statement // STUB: SHH 0x10a03eb0 // seqgen: functor statement // FUNCTION: SHH 0x10a03ed0 // FUNCTION: SHH 0x10a03f00 // FUNCTION: SHH 0x10a03f20
-SCRIPT_SEQUENCE(seq_Needler_TurnR, char_script_Needler, "Needler_TurnR", sq_idx_Needler_TurnR) SCRIPT_SEQUENCE_INIT(seq_Needler_TurnR) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "NDL_TurnR"; SCRIPT_SEQUENCE_EVENTS(seq_Needler_TurnR) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Needler_TurnR, char_script_Needler) SCRIPT_SEQUENCE_INSTANCE(seq_Needler_TurnR) // FUNCTION: SHH 0x10a03f50 // FUNCTION: SHH 0x10a03fa0 // FUNCTION: SHH 0x10a03fd0 // FUNCTION: SHH 0x10a040b0 // STUB: SHH 0x10a040d0 // seqgen: functor statement // STUB: SHH 0x10a040f0 // seqgen: functor statement // FUNCTION: SHH 0x10a04110 // FUNCTION: SHH 0x10a04140 // FUNCTION: SHH 0x10a04160
+SCRIPT_SEQUENCE(seq_Needler_TurnL, char_script_Needler, "Needler_TurnL", sq_idx_Needler_TurnL) SCRIPT_SEQUENCE_INIT(seq_Needler_TurnL) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "NDL_TurnL"; SCRIPT_SEQUENCE_EVENTS(seq_Needler_TurnL) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Needler_TurnL, char_script_Needler) SCRIPT_SEQUENCE_INSTANCE(seq_Needler_TurnL) short sq_idx_Needler_TurnR; // FUNCTION: SHH 0x10a03d10 // FUNCTION: SHH 0x10a03d60 // FUNCTION: SHH 0x10a03d90 // FUNCTION: SHH 0x10a03e70 // FUNCTION: SHH 0x10a03e90 // FUNCTION: SHH 0x10a03eb0 // FUNCTION: SHH 0x10a03ed0 // FUNCTION: SHH 0x10a03f00 // FUNCTION: SHH 0x10a03f20
+SCRIPT_SEQUENCE(seq_Needler_TurnR, char_script_Needler, "Needler_TurnR", sq_idx_Needler_TurnR) SCRIPT_SEQUENCE_INIT(seq_Needler_TurnR) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "NDL_TurnR"; SCRIPT_SEQUENCE_EVENTS(seq_Needler_TurnR) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Needler_TurnR, char_script_Needler) SCRIPT_SEQUENCE_INSTANCE(seq_Needler_TurnR) // FUNCTION: SHH 0x10a03f50 // FUNCTION: SHH 0x10a03fa0 // FUNCTION: SHH 0x10a03fd0 // FUNCTION: SHH 0x10a040b0 // FUNCTION: SHH 0x10a040d0 // FUNCTION: SHH 0x10a040f0 // FUNCTION: SHH 0x10a04110 // FUNCTION: SHH 0x10a04140 // FUNCTION: SHH 0x10a04160
 
 
 
@@ -534,9 +534,9 @@ SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_Taunt) // FUNCTION: SHH 0x10a07880
 
 SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Taunt) // FUNCTION: SHH 0x10a078d0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Taunt, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a07990
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Taunt, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a079b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Taunt, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.bReadyForCeilingTaunt = false;) // FUNCTION: SHH 0x10a079b0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Taunt, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a079d0
 
 
@@ -560,10 +560,10 @@ SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_TurnL) // FUNCTION: SHH 0x10a07aa0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_TurnL) // FUNCTION: SHH 0x10a07af0
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnL, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a07bb0
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a07bd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10a07bd0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a07c00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a07c00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnL, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a07c30
@@ -586,10 +586,10 @@ SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_TurnR) // FUNCTION: SHH 0x10a07cd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_TurnR) // FUNCTION: SHH 0x10a07d20
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnR, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a07de0
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a07e00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x10a07e00
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a07e30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10a07e30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_TurnR, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a07e60

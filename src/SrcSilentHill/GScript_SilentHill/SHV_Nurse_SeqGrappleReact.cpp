@@ -29,10 +29,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Knife_GR) // FUNCTION: SHH 0x10a2
 		c.ClearImmunity(0);
 
 		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10a2acf0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a2ad20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.GrowingBound_Enable(false, 0, 0.1f);
 
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10a2ad20
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(0, 64, -1), ) // FUNCTION: SHH 0x10a2ad60
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(65, 65, 0), ) // STUB: SHH 0x10a2ad80 // seqgen: functor unexpected prologue
 
@@ -77,8 +77,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Pipe_GR) // FUNCTION: SHH 0x10a2b
 		c.ClearImmunity(0);
 
 		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10a2b430
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a2b460 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a2b460
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(0, 52, -1), ) // FUNCTION: SHH 0x10a2b4a0
@@ -114,16 +114,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Axe_GR) // FUNCTION: SHH 0x10a2b8
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a2b980
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a2b9a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a2b9a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.ClearImmunity(0);
 
 		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10a2b9e0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a2ba10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10a2ba10
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TFrameRangeCondition condition(0, 72, -1), ) // FUNCTION: SHH 0x10a2ba30
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TFrameRangeCondition condition(73, 73, 0), ) // STUB: SHH 0x10a2ba50 // seqgen: functor unexpected prologue
 

@@ -292,10 +292,10 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_Taunt2) // FUNCTION: SHH 0x10a83aa0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_Taunt2) // FUNCTION: SHH 0x10a83ae0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt2, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a83c60
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt2, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a83c80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt2, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(5, 1.0f, 0.0f, 0, false, 536870912);
 
-
-
+		c.iAttackDelay = 0;) // FUNCTION: SHH 0x10a83c80
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Taunt2, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10a83cd0
 
 

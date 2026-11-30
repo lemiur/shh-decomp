@@ -295,9 +295,9 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cb70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cbb0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6ce10
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a6ce30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bHitWhileArmStuck = false;) // FUNCTION: SHH 0x10a6ce30
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6ce50 // seqgen: functor statement
 
 

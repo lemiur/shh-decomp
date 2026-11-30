@@ -333,6 +333,9 @@ public:
 	bool gbCommand_WasOn(int cmd, int lBackTicks, int lLow, int lHigh);
 	int giCommand_On(unsigned int ulCommand, unsigned int ulBackTicks);
 	void Trans(short seqIndex, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	void Damage_Kill();
+	bool IsNextSequence(short seqIndex);
+	void ResetIntendedFacingDir();
 	bool Anim_Translate(bool enabled, bool yOnly, bool RotationOnly);
 	void IMS_MeshAnimation(const char* MeshAnimationName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopingIfNotSynced);
 	void Inventory_CapsuleScale(float scaleRadius, float scaleLength);

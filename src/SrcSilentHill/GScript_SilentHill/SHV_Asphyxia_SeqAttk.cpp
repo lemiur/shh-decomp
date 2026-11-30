@@ -285,10 +285,10 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_OverheadSmash) // FUNCTION: SHH 0x10a7f1a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_OverheadSmash) // FUNCTION: SHH 0x10a7f1d0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a7f4a0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a7f4c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Immunity(5, 0.5f, 0.0f, 0, false, 536870912);
 
-
-
+		c.bScreamHit = false;) // FUNCTION: SHH 0x10a7f4c0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_OverheadSmash, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a7f510
 
 

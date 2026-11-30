@@ -449,15 +449,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL) // FUNCTION: SHH 0x10976540
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL) // FUNCTION: SHH 0x10976570
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976650
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976670 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true;
+		c.Anim_Translate(false, false, false);
 
-
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109766b0 // seqgen: functor statement
-
-
-
+		c.Anim_Translate(true, false, true);) // FUNCTION: SHH 0x10976670
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, false);
+		c.Anim_Translate(true, false, true);) // FUNCTION: SHH 0x109766b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -502,15 +502,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR) // FUNCTION: SHH 0x10976980
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR) // FUNCTION: SHH 0x109769b0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10976a90
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10976ab0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true;
+		c.Anim_Translate(false, false, false);
 
-
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10976af0 // seqgen: functor statement
-
-
-
+		c.Anim_Translate(true, false, true);) // FUNCTION: SHH 0x10976ab0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, false);
+		c.Anim_Translate(true, false, true);) // FUNCTION: SHH 0x10976af0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -721,10 +721,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_IdleL_Trans_RunF) // FUNCTION: SHH 0x10977f70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleL_Trans_RunF) // FUNCTION: SHH 0x10977fa0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10978080
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109780a0 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x109780a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleL_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109780e0 // seqgen: functor statement
@@ -943,16 +943,16 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_IdleR_Trans_RunF) // FUNCTION: SHH 0x10979500
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleR_Trans_RunF) // FUNCTION: SHH 0x10979530
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10979610
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10979630 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10979630
 
 
-
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10979670 // seqgen: functor statement
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleR_Trans_RunF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, true);
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x10979670
 
 
 
@@ -1115,12 +1115,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_180) // FUNCTION: SHH 0x1097a4d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_180) // FUNCTION: SHH 0x1097a500
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097a5e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097a600 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1097a600
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097a630 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1097a630
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -1151,12 +1151,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_180_Nav) // FUNCTION: SHH 0x1097a7d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Nav) // FUNCTION: SHH 0x1097a800
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097a8e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097a900 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1097a900
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097a930 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1097a930
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -1201,12 +1201,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_180_Nav) // FUNCTION: SHH 0x1097abf0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_180_Nav) // FUNCTION: SHH 0x1097ac20
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097ad00
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097ad20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1097ad20
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097ad50 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1097ad50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -1252,12 +1252,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_180) // FUNCTION: SHH 0x1097b010
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180) // FUNCTION: SHH 0x1097b040
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097b120
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097b140 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1097b140
 
 
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097b170 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1097b170
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -1293,8 +1293,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b340
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097b4e0 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097b520 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1097b520
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -1339,9 +1339,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b740
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097b8e0 // seqgen: functor statement
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097b920 // seqgen: functor statement
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false;
+		c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1097b920
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -1414,12 +1414,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097bde0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097be10
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097bf90
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1097bfb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Anim_Translate(false, false, false);
 
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1097bfe0 // seqgen: functor statement
-
+		c.bDisableAllRotation = true;) // FUNCTION: SHH 0x1097bfb0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
+		c.bDisableAllRotation = false; c.Anim_Translate(true, false, false);) // FUNCTION: SHH 0x1097bfe0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),

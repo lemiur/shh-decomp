@@ -144,9 +144,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9de0
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10bca060
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bca090 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.FV.PlayerInputBlocked = false;) // FUNCTION: SHH 0x10bca090
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TFrameRangeCondition condition(0, 445, -1), ) // FUNCTION: SHH 0x10bca0b0
 SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Success, char_script_Alex) // FUNCTION: SHH 0x10bca0d0
 

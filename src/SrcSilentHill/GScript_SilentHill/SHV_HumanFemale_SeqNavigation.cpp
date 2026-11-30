@@ -38,7 +38,7 @@ SCRIPT_SEQUENCE_INIT(seq_Female_Look) // FUNCTION: SHH 0x10b880f0
 	m_animName = "ELL_Idle";
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_Look) // FUNCTION: SHH 0x10b88120
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b88200 // STUB: SHH 0x10b88220 // seqgen: functor statement // STUB: SHH 0x10b88280 // seqgen: functor statement // STUB: SHH 0x10b882a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b88200 // STUB: SHH 0x10b88220 // seqgen: functor call arguments // FUNCTION: SHH 0x10b88280 // STUB: SHH 0x10b882a0 // seqgen: functor statement
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b882d0
 SCRIPT_SEQUENCE_TICK(seq_Female_Look, char_script_Human) // FUNCTION: SHH 0x10b882f0
 
@@ -161,12 +161,12 @@ SCRIPT_SEQUENCE_INIT(seq_Female_Death) // FUNCTION: SHH 0x10b88c50
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_Death) // FUNCTION: SHH 0x10b88cf0
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b88df0
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b88e10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
+		c.bDoNotSetDeathAnimation = true;) // FUNCTION: SHH 0x10b88e10
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b88e30 // seqgen: functor statement
-
-
+		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10b88e30
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b88e50
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Death, char_script_Human, TFrameRangeCondition condition(-1, -1, 0), c.Anim_SetSpeed(0.0f, 0);) // FUNCTION: SHH 0x10b88e70
 

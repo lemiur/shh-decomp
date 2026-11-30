@@ -296,9 +296,9 @@ SCRIPT_SEQUENCE_INIT(seq_Swarm_Incubator_Leap) // FUNCTION: SHH 0x109d4cc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Incubator_Leap) // FUNCTION: SHH 0x109d4cf0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Incubator_Leap, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d4db0
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Incubator_Leap, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109d4dd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Incubator_Leap, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bIsFlyer = true;) // FUNCTION: SHH 0x109d4dd0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Incubator_Leap, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Swarm_Hover, 0, 10, false);) // FUNCTION: SHH 0x109d4df0
 
 

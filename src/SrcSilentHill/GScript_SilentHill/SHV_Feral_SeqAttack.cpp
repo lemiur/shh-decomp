@@ -279,22 +279,22 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Knockdown_AttemptL) // FUNCTION: SHH 0x10964bc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Knockdown_AttemptL) // FUNCTION: SHH 0x10964c00
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10964e20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10964e40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bJumpInAir = true;) // FUNCTION: SHH 0x10964e40
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10964e60
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10964e90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.bJumpInAir = false;) // FUNCTION: SHH 0x10964e90
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x10964eb0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10964ed0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(18, 25, -1), ) // FUNCTION: SHH 0x10964f00
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(26, 26, 0), ) // STUB: SHH 0x10964f20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(26, 26, 0),
 
-
+		c.bJumpInAir = false;) // FUNCTION: SHH 0x10964f20
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(27, 30, -1), ) // FUNCTION: SHH 0x10964f40
 SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptL, char_script_Feral) // STUB: SHH 0x10964f60 // seqgen: tick statement
 
@@ -318,22 +318,22 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Knockdown_AttemptR) // FUNCTION: SHH 0x10965020
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Knockdown_AttemptR) // FUNCTION: SHH 0x10965060
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10965280
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109652a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bJumpInAir = true;) // FUNCTION: SHH 0x109652a0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109652c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109652f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
-
+		c.bJumpInAir = false;) // FUNCTION: SHH 0x109652f0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x10965310
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10965330
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(18, 25, -1), ) // FUNCTION: SHH 0x10965360
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(26, 26, 0), ) // STUB: SHH 0x10965380 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(26, 26, 0),
 
-
+		c.bJumpInAir = false;) // FUNCTION: SHH 0x10965380
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(27, 30, -1), ) // FUNCTION: SHH 0x109653a0
 SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptR, char_script_Feral) // STUB: SHH 0x109653c0 // seqgen: tick statement
 
@@ -1188,8 +1188,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_QuickBite) // FUNCTION: SHH 0x10969080
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(0, 24, -1), ) // FUNCTION: SHH 0x109693a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(25, 25, 0), ) // STUB: SHH 0x109693c0 // seqgen: functor statement
-
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(25, 25, 0),
+		c.bVulnerable = true;) // FUNCTION: SHH 0x109693c0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(26, 26, 0), ) // STUB: SHH 0x109693e0 // seqgen: functor statement
 
 

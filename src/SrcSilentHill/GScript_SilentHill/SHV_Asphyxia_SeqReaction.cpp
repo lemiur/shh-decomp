@@ -391,7 +391,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Face) // STUB: SHH 0x10a86c40
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a86d20
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86d40 // seqgen: functor statement
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a86df0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10a86df0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit),
 		c.ClearImmunity(0);) // STUB: SHH 0x10a86d90
@@ -406,7 +406,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Face) // STUB: SHH 0x10a86c40
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86db0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iFaceHits = 0; c.Blend(sq_idx_Asph_Taunt2, 20, 20, false);) // STUB: SHH 0x10a86db0
 SCRIPT_SEQUENCE_TICK(seq_Asph_R2_Face, char_script_Asphyxia) // FUNCTION: SHH 0x10a86e10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R2_Face)

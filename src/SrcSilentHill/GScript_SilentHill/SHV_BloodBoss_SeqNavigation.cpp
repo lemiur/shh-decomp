@@ -631,9 +631,9 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_TauntAfterKnockDown) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TauntAfterKnockDown) // FUNCTION: SHH 0x10954930
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10954b40
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10954b60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
-
+		c.bForceTaunt = false;) // FUNCTION: SHH 0x10954b60
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10954b80
 
 
