@@ -28,7 +28,12 @@ game files listed under [Inputs](#inputs).
   (taken from the PDB) and compile through a junction at the original build path, `c:\slayer\PC`.
 
 Per-function progress is in [config/ledger.tsv](config/ledger.tsv) (written by `report.exe --write`);
-`build\tools\report.exe` prints the totals.
+`build\tools\report.exe` prints the totals. The progress is also published as an objdiff report,
+[progress/report.json](progress/report.json), which [decmp.dev](https://decmp.dev/lemiur/shh-decomp) and
+[ByteMatch](https://bytematch.dev/lemiur/shh-decomp) read:
+
+[![decmp](https://api.decmp.dev/badge/lemiur/shh-decomp.svg?measure=matched_code_percent&label=code)](https://decmp.dev/lemiur/shh-decomp)
+[![ByteMatch](https://bytematch.dev/lemiur/shh-decomp.svg?measure=matched_code_percent&label=code)](https://bytematch.dev/lemiur/shh-decomp)
 
 ## Repository layout
 

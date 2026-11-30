@@ -1,0 +1,37 @@
+# Publishes progress/report.json, the objdiff-format progress report, to the progress sites.
+# CI cannot build this project (it needs the retail DLL and VC8), so the report is written on a machine that has
+# them, from the ledger: build\tools\report.exe --write, then build\tools\report.exe --objdiff progress\report.json,
+# and committed. This workflow only hands the committed file on:
+#   - bytematch.dev reads the artifact <version>_report from successful push runs on the default branch;
+#   - decmp.dev receives it from decmp/upload-action, which proves the run is this repository's with GitHub's OIDC
+#     token (no secret). Its first upload creates the project with the name and platform below.
+name: progress
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - progress/report.json
+      - .github/workflows/progress.yml
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # lets decmp.dev verify that this run belongs to this repository
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc_report
+          path: progress/report.json
+
+      - uses: decmp/upload-action@v1
+        with:
+          report: progress/report.json
+          version: pc
+          name: "Silent Hill: Homecoming"
+          platform: win32
