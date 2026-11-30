@@ -40,6 +40,7 @@ static VEC(EvFn) g_ev;
 static StrMap g_inst_line; // "<sequence>" -> line of its instance (the dynamic initializer's definition)
 static bool g_shv_category; // a category from SHV_SequenceCategories.h is used
 static StrMap g_needs;       // decorated names of the methods the functors call
+static StrMap g_indices;     // sequence indices the functors pass (declared in AutoGenCharSeq.h)
 
 static void load_evidence(const char *path)
 {
@@ -139,6 +140,10 @@ static const char *sequence_member(uint32_t off)
     case 0x2c: return "m_minFrame";
     case 0x30: return "m_maxFrame";
     case 0x34: return "m_style";
+    case 0x3c: return "m_stylePoseCounts[0]";
+    case 0x40: return "m_stylePoseCounts[1]";
+    case 0x44: return "m_stylePoseCounts[2]";
+    case 0x48: return "m_stylePoseCounts[3]";
     default: return NULL;
     }
 }
@@ -303,14 +308,17 @@ typedef struct {
     char *why;        // why it could not be read, or NULL
 } Body;
 
-static void functor_body(uint32_t va, Body *b)
+// The statements of a functor (c in [ebp - 8], the sequence in [ebp - 4]) or of a tick (tick != 0: c in [ebp - 4],
+// the sequence is this, in [ebp - 8]), after the store that starts them.
+static void functor_body(uint32_t va, Body *b, bool tick)
 {
     InsnVec v = {0};
     code_of(va, &v);
     memset(b, 0, sizeof(*b));
     // push ebp; mov ebp, esp; sub esp, 8; mov eax, [ebp+8]; mov [ebp-4], eax; mov ecx, [ebp+0xc]; mov [ebp-8], ecx
     size_t i = 0;
-    while (i < v.len && !strstr(v.data[i].text, "dword ptr [ebp - 8], ecx")) i++;
+    const char *start = tick ? "dword ptr [ebp - 4], ecx" : "dword ptr [ebp - 8], ecx";
+    while (i < v.len && !strstr(v.data[i].text, start)) i++;
     if (i == v.len) { b->why = "unexpected prologue"; return; }
     i++;
     // Arguments pushed since the last call, last argument first.
@@ -339,19 +347,33 @@ static void functor_body(uint32_t va, Body *b)
             i += 2;
             continue;
         }
-        if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 8]")) { self = "c"; continue; }
-        if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 4]")) { self = "s"; continue; }
+        // A sequence index passed by value: mov dx, word ptr [0x...] ; ?sq_idx_<name>@@3FA, then push edx.
+        if (starts_with(in->text, "mov    ") && strstr(in->text, ", word ptr [0x") && starts_with(sym_of(in), "?sq_idx_") &&
+            i + 1 < v.len && op_is(&v.data[i + 1], "push")) {
+            const char *sym = sym_of(in), *e = strstr(sym, "@@");
+            if (e && nargs < 16) {
+                snprintf(args[nargs++], 64, "I%.*s", (int)(e - sym - 1), sym + 1);
+                strmap_put(&g_indices, args[nargs - 1] + 1, 1);
+            }
+            i++;
+            continue;
+        }
+        if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 8]")) { self = tick ? "" : "c."; continue; }
+        if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 4]")) { self = tick ? "c." : "s."; continue; }
         if (op_is(in, "call") && *sym_of(in)) {
             char name[128], cls[256], params[64], plist[16][4];
             if (!self || !split_method(sym_of(in), name, cls, params)) { b->why = "call"; goto done; }
             int np = param_list(params, plist, 16);
             if (np < 0 || np != nargs) { b->why = "call arguments"; goto done; }
             char text[512];
-            snprintf(text, sizeof(text), "%s.%s(", self, name);
+            snprintf(text, sizeof(text), "%s%s(", self, name);
             for (int k = 0; k < np; k++) {
                 const char *a = args[nargs - 1 - k], *code = plist[k];
                 char one[80];
-                if (!strcmp(code, "_N")) snprintf(one, sizeof(one), "%s", strcmp(a, "0") ? "true" : "false");
+                if (a[0] == 'I') {
+                    if (strcmp(code, "F")) { b->why = "index argument"; goto done; }
+                    snprintf(one, sizeof(one), "%s", a + 1);
+                } else if (!strcmp(code, "_N")) snprintf(one, sizeof(one), "%s", strcmp(a, "0") ? "true" : "false");
                 else if (!strcmp(code, "M")) {
                     if (a[0] != 'F') { b->why = "float argument"; goto done; }
                     snprintf(one, sizeof(one), "%s", a + 1);
@@ -422,17 +444,46 @@ static void decode_init(Seq *s)
 {
     InsnVec v = {0};
     code_of(s->init, &v);
+    // `this` is stored to its slot once the frame is set up: [ebp - 4], or lower under an exception frame.
+    size_t i = 0;
+    while (i < v.len && !(starts_with(v.data[i].text, "mov    dword ptr [ebp - ") && strstr(v.data[i].text, "], ecx")))
+        i++;
+    if (i == v.len) { s->init_why = "prologue"; VEC_FREE(v); return; }
+    char self[64];
+    snprintf(self, sizeof(self), "%.*s", (int)(strstr(v.data[i].text, "], ecx") - (v.data[i].text + 7) + 1),
+             v.data[i].text + 7); // "dword ptr [ebp - 0x14]"
     long long pushed = -1;
-    for (size_t i = 0; i < v.len; i++) {
+    char *bind = NULL; // the string of a TString temporary under construction
+    for (i++; i < v.len; i++) {
         const Insn *in = &v.data[i];
+        const char *t = in->text, *sym = sym_of(in);
         uint32_t off;
         long long val;
-        if (i < 4 || op_is(in, "pop") || op_is(in, "ret") || strstr(in->text, "esp, ebp") ||
-            !strcmp(in->text, "mov    ecx, dword ptr [ebp - 4]") || !strcmp(in->text, "mov    eax, dword ptr [ebp - 4]") ||
-            !strcmp(in->text, "mov    edx, dword ptr [ebp - 4]") || !strcmp(in->text, "add    ecx, 0x50"))
+        // Frame and register traffic: this loads, temporaries, the exception state and the epilogue.
+        if (op_is(in, "pop") || op_is(in, "ret") || strstr(t, "esp, ebp") || strstr(t, "fs:[0]") ||
+            (starts_with(t, "mov    e") && strstr(t, self)) || !strcmp(t, "add    ecx, 0x50") ||
+            !strcmp(t, "add    ecx, 0x5c") || !strcmp(t, "mov    ecx, dword ptr [ebp - 0xc]") ||
+            (strcmp(self, "dword ptr [ebp - 4]") && (starts_with(t, "mov    dword ptr [ebp - 4], ") || starts_with(t, "mov    byte ptr [ebp - 4], "))) ||
+            (starts_with(t, "mov    dword ptr [ebp - ") && (strstr(t, "], eax") || strstr(t, "], ecx") || strstr(t, "], edx"))) ||
+            (starts_with(t, "mov    e") && strstr(t, ", dword ptr [ebp - ")) || starts_with(t, "lea    ecx, [ebp - ") ||
+            !strcmp(t, "push   eax") || !strcmp(t, "push   ecx") || !strcmp(t, "push   edx"))
             continue;
-        if (op_is(in, "push") && parse_imm(in->text + 4, &val)) { pushed = val; continue; }
-        if (op_is(in, "call") && starts_with(sym_of(in), "?Set@?$TBitField@")) {
+        if (op_is(in, "push") && starts_with(sym, "??_C@")) {
+            free(bind);
+            bind = string_at((uint32_t)strtoul(t + 7, NULL, 16));
+            if (!bind) { s->init_why = "string"; break; }
+            continue;
+        }
+        if (op_is(in, "push") && parse_imm(t + 4, &val)) { pushed = val; continue; }
+        if (op_is(in, "call") && !strcmp(sym, "??0TString@@QAE@PBD@Z") && bind) continue;
+        if (op_is(in, "call") && !strcmp(sym, "??1TString@@QAE@XZ")) continue;
+        if (op_is(in, "call") && !strcmp(sym, "?Add@?$TArray@UTString@@@@QAEHABUTString@@@Z") && bind) {
+            VEC_PUSH(s->init_stmt, xsprintf("m_ScriptBinds.Add(TString(\"%s\"));", bind));
+            free(bind);
+            bind = NULL;
+            continue;
+        }
+        if (op_is(in, "call") && starts_with(sym, "?Set@?$TBitField@")) {
             const char *n = category_name((int)pushed);
             if (!n) { s->init_why = "category"; break; }
             if (pushed >= 46) g_shv_category = true;
@@ -440,7 +491,7 @@ static void decode_init(Seq *s)
             pushed = -1;
             continue;
         }
-        if (parse_member_store(in->text, "dword", &off, &val) && sequence_member(off)) {
+        if (parse_member_store(t, "dword", &off, &val) && sequence_member(off)) {
             if (off == 0x18) {
                 char *str = string_at((uint32_t)val);
                 if (!str) { s->init_why = "animation name"; break; }
@@ -450,11 +501,12 @@ static void decode_init(Seq *s)
                 VEC_PUSH(s->init_stmt, xsprintf("%s = %lld;", sequence_member(off), val));
             continue;
         }
-        // movss xmm0, dword ptr [0x...] ; __real@xxxxxxxx  then  movss dword ptr [ecx + off], xmm0
-        if (starts_with(in->text, "movss  xmm0, dword ptr [0x") && strstr(in->text, "__real@") && i + 2 < v.len) {
-            uint32_t bits = (uint32_t)strtoul(strstr(in->text, "__real@") + 7, NULL, 16);
-            const Insn *st = &v.data[i + 1];
-            if (starts_with(st->text, "mov    ") && strstr(st->text, "dword ptr [ebp - 4]")) st = &v.data[i + 2], i++;
+        // movss xmm0, dword ptr [0x...] ; __real@xxxxxxxx  then  movss dword ptr [e?x + off], xmm0
+        if (starts_with(t, "movss  xmm0, dword ptr [0x") && strstr(t, "__real@") && i + 1 < v.len) {
+            uint32_t bits = (uint32_t)strtoul(strstr(t, "__real@") + 7, NULL, 16);
+            size_t j = i + 1;
+            if (starts_with(v.data[j].text, "mov    e") && strstr(v.data[j].text, self) && j + 1 < v.len) j++;
+            const Insn *st = &v.data[j];
             const char *p = strstr(st->text, " + ");
             if (!starts_with(st->text, "movss  dword ptr [e") || !p) { s->init_why = "float store"; break; }
             off = (uint32_t)strtoul(p + 3, NULL, 0);
@@ -462,12 +514,13 @@ static void decode_init(Seq *s)
             char *ft = float_text(bits);
             VEC_PUSH(s->init_stmt, xsprintf("%s = %s;", sequence_member(off), ft));
             free(ft);
-            i++;
+            i = j;
             continue;
         }
-        s->init_why = "statement";
+        s->init_why = xsprintf("statement %.40s", t);
         break;
     }
+    free(bind);
     VEC_FREE(v);
 }
 
@@ -507,6 +560,10 @@ static void decode_events(Seq *s)
             } else if (strstr(sym, "UTAnimEventCondition@")) {
                 if (nst != 1 || st[0].val < 0 || st[0].val > 3) { s->events_why = "anim event"; goto done; }
                 e.kind = 'A';
+                e.a = st[0].val;
+            } else if (strstr(sym, "UTJumpCondition@") || strstr(sym, "UTLengthModCondition@")) {
+                if (nst != 1 || st[0].w != 'd') { s->events_why = "jump or length condition"; goto done; }
+                e.kind = strstr(sym, "UTJumpCondition@") ? 'J' : 'L';
                 e.a = st[0].val;
             } else if (strstr(sym, "UTFrameRangeCondition@")) {
                 bool have[3] = {0};
@@ -574,6 +631,14 @@ static void mark(Lines *L, int line, uint32_t va, bool claim, const char *why)
     free(m);
 }
 
+// The first empty line in [from, to], else `to + 1` would collide: then `from` (joined, which a directive cannot be).
+static int free_line(const Lines *L, int from, int to)
+{
+    for (int l = from; l <= to; l++)
+        if ((size_t)l > L->n || ((!L->text[l - 1] || !*L->text[l - 1]) && !L->marks[l - 1])) return l;
+    return from;
+}
+
 static int first_line(uint32_t va) { const EvFn *f = ev_at(va); return f && f->nrec ? f->rec[0].line : 0; }
 
 static const char *anim_event_name(long long v)
@@ -633,10 +698,14 @@ int main(int argc, char **argv)
 
     Lines L = {0};
     char *owner_header = NULL;
-    int decl_line = 4, open = 0, generated = 0;
+    int open = 0, generated = 0;
+    // Sequences with X360 lines first, then those without (appended after the last line, so they collide with none).
+    for (int pass = 0; pass < 2; pass++)
     for (size_t k = 0; k < seqs.len; k++) {
         Seq *s = &seqs.data[k];
         if (!s->ctor || !s->init || !s->events || !s->tick) die("%s: %s lacks a member function", obj, s->name);
+        bool has_lines = first_line(s->ctor) && first_line(s->init) && first_line(s->events) && first_line(s->tick);
+        if (has_lines == (pass == 1)) continue;
         decode_ctor(s);
         decode_init(s);
         decode_events(s);
@@ -646,10 +715,17 @@ int main(int argc, char **argv)
             owner_header = xsprintf("SHV_%sCharacter.h", s->owner + 12);
         int lc = first_line(s->ctor), li = first_line(s->init), le = first_line(s->events),
             lt = first_line(s->tick);
+        bool appended = !lc || !li || !le || !lt;
+        if (appended) {
+            // No X360 lines (the sequence is PC-only or its lines were lost): appended after the last line.
+            lc = (int)L.n + 3;
+            li = lc + 2;
+            le = li + 1 + (int)s->init_stmt.len;
+            lt = le + 1 + (int)s->functors.len;
+        }
         int64_t inst = 0;
-        if (!strmap_get(&g_inst_line, s->name, &inst)) inst = lt + 2;
-        if (!lc || !li || !le || !lt) die("%s: %s has no line records in the evidence file", obj, s->name);
-        printf("%s: %zu events", s->name, s->ev.len);
+        if (appended || !strmap_get(&g_inst_line, s->name, &inst)) inst = lt + 2;
+        printf("%s: %zu events%s", s->name, s->ev.len, appended ? ", no X360 lines (appended)" : "");
         if (!whole) {
             // Marker lines only: the constructor, Init, InitEvents and the functors stay open.
             printf(", left as markers (%s)\n", s->ctor_why ? s->ctor_why : s->events_why);
@@ -666,7 +742,7 @@ int main(int argc, char **argv)
             open += 4 + (int)s->functors.len;
             continue;
         }
-        put(&L, decl_line++, xsprintf("short %s;", s->index));
+        put(&L, lc > 3 ? lc - 1 : 3, xsprintf("short %s;", s->index)); // the index, just above its sequence
         char *seqdef = xsprintf("SCRIPT_SEQUENCE(%s, %s, \"%s\", %s)", s->name, s->owner, s->seqname, s->index);
         put(&L, lc, seqdef);
         mark(&L, lc, s->ctor, false, NULL);
@@ -674,12 +750,13 @@ int main(int argc, char **argv)
         mark(&L, li, s->init, false, s->init_why);
         // Categories on the lines after Init's; the member stores end on Init's second line record.
         const EvFn *fi = ev_at(s->init);
-        int last = fi->nrec > 1 ? fi->rec[1].line : li + 1, ncat = 0;
+        int last = fi && fi->nrec > 1 && !appended ? fi->rec[1].line : li + 1, ncat = 0;
         for (size_t q = 0; q < s->init_stmt.len; q++) ncat += starts_with(s->init_stmt.data[q], "m_defaultCategory");
         int nmem = (int)s->init_stmt.len - ncat, line = li + 1;
         for (size_t q = 0; q < s->init_stmt.len; q++) {
             if (q == (size_t)ncat && last - nmem + 1 > line) line = last - nmem + 1;
-            if (line >= le) line = le - 1;
+            if (line > le) line = le;
+            if (line < li) line = li;
             put(&L, line++, xsprintf("\t%s", s->init_stmt.data[q]));
         }
         put(&L, le, xsprintf("SCRIPT_SEQUENCE_EVENTS(%s)", s->name));
@@ -691,9 +768,11 @@ int main(int argc, char **argv)
             else if (e->kind == 'A')
                 snprintf(cond, sizeof(cond), "TAnimEventCondition condition(TAnimEventCondition::%s)",
                          anim_event_name(e->a));
+            else if (e->kind == 'J') snprintf(cond, sizeof(cond), "TJumpCondition condition(%lld)", e->a);
+            else if (e->kind == 'L') snprintf(cond, sizeof(cond), "TLengthModCondition condition(%lld)", e->a);
             else snprintf(cond, sizeof(cond), "TFrameRangeCondition condition(%lld, %lld, %lld)", e->a, e->b, e->c);
             Body b;
-            functor_body(e->functor, &b);
+            functor_body(e->functor, &b, false);
             // The event's lines: its functor's records after the first; statements at those with an offset.
             const EvFn *ff = ev_at(e->functor);
             int lopen = le + 1 + (int)q, stl[16], nstl = 0;
@@ -704,9 +783,10 @@ int main(int argc, char **argv)
                     if (ff->rec[r].off && ff->rec[r].line > lopen && (!nstl || ff->rec[r].line > stl[nstl - 1]))
                         stl[nstl++] = ff->rec[r].line;
             }
-            if (lopen >= lt) lopen = lt - 1;
+            if (lopen >= lt) lopen = lt > le ? lt - 1 : lt;
+            if (lopen < le) lopen = le;
             char *head = xsprintf("\tSCRIPT_SEQUENCE_EVENT(%s, %s, %s,", s->name, s->owner, cond);
-            bool multi = nstl > 0 && stl[nstl - 1] < lt;
+            bool multi = nstl > 0 && stl[nstl - 1] < lt && stl[0] > lopen;
             if (b.why || !b.stmt.len) {
                 char *one = xsprintf("%s )", head);
                 put(&L, lopen, one);
@@ -741,26 +821,37 @@ int main(int argc, char **argv)
             if (b.why) open++;
             free(head);
         }
-        // The macro's InternalTick calls TSequence::InternalTick and nothing else; a tick with its own code stays open.
-        InsnVec tv = {0};
-        code_of(s->tick, &tv);
-        int calls = 0;
-        for (size_t q = 0; q < tv.len; q++) calls += op_is(&tv.data[q], "call");
-        bool plain_tick = calls == 1 && tv.len <= 16;
-        VEC_FREE(tv);
+        // The tick: the macro's body, then its own statements (between SCRIPT_SEQUENCE_TICK and
+        // SCRIPT_SEQUENCE_INSTANCE), each on a later line record of the tick when there is one.
+        Body tb;
+        functor_body(s->tick, &tb, true);
         put(&L, lt, xsprintf("SCRIPT_SEQUENCE_TICK(%s, %s)", s->name, s->owner));
-        mark(&L, lt, s->tick, false, plain_tick ? NULL : "tick body");
-        if (!plain_tick) { printf(", tick open"); open++; }
+        mark(&L, lt, s->tick, false, tb.why ? xsprintf("tick %s", tb.why) : NULL);
+        if (tb.why) { printf(", tick open (%s)", tb.why); open++; }
+        else {
+            const EvFn *ft = ev_at(s->tick);
+            int at = lt;
+            for (size_t q2 = 0; q2 < tb.stmt.len; q2++) {
+                int r = (int)q2 + 1;
+                if (ft && !appended && r < ft->nrec && ft->rec[r].line > at && ft->rec[r].line < inst) at = ft->rec[r].line;
+                put(&L, at, xsprintf("\t%s", tb.stmt.data[q2]));
+            }
+        }
         put(&L, (int)inst, xsprintf("SCRIPT_SEQUENCE_INSTANCE(%s)", s->name));
         generated++;
         if (s->init_why) { printf(", Init open (%s)", s->init_why); open++; }
         printf("\n");
         free(seqdef);
     }
-    if (decl_line > 1 + first_line(seqs.data[0].ctor)) printf("warning: the index declarations reach the first sequence\n");
     put(&L, 1, xsprintf("// %s.cpp", base));
     put(&L, 2, xsprintf("#include \"%s\"", owner_header ? owner_header : "Scripting.h"));
-    if (g_shv_category) put(&L, 3, "#include \"SHV_SequenceCategories.h\"");
+    int top = first_line(seqs.data[0].ctor) > 4 ? first_line(seqs.data[0].ctor) - 2 : 3;
+    if (g_shv_category) put(&L, free_line(&L, 3, top), "#include \"SHV_SequenceCategories.h\"");
+    if (g_indices.len) {
+        put(&L, free_line(&L, 3, top), "#include \"AutoGenCharSeq.h\"");
+        for (size_t k = 0; k < g_indices.cap; k++)
+            if (g_indices.keys[k]) printf("index: %s\n", g_indices.keys[k]);
+    }
     for (size_t k = 0; k < g_needs.cap; k++)
         if (g_needs.keys[k]) printf("needs: %s\n", g_needs.keys[k]);
 

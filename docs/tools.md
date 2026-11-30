@@ -342,15 +342,16 @@ Per sequence it decodes:
 | function | what it reads |
 |---|---|
 | constructor | the owner class (the `TTypeInfoPrim` name string), the index global and the sequence name |
-| `Init` | `m_defaultCategory.Set(<category>)` (names from `Scripting.h` and `SHV_SequenceCategories.h`), and stores to `m_animName`, `m_speed` and the other `TSequence` members up to `m_style` |
-| `InitEvents` | the events in order: `TDummyCondition`, `TAnimEventCondition` and `TFrameRangeCondition` |
+| `Init` | `m_defaultCategory.Set(<category>)` (names from `Scripting.h` and `SHV_SequenceCategories.h`), `m_ScriptBinds.Add(TString("..."))`, and stores to `m_animName`, `m_speed` and the other `TSequence` members up to `m_stylePoseCounts`; with or without an exception frame |
+| `InitEvents` | the events in order: `TDummyCondition`, `TAnimEventCondition`, `TFrameRangeCondition`, `TJumpCondition` and `TLengthModCondition` |
 | functors | an empty body, or direct calls on `c` or `s` with constant `int`, `bool` and `float` arguments |
-| `InternalTick` | the macro's body; a tick with its own code stays open |
+| `InternalTick` | the macro's body, then the tick's own statements under the same rule as the functors (between `SCRIPT_SEQUENCE_TICK` and `SCRIPT_SEQUENCE_INSTANCE`) |
 
 Every function is written as a `STUB`: match the unit, then promote what matches. What seqgen cannot decode is a
 `STUB` with a `// seqgen: <reason>` note:
 - a functor it cannot read gets an empty body, so the unit still compiles and `InitEvents` can still match;
-- a sequence whose constructor or events it cannot read is written as marker lines only.
+- a sequence whose constructor or events it cannot read is written as marker lines only;
+- a sequence with no X360 line records is appended after the others, laid out compactly.
 
 The output is `build\seqgen\<X>.cpp`; `--write` also copies it to
 `src\SrcSilentHill\GScript_SilentHill\<X>.cpp`, never over an existing file. It prints a line per sequence with
