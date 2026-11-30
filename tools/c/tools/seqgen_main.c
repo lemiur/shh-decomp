@@ -443,7 +443,7 @@ static bool split_method(const char *dec, char *name, char *cls, char *params)
     snprintf(cls, 256, "%.*s", (int)(b - a - 1), a + 1);
     const char *q = b + 2;
     // Access and this-qualification ("QAE", "QBE"), then the return type.
-    if (!strchr("ABCDIJKLQRST", q[0]) || !q[1] || !q[2]) return false;
+    if (!strchr("ABCDEFIJKLMNQRSTUV", q[0]) || !q[1] || !q[2]) return false;
     q += 3;
     if (*q == 'X') q++;
     else if (*q == '_' && q[1] == 'N') q += 2;
@@ -613,11 +613,47 @@ static void functor_body(uint32_t va, Body *b, bool tick, bool members)
                 }
             }
         }
-        if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 8]")) { self = tick ? "" : "c."; continue; }
-        if (!strcmp(in->text, "mov    ecx, dword ptr [ebp - 4]")) { self = tick ? "c." : "s."; continue; }
-        if (op_is(in, "call") && *sym_of(in)) {
+        // A virtual call on c: mov R1, [c]; mov R2, [R1]; mov ecx, [c]; mov R3, [R2 + slot]; call R3. The slot's method
+        // is read from the owner class's retail vtable (??_7<class>@@6B@).
+        const char *vcall = NULL;
+        {
+            const char *cslot = tick ? "dword ptr [ebp - 4]" : "dword ptr [ebp - 8]";
+            char cload[64];
+            snprintf(cload, sizeof(cload), "mov    ecx, %s", cslot);
+            if (members && starts_with(in->text, "mov    e") && strstr(in->text, cslot) && i + 4 < v.len &&
+                starts_with(v.data[i + 1].text, "mov    e") && !strcmp(v.data[i + 2].text, cload) &&
+                starts_with(v.data[i + 3].text, "mov    e") && starts_with(v.data[i + 4].text, "call   e")) {
+                char r1[4], r2[4], p1[40], p2[40];
+                snprintf(r1, sizeof(r1), "%.3s", in->text + 7);
+                snprintf(r2, sizeof(r2), "%.3s", v.data[i + 1].text + 7);
+                snprintf(p1, sizeof(p1), ", dword ptr [%s]", r1);
+                snprintf(p2, sizeof(p2), ", dword ptr [%s", r2);
+                const char *t3 = v.data[i + 3].text, *s3 = strstr(t3, p2);
+                if (strstr(v.data[i + 1].text, p1) && s3 && !strncmp(v.data[i + 4].text + 7, t3 + 7, 3)) {
+                    uint32_t slot = 0;
+                    if (s3[strlen(p2)] == ' ') slot = (uint32_t)strtoul(s3 + strlen(p2) + 3, NULL, 0); // "[edx + 0x40]"
+                    char vtname[300];
+                    snprintf(vtname, sizeof(vtname), "??_7%s@@6B@", g_members_cls);
+                    const MapSym *vt = map_find_name(g_map, vtname);
+                    int64_t off = vt ? pe_va_to_off(g_pe, vt->va + slot) : -1;
+                    if (off >= 0) {
+                        uint32_t fn = *(const uint32_t *)(g_pe->data + off), t = pe_thunk_target(g_pe, fn);
+                        int64_t mi = map_find_va(g_map, t ? t : fn);
+                        if (mi >= 0) vcall = g_map->sym[mi].name;
+                    }
+                    if (!vcall) { b->why = "virtual call"; goto done; }
+                    self = "c.";
+                    i += 4;
+                    in = &v.data[i];
+                }
+            }
+        }
+        if (!vcall && !strcmp(in->text, "mov    ecx, dword ptr [ebp - 8]")) { self = tick ? "" : "c."; continue; }
+        if (!vcall && !strcmp(in->text, "mov    ecx, dword ptr [ebp - 4]")) { self = tick ? "c." : "s."; continue; }
+        if (op_is(in, "call") && (vcall || *sym_of(in))) {
             char name[128], cls[256], params[64], plist[16][4];
-            if (!self || !split_method(sym_of(in), name, cls, params)) { b->why = "call"; goto done; }
+            const char *callee = vcall ? vcall : sym_of(in);
+            if (!self || !split_method(callee, name, cls, params)) { b->why = "call"; goto done; }
             int np = param_list(params, plist, 16);
             if (np < 0 || np != nargs) { b->why = "call arguments"; goto done; }
             char text[512];
@@ -648,7 +684,7 @@ static void functor_body(uint32_t va, Body *b, bool tick, bool members)
                 strcat(text, one);
             }
             strcat(text, ");");
-            strmap_put(&g_needs, sym_of(in), 1);
+            strmap_put(&g_needs, callee, 1);
             VEC_PUSH(b->stmt, xstrdup(text));
             nargs = 0;
             self = NULL;
