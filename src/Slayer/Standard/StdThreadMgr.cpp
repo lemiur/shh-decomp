@@ -256,7 +256,7 @@ const char* TThreadManager::GetThreadNameByIndex(int threadIndex) // FUNCTION: S
 
 // FUNCTION: SHH 0x10cbc4f0 ?Reset@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXXZ
 // FUNCTION: SHH 0x10cbc5a0 ?Add@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEHABQ6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@Z
-// STUB: SHH 0x10cbc700 ?At@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEAAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@ZH@Z // Open. The instructions agree, but the assertion file path resolves to a different string.
+// FUNCTION: SHH 0x10cbc700 ?At@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEAAP6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@ZH@Z
 // FUNCTION: SHH 0x10cbc7f0 ?Expand@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@AAEXH@Z
 // FUNCTION: SHH 0x10cbc890 ?MoveToNewBuffer@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@AAEXXZ
 // FUNCTION: SHH 0x10cbc940 ?SetAllocLength@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@QAEXH@Z

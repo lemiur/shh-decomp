@@ -1306,25 +1306,25 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cb080 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb0d0 ?Serialize@?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb120 ?Constrain@?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cb1a0 ?GetList@?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@MBEAAU?$TArray@_N@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cb1a0 ?GetList@?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@MBEAAU?$TArray@_N@@QAX@Z
 // FUNCTION: SHH 0x100cb1f0 ??0?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb210 ?GetRTTI@TProperty_Integer@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb230 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb280 ?Serialize@?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb2d0 ?Constrain@?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cb350 ?GetList@?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cb350 ?GetList@?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z
 // FUNCTION: SHH 0x100cb3a0 ??0?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb3c0 ?GetRTTI@TProperty_ShortInteger@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb3e0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb430 ?Serialize@?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb480 ?Constrain@?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cb500 ?GetList@?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@MBEAAU?$TArray@F@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cb500 ?GetList@?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@MBEAAU?$TArray@F@@QAX@Z
 // FUNCTION: SHH 0x100cb550 ??0?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb570 ?GetRTTI@TProperty_Float@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb590 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb5e0 ?Serialize@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb630 ?Constrain@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cb6b0 ?GetList@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@MBEAAU?$TArray@M@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cb6b0 ?GetList@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@MBEAAU?$TArray@M@@QAX@Z
 // FUNCTION: SHH 0x100cb700 ??0?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb720 ??0TRGB@@QAE@XZ // Supporting template or compiler-generated code is pending.
 // STUB: SHH 0x100cb740 ??0TRGB@@QAE@ABU0@@Z // Supporting template or compiler-generated code is pending.
@@ -1333,7 +1333,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cb800 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb850 ?Serialize@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb8a0 ?Constrain@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cb920 ?GetList@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@MBEAAU?$TArray@UTRGB@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cb920 ?GetList@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@MBEAAU?$TArray@UTRGB@@@@QAX@Z
 // FUNCTION: SHH 0x100cb970 ??0?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cb990 ?Data@TColor@@QAEAAIXZ // Supporting template or compiler-generated code is pending.
 // STUB: SHH 0x100cb9a0 ?Data@TColor@@QBEIXZ // Supporting template or compiler-generated code is pending.
@@ -1342,73 +1342,73 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cb9e0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cba80 ?Serialize@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cbad0 ?Constrain@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cbb50 ?GetList@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@MBEAAU?$TArray@UTColorModel@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cbb50 ?GetList@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@MBEAAU?$TArray@UTColorModel@@@@QAX@Z
 // FUNCTION: SHH 0x100cbba0 ??0?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cbbc0 ?GetRTTI@TProperty_DropList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cbbe0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cbc30 ?Serialize@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cbc80 ?Constrain@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cbd00 ?GetList@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cbd00 ?GetList@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z
 // FUNCTION: SHH 0x100cbd50 ??0?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cbd70 ?GetRTTI@TProperty_StringDropList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cbd90 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cbe20 ?Serialize@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cbe70 ?Constrain@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cbef0 ?GetList@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cbef0 ?GetList@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
 // FUNCTION: SHH 0x100cbf40 ??0?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cbf60 ?GetRTTI@TProperty_DropIDList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cbf80 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cbfd0 ?Serialize@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc020 ?Constrain@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cc0a0 ?GetList@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cc0a0 ?GetList@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z
 // FUNCTION: SHH 0x100cc0f0 ??0?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc110 ?ConvertToCRC64@@YA_KII@Z // Supporting template or compiler-generated code is pending.
 // STUB: SHH 0x100cc120 ?GetRTTI@TProperty_StringDropIDList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc140 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc1e0 ?Serialize@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc230 ?Constrain@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cc2b0 ?GetList@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cc2b0 ?GetList@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z
 // FUNCTION: SHH 0x100cc300 ??0?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc320 ?GetRTTI@TProperty_DynamicDropIDStrList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc340 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc3e0 ?Serialize@?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc430 ?Constrain@?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cc4b0 ?GetList@?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cc4b0 ?GetList@?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z
 // FUNCTION: SHH 0x100cc500 ??0?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc520 ?GetRTTI@TProperty_DataDropIDStrList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc540 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc5e0 ?Serialize@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc630 ?Constrain@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cc6b0 ?GetList@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cc6b0 ?GetList@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z
 // FUNCTION: SHH 0x100cc700 ??0?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc720 ?GetRTTI@TProperty_DynamicDropList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc740 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc7d0 ?Serialize@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc820 ?Constrain@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cc8a0 ?GetList@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cc8a0 ?GetList@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
 // FUNCTION: SHH 0x100cc8f0 ??0?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cc910 ?GetRTTI@TProperty_DataDropList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc930 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc9c0 ?Serialize@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cca10 ?Constrain@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cca90 ?GetList@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cca90 ?GetList@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
 // FUNCTION: SHH 0x100ccae0 ??0?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@QAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ccb00 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ccb50 ?Serialize@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100ccba0 ?Constrain@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100ccc20 ?GetList@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@MBEAAU?$TArray@I@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100ccc20 ?GetList@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@MBEAAU?$TArray@I@@QAX@Z
 // FUNCTION: SHH 0x100ccc70 ??0?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@QAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ccc90 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ccce0 ?Serialize@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100ccd30 ?Constrain@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100ccdb0 ?GetList@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@MBEAAU?$TArray@U?$TControllerInterface@HX@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100ccdb0 ?GetList@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@MBEAAU?$TArray@U?$TControllerInterface@HX@@@@QAX@Z
 // FUNCTION: SHH 0x100cce00 ??0?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cce20 ??8TVector@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
 // STUB: SHH 0x100ccea0 ?GetRTTI@TProperty_Vector@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ccec0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ccf10 ?Serialize@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100ccf60 ?Constrain@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100ccfe0 ?GetList@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@MBEAAU?$TArray@UTVector@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100ccfe0 ?GetList@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@MBEAAU?$TArray@UTVector@@@@QAX@Z
 // FUNCTION: SHH 0x100cd030 ??0?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cd050 ??9TVector@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
 // STUB: SHH 0x100cd0d0 ??8TMatrix4@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
@@ -1416,7 +1416,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cd2a0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cd2f0 ?Serialize@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cd340 ?Constrain@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cd3c0 ?GetList@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@MBEAAU?$TArray@UTMatrix4@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cd3c0 ?GetList@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@MBEAAU?$TArray@UTMatrix4@@@@QAX@Z
 // STUB: SHH 0x100cd410 ??0?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cd440 ?GetRTTI@TProperty_ResourceString@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100cd460 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
@@ -1925,24 +1925,24 @@ struct TProperty_Group;
 // STUB: SHH 0x100d3bf0 ??0?$TPropertyTemplateSerialize@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100d3c20 ??1?$TPropertyTemplateSerialize@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@UAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100d3c30 ??_E?$TPropertyTemplateSerialize@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@UAEPAXI@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d42b0 ?GetData@?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@MBEAA_NQAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4330 ?GetData@?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@MBEAAHQAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d43b0 ?GetData@?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@MBEAAFQAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4430 ?GetData@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@MBEAAMQAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d44b0 ?GetData@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@MBEAAUTRGB@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4530 ?GetData@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@MBEAAUTColorModel@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d45b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@MBEAAHQAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4630 ?GetData@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d46b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@MBEAAHQAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4730 ?GetData@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d47b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4830 ?GetData@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d48b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4930 ?GetData@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d49b0 ?GetData@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@MBEAAIQAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4a30 ?GetData@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@MBEAAU?$TControllerInterface@HX@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4ab0 ?GetData@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@MBEAAUTVector@@QAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d4b30 ?GetData@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@MBEAAUTMatrix4@@QAXF@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100d42b0 ?GetData@?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@MBEAA_NQAXF@Z
+// FUNCTION: SHH 0x100d4330 ?GetData@?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@MBEAAHQAXF@Z
+// FUNCTION: SHH 0x100d43b0 ?GetData@?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@MBEAAFQAXF@Z
+// FUNCTION: SHH 0x100d4430 ?GetData@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@MBEAAMQAXF@Z
+// FUNCTION: SHH 0x100d44b0 ?GetData@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@MBEAAUTRGB@@QAXF@Z
+// FUNCTION: SHH 0x100d4530 ?GetData@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@MBEAAUTColorModel@@QAXF@Z
+// FUNCTION: SHH 0x100d45b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@MBEAAHQAXF@Z
+// FUNCTION: SHH 0x100d4630 ?GetData@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
+// FUNCTION: SHH 0x100d46b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@MBEAAHQAXF@Z
+// FUNCTION: SHH 0x100d4730 ?GetData@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z
+// FUNCTION: SHH 0x100d47b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z
+// FUNCTION: SHH 0x100d4830 ?GetData@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z
+// FUNCTION: SHH 0x100d48b0 ?GetData@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
+// FUNCTION: SHH 0x100d4930 ?GetData@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
+// FUNCTION: SHH 0x100d49b0 ?GetData@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@MBEAAIQAXF@Z
+// FUNCTION: SHH 0x100d4a30 ?GetData@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@MBEAAU?$TControllerInterface@HX@@QAXF@Z
+// FUNCTION: SHH 0x100d4ab0 ?GetData@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@MBEAAUTVector@@QAXF@Z
+// FUNCTION: SHH 0x100d4b30 ?GetData@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@MBEAAUTMatrix4@@QAXF@Z
 // STUB: SHH 0x100d4bb0 ?GetData@?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@MBEAAUTString@@QAXF@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d4c30 ??1?$TArray@PBD@@UAE@XZ // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d4cd0 ?OnHeapReset@?$TArray@PBD@@UAEXXZ // Container instantiation or its optimized code shape is pending.
@@ -2364,11 +2364,11 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dcfc0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100dd050 ?Serialize@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100dd0a0 ?Constrain@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100dd120 ?GetList@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100dd120 ?GetList@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
 // STUB: SHH 0x100dd170 ??$rtti_cast@UTProperty_String@@@@YAPAUTProperty_String@@PAUTRTTI@@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100dd1b0 ?GetListLength@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100dd1d0 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100dd2d0 ?GetData@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100dd2d0 ?GetData@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
 // STUB: SHH 0x100dd350 ??_ETProperty_String@@UAEPAXI@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100dd380 ??1TProperty_LongString@@UAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100dd390 ?GetRTTI@TProperty_LongString@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
@@ -2389,11 +2389,11 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dd760 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100dd7f0 ?Serialize@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100dd840 ?Constrain@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100dd8c0 ?GetList@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100dd8c0 ?GetList@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
 // STUB: SHH 0x100dd910 ??$rtti_cast@UTProperty_LongString@@@@YAPAUTProperty_LongString@@PAUTRTTI@@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100dd950 ?GetListLength@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100dd970 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100dda70 ?GetData@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100dda70 ?GetData@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
 // STUB: SHH 0x100ddaf0 ??_GTProperty_LongString@@UAEPAXI@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100ddb20 ??1TProperty_IDString@@UAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100ddb30 ?GetRTTI@TProperty_IDString@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
@@ -2414,11 +2414,11 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100ddf00 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ddfa0 ?Serialize@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100ddff0 ?Constrain@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100de070 ?GetList@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100de070 ?GetList@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z
 // STUB: SHH 0x100de0c0 ??$rtti_cast@UTProperty_IDString@@@@YAPAUTProperty_IDString@@PAUTRTTI@@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100de100 ?GetListLength@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100de120 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100de220 ?GetData@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100de220 ?GetData@?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z
 // STUB: SHH 0x100de2a0 ??_ETProperty_IDString@@UAEPAXI@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100de2d0 ??1TProperty_LongIDString@@UAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100de2e0 ?GetRTTI@TProperty_LongIDString@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
@@ -2439,11 +2439,11 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100de6b0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100de750 ?Serialize@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100de7a0 ?Constrain@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@UAEXPAXF@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100de820 ?GetList@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100de820 ?GetList@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@MBEAAU?$TArray@UTIDString@@@@QAX@Z
 // STUB: SHH 0x100de870 ??$rtti_cast@UTProperty_LongIDString@@@@YAPAUTProperty_LongIDString@@PAUTRTTI@@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100de8b0 ?GetListLength@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100de8d0 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100de9d0 ?GetData@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100de9d0 ?GetData@?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@MBEAAUTIDString@@QAXF@Z
 // STUB: SHH 0x100dea50 ??_GTProperty_LongIDString@@UAEPAXI@Z // Property template or concrete property definition is pending.
 // STUB: SHH 0x100dea80 ??0TProperty_DropList@@QAE@XZ // Property template or concrete property definition is pending.
 // STUB: SHH 0x100deb00 ?GetTypeInfo@TProperty_DropList@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.

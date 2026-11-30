@@ -282,49 +282,6 @@ struct TRefLinkBase
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // TPropertyTemplateBase
 template <class TClass, class TData, class TBase, class TValue>
 struct TPropertyTemplateBase : public TBase
@@ -361,66 +318,6 @@ protected:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-template <class TClass, class TData, class TBase, class TValue>
-inline TArray<TData>& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetList(void* const aPropertyDataPtr) const
-{
-	ASSERT(aPropertyDataPtr);
-	return *static_cast<TDataArray*>(this->GetPropertyDataPtr(aPropertyDataPtr));
-}
-
-template <class TClass, class TData, class TBase, class TValue>
-inline TData& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetData(void* const aPropertyDataPtr, short nArrayIndex) const {
-	ASSERT(aPropertyDataPtr);
-	return this->maxItem ? GetList(aPropertyDataPtr)[nArrayIndex] : *static_cast<TData*>(this->GetPropertyDataPtr(aPropertyDataPtr));
-}
-
 template <class TClass, class TData, class TBase, class TValue>
 inline int TPropertyTemplateBase<TClass, TData, TBase, TValue>::AddItem(void* const aPropertyDataPtr, void* const aPropertyDataPtrDefault)
 {
@@ -430,24 +327,23 @@ inline int TPropertyTemplateBase<TClass, TData, TBase, TValue>::AddItem(void* co
 
 	return nIndex;
 }
-
 template <class TClass, class TData, class TBase, class TValue>
 inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::RemoveItem(void* const aPropertyDataPtr, short nArrayIndex)
 {
 	GetList(aPropertyDataPtr).Remove(nArrayIndex);
 }
-
 template <class TClass, class TData, class TBase, class TValue>
 inline int TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetListLength(void* const aPropertyDataPtr) const
 {
 	return GetList(aPropertyDataPtr).Length();
 }
-
 template <class TClass, class TData, class TBase, class TValue>
 inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex)
 {
 	SetValue(aPropertyDataPtr, GetValue(aPropertyDataPtrDefault, nArrayIndex), nArrayIndex);
 }
+
+
 
 template <class TClass, class TData, class TBase, class TValue>
 inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex)
@@ -461,7 +357,6 @@ inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Serialize(TArch
 		SerializeItem(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, nArrayIndex);
 	}
 }
-
 template <class TClass, class TData, class TBase, class TValue>
 inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Constrain(void* aPropertyDataPtr, short nArrayIndex)
 {
@@ -477,6 +372,18 @@ inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Constrain(void*
 	{
 		ConstrainItem(aPropertyDataPtr, nArrayIndex);
 	}
+}
+template <class TClass, class TData, class TBase, class TValue>
+inline TArray<TData>& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetList(void* const aPropertyDataPtr) const
+{
+	ASSERT(aPropertyDataPtr);
+	return *static_cast<TDataArray*>(this->GetPropertyDataPtr(aPropertyDataPtr));
+}
+
+template <class TClass, class TData, class TBase, class TValue>
+inline TData& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetData(void* const aPropertyDataPtr, short nArrayIndex) const {
+	ASSERT(aPropertyDataPtr);
+	return this->maxItem ? GetList(aPropertyDataPtr)[nArrayIndex] : *static_cast<TData*>(this->GetPropertyDataPtr(aPropertyDataPtr));
 }
 
 #endif

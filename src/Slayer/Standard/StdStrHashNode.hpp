@@ -23,7 +23,7 @@
 
 
 
-inline int StringsManager::TStrHashNode::RefCount() const // STUB: SHH 0x10c99940 // The header assertion filename has different directory capitalization.
+inline int StringsManager::TStrHashNode::RefCount() const // FUNCTION: SHH 0x10c99940
 {
 	ASSERT(IsRegistered());
 	return m_RefCount - 1;
@@ -32,7 +32,7 @@ inline int StringsManager::TStrHashNode::RefCount() const // STUB: SHH 0x10c9994
 
 
 
-inline void StringsManager::TStrHashNode::AddRef() // STUB: SHH 0x10c99400 // The header assertion filename has different directory capitalization.
+inline void StringsManager::TStrHashNode::AddRef() // FUNCTION: SHH 0x10c99400
 {
 	ASSERT(IsRegistered());
 	++m_RefCount;
@@ -41,7 +41,7 @@ inline void StringsManager::TStrHashNode::AddRef() // STUB: SHH 0x10c99400 // Th
 
 
 
-inline bool StringsManager::TStrHashNode::RemoveRef() // STUB: SHH 0x10c99740 // The header assertion filename has different directory capitalization.
+inline bool StringsManager::TStrHashNode::RemoveRef() // FUNCTION: SHH 0x10c99740
 {
 	ASSERT(IsRegistered());
 	--m_RefCount;
