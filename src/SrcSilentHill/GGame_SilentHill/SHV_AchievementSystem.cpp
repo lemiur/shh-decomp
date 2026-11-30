@@ -1,8 +1,10 @@
 #include "SHV_AchievementSystem.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
 
 struct TSilentHillAchievementEntry;
+struct TXMLPropertyFormatter;
 
 // FUNCTION: SHH 0x10e1aee0 ??0?$TArray@UTSilentHillAchievementEntry@@@@QAE@XZ
 template TArray<TSilentHillAchievementEntry>::TArray();
@@ -39,3 +41,9 @@ template void TArray<TSilentHillAchievementEntry>::Add<TSilentHillAchievementEnt
 template void TArray<TSilentHillAchievementEntry>::Add(TArray<TSilentHillAchievementEntry> const&);
 // FUNCTION: SHH 0x10e1d280 ??4?$TArray@UTSilentHillAchievementEntry@@@@QAEAAU0@ABU0@@Z
 template TArray<TSilentHillAchievementEntry>& TArray<TSilentHillAchievementEntry>::operator=(TArray<TSilentHillAchievementEntry> const&);
+// FUNCTION: SHH 0x10e1cd70 ??$XML_ElementList@UTSilentHillAchievementEntry@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillAchievementEntry@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillAchievementEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillAchievementEntry>&, int);
+// FUNCTION: SHH 0x10e1cf10 ??$XML_ElementList@UTSilentHillAchievementEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillAchievementEntry@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillAchievementEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillAchievementEntry>&, int);
+// FUNCTION: SHH 0x10e1d040 ??$XML_ElementList@UTSilentHillAchievementEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillAchievementEntry@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillAchievementEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillAchievementEntry>&, int);

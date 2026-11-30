@@ -3,11 +3,13 @@
 #include "InstanceManager.h"
 #include "WpnComShoot.h"
 #include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
 
 struct TWeaponComponentBase;
 struct TFXHandle;
 struct TWeaponAnimationData;
 struct TShootRangeInformation;
+struct TXMLPropertyFormatter;
 
 // FUNCTION: SHH 0x104434a0 ??0?$TArray@I@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10443600 ??0?$TArray@PAUTWeaponComponentBase@@@@QAE@XZ
@@ -128,3 +130,9 @@ template void TArray<TShootRangeInformation>::Add(TArray<TShootRangeInformation>
 template void TArray<TWeaponComponentBase*>::Add(TArray<TWeaponComponentBase*> const&);
 // FUNCTION: SHH 0x10448fc0 ??4?$TArray@PAUTWeaponComponentBase@@@@QAEAAU0@ABU0@@Z
 template TArray<TWeaponComponentBase*>& TArray<TWeaponComponentBase*>::operator=(TArray<TWeaponComponentBase*> const&);
+// FUNCTION: SHH 0x10448520 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TWeaponAnimationData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponAnimationData>&, int);
+// FUNCTION: SHH 0x104486c0 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponAnimationData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponAnimationData>&, int);
+// FUNCTION: SHH 0x104487f0 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponAnimationData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponAnimationData>&, int);

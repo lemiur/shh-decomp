@@ -1,10 +1,12 @@
 #include "ScriptBind.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
 
 struct TInteractiveMeshScriptBind;
 struct TAnimBind;
 struct TScriptBind;
+struct TXMLPropertyFormatter;
 
 // FUNCTION: SHH 0x11191c90 ??0?$TArray@UTInteractiveMeshScriptBind@@@@QAE@XZ
 template TArray<TInteractiveMeshScriptBind>::TArray();
@@ -65,3 +67,15 @@ template void TArray<TInteractiveMeshScriptBind>::Add(TArray<TInteractiveMeshScr
 template TArray<TScriptBind>& TArray<TScriptBind>::operator=(TArray<TScriptBind> const&);
 // FUNCTION: SHH 0x111968b0 ??4?$TArray@UTInteractiveMeshScriptBind@@@@QAEAAU0@ABU0@@Z
 template TArray<TInteractiveMeshScriptBind>& TArray<TInteractiveMeshScriptBind>::operator=(TArray<TInteractiveMeshScriptBind> const&);
+// FUNCTION: SHH 0x11194420 ??$XML_ElementList@UTScriptBind@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTScriptBind@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TScriptBind>&, int);
+// FUNCTION: SHH 0x111945d0 ??$XML_ElementList@UTScriptBind@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTScriptBind@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TScriptBind>&, int);
+// FUNCTION: SHH 0x11194710 ??$XML_ElementList@UTScriptBind@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTScriptBind@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TScriptBind>&, int);
+// FUNCTION: SHH 0x111961d0 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TInteractiveMeshScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TInteractiveMeshScriptBind>&, int);
+// FUNCTION: SHH 0x11196390 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TInteractiveMeshScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TInteractiveMeshScriptBind>&, int);
+// FUNCTION: SHH 0x111964c0 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TInteractiveMeshScriptBind>&, int);

@@ -1,8 +1,10 @@
 #include "SHV_WpnComWallRecoil.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
 
 struct TWeaponRecoilData;
+struct TXMLPropertyFormatter;
 
 // FUNCTION: SHH 0x10ee9830 ??0?$TArray@UTWeaponRecoilData@@@@QAE@XZ
 template TArray<TWeaponRecoilData>::TArray();
@@ -31,3 +33,9 @@ template TWeaponRecoilData* TArray<TWeaponRecoilData>::Allocate(int);
 // FUNCTION: SHH 0x10eeab20 ?MoveToNewBuffer@?$TArray@UTWeaponRecoilData@@@@AAEXXZ
 template void TArray<TWeaponRecoilData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10ee9cc0 ??_G?$TArray@UTWeaponRecoilData@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10ee9ea0 ??$XML_ElementList@UTWeaponRecoilData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponRecoilData@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TWeaponRecoilData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponRecoilData>&, int);
+// FUNCTION: SHH 0x10eea060 ??$XML_ElementList@UTWeaponRecoilData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponRecoilData@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponRecoilData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponRecoilData>&, int);
+// FUNCTION: SHH 0x10eea1b0 ??$XML_ElementList@UTWeaponRecoilData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponRecoilData@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponRecoilData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponRecoilData>&, int);

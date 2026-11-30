@@ -1,11 +1,13 @@
 #include "StdEmotion.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
 
 struct TEmotionSystem_Expression;
 struct TEmotionSystem_FacialSequence;
 struct TEmotionSystem_FacialMood;
 struct TEmotionSystem_Pose;
+struct TXMLPropertyFormatter;
 
 // FUNCTION: SHH 0x10879d90 ??0?$TArray@UTEmotionSystem_Expression@@@@QAE@XZ
 // FUNCTION: SHH 0x10879ff0 ?OnHeapSwitch@?$TArray@UTEmotionSystem_Expression@@@@UAEXXZ

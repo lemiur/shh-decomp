@@ -1,9 +1,11 @@
 #include "SHV_IXboxPresence.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
 
 struct TSilentHillRP_LocationEntry;
 struct TSilentHillRP_Mode;
+struct TXMLPropertyFormatter;
 
 // FUNCTION: SHH 0x10e45900 ??0?$TArray@UTSilentHillRP_LocationEntry@@@@QAE@XZ
 template TArray<TSilentHillRP_LocationEntry>::TArray();
@@ -79,3 +81,15 @@ template void TArray<TSilentHillRP_Mode>::Add(TArray<TSilentHillRP_Mode> const&)
 template TArray<TSilentHillRP_LocationEntry>& TArray<TSilentHillRP_LocationEntry>::operator=(TArray<TSilentHillRP_LocationEntry> const&);
 // FUNCTION: SHH 0x10e48a40 ??4?$TArray@UTSilentHillRP_Mode@@@@QAEAAU0@ABU0@@Z
 template TArray<TSilentHillRP_Mode>& TArray<TSilentHillRP_Mode>::operator=(TArray<TSilentHillRP_Mode> const&);
+// FUNCTION: SHH 0x10e47eb0 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
+// FUNCTION: SHH 0x10e48040 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
+// FUNCTION: SHH 0x10e48160 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
+// FUNCTION: SHH 0x10e48330 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
+// FUNCTION: SHH 0x10e484c0 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
+// FUNCTION: SHH 0x10e485e0 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
