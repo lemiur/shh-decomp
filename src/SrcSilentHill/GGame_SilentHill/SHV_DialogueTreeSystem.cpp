@@ -1,6 +1,7 @@
 #include "StdDynArray.hpp"
 #include "IEntity.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
+#include "SHV_DialogueTreeSystem.h"
 
 struct TDialogueTreeTrigger;
 struct TDialogueTreeResponse;
@@ -208,3 +209,7 @@ template void TArray<TDialogueTreeVariableListener*>::SetAllocLength(int);
 template TDialogueTreeVariableListener** TArray<TDialogueTreeVariableListener*>::Allocate(int);
 template void TArray<TDialogueTreeVariableListener*>::Add<TDialogueTreeVariableListener* const*>(TDialogueTreeVariableListener* const*, TDialogueTreeVariableListener* const*);
 template void TArray<TDialogueTreeTrigger*>::Erase(TDialogueTreeTrigger**, TDialogueTreeTrigger**);
+// FUNCTION: SHH 0x10d49ed0 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeConversation@@@@@@YAXAAU?$TArray@PAUTDialogueTreeConversation@@@@@Z
+template void ClearAndDelete<TArray<TDialogueTreeConversation*> >(TArray<TDialogueTreeConversation*>&);
+// FUNCTION: SHH 0x10d49fb0 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeVariableListener@@@@@@YAXAAU?$TArray@PAUTDialogueTreeVariableListener@@@@@Z
+template void ClearAndDelete<TArray<TDialogueTreeVariableListener*> >(TArray<TDialogueTreeVariableListener*>&);

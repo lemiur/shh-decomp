@@ -1,4 +1,5 @@
 #include "StdDynArray.hpp"
+#include "TFontManager.h"
 
 struct TFontCharacter;
 struct TFont;
@@ -68,3 +69,5 @@ template TFont** TArray<TFont*>::Allocate(int);
 template void TArray<TFontCharacter*>::Reset();
 template void TArray<TFontCharacter*>::Erase(TFontCharacter**, TFontCharacter**);
 template void TArray<TFontCharacter*>::Add<TFontCharacter* const*>(TFontCharacter* const*, TFontCharacter* const*);
+// FUNCTION: SHH 0x107e68c0 ??$ClearAndDelete@U?$TArray@PAUTFont@@@@@@YAXAAU?$TArray@PAUTFont@@@@@Z
+template void ClearAndDelete<TArray<TFont*> >(TArray<TFont*>&);

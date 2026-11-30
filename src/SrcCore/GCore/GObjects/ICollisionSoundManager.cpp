@@ -1,7 +1,10 @@
 #include "StdDynArray.hpp"
+#include "ICollisionSoundManager.h"
+#include "StdSequenceOptimizers.hpp"
 
 struct TCollisionSoundEntry;
 struct TActiveCollisionSound;
+struct TCollisionSound;
 
 // FUNCTION: SHH 0x1083cff0 ??0?$TArray@PAUTCollisionSoundEntry@@@@QAE@XZ
 // FUNCTION: SHH 0x1083d070 ??1?$TArray@PAUTCollisionSoundEntry@@@@UAE@XZ
@@ -58,3 +61,36 @@ template TCollisionSoundEntry** TArray<TCollisionSoundEntry*>::Allocate(int);
 template void TArray<TActiveCollisionSound*>::SetAllocLength(int);
 template TActiveCollisionSound** TArray<TActiveCollisionSound*>::Allocate(int);
 template void TArray<TCollisionSoundEntry*>::Erase(TCollisionSoundEntry**, TCollisionSoundEntry**);
+// FUNCTION: SHH 0x1083ed80 ?At@?$TArray@UTCollisionSound@@@@QAEAAUTCollisionSound@@H@Z
+template TCollisionSound& TArray<TCollisionSound>::At(int);
+// FUNCTION: SHH 0x1083f3b0 ??1?$TArray@UTCollisionSound@@@@UAE@XZ
+template TArray<TCollisionSound>::~TArray();
+// FUNCTION: SHH 0x1083f4b0 ?OnHeapSwitch@?$TArray@UTCollisionSound@@@@UAEXXZ
+template void TArray<TCollisionSound>::OnHeapSwitch();
+// FUNCTION: SHH 0x1083f4f0 ?OnHeapReset@?$TArray@UTCollisionSound@@@@UAEXXZ
+template void TArray<TCollisionSound>::OnHeapReset();
+// FUNCTION: SHH 0x1083f600 ??$Destroy@PAUTCollisionSound@@@opt@@YAXPAUTCollisionSound@@0@Z
+template void opt::Destroy<TCollisionSound*>(TCollisionSound*, TCollisionSound*);
+// FUNCTION: SHH 0x10841810 ??0?$TArray@UTCollisionSound@@@@QAE@XZ
+template TArray<TCollisionSound>::TArray();
+// FUNCTION: SHH 0x10841890 ?SetLength@?$TArray@UTCollisionSound@@@@QAEXHABUTCollisionSound@@@Z
+template void TArray<TCollisionSound>::SetLength(int, TCollisionSound const&);
+// FUNCTION: SHH 0x108426b0 ??0?$TArray@UTCollisionSound@@@@QAE@ABU0@@Z
+template TArray<TCollisionSound>::TArray(TArray<TCollisionSound> const&);
+// FUNCTION: SHH 0x10842780 ?Add@?$TArray@UTCollisionSound@@@@QAEHABUTCollisionSound@@@Z
+template int TArray<TCollisionSound>::Add(TCollisionSound const&);
+// FUNCTION: SHH 0x108429c0 ?Erase@?$TArray@UTCollisionSound@@@@QAEXPAUTCollisionSound@@0@Z
+template void TArray<TCollisionSound>::Erase(TCollisionSound*, TCollisionSound*);
+// FUNCTION: SHH 0x10842ac0 ?SetAllocLength@?$TArray@UTCollisionSound@@@@QAEXH@Z
+template void TArray<TCollisionSound>::SetAllocLength(int);
+// FUNCTION: SHH 0x10842c30 ?Expand@?$TArray@UTCollisionSound@@@@AAEXH@Z
+template void TArray<TCollisionSound>::Expand(int);
+// FUNCTION: SHH 0x10843da0 ?Allocate@?$TArray@UTCollisionSound@@@@CAPAUTCollisionSound@@H@Z
+template TCollisionSound* TArray<TCollisionSound>::Allocate(int);
+// FUNCTION: SHH 0x10843df0 ?MoveToNewBuffer@?$TArray@UTCollisionSound@@@@AAEXXZ
+template void TArray<TCollisionSound>::MoveToNewBuffer();
+// FUNCTION: SHH 0x108447a0 ?Reset@?$TArray@UTCollisionSound@@@@QAEXXZ
+template void TArray<TCollisionSound>::Reset();
+// FUNCTION: SHH 0x10844860 ??$Add@PBUTCollisionSound@@@?$TArray@UTCollisionSound@@@@QAEXPBUTCollisionSound@@0@Z
+template void TArray<TCollisionSound>::Add<TCollisionSound const*>(TCollisionSound const*, TCollisionSound const*);
+// FUNCTION: SHH 0x1083f5c0 ??_E?$TArray@UTCollisionSound@@@@UAEPAXI@Z

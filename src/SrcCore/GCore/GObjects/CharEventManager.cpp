@@ -1,6 +1,8 @@
 #include "StdContainerManager.h"
 #include "StdHashString.h"
 #include "StdDynArray.hpp"
+#include "../GSound.h"
+#include "IFXHandleManager.h"
 
 struct GSound;
 struct TCharEvent_Sequence;
@@ -92,3 +94,25 @@ template TArray<TCharEventTree*>::TArray();
 template void TArray<TCharEventTree*>::OnHeapSwitch();
 template void TArray<TCharEventTree*>::OnHeapReset();
 template TArray<TCharEventTree*>::~TArray();
+// FUNCTION: SHH 0x10717760 ??1?$THashString@PAUGSound@@$0GF@@@UAE@XZ
+template THashString<GSound*, 101>::~THashString();
+// FUNCTION: SHH 0x10717820 ?Find@?$THashString@PAUGSound@@$0GF@@@QBEPAUGSound@@PBD@Z
+template GSound* THashString<GSound*, 101>::Find(char const*)const ;
+// FUNCTION: SHH 0x107178e0 ?Clear@?$THashString@PAUGSound@@$0GF@@@QAEXXZ
+template void THashString<GSound*, 101>::Clear();
+// FUNCTION: SHH 0x10717b70 ??1?$THashString@PAUTFXHandle@@$0GF@@@UAE@XZ
+template THashString<TFXHandle*, 101>::~THashString();
+// FUNCTION: SHH 0x10717ca0 ?Find@?$THashString@PAUTFXHandle@@$0GF@@@QBEPAUTFXHandle@@PBD@Z
+template TFXHandle* THashString<TFXHandle*, 101>::Find(char const*)const ;
+// FUNCTION: SHH 0x10718110 ?HashKey@?$THashString@PAUGSound@@$0GF@@@QBEIPBD@Z
+template unsigned int THashString<GSound*, 101>::HashKey(char const*)const ;
+// FUNCTION: SHH 0x107181e0 ?HashKey@?$THashString@PAUTFXHandle@@$0GF@@@QBEIPBD@Z
+template unsigned int THashString<TFXHandle*, 101>::HashKey(char const*)const ;
+// FUNCTION: SHH 0x107182b0 ?Clear@?$THashString@PAUTFXHandle@@$0GF@@@QAEXXZ
+template void THashString<TFXHandle*, 101>::Clear();
+// FUNCTION: SHH 0x10718460 ??1?$THashAllocator@PAUGSound@@@@QAE@XZ
+template THashAllocator<GSound*>::~THashAllocator();
+// FUNCTION: SHH 0x10718540 ??1?$THashAllocator@PAUTFXHandle@@@@QAE@XZ
+template THashAllocator<TFXHandle*>::~THashAllocator();
+// FUNCTION: SHH 0x10717e70 ??_G?$THashString@PAUGSound@@$0GF@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10717eb0 ??_E?$THashString@PAUTFXHandle@@$0GF@@@UAEPAXI@Z

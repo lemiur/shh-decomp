@@ -242,3 +242,21 @@ template void TArray<TCharacterBoneInfo const*>::Erase(TCharacterBoneInfo const*
 template THashNode<TCharacterLoadInfo const*>* THashAllocator<TCharacterLoadInfo const*>::Free(THashNode<TCharacterLoadInfo const*>*);
 template THashNode<TCharacterBoneInfo const*>* THashAllocator<TCharacterBoneInfo const*>::Free(THashNode<TCharacterBoneInfo const*>*);
 template TTypeInfoPrim TScriptDefTemplate<ICharacter>::GetTypeInfo();
+// FUNCTION: SHH 0x1053cdf0 ?HashKey@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QBEIPBD@Z
+template unsigned int THashString<TCharacterLoadInfo const*, 37>::HashKey(char const*)const ;
+// FUNCTION: SHH 0x1053cec0 ?HashKey@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QBEIPBD@Z
+template unsigned int THashString<TCharacterBoneInfo const*, 37>::HashKey(char const*)const ;
+// FUNCTION: SHH 0x1055c640 ??1?$THashString@PBUTCharacterLoadInfo@@$0CF@@@UAE@XZ
+template THashString<TCharacterLoadInfo const*, 37>::~THashString();
+// FUNCTION: SHH 0x1055c700 ?Clear@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXXZ
+template void THashString<TCharacterLoadInfo const*, 37>::Clear();
+// FUNCTION: SHH 0x1055c850 ??1?$THashAllocator@PBUTCharacterLoadInfo@@@@QAE@XZ
+template THashAllocator<TCharacterLoadInfo const*>::~THashAllocator();
+// FUNCTION: SHH 0x1055c9f0 ??1?$THashString@PBUTCharacterBoneInfo@@$0CF@@@UAE@XZ
+template THashString<TCharacterBoneInfo const*, 37>::~THashString();
+// FUNCTION: SHH 0x1055cab0 ?Clear@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXXZ
+template void THashString<TCharacterBoneInfo const*, 37>::Clear();
+// FUNCTION: SHH 0x1055cc00 ??1?$THashAllocator@PBUTCharacterBoneInfo@@@@QAE@XZ
+template THashAllocator<TCharacterBoneInfo const*>::~THashAllocator();
+// FUNCTION: SHH 0x1055c600 ??_E?$THashString@PBUTCharacterLoadInfo@@$0CF@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1055c9b0 ??_E?$THashString@PBUTCharacterBoneInfo@@$0CF@@@UAEPAXI@Z

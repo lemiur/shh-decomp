@@ -8,6 +8,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "StdMathVector.h"
 #include "../../Slayer/StdAudio/StdAudioHierarchy.h"
+#include "GameConsoleDebugDisplays.h"
 
 struct IObject;
 struct TTimer;
@@ -29,6 +30,8 @@ namespace scripting { struct TScriptState; }
 struct TCharacterProfile;
 struct TAIPlanStep;
 struct TAIWMFact;
+struct TProfRecord;
+struct TFXHandleRecord;
 
 // FUNCTION: SHH 0x1019afc0 ??0?$TArray@M@@QAE@XZ
 // FUNCTION: SHH 0x1019b040 ?SetLength@?$TArray@PAUIObject@@@@QAEXHABQAUIObject@@@Z
@@ -295,3 +298,61 @@ template void TArray<IPickup*>::Expand(int);
 template IPickup** TArray<IPickup*>::Allocate(int);
 template void TArray<IPickup*>::MoveToNewBuffer();
 // FUNCTION: SHH 0x101a1930 ??_E?$TArray@PBUTStatisticsNode@TStatisticsManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1019edc0 ??0?$TArray@UTProfRecord@@@@QAE@XZ
+template TArray<TProfRecord>::TArray();
+// FUNCTION: SHH 0x1019ee40 ?Clear@?$TArray@UTProfRecord@@@@QAEXXZ
+template void TArray<TProfRecord>::Clear();
+// FUNCTION: SHH 0x1019eee0 ?OnHeapSwitch@?$TArray@UTProfRecord@@@@UAEXXZ
+template void TArray<TProfRecord>::OnHeapSwitch();
+// FUNCTION: SHH 0x1019ef20 ?OnHeapReset@?$TArray@UTProfRecord@@@@UAEXXZ
+template void TArray<TProfRecord>::OnHeapReset();
+// FUNCTION: SHH 0x1019f000 ?Add@?$TArray@UTProfRecord@@@@QAEHABUTProfRecord@@@Z
+template int TArray<TProfRecord>::Add(TProfRecord const&);
+// FUNCTION: SHH 0x1019f160 ?Sort@?$TArray@UTProfRecord@@@@QAEXP6AHPBUTProfRecord@@0@Z@Z
+template void TArray<TProfRecord>::Sort(int (__cdecl*)(TProfRecord const*, TProfRecord const*));
+// FUNCTION: SHH 0x1019f530 ??0?$TArray@UTFXHandleRecord@@@@QAE@XZ
+template TArray<TFXHandleRecord>::TArray();
+// FUNCTION: SHH 0x1019f5b0 ?Clear@?$TArray@UTFXHandleRecord@@@@QAEXXZ
+template void TArray<TFXHandleRecord>::Clear();
+// FUNCTION: SHH 0x1019f650 ?OnHeapSwitch@?$TArray@UTFXHandleRecord@@@@UAEXXZ
+template void TArray<TFXHandleRecord>::OnHeapSwitch();
+// FUNCTION: SHH 0x1019f690 ?OnHeapReset@?$TArray@UTFXHandleRecord@@@@UAEXXZ
+template void TArray<TFXHandleRecord>::OnHeapReset();
+// FUNCTION: SHH 0x1019f770 ?Add@?$TArray@UTFXHandleRecord@@@@QAEHABUTFXHandleRecord@@@Z
+template int TArray<TFXHandleRecord>::Add(TFXHandleRecord const&);
+// FUNCTION: SHH 0x1019f8f0 ?Sort@?$TArray@UTFXHandleRecord@@@@QAEXP6AHPBUTFXHandleRecord@@0@Z@Z
+template void TArray<TFXHandleRecord>::Sort(int (__cdecl*)(TFXHandleRecord const*, TFXHandleRecord const*));
+// FUNCTION: SHH 0x101a14c0 ??1?$TArray@UTProfRecord@@@@UAE@XZ
+template TArray<TProfRecord>::~TArray();
+// FUNCTION: SHH 0x101a1760 ??1?$TArray@UTFXHandleRecord@@@@UAE@XZ
+template TArray<TFXHandleRecord>::~TArray();
+// FUNCTION: SHH 0x101a5670 ?At@?$TArray@UTProfRecord@@@@QAEAAUTProfRecord@@H@Z
+template TProfRecord& TArray<TProfRecord>::At(int);
+// FUNCTION: SHH 0x101a5760 ?Sort@?$TArray@UTProfRecord@@@@QAEXHHP6AHPBUTProfRecord@@0@Z@Z
+template void TArray<TProfRecord>::Sort(int, int, int (__cdecl*)(TProfRecord const*, TProfRecord const*));
+// FUNCTION: SHH 0x101a5870 ?Expand@?$TArray@UTProfRecord@@@@AAEXH@Z
+template void TArray<TProfRecord>::Expand(int);
+// FUNCTION: SHH 0x101a5910 ?MoveToNewBuffer@?$TArray@UTProfRecord@@@@AAEXXZ
+template void TArray<TProfRecord>::MoveToNewBuffer();
+// FUNCTION: SHH 0x101a5c60 ?At@?$TArray@UTFXHandleRecord@@@@QAEAAUTFXHandleRecord@@H@Z
+template TFXHandleRecord& TArray<TFXHandleRecord>::At(int);
+// FUNCTION: SHH 0x101a5d50 ?Sort@?$TArray@UTFXHandleRecord@@@@QAEXHHP6AHPBUTFXHandleRecord@@0@Z@Z
+template void TArray<TFXHandleRecord>::Sort(int, int, int (__cdecl*)(TFXHandleRecord const*, TFXHandleRecord const*));
+// FUNCTION: SHH 0x101a5e60 ?Expand@?$TArray@UTFXHandleRecord@@@@AAEXH@Z
+template void TArray<TFXHandleRecord>::Expand(int);
+// FUNCTION: SHH 0x101a5f00 ?MoveToNewBuffer@?$TArray@UTFXHandleRecord@@@@AAEXXZ
+template void TArray<TFXHandleRecord>::MoveToNewBuffer();
+// FUNCTION: SHH 0x101a8b20 ?SetAllocLength@?$TArray@UTProfRecord@@@@QAEXH@Z
+template void TArray<TProfRecord>::SetAllocLength(int);
+// FUNCTION: SHH 0x101a8d50 ?Allocate@?$TArray@UTProfRecord@@@@CAPAUTProfRecord@@H@Z
+template TProfRecord* TArray<TProfRecord>::Allocate(int);
+// FUNCTION: SHH 0x101a9020 ?SetAllocLength@?$TArray@UTFXHandleRecord@@@@QAEXH@Z
+template void TArray<TFXHandleRecord>::SetAllocLength(int);
+// FUNCTION: SHH 0x101a9270 ?Allocate@?$TArray@UTFXHandleRecord@@@@CAPAUTFXHandleRecord@@H@Z
+template TFXHandleRecord* TArray<TFXHandleRecord>::Allocate(int);
+// FUNCTION: SHH 0x101aaf40 ?Erase@?$TArray@UTProfRecord@@@@QAEXPAUTProfRecord@@0@Z
+template void TArray<TProfRecord>::Erase(TProfRecord*, TProfRecord*);
+// FUNCTION: SHH 0x101ab140 ?Erase@?$TArray@UTFXHandleRecord@@@@QAEXPAUTFXHandleRecord@@0@Z
+template void TArray<TFXHandleRecord>::Erase(TFXHandleRecord*, TFXHandleRecord*);
+// FUNCTION: SHH 0x101a1480 ??_E?$TArray@UTProfRecord@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101a1720 ??_E?$TArray@UTFXHandleRecord@@@@UAEPAXI@Z

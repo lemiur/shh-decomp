@@ -1,9 +1,13 @@
 #include "StdDynArray.hpp"
 #include "IWeapon.h"
 #include "InstanceManager.h"
+#include "WpnComShoot.h"
+#include "StdSequenceOptimizers.hpp"
 
 struct TWeaponComponentBase;
 struct TFXHandle;
+struct TWeaponAnimationData;
+struct TShootRangeInformation;
 
 // FUNCTION: SHH 0x104434a0 ??0?$TArray@I@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10443600 ??0?$TArray@PAUTWeaponComponentBase@@@@QAE@XZ
@@ -64,3 +68,53 @@ template void TArray<TFXHandle*>::Expand(int);
 template TFXHandle** TArray<TFXHandle*>::Allocate(int);
 template void TArray<TFXHandle*>::MoveToNewBuffer();
 template TTypeInfoPrim TScriptDefTemplate<IWeapon>::GetTypeInfo();
+// FUNCTION: SHH 0x10443a80 ??0?$TArray@UTWeaponAnimationData@@@@QAE@XZ
+template TArray<TWeaponAnimationData>::TArray();
+// FUNCTION: SHH 0x10443b00 ??1?$TArray@UTWeaponAnimationData@@@@UAE@XZ
+template TArray<TWeaponAnimationData>::~TArray();
+// FUNCTION: SHH 0x10443c00 ?OnHeapSwitch@?$TArray@UTWeaponAnimationData@@@@UAEXXZ
+template void TArray<TWeaponAnimationData>::OnHeapSwitch();
+// FUNCTION: SHH 0x10443c40 ?OnHeapReset@?$TArray@UTWeaponAnimationData@@@@UAEXXZ
+template void TArray<TWeaponAnimationData>::OnHeapReset();
+// FUNCTION: SHH 0x10443fd0 ??0?$TArray@UTShootRangeInformation@@@@QAE@ABU0@@Z
+template TArray<TShootRangeInformation>::TArray(TArray<TShootRangeInformation> const&);
+// FUNCTION: SHH 0x104440a0 ??1?$TArray@UTShootRangeInformation@@@@UAE@XZ
+template TArray<TShootRangeInformation>::~TArray();
+// FUNCTION: SHH 0x104441b0 ?OnHeapSwitch@?$TArray@UTShootRangeInformation@@@@UAEXXZ
+template void TArray<TShootRangeInformation>::OnHeapSwitch();
+// FUNCTION: SHH 0x104441f0 ?OnHeapReset@?$TArray@UTShootRangeInformation@@@@UAEXXZ
+template void TArray<TShootRangeInformation>::OnHeapReset();
+// FUNCTION: SHH 0x10446bf0 ?At@?$TArray@UTWeaponAnimationData@@@@QAEAAUTWeaponAnimationData@@H@Z
+template TWeaponAnimationData& TArray<TWeaponAnimationData>::At(int);
+// FUNCTION: SHH 0x10446ce0 ??$Destroy@PAUTWeaponAnimationData@@@opt@@YAXPAUTWeaponAnimationData@@0@Z
+template void opt::Destroy<TWeaponAnimationData*>(TWeaponAnimationData*, TWeaponAnimationData*);
+// FUNCTION: SHH 0x104492a0 ?SetLength@?$TArray@UTWeaponAnimationData@@@@QAEXHABUTWeaponAnimationData@@@Z
+template void TArray<TWeaponAnimationData>::SetLength(int, TWeaponAnimationData const&);
+// FUNCTION: SHH 0x10449400 ??$Add@PBUTShootRangeInformation@@@?$TArray@UTShootRangeInformation@@@@QAEXPBUTShootRangeInformation@@0@Z
+template void TArray<TShootRangeInformation>::Add<TShootRangeInformation const*>(TShootRangeInformation const*, TShootRangeInformation const*);
+// FUNCTION: SHH 0x10449fc0 ?Add@?$TArray@UTWeaponAnimationData@@@@QAEHABUTWeaponAnimationData@@@Z
+template int TArray<TWeaponAnimationData>::Add(TWeaponAnimationData const&);
+// FUNCTION: SHH 0x1044a180 ?Erase@?$TArray@UTWeaponAnimationData@@@@QAEXPAUTWeaponAnimationData@@0@Z
+template void TArray<TWeaponAnimationData>::Erase(TWeaponAnimationData*, TWeaponAnimationData*);
+// FUNCTION: SHH 0x1044a270 ?SetAllocLength@?$TArray@UTWeaponAnimationData@@@@QAEXH@Z
+template void TArray<TWeaponAnimationData>::SetAllocLength(int);
+// FUNCTION: SHH 0x1044a450 ?Expand@?$TArray@UTWeaponAnimationData@@@@AAEXH@Z
+template void TArray<TWeaponAnimationData>::Expand(int);
+// FUNCTION: SHH 0x1044a800 ?Add@?$TArray@UTShootRangeInformation@@@@QAEHABUTShootRangeInformation@@@Z
+template int TArray<TShootRangeInformation>::Add(TShootRangeInformation const&);
+// FUNCTION: SHH 0x1044a970 ?SetAllocLength@?$TArray@UTShootRangeInformation@@@@QAEXH@Z
+template void TArray<TShootRangeInformation>::SetAllocLength(int);
+// FUNCTION: SHH 0x1044c7c0 ?Allocate@?$TArray@UTWeaponAnimationData@@@@CAPAUTWeaponAnimationData@@H@Z
+template TWeaponAnimationData* TArray<TWeaponAnimationData>::Allocate(int);
+// FUNCTION: SHH 0x1044c810 ?MoveToNewBuffer@?$TArray@UTWeaponAnimationData@@@@AAEXXZ
+template void TArray<TWeaponAnimationData>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1044cc40 ?Erase@?$TArray@UTShootRangeInformation@@@@QAEXPAUTShootRangeInformation@@0@Z
+template void TArray<TShootRangeInformation>::Erase(TShootRangeInformation*, TShootRangeInformation*);
+// FUNCTION: SHH 0x1044cd50 ?Expand@?$TArray@UTShootRangeInformation@@@@AAEXH@Z
+template void TArray<TShootRangeInformation>::Expand(int);
+// FUNCTION: SHH 0x1044cdf0 ?Allocate@?$TArray@UTShootRangeInformation@@@@CAPAUTShootRangeInformation@@H@Z
+template TShootRangeInformation* TArray<TShootRangeInformation>::Allocate(int);
+// FUNCTION: SHH 0x1044ce40 ?MoveToNewBuffer@?$TArray@UTShootRangeInformation@@@@AAEXXZ
+template void TArray<TShootRangeInformation>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10446780 ??_G?$TArray@UTWeaponAnimationData@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10446800 ??_E?$TArray@UTShootRangeInformation@@@@UAEPAXI@Z

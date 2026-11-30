@@ -1,4 +1,5 @@
 #include "StdDynArray.hpp"
+#include "AttackTable.h"
 
 struct TItemBase;
 struct TTableField;
@@ -52,3 +53,5 @@ template void TArray<TTableField*>::SetAllocLength(int);
 template TTableField** TArray<TTableField*>::Allocate(int);
 template void TArray<TItemBase*>::Erase(TItemBase**, TItemBase**);
 template void TArray<TTableField*>::Erase(TTableField**, TTableField**);
+// FUNCTION: SHH 0x106fe960 ??$ClearAndDelete@U?$TArray@PAUTItemBase@@@@@@YAXAAU?$TArray@PAUTItemBase@@@@@Z
+template void ClearAndDelete<TArray<TItemBase*> >(TArray<TItemBase*>&);

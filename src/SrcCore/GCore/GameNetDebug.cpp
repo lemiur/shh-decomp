@@ -5,9 +5,11 @@
 #include "StdDynArray.hpp"
 #include "IMesh.h"
 #include "StdRTTI.h"
+#include "GameNetDebug.h"
 
 struct TString;
 struct TRTTI;
+struct TGameNetDebugAttachedClient;
 
 // FUNCTION: SHH 0x1020a0c0 ??1?$TSList@UTString@@@@QAE@XZ
 // FUNCTION: SHH 0x1020a0e0 ?Clear@?$TSList@UTString@@@@QAEXXZ
@@ -29,3 +31,9 @@ template void TArray<IInstancePtr<IObject> >::OnHeapSwitch();
 template void TArray<IInstancePtr<IObject> >::OnHeapReset();
 template IMesh* rtti_cast<IMesh>(TRTTI*);
 template TArray<IInstancePtr<IObject> >::~TArray();
+// FUNCTION: SHH 0x1020a3e0 ??1?$TSList@PAUTGameNetDebugAttachedClient@@@@QAE@XZ
+template TSList<TGameNetDebugAttachedClient*>::~TSList();
+// FUNCTION: SHH 0x1020a510 ?PushBack@?$TSList@PAUTGameNetDebugAttachedClient@@@@QAEXABQAUTGameNetDebugAttachedClient@@@Z
+template void TSList<TGameNetDebugAttachedClient*>::PushBack(TGameNetDebugAttachedClient* const&);
+// FUNCTION: SHH 0x1020aa00 ?Clear@?$TSList@PAUTGameNetDebugAttachedClient@@@@QAEXXZ
+template void TSList<TGameNetDebugAttachedClient*>::Clear();

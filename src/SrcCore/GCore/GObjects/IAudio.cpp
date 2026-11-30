@@ -22,3 +22,7 @@ template IInstancePtr<IAudioBound>* TArray<IInstancePtr<IAudioBound> >::Allocate
 // FUNCTION: SHH 0x104b4c30 ?Erase@?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@QAEXPAU?$IInstancePtr@UIAudioBound@@@@0@Z
 template void TArray<IInstancePtr<IAudioBound> >::Erase(IInstancePtr<IAudioBound>*, IInstancePtr<IAudioBound>*);
 // FUNCTION: SHH 0x104b4760 ??_E?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@UAEPAXI@Z
+
+#include "../IInstancePtr.hpp"
+#include "StdDynArray.hpp"
+struct IAudioBound;

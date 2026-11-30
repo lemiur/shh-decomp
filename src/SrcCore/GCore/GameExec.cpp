@@ -92,5 +92,31 @@ template void TArray<TManager_Base*>::Erase(TManager_Base**, TManager_Base**);
 // FUNCTION: SHH 0x101e5c00 ??_G?$TArray@PAUTManager_Base@@@@UAEPAXI@Z
 
 #include "StdDynArray.hpp"
+#include "../GScriptCore/ScriptBind.h"
+#include "Manager_Base.h"
+#include "StdSequenceOptimizers.hpp"
 struct IInstance;
+struct TManager_Base;
+struct TInteractiveMeshScriptBind;
 
+
+// FUNCTION: SHH 0x101e3bc0 ??0?$TArray@UTScriptBind@@@@QAE@XZ
+template TArray<TScriptBind>::TArray();
+// FUNCTION: SHH 0x101e3c40 ??1?$TArray@UTScriptBind@@@@UAE@XZ
+template TArray<TScriptBind>::~TArray();
+// FUNCTION: SHH 0x101e3d60 ?OnHeapSwitch@?$TArray@UTScriptBind@@@@UAEXXZ
+template void TArray<TScriptBind>::OnHeapSwitch();
+// FUNCTION: SHH 0x101e3da0 ?OnHeapReset@?$TArray@UTScriptBind@@@@UAEXXZ
+template void TArray<TScriptBind>::OnHeapReset();
+// FUNCTION: SHH 0x101e4be0 ??$ClearAndDelete@U?$TArray@PAUTManager_Base@@@@@@YAXAAU?$TArray@PAUTManager_Base@@@@@Z
+template void ClearAndDelete<TArray<TManager_Base*> >(TArray<TManager_Base*>&);
+// FUNCTION: SHH 0x101ec1c0 ??1?$TArray@UTInteractiveMeshScriptBind@@@@UAE@XZ
+template TArray<TInteractiveMeshScriptBind>::~TArray();
+// FUNCTION: SHH 0x101ec2c0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshScriptBind@@@@UAEXXZ
+template void TArray<TInteractiveMeshScriptBind>::OnHeapSwitch();
+// FUNCTION: SHH 0x101ec300 ?OnHeapReset@?$TArray@UTInteractiveMeshScriptBind@@@@UAEXXZ
+template void TArray<TInteractiveMeshScriptBind>::OnHeapReset();
+// FUNCTION: SHH 0x101ec410 ??$Destroy@PAUTInteractiveMeshScriptBind@@@opt@@YAXPAUTInteractiveMeshScriptBind@@0@Z
+template void opt::Destroy<TInteractiveMeshScriptBind*>(TInteractiveMeshScriptBind*, TInteractiveMeshScriptBind*);
+// FUNCTION: SHH 0x101e5d80 ??_G?$TArray@UTScriptBind@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101ec3d0 ??_G?$TArray@UTInteractiveMeshScriptBind@@@@UAEPAXI@Z

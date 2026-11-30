@@ -193,6 +193,8 @@ template void TArray<scripting::TStickyCapHierDef>::Reset();
 
 #include "ScriptCharacter.h"
 #include "StdDynArray.hpp"
+#include "../GCore/GSound.h"
+struct GSound;
 // FUNCTION: SHH 0x111a0b70 ??_G?$TArray@UTStickyCapHierDef@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0bb0 ??_G?$TArray@UTSequenceMapping@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0bf0 ??_G?$TArray@PAUTStyle@scripting@@@@UAEPAXI@Z
@@ -200,3 +202,5 @@ template void TArray<scripting::TStickyCapHierDef>::Reset();
 // FUNCTION: SHH 0x111a0c70 ??_G?$TArray@UTCollisionDef@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0cb0 ??_G?$TArray@UTStickyCapsule@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0e60 ??_G?$TArray@PAUTSequence@scripting@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x111a09b0 ??$ClearAndDelete@U?$TArray@PAUGSound@@@@@@YAXAAU?$TArray@PAUGSound@@@@@Z
+template void ClearAndDelete<TArray<GSound*> >(TArray<GSound*>&);

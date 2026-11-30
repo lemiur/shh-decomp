@@ -156,3 +156,4 @@ template void TArray<TDecalSurfaceParams*>::Erase(TDecalSurfaceParams**, TDecalS
 #include "ILightEffectsManager.h"
 struct IObject;
 struct TDecalTemplate;
+

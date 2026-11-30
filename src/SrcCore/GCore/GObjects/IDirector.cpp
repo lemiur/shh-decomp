@@ -1,4 +1,6 @@
 #include "StdDynArray.hpp"
+#include "IDirector.h"
+#include "StdHash.h"
 
 struct TDirectorItem;
 
@@ -40,3 +42,7 @@ template void TArray<TDirectorItem*>::MoveToNewBuffer();
 template void TArray<TDirectorItem*>::SetAllocLength(int);
 template TDirectorItem** TArray<TDirectorItem*>::Allocate(int);
 template void TArray<TDirectorItem*>::Add<TDirectorItem* const*>(TDirectorItem* const*, TDirectorItem* const*);
+// FUNCTION: SHH 0x10768150 ?Clear@?$THash@PAUTDirectorItem@@@@QAEXXZ
+template void THash<TDirectorItem*>::Clear();
+// FUNCTION: SHH 0x107681f0 ?FreeNode@?$THash@PAUTDirectorItem@@@@IAEXPAUTHashNode@1@@Z
+template void THash<TDirectorItem*>::FreeNode(THash<TDirectorItem*>::THashNode*);

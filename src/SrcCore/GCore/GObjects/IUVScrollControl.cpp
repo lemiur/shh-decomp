@@ -1,7 +1,10 @@
 #include "StdDynArray.hpp"
+#include "IUVScrollControl.h"
+#include "StdSequenceOptimizers.hpp"
 
 struct TRndMeshStatic;
 struct TCinematic;
+struct TUVScrollMesh;
 
 // FUNCTION: SHH 0x102bb310 ??0?$TArray@PAUTRndMeshStatic@@@@QAE@XZ
 // FUNCTION: SHH 0x102bb390 ??1?$TArray@PAUTRndMeshStatic@@@@UAE@XZ
@@ -37,3 +40,32 @@ template int TArray<TRndMeshStatic*>::Add(TRndMeshStatic* const&);
 template TRndMeshStatic** TArray<TRndMeshStatic*>::Allocate(int);
 template void TArray<TRndMeshStatic*>::MoveToNewBuffer();
 template void TArray<TRndMeshStatic*>::Add<TRndMeshStatic* const*>(TRndMeshStatic* const*, TRndMeshStatic* const*);
+// FUNCTION: SHH 0x102bb680 ??0?$TArray@UTUVScrollMesh@@@@QAE@XZ
+template TArray<TUVScrollMesh>::TArray();
+// FUNCTION: SHH 0x102bb700 ??1?$TArray@UTUVScrollMesh@@@@UAE@XZ
+template TArray<TUVScrollMesh>::~TArray();
+// FUNCTION: SHH 0x102bb800 ?OnHeapSwitch@?$TArray@UTUVScrollMesh@@@@UAEXXZ
+template void TArray<TUVScrollMesh>::OnHeapSwitch();
+// FUNCTION: SHH 0x102bb840 ?OnHeapReset@?$TArray@UTUVScrollMesh@@@@UAEXXZ
+template void TArray<TUVScrollMesh>::OnHeapReset();
+// FUNCTION: SHH 0x102bbc70 ?At@?$TArray@UTUVScrollMesh@@@@QAEAAUTUVScrollMesh@@H@Z
+template TUVScrollMesh& TArray<TUVScrollMesh>::At(int);
+// FUNCTION: SHH 0x102bbd60 ??$Destroy@PAUTUVScrollMesh@@@opt@@YAXPAUTUVScrollMesh@@0@Z
+template void opt::Destroy<TUVScrollMesh*>(TUVScrollMesh*, TUVScrollMesh*);
+// FUNCTION: SHH 0x102bd170 ?SetLength@?$TArray@UTUVScrollMesh@@@@QAEXHABUTUVScrollMesh@@@Z
+template void TArray<TUVScrollMesh>::SetLength(int, TUVScrollMesh const&);
+// FUNCTION: SHH 0x102bd2b0 ?Add@?$TArray@UTUVScrollMesh@@@@QAEHABUTUVScrollMesh@@@Z
+template int TArray<TUVScrollMesh>::Add(TUVScrollMesh const&);
+// FUNCTION: SHH 0x102bd510 ?Remove@?$TArray@UTUVScrollMesh@@@@QAE_NH@Z
+template bool TArray<TUVScrollMesh>::Remove(int);
+// FUNCTION: SHH 0x102bdad0 ?Erase@?$TArray@UTUVScrollMesh@@@@QAEXPAUTUVScrollMesh@@0@Z
+template void TArray<TUVScrollMesh>::Erase(TUVScrollMesh*, TUVScrollMesh*);
+// FUNCTION: SHH 0x102bdbc0 ?Expand@?$TArray@UTUVScrollMesh@@@@AAEXH@Z
+template void TArray<TUVScrollMesh>::Expand(int);
+// FUNCTION: SHH 0x102bdc60 ?MoveToNewBuffer@?$TArray@UTUVScrollMesh@@@@AAEXXZ
+template void TArray<TUVScrollMesh>::MoveToNewBuffer();
+// FUNCTION: SHH 0x102bddd0 ?SetAllocLength@?$TArray@UTUVScrollMesh@@@@QAEXH@Z
+template void TArray<TUVScrollMesh>::SetAllocLength(int);
+// FUNCTION: SHH 0x102bdf40 ?Allocate@?$TArray@UTUVScrollMesh@@@@CAPAUTUVScrollMesh@@H@Z
+template TUVScrollMesh* TArray<TUVScrollMesh>::Allocate(int);
+// FUNCTION: SHH 0x102bb9c0 ??_G?$TArray@UTUVScrollMesh@@@@UAEPAXI@Z

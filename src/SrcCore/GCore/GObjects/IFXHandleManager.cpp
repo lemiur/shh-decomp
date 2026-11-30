@@ -1,5 +1,7 @@
 #include "StdIDString.hpp"
 #include "StdDynArray.hpp"
+#include "IFXHandleManager.h"
+#include "StdHash.h"
 
 struct TIDString;
 struct TFXHandle;
@@ -13,3 +15,5 @@ template void TArray<TIDString>::Sort(int (__cdecl*)(TIDString const*, TIDString
 template bool TArray<TFXHandle*>::Remove(int);
 template void TArray<TIDString>::Sort(int, int, int (__cdecl*)(TIDString const*, TIDString const*));
 template int TArray<TFXHandle*>::Idx(TFXHandle* const&)const ;
+// FUNCTION: SHH 0x1072dbf0 ?Remove@?$THash@PAUTFXHandle@@@@QAE_NI@Z
+template bool THash<TFXHandle*>::Remove(unsigned int);

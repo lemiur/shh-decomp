@@ -16,3 +16,7 @@ template void TArray<IInstancePtr<IPatrolNode> >::Erase(IInstancePtr<IPatrolNode
 // FUNCTION: SHH 0x106d2640 ?Allocate@?$TArray@U?$IInstancePtr@UIPatrolNode@@@@@@CAPAU?$IInstancePtr@UIPatrolNode@@@@H@Z
 template IInstancePtr<IPatrolNode>* TArray<IInstancePtr<IPatrolNode> >::Allocate(int);
 // FUNCTION: SHH 0x106d2310 ??_E?$TArray@U?$IInstancePtr@UIPatrolNode@@@@@@UAEPAXI@Z
+
+#include "IInstancePtr.hpp"
+#include "StdDynArray.hpp"
+struct IPatrolNode;
