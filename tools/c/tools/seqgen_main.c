@@ -378,7 +378,13 @@ static char *float_text(uint32_t bits)
     float f;
     memcpy(&f, &bits, 4);
     char buf[64];
-    for (int prec = 1; prec <= 9; prec++) {
+    // Fixed notation as written (180.0f, 0.5f), with the fewest decimals that read back; %g for the rest.
+    bool fixed = false;
+    for (int dec = 1; dec <= 9 && !fixed; dec++) {
+        snprintf(buf, sizeof(buf), "%.*f", dec, (double)f);
+        fixed = (float)strtod(buf, NULL) == f && strlen(buf) < 24;
+    }
+    for (int prec = 1; prec <= 9 && !fixed; prec++) {
         snprintf(buf, sizeof(buf), "%.*g", prec, (double)f);
         if ((float)strtod(buf, NULL) == f) break;
     }
@@ -517,10 +523,50 @@ static void functor_body(uint32_t va, Body *b, bool tick, bool members)
     char args[16][64];
     int nargs = 0;
     const char *self = NULL;
+    // Open ifs: a bool call's result tested and jumped over (je: if (call), jne: if (!call)); each closes at its
+    // jump target, folding the statements since it opened into one.
+    struct { uint32_t end; size_t from; char *cond; } ifs[4];
+    int nif = 0;
+    bool last_bool = false;
     for (; i < v.len; i++) {
         const Insn *in = &v.data[i];
         long long imm;
+        while (nif && in->va == ifs[nif - 1].end) {
+            if (nargs || self || b->stmt.len == ifs[nif - 1].from) { b->why = "statement"; goto done; }
+            size_t from = ifs[nif - 1].from;
+            char *body = xstrdup("");
+            for (size_t k = from; k < b->stmt.len; k++) {
+                char *t = xsprintf("%s%s%s", body, *body ? " " : "", b->stmt.data[k]);
+                free(body);
+                free(b->stmt.data[k]);
+                body = t;
+            }
+            b->stmt.len = from;
+            bool one = !strchr(body, ';') || strchr(body, ';') == body + strlen(body) - 1;
+            VEC_PUSH(b->stmt, one ? xsprintf("if (%s) %s", ifs[nif - 1].cond, body)
+                                  : xsprintf("if (%s) { %s }", ifs[nif - 1].cond, body));
+            free(body);
+            free(ifs[--nif].cond);
+            last_bool = false;
+        }
         if (op_is(in, "mov") && strstr(in->text, "esp, ebp")) break;
+        // movzx e?x, al; test e?x, e?x; je/jne <forward target>, after a call returning bool.
+        if (starts_with(in->text, "movzx  e") && strstr(in->text, ", al") && last_bool && b->stmt.len && i + 2 < v.len &&
+            starts_with(v.data[i + 1].text, "test   e") && (op_is(&v.data[i + 2], "je") || op_is(&v.data[i + 2], "jne"))) {
+            uint32_t target = (uint32_t)strtoul(v.data[i + 2].text + 7, NULL, 16);
+            if (nif == 4 || target <= v.data[i + 2].va || target > v.data[v.len - 1].va) { b->why = "statement"; goto done; }
+            char *call = b->stmt.data[--b->stmt.len];
+            call[strlen(call) - 1] = 0; // the ';'
+            ifs[nif].end = target;
+            ifs[nif].from = b->stmt.len;
+            ifs[nif].cond = op_is(&v.data[i + 2], "je") ? xstrdup(call) : xsprintf("!%s", call);
+            nif++;
+            free(call);
+            last_bool = false;
+            i += 2;
+            continue;
+        }
+        last_bool = false;
         if (op_is(in, "push") && starts_with(sym_of(in), "??_C@")) {
             char *str = string_at((uint32_t)strtoul(in->text + 7, NULL, 16));
             if (!str || strlen(str) > 60) { free(str); b->why = "string argument"; goto done; }
@@ -686,6 +732,10 @@ static void functor_body(uint32_t va, Body *b, bool tick, bool members)
             strcat(text, ");");
             strmap_put(&g_needs, callee, 1);
             VEC_PUSH(b->stmt, xstrdup(text));
+            {
+                const char *at = strstr(callee, "@@");
+                last_bool = at && strlen(at) > 6 && !strncmp(at + 5, "_N", 2); // "@@QAE_N..." returns bool
+            }
             nargs = 0;
             self = NULL;
             continue;
@@ -693,7 +743,7 @@ static void functor_body(uint32_t va, Body *b, bool tick, bool members)
         b->why = "statement";
         goto done;
     }
-    if (nargs || self) b->why = "statement";
+    if (nargs || self || nif) b->why = "statement";
 done:
     VEC_FREE(v);
 }
