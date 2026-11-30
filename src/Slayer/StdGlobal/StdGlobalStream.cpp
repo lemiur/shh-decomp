@@ -4300,26 +4300,26 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 // FUNCTION: SHH 0x10f357e0 ?Reset@?$TArray@UStreamingBucket@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f358a0 ?OnHeapSwitch@?$TArray@UStreamingBucket@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f358e0 ?OnHeapReset@?$TArray@UStreamingBucket@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f359b0 ?Add@?$TArray@UStreamingBucket@TStreamManager@@@@QAEHABUStreamingBucket@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// FUNCTION: SHH 0x10f359b0 ?Add@?$TArray@UStreamingBucket@TStreamManager@@@@QAEHABUStreamingBucket@TStreamManager@@@Z
 // STUB: SHH 0x10f35b40 ?Remove@?$TArray@UStreamingBucket@TStreamManager@@@@QAE_NH@Z // Open. The shared array Remove uses a different bounds and erase sequence.
 // FUNCTION: SHH 0x10f35bb0 ??0?$TArray@UStreamingGroup@TStreamManager@@@@QAE@XZ
 // FUNCTION: SHH 0x10f35c30 ??1?$TArray@UStreamingGroup@TStreamManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10f35d30 ?Reset@?$TArray@UStreamingGroup@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f35df0 ?OnHeapSwitch@?$TArray@UStreamingGroup@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f35e30 ?OnHeapReset@?$TArray@UStreamingGroup@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f35f00 ?Add@?$TArray@UStreamingGroup@TStreamManager@@@@QAEHABUStreamingGroup@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// FUNCTION: SHH 0x10f35f00 ?Add@?$TArray@UStreamingGroup@TStreamManager@@@@QAEHABUStreamingGroup@TStreamManager@@@Z
 // FUNCTION: SHH 0x10f36090 ??0?$TArray@UStreamingSector@TStreamManager@@@@QAE@XZ
 // FUNCTION: SHH 0x10f36110 ??1?$TArray@UStreamingSector@TStreamManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10f36220 ?Reset@?$TArray@UStreamingSector@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f362f0 ?OnHeapSwitch@?$TArray@UStreamingSector@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f36330 ?OnHeapReset@?$TArray@UStreamingSector@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f36410 ?Add@?$TArray@UStreamingSector@TStreamManager@@@@QAEHABUStreamingSector@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// FUNCTION: SHH 0x10f36410 ?Add@?$TArray@UStreamingSector@TStreamManager@@@@QAEHABUStreamingSector@TStreamManager@@@Z
 // FUNCTION: SHH 0x10f36570 ??0?$TArray@UStreamingCallback@TStreamManager@@@@QAE@XZ
 // FUNCTION: SHH 0x10f365f0 ??1?$TArray@UStreamingCallback@TStreamManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10f36700 ?Reset@?$TArray@UStreamingCallback@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f367d0 ?OnHeapSwitch@?$TArray@UStreamingCallback@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f36810 ?OnHeapReset@?$TArray@UStreamingCallback@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f368f0 ?Add@?$TArray@UStreamingCallback@TStreamManager@@@@QAEHABUStreamingCallback@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// FUNCTION: SHH 0x10f368f0 ?Add@?$TArray@UStreamingCallback@TStreamManager@@@@QAEHABUStreamingCallback@TStreamManager@@@Z
 // FUNCTION: SHH 0x10f36a50 ?Reset@?$TArray@PAUTResource_Base@@@@QAEXXZ
 // FUNCTION: SHH 0x10f36b00 ??0?$TArray@UStreamingResourceCatalog@TStreamManager@@@@QAE@XZ
 // FUNCTION: SHH 0x10f36b80 ??1?$TArray@UStreamingResourceCatalog@TStreamManager@@@@UAE@XZ
@@ -4332,13 +4332,13 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 // FUNCTION: SHH 0x10f37120 ?Reset@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10f371f0 ?OnHeapSwitch@?$TArray@UStreamingInstanceData@TStreamManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f37230 ?OnHeapReset@?$TArray@UStreamingInstanceData@TStreamManager@@@@UAEXXZ
-// STUB: SHH 0x10f37310 ?Add@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEHABUStreamingInstanceData@TStreamManager@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// FUNCTION: SHH 0x10f37310 ?Add@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAEHABUStreamingInstanceData@TStreamManager@@@Z
 // STUB: SHH 0x10f37460 ?Remove@?$TArray@UStreamingInstanceData@TStreamManager@@@@QAE_NH@Z // Open. The shared array Remove uses a different bounds and erase sequence.
 // FUNCTION: SHH 0x10f37530 ??1?$TArray@UTDuplicateResource@@@@UAE@XZ
 // FUNCTION: SHH 0x10f37630 ?OnHeapSwitch@?$TArray@UTDuplicateResource@@@@UAEXXZ
 // FUNCTION: SHH 0x10f37670 ?OnHeapReset@?$TArray@UTDuplicateResource@@@@UAEXXZ
-// STUB: SHH 0x10f37740 ?Add@?$TArray@UTDuplicateResource@@@@QAEHABUTDuplicateResource@@@Z // Open. The shared array insertion has a different placement-copy expansion.
-// STUB: SHH 0x10f37900 ?Add@?$TArray@UStreamingStatusAttributes@@@@QAEHABUStreamingStatusAttributes@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// FUNCTION: SHH 0x10f37740 ?Add@?$TArray@UTDuplicateResource@@@@QAEHABUTDuplicateResource@@@Z
+// FUNCTION: SHH 0x10f37900 ?Add@?$TArray@UStreamingStatusAttributes@@@@QAEHABUStreamingStatusAttributes@@@Z
 // FUNCTION: SHH 0x10f37cf0 ?At@?$TArray@UStreamingBucket@TStreamManager@@@@QAEAAUStreamingBucket@TStreamManager@@H@Z
 // FUNCTION: SHH 0x10f37de0 ?Erase@?$TArray@UStreamingBucket@TStreamManager@@@@QAEXPAUStreamingBucket@TStreamManager@@0@Z
 // FUNCTION: SHH 0x10f37ed0 ?Expand@?$TArray@UStreamingBucket@TStreamManager@@@@AAEXH@Z

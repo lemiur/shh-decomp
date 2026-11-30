@@ -191,7 +191,7 @@ void* TMemoryImageAsset_Base::LoadStandard(const TFileName& filename) // FUNCTIO
 // FUNCTION: SHH 0x10f42280 ??1?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10f42390 ?OnHeapSwitch@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10f423d0 ?OnHeapReset@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@UAEXXZ
-// STUB: SHH 0x10f424f0 ?Add@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@QAEHABUTStackEntry@TSimpleMemoryImageManager@@@Z // The placement copy and its temporary lifetime still differ.
+// FUNCTION: SHH 0x10f424f0 ?Add@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@QAEHABUTStackEntry@TSimpleMemoryImageManager@@@Z
 // FUNCTION: SHH 0x10f42660 ?Erase@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@QAEXPAUTStackEntry@TSimpleMemoryImageManager@@0@Z
 // FUNCTION: SHH 0x10f42770 ?Expand@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f42810 ?MoveToNewBuffer@?$TArray@UTStackEntry@TSimpleMemoryImageManager@@@@AAEXXZ

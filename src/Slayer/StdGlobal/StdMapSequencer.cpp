@@ -208,6 +208,6 @@ template void TArray<TMapSequencer::TEntry>::Add(const TMapSequencer::TEntry*, c
 // FUNCTION: SHH 0x10f40f80 ?Expand@?$TArray@UTEntry@TMapSequencer@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f40ff0 ?MoveToNewBuffer@?$TArray@UTEntry@TMapSequencer@@@@AAEXXZ
 // FUNCTION: SHH 0x10f41070 ?Reserve@?$TArray@UTEntry@TMapSequencer@@@@QAEXH@Z
-// STUB: SHH 0x10f41090 ?Add@?$TArray@UTEntry@TMapSequencer@@@@QAEHABUTEntry@TMapSequencer@@@Z // The TEntry insertion's copy path schedules the pointer arithmetic differently.
+// FUNCTION: SHH 0x10f41090 ?Add@?$TArray@UTEntry@TMapSequencer@@@@QAEHABUTEntry@TMapSequencer@@@Z
 // FUNCTION: SHH 0x10f411f0 ??$Add@PBUTEntry@TMapSequencer@@@?$TArray@UTEntry@TMapSequencer@@@@QAEXPBUTEntry@TMapSequencer@@0@Z
 // FUNCTION: SHH 0x10f41220 ?Add@?$TArray@UTEntry@TMapSequencer@@@@QAEXABU1@@Z

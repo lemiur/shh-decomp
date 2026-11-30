@@ -300,7 +300,7 @@ bool Dir_GetCurrent(TString& dir) // FUNCTION: SHH 0x10c15fc0
 
 #include <StdDynArray.hpp>
 
-// STUB: SHH 0x10c16140 ?Add@?$TArray@PAUTRefFile@@@@QAEHABQAUTRefFile@@@Z // Open. The shared TArray Add uses a different growth path.
+// FUNCTION: SHH 0x10c16140 ?Add@?$TArray@PAUTRefFile@@@@QAEHABQAUTRefFile@@@Z
 // FUNCTION: SHH 0x10c162a0 ?Expand@?$TArray@PAUTRefFile@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c16340 ?MoveToNewBuffer@?$TArray@PAUTRefFile@@@@AAEXXZ
 // FUNCTION: SHH 0x10c163f0 ?SetAllocLength@?$TArray@PAUTRefFile@@@@QAEXH@Z

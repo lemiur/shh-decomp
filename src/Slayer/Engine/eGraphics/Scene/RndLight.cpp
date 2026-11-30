@@ -1567,9 +1567,9 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 // STUB: SHH 0x110ee1b0 ?Add@?$TArray@PAUTRndProjectorLight@@@@QAEHABQAUTRndProjectorLight@@@Z // No reconstructed caller emits this array instance in its retail owner.
 // FUNCTION: SHH 0x110ee310 ?Clear@?$TArray@PAUTRndPixelLight@@@@QAEXXZ
 // FUNCTION: SHH 0x110ee390 ?Reset@?$TArray@PAUTRndPixelLight@@@@QAEXXZ
-// STUB: SHH 0x110ee440 ?Add@?$TArray@PAUTRndPixelLight@@@@QAEHABQAUTRndPixelLight@@@Z // The shared array append emits different capacity-growth code.
+// FUNCTION: SHH 0x110ee440 ?Add@?$TArray@PAUTRndPixelLight@@@@QAEHABQAUTRndPixelLight@@@Z
 // FUNCTION: SHH 0x110ee5a0 ?Clear@?$TArray@UTRndLightAssociation@@@@QAEXXZ
-// STUB: SHH 0x110ee640 ?Add@?$TArray@UTRndLightAssociation@@@@QAEHABUTRndLightAssociation@@@Z // The shared array append emits different capacity-growth code.
+// FUNCTION: SHH 0x110ee640 ?Add@?$TArray@UTRndLightAssociation@@@@QAEHABUTRndLightAssociation@@@Z
 // FUNCTION: SHH 0x110ee7a0 ??$pool_new@UTRndSceneList@@@@YAPAUTRndSceneList@@XZ
 // FUNCTION: SHH 0x110ee840 ?At@?$TArray@PAUTRndProjectorLight@@@@QAEAAPAUTRndProjectorLight@@H@Z
 // FUNCTION: SHH 0x110ee930 ?SetAllocLength@?$TArray@PAUTRndProjectorLight@@@@QAEXH@Z

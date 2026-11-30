@@ -487,7 +487,7 @@ void TRndParticleGeom::OnMapUnload() // FUNCTION: SHH 0x1105a380
 // Compiler-generated in this object:
 // STUB: SHH 0x1105b720 ??_ETRndParticleGeom@@UAEPAXI@Z // Emission depends on the particle geometry vtable and destructor.
 // FUNCTION: SHH 0x1105b770 ?Clear@?$TArray@PAUTRndParticleGeom@@@@QAEXXZ
-// STUB: SHH 0x1105b7f0 ?Add@?$TArray@PAUTRndParticleGeom@@@@QAEHABQAUTRndParticleGeom@@@Z // The managed-heap particle array growth path is unresolved.
+// FUNCTION: SHH 0x1105b7f0 ?Add@?$TArray@PAUTRndParticleGeom@@@@QAEHABQAUTRndParticleGeom@@@Z
 // STUB: SHH 0x1105b950 ?At@?$TArray@PAUTRndParticleGeom@@@@QAEAAPAUTRndParticleGeom@@H@Z // The array bounds assertion requires the original particle-array instantiation.
 // FUNCTION: SHH 0x1105ba40 ?Expand@?$TArray@PAUTRndParticleGeom@@@@AAEXH@Z
 // FUNCTION: SHH 0x1105bae0 ?MoveToNewBuffer@?$TArray@PAUTRndParticleGeom@@@@AAEXXZ

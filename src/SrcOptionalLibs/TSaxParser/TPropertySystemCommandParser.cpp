@@ -128,7 +128,7 @@ bool TPropertySystemCommandParser::ParsePropertyXML(TTextReader* pPropertyText, 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10cc0c90 ??_ETPropertySystemXMLParser@TPropertySystemCommandParser@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cc0cd0 ??1TPropertyPair@@QAE@XZ
-// STUB: SHH 0x10cc0d30 ?Add@?$TArray@UTPropertyPair@@@@QAEHABUTPropertyPair@@@Z // The shared TArray::Add stages property construction and copy differently.
+// FUNCTION: SHH 0x10cc0d30 ?Add@?$TArray@UTPropertyPair@@@@QAEHABUTPropertyPair@@@Z
 // FUNCTION: SHH 0x10cc0f70 ?Expand@?$TArray@UTPropertyPair@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cc1010 ?MoveToNewBuffer@?$TArray@UTPropertyPair@@@@AAEXXZ
 // FUNCTION: SHH 0x10cc1090 ?SetAllocLength@?$TArray@UTPropertyPair@@@@QAEXH@Z

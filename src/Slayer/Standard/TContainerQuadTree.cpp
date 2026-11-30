@@ -627,9 +627,9 @@ void TContainerQuadTree::ComputeMaxLeafObject(const TContainerQuadTree* node, un
 // FUNCTION: SHH 0x100a4b60 ?Clear@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x100a4be0 ?OnHeapSwitch@?$TArray@PAUTQuadTreeDataInterface@@@@UAEXXZ
 // FUNCTION: SHH 0x100a4c20 ?OnHeapReset@?$TArray@PAUTQuadTreeDataInterface@@@@UAEXXZ
-// STUB: SHH 0x100a4ce0 ?Add@?$TArray@PAUTQuadTreeDataInterface@@@@QAEHABQAUTQuadTreeDataInterface@@@Z // The shared TArray::Add body stages the appended pointer differently.
+// FUNCTION: SHH 0x100a4ce0 ?Add@?$TArray@PAUTQuadTreeDataInterface@@@@QAEHABQAUTQuadTreeDataInterface@@@Z
 // FUNCTION: SHH 0x100a4e40 ?SetAllocLength@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXH@Z
-// STUB: SHH 0x100a4ff0 ?Add@?$TArray@PBUTContainerQuadTree@@@@QAEHABQBUTContainerQuadTree@@@Z // The shared TArray::Add body stages the appended pointer differently.
+// FUNCTION: SHH 0x100a4ff0 ?Add@?$TArray@PBUTContainerQuadTree@@@@QAEHABQBUTContainerQuadTree@@@Z
 // FUNCTION: SHH 0x100a5190 ?At@?$TArray@PAUTQuadTreeDataInterface@@@@QAEAAPAUTQuadTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a5280 ?At@?$TArray@PAUTQuadTreeDataInterface@@@@QBEABQAUTQuadTreeDataInterface@@H@Z
 // FUNCTION: SHH 0x100a5370 ?Erase@?$TArray@PAUTQuadTreeDataInterface@@@@QAEXPAPAUTQuadTreeDataInterface@@0@Z

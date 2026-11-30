@@ -5581,7 +5581,7 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // FUNCTION: SHH 0x10f28040 ??1?$TArray@W4TWarningCategory@@@@UAE@XZ
 // FUNCTION: SHH 0x10f28150 ?OnHeapSwitch@?$TArray@W4TWarningCategory@@@@UAEXXZ
 // FUNCTION: SHH 0x10f28190 ?OnHeapReset@?$TArray@W4TWarningCategory@@@@UAEXXZ
-// STUB: SHH 0x10f28270 ?Add@?$TArray@W4TWarningCategory@@@@QAEHABW4TWarningCategory@@@Z // Open. The shared array insertion has a different placement-copy expansion.
+// FUNCTION: SHH 0x10f28270 ?Add@?$TArray@W4TWarningCategory@@@@QAEHABW4TWarningCategory@@@Z
 // STUB: SHH 0x10f283c0 ?Pop@?$TArray@W4TWarningCategory@@@@QAE?AW4TWarningCategory@@XZ // Open. The shared array Pop uses a different last-element and erase temporary.
 // FUNCTION: SHH 0x10f28420 ?SetLength@?$TArray@PAUTResource_Base@@@@QAEXHABQAUTResource_Base@@@Z
 // STUB: SHH 0x10f28590 ??$Deserialize@UTAssetTree@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTAssetTree@0@_N@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.

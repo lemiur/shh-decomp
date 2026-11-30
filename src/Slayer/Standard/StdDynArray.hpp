@@ -373,10 +373,10 @@ int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
 		// value may be an element of this array, and Expand moves the elements
 		T valueCopy(value);
 		Expand();
-		placement_new<T>(End(), valueCopy);
+		new (Begin() + nItem) T(valueCopy);
 	}
 	else
-		placement_new<T>(End(), value);
+		new (Begin() + nItem) T(value);
 
 	return nItem++;
 }

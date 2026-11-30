@@ -371,7 +371,7 @@ template bool TArray<unsigned short>::Remove(int index);
 
 // FUNCTION: SHH 0x10efee30 ?Clear@?$TArray@M@@QAEXXZ
 // STUB: SHH 0x10efeeb0 ?Remove@?$TArray@G@@QAE_NH@Z // The shared removal differs in iterator and erase code.
-// STUB: SHH 0x10efef20 ?Add@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEHABUTFaceInformation@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x10efef20 ?Add@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEHABUTFaceInformation@TMeshBoundInfo@@@Z
 // STUB: SHH 0x10eff1b0 ??$XML_ElementList@UTAttachment@TMeshAttachmentInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAttachment@TMeshAttachmentInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.
 // STUB: SHH 0x10eff3b0 ??$XML_ElementList@UTCapsule@TMeshCapsuleInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCapsule@TMeshCapsuleInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.
 // STUB: SHH 0x10eff5b0 ??$?6G@@YAAAUTArchive@@AAU0@AAU?$TArray@G@@@Z // The shared array serializer differs in element and archive helper expansions.
@@ -458,7 +458,7 @@ template bool TArray<unsigned short>::Remove(int index);
 // STUB: SHH 0x10f05f10 ?Erase@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEXPAUTMesh@TMeshBoundInfo@@0@Z // The shared removal differs in iterator and erase code.
 // STUB: SHH 0x10f06010 ??$Destroy@PAUTMesh@TMeshBoundInfo@@@opt@@YAXPAUTMesh@TMeshBoundInfo@@0@Z // The shared sequence optimizer emits a different copy or destruction loop.
 // FUNCTION: SHH 0x10f06070 ?Expand@?$TArray@UTMesh@TMeshBoundInfo@@@@AAEXH@Z
-// STUB: SHH 0x10f06640 ?Add@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEHABUTCapsule@TMeshCapsuleInfo@@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x10f06640 ?Add@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEHABUTCapsule@TMeshCapsuleInfo@@@Z
 // FUNCTION: SHH 0x10f068b0 ?Erase@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEXPAUTCapsule@TMeshCapsuleInfo@@0@Z
 // STUB: SHH 0x10f069a0 ?SetAllocLength@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
 // FUNCTION: SHH 0x10f06b10 ?Expand@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@AAEXH@Z
@@ -466,13 +466,13 @@ template bool TArray<unsigned short>::Remove(int index);
 // STUB: SHH 0x10f06c90 ??4?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // STUB: SHH 0x10f06d70 ?Add@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x10f06e00 ?Erase@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEXPAUTFaceInformation@TMeshBoundInfo@@0@Z
-// STUB: SHH 0x10f06f00 ?Add@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEHABUTSphere@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x10f06f00 ?Add@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEHABUTSphere@TMeshBoundInfo@@@Z
 // FUNCTION: SHH 0x10f07150 ?SetAllocLength@?$TArray@UTSphere@TMeshBoundInfo@@@@QAEXH@Z
-// STUB: SHH 0x10f072c0 ?Add@?$TArray@UTCylinder@TMeshBoundInfo@@@@QAEHABUTCylinder@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x10f072c0 ?Add@?$TArray@UTCylinder@TMeshBoundInfo@@@@QAEHABUTCylinder@TMeshBoundInfo@@@Z
 // FUNCTION: SHH 0x10f07510 ?SetAllocLength@?$TArray@UTCylinder@TMeshBoundInfo@@@@QAEXH@Z
-// STUB: SHH 0x10f07680 ?Add@?$TArray@UTBox@TMeshBoundInfo@@@@QAEHABUTBox@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x10f07680 ?Add@?$TArray@UTBox@TMeshBoundInfo@@@@QAEHABUTBox@TMeshBoundInfo@@@Z
 // STUB: SHH 0x10f07900 ?SetAllocLength@?$TArray@UTBox@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
-// STUB: SHH 0x10f07a70 ?Add@?$TArray@UTCapsule@TMeshBoundInfo@@@@QAEHABUTCapsule@TMeshBoundInfo@@@Z // The shared insertion differs in its copy and expansion path.
+// FUNCTION: SHH 0x10f07a70 ?Add@?$TArray@UTCapsule@TMeshBoundInfo@@@@QAEHABUTCapsule@TMeshBoundInfo@@@Z
 // STUB: SHH 0x10f07cf0 ?SetAllocLength@?$TArray@UTCapsule@TMeshBoundInfo@@@@QAEXH@Z // The shared reallocation differs in its frame and copy path.
 // FUNCTION: SHH 0x10f07e60 ?SetAllocLength@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f080a0 ?Allocate@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@CAPAUTCapsule@TMeshCapsuleInfo@@H@Z

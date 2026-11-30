@@ -487,20 +487,20 @@ void TPackage::OptimizeStrings() // STUB: SHH 0x10be6380 // The body still diffe
 // STUB: SHH 0x10be74c0 ??4?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEAAU0@ABU0@@Z // The shared array assignment emits different element copy or cleanup code.
 // FUNCTION: SHH 0x10be75a0 ?OnHeapSwitch@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be75e0 ?OnHeapReset@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10be76c0 ?Add@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEHABUTAssetReference_Internal@TPackage@PackageSystem@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x10be76c0 ?Add@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEHABUTAssetReference_Internal@TPackage@PackageSystem@@@Z
 // FUNCTION: SHH 0x10be7860 ??0?$TArray@PAUTPackage@PackageSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x10be78e0 ??1?$TArray@PAUTPackage@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10be79d0 ?OnHeapSwitch@?$TArray@PAUTPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be7a10 ?OnHeapReset@?$TArray@PAUTPackage@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10be7ad0 ?Add@?$TArray@PAUTPackage@PackageSystem@@@@QAEHABQAUTPackage@PackageSystem@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x10be7ad0 ?Add@?$TArray@PAUTPackage@PackageSystem@@@@QAEHABQAUTPackage@PackageSystem@@@Z
 // STUB: SHH 0x10be7c30 ??$Serialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z // The package XML archive template body is still missing.
 // STUB: SHH 0x10be7e10 ??$Deserialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z // The package XML archive template body is still missing.
 // FUNCTION: SHH 0x10be82c0 ??1?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10be83c0 ?OnHeapSwitch@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be8400 ?OnHeapReset@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10be84d0 ?Add@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEHABUTAssetRefSerializer@TPackage@PackageSystem@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x10be84d0 ?Add@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEHABUTAssetRefSerializer@TPackage@PackageSystem@@@Z
 // STUB: SHH 0x10be86f0 ??$XML_ElementList@UTAssetRefSerializer@TPackage@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@H@Z // The formatter list dispatch and stream call setup differ.
-// STUB: SHH 0x10be8860 ?Add@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@QAEHABUTAssetReference@TPackage@PackageSystem@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x10be8860 ?Add@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@QAEHABUTAssetReference@TPackage@PackageSystem@@@Z
 // FUNCTION: SHH 0x10be8a90 ?Reset@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEXXZ
 // STUB: SHH 0x10be8b60 ?Add@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEXABU1@@Z // The shared array emits different element construction and insertion code.
 // FUNCTION: SHH 0x10be8bf0 ?Erase@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEXPAUTAssetReference_Internal@TPackage@PackageSystem@@0@Z

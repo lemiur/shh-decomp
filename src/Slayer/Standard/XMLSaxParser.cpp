@@ -375,13 +375,13 @@ void xml::DestroySaxParser(TSaxParserInterface* pParser) // FUNCTION: SHH 0x10ca
 // FUNCTION: SHH 0x10cb0790 ??1?$TArray@UTXMLAttribute@@@@UAE@XZ
 // FUNCTION: SHH 0x10cb08a0 ?OnHeapSwitch@?$TArray@UTXMLAttribute@@@@UAEXXZ
 // FUNCTION: SHH 0x10cb08e0 ?OnHeapReset@?$TArray@UTXMLAttribute@@@@UAEXXZ
-// STUB: SHH 0x10cb09c0 ?Add@?$TArray@UTXMLAttribute@@@@QAEHABUTXMLAttribute@@@Z // The shared Add has a different growth branch and copy-constructor sequence.
+// FUNCTION: SHH 0x10cb09c0 ?Add@?$TArray@UTXMLAttribute@@@@QAEHABUTXMLAttribute@@@Z
 // FUNCTION: SHH 0x10cb0b40 ??0?$TArray@UTNameValue@xml@@@@QAE@XZ
 // FUNCTION: SHH 0x10cb0bc0 ??1?$TArray@UTNameValue@xml@@@@UAE@XZ
 // FUNCTION: SHH 0x10cb0cc0 ?Clear@?$TArray@UTNameValue@xml@@@@QAEXXZ
 // FUNCTION: SHH 0x10cb0d50 ?OnHeapSwitch@?$TArray@UTNameValue@xml@@@@UAEXXZ
 // FUNCTION: SHH 0x10cb0d90 ?OnHeapReset@?$TArray@UTNameValue@xml@@@@UAEXXZ
-// STUB: SHH 0x10cb0e60 ?Add@?$TArray@UTNameValue@xml@@@@QAEHABUTNameValue@xml@@@Z // The shared Add has a different growth branch and copy sequence for name/value pairs.
+// FUNCTION: SHH 0x10cb0e60 ?Add@?$TArray@UTNameValue@xml@@@@QAEHABUTNameValue@xml@@@Z
 // FUNCTION: SHH 0x10cb1120 ?SetAllocLength@?$TArray@UTXMLAttribute@@@@QAEXH@Z
 // FUNCTION: SHH 0x10cb1370 ?Expand@?$TArray@UTXMLAttribute@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cb1410 ?MoveToNewBuffer@?$TArray@UTXMLAttribute@@@@AAEXXZ

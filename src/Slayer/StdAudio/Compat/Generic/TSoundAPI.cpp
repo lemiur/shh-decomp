@@ -1831,9 +1831,9 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // FUNCTION: SHH 0x10c85570 ??1?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAE@XZ
 // FUNCTION: SHH 0x10c85660 ?OnHeapSwitch@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAEXXZ
 // FUNCTION: SHH 0x10c856a0 ?OnHeapReset@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@UAEXXZ
-// STUB: SHH 0x10c85760 ?Add@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEHABQAUStdAudioConfiguration@StdAudio@@@Z // The retail typed-array insertion and copy expansion still differ.
+// FUNCTION: SHH 0x10c85760 ?Add@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEHABQAUStdAudioConfiguration@StdAudio@@@Z
 // FUNCTION: SHH 0x10c858c0 ?FindItem@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QBE_NABQAUStdAudioConfiguration@StdAudio@@AAH@Z
-// STUB: SHH 0x10c85930 ?Add@?$TArray@PAUTResource_Base@@@@QAEHABQAUTResource_Base@@@Z // The retail typed-array insertion and copy expansion still differ.
+// FUNCTION: SHH 0x10c85930 ?Add@?$TArray@PAUTResource_Base@@@@QAEHABQAUTResource_Base@@@Z
 // FUNCTION: SHH 0x10c85a90 ??1?$THash@UConfigCueInfo@TSoundAPI@@@@QAE@XZ
 // FUNCTION: SHH 0x10c85ae0 ?SetDivisor@?$THash@UConfigCueInfo@TSoundAPI@@@@QAEXI@Z
 // STUB: SHH 0x10c85cc0 ?Insert@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NIUConfigCueInfo@TSoundAPI@@@Z // Pool allocation and hash-node insertion use different stack slots.
@@ -1864,7 +1864,7 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // STUB: SHH 0x10c87950 ??$XML_DeserializeDelegate@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SA_NPBDAAUStdAudioHierarchy@StdAudio@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // Hierarchy resource lookup and binary fallback are unresolved.
 // STUB: SHH 0x10c87cc0 ??$Res_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The hierarchy text resource callback needs the archive reader.
 // STUB: SHH 0x10c87e80 ??$XML_SerializeBinaryOnlyIfNeeded@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SAXAAUStdAudioHierarchy@StdAudio@@ABUTFileName@@I@Z // Hierarchy binary cache validation and writing are unresolved.
-// STUB: SHH 0x10c881f0 ?Add@?$TArray@UTFileDependency@@@@QAEHABUTFileDependency@@@Z // The retail typed-array insertion and copy expansion still differ.
+// FUNCTION: SHH 0x10c881f0 ?Add@?$TArray@UTFileDependency@@@@QAEHABUTFileDependency@@@Z
 // STUB: SHH 0x10c883b0 ??4StdAudioHierarchy@StdAudio@@QAEAAU01@ABU01@@Z // The hierarchy assignment depends on the recursive array copy.
 // STUB: SHH 0x10c88410 ??4?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEAAU0@ABU0@@Z // The recursive hierarchy array operation is not instantiated.
 // FUNCTION: SHH 0x10c884f0 ?SetAllocLength@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEXH@Z

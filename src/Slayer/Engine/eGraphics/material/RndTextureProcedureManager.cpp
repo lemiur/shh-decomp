@@ -442,14 +442,14 @@ inline TRndTextureProcedureList::TRndTextureProcedureList() : m_ReferenceCount(0
 // FUNCTION: SHH 0x110724b0 ??1?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAE@XZ
 // FUNCTION: SHH 0x110725b0 ?OnHeapSwitch@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAEXXZ
 // FUNCTION: SHH 0x110725f0 ?OnHeapReset@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@UAEXXZ
-// STUB: SHH 0x110726c0 ?Add@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@QAEHABUProcedureListTemplate@TRndTextureProcedureManager@@@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x110726c0 ?Add@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@QAEHABUProcedureListTemplate@TRndTextureProcedureManager@@@Z
 // STUB: SHH 0x110728a0 ?Remove@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@QAE_NH@Z // The original caller has yet to emit this out-of-line instance.
 // FUNCTION: SHH 0x110729d0 ?At@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAEAAUAssociation@TRndTextureProcedureManager@@H@Z
-// STUB: SHH 0x11072ac0 ?Add@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAEHABUAssociation@TRndTextureProcedureManager@@@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11072ac0 ?Add@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAEHABUAssociation@TRndTextureProcedureManager@@@Z
 // FUNCTION: SHH 0x11072c30 ?Erase@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAEXPAUAssociation@TRndTextureProcedureManager@@0@Z
 // FUNCTION: SHH 0x11072d40 ?SetAllocLength@?$TArray@UAssociation@TRndTextureProcedureManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x11072f80 ?At@?$TArray@PAUTRndTextureProcedureList@@@@QAEAAPAUTRndTextureProcedureList@@H@Z
-// STUB: SHH 0x11073070 ?Add@?$TArray@PAUTRndTextureProcedureList@@@@QAEHABQAUTRndTextureProcedureList@@@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11073070 ?Add@?$TArray@PAUTRndTextureProcedureList@@@@QAEHABQAUTRndTextureProcedureList@@@Z
 // FUNCTION: SHH 0x110731d0 ?Erase@?$TArray@PAUTRndTextureProcedureList@@@@QAEXPAPAUTRndTextureProcedureList@@0@Z
 // FUNCTION: SHH 0x110732b0 ?SetAllocLength@?$TArray@PAUTRndTextureProcedureList@@@@QAEXH@Z
 // FUNCTION: SHH 0x11073460 ?At@?$TArray@UProcedureListTemplate@TRndTextureProcedureManager@@@@QAEAAUProcedureListTemplate@TRndTextureProcedureManager@@H@Z

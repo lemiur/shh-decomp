@@ -1187,7 +1187,7 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // FUNCTION: SHH 0x110e37b0 ?Init@?$TRndStructPool@UTRndCamera@@@@QAEXII@Z
 // FUNCTION: SHH 0x110e3980 ?Shutdown@?$TRndStructPool@UTRndCamera@@@@QAEXXZ
 // FUNCTION: SHH 0x110e3a70 ?Clear@?$TArray@PAUTRndCamera@@@@QAEXXZ
-// STUB: SHH 0x110e3af0 ?Add@?$TArray@PAUTRndCamera@@@@QAEHABQAUTRndCamera@@@Z // The container specialization still differs in the allocation, bounds checking, or ownership path.
+// FUNCTION: SHH 0x110e3af0 ?Add@?$TArray@PAUTRndCamera@@@@QAEHABQAUTRndCamera@@@Z
 // FUNCTION: SHH 0x110e45f0 ?At@?$TArray@PAUTRndCamera@@@@QAEAAPAUTRndCamera@@H@Z
 // FUNCTION: SHH 0x110e46e0 ?Expand@?$TArray@PAUTRndCamera@@@@AAEXH@Z
 // FUNCTION: SHH 0x110e4780 ?MoveToNewBuffer@?$TArray@PAUTRndCamera@@@@AAEXXZ

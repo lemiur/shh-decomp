@@ -123,7 +123,7 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 // FUNCTION: SHH 0x10f0a5e0 ?Free@?$THashAllocator@PAUTMovieSpeakerData@TMovieSubtitleManager@@@@QAEPAU?$THashNode@PAUTMovieSpeakerData@TMovieSubtitleManager@@@@PAU2@@Z
 // FUNCTION: SHH 0x10f0a660 ?Free@?$THashAllocator@PAUTMovieData@TMovieSubtitleManager@@@@QAEPAU?$THashNode@PAUTMovieData@TMovieSubtitleManager@@@@PAU2@@Z
 // STUB: SHH 0x10f0a6e0 ??4?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEAAU0@ABU0@@Z // The current caller and inline paths do not emit this template instance out of line.
-// STUB: SHH 0x10f0a7c0 ?Add@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEHABUTLineEntry@TMovieSubtitleManager@@@Z // Line-entry insertion expands a different element-copy sequence.
+// FUNCTION: SHH 0x10f0a7c0 ?Add@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEHABUTLineEntry@TMovieSubtitleManager@@@Z
 // FUNCTION: SHH 0x10f0a950 ?InsertAtIndex@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXHABUTLineEntry@TMovieSubtitleManager@@@Z
 // FUNCTION: SHH 0x10f0aa50 ?Reset@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXXZ
 // STUB: SHH 0x10f0ab10 ?Add@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXABU1@@Z // The current caller and inline paths do not emit this template instance out of line.

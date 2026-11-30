@@ -387,12 +387,12 @@ template void TArray<StdAudioCue*>::Erase(StdAudioCue**, StdAudioCue**);
 // FUNCTION: SHH 0x10c1ef60 ?FromTArray@?$StdAudioArray@PAUStdAudioCue@StdAudio@@@StdAudio@@QAEXAAU?$TArray@PAUStdAudioCue@StdAudio@@@@@Z
 // FUNCTION: SHH 0x10c1eff0 ?Destroy@?$StdAudioArray@PAUStdAudioCue@StdAudio@@@StdAudio@@IAEXXZ
 // FUNCTION: SHH 0x10c1f070 ?Clear@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEXXZ
-// STUB: SHH 0x10c1f130 ?Add@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEHABUStdAudioCurvePoint@StdAudio@@@Z // TArray element construction and lifetime expansion differ for curve points.
+// FUNCTION: SHH 0x10c1f130 ?Add@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEHABUStdAudioCurvePoint@StdAudio@@@Z
 // FUNCTION: SHH 0x10c1f360 ?Clear@?$TArray@PAUStdAudioItem@StdAudio@@@@QAEXXZ
-// STUB: SHH 0x10c1f3e0 ?Add@?$TArray@PAUStdAudioItem@StdAudio@@@@QAEHABQAUStdAudioItem@StdAudio@@@Z // TArray insertion expands the pointer copy differently.
+// FUNCTION: SHH 0x10c1f3e0 ?Add@?$TArray@PAUStdAudioItem@StdAudio@@@@QAEHABQAUStdAudioItem@StdAudio@@@Z
 // FUNCTION: SHH 0x10c1f540 ?Reserve@?$StdAudioArray@PAUStdAudioCue@StdAudio@@@StdAudio@@QAEXI@Z
 // FUNCTION: SHH 0x10c1f650 ?Clear@?$TArray@PAUStdAudioCue@StdAudio@@@@QAEXXZ
-// STUB: SHH 0x10c1f6d0 ?Add@?$TArray@PAUStdAudioCue@StdAudio@@@@QAEHABQAUStdAudioCue@StdAudio@@@Z // TArray insertion expands the pointer copy differently.
+// FUNCTION: SHH 0x10c1f6d0 ?Add@?$TArray@PAUStdAudioCue@StdAudio@@@@QAEHABQAUStdAudioCue@StdAudio@@@Z
 // FUNCTION: SHH 0x10c1f830 ??_EStdAudioCurvePoint@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c1f870 ?At@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEAAUStdAudioCurvePoint@StdAudio@@H@Z
 // FUNCTION: SHH 0x10c1f960 ?Expand@?$TArray@UStdAudioCurvePoint@StdAudio@@@@AAEXH@Z

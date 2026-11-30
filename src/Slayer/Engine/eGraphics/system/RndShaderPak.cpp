@@ -503,7 +503,7 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 
 // FUNCTION: SHH 0x11158240 ?OnHeapReset@?$TArray@UTPakFileEntry@TRndShaderPak@@@@UAEXXZ
 
-// STUB: SHH 0x11158320 (no PDB evidence: ?Add@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEHABUTPakFileEntry@TRndShaderPak@@@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11158320 ?Add@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEHABUTPakFileEntry@TRndShaderPak@@@Z
 
 // FUNCTION: SHH 0x11158c90 (no PDB evidence: ?Sort@?$TArray@PAUTRefFile@@@@QAEXHHP6AHPBQAUTRefFile@@0@Z@Z)
 
@@ -533,9 +533,9 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 // STUB: SHH 0x11157ab0 ?Find@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE_NAAUTPakFileEntry@TRndShaderPak@@I@Z // The shared hash template emits different node handling or working locals for this entry type.
 // FUNCTION: SHH 0x11157b50 ?Clear@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAEXXZ
 // FUNCTION: SHH 0x11157bf0 ?Clear@?$TArray@PAUTRndPShader@@@@QAEXXZ
-// STUB: SHH 0x11157c70 ?Add@?$TArray@PAUTRndPShader@@@@QAEHABQAUTRndPShader@@@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11157c70 ?Add@?$TArray@PAUTRndPShader@@@@QAEHABQAUTRndPShader@@@Z
 // FUNCTION: SHH 0x11157dd0 ?Clear@?$TArray@PAUTRndVShader@@@@QAEXXZ
-// STUB: SHH 0x11157e50 ?Add@?$TArray@PAUTRndVShader@@@@QAEHABQAUTRndVShader@@@Z // The shared array template emits different copy, allocation or unwind instructions for this instance.
+// FUNCTION: SHH 0x11157e50 ?Add@?$TArray@PAUTRndVShader@@@@QAEHABQAUTRndVShader@@@Z
 // FUNCTION: SHH 0x111584b0 ??0iterator@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE@PBU1@@Z
 // FUNCTION: SHH 0x11158500 ??Eiterator@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x11158570 ??Eiterator@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAEAAU01@XZ

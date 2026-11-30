@@ -448,7 +448,7 @@ short PackageSystem::TDirectoryTree::BuildSubDir(const TArray<TString>& stack, c
 // FUNCTION: SHH 0x10be27f0 ??$_Sort@PAUTSubDirPair@TDirectoryTree@PackageSystem@@H@std@@YAXPAUTSubDirPair@TDirectoryTree@PackageSystem@@0H@Z
 // FUNCTION: SHH 0x10be0b80 ??1TTreeFileListEntry@PackageSystem@@QAE@XZ
 // FUNCTION: SHH 0x10be1380 ?Clear@?$TArray@UTTreeFileListEntry@PackageSystem@@@@QAEXXZ
-// STUB: SHH 0x10be1430 ?Add@?$TArray@UTTreeFileListEntry@PackageSystem@@@@QAEHABUTTreeFileListEntry@PackageSystem@@@Z // Shared array growth, element construction and exception cleanup differ.
+// FUNCTION: SHH 0x10be1430 ?Add@?$TArray@UTTreeFileListEntry@PackageSystem@@@@QAEHABUTTreeFileListEntry@PackageSystem@@@Z
 // FUNCTION: SHH 0x10be1620 ??0TTreeFileListEntry@PackageSystem@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10be1b20 ?At@?$TArray@UTTreeFileListEntry@PackageSystem@@@@QAEAAUTTreeFileListEntry@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10be1c10 ?Expand@?$TArray@UTTreeFileListEntry@PackageSystem@@@@AAEXH@Z
@@ -638,10 +638,10 @@ template void TArray<TAssetTree::TSubdirectory>::Erase(TAssetTree::TSubdirectory
 template void TArray<TDirectoryTree::TSubDirPair>::Erase(TDirectoryTree::TSubDirPair*, TDirectoryTree::TSubDirPair*);
 template void TArray<TTreeFileListEntry>::Erase(TTreeFileListEntry*, TTreeFileListEntry*);
 // FUNCTION: SHH 0x10be0c10 ??0?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10be0c90 ?Add@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@QAEHABUTPathFilePair@Helpers@PackageSystem@@@Z // Shared array growth, element construction and exception cleanup differ.
+// FUNCTION: SHH 0x10be0c90 ?Add@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@QAEHABUTPathFilePair@Helpers@PackageSystem@@@Z
 // FUNCTION: SHH 0x10be0ed0 ?Reset@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEXXZ
-// STUB: SHH 0x10be0fa0 ?Add@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEHABUTSubdirectory@TAssetTree@PackageSystem@@@Z // Shared array growth, element construction and exception cleanup differ.
-// STUB: SHH 0x10be1180 ?Add@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@QAEHABUTSubDirPair@TDirectoryTree@PackageSystem@@@Z // Shared array growth, element construction and exception cleanup differ.
+// FUNCTION: SHH 0x10be0fa0 ?Add@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEHABUTSubdirectory@TAssetTree@PackageSystem@@@Z
+// FUNCTION: SHH 0x10be1180 ?Add@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@QAEHABUTSubDirPair@TDirectoryTree@PackageSystem@@@Z
 // FUNCTION: SHH 0x10be16d0 ?Expand@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10be1770 ?MoveToNewBuffer@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10be17f0 ?At@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEAAUTSubdirectory@TAssetTree@PackageSystem@@H@Z

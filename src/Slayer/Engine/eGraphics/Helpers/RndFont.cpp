@@ -869,7 +869,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 
 // FUNCTION: SHH 0x10fe0970 ?OnHeapReset@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@UAEXXZ
 
-// STUB: SHH 0x10fe0a50 // The shared array implementation emits different code for the element insertion and growth path. (no PDB evidence: ?Add@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@QAEHABUTUnicodeMapRec@?A0x504ec43a@@@Z)
+// FUNCTION: SHH 0x10fe0a50 ?Add@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@QAEHABUTUnicodeMapRec@?A0x504ec43a@@@Z
 
 // FUNCTION: SHH 0x10fe2950 (no PDB evidence: ?At@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@QBEABUTUnicodeMapRec@?A0x504ec43a@@H@Z)
 
@@ -921,15 +921,15 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // FUNCTION: SHH 0x10fe0020 ??1?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAE@XZ
 // FUNCTION: SHH 0x10fe0130 ?OnHeapSwitch@?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEXXZ
 // FUNCTION: SHH 0x10fe0170 ?OnHeapReset@?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEXXZ
-// STUB: SHH 0x10fe0250 // The shared array implementation emits different code for the element insertion and growth path. ?Add@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEHABUTNormalizedCharCoords@TRndFont@@@Z
-// STUB: SHH 0x10fe03d0 // The shared array implementation emits different code for the element insertion and growth path. ?Add@?$TArray@PAUTRndFont@@@@QAEHABQAUTRndFont@@@Z
+// FUNCTION: SHH 0x10fe0250 ?Add@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEHABUTNormalizedCharCoords@TRndFont@@@Z
+// FUNCTION: SHH 0x10fe03d0 ?Add@?$TArray@PAUTRndFont@@@@QAEHABQAUTRndFont@@@Z
 // FUNCTION: SHH 0x10fe0530 ?SetAllocLength@?$TArray@PAUTRndFont@@@@QAEXH@Z
 // STUB: SHH 0x10fe06e0 // The owning call site for the capacity-change path is unrecovered. ?SetAllocLengthAndClear@?$TArray@PAUTRndFont@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fe0ba0 ??0?$TArray@PAUTUnicodeMap@TRndFont@@@@QAE@XZ
 // FUNCTION: SHH 0x10fe0c20 ??1?$TArray@PAUTUnicodeMap@TRndFont@@@@UAE@XZ
 // FUNCTION: SHH 0x10fe0d10 ?OnHeapSwitch@?$TArray@PAUTUnicodeMap@TRndFont@@@@UAEXXZ
 // FUNCTION: SHH 0x10fe0d50 ?OnHeapReset@?$TArray@PAUTUnicodeMap@TRndFont@@@@UAEXXZ
-// STUB: SHH 0x10fe0e10 // The shared array implementation emits different code for the element insertion and growth path. ?Add@?$TArray@PAUTUnicodeMap@TRndFont@@@@QAEHABQAUTUnicodeMap@TRndFont@@@Z
+// FUNCTION: SHH 0x10fe0e10 ?Add@?$TArray@PAUTUnicodeMap@TRndFont@@@@QAEHABQAUTUnicodeMap@TRndFont@@@Z
 // STUB: SHH 0x10fe0f70 // The owning call site for the destructor and heap-reset path is unrecovered. ??1?$TArray@UTCharCoords@@@@UAE@XZ
 // STUB: SHH 0x10fe1080 // The owning call site for the heap callback and its array state changes is unrecovered. ?OnHeapSwitch@?$TArray@UTCharCoords@@@@UAEXXZ
 // STUB: SHH 0x10fe10c0 // The owning call site for the heap callback and its array state changes is unrecovered. ?OnHeapReset@?$TArray@UTCharCoords@@@@UAEXXZ

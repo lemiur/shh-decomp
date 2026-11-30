@@ -1603,9 +1603,9 @@ void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION
 
 // FUNCTION: SHH 0x10c107f0 (no PDB evidence: ??1TDllInfo@@QAE@XZ)
 
-// STUB: SHH 0x10c10810 (no PDB evidence: ?Add@?$TArray@UTFunctionInfo@@@@QAEHABUTFunctionInfo@@@Z) // The function-record array's Add expands its POD copy path differently.
+// FUNCTION: SHH 0x10c10810 ?Add@?$TArray@UTFunctionInfo@@@@QAEHABUTFunctionInfo@@@Z
 
-// STUB: SHH 0x10c109e0 (no PDB evidence: ?Add@?$TArray@UTDllInfo@@@@QAEHABUTDllInfo@@@Z) // The DLL-record array's Add differs in TString lifetime and unwind cleanup.
+// FUNCTION: SHH 0x10c109e0 ?Add@?$TArray@UTDllInfo@@@@QAEHABUTDllInfo@@@Z
 
 // FUNCTION: SHH 0x10c10bb0 (no PDB evidence: ?At@?$TArray@UTFunctionInfo@@@@QAEAAUTFunctionInfo@@H@Z)
 

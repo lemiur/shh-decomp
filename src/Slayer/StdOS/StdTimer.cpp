@@ -1637,7 +1637,7 @@ float TProfiler::GetRecentMicroseconds() // FUNCTION: SHH 0x10c1c010
 // STUB: SHH 0x10c1b860 ?ActivateTimer@TTimerManagerContext@@AAEXPAUTTimer@@_N@Z // The active timer accounting and suspension deltas still need recovery.
 // STUB: SHH 0x10c1d020 ?Init@?$TPersistentData@UTTimerManagerPersistent@@@@SA_NXZ // The existing persistent-data template reserves a smaller frame and places the cleanup temporary differently.
 // FUNCTION: SHH 0x10c1d280 ?Reset@?$TArray@PAUTTimer@@@@QAEXXZ
-// STUB: SHH 0x10c1d330 ?Add@?$TArray@PAUTTimer@@@@QAEHABQAUTTimer@@@Z // The existing array insertion template expands the grow and copy paths differently.
+// FUNCTION: SHH 0x10c1d330 ?Add@?$TArray@PAUTTimer@@@@QAEHABQAUTTimer@@@Z
 // STUB: SHH 0x10c1d490 ?Pop@?$TArray@PAUTTimer@@@@QAEPAUTTimer@@XZ // The retail caller that emits this template instance still needs recovery.
 // FUNCTION: SHH 0x10c1d4f0 ??$ClearAndDelete@U?$TArray@PAUTTimer@@@@@@YAXAAU?$TArray@PAUTTimer@@@@@Z
 // FUNCTION: SHH 0x10c1d5d0 ?Clear@?$TArray@PAUTTimer@@@@QAEXXZ

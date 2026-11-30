@@ -141,8 +141,8 @@ bool PackageSystem::TAssetConfiguration::EnumerateEntries(const TTargetPlatform 
 // FUNCTION: SHH 0x10bcd810 ??1?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bcd930 ?OnHeapSwitch@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bcd970 ?OnHeapReset@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bcda60 ?Add@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEHABUTEntry@TAssetConfiguration@PackageSystem@@@Z // Entry insertion still differs in its copy and exception cleanup.
-// STUB: SHH 0x10bcdc20 ?Add@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAEHABUTAssetType@TAssetConfiguration@PackageSystem@@@Z // Asset-type insertion expands different copy and growth paths.
+// FUNCTION: SHH 0x10bcda60 ?Add@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@QAEHABUTEntry@TAssetConfiguration@PackageSystem@@@Z
+// FUNCTION: SHH 0x10bcdc20 ?Add@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAEHABUTAssetType@TAssetConfiguration@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bcdf80 ?Expand@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bce020 ?MoveToNewBuffer@?$TArray@UTEntry@TAssetConfiguration@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bce0a0 ?Expand@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@AAEXH@Z

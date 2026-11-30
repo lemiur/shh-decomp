@@ -1235,7 +1235,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd6890 ??1?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd6990 ?OnHeapSwitch@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd69d0 ?OnHeapReset@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd6aa0 ?Add@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEHABUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bd6aa0 ?Add@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEHABUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bd6d70 ??0?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x10bd6df0 ??1?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd6f00 ?OnHeapSwitch@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@UAEXXZ
@@ -1255,7 +1255,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd7790 ??1?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd7890 ?OnHeapSwitch@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd78d0 ?OnHeapReset@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd79a0 ?Add@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEHABUTFileDirPair@TAssetTree@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bd79a0 ?Add@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEHABUTFileDirPair@TAssetTree@PackageSystem@@@Z
 // STUB: SHH 0x10bd7b60 ??$XML_ElementList@UTSubdirectory@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTSubdirectory@TAssetTree@PackageSystem@@AAHH@Z // XML list dispatch and binary size serialization differ.
 // STUB: SHH 0x10bd7d70 ??$XML_ElementList@UTAssetGroup@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTAssetGroup@TAssetTree@PackageSystem@@AAHH@Z // XML list dispatch and binary size serialization differ.
 // STUB: SHH 0x10bd7f80 ??$XML_ElementList@UTFileDirPair@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@H@Z // XML list dispatch and binary size serialization differ.
@@ -1266,7 +1266,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd8410 ??1?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd8500 ?OnHeapSwitch@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd8540 ?OnHeapReset@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd8600 ?Add@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEHABQAUTDuplicateTracker@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bd8600 ?Add@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEHABQAUTDuplicateTracker@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bd8760 ??$ClearAndDelete@U?$TArray@PAUTDuplicateTracker@PackageSystem@@@@@@YAXAAU?$TArray@PAUTDuplicateTracker@PackageSystem@@@@@Z
 // FUNCTION: SHH 0x10bd8840 ??_E?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd8880 ??_G?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@UAEPAXI@Z
@@ -1371,7 +1371,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bde4b0 ??$_Pop_heap_0@PAUTString@@U1@@std@@YAXPAUTString@@00@Z
 // FUNCTION: SHH 0x10bde560 ?Reset@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXXZ
 // STUB: SHH 0x10bde620 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXABU1@@Z // Array growth or copy still differs in inlined element and heap handling.
-// STUB: SHH 0x10bde6b0 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEHABUTFileTimePair@Helpers@PackageSystem@@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bde6b0 ?Add@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEHABUTFileTimePair@Helpers@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bde8a0 ?Erase@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEXPAUTFileTimePair@Helpers@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bde990 ??$_Pop_heap@PAUTPathFilePair@Helpers@PackageSystem@@HU123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00U123@PAH@Z
 // FUNCTION: SHH 0x10bdea80 ??$_Pop_heap@PAUTFileTimePair@Helpers@PackageSystem@@HU123@@std@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00U123@PAH@Z

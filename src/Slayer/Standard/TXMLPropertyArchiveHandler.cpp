@@ -116,7 +116,7 @@ void TXMLPropertyArchiveHandler::Event_Error(TSaxXMLHandlerInterface::ErrorCodes
 // FUNCTION: SHH 0x10cb2b40 ?OnHeapReset@?$TArray@PAUTXMLPropNodeLink@@@@UAEXXZ
 // STUB: SHH 0x10cb2c00 ?Pop@?$TArray@PAUTXMLPropNodeLink@@@@QAEPAUTXMLPropNodeLink@@XZ // Retail saves one End() result, while the shared implementation evaluates End() twice.
 // FUNCTION: SHH 0x10cb2ca0 ?At@?$TArray@PAUTXMLPropNodeLink@@@@QAEAAPAUTXMLPropNodeLink@@H@Z
-// STUB: SHH 0x10cb2d90 ?Add@?$TArray@PAUTXMLPropNodeLink@@@@QAEHABQAUTXMLPropNodeLink@@@Z // The placement copy and its temporary lifetime still differ.
+// FUNCTION: SHH 0x10cb2d90 ?Add@?$TArray@PAUTXMLPropNodeLink@@@@QAEHABQAUTXMLPropNodeLink@@@Z
 // FUNCTION: SHH 0x10cb2ef0 ?Erase@?$TArray@PAUTXMLPropNodeLink@@@@QAEXPAPAUTXMLPropNodeLink@@0@Z
 // FUNCTION: SHH 0x10cb2fd0 ?Expand@?$TArray@PAUTXMLPropNodeLink@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cb3070 ?MoveToNewBuffer@?$TArray@PAUTXMLPropNodeLink@@@@AAEXXZ

@@ -522,7 +522,7 @@ void StringsManager::Shutdown() // FUNCTION: SHH 0x10c99030
 // FUNCTION: SHH 0x10c99ab0 ??1?$TArray@UTStrEntry@StringsManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10c99bc0 ?OnHeapSwitch@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10c99c00 ?OnHeapReset@?$TArray@UTStrEntry@StringsManager@@@@UAEXXZ
-// STUB: SHH 0x10c99ce0 ?Add@?$TArray@UTStrEntry@StringsManager@@@@QAEHABUTStrEntry@StringsManager@@@Z // The shared TArray::Add body stages the appended entry differently.
+// FUNCTION: SHH 0x10c99ce0 ?Add@?$TArray@UTStrEntry@StringsManager@@@@QAEHABUTStrEntry@StringsManager@@@Z
 // FUNCTION: SHH 0x10c99e50 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXP6AHPBUTStrEntry@StringsManager@@0@Z@Z
 // FUNCTION: SHH 0x10c99ec0 ??1?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAE@XZ
 // STUB: SHH 0x10c99fe0 ?Find@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QBEPBQAUTStrHashNode@3@PBDAAI_N2@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.

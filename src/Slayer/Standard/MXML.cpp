@@ -799,7 +799,7 @@ void MXML::MakeString() // FUNCTION: SHH 0x10cb5780
 // FUNCTION: SHH 0x10cb6000 ??$Destroy@PAVMXMLSchemaSpecifier@@@opt@@YAXPAVMXMLSchemaSpecifier@@0@Z
 // FUNCTION: SHH 0x10cb6030 ??$UninitializedCopy@PAVCXMLTree@@PAV1@@opt@@YAXPAVCXMLTree@@00@Z
 // FUNCTION: SHH 0x10cb6060 ??$UninitializedCopyOpt@PAVMXMLSchemaSpecifier@@PAV1@@detail@opt@@YAXPAVMXMLSchemaSpecifier@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10cb60f0 ??$Move@PAVCXMLTree@@PAV1@@opt@@YAXPAVCXMLTree@@00@Z // The shared move helper inlines a call that retail leaves out of line.
+// FUNCTION: SHH 0x10cb60f0 ??$Move@PAVCXMLTree@@PAV1@@opt@@YAXPAVCXMLTree@@00@Z
 // FUNCTION: SHH 0x10cb6120 ??$MoveOpt@PAVMXMLSchemaSpecifier@@PAV1@@detail@opt@@YAXPAVMXMLSchemaSpecifier@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10cb6a40 ??1?$TArray@VCXMLTree@@@@UAE@XZ
 // FUNCTION: SHH 0x10cb6b10 ?Clear@?$TArray@VCXMLTree@@@@QAEXXZ
@@ -811,18 +811,18 @@ void MXML::MakeString() // FUNCTION: SHH 0x10cb5780
 // FUNCTION: SHH 0x10cb6eb0 ?Erase@?$TArray@VMXMLSchemaSpecifier@@@@QAEXPAVMXMLSchemaSpecifier@@0@Z
 // FUNCTION: SHH 0x10cb6f80 ?MoveToNewBuffer@?$TArray@VCXMLTree@@@@AAEXXZ
 // FUNCTION: SHH 0x10cb6ff0 ??$UninitializedCopy@PAVMXMLSchemaSpecifier@@PAV1@@opt@@YAXPAVMXMLSchemaSpecifier@@00@Z
-// STUB: SHH 0x10cb7020 ?SetAllocLength@?$TArray@VCXMLTree@@@@QAEXH@Z // The shared array uses a different allocation lifetime.
+// FUNCTION: SHH 0x10cb7020 ?SetAllocLength@?$TArray@VCXMLTree@@@@QAEXH@Z
 // FUNCTION: SHH 0x10cb7110 ??$Move@PAVMXMLSchemaSpecifier@@PAV1@@opt@@YAXPAVMXMLSchemaSpecifier@@00@Z
 // FUNCTION: SHH 0x10cb73e0 ?Remove@?$TArray@VCXMLTree@@@@QAE_NH@Z
 // FUNCTION: SHH 0x10cb7410 ?MoveToNewBuffer@?$TArray@VMXMLSchemaSpecifier@@@@AAEXXZ
 // FUNCTION: SHH 0x10cb7480 ?Expand@?$TArray@VCXMLTree@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cb74f0 ?SetAllocLength@?$TArray@VMXMLSchemaSpecifier@@@@QAEXH@Z
-// STUB: SHH 0x10cb78a0 ?Add@?$TArray@VCXMLTree@@@@QAEHABVCXMLTree@@@Z // The shared array emits a different element construction tail.
+// FUNCTION: SHH 0x10cb78a0 ?Add@?$TArray@VCXMLTree@@@@QAEHABVCXMLTree@@@Z
 // FUNCTION: SHH 0x10cb79f0 ?Expand@?$TArray@VMXMLSchemaSpecifier@@@@AAEXH@Z
 // FUNCTION: SHH 0x10cb7a60 ?Reserve@?$TArray@VMXMLSchemaSpecifier@@@@QAEXH@Z
 // FUNCTION: SHH 0x10cb7ab0 ?AddAndGet@?$TArray@VCXMLTree@@@@QAEAAVCXMLTree@@ABV2@@Z
 // FUNCTION: SHH 0x10cb7ae0 ?Push@?$TArray@VCXMLTree@@@@QAEXABVCXMLTree@@@Z
-// STUB: SHH 0x10cb7af0 ?Add@?$TArray@VMXMLSchemaSpecifier@@@@QAEHABVMXMLSchemaSpecifier@@@Z // The shared array emits a different element construction tail.
+// FUNCTION: SHH 0x10cb7af0 ?Add@?$TArray@VMXMLSchemaSpecifier@@@@QAEHABVMXMLSchemaSpecifier@@@Z
 // FUNCTION: SHH 0x10cb7c40 ??$Add@PBVMXMLSchemaSpecifier@@@?$TArray@VMXMLSchemaSpecifier@@@@QAEXPBVMXMLSchemaSpecifier@@0@Z
 // FUNCTION: SHH 0x10cb83d0 ?Add@?$TArray@VMXMLSchemaSpecifier@@@@QAEXABU1@@Z
 // FUNCTION: SHH 0x10cb8470 ??4?$TArray@VMXMLSchemaSpecifier@@@@QAEAAU0@ABU0@@Z

@@ -161,7 +161,7 @@ void TRndTextureProcedure::XML_Serialize(TXMLPropertyFormatter& formatter) // FU
 // FUNCTION: SHH 0x1106e040 ?OnHeapSwitch@?$TArray@UInputMapping@TRndTextureProcedure@@@@UAEXXZ
 // FUNCTION: SHH 0x1106e080 ?OnHeapReset@?$TArray@UInputMapping@TRndTextureProcedure@@@@UAEXXZ
 // FUNCTION: SHH 0x1106e1a0 ?At@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEAAUInputMapping@TRndTextureProcedure@@H@Z
-// STUB: SHH 0x1106e290 ?Add@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEHABUInputMapping@TRndTextureProcedure@@@Z // The managed-heap input mapping insertion still differs.
+// FUNCTION: SHH 0x1106e290 ?Add@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEHABUInputMapping@TRndTextureProcedure@@@Z
 // FUNCTION: SHH 0x1106e3f0 ?SetAllocLength@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEXH@Z
 // FUNCTION: SHH 0x1106e620 ?Erase@?$TArray@UInputMapping@TRndTextureProcedure@@@@QAEXPAUInputMapping@TRndTextureProcedure@@0@Z
 // FUNCTION: SHH 0x1106e720 ?Expand@?$TArray@UInputMapping@TRndTextureProcedure@@@@AAEXH@Z

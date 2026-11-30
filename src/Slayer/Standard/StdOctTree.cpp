@@ -615,9 +615,9 @@ template void TArray<const TOctTreeNode*>::SetAllocLength(int);
 // FUNCTION: SHH 0x100a13c0 ?OnHeapSwitch@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ
 // FUNCTION: SHH 0x100a1400 ?OnHeapReset@?$TArray@PAUTOctTreeDataInterface@@@@UAEXXZ
 // STUB: SHH 0x100a14c0 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEXABU1@@Z // The shared array append has a different range-copy schedule.
-// STUB: SHH 0x100a1550 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEHABQAUTOctTreeDataInterface@@@Z // The shared element append expands a different growth and copy path for object pointers.
+// FUNCTION: SHH 0x100a1550 ?Add@?$TArray@PAUTOctTreeDataInterface@@@@QAEHABQAUTOctTreeDataInterface@@@Z
 // FUNCTION: SHH 0x100a16b0 ?SetAllocLength@?$TArray@PAUTOctTreeDataInterface@@@@QAEXH@Z
-// STUB: SHH 0x100a1860 ?Add@?$TArray@PBUTOctTreeNode@@@@QAEHABQBUTOctTreeNode@@@Z // The shared element append expands a different growth and copy path for const node pointers.
+// FUNCTION: SHH 0x100a1860 ?Add@?$TArray@PBUTOctTreeNode@@@@QAEHABQBUTOctTreeNode@@@Z
 // FUNCTION: SHH 0x100a19c0 ??_G?$TArray@PAUTOctTreeDataInterface@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100a1a00 ??1?$TArray@PAUTOctTreeDataInterface@@@@UAE@XZ
 // FUNCTION: SHH 0x100a1af0 ?At@?$TArray@PAUTOctTreeDataInterface@@@@QAEAAPAUTOctTreeDataInterface@@H@Z

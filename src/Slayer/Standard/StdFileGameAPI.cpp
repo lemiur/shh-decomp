@@ -1707,6 +1707,6 @@ int StdFile::FindClose(int nHandle) // FUNCTION: SHH 0x100b3460
 // FUNCTION: SHH 0x100b4a70 ?Allocate@?$TArray@E@@CAPAEH@Z
 
 
-// STUB: SHH 0x100b4490 ?Add@?$TArray@E@@QAEHABE@Z // The shared Add has a different growth branch and insertion sequence.
+// FUNCTION: SHH 0x100b4490 ?Add@?$TArray@E@@QAEHABE@Z
 
 // FUNCTION: SHH 0x100b4820 ?MoveToNewBuffer@?$TArray@E@@AAEXXZ

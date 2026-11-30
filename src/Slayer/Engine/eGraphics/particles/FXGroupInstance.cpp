@@ -1542,7 +1542,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // FUNCTION: SHH 0x10ff8150 ?Clear@?$TArray@PAUTFXInstance@@@@QAEXXZ
 // FUNCTION: SHH 0x10ff81d0 ?OnHeapSwitch@?$TArray@PAUTFXInstance@@@@UAEXXZ
 // FUNCTION: SHH 0x10ff8210 ?OnHeapReset@?$TArray@PAUTFXInstance@@@@UAEXXZ
-// STUB: SHH 0x10ff82d0 // The shared array implementation emits different code for the element insertion and growth path. ?Add@?$TArray@PAUTFXInstance@@@@QAEHABQAUTFXInstance@@@Z
+// FUNCTION: SHH 0x10ff82d0 ?Add@?$TArray@PAUTFXInstance@@@@QAEHABQAUTFXInstance@@@Z
 // STUB: SHH 0x10ff8430 // The owning call site for the element removal path is unrecovered. ?Remove@?$TArray@PAUTFXInstance@@@@QAE_NH@Z
 // STUB: SHH 0x10ff84a0 // The original particle instance cast and its calling path are unrecovered. ??$rtti_cast@UTFXParticleInstance@@@@YAPAUTFXParticleInstance@@PAUTRTTI@@@Z
 // STUB: SHH 0x10ff8510 // The owning call site for the destructor and heap-reset path is unrecovered. ??1?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAE@XZ

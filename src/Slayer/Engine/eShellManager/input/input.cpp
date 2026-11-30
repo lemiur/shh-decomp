@@ -402,7 +402,7 @@ void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned
 
 // STUB: SHH 0x10f45d80 ?Add@?$TArray@UTInputData@@@@QAEXABU1@@Z // The shared array Add overload uses different append and copy temporary slots.
 
-// STUB: SHH 0x10f45e10 ?Add@?$TArray@UTInputData@@@@QAEHABUTInputData@@@Z // The shared element Add has a different growth branch and constructor sequence.
+// FUNCTION: SHH 0x10f45e10 ?Add@?$TArray@UTInputData@@@@QAEHABUTInputData@@@Z
 
 // FUNCTION: SHH 0x10f463f0 ?MoveToNewBuffer@?$TArray@UTInputData@@@@AAEXXZ
 

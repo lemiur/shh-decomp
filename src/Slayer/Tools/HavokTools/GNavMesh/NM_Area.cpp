@@ -667,15 +667,15 @@ TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0
 // FUNCTION: SHH 0x108a1d10 ?OnHeapSwitch@?$TArray@UTBoundBox@@@@UAEXXZ
 // STUB: SHH 0x108a1d50 ?OnHeapReset@?$TArray@UTBoundBox@@@@UAEXXZ // The shared array emits different heap cleanup or unwind referents.
 // FUNCTION: SHH 0x108a1e10 ?SetLength@?$TArray@UTBoundBox@@@@QAEXHABUTBoundBox@@@Z
-// STUB: SHH 0x108a1f50 ?Add@?$TArray@UTBoundBox@@@@QAEHABUTBoundBox@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x108a1f50 ?Add@?$TArray@UTBoundBox@@@@QAEHABUTBoundBox@@@Z
 // STUB: SHH 0x108a2150 ?Remove@?$TArray@UTBoundBox@@@@QAE_NH@Z // The shared array emits different element removal and move code.
 // STUB: SHH 0x108a21c0 ?Add@?$TArray@UTNMFaceSector@@@@QAEHABUTNMFaceSector@@@Z // The shared array emits different element construction and insertion code.
 // STUB: SHH 0x108a2390 ?Remove@?$TArray@UTNMFaceSector@@@@QAE_NH@Z // The shared array emits different element removal and move code.
-// STUB: SHH 0x108a2400 ?Add@?$TArray@UTNMEdge@@@@QAEHABUTNMEdge@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x108a2400 ?Add@?$TArray@UTNMEdge@@@@QAEHABUTNMEdge@@@Z
 // FUNCTION: SHH 0x108a25a0 ?Clear@?$TArray@UTNMFace@@@@QAEXXZ
 // STUB: SHH 0x108a2630 ?Add@?$TArray@UTNMFace@@@@QAEHABUTNMFace@@@Z // The shared array emits different element construction and insertion code.
-// STUB: SHH 0x108a2880 ?Add@?$TArray@UTNMFaceAtr@@@@QAEHABUTNMFaceAtr@@@Z // The shared array emits different element construction and insertion code.
-// STUB: SHH 0x108a2ac0 ?Add@?$TArray@UTNMEdgeAtr@@@@QAEHABUTNMEdgeAtr@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x108a2880 ?Add@?$TArray@UTNMFaceAtr@@@@QAEHABUTNMFaceAtr@@@Z
+// FUNCTION: SHH 0x108a2ac0 ?Add@?$TArray@UTNMEdgeAtr@@@@QAEHABUTNMEdgeAtr@@@Z
 // FUNCTION: SHH 0x108a2c80 ?Clear@?$TArray@U?$TArray@G@@@@QAEXXZ
 // STUB: SHH 0x108a2d40 ?Add@?$TArray@U?$TArray@G@@@@QAEHABU?$TArray@G@@@Z // The shared array emits different element construction and insertion code.
 // FUNCTION: SHH 0x108a3230 ??0?$TArray@G@@QAE@ABU0@@Z
