@@ -395,13 +395,13 @@ int TArray<T>::Add(T const& value) // FUNCTION: SHH 0x100979a0
 
 
 template <class T>
-void TArray<T>::Add(const TArray<T>& source)
+void TArray<T>::Add(const TArray<T>& other)
 {
-	int length = Length() + source.Length();
-	if (maxItem < length)
-		SetAllocLength(length);
-	Add(source.Begin(), source.End());
+	Reserve(Length() + other.Length());
+	Add(other.Begin(), other.End());
 }
+
+
 
 
 
