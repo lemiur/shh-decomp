@@ -90,26 +90,26 @@ inline TArray<T>::~TArray() // FUNCTION: SHH 0x10097550
 
 
 
+template <class T>
+TArray<T>& TArray<T>::operator=(const TArray<T>& srcArray)
+{
+
+	if (maxItem >= srcArray.nItem)
+	{
 
 
+		Erase(Begin(), End());
+		for (const_iterator walk = srcArray.Begin(), end = srcArray.End(); walk != end; ++walk)
+			Add(*walk);
+	}
+	else
+	{
+		Reset();
+		Add(srcArray);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return *this;
+}
 
 
 
@@ -130,7 +130,7 @@ inline void TArray<T>::Clear()
 
 
 template <class T>
-void TArray<T>::Reset()
+inline void TArray<T>::Reset()
 {
 	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
 	{
@@ -1021,22 +1021,22 @@ inline T& TArray<T>::AddAndGet(T const& value)
 	return (*this)[Length() - 1];
 }
 
-template <class T>
-TArray<T>& TArray<T>::operator=(const TArray<T>& source)
-{
-	if (maxItem >= source.nItem)
-	{
-		Erase(Begin(), End());
-		for (const_iterator it = source.Begin(), end = source.End(); it != end; ++it)
-			Add(*it);
-	}
-	else
-	{
-		Reset();
-		Add(source);
-	}
-	return *this;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Delete entries owned by the current heap before releasing the array contents.
 template <class Array>
