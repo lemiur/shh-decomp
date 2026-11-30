@@ -3,6 +3,9 @@
 
 #include "IEntity.h"
 #include "GPhysicsData.h"
+#include "../IInstancePtr.hpp"
+#include "StdDynArray.h"
+#include "StdString.h"
 
 struct TScriptDef;
 struct TArchive;
@@ -129,5 +132,18 @@ protected:
 	virtual void HandleTouch(IObject* pObject); // vtbl slot 154, itrigger.cpp:1079
 	virtual const char* GetIconName(); // vtbl slot 155, itrigger.cpp:1232
 }; // sizeof 0x370 (X360: 0x360)
+
+struct TCinematicTriggerData {
+	IInstancePtr<IObject> m_pObject; /* +0x000 */
+	TArray<IInstancePtr<IObject> > m_dObject; /* +0x004 */
+	int m_nTriggerFlags; /* +0x024 */
+	TString m_strCinematic; /* +0x028 */
+	float m_fCineStartTime; /* +0x02C */
+	float m_fCineTimeScale; /* +0x030 */
+	bool m_bStartAtFirstEventTime; /* +0x034 */
+	bool m_bLoop; /* +0x035 */
+	TCinematicTriggerData(); // itrigger.cpp:1735
+	void Prop_Serialize(TScriptDef* pScriptDef); // itrigger.cpp:1745
+}; // sizeof 0x38
 
 #endif

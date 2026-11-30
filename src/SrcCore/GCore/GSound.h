@@ -1,0 +1,63 @@
+#ifndef GSOUND_H
+#define GSOUND_H
+
+#include "StdString.h"
+#include "../../Slayer/StdAudio/Compat/Generic/TSoundTypes.h"
+
+struct TScriptDef;
+template <class T> struct TArray;
+struct TInstRenderData;
+struct TMatrix4;
+struct TSoundFadeCtrl;
+struct GSound {
+	// vfptr /* +0x000 */, 1-slot vtable
+	GSound(); // gsound.cpp:33
+	GSound(const char*, const char*);
+	virtual ~GSound(); // vtbl slot 0, gsound.cpp:38
+	bool Init(); // gsound.cpp:82
+	bool Init(const char* szSoundBankName, const char* szCueName); // gsound.cpp:47
+	bool Init(TScriptDef* pObjectScriptDef, const TString& szCueName); // gsound.cpp:62
+	bool Init(TScriptDef* pObjectScriptDef, const char* szCueName); // gsound.cpp:55
+	bool Init(const TString& szCueName); // gsound.cpp:72
+	void Prop_Serialize(TScriptDef* pScriptDef, unsigned short flags); // gsound.cpp:149
+	void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& __formal); // gsound.cpp:158
+	void GetDebugVolumeString(TString& str); // gsound.cpp:201
+	void Set3D(const bool bIs3D); // gsound.cpp:338
+	bool IsStatic() const;
+	void Update(float fElapsed); // gsound.cpp:163
+	void LinkToObject(int objectID); // gsound.cpp:142
+	bool IsValid() const; // gsound.cpp:378
+	bool Play(); // gsound.cpp:221
+	bool Play(float fVolume); // gsound.cpp:266
+	bool Restart(float fVolume); // gsound.cpp:300
+	void Stop(); // gsound.cpp:384
+	void Set3DPosition(const TMatrix4& position); // gsound.cpp:349
+	void InvalidateHandle(); // gsound.cpp:366
+	bool IsPlaying(); // gsound.cpp:392
+	bool IsPreparing(); // gsound.cpp:398
+	bool Is3D() const; // gsound.h:117
+	bool IsPaused(); // gsound.cpp:404
+	bool IsStopped(); // gsound.cpp:410
+	float GetElapsedTimeSincePlay(); // gsound.cpp:372
+	void SetVolume(float fVolume); // gsound.cpp:416
+	void SetFadeControl(TSoundFadeCtrl* pFadeCtrl); // gsound.cpp:425
+	void SetCueAndSoundBankName(const char* szCueAndSoundBankName); // gsound.cpp:432
+	TString& GetCueAndSoundBankName();
+	unsigned int GetSoundHandle() const; // gsound.h:135
+	TString& GetSoundBankName();
+	TString& GetCueName(); // gsound.h:140
+	TString& GetSoundName(); // gsound.h:144
+private:
+	int mObjectId; /* +0x004 */
+	unsigned int mHandle; /* +0x008 */
+	TString mszCueAndSoundBankName; /* +0x00C */
+	TString mszSoundBankName; /* +0x010 */
+	TString mszCueName; /* +0x014 */
+	bool mbSoundMoves; /* +0x018 */
+	bool mbIs3D; /* +0x019 */
+	bool mbPositionInitialised; /* +0x01A */
+	TSoundEmitterParams m_EmitterParams; /* +0x01C */
+	TSoundFadeCtrl* m_pFadeCtrl; /* +0x024 */
+}; // sizeof 0x28
+
+#endif
