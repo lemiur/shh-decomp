@@ -384,6 +384,24 @@ static bool declare_type(pdb_file *pdb, const HeaderIndex *h, Decls *d, int tag,
     return true;
 }
 
+// True when the name at p is a direct argument of a handle template (IInstancePtr), which stores only an ID.
+static bool handle_argument(const char *base, const char *p)
+{
+    int depth = 0;
+    for (const char *q = p; q > base; q--) {
+        char c = q[-1];
+        if (c == '>') depth++;
+        else if (c == ',' && !depth) continue;
+        else if (c == '<') {
+            if (depth) { depth--; continue; }
+            const char *e = q - 1, *b = e;
+            while (b > base && (isalnum((unsigned char)b[-1]) || b[-1] == '_')) b--;
+            return (size_t)(e - b) == 12 && !strncmp(b, "IInstancePtr", 12);
+        }
+    }
+    return false;
+}
+
 // Declares every type an instance names. A TArray member needs its element type complete only when it is not a
 // pointer; any other template's arguments are needed complete.
 static bool declare_instance(pdb_file *pdb, const HeaderIndex *h, Decls *d, const char *u, const char *tmpl,
@@ -410,6 +428,8 @@ static bool declare_instance(pdb_file *pdb, const HeaderIndex *h, Decls *d, cons
         bool in_args = p >= strstr(u, args) && p < strstr(u, args) + strlen(args);
         if (!tarray && in_args) complete = true;
         if (tarray && in_args && !through_ptr) complete = true;
+        // A handle template holds its argument by ID or pointer: IInstancePtr<T> needs T declared, not defined.
+        if (handle_argument(s, p)) complete = false;
         // Template arguments of a type are declared with it (scanned separately below as the loop goes on).
         char *nm = untagged(name);
         bool ok = declare_type(pdb, h, d, tag, nm, complete, why);
