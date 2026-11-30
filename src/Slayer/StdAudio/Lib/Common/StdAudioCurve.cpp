@@ -383,11 +383,11 @@ float StdAudioCurvePoint::__InterpFunction_Falloff(float fX1, float fY1, float f
 // Needs the array or XML instance emitted by curve serialization.
 // STUB: SHH 0x10c31530 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
 // Needs the array or XML instance emitted by curve serialization.
-// STUB: SHH 0x10c316d0 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
+// FUNCTION: SHH 0x10c316d0 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
 // Needs the array or XML instance emitted by curve serialization.
-// STUB: SHH 0x10c317f0 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
+// FUNCTION: SHH 0x10c317f0 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
 // Needs the array or XML instance emitted by curve serialization.
-// STUB: SHH 0x10c319c0 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
+// FUNCTION: SHH 0x10c319c0 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
 // Needs the array or XML instance emitted by curve serialization.
 // FUNCTION: SHH 0x10c31a50 ?SetLength@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEXHABUStdAudioCurvePoint@StdAudio@@@Z
 // Needs the array or XML instance emitted by curve serialization.

@@ -11,7 +11,8 @@ inline void MSinCos(const float radAngle, float* pSin, float* pCos)
 
 inline int MMin(const int x, const int y) // FUNCTION: SHH 0x100f6d90
 {
-	return x < y ? x : y;
+	if (x < y) return x;
+	else return y;
 }
 
 inline int MMax(const int x, const int y) // FUNCTION: SHH 0x100f6db0

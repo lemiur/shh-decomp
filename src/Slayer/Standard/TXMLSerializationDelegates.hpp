@@ -40,4 +40,50 @@ inline void XML_DeserializationDelegate(TString& output, const TString& input) {
 inline void XML_SerializationDelegate(TString& output, const TIDString& data) { output = data.ToString(); }
 inline void XML_DeserializationDelegate(TIDString& output, const TString& input) { output = TIDString(input); }
 
+
+struct TXMLPropertyFormatter;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline void XML_SerializationDelegate(T& data, TXMLPropertyFormatter& f)
+{
+	data.XML_Serialize(f);
+}
+
+// Specialised out of line further down the original file (TVector at 84, TMatrix4 at 224, TQuat at 349,
+// TAxisAngle at 360, TRGB at 382, TRGBA at 392, TRectangle at 403); their bodies are not reconstructed yet.
+struct TVector;
+struct TMatrix4;
+struct TQuat;
+struct TAxisAngle;
+struct TRGB;
+struct TRGBA;
+struct TRectangle;
+template <> void XML_SerializationDelegate<TVector>(TVector& vector, TXMLPropertyFormatter& f);
+template <> void XML_SerializationDelegate<TMatrix4>(TMatrix4& matrix, TXMLPropertyFormatter& f);
+template <> void XML_SerializationDelegate<TQuat>(TQuat& quat, TXMLPropertyFormatter& f);
+template <> void XML_SerializationDelegate<TAxisAngle>(TAxisAngle& aa, TXMLPropertyFormatter& f);
+template <> void XML_SerializationDelegate<TRGB>(TRGB& rgb, TXMLPropertyFormatter& f);
+template <> void XML_SerializationDelegate<TRGBA>(TRGBA& rgba, TXMLPropertyFormatter& f);
+template <> void XML_SerializationDelegate<TRectangle>(TRectangle& rect, TXMLPropertyFormatter& f);
+
 #endif

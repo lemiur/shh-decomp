@@ -1081,7 +1081,7 @@ void TRndGeometryRef::PrepareRender() // STUB: SHH 0x11043d60 // The PC geometry
 }
 
 
-void TRndGeometryRef::Render() // STUB: SHH 0x11043df0 // The byte-exact call currently requires a base cast because the shared method is private.
+void TRndGeometryRef::Render() // FUNCTION: SHH 0x11043df0 // The byte-exact call currently requires a base cast because the shared method is private.
 {
 	static_cast<TRndRenderable*>(m_pTemplate)->Render();
 }

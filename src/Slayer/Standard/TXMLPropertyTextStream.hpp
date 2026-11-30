@@ -64,18 +64,18 @@ inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter&
 	{
 		const TXMLPropNodeLink* pChild = pFirst;
 		int i = 0;
-		if (list.Capacity() < num)
-			list.SetAllocLength(num);
+		list.Reserve(num);
 		do
 		{
 			const TXMLPropNodeLink* pParent = m_pCurrent;
 			m_pCurrent = pChild;
 			T& item = list.AddAndGet(T());
-			item.XML_Serialize(f);
+			XML_SerializationDelegate(item, f);
 			m_pCurrent = pParent;
+			++i;
 			pChild = pChild->GetSibling(name);
 		}
-		while (++i < num);
+		while (i < num);
 	}
 }
 
@@ -88,8 +88,7 @@ inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter&
 		TXMLPropNodeLink* pChild = new TXMLPropNodeLink(name);
 		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
 		m_pCurrent = pChild;
-		T& item = list[i];
-		item.XML_Serialize(f);
+		XML_SerializationDelegate(list[i], f);
 		m_pCurrent = pParent;
 	}
 }
@@ -110,6 +109,7 @@ inline void TXMLPropertyTextStreamWriter::XML_Element(TXMLPropertyFormatter& f, 
 template <class T>
 void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
 {
+	const char* elementName = T::XML_GetName();
 	const TXMLPropNodeLink* pChild = FindChild(name, 0, 0);
 	if (pChild)
 	{
@@ -118,7 +118,7 @@ void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, con
 		{
 			const TXMLPropNodeLink* pParent = m_pCurrent;
 			m_pCurrent = pChild;
-			array[arrayLength++].XML_Serialize(f);
+			XML_SerializationDelegate(array[arrayLength++], f);
 			m_pCurrent = pParent;
 			pChild = pChild->GetSibling(name);
 		} while (pChild && arrayLength < max);
@@ -128,13 +128,14 @@ void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, con
 template <class T>
 void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
 {
+	const char* elementName = T::XML_GetName();
 	for (int i = 0; i < arrayLength && i < max; ++i)
 	{
 		TXMLPropNodeLink* pChild = new TXMLPropNodeLink(name);
 		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
 		const TXMLPropNodeLink* pParent = m_pCurrent;
 		m_pCurrent = pChild;
-		array[i].XML_Serialize(f);
+		XML_SerializationDelegate(array[i], f);
 		m_pCurrent = pParent;
 	}
 }
