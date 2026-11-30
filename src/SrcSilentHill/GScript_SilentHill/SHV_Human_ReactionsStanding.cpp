@@ -1,0 +1,857 @@
+// SHV_Human_ReactionsStanding.cpp
+#include "SHV_HumanCharacter.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_R2_Hit_Front;
+SCRIPT_SEQUENCE(seq_R2_Hit_Front, char_script_Human, "R2_Hit_Front", sq_idx_R2_Hit_Front) // FUNCTION: SHH 0x10ba6020
+
+SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Front) // FUNCTION: SHH 0x10ba6070
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "ALX_R2_HighFU";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Front) // FUNCTION: SHH 0x10ba60b0
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10ba62d0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) // FUNCTION: SHH 0x10ba62f0
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit),
+
+
+		c.Phys_DisableMomentum();) // FUNCTION: SHH 0x10ba6330
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10ba6350 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) // FUNCTION: SHH 0x10ba6390
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TLengthModCondition condition(6), ) // FUNCTION: SHH 0x10ba63b0
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) // FUNCTION: SHH 0x10ba63d0
+
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) // FUNCTION: SHH 0x10ba63f0
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TLengthModCondition condition(-1), ) // FUNCTION: SHH 0x10ba6410
+	SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Front, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) // FUNCTION: SHH 0x10ba6430
+SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Front, char_script_Human) // FUNCTION: SHH 0x10ba6450
+
+SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Front)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_R1_Hit_High_Front;
+SCRIPT_SEQUENCE(seq_R1_Hit_High_Front, char_script_Human, "R1_Hit_High_Front", sq_idx_R1_Hit_High_Front) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Front) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Front, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Front) short sq_idx_R1_Hit_High_Front_Left; // FUNCTION: SHH 0x10ba6480 // FUNCTION: SHH 0x10ba64d0 // FUNCTION: SHH 0x10ba6510 // FUNCTION: SHH 0x10ba65f0 // STUB: SHH 0x10ba6610 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba6660 // FUNCTION: SHH 0x10ba6680 // FUNCTION: SHH 0x10ba66a0 // FUNCTION: SHH 0x10ba66d0
+SCRIPT_SEQUENCE(seq_R1_Hit_High_Front_Left, char_script_Human, "R1_Hit_High_Front_Left", sq_idx_R1_Hit_High_Front_Left) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Front_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Front_Left) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Front_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Front_Left) short sq_idx_R1_Hit_High_Front_Right; // FUNCTION: SHH 0x10ba6700 // FUNCTION: SHH 0x10ba6750 // FUNCTION: SHH 0x10ba6790 // FUNCTION: SHH 0x10ba6870 // STUB: SHH 0x10ba6890 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba68e0 // FUNCTION: SHH 0x10ba6900 // FUNCTION: SHH 0x10ba6920 // FUNCTION: SHH 0x10ba6950
+SCRIPT_SEQUENCE(seq_R1_Hit_High_Front_Right, char_script_Human, "R1_Hit_High_Front_Right", sq_idx_R1_Hit_High_Front_Right) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Front_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Front_Right) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Front_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Front_Right) short sq_idx_R1_Hit_High_Back; // FUNCTION: SHH 0x10ba6980 // FUNCTION: SHH 0x10ba69d0 // FUNCTION: SHH 0x10ba6a10 // FUNCTION: SHH 0x10ba6af0 // STUB: SHH 0x10ba6b10 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba6b60 // FUNCTION: SHH 0x10ba6b80 // FUNCTION: SHH 0x10ba6ba0 // FUNCTION: SHH 0x10ba6bd0
+SCRIPT_SEQUENCE(seq_R1_Hit_High_Back, char_script_Human, "R1_Hit_High_Back", sq_idx_R1_Hit_High_Back) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Back) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Back, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Back, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Back) short sq_idx_R1_Hit_High_Left; // FUNCTION: SHH 0x10ba6c00 // FUNCTION: SHH 0x10ba6c50 // FUNCTION: SHH 0x10ba6c90 // FUNCTION: SHH 0x10ba6d70 // STUB: SHH 0x10ba6d90 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba6de0 // FUNCTION: SHH 0x10ba6e00 // FUNCTION: SHH 0x10ba6e20 // FUNCTION: SHH 0x10ba6e50
+SCRIPT_SEQUENCE(seq_R1_Hit_High_Left, char_script_Human, "R1_Hit_High_Left", sq_idx_R1_Hit_High_Left) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Left) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Left) short sq_idx_R1_Hit_High_Right; // FUNCTION: SHH 0x10ba6e80 // FUNCTION: SHH 0x10ba6ed0 // FUNCTION: SHH 0x10ba6f10 // FUNCTION: SHH 0x10ba6ff0 // STUB: SHH 0x10ba7010 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba7060 // FUNCTION: SHH 0x10ba7080 // FUNCTION: SHH 0x10ba70a0 // FUNCTION: SHH 0x10ba70d0
+SCRIPT_SEQUENCE(seq_R1_Hit_High_Right, char_script_Human, "R1_Hit_High_Right", sq_idx_R1_Hit_High_Right) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Right) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Right) // FUNCTION: SHH 0x10ba7100 // FUNCTION: SHH 0x10ba7150 // FUNCTION: SHH 0x10ba7190 // FUNCTION: SHH 0x10ba7270 // STUB: SHH 0x10ba7290 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba72e0 // FUNCTION: SHH 0x10ba7300 // FUNCTION: SHH 0x10ba7320 // FUNCTION: SHH 0x10ba7350
+short sq_idx_R1_Hit_Mid_Front;
+SCRIPT_SEQUENCE(seq_R1_Hit_Mid_Front, char_script_Human, "R1_Hit_Mid_Front", sq_idx_R1_Hit_Mid_Front) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_Mid_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_MidF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_Mid_Front) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_Mid_Front, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_Mid_Front) short sq_idx_R1_Hit_Mid_Front_Left; // FUNCTION: SHH 0x10ba7380 // FUNCTION: SHH 0x10ba73d0 // FUNCTION: SHH 0x10ba7410 // FUNCTION: SHH 0x10ba74f0 // STUB: SHH 0x10ba7510 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba7560 // FUNCTION: SHH 0x10ba7580 // FUNCTION: SHH 0x10ba75a0 // FUNCTION: SHH 0x10ba75d0
+SCRIPT_SEQUENCE(seq_R1_Hit_Mid_Front_Left, char_script_Human, "R1_Hit_Mid_Front_Left", sq_idx_R1_Hit_Mid_Front_Left) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_Mid_Front_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_MidFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_Mid_Front_Left) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_Mid_Front_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_Mid_Front_Left) short sq_idx_R1_Hit_Mid_Front_Right; // FUNCTION: SHH 0x10ba7600 // FUNCTION: SHH 0x10ba7650 // FUNCTION: SHH 0x10ba7690 // FUNCTION: SHH 0x10ba7770 // STUB: SHH 0x10ba7790 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba77e0 // FUNCTION: SHH 0x10ba7800 // FUNCTION: SHH 0x10ba7820 // FUNCTION: SHH 0x10ba7850
+SCRIPT_SEQUENCE(seq_R1_Hit_Mid_Front_Right, char_script_Human, "R1_Hit_Mid_Front_Right", sq_idx_R1_Hit_Mid_Front_Right) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_Mid_Front_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_MidFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_Mid_Front_Right) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_Mid_Front_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_Mid_Front_Right) // FUNCTION: SHH 0x10ba7880 // FUNCTION: SHH 0x10ba78d0 // FUNCTION: SHH 0x10ba7910 // FUNCTION: SHH 0x10ba79f0 // STUB: SHH 0x10ba7a10 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba7a60 // FUNCTION: SHH 0x10ba7a80 // FUNCTION: SHH 0x10ba7aa0 // FUNCTION: SHH 0x10ba7ad0
+short sq_idx_R2_Hit_High_Front_Up;
+SCRIPT_SEQUENCE(seq_R2_Hit_High_Front_Up, char_script_Human, "R2_Hit_High_Front_Up", sq_idx_R2_Hit_High_Front_Up) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_High_Front_Up) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighFU"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_High_Front_Up) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_High_Front_Up, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_High_Front_Up) short sq_idx_R2_Hit_High_Front_Down; // FUNCTION: SHH 0x10ba7b00 // FUNCTION: SHH 0x10ba7b50 // FUNCTION: SHH 0x10ba7b90 // FUNCTION: SHH 0x10ba7db0 // STUB: SHH 0x10ba7dd0 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba7e20 // FUNCTION: SHH 0x10ba7e40 // FUNCTION: SHH 0x10ba7e60 // FUNCTION: SHH 0x10ba7e80 // FUNCTION: SHH 0x10ba7ea0 // FUNCTION: SHH 0x10ba7ec0 // FUNCTION: SHH 0x10ba7ee0 // FUNCTION: SHH 0x10ba7f00 // FUNCTION: SHH 0x10ba7f30
+SCRIPT_SEQUENCE(seq_R2_Hit_High_Front_Down, char_script_Human, "R2_Hit_High_Front_Down", sq_idx_R2_Hit_High_Front_Down) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_High_Front_Down) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighFD"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_High_Front_Down) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_High_Front_Down, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_High_Front_Down) short sq_idx_R2_Hit_High_Front_Left; // FUNCTION: SHH 0x10ba7f60 // FUNCTION: SHH 0x10ba7fb0 // FUNCTION: SHH 0x10ba7ff0 // FUNCTION: SHH 0x10ba8210 // STUB: SHH 0x10ba8230 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba8280 // FUNCTION: SHH 0x10ba82a0 // FUNCTION: SHH 0x10ba82c0 // FUNCTION: SHH 0x10ba82e0 // FUNCTION: SHH 0x10ba8300 // FUNCTION: SHH 0x10ba8320 // FUNCTION: SHH 0x10ba8340 // FUNCTION: SHH 0x10ba8360 // FUNCTION: SHH 0x10ba8390
+SCRIPT_SEQUENCE(seq_R2_Hit_High_Front_Left, char_script_Human, "R2_Hit_High_Front_Left", sq_idx_R2_Hit_High_Front_Left) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_High_Front_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_High_Front_Left) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_High_Front_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_High_Front_Left) short sq_idx_R2_Hit_High_Front_Right; // FUNCTION: SHH 0x10ba83c0 // FUNCTION: SHH 0x10ba8410 // FUNCTION: SHH 0x10ba8450 // FUNCTION: SHH 0x10ba8670 // STUB: SHH 0x10ba8690 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba86e0 // FUNCTION: SHH 0x10ba8700 // FUNCTION: SHH 0x10ba8720 // FUNCTION: SHH 0x10ba8740 // FUNCTION: SHH 0x10ba8760 // FUNCTION: SHH 0x10ba8780 // FUNCTION: SHH 0x10ba87a0 // FUNCTION: SHH 0x10ba87c0 // FUNCTION: SHH 0x10ba87f0
+SCRIPT_SEQUENCE(seq_R2_Hit_High_Front_Right, char_script_Human, "R2_Hit_High_Front_Right", sq_idx_R2_Hit_High_Front_Right) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_High_Front_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_High_Front_Right) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_High_Front_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_High_Front_Right) short sq_idx_R2_Hit_High_Back; // FUNCTION: SHH 0x10ba8820 // FUNCTION: SHH 0x10ba8870 // FUNCTION: SHH 0x10ba88b0 // FUNCTION: SHH 0x10ba8ad0 // STUB: SHH 0x10ba8af0 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba8b40 // FUNCTION: SHH 0x10ba8b60 // FUNCTION: SHH 0x10ba8b80 // FUNCTION: SHH 0x10ba8ba0 // FUNCTION: SHH 0x10ba8bc0 // FUNCTION: SHH 0x10ba8be0 // FUNCTION: SHH 0x10ba8c00 // FUNCTION: SHH 0x10ba8c20 // FUNCTION: SHH 0x10ba8c50
+SCRIPT_SEQUENCE(seq_R2_Hit_High_Back, char_script_Human, "R2_Hit_High_Back", sq_idx_R2_Hit_High_Back) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_High_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_High_Back) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_High_Back, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_High_Back) short sq_idx_R2_Hit_High_Left; // FUNCTION: SHH 0x10ba8c80 // FUNCTION: SHH 0x10ba8cd0 // FUNCTION: SHH 0x10ba8d10 // FUNCTION: SHH 0x10ba8f30 // STUB: SHH 0x10ba8f50 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba8fa0 // FUNCTION: SHH 0x10ba8fc0 // FUNCTION: SHH 0x10ba8fe0 // FUNCTION: SHH 0x10ba9000 // FUNCTION: SHH 0x10ba9020 // FUNCTION: SHH 0x10ba9040 // FUNCTION: SHH 0x10ba9060 // FUNCTION: SHH 0x10ba9080 // FUNCTION: SHH 0x10ba90b0
+SCRIPT_SEQUENCE(seq_R2_Hit_High_Left, char_script_Human, "R2_Hit_High_Left", sq_idx_R2_Hit_High_Left) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_High_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_High_Left) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_High_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_High_Left) short sq_idx_R2_Hit_High_Right; // FUNCTION: SHH 0x10ba90e0 // FUNCTION: SHH 0x10ba9130 // FUNCTION: SHH 0x10ba9170 // FUNCTION: SHH 0x10ba9390 // STUB: SHH 0x10ba93b0 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba9400 // FUNCTION: SHH 0x10ba9420 // FUNCTION: SHH 0x10ba9440 // FUNCTION: SHH 0x10ba9460 // FUNCTION: SHH 0x10ba9480 // FUNCTION: SHH 0x10ba94a0 // FUNCTION: SHH 0x10ba94c0 // FUNCTION: SHH 0x10ba94e0 // FUNCTION: SHH 0x10ba9510
+SCRIPT_SEQUENCE(seq_R2_Hit_High_Right, char_script_Human, "R2_Hit_High_Right", sq_idx_R2_Hit_High_Right) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_High_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_High_Right) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_High_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_High_Right) // FUNCTION: SHH 0x10ba9540 // FUNCTION: SHH 0x10ba9590 // FUNCTION: SHH 0x10ba95d0 // FUNCTION: SHH 0x10ba97f0 // STUB: SHH 0x10ba9810 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba9860 // FUNCTION: SHH 0x10ba9880 // FUNCTION: SHH 0x10ba98a0 // FUNCTION: SHH 0x10ba98c0 // FUNCTION: SHH 0x10ba98e0 // FUNCTION: SHH 0x10ba9900 // FUNCTION: SHH 0x10ba9920 // FUNCTION: SHH 0x10ba9940 // FUNCTION: SHH 0x10ba9970
+short sq_idx_R2_Hit_Mid_Front_Up;
+SCRIPT_SEQUENCE(seq_R2_Hit_Mid_Front_Up, char_script_Human, "R2_Hit_Mid_Front_Up", sq_idx_R2_Hit_Mid_Front_Up) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Mid_Front_Up) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_MidFU"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Mid_Front_Up) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Mid_Front_Up, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Mid_Front_Up) short sq_idx_R2_Hit_Mid_Front_Left; // FUNCTION: SHH 0x10ba99a0 // FUNCTION: SHH 0x10ba99f0 // FUNCTION: SHH 0x10ba9a30 // FUNCTION: SHH 0x10ba9c50 // STUB: SHH 0x10ba9c70 // seqgen: functor call arguments // FUNCTION: SHH 0x10ba9cc0 // FUNCTION: SHH 0x10ba9ce0 // FUNCTION: SHH 0x10ba9d00 // FUNCTION: SHH 0x10ba9d20 // FUNCTION: SHH 0x10ba9d40 // FUNCTION: SHH 0x10ba9d60 // FUNCTION: SHH 0x10ba9d80 // FUNCTION: SHH 0x10ba9da0 // FUNCTION: SHH 0x10ba9dd0
+SCRIPT_SEQUENCE(seq_R2_Hit_Mid_Front_Left, char_script_Human, "R2_Hit_Mid_Front_Left", sq_idx_R2_Hit_Mid_Front_Left) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Mid_Front_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_MidFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Mid_Front_Left) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Mid_Front_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Mid_Front_Left) short sq_idx_R2_Hit_Mid_Front_Right; // FUNCTION: SHH 0x10ba9e00 // FUNCTION: SHH 0x10ba9e50 // FUNCTION: SHH 0x10ba9e90 // FUNCTION: SHH 0x10baa0b0 // STUB: SHH 0x10baa0d0 // seqgen: functor call arguments // FUNCTION: SHH 0x10baa120 // FUNCTION: SHH 0x10baa140 // FUNCTION: SHH 0x10baa160 // FUNCTION: SHH 0x10baa180 // FUNCTION: SHH 0x10baa1a0 // FUNCTION: SHH 0x10baa1c0 // FUNCTION: SHH 0x10baa1e0 // FUNCTION: SHH 0x10baa200 // FUNCTION: SHH 0x10baa230
+SCRIPT_SEQUENCE(seq_R2_Hit_Mid_Front_Right, char_script_Human, "R2_Hit_Mid_Front_Right", sq_idx_R2_Hit_Mid_Front_Right) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Mid_Front_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_MidFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Mid_Front_Right) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Mid_Front_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Mid_Front_Right) short sq_idx_R2_Hit_Mid_Front; // FUNCTION: SHH 0x10baa260 // FUNCTION: SHH 0x10baa2b0 // FUNCTION: SHH 0x10baa2f0 // FUNCTION: SHH 0x10baa510 // STUB: SHH 0x10baa530 // seqgen: functor call arguments // FUNCTION: SHH 0x10baa580 // FUNCTION: SHH 0x10baa5a0 // FUNCTION: SHH 0x10baa5c0 // FUNCTION: SHH 0x10baa5e0 // FUNCTION: SHH 0x10baa600 // FUNCTION: SHH 0x10baa620 // FUNCTION: SHH 0x10baa640 // FUNCTION: SHH 0x10baa660 // FUNCTION: SHH 0x10baa690
+SCRIPT_SEQUENCE(seq_R2_Hit_Mid_Front, char_script_Human, "R2_Hit_Mid_Front", sq_idx_R2_Hit_Mid_Front) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Mid_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_MidF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Mid_Front) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Mid_Front, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Mid_Front) short sq_idx_R2_Hit_Mid_Back; // FUNCTION: SHH 0x10baa6c0 // FUNCTION: SHH 0x10baa710 // FUNCTION: SHH 0x10baa750 // FUNCTION: SHH 0x10baa970 // STUB: SHH 0x10baa990 // seqgen: functor call arguments // FUNCTION: SHH 0x10baa9e0 // FUNCTION: SHH 0x10baaa00 // FUNCTION: SHH 0x10baaa20 // FUNCTION: SHH 0x10baaa40 // FUNCTION: SHH 0x10baaa60 // FUNCTION: SHH 0x10baaa80 // FUNCTION: SHH 0x10baaaa0 // FUNCTION: SHH 0x10baaac0 // FUNCTION: SHH 0x10baaaf0
+SCRIPT_SEQUENCE(seq_R2_Hit_Mid_Back, char_script_Human, "R2_Hit_Mid_Back", sq_idx_R2_Hit_Mid_Back) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Mid_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_MidB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Mid_Back) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Mid_Back, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Mid_Back) short sq_idx_R2_Hit_Mid_Left; // FUNCTION: SHH 0x10baab20 // FUNCTION: SHH 0x10baab70 // FUNCTION: SHH 0x10baabb0 // FUNCTION: SHH 0x10baadd0 // STUB: SHH 0x10baadf0 // seqgen: functor call arguments // FUNCTION: SHH 0x10baae40 // FUNCTION: SHH 0x10baae60 // FUNCTION: SHH 0x10baae80 // FUNCTION: SHH 0x10baaea0 // FUNCTION: SHH 0x10baaec0 // FUNCTION: SHH 0x10baaee0 // FUNCTION: SHH 0x10baaf00 // FUNCTION: SHH 0x10baaf20 // FUNCTION: SHH 0x10baaf50
+SCRIPT_SEQUENCE(seq_R2_Hit_Mid_Left, char_script_Human, "R2_Hit_Mid_Left", sq_idx_R2_Hit_Mid_Left) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Mid_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_MidL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Mid_Left) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Mid_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Mid_Left) short sq_idx_R2_Hit_Mid_Right; // FUNCTION: SHH 0x10baaf80 // FUNCTION: SHH 0x10baafd0 // FUNCTION: SHH 0x10bab010 // FUNCTION: SHH 0x10bab230 // STUB: SHH 0x10bab250 // seqgen: functor call arguments // FUNCTION: SHH 0x10bab2a0 // FUNCTION: SHH 0x10bab2c0 // FUNCTION: SHH 0x10bab2e0 // FUNCTION: SHH 0x10bab300 // FUNCTION: SHH 0x10bab320 // FUNCTION: SHH 0x10bab340 // FUNCTION: SHH 0x10bab360 // FUNCTION: SHH 0x10bab380 // FUNCTION: SHH 0x10bab3b0
+SCRIPT_SEQUENCE(seq_R2_Hit_Mid_Right, char_script_Human, "R2_Hit_Mid_Right", sq_idx_R2_Hit_Mid_Right) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Mid_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_MidR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Mid_Right) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Mid_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Mid_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Mid_Right) // FUNCTION: SHH 0x10bab3e0 // FUNCTION: SHH 0x10bab430 // FUNCTION: SHH 0x10bab470 // FUNCTION: SHH 0x10bab690 // STUB: SHH 0x10bab6b0 // seqgen: functor call arguments // FUNCTION: SHH 0x10bab700 // FUNCTION: SHH 0x10bab720 // FUNCTION: SHH 0x10bab740 // FUNCTION: SHH 0x10bab760 // FUNCTION: SHH 0x10bab780 // FUNCTION: SHH 0x10bab7a0 // FUNCTION: SHH 0x10bab7c0 // FUNCTION: SHH 0x10bab7e0 // FUNCTION: SHH 0x10bab810
+short sq_idx_R2_Hit_Low_Front;
+SCRIPT_SEQUENCE(seq_R2_Hit_Low_Front, char_script_Human, "R2_Hit_Low_Front", sq_idx_R2_Hit_Low_Front) SCRIPT_SEQUENCE_INIT(seq_R2_Hit_Low_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_LowF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Hit_Low_Front) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R2_Hit_Low_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R2_Hit_Low_Front, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Low_Front) // FUNCTION: SHH 0x10bab840 // FUNCTION: SHH 0x10bab890 // FUNCTION: SHH 0x10bab8d0 // FUNCTION: SHH 0x10babaf0 // STUB: SHH 0x10babb10 // seqgen: functor call arguments // FUNCTION: SHH 0x10babb60 // FUNCTION: SHH 0x10babb80 // FUNCTION: SHH 0x10babba0 // FUNCTION: SHH 0x10babbc0 // FUNCTION: SHH 0x10babbe0 // FUNCTION: SHH 0x10babc00 // FUNCTION: SHH 0x10babc20 // FUNCTION: SHH 0x10babc40 // FUNCTION: SHH 0x10babc70
+short sq_idx_R3_Hit_High_Front_Up;
+SCRIPT_SEQUENCE(seq_R3_Hit_High_Front_Up, char_script_Human, "R3_Hit_High_Front_Up", sq_idx_R3_Hit_High_Front_Up) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_High_Front_Up) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_High_Front_Up) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_High_Front_Up, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_High_Front_Up) short sq_idx_R3_Hit_High_Front_Down; // FUNCTION: SHH 0x10babca0 // FUNCTION: SHH 0x10babcf0 // FUNCTION: SHH 0x10babd30 // FUNCTION: SHH 0x10babf50 // STUB: SHH 0x10babf70 // seqgen: functor call arguments // FUNCTION: SHH 0x10babfc0 // FUNCTION: SHH 0x10babfe0 // FUNCTION: SHH 0x10bac000 // FUNCTION: SHH 0x10bac020 // FUNCTION: SHH 0x10bac040 // FUNCTION: SHH 0x10bac060 // FUNCTION: SHH 0x10bac080 // FUNCTION: SHH 0x10bac0a0 // STUB: SHH 0x10bac0d0 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_R3_Hit_High_Front_Down, char_script_Human, "R3_Hit_High_Front_Down", sq_idx_R3_Hit_High_Front_Down) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_High_Front_Down) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_High_Front_Down) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_High_Front_Down, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_High_Front_Down) short sq_idx_R3_Hit_High_Front_Left; // FUNCTION: SHH 0x10bac1c0 // FUNCTION: SHH 0x10bac210 // FUNCTION: SHH 0x10bac250 // FUNCTION: SHH 0x10bac470 // STUB: SHH 0x10bac490 // seqgen: functor call arguments // FUNCTION: SHH 0x10bac4e0 // FUNCTION: SHH 0x10bac500 // FUNCTION: SHH 0x10bac520 // FUNCTION: SHH 0x10bac540 // FUNCTION: SHH 0x10bac560 // FUNCTION: SHH 0x10bac580 // FUNCTION: SHH 0x10bac5a0 // FUNCTION: SHH 0x10bac5c0 // FUNCTION: SHH 0x10bac5f0
+SCRIPT_SEQUENCE(seq_R3_Hit_High_Front_Left, char_script_Human, "R3_Hit_High_Front_Left", sq_idx_R3_Hit_High_Front_Left) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_High_Front_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_High_Front_Left) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_High_Front_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_High_Front_Left) short sq_idx_R3_Hit_High_Front_Right; // FUNCTION: SHH 0x10bac620 // FUNCTION: SHH 0x10bac670 // FUNCTION: SHH 0x10bac6b0 // FUNCTION: SHH 0x10bac8d0 // STUB: SHH 0x10bac8f0 // seqgen: functor call arguments // FUNCTION: SHH 0x10bac940 // FUNCTION: SHH 0x10bac960 // FUNCTION: SHH 0x10bac980 // FUNCTION: SHH 0x10bac9a0 // FUNCTION: SHH 0x10bac9c0 // FUNCTION: SHH 0x10bac9e0 // FUNCTION: SHH 0x10baca00 // FUNCTION: SHH 0x10baca20 // FUNCTION: SHH 0x10baca50
+SCRIPT_SEQUENCE(seq_R3_Hit_High_Front_Right, char_script_Human, "R3_Hit_High_Front_Right", sq_idx_R3_Hit_High_Front_Right) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_High_Front_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_High_Front_Right) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_High_Front_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_High_Front_Right) short sq_idx_R3_Hit_High_Back; // FUNCTION: SHH 0x10baca80 // FUNCTION: SHH 0x10bacad0 // FUNCTION: SHH 0x10bacb10 // FUNCTION: SHH 0x10bacd30 // STUB: SHH 0x10bacd50 // seqgen: functor call arguments // FUNCTION: SHH 0x10bacda0 // FUNCTION: SHH 0x10bacdc0 // FUNCTION: SHH 0x10bacde0 // FUNCTION: SHH 0x10bace00 // FUNCTION: SHH 0x10bace20 // FUNCTION: SHH 0x10bace40 // FUNCTION: SHH 0x10bace60 // FUNCTION: SHH 0x10bace80 // FUNCTION: SHH 0x10baceb0
+SCRIPT_SEQUENCE(seq_R3_Hit_High_Back, char_script_Human, "R3_Hit_High_Back", sq_idx_R3_Hit_High_Back) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_High_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_High_Back) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_High_Back, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_High_Back) short sq_idx_R3_Hit_High_Left; // FUNCTION: SHH 0x10bacee0 // FUNCTION: SHH 0x10bacf30 // FUNCTION: SHH 0x10bacf70 // FUNCTION: SHH 0x10bad190 // STUB: SHH 0x10bad1b0 // seqgen: functor call arguments // FUNCTION: SHH 0x10bad200 // FUNCTION: SHH 0x10bad220 // FUNCTION: SHH 0x10bad240 // FUNCTION: SHH 0x10bad260 // FUNCTION: SHH 0x10bad280 // FUNCTION: SHH 0x10bad2a0 // FUNCTION: SHH 0x10bad2c0 // FUNCTION: SHH 0x10bad2e0 // FUNCTION: SHH 0x10bad310
+SCRIPT_SEQUENCE(seq_R3_Hit_High_Left, char_script_Human, "R3_Hit_High_Left", sq_idx_R3_Hit_High_Left) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_High_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_High_Left) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_High_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_High_Left) short sq_idx_R3_Hit_High_Right; // FUNCTION: SHH 0x10bad340 // FUNCTION: SHH 0x10bad390 // FUNCTION: SHH 0x10bad3d0 // FUNCTION: SHH 0x10bad5f0 // STUB: SHH 0x10bad610 // seqgen: functor call arguments // FUNCTION: SHH 0x10bad660 // FUNCTION: SHH 0x10bad680 // FUNCTION: SHH 0x10bad6a0 // FUNCTION: SHH 0x10bad6c0 // FUNCTION: SHH 0x10bad6e0 // FUNCTION: SHH 0x10bad700 // FUNCTION: SHH 0x10bad720 // FUNCTION: SHH 0x10bad740 // FUNCTION: SHH 0x10bad770
+SCRIPT_SEQUENCE(seq_R3_Hit_High_Right, char_script_Human, "R3_Hit_High_Right", sq_idx_R3_Hit_High_Right) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_High_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R2_HighR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_High_Right) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_High_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_High_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_High_Right) // FUNCTION: SHH 0x10bad7a0 // FUNCTION: SHH 0x10bad7f0 // FUNCTION: SHH 0x10bad830 // FUNCTION: SHH 0x10bada50 // STUB: SHH 0x10bada70 // seqgen: functor call arguments // FUNCTION: SHH 0x10badac0 // FUNCTION: SHH 0x10badae0 // FUNCTION: SHH 0x10badb00 // FUNCTION: SHH 0x10badb20 // FUNCTION: SHH 0x10badb40 // FUNCTION: SHH 0x10badb60 // FUNCTION: SHH 0x10badb80 // FUNCTION: SHH 0x10badba0 // FUNCTION: SHH 0x10badbd0
+short sq_idx_R3_Hit_Mid_Front_Up;
+SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Front_Up, char_script_Human, "R3_Hit_Mid_Front_Up", sq_idx_R3_Hit_Mid_Front_Up) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_Mid_Front_Up) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_MidF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_Mid_Front_Up) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_Mid_Front_Up, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_Mid_Front_Up) short sq_idx_R3_Hit_Mid_Front_Left; // FUNCTION: SHH 0x10badc00 // FUNCTION: SHH 0x10badc50 // FUNCTION: SHH 0x10badc90 // FUNCTION: SHH 0x10badeb0 // STUB: SHH 0x10baded0 // seqgen: functor call arguments // FUNCTION: SHH 0x10badf20 // FUNCTION: SHH 0x10badf40 // FUNCTION: SHH 0x10badf60 // FUNCTION: SHH 0x10badf80 // FUNCTION: SHH 0x10badfa0 // FUNCTION: SHH 0x10badfc0 // FUNCTION: SHH 0x10badfe0 // FUNCTION: SHH 0x10bae000 // FUNCTION: SHH 0x10bae030
+SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Front_Left, char_script_Human, "R3_Hit_Mid_Front_Left", sq_idx_R3_Hit_Mid_Front_Left) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_Mid_Front_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_MidFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_Mid_Front_Left) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_Mid_Front_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_Mid_Front_Left) short sq_idx_R3_Hit_Mid_Front_Right; // FUNCTION: SHH 0x10bae060 // FUNCTION: SHH 0x10bae0b0 // FUNCTION: SHH 0x10bae0f0 // FUNCTION: SHH 0x10bae310 // STUB: SHH 0x10bae330 // seqgen: functor call arguments // FUNCTION: SHH 0x10bae380 // FUNCTION: SHH 0x10bae3a0 // FUNCTION: SHH 0x10bae3c0 // FUNCTION: SHH 0x10bae3e0 // FUNCTION: SHH 0x10bae400 // FUNCTION: SHH 0x10bae420 // FUNCTION: SHH 0x10bae440 // FUNCTION: SHH 0x10bae460 // FUNCTION: SHH 0x10bae490
+SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Front_Right, char_script_Human, "R3_Hit_Mid_Front_Right", sq_idx_R3_Hit_Mid_Front_Right) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_Mid_Front_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_MidFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_Mid_Front_Right) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_Mid_Front_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_Mid_Front_Right) short sq_idx_R3_Hit_Mid_Front; // FUNCTION: SHH 0x10bae4c0 // FUNCTION: SHH 0x10bae510 // FUNCTION: SHH 0x10bae550 // FUNCTION: SHH 0x10bae770 // STUB: SHH 0x10bae790 // seqgen: functor call arguments // FUNCTION: SHH 0x10bae7e0 // FUNCTION: SHH 0x10bae800 // FUNCTION: SHH 0x10bae820 // FUNCTION: SHH 0x10bae840 // FUNCTION: SHH 0x10bae860 // FUNCTION: SHH 0x10bae880 // FUNCTION: SHH 0x10bae8a0 // FUNCTION: SHH 0x10bae8c0 // FUNCTION: SHH 0x10bae8f0
+SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Front, char_script_Human, "R3_Hit_Mid_Front", sq_idx_R3_Hit_Mid_Front) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_Mid_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_MidF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_Mid_Front) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_Mid_Front, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_Mid_Front) short sq_idx_R3_Hit_Mid_Back; // FUNCTION: SHH 0x10bae920 // FUNCTION: SHH 0x10bae970 // FUNCTION: SHH 0x10bae9b0 // FUNCTION: SHH 0x10baebd0 // STUB: SHH 0x10baebf0 // seqgen: functor call arguments // FUNCTION: SHH 0x10baec40 // FUNCTION: SHH 0x10baec60 // FUNCTION: SHH 0x10baec80 // FUNCTION: SHH 0x10baeca0 // FUNCTION: SHH 0x10baecc0 // FUNCTION: SHH 0x10baece0 // FUNCTION: SHH 0x10baed00 // FUNCTION: SHH 0x10baed20 // STUB: SHH 0x10baed50 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Back, char_script_Human, "R3_Hit_Mid_Back", sq_idx_R3_Hit_Mid_Back) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_Mid_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_MidB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_Mid_Back) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_Mid_Back, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_Mid_Back) short sq_idx_R3_Hit_Mid_Left; // FUNCTION: SHH 0x10baee40 // FUNCTION: SHH 0x10baee90 // FUNCTION: SHH 0x10baeed0 // FUNCTION: SHH 0x10baf0f0 // STUB: SHH 0x10baf110 // seqgen: functor call arguments // FUNCTION: SHH 0x10baf160 // FUNCTION: SHH 0x10baf180 // FUNCTION: SHH 0x10baf1a0 // FUNCTION: SHH 0x10baf1c0 // FUNCTION: SHH 0x10baf1e0 // FUNCTION: SHH 0x10baf200 // FUNCTION: SHH 0x10baf220 // FUNCTION: SHH 0x10baf240 // STUB: SHH 0x10baf270 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Left, char_script_Human, "R3_Hit_Mid_Left", sq_idx_R3_Hit_Mid_Left) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_Mid_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_MidL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_Mid_Left) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_Mid_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_Mid_Left) short sq_idx_R3_Hit_Mid_Right; // FUNCTION: SHH 0x10baf360 // FUNCTION: SHH 0x10baf3b0 // FUNCTION: SHH 0x10baf3f0 // FUNCTION: SHH 0x10baf610 // STUB: SHH 0x10baf630 // seqgen: functor call arguments // FUNCTION: SHH 0x10baf680 // FUNCTION: SHH 0x10baf6a0 // FUNCTION: SHH 0x10baf6c0 // FUNCTION: SHH 0x10baf6e0 // FUNCTION: SHH 0x10baf700 // FUNCTION: SHH 0x10baf720 // FUNCTION: SHH 0x10baf740 // FUNCTION: SHH 0x10baf760 // STUB: SHH 0x10baf790 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Right, char_script_Human, "R3_Hit_Mid_Right", sq_idx_R3_Hit_Mid_Right) SCRIPT_SEQUENCE_INIT(seq_R3_Hit_Mid_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R3_MidR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Hit_Mid_Right) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R3_Hit_Mid_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R3_Hit_Mid_Right, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Hit_Mid_Right) // FUNCTION: SHH 0x10baf880 // FUNCTION: SHH 0x10baf8d0 // FUNCTION: SHH 0x10baf910 // FUNCTION: SHH 0x10bafb30 // STUB: SHH 0x10bafb50 // seqgen: functor call arguments // FUNCTION: SHH 0x10bafba0 // FUNCTION: SHH 0x10bafbc0 // FUNCTION: SHH 0x10bafbe0 // FUNCTION: SHH 0x10bafc00 // FUNCTION: SHH 0x10bafc20 // FUNCTION: SHH 0x10bafc40 // FUNCTION: SHH 0x10bafc60 // FUNCTION: SHH 0x10bafc80 // STUB: SHH 0x10bafcb0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+short sq_idx_Human_Saw_React;
+SCRIPT_SEQUENCE(seq_Human_Saw_React, char_script_Human, "Human_Saw_React", sq_idx_Human_Saw_React) // FUNCTION: SHH 0x10bafda0
+
+SCRIPT_SEQUENCE_INIT(seq_Human_Saw_React) // FUNCTION: SHH 0x10bafdf0
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "ALX_R1_MidF";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_Saw_React) // FUNCTION: SHH 0x10bafe40
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Saw_React, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bafec0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Saw_React, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10bafee0 // seqgen: functor statement
+
+
+SCRIPT_SEQUENCE_TICK(seq_Human_Saw_React, char_script_Human) // STUB: SHH 0x10baff30 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_Saw_React)
+
+
+
+short sq_idx_Human_Cough_React;
+SCRIPT_SEQUENCE(seq_Human_Cough_React, char_script_Human, "Human_Cough_React", sq_idx_Human_Cough_React) // FUNCTION: SHH 0x10bb0000
+
+SCRIPT_SEQUENCE_INIT(seq_Human_Cough_React) // FUNCTION: SHH 0x10bb0050
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "alx_cower_cough";
+	m_speed = 1.2f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_Cough_React) // FUNCTION: SHH 0x10bb00a0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb0370
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bb0390 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bb0480 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10bb04f0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(0, 19, -1), ) // FUNCTION: SHH 0x10bb0520
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(20, 20, 0), ) // STUB: SHH 0x10bb0540 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(21, 109, -1), ) // FUNCTION: SHH 0x10bb0620
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(110, 110, 0), ) // STUB: SHH 0x10bb0640 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(111, 114, -1), ) // FUNCTION: SHH 0x10bb0720
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(115, 115, 0),
+		c.rHumanGrapplePowerPool = 0.0f;) // FUNCTION: SHH 0x10bb0740
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(116, 150, -1), ) // FUNCTION: SHH 0x10bb0770
+SCRIPT_SEQUENCE_TICK(seq_Human_Cough_React, char_script_Human) // STUB: SHH 0x10bb0790 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cough_React)
+
+
+
+short sq_idx_Human_Cough_Short;
+SCRIPT_SEQUENCE(seq_Human_Cough_Short, char_script_Human, "Human_Cough_Short", sq_idx_Human_Cough_Short) // FUNCTION: SHH 0x10bb08f0
+
+SCRIPT_SEQUENCE_INIT(seq_Human_Cough_Short) // FUNCTION: SHH 0x10bb0940
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "alx_cower_cough";
+	m_speed = 1.2f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_Cough_Short) // FUNCTION: SHH 0x10bb0990
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb0b10
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bb0b30 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bb0c20 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10bb0c90
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TFrameRangeCondition condition(0, 19, -1), ) // FUNCTION: SHH 0x10bb0cc0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TFrameRangeCondition condition(20, 20, 0), ) // STUB: SHH 0x10bb0ce0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TFrameRangeCondition condition(21, 80, -1), ) // FUNCTION: SHH 0x10bb0dc0
+SCRIPT_SEQUENCE_TICK(seq_Human_Cough_Short, char_script_Human) // STUB: SHH 0x10bb0de0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cough_Short)
+
+
+
+short sq_idx_Human_Stunned_Base;
+SCRIPT_SEQUENCE(seq_Human_Stunned_Base, char_script_Human, "Human_Stunned_Base", sq_idx_Human_Stunned_Base) // FUNCTION: SHH 0x10bb0f30
+
+SCRIPT_SEQUENCE_INIT(seq_Human_Stunned_Base) // FUNCTION: SHH 0x10bb0f80
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_animName = "ODR_Stunned_Idle_v1";
+	m_speed = 1.0f;
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_Base) // FUNCTION: SHH 0x10bb1070
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_Base, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb1110
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_Base, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bb1130 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_Base, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb11c0
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_Base, char_script_Human) // STUB: SHH 0x10bb11e0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_Base)
+
+
+
+short sq_idx_Human_Stunned_2;
+SCRIPT_SEQUENCE(seq_Human_Stunned_2, char_script_Human, "Human_Stunned_2", sq_idx_Human_Stunned_2) // FUNCTION: SHH 0x10bb12c0
+
+SCRIPT_SEQUENCE_INIT(seq_Human_Stunned_2) // FUNCTION: SHH 0x10bb1310
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_animName = "ODR_Stunned_Idle_v2";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_2) // FUNCTION: SHH 0x10bb1400
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_2, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb14a0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x10bb14c0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_2, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb14f0
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_2, char_script_Human) // STUB: SHH 0x10bb1510 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_2)
+
+
+
+short sq_idx_Human_Stunned_3;
+SCRIPT_SEQUENCE(seq_Human_Stunned_3, char_script_Human, "Human_Stunned_3", sq_idx_Human_Stunned_3) // FUNCTION: SHH 0x10bb15f0
+
+SCRIPT_SEQUENCE_INIT(seq_Human_Stunned_3) // FUNCTION: SHH 0x10bb1640
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_animName = "ODR_Stunned_Idle_v3";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_3) // FUNCTION: SHH 0x10bb1730
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_3, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb17d0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x10bb17f0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_3, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb1820
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_3, char_script_Human) // STUB: SHH 0x10bb1840 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_3)
+
+
+
+short sq_idx_Human_Stunned_4;
+SCRIPT_SEQUENCE(seq_Human_Stunned_4, char_script_Human, "Human_Stunned_4", sq_idx_Human_Stunned_4) // FUNCTION: SHH 0x10bb1920
+
+SCRIPT_SEQUENCE_INIT(seq_Human_Stunned_4) // FUNCTION: SHH 0x10bb1970
+	m_defaultCategory.Set(_sqcat_looped);
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_animName = "ODR_Stunned_Idle_v4";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_4) // FUNCTION: SHH 0x10bb1a60
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_4, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb1b00
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_4, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+
+		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x10bb1b20
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_4, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb1b50
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_4, char_script_Human) // STUB: SHH 0x10bb1b70 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_4)
+
+
+
+
+short sq_idx_Human_StunRecover_1;
+SCRIPT_SEQUENCE(seq_Human_StunRecover_1, char_script_Human, "Human_StunRecover_1", sq_idx_Human_StunRecover_1) // FUNCTION: SHH 0x10bb1c50
+
+SCRIPT_SEQUENCE_INIT(seq_Human_StunRecover_1) // FUNCTION: SHH 0x10bb1ca0
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_animName = "ODR_Stunned_Recovery_v1";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_StunRecover_1) // FUNCTION: SHH 0x10bb1d90
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_1, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb1e30
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10bb1e50
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_1, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb1e80
+SCRIPT_SEQUENCE_TICK(seq_Human_StunRecover_1, char_script_Human) // FUNCTION: SHH 0x10bb1ea0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_StunRecover_1)
+
+
+
+short sq_idx_Human_StunRecover_2;
+SCRIPT_SEQUENCE(seq_Human_StunRecover_2, char_script_Human, "Human_StunRecover_2", sq_idx_Human_StunRecover_2) // FUNCTION: SHH 0x10bb1ed0
+
+SCRIPT_SEQUENCE_INIT(seq_Human_StunRecover_2) // FUNCTION: SHH 0x10bb1f20
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_animName = "ODR_Stunned_Recovery_v2";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_StunRecover_2) // FUNCTION: SHH 0x10bb2010
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_2, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb20b0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10bb20d0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_2, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb2100
+SCRIPT_SEQUENCE_TICK(seq_Human_StunRecover_2, char_script_Human) // FUNCTION: SHH 0x10bb2120
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_StunRecover_2)
+
+
+
+short sq_idx_Human_StunRecover_3;
+SCRIPT_SEQUENCE(seq_Human_StunRecover_3, char_script_Human, "Human_StunRecover_3", sq_idx_Human_StunRecover_3) // FUNCTION: SHH 0x10bb2150
+
+SCRIPT_SEQUENCE_INIT(seq_Human_StunRecover_3) // FUNCTION: SHH 0x10bb21a0
+	m_defaultCategory.Set(_sqcat_stunned);
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_animName = "ODR_Stunned_Recovery_v3";
+	m_speed = 1.0f;
+
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_StunRecover_3) // FUNCTION: SHH 0x10bb2290
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_3, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb2370
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10bb2390
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_3, char_script_Human, TFrameRangeCondition condition(0, 50, -1), ) // FUNCTION: SHH 0x10bb23c0
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_3, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // STUB: SHH 0x10bb23e0 // seqgen: functor statement
+
+
+SCRIPT_SEQUENCE_TICK(seq_Human_StunRecover_3, char_script_Human) // FUNCTION: SHH 0x10bb25b0
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_StunRecover_3)
+
+
+
+
+
+
+
+
+
+short sq_idx_Knife_WallRecoil_R;
+SCRIPT_SEQUENCE(seq_Knife_WallRecoil_R, char_script_Human, "Knife_WallRecoil_R", sq_idx_Knife_WallRecoil_R) // FUNCTION: SHH 0x10bb25e0
+
+SCRIPT_SEQUENCE_INIT(seq_Knife_WallRecoil_R) // FUNCTION: SHH 0x10bb2630
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "alx_knife_bounceback";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Knife_WallRecoil_R) // STUB: SHH 0x10bb2670
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_R, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb2730
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb2750
+
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_R, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10bb27b0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // STUB: SHH 0x10bb2780
+SCRIPT_SEQUENCE_TICK(seq_Knife_WallRecoil_R, char_script_Human) // FUNCTION: SHH 0x10bb27d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Knife_WallRecoil_R)
+
+
+
+short sq_idx_Knife_WallRecoil_L;
+SCRIPT_SEQUENCE(seq_Knife_WallRecoil_L, char_script_Human, "Knife_WallRecoil_L", sq_idx_Knife_WallRecoil_L) // FUNCTION: SHH 0x10bb2800
+
+SCRIPT_SEQUENCE_INIT(seq_Knife_WallRecoil_L) // FUNCTION: SHH 0x10bb2850
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "alx_knife_bounceback";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Knife_WallRecoil_L) // STUB: SHH 0x10bb2890
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_L, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb2950
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb2970
+
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_L, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10bb29d0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // STUB: SHH 0x10bb29a0
+SCRIPT_SEQUENCE_TICK(seq_Knife_WallRecoil_L, char_script_Human) // FUNCTION: SHH 0x10bb29f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Knife_WallRecoil_L)
+
+
+
+
+short sq_idx_Pipe_WallRecoil_R;
+SCRIPT_SEQUENCE(seq_Pipe_WallRecoil_R, char_script_Human, "Pipe_WallRecoil_R", sq_idx_Pipe_WallRecoil_R) // FUNCTION: SHH 0x10bb2a20
+
+SCRIPT_SEQUENCE_INIT(seq_Pipe_WallRecoil_R) // FUNCTION: SHH 0x10bb2a70
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("wpnPipe"));
+	m_ScriptBinds.Add(TString("wpnPipeUpg"));
+	m_animName = "alx_pipe_bounceback";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Pipe_WallRecoil_R) // STUB: SHH 0x10bb2b50
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_R, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb2c10
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb2c30
+
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_R, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10bb2c90
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // STUB: SHH 0x10bb2c60
+SCRIPT_SEQUENCE_TICK(seq_Pipe_WallRecoil_R, char_script_Human) // FUNCTION: SHH 0x10bb2cb0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_WallRecoil_R)
+
+
+
+short sq_idx_Pipe_WallRecoil_L;
+SCRIPT_SEQUENCE(seq_Pipe_WallRecoil_L, char_script_Human, "Pipe_WallRecoil_L", sq_idx_Pipe_WallRecoil_L) // FUNCTION: SHH 0x10bb2ce0
+
+SCRIPT_SEQUENCE_INIT(seq_Pipe_WallRecoil_L) // FUNCTION: SHH 0x10bb2d30
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("wpnPipe"));
+	m_ScriptBinds.Add(TString("wpnPipeUpg"));
+	m_animName = "ALX_Pipe_ComboL_Recoil";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Pipe_WallRecoil_L) // STUB: SHH 0x10bb2e10
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_L, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb2f10
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb2f30
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 20);) SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_L, char_script_Human, TFrameRangeCondition condition(20, 22, 10), ) // FUNCTION: SHH 0x10bb2f60 // FUNCTION: SHH 0x10bb2fb0
+	SCRIPT_SEQUENCE_EVENT(seq_Pipe_WallRecoil_L, char_script_Human, TFrameRangeCondition condition(0, 19, -1), ) // FUNCTION: SHH 0x10bb2f90
+SCRIPT_SEQUENCE_TICK(seq_Pipe_WallRecoil_L, char_script_Human) // FUNCTION: SHH 0x10bb2fd0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_WallRecoil_L)
+
+
+
+
+short sq_idx_Axe_WallRecoil_R;
+SCRIPT_SEQUENCE(seq_Axe_WallRecoil_R, char_script_Human, "Axe_WallRecoil_R", sq_idx_Axe_WallRecoil_R) // FUNCTION: SHH 0x10bb3000
+
+SCRIPT_SEQUENCE_INIT(seq_Axe_WallRecoil_R) // FUNCTION: SHH 0x10bb3050
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("wpnAxe"));
+	m_ScriptBinds.Add(TString("wpnAxeUpg"));
+	m_animName = "alx_pipe_bounceback";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Axe_WallRecoil_R) // STUB: SHH 0x10bb3130
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_R, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb31f0
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb3210
+
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_R, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10bb3270
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // STUB: SHH 0x10bb3240
+SCRIPT_SEQUENCE_TICK(seq_Axe_WallRecoil_R, char_script_Human) // FUNCTION: SHH 0x10bb3290
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Axe_WallRecoil_R)
+
+
+
+short sq_idx_Axe_WallRecoil_L;
+SCRIPT_SEQUENCE(seq_Axe_WallRecoil_L, char_script_Human, "Axe_WallRecoil_L", sq_idx_Axe_WallRecoil_L) // FUNCTION: SHH 0x10bb32c0
+
+SCRIPT_SEQUENCE_INIT(seq_Axe_WallRecoil_L) // FUNCTION: SHH 0x10bb3310
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("wpnAxe"));
+	m_ScriptBinds.Add(TString("wpnAxeUpg"));
+	m_animName = "ALX_Pipe_ComboL_Recoil";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Axe_WallRecoil_L) // STUB: SHH 0x10bb33f0
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_L, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb34f0
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb3510
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_L, char_script_Human, TFrameRangeCondition condition(20, 22, 10), ) // FUNCTION: SHH 0x10bb3540 // FUNCTION: SHH 0x10bb3590
+	SCRIPT_SEQUENCE_EVENT(seq_Axe_WallRecoil_L, char_script_Human, TFrameRangeCondition condition(0, 19, -1), ) // FUNCTION: SHH 0x10bb3570
+SCRIPT_SEQUENCE_TICK(seq_Axe_WallRecoil_L, char_script_Human) // FUNCTION: SHH 0x10bb35b0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Axe_WallRecoil_L)
+
+
+
+
+short sq_idx_Saw_WallRecoil_R;
+SCRIPT_SEQUENCE(seq_Saw_WallRecoil_R, char_script_Human, "Saw_WallRecoil_R", sq_idx_Saw_WallRecoil_R) // FUNCTION: SHH 0x10bb35e0
+
+SCRIPT_SEQUENCE_INIT(seq_Saw_WallRecoil_R) // FUNCTION: SHH 0x10bb3630
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "alx_saw_bounceback";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Saw_WallRecoil_R) // STUB: SHH 0x10bb3670
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_R, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb3730
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb3750
+
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_R, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10bb37b0
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_R, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // STUB: SHH 0x10bb3780
+SCRIPT_SEQUENCE_TICK(seq_Saw_WallRecoil_R, char_script_Human) // FUNCTION: SHH 0x10bb37d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Saw_WallRecoil_R)
+
+
+
+short sq_idx_Saw_WallRecoil_L;
+SCRIPT_SEQUENCE(seq_Saw_WallRecoil_L, char_script_Human, "Saw_WallRecoil_L", sq_idx_Saw_WallRecoil_L) // FUNCTION: SHH 0x10bb3800
+
+SCRIPT_SEQUENCE_INIT(seq_Saw_WallRecoil_L) // FUNCTION: SHH 0x10bb3850
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "alx_saw_bounceback";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Saw_WallRecoil_L) // STUB: SHH 0x10bb3890
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_L, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb3950
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10bb3970
+
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_L, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10bb39d0
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_WallRecoil_L, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // STUB: SHH 0x10bb39a0
+SCRIPT_SEQUENCE_TICK(seq_Saw_WallRecoil_L, char_script_Human) // FUNCTION: SHH 0x10bb39f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Saw_WallRecoil_L)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_R1_Block_Knife;
+SCRIPT_SEQUENCE(seq_R1_Block_Knife, char_script_Human, "R1_Block_Knife", sq_idx_R1_Block_Knife) SCRIPT_SEQUENCE_INIT(seq_R1_Block_Knife) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Knife_Block_R1"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Block_Knife) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(4, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(11, 20, -1), ) SCRIPT_SEQUENCE_TICK(seq_R1_Block_Knife, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Block_Knife) short sq_idx_R2_Block_Knife; // FUNCTION: SHH 0x10bb3a20 // FUNCTION: SHH 0x10bb3a70 // FUNCTION: SHH 0x10bb3ac0 // FUNCTION: SHH 0x10bb3d30 // STUB: SHH 0x10bb3d50 // seqgen: functor statement // STUB: SHH 0x10bb3d80 // seqgen: functor statement // FUNCTION: SHH 0x10bb3db0 // FUNCTION: SHH 0x10bb3de0 // FUNCTION: SHH 0x10bb3e00 // FUNCTION: SHH 0x10bb3e20 // FUNCTION: SHH 0x10bb3e40 // FUNCTION: SHH 0x10bb3e60 // FUNCTION: SHH 0x10bb3e80 // FUNCTION: SHH 0x10bb3ea0 // STUB: SHH 0x10bb3ec0 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_R2_Block_Knife, char_script_Human, "R2_Block_Knife", sq_idx_R2_Block_Knife) SCRIPT_SEQUENCE_INIT(seq_R2_Block_Knife) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Knife_Block_R2"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Block_Knife) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(4, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(11, 30, -1), ) SCRIPT_SEQUENCE_TICK(seq_R2_Block_Knife, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Block_Knife) short sq_idx_R3_Block_Knife; // FUNCTION: SHH 0x10bb4020 // FUNCTION: SHH 0x10bb4070 // FUNCTION: SHH 0x10bb40c0 // FUNCTION: SHH 0x10bb4330 // STUB: SHH 0x10bb4350 // seqgen: functor statement // STUB: SHH 0x10bb4380 // seqgen: functor statement // FUNCTION: SHH 0x10bb43b0 // FUNCTION: SHH 0x10bb43e0 // FUNCTION: SHH 0x10bb4400 // FUNCTION: SHH 0x10bb4420 // FUNCTION: SHH 0x10bb4440 // FUNCTION: SHH 0x10bb4460 // FUNCTION: SHH 0x10bb4480 // FUNCTION: SHH 0x10bb44a0 // STUB: SHH 0x10bb44c0 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_R3_Block_Knife, char_script_Human, "R3_Block_Knife", sq_idx_R3_Block_Knife) SCRIPT_SEQUENCE_INIT(seq_R3_Block_Knife) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Knife_Block_R3"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R3_Block_Knife) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TFrameRangeCondition condition(0, 0, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TFrameRangeCondition condition(1, 1, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TLengthModCondition condition(10), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TFrameRangeCondition condition(2, 11, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TFrameRangeCondition condition(12, 12, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Knife, char_script_Human, TFrameRangeCondition condition(13, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_R3_Block_Knife, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Block_Knife) // FUNCTION: SHH 0x10bb4620 // FUNCTION: SHH 0x10bb4670 // FUNCTION: SHH 0x10bb46c0 // FUNCTION: SHH 0x10bb4930 // STUB: SHH 0x10bb4950 // seqgen: functor statement // STUB: SHH 0x10bb4980 // seqgen: functor statement // FUNCTION: SHH 0x10bb49b0 // FUNCTION: SHH 0x10bb49e0 // FUNCTION: SHH 0x10bb4a00 // FUNCTION: SHH 0x10bb4a20 // FUNCTION: SHH 0x10bb4a40 // FUNCTION: SHH 0x10bb4a60 // FUNCTION: SHH 0x10bb4a80 // FUNCTION: SHH 0x10bb4aa0 // STUB: SHH 0x10bb4ac0 // seqgen: tick statement
+short sq_idx_R2_Block_Pipe;
+SCRIPT_SEQUENCE(seq_R2_Block_Pipe, char_script_Human, "R2_Block_Pipe", sq_idx_R2_Block_Pipe) SCRIPT_SEQUENCE_INIT(seq_R2_Block_Pipe) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Pipe_BlockF"; m_speed = 1.0f; m_ScriptBinds.Add(TString("wpnPipe")); m_ScriptBinds.Add(TString("wpnPipeUpg")); SCRIPT_SEQUENCE_EVENTS(seq_R2_Block_Pipe) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TFrameRangeCondition condition(4, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Pipe, char_script_Human, TFrameRangeCondition condition(11, 30, -1), ) SCRIPT_SEQUENCE_TICK(seq_R2_Block_Pipe, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Block_Pipe) short sq_idx_R3_Block_Pipe; // FUNCTION: SHH 0x10bb4c20 // FUNCTION: SHH 0x10bb4c70 // FUNCTION: SHH 0x10bb4d60 // FUNCTION: SHH 0x10bb4fd0 // STUB: SHH 0x10bb4ff0 // seqgen: functor statement // STUB: SHH 0x10bb5020 // seqgen: functor statement // FUNCTION: SHH 0x10bb5050 // FUNCTION: SHH 0x10bb5080 // FUNCTION: SHH 0x10bb50a0 // FUNCTION: SHH 0x10bb50c0 // FUNCTION: SHH 0x10bb50e0 // FUNCTION: SHH 0x10bb5100 // FUNCTION: SHH 0x10bb5120 // FUNCTION: SHH 0x10bb5140 // STUB: SHH 0x10bb5160 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_R3_Block_Pipe, char_script_Human, "R3_Block_Pipe", sq_idx_R3_Block_Pipe) SCRIPT_SEQUENCE_INIT(seq_R3_Block_Pipe) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Pipe_Block_R3"; m_speed = 1.0f; m_ScriptBinds.Add(TString("wpnPipe")); m_ScriptBinds.Add(TString("wpnPipeUpg")); SCRIPT_SEQUENCE_EVENTS(seq_R3_Block_Pipe) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TFrameRangeCondition condition(4, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R3_Block_Pipe, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_R3_Block_Pipe, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R3_Block_Pipe) // FUNCTION: SHH 0x10bb52c0 // FUNCTION: SHH 0x10bb5310 // FUNCTION: SHH 0x10bb5400 // FUNCTION: SHH 0x10bb5670 // STUB: SHH 0x10bb5690 // seqgen: functor statement // STUB: SHH 0x10bb56c0 // seqgen: functor statement // FUNCTION: SHH 0x10bb56f0 // FUNCTION: SHH 0x10bb5720 // FUNCTION: SHH 0x10bb5740 // FUNCTION: SHH 0x10bb5760 // FUNCTION: SHH 0x10bb5780 // FUNCTION: SHH 0x10bb57a0 // FUNCTION: SHH 0x10bb57c0 // FUNCTION: SHH 0x10bb57e0 // STUB: SHH 0x10bb5800 // seqgen: tick statement
+short sq_idx_R2_Block_Axe;
+SCRIPT_SEQUENCE(seq_R2_Block_Axe, char_script_Human, "R2_Block_Axe", sq_idx_R2_Block_Axe) SCRIPT_SEQUENCE_INIT(seq_R2_Block_Axe) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Pipe_BlockF"; m_speed = 1.0f; m_ScriptBinds.Add(TString("wpnAxe")); m_ScriptBinds.Add(TString("wpnAxeUpg")); SCRIPT_SEQUENCE_EVENTS(seq_R2_Block_Axe) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TFrameRangeCondition condition(4, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Axe, char_script_Human, TFrameRangeCondition condition(11, 30, -1), ) SCRIPT_SEQUENCE_TICK(seq_R2_Block_Axe, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R2_Block_Axe) // FUNCTION: SHH 0x10bb5960 // FUNCTION: SHH 0x10bb59b0 // FUNCTION: SHH 0x10bb5aa0 // FUNCTION: SHH 0x10bb5d10 // STUB: SHH 0x10bb5d30 // seqgen: functor statement // STUB: SHH 0x10bb5d60 // seqgen: functor statement // FUNCTION: SHH 0x10bb5d90 // FUNCTION: SHH 0x10bb5dc0 // FUNCTION: SHH 0x10bb5de0 // FUNCTION: SHH 0x10bb5e00 // FUNCTION: SHH 0x10bb5e20 // FUNCTION: SHH 0x10bb5e40 // FUNCTION: SHH 0x10bb5e60 // FUNCTION: SHH 0x10bb5e80 // STUB: SHH 0x10bb5ea0 // seqgen: tick statement

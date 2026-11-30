@@ -262,4 +262,20 @@ extern short sq_idx_Feral_Stalk_Idle;
 extern short sq_idx_Feral_WalkF;
 extern short sq_idx_ValveTurnMash_Out_Early;
 
+extern short sq_idx_AxeHead_Suspend_FinisherB_GR;
+extern short sq_idx_AxeHead_Suspend_Loop_GR;
+extern short sq_idx_Female_OnBack_GetUp;
+extern short sq_idx_Female_OnBack_GetUp_Fast;
+extern short sq_idx_Female_OnBack_Idle;
+extern short sq_idx_Female_OnFront_GetUp;
+extern short sq_idx_Female_OnFront_GetUp_Fast;
+extern short sq_idx_Female_OnFront_Idle;
+extern short sq_idx_Feral_ArmMaul_Death_Idle_GR;
+extern short sq_idx_Feral_BackMaul_Death_Idle_GR;
+extern short sq_idx_Feral_FaceMaul_Death_Idle_GR;
+extern short sq_idx_OnBack_Idle;
+extern short sq_idx_OnFront_GetUp;
+extern short sq_idx_R3_Hit_High_Front_Up;
+extern short sq_idx_R_OnBack;
+
 #endif

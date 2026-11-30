@@ -333,6 +333,8 @@ public:
 	bool gbCommand_WasOn(int cmd, int lBackTicks, int lLow, int lHigh);
 	int giCommand_On(unsigned int ulCommand, unsigned int ulBackTicks);
 	void Trans(short seqIndex, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	int AI_GetCharClass();
+	bool Target_CurSequence_Named(const char* name, int optionalID);
 	void Damage_Kill();
 	bool IsNextSequence(short seqIndex);
 	void ResetIntendedFacingDir();

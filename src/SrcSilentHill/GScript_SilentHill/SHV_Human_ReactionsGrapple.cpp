@@ -1,0 +1,1635 @@
+// SHV_Human_ReactionsGrapple.cpp
+#include "SHV_HumanCharacter.h"
+#include "AutoGenCharSeq.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Human_SwarmAttach_React;
+SCRIPT_SEQUENCE(seq_Human_SwarmAttach_React, char_script_Human, "Human_SwarmAttach_React", sq_idx_Human_SwarmAttach_React) // FUNCTION: SHH 0x10b8a7f0
+
+SCRIPT_SEQUENCE_INIT(seq_Human_SwarmAttach_React) // FUNCTION: SHH 0x10b8a840
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "ALX_R2_HighFU";
+
+SCRIPT_SEQUENCE_EVENTS(seq_Human_SwarmAttach_React) // FUNCTION: SHH 0x10b8a870
+	SCRIPT_SEQUENCE_EVENT(seq_Human_SwarmAttach_React, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8a930
+	SCRIPT_SEQUENCE_EVENT(seq_Human_SwarmAttach_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_Interrupt();) // FUNCTION: SHH 0x10b8a950
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_SwarmAttach_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 12);) // FUNCTION: SHH 0x10b8a970
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Human_SwarmAttach_React, char_script_Human, TFrameRangeCondition condition(0, 5, -1), ) // FUNCTION: SHH 0x10b8a9a0
+SCRIPT_SEQUENCE_TICK(seq_Human_SwarmAttach_React, char_script_Human) // FUNCTION: SHH 0x10b8a9c0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Human_SwarmAttach_React)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_GA_Swarm_Remove_Head;
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_Head, char_script_Human, "GA_Swarm_Remove_Head", sq_idx_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_Head) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_Face2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(61, 110, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(111, 111, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(112, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_Head, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_Head) short sq_idx_GA_Swarm_Remove_RightArm; // FUNCTION: SHH 0x10b8a9f0 // FUNCTION: SHH 0x10b8aa40 // FUNCTION: SHH 0x10b8aae0 // FUNCTION: SHH 0x10b8ad00 // STUB: SHH 0x10b8ad20 // seqgen: functor statement // FUNCTION: SHH 0x10b8ade0 // FUNCTION: SHH 0x10b8ae10 // FUNCTION: SHH 0x10b8ae40 // FUNCTION: SHH 0x10b8ae60 // STUB: SHH 0x10b8ae90 // seqgen: functor statement // STUB: SHH 0x10b8af00 // seqgen: functor statement // FUNCTION: SHH 0x10b8af60 // FUNCTION: SHH 0x10b8af80
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightArm, char_script_Human, "GA_Swarm_Remove_RightArm", sq_idx_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightArm) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightArm_MoCp"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(51, 80, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(81, 81, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(82, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightArm, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightArm) short sq_idx_GA_Swarm_Remove_LeftArm; // FUNCTION: SHH 0x10b8afb0 // FUNCTION: SHH 0x10b8b000 // FUNCTION: SHH 0x10b8b0a0 // FUNCTION: SHH 0x10b8b2c0 // STUB: SHH 0x10b8b2e0 // seqgen: functor statement // FUNCTION: SHH 0x10b8b3a0 // FUNCTION: SHH 0x10b8b3d0 // FUNCTION: SHH 0x10b8b400 // FUNCTION: SHH 0x10b8b420 // STUB: SHH 0x10b8b450 // seqgen: functor statement // STUB: SHH 0x10b8b4c0 // seqgen: functor statement // FUNCTION: SHH 0x10b8b520 // FUNCTION: SHH 0x10b8b540
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftArm, char_script_Human, "GA_Swarm_Remove_LeftArm", sq_idx_GA_Swarm_Remove_LeftArm) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftArm) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftArm"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftArm) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(0, 65, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(66, 66, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(67, 116, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(117, 117, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(118, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftArm, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftArm) short sq_idx_GA_Swarm_Remove_RightLeg; // FUNCTION: SHH 0x10b8b570 // FUNCTION: SHH 0x10b8b5c0 // FUNCTION: SHH 0x10b8b660 // FUNCTION: SHH 0x10b8b880 // STUB: SHH 0x10b8b8a0 // seqgen: functor statement // FUNCTION: SHH 0x10b8b960 // FUNCTION: SHH 0x10b8b990 // FUNCTION: SHH 0x10b8b9c0 // FUNCTION: SHH 0x10b8b9e0 // STUB: SHH 0x10b8ba10 // seqgen: functor statement // STUB: SHH 0x10b8ba80 // seqgen: functor statement // FUNCTION: SHH 0x10b8bae0 // FUNCTION: SHH 0x10b8bb00
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightLeg, char_script_Human, "GA_Swarm_Remove_RightLeg", sq_idx_GA_Swarm_Remove_RightLeg) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightLeg) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightLeg"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightLeg) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(0, 69, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(70, 70, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(71, 120, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(121, 121, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(122, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightLeg, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightLeg) short sq_idx_GA_Swarm_Remove_LeftLeg; // FUNCTION: SHH 0x10b8bb30 // FUNCTION: SHH 0x10b8bb80 // FUNCTION: SHH 0x10b8bc20 // FUNCTION: SHH 0x10b8be40 // STUB: SHH 0x10b8be60 // seqgen: functor statement // FUNCTION: SHH 0x10b8bf20 // FUNCTION: SHH 0x10b8bf50 // FUNCTION: SHH 0x10b8bf80 // FUNCTION: SHH 0x10b8bfa0 // STUB: SHH 0x10b8bfd0 // seqgen: functor statement // STUB: SHH 0x10b8c040 // seqgen: functor statement // FUNCTION: SHH 0x10b8c0a0 // FUNCTION: SHH 0x10b8c0c0
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, "GA_Swarm_Remove_LeftLeg", sq_idx_GA_Swarm_Remove_LeftLeg) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftLeg) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftLeg"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftLeg) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(0, 54, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(55, 55, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(56, 105, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(106, 106, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(107, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftLeg, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftLeg) short sq_idx_GA_Swarm_Remove_RightLeg2; // FUNCTION: SHH 0x10b8c0f0 // FUNCTION: SHH 0x10b8c140 // FUNCTION: SHH 0x10b8c1e0 // FUNCTION: SHH 0x10b8c400 // STUB: SHH 0x10b8c420 // seqgen: functor statement // FUNCTION: SHH 0x10b8c4e0 // FUNCTION: SHH 0x10b8c510 // FUNCTION: SHH 0x10b8c540 // FUNCTION: SHH 0x10b8c560 // STUB: SHH 0x10b8c590 // seqgen: functor statement // STUB: SHH 0x10b8c600 // seqgen: functor statement // FUNCTION: SHH 0x10b8c660 // FUNCTION: SHH 0x10b8c680
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, "GA_Swarm_Remove_RightLeg2", sq_idx_GA_Swarm_Remove_RightLeg2) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightLeg2) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightLeg2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightLeg2) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(0, 57, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(58, 58, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(59, 108, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(109, 109, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(110, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightLeg2, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightLeg2) short sq_idx_GA_Swarm_Remove_LeftLeg2; // FUNCTION: SHH 0x10b8c6b0 // FUNCTION: SHH 0x10b8c700 // FUNCTION: SHH 0x10b8c7a0 // FUNCTION: SHH 0x10b8c9c0 // STUB: SHH 0x10b8c9e0 // seqgen: functor statement // FUNCTION: SHH 0x10b8caa0 // FUNCTION: SHH 0x10b8cad0 // FUNCTION: SHH 0x10b8cb00 // FUNCTION: SHH 0x10b8cb20 // STUB: SHH 0x10b8cb50 // seqgen: functor statement // STUB: SHH 0x10b8cbc0 // seqgen: functor statement // FUNCTION: SHH 0x10b8cc20 // FUNCTION: SHH 0x10b8cc40
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, "GA_Swarm_Remove_LeftLeg2", sq_idx_GA_Swarm_Remove_LeftLeg2) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftLeg2) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftLeg2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftLeg2) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(0, 65, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(66, 66, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(67, 116, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(117, 117, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(118, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftLeg2) // FUNCTION: SHH 0x10b8cc70 // FUNCTION: SHH 0x10b8ccc0 // FUNCTION: SHH 0x10b8cd60 // FUNCTION: SHH 0x10b8cf80 // STUB: SHH 0x10b8cfa0 // seqgen: functor statement // FUNCTION: SHH 0x10b8d060 // FUNCTION: SHH 0x10b8d090 // FUNCTION: SHH 0x10b8d0c0 // FUNCTION: SHH 0x10b8d0e0 // STUB: SHH 0x10b8d110 // seqgen: functor statement // STUB: SHH 0x10b8d180 // seqgen: functor statement // FUNCTION: SHH 0x10b8d1e0 // FUNCTION: SHH 0x10b8d200
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Feral_ArmMaul_Takedown_Knife_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, "Feral_ArmMaul_Takedown_Knife_GR", sq_idx_Feral_ArmMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8d230
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8d280
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_FRL_ArmMaul_Pounce_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8d330
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8d410
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8d430 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b8d470
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b8d4a0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8d4d0
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8d4f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Takedown_Knife_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Shake_Knife_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, "Feral_ArmMaul_Shake_Knife_GR", sq_idx_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8d520
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8d570
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_Shake_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8d630
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8d840
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8d860 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8d880 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 1, -1), ) // FUNCTION: SHH 0x10b8d8a0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(2, 2, 0), ) // STUB: SHH 0x10b8d8c0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(3, 40, -1), ) // FUNCTION: SHH 0x10b8d9b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b8d9d0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(42, -1, -1), ) // FUNCTION: SHH 0x10b8dac0
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human) // STUB: SHH 0x10b8dae0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shake_Knife_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Knife_Hit_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, "Feral_ArmMaul_Knife_Hit_GR", sq_idx_Feral_ArmMaul_Knife_Hit_GR) // FUNCTION: SHH 0x10b8db50
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knife_Hit_GR) // FUNCTION: SHH 0x10b8dba0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knife_Hit_GR) // FUNCTION: SHH 0x10b8dc60
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8dd20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8dd40 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8dd60 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8dd80
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human) // STUB: SHH 0x10b8dda0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knife_Hit_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Knife_Hit2_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, "Feral_ArmMaul_Knife_Hit2_GR", sq_idx_Feral_ArmMaul_Knife_Hit2_GR) // FUNCTION: SHH 0x10b8de10
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knife_Hit2_GR) // FUNCTION: SHH 0x10b8de60
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knife_Hit2_GR) // FUNCTION: SHH 0x10b8df20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8dfe0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e000 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8e020 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8e040
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human) // STUB: SHH 0x10b8e060 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knife_Hit2_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Knife_Hit3_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, "Feral_ArmMaul_Knife_Hit3_GR", sq_idx_Feral_ArmMaul_Knife_Hit3_GR) // FUNCTION: SHH 0x10b8e0d0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knife_Hit3_GR) // FUNCTION: SHH 0x10b8e120
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knife_Hit3_GR) // FUNCTION: SHH 0x10b8e1e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8e2a0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e2c0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b8e2e0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8e300
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human) // FUNCTION: SHH 0x10b8e320
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knife_Hit3_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Pipe_Hit_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, "Feral_ArmMaul_Pipe_Hit_GR", sq_idx_Feral_ArmMaul_Pipe_Hit_GR) // FUNCTION: SHH 0x10b8e350
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Pipe_Hit_GR) // FUNCTION: SHH 0x10b8e3a0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Pipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Pipe_Hit_GR) // FUNCTION: SHH 0x10b8e460
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8e520
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e540 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8e560 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8e580
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human) // STUB: SHH 0x10b8e5a0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Pipe_Hit_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Pipe_Hit2_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, "Feral_ArmMaul_Pipe_Hit2_GR", sq_idx_Feral_ArmMaul_Pipe_Hit2_GR) // FUNCTION: SHH 0x10b8e610
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Pipe_Hit2_GR) // FUNCTION: SHH 0x10b8e660
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Pipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Pipe_Hit2_GR) // FUNCTION: SHH 0x10b8e720
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8e7e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e800 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8e820 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8e840
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human) // STUB: SHH 0x10b8e860 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Pipe_Hit2_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Pipe_Hit3_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, "Feral_ArmMaul_Pipe_Hit3_GR", sq_idx_Feral_ArmMaul_Pipe_Hit3_GR) // FUNCTION: SHH 0x10b8e8d0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Pipe_Hit3_GR) // FUNCTION: SHH 0x10b8e920
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Pipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Pipe_Hit3_GR) // FUNCTION: SHH 0x10b8e9e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8eaa0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8eac0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b8eae0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8eb00
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human) // FUNCTION: SHH 0x10b8eb20
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Pipe_Hit3_GR)
+
+
+
+
+
+short sq_idx_Feral_ArmMaul_Shotgun_Hit_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, "Feral_ArmMaul_Shotgun_Hit_GR", sq_idx_Feral_ArmMaul_Shotgun_Hit_GR) // FUNCTION: SHH 0x10b8eb50
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shotgun_Hit_GR) // FUNCTION: SHH 0x10b8eba0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Shotgun";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shotgun_Hit_GR) // FUNCTION: SHH 0x10b8ec60
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8ed20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8ed40 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8ed60 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8ed80
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human) // STUB: SHH 0x10b8eda0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shotgun_Hit_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Shotgun_Hit2_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, "Feral_ArmMaul_Shotgun_Hit2_GR", sq_idx_Feral_ArmMaul_Shotgun_Hit2_GR) // FUNCTION: SHH 0x10b8ee10
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shotgun_Hit2_GR) // FUNCTION: SHH 0x10b8ee60
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Shotgun";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shotgun_Hit2_GR) // FUNCTION: SHH 0x10b8ef20
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8efe0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8f000 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8f020 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8f040
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human) // STUB: SHH 0x10b8f060 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shotgun_Hit2_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Shotgun_Hit3_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, "Feral_ArmMaul_Shotgun_Hit3_GR", sq_idx_Feral_ArmMaul_Shotgun_Hit3_GR) // FUNCTION: SHH 0x10b8f0d0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shotgun_Hit3_GR) // FUNCTION: SHH 0x10b8f120
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_ShakeHit_Shotgun";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shotgun_Hit3_GR) // FUNCTION: SHH 0x10b8f1e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8f2a0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8f2c0 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b8f2e0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8f300
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human) // FUNCTION: SHH 0x10b8f320
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shotgun_Hit3_GR)
+
+
+
+
+short sq_idx_Feral_ArmMaul_Knockoff_Knife_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, "Feral_ArmMaul_Knockoff_Knife_GR", sq_idx_Feral_ArmMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b8f350
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b8f3a0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GR_FRL_ArmMaul_KnockOff_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b8f450
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8f5b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false);) // FUNCTION: SHH 0x10b8f5d0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnBack_GetUp, 10, 0, false);) // FUNCTION: SHH 0x10b8f600
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 72, -1), ) // FUNCTION: SHH 0x10b8f630
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, TFrameRangeCondition condition(73, 73, 0), c.Grapple_Release();) // FUNCTION: SHH 0x10b8f650
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, TFrameRangeCondition condition(74, -1, -1), ) // FUNCTION: SHH 0x10b8f670
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8f690
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knockoff_Knife_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Finisher_Knife_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, "Feral_ArmMaul_Finisher_Knife_GR", sq_idx_Feral_ArmMaul_Finisher_Knife_GR) // FUNCTION: SHH 0x10b8f6c0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Finisher_Knife_GR) // FUNCTION: SHH 0x10b8f710
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_ArmMaul_Finisher";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Finisher_Knife_GR) // STUB: SHH 0x10b8f7d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8f930
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_ArmMaul_Death_Idle_GR, 0, 0, false);) // FUNCTION: SHH 0x10b8f950
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_DisableInventoryWheel(false);) // FUNCTION: SHH 0x10b8f980
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(61, 125, -1), ) // FUNCTION: SHH 0x10b8f9a0 // FUNCTION: SHH 0x10b8fac0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10b8f9c0 // seqgen: functor unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8fae0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Finisher_Knife_GR)
+
+
+
+short sq_idx_Feral_ArmMaul_Death_Idle_GR;
+SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Death_Idle_GR, char_script_Human, "Feral_ArmMaul_Death_Idle_GR", sq_idx_Feral_ArmMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b8fb10
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b8fb60
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_FRL_ArmMaul_DeathIdle";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b8fc00
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8fca0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10b8fcc0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8fce0
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Death_Idle_GR, char_script_Human) // FUNCTION: SHH 0x10b8fd00
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Death_Idle_GR)
+
+
+
+
+
+
+
+short sq_idx_Feral_FaceMaul_Takedown_Knife_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, "Feral_FaceMaul_Takedown_Knife_GR", sq_idx_Feral_FaceMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8fd30
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8fd80
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_FRL_FrontMaul_Pounce_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8fe30
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8fef0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8ff10 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b8ff50
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8ff80
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8ffa0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Knife_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Shake_Knife_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, "Feral_FaceMaul_Shake_Knife_GR", sq_idx_Feral_FaceMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8ffd0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b90020
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_FrontMaul_Shake_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b900e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b90220
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b90240 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 39, -1), ) // FUNCTION: SHH 0x10b90340
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10b90360 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b90450
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human) // STUB: SHH 0x10b90470 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Shake_Knife_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Knockoff_Knife_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human, "Feral_FaceMaul_Knockoff_Knife_GR", sq_idx_Feral_FaceMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b904e0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b90530
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GR_FRL_FrontMaul_KnockOff_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b905e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b906c0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false);) // FUNCTION: SHH 0x10b906e0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b90710
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnBack_GetUp, 10, 0, false);) // FUNCTION: SHH 0x10b90730
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b90760
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b90780
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Knockoff_Knife_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Takedown_Pipe_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, "Feral_FaceMaul_Takedown_Pipe_GR", sq_idx_Feral_FaceMaul_Takedown_Pipe_GR) // FUNCTION: SHH 0x10b907b0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Pipe_GR) // FUNCTION: SHH 0x10b90800
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_FRL_FrontMaul_Pounce_Pipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Pipe_GR) // STUB: SHH 0x10b908b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b90970
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b90990 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b90a00
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // STUB: SHH 0x10b909d0
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human) // FUNCTION: SHH 0x10b90a20
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Pipe_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Shake_Pipe_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, "Feral_FaceMaul_Shake_Pipe_GR", sq_idx_Feral_FaceMaul_Shake_Pipe_GR) // FUNCTION: SHH 0x10b90a50
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_Pipe_GR) // FUNCTION: SHH 0x10b90aa0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_FrontMaul_Shake_Pipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Pipe_GR) // FUNCTION: SHH 0x10b90b60
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b90ca0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b90cc0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, 39, -1), ) // FUNCTION: SHH 0x10b90db0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10b90dd0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b90ec0
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human) // STUB: SHH 0x10b90ee0 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Shake_Pipe_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Knockoff_Pipe_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human, "Feral_FaceMaul_Knockoff_Pipe_GR", sq_idx_Feral_FaceMaul_Knockoff_Pipe_GR) // FUNCTION: SHH 0x10b90f50
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Knockoff_Pipe_GR) // FUNCTION: SHH 0x10b90fa0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GR_FRL_FrontMaul_KnockOff_Pipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Knockoff_Pipe_GR) // FUNCTION: SHH 0x10b91050
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b91130
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false);) // FUNCTION: SHH 0x10b91150
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b91180
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnBack_GetUp, 10, 0, false);) // FUNCTION: SHH 0x10b911a0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b911d0
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human) // FUNCTION: SHH 0x10b911f0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Knockoff_Pipe_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Takedown_Shotgun_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, "Feral_FaceMaul_Takedown_Shotgun_GR", sq_idx_Feral_FaceMaul_Takedown_Shotgun_GR) // FUNCTION: SHH 0x10b91220
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Shotgun_GR) // FUNCTION: SHH 0x10b91270
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_FRL_FrontMaul_Pounce_Shotgun";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Shotgun_GR) // STUB: SHH 0x10b91320
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b913e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b91400 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b91470
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // STUB: SHH 0x10b91440
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human) // FUNCTION: SHH 0x10b91490
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Shotgun_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Shake_Shotgun_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, "Feral_FaceMaul_Shake_Shotgun_GR", sq_idx_Feral_FaceMaul_Shake_Shotgun_GR) // FUNCTION: SHH 0x10b914c0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_Shotgun_GR) // FUNCTION: SHH 0x10b91510
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_FrontMaul_Shake_Shotgun";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Shotgun_GR) // FUNCTION: SHH 0x10b915d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b91710
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b91730 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(0, 39, -1), ) // FUNCTION: SHH 0x10b91820
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10b91840 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b91930
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human) // STUB: SHH 0x10b91950 // seqgen: tick statement
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Shake_Shotgun_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Knockoff_Shotgun_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human, "Feral_FaceMaul_Knockoff_Shotgun_GR", sq_idx_Feral_FaceMaul_Knockoff_Shotgun_GR) // FUNCTION: SHH 0x10b919c0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Knockoff_Shotgun_GR) // FUNCTION: SHH 0x10b91a10
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_attack);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grab);
+	m_animName = "GR_FRL_FrontMaul_KnockOff_Shotgun";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Knockoff_Shotgun_GR) // FUNCTION: SHH 0x10b91ac0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b91ba0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false);) // FUNCTION: SHH 0x10b91bc0
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b91bf0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnBack_GetUp, 10, 0, false);) // FUNCTION: SHH 0x10b91c10
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b91c40
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human) // FUNCTION: SHH 0x10b91c60
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Knockoff_Shotgun_GR)
+
+
+
+short sq_idx_Feral_FaceMaul_Finisher_GR_Knife;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, "Feral_FaceMaul_Finisher_GR_Knife", sq_idx_Feral_FaceMaul_Finisher_GR_Knife) // FUNCTION: SHH 0x10b91c90
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Finisher_GR_Knife) // FUNCTION: SHH 0x10b91ce0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_FrontMaul_Finisher_Knife";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GR_Knife) // FUNCTION: SHH 0x10b91da0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b91ee0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_FaceMaul_Death_Idle_GR, 0, 0, false);) // FUNCTION: SHH 0x10b91f00
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10b91f30
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b91f50 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TFrameRangeCondition condition(49, 127, -1), ) // FUNCTION: SHH 0x10b92050
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human) // FUNCTION: SHH 0x10b92070
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Finisher_GR_Knife)
+
+
+
+short sq_idx_Feral_FaceMaul_Finisher_GR_Pipe;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, "Feral_FaceMaul_Finisher_GR_Pipe", sq_idx_Feral_FaceMaul_Finisher_GR_Pipe) // FUNCTION: SHH 0x10b920a0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Finisher_GR_Pipe) // FUNCTION: SHH 0x10b920f0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_FrontMaul_Finisher_Pipe";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GR_Pipe) // FUNCTION: SHH 0x10b921b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b922f0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_FaceMaul_Death_Idle_GR, 0, 0, false);) // FUNCTION: SHH 0x10b92310
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10b92340
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b92360 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TFrameRangeCondition condition(49, 127, -1), ) // FUNCTION: SHH 0x10b92460
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human) // FUNCTION: SHH 0x10b92480
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Finisher_GR_Pipe)
+
+
+
+short sq_idx_Feral_FaceMaul_Finisher_GR_Shotgun;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, "Feral_FaceMaul_Finisher_GR_Shotgun", sq_idx_Feral_FaceMaul_Finisher_GR_Shotgun) // FUNCTION: SHH 0x10b924b0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Finisher_GR_Shotgun) // FUNCTION: SHH 0x10b92500
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_FrontMaul_Finisher_Shotgun";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GR_Shotgun) // FUNCTION: SHH 0x10b925c0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b92700
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_FaceMaul_Death_Idle_GR, 0, 0, false);) // FUNCTION: SHH 0x10b92720
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10b92750
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b92770 // seqgen: functor unexpected prologue
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TFrameRangeCondition condition(49, 127, -1), ) // FUNCTION: SHH 0x10b92870
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human) // FUNCTION: SHH 0x10b92890
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Finisher_GR_Shotgun)
+
+
+
+short sq_idx_Feral_FaceMaul_Death_Idle_GR;
+SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Death_Idle_GR, char_script_Human, "Feral_FaceMaul_Death_Idle_GR", sq_idx_Feral_FaceMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b928c0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b92910
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_FRL_FrontMaul_DeathIdle";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b929b0
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b92a50
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10b92a70
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b92a90
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Death_Idle_GR, char_script_Human) // FUNCTION: SHH 0x10b92ab0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Death_Idle_GR)
+
+
+
+
+
+
+
+short sq_idx_Feral_Back_Takedown_GR;
+SCRIPT_SEQUENCE(seq_Feral_Back_Takedown_GR, char_script_Human, "Feral_Back_Takedown_GR", sq_idx_Feral_Back_Takedown_GR) // FUNCTION: SHH 0x10b92ae0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Takedown_GR) // FUNCTION: SHH 0x10b92b30
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_FRL_BackMaul_Pounce";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Takedown_GR) // FUNCTION: SHH 0x10b92be0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b92ca0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b92cc0 // seqgen: functor statement // FUNCTION: SHH 0x10b92cf0 // FUNCTION: SHH 0x10b92d20
+SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Takedown_GR, char_script_Human) // FUNCTION: SHH 0x10b92d40
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Takedown_GR)
+
+
+
+short sq_idx_Feral_Back_Shake_GR;
+SCRIPT_SEQUENCE(seq_Feral_Back_Shake_GR, char_script_Human, "Feral_Back_Shake_GR", sq_idx_Feral_Back_Shake_GR) // FUNCTION: SHH 0x10b92d70
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Shake_GR) // FUNCTION: SHH 0x10b92dc0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_BackMaul_Shake";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Shake_GR) // FUNCTION: SHH 0x10b92e80
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b92f40
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b92f60 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnFront_GetUp, 10, 0, false);) // FUNCTION: SHH 0x10b93050
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b93080
+SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Shake_GR, char_script_Human) // FUNCTION: SHH 0x10b930a0
+	c.Damage(1.0f, 0);
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Shake_GR)
+
+
+
+short sq_idx_Feral_Back_Dismount_GR;
+SCRIPT_SEQUENCE(seq_Feral_Back_Dismount_GR, char_script_Human, "Feral_Back_Dismount_GR", sq_idx_Feral_Back_Dismount_GR) // FUNCTION: SHH 0x10b930e0
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Dismount_GR) // FUNCTION: SHH 0x10b93130
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_BackMaul_Dismount";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Dismount_GR) // FUNCTION: SHH 0x10b931f0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b93290
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b932b0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b932e0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Dismount_GR, char_script_Human) // FUNCTION: SHH 0x10b93300
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Dismount_GR)
+
+
+
+short sq_idx_Feral_Back_Finisher_GR;
+SCRIPT_SEQUENCE(seq_Feral_Back_Finisher_GR, char_script_Human, "Feral_Back_Finisher_GR", sq_idx_Feral_Back_Finisher_GR) // FUNCTION: SHH 0x10b93330
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Finisher_GR) // FUNCTION: SHH 0x10b93380
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_animName = "GR_FRL_BackMaul_Finisher";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Finisher_GR) // STUB: SHH 0x10b93440
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b93580
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.PlayDialogLine("PGH", 0, true, true, 0);
+		c.Blend(sq_idx_Feral_BackMaul_Death_Idle_GR, 0, 0, false);) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(100, 100, 0), c.Grapple_Release();) // FUNCTION: SHH 0x10b935a0 // STUB: SHH 0x10b93610
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x10b93630
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(0, 99, -1), ) // STUB: SHH 0x10b935f0
+SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Finisher_GR, char_script_Human) // FUNCTION: SHH 0x10b93650
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Finisher_GR)
+
+
+
+short sq_idx_Feral_BackMaul_Death_Idle_GR;
+SCRIPT_SEQUENCE(seq_Feral_BackMaul_Death_Idle_GR, char_script_Human, "Feral_BackMaul_Death_Idle_GR", sq_idx_Feral_BackMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b93680
+
+SCRIPT_SEQUENCE_INIT(seq_Feral_BackMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b936d0
+	m_ScriptBinds.Add(TString("charFeral"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_FRL_BackMaul_DeathIdle";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_BackMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b93770
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b93810
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10b93830
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b93850
+SCRIPT_SEQUENCE_TICK(seq_Feral_BackMaul_Death_Idle_GR, char_script_Human) // FUNCTION: SHH 0x10b93870
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Feral_BackMaul_Death_Idle_GR)
+
+
+
+
+
+
+
+
+
+short sq_idx_AxeHead_Suspend_Grab_GR;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Grab_GR, char_script_Human, "AxeHead_Suspend_Grab_GR", sq_idx_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b938a0
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b938f0
+	m_ScriptBinds.Add(TString("charAxehead"));
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_AHD_Choke_Grab";
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b93980
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b93a40
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Inventory_FadeDown(-1.0f);
+		c.SnapFriction();) // FUNCTION: SHH 0x10b93a60
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AxeHead_Suspend_Loop_GR, 0, 10, false);) // FUNCTION: SHH 0x10b93a90
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Grab_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b93ac0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Grab_GR, char_script_Human) // FUNCTION: SHH 0x10b93ae0
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Grab_GR)
+
+
+
+short sq_idx_AxeHead_Suspend_Loop_GR;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Loop_GR, char_script_Human, "AxeHead_Suspend_Loop_GR", sq_idx_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93b10
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93b60
+	m_ScriptBinds.Add(TString("charAxehead"));
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_AHD_Choke_Hold";
+	m_speed = 1.25f;
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93c00
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b93ce0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b93d00 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b93d60 // seqgen: functor statement
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) // FUNCTION: SHH 0x10b93db0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b93de0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Loop_GR, char_script_Human) // STUB: SHH 0x10b93e00 // seqgen: tick statement
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Loop_GR)
+
+
+
+short sq_idx_AxeHead_Suspend_Release_GR;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Release_GR, char_script_Human, "AxeHead_Suspend_Release_GR", sq_idx_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93e80
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93ed0
+	m_ScriptBinds.Add(TString("charAxehead"));
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_AHD_Choke_Release";
+	m_speed = 1.15f;
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93f70
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b940f0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Target_Trans("AxeHead_Suspend_Release_GA", 6, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x10b94110
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_FadeUp(-1.0f);) // FUNCTION: SHH 0x10b94150
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.Grapple_Release();
+		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b94180
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GR, char_script_Human, TFrameRangeCondition condition(0, 135, -1), ) // FUNCTION: SHH 0x10b941b0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GR, char_script_Human, TFrameRangeCondition condition(136, 136, 0), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GR, char_script_Human, TFrameRangeCondition condition(137, -1, -1), ) // FUNCTION: SHH 0x10b941d0 // FUNCTION: SHH 0x10b941f0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Release_GR, char_script_Human) // FUNCTION: SHH 0x10b94210
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Release_GR)
+
+
+
+short sq_idx_AxeHead_Suspend_FinisherA_GR;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, "AxeHead_Suspend_FinisherA_GR", sq_idx_AxeHead_Suspend_FinisherA_GR) // FUNCTION: SHH 0x10b94240
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_FinisherA_GR) // FUNCTION: SHH 0x10b94290
+	m_ScriptBinds.Add(TString("charAxehead"));
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_AHD_Choke_Finisher";
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_FinisherA_GR) // FUNCTION: SHH 0x10b94320
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b94540
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Target_Trans("AxeHead_Suspend_FinisherA_GA", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x10b94560
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AxeHead_Suspend_FinisherB_GR, 0, 10, false);) // FUNCTION: SHH 0x10b945a0
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_DisableInventoryWheel(false);) // FUNCTION: SHH 0x10b945d0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(0, 100, -1), ) // FUNCTION: SHH 0x10b945f0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(101, 101, 0), ) // STUB: SHH 0x10b94610 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(102, 345, -1), ) // FUNCTION: SHH 0x10b94a50
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(346, 346, 0), c.FX_ScreenShake(0, 0.3f, 3.0f, 15.0f, 0.2f);) // FUNCTION: SHH 0x10b94a70
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(346, -1, -1), ) // FUNCTION: SHH 0x10b94ac0
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human) // FUNCTION: SHH 0x10b94ae0
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_FinisherA_GR)
+
+
+
+short sq_idx_AxeHead_Suspend_FinisherB_GR;
+SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherB_GR, char_script_Human, "AxeHead_Suspend_FinisherB_GR", sq_idx_AxeHead_Suspend_FinisherB_GR) // FUNCTION: SHH 0x10b94b10
+
+SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_FinisherB_GR) // FUNCTION: SHH 0x10b94b60
+	m_ScriptBinds.Add(TString("charAxehead"));
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_animName = "GR_AHD_Choke_DeathIdle";
+SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_FinisherB_GR) // FUNCTION: SHH 0x10b94bf0
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b94c90
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Target_Trans("AxeHead_Suspend_FinisherB_GA", 0, 0, false, 0, 0.0f, false, 0);
+		c.iOverrideDeathTicks = -1;
+		c.Death_KillCharacter(false);
+		c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherB_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b94cb0 // FUNCTION: SHH 0x10b94d10
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_FinisherB_GR, char_script_Human) // FUNCTION: SHH 0x10b94d30
+SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_FinisherB_GR)
+
+
+
+
+
+
+
+
+
+short sq_idx_GR_NDL_Grab_Connect;
+SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Connect, char_script_Human, "GR_NDL_Grab_Connect", sq_idx_GR_NDL_Grab_Connect) // FUNCTION: SHH 0x10b94d60
+
+SCRIPT_SEQUENCE_INIT(seq_GR_NDL_Grab_Connect) // FUNCTION: SHH 0x10b94db0
+	m_ScriptBinds.Add(TString("charNeedler"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_NDL_Grapple_Grab";
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Connect) // FUNCTION: SHH 0x10b94e50
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Connect, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b94f10
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Connect, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b94f30 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Connect, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b94f80
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Connect, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b94fb0
+SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Connect, char_script_Human) // FUNCTION: SHH 0x10b94fd0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Connect)
+
+
+
+short sq_idx_GR_NDL_Grab_Struggle;
+SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Struggle, char_script_Human, "GR_NDL_Grab_Struggle", sq_idx_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95000
+
+SCRIPT_SEQUENCE_INIT(seq_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95050
+	m_ScriptBinds.Add(TString("charNeedler"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_NDL_Grapple_Struggle";
+	m_speed = 0.3f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95100
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b951e0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b95200 // seqgen: functor statement
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) // FUNCTION: SHH 0x10b952c0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b952f0 // seqgen: functor statement
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b95350
+SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Struggle, char_script_Human) // STUB: SHH 0x10b95370 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Struggle)
+
+
+
+short sq_idx_GR_NDL_Grab_Fail;
+SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Fail, char_script_Human, "GR_NDL_Grab_Fail", sq_idx_GR_NDL_Grab_Fail) // FUNCTION: SHH 0x10b955e0
+
+SCRIPT_SEQUENCE_INIT(seq_GR_NDL_Grab_Fail) // FUNCTION: SHH 0x10b95630
+	m_ScriptBinds.Add(TString("charNeedler"));
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_NDL_Grapple_Fail";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Fail) // FUNCTION: SHH 0x10b956d0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b95880
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Grapple_Grab(true, false, false);
+
+		c.Target_Trans("GA_NDL_Grab_Fail", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x10b958a0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b958f0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) // FUNCTION: SHH 0x10b95920
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.Grapple_Release();) // FUNCTION: SHH 0x10b95940
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(61, 75, -1), ) // STUB: SHH 0x10b95960 // seqgen: functor statement
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(76, -1, -1), ) // STUB: SHH 0x10b95990 // seqgen: functor statement
+
+
+SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Fail, char_script_Human) // FUNCTION: SHH 0x10b959d0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Fail)
+
+
+
+
+short sq_idx_GR_NDL_Grab_Win;
+SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Win, char_script_Human, "GR_NDL_Grab_Win", sq_idx_GR_NDL_Grab_Win) // FUNCTION: SHH 0x10b95a00
+
+SCRIPT_SEQUENCE_INIT(seq_GR_NDL_Grab_Win) // FUNCTION: SHH 0x10b95a50
+	m_ScriptBinds.Add(TString("charNeedler"));
+	m_defaultCategory.Set(_sqcat_grab);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_NDL_Grapple_Succ";
+	m_speed = 1.35f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Win) // FUNCTION: SHH 0x10b95af0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b95ee0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.Grapple_Grab(true, false, false);
+
+		c.Target_Trans("GA_NDL_Grab_Win", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x10b95f00
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnBack_Idle, 0, 10, false);) // FUNCTION: SHH 0x10b95f50
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(0, 39, -1), ) // FUNCTION: SHH 0x10b95f80
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(40, 40, 0), c.Anim_SetSpeed(0.8f, 0);) // FUNCTION: SHH 0x10b95fa0
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(41, 43, -1), ) // FUNCTION: SHH 0x10b95fd0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(44, 44, 0), ) // STUB: SHH 0x10b95ff0 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(45, 88, -1), ) // FUNCTION: SHH 0x10b960f0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(89, 89, 0), ) // STUB: SHH 0x10b96110 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(90, 94, -1), ) // FUNCTION: SHH 0x10b96200
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(95, 95, 0), ) // STUB: SHH 0x10b96220 // seqgen: functor statement
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(96, 104, -1), ) // FUNCTION: SHH 0x10b962f0
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(105, 105, 0), ) // STUB: SHH 0x10b96310 // seqgen: functor statement
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(106, -1, -1), ) // FUNCTION: SHH 0x10b96420
+SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Win, char_script_Human) // FUNCTION: SHH 0x10b96440
+
+SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Win)
+
+
+
+
+
+
+
+
+
+
+short sq_idx_Alex_Finisher_Order_Knife_GR;
+SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, "Alex_Finisher_Order_Knife_GR", sq_idx_Alex_Finisher_Order_Knife_GR) // FUNCTION: SHH 0x10b96470
+
+SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Knife_GR) // FUNCTION: SHH 0x10b964c0
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_ALX_Knife_ODR_Finisher";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Knife_GR) // FUNCTION: SHH 0x10b965b0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b967d0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b967f0 // seqgen: functor statement
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+
+		c.ClearImmunity(0);
+		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10b968b0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b968e0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 84, -1), ) // FUNCTION: SHH 0x10b96910
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x10b96930 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(86, 114, -1), ) // FUNCTION: SHH 0x10b96a20
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(115, 115, 0), ) // STUB: SHH 0x10b96a40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(116, -1, -1), ) // FUNCTION: SHH 0x10b96b30
+SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b96b50
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Knife_GR)
+
+
+
+short sq_idx_Alex_Finisher_Order_Pipe_GR;
+SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, "Alex_Finisher_Order_Pipe_GR", sq_idx_Alex_Finisher_Order_Pipe_GR) // FUNCTION: SHH 0x10b96b80
+
+SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Pipe_GR) // FUNCTION: SHH 0x10b96bd0
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_ALX_Pipe_ODR_Finisher";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Pipe_GR) // FUNCTION: SHH 0x10b96cc0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b96ee0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b96f00 // seqgen: functor statement
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+
+		c.ClearImmunity(0);
+
+		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10b96fc0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b96ff0
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, 36, -1), ) // FUNCTION: SHH 0x10b97020
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(37, 37, 0), ) // STUB: SHH 0x10b97040 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(38, 86, -1), ) // FUNCTION: SHH 0x10b97130
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(87, 87, 0), ) // STUB: SHH 0x10b97150 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(88, -1, -1), ) // FUNCTION: SHH 0x10b97240
+SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human) // FUNCTION: SHH 0x10b97260
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Pipe_GR)
+
+
+
+short sq_idx_Alex_Finisher_Order_Axe_GR;
+SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, "Alex_Finisher_Order_Axe_GR", sq_idx_Alex_Finisher_Order_Axe_GR) // FUNCTION: SHH 0x10b97290
+
+SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Axe_GR) // FUNCTION: SHH 0x10b972e0
+	m_ScriptBinds.Add(TString("charOrder"));
+	m_ScriptBinds.Add(TString("charCurtis & levelM14"));
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "GR_ALX_Axe_ODR_Finisher";
+	m_speed = 1.0f;
+
+
+SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Axe_GR) // FUNCTION: SHH 0x10b973d0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b97550
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b97570 // seqgen: functor statement
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+
+		c.ClearImmunity(0);
+
+		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x10b97630
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b97660
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TFrameRangeCondition condition(0, 53, -1), ) // FUNCTION: SHH 0x10b97690
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TFrameRangeCondition condition(54, 54, 0), ) // STUB: SHH 0x10b976b0 // seqgen: functor unexpected prologue
+
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TFrameRangeCondition condition(55, -1, -1), ) // FUNCTION: SHH 0x10b977a0
+SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Axe_GR, char_script_Human) // FUNCTION: SHH 0x10b977c0
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Axe_GR)
+
+
+
+
+short sq_idx_Saw_HeavyEnder_GR;
+SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_GR, char_script_Human, "Saw_HeavyEnder_GR", sq_idx_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b977f0
+
+SCRIPT_SEQUENCE_INIT(seq_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b97840
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+
+	m_animName = "GR_ALX_Saw_Heavy";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b97890
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b97970
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b97990 // seqgen: functor unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b97bb0 // seqgen: functor unexpected prologue
+
+
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.ClearImmunity(0);
+
+
+		c.Tween(sq_idx_R3_Hit_High_Front_Up, 3, 3, false);) // FUNCTION: SHH 0x10b97cb0
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b97cf0
+SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_GR, char_script_Human) // STUB: SHH 0x10b97d10 // seqgen: tick statement
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_GR)
+
+
+
+
+
+
+
+
+
+short sq_idx_Nurse_Grapple_GR;
+SCRIPT_SEQUENCE(seq_Nurse_Grapple_GR, char_script_Human, "Nurse_Grapple_GR", sq_idx_Nurse_Grapple_GR) // FUNCTION: SHH 0x10b97d70
+
+SCRIPT_SEQUENCE_INIT(seq_Nurse_Grapple_GR) // FUNCTION: SHH 0x10b97dc0
+	m_defaultCategory.Set(_sqcat_reaction);
+	m_defaultCategory.Set(_sqcat_grabreact);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_ScriptBinds.Add(TString("charNurse"));
+	m_animName = "GR_NRS_StabGrapple";
+	m_speed = 1.0f;
+
+SCRIPT_SEQUENCE_EVENTS(seq_Nurse_Grapple_GR) // FUNCTION: SHH 0x10b97e70
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b97f30
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b97f50 // seqgen: functor unexpected prologue
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b98050
+
+
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b98080
+SCRIPT_SEQUENCE_TICK(seq_Nurse_Grapple_GR, char_script_Human) // STUB: SHH 0x10b980a0 // seqgen: tick unexpected prologue
+
+
+
+
+SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Grapple_GR)
