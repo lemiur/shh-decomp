@@ -484,7 +484,7 @@ void TPackage::OptimizeStrings() // STUB: SHH 0x10be6380 // The body still diffe
 // FUNCTION: SHH 0x10be7260 ??0?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10be7330 ??0?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x10be73b0 ??1?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@UAE@XZ
-// STUB: SHH 0x10be74c0 ??4?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEAAU0@ABU0@@Z // The shared array assignment emits different element copy or cleanup code.
+// FUNCTION: SHH 0x10be74c0 ??4?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEAAU0@ABU0@@Z // The shared array assignment emits different element copy or cleanup code.
 // FUNCTION: SHH 0x10be75a0 ?OnHeapSwitch@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be75e0 ?OnHeapReset@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be76c0 ?Add@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEHABUTAssetReference_Internal@TPackage@PackageSystem@@@Z

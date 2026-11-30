@@ -314,7 +314,7 @@ void TStreamManager::Init() // STUB: SHH 0x10f2a4c0 // Open. The array reset and
 
 
 
-void TStreamManager::ReInit() // STUB: SHH 0x10f2a950 // Open. The calls agree, and the array-reset path reserves a different stack frame.
+void TStreamManager::ReInit() // FUNCTION: SHH 0x10f2a950 // Open. The calls agree, and the array-reset path reserves a different stack frame.
 {
 	m_StreamingResourceCatalog.Reset();
 	FreeStreamBuckets();

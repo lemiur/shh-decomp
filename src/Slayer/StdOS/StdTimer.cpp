@@ -240,7 +240,7 @@ void TTimerManager::Shutdown() // FUNCTION: SHH 0x10c18380
 
 
 
-void TTimerManager::OnMapUnload() // STUB: SHH 0x10c18460 // The frame reservation and final cleanup temporary differ from retail.
+void TTimerManager::OnMapUnload() // FUNCTION: SHH 0x10c18460 // The frame reservation and final cleanup temporary differ from retail.
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
 

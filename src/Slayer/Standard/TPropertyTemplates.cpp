@@ -2153,7 +2153,7 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // FUNCTION: SHH 0x100f52f0 ??_E?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100f5330 ??_E?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@UAEPAXI@Z
 // STUB: SHH 0x100f51e0 ??0TProperty_GroupInterface@@QAE@XZ
-// STUB: SHH 0x100f5370 ??4?$TArray@PBD@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x100f5370 ??4?$TArray@PBD@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x100f5450 ?Idx@?$TArray@PBD@@QBEHABQBD@Z
 // FUNCTION: SHH 0x100f54b0 ?Idx@?$TArray@UTIDString@@@@QBEHABUTIDString@@@Z
 // FUNCTION: SHH 0x100f5520 ?Add@?$TArray@PAUTProperty_Group@@@@QAEHABQAUTProperty_Group@@@Z

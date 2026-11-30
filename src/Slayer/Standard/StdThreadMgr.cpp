@@ -94,7 +94,7 @@ void TThreadManager::Shutdown() // STUB: SHH 0x10cbbcd0 // Open. The owned-threa
 
 
 
-void TThreadManager::Reset() // STUB: SHH 0x10cbbde0 // Open. The counter updates and array reset agree, but the retail wrapper has a stack frame.
+void TThreadManager::Reset() // FUNCTION: SHH 0x10cbbde0 // Open. The counter updates and array reset agree, but the retail wrapper has a stack frame.
 {
 	s_numActiveThreads = 0;
 	s_numThreadSlots = 0;

@@ -163,7 +163,7 @@ void TRndLight::DeleteDeferredLights() // FUNCTION: SHH 0x110e8d10
 }
 
 
-void TRndLight::Shutdown() // STUB: SHH 0x110e8e30 // The pool shutdown and array reset calls agree, but the attempted inline expansions reserve a different frame.
+void TRndLight::Shutdown() // FUNCTION: SHH 0x110e8e30 // The pool shutdown and array reset calls agree, but the attempted inline expansions reserve a different frame.
 {
 	TRndShadowMapAgent::EnableProjectorRegistry(false);
 

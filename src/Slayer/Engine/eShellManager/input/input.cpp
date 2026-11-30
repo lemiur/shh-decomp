@@ -396,7 +396,7 @@ void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned
 }
 
 
-// STUB: SHH 0x10f45300 ??4?$TArray@UTInputData@@@@QAEAAU0@ABU0@@Z // The shared array assignment uses a different temporary order in the element copy.
+// FUNCTION: SHH 0x10f45300 ??4?$TArray@UTInputData@@@@QAEAAU0@ABU0@@Z // The shared array assignment uses a different temporary order in the element copy.
 
 // FUNCTION: SHH 0x10f45cb0 ?Reset@?$TArray@UTInputData@@@@QAEXXZ
 

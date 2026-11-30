@@ -337,7 +337,7 @@ short PackageSystem::TDirectoryTree::FindDirectoryIndex(const TString& inDirecto
 	return TInvalidParent;
 }
 
-bool PackageSystem::TDirectoryTree::BuildSubdirectoryArray(PackageSystem::TAssetTree::TSubdirectory*& outArray, int& outCount) // STUB: SHH 0x10bdffc0 // Parent remapping and local instruction order differ.
+bool PackageSystem::TDirectoryTree::BuildSubdirectoryArray(PackageSystem::TAssetTree::TSubdirectory*& outArray, int& outCount) // FUNCTION: SHH 0x10bdffc0 // Parent remapping and local instruction order differ.
 {
 	if (m_dSubDirectories.Length() > 0)
 	{

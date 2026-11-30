@@ -851,13 +851,13 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108aade0 ?OnHeapReset@?$TArray@UTNMFace@@@@UAEXXZ
 // FUNCTION: SHH 0x108aaeb0 ??0?$TArray@UTNMFaceAtr@@@@QAE@XZ
 // FUNCTION: SHH 0x108aaf30 ??1?$TArray@UTNMFaceAtr@@@@UAE@XZ
-// STUB: SHH 0x108ab040 ??4?$TArray@UTNMFaceAtr@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
+// FUNCTION: SHH 0x108ab040 ??4?$TArray@UTNMFaceAtr@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108ab120 ?Clear@?$TArray@UTNMFaceAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ab1c0 ?OnHeapSwitch@?$TArray@UTNMFaceAtr@@@@UAEXXZ
 // FUNCTION: SHH 0x108ab200 ?OnHeapReset@?$TArray@UTNMFaceAtr@@@@UAEXXZ
 // FUNCTION: SHH 0x108ab2e0 ??0?$TArray@UTNMEdgeAtr@@@@QAE@XZ
 // FUNCTION: SHH 0x108ab360 ??1?$TArray@UTNMEdgeAtr@@@@UAE@XZ
-// STUB: SHH 0x108ab460 ??4?$TArray@UTNMEdgeAtr@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
+// FUNCTION: SHH 0x108ab460 ??4?$TArray@UTNMEdgeAtr@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108ab540 ?Clear@?$TArray@UTNMEdgeAtr@@@@QAEXXZ
 // FUNCTION: SHH 0x108ab5d0 ?OnHeapSwitch@?$TArray@UTNMEdgeAtr@@@@UAEXXZ
 // FUNCTION: SHH 0x108ab610 ?OnHeapReset@?$TArray@UTNMEdgeAtr@@@@UAEXXZ
@@ -921,11 +921,11 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108aece0 ??$Add@PBUTBoundBox@@@?$TArray@UTBoundBox@@@@QAEXPBUTBoundBox@@0@Z
 // STUB: SHH 0x108aed20 ??4?$TArray@UTNMFaceSector@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108aee00 ??$Add@PBUTNMFaceSector@@@?$TArray@UTNMFaceSector@@@@QAEXPBUTNMFaceSector@@0@Z
-// STUB: SHH 0x108aee40 ??4?$TArray@UTNMEdge@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
+// FUNCTION: SHH 0x108aee40 ??4?$TArray@UTNMEdge@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108aef20 ??$Add@PBUTNMEdge@@@?$TArray@UTNMEdge@@@@QAEXPBUTNMEdge@@0@Z
-// STUB: SHH 0x108aef60 ??4?$TArray@UTNMFace@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
+// FUNCTION: SHH 0x108aef60 ??4?$TArray@UTNMFace@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108af040 ??$Add@PBUTNMFace@@@?$TArray@UTNMFace@@@@QAEXPBUTNMFace@@0@Z
-// STUB: SHH 0x108af080 ??4?$TArray@U?$TArray@G@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
+// FUNCTION: SHH 0x108af080 ??4?$TArray@U?$TArray@G@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108af160 ??$Add@PBU?$TArray@G@@@?$TArray@U?$TArray@G@@@@QAEXPBU?$TArray@G@@0@Z
 // STUB: SHH 0x108af1a0 ?Reset@?$TArray@UTNMFaceSector@@@@QAEXXZ // The shared reset differs in its destroy and free sequence.
 // FUNCTION: SHH 0x108af260 ?Reset@?$TArray@UTNMEdge@@@@QAEXXZ

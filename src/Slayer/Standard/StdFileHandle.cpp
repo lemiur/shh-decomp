@@ -60,7 +60,7 @@ bool TStdFileHandle::IsValid() // FUNCTION: SHH 0x100b4b40
 
 
 
-void TStdFileHandle::Reset() // STUB: SHH 0x100b4b80 // The field stores agree, but the retail frame reserves twenty additional bytes.
+void TStdFileHandle::Reset() // FUNCTION: SHH 0x100b4b80 // The field stores agree, but the retail frame reserves twenty additional bytes.
 {
 	m_syncFullPath[0] = 0;
 	m_pSyncHandle = 0;

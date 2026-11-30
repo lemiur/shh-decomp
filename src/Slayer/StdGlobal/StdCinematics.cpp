@@ -576,7 +576,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10eeeeb0 ?InsertAtIndex@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z
 // FUNCTION: SHH 0x10eeefb0 ??0?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAE@XZ
 // FUNCTION: SHH 0x10eef030 ??1?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAE@XZ
-// STUB: SHH 0x10eef140 ??4?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEAAU0@ABU0@@Z // Shared array assignment uses a different clearing and copy path.
+// FUNCTION: SHH 0x10eef140 ??4?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEAAU0@ABU0@@Z // Shared array assignment uses a different clearing and copy path.
 // FUNCTION: SHH 0x10eef220 ?OnHeapSwitch@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEXXZ
 // FUNCTION: SHH 0x10eef260 ?OnHeapReset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@UAEXXZ
 // FUNCTION: SHH 0x10eef340 ?Add@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXABU1@@Z // Shared array growth, element construction and exception cleanup differ.

@@ -1329,7 +1329,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bdbd00 ?Erase@?$TArray@PAUTDuplicateTracker@PackageSystem@@@@QAEXPAPAUTDuplicateTracker@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bdbde0 ??$_Unguarded_partition@PAUTString@@@std@@YA?AU?$pair@PAUTString@@PAU1@@0@PAUTString@@0@Z
 // FUNCTION: SHH 0x10bdc300 ??4TFileDirPair@TAssetTree@PackageSystem@@QAEAAU012@ABU012@@Z
-// STUB: SHH 0x10bdc370 ??4?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEAAU0@ABU0@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bdc370 ??4?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@QAEAAU0@ABU0@@Z // Array growth or copy still differs in inlined element and heap handling.
 // FUNCTION: SHH 0x10bdc450 ??$MoveOpt@PAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@PAU1234@@detail@opt@@YAXPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10bdc510 ??$placement_new@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@U1234@@@YAPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@PAXABU0123@@Z
 // FUNCTION: SHH 0x10bdc5d0 ??$MoveOpt@PAUTFileDirPair@TAssetTree@PackageSystem@@PAU123@@detail@opt@@YAXPAUTFileDirPair@TAssetTree@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
@@ -1360,7 +1360,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bddb70 ??$_Adjust_heap@PAUTString@@HU1@@std@@YAXPAUTString@@HHU1@@Z
 // FUNCTION: SHH 0x10bddcb0 ??$unchecked_copy_backward@PAUTString@@PAU1@@stdext@@YAPAUTString@@PAU1@00@Z
 // FUNCTION: SHH 0x10bddd70 ??0?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAE@ABU0@@Z
-// STUB: SHH 0x10bdde40 ??4?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEAAU0@ABU0@@Z // Array growth or copy still differs in inlined element and heap handling.
+// FUNCTION: SHH 0x10bdde40 ??4?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAEAAU0@ABU0@@Z // Array growth or copy still differs in inlined element and heap handling.
 // FUNCTION: SHH 0x10bddf20 ??$_Push_heap@PAUTPathFilePair@Helpers@PackageSystem@@HU123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@HHU123@@Z
 // FUNCTION: SHH 0x10bde050 ??$_Pop_heap_0@PAUTPathFilePair@Helpers@PackageSystem@@U123@@std@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bde100 ??$_Copy_backward_opt@PAUTPathFilePair@Helpers@PackageSystem@@PAU123@@std@@YAPAUTPathFilePair@Helpers@PackageSystem@@PAU123@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z

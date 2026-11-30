@@ -363,7 +363,7 @@ void TFXStripTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x1101d680
 // FUNCTION: SHH 0x1101db20 ?GetParentTypeInfo@TFXStripTemplate@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1101db50 ?GetTypeName@TFXStripTemplate@@UAEPBDXZ
 // FUNCTION: SHH 0x1101db70 ?CreateInstance@TFXStripTemplate@@UBEPAUTFXStripInstance@@AAU?$TResource@UTFXStripTemplate@@@@@Z
-// STUB: SHH 0x1101dc10 ??4?$TArray@UTStripFXSineWave@@@@QAEAAU0@ABU0@@Z // The array assignment's helper stack frame differs from retail.
+// FUNCTION: SHH 0x1101dc10 ??4?$TArray@UTStripFXSineWave@@@@QAEAAU0@ABU0@@Z // The array assignment's helper stack frame differs from retail.
 // FUNCTION: SHH 0x1101dcf0 ??0?$TArray@U?$TResource@UTRndTexture@@@@@@QAE@XZ
 // FUNCTION: SHH 0x1101dd70 ?Clear@?$TArray@U?$TResource@UTRndTexture@@@@@@QAEXXZ
 // FUNCTION: SHH 0x1101de10 ?Add@?$TArray@U?$TResource@UTRndTexture@@@@@@QAEHABU?$TResource@UTRndTexture@@@@@Z
