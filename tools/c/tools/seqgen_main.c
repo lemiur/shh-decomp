@@ -571,6 +571,17 @@ static void functor_body(uint32_t va, Body *b, bool tick, bool members)
                 snprintf(pd, sizeof(pd), "mov    dword ptr [%s + ", reg);
                 uint32_t off;
                 long long val;
+                // A member passed by value: mov e?x, [c]; mov e?x, dword ptr [e?x + off]; push e?x.
+                char pl[48];
+                snprintf(pl, sizeof(pl), ", dword ptr [%s + ", reg);
+                if (starts_with(nx->text, "mov    e") && strstr(nx->text, pl) && i + 2 < v.len &&
+                    op_is(&v.data[i + 2], "push") && !strncmp(v.data[i + 2].text + 7, nx->text + 7, 3)) {
+                    const Member *m = member_at((uint32_t)strtoul(strstr(nx->text, pl) + strlen(pl), NULL, 0), 4);
+                    if (!m) { b->why = "member argument"; goto done; }
+                    if (nargs < 16) snprintf(args[nargs++], 64, "Mc.%s", m->name);
+                    i += 2;
+                    continue;
+                }
                 if ((starts_with(nx->text, pb) && parse_member_store(nx->text, "byte", &off, &val)) ||
                     (starts_with(nx->text, pd) && parse_member_store(nx->text, "dword", &off, &val))) {
                     int width = starts_with(nx->text, pb) ? 1 : 4;
@@ -619,6 +630,11 @@ static void functor_body(uint32_t va, Body *b, bool tick, bool members)
                     snprintf(one, sizeof(one), "\"%s\"", a + 1);
                 } else if (a[0] == 'I') {
                     if (strcmp(code, "F")) { b->why = "index argument"; goto done; }
+                    snprintf(one, sizeof(one), "%s", a + 1);
+                } else if (a[0] == 'M') {
+                    // A member of c, for an int or unsigned int parameter only (the decoration cannot tell an
+                    // enum member from an int one, and an enum parameter would not take an int).
+                    if (strcmp(code, "H") && strcmp(code, "I")) { b->why = "member argument"; goto done; }
                     snprintf(one, sizeof(one), "%s", a + 1);
                 } else if (!strcmp(code, "_N")) snprintf(one, sizeof(one), "%s", strcmp(a, "0") ? "true" : "false");
                 else if (!strcmp(code, "M")) {

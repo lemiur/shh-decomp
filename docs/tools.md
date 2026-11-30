@@ -351,7 +351,7 @@ Per sequence it decodes:
 | constructor | the owner class (the `TTypeInfoPrim` name string), the index global and the sequence name |
 | `Init` | `m_defaultCategory.Set(<category>)` (names from `Scripting.h` and `SHV_SequenceCategories.h`), `m_ScriptBinds.Add(TString("..."))`, and stores to `m_animName`, `m_speed` and the other `TSequence` members up to `m_stylePoseCounts`; with or without an exception frame |
 | `InitEvents` | the events in order: `TDummyCondition`, `TAnimEventCondition`, `TFrameRangeCondition`, `TJumpCondition` and `TLengthModCondition` |
-| functors | an empty body; direct calls on `c` or `s` with constant `int`, `bool`, `float` and string arguments and sequence indices; stores of constants to `c`'s members (`c.bSawMotorIsOn = false;`, `c.IV.PackTweenOut = true;`) |
+| functors | an empty body; direct calls on `c` or `s` with constant `int`, `bool`, `float` and string arguments and sequence indices; stores of constants to `c`'s members (`c.bSawMotorIsOn = false;`, `c.IV.PackTweenOut = true;`), and `c`'s 4-byte members passed to an `int` or `unsigned int` parameter |
 | `InternalTick` | the macro's body, then the tick's own statements under the same rule as the functors (between `SCRIPT_SEQUENCE_TICK` and `SCRIPT_SEQUENCE_INSTANCE`) |
 
 Every function is written as a `STUB`: match the unit, then promote what matches. What seqgen cannot decode is a
