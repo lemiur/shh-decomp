@@ -238,8 +238,9 @@ static void header_index_build(const Project *p, HeaderIndex *h)
         for (char *line = text; line && *line;) {
             char *nl = strchr(line, '\n');
             if (nl) *nl = 0;
+            // Top-level definitions only, at column 0 (a namespace's members are not indented in src): an indented
+            // one is a member of a class and has another name.
             char *s = line;
-            while (*s == ' ' || *s == '\t') s++;
             if (starts_with(s, "template")) {
                 char *gt = strchr(s, '>');
                 s = gt ? gt + 1 : s + strlen(s);
@@ -563,8 +564,8 @@ static size_t object_block(World *w, pdb_file *pdb, const HeaderIndex *h, const 
             for (size_t k = 0; k < fresh.includes.len; k++) add_unique(&d.includes, &d.seen, "inc:", fresh.includes.data[k]);
             for (size_t k = 0; k < fresh.forwards.len; k++) add_unique(&d.forwards, &d.seen, "fw:", fresh.forwards.data[k]);
             char *line = instantiation(in->und);
+            VEC_PUSH(lines, line);
             if (line) {
-                VEC_PUSH(lines, line);
                 if (strstr(in->und, "::~") || strstr(in->name, "??0") == in->name) {
                     // The class that will have its vtable emitted.
                     const char *q = after_callconv(in->und);
@@ -601,10 +602,12 @@ static size_t object_block(World *w, pdb_file *pdb, const HeaderIndex *h, const 
     if (d.forwards.len) sb_puts(out, "\n");
     for (size_t i = 0; i < d.forwards.len; i++) sb_printf(out, "%s\n", d.forwards.data[i]);
     sb_puts(out, "\n");
+    // Each instance's marker above its instantiation; the deleting destructors, which have none, after them.
     for (size_t i = 0; i < take.len; i++)
-        if (take.data[i]) sb_printf(out, "// STUB: SHH 0x%08x %s\n", take.data[i]->va, take.data[i]->name);
-    sb_puts(out, "\n");
-    for (size_t i = 0; i < lines.len; i++) sb_printf(out, "%s\n", lines.data[i]);
+        if (take.data[i] && lines.data[i])
+            sb_printf(out, "// STUB: SHH 0x%08x %s\n%s\n", take.data[i]->va, take.data[i]->name, lines.data[i]);
+    for (size_t i = 0; i < take.len; i++)
+        if (take.data[i] && !lines.data[i]) sb_printf(out, "// STUB: SHH 0x%08x %s\n", take.data[i]->va, take.data[i]->name);
     return kept;
 }
 
