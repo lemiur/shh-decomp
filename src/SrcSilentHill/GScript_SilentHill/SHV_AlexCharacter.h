@@ -23,7 +23,7 @@ struct char_script_Alex : public char_script_Human
 	virtual const char* GetTypeName();
 	static const char_script_Alex* CheckRTTI();
 	typedef char_script_Human parent;
-	char_script_Alex(scripting::TScriptCharacterDef* scriptDef);
+	char_script_Alex(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // STUB: SHH 0x108cfb20
 	virtual const char* GetScriptName() const;
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();

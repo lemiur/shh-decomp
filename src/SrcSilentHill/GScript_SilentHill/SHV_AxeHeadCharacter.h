@@ -7,7 +7,7 @@ struct char_script_AxeHead : public char_script_Nightmare
 {
 	SCRIPT_RTTI_DECLARE(char_script_AxeHead, char_script_Nightmare)
 	typedef char_script_Nightmare parent;
-	char_script_AxeHead(scripting::TScriptCharacterDef* scriptDef);
+	char_script_AxeHead(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10992f20
 	virtual const char* GetScriptName() const;
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();

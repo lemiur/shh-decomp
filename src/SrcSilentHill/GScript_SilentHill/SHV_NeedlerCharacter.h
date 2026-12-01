@@ -20,7 +20,7 @@ struct char_script_Needler : public char_script_Nightmare
 	virtual const char* GetTypeName();
 	static const char_script_Needler* CheckRTTI();
 	typedef char_script_Nightmare parent;
-	char_script_Needler(scripting::TScriptCharacterDef* scriptDef);
+	char_script_Needler(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x109f91d0
 	virtual const char* GetScriptName() const;
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();

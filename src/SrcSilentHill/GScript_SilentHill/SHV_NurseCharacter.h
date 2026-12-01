@@ -20,7 +20,7 @@ struct char_script_Nurse : public char_script_Nightmare
 	virtual const char* GetTypeName();
 	static const char_script_Nurse* CheckRTTI();
 	typedef char_script_Nightmare parent;
-	char_script_Nurse(scripting::TScriptCharacterDef* scriptDef);
+	char_script_Nurse(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10a212f0
 	virtual const char* GetScriptName() const;
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();

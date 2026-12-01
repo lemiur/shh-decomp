@@ -21,7 +21,7 @@ struct char_script_Sepulcher : public char_script_Nightmare
 	virtual const char* GetTypeName();
 	static const char_script_Sepulcher* CheckRTTI();
 	typedef char_script_Nightmare parent;
-	char_script_Sepulcher(scripting::TScriptCharacterDef* scriptDef);
+	char_script_Sepulcher(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10a69d50
 	virtual const char* GetScriptName() const;
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();

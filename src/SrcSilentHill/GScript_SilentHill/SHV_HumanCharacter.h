@@ -22,7 +22,7 @@ struct char_script_Human : public char_script_BaseCharacter
 	virtual const char* GetTypeName();
 	static const char_script_Human* CheckRTTI();
 	typedef char_script_BaseCharacter parent;
-	char_script_Human(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
+	char_script_Human(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // STUB: SHH 0x108cfc50
 	virtual const char* GetScriptName() const;
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();

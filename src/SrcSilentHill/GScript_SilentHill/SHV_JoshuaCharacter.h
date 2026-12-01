@@ -7,7 +7,7 @@ struct char_script_Joshua : public char_script_Human
 {
 	SCRIPT_RTTI_DECLARE(char_script_Joshua, char_script_Human)
 	typedef char_script_Human parent;
-	char_script_Joshua(scripting::TScriptCharacterDef* scriptDef);
+	char_script_Joshua(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
 	virtual const char* GetScriptName() const;
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();
