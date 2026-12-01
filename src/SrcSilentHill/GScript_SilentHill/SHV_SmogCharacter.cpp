@@ -27,3 +27,5 @@ template scripting::TScriptCharacter*& TArray<scripting::TScriptCharacter*>::At(
 template void TArray<scripting::TScriptCharacter*>::Erase(scripting::TScriptCharacter**, scripting::TScriptCharacter**);
 template scripting::TScriptCharacter** TArray<scripting::TScriptCharacter*>::Allocate(int);
 // FUNCTION: SHH 0x109dc070 ??_E?$TArray@PAUTScriptCharacter@scripting@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109dc2d0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Smog@@@scripting@@UAEPAUTScriptCharacter@2@XZ
+template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Smog>::Construct();
