@@ -1,0 +1,171 @@
+#include "GMMesh.h"
+#include "StdDynArray.hpp"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "GMAnimMesh.h"
+#include "StdSequenceOptimizers.hpp"
+
+TAnimPlayState& TAnimPlayState::operator=(const TAnimPlayState& in) // STUB: SHH 0x10bed460
+{
+	m_numAnimations = in.m_numAnimations;
+	m_looping = in.m_looping;
+	for (int i = 0; i < m_numAnimations; ++i)
+	{
+		m_entries[i] = in.m_entries[i];
+	}
+	return *this;
+}
+
+void TAnimPlayState::Reset() // STUB: SHH 0x10bed4e0
+{
+	m_looping = true;
+	m_numAnimations = 0;
+	for (int i = 0; i < 32; ++i)
+	{
+		m_entries[i].m_time = 0.0f;
+		m_entries[i].m_speed = 1.0f;
+		m_entries[i].m_weight = 0.0f;
+		m_entries[i].m_animation = 0;
+		m_entries[i].m_startTime = 0.0f;
+		m_entries[i].m_endTime = 0.0f;
+		m_entries[i].m_additive = false;
+		m_entries[i].m_syncToDriver = false;
+	}
+}
+
+void TAnimFadeOutBuffer::Reset() // STUB: SHH 0x10bed5d0
+{
+	for (int i = 0; i < 32; ++i)
+	{
+		m_fadeEntries[i].m_fadeWeight = 0.0f;
+	}
+	for (int i = 0; i < 32; ++i)
+	{
+		m_entries[i].m_weight = 0.0f;
+	}
+}
+
+void TGMAnimMesh::HandleStreamingUnload() // STUB: SHH 0x10bef470
+{
+	TGMMesh::HandleStreamingUnload();
+	m_validBoneanimState = false;
+}
+
+void TGMAnimMesh::CinematicMode_SetAnimation(TResource<HavokAnimationAPI::THavokAnimData> anim, float time) // STUB: SHH 0x10bf2910
+{
+	m_cinematicAnim = anim;
+	m_cinematicAnimTime = time;
+}
+
+void TGMAnimMesh::CinematicMode_TickFacial(float elapsed) // STUB: SHH 0x10bf2940
+{
+	m_facialAnimation.m_bInCinematic = true;
+	m_facialAnimation.Tick(elapsed);
+	m_facialAnimation.UpdateAnimation();
+}
+
+void TGMAnimMesh::CinematicMode_Stop() // STUB: SHH 0x10bf2980
+{
+	m_facialAnimation.m_bInCinematic = false;
+	m_facialAnimation.Tick(0.01f);
+	m_cinematicAnim = 0;
+	m_cinematicAnimTime = 0.0f;
+}
+
+void TGMAnimMesh::UpdateBoneGroupWeights() // STUB: SHH 0x10bf5960
+{
+}
+
+void TGMAnimMesh::SetAnimTime(int slot, int animslot, float time) // STUB: SHH 0x10bf5a60
+{
+	m_slots[slot].m_playstate.m_entries[animslot].m_time = time;
+}
+
+float TGMAnimMesh::GetAnimTime(int slot, int animslot) // STUB: SHH 0x10bf5aa0
+{
+	return m_slots[slot].m_playstate.m_entries[animslot].m_time;
+}
+
+void TGMAnimMesh::FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head) // STUB: SHH 0x10bf5bb0
+{
+	m_facialAnimation.Init(this, EyeBalls, EyeBrows, Eyes, Mouth, Head);
+}
+
+// STUB: SHH 0x10bf9540 ??0TAnimSlot@@QAE@XZ
+// STUB: SHH 0x10bf9610 ??0TAnimPlayState@@QAE@XZ
+// STUB: SHH 0x10bf9680 ??0TAnimFadeOutBuffer@@QAE@XZ
+// FUNCTION: SHH 0x10bf9b90 ?Clear@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXXZ
+template void TArray<TGMMesh::TAccumulatedMatrixData>::Clear();
+// FUNCTION: SHH 0x10bf9c30 ?Add@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEHABUTAccumulatedMatrixData@TGMMesh@@@Z
+template int TArray<TGMMesh::TAccumulatedMatrixData>::Add(TGMMesh::TAccumulatedMatrixData const&);
+// FUNCTION: SHH 0x10bf9eb0 ??0?$TArray@UTAnimationRep@TAnimationAPI@@@@QAE@XZ
+template TArray<TAnimationAPI::TAnimationRep>::TArray();
+// FUNCTION: SHH 0x10bf9f30 ?Clear@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXXZ
+template void TArray<TAnimationAPI::TAnimationRep>::Clear();
+// FUNCTION: SHH 0x10bf9fc0 ?OnHeapSwitch@?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEXXZ
+template void TArray<TAnimationAPI::TAnimationRep>::OnHeapSwitch();
+// FUNCTION: SHH 0x10bfa000 ?OnHeapReset@?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEXXZ
+template void TArray<TAnimationAPI::TAnimationRep>::OnHeapReset();
+// FUNCTION: SHH 0x10bfa0d0 ?Add@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEHABUTAnimationRep@TAnimationAPI@@@Z
+template int TArray<TAnimationAPI::TAnimationRep>::Add(TAnimationAPI::TAnimationRep const&);
+// FUNCTION: SHH 0x10bfa2b0 ??0?$TArray@UTCBoneAnimTarget@@@@QAE@XZ
+template TArray<TCBoneAnimTarget>::TArray();
+// STUB: SHH 0x10bfa330 ??1?$TArray@UTCBoneAnimTarget@@@@UAE@XZ
+template TArray<TCBoneAnimTarget>::~TArray();
+// STUB: SHH 0x10bfa450 ?Clear@?$TArray@UTCBoneAnimTarget@@@@QAEXXZ
+template void TArray<TCBoneAnimTarget>::Clear();
+// FUNCTION: SHH 0x10bfa500 ?OnHeapSwitch@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
+template void TArray<TCBoneAnimTarget>::OnHeapSwitch();
+// STUB: SHH 0x10bfa540 ?OnHeapReset@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
+template void TArray<TCBoneAnimTarget>::OnHeapReset();
+// FUNCTION: SHH 0x10bfa630 ??0?$TArray@UTAnimSlot@@@@QAE@XZ
+template TArray<TAnimSlot>::TArray();
+// FUNCTION: SHH 0x10bfa6b0 ??1?$TArray@UTAnimSlot@@@@UAE@XZ
+template TArray<TAnimSlot>::~TArray();
+// FUNCTION: SHH 0x10bfa7c0 ?OnHeapSwitch@?$TArray@UTAnimSlot@@@@UAEXXZ
+template void TArray<TAnimSlot>::OnHeapSwitch();
+// FUNCTION: SHH 0x10bfa800 ?OnHeapReset@?$TArray@UTAnimSlot@@@@UAEXXZ
+template void TArray<TAnimSlot>::OnHeapReset();
+// FUNCTION: SHH 0x10bfa8e0 ?SetLength@?$TArray@UTAnimSlot@@@@QAEXHABUTAnimSlot@@@Z
+template void TArray<TAnimSlot>::SetLength(int, TAnimSlot const&);
+// FUNCTION: SHH 0x10bfab10 ??1?$TArray@UTAnimationRep@TAnimationAPI@@@@UAE@XZ
+template TArray<TAnimationAPI::TAnimationRep>::~TArray();
+// FUNCTION: SHH 0x10bfac90 ?Expand@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXH@Z
+template void TArray<TGMMesh::TAccumulatedMatrixData>::Expand(int);
+// STUB: SHH 0x10bfad30 ?MoveToNewBuffer@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXXZ
+template void TArray<TGMMesh::TAccumulatedMatrixData>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10bfadb0 ?At@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEAAUTAnimationRep@TAnimationAPI@@H@Z
+template TAnimationAPI::TAnimationRep& TArray<TAnimationAPI::TAnimationRep>::At(int);
+// FUNCTION: SHH 0x10bfaea0 ?Expand@?$TArray@UTAnimationRep@TAnimationAPI@@@@AAEXH@Z
+template void TArray<TAnimationAPI::TAnimationRep>::Expand(int);
+// FUNCTION: SHH 0x10bfaf40 ?MoveToNewBuffer@?$TArray@UTAnimationRep@TAnimationAPI@@@@AAEXXZ
+template void TArray<TAnimationAPI::TAnimationRep>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10bfb030 ??$Destroy@PAUTAnimationRep@TAnimationAPI@@@opt@@YAXPAUTAnimationRep@TAnimationAPI@@0@Z
+template void opt::Destroy<TAnimationAPI::TAnimationRep*>(TAnimationAPI::TAnimationRep*, TAnimationAPI::TAnimationRep*);
+// FUNCTION: SHH 0x10bfb090 ?At@?$TArray@UTCBoneAnimTarget@@@@QBEABUTCBoneAnimTarget@@H@Z
+template TCBoneAnimTarget const& TArray<TCBoneAnimTarget>::At(int)const ;
+// FUNCTION: SHH 0x10bfb180 ?Erase@?$TArray@UTAnimSlot@@@@QAEXPAUTAnimSlot@@0@Z
+template void TArray<TAnimSlot>::Erase(TAnimSlot*, TAnimSlot*);
+// FUNCTION: SHH 0x10bfb290 ?Expand@?$TArray@UTAnimSlot@@@@AAEXH@Z
+template void TArray<TAnimSlot>::Expand(int);
+// FUNCTION: SHH 0x10bfb330 ??4TAnimSlot@@QAEAAU0@ABU0@@Z
+// STUB: SHH 0x10bfb4a0 ?SetAllocLength@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXH@Z
+template void TArray<TGMMesh::TAccumulatedMatrixData>::SetAllocLength(int);
+// FUNCTION: SHH 0x10bfb650 ?Allocate@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@CAPAUTAccumulatedMatrixData@TGMMesh@@H@Z
+template TGMMesh::TAccumulatedMatrixData* TArray<TGMMesh::TAccumulatedMatrixData>::Allocate(int);
+// STUB: SHH 0x10bfb6a0 ??$UninitializedCopy@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
+// FUNCTION: SHH 0x10bfb770 ?SetAllocLength@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXH@Z
+template void TArray<TAnimationAPI::TAnimationRep>::SetAllocLength(int);
+// FUNCTION: SHH 0x10bfb950 ?Erase@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXPAUTAnimationRep@TAnimationAPI@@0@Z
+template void TArray<TAnimationAPI::TAnimationRep>::Erase(TAnimationAPI::TAnimationRep*, TAnimationAPI::TAnimationRep*);
+// FUNCTION: SHH 0x10bfba40 ?Allocate@?$TArray@UTAnimationRep@TAnimationAPI@@@@CAPAUTAnimationRep@TAnimationAPI@@H@Z
+template TAnimationAPI::TAnimationRep* TArray<TAnimationAPI::TAnimationRep>::Allocate(int);
+// FUNCTION: SHH 0x10bfba90 ?SetAllocLength@?$TArray@UTAnimSlot@@@@QAEXH@Z
+template void TArray<TAnimSlot>::SetAllocLength(int);
+// FUNCTION: SHH 0x10bfbce0 ?Erase@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXPAUTAccumulatedMatrixData@TGMMesh@@0@Z
+template void TArray<TGMMesh::TAccumulatedMatrixData>::Erase(TGMMesh::TAccumulatedMatrixData*, TGMMesh::TAccumulatedMatrixData*);
+// STUB: SHH 0x10bfbdf0 ??$Move@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
+// FUNCTION: SHH 0x10bfbf80 ?Allocate@?$TArray@UTAnimSlot@@@@CAPAUTAnimSlot@@H@Z
+template TAnimSlot* TArray<TAnimSlot>::Allocate(int);
+// FUNCTION: SHH 0x10bfaad0 ??_E?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEPAXI@Z
+// STUB: SHH 0x10bfac10 ??_E?$TArray@UTCBoneAnimTarget@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10bfac50 ??_G?$TArray@UTAnimSlot@@@@UAEPAXI@Z

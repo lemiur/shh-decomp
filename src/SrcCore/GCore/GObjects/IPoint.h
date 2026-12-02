@@ -8,7 +8,7 @@ struct ICharacter;
 // Partial: the run-time types and the members the units in this tree use. The X360 PDB records both classes
 // (ipoint.h); their virtuals and the rest of IPointSpawnPlayer are open work. The offsets are the PC ones.
 struct IPoint : public IEntity /* +0x0 */ {
-	RTTI_DECLARE(IPoint, IEntity) // ipoint.h:20
+	INSTANCE_DECLARE(IPoint, IEntity, true) // ipoint.h:20
 	IPoint();
 	virtual ~IPoint();
 	virtual void Prop_Serialize();
@@ -18,13 +18,27 @@ struct IPoint : public IEntity /* +0x0 */ {
 }; // sizeof 0x230 (X360: 0x220)
 
 struct IPointSpawnPlayer : public IPoint /* +0x0 */ {
-	RTTI_DECLARE(IPointSpawnPlayer, IPoint)
+	INSTANCE_DECLARE(IPointSpawnPlayer, IPoint, true)
+	IPointSpawnPlayer(); // ipoint.cpp:246
+	virtual bool Init(); // override, ipoint.cpp:254
+	virtual void InitInLevel(); // override, ipoint.cpp:270
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // ipoint.cpp:402
+	virtual const char* SlayEd_QueryDrawSpriteID(); // override, ipoint.cpp:417
+	virtual void Prop_Serialize(); // override, ipoint.cpp:422
+	ICharacter* GetPlayer() const; // ipoint.h:86
 	bool ShouldSpawnPlayer() const; // ipoint.cpp:302
+protected:
+	ICharacter* GetPlayerToSpawn() const; // ipoint.cpp:292
+	TIDString GetSpawnVariableName() const; // ipoint.cpp:297
+	virtual void SpawnPlayer(ICharacter* pPlayer); // vtbl slot 132, ipoint.cpp:361
+public:
 	TArray<IInstancePtr<IObject> > m_dInitialTriggerList; /* +0x230 */
 	IInstancePtr<ICharacter> m_pPlayer; /* +0x250 */
 	IInstancePtr<IObject> m_pPlayerDeathTrigger; /* +0x254 */
 	IInstancePtr<IObject> m_pSpawnTrigger; /* +0x258 */
-};
+	TIDString m_characterVariation; /* +0x25C */
+	bool m_bSnapToGround; /* +0x268 */
+}; // sizeof 0x270 (X360: 0x260)
 
 struct IPointWarp : public IPoint
 {

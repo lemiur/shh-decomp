@@ -237,4 +237,75 @@ inline TArchive& operator<<(TArchive& archive, TMeshBoundInfo::THull& bound)
 	return archive;
 }
 
+struct TMeshConstraintInfo
+{
+	enum TConstraintType
+	{
+		MESHCONSTRAINT_BALL = 0,
+		MESHCONSTRAINT_HINGE = 1,
+		MESHCONSTRAINT_LIMITEDHINGE = 2,
+		MESHCONSTRAINT_RAGDOLL = 3,
+		MESHCONSTRAINT_Count = 4,
+	};
+	struct TBaseConstraint
+	{
+		TIDString m_name;
+		TIDString m_rigidBodyA;
+		TIDString m_rigidBodyB;
+		TVector m_pivotA;
+		TVector m_pivotB;
+		float m_BreakThreshold;
+		float m_Strength;
+		float m_Damping;
+		TString m_dstFile;
+		TBaseConstraint();
+		virtual TMeshConstraintInfo::TConstraintType GetType() const = 0;
+	};
+	struct TBallAndSocket : public TMeshConstraintInfo::TBaseConstraint
+	{
+		TBallAndSocket();
+		virtual TMeshConstraintInfo::TConstraintType GetType() const;
+	};
+	struct THinge : public TMeshConstraintInfo::TBaseConstraint
+	{
+		TVector m_AxisA;
+		TVector m_AxisB;
+		THinge();
+		virtual TMeshConstraintInfo::TConstraintType GetType() const;
+	};
+	struct TLimitedHinge : public TMeshConstraintInfo::THinge
+	{
+		TVector m_perpAxisA;
+		TVector m_perpAxisB;
+		float m_minAngle;
+		float m_maxAngle;
+		float m_maxFrictionTorque;
+		float m_angularLimitsTau;
+		TLimitedHinge();
+		virtual TMeshConstraintInfo::TConstraintType GetType() const;
+	};
+	struct TRagdollConstraint : public TMeshConstraintInfo::TBaseConstraint
+	{
+		TVector m_TwistAxisA;
+		TVector m_TwistAxisB;
+		float m_TwistMin;
+		float m_TwistMax;
+		TVector m_PlaneAxisA;
+		TVector m_PlaneAxisB;
+		float m_PlaneMin;
+		float m_PlaneMax;
+		float m_ConeAngularLimit;
+		float m_MaxTorqueFriction;
+		float m_AngularLimitsTauFactor;
+		TRagdollConstraint();
+		virtual TMeshConstraintInfo::TConstraintType GetType() const;
+	};
+	TArray<TMeshConstraintInfo::TBallAndSocket> m_BallAndSockets;
+	TArray<TMeshConstraintInfo::THinge> m_Hinges;
+	TArray<TMeshConstraintInfo::TLimitedHinge> m_LimitedHinges;
+	TArray<TMeshConstraintInfo::TRagdollConstraint> m_Ragdolls;
+	bool HasConstraintData() const;
+	static const char* GetRootName();
+};
+
 #endif

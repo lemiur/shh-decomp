@@ -10,6 +10,7 @@
 #include "StdMathVector.h"
 #include "StdMathMatrix.h"
 #include "TargetHoming.h"
+#include "../../GMesh/GMBoneGroup.h"
 
 struct ICharacter;
 struct TIDString;
@@ -136,43 +137,6 @@ private:
 
 
 
-enum TCBoneGroup
-{
-	CBG_DUMMY = 0,
-	CBG_UPPERBODY = 1,
-	CBG_LOWERBODY = 2,
-	CBG_LEFTARM = 3,
-	CBG_RIGHTARM = 4,
-	CBG_LEFTHAND = 5,
-	CBG_RIGHTHAND = 6,
-	CBG_FULLBODY = 7,
-	CBG_FULLBODY_FACE = 8,
-	CBG_UPPERBODY_FACE = 9,
-	CBG_EYEBALLS = 10,
-	CBG_EYEBROWS = 11,
-	CBG_EYES = 12,
-	CBG_MOUTH = 13,
-	CBG_HEAD = 14,
-	CBG_EYEBALLS_BLENDSHAPES = 15,
-	CBG_EYEBROWS_BLENDSHAPES = 16,
-	CBG_EYES_BLENDSHAPES = 17,
-	CBG_MOUTH_BLENDSHAPES = 18,
-	CBG_BOTHARMS = 19,
-	CBG_ENTIREBODY = 20,
-	CBG_UPPERBODY_REACTIONS = 21,
-	CBG_AUX1 = 22,
-	CBG_AUX2 = 23,
-	CBG_AUX3 = 24,
-	CBG_AUX4 = 25,
-	CBG_AUX5 = 26,
-	CBG_AUX6 = 27,
-	CBG_AUX7 = 28,
-	CBG_AUX8 = 29,
-	CBG_AUX9 = 30,
-	CBG_AUX10 = 31,
-	CBG_PSD_DRIVERS = 32,
-	CBG_MAX = 33
-};
 
 struct TRule_LayerRuleData
 {

@@ -104,3 +104,663 @@ template void TArray<TSleepStats::TType>::SetAllocLength(int);
 template TSleepStats::TType* TArray<TSleepStats::TType>::Allocate(int);
 // FUNCTION: SHH 0x1024d710 ?Erase@?$TArray@UTType@TSleepStats@@@@QAEXPAUTType@TSleepStats@@0@Z
 template void TArray<TSleepStats::TType>::Erase(TSleepStats::TType*, TSleepStats::TType*);
+
+// FUNCTION: SHH 0x10249a70 ??1?$THashString@PAUTClassType@@$0EH@@@UAE@XZ
+template THashString<TClassType*, 71>::~THashString();
+// FUNCTION: SHH 0x10249b30 ?Find@?$THashString@PAUTClassType@@$0EH@@@QBEPAUTClassType@@PBD@Z
+template TClassType* THashString<TClassType*, 71>::Find(char const*)const ;
+// FUNCTION: SHH 0x10249e90 ?HashKey@?$THashString@PAUTClassType@@$0EH@@@QBEIPBD@Z
+template unsigned int THashString<TClassType*, 71>::HashKey(char const*)const ;
+// FUNCTION: SHH 0x10249f60 ?Clear@?$THashString@PAUTClassType@@$0EH@@@QAEXXZ
+template void THashString<TClassType*, 71>::Clear();
+// FUNCTION: SHH 0x1024a0b0 ??1?$THashAllocator@PAUTClassType@@@@QAE@XZ
+template THashAllocator<TClassType*>::~THashAllocator();
+// STUB: SHH 0x1024acd0 ?Insert@?$THash@PAUIObject@@@@QAE_NIPAUIObject@@@Z
+template bool THash<IObject*>::Insert(unsigned int, IObject*);
+// FUNCTION: SHH 0x1024afd0 ??0?$TArray@UTObjectInitting@TManager_Object@@@@QAE@XZ
+template TArray<TManager_Object::TObjectInitting>::TArray();
+// FUNCTION: SHH 0x1024b050 ??1?$TArray@UTObjectInitting@TManager_Object@@@@UAE@XZ
+template TArray<TManager_Object::TObjectInitting>::~TArray();
+// FUNCTION: SHH 0x1024b160 ?OnHeapSwitch@?$TArray@UTObjectInitting@TManager_Object@@@@UAEXXZ
+template void TArray<TManager_Object::TObjectInitting>::OnHeapSwitch();
+// FUNCTION: SHH 0x1024b1a0 ?OnHeapReset@?$TArray@UTObjectInitting@TManager_Object@@@@UAEXXZ
+template void TArray<TManager_Object::TObjectInitting>::OnHeapReset();
+// FUNCTION: SHH 0x1024b280 ?Add@?$TArray@UTObjectInitting@TManager_Object@@@@QAEHABUTObjectInitting@TManager_Object@@@Z
+template int TArray<TManager_Object::TObjectInitting>::Add(TManager_Object::TObjectInitting const&);
+// FUNCTION: SHH 0x1024b3e0 ?Remove@?$TArray@UTObjectInitting@TManager_Object@@@@QAE_NH@Z
+template bool TArray<TManager_Object::TObjectInitting>::Remove(int);
+// FUNCTION: SHH 0x1024b890 ??$ClearAndDelete@U?$TArray@PAUTClassType@@@@@@YAXAAU?$TArray@PAUTClassType@@@@@Z
+template void ClearAndDelete<TArray<TClassType*> >(TArray<TClassType*>&);
+// FUNCTION: SHH 0x1024c3c0 ?At@?$TArray@UTObjectInitting@TManager_Object@@@@QAEAAUTObjectInitting@TManager_Object@@H@Z
+template TManager_Object::TObjectInitting& TArray<TManager_Object::TObjectInitting>::At(int);
+// FUNCTION: SHH 0x1024c4b0 ?Erase@?$TArray@UTObjectInitting@TManager_Object@@@@QAEXPAUTObjectInitting@TManager_Object@@0@Z
+template void TArray<TManager_Object::TObjectInitting>::Erase(TManager_Object::TObjectInitting*, TManager_Object::TObjectInitting*);
+// FUNCTION: SHH 0x1024c5b0 ?Expand@?$TArray@UTObjectInitting@TManager_Object@@@@AAEXH@Z
+template void TArray<TManager_Object::TObjectInitting>::Expand(int);
+// FUNCTION: SHH 0x1024c650 ?MoveToNewBuffer@?$TArray@UTObjectInitting@TManager_Object@@@@AAEXXZ
+template void TArray<TManager_Object::TObjectInitting>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1024d290 ?SetAllocLength@?$TArray@UTObjectInitting@TManager_Object@@@@QAEXH@Z
+template void TArray<TManager_Object::TObjectInitting>::SetAllocLength(int);
+// FUNCTION: SHH 0x1024d4c0 ?Allocate@?$TArray@UTObjectInitting@TManager_Object@@@@CAPAUTObjectInitting@TManager_Object@@H@Z
+template TManager_Object::TObjectInitting* TArray<TManager_Object::TObjectInitting>::Allocate(int);
+// FUNCTION: SHH 0x10249e50 ??_E?$THashString@PAUTClassType@@$0EH@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1024bd30 ??_E?$TArray@UTObjectInitting@TManager_Object@@@@UAEPAXI@Z
+
+int __cdecl L_SortGroup(TClassType* const* a, TClassType* const* b) // STUB: SHH 0x1023f3f0
+{
+	int aSize = (*a)->sizeTotal;
+	int bSize = (*b)->sizeTotal;
+	if (aSize > bSize)
+		return -1;
+	if (aSize < bSize)
+		return 1;
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TManager_Object::Push_Initializing(IObject* pObject) // STUB: SHH 0x10240bf0
+{
+	ASSERT(m_dInitStack.Length() < 8);
+	m_dInitStack.Add(pObject);
+}
+void TManager_Object::Pop_Initializing() // STUB: SHH 0x10240c50
+{
+	ASSERT(m_dInitStack.Length());
+	m_dInitStack.Pop();
+}
+
+void TManager_Object::Startup(TStartupParameters& params) // STUB: SHH 0x10240cb0
+{
+}
+
+void TManager_Object::Sleep_SectorSleep(TSectorList& sectorList) // STUB: SHH 0x102428b0
+{
+}
+
+bool TManager_Object::IsObjectInDeleteList(IObject* pObject) // STUB: SHH 0x10246e20
+{
+	return m_dDeletable.Contains(pObject);
+}
+
+bool TManager_Object::IsObjectPersistent(IObject* pObject) // STUB: SHH 0x10246e40
+{
+	return pObject && pObject->id >= 0x70000000;
+}
+
+void TManager_Object::Physics_GlobalReEnable(bool valid) // STUB: SHH 0x10246e80
+{
+	if (valid)
+		m_validPhysics = false;
+	Physics_GlobalEnable(valid);
+}
+
+void TManager_Object::Physics_GlobalEnable(bool valid) // STUB: SHH 0x10246eb0
+{
+	if (valid == m_validPhysics)
+		return;
+	m_validPhysics = valid;
+	if (m_validPhysics)
+		Physics_Init();
+	else
+		Physics_Term();
+}

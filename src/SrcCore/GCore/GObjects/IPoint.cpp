@@ -2,8 +2,112 @@
 #include "StdDynArray.hpp"
 #include "IPoint.h"
 #include "InstanceManager.h"
+#include "GO.h"
+#include "ICharacter.h"
 
-struct IPointWarp;
+INSTANCE_IMPLEMENT(IPoint, IEntity) // FUNCTION: SHH 0x1046b880 // FUNCTION: SHH 0x1046b890 // FUNCTION: SHH 0x1046b8a0 // FUNCTION: SHH 0x1046b8b0 // FUNCTION: SHH 0x1046b8c0
+
+IPoint::IPoint() // FUNCTION: SHH 0x1046b900
+{
+	m_bShowDirection = false;
+}
+
+IPoint::~IPoint() // FUNCTION: SHH 0x1046b930
+{
+}
+
+const char* IPoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046ba50
+{
+	return "Point";
+}
+
+void IPoint::Prop_Serialize() // FUNCTION: SHH 0x1046ba60
+{
+	GetClassScriptDef()->Prop_AddBool("Use Direction", m_bShowDirection, 0)->SetHelpText("Show the Z Axis.")->nSlayEdPropType = 2;
+	IObject::Prop_Serialize();
+}
+
+INSTANCE_IMPLEMENT(IPointWarp, IPoint) // FUNCTION: SHH 0x1046bab0 // FUNCTION: SHH 0x1046bac0 // FUNCTION: SHH 0x1046bad0 // FUNCTION: SHH 0x1046bae0 // FUNCTION: SHH 0x1046baf0
+
+int IPointWarp::iMarker = 0;
+
+IPointWarp::IPointWarp() // FUNCTION: SHH 0x1046bb30
+{
+	m_index = -1;
+}
+
+IPointWarp::~IPointWarp() // FUNCTION: SHH 0x1046bbb0
+{
+}
+
+const char* IPointWarp::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046bd10
+{
+	return "Point";
+}
+
+void IPointWarp::Prop_Serialize() // FUNCTION: SHH 0x1046bd20
+{
+	IPoint::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddStr("Description", m_desc, 0);
+	GetClassScriptDef()->Prop_AddInt("Index", m_index, 0, -1, 10000)->SetHelpText("This is the warp index of this object.  -1 means it will be dynamically chosen at run-time");
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggers", m_dTriggerList, 256, 0)->SetHelpText("The list to trigger when this warp point is used.");
+}
+
+INSTANCE_IMPLEMENT(IPointSpawnPlayer, IPoint) // FUNCTION: SHH 0x1046c760 // FUNCTION: SHH 0x1046c770 // FUNCTION: SHH 0x1046c780 // FUNCTION: SHH 0x1046c790 // FUNCTION: SHH 0x1046c7a0
+
+IPointSpawnPlayer::IPointSpawnPlayer() // FUNCTION: SHH 0x1046c7e0
+	: m_bSnapToGround(true)
+{
+	m_pPlayerDeathTrigger = 0;
+	m_pPlayer = 0;
+	managerFlags |= MANAGERFLAG_UNK80;
+}
+
+ICharacter* IPointSpawnPlayer::GetPlayerToSpawn() const // FUNCTION: SHH 0x1046cbb0
+{
+	return rtti_cast<ICharacter>(TGO::GetPlayer());
+}
+
+TIDString IPointSpawnPlayer::GetSpawnVariableName() const // FUNCTION: SHH 0x1046cbd0
+{
+	return TIDStringLiteral("Checkpoint");
+}
+
+const char* IPointSpawnPlayer::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046d7f0
+{
+	return "Spawn";
+}
+
+void IPointSpawnPlayer::Prop_Serialize() // FUNCTION: SHH 0x1046d800
+{
+	IPoint::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddInstPtr("Death Trigger", m_pPlayerDeathTrigger, 0)->SetHelpText("Triggered when player dies.");
+	GetClassScriptDef()->Prop_AddInstPtr("Spawn Trigger", m_pSpawnTrigger, 0)->SetHelpText("This will get copied to the character and the character will send the trigger. This is how to spawn the player into a spawn IMS");
+	GetClassScriptDef()->Prop_AddInstPtrList("Initially trigger objects", m_dInitialTriggerList, 256, 0)->SetHelpText("When this spawn point is taken this list of objects will receive a trigger event.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddIDStr("CharacterVariation Name", m_characterVariation, 0)->SetHelpText("Set this to one of the Character Variation Names in the gameinfo CharacterVariation.xml");
+	GetClassScriptDef()->Prop_AddBool("Snap To Ground", m_bSnapToGround, 0);
+}
+
+// FUNCTION: SHH 0x1046e150 ?GetTypeInfo@IPoint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1046e180 ?GetParentTypeInfo@IPoint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1046e1b0 ?GetTypeName@IPoint@@UAEPBDXZ
+// FUNCTION: SHH 0x1046e1d0 ?IsEditorType@IPoint@@UBE_NXZ
+// FUNCTION: SHH 0x1046e1e0 ??_EIPoint@@UAEPAXI@Z
+// FUNCTION: SHH 0x1046e220 ?GetTypeInfo@IPointWarp@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1046e250 ?IsTypeOf@IPointWarp@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1046e2f0 ?GetParentTypeInfo@IPointWarp@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1046e320 ?GetTypeName@IPointWarp@@UAEPBDXZ
+// FUNCTION: SHH 0x1046e340 ?IsEditorType@IPointWarp@@UBE_NXZ
+// FUNCTION: SHH 0x1046e350 ??_GIPointWarp@@UAEPAXI@Z
+// FUNCTION: SHH 0x1046e390 ?GetTypeInfo@IPointSpawnPlayer@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1046e3c0 ?IsTypeOf@IPointSpawnPlayer@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1046e460 ?GetParentTypeInfo@IPointSpawnPlayer@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1046e490 ?GetTypeName@IPointSpawnPlayer@@UAEPBDXZ
+// FUNCTION: SHH 0x1046e4b0 ?IsEditorType@IPointSpawnPlayer@@UBE_NXZ
+// FUNCTION: SHH 0x1046e4c0 ??_EIPointSpawnPlayer@@UAEPAXI@Z
+// FUNCTION: SHH 0x1046f840 ??_E?$TScriptDefTemplate@UIPoint@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1046fbe0 ??_E?$TScriptDefTemplate@UIPointWarp@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1046ff80 ??_E?$TScriptDefTemplate@UIPointSpawnPlayer@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1046e570 ?Clear@?$TArray@UTLightEffectInfo@@@@QAEXXZ
 // FUNCTION: SHH 0x1046e9a0 ??1?$TArray@PAUIPointWarp@@@@UAE@XZ
@@ -25,3 +129,32 @@ template IInstance* TScriptDefTemplate<IPoint>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IPoint>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IPointSpawnPlayer>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IPointSpawnPlayer>::GetTypeInfo();
+
+// FUNCTION: SHH 0x1046e620 ?Clear@?$TArray@UTWarpData@IPointWarp@@@@QAEXXZ
+template void TArray<IPointWarp::TWarpData>::Clear();
+// FUNCTION: SHH 0x1046e6c0 ?Add@?$TArray@UTWarpData@IPointWarp@@@@QAEHABUTWarpData@IPointWarp@@@Z
+template int TArray<IPointWarp::TWarpData>::Add(IPointWarp::TWarpData const&);
+// FUNCTION: SHH 0x1046e830 ?InsertAtIndex@?$TArray@UTWarpData@IPointWarp@@@@QAEXHABUTWarpData@IPointWarp@@@Z
+template void TArray<IPointWarp::TWarpData>::InsertAtIndex(int, IPointWarp::TWarpData const&);
+// FUNCTION: SHH 0x1046e930 ?Remove@?$TArray@UTWarpData@IPointWarp@@@@QAE_NH@Z
+template bool TArray<IPointWarp::TWarpData>::Remove(int);
+// FUNCTION: SHH 0x1046eee0 ?Erase@?$TArray@UTWarpData@IPointWarp@@@@QAEXPAUTWarpData@IPointWarp@@0@Z
+template void TArray<IPointWarp::TWarpData>::Erase(IPointWarp::TWarpData*, IPointWarp::TWarpData*);
+// FUNCTION: SHH 0x1046eff0 ?Expand@?$TArray@UTWarpData@IPointWarp@@@@AAEXH@Z
+template void TArray<IPointWarp::TWarpData>::Expand(int);
+// FUNCTION: SHH 0x1046f090 ?MoveToNewBuffer@?$TArray@UTWarpData@IPointWarp@@@@AAEXXZ
+template void TArray<IPointWarp::TWarpData>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1046f260 ?SetAllocLength@?$TArray@UTWarpData@IPointWarp@@@@QAEXH@Z
+template void TArray<IPointWarp::TWarpData>::SetAllocLength(int);
+// FUNCTION: SHH 0x1046f4a0 ?Allocate@?$TArray@UTWarpData@IPointWarp@@@@CAPAUTWarpData@IPointWarp@@H@Z
+template IPointWarp::TWarpData* TArray<IPointWarp::TWarpData>::Allocate(int);
+// FUNCTION: SHH 0x1046f6a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPoint@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IPoint>::CreateDefaultInstance();
+// FUNCTION: SHH 0x1046f890 ?CreateInstance@?$TScriptDefTemplate@UIPointWarp@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IPointWarp>::CreateInstance();
+// FUNCTION: SHH 0x1046fa10 ?GetTypeInfo@?$TScriptDefTemplate@UIPointWarp@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IPointWarp>::GetTypeInfo();
+// FUNCTION: SHH 0x1046fa40 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPointWarp@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IPointWarp>::CreateDefaultInstance();
+// FUNCTION: SHH 0x1046fde0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPointSpawnPlayer@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IPointSpawnPlayer>::CreateDefaultInstance();

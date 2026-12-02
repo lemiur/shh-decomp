@@ -1,6 +1,203 @@
+#include "GMBoneGroup.h"
 #include "StdDynArray.hpp"
+#include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
+#include "StdSimple.h"
+#include "StdMem_Track.h"
+#include "XMLDataLoader.h"
+#include "StdFileName.h"
 
-namespace TBoneNameSerializer { struct TBoneGroup; }
+const TIDString& BONE_GROUP_NAMES(int index) // FUNCTION: SHH 0x10bfebb0
+{
+	static const TIDString BONE_GROUP_NAMES[] = {
+		TIDStringLiteral("UpperBody"),
+		TIDStringLiteral("Head"),
+		TIDStringLiteral("BodyNoRightArm"),
+		TIDStringLiteral("BodyNoLeftArm"),
+		TIDStringLiteral("RightArm"),
+		TIDStringLiteral("LeftArm"),
+		TIDStringLiteral("BothArms"),
+		TIDStringLiteral("Torso"),
+		TIDStringLiteral("Coat"),
+		TIDStringLiteral("RightHand"),
+		TIDStringLiteral("LeftHand"),
+		TIDStringLiteral("Hair"),
+		TIDStringLiteral("BothHands"),
+		TIDStringLiteral("BothArmsTorso"),
+		TIDStringLiteral("BothLegs"),
+		TIDStringLiteral("TorsoNoSpine"),
+		TIDStringLiteral("EntireBody"),
+		TIDStringLiteral("UpperBodyNoSpine"),
+		TIDStringLiteral("RightArmHead"),
+		TIDStringLiteral("LeftArmHead"),
+		TIDStringLiteral("Spine"),
+		TIDStringLiteral("BothArmsClavs"),
+		TIDStringLiteral("AUX1"),
+		TIDStringLiteral("AUX2"),
+		TIDStringLiteral("AUX3"),
+		TIDStringLiteral("AUX4"),
+		TIDStringLiteral("AUX5"),
+		TIDStringLiteral("AUX6"),
+		TIDString()
+	};
+
+	ASSERT(index>=0 && index<sizeof(BONE_GROUP_NAMES)/sizeof(BONE_GROUP_NAMES[0]));
+	return BONE_GROUP_NAMES[index];
+}
+
+TBoneNameSerializer::TBoneGroupList* TGMBoneGroupFactory::m_pBoneGroupList = 0;
+TArray<TGMBoneGroupFactory::TBoneGroupsEntry> TGMBoneGroupFactory::m_boneGroups;
+
+void TBoneNameSerializer::TBoneRef::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bfeed0
+{
+	formatter.XML_Attr("Name", m_name);
+}
+
+void TBoneNameSerializer::TBoneRef::GetBone(void* skelInst, TCBoneAnimTarget& target) const // FUNCTION: SHH 0x10bfef00
+{
+	target.m_bones[target.m_nBones++] = TAnimationAPI::Skel_GetBoneIndex(skelInst, m_name);
+}
+
+void TBoneNameSerializer::TBoneGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bfef40
+{
+	formatter.XML_Attr("RootRel", m_rootRel);
+	formatter.XML_Attr("Name", m_name);
+	formatter.XML_ElementList("BoneName", m_boneNames, 0x7fffffff);
+	formatter.XML_ElementList("BoneGroupRef", m_boneGroupRefs, 0x7fffffff);
+}
+
+int L_FindBoneGroup(const TIDString& name, const TArray<TBoneNameSerializer::TBoneGroup>& groups) // FUNCTION: SHH 0x10bfefc0
+{
+	for (int i = 0; i < groups.Length(); i++)
+		if (name == groups[i].m_name)
+			return i;
+	return -1;
+}
+
+void TBoneNameSerializer::TBoneGroup::LinkRefGroups(const TArray<TBoneNameSerializer::TBoneGroup>& groups) // FUNCTION: SHH 0x10bff020
+{
+	m_groupRefs.Clear();
+	for (int i = 0; i < m_boneGroupRefs.Length(); i++)
+	{
+		int idx = L_FindBoneGroup(m_boneGroupRefs[i].GetName(), groups);
+		if (idx >= 0)
+			m_groupRefs.Add(&groups[idx]);
+		else
+			Warning(WARNING_Programming, TString("BoneGroupRef '%s' not found in BoneGroup '%s'", m_boneGroupRefs[i].GetName(), m_name.ToCharPtr()));
+	}
+}
+
+void TBoneNameSerializer::TBoneGroup::GetBones(void* skelInst, TCBoneAnimTarget& target) const // FUNCTION: SHH 0x10bff1a0
+{
+	target.m_bUseRootRel |= m_rootRel;
+
+	for (int i = 0; i < m_boneNames.Length(); i++)
+		m_boneNames[i].GetBone(skelInst, target);
+
+	for (int i = 0; i < m_groupRefs.Length(); i++)
+		m_groupRefs[i]->GetBones(skelInst, target);
+}
+
+void TBoneNameSerializer::TBoneGroupList::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bff250
+{
+	formatter.XML_ElementList("BoneGroup", m_groups, 0x7fffffff);
+	if (formatter.XML_IsReading())
+		LinkRefGroups();
+}
+
+void TBoneNameSerializer::TBoneGroupList::LinkRefGroups() // STUB: SHH 0x10bff2c0
+{
+	int i;
+	for (i = 0; i < m_groups.Length(); i++)
+		m_groups[i].LinkRefGroups(m_groups);
+
+	for (int j = 0; j < CBG_MAX; j++)
+		m_refList[j] = 0;
+
+	for (int k = 0; k < CBG_MAX; k++)
+	{
+		if (BONE_GROUP_NAMES(k).IsEmpty())
+			break;
+		int idx = L_FindBoneGroup(BONE_GROUP_NAMES(k), m_groups);
+		if (idx >= 0)
+			m_refList[k] = &m_groups[idx];
+		else
+			Warning(WARNING_Programming, TString("BoneGroup entry for '%s' not found in BoneGroups.xml", BONE_GROUP_NAMES(k).ToCharPtr()));
+	}
+}
+
+void TBoneNameSerializer::TBoneGroupList::GetBones(void* skelInst, TCBoneGroup group, TCBoneAnimTarget& target) const // FUNCTION: SHH 0x10bff4a0
+{
+	if (m_refList[group])
+		m_refList[group]->GetBones(skelInst, target);
+}
+
+
+void TGMBoneGroupFactory::InitializeTree() // STUB: SHH 0x10bff4e0
+{
+	Mem_PushCategory("Bone Group Trees", MEMORYGROUP_CHARACTER_ART);
+	ASSERTMSG(!m_pBoneGroupList, "Bone group list already created!");
+	m_pBoneGroupList = new TBoneNameSerializer::TBoneGroupList;
+
+	if (!TXMLDataLoader::XML_Deserialize("BoneGroupList", *m_pBoneGroupList, TFileName("GameInfo\\BoneGroups", LOWERCASE), true))
+	{
+		Abort(TErrorString("Couldn't open bone groups file %s!", "GameInfo\\BoneGroups"));
+		delete m_pBoneGroupList;
+		m_pBoneGroupList = 0;
+	}
+	Mem_PopCategory("Bone Group Trees");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGMBoneGroupFactory::GetBoneGroup(void* skelInst, TCBoneGroup group, TCBoneAnimTarget& out) // FUNCTION: SHH 0x10bffb70
+{
+	m_pBoneGroupList->GetBones(skelInst, group, out);
+}
 
 // FUNCTION: SHH 0x10c00100 ?Clear@?$TArray@PBUTBoneGroup@TBoneNameSerializer@@@@QAEXXZ
 template void TArray<TBoneNameSerializer::TBoneGroup const*>::Clear();
@@ -38,3 +235,109 @@ template void TArray<TBoneNameSerializer::TBoneGroup const*>::Add<TBoneNameSeria
 template void TArray<TBoneNameSerializer::TBoneGroup const*>::Add(TArray<TBoneNameSerializer::TBoneGroup const*> const&);
 // FUNCTION: SHH 0x10c057e0 ??4?$TArray@PBUTBoneGroup@TBoneNameSerializer@@@@QAEAAU0@ABU0@@Z
 template TArray<TBoneNameSerializer::TBoneGroup const*>& TArray<TBoneNameSerializer::TBoneGroup const*>::operator=(TArray<TBoneNameSerializer::TBoneGroup const*> const&);
+
+// FUNCTION: SHH 0x10c002e0 ??0?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAE@XZ
+template TArray<TBoneNameSerializer::TBoneGroup>::TArray();
+// FUNCTION: SHH 0x10c00360 ??1?$TArray@UTBoneGroup@TBoneNameSerializer@@@@UAE@XZ
+template TArray<TBoneNameSerializer::TBoneGroup>::~TArray();
+// FUNCTION: SHH 0x10c00460 ?OnHeapSwitch@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@UAEXXZ
+template void TArray<TBoneNameSerializer::TBoneGroup>::OnHeapSwitch();
+// FUNCTION: SHH 0x10c004a0 ?OnHeapReset@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@UAEXXZ
+template void TArray<TBoneNameSerializer::TBoneGroup>::OnHeapReset();
+// FUNCTION: SHH 0x10c01770 ?At@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEAAUTBoneRef@TBoneNameSerializer@@H@Z
+template TBoneNameSerializer::TBoneRef& TArray<TBoneNameSerializer::TBoneRef>::At(int);
+// FUNCTION: SHH 0x10c01860 ?At@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QBEABUTBoneRef@TBoneNameSerializer@@H@Z
+template TBoneNameSerializer::TBoneRef const& TArray<TBoneNameSerializer::TBoneRef>::At(int)const ;
+// FUNCTION: SHH 0x10c01b90 ?At@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEAAUTBoneGroup@TBoneNameSerializer@@H@Z
+template TBoneNameSerializer::TBoneGroup& TArray<TBoneNameSerializer::TBoneGroup>::At(int);
+// FUNCTION: SHH 0x10c01c80 ?At@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QBEABUTBoneGroup@TBoneNameSerializer@@H@Z
+template TBoneNameSerializer::TBoneGroup const& TArray<TBoneNameSerializer::TBoneGroup>::At(int)const ;
+// FUNCTION: SHH 0x10c01d70 ??$Destroy@PAUTBoneGroup@TBoneNameSerializer@@@opt@@YAXPAUTBoneGroup@TBoneNameSerializer@@0@Z
+template void opt::Destroy<TBoneNameSerializer::TBoneGroup*>(TBoneNameSerializer::TBoneGroup*, TBoneNameSerializer::TBoneGroup*);
+// FUNCTION: SHH 0x10c01dd0 ??$XML_ElementList@UTBoneRef@TBoneNameSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneRef@TBoneNameSerializer@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TBoneNameSerializer::TBoneRef>(TXMLPropertyFormatter&, char const*, TArray<TBoneNameSerializer::TBoneRef>&, int);
+// FUNCTION: SHH 0x10c01f60 ??$XML_ElementList@UTBoneRef@TBoneNameSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneRef@TBoneNameSerializer@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TBoneNameSerializer::TBoneRef>(TXMLPropertyFormatter&, char const*, TArray<TBoneNameSerializer::TBoneRef>&, int);
+// FUNCTION: SHH 0x10c02080 ??$XML_ElementList@UTBoneRef@TBoneNameSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneRef@TBoneNameSerializer@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TBoneNameSerializer::TBoneRef>(TXMLPropertyFormatter&, char const*, TArray<TBoneNameSerializer::TBoneRef>&, int);
+// FUNCTION: SHH 0x10c02250 ??$XML_ElementList@UTBoneGroup@TBoneNameSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneGroup@TBoneNameSerializer@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TBoneNameSerializer::TBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TBoneNameSerializer::TBoneGroup>&, int);
+// FUNCTION: SHH 0x10c024c0 ??0?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAE@XZ
+template TArray<TBoneNameSerializer::TBoneRef>::TArray();
+// FUNCTION: SHH 0x10c02540 ??1?$TArray@UTBoneRef@TBoneNameSerializer@@@@UAE@XZ
+template TArray<TBoneNameSerializer::TBoneRef>::~TArray();
+// FUNCTION: SHH 0x10c02640 ?OnHeapSwitch@?$TArray@UTBoneRef@TBoneNameSerializer@@@@UAEXXZ
+template void TArray<TBoneNameSerializer::TBoneRef>::OnHeapSwitch();
+// FUNCTION: SHH 0x10c02680 ?OnHeapReset@?$TArray@UTBoneRef@TBoneNameSerializer@@@@UAEXXZ
+template void TArray<TBoneNameSerializer::TBoneRef>::OnHeapReset();
+// FUNCTION: SHH 0x10c02a40 ??$Destroy@PAUTBoneRef@TBoneNameSerializer@@@opt@@YAXPAUTBoneRef@TBoneNameSerializer@@0@Z
+template void opt::Destroy<TBoneNameSerializer::TBoneRef*>(TBoneNameSerializer::TBoneRef*, TBoneNameSerializer::TBoneRef*);
+// FUNCTION: SHH 0x10c02aa0 ??$XML_ElementList@UTBoneGroup@TBoneNameSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneGroup@TBoneNameSerializer@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TBoneNameSerializer::TBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TBoneNameSerializer::TBoneGroup>&, int);
+// FUNCTION: SHH 0x10c02c00 ??$XML_ElementList@UTBoneGroup@TBoneNameSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneGroup@TBoneNameSerializer@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TBoneNameSerializer::TBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TBoneNameSerializer::TBoneGroup>&, int);
+// FUNCTION: SHH 0x10c03930 ?SetLength@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEXHABUTBoneRef@TBoneNameSerializer@@@Z
+template void TArray<TBoneNameSerializer::TBoneRef>::SetLength(int, TBoneNameSerializer::TBoneRef const&);
+// FUNCTION: SHH 0x10c03c40 ??4?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEAAU0@ABU0@@Z
+template TArray<TBoneNameSerializer::TBoneGroup>& TArray<TBoneNameSerializer::TBoneGroup>::operator=(TArray<TBoneNameSerializer::TBoneGroup> const&);
+// FUNCTION: SHH 0x10c03d50 ?SetLength@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEXHABUTBoneGroup@TBoneNameSerializer@@@Z
+template void TArray<TBoneNameSerializer::TBoneGroup>::SetLength(int, TBoneNameSerializer::TBoneGroup const&);
+// FUNCTION: SHH 0x10c043e0 ??0?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAE@ABU0@@Z
+template TArray<TBoneNameSerializer::TBoneRef>::TArray(TArray<TBoneNameSerializer::TBoneRef> const&);
+// FUNCTION: SHH 0x10c044b0 ?Add@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEHABUTBoneRef@TBoneNameSerializer@@@Z
+template int TArray<TBoneNameSerializer::TBoneRef>::Add(TBoneNameSerializer::TBoneRef const&);
+// FUNCTION: SHH 0x10c04660 ?Erase@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEXPAUTBoneRef@TBoneNameSerializer@@0@Z
+template void TArray<TBoneNameSerializer::TBoneRef>::Erase(TBoneNameSerializer::TBoneRef*, TBoneNameSerializer::TBoneRef*);
+// FUNCTION: SHH 0x10c04750 ?SetAllocLength@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEXH@Z
+template void TArray<TBoneNameSerializer::TBoneRef>::SetAllocLength(int);
+// FUNCTION: SHH 0x10c04920 ?Expand@?$TArray@UTBoneRef@TBoneNameSerializer@@@@AAEXH@Z
+template void TArray<TBoneNameSerializer::TBoneRef>::Expand(int);
+// FUNCTION: SHH 0x10c04b70 ?Reset@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEXXZ
+template void TArray<TBoneNameSerializer::TBoneGroup>::Reset();
+// FUNCTION: SHH 0x10c04c30 ?Add@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEXABU1@@Z
+template void TArray<TBoneNameSerializer::TBoneGroup>::Add(TArray<TBoneNameSerializer::TBoneGroup> const&);
+// FUNCTION: SHH 0x10c04cc0 ?Add@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEHABUTBoneGroup@TBoneNameSerializer@@@Z
+template int TArray<TBoneNameSerializer::TBoneGroup>::Add(TBoneNameSerializer::TBoneGroup const&);
+// FUNCTION: SHH 0x10c04f10 ?Erase@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEXPAUTBoneGroup@TBoneNameSerializer@@0@Z
+template void TArray<TBoneNameSerializer::TBoneGroup>::Erase(TBoneNameSerializer::TBoneGroup*, TBoneNameSerializer::TBoneGroup*);
+// FUNCTION: SHH 0x10c05000 ?SetAllocLength@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEXH@Z
+template void TArray<TBoneNameSerializer::TBoneGroup>::SetAllocLength(int);
+// FUNCTION: SHH 0x10c05170 ?Expand@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@AAEXH@Z
+template void TArray<TBoneNameSerializer::TBoneGroup>::Expand(int);
+// FUNCTION: SHH 0x10c05490 ??4?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEAAU0@ABU0@@Z
+template TArray<TBoneNameSerializer::TBoneRef>& TArray<TBoneNameSerializer::TBoneRef>::operator=(TArray<TBoneNameSerializer::TBoneRef> const&);
+// FUNCTION: SHH 0x10c05570 ?Add@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEXABU1@@Z
+template void TArray<TBoneNameSerializer::TBoneRef>::Add(TArray<TBoneNameSerializer::TBoneRef> const&);
+// FUNCTION: SHH 0x10c05600 ?Allocate@?$TArray@UTBoneRef@TBoneNameSerializer@@@@CAPAUTBoneRef@TBoneNameSerializer@@H@Z
+template TBoneNameSerializer::TBoneRef* TArray<TBoneNameSerializer::TBoneRef>::Allocate(int);
+// FUNCTION: SHH 0x10c05650 ?MoveToNewBuffer@?$TArray@UTBoneRef@TBoneNameSerializer@@@@AAEXXZ
+template void TArray<TBoneNameSerializer::TBoneRef>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10c05950 ?Allocate@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@CAPAUTBoneGroup@TBoneNameSerializer@@H@Z
+template TBoneNameSerializer::TBoneGroup* TArray<TBoneNameSerializer::TBoneGroup>::Allocate(int);
+// FUNCTION: SHH 0x10c059a0 ?MoveToNewBuffer@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@AAEXXZ
+template void TArray<TBoneNameSerializer::TBoneGroup>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10c05a20 ??$Add@PBUTBoneGroup@TBoneNameSerializer@@@?$TArray@UTBoneGroup@TBoneNameSerializer@@@@QAEXPBUTBoneGroup@TBoneNameSerializer@@0@Z
+template void TArray<TBoneNameSerializer::TBoneGroup>::Add<TBoneNameSerializer::TBoneGroup const*>(TBoneNameSerializer::TBoneGroup const*, TBoneNameSerializer::TBoneGroup const*);
+// FUNCTION: SHH 0x10c05e60 ?Reset@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEXXZ
+template void TArray<TBoneNameSerializer::TBoneRef>::Reset();
+// FUNCTION: SHH 0x10c05f20 ??$Add@PBUTBoneRef@TBoneNameSerializer@@@?$TArray@UTBoneRef@TBoneNameSerializer@@@@QAEXPBUTBoneRef@TBoneNameSerializer@@0@Z
+template void TArray<TBoneNameSerializer::TBoneRef>::Add<TBoneNameSerializer::TBoneRef const*>(TBoneNameSerializer::TBoneRef const*, TBoneNameSerializer::TBoneRef const*);
+// FUNCTION: SHH 0x10c06110 ??0?$TArray@UTBoneGroupsEntry@TGMBoneGroupFactory@@@@QAE@XZ
+template TArray<TGMBoneGroupFactory::TBoneGroupsEntry>::TArray();
+// FUNCTION: SHH 0x10c06190 ?OnHeapSwitch@?$TArray@UTBoneGroupsEntry@TGMBoneGroupFactory@@@@UAEXXZ
+template void TArray<TGMBoneGroupFactory::TBoneGroupsEntry>::OnHeapSwitch();
+// FUNCTION: SHH 0x10c061d0 ?OnHeapReset@?$TArray@UTBoneGroupsEntry@TGMBoneGroupFactory@@@@UAEXXZ
+template void TArray<TGMBoneGroupFactory::TBoneGroupsEntry>::OnHeapReset();
+// FUNCTION: SHH 0x10c062f0 ??1?$TArray@UTBoneGroupsEntry@TGMBoneGroupFactory@@@@UAE@XZ
+template TArray<TGMBoneGroupFactory::TBoneGroupsEntry>::~TArray();
+// FUNCTION: SHH 0x10c01730 ??_G?$TArray@UTBoneGroup@TBoneNameSerializer@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c028d0 ??_E?$TArray@UTBoneRef@TBoneNameSerializer@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c062b0 ??_G?$TArray@UTBoneGroupsEntry@TGMBoneGroupFactory@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c02420 ??0TBoneGroup@TBoneNameSerializer@@QAE@XZ
+// FUNCTION: SHH 0x10c03880 ??1TBoneRef@TBoneNameSerializer@@QAE@XZ
+// FUNCTION: SHH 0x10c038a0 ??1TBoneGroup@TBoneNameSerializer@@QAE@XZ
+// FUNCTION: SHH 0x10c04310 ??0TBoneGroup@TBoneNameSerializer@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x10c05410 ??4TBoneGroup@TBoneNameSerializer@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x10c05730 ??$Move@PAUTBoneRef@TBoneNameSerializer@@PAU12@@opt@@YAXPAUTBoneRef@TBoneNameSerializer@@00@Z
+// FUNCTION: SHH 0x10c05a60 ??$UninitializedCopy@PAUTBoneGroup@TBoneNameSerializer@@PAU12@@opt@@YAXPAUTBoneGroup@TBoneNameSerializer@@00@Z
+// FUNCTION: SHH 0x10c06050 ??$MoveOpt@PAUTBoneGroup@TBoneNameSerializer@@PAU12@@detail@opt@@YAXPAUTBoneGroup@TBoneNameSerializer@@00U?$IsPODTag@$0A@@01@@Z

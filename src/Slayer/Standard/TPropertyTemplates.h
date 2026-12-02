@@ -78,6 +78,12 @@ struct TPropertyValueTemplate : public TBase
 };
 
 template <class TClass, class TData, class TBase, class TValue>
+struct TPropertyTemplateValue : public TPropertyValueTemplate<TClass, TData, TPropertyTemplateBase<TClass, TData, TBase, TValue> >
+{
+	typedef TPropertyValueTemplate<TClass, TData, TPropertyTemplateBase<TClass, TData, TBase, TValue> > TParentTemplate;
+};
+
+template <class TClass, class TData, class TBase, class TValue>
 struct TPropertyTemplate : public TPropertyValueTemplate<TClass, TData, TPropertyTemplateSerialize<TClass, TData, TBase, TValue> >
 {
 	typedef TPropertyValueTemplate<TClass, TData, TPropertyTemplateSerialize<TClass, TData, TBase, TValue> > TParentTemplate;

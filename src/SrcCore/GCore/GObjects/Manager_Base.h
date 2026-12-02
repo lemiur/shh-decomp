@@ -2,6 +2,36 @@
 #define MANAGER_BASE_H
 
 #include "StdString.h"
+#include "StdDynArray.h"
+
+struct ICharacter;
+struct ICameraControlManager;
+struct IObject;
+
+struct TStandardPersistent {
+	int m_idMasterCamera; /* +0x000 */
+	ICharacter* pCharacter; /* +0x004 */
+	ICameraControlManager* m_pCameraManager; /* +0x008 */
+	struct TPair {
+		int id; /* +0x000 */
+		IObject* pObject; /* +0x004 */
+		TPair();
+		TPair(int, IObject*);
+	}; // sizeof 0x8
+	TArray<TStandardPersistent::TPair> dPair; /* +0x00C */
+	TStandardPersistent(); // manager_base.h:69
+	void Create(const TString& playerClass, int playerMesh); // manager_base.cpp:58
+	void Create(); // manager_base.cpp:46
+	void AddAndInit(); // manager_base.cpp:82
+	void ReAddToLevel(TArray<IObject *>& dEntities); // manager_base.cpp:132
+	void FinishLoad(); // manager_base.cpp:143
+	void Singleton_OnMapEvent(const char* szMapName, unsigned int eEvent, unsigned int flags); // manager_base.cpp:148
+	void GetPersistedEntities(TArray<IObject *>& dPersistentEntities); // manager_base.cpp:161
+	void PreCacheLevelSpecific(); // manager_base.cpp:98
+	void InitLevelSpecific(); // manager_base.cpp:107
+	void Clear();
+	static TStandardPersistent* Get(bool required); // manager_base.cpp:39
+}; // sizeof 0x2C
 
 struct TGameStatus
 {

@@ -5,6 +5,7 @@
 #include "GPhysicsData.h"
 #include "MeshProperties.h"
 #include "../../GMesh/GMMeshSpec.h"
+#include "../../../Slayer/Standard/TXMLPropertyFormatter.hpp"
 
 struct TGMMesh;
 struct TRndMeshRef;
@@ -25,6 +26,50 @@ struct TGTargetProspect;
 struct IObject;
 struct TGTargeterTransform;
 struct TBaseProperty;
+struct TInstRenderDataMesh;
+struct IMesh;
+
+struct IMeshVariationManager : public IObject /* +0x0 */ {
+	INSTANCE_DECLARE(IMeshVariationManager, IObject, false)
+	struct TXML {
+		struct TMesh {
+			struct TVariation {
+				TIDString m_idsVariationName; /* +0x000 */
+				TArray<TIDString> m_dPartOn; /* +0x00C */
+				TArray<TIDString> m_dPartOff; /* +0x02C */
+				TArray<TIDString> m_dRandomPart; /* +0x04C */
+				void XML_Serialize(TXMLPropertyFormatter& f) {
+					f.XML_Attr("Name", m_idsVariationName);
+					f.XML_ChildValueList("TurnPartOn", m_dPartOn);
+					f.XML_ChildValueList("TurnPartOff", m_dPartOff);
+					f.XML_ChildValueList("RandomPart", m_dRandomPart);
+				}
+			}; // sizeof 0x6C
+			TIDString m_idsMeshName; /* +0x000 */
+			TArray<IMeshVariationManager::TXML::TMesh::TVariation> m_dVariation; /* +0x00C */
+			void XML_Serialize(TXMLPropertyFormatter& f) {
+				f.XML_Attr("Name", m_idsMeshName);
+				f.XML_ElementList("MeshVariation", m_dVariation, 0x7fffffff);
+			}
+		}; // sizeof 0x2C
+		TArray<IMeshVariationManager::TXML::TMesh> m_dMesh; /* +0x000 */
+		void XML_Serialize(TXMLPropertyFormatter& f) {
+			f.XML_ElementList("Mesh", m_dMesh, 0x7fffffff);
+		}
+	}; // sizeof 0x20
+private:
+	IMeshVariationManager::TXML m_XML; /* +0x220 */
+	bool m_bInited; /* +0x240 */
+public:
+	IMeshVariationManager(); // imesh.cpp:1569
+	virtual ~IMeshVariationManager(); // override, imesh.cpp:1575
+	bool InitXML(); // imesh.cpp:1622
+	virtual bool Init(); // override, imesh.cpp:1579
+	virtual void PreCache(); // override, imesh.cpp:1588
+	void SlayEd_SetVariation(IMesh* pIMesh, TInstRenderDataMesh* pMesh, TIDString idsVariation); // imesh.cpp:1717
+	void InitMeshVariation(IMesh* pIMesh); // imesh.cpp:1722
+	void GetVariationNamesForMesh(IMesh* pIMesh, TArray<TIDString>& dVariatonNames); // imesh.cpp:1789
+}; // sizeof 0x250 (X360: 0x240)
 
 // The members' offsets in the comments are the PC ones (the X360 ones are 0x10 lower).
 struct IMesh : public IEntity /* +0x0 */ {
@@ -63,7 +108,7 @@ struct IMesh : public IEntity /* +0x0 */ {
 	virtual void Tick(const TGTickParams& params); // override, imesh.cpp:1262
 	virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // override, imesh.cpp:895
 	virtual TGMMesh* Mesh(); // override, imesh.cpp:503
-	virtual bool Mesh_Get(TGMMeshSpec*& _spec, TGMMesh*& _mesh); // override, imesh.h:297
+	virtual bool Mesh_Get(TGMMeshSpec*& _spec, TGMMesh*& _mesh) { _spec = &mesh; _mesh = m_pMesh; return true; } // override, imesh.h:297
 	virtual bool LoadMesh(); // vtbl slot 130, imesh.cpp:589
 	virtual void SetupMeshes(); // vtbl slot 131, imesh.cpp:1004
 	virtual void UpdateMeshes(); // vtbl slot 132, imesh.cpp:1070
@@ -104,7 +149,7 @@ struct IMesh : public IEntity /* +0x0 */ {
 	// Virtual on PC; the X360 build declares them plain.
 	virtual bool SlayEd_InitPhysics(); // imesh.cpp:1170
 	virtual bool SlayEd_DeInitPhysics(); // imesh.cpp:1191
-	virtual const TMatrix4& GetRenderPosition() const; // vtbl slot 137, imesh.h:224
+	virtual const TMatrix4& GetRenderPosition() const { return Mtx_GetWorld(); } // vtbl slot 137, imesh.h:224
 	virtual bool Cine_IsEventTypeSupported(int nType); // override, imesh.cpp:1452
 	virtual void SpawnExplosion(unsigned int eExplosion); // vtbl slot 138, imesh.cpp:1458
 	virtual bool Breakable(); // vtbl slot 139, imesh.cpp:1468
@@ -117,7 +162,7 @@ public:
 	static physics::TRigidBody* InitBounds(IObject* inst, TGMMesh* mesh, PHYSICS_CLASS physicsFlags, unsigned int collisionMode, bool alwaysAllowResize, bool autoGenBounds); // imesh.cpp:396
 protected:
 	virtual void RegisterStreamingMesh(); // vtbl slot 141, imesh.cpp:832
-	virtual float GetAlphaFadeConvergenceFactor(); // vtbl slot 142, imesh.h:246
+	virtual float GetAlphaFadeConvergenceFactor() { return 0.05f; } // vtbl slot 142, imesh.h:246
 	virtual float GetInitialHealth(); // vtbl slot 143, imesh.cpp:553
 	unsigned int m_eExplosion; /* +0x360 */
 	PHYSICS_CLASS m_myClass; /* +0x364 */
@@ -127,7 +172,7 @@ protected:
 	virtual bool ModifiesPath(const unsigned char& flags, const TVector& v1, const TVector& v2); // vtbl slot 144, imesh.cpp:1487
 	virtual void HandleExplosion(); // vtbl slot 145, imesh.cpp:1446
 	virtual void PostLoadMesh(); // vtbl slot 146, imesh.cpp:640
-	virtual void MeshIsLoaded(); // vtbl slot 147, imesh.h:261
+	virtual void MeshIsLoaded() {} // vtbl slot 147, imesh.h:261
 	virtual void SetTextureSuffix(); // vtbl slot 148, imesh.cpp:573
 public:
 	const TBaseProperty* GetSurfaceMaterial(); // imesh.h:265

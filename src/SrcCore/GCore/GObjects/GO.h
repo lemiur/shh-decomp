@@ -74,7 +74,9 @@ struct TIDString;
 struct TVector2;
 struct TMatrix4;
 struct TRotation;
-struct TIMER_HANDLE;
+struct TIMER_HANDLE {
+	unsigned __int64 mark; /* +0x000 */
+}; // sizeof 0x8
 struct TScriptDef;
 struct TTypeInfoPrim;
 struct TGDamage;

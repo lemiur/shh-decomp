@@ -1,10 +1,117 @@
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "IDynamicMesh.h"
+#include "InstanceManager.h"
+#include "../../GMesh/GMMesh.h"
+#include "../THavokRagdollManager.h"
+
+INSTANCE_IMPLEMENT(IDynamicMesh, IMesh) // STUB: SHH 0x10298970 // STUB: SHH 0x10298980 // STUB: SHH 0x10298990 // STUB: SHH 0x102989a0 // STUB: SHH 0x102989b0
+INSTANCE_IMPLEMENT(IRagdollAttachment, IEntity) // STUB: SHH 0x10299610 // STUB: SHH 0x10299620 // STUB: SHH 0x10299630 // STUB: SHH 0x10299640 // STUB: SHH 0x10299650
+
+IDynamicMesh::IDynamicMesh() // STUB: SHH 0x102989f0
+	: m_fLastImpactStimulus(0.0f)
+	, m_fDeactivateTimer(-1.0f)
+	, m_bStartRagdoll(false)
+{
+	managerFlags |= 0x40;
+	Sleep_Allow(true);
+	mesh.m_file.SetPath("");
+	m_overridePhysicsProps = false;
+	m_physicsProps.m_options |= physics::TRigidBodyData::CalculateMass;
+	m_physicsProps.m_angularDamping = 0.3f;
+	m_myClass = PHYSICS_CLASS_DYNAMIC;
+}
+
+void IDynamicMesh::Prop_Serialize() // STUB: SHH 0x10298b00
+{
+	IMesh::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddStr("CollisionSoundEntry", m_collisionSoundEntry, 0);
+	GetClassScriptDef()->Prop_AddBool("StartRagdoll", m_bStartRagdoll, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Attachment Point", m_dAttachmentPoints, 256, 2);
+}
+
+void IDynamicMesh::Event_ActivatedByPhysics() // STUB: SHH 0x10299320
+{
+	IMesh::Event_ActivatedByPhysics();
+	SetManagerFlags(managerFlags | 8);
+}
+
+void IDynamicMesh::Event_DeactivatedByPhysics() // STUB: SHH 0x10299350
+{
+	IMesh::Event_DeactivatedByPhysics();
+	if (!m_bStartRagdoll)
+	{
+		SetManagerFlags(managerFlags & ~8);
+	}
+}
+
+bool IDynamicMesh::FreezeTranslationOnRagdollBone(const TIDString& boneName) // STUB: SHH 0x10299390
+{
+	if (m_pMesh && m_pMesh->GetRagdollMgr())
+		return m_pMesh->GetRagdollMgr()->FreezeTranslationOfRagdollBone(boneName);
+	return false;
+}
+
+void IDynamicMesh::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld, bool bZeroVelocities) // STUB: SHH 0x102993f0
+{
+	if (m_pMesh && m_pMesh->GetRagdollMgr())
+	{
+		m_pMesh->GetRagdollMgr()->SetTranslationOfFrozenRagdollBone(boneName, modelToWorld, bZeroVelocities);
+		Mtx_SetWorld(modelToWorld, true);
+	}
+}
+
+bool IDynamicMesh::UnFreezeTranslationOnRagdollBone(const TIDString& boneName) // STUB: SHH 0x10299470
+{
+	if (m_pMesh && m_pMesh->GetRagdollMgr())
+		return m_pMesh->GetRagdollMgr()->UnfreezeTranslationOfRagdollBone(boneName);
+	return false;
+}
+
+void IRagdollAttachment::Prop_Serialize() // STUB: SHH 0x10299690
+{
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddInstPtr("Linked Ragdoll Mesh", m_pDynamicMesh, 0)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddIDStr("Bone Name", m_idsBoneName, 0);
+}
+
+void IRagdollAttachment::Trigger() // STUB: SHH 0x10299870
+{
+	UnfreezeRagdollBone();
+	IObject::Trigger();
+}
+
+void IRagdollAttachment::UnTrigger() // STUB: SHH 0x10299890
+{
+	IObject::UnTrigger();
+}
+
+bool IRagdollAttachment::UnfreezeRagdollBone() // STUB: SHH 0x102999e0
+{
+	IDynamicMesh* pDynamicMesh = m_pDynamicMesh;
+	return pDynamicMesh->UnFreezeTranslationOnRagdollBone(m_idsBoneName);
+}
+
+// STUB: SHH 0x1029a040 ?GetRenderPosition@IMesh@@UBEABUTMatrix4@@XZ
+// STUB: SHH 0x1029a060 ?GetAlphaFadeConvergenceFactor@IMesh@@MAEMXZ
+// STUB: SHH 0x1029a080 ?MeshIsLoaded@IMesh@@MAEXXZ
+// STUB: SHH 0x1029a090 ?Mesh_Get@IMesh@@UAE_NAAPAUTGMMeshSpec@@AAPAUTGMMesh@@@Z
+// STUB: SHH 0x1029a0d0 ?GetTypeInfo@IDynamicMesh@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x1029a100 ?IsTypeOf@IDynamicMesh@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x1029a1a0 ?IsTypeOf@IMesh@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x1029a230 ?GetParentTypeInfo@IDynamicMesh@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x1029a260 ?GetTypeName@IDynamicMesh@@UAEPBDXZ
+// STUB: SHH 0x1029a280 ?IsEditorType@IDynamicMesh@@UBE_NXZ
+// STUB: SHH 0x1029a290 ??_EIDynamicMesh@@UAEPAXI@Z
+// STUB: SHH 0x1029c2b0 ?GetTypeInfo@IRagdollAttachment@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x1029c2e0 ?IsTypeOf@IRagdollAttachment@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x1029c370 ?GetParentTypeInfo@IRagdollAttachment@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x1029c3a0 ?GetTypeName@IRagdollAttachment@@UAEPBDXZ
+// STUB: SHH 0x1029c3c0 ?IsEditorType@IRagdollAttachment@@UBE_NXZ
+// STUB: SHH 0x1029c3d0 ??_GIRagdollAttachment@@UAEPAXI@Z
 
 namespace physics { struct TRigidBody; }
-struct IRagdollAttachment;
-struct IDynamicMesh;
 
 // FUNCTION: SHH 0x1029a870 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1029a940 ??1?$TArray@PAUTRigidBody@physics@@@@UAE@XZ
@@ -64,3 +171,24 @@ template void TArray<IInstancePtr<IRagdollAttachment> >::MoveToNewBuffer();
 template void TArray<IInstancePtr<IRagdollAttachment> >::SetAllocLength(int);
 // FUNCTION: SHH 0x1029b4c0 ??$Move@PAU?$IInstancePtr@UIRagdollAttachment@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIRagdollAttachment@@@@00@Z
 template void opt::Move<IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*>(IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*);
+
+// STUB: SHH 0x1029a7e0 ?Contains@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QBE_NABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
+template bool TArray<IInstancePtr<IRagdollAttachment> >::Contains(IInstancePtr<IRagdollAttachment> const&)const ;
+// FUNCTION: SHH 0x1029ab30 ??$Prop_AddInstPtrList@UIRagdollAttachment@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@FG@Z
+template TProperty* TScriptDef::Prop_AddInstPtrList<IRagdollAttachment>(const char*, TArray<IInstancePtr<IRagdollAttachment> >&, short, unsigned short);
+// FUNCTION: SHH 0x1029ac00 ??$Prop_AddInstPtr@UIDynamicMesh@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDynamicMesh@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<IDynamicMesh>(const char*, IInstancePtr<IDynamicMesh>&, unsigned short);
+// STUB: SHH 0x1029aea0 ?Idx@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QBEHABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
+template int TArray<IInstancePtr<IRagdollAttachment> >::Idx(IInstancePtr<IRagdollAttachment> const&)const ;
+// FUNCTION: SHH 0x1029baf0 ?CreateInstance@?$TScriptDefTemplate@UIDynamicMesh@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDynamicMesh>::CreateInstance();
+// FUNCTION: SHH 0x1029bc70 ?GetTypeInfo@?$TScriptDefTemplate@UIDynamicMesh@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IDynamicMesh>::GetTypeInfo();
+// FUNCTION: SHH 0x1029bca0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDynamicMesh@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDynamicMesh>::CreateDefaultInstance();
+// FUNCTION: SHH 0x1029be90 ?CreateInstance@?$TScriptDefTemplate@UIRagdollAttachment@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IRagdollAttachment>::CreateInstance();
+// FUNCTION: SHH 0x1029c010 ?GetTypeInfo@?$TScriptDefTemplate@UIRagdollAttachment@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IRagdollAttachment>::GetTypeInfo();
+// STUB: SHH 0x1029c040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIRagdollAttachment@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IRagdollAttachment>::CreateDefaultInstance();
