@@ -87,6 +87,7 @@ public:
 		m_pfnAllocate = 0;
 		m_pfnDeallocate = 0;
 	}
+	THash(unsigned int _divisor);
 
 	~THash()
 	{
@@ -106,6 +107,7 @@ public:
 	iterator FindItem(unsigned int key) const;
 	int Accumulate(TArray<T>& array) const;
 
+	bool Replace(unsigned int key, T object);
 	bool Insert(unsigned int key, T object)
 	{
 		unsigned int nIndex = key % divisor;
@@ -199,38 +201,36 @@ protected:
 	THashNode* m_pFreeNodes;
 };
 
+template <class T>
+inline THash<T>::THash(unsigned int _divisor)
+{
+	divisor = 0;
+	nCount = 0;
+	ppNode = 0;
+	m_pFreeNodes = 0;
+	m_bPoolPersistentNodes = true;
+	m_pfnAllocate = 0;
+	m_pfnDeallocate = 0;
+	SetDivisor(_divisor);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline bool THash<T>::Replace(unsigned int key, T object)
+{
+	bool bResult = false;
+	iterator iItem = FindItem(key);
+	if (iItem == end())
+	{
+		if (Insert(key, object))
+			bResult = true;
+	}
+	else
+	{
+		iItem.second() = object;
+		bResult = true;
+	}
+	return bResult;
+}
 
 
 

@@ -96,6 +96,8 @@ struct TPersistentData : public TPersistentDataPrim
 
 	static T& Get() { return Get_("<Unknown>", -1); }
 	static T& FastGet() { return *sm_pPersistentData; }
+	static bool IsReady() { return sm_nUseCount && sm_pPersistentData; }
+	static int GetCount() { return sm_nUseCount; }
 
 protected:
 	static T* sm_pPersistentData;

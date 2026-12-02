@@ -305,4 +305,7 @@ inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 		b = 0.0f;
 }
 
+TArchive& operator<<(TArchive& aArchive, TRGB& rgbColor);
+TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor);
+
 #endif

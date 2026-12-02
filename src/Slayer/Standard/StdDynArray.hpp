@@ -559,16 +559,16 @@ T* TArray<T>::Allocate(int numElements) // FUNCTION: SHH 0x10097450
 
 
 
-
-
-
-
-
-
-
-
-
-
+template <class T>
+bool operator==(const TArray<T>& left, const TArray<T>& right)
+{
+	if (left.Length() != right.Length())
+		return false;
+	for (int i = 0; i < left.Length(); ++i)
+		if (left[i] != right[i])
+			return false;
+	return true;
+}
 
 
 
