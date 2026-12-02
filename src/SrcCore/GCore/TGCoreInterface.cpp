@@ -1,6 +1,7 @@
 #include "StdDynArray.hpp"
 #include "AIXML.h"
 #include "TXMLPropertyFormatter.hpp"
+#include "AIDatabase.h"
 struct TXMLPropertyFormatter;
 struct TAIXMLAttributeSetStanceData;
 
@@ -62,3 +63,32 @@ template void TArray<TAIXMLAttributeSetStanceData>::MoveToNewBuffer();
 template void TArray<TAIXMLAttributeSetStanceData>::Reset();
 // FUNCTION: SHH 0x10894050 ??$Add@PBUTAIXMLAttributeSetStanceData@@@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXPBUTAIXMLAttributeSetStanceData@@0@Z
 template void TArray<TAIXMLAttributeSetStanceData>::Add<TAIXMLAttributeSetStanceData const*>(TAIXMLAttributeSetStanceData const*, TAIXMLAttributeSetStanceData const*);
+
+// FUNCTION: SHH 0x1088c7e0 ??0?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@QAE@XZ
+template TArray<TAIDB_ConstantsRecord::TDBInterestPointType>::TArray();
+// FUNCTION: SHH 0x1088c860 ??0?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAE@XZ
+template TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>::TArray();
+// FUNCTION: SHH 0x1088e760 ?At@?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@QAEAAUTDBInterestPointType@TAIDB_ConstantsRecord@@H@Z
+template TAIDB_ConstantsRecord::TDBInterestPointType& TArray<TAIDB_ConstantsRecord::TDBInterestPointType>::At(int);
+// FUNCTION: SHH 0x1088e850 ?At@?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAEAAUTDBAggressionLevel@TAIDB_ConstantsRecord@@H@Z
+template TAIDB_ConstantsRecord::TDBAggressionLevel& TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>::At(int);
+// FUNCTION: SHH 0x1088e940 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TAIDB_ConstantsRecord::TDBInterestPointType>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBInterestPointType>&, int);
+// FUNCTION: SHH 0x1088eae0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIDB_ConstantsRecord::TDBInterestPointType>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBInterestPointType>&, int);
+// FUNCTION: SHH 0x1088ec10 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIDB_ConstantsRecord::TDBInterestPointType>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBInterestPointType>&, int);
+// FUNCTION: SHH 0x1088ede0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIDB_ConstantsRecord::TDBInterestPointType>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBInterestPointType>&, int);
+// FUNCTION: SHH 0x1088ee70 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TAIDB_ConstantsRecord::TDBAggressionLevel>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>&, int);
+// FUNCTION: SHH 0x1088f010 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIDB_ConstantsRecord::TDBAggressionLevel>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>&, int);
+// FUNCTION: SHH 0x1088f140 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIDB_ConstantsRecord::TDBAggressionLevel>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>&, int);
+// FUNCTION: SHH 0x1088f310 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
+template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIDB_ConstantsRecord::TDBAggressionLevel>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>&, int);
+// FUNCTION: SHH 0x10890f90 ?SetLength@?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@QAEXHABUTDBInterestPointType@TAIDB_ConstantsRecord@@@Z
+template void TArray<TAIDB_ConstantsRecord::TDBInterestPointType>::SetLength(int, TAIDB_ConstantsRecord::TDBInterestPointType const&);
+// FUNCTION: SHH 0x108910c0 ?SetLength@?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAEXHABUTDBAggressionLevel@TAIDB_ConstantsRecord@@@Z
+template void TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>::SetLength(int, TAIDB_ConstantsRecord::TDBAggressionLevel const&);

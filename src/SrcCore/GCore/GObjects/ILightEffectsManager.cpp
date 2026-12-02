@@ -93,3 +93,6 @@ template bool TPropertyTemplateBase<TProperty_GroupList<TLightEffectInstance>, T
 // FUNCTION: SHH 0x107c7710 ??$rtti_cast@U?$TProperty_GroupList@UTLightEffectInstance@@@@@@YAPAU?$TProperty_GroupList@UTLightEffectInstance@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TLightEffectInstance>* rtti_cast<TProperty_GroupList<TLightEffectInstance> >(TRTTI*);
 // FUNCTION: SHH 0x107c68f0 ??_E?$TProperty_GroupList@UTLightEffectInstance@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x107c7db0 ?SetAllocLength@?$TArray@UTLightEffectInstance@@@@QAEXH@Z
+template void TArray<TLightEffectInstance>::SetAllocLength(int);

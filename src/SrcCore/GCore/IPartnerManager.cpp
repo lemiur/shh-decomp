@@ -109,3 +109,12 @@ template bool TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>,
 // FUNCTION: SHH 0x106cfa60 ??$rtti_cast@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@@@YAPAU?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TPartnerCheckpointInfo>* rtti_cast<TProperty_GroupList<TPartnerCheckpointInfo> >(TRTTI*);
 // FUNCTION: SHH 0x106cf4b0 ??_E?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x106cf530 ?SetLength@?$TArray@UTPartnerCheckpointInfo@@@@QAEXHABUTPartnerCheckpointInfo@@@Z
+template void TArray<TPartnerCheckpointInfo>::SetLength(int, TPartnerCheckpointInfo const&);
+// FUNCTION: SHH 0x106cf640 ?Add@?$TArray@UTPartnerCheckpointInfo@@@@QAEHABUTPartnerCheckpointInfo@@@Z
+template int TArray<TPartnerCheckpointInfo>::Add(TPartnerCheckpointInfo const&);
+// FUNCTION: SHH 0x106cfc50 ?MoveToNewBuffer@?$TArray@UTPartnerCheckpointInfo@@@@AAEXXZ
+template void TArray<TPartnerCheckpointInfo>::MoveToNewBuffer();
+// FUNCTION: SHH 0x106cfd30 ?SetAllocLength@?$TArray@UTPartnerCheckpointInfo@@@@QAEXH@Z
+template void TArray<TPartnerCheckpointInfo>::SetAllocLength(int);

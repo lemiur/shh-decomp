@@ -125,3 +125,14 @@ template void THash<TScriptDef*>::FreeNode(THash<TScriptDef*>::THashNode*);
 template void TArray<TScriptDef*>::Add(TArray<TScriptDef*> const&);
 // FUNCTION: SHH 0x1031e1a0 ??4?$TArray@PAUTScriptDef@@@@QAEAAU0@ABU0@@Z
 template TArray<TScriptDef*>& TArray<TScriptDef*>::operator=(TArray<TScriptDef*> const&);
+
+// FUNCTION: SHH 0x1031e910 ?Add@?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAEHABU?$IInstancePtr@UIInstance@@@@@Z
+template int TArray<IInstancePtr<IInstance> >::Add(IInstancePtr<IInstance> const&);
+// FUNCTION: SHH 0x1031fce0 ?Erase@?$TArray@UTGMMeshSpec@@@@QAEXPAUTGMMeshSpec@@0@Z
+template void TArray<TGMMeshSpec>::Erase(TGMMeshSpec*, TGMMeshSpec*);
+// FUNCTION: SHH 0x10320240 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIInstance@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IInstance> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x10320840 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IInstance> >::SetAllocLength(int);
+// FUNCTION: SHH 0x10320af0 ??$Move@PAU?$IInstancePtr@UIInstance@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInstance@@@@00@Z
+template void opt::Move<IInstancePtr<IInstance>*, IInstancePtr<IInstance>*>(IInstancePtr<IInstance>*, IInstancePtr<IInstance>*, IInstancePtr<IInstance>*);

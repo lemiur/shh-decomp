@@ -33,3 +33,30 @@ template void TArray<mesh::TPropertiesBaseContainer*>::OnHeapReset();
 template TArray<mesh::TPropertiesBaseContainer*>::~TArray();
 
 // FUNCTION: SHH 0x10429560 ??_G?$TArray@PAUTPropertiesBaseContainer@mesh@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10422a60 ??0?$TArray@UTSubMeshLink@IMesh@@@@QAE@XZ
+template TArray<IMesh::TSubMeshLink>::TArray();
+// FUNCTION: SHH 0x10422ae0 ??1?$TArray@UTSubMeshLink@IMesh@@@@UAE@XZ
+template TArray<IMesh::TSubMeshLink>::~TArray();
+// FUNCTION: SHH 0x10422bf0 ?OnHeapSwitch@?$TArray@UTSubMeshLink@IMesh@@@@UAEXXZ
+template void TArray<IMesh::TSubMeshLink>::OnHeapSwitch();
+// FUNCTION: SHH 0x10422c30 ?OnHeapReset@?$TArray@UTSubMeshLink@IMesh@@@@UAEXXZ
+template void TArray<IMesh::TSubMeshLink>::OnHeapReset();
+// FUNCTION: SHH 0x10422d10 ?Add@?$TArray@UTSubMeshLink@IMesh@@@@QAEHABUTSubMeshLink@IMesh@@@Z
+template int TArray<IMesh::TSubMeshLink>::Add(IMesh::TSubMeshLink const&);
+// FUNCTION: SHH 0x10422e70 ?Remove@?$TArray@UTSubMeshLink@IMesh@@@@QAE_NH@Z
+template bool TArray<IMesh::TSubMeshLink>::Remove(int);
+// FUNCTION: SHH 0x10424620 ?At@?$TArray@UTSubMeshLink@IMesh@@@@QAEAAUTSubMeshLink@IMesh@@H@Z
+template IMesh::TSubMeshLink& TArray<IMesh::TSubMeshLink>::At(int);
+// FUNCTION: SHH 0x10424710 ?Erase@?$TArray@UTSubMeshLink@IMesh@@@@QAEXPAUTSubMeshLink@IMesh@@0@Z
+template void TArray<IMesh::TSubMeshLink>::Erase(IMesh::TSubMeshLink*, IMesh::TSubMeshLink*);
+// FUNCTION: SHH 0x10424810 ?Expand@?$TArray@UTSubMeshLink@IMesh@@@@AAEXH@Z
+template void TArray<IMesh::TSubMeshLink>::Expand(int);
+// FUNCTION: SHH 0x104248b0 ?MoveToNewBuffer@?$TArray@UTSubMeshLink@IMesh@@@@AAEXXZ
+template void TArray<IMesh::TSubMeshLink>::MoveToNewBuffer();
+// FUNCTION: SHH 0x104257b0 ?SetAllocLength@?$TArray@UTSubMeshLink@IMesh@@@@QAEXH@Z
+template void TArray<IMesh::TSubMeshLink>::SetAllocLength(int);
+// FUNCTION: SHH 0x104259e0 ?Allocate@?$TArray@UTSubMeshLink@IMesh@@@@CAPAUTSubMeshLink@IMesh@@H@Z
+template IMesh::TSubMeshLink* TArray<IMesh::TSubMeshLink>::Allocate(int);
+
+// FUNCTION: SHH 0x104240a0 ??_E?$TArray@UTSubMeshLink@IMesh@@@@UAEPAXI@Z

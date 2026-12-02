@@ -1,5 +1,6 @@
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
+#include "StdSequenceOptimizers.hpp"
 
 namespace physics { struct TRigidBody; }
 struct IRagdollAttachment;
@@ -54,3 +55,12 @@ template IInstancePtr<IDynamicMesh>::~IInstancePtr();
 // FUNCTION: SHH 0x1029acc0 ??_E?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029b0b0 ?Add@?$TArray@PAUTRigidBody@physics@@@@QAEXABU1@@Z
 template void TArray<physics::TRigidBody*>::Add(TArray<physics::TRigidBody*> const&);
+
+// FUNCTION: SHH 0x1029a640 ?Add@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEHABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
+template int TArray<IInstancePtr<IRagdollAttachment> >::Add(IInstancePtr<IRagdollAttachment> const&);
+// FUNCTION: SHH 0x1029afd0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IRagdollAttachment> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x1029b260 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IRagdollAttachment> >::SetAllocLength(int);
+// FUNCTION: SHH 0x1029b4c0 ??$Move@PAU?$IInstancePtr@UIRagdollAttachment@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIRagdollAttachment@@@@00@Z
+template void opt::Move<IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*>(IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*);

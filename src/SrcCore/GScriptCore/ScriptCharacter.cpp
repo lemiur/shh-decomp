@@ -205,3 +205,33 @@ template void ClearAndDelete<TArray<GSound*> >(TArray<GSound*>&);
 template void TArray<scripting::TStickyCapHierDef>::Add(TArray<scripting::TStickyCapHierDef> const&);
 // FUNCTION: SHH 0x111a4860 ??4?$TArray@UTStickyCapHierDef@scripting@@@@QAEAAU0@ABU0@@Z
 template TArray<scripting::TStickyCapHierDef>& TArray<scripting::TStickyCapHierDef>::operator=(TArray<scripting::TStickyCapHierDef> const&);
+
+// FUNCTION: SHH 0x1119e100 ??0?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@QAE@XZ
+template TArray<scripting::TScriptCharacterInfo::TBoneGroup>::TArray();
+// FUNCTION: SHH 0x1119e180 ??1?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@UAE@XZ
+template TArray<scripting::TScriptCharacterInfo::TBoneGroup>::~TArray();
+// FUNCTION: SHH 0x1119e290 ?OnHeapSwitch@?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@UAEXXZ
+template void TArray<scripting::TScriptCharacterInfo::TBoneGroup>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119e2d0 ?OnHeapReset@?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@UAEXXZ
+template void TArray<scripting::TScriptCharacterInfo::TBoneGroup>::OnHeapReset();
+// FUNCTION: SHH 0x111a0030 ??0?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@QAE@XZ
+template TArray<scripting::TScriptCharacter::TSecondaryAnim>::TArray();
+// FUNCTION: SHH 0x111a00b0 ??1?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@UAE@XZ
+template TArray<scripting::TScriptCharacter::TSecondaryAnim>::~TArray();
+// FUNCTION: SHH 0x111a01c0 ?OnHeapSwitch@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@UAEXXZ
+template void TArray<scripting::TScriptCharacter::TSecondaryAnim>::OnHeapSwitch();
+// FUNCTION: SHH 0x111a0200 ?OnHeapReset@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@UAEXXZ
+template void TArray<scripting::TScriptCharacter::TSecondaryAnim>::OnHeapReset();
+// FUNCTION: SHH 0x111a02e0 ?Add@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@QAEHABUTSecondaryAnim@TScriptCharacter@scripting@@@Z
+template int TArray<scripting::TScriptCharacter::TSecondaryAnim>::Add(scripting::TScriptCharacter::TSecondaryAnim const&);
+// FUNCTION: SHH 0x111a1f10 ?Expand@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@AAEXH@Z
+template void TArray<scripting::TScriptCharacter::TSecondaryAnim>::Expand(int);
+// FUNCTION: SHH 0x111a1fb0 ?MoveToNewBuffer@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@AAEXXZ
+template void TArray<scripting::TScriptCharacter::TSecondaryAnim>::MoveToNewBuffer();
+// FUNCTION: SHH 0x111a31a0 ?SetAllocLength@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@QAEXH@Z
+template void TArray<scripting::TScriptCharacter::TSecondaryAnim>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a3e10 ?Erase@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@QAEXPAUTSecondaryAnim@TScriptCharacter@scripting@@0@Z
+template void TArray<scripting::TScriptCharacter::TSecondaryAnim>::Erase(scripting::TScriptCharacter::TSecondaryAnim*, scripting::TScriptCharacter::TSecondaryAnim*);
+
+// FUNCTION: SHH 0x111a0af0 ??_E?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x111a0e20 ??_E?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@UAEPAXI@Z

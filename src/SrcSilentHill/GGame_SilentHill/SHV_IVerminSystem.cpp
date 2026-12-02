@@ -1,5 +1,6 @@
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
+#include "StdSequenceOptimizers.hpp"
 
 struct TSplineCR;
 struct IPointSpline;
@@ -79,3 +80,20 @@ template TArray<TSplineCR*>& TArray<TSplineCR*>::operator=(TArray<TSplineCR*> co
 template TArray<IInstancePtr<IPointSpline> >& TArray<IInstancePtr<IPointSpline> >::operator=(TArray<IInstancePtr<IPointSpline> > const&);
 // FUNCTION: SHH 0x10ed44b0 ??4?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEAAU0@ABU0@@Z
 template TArray<IInstancePtr<IBound> >& TArray<IInstancePtr<IBound> >::operator=(TArray<IInstancePtr<IBound> > const&);
+
+// FUNCTION: SHH 0x10ecda00 ?Add@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEHABU?$IInstancePtr@UIBound@@@@@Z
+template int TArray<IInstancePtr<IBound> >::Add(IInstancePtr<IBound> const&);
+// FUNCTION: SHH 0x10ed01e0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIBound@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IBound> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x10ed4590 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIBound@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IBound> >::SetAllocLength(int);
+// FUNCTION: SHH 0x10ed6f30 ?Add@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAEHABU?$IInstancePtr@UIPointSpline@@@@@Z
+template int TArray<IInstancePtr<IPointSpline> >::Add(IInstancePtr<IPointSpline> const&);
+// FUNCTION: SHH 0x10ed7450 ??$Move@PAU?$IInstancePtr@UIBound@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIBound@@@@00@Z
+template void opt::Move<IInstancePtr<IBound>*, IInstancePtr<IBound>*>(IInstancePtr<IBound>*, IInstancePtr<IBound>*, IInstancePtr<IBound>*);
+// FUNCTION: SHH 0x10ed84a0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IPointSpline> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x10ed9070 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IPointSpline> >::SetAllocLength(int);
+// FUNCTION: SHH 0x10ed9290 ??$Move@PAU?$IInstancePtr@UIPointSpline@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIPointSpline@@@@00@Z
+template void opt::Move<IInstancePtr<IPointSpline>*, IInstancePtr<IPointSpline>*>(IInstancePtr<IPointSpline>*, IInstancePtr<IPointSpline>*, IInstancePtr<IPointSpline>*);

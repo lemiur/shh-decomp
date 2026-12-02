@@ -5,6 +5,7 @@
 #include "ICharacterManager.h"
 #include "IObject.h"
 #include "InstanceManager.h"
+#include "StdSequenceOptimizers.hpp"
 struct IAIHint;
 struct ICharacterGoto;
 struct IContainmentRegion;
@@ -180,3 +181,44 @@ template TArray<IInstancePtr<IContainmentRegion> >& TArray<IInstancePtr<IContain
 template TArray<IInstancePtr<ITriggerForceTarget> >& TArray<IInstancePtr<ITriggerForceTarget> >::operator=(TArray<IInstancePtr<ITriggerForceTarget> > const&);
 // FUNCTION: SHH 0x10278db0 ??4?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEAAU0@ABU0@@Z
 template TArray<IInstancePtr<ICharacterSpawnLocation> >& TArray<IInstancePtr<ICharacterSpawnLocation> >::operator=(TArray<IInstancePtr<ICharacterSpawnLocation> > const&);
+
+// FUNCTION: SHH 0x1027ade0 ?Add@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEHABU?$IInstancePtr@UIAIHint@@@@@Z
+template int TArray<IInstancePtr<IAIHint> >::Add(IInstancePtr<IAIHint> const&);
+// FUNCTION: SHH 0x1027b340 ?Add@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QAEHABU?$IInstancePtr@UICharacter@@@@@Z
+template int TArray<IInstancePtr<ICharacter> >::Add(IInstancePtr<ICharacter> const&);
+// FUNCTION: SHH 0x1027bc10 ?Add@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAEHABU?$IInstancePtr@UIContainmentRegion@@@@@Z
+template int TArray<IInstancePtr<IContainmentRegion> >::Add(IInstancePtr<IContainmentRegion> const&);
+// FUNCTION: SHH 0x1027c000 ?Add@?$TArray@U?$IInstancePtr@UITriggerForceTarget@@@@@@QAEHABU?$IInstancePtr@UITriggerForceTarget@@@@@Z
+template int TArray<IInstancePtr<ITriggerForceTarget> >::Add(IInstancePtr<ITriggerForceTarget> const&);
+// FUNCTION: SHH 0x1027c950 ?Add@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEHABU?$IInstancePtr@UICharacterSpawnLocation@@@@@Z
+template int TArray<IInstancePtr<ICharacterSpawnLocation> >::Add(IInstancePtr<ICharacterSpawnLocation> const&);
+// FUNCTION: SHH 0x1027d540 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IAIHint> >::SetAllocLength(int);
+// FUNCTION: SHH 0x1027d7b0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IAIHint> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x1027d930 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UICharacter@@@@@@AAEXXZ
+template void TArray<IInstancePtr<ICharacter> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x1027db70 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IContainmentRegion> >::SetAllocLength(int);
+// FUNCTION: SHH 0x1027dde0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IContainmentRegion> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x1027dec0 ?SetAllocLength@?$TArray@U?$IInstancePtr@UITriggerForceTarget@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<ITriggerForceTarget> >::SetAllocLength(int);
+// FUNCTION: SHH 0x1027e130 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UITriggerForceTarget@@@@@@AAEXXZ
+template void TArray<IInstancePtr<ITriggerForceTarget> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x1027e4a0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@AAEXXZ
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x1027ee10 ??$Move@PAU?$IInstancePtr@UIAIHint@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIAIHint@@@@00@Z
+template void opt::Move<IInstancePtr<IAIHint>*, IInstancePtr<IAIHint>*>(IInstancePtr<IAIHint>*, IInstancePtr<IAIHint>*, IInstancePtr<IAIHint>*);
+// FUNCTION: SHH 0x1027eeb0 ?SetAllocLength@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<ICharacter> >::SetAllocLength(int);
+// FUNCTION: SHH 0x1027f120 ??$Move@PAU?$IInstancePtr@UIContainmentRegion@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIContainmentRegion@@@@00@Z
+template void opt::Move<IInstancePtr<IContainmentRegion>*, IInstancePtr<IContainmentRegion>*>(IInstancePtr<IContainmentRegion>*, IInstancePtr<IContainmentRegion>*, IInstancePtr<IContainmentRegion>*);
+// FUNCTION: SHH 0x1027f210 ??$Move@PAU?$IInstancePtr@UITriggerForceTarget@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UITriggerForceTarget@@@@00@Z
+template void opt::Move<IInstancePtr<ITriggerForceTarget>*, IInstancePtr<ITriggerForceTarget>*>(IInstancePtr<ITriggerForceTarget>*, IInstancePtr<ITriggerForceTarget>*, IInstancePtr<ITriggerForceTarget>*);
+// FUNCTION: SHH 0x1027f330 ?SetAllocLength@?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<ICharacterSpawnLocation> >::SetAllocLength(int);
+// FUNCTION: SHH 0x1027f5d0 ??$Move@PAU?$IInstancePtr@UICharacter@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UICharacter@@@@00@Z
+template void opt::Move<IInstancePtr<ICharacter>*, IInstancePtr<ICharacter>*>(IInstancePtr<ICharacter>*, IInstancePtr<ICharacter>*, IInstancePtr<ICharacter>*);
+// FUNCTION: SHH 0x1027f700 ??$Move@PAU?$IInstancePtr@UICharacterSpawnLocation@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UICharacterSpawnLocation@@@@00@Z
+template void opt::Move<IInstancePtr<ICharacterSpawnLocation>*, IInstancePtr<ICharacterSpawnLocation>*>(IInstancePtr<ICharacterSpawnLocation>*, IInstancePtr<ICharacterSpawnLocation>*, IInstancePtr<ICharacterSpawnLocation>*);

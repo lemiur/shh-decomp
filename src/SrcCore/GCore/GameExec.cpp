@@ -4,6 +4,8 @@
 #include "../GScriptCore/ScriptBind.h"
 #include "Manager_Base.h"
 #include "StdSequenceOptimizers.hpp"
+#include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
+#include "../../Slayer/StdGlobal/StdMapSequencer.h"
 
 struct IInstance;
 struct TResource_Base;
@@ -121,3 +123,29 @@ template void opt::Destroy<TInteractiveMeshScriptBind*>(TInteractiveMeshScriptBi
 template void TArray<IInstance*>::Add(TArray<IInstance*> const&);
 // FUNCTION: SHH 0x101e2590 ??4?$TArray@PAUIInstance@@@@QAEAAU0@ABU0@@Z
 template TArray<IInstance*>& TArray<IInstance*>::operator=(TArray<IInstance*> const&);
+
+// FUNCTION: SHH 0x101e4080 ??1?$TArray@UTAttachment@TMeshAttachmentInfo@@@@UAE@XZ
+template TArray<TMeshAttachmentInfo::TAttachment>::~TArray();
+// FUNCTION: SHH 0x101e4180 ?OnHeapSwitch@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@UAEXXZ
+template void TArray<TMeshAttachmentInfo::TAttachment>::OnHeapSwitch();
+// FUNCTION: SHH 0x101e41c0 ?OnHeapReset@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@UAEXXZ
+template void TArray<TMeshAttachmentInfo::TAttachment>::OnHeapReset();
+// FUNCTION: SHH 0x101e44f0 ??0?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAE@XZ
+template TArray<TMeshCapsuleInfo::TCapsule>::TArray();
+// FUNCTION: SHH 0x101e4570 ??1?$TArray@UTCapsule@TMeshCapsuleInfo@@@@UAE@XZ
+template TArray<TMeshCapsuleInfo::TCapsule>::~TArray();
+// FUNCTION: SHH 0x101e4670 ?OnHeapSwitch@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@UAEXXZ
+template void TArray<TMeshCapsuleInfo::TCapsule>::OnHeapSwitch();
+// FUNCTION: SHH 0x101e46b0 ?OnHeapReset@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@UAEXXZ
+template void TArray<TMeshCapsuleInfo::TCapsule>::OnHeapReset();
+// FUNCTION: SHH 0x101e64f0 ??0?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAE@XZ
+template TArray<TMeshAttachmentInfo::TAttachment>::TArray();
+// FUNCTION: SHH 0x101e6570 ??$Destroy@PAUTAttachment@TMeshAttachmentInfo@@@opt@@YAXPAUTAttachment@TMeshAttachmentInfo@@0@Z
+template void opt::Destroy<TMeshAttachmentInfo::TAttachment*>(TMeshAttachmentInfo::TAttachment*, TMeshAttachmentInfo::TAttachment*);
+// FUNCTION: SHH 0x101e6620 ??$Destroy@PAUTCapsule@TMeshCapsuleInfo@@@opt@@YAXPAUTCapsule@TMeshCapsuleInfo@@0@Z
+template void opt::Destroy<TMeshCapsuleInfo::TCapsule*>(TMeshCapsuleInfo::TCapsule*, TMeshCapsuleInfo::TCapsule*);
+// FUNCTION: SHH 0x101e66d0 ?At@?$TArray@UTEntry@TMapSequencer@@@@QAEAAUTEntry@TMapSequencer@@H@Z
+template TMapSequencer::TEntry& TArray<TMapSequencer::TEntry>::At(int);
+
+// FUNCTION: SHH 0x101e5c40 ??_G?$TArray@UTAttachment@TMeshAttachmentInfo@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e5c80 ??_G?$TArray@UTCapsule@TMeshCapsuleInfo@@@@UAEPAXI@Z
