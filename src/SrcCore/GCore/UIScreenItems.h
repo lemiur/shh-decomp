@@ -24,6 +24,7 @@ namespace _UI
 {
 void ScaleForResolution(TVector& screenPositon);
 struct TUIControllerComponent;
+struct TUIControllerStreamGroup;
 struct TUILightScreenItem;
 struct TUITextLine;
 struct TUISimpleRenderParameters;

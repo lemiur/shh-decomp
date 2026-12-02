@@ -81,12 +81,24 @@ struct TOptionsList : public TArray<TOption*>
 	virtual TOption_Folder* Opt_AddFolder(TString, TString&, int);
 	virtual TOption_Image* Opt_AddImage(TString, TString&, TString, int);
 	virtual TOption* Opt_AddMod(TString, TMinMax&, float, float, TString, int);
-	virtual TOption_FlagBit* Opt_AddFlagBit(TString, int&, int, int);
+	virtual TOption_FlagBit* Opt_AddFlagBit(TString, unsigned int&, unsigned int, int);
 	virtual TOption_AspectRatio* Opt_AddAspectRatioMod(TString, TMinMax&, int);
 	virtual TOption_SpinOffset* Opt_AddSpinOffset(TString, TVector&, float*, float*, int);
 	virtual TOption_ColorGradient* Opt_AddColorGradient(TString, TColor*, int*, bool*, TColor*, int);
 	TString m_strUserData;
 	unsigned int m_nUserData;
 };
+
+namespace Std
+{
+template <class TFirst, class TSecond>
+struct Pair
+{
+	Pair(const TFirst& firstValue, const TSecond& secondValue) : first(firstValue), second(secondValue) {}
+
+	TFirst first;
+	TSecond second;
+};
+}
 
 #endif

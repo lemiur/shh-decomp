@@ -25,7 +25,7 @@ struct TColor {
 	void Set(const TRGB& pSrc); // stdcolor.h:363
 	void Set(const TRGBA& pSrc); // stdcolor.h:349
 	void Set(const TColor&);
-	void Set(unsigned char pR, unsigned char pG, unsigned char pB); // stdcolor.h:44
+	void Set(unsigned char pR, unsigned char pG, unsigned char pB) { a = 255; r = pR; g = pG; b = pB; } // stdcolor.h:44
 	void Set(unsigned char pA, unsigned char pR, unsigned char pG, unsigned char pB); // stdcolor.h:43
 	bool operator==(const TColor& pSrc) const; // stdcolor.h:48
 	bool operator!=(const TColor& pSrc) const; // stdcolor.h:49
@@ -356,4 +356,12 @@ inline TRGBA TRGBA::operator*(float fMul) const // FUNCTION: SHH 0x1026cb40
 	return TRGBA(a * fMul, r * fMul, g * fMul, b * fMul);
 }
 
+struct TRGBAI
+{
+	float a;
+	float r;
+	float g;
+	float b;
+	float i;
+};
 #endif

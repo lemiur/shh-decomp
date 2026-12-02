@@ -6,6 +6,12 @@
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 
 struct IWeapon;
+#include "SHV_UIScript.h"
+namespace _UI { struct TUIController; }
+namespace _UI { struct TUIScriptInterface; }
+namespace _UI { struct TUISilentHillScriptInterface; }
+struct TInspectItem;
+struct TTypeInfoPrim;
 struct TWeaponComponentSHVInfo;
 
 namespace _UI
@@ -47,6 +53,61 @@ private:
 	TIDString m_upgradedTurnOffControllerName;
 	TIDString m_upgradedSelectControllerName;
 };
+
+struct TUICombatWheelScript : public TUISilentHillScript
+{
+	TUICombatWheelScript(TUISilentHillScriptInterface* pMasterScript);
+	virtual ~TUICombatWheelScript();
+	virtual TIDString GetScriptName();
+	RTTI_DECLARE(TUICombatWheelScript, TUISilentHillScript)
+	virtual void InitInLevel();
+	virtual void Tick(float elapsed);
+	virtual void OnMapUnload();
+	void DisableWheel(bool bDisable);
+	void Activate();
+	bool IsWheelLockedOn() const;
+	bool IsWheelActive() const { return m_bWheelActive; }
+	bool IsWheelDisabled() const;
+	bool ShouldWheelTick() const;
+	bool InInspectionMode() const;
+protected:
+	void TurnOnWheel(bool bLockOn);
+	void TurnOffWheel(bool bEquipSelectedItem);
+	void TurnOnController(int nodeIndex);
+	void TurnOffController(int nodeIndex);
+	void AnimateSelectedWeapon(int nodeIndex);
+	void SendEquipMessageToScript(int nodeIndex, bool& bAlreadyEquipped);
+	void SetupNodeList();
+	void ClearNodeList();
+	void PopulateNodeList();
+	void EnterInspectionMode();
+	void ClearInspectionMode();
+	void UpdateCurrentItemTitle();
+	void UpdateFlashlight();
+	void UpdateRadio();
+	void ToggleFlashlight();
+	void ToggleRadio();
+	void IncrementCurrentWeapon();
+	void DecrementCurrentWeapon();
+	bool IsFlashlightAvailable();
+	bool IsRadioAvailable();
+	int GetSelectedIndex() const;
+	int GetClosestSelectedIndex(int index) const;
+	int GetIndexOfWeapon(IInstancePtr<IWeapon>) const;
+	int GetNumberOfActiveNodes() const;
+	TUIController* GetWheelTurnOnController() const;
+	TUIController* GetWheelTurnOffController() const;
+private:
+	TCombatWheelNode m_dNodeList[8];
+	TInspectItem* m_pInspectItem;
+	float m_wheelButtonHeldElapsed;
+	float m_timeUntilNextDpadPress;
+	int m_currentSelectedIndex;
+	int m_wheelDisabledCounter;
+	bool m_bWheelActive;
+	bool m_bLockedOn;
+};
+
 }
 
 #endif

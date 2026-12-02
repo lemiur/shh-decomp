@@ -578,7 +578,7 @@ struct IUIManager : public IEntity
 	virtual TUIController* GetController(TIDString) const;
 	virtual bool TriggerUIController(TIDString);
 	virtual bool UnTriggerUIController(TIDString);
-	TUIScreenList* GetScreenList() const;
+	TUIScreenList* GetScreenList() const { return m_pScreenList; }
 	TUIScriptInterface* GetScriptInterface() const;
 	TUICamera* GetCamera() const;
 	void SetManagerEnabled(bool bEnabled);

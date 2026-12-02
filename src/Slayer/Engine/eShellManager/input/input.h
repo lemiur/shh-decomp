@@ -102,7 +102,7 @@ struct TIF_Input : public TIF_Standard
 	TArray<TInputDevice*> m_rgdlpDevices[INPUT_DEVICE_COUNT];
 	void (*m_pCallback)(INPUT_DEVICE, unsigned char, bool);
 	float m_motorScale;
-
+	TInputDevice* GetDevice(INPUT_DEVICE device, unsigned char bDevID);
 	TIF_Input();
 	virtual ~TIF_Input();
 	virtual void Poll();
