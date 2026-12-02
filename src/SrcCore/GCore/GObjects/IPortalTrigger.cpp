@@ -1,6 +1,11 @@
 #include "IPortalTrigger.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "TProperty.h"
+#include "StdRTTI.h"
+struct TArchive;
+struct TProperty;
+struct TRTTI;
 
 struct TSectorPortalEntry;
 
@@ -33,3 +38,50 @@ template void TArray<TSectorPortalEntry>::SetAllocLength(int);
 // FUNCTION: SHH 0x102b6670 ?Allocate@?$TArray@UTSectorPortalEntry@@@@CAPAUTSectorPortalEntry@@H@Z
 template TSectorPortalEntry* TArray<TSectorPortalEntry>::Allocate(int);
 // FUNCTION: SHH 0x102b4d00 ??_G?$TArray@UTSectorPortalEntry@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x102b5240 ??1?$TProperty_GroupList@UTSectorPortalEntry@@@@UAE@XZ
+template TProperty_GroupList<TSectorPortalEntry>::~TProperty_GroupList();
+// FUNCTION: SHH 0x102b52d0 ?GetTypeInfo@?$TProperty_GroupList@UTSectorPortalEntry@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TSectorPortalEntry>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x102b5300 ?IsTypeOf@?$TProperty_GroupList@UTSectorPortalEntry@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TSectorPortalEntry>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x102b5380 ?GetParentTypeInfo@?$TProperty_GroupList@UTSectorPortalEntry@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TSectorPortalEntry>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x102b53b0 ?GetTypeName@?$TProperty_GroupList@UTSectorPortalEntry@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TSectorPortalEntry>::GetTypeName();
+// FUNCTION: SHH 0x102b53d0 ?NewProperty@?$TProperty_GroupList@UTSectorPortalEntry@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TSectorPortalEntry>::NewProperty()const ;
+// FUNCTION: SHH 0x102b54b0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTSectorPortalEntry@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TSectorPortalEntry>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x102b54e0 ?GetValue@?$TProperty_GroupList@UTSectorPortalEntry@@@@UBEPAUTSectorPortalEntry@@QAXF@Z
+template TSectorPortalEntry* TProperty_GroupList<TSectorPortalEntry>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x102b5580 ?SetValue@?$TProperty_GroupList@UTSectorPortalEntry@@@@UAEXPAXABQAUTSectorPortalEntry@@F@Z
+template void TProperty_GroupList<TSectorPortalEntry>::SetValue(void*, TSectorPortalEntry* const&, short);
+// FUNCTION: SHH 0x102b5680 ?SerializeList@?$TProperty_GroupList@UTSectorPortalEntry@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TSectorPortalEntry>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x102b57c0 ?SerializeItem@?$TProperty_GroupList@UTSectorPortalEntry@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TSectorPortalEntry>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x102b5820 ?ConstrainItem@?$TProperty_GroupList@UTSectorPortalEntry@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TSectorPortalEntry>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x102b5860 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::NewProperty()const ;
+// FUNCTION: SHH 0x102b5910 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x102b59e0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x102b5a20 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x102b5a60 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x102b5ac0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x102b5b40 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::Constrain(void*, short);
+// FUNCTION: SHH 0x102b5bf0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTSectorPortalEntry@@@@QAX@Z
+template TArray<TSectorPortalEntry>& TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x102b5c50 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTSectorPortalEntry@@QAXF@Z
+template TSectorPortalEntry& TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x102b5d10 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x102b6200 ??$rtti_cast@U?$TProperty_GroupList@UTSectorPortalEntry@@@@@@YAPAU?$TProperty_GroupList@UTSectorPortalEntry@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TSectorPortalEntry>* rtti_cast<TProperty_GroupList<TSectorPortalEntry> >(TRTTI*);

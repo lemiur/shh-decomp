@@ -1,6 +1,11 @@
 #include "SHV_ISilentHillTextMessageBound.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "TProperty.h"
+#include "StdRTTI.h"
+struct TArchive;
+struct TProperty;
+struct TRTTI;
 
 struct TTextMessageBoundData;
 struct TTextMessageBoundHull;
@@ -147,3 +152,189 @@ template void TArray<TTextMessageBoundData>::Add(TArray<TTextMessageBoundData> c
 template TArray<TTextMessageBoundData>& TArray<TTextMessageBoundData>::operator=(TArray<TTextMessageBoundData> const&);
 // FUNCTION: SHH 0x10d68940 ??4?$TArray@UTTextMessageBoundHull@@@@QAEAAU0@ABU0@@Z
 template TArray<TTextMessageBoundHull>& TArray<TTextMessageBoundHull>::operator=(TArray<TTextMessageBoundHull> const&);
+
+// FUNCTION: SHH 0x10d65170 ??1?$TProperty_GroupList@UTTextMessageBoundData@@@@UAE@XZ
+template TProperty_GroupList<TTextMessageBoundData>::~TProperty_GroupList();
+// FUNCTION: SHH 0x10d65190 ??1?$TProperty_GroupList@UTTextMessageBoundSector@@@@UAE@XZ
+template TProperty_GroupList<TTextMessageBoundSector>::~TProperty_GroupList();
+// FUNCTION: SHH 0x10d651b0 ??1?$TProperty_GroupList@UTTextMessageBound@@@@UAE@XZ
+template TProperty_GroupList<TTextMessageBound>::~TProperty_GroupList();
+// FUNCTION: SHH 0x10d651d0 ??1?$TProperty_GroupList@UTTextMessageBoundHull@@@@UAE@XZ
+template TProperty_GroupList<TTextMessageBoundHull>::~TProperty_GroupList();
+// FUNCTION: SHH 0x10d652b0 ?GetTypeInfo@?$TProperty_GroupList@UTTextMessageBoundData@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBoundData>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x10d652e0 ?IsTypeOf@?$TProperty_GroupList@UTTextMessageBoundData@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TTextMessageBoundData>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x10d65360 ?GetParentTypeInfo@?$TProperty_GroupList@UTTextMessageBoundData@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBoundData>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x10d65390 ?GetTypeName@?$TProperty_GroupList@UTTextMessageBoundData@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TTextMessageBoundData>::GetTypeName();
+// FUNCTION: SHH 0x10d653b0 ?NewProperty@?$TProperty_GroupList@UTTextMessageBoundData@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TTextMessageBoundData>::NewProperty()const ;
+// FUNCTION: SHH 0x10d65490 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTTextMessageBoundData@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TTextMessageBoundData>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x10d654c0 ?GetValue@?$TProperty_GroupList@UTTextMessageBoundData@@@@UBEPAUTTextMessageBoundData@@QAXF@Z
+template TTextMessageBoundData* TProperty_GroupList<TTextMessageBoundData>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x10d65560 ?SetValue@?$TProperty_GroupList@UTTextMessageBoundData@@@@UAEXPAXABQAUTTextMessageBoundData@@F@Z
+template void TProperty_GroupList<TTextMessageBoundData>::SetValue(void*, TTextMessageBoundData* const&, short);
+// FUNCTION: SHH 0x10d65660 ?SerializeList@?$TProperty_GroupList@UTTextMessageBoundData@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TTextMessageBoundData>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x10d657a0 ?SerializeItem@?$TProperty_GroupList@UTTextMessageBoundData@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TTextMessageBoundData>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d65800 ?ConstrainItem@?$TProperty_GroupList@UTTextMessageBoundData@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TTextMessageBoundData>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x10d65840 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::NewProperty()const ;
+// FUNCTION: SHH 0x10d658f0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x10d659c0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x10d65a00 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x10d65a40 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x10d65aa0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d65b20 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::Constrain(void*, short);
+// FUNCTION: SHH 0x10d65bd0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTTextMessageBoundData@@@@QAX@Z
+template TArray<TTextMessageBoundData>& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x10d65c30 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTTextMessageBoundData@@QAXF@Z
+template TTextMessageBoundData& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x10d65cf0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundData>, TTextMessageBoundData, TProperty_GroupInterface, TTextMessageBoundData*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x10d65d70 ?GetTypeInfo@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBoundSector>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x10d65da0 ?IsTypeOf@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TTextMessageBoundSector>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x10d65e20 ?GetParentTypeInfo@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBoundSector>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x10d65e50 ?GetTypeName@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TTextMessageBoundSector>::GetTypeName();
+// FUNCTION: SHH 0x10d65e70 ?NewProperty@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TTextMessageBoundSector>::NewProperty()const ;
+// FUNCTION: SHH 0x10d65f50 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TTextMessageBoundSector>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x10d65f80 ?GetValue@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UBEPAUTTextMessageBoundSector@@QAXF@Z
+template TTextMessageBoundSector* TProperty_GroupList<TTextMessageBoundSector>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x10d66020 ?SetValue@?$TProperty_GroupList@UTTextMessageBoundSector@@@@UAEXPAXABQAUTTextMessageBoundSector@@F@Z
+template void TProperty_GroupList<TTextMessageBoundSector>::SetValue(void*, TTextMessageBoundSector* const&, short);
+// FUNCTION: SHH 0x10d66110 ?SerializeList@?$TProperty_GroupList@UTTextMessageBoundSector@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TTextMessageBoundSector>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x10d66240 ?SerializeItem@?$TProperty_GroupList@UTTextMessageBoundSector@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TTextMessageBoundSector>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d662a0 ?ConstrainItem@?$TProperty_GroupList@UTTextMessageBoundSector@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TTextMessageBoundSector>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x10d662e0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::NewProperty()const ;
+// FUNCTION: SHH 0x10d66390 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x10d66450 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x10d66490 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x10d664d0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x10d66530 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d665b0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::Constrain(void*, short);
+// FUNCTION: SHH 0x10d66660 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTTextMessageBoundSector@@@@QAX@Z
+template TArray<TTextMessageBoundSector>& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x10d666c0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTTextMessageBoundSector@@QAXF@Z
+template TTextMessageBoundSector& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x10d66780 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundSector>, TTextMessageBoundSector, TProperty_GroupInterface, TTextMessageBoundSector*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x10d66800 ?GetTypeInfo@?$TProperty_GroupList@UTTextMessageBound@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBound>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x10d66830 ?IsTypeOf@?$TProperty_GroupList@UTTextMessageBound@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TTextMessageBound>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x10d668b0 ?GetParentTypeInfo@?$TProperty_GroupList@UTTextMessageBound@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBound>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x10d668e0 ?GetTypeName@?$TProperty_GroupList@UTTextMessageBound@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TTextMessageBound>::GetTypeName();
+// FUNCTION: SHH 0x10d66900 ?NewProperty@?$TProperty_GroupList@UTTextMessageBound@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TTextMessageBound>::NewProperty()const ;
+// FUNCTION: SHH 0x10d669e0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTTextMessageBound@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TTextMessageBound>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x10d66a10 ?GetValue@?$TProperty_GroupList@UTTextMessageBound@@@@UBEPAUTTextMessageBound@@QAXF@Z
+template TTextMessageBound* TProperty_GroupList<TTextMessageBound>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x10d66ab0 ?SetValue@?$TProperty_GroupList@UTTextMessageBound@@@@UAEXPAXABQAUTTextMessageBound@@F@Z
+template void TProperty_GroupList<TTextMessageBound>::SetValue(void*, TTextMessageBound* const&, short);
+// FUNCTION: SHH 0x10d66c40 ?SerializeList@?$TProperty_GroupList@UTTextMessageBound@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TTextMessageBound>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x10d66e20 ?SerializeItem@?$TProperty_GroupList@UTTextMessageBound@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TTextMessageBound>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d66e80 ?ConstrainItem@?$TProperty_GroupList@UTTextMessageBound@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TTextMessageBound>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x10d66ec0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::NewProperty()const ;
+// FUNCTION: SHH 0x10d66f70 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x10d670b0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x10d670f0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x10d67130 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x10d67190 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d67210 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::Constrain(void*, short);
+// FUNCTION: SHH 0x10d672c0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTTextMessageBound@@@@QAX@Z
+template TArray<TTextMessageBound>& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x10d67320 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTTextMessageBound@@QAXF@Z
+template TTextMessageBound& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x10d673e0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TTextMessageBound>, TTextMessageBound, TProperty_GroupInterface, TTextMessageBound*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x10d67460 ?GetTypeInfo@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBoundHull>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x10d67490 ?IsTypeOf@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TTextMessageBoundHull>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x10d67510 ?GetParentTypeInfo@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TTextMessageBoundHull>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x10d67540 ?GetTypeName@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TTextMessageBoundHull>::GetTypeName();
+// FUNCTION: SHH 0x10d67560 ?NewProperty@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TTextMessageBoundHull>::NewProperty()const ;
+// FUNCTION: SHH 0x10d67640 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TTextMessageBoundHull>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x10d67670 ?GetValue@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UBEPAUTTextMessageBoundHull@@QAXF@Z
+template TTextMessageBoundHull* TProperty_GroupList<TTextMessageBoundHull>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x10d67710 ?SetValue@?$TProperty_GroupList@UTTextMessageBoundHull@@@@UAEXPAXABQAUTTextMessageBoundHull@@F@Z
+template void TProperty_GroupList<TTextMessageBoundHull>::SetValue(void*, TTextMessageBoundHull* const&, short);
+// FUNCTION: SHH 0x10d67800 ?SerializeList@?$TProperty_GroupList@UTTextMessageBoundHull@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TTextMessageBoundHull>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x10d67930 ?SerializeItem@?$TProperty_GroupList@UTTextMessageBoundHull@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TTextMessageBoundHull>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d67990 ?ConstrainItem@?$TProperty_GroupList@UTTextMessageBoundHull@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TTextMessageBoundHull>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x10d679d0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::NewProperty()const ;
+// FUNCTION: SHH 0x10d67a80 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x10d67b40 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x10d67b80 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x10d67bc0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x10d67c20 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10d67ca0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::Constrain(void*, short);
+// FUNCTION: SHH 0x10d67d50 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTTextMessageBoundHull@@@@QAX@Z
+template TArray<TTextMessageBoundHull>& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x10d67db0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTTextMessageBoundHull@@QAXF@Z
+template TTextMessageBoundHull& TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x10d67e70 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TTextMessageBoundHull>, TTextMessageBoundHull, TProperty_GroupInterface, TTextMessageBoundHull*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x10d69720 ??$rtti_cast@U?$TProperty_GroupList@UTTextMessageBoundData@@@@@@YAPAU?$TProperty_GroupList@UTTextMessageBoundData@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TTextMessageBoundData>* rtti_cast<TProperty_GroupList<TTextMessageBoundData> >(TRTTI*);
+// FUNCTION: SHH 0x10d69790 ??$rtti_cast@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@@@YAPAU?$TProperty_GroupList@UTTextMessageBoundSector@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TTextMessageBoundSector>* rtti_cast<TProperty_GroupList<TTextMessageBoundSector> >(TRTTI*);
+// FUNCTION: SHH 0x10d69800 ??$rtti_cast@U?$TProperty_GroupList@UTTextMessageBound@@@@@@YAPAU?$TProperty_GroupList@UTTextMessageBound@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TTextMessageBound>* rtti_cast<TProperty_GroupList<TTextMessageBound> >(TRTTI*);
+// FUNCTION: SHH 0x10d69870 ??$rtti_cast@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@@@YAPAU?$TProperty_GroupList@UTTextMessageBoundHull@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TTextMessageBoundHull>* rtti_cast<TProperty_GroupList<TTextMessageBoundHull> >(TRTTI*);
+// FUNCTION: SHH 0x10d67ef0 ??_E?$TProperty_GroupList@UTTextMessageBoundData@@@@UAEPAXI@Z

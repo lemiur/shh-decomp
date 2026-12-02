@@ -1,6 +1,11 @@
 #include "StdDynArray.hpp"
 #include "IUVScrollControl.h"
 #include "StdSequenceOptimizers.hpp"
+#include "TProperty.h"
+#include "StdRTTI.h"
+struct TArchive;
+struct TProperty;
+struct TRTTI;
 
 struct TRndMeshStatic;
 struct TCinematic;
@@ -73,3 +78,50 @@ template TUVScrollMesh* TArray<TUVScrollMesh>::Allocate(int);
 template void TArray<TRndMeshStatic*>::Add(TArray<TRndMeshStatic*> const&);
 // FUNCTION: SHH 0x102bcee0 ??4?$TArray@PAUTRndMeshStatic@@@@QAEAAU0@ABU0@@Z
 template TArray<TRndMeshStatic*>& TArray<TRndMeshStatic*>::operator=(TArray<TRndMeshStatic*> const&);
+
+// FUNCTION: SHH 0x102bc1d0 ??1?$TProperty_GroupList@UTUVScrollMesh@@@@UAE@XZ
+template TProperty_GroupList<TUVScrollMesh>::~TProperty_GroupList();
+// FUNCTION: SHH 0x102bc280 ?GetTypeInfo@?$TProperty_GroupList@UTUVScrollMesh@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TUVScrollMesh>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x102bc2b0 ?IsTypeOf@?$TProperty_GroupList@UTUVScrollMesh@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TUVScrollMesh>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x102bc330 ?GetParentTypeInfo@?$TProperty_GroupList@UTUVScrollMesh@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TUVScrollMesh>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x102bc360 ?GetTypeName@?$TProperty_GroupList@UTUVScrollMesh@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TUVScrollMesh>::GetTypeName();
+// FUNCTION: SHH 0x102bc380 ?NewProperty@?$TProperty_GroupList@UTUVScrollMesh@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TUVScrollMesh>::NewProperty()const ;
+// FUNCTION: SHH 0x102bc460 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTUVScrollMesh@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TUVScrollMesh>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x102bc490 ?GetValue@?$TProperty_GroupList@UTUVScrollMesh@@@@UBEPAUTUVScrollMesh@@QAXF@Z
+template TUVScrollMesh* TProperty_GroupList<TUVScrollMesh>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x102bc530 ?SetValue@?$TProperty_GroupList@UTUVScrollMesh@@@@UAEXPAXABQAUTUVScrollMesh@@F@Z
+template void TProperty_GroupList<TUVScrollMesh>::SetValue(void*, TUVScrollMesh* const&, short);
+// FUNCTION: SHH 0x102bc660 ?SerializeList@?$TProperty_GroupList@UTUVScrollMesh@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TUVScrollMesh>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x102bc7c0 ?SerializeItem@?$TProperty_GroupList@UTUVScrollMesh@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TUVScrollMesh>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x102bc820 ?ConstrainItem@?$TProperty_GroupList@UTUVScrollMesh@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TUVScrollMesh>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x102bc860 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::NewProperty()const ;
+// FUNCTION: SHH 0x102bc910 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x102bca00 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x102bca40 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x102bca80 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x102bcae0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x102bcb60 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::Constrain(void*, short);
+// FUNCTION: SHH 0x102bcc10 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTUVScrollMesh@@@@QAX@Z
+template TArray<TUVScrollMesh>& TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x102bcc70 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTUVScrollMesh@@QAXF@Z
+template TUVScrollMesh& TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x102bcd30 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x102bd580 ??$rtti_cast@U?$TProperty_GroupList@UTUVScrollMesh@@@@@@YAPAU?$TProperty_GroupList@UTUVScrollMesh@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TUVScrollMesh>* rtti_cast<TProperty_GroupList<TUVScrollMesh> >(TRTTI*);
