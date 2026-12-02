@@ -1,6 +1,7 @@
 #ifndef SHV_ISILENTHILLTEXTMESSAGEBOUND_H
 #define SHV_ISILENTHILLTEXTMESSAGEBOUND_H
 
+#include "SHV_IBound.h"
 #include "StdDynArray.h"
 #include "StdIDString.hpp"
 #include "StdMathMatrix.h"
@@ -112,5 +113,93 @@ struct TTextMessageBound {
 	bool m_TickEnabled; /* +0x0CF */
 	bool m_InBound; /* +0x0D0 */
 }; // sizeof 0xE0
+
+
+struct ISilentHillTextMessageBound : public IBound
+{
+	static ISilentHillTextMessageBound* GetCurrentBound();
+	INSTANCE_DECLARE(ISilentHillTextMessageBound, IBound, true) // FUNCTION: SHH 0x10d615a0 // FUNCTION: SHH 0x10d615d0 // FUNCTION: SHH 0x10d61670 // FUNCTION: SHH 0x10d616a0 // FUNCTION: SHH 0x10d616c0
+	ISilentHillTextMessageBound();
+	virtual bool Init();
+	virtual void Object_Remove();
+	virtual void Prop_Serialize();
+	virtual void Tick(const TGTickParams& params);
+	virtual void Event_Touch(const TEventParams_Touch& params);
+	virtual void Event_UnTouch(const TEventParams_UnTouch& params);
+	virtual void Trigger();
+	virtual void UnTrigger();
+	virtual const char* SlayEd_QueryDrawSpriteID();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList);
+protected:
+	void Activate();
+	void Deactivate();
+	bool IsTextMessageActive();
+	void QueueTextMessage();
+	void RemoveTextMessage();
+	void IncrementCurrentIndex();
+	void DecrementCurrentIndex();
+	void DeactivateThroughPlayerAction();
+	void ResetCurrentIndex();
+	void EnableMessageTick();
+	void DisableMessageTick();
+	void EnableActionPrompt();
+	void DisableActionPrompt();
+	bool IsActionPromptDisplaying();
+	bool CheckActionButton();
+	bool CheckBackButton();
+	bool CheckOrientation();
+	void SetupInspectItem();
+	void ClearInspectItem();
+	void RemovePlayerControl();
+	void ReturnPlayerControl();
+	void StartScreenBlur();
+	void ClearScreenBlur();
+	void EnableHelpButtons();
+	void DisableHelpButtons();
+	void EnableBackgroundVeil();
+	void DisableBackgroundVeil();
+	void HandleStickInput();
+private:
+	TArray<TTextMessageBoundData> m_dTextTagList;
+	IInstancePtr<IObject> m_pLinkedObject;
+	IInstancePtr<IObject> m_pTriggerOnUse;
+	IInstancePtr<IObject> m_pTriggerOnExit;
+	IInstancePtr<IObject> m_pTriggerOnFinished;
+	TIDString m_actionPromptTag;
+	float m_acceptableAngle;
+	float m_linkedItemDepth;
+	float m_linkedItemXRotation;
+	float m_linkedItemYRotation;
+	float m_linkedItemZRotation;
+	int m_currentIndex;
+	bool m_bDisplayAutomatically;
+	bool m_bUnderLDControl;
+	bool m_bImmobilizePlayer;
+	bool m_bBlurScreen;
+	bool m_bActive;
+	bool m_bAllowStickInput;
+	bool m_bRequiresBackButtonToExit;
+	bool m_bCannotExitManually;
+	bool m_bExitWhenCombatWheelActive;
+	bool m_bExitWhenQuickInventoryActive;
+	bool m_bCannotBackOut;
+	bool m_bActivatedThisFrame;
+	static ISilentHillTextMessageBound* m_spCurrentBound;
+};
+
+
+struct ISHTextMessageBoundManager : public IEntity
+{
+	INSTANCE_DECLARE(ISHTextMessageBoundManager, IEntity, true) // FUNCTION: SHH 0x10d617a0 // FUNCTION: SHH 0x10d617d0 // FUNCTION: SHH 0x10d61860 // FUNCTION: SHH 0x10d61890 // FUNCTION: SHH 0x10d618b0
+	ISHTextMessageBoundManager();
+	virtual ~ISHTextMessageBoundManager() {}
+	virtual bool Init();
+	virtual void Prop_Serialize();
+	virtual bool SlayEd_BorrowData(IObject* pObject);
+	virtual void Tick(const TGTickParams& params);
+	TArray<TTextMessageBoundSector> m_dSectors;
+	TArray<TTextMessageBound> m_dBounds;
+	bool m_bInitialized;
+};
 
 #endif

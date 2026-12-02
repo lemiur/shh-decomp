@@ -1,0 +1,59 @@
+#ifndef SHV_TBLURJITTER_H
+#define SHV_TBLURJITTER_H
+
+#include "StdMathMatrix.h"
+#include "TOnOffCycle.h"
+
+struct IObject;
+struct TGMMesh;
+
+struct TBlurJitter
+{
+	TBlurJitter();
+	void SetMesh(IObject* pIMesh);
+	void SetMesh(TGMMesh* pTGMMesh);
+	void SetAxisX(const TVector&);
+	void SetAxisY(const TVector&);
+	void SetAxisZ(const TVector&);
+	TMatrix3 OrientationMtx() const;
+	void OrientationMtx(const TMatrix3&);
+	bool OrientToCamera() const;
+	void OrientToCamera(bool);
+	void AxisDepth(float, float, float);
+	void AxisDepth(float val);
+	void AxisDepth(const TVector&);
+	float AxisXDepth() const;
+	void AxisXDepth(float);
+	float AxisYDepth() const;
+	void AxisYDepth(float);
+	float AxisZDepth() const;
+	void AxisZDepth(float);
+	void Reset();
+	void Start(IObject* pIMesh);
+	void Start(TGMMesh* pTGMMesh);
+	void Start();
+	void Stop(IObject* pIMesh);
+	void Stop(TGMMesh* pTGMMesh);
+	void Stop();
+	bool IsManagingMesh(IObject* pIMesh);
+	bool IsManagingMesh(TGMMesh* pTGMMesh);
+	bool IsRunning();
+	void Tick(float fElapsed);
+	const TOnOffCycle& BlurOnOff();
+	void BlurOnOff(const TOnOffCycle& val);
+	bool UseWeaponGlow() const;
+	void UseWeaponGlow(bool);
+private:
+	TGMMesh* GetTGMMesh();
+	IObject* m_pIMesh;
+	TGMMesh* m_pTGMMesh;
+	TMatrix3 m_OrientationMtx;
+	TOnOffCycle m_BlurOnOff;
+	bool m_bOrientToCamera;
+	TVector m_AxisDepth;
+	bool m_bDoNotTint;
+	bool m_bUseWeaponGlow;
+	bool m_bUseWeaponGlowTint;
+};
+
+#endif

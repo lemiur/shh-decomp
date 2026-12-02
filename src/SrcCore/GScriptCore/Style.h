@@ -1,24 +1,52 @@
 #ifndef STYLE_H
 #define STYLE_H
 
+#include "StdDynArray.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
 namespace HavokAnimationAPI { struct THavokAnimData; }
 struct TAnimPlayState;
 struct TString;
+
 namespace scripting
 {
 struct TStyle
 {
-	enum {
+	enum
+	{
 		STYLE_MAX_CHILDREN = 8,
 	};
-	struct TAnimRef {
-		TResource<HavokAnimationAPI::THavokAnimData> hAnim; 
-		float startTime; 
-		float endTime; 
+	struct TAnimRef
+	{
+		TResource<HavokAnimationAPI::THavokAnimData> hAnim;
+		float startTime;
+		float endTime;
 	};
-	TStyle();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TStyle() { Reset(true); } // STUB: SHH 0x111b42a0 // The inline default constructor needs a reconstructed style initialization caller to emit it.
 	~TStyle();
 	void Reset(bool clearrefs);
 	void LoadAnimations(const char* names);
@@ -28,6 +56,13 @@ struct TStyle
 	static void ClearMissingAnims();
 	static void ReportMissingAnims();
 	void AddAnimRef(const scripting::TStyle::TAnimRef& animref);
+
+
+
+
+
+
+
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnimRef(int index);
 	void SetAdditive(bool);
 	void SetSpeed(TAnimPlayState* playstate, float speed);
@@ -105,7 +140,7 @@ public:
 	static float x_5Anim;
 	static float y_5Anim;
 	void SetNumberOfPoseFrames(int top, int right, int bottom, int left);
-	int PosesCounts[4]; 
+	int PosesCounts[4];
 	static void SetParamsNAnim(float x, float y);
 	static void SetParams8Anim(float angle, float throttle);
 	static void SetParams8AnimAndCenter(float x, float y, float throttle);
@@ -113,14 +148,56 @@ public:
 	static void SetParams20Anim(float angle, float x, float y);
 	static void SetParams20AnimAndCenter(float movex, float movey, float aimx, float aimy);
 	static void SetParams40AnimAndCenter(float throttle, float movex, float movey, float aimx, float aimy);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	void SetType(int t);
 	int GetType();
-	int m_type; 
-	bool m_additive; 
-	bool m_initialized; 
-	TArray<scripting::TStyle::TAnimRef> m_animRef; 
-	TArray<scripting::TStyle> m_children; 
-	int m_animIndex; 
+	int m_type;
+	bool m_additive;
+	bool m_initialized;
+	TArray<scripting::TStyle::TAnimRef> m_animRef;
+	TArray<scripting::TStyle> m_children;
+	int m_animIndex;
 };
 }
 
