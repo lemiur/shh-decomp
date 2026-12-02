@@ -4,6 +4,7 @@
 
 #include "ICameraControl.h"
 #include "InstanceManager.h"
+#include "CameraControlComponents.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 struct IScreenShake;
 
@@ -2376,3 +2377,792 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 // FUNCTION: SHH 0x1049f830 ??_EICameraControl@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(ICameraControlHelper, IEntity) // FUNCTION: SHH 0x1049a8d0 // FUNCTION: SHH 0x1049a8e0 // FUNCTION: SHH 0x1049a8f0 // FUNCTION: SHH 0x1049a900 // FUNCTION: SHH 0x1049a910
+
+
+
+
+
+
+
+
+
+
+
+
+ICameraControlHelper::~ICameraControlHelper() // FUNCTION: SHH 0x1049a9d0
+{
+}
+
+
+bool ICameraControlHelper::Init() // FUNCTION: SHH 0x1049a9f0
+{
+    m_helperBound.Init(this);
+    return IObject::Init();
+}
+
+
+
+
+
+
+
+
+
+
+bool ICameraControlHelper::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1049aab0
+{
+    return IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TString ICameraControlHelper::GetDebugString() // FUNCTION: SHH 0x1049ac10
+{
+    return m_helperBound.GetDebugString();
+}
+
+#include "TProperty.h"
+#include "TXMLPropertyFormatter.hpp"
+#include "StdSequenceOptimizers.hpp"
+
+// FUNCTION: SHH 0x104a0930 ??4?$TArray@UTPrimaryFocus@@@@QAEAAU0@ABU0@@Z
+template TArray<TPrimaryFocus>& TArray<TPrimaryFocus>::operator=(TArray<TPrimaryFocus> const&);
+// FUNCTION: SHH 0x104a0a10 ?Clear@?$TArray@UTPrimaryFocus@@@@QAEXXZ
+template void TArray<TPrimaryFocus>::Clear();
+// FUNCTION: SHH 0x104a0ad0 ??4?$TArray@UTCameraControlBlenderData@@@@QAEAAU0@ABU0@@Z
+template TArray<TCameraControlBlenderData>& TArray<TCameraControlBlenderData>::operator=(TArray<TCameraControlBlenderData> const&);
+// FUNCTION: SHH 0x104a0f90 ?Add@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAEHABU?$IInstancePtr@UIScreenShake@@@@@Z
+template int TArray<IInstancePtr<IScreenShake> >::Add(IInstancePtr<IScreenShake> const&);
+// STUB: SHH 0x104a1130 ?Contains@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBE_NABU?$IInstancePtr@UIScreenShake@@@@@Z
+template bool TArray<IInstancePtr<IScreenShake> >::Contains(IInstancePtr<IScreenShake> const&)const ;
+// FUNCTION: SHH 0x104a2040 ??0?$TArray@UTCameraControlComponentController@@@@QAE@XZ
+template TArray<TCameraControlComponentController>::TArray();
+// FUNCTION: SHH 0x104a20c0 ??1?$TArray@UTCameraControlComponentController@@@@UAE@XZ
+template TArray<TCameraControlComponentController>::~TArray();
+// FUNCTION: SHH 0x104a21c0 ?Clear@?$TArray@UTCameraControlComponentController@@@@QAEXXZ
+template void TArray<TCameraControlComponentController>::Clear();
+// FUNCTION: SHH 0x104a2250 ?Reset@?$TArray@UTCameraControlComponentController@@@@QAEXXZ
+template void TArray<TCameraControlComponentController>::Reset();
+// FUNCTION: SHH 0x104a2310 ?OnHeapSwitch@?$TArray@UTCameraControlComponentController@@@@UAEXXZ
+template void TArray<TCameraControlComponentController>::OnHeapSwitch();
+// FUNCTION: SHH 0x104a2350 ?OnHeapReset@?$TArray@UTCameraControlComponentController@@@@UAEXXZ
+template void TArray<TCameraControlComponentController>::OnHeapReset();
+// FUNCTION: SHH 0x104a2420 ?Add@?$TArray@UTCameraControlComponentController@@@@QAEHABUTCameraControlComponentController@@@Z
+template int TArray<TCameraControlComponentController>::Add(TCameraControlComponentController const&);
+// FUNCTION: SHH 0x104a25e0 ?Remove@?$TArray@UTCameraControlComponentController@@@@QAE_NH@Z
+template bool TArray<TCameraControlComponentController>::Remove(int);
+// STUB: SHH 0x104a28a0 ?Add@?$TArray@UTFileName@@@@QAEHABUTFileName@@@Z
+template int TArray<TFileName>::Add(TFileName const&);
+// FUNCTION: SHH 0x104a3830 ??$ClearAndDelete@U?$TArray@PAUTCameraControlComponentBase@@@@@@YAXAAU?$TArray@PAUTCameraControlComponentBase@@@@@Z
+template void ClearAndDelete<TArray<TCameraControlComponentBase*> >(TArray<TCameraControlComponentBase*>&);
+// FUNCTION: SHH 0x104a3a50 ??$rtti_cast@UTCamComPositioning@@@@YAPAUTCamComPositioning@@PAUTRTTI@@@Z
+template TCamComPositioning* rtti_cast<TCamComPositioning>(TRTTI*);
+// FUNCTION: SHH 0x104a3ac0 ??$rtti_cast@UTCamComBlending@@@@YAPAUTCamComBlending@@PAUTRTTI@@@Z
+template TCamComBlending* rtti_cast<TCamComBlending>(TRTTI*);
+// FUNCTION: SHH 0x104a3f20 ?Reset@?$TArray@UTPrimaryFocus@@@@QAEXXZ
+template void TArray<TPrimaryFocus>::Reset();
+// FUNCTION: SHH 0x104a4010 ?Add@?$TArray@UTPrimaryFocus@@@@QAEXABU1@@Z
+template void TArray<TPrimaryFocus>::Add(TArray<TPrimaryFocus> const&);
+// FUNCTION: SHH 0x104a40a0 ?Reset@?$TArray@UTCameraControlBlenderData@@@@QAEXXZ
+template void TArray<TCameraControlBlenderData>::Reset();
+// FUNCTION: SHH 0x104a4160 ?Add@?$TArray@UTCameraControlBlenderData@@@@QAEXABU1@@Z
+template void TArray<TCameraControlBlenderData>::Add(TArray<TCameraControlBlenderData> const&);
+// STUB: SHH 0x104a4350 ?Idx@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBEHABU?$IInstancePtr@UIScreenShake@@@@@Z
+template int TArray<IInstancePtr<IScreenShake> >::Idx(IInstancePtr<IScreenShake> const&)const ;
+// FUNCTION: SHH 0x104a4480 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IScreenShake> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x104a4f10 ?At@?$TArray@UTCameraControlComponentController@@@@QAEAAUTCameraControlComponentController@@H@Z
+template TCameraControlComponentController& TArray<TCameraControlComponentController>::At(int);
+// FUNCTION: SHH 0x104a5000 ?Erase@?$TArray@UTCameraControlComponentController@@@@QAEXPAUTCameraControlComponentController@@0@Z
+template void TArray<TCameraControlComponentController>::Erase(TCameraControlComponentController*, TCameraControlComponentController*);
+// FUNCTION: SHH 0x104a50e0 ?Expand@?$TArray@UTCameraControlComponentController@@@@AAEXH@Z
+template void TArray<TCameraControlComponentController>::Expand(int);
+// FUNCTION: SHH 0x104a5180 ?MoveToNewBuffer@?$TArray@UTCameraControlComponentController@@@@AAEXXZ
+template void TArray<TCameraControlComponentController>::MoveToNewBuffer();
+// FUNCTION: SHH 0x104a5200 ??$Destroy@PAUTCameraControlComponentController@@@opt@@YAXPAUTCameraControlComponentController@@0@Z
+template void opt::Destroy<TCameraControlComponentController*>(TCameraControlComponentController*, TCameraControlComponentController*);
+// STUB: SHH 0x104a5940 ?MoveToNewBuffer@?$TArray@UTFileName@@@@AAEXXZ
+template void TArray<TFileName>::MoveToNewBuffer();
+// FUNCTION: SHH 0x104a6bb0 ??$Add@PBUTPrimaryFocus@@@?$TArray@UTPrimaryFocus@@@@QAEXPBUTPrimaryFocus@@0@Z
+template void TArray<TPrimaryFocus>::Add<TPrimaryFocus const*>(TPrimaryFocus const*, TPrimaryFocus const*);
+// FUNCTION: SHH 0x104a6bf0 ??$Add@PBUTCameraControlBlenderData@@@?$TArray@UTCameraControlBlenderData@@@@QAEXPBUTCameraControlBlenderData@@0@Z
+template void TArray<TCameraControlBlenderData>::Add<TCameraControlBlenderData const*>(TCameraControlBlenderData const*, TCameraControlBlenderData const*);
+// FUNCTION: SHH 0x104a6d50 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IScreenShake> >::SetAllocLength(int);
+// FUNCTION: SHH 0x104a74c0 ??4?$TArray@UTCameraControlComponentController@@@@QAEAAU0@ABU0@@Z
+template TArray<TCameraControlComponentController>& TArray<TCameraControlComponentController>::operator=(TArray<TCameraControlComponentController> const&);
+// FUNCTION: SHH 0x104a75a0 ?SetAllocLength@?$TArray@UTCameraControlComponentController@@@@QAEXH@Z
+template void TArray<TCameraControlComponentController>::SetAllocLength(int);
+// FUNCTION: SHH 0x104a7710 ?Allocate@?$TArray@UTCameraControlComponentController@@@@CAPAUTCameraControlComponentController@@H@Z
+template TCameraControlComponentController* TArray<TCameraControlComponentController>::Allocate(int);
+// STUB: SHH 0x104a7c60 ?SetAllocLength@?$TArray@UTFileName@@@@QAEXH@Z
+template void TArray<TFileName>::SetAllocLength(int);
+// FUNCTION: SHH 0x104a9360 ??$Move@PAU?$IInstancePtr@UIScreenShake@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIScreenShake@@@@00@Z
+template void opt::Move<IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*>(IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*);
+// FUNCTION: SHH 0x104a94e0 ?Add@?$TArray@UTCameraControlComponentController@@@@QAEXABU1@@Z
+template void TArray<TCameraControlComponentController>::Add(TArray<TCameraControlComponentController> const&);
+// FUNCTION: SHH 0x104a9e30 ??$Add@PBUTCameraControlComponentController@@@?$TArray@UTCameraControlComponentController@@@@QAEXPBUTCameraControlComponentController@@0@Z
+template void TArray<TCameraControlComponentController>::Add<TCameraControlComponentController const*>(TCameraControlComponentController const*, TCameraControlComponentController const*);
+// FUNCTION: SHH 0x104aa710 ?CreateInstance@?$TScriptDefTemplate@UICameraControl@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ICameraControl>::CreateInstance();
+// FUNCTION: SHH 0x104aa890 ?GetTypeInfo@?$TScriptDefTemplate@UICameraControl@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<ICameraControl>::GetTypeInfo();
+// FUNCTION: SHH 0x104aa8c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICameraControl@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ICameraControl>::CreateDefaultInstance();
+// FUNCTION: SHH 0x104a3c40 ??_G?$TArray@UTCameraControlComponentController@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104a11c0 ??0?$TArray@UTActiveCameraControl@@@@QAE@XZ
+template TArray<TActiveCameraControl>::TArray();
+// FUNCTION: SHH 0x104a1240 ??1?$TArray@UTActiveCameraControl@@@@UAE@XZ
+template TArray<TActiveCameraControl>::~TArray();
+// FUNCTION: SHH 0x104a1340 ?Clear@?$TArray@UTActiveCameraControl@@@@QAEXXZ
+template void TArray<TActiveCameraControl>::Clear();
+// FUNCTION: SHH 0x104a13d0 ?Reset@?$TArray@UTActiveCameraControl@@@@QAEXXZ
+template void TArray<TActiveCameraControl>::Reset();
+// FUNCTION: SHH 0x104a1490 ?OnHeapSwitch@?$TArray@UTActiveCameraControl@@@@UAEXXZ
+template void TArray<TActiveCameraControl>::OnHeapSwitch();
+// FUNCTION: SHH 0x104a14d0 ?OnHeapReset@?$TArray@UTActiveCameraControl@@@@UAEXXZ
+template void TArray<TActiveCameraControl>::OnHeapReset();
+// FUNCTION: SHH 0x104a19e0 ?Remove@?$TArray@UTActiveCameraControl@@@@QAE_NH@Z
+template bool TArray<TActiveCameraControl>::Remove(int);
+// FUNCTION: SHH 0x104a1a50 ?Sort@?$TArray@UTActiveCameraControl@@@@QAEXP6AHPBUTActiveCameraControl@@0@Z@Z
+template void TArray<TActiveCameraControl>::Sort(int (__cdecl*)(TActiveCameraControl const*, TActiveCameraControl const*));
+// FUNCTION: SHH 0x104a4560 ?At@?$TArray@UTActiveCameraControl@@@@QAEAAUTActiveCameraControl@@H@Z
+template TActiveCameraControl& TArray<TActiveCameraControl>::At(int);
+// FUNCTION: SHH 0x104a4650 ?Erase@?$TArray@UTActiveCameraControl@@@@QAEXPAUTActiveCameraControl@@0@Z
+template void TArray<TActiveCameraControl>::Erase(TActiveCameraControl*, TActiveCameraControl*);
+// FUNCTION: SHH 0x104a4740 ?Sort@?$TArray@UTActiveCameraControl@@@@QAEXHHP6AHPBUTActiveCameraControl@@0@Z@Z
+template void TArray<TActiveCameraControl>::Sort(int, int, int (__cdecl*)(TActiveCameraControl const*, TActiveCameraControl const*));
+// FUNCTION: SHH 0x104a4850 ?Expand@?$TArray@UTActiveCameraControl@@@@AAEXH@Z
+template void TArray<TActiveCameraControl>::Expand(int);
+// FUNCTION: SHH 0x104a48f0 ?MoveToNewBuffer@?$TArray@UTActiveCameraControl@@@@AAEXXZ
+template void TArray<TActiveCameraControl>::MoveToNewBuffer();
+// FUNCTION: SHH 0x104a4970 ??$Destroy@PAUTActiveCameraControl@@@opt@@YAXPAUTActiveCameraControl@@0@Z
+template void opt::Destroy<TActiveCameraControl*>(TActiveCameraControl*, TActiveCameraControl*);
+// FUNCTION: SHH 0x104a6f70 ?SetAllocLength@?$TArray@UTActiveCameraControl@@@@QAEXH@Z
+template void TArray<TActiveCameraControl>::SetAllocLength(int);
+// FUNCTION: SHH 0x104a70d0 ?Allocate@?$TArray@UTActiveCameraControl@@@@CAPAUTActiveCameraControl@@H@Z
+template TActiveCameraControl* TArray<TActiveCameraControl>::Allocate(int);
+// FUNCTION: SHH 0x104aaab0 ?CreateInstance@?$TScriptDefTemplate@UICameraControlHelper@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ICameraControlHelper>::CreateInstance();
+// FUNCTION: SHH 0x104aac30 ?GetTypeInfo@?$TScriptDefTemplate@UICameraControlHelper@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<ICameraControlHelper>::GetTypeInfo();
+// FUNCTION: SHH 0x104aac60 ?CreateDefaultInstance@?$TScriptDefTemplate@UICameraControlHelper@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ICameraControlHelper>::CreateDefaultInstance();
+// FUNCTION: SHH 0x104a3b70 ??_E?$TArray@UTActiveCameraControl@@@@UAEPAXI@Z

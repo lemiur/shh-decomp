@@ -423,7 +423,7 @@ struct ICameraControl : public IEntity /* +0x0 */ {
 
 
 
-	INSTANCE_DECLARE(ICameraControl, IEntity, true) // FUNCTION: SHH 0x1049f700 // FUNCTION: SHH 0x1049f730 // FUNCTION: SHH 0x1049f7c0 // FUNCTION: SHH 0x1049f7f0
+	INSTANCE_DECLARE(ICameraControl, IEntity, true) // FUNCTION: SHH 0x1049f700 // FUNCTION: SHH 0x1049f730 // FUNCTION: SHH 0x1049f7c0 // FUNCTION: SHH 0x1049f7f0 // FUNCTION: SHH 0x1049f810
     ICameraControl(); // icameracontrol.cpp:2346
     virtual ~ICameraControl(); // override, icameracontrol.cpp:2360
     virtual bool Init(); // override, icameracontrol.cpp:2379
@@ -478,4 +478,52 @@ struct ICameraControl : public IEntity /* +0x0 */ {
 protected:
     TCamData m_camData; /* +0x270 */ // check alignment
 }; // sizeof 0x2C0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct ICameraControlHelper : public IEntity /* +0x0 */ {
+	INSTANCE_DECLARE(ICameraControlHelper, IEntity, true) // FUNCTION: SHH 0x1049f870 // FUNCTION: SHH 0x1049f8a0 // FUNCTION: SHH 0x1049f930 // FUNCTION: SHH 0x1049f960 // FUNCTION: SHH 0x1049f980
+    ICameraControlHelper(); // icameracontrol.cpp:2986 // STUB: SHH 0x1049a950
+    virtual ~ICameraControlHelper(); // override, icameracontrol.cpp:2993 // FUNCTION: SHH 0x1049f990
+    virtual bool Init(); // override, icameracontrol.cpp:2998
+    virtual void Prop_Serialize(); // override, icameracontrol.cpp:3005 // STUB: SHH 0x1049aa20
+    virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // override, icameracontrol.cpp:3013
+    virtual TString GetDebugString(); // vtbl slot 130, icameracontrol.cpp:3035
+    virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList); // STUB: SHH 0x1049aae0
+    ICameraControl* m_pCameraControl; /* +0x220 (X360: +0x210) */
+    THelperBound m_helperBound; /* +0x224 (X360: +0x214) */
+}; // sizeof 0x230 (X360)
+
 #endif
