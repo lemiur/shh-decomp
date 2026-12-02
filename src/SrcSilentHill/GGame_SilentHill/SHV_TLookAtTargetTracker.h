@@ -1,0 +1,102 @@
+#ifndef SHV_TLOOKATTARGETTRACKER_H
+#define SHV_TLOOKATTARGETTRACKER_H
+
+#include "../../SrcCore/GCore/IInstancePtr.hpp"
+#include "StdMathVector.h"
+#include "../../SrcCore/GCore/GObjects/TTargetConditionBase.h"
+#include "SHV_TBlurJitter.h"
+
+struct IObject;
+struct IMesh;
+struct ICharacter;
+
+struct TObjectTrackingInfo
+{
+	float m_fDelayBeforeLook;
+	float m_fMinStareTime;
+	float m_fLookDuration;
+	bool m_bTrackGhosted;
+	float m_fFOV;
+	IInstancePtr<IObject> m_pTarget;
+	IMesh* m_pBlurTarget;
+	float m_fTrackingDistSq;
+	bool m_bTestLineOfSight;
+	TVector m_offset;
+
+	TObjectTrackingInfo()
+		: m_fDelayBeforeLook(0.0f), m_fMinStareTime(3.0f), m_fLookDuration(-1.0f),
+		  m_bTrackGhosted(false), m_fFOV(115.0f), m_pTarget(0), m_pBlurTarget(0),
+		  m_fTrackingDistSq(0.0f), m_bTestLineOfSight(true), m_offset(0.0f, 0.0f, 0.0f),
+		  m_bActive(false), m_bTargetAdded(false), m_bInRange(false), m_bInFOV(false),
+		  m_bHasLineOfSight(false), m_fTimeActive(0.0f), m_fTimeAsCurrent(0.0f),
+		  m_fAngleToChar(0.0f)
+	{
+	}
+
+	bool IsActive() const;
+	void Activate();
+	void Deactivate();
+	void ResetTimeAsCurrent();
+	void ResetTimeAsActive();
+	void AgeActiveTimer(float val);
+	void AgeCurrentTimer(float val);
+	const TVector& Offset() const;
+	void Offset(const TVector&);
+	bool NoLookDelay();
+	bool HasLookDelay();
+	bool TimeToLook();
+	bool MinStareTime(float);
+	bool TimeToLookAway();
+	bool InFOV() const;
+	void InFOV(bool val);
+	bool InRange() const;
+	void InRange(bool val);
+	bool HasLineOfSight() const;
+	void HasLineOfSight(bool val);
+	float AngleToChar() const;
+	void AngleToChar(float val);
+	float RangeToChar() const;
+	void RangeToChar(float val);
+	bool IsVisible();
+	bool IsSelf(ICharacter* pSelf);
+	bool IsGoodTarget(ICharacter* pSelf);
+
+private:
+	bool m_bActive;
+	bool m_bTargetAdded;
+	bool m_bInRange;
+	bool m_bInFOV;
+	bool m_bHasLineOfSight;
+	float m_fTimeActive;
+	float m_fTimeAsCurrent;
+	float m_fAngleToChar;
+	float m_fRangeToChar;
+};
+
+struct TLookAtTargetTracker : public TTargetConditionBase {
+	RTTI_DECLARE(TLookAtTargetTracker, TTargetConditionBase)
+	TLookAtTargetTracker(); // shv_tlookattargettracker.cpp:36
+	virtual void Reset(); // override, shv_tlookattargettracker.cpp:42
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, shv_tlookattargettracker.cpp:55
+	virtual bool IsConditionGood(); // override, shv_tlookattargettracker.cpp:62
+	virtual IObject* GetTarget(ICharacter* pChar); // override, shv_tlookattargettracker.cpp:71
+	virtual void RenderDebug(); // vtbl slot 11, shv_tlookattargettracker.cpp:76
+	void AddTrackable(TObjectTrackingInfo& NewTarget); // shv_tlookattargettracker.cpp:103
+	void RemoveTrackable(TObjectTrackingInfo& NewTarget); // shv_tlookattargettracker.cpp:131
+private:
+	IObject* GetCurrentTarget(); // shv_tlookattargettracker.cpp:388
+	void TickHeadTracker(float elapsed); // shv_tlookattargettracker.cpp:158
+	bool TargetInFOV(ICharacter* pChar, TObjectTrackingInfo* target); // shv_tlookattargettracker.cpp:398
+	bool TargetInTrackingRange(ICharacter* pChar, TObjectTrackingInfo* target); // shv_tlookattargettracker.cpp:424
+	bool TargetInLineOfSight(ICharacter* pChar, TObjectTrackingInfo* target); // shv_tlookattargettracker.cpp:443
+	bool IsBestTarget(TObjectTrackingInfo& NewTarget, TObjectTrackingInfo* CurrentBestTarget); // shv_tlookattargettracker.cpp:474
+	void AddTargetToList(TObjectTrackingInfo& NewTarget); // shv_tlookattargettracker.cpp:549
+	void RemoveAllMatchingTarget(TObjectTrackingInfo& TargetToRemove); // shv_tlookattargettracker.cpp:594
+	TObjectTrackingInfo m_MasterTrackingInfo;
+	TArray<TObjectTrackingInfo> m_dTargetList;
+	TObjectTrackingInfo* m_currentTarget;
+	float m_fTimer;
+	TBlurJitter m_TargetBlurrer;
+};
+
+#endif

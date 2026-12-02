@@ -1,0 +1,35 @@
+#ifndef TMESHINFO_H
+#define TMESHINFO_H
+
+struct TGMMeshSpec;
+
+struct TMeshReference {
+	char* m_Description;
+	char* m_pMeshNameHR;
+	char* m_pMeshNameLR;
+	char* m_pDialogueTag;
+	char* m_pTexturePrefix;
+	char* m_ragdollName;
+};
+
+struct TCharacterInformation {
+	char* m_ScriptName;
+	int m_characterBoundDefaultHeight;
+	int m_characterBoundDefaultRadius;
+	int m_combatBoundDefualtHeight;
+	int m_combatBoundDefualtRadius;
+	int m_characterPhantomRadius;
+	char* m_textureSet[6];
+	TMeshReference m_dMeshData[10];
+	char* m_globalTexturePrefix;
+	int Get_StringList(const char** dst); // tmeshinfo.h:39
+	const char* GetCurrentDescription(int meshIndex); // tmeshinfo.h:49
+	void CreateMeshSpec(TGMMeshSpec& spec, const char* pPath, int identifier, bool lowres); // tmeshinfo.h:55
+	char* Get_MeshName(int index, bool preferLowRes); // tmeshinfo.h:90
+	char* Get_RagdollName(int index); // tmeshinfo.h:98
+	char* Get_DialogueTag(int index); // tmeshinfo.h:106
+	char* Get_CharacterName(int);
+	char* Get_TextureSuffix(int);
+};
+
+#endif

@@ -6,6 +6,14 @@
 
 struct TScriptDef;
 
+enum EBoundType {
+	BOUND_TYPE_SPHERE = 0,
+	BOUND_TYPE_CAPSULE = 1,
+	BOUND_TYPE_CYLINDER = 2,
+	BOUND_TYPE_NONE = 3,
+	BOUND_TYPE_INVALID = 4,
+};
+
 // The X360 PDB records no home for the enum; it is kept with the physics data here.
 enum PHYSICS_CLASS {
 	PHYSICS_CLASS_ALL = 0,

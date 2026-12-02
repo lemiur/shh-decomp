@@ -2,6 +2,9 @@
 #define ANIMPREVIEW_H
 
 #include "StdString.h"
+#include "StdDynArray.h"
+
+struct TScriptDef;
 
 struct TAnimPreviewData {
 	TAnimPreviewData(); // animpreview.cpp:15
@@ -14,5 +17,16 @@ struct TAnimPreviewData {
 	float m_fAnimScaleSpeed; /* +0x010 */
 	unsigned int m_nAnimPreviewMode; /* +0x014 */
 }; // sizeof 0x18
+
+struct TAnimPreview : public TAnimPreviewData
+{
+	TAnimPreview();
+	void Tick(float fElapsed);
+	void Prop_Serialize(TScriptDef* pDef, const TString& scriptName);
+
+	TArray<TString> m_dAnimPreviewList;
+	unsigned int m_nPreviewMode;
+	bool m_bEnableAnimation;
+};
 
 #endif

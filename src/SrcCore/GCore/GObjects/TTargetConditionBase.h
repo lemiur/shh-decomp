@@ -1,0 +1,124 @@
+#ifndef TTARGETCONDITIONBASE_H
+#define TTARGETCONDITIONBASE_H
+
+#include "StdRTTI.h"
+
+struct ICharacter;
+struct IObject;
+
+struct TTargetConditionBase : public TRTTI {
+	RTTI_DECLARE(TTargetConditionBase, TRTTI)
+	enum EUPDATE_WHEN {
+		UPDATE_WHEN_TESTED = 0,
+		UPDATE_ALWAYS = 1,
+	};
+	TTargetConditionBase(TTargetConditionBase::EUPDATE_WHEN eUpdate); // ttargetconditionbase.h:23
+	virtual void Reset() = 0; // vtbl slot 5
+	virtual void UpdateCondition(ICharacter*, float) = 0; // vtbl slot 6
+	virtual bool IsConditionGood() = 0; // vtbl slot 7
+	virtual IObject* GetTarget(ICharacter* pChar); // vtbl slot 8, ttargetconditionbase.h:28
+	virtual void ActiveConditionChanged(TTargetConditionBase* pCondition); // vtbl slot 9, ttargetconditionbase.h:29
+	virtual void RenderDebug(int nDebugLine); // vtbl slot 10, ttargetconditionbase.cpp:17
+private:
+	TTargetConditionBase::EUPDATE_WHEN m_eUpdate;
+};
+
+struct TTC_BlockAllTargeting : public TTargetConditionBase {
+	RTTI_DECLARE(TTC_BlockAllTargeting, TTargetConditionBase)
+	TTC_BlockAllTargeting(); // ttargetconditionbase.h:58
+	virtual void Reset(); // override, ttargetconditionbase.h:60
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.h:61
+	virtual bool IsConditionGood(); // override, ttargetconditionbase.h:62
+	void Block(); // ttargetconditionbase.h:64
+	void Unblock(); // ttargetconditionbase.h:65
+	void SetBlocking(bool);
+private:
+	bool m_bIsBlocked;
+};
+
+struct TTC_CheckPlayerHealth : public TTargetConditionBase {
+	RTTI_DECLARE(TTC_CheckPlayerHealth, TTargetConditionBase)
+	TTC_CheckPlayerHealth(); // ttargetconditionbase.h:80
+	virtual void Reset(); // override, ttargetconditionbase.h:82
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:42
+	virtual bool IsConditionGood(); // override, ttargetconditionbase.h:84
+private:
+	bool bNotHealthy;
+};
+
+struct TTC_AnimStateDisabler : public TTargetConditionBase {
+	RTTI_DECLARE(TTC_AnimStateDisabler, TTargetConditionBase)
+	TTC_AnimStateDisabler(); // ttargetconditionbase.h:116
+	virtual void Reset(); // override, ttargetconditionbase.cpp:78
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:83
+	virtual bool IsConditionGood(); // override, ttargetconditionbase.cpp:98
+private:
+	bool m_bAnimStateIsBlockingTargeting;
+};
+
+struct TTC_DialogDirectorControl : public TTargetConditionBase {
+	RTTI_DECLARE(TTC_DialogDirectorControl, TTargetConditionBase)
+	TTC_DialogDirectorControl(); // ttargetconditionbase.h:137
+	virtual void Reset(); // override, ttargetconditionbase.cpp:110
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:115
+	virtual bool IsConditionGood(); // override, ttargetconditionbase.cpp:134
+	virtual IObject* GetTarget(ICharacter* pChar); // override, ttargetconditionbase.cpp:142
+	virtual void ActiveConditionChanged(TTargetConditionBase* pCondition); // override, ttargetconditionbase.cpp:150
+	virtual void RenderDebug(int nDebugLine); // override, ttargetconditionbase.cpp:155
+	void TurnOn(IObject* pTarget); // ttargetconditionbase.cpp:158
+	void TurnOff(); // ttargetconditionbase.cpp:163
+	void DisableForExpressiveHeadMovement(bool bState, float fTimer); // ttargetconditionbase.cpp:171
+	void SetDialogueTreeMode(bool bMode); // ttargetconditionbase.h:153
+private:
+	IObject* m_pTarget;
+	bool m_bBlocked;
+	float m_fBlockedTimer;
+	bool m_bDialogTree;
+	bool TargetInTrackingRange(IObject* pPlayer, IObject* pTarget); // ttargetconditionbase.cpp:178
+	bool TargetInFOV(IObject* pPlayer, IObject* pTarget); // ttargetconditionbase.cpp:194
+};
+
+struct TTC_DialogTalkerListener : public TTargetConditionBase {
+	RTTI_DECLARE(TTC_DialogTalkerListener, TTargetConditionBase)
+	TTC_DialogTalkerListener(); // ttargetconditionbase.h:174
+	virtual void Reset(); // override, ttargetconditionbase.cpp:237
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:248
+	virtual bool IsConditionGood(); // override, ttargetconditionbase.cpp:341
+	virtual IObject* GetTarget(ICharacter* pChar); // override, ttargetconditionbase.cpp:375
+	virtual void ActiveConditionChanged(TTargetConditionBase* pCondition); // override, ttargetconditionbase.cpp:427
+	virtual void RenderDebug(int nDebugLine); // override, ttargetconditionbase.cpp:308
+	struct TTalkerState {
+		IObject* m_pTalker;
+		IObject* m_pListener;
+		bool m_bCharIsTalker;
+		bool m_bCharIsListener;
+		bool m_bInvolvedInConversation;
+		bool m_bInFOV;
+		bool m_bConversationIsAnimated;
+		TTalkerState(); // ttargetconditionbase.h:203
+		void Reset(); // ttargetconditionbase.h:205
+		IObject* GetChar(); // ttargetconditionbase.h:215
+		IObject* GetOther(); // ttargetconditionbase.h:216
+	};
+private:
+	TTC_DialogTalkerListener::TTalkerState m_state;
+	TTC_DialogTalkerListener::TTalkerState m_lastState;
+	IObject* m_pCurHeadTarget;
+	bool m_bCurHeadTargetIsTalker;
+	float m_SwitchTargetTimer;
+	float m_DelayReleaseTarget;
+	IObject* RandomSwitchBetweenTalkerAndListener(ICharacter* pChar, float fMaxRange, float fMaxFOV); // ttargetconditionbase.cpp:433
+	void SetNewTarget(IObject* pTarget); // ttargetconditionbase.cpp:464
+	void ClearTarget(); // ttargetconditionbase.cpp:470
+	bool TargetInFOV(IObject* pChar, IObject* pTarget); // ttargetconditionbase.cpp:476
+};
+
+struct TTC_NothingToLookAt : public TTargetConditionBase {
+	RTTI_DECLARE(TTC_NothingToLookAt, TTargetConditionBase)
+	TTC_NothingToLookAt(); // ttargetconditionbase.h:242
+	virtual void Reset(); // override, ttargetconditionbase.h:244
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.h:245
+	virtual bool IsConditionGood(); // override, ttargetconditionbase.h:246
+};
+
+#endif
