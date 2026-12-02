@@ -1,13 +1,1490 @@
-#include "StdEmotion.h"
+#include "TGameFacialAnimation.h"
+#include "../../Slayer/Engine/EAnimation/SceneFacialAnimation.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
+#include "StdPhoneme.h"
 
-struct TEmotionSystem_Expression;
-struct TEmotionSystem_FacialSequence;
-struct TEmotionSystem_FacialMood;
-struct TEmotionSystem_Pose;
-struct TXMLPropertyFormatter;
+
+
+
+// GLOBAL: SHH 0x11aa4be8
+TEmotionSystem TGameFacialAnimation::m_EmotionSystem;
+enum { FACIAL_GROUP_MOUTH = 3, FACIAL_GROUP_HEAD = 4 };
+// GLOBAL: SHH 0x11aa3be0
+TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TGameFacialAnimation::InitData() // FUNCTION: SHH 0x10873070
+{
+	return InitPhonemeData() && InitEmotionSystem();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TGameFacialAnimation::TGameFacialAnimation() // FUNCTION: SHH 0x108735e0
+	: m_rampOutInTime(0.1f), m_rampOutInRecip(10.0f), m_rampElapsed(0.0f),
+	  m_bCurMoodRampingOut(false), m_durationActive(false), m_durationRemaining(0.0f),
+	  m_headTrackDuringGestures(false), m_vLookAtLocation(0.4f),
+	  m_headTrackingTempDisableCountdown(0.0f),
+	  m_dbgLoc_Mouth(5.0f),
+	  m_dbgLoc_Eyelid(m_dbgLoc_Mouth, 5.0f, TDebugGraph_Locator_Relative::X_POS),
+	  m_dbgLoc_Brows(m_dbgLoc_Eyelid, 5.0f, TDebugGraph_Locator_Relative::X_POS),
+	  m_dbgLoc_Glance(m_dbgLoc_Brows, 5.0f, TDebugGraph_Locator_Relative::X_POS),
+	  m_dbgLoc_Head(m_dbgLoc_Glance, 5.0f, TDebugGraph_Locator_Relative::X_POS),
+	  m_dbgGraph_Mouth(m_dbgLoc_Mouth), m_dbgGraph_Eyelid(m_dbgLoc_Eyelid),
+	  m_dbgGraph_Brows(m_dbgLoc_Brows), m_dbgGraph_Glance(m_dbgLoc_Glance),
+	  m_dbgGraph_Head(m_dbgLoc_Head)
+{
+	m_owner = 0;
+	m_pFacialAnimation = 0;
+	m_bHandOnlyMode = false;
+	m_expressionTimer = 0.0f;
+	m_expressionIndex = 0;
+	m_pPhonemeData = 0;
+	m_fCurrentTime = 0.0f;
+	m_iCurrentPhoneme = 0;
+	m_iLastPhoneme = 0;
+	m_iCurrentWord = 0;
+	m_initialized = false;
+	m_bInDipthong = false;
+	m_fDipthongStart = 0.0f;
+	m_bInCinematic = false;
+	m_bIsTalking = false;
+	m_pSound = 0;
+	for (int i = 0; i < CHANNEL_COUNT; ++i)
+	{
+		m_bIsAnimationImportant[i] = false;
+		m_groupIDs[i] = -1;
+		m_groupOldIDs[i] = -1;
+		m_bIsChannelSet[i] = false;
+	}
+	m_iEyeDartID = -1;
+	m_bHeadTrackBlocked = false;
+	m_bHeadTrackingEnabled = false;
+	m_bHeadTrackingOn = false;
+	m_bHasTarget = false;
+	m_HeadPoseSelector.SetPoseCounts_2Axis(3, 3);
+	m_HeadPoseResults.Reset();
+	m_fTargetOutOfViewTween = 0.0f;
+	m_vLookAtLocation.Reset(TVector(0.0f, 0.0f, 0.0f));
+	m_hndSkelInstance = 0;
+	m_iHeadIndex = -1;
+	m_iSightIndex = -1;
+	m_bHeadReturnsToCenterWhenBeyondAngle = false;
+	m_fTalkTimer = 0.0f;
+	m_bWobbleHead = true;
+	m_fWobblePitch = 0.0f;
+	m_fWobbleYaw = 0.0f;
+	m_IntendedWobblePitch = 0.0f;
+	m_WobblePitch = 0.0f;
+	m_fPrevPitch = 0.0f;
+	m_fPrevYaw = 0.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TGameFacialAnimation::~TGameFacialAnimation() // FUNCTION: SHH 0x10873df0
+{
+	delete m_pFacialAnimation;
+	m_pFacialAnimation = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameFacialAnimation::InitHeadTracking(void* hndSkelInstance, int nSightJoint, int nHeadJoint, int nLeftShoulderJoint, int nRightShoulderJoint) // FUNCTION: SHH 0x10873ff0
+{
+	m_hndSkelInstance = hndSkelInstance;
+	m_iHeadIndex = nHeadJoint;
+	m_iSightIndex = nSightJoint;
+	if (m_hndSkelInstance && m_iHeadIndex != -1 && m_iSightIndex != -1)
+	{
+		m_bHeadTrackingEnabled = true;
+	}
+	m_bHasTarget = false;
+	m_bHeadTrackingOn = false;
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TGameFacialAnimation::TickWord() // STUB: SHH 0x108752d0 // Open. The timing conversion and locals are recovered. The word-advance loop still differs in its branch layout.
+{
+	bool referencedNewWord = false;
+	int previousWord = m_iCurrentWord; // RULE-EXCEPTION: R17, the original retains the starting word index.
+	int nextWord = m_iCurrentWord + 1;
+	while (nextWord < m_pPhonemeData->GetWordCount())
+	{
+		if (!(m_fCurrentTime >= m_pPhonemeData->GetWord(static_cast<unsigned short>(m_iCurrentWord))->GetFinishTime()))
+			break;
+		m_iCurrentWord = nextWord;
+		++nextWord;
+		referencedNewWord = true;
+	}
+	return referencedNewWord;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameFacialAnimation::SetViseme(unsigned int visemeIndex, float tweenTime) // FUNCTION: SHH 0x10875560
+{
+	unsigned int frame = m_phonemeInfo[visemeIndex].m_iFrame;
+	Set(FACIAL_GROUP_MOUTH, frame, tweenTime, 0.0f, true);
+}
+
+
+
+
+
+
+void TGameFacialAnimation::Set(unsigned int group, unsigned int frame, float interpTime, float duration, bool bIsViseme) // FUNCTION: SHH 0x108755a0
+{
+	if (m_pFacialAnimation && (!m_pPhonemeData || group != FACIAL_GROUP_MOUTH || (group == FACIAL_GROUP_MOUTH && bIsViseme)))
+	{
+		m_pFacialAnimation->Set(group, frame, interpTime, 1.0f, bIsViseme);
+	}
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameFacialAnimation::SetExpressionIndex(unsigned int index, float duration, float interpTime) // FUNCTION: SHH 0x10875bb0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameFacialAnimation::EnableHeadTracking() // FUNCTION: SHH 0x10876370
+{
+	m_bHeadTrackingEnabled = true;
+}
+
+void TGameFacialAnimation::DisableHeadTracking() // FUNCTION: SHH 0x10876390
+{
+	if (m_bHeadTrackingEnabled)
+	{
+		m_bHeadTrackingEnabled = false;
+		m_pFacialAnimation->Set(FACIAL_GROUP_HEAD, 0, 0.0f, 1.0f, false);
+		m_pFacialAnimation->SetAEToFAEInterp(FACIAL_GROUP_HEAD, 0.0f, 0.26f);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameFacialAnimation::UpdateHeadTrackLookAtLocation(TVector& vLookAtPosition) // FUNCTION: SHH 0x108765d0
+{
+	if (!m_bHeadTrackingEnabled || !m_pFacialAnimation)
+	{
+		return;
+	}
+	if (!m_bHasTarget)
+	{
+		m_vLookAtLocation.Reset(vLookAtPosition);
+		m_bHeadTrackingOn = true;
+		m_bHasTarget = true;
+		m_pFacialAnimation->SetAEToFAEInterp(FACIAL_GROUP_HEAD, 1.0f, 0.2f);
+	}
+	else
+	{
+		m_vLookAtLocation.SetTarget(vLookAtPosition);
+	}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameFacialAnimation::HeadTrackOn() // FUNCTION: SHH 0x10877db0
+{
+	m_bHeadTrackingOn = true;
+}
+
+void TGameFacialAnimation::HeadTrackOff() // FUNCTION: SHH 0x10877dd0
+{
+	m_bHeadTrackingOn = false;
+}
+
+void TGameFacialAnimation::SetHeadTrackBlocked(bool bBlocked) // FUNCTION: SHH 0x10877df0
+{
+	m_bHeadTrackBlocked = bBlocked;
+}
+
 
 // FUNCTION: SHH 0x10879d90 ??0?$TArray@UTEmotionSystem_Expression@@@@QAE@XZ
 // FUNCTION: SHH 0x10879ff0 ?OnHeapSwitch@?$TArray@UTEmotionSystem_Expression@@@@UAEXXZ
@@ -135,3 +1612,84 @@ template void TArray<TEmotionSystem_Pose>::Add(TArray<TEmotionSystem_Pose> const
 template TArray<TEmotionSystem_FacialSequence>& TArray<TEmotionSystem_FacialSequence>::operator=(TArray<TEmotionSystem_FacialSequence> const&);
 // FUNCTION: SHH 0x10880ec0 ??4?$TArray@UTEmotionSystem_Pose@@@@QAEAAU0@ABU0@@Z
 template TArray<TEmotionSystem_Pose>& TArray<TEmotionSystem_Pose>::operator=(TArray<TEmotionSystem_Pose> const&);
+
+// FUNCTION: SHH 0x10879b60 ??1?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAE@XZ
+template TArray<TFacialAnimationGroup::TRotTransStore>::~TArray();
+// FUNCTION: SHH 0x10879c70 ?OnHeapSwitch@?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAEXXZ
+template void TArray<TFacialAnimationGroup::TRotTransStore>::OnHeapSwitch();
+// FUNCTION: SHH 0x10879cb0 ?OnHeapReset@?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAEXXZ
+template void TArray<TFacialAnimationGroup::TRotTransStore>::OnHeapReset();
+// FUNCTION: SHH 0x10879e10 ??1?$TArray@UTEmotionSystem_Expression@@@@UAE@XZ
+template TArray<TEmotionSystem_Expression>::~TArray();
+// FUNCTION: SHH 0x10879f10 ??4?$TArray@UTEmotionSystem_Expression@@@@QAEAAU0@ABU0@@Z
+template TArray<TEmotionSystem_Expression>& TArray<TEmotionSystem_Expression>::operator=(TArray<TEmotionSystem_Expression> const&);
+// FUNCTION: SHH 0x1087a030 ?OnHeapReset@?$TArray@UTEmotionSystem_Expression@@@@UAEXXZ
+template void TArray<TEmotionSystem_Expression>::OnHeapReset();
+// FUNCTION: SHH 0x1087af60 ??_G?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1087afa0 ??_G?$TArray@UTEmotionSystem_Expression@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1087afe0 ?Reset@?$TArray@UTEmotionSystem_Expression@@@@QAEXXZ
+template void TArray<TEmotionSystem_Expression>::Reset();
+// FUNCTION: SHH 0x1087b130 ?Add@?$TArray@UTEmotionSystem_Expression@@@@QAEHABUTEmotionSystem_Expression@@@Z
+template int TArray<TEmotionSystem_Expression>::Add(TEmotionSystem_Expression const&);
+// FUNCTION: SHH 0x1087b2c0 ?Erase@?$TArray@UTEmotionSystem_Expression@@@@QAEXPAUTEmotionSystem_Expression@@0@Z
+template void TArray<TEmotionSystem_Expression>::Erase(TEmotionSystem_Expression*, TEmotionSystem_Expression*);
+// FUNCTION: SHH 0x1087b3a0 ??$Destroy@PAUTEmotionSystem_Expression@@@opt@@YAXPAUTEmotionSystem_Expression@@0@Z
+template void opt::Destroy<TEmotionSystem_Expression*>(TEmotionSystem_Expression*, TEmotionSystem_Expression*);
+// FUNCTION: SHH 0x1087c260 ??4?$TArray@UTEmotionSystem_FacialMood@@@@QAEAAU0@ABU0@@Z
+template TArray<TEmotionSystem_FacialMood>& TArray<TEmotionSystem_FacialMood>::operator=(TArray<TEmotionSystem_FacialMood> const&);
+// FUNCTION: SHH 0x1087c820 ?SetAllocLength@?$TArray@UTEmotionSystem_Expression@@@@QAEXH@Z
+template void TArray<TEmotionSystem_Expression>::SetAllocLength(int);
+// FUNCTION: SHH 0x1087d600 ?Reset@?$TArray@UTEmotionSystem_FacialMood@@@@QAEXXZ
+template void TArray<TEmotionSystem_FacialMood>::Reset();
+// FUNCTION: SHH 0x1087d6c0 ??$Destroy@PAUTEmotionSystem_FacialMood@@@opt@@YAXPAUTEmotionSystem_FacialMood@@0@Z
+template void opt::Destroy<TEmotionSystem_FacialMood*>(TEmotionSystem_FacialMood*, TEmotionSystem_FacialMood*);
+// FUNCTION: SHH 0x1087dbf0 ?Erase@?$TArray@UTEmotionSystem_FacialMood@@@@QAEXPAUTEmotionSystem_FacialMood@@0@Z
+template void TArray<TEmotionSystem_FacialMood>::Erase(TEmotionSystem_FacialMood*, TEmotionSystem_FacialMood*);
+// STUB: SHH 0x1087e3b0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The sequence text reader still differs in its inline element serialization and lifetime handling.
+template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+// STUB: SHH 0x1087e980 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The pose text reader still differs around the temporary pose and loop setup.
+template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
+// STUB: SHH 0x1087eae0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The binary pose reader still differs around the temporary pose and length handling.
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
+// STUB: SHH 0x1087ebd0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The pose text writer still differs in the inline list traversal.
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
+// STUB: SHH 0x1087ee90 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The binary sequence reader still differs in the inline sequence serialization.
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+// STUB: SHH 0x1087f010 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The sequence text writer still differs in the inline sequence serialization.
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+// STUB: SHH 0x1087f230 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The binary sequence writer still differs in the inline sequence serialization.
+template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+// STUB: SHH 0x1087f300 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The mood text reader still differs in the inline mood serialization.
+template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+// STUB: SHH 0x1087f7a0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The expression text reader has the retail call set. The traversal still uses different temporary slots.
+template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
+// STUB: SHH 0x1087f960 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The binary expression reader still differs in loop setup and inline lifetime handling.
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
+// FUNCTION: SHH 0x1087faa0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
+// STUB: SHH 0x1087fc70 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The binary mood reader still differs in the inline mood serialization.
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+// STUB: SHH 0x1087fdf0 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The mood text writer still differs in the inline mood serialization.
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+// STUB: SHH 0x10880010 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The binary mood writer still differs in the inline mood serialization.
+template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+// STUB: SHH 0x10881b30 ?SetAllocLength@?$TArray@G@@QAEXH@Z // Open. The unsigned-short array capacity change still expands a trivial element operation differently.
+template void TArray<unsigned short>::SetAllocLength(int);
+// STUB: SHH 0x10881fa0 ?Erase@?$TArray@G@@QAEXPAG0@Z // Open. The unsigned-short range erase still emits a differing trivial element path.
+template void TArray<unsigned short>::Erase(unsigned short*, unsigned short*);
+// STUB: SHH 0x10882170 ?MoveToNewBuffer@?$TArray@G@@AAEXXZ // Open. The unsigned-short buffer move still emits a differing trivial element path.
+template void TArray<unsigned short>::MoveToNewBuffer();
+// FUNCTION: SHH 0x108826a0 ?OnHeapReset@?$TArray@UTEmotionSystem_FacialMood@@@@UAEXXZ
+template void TArray<TEmotionSystem_FacialMood>::OnHeapReset();
+
+// FUNCTION: SHH 0x108797b0 ??1TEmotionSystem_FacialMood@@QAE@XZ
+// FUNCTION: SHH 0x10879840 ??1TFacialAnimationGroup@@QAE@XZ
+// FUNCTION: SHH 0x10879860 ??4TEmotionSystem_FacialMood@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10879990 ??4TEmotionSystem_Expression@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1087d1b0 ??1TEmotionSystem_FacialSequence@@QAE@XZ
+// FUNCTION: SHH 0x1087da30 ??0TEmotionSystem_FacialMood@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10880e10 ??$Move@PAUTEmotionSystem_Expression@@PAU1@@opt@@YAXPAUTEmotionSystem_Expression@@00@Z
+// FUNCTION: SHH 0x108812b0 ??$UninitializedCopy@PAUTEmotionSystem_FacialSequence@@PAU1@@opt@@YAXPAUTEmotionSystem_FacialSequence@@00@Z
+// FUNCTION: SHH 0x108814c0 ??$UninitializedCopy@PAUTEmotionSystem_FacialMood@@PAU1@@opt@@YAXPAUTEmotionSystem_FacialMood@@00@Z
+// FUNCTION: SHH 0x10881ce0 ??$MoveOpt@PAUTEmotionSystem_FacialSequence@@PAU1@@detail@opt@@YAXPAUTEmotionSystem_FacialSequence@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10881e00 ??$MoveOpt@PAUTEmotionSystem_FacialMood@@PAU1@@detail@opt@@YAXPAUTEmotionSystem_FacialMood@@00U?$IsPODTag@$0A@@01@@Z

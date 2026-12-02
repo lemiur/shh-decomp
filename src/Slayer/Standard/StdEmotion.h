@@ -3,6 +3,8 @@
 
 #include "StdIDString.hpp"
 #include "StdMap.h"
+#include "TXMLPropertyFormatter.h"
+#include <limits.h>
 enum { CHANNEL_COUNT = 5 };
 struct TXMLPropertyFormatter;
 struct TEmotionSystem_Pose {
@@ -98,5 +100,109 @@ struct TEmotionSystem {
 	TArray<TEmotionSystem_FacialMood> m_aFacialMoods;
 	bool m_bInitialized;
 }; // sizeof 0xC4
+
+inline TEmotionSystem_Expression::TEmotionSystem_Expression() // FUNCTION: SHH 0x10879520
+{
+	m_iCurrentTime = 0;
+	m_iTimeSinceLastPlayed = 0;
+	m_iCurrentlyControllingChannels = 0;
+	m_bAlreadyTicked = false;
+	m_bIsPlaying = false;
+	m_bCurrentlyEligible = false;
+	m_pSequence = 0;
+	m_iChance = 100;
+	m_iMinimumRepeat = 0;
+	m_bDialogueDisable = false;
+	m_bAllOrNone = false;
+	m_iSpeed = 100;
+	for (int i = 0; i < CHANNEL_COUNT; ++i)
+	{
+		m_pPoses[i] = 0;
+		m_iPoseCounters[i] = 0;
+	}
+	m_strSequenceName = TIDString("Untitled");
+}
+
+inline TEmotionSystem_Expression::~TEmotionSystem_Expression() // FUNCTION: SHH 0x10879680
+{
+	for (int i = 0; i < CHANNEL_COUNT; ++i)
+	{
+		m_pPoses[i] = 0;
+		m_iPoseCounters[i] = 0;
+	}
+	m_pSequence = 0;
+}
+
+inline void TEmotionSystem_Expression::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1087f6f0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
+{
+	f.XML_Attr("SequenceName", m_strSequenceName);
+	f.XML_Attr("Chance", m_iChance);
+	f.XML_Attr("DialogueDisable", m_bDialogueDisable);
+	f.XML_Attr("MinRepeat", m_iMinimumRepeat);
+	f.XML_Attr("AllOrNone", m_bAllOrNone);
+	f.XML_Attr("Speed", m_iSpeed);
+}
+
+inline void TEmotionSystem_Pose::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1087e8d0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
+{
+	f.XML_Attr("Channel", m_iChannel);
+	f.XML_Attr("Frame", m_iFrame);
+	f.XML_Attr("Weight", m_iWeight);
+	f.XML_Attr("Length", m_iLength);
+	f.XML_Attr("TweenTime", m_iTween);
+	f.XML_Attr("StartTime", m_iStart);
+}
+
+inline TEmotionSystem_FacialMood::TEmotionSystem_FacialMood() // FUNCTION: SHH 0x108793e0
+{
+	for (int i = 0; i < CHANNEL_COUNT; ++i)
+	{
+		m_iCurrentExpressionIndex[i] = 0;
+	}
+	m_iChannelStatus = 0;
+	m_iNewPoses = 0;
+	m_iNewDirections = 0;
+	m_bInDialogue = false;
+	m_strMoodName = TIDString("Untitled Mood");
+}
+
+inline TEmotionSystem_FacialSequence::TEmotionSystem_FacialSequence() // FUNCTION: SHH 0x1087e5a0
+{
+	m_iChannels = 0;
+	m_strName = TIDString("Untitled Sequence");
+}
+
+inline TEmotionSystem::TEmotionSystem() // FUNCTION: SHH 0x10882220
+{
+	m_bInitialized = false;
+}
+
+inline TEmotionSystem_Pose::TEmotionSystem_Pose()
+{
+	m_iChannel = 0;
+	m_iFrame = 0;
+	m_iWeight = 255;
+	m_iTween = 0;
+	m_iStart = 0;
+	m_iLength = 250;
+}
+
+inline void TEmotionSystem_FacialSequence::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Name", m_strName);
+	f.XML_ElementList("Pose", m_Poses, INT_MAX);
+}
+
+inline void TEmotionSystem_FacialMood::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Name", m_strMoodName);
+	f.XML_ElementList("Expression", m_aExpressions, INT_MAX);
+}
+
+inline void TEmotionSystem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_ElementList("FacialSequence", m_aFacialSequences, INT_MAX);
+	f.XML_ElementList("FacialMood", m_aFacialMoods, INT_MAX);
+}
 
 #endif

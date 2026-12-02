@@ -3,9 +3,25 @@
 
 #include "../../Standard/StdDynArray.h"
 #include "../../Standard/StdString.h"
+#include "../../StdGlobal/StdGlobalResource.h"
 
 struct TIDString;
 struct TMatrix4;
+struct TAnimCameraInfo;
+namespace HavokAnimationAPI { struct THavokAnimData; }
+
+struct TCBoneAnimTarget
+{
+	TIDString m_name;
+	short m_nBones;
+	int* m_bones;
+	bool m_bUseRootRel;
+
+	TCBoneAnimTarget();
+	TCBoneAnimTarget(const TCBoneAnimTarget& other);
+	TCBoneAnimTarget& operator=(const TCBoneAnimTarget& other);
+	~TCBoneAnimTarget();
+};
 
 struct TBoneDebugInfo
 {
@@ -47,8 +63,51 @@ struct TAnimationCallback
 
 void GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>&);
 int Skel_GetBoneIndex(void* hAnim, const TIDString& boneName);
+int Skel_GetBoneIndex(void* hAnim, const char* boneName);
+int Skel_GetBoneCount(void* hAnim);
+int Skel_GetBoneParent(void* hAnim, int boneIndex);
+const TMatrix4* Skel_GetWorldMatrices(void* hAnim);
+int Anim_GetCameraInfoNodes(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const TAnimCameraInfo** nodes);
+bool Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle);
+bool Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle);
 void Skel_GetBoneTransformInWorldSpace(void* hAnim, int boneIndex, TMatrix4& transform);
 void Skel_GetBoneTransformInModelSpace(void* hAnim, int boneIndex, TMatrix4& transform);
+}
+
+
+
+namespace TAnimationAPI
+{
+struct TAnimationRep
+{
+	TAnimationRep();
+	TAnimationRep(TResource<HavokAnimationAPI::THavokAnimData>, void*, float, float);
+	~TAnimationRep();
+	void SetAnimation(TResource<HavokAnimationAPI::THavokAnimData>);
+	void SetBoneGroup(void*);
+	void SetUpdateTrackMaskFlag(bool flag) { m_updateTrackMask = flag; }
+	void SetDirtyFlag(bool);
+	void SetIsFacialFlag(bool flag) { m_isFacial = flag; }
+	void SetTime(float t) { m_time = t; }
+	void SetWeight(float w) { m_weight = w; }
+	TResource<HavokAnimationAPI::THavokAnimData> GetAnimation() const;
+	void* GetBoneGroup() const;
+	bool GetUpdateTrackMaskFlag() const;
+	bool GetDirtyFlag() const;
+	bool GetIsFacialFlag() const;
+	float GetTime() const;
+	float GetWeight() const;
+	TAnimationAPI::TAnimationRep& operator=(const TAnimationAPI::TAnimationRep&);
+	bool operator==(const TAnimationAPI::TAnimationRep&);
+private:
+	TResource<HavokAnimationAPI::THavokAnimData> m_animation;
+	void* m_group;
+	bool m_dirty;
+	bool m_updateTrackMask;
+	bool m_isFacial;
+	float m_time;
+	float m_weight;
+};
 }
 
 #endif

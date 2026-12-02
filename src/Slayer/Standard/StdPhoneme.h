@@ -50,4 +50,9 @@ struct TPhonemeData
 
 };
 
+inline float TPhonemeWord::GetFinishTime()
+{
+	return static_cast<float>(static_cast<float>(finishTime) / 1000.0);
+}
+
 #endif

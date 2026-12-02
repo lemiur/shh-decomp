@@ -1061,4 +1061,10 @@ int TArray<T>::Sort_CmpProc_LessThan(T const* pFirst, T const* pSecond)
 		return 1;
 }
 
+template <class T>
+inline void TArray<T>::Shrink()
+{
+	SetAllocLength(Length());
+}
+
 #endif

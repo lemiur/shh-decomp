@@ -1,4 +1,9 @@
+// include: c:\slayer\pc\slayer\engine\eanimation
+#include "SceneBoneAnimAPI.h"
+#include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
 #include "StdDynArray.hpp"
+#include <BoneGroup.hpp>
 
 struct TBoneGroupInstance;
 
@@ -34,3 +39,699 @@ template void TArray<TBoneGroupInstance*>::SetAllocLength(int);
 template void TArray<TBoneGroupInstance*>::Expand(int);
 template void TArray<TBoneGroupInstance*>::MoveToNewBuffer();
 template TBoneGroupInstance** TArray<TBoneGroupInstance*>::Allocate(int);
+
+
+TXMLIDSRef::TXMLIDSRef() // FUNCTION: SHH 0x10fa5e60
+{
+}
+
+TXMLIDSRef::TXMLIDSRef(const TXMLIDSRef& other) // FUNCTION: SHH 0x10fa5e80
+{
+	m_name = other.m_name;
+}
+
+TXMLStrRef::TXMLStrRef() // FUNCTION: SHH 0x10fa5f10
+{
+}
+
+TXMLStrRef::TXMLStrRef(const TXMLStrRef& other) // FUNCTION: SHH 0x10fa5f30
+{
+	m_name = other.m_name;
+}
+
+TXMLBoneGroup::TXMLBoneGroup() // FUNCTION: SHH 0x10fa5fc0
+{
+	m_bones.Clear();
+	m_excludedBones.Clear();
+	m_hierarchicalBones.Clear();
+	m_excludedHierarchicalBones.Clear();
+	m_boneGroupRefs.Clear();
+}
+
+void TXMLBoneGroup::GetName(TString& name) const // FUNCTION: SHH 0x10fa6510
+{
+	name.Set(m_name.ToCharPtr());
+}
+
+
+TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const char* name) : m_name(name) // FUNCTION: SHH 0x10fa6a70
+{
+	m_dBoneGroups.Clear();
+	m_dFileNames.Clear();
+	TString fileName("%s_bonegroup", name);
+	fileName.ToLower();
+	m_dFileNames.Add(fileName);
+}
+
+bool TXMLBoneGroupSkeletonData::operator!=(const TXMLBoneGroupSkeletonData& other) // FUNCTION: SHH 0x10fa6f70
+{
+	return !(*this == other);
+}
+
+TBoneInstance::TBoneInstance(const TIDString& name, int index) : m_name(name), m_index(index) // FUNCTION: SHH 0x10fa73d0
+{
+}
+
+TBoneInstance::TBoneInstance(const TXMLIDSRef& bone, int index) : m_index(index) // FUNCTION: SHH 0x10fa7400
+{
+	m_name = bone.m_name;
+}
+
+TBoneInstance::TBoneInstance(const TBoneInstance& other) : m_name(other.m_name), m_index(other.m_index) // FUNCTION: SHH 0x10fa7460
+{
+}
+
+THierarchicalBoneInstance::THierarchicalBoneInstance(const TIDString& name) : m_root(name, 0), m_initialized(false) // FUNCTION: SHH 0x10fa74a0
+{
+	m_bones.Clear();
+}
+
+bool THierarchicalBoneInstance::operator!=(const THierarchicalBoneInstance& other) const // FUNCTION: SHH 0x10fa7810
+{
+	return !(*this == other);
+}
+
+void TXMLIDSRef::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10fa5ee0 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter.
+{
+	f.XML_Attr("Name", m_name);
+}
+
+void TXMLStrRef::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10fa5f90 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter.
+{
+	f.XML_Attr("Name", m_name);
+}
+
+void TXMLBoneGroup::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10fa6450 // Open. The six XML calls agree. The formatter's inline temporaries still change register operands.
+{
+	f.XML_Attr("Name", m_name);
+	f.XML_ElementList("Bone", m_bones, INT_MAX);
+	f.XML_ElementList("ExcludedBone", m_excludedBones, INT_MAX);
+	f.XML_ElementList("HierarchicalBone", m_hierarchicalBones, INT_MAX);
+	f.XML_ElementList("ExcludedHierarchicalBone", m_excludedHierarchicalBones, INT_MAX);
+	f.XML_ElementList("BoneGroupRef", m_boneGroupRefs, INT_MAX);
+}
+
+TXMLBoneGroup::TXMLBoneGroup(const TXMLBoneGroup& other) : m_name(other.m_name) // STUB: SHH 0x10fa60d0 // Open. The five reverse copies agree. The exception-unwind funclet uses different stack slots.
+{
+	m_bones.Clear();
+	m_excludedBones.Clear();
+	m_hierarchicalBones.Clear();
+	m_excludedHierarchicalBones.Clear();
+	m_boneGroupRefs.Clear();
+	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
+	{
+		m_bones.Add(other.m_bones.At(i));
+	}
+	for (int i = other.m_excludedBones.Length() - 1; i >= 0; --i)
+	{
+		m_excludedBones.Add(other.m_excludedBones.At(i));
+	}
+	for (int i = other.m_hierarchicalBones.Length() - 1; i >= 0; --i)
+	{
+		m_hierarchicalBones.Add(other.m_hierarchicalBones.At(i));
+	}
+	for (int i = other.m_excludedHierarchicalBones.Length() - 1; i >= 0; --i)
+	{
+		m_excludedHierarchicalBones.Add(other.m_excludedHierarchicalBones.At(i));
+	}
+	for (int i = other.m_boneGroupRefs.Length() - 1; i >= 0; --i)
+	{
+		m_boneGroupRefs.Add(other.m_boneGroupRefs.At(i));
+	}
+}
+
+TXMLBoneGroup& TXMLBoneGroup::operator=(const TXMLBoneGroup& other) // STUB: SHH 0x10fa6870 // Open. The five reverse copies agree. Retail uses eight fewer bytes of stack space.
+{
+	m_name = other.m_name;
+	m_bones.Clear();
+	m_excludedBones.Clear();
+	m_hierarchicalBones.Clear();
+	m_excludedHierarchicalBones.Clear();
+	m_boneGroupRefs.Clear();
+	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
+	{
+		m_bones.Add(other.m_bones.At(i));
+	}
+	for (int i = other.m_excludedBones.Length() - 1; i >= 0; --i)
+	{
+		m_excludedBones.Add(other.m_excludedBones.At(i));
+	}
+	for (int i = other.m_hierarchicalBones.Length() - 1; i >= 0; --i)
+	{
+		m_hierarchicalBones.Add(other.m_hierarchicalBones.At(i));
+	}
+	for (int i = other.m_excludedHierarchicalBones.Length() - 1; i >= 0; --i)
+	{
+		m_excludedHierarchicalBones.Add(other.m_excludedHierarchicalBones.At(i));
+	}
+	for (int i = other.m_boneGroupRefs.Length() - 1; i >= 0; --i)
+	{
+		m_boneGroupRefs.Add(other.m_boneGroupRefs.At(i));
+	}
+	return *this;
+}
+
+TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const TString& name) : m_name(name) // FUNCTION: SHH 0x10fa6b30
+{
+	m_dBoneGroups.Clear();
+	m_dFileNames.Clear();
+	TString fileName = name + TString("_bonegroup");
+	fileName.ToLower();
+	m_dFileNames.Add(fileName);
+}
+
+TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData& other) : m_name(other.m_name) // FUNCTION: SHH 0x10fa6c20
+{
+	m_dBoneGroups.Clear();
+	for (int i = other.m_dBoneGroups.Length() - 1; i >= 0; --i)
+	{
+		m_dBoneGroups.Add(other.m_dBoneGroups.At(i));
+	}
+	m_dFileNames.Clear();
+	for (int i = other.m_dFileNames.Length() - 1; i >= 0; --i)
+	{
+		m_dFileNames.Add(other.m_dFileNames.At(i));
+	}
+}
+
+TXMLBoneGroupSkeletonData& TXMLBoneGroupSkeletonData::operator=(const TXMLBoneGroupSkeletonData& other) // FUNCTION: SHH 0x10fa6d30
+{
+	m_name = other.m_name;
+	m_dBoneGroups.Clear();
+	for (int i = other.m_dBoneGroups.Length() - 1; i >= 0; --i)
+	{
+		m_dBoneGroups.Add(other.m_dBoneGroups.At(i));
+	}
+	m_dFileNames.Clear();
+	for (int i = other.m_dFileNames.Length() - 1; i >= 0; --i)
+	{
+		m_dFileNames.Add(other.m_dFileNames.At(i));
+	}
+	return *this;
+}
+
+void TXMLBoneGroupSkeletonData::AddFileName(const char* name) // FUNCTION: SHH 0x10fa70c0
+{
+	AddFileName(TString(name));
+}
+
+const int TXMLBoneGroupSkeletonData::GetBoneGroupHandle(const char* name) const // FUNCTION: SHH 0x10fa7280
+{
+	return GetBoneGroupHandle(TIDString(name));
+}
+
+const int TXMLBoneGroupSkeletonData::GetBoneGroupHandle(const TString& name) const // FUNCTION: SHH 0x10fa72f0
+{
+	return GetBoneGroupHandle(TIDString(name));
+}
+
+const int TXMLBoneGroupSkeletonData::GetBoneGroupHandle(const TIDString& name) const // FUNCTION: SHH 0x10fa7360
+{
+	for (int i = m_dBoneGroups.Length() - 1; i >= 0; --i)
+	{
+		if (name == m_dBoneGroups.At(i).GetName())
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+
+THierarchicalBoneInstance::THierarchicalBoneInstance(const THierarchicalBoneInstance& other)
+	: m_root(other.m_root), m_initialized(other.m_initialized) // STUB: SHH 0x10fa7520 // Open. The child copy loop and unwind funclets still differ in their temporary lifetimes.
+{
+	m_bones.Clear();
+	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
+	{
+		TBoneInstance bone(other.m_bones.At(i));
+		m_bones.Add(bone);
+	}
+}
+
+THierarchicalBoneInstance& THierarchicalBoneInstance::operator=(const THierarchicalBoneInstance& other) // STUB: SHH 0x10fa7610 // Open. The root and child assignments still differ in their temporary placement.
+{
+	m_initialized = other.m_initialized;
+	m_root = other.m_root;
+	m_bones.Clear();
+	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
+	{
+		TBoneInstance bone(other.m_bones.At(i));
+		m_bones.Add(bone);
+	}
+	return *this;
+}
+
+bool THierarchicalBoneInstance::operator==(const THierarchicalBoneInstance& other) const // STUB: SHH 0x10fa76f0 // Open. The equality tests need the original ordering of the nested bone comparisons.
+{
+	if (m_bones.Length() != other.m_bones.Length() || m_root != other.m_root)
+	{
+		return false;
+	}
+	for (int i = m_bones.Length() - 1; i >= 0; --i)
+	{
+		if (m_bones.At(i) != other.m_bones.At(i))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+const TIDString& TBoneGroupInstance::GetName() const // FUNCTION: SHH 0x10faecf0
+{
+	return TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetName();
+}
+
+void TBoneGroupInstance::GetBonesFromSkeleton() // FUNCTION: SHH 0x10fa8d70
+{
+	m_bUseSkeletonBones = true;
+	m_dExcludedBones.Clear();
+	GetBonesFromSkeleton(m_iBoneGroup);
+}
+
+TBoneGroupManager::TBoneGroupXmlList::TBoneGroupXmlList() // FUNCTION: SHH 0x10faaa20
+{
+	m_dBoneGroups.Clear();
+	m_dFiles.Clear();
+}
+
+void TBoneGroupManager::TBoneGroupXmlList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10faaa90 // Open. Both XML element-list calls agree. The formatter's inline temporaries still differ.
+{
+	f.XML_ElementList("File", m_dFiles, INT_MAX);
+	f.XML_ElementList("BoneGroup", m_dBoneGroups, INT_MAX);
+}
+
+TBoneGroupManager* TBoneGroupManager::ms_pInstance;
+
+TBoneGroupManager::TBoneGroupManager() // FUNCTION: SHH 0x10fab270
+{
+	m_dBoneGroupSkeletonData.Clear();
+	m_dInstances.Clear();
+	m_dLevelInstances.Clear();
+}
+
+TBoneGroupManager::~TBoneGroupManager() // FUNCTION: SHH 0x10fab300
+{
+	for (int i = m_dInstances.Length() - 1; i >= 0; --i)
+	{
+		delete m_dInstances.At(i);
+	}
+}
+
+void TBoneGroupManager::DeleteInstance() // FUNCTION: SHH 0x10fab3f0
+{
+	if (ms_pInstance)
+	{
+		delete ms_pInstance;
+		ms_pInstance = 0;
+	}
+}
+
+// FUNCTION: SHH 0x10faf560 ??0?$TArray@UTBoneDebugInfo@@@@QAE@XZ
+template TArray<TBoneDebugInfo>::TArray();
+// FUNCTION: SHH 0x10faf5e0 ?Add@?$TArray@UTBoneDebugInfo@@@@QAEHABUTBoneDebugInfo@@@Z
+template int TArray<TBoneDebugInfo>::Add(TBoneDebugInfo const&);
+// FUNCTION: SHH 0x10faf7d0 ??0?$TArray@UTBoneGroupDebugInfo@@@@QAE@XZ
+template TArray<TBoneGroupDebugInfo>::TArray();
+// FUNCTION: SHH 0x10faf850 ?Add@?$TArray@UTBoneGroupDebugInfo@@@@QAEHABUTBoneGroupDebugInfo@@@Z
+template int TArray<TBoneGroupDebugInfo>::Add(TBoneGroupDebugInfo const&);
+// FUNCTION: SHH 0x10fafa90 ??0?$TArray@UTXMLIDSRef@@@@QAE@XZ
+template TArray<TXMLIDSRef>::TArray();
+// FUNCTION: SHH 0x10fafb10 ??1?$TArray@UTXMLIDSRef@@@@UAE@XZ
+template TArray<TXMLIDSRef>::~TArray();
+// FUNCTION: SHH 0x10fafc10 ?Clear@?$TArray@UTXMLIDSRef@@@@QAEXXZ
+template void TArray<TXMLIDSRef>::Clear();
+// FUNCTION: SHH 0x10fafca0 ?OnHeapSwitch@?$TArray@UTXMLIDSRef@@@@UAEXXZ
+template void TArray<TXMLIDSRef>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fafce0 ?OnHeapReset@?$TArray@UTXMLIDSRef@@@@UAEXXZ
+template void TArray<TXMLIDSRef>::OnHeapReset();
+// FUNCTION: SHH 0x10fafdb0 ?Add@?$TArray@UTXMLIDSRef@@@@QAEHABUTXMLIDSRef@@@Z
+template int TArray<TXMLIDSRef>::Add(TXMLIDSRef const&);
+// FUNCTION: SHH 0x10faff70 ??0?$TArray@UTXMLBoneGroup@@@@QAE@XZ
+template TArray<TXMLBoneGroup>::TArray();
+// FUNCTION: SHH 0x10fafff0 ??1?$TArray@UTXMLBoneGroup@@@@UAE@XZ
+template TArray<TXMLBoneGroup>::~TArray();
+// FUNCTION: SHH 0x10fb00f0 ?Clear@?$TArray@UTXMLBoneGroup@@@@QAEXXZ
+template void TArray<TXMLBoneGroup>::Clear();
+// FUNCTION: SHH 0x10fb01a0 ?OnHeapSwitch@?$TArray@UTXMLBoneGroup@@@@UAEXXZ
+template void TArray<TXMLBoneGroup>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fb01e0 ?OnHeapReset@?$TArray@UTXMLBoneGroup@@@@UAEXXZ
+template void TArray<TXMLBoneGroup>::OnHeapReset();
+// FUNCTION: SHH 0x10fb02b0 ?Add@?$TArray@UTXMLBoneGroup@@@@QAEHABUTXMLBoneGroup@@@Z
+template int TArray<TXMLBoneGroup>::Add(TXMLBoneGroup const&);
+// FUNCTION: SHH 0x10fb0520 ?Contains@?$TArray@UTXMLBoneGroup@@@@QBE_NABUTXMLBoneGroup@@@Z
+template bool TArray<TXMLBoneGroup>::Contains(TXMLBoneGroup const&)const ;
+// FUNCTION: SHH 0x10fb05b0 ??0?$TArray@UTBoneInstance@@@@QAE@XZ
+template TArray<TBoneInstance>::TArray();
+// FUNCTION: SHH 0x10fb0630 ??1?$TArray@UTBoneInstance@@@@UAE@XZ
+template TArray<TBoneInstance>::~TArray();
+// FUNCTION: SHH 0x10fb0730 ?Clear@?$TArray@UTBoneInstance@@@@QAEXXZ
+template void TArray<TBoneInstance>::Clear();
+// FUNCTION: SHH 0x10fb07c0 ?Reset@?$TArray@UTBoneInstance@@@@QAEXXZ
+template void TArray<TBoneInstance>::Reset();
+// FUNCTION: SHH 0x10fb0880 ?OnHeapSwitch@?$TArray@UTBoneInstance@@@@UAEXXZ
+template void TArray<TBoneInstance>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fb08c0 ?OnHeapReset@?$TArray@UTBoneInstance@@@@UAEXXZ
+template void TArray<TBoneInstance>::OnHeapReset();
+// FUNCTION: SHH 0x10fb0990 ?Add@?$TArray@UTBoneInstance@@@@QAEHABUTBoneInstance@@@Z
+template int TArray<TBoneInstance>::Add(TBoneInstance const&);
+// FUNCTION: SHH 0x10fb10c0 ??0?$TArray@UTXMLStrRef@@@@QAE@XZ
+template TArray<TXMLStrRef>::TArray();
+// FUNCTION: SHH 0x10fb1140 ??1?$TArray@UTXMLStrRef@@@@UAE@XZ
+template TArray<TXMLStrRef>::~TArray();
+// FUNCTION: SHH 0x10fb1240 ?Clear@?$TArray@UTXMLStrRef@@@@QAEXXZ
+template void TArray<TXMLStrRef>::Clear();
+// FUNCTION: SHH 0x10fb12d0 ?OnHeapSwitch@?$TArray@UTXMLStrRef@@@@UAEXXZ
+template void TArray<TXMLStrRef>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fb1310 ?OnHeapReset@?$TArray@UTXMLStrRef@@@@UAEXXZ
+template void TArray<TXMLStrRef>::OnHeapReset();
+// FUNCTION: SHH 0x10fb13e0 ??0?$TArray@UTXMLBoneGroupSkeletonData@@@@QAE@XZ
+template TArray<TXMLBoneGroupSkeletonData>::TArray();
+// FUNCTION: SHH 0x10fb1460 ??1?$TArray@UTXMLBoneGroupSkeletonData@@@@UAE@XZ
+template TArray<TXMLBoneGroupSkeletonData>::~TArray();
+// FUNCTION: SHH 0x10fb1580 ?Clear@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEXXZ
+template void TArray<TXMLBoneGroupSkeletonData>::Clear();
+// FUNCTION: SHH 0x10fb1630 ?OnHeapSwitch@?$TArray@UTXMLBoneGroupSkeletonData@@@@UAEXXZ
+template void TArray<TXMLBoneGroupSkeletonData>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fb1670 ?OnHeapReset@?$TArray@UTXMLBoneGroupSkeletonData@@@@UAEXXZ
+template void TArray<TXMLBoneGroupSkeletonData>::OnHeapReset();
+// FUNCTION: SHH 0x10fb1760 ?Add@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEHABUTXMLBoneGroupSkeletonData@@@Z
+template int TArray<TXMLBoneGroupSkeletonData>::Add(TXMLBoneGroupSkeletonData const&);
+// FUNCTION: SHH 0x10fb1bb0 ??1?$TArray@UTHierarchicalBoneInstance@@@@UAE@XZ
+template TArray<THierarchicalBoneInstance>::~TArray();
+// FUNCTION: SHH 0x10fb1cb0 ?OnHeapSwitch@?$TArray@UTHierarchicalBoneInstance@@@@UAEXXZ
+template void TArray<THierarchicalBoneInstance>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fb1cf0 ?OnHeapReset@?$TArray@UTHierarchicalBoneInstance@@@@UAEXXZ
+template void TArray<THierarchicalBoneInstance>::OnHeapReset();
+// FUNCTION: SHH 0x10fb1dc0 ?Add@?$TArray@UTHierarchicalBoneInstance@@@@QAEHABUTHierarchicalBoneInstance@@@Z
+template int TArray<THierarchicalBoneInstance>::Add(THierarchicalBoneInstance const&);
+// FUNCTION: SHH 0x10fb3110 ?Clear@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEXXZ
+template void TArray<TSkeletonBoneGroupsDebugInfo>::Clear();
+// FUNCTION: SHH 0x10fb31a0 ?Add@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEHABUTSkeletonBoneGroupsDebugInfo@@@Z
+template int TArray<TSkeletonBoneGroupsDebugInfo>::Add(TSkeletonBoneGroupsDebugInfo const&);
+// FUNCTION: SHH 0x10fb33e0 ??_G?$TArray@UTXMLIDSRef@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fb3440 ??_E?$TArray@UTXMLBoneGroup@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fb3560 ??_G?$TArray@UTBoneInstance@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fb35e0 ??_E?$TArray@UTXMLStrRef@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fb3620 ??_E?$TArray@UTXMLBoneGroupSkeletonData@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fb3660 ??_G?$TArray@UTHierarchicalBoneInstance@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fb36a0 ??0?$TArray@UTBoneDebugInfo@@@@QAE@ABU0@@Z
+template TArray<TBoneDebugInfo>::TArray(TArray<TBoneDebugInfo> const&);
+// FUNCTION: SHH 0x10fb3770 ?Expand@?$TArray@UTBoneDebugInfo@@@@AAEXH@Z
+template void TArray<TBoneDebugInfo>::Expand(int);
+// FUNCTION: SHH 0x10fb3810 ?MoveToNewBuffer@?$TArray@UTBoneDebugInfo@@@@AAEXXZ
+template void TArray<TBoneDebugInfo>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb3890 ??0?$TArray@UTBoneGroupDebugInfo@@@@QAE@ABU0@@Z
+template TArray<TBoneGroupDebugInfo>::TArray(TArray<TBoneGroupDebugInfo> const&);
+// FUNCTION: SHH 0x10fb3960 ?Expand@?$TArray@UTBoneGroupDebugInfo@@@@AAEXH@Z
+template void TArray<TBoneGroupDebugInfo>::Expand(int);
+// FUNCTION: SHH 0x10fb3a00 ?MoveToNewBuffer@?$TArray@UTBoneGroupDebugInfo@@@@AAEXXZ
+template void TArray<TBoneGroupDebugInfo>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb3a80 ?At@?$TArray@UTXMLIDSRef@@@@QBEABUTXMLIDSRef@@H@Z
+template TXMLIDSRef const& TArray<TXMLIDSRef>::At(int)const ;
+// FUNCTION: SHH 0x10fb3b70 ?Expand@?$TArray@UTXMLIDSRef@@@@AAEXH@Z
+template void TArray<TXMLIDSRef>::Expand(int);
+// FUNCTION: SHH 0x10fb3c10 ?MoveToNewBuffer@?$TArray@UTXMLIDSRef@@@@AAEXXZ
+template void TArray<TXMLIDSRef>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb3c90 ??$Destroy@PAUTXMLIDSRef@@@opt@@YAXPAUTXMLIDSRef@@0@Z
+template void opt::Destroy<TXMLIDSRef*>(TXMLIDSRef*, TXMLIDSRef*);
+// FUNCTION: SHH 0x10fb3cf0 ?At@?$TArray@UTXMLBoneGroup@@@@QAEAAUTXMLBoneGroup@@H@Z
+template TXMLBoneGroup& TArray<TXMLBoneGroup>::At(int);
+// FUNCTION: SHH 0x10fb3df0 ?At@?$TArray@UTXMLBoneGroup@@@@QBEABUTXMLBoneGroup@@H@Z
+template TXMLBoneGroup const& TArray<TXMLBoneGroup>::At(int)const ;
+// FUNCTION: SHH 0x10fb3ef0 ?Expand@?$TArray@UTXMLBoneGroup@@@@AAEXH@Z
+template void TArray<TXMLBoneGroup>::Expand(int);
+// FUNCTION: SHH 0x10fb3f90 ?MoveToNewBuffer@?$TArray@UTXMLBoneGroup@@@@AAEXXZ
+template void TArray<TXMLBoneGroup>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb4010 ??$Destroy@PAUTXMLBoneGroup@@@opt@@YAXPAUTXMLBoneGroup@@0@Z
+template void opt::Destroy<TXMLBoneGroup*>(TXMLBoneGroup*, TXMLBoneGroup*);
+// FUNCTION: SHH 0x10fb4090 ?At@?$TArray@UTBoneInstance@@@@QAEAAUTBoneInstance@@H@Z
+template TBoneInstance& TArray<TBoneInstance>::At(int);
+// FUNCTION: SHH 0x10fb4180 ?At@?$TArray@UTBoneInstance@@@@QBEABUTBoneInstance@@H@Z
+template TBoneInstance const& TArray<TBoneInstance>::At(int)const ;
+// FUNCTION: SHH 0x10fb4270 ?Expand@?$TArray@UTBoneInstance@@@@AAEXH@Z
+template void TArray<TBoneInstance>::Expand(int);
+// FUNCTION: SHH 0x10fb4310 ?MoveToNewBuffer@?$TArray@UTBoneInstance@@@@AAEXXZ
+template void TArray<TBoneInstance>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb4390 ??$Destroy@PAUTBoneInstance@@@opt@@YAXPAUTBoneInstance@@0@Z
+template void opt::Destroy<TBoneInstance*>(TBoneInstance*, TBoneInstance*);
+// FUNCTION: SHH 0x10fb49b0 ?At@?$TArray@UTXMLStrRef@@@@QAEAAUTXMLStrRef@@H@Z
+template TXMLStrRef& TArray<TXMLStrRef>::At(int);
+// FUNCTION: SHH 0x10fb4aa0 ??$Destroy@PAUTXMLStrRef@@@opt@@YAXPAUTXMLStrRef@@0@Z
+template void opt::Destroy<TXMLStrRef*>(TXMLStrRef*, TXMLStrRef*);
+// FUNCTION: SHH 0x10fb4b00 ?At@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEAAUTXMLBoneGroupSkeletonData@@H@Z
+template TXMLBoneGroupSkeletonData& TArray<TXMLBoneGroupSkeletonData>::At(int);
+// FUNCTION: SHH 0x10fb4bf0 ?At@?$TArray@UTXMLBoneGroupSkeletonData@@@@QBEABUTXMLBoneGroupSkeletonData@@H@Z
+template TXMLBoneGroupSkeletonData const& TArray<TXMLBoneGroupSkeletonData>::At(int)const ;
+// FUNCTION: SHH 0x10fb4ce0 ?Expand@?$TArray@UTXMLBoneGroupSkeletonData@@@@AAEXH@Z
+template void TArray<TXMLBoneGroupSkeletonData>::Expand(int);
+// FUNCTION: SHH 0x10fb4d80 ?MoveToNewBuffer@?$TArray@UTXMLBoneGroupSkeletonData@@@@AAEXXZ
+template void TArray<TXMLBoneGroupSkeletonData>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb4e00 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLIDSRef@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLIDSRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLIDSRef>&, int);
+// FUNCTION: SHH 0x10fb4f90 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLIDSRef@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLIDSRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLIDSRef>&, int);
+// FUNCTION: SHH 0x10fb50b0 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLIDSRef@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLIDSRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLIDSRef>&, int);
+// FUNCTION: SHH 0x10fb5280 ?At@?$TArray@UTHierarchicalBoneInstance@@@@QAEAAUTHierarchicalBoneInstance@@H@Z
+template THierarchicalBoneInstance& TArray<THierarchicalBoneInstance>::At(int);
+// FUNCTION: SHH 0x10fb5370 ?Expand@?$TArray@UTHierarchicalBoneInstance@@@@AAEXH@Z
+template void TArray<THierarchicalBoneInstance>::Expand(int);
+// FUNCTION: SHH 0x10fb5410 ?MoveToNewBuffer@?$TArray@UTHierarchicalBoneInstance@@@@AAEXXZ
+template void TArray<THierarchicalBoneInstance>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb5490 ??$Destroy@PAUTHierarchicalBoneInstance@@@opt@@YAXPAUTHierarchicalBoneInstance@@0@Z
+template void opt::Destroy<THierarchicalBoneInstance*>(THierarchicalBoneInstance*, THierarchicalBoneInstance*);
+// FUNCTION: SHH 0x10fb5540 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLStrRef@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLStrRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLStrRef>&, int);
+// FUNCTION: SHH 0x10fb56d0 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLStrRef@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLStrRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLStrRef>&, int);
+// FUNCTION: SHH 0x10fb57f0 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLStrRef@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLStrRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLStrRef>&, int);
+// FUNCTION: SHH 0x10fb59c0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+// FUNCTION: SHH 0x10fb5b90 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+// FUNCTION: SHH 0x10fb5cf0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+// FUNCTION: SHH 0x10fb5ec0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
+template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+// FUNCTION: SHH 0x10fb69c0 ?Expand@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@AAEXH@Z
+template void TArray<TSkeletonBoneGroupsDebugInfo>::Expand(int);
+// FUNCTION: SHH 0x10fb6a60 ?MoveToNewBuffer@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@AAEXXZ
+template void TArray<TSkeletonBoneGroupsDebugInfo>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fb6b00 ?Add@?$TArray@UTBoneDebugInfo@@@@QAEXABU1@@Z
+template void TArray<TBoneDebugInfo>::Add(TArray<TBoneDebugInfo> const&);
+// FUNCTION: SHH 0x10fb6b90 ?SetAllocLength@?$TArray@UTBoneDebugInfo@@@@QAEXH@Z
+template void TArray<TBoneDebugInfo>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb6d00 ?Allocate@?$TArray@UTBoneDebugInfo@@@@CAPAUTBoneDebugInfo@@H@Z
+template TBoneDebugInfo* TArray<TBoneDebugInfo>::Allocate(int);
+// FUNCTION: SHH 0x10fb6e20 ?Add@?$TArray@UTBoneGroupDebugInfo@@@@QAEXABU1@@Z
+template void TArray<TBoneGroupDebugInfo>::Add(TArray<TBoneGroupDebugInfo> const&);
+// FUNCTION: SHH 0x10fb6eb0 ?SetAllocLength@?$TArray@UTBoneGroupDebugInfo@@@@QAEXH@Z
+template void TArray<TBoneGroupDebugInfo>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb7020 ?Allocate@?$TArray@UTBoneGroupDebugInfo@@@@CAPAUTBoneGroupDebugInfo@@H@Z
+template TBoneGroupDebugInfo* TArray<TBoneGroupDebugInfo>::Allocate(int);
+// FUNCTION: SHH 0x10fb7150 ?SetLength@?$TArray@UTXMLIDSRef@@@@QAEXHABUTXMLIDSRef@@@Z
+template void TArray<TXMLIDSRef>::SetLength(int, TXMLIDSRef const&);
+// FUNCTION: SHH 0x10fb7290 ?SetAllocLength@?$TArray@UTXMLIDSRef@@@@QAEXH@Z
+template void TArray<TXMLIDSRef>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb7400 ?Allocate@?$TArray@UTXMLIDSRef@@@@CAPAUTXMLIDSRef@@H@Z
+template TXMLIDSRef* TArray<TXMLIDSRef>::Allocate(int);
+// FUNCTION: SHH 0x10fb7510 ??4?$TArray@UTXMLBoneGroup@@@@QAEAAU0@ABU0@@Z
+template TArray<TXMLBoneGroup>& TArray<TXMLBoneGroup>::operator=(TArray<TXMLBoneGroup> const&);
+// FUNCTION: SHH 0x10fb7620 ?SetLength@?$TArray@UTXMLBoneGroup@@@@QAEXHABUTXMLBoneGroup@@@Z
+template void TArray<TXMLBoneGroup>::SetLength(int, TXMLBoneGroup const&);
+// FUNCTION: SHH 0x10fb7770 ?SetAllocLength@?$TArray@UTXMLBoneGroup@@@@QAEXH@Z
+template void TArray<TXMLBoneGroup>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb7930 ?Allocate@?$TArray@UTXMLBoneGroup@@@@CAPAUTXMLBoneGroup@@H@Z
+template TXMLBoneGroup* TArray<TXMLBoneGroup>::Allocate(int);
+// FUNCTION: SHH 0x10fb7a50 ?SetAllocLength@?$TArray@UTBoneInstance@@@@QAEXH@Z
+template void TArray<TBoneInstance>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb7bc0 ?Allocate@?$TArray@UTBoneInstance@@@@CAPAUTBoneInstance@@H@Z
+template TBoneInstance* TArray<TBoneInstance>::Allocate(int);
+// FUNCTION: SHH 0x10fb7d20 ??4?$TArray@UTXMLStrRef@@@@QAEAAU0@ABU0@@Z
+template TArray<TXMLStrRef>& TArray<TXMLStrRef>::operator=(TArray<TXMLStrRef> const&);
+// FUNCTION: SHH 0x10fb7e00 ?SetLength@?$TArray@UTXMLStrRef@@@@QAEXHABUTXMLStrRef@@@Z
+template void TArray<TXMLStrRef>::SetLength(int, TXMLStrRef const&);
+// FUNCTION: SHH 0x10fb7f50 ?SetAllocLength@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEXH@Z
+template void TArray<TXMLBoneGroupSkeletonData>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb8100 ?Allocate@?$TArray@UTXMLBoneGroupSkeletonData@@@@CAPAUTXMLBoneGroupSkeletonData@@H@Z
+template TXMLBoneGroupSkeletonData* TArray<TXMLBoneGroupSkeletonData>::Allocate(int);
+// FUNCTION: SHH 0x10fb8210 ?SetAllocLength@?$TArray@UTHierarchicalBoneInstance@@@@QAEXH@Z
+template void TArray<THierarchicalBoneInstance>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb8380 ?Allocate@?$TArray@UTHierarchicalBoneInstance@@@@CAPAUTHierarchicalBoneInstance@@H@Z
+template THierarchicalBoneInstance* TArray<THierarchicalBoneInstance>::Allocate(int);
+// FUNCTION: SHH 0x10fb8910 ?SetAllocLength@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEXH@Z
+template void TArray<TSkeletonBoneGroupsDebugInfo>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb8a80 ?Allocate@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@CAPAUTSkeletonBoneGroupsDebugInfo@@H@Z
+template TSkeletonBoneGroupsDebugInfo* TArray<TSkeletonBoneGroupsDebugInfo>::Allocate(int);
+// FUNCTION: SHH 0x10fb8c50 ?Erase@?$TArray@UTBoneDebugInfo@@@@QAEXPAUTBoneDebugInfo@@0@Z
+template void TArray<TBoneDebugInfo>::Erase(TBoneDebugInfo*, TBoneDebugInfo*);
+// FUNCTION: SHH 0x10fb8d40 ??$Add@PBUTBoneDebugInfo@@@?$TArray@UTBoneDebugInfo@@@@QAEXPBUTBoneDebugInfo@@0@Z
+template void TArray<TBoneDebugInfo>::Add<TBoneDebugInfo const*>(TBoneDebugInfo const*, TBoneDebugInfo const*);
+// FUNCTION: SHH 0x10fb8d80 ?Erase@?$TArray@UTBoneGroupDebugInfo@@@@QAEXPAUTBoneGroupDebugInfo@@0@Z
+template void TArray<TBoneGroupDebugInfo>::Erase(TBoneGroupDebugInfo*, TBoneGroupDebugInfo*);
+// FUNCTION: SHH 0x10fb8e80 ??$Add@PBUTBoneGroupDebugInfo@@@?$TArray@UTBoneGroupDebugInfo@@@@QAEXPBUTBoneGroupDebugInfo@@0@Z
+template void TArray<TBoneGroupDebugInfo>::Add<TBoneGroupDebugInfo const*>(TBoneGroupDebugInfo const*, TBoneGroupDebugInfo const*);
+// FUNCTION: SHH 0x10fb8ec0 ?At@?$TArray@UTXMLIDSRef@@@@QAEAAUTXMLIDSRef@@H@Z
+template TXMLIDSRef& TArray<TXMLIDSRef>::At(int);
+// FUNCTION: SHH 0x10fb8fb0 ?Erase@?$TArray@UTXMLIDSRef@@@@QAEXPAUTXMLIDSRef@@0@Z
+template void TArray<TXMLIDSRef>::Erase(TXMLIDSRef*, TXMLIDSRef*);
+// FUNCTION: SHH 0x10fb90a0 ?Reset@?$TArray@UTXMLBoneGroup@@@@QAEXXZ
+template void TArray<TXMLBoneGroup>::Reset();
+// FUNCTION: SHH 0x10fb9160 ?Add@?$TArray@UTXMLBoneGroup@@@@QAEXABU1@@Z
+template void TArray<TXMLBoneGroup>::Add(TArray<TXMLBoneGroup> const&);
+// FUNCTION: SHH 0x10fb9200 ?Erase@?$TArray@UTXMLBoneGroup@@@@QAEXPAUTXMLBoneGroup@@0@Z
+template void TArray<TXMLBoneGroup>::Erase(TXMLBoneGroup*, TXMLBoneGroup*);
+// FUNCTION: SHH 0x10fb9300 ?Erase@?$TArray@UTBoneInstance@@@@QAEXPAUTBoneInstance@@0@Z
+template void TArray<TBoneInstance>::Erase(TBoneInstance*, TBoneInstance*);
+// FUNCTION: SHH 0x10fb93f0 ?Reset@?$TArray@UTXMLStrRef@@@@QAEXXZ
+template void TArray<TXMLStrRef>::Reset();
+// FUNCTION: SHH 0x10fb94b0 ?Add@?$TArray@UTXMLStrRef@@@@QAEXABU1@@Z
+template void TArray<TXMLStrRef>::Add(TArray<TXMLStrRef> const&);
+// FUNCTION: SHH 0x10fb9540 ?Add@?$TArray@UTXMLStrRef@@@@QAEHABUTXMLStrRef@@@Z
+template int TArray<TXMLStrRef>::Add(TXMLStrRef const&);
+// FUNCTION: SHH 0x10fb9700 ?Erase@?$TArray@UTXMLStrRef@@@@QAEXPAUTXMLStrRef@@0@Z
+template void TArray<TXMLStrRef>::Erase(TXMLStrRef*, TXMLStrRef*);
+// FUNCTION: SHH 0x10fb97e0 ?SetAllocLength@?$TArray@UTXMLStrRef@@@@QAEXH@Z
+template void TArray<TXMLStrRef>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fb9950 ?Expand@?$TArray@UTXMLStrRef@@@@AAEXH@Z
+template void TArray<TXMLStrRef>::Expand(int);
+// FUNCTION: SHH 0x10fb99f0 ?Erase@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEXPAUTXMLBoneGroupSkeletonData@@0@Z
+template void TArray<TXMLBoneGroupSkeletonData>::Erase(TXMLBoneGroupSkeletonData*, TXMLBoneGroupSkeletonData*);
+// FUNCTION: SHH 0x10fb9be0 ?Erase@?$TArray@UTHierarchicalBoneInstance@@@@QAEXPAUTHierarchicalBoneInstance@@0@Z
+template void TArray<THierarchicalBoneInstance>::Erase(THierarchicalBoneInstance*, THierarchicalBoneInstance*);
+// FUNCTION: SHH 0x10fb9ed0 ?Erase@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEXPAUTSkeletonBoneGroupsDebugInfo@@0@Z
+template void TArray<TSkeletonBoneGroupsDebugInfo>::Erase(TSkeletonBoneGroupsDebugInfo*, TSkeletonBoneGroupsDebugInfo*);
+// FUNCTION: SHH 0x10fb9fd0 ??4?$TArray@UTBoneDebugInfo@@@@QAEAAU0@ABU0@@Z
+template TArray<TBoneDebugInfo>& TArray<TBoneDebugInfo>::operator=(TArray<TBoneDebugInfo> const&);
+// FUNCTION: SHH 0x10fba190 ??4?$TArray@UTBoneGroupDebugInfo@@@@QAEAAU0@ABU0@@Z
+template TArray<TBoneGroupDebugInfo>& TArray<TBoneGroupDebugInfo>::operator=(TArray<TBoneGroupDebugInfo> const&);
+// FUNCTION: SHH 0x10fba440 ??$Add@PBUTXMLBoneGroup@@@?$TArray@UTXMLBoneGroup@@@@QAEXPBUTXMLBoneGroup@@0@Z
+template void TArray<TXMLBoneGroup>::Add<TXMLBoneGroup const*>(TXMLBoneGroup const*, TXMLBoneGroup const*);
+// FUNCTION: SHH 0x10fba620 ?Allocate@?$TArray@UTXMLStrRef@@@@CAPAUTXMLStrRef@@H@Z
+template TXMLStrRef* TArray<TXMLStrRef>::Allocate(int);
+// FUNCTION: SHH 0x10fba670 ?MoveToNewBuffer@?$TArray@UTXMLStrRef@@@@AAEXXZ
+template void TArray<TXMLStrRef>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fba6f0 ??$Add@PBUTXMLStrRef@@@?$TArray@UTXMLStrRef@@@@QAEXPBUTXMLStrRef@@0@Z
+template void TArray<TXMLStrRef>::Add<TXMLStrRef const*>(TXMLStrRef const*, TXMLStrRef const*);
+// FUNCTION: SHH 0x10fbad30 ?Reset@?$TArray@UTBoneDebugInfo@@@@QAEXXZ
+template void TArray<TBoneDebugInfo>::Reset();
+// FUNCTION: SHH 0x10fbadf0 ?Reset@?$TArray@UTBoneGroupDebugInfo@@@@QAEXXZ
+template void TArray<TBoneGroupDebugInfo>::Reset();
+
+// FUNCTION: SHH 0x10faeb30 ??1TBoneInstance@@QAE@XZ
+// FUNCTION: SHH 0x10faf090 ??1THierarchicalBoneInstance@@QAE@XZ
+// FUNCTION: SHH 0x10faf360 ??1TXMLBoneGroupSkeletonData@@QAE@XZ
+// FUNCTION: SHH 0x10faf440 ??_GTBoneGroupManager@@MAEPAXI@Z
+// FUNCTION: SHH 0x10faf480 ??1TBoneGroupDebugInfo@@QAE@XZ
+// FUNCTION: SHH 0x10faf4e0 ??1TBoneDebugInfo@@QAE@XZ
+// FUNCTION: SHH 0x10faf500 ??1TSkeletonBoneGroupsDebugInfo@@QAE@XZ
+// STUB: SHH 0x10fb19b0 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLIDSRef@@@@H@Z // Open. The XML element-list dispatcher still needs the retail inline boundary and default branch shape.
+// STUB: SHH 0x10fb2000 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLStrRef@@@@H@Z // Open. The XML element-list dispatcher still needs the retail inline boundary and default branch shape.
+// STUB: SHH 0x10fb21e0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z // Open. The XML element-list dispatcher still needs the retail inline boundary and default branch shape.
+// FUNCTION: SHH 0x10fb3420 ??1TXMLIDSRef@@QAE@XZ
+// FUNCTION: SHH 0x10fb3480 ??1TXMLBoneGroup@@QAE@XZ
+// FUNCTION: SHH 0x10fb6ae0 ??1TXMLStrRef@@QAE@XZ
+// FUNCTION: SHH 0x10fb6d50 ??$UninitializedCopy@PAUTBoneDebugInfo@@PAU1@@opt@@YAXPAUTBoneDebugInfo@@00@Z
+// FUNCTION: SHH 0x10fb7070 ??$UninitializedCopy@PAUTBoneGroupDebugInfo@@PAU1@@opt@@YAXPAUTBoneGroupDebugInfo@@00@Z
+// FUNCTION: SHH 0x10fb7450 ??$UninitializedCopy@PAUTXMLIDSRef@@PAU1@@opt@@YAXPAUTXMLIDSRef@@00@Z
+// FUNCTION: SHH 0x10fb7980 ??$UninitializedCopy@PAUTXMLBoneGroup@@PAU1@@opt@@YAXPAUTXMLBoneGroup@@00@Z
+// FUNCTION: SHH 0x10fb7c10 ??$UninitializedCopy@PAUTBoneInstance@@PAU1@@opt@@YAXPAUTBoneInstance@@00@Z
+// FUNCTION: SHH 0x10fb8150 ??$UninitializedCopy@PAUTXMLBoneGroupSkeletonData@@PAU1@@opt@@YAXPAUTXMLBoneGroupSkeletonData@@00@Z
+// FUNCTION: SHH 0x10fb83d0 ??$UninitializedCopy@PAUTHierarchicalBoneInstance@@PAU1@@opt@@YAXPAUTHierarchicalBoneInstance@@00@Z
+// FUNCTION: SHH 0x10fb8ad0 ??$UninitializedCopy@PAUTSkeletonBoneGroupsDebugInfo@@PAU1@@opt@@YAXPAUTSkeletonBoneGroupsDebugInfo@@00@Z
+// FUNCTION: SHH 0x10fb8bb0 ??_GTXMLBoneGroupSkeletonData@@QAEPAXI@Z
+// FUNCTION: SHH 0x10fb9b10 ??$Move@PAUTXMLBoneGroupSkeletonData@@PAU1@@opt@@YAXPAUTXMLBoneGroupSkeletonData@@00@Z
+// FUNCTION: SHH 0x10fba0b0 ??$MoveOpt@PAUTBoneDebugInfo@@PAU1@@detail@opt@@YAXPAUTBoneDebugInfo@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10fba270 ??$MoveOpt@PAUTBoneGroupDebugInfo@@PAU1@@detail@opt@@YAXPAUTBoneGroupDebugInfo@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10fba380 ??$MoveOpt@PAUTXMLIDSRef@@PAU1@@detail@opt@@YAXPAUTXMLIDSRef@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10fba480 ??$MoveOpt@PAUTXMLBoneGroup@@PAU1@@detail@opt@@YAXPAUTXMLBoneGroup@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10fba560 ??$MoveOpt@PAUTBoneInstance@@PAU1@@detail@opt@@YAXPAUTBoneInstance@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10fba730 ??$UninitializedCopy@PAUTXMLStrRef@@PAU1@@opt@@YAXPAUTXMLStrRef@@00@Z
+// FUNCTION: SHH 0x10fba7f0 ??$MoveOpt@PAUTHierarchicalBoneInstance@@PAU1@@detail@opt@@YAXPAUTHierarchicalBoneInstance@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10fbac20 ??$MoveOpt@PAUTSkeletonBoneGroupsDebugInfo@@PAU1@@detail@opt@@YAXPAUTSkeletonBoneGroupsDebugInfo@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10fbaeb0 ??$MoveOpt@PAUTXMLStrRef@@PAU1@@detail@opt@@YAXPAUTXMLStrRef@@00U?$IsPODTag@$0A@@01@@Z
+
+
+TBoneGroupInstance::~TBoneGroupInstance() // FUNCTION: SHH 0x10fa8130
+{
+	if (m_pBoneAnimTarget)
+	{
+		delete m_pBoneAnimTarget;
+		m_pBoneAnimTarget = 0;
+	}
+}
+
+TBoneGroupManager* TBoneGroupManager::Instance() // FUNCTION: SHH 0x10fab150
+{
+	if (!ms_pInstance)
+	{
+		ms_pInstance = new TBoneGroupManager;
+	}
+	return ms_pInstance;
+}
+
+// FUNCTION: SHH 0x10faeb80 ??_GTBoneGroupInstance@@UAEPAXI@Z
+
+
+const int TBoneGroupManager::GetBoneGroupSkeletonDataHandle(const TIDString& name) const // FUNCTION: SHH 0x10fab540
+{
+	for (int i = m_dBoneGroupSkeletonData.Length() - 1; i >= 0; --i)
+	{
+		if (name == m_dBoneGroupSkeletonData.At(i).GetName())
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+
+const int TBoneGroupManager::GetBoneGroupInstanceHandle(const TIDString& name, const HavokAnimationAPI::THavokSkeletonData* skeleton) const // STUB: SHH 0x10fab5b0 // Open. The per-instance skeleton and name lookups still need the retail sequence of inlined accessors.
+{
+	for (int i = m_dInstances.Length() - 1; i >= 0; --i)
+	{
+		if (m_dInstances[i]->GetSkeleton() == skeleton && name == m_dInstances[i]->GetName())
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+
+void TBoneGroupInstance::RemoveReferences() // FUNCTION: SHH 0x10fa8db0
+{
+	for (int i = m_dReferences.Length() - 1; i >= 0; --i)
+	{
+		ResolveReference(m_dReferences[i]);
+	}
+	m_dReferences.Clear();
+	m_dReferences.Shrink();
+	m_dExcludedBones.Clear();
+	m_dExcludedBones.Shrink();
+	CreateTCBoneAnimTarget();
+}
+
+void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
+{
+	m_dReferences.Reset();
+	m_dExcludedBones.Reset();
+	m_dBones.Reset();
+	if (m_pBoneAnimTarget)
+	{
+		delete m_pBoneAnimTarget;
+		m_pBoneAnimTarget = 0;
+	}
+}
+
+bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SHH 0x10faf010
+{
+	for (int i = m_dExcludedBones.Length() - 1; i >= 0; --i)
+	{
+		if (name == m_dExcludedBones[i])
+		{
+			return true;
+		}
+	}
+	return false;
+}

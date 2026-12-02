@@ -31,4 +31,15 @@ private:
 	int m_dPosesCounts[4]; /* +0x004 */
 }; // sizeof 0x14
 
+inline TPoseSelector::TPoseResults::TPoseResults()
+{
+	Reset();
+}
+
+inline void TPoseSelector::TPoseResults::Reset()
+{
+	fFrame = 0.0f;
+	fWeight = 0.0f;
+}
+
 #endif

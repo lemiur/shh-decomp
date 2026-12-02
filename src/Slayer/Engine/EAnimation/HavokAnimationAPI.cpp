@@ -1,5 +1,11 @@
+#include "BoneGroup.h"
+#include "../../StdGlobal/StdGlobalResource.h"
+#include "HavokAnimationAPI.h"
+#include "SceneBoneAnimAPI.h"
+#include "StdSequenceOptimizers.hpp"
 #include "StdDynArray.hpp"
 #include "StdMathMatrix.h"
+#include "StdAssert.h"
 
 class hkaAnimationBinding;
 struct TMatrix4;
@@ -50,3 +56,1185 @@ template TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::TArray();
 template void TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::OnHeapSwitch();
 template void TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::OnHeapReset();
 template TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::~TArray();
+
+// FUNCTION: SHH 0x10fcb0b0 ??0?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAE@XZ
+template TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::TArray();
+// FUNCTION: SHH 0x10fcb130 ??1?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAE@XZ
+template TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::~TArray();
+// FUNCTION: SHH 0x10fcb240 ?Clear@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEXXZ
+template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Clear();
+// FUNCTION: SHH 0x10fcb2e0 ?OnHeapSwitch@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAEXXZ
+template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::OnHeapSwitch();
+// FUNCTION: SHH 0x10fcb320 ?OnHeapReset@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAEXXZ
+template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::OnHeapReset();
+// FUNCTION: SHH 0x10fcb400 ?Add@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEHABU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@Z
+template int TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Add(TResource<HavokAnimationAPI::THavokSkeletonData const > const&);
+// FUNCTION: SHH 0x10fcb9a0 ??0?$TArray@UTAnimCameraInfo@@@@QAE@XZ
+template TArray<TAnimCameraInfo>::TArray();
+// FUNCTION: SHH 0x10fcba20 ??1?$TArray@UTAnimCameraInfo@@@@UAE@XZ
+template TArray<TAnimCameraInfo>::~TArray();
+// FUNCTION: SHH 0x10fcbb20 ?Clear@?$TArray@UTAnimCameraInfo@@@@QAEXXZ
+template void TArray<TAnimCameraInfo>::Clear();
+// FUNCTION: SHH 0x10fcbbb0 ?OnHeapSwitch@?$TArray@UTAnimCameraInfo@@@@UAEXXZ
+template void TArray<TAnimCameraInfo>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fcbbf0 ?OnHeapReset@?$TArray@UTAnimCameraInfo@@@@UAEXXZ
+template void TArray<TAnimCameraInfo>::OnHeapReset();
+// FUNCTION: SHH 0x10fcbcc0 ?Add@?$TArray@UTAnimCameraInfo@@@@QAEHABUTAnimCameraInfo@@@Z
+template int TArray<TAnimCameraInfo>::Add(TAnimCameraInfo const&);
+// STUB: SHH 0x10fcbf30 ??1?$TArray@UTMatrix4@@@@UAE@XZ // Open. The matrix destructor path still emits element cleanup absent from retail.
+template TArray<TMatrix4>::~TArray();
+// STUB: SHH 0x10fcc060 ?OnHeapReset@?$TArray@UTMatrix4@@@@UAEXXZ // Open. The matrix heap-reset path still emits element cleanup absent from retail.
+template void TArray<TMatrix4>::OnHeapReset();
+// FUNCTION: SHH 0x10fccaf0 ??_G?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fccb70 ??_E?$TArray@UTAnimCameraInfo@@@@UAEPAXI@Z
+// STUB: SHH 0x10fccbb0 ??_E?$TArray@UTMatrix4@@@@UAEPAXI@Z // Open. The matrix deleting destructor inherits the differing matrix array teardown.
+// FUNCTION: SHH 0x10fcce80 ?At@?$TArray@UTAnimationRep@TAnimationAPI@@@@QBEABUTAnimationRep@TAnimationAPI@@H@Z
+template TAnimationAPI::TAnimationRep const& TArray<TAnimationAPI::TAnimationRep>::At(int)const ;
+// FUNCTION: SHH 0x10fccf70 ?At@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEAAU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@H@Z
+template TResource<HavokAnimationAPI::THavokSkeletonData const >& TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::At(int);
+// FUNCTION: SHH 0x10fcd060 ?Expand@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@AAEXH@Z
+template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Expand(int);
+// FUNCTION: SHH 0x10fcd100 ?MoveToNewBuffer@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@AAEXXZ
+template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fcd410 ?At@?$TArray@UTAnimCameraInfo@@@@QBEABUTAnimCameraInfo@@H@Z
+template TAnimCameraInfo const& TArray<TAnimCameraInfo>::At(int)const ;
+// FUNCTION: SHH 0x10fcd500 ?Expand@?$TArray@UTAnimCameraInfo@@@@AAEXH@Z
+template void TArray<TAnimCameraInfo>::Expand(int);
+// FUNCTION: SHH 0x10fcd5a0 ?MoveToNewBuffer@?$TArray@UTAnimCameraInfo@@@@AAEXXZ
+template void TArray<TAnimCameraInfo>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10fcd620 ??$Destroy@PAUTAnimCameraInfo@@@opt@@YAXPAUTAnimCameraInfo@@0@Z
+template void opt::Destroy<TAnimCameraInfo*>(TAnimCameraInfo*, TAnimCameraInfo*);
+// FUNCTION: SHH 0x10fcdbc0 ?SetAllocLength@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEXH@Z
+template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::SetAllocLength(int);
+// FUNCTION: SHH 0x10fcdde0 ?Allocate@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@CAPAU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@H@Z
+template TResource<HavokAnimationAPI::THavokSkeletonData const >* TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Allocate(int);
+// FUNCTION: SHH 0x10fce030 ?SetAllocLength@?$TArray@UTAnimCameraInfo@@@@QAEXH@Z
+template void TArray<TAnimCameraInfo>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fce1a0 ?Allocate@?$TArray@UTAnimCameraInfo@@@@CAPAUTAnimCameraInfo@@H@Z
+template TAnimCameraInfo* TArray<TAnimCameraInfo>::Allocate(int);
+// FUNCTION: SHH 0x10fce470 ?Erase@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEXPAU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@0@Z
+template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Erase(TResource<HavokAnimationAPI::THavokSkeletonData const >*, TResource<HavokAnimationAPI::THavokSkeletonData const >*);
+// FUNCTION: SHH 0x10fce650 ?Erase@?$TArray@UTAnimCameraInfo@@@@QAEXPAUTAnimCameraInfo@@0@Z
+template void TArray<TAnimCameraInfo>::Erase(TAnimCameraInfo*, TAnimCameraInfo*);
+
+
+void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const TString& name, const TString& skeletonName) // FUNCTION: SHH 0x10fc2680
+{
+	AttachBoneGroup(TIDString(name), skeletonName);
+}
+
+void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const TIDString& name, const TString& skeletonName) // FUNCTION: SHH 0x10fc26f0
+{
+	TBoneGroupManager::Instance()->RegisterBoneGroupInstance(name, this, skeletonName);
+}
+
+bool HavokAnimationAPI::THavokSkeletonData::GetBoneGroupTCBAnimTarget(const char* name, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fc2720
+{
+	return GetBoneGroupTCBAnimTarget(TIDString(name), target);
+}
+
+bool HavokAnimationAPI::THavokSkeletonData::GetBoneGroupTCBAnimTarget(const TString& name, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fc2790
+{
+	return GetBoneGroupTCBAnimTarget(TIDString(name), target);
+}
+
+void HavokAnimationAPI::THavokSkeletonData::RegisterSkeletonWithBoneGroupManager(const TString& name) // FUNCTION: SHH 0x10fc28d0
+{
+	TBoneGroupManager::Instance()->AddSkeleton(name);
+}
+
+void TAnimationAPI::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // FUNCTION: SHH 0x10fbffe0
+{
+	TBoneGroupManager::Instance()->GetBoneGroupDebugInfo(debugInfo);
+}
+
+void HavokAnimationAPI::OnMapUnload() // FUNCTION: SHH 0x10fc0720
+{
+}
+
+
+using HavokAnimationAPI::THavokSkeletonInst;
+
+int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const char* name) // STUB: SHH 0x10fbcd40 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
+{
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
+	return instance->GetBoneIndex(name);
+}
+
+int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const TIDString& name) // STUB: SHH 0x10fbcd70 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
+{
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
+	return instance->GetBoneIndex(name);
+}
+
+int TAnimationAPI::Skel_GetBoneCount(void* hAnim) // STUB: SHH 0x10fbcda0 // Open. The const resource lookup and bone-count field agree. The inline temporaries occupy different stack slots.
+{
+	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
+	return instance->GetNumBones();
+}
+
+int TAnimationAPI::Skel_GetBoneParent(void* hAnim, int boneIndex) // STUB: SHH 0x10fbcdd0 // Open. The bone-parent call agrees. Retail allocates an extra slot when preparing the skeleton instance.
+{
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
+	return instance->GetBoneParentIndex(boneIndex);
+}
+
+void TAnimationAPI::Skel_GetBoneTransformInWorldSpace(void* hAnim, int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fbe0f0
+{
+	transform = Skel_GetWorldMatrices(hAnim)[boneIndex];
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::MapPSDDriverBones(const TRndBoneData* bones, TResource<TRndModel>& model) // STUB: SHH 0x10fc36f0 // Open. The PSD driver mapping call agrees. The resource access still produces a different stack frame.
+{
+	m_pSkeletonData->MapPSDDriverBones(bones, model);
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::ProcessCallbacks(float elapsed) // FUNCTION: SHH 0x10fc5000
+{
+	TAnimationAPI::TAnimationCallback* callback = m_pAnimationCallbackHead;
+	while (callback)
+	{
+		callback->Update(elapsed);
+		callback = callback->m_pNext;
+	}
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::RegisterCallback(TAnimationAPI::TAnimationCallback* callback) // FUNCTION: SHH 0x10fc5040
+{
+	if (!m_pAnimationCallbackHead)
+	{
+		m_pAnimationCallbackHead = callback;
+	}
+	else
+	{
+		TAnimationAPI::TAnimationCallback* tail = m_pAnimationCallbackHead;
+		while (tail->m_pNext)
+		{
+			tail = tail->m_pNext;
+		}
+		tail->m_pNext = callback;
+	}
+}
+
+// FUNCTION: SHH 0x10fca5e0 ??1TAnimCameraInfo@@QAE@XZ
+// FUNCTION: SHH 0x10fcd860 ?Erase@?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@QAEXPAP6AXABUTMatrix4@@AAUTVector@@@Z2@Z
+// FUNCTION: SHH 0x10fce1f0 ??$UninitializedCopy@PAUTAnimCameraInfo@@PAU1@@opt@@YAXPAUTAnimCameraInfo@@00@Z
+// FUNCTION: SHH 0x10fce740 ?Allocate@?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@CAPAP6AXABUTMatrix4@@AAUTVector@@@ZH@Z
+// FUNCTION: SHH 0x10fce790 ??$MoveOpt@PAUTAnimCameraInfo@@PAU1@@detail@opt@@YAXPAUTAnimCameraInfo@@00U?$IsPODTag@$0A@@01@@Z
+
+
+void HavokAnimationAPI::THavokSkeletonInst::UnregisterCallback(TAnimationAPI::TAnimationCallback* callback) // STUB: SHH 0x10fc5090 // Open. Retail stores the successor in a local for a non-head callback. The two traversal locals still occupy different slots.
+{
+	if (m_pAnimationCallbackHead == callback)
+	{
+		m_pAnimationCallbackHead = m_pAnimationCallbackHead->m_pNext;
+	}
+	else
+	{
+		TAnimationAPI::TAnimationCallback* scan = m_pAnimationCallbackHead;
+		TAnimationAPI::TAnimationCallback* previous = m_pAnimationCallbackHead;
+		while (scan)
+		{
+			if (scan == callback)
+			{
+				// BUG: the original only updates the local pointer, leaving the callback linked.
+				previous = scan->m_pNext; // RULE-EXCEPTION: R17, the original stores the successor in the local pointer.
+				break;
+			}
+			previous = scan;
+			scan = scan->m_pNext;
+		}
+	}
+}
+
+
+HavokAnimationAPI::THavokTrackMask::THavokTrackMask(int numTracks, unsigned char weight) // FUNCTION: SHH 0x10fc1d90
+{
+	m_NumTracks = numTracks;
+	m_BoneIndices.SetLength(m_NumTracks, 0);
+	m_TrackWeights.SetLength(m_NumTracks, 0);
+	for (int i = 0; i < m_NumTracks; ++i)
+	{
+		m_BoneIndices.At(i) = -1;
+		m_TrackWeights.At(i) = weight;
+	}
+}
+
+HavokAnimationAPI::THavokTrackMask::~THavokTrackMask() // FUNCTION: SHH 0x10fc1e70
+{
+	m_BoneIndices.Clear();
+	m_TrackWeights.Clear();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAnimationAPI::Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd850 // Open. The handle assertion and lookup calls agree. The result of the inline AHO data test still uses different temporaries.
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->HasAHOData();
+}
+
+
+
+
+
+
+
+
+bool TAnimationAPI::Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd940 // Open. The handle assertion and lookup calls agree. The result of the inline facial-data test still uses different temporaries.
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->HasFacialAnimData();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const TMatrix4* TAnimationAPI::Skel_GetWorldMatrices(void* hAnim) // FUNCTION: SHH 0x10fbde20
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
+	ASSERT(hInst != NULL);
+	ASSERT(hInst->GetGameplayMatrices());
+	return hInst->GetGameplayMatrices();
+}
+
+
+int TAnimationAPI::Anim_GetCameraInfoNodes(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const TAnimCameraInfo** nodes) // STUB: SHH 0x10fbf810 // Open. The validity check and two camera-array accessors still differ in the returned temporaries.
+{
+	int count = 0;
+	if (!animHandle.IsPtrValid())
+	{
+		return count;
+	}
+	count = animHandle->GetNumCameraData();
+	*nodes = animHandle->GetAnimCameraInfoNodes();
+	return count;
+}
+
+const char* HavokAnimationAPI::THavokAnimData::GetAnimCameraName(int index) const // FUNCTION: SHH 0x10fc1b90
+{
+	int numCameras = m_dCameraInfoList.Length();
+	for (int i = 0; i < numCameras; ++i)
+	{
+		// BUG: the original overwrites the requested index and returns the first nonzero entry.
+		if (index = m_dCameraInfoList.At(i).m_dataIndex)
+		{
+			return m_dCameraInfoList.At(i).m_name.GetBufPtr();
+		}
+	}
+	return 0;
+}
+
+int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) const // STUB: SHH 0x10fc1c10 // Open. The camera-name search still needs the retail inline string comparison and result placement.
+{
+	int numCameras = m_dCameraInfoList.Length();
+	TString cameraName(name);
+	for (int i = 0; i < numCameras; ++i)
+	{
+		if (m_dCameraInfoList.At(i).m_name == cameraName)
+		{
+			return m_dCameraInfoList.At(i).m_dataIndex;
+		}
+	}
+	return -1;
+}

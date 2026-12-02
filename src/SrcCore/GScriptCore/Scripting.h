@@ -25,19 +25,19 @@ struct TAnimFrameManager
 	float GetTweenOutWeight() const;
 	void SetTweenOutLength(float length);
 	float IsDoneTweeningOut() const;
-	float GetTime() const;
-	float GetFrame() const;
+	float GetTime() const { return m_currentTime; }
+	float GetFrame() const { return m_currentFrame; }
 	void UpdatePrevFrame();
 	void SetPrevFrame(int);
 	int GetPreviousFrame() const;
 	float GetDuration() const;
-	int GetLastFrame() const;
+	int GetLastFrame() const { return m_endFrame; }
 	bool IsLooping() const;
 	float GetEffectiveSpeed() const;
-	float GetSpeed() const;
+	float GetSpeed() const { return m_speed; }
 	void SetSpeed(float speed);
 	void UpdateTime(float time);
-	float GetTotalElapsed() const;
+	float GetTotalElapsed() const { return m_totalElapsed; }
 	void CloneExecutionState(const scripting::TAnimFrameManager& fm);
 	void SetLooping(bool bLooping);
 	void SetLastFrameEvent(int FrameEvent);
@@ -186,6 +186,7 @@ struct TBitField
 		for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i)
 			archive << m_BitArray[i];
 	}
+	TBitField(unsigned int a);
 	TBitField(unsigned int a, unsigned int b)
 	{
 		MemSet(m_BitArray, 0, sizeof(m_BitArray));
@@ -358,7 +359,7 @@ struct TSequence
 	float GetAnimDuration() const;
 	int GetAnimTicks() const;
 	float GetSequenceDuration() const;
-	int GetSequenceTicks() const;
+	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;
 	const TTypeInfoPrim& GetOwnerType() const;
 	short GetSeqIndex() const;

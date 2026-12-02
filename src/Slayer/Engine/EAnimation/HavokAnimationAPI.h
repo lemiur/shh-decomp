@@ -1,0 +1,230 @@
+#ifndef HAVOKANIMATIONAPI_H
+#define HAVOKANIMATIONAPI_H
+
+#include "SceneBoneAnimAPI.h"
+#include "../../Standard/StdMathMatrix.h"
+
+struct TAnimCameraInfo
+{
+	TString m_name;
+	int m_dataIndex;
+};
+
+class hkaSkeleton;
+class hkaSkeletalAnimation;
+class hkaAnimationBinding;
+class hkaAnimationContainer;
+struct TMatrix4;
+struct TIDString;
+struct TCBoneAnimTarget;
+struct TRndBoneData;
+template <class T> struct TResource;
+struct TRndModel;
+struct TVector;
+struct TQuat;
+class hkPackfileData;
+struct TRndPSDData;
+class hkQsTransform;
+class hkaPose;
+class hkaAnimatedSkeleton;
+class hkaDefaultAnimationControl;
+
+namespace TAnimationAPI { struct TSkeletonState; }
+
+namespace HavokAnimationAPI
+{
+void OnMapUnload();
+struct THavokTrackMask
+{
+	THavokTrackMask(int numTracks, unsigned char weight);
+	~THavokTrackMask();
+
+	int m_NumTracks;
+	TArray<int> m_BoneIndices;
+	TArray<unsigned char> m_TrackWeights;
+};
+
+
+struct THavokSkeletonData
+{
+	THavokSkeletonData();
+	THavokSkeletonData(const TString&, hkaSkeleton*, char*, int);
+	~THavokSkeletonData();
+	bool IsMapped() const;
+	int GetNumBones() const { return m_numBones; }
+	unsigned short GetMappedId(int) const;
+	const TString& GetModelName() const;
+	const hkaSkeleton* GetHKSkeleton() const;
+	const TMatrix4& GetBindPoseInverseTM(int) const;
+	const char* GetBoneName(int) const;
+	int GetBoneParentIndex(int) const;
+	int* GetParentIndices() const;
+	int GetNumFacialWeightBones() const;
+	unsigned short GetFacialWeightBoneId(int) const;
+	int GetNumEyeBones() const;
+	unsigned short GetEyeBoneId(int) const;
+	int GetNumBlendShapes() const;
+	unsigned short GetBlendShapeId(int) const;
+	unsigned short GetMappedPSDDriverId(int) const;
+	int GetNumMappedPSDDrivers() const;
+	int GetBoneIndex(const char*);
+	int GetBoneIndex(const TIDString&);
+	void AttachBoneGroup(const char*, const char*);
+	void AttachBoneGroup(const TString&, const TString&);
+	void AttachBoneGroup(const TIDString&, const TString&);
+	bool GetBoneGroupTCBAnimTarget(const char*, TCBoneAnimTarget&);
+	bool GetBoneGroupTCBAnimTarget(const TString&, TCBoneAnimTarget&);
+	bool GetBoneGroupTCBAnimTarget(const TIDString&, TCBoneAnimTarget&);
+	void RegisterSkeletonWithBoneGroupManager(const char*);
+	void RegisterSkeletonWithBoneGroupManager(const TString&);
+	void MapHavokBones(int, const char**, int, const char**, const char*);
+	void MapPSDDriverBones(const TRndBoneData*, TResource<TRndModel>&);
+	void GetBoneRefPoseS(int, TVector&);
+	void GetBoneRefPoseR(int, TQuat&);
+	void GetBoneRefPoseT(int, TVector&);
+	void GetBoneRefPoseM(int, TMatrix4&);
+	hkPackfileData* m_pPackfileData;
+	char* m_pSkeletonData;
+private:
+	void InitBindPoseInverseTMs();
+	bool m_mapped;
+	int m_numBones;
+	TString m_skeletonName;
+	const hkaSkeleton* m_pHKSkeleton;
+	char* m_pContainerBuffer;
+	int m_ContainerBufferSize;
+	TArray<unsigned short> m_mapIndices;
+	int m_numFacialWeightBones;
+	TArray<unsigned short> m_facialWeightBoneIndices;
+	TArray<unsigned short> m_eyeBoneIndices;
+	TArray<unsigned short> m_blendShapeIndices;
+	TArray<unsigned short> m_PSDDriverBoneIndices;
+	TArray<TMatrix4> m_bindPoseInverseTMs;
+	TArray<int> m_dBoneGroups;
+	TArray<TIDString> m_didsBoneName;
+};
+
+struct THavokSkeletonInst
+{
+	THavokSkeletonInst();
+	THavokSkeletonInst(TResource<HavokAnimationAPI::THavokSkeletonData>&);
+	~THavokSkeletonInst();
+	const TString& GetModelName() const;
+	bool IsSkeletonMapped() const;
+	int GetNumBones() const { return m_pSkeletonData->GetNumBones(); }
+	void SetModelToWorldTM(const TMatrix4&);
+	const TMatrix4& GetModelToWorldTM();
+	const char* GetBoneName(int);
+	int GetBoneIndex(const char* name) { return m_pSkeletonData->GetBoneIndex(name); }
+	int GetBoneIndex(const TIDString& name) { return m_pSkeletonData->GetBoneIndex(name); }
+	int GetBoneParentIndex(int);
+	int* GetParentIndices() const;
+	TResource<HavokAnimationAPI::THavokSkeletonData> GetSkeletonData() const;
+	void MapHavokBones(int, const char**, int, const char**, const char*, bool);
+	void MapPSDDriverBones(const TRndBoneData*, TResource<TRndModel>&);
+	void Update(const TAnimationAPI::TSkeletonState&);
+	void PostAnimUpdate(const TAnimationAPI::TSkeletonState&);
+	void UpdateAnimControls(const TAnimationAPI::TSkeletonState&);
+	void CreateAnimControl(const TAnimationAPI::TAnimationRep&);
+	void UpdateTrackMask(hkaDefaultAnimationControl*, void*);
+	void UpdateTrackMask(void*, const float*);
+	void UpdateTrackMask(void*, int, const int*, float);
+	void UpdateAnimation();
+	void UpdateLocalPose();
+	void UpdateModelPose();
+	void SetBoneRenderMatrix(int, const TMatrix4&, TMatrix4*);
+	void UpdateWorldMatrices();
+	void UpdateRenderMatrices(TMatrix4*);
+	const TMatrix4* GetGameplayMatrices() const { return m_dGameplayTransforms.Begin(); }
+	void GetOriginDeltaTRInModelSpace(float, TVector&, TQuat&);
+	void GetOriginDeltaTMInModelSpace(float, TMatrix4&);
+	void GetBoneModelTM(int, TMatrix4&);
+	void GetBoneLocalTM(int, TMatrix4&);
+	void GetBoneLocalTranslation(int, TVector&);
+	void GetBoneLocalRotation(int, TQuat&);
+	void GetBoneLocalScale(int, TVector&);
+	void GetBoneModelSpaceTranslation(int, TVector&);
+	void GetBoneModelSpaceRotation(int, TQuat&);
+	void GetBoneModelSpaceScale(int, TVector&);
+	void ProcessCallbacks(float);
+	void RegisterCallback(TAnimationAPI::TAnimationCallback*);
+	void UnregisterCallback(TAnimationAPI::TAnimationCallback*);
+	void GetFacialBlendWeights(int, float*);
+	void GetPSDDriverBoneEulerAngles(const TRndBoneData*, TRndPSDData*);
+	void SetBoneTRSLocalSpace(int, const TVector&, const TQuat&, const TVector&);
+	void SetBoneTRSModelSpace(int, const TVector&, const TQuat&, const TVector&);
+	HavokAnimationAPI::THavokTrackMask* CreateTrackMask(const TArray<TIDString>&, float);
+	HavokAnimationAPI::THavokTrackMask* CreateTrackMask(const TArray<TIDString>&, const TArray<float>&);
+	HavokAnimationAPI::THavokTrackMask* CreateTrackMask(int, const int*, const float*);
+	HavokAnimationAPI::THavokTrackMask* CreateTrackMask(const int*, const float*);
+	const hkQsTransform& GetBonePoseLocalSpace(int) const;
+	const hkQsTransform& GetBonePoseModelSpace(int) const;
+	hkQsTransform& AccessBonePoseLocalSpace(int);
+	hkQsTransform& AccessBonePoseModelSpace(int, int);
+	hkaPose* GetCurrentPose();
+	hkaAnimatedSkeleton* GetAnimatedSkeleton();
+	void SetBonePoseLocalSpace(int, const hkQsTransform&);
+	void SetBonePoseModelSpace(int, const hkQsTransform&, int);
+	void GetBoneRefPoseS(int, TVector&);
+	void GetBoneRefPoseR(int, TQuat&);
+	void GetBoneRefPoseT(int, TVector&);
+	void GetBoneRefPoseM(int, TMatrix4&);
+	TAnimationAPI::TSkeletonState* m_pSkeletonState; 
+private:
+	void BubbleUpSortTrackMask(HavokAnimationAPI::THavokTrackMask*);
+	TResource<HavokAnimationAPI::THavokSkeletonData> m_pSkeletonData; 
+	hkaAnimatedSkeleton* m_pHKAnimatedSkeleton; 
+	hkaPose* m_pHKPose; 
+	TMatrix4 m_modelToWorldTM;
+	TArray<TMatrix4> m_dGameplayTransforms; 
+	TAnimationAPI::TAnimationCallback* m_pAnimationCallbackHead; 
+	static TArray<float> s_TempWeights;
+};
+
+struct THavokAnimData
+{
+	THavokAnimData(TArchive&, int);
+	~THavokAnimData();
+	const char* GetAnimationName() const;
+	const hkaSkeletalAnimation* GetHKAnimation(unsigned char) const;
+	const hkaAnimationBinding* GetHKAnimationBinding(unsigned char) const;
+	int GetNumAnimations() const;
+	const hkaSkeletalAnimation* GetHKAnimationFacial() const;
+	const hkaAnimationBinding* GetHKAnimationBindingFacial() const;
+	const char* GetBoneName(int, const hkaSkeletalAnimation*) const;
+	const char* GetBoneName(int) const;
+	const char* GetFacialBoneName(int) const;
+	bool HasAHOData() const { return m_ahoSkelIndex != -1; }
+	bool HasFacialAnimData() const { return m_facialAnimIndex != -1; }
+	int GetNumCameraData() const { return m_dCameraInfoList.Length(); }
+	const TAnimCameraInfo* GetAnimCameraInfoNodes() const { return m_dCameraInfoList.Begin(); }
+	hkaAnimationBinding* BindToSkeletonForPlay(TResource<HavokAnimationAPI::THavokSkeletonData const >&);
+	hkaAnimationBinding* BindToSkeletonForPlayFacial(TResource<HavokAnimationAPI::THavokSkeletonData const >&);
+	float GetAnimationLength() const;
+	int GetAnimationTrackCount() const;
+	const char* GetAnimCameraName(int) const;
+	int GetAnimCameraDataIndex(const char*) const;
+	void GetAHOTransformTM(TMatrix4&);
+	void CleanupBindings();
+private:
+	void Init();
+	void GetNativeAnimation(TArchive&, int);
+	void GetNonNativeAnimation(TArchive&, int);
+	TString m_AnimationName; 
+	const hkaAnimationContainer* m_pHKAnimContainer; 
+	int m_ahoSkelIndex; 
+	int m_facialAnimIndex; 
+	TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > > m_dMatchesSkeleton; 
+	TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > > m_dSkeletonToBind; 
+	TArray<hkaAnimationBinding *> m_dSkeletonBindingData; 
+	TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > > m_dSkeletonToBindFacial; 
+	TArray<hkaAnimationBinding *> m_dSkeletonBindingDataFacial; 
+	TArray<TAnimCameraInfo> m_dCameraInfoList; 
+	hkPackfileData* m_pPackfileData; 
+	char* m_pAnimationData; 
+	char* m_pContainerBuffer; 
+	int m_ContainerBufferSize; 
+};
+}
+
+#endif

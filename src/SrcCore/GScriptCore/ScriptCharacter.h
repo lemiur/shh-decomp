@@ -219,6 +219,7 @@ public:
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void PreCacheAnimations();
 private:
+	void SetOrUnsetCatOverride(bool bAdd, int id, const TBitField<96>& categories, int slot);
 	struct TSecondaryAnim
 	{
 		TSecondaryAnim(const char* name, TResource<HavokAnimationAPI::THavokAnimData>);
@@ -258,6 +259,17 @@ public:
 	void PressButton(int cmd);
 	float DistToCeiling(bool bTraceDebug, int* pOptionalID);
 	void Damage(float amount, int optionalType);
+	int Anim_GetFirstFrame(int slot);
+	int Anim_GetLastFrame(int slot);
+	int GetAnimationLastFrame(int seqIndex);
+	float Anim_GetTime(int slot);
+	bool CurSequence_IsCategories(const TBitField<96>& categories, int slot);
+	bool Target_CurSequence_IsCategory(unsigned int category, int slot, int optionalID);
+	bool Target_CurSequence_IsCategories(const TBitField<96>& categories, int slot, int optionalID);
+	void CurSequence_SetCategories(const TBitField<96>& categories, bool bAdd, int slot);
+	ICharacter* L_Target();
+	bool DoCategoryCheck(ICharacter* target, const TBitField<96>& categories, int slot);
+	TSequence* GetSeqPtrAtSlot(int slot) const { return slot < 0 ? 0 : m_sequences[slot]; }
 	bool CurSequence_IsCategory(unsigned int category, int slot);
 	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards);
 	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards);
@@ -268,6 +280,24 @@ public:
 	bool SetTargetingBone(const char* name, int targetID);
 	float grCtrlAngle(float x, float z);
 	void Anim_SetSpeed(float speed, int slot);
+	float L_EnumToFacing(int facing);
+	bool OnSpline();
+	bool CurState(const char* name);
+	bool Rotate(float degrees);
+	int GetMyID();
+	void Setup1AnimAnd1AdditiveBlend(float additiveweight);
+	void Setup2AnimBlend(float ratio);
+	void SetParams2Pose(float targetAimY);
+	void Setup3AnimBlend(float ratio);
+	void SetIMSReturnSeq(short retSeq);
+	short GetIMSReturnSeq();
+	int GetAnimTick(int slot) const;
+	int GetTweenTick(int slot) const;
+	int Sequence_GetTweenTick(int slot);
+	float Sequence_GetTime(int slot);
+	float Sequence_GetTotalElapsed(int slot);
+	int Sequence_GetLength(int slot);
+	float Anim_GetSpeed(int slot);
 	int Sequence_GetTick(int slot);
 	void Grapple_Grab(bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
 	void Grapple_Release();
@@ -289,6 +319,14 @@ public:
 	void RenderBound_Reset();
 	void RenderBound_SetOffset(const TVector& vOffset);
 	void ClearImmunity(int options);
+	int AnimCam_Load(const char* filename);
+	bool AnimCam_PreCache(const char* filename);
+	int AnimCam_GetId(const char* filename);
+	int AnimCam_WhichPathWouldYouPlayNow(TAnimatedCameraPotentialPathSet& pathSet);
+	bool AnimCam_IsLockedToCharAnimTimeScale();
+	void AnimCam_SetLockedToCharAnimTimeScale(bool locked);
+	void AnimCam_SetLooping(bool bLooping);
+	bool AnimCam_IsAnyPlaying();
 	void AnimCam_Stop();
 	void FX_ScreenShake(int type, float duration, float strength, float radius, float fallOff);
 	bool GrowingBound_Enable(bool bEnable, int boundSet, float growSpeed);
