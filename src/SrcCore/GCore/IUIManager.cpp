@@ -1,4 +1,12 @@
 #include "StdDynArray.hpp"
+#include "IUIManager.h"
+#include "StdRTTI.h"
+#include "InstanceManager.h"
+#include "UIControllers.h"
+#include "UIScreenItems.h"
+namespace _UI { struct TUIInputTrigger; }
+namespace _UI { struct TUIControllerInputListener; }
+struct TRTTI;
 
 namespace _UI { struct TUIController; }
 namespace _UI { struct TUIScreenItem; }
@@ -30,6 +38,25 @@ namespace _UI { struct TUIFont; }
 // FUNCTION: SHH 0x107d6f60 ??1?$TArray@PAUTUIFont@_UI@@@@UAE@XZ
 // FUNCTION: SHH 0x107d7050 ?OnHeapSwitch@?$TArray@PAUTUIFont@_UI@@@@UAEXXZ
 // FUNCTION: SHH 0x107d7090 ?OnHeapReset@?$TArray@PAUTUIFont@_UI@@@@UAEXXZ
+// FUNCTION: SHH 0x107d7230 ??$rtti_cast@UTUIInputTrigger@_UI@@@@YAPAUTUIInputTrigger@_UI@@PAUTRTTI@@@Z
+template _UI::TUIInputTrigger* rtti_cast<_UI::TUIInputTrigger>(TRTTI*);
+// FUNCTION: SHH 0x107d72a0 ??$ClearAndDelete@U?$TArray@PAUTUIController@_UI@@@@@@YAXAAU?$TArray@PAUTUIController@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TUIController*> >(TArray<_UI::TUIController*>&);
+// FUNCTION: SHH 0x107d7360 ??$ClearAndDelete@U?$TArray@PAUTUIScreenItem@_UI@@@@@@YAXAAU?$TArray@PAUTUIScreenItem@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TUIScreenItem*> >(TArray<_UI::TUIScreenItem*>&);
+// FUNCTION: SHH 0x107d76e0 ??$rtti_cast@UTUIController@_UI@@@@YAPAUTUIController@_UI@@PAUTRTTI@@@Z
+template _UI::TUIController* rtti_cast<_UI::TUIController>(TRTTI*);
+// FUNCTION: SHH 0x107d7750 ??$rtti_cast@UTUIScreenItem@_UI@@@@YAPAUTUIScreenItem@_UI@@PAUTRTTI@@@Z
+template _UI::TUIScreenItem* rtti_cast<_UI::TUIScreenItem>(TRTTI*);
+// FUNCTION: SHH 0x107d77c0 ??$rtti_cast@UTUIControllerInputListener@_UI@@@@YAPAUTUIControllerInputListener@_UI@@PAUTRTTI@@@Z
+template _UI::TUIControllerInputListener* rtti_cast<_UI::TUIControllerInputListener>(TRTTI*);
+// FUNCTION: SHH 0x107d7830 ??$ClearAndDelete@U?$TArray@PAUTUIScreen@_UI@@@@@@YAXAAU?$TArray@PAUTUIScreen@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TUIScreen*> >(TArray<_UI::TUIScreen*>&);
+// FUNCTION: SHH 0x107d98b0 ??_G?$TArray@PAUTUIController@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d98f0 ??_E?$TArray@PAUTUIScreenItem@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d9930 ??_G?$TArray@PAUTUIScreen@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d9970 ??_G?$TArray@PAUTUITextColor@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d99b0 ??_G?$TArray@PAUTUIFont@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107d99f0 ?Clear@?$TArray@PAUTUIController@_UI@@@@QAEXXZ
 // FUNCTION: SHH 0x107d9a70 ?At@?$TArray@PAUTUIController@_UI@@@@QAEAAPAUTUIController@_UI@@H@Z
 // FUNCTION: SHH 0x107d9b60 ?At@?$TArray@PAUTUIController@_UI@@@@QBEABQAUTUIController@_UI@@H@Z
@@ -48,25 +75,45 @@ namespace _UI { struct TUIFont; }
 // FUNCTION: SHH 0x107da580 ?At@?$TArray@PAUTUITextColor@_UI@@@@QBEABQAUTUITextColor@_UI@@H@Z
 // FUNCTION: SHH 0x107da670 ?Clear@?$TArray@PAUTUIFont@_UI@@@@QAEXXZ
 // FUNCTION: SHH 0x107da6f0 ?At@?$TArray@PAUTUIFont@_UI@@@@QAEAAPAUTUIFont@_UI@@H@Z
+// FUNCTION: SHH 0x107dd350 ??4?$TArray@PAUTUIController@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIController*>& TArray<_UI::TUIController*>::operator=(TArray<_UI::TUIController*> const&);
 // FUNCTION: SHH 0x107dd430 ?Add@?$TArray@PAUTUIController@_UI@@@@QAEHABQAUTUIController@_UI@@@Z
+// FUNCTION: SHH 0x107dd590 ??4?$TArray@PAUTUIScreenItem@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIScreenItem*>& TArray<_UI::TUIScreenItem*>::operator=(TArray<_UI::TUIScreenItem*> const&);
 // FUNCTION: SHH 0x107dd670 ?Add@?$TArray@PAUTUIScreenItem@_UI@@@@QAEHABQAUTUIScreenItem@_UI@@@Z
+// FUNCTION: SHH 0x107dd7d0 ??4?$TArray@PAUTUIScreen@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIScreen*>& TArray<_UI::TUIScreen*>::operator=(TArray<_UI::TUIScreen*> const&);
 // FUNCTION: SHH 0x107dd8b0 ?SetAllocLength@?$TArray@PAUTUIScreen@_UI@@@@QAEXH@Z
 // FUNCTION: SHH 0x107dda60 ?Allocate@?$TArray@PAUTUIScreen@_UI@@@@CAPAPAUTUIScreen@_UI@@H@Z
+// FUNCTION: SHH 0x107ddab0 ??4?$TArray@PAUTUITextColor@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUITextColor*>& TArray<_UI::TUITextColor*>::operator=(TArray<_UI::TUITextColor*> const&);
 // FUNCTION: SHH 0x107ddb90 ?At@?$TArray@PAUTUITextColor@_UI@@@@QAEAAPAUTUITextColor@_UI@@H@Z
 // FUNCTION: SHH 0x107ddc80 ?Add@?$TArray@PAUTUITextColor@_UI@@@@QAEHABQAUTUITextColor@_UI@@@Z
+// FUNCTION: SHH 0x107ddde0 ??4?$TArray@PAUTUIFont@_UI@@@@QAEAAU0@ABU0@@Z
+template TArray<_UI::TUIFont*>& TArray<_UI::TUIFont*>::operator=(TArray<_UI::TUIFont*> const&);
 // FUNCTION: SHH 0x107ddec0 ?Add@?$TArray@PAUTUIFont@_UI@@@@QAEHABQAUTUIFont@_UI@@@Z
 // FUNCTION: SHH 0x107de920 ?Reset@?$TArray@PAUTUIController@_UI@@@@QAEXXZ
+// FUNCTION: SHH 0x107de9d0 ?Add@?$TArray@PAUTUIController@_UI@@@@QAEXABU1@@Z
+template void TArray<_UI::TUIController*>::Add(TArray<_UI::TUIController*> const&);
 // FUNCTION: SHH 0x107dea60 ?Expand@?$TArray@PAUTUIController@_UI@@@@AAEXH@Z
 // FUNCTION: SHH 0x107deb00 ?MoveToNewBuffer@?$TArray@PAUTUIController@_UI@@@@AAEXXZ
 // FUNCTION: SHH 0x107debb0 ?Reset@?$TArray@PAUTUIScreenItem@_UI@@@@QAEXXZ
+// FUNCTION: SHH 0x107dec60 ?Add@?$TArray@PAUTUIScreenItem@_UI@@@@QAEXABU1@@Z
+template void TArray<_UI::TUIScreenItem*>::Add(TArray<_UI::TUIScreenItem*> const&);
 // FUNCTION: SHH 0x107decf0 ?Expand@?$TArray@PAUTUIScreenItem@_UI@@@@AAEXH@Z
 // FUNCTION: SHH 0x107ded90 ?MoveToNewBuffer@?$TArray@PAUTUIScreenItem@_UI@@@@AAEXXZ
 // FUNCTION: SHH 0x107dee40 ?Reset@?$TArray@PAUTUIScreen@_UI@@@@QAEXXZ
+// FUNCTION: SHH 0x107deef0 ?Add@?$TArray@PAUTUIScreen@_UI@@@@QAEXABU1@@Z
+template void TArray<_UI::TUIScreen*>::Add(TArray<_UI::TUIScreen*> const&);
 // FUNCTION: SHH 0x107def80 ?Reset@?$TArray@PAUTUITextColor@_UI@@@@QAEXXZ
+// FUNCTION: SHH 0x107df030 ?Add@?$TArray@PAUTUITextColor@_UI@@@@QAEXABU1@@Z
+template void TArray<_UI::TUITextColor*>::Add(TArray<_UI::TUITextColor*> const&);
 // FUNCTION: SHH 0x107df0c0 ?Erase@?$TArray@PAUTUITextColor@_UI@@@@QAEXPAPAUTUITextColor@_UI@@0@Z
 // FUNCTION: SHH 0x107df1a0 ?Expand@?$TArray@PAUTUITextColor@_UI@@@@AAEXH@Z
 // FUNCTION: SHH 0x107df240 ?MoveToNewBuffer@?$TArray@PAUTUITextColor@_UI@@@@AAEXXZ
 // FUNCTION: SHH 0x107df2f0 ?Reset@?$TArray@PAUTUIFont@_UI@@@@QAEXXZ
+// FUNCTION: SHH 0x107df3a0 ?Add@?$TArray@PAUTUIFont@_UI@@@@QAEXABU1@@Z
+template void TArray<_UI::TUIFont*>::Add(TArray<_UI::TUIFont*> const&);
 // FUNCTION: SHH 0x107df430 ?Erase@?$TArray@PAUTUIFont@_UI@@@@QAEXPAPAUTUIFont@_UI@@0@Z
 // FUNCTION: SHH 0x107df510 ?Expand@?$TArray@PAUTUIFont@_UI@@@@AAEXH@Z
 // FUNCTION: SHH 0x107df5b0 ?MoveToNewBuffer@?$TArray@PAUTUIFont@_UI@@@@AAEXXZ
@@ -161,28 +208,9 @@ template void TArray<_UI::TUITextColor*>::Add<_UI::TUITextColor* const*>(_UI::TU
 template void TArray<_UI::TUIFont*>::SetAllocLength(int);
 template _UI::TUIFont** TArray<_UI::TUIFont*>::Allocate(int);
 template void TArray<_UI::TUIFont*>::Add<_UI::TUIFont* const*>(_UI::TUIFont* const*, _UI::TUIFont* const*);
-// FUNCTION: SHH 0x107d98b0 ??_G?$TArray@PAUTUIController@_UI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107d98f0 ??_E?$TArray@PAUTUIScreenItem@_UI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107d9930 ??_G?$TArray@PAUTUIScreen@_UI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107d9970 ??_G?$TArray@PAUTUITextColor@_UI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107d99b0 ??_G?$TArray@PAUTUIFont@_UI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107de9d0 ?Add@?$TArray@PAUTUIController@_UI@@@@QAEXABU1@@Z
-template void TArray<_UI::TUIController*>::Add(TArray<_UI::TUIController*> const&);
-// FUNCTION: SHH 0x107dec60 ?Add@?$TArray@PAUTUIScreenItem@_UI@@@@QAEXABU1@@Z
-template void TArray<_UI::TUIScreenItem*>::Add(TArray<_UI::TUIScreenItem*> const&);
-// FUNCTION: SHH 0x107deef0 ?Add@?$TArray@PAUTUIScreen@_UI@@@@QAEXABU1@@Z
-template void TArray<_UI::TUIScreen*>::Add(TArray<_UI::TUIScreen*> const&);
-// FUNCTION: SHH 0x107df030 ?Add@?$TArray@PAUTUITextColor@_UI@@@@QAEXABU1@@Z
-template void TArray<_UI::TUITextColor*>::Add(TArray<_UI::TUITextColor*> const&);
-// FUNCTION: SHH 0x107df3a0 ?Add@?$TArray@PAUTUIFont@_UI@@@@QAEXABU1@@Z
-template void TArray<_UI::TUIFont*>::Add(TArray<_UI::TUIFont*> const&);
-// FUNCTION: SHH 0x107dd350 ??4?$TArray@PAUTUIController@_UI@@@@QAEAAU0@ABU0@@Z
-template TArray<_UI::TUIController*>& TArray<_UI::TUIController*>::operator=(TArray<_UI::TUIController*> const&);
-// FUNCTION: SHH 0x107dd590 ??4?$TArray@PAUTUIScreenItem@_UI@@@@QAEAAU0@ABU0@@Z
-template TArray<_UI::TUIScreenItem*>& TArray<_UI::TUIScreenItem*>::operator=(TArray<_UI::TUIScreenItem*> const&);
-// FUNCTION: SHH 0x107dd7d0 ??4?$TArray@PAUTUIScreen@_UI@@@@QAEAAU0@ABU0@@Z
-template TArray<_UI::TUIScreen*>& TArray<_UI::TUIScreen*>::operator=(TArray<_UI::TUIScreen*> const&);
-// FUNCTION: SHH 0x107ddab0 ??4?$TArray@PAUTUITextColor@_UI@@@@QAEAAU0@ABU0@@Z
-template TArray<_UI::TUITextColor*>& TArray<_UI::TUITextColor*>::operator=(TArray<_UI::TUITextColor*> const&);
-// FUNCTION: SHH 0x107ddde0 ??4?$TArray@PAUTUIFont@_UI@@@@QAEAAU0@ABU0@@Z
-template TArray<_UI::TUIFont*>& TArray<_UI::TUIFont*>::operator=(TArray<_UI::TUIFont*> const&);
+// FUNCTION: SHH 0x107e0a30 ?CreateInstance@?$TScriptDefTemplate@UIUIManager@_UI@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<_UI::IUIManager>::CreateInstance();
+// FUNCTION: SHH 0x107e0bb0 ?GetTypeInfo@?$TScriptDefTemplate@UIUIManager@_UI@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<_UI::IUIManager>::GetTypeInfo();
+// FUNCTION: SHH 0x107e0be0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIUIManager@_UI@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<_UI::IUIManager>::CreateDefaultInstance();

@@ -5,6 +5,7 @@
 #include "StdMathMatrix.h"
 #include "StdColor.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
 
 struct TRndRenderAgent;
 struct TRndRenderAgent_Mesh;
@@ -12,6 +13,7 @@ struct TRndSector;
 namespace localization { struct TText; }
 struct TRndTexture;
 struct TRndLight;
+struct TRndPixelLight;
 struct TRndMeshStatic;
 struct IWeapon;
 struct TGMAttachment;
@@ -20,10 +22,12 @@ struct TRectangle;
 
 namespace _UI
 {
+void ScaleForResolution(TVector& screenPositon);
 struct TUIControllerComponent;
 struct TUILightScreenItem;
 struct TUITextLine;
 struct TUISimpleRenderParameters;
+struct TUIControllerStreamGroup;
 
 enum UIJustification
 {
@@ -31,6 +35,12 @@ enum UIJustification
 	Justify_Right = 1,
 	Justify_Center = 2,
 	Justify_Center_Left_Aligned = 3
+};
+
+struct TUITextLine
+{
+	TUITextLine(const unsigned short* pSrc, unsigned short index, int count);
+	unsigned short lineInfo[256];
 };
 
 struct TUIScreenItem : public TUIElement
@@ -238,6 +248,38 @@ private:
 	int m_lineSpacing;
 	int m_startingLine;
 	TArray<TUITextLine *> m_dTextLines;
+};
+
+struct TUINonLocalizedTextScreenItem : public TUITextScreenItem
+{
+	TUINonLocalizedTextScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	UI_XML_DECLARE("NonLocalizedText")
+	RTTI_DECLARE(TUINonLocalizedTextScreenItem, TUITextScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void Init();
+	virtual void FreeLevelData();
+	virtual void SetNonLocalizedText(TString);
+private:
+	localization::TTextModified m_nonLocalizedText;
+	TString m_text;
+};
+
+struct TUILightScreenItem : public TUIScreenItem
+{
+	TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUILightScreenItem();
+	UI_XML_DECLARE("Light")
+	RTTI_DECLARE(TUILightScreenItem, TUIScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void Init();
+	virtual void Tick(float elapsed);
+	TRndLight* GetLight() const;
+private:
+	TColor m_color;
+	TRndPixelLight* m_pLight;
+	int m_range;
 };
 
 struct TUIStreamingScreenItem : public TUIScreenItem

@@ -491,6 +491,16 @@ private:
 	IUIManager* m_pManager;
 };
 
+struct TUIScreenItemSerializer
+{
+	TUIScreenItemSerializer(TUIScreenItem* pParent, TUIScreen* pScreen, IUIManager* pManager);
+	TUIScreenItem* operator()(TXMLPropertyFormatter& f, const char* name) const;
+private:
+	TUIScreenItem* m_pParent;
+	TUIScreen* m_pScreen;
+	IUIManager* m_pManager;
+};
+
 struct TUIControllerSerializer
 {
 	TUIControllerSerializer(TUIController* pParent, TUIScreen* pScreen, IUIManager* pManager);
