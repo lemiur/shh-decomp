@@ -2,6 +2,9 @@
 #define CHARSCRIPTIMPLEMENT_H
 
 #include "../../GScriptCore/Scripting.h"
+#include "StdMathMatrix.h"
+#include "StdString.h"
+#include "TargetHoming.h"
 
 struct ICharacter;
 struct TIDString;
@@ -203,5 +206,304 @@ struct TRule_LayerRule
 	int m_animSlot;
 	TArray<TRule_LayerRuleData> m_dData;
 };
+
+namespace scripting { struct TSequence; }
+
+struct ICharacterCapsules;
+struct IPickup;
+struct TAttackTable;
+struct TCharScript_LocalHealth;
+struct TCharScript_Render;
+struct TCharState;
+struct TDodgeTable;
+struct TGCharInteraction;
+struct TGrappleManager;
+struct TReactionTable;
+struct TRule_Magnet;
+struct TRule_PickupRule;
+struct TTargetFinder;
+struct TTargetHomer;
+struct TAIBranch;
+
+struct TIKRule
+{
+	TIKRule();
+	TIKRule(const char*, const TCBoneGroup&, const short&, float, float, TBitField<96>, unsigned int, unsigned int);
+	TIKRule(const char*, const TCBoneGroup&, const short&, const short&, float, float, float, float, TBitField<96>, unsigned int, unsigned int);
+	float m_anglePrimary;
+	float m_fovPrimary;
+	float m_angleSecondary;
+	float m_fovSecondary;
+	const char* m_pAnimName;
+	TBitField<96> m_requiredCategory;
+	unsigned int m_requiredState;
+	TCBoneGroup m_bones;
+	short m_boneIndexPrimary;
+	short m_boneIndexSecondary;
+	unsigned int m_optionalFlags;
+};
+
+struct TRule_PickupRule
+{
+	TRule_PickupRule();
+	TRule_PickupRule(TTypeInfoPrim);
+	TTypeInfoPrim m_typeInfo;
+	TArray<TIKRule> m_dIKRule;
+};
+
+struct TRule_Magnet
+{
+	int type;
+	scripting::TSequence* pFaceSequence;
+	scripting::TSequence* pBackSequence;
+	int seqTweenTicks;
+	float minRange;
+	float maxRange;
+	float minVertRange;
+	float maxVertRange;
+	float fov;
+	float attackAngle;
+	float speed;
+	float hOffset;
+	float vOffset;
+};
+
+struct TGCharInteraction
+{
+	scripting::TSequence* pSeq;
+	TString itemClassName;
+	int facingMin;
+	int facingMax;
+	int hDistMin;
+	int hDistMax;
+	int vDistMin;
+	int vDistMax;
+	unsigned int seqCatagory;
+	THoming homing;
+	int special;
+	TBitField<96> categoryRequirement;
+};
+
+struct TCharScript_Navigation
+{
+	struct TRule_WallNav
+	{
+		scripting::TSequence* pSequence;
+		scripting::TSequence* pSequenceLeft;
+		float distance;
+		int tweenTicks;
+		float maxDistance;
+		float minDistance;
+		float cosAngleOfIncidence;
+		int snapFrame;
+		bool AngledJump;
+		TString category;
+		float minHeight;
+	};
+	struct TRule_CarryRule
+	{
+		TRule_CarryRule();
+		TRule_CarryRule(const char*, TCBoneGroup, scripting::TSequence*, TBitField<96>, bool, unsigned int);
+		const char* m_pItemName;
+		scripting::TSequence* m_pSequence;
+		TCBoneGroup m_boneGroup;
+		TBitField<96> m_requiredCat;
+		bool m_bRecursive;
+		unsigned int m_requiredState;
+	};
+	struct TRule_PickupDropRule
+	{
+		TRule_PickupDropRule();
+		TRule_PickupDropRule(const char*, const char*, const char*);
+		const char* m_pItemName;
+		const char* m_pPickUpAnim;
+		const char* m_pDropAnim;
+	};
+	struct TRule_PutAwayTakeOutRule
+	{
+		TRule_PutAwayTakeOutRule();
+		TRule_PutAwayTakeOutRule(const char*, const char*, const char*, const char*, int, int, int, int, TBitField<96>);
+		const char* m_pItemName;
+		const char* m_pSlotName;
+		const char* m_pTakeOutAnim;
+		const char* m_pPutAwayAnim;
+		int m_takeOutTriggerTick;
+		int m_putAwayTriggerTick;
+		int m_skipTakeOut;
+		int m_skipPutAway;
+		TBitField<96> m_requiredCategory;
+	};
+	struct TRule_WeaponLayerRule
+	{
+		TRule_WeaponLayerRule();
+		TRule_WeaponLayerRule(const char*, const char*, const char*, int, float, float, TBitField<96>, TBitField<96>, int);
+		const char* m_pItemName;
+		const char* m_pAimAnim;
+		const char* m_pRecoilAnim;
+		int m_recoilTicks;
+		TBitField<96> m_seqCategory;
+		TBitField<96> m_excludeCategory;
+		float m_pan;
+		float m_tilt;
+		int m_boneGroup;
+	};
+	struct TRule_ReloadRule
+	{
+		TRule_ReloadRule();
+		TRule_ReloadRule(const char*, const char*, int, float);
+		const char* m_pItemName;
+		const char* m_pReloadAnim;
+		int m_reloadEventDelayTicks;
+		float m_speed;
+	};
+	struct TRule_IdleRule
+	{
+		TRule_IdleRule();
+		TRule_IdleRule(const char*, const char*, TBitField<96>);
+		const char* m_pItemName;
+		const char* m_pIdleAnim;
+		TBitField<96> m_requiredCat;
+	};
+	struct TRule_WallSplat
+	{
+		TRule_WallSplat();
+		TRule_WallSplat(scripting::TSequence* pSequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, unsigned int fallMode, bool bTempRule, const char* pScript); // charscriptimplement.h:388
+		scripting::TSequence* m_pSequence;
+		int m_tween;
+		int m_skip;
+		bool m_bUpperBody;
+		bool m_bLowerBody;
+		float m_angle;
+		float m_fov;
+		float m_minVelocity;
+		TBitField<96> m_requiredCategory;
+		TBitField<96> m_preventCategory;
+		int m_fallMode;
+		bool m_bTempRule;
+		TString m_script;
+	};
+	TArray<TRule_PickupRule> dPickupRules;
+	TRule_PickupRule* GetPickupRule(TTypeInfoPrim); // charscriptimplement.cpp:91
+	TRule_PickupRule* GetPickupRule(IPickup* pPickup); // charscriptimplement.cpp:102
+	bool enabled_WallNav;
+	TArray<TCharScript_Navigation::TRule_WallNav *> dRule_WallNav;
+	bool enabled_WallSplat;
+	TArray<TCharScript_Navigation::TRule_WallSplat> dRule_WallSplat;
+	TArray<TRule_LayerRule> dRule_LayerRule;
+	TArray<TCharScript_Navigation::TRule_PickupDropRule> dRule_PickupDropRule;
+	short m_lastPrimaryIKBone;
+	short m_lastSecondaryIKBone;
+	int m_ticksDoingPrimaryIKBone;
+	int m_ticksDoingSecondaryIKBone;
+	TArray<TCharScript_Navigation::TRule_CarryRule> dRule_CarryRule;
+	TArray<TRule_Magnet> dRule_Magnet;
+	TArray<TCharScript_Navigation::TRule_PutAwayTakeOutRule> dRule_PutAwayTakeOutRule;
+	TArray<TCharScript_Navigation::TRule_WeaponLayerRule> dRule_WeaponLayerRule;
+	TArray<TCharScript_Navigation::TRule_ReloadRule> dRule_ReloadRule;
+	TArray<TCharScript_Navigation::TRule_IdleRule> dRule_IdleRule;
+	TArray<TGCharInteraction> m_dInteractions;
+	TArray<TGCharInteraction> m_dPickupRules;
+	const TVector* pOmniFace;
+	TVector vScriptDir;
+	float fScriptOffset;
+	float fScriptSpeed;
+	int iScriptDir;
+	TCharScript_Navigation(); // charscriptimplement.h:472
+	virtual ~TCharScript_Navigation(); // charscriptimplement.h:487
+	TCharScript_Navigation::TRule_WallNav* Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height); // charscriptimplement.cpp:72
+	void Tick(float elapsed, ICharacter* pCharacter); // charscriptimplement.cpp:117
+};
+
+struct TCharScript_Physical
+{
+	TVector queuedMotion;
+	TVector lastMotion;
+	TVector queuedDeltas;
+	TArray<TVector> dQueuedMomentum;
+	bool disableGroundCheck;
+	bool onGroundLastFrame;
+	bool onBrushLastFrame;
+	bool hasCheckedForGroundBrush;
+	TCharScript_Physical(); // charscriptimplement.h:113
+};
+
+struct TCharScript_Interact
+{
+	TReactionTable* pBodyTable;
+	TArray<TReactionTable *> pReactTable;
+	TReactionTable* pGrappleTable;
+	TArray<TAttackTable *> pAttackTable;
+	TArray<TDodgeTable *> pDodgeTable;
+	TCharScript_Interact(); // charscriptimplement.h:504
+	~TCharScript_Interact(); // charscriptimplement.h:510
+};
+
+struct TCharScriptData
+{
+	unsigned int flags;
+	float hitWallAngle;
+	TVector hitWallNormal;
+	TVector lastHitWallLocation;
+	TVector lastHitWallFacing;
+	TVector slipDirNormal;
+	const TMatrix4* pMatrix;
+	ICharacter* pCharacter;
+	ICharacterCapsules* pCapsules;
+	TCharState* pState;
+	TArray<TAIBranch *> m_dAIBranches;
+	int lCommandLockCount;
+	bool m_bForceStateSwitch;
+	bool m_bUsingCharacterRelativeControls;
+	TCharScript_Physical physical; /* +0x0A0 */ // check alignment (holds TVector)
+	TCharScript_Navigation nav; /* +0x100 */ // check alignment (holds TVector)
+	TCharScript_Interact interact;
+	TGCharInteraction* m_pInteractRecord;
+	TCharScript_Render* m_pGroupMeshRender;
+	TCharScript_LocalHealth* m_pLocalHealthManager;
+	TTargetFinder* m_pTargetFinder;
+	TTargetHomer* m_pTargetHomer;
+	TGrappleManager* m_grappleManager;
+	TMatrix3 omniMatrix;
+	TMatrix3 inverse_omniMatrix;
+	TMatrix3 charMatrix;
+	TMatrix3 inverse_charMatrix;
+	TCharScriptData(ICharacter* pCharacter); // charscriptimplement.cpp:761
+	virtual ~TCharScriptData(); // charscriptimplement.cpp:797
+	void FinishInit(); // charscriptimplement.cpp:822
+	void InitState(TCharState* pState, TReactionTable* pBodyTable, TArray<TReactionTable *>& pReactions, TReactionTable* pGrappleTable, TArray<TAttackTable *>& pAttackTable, TArray<TDodgeTable *>& pDodgeTable); // charscriptimplement.h:720
+	bool IsActive(); // charscriptimplement.cpp:707
+	void Activate(); // charscriptimplement.cpp:714
+	void Activation_Push(const char* pSource); // charscriptimplement.cpp:725
+	void Activation_Pop(); // charscriptimplement.cpp:729
+	void PreAITick(float elapsed); // charscriptimplement.cpp:683
+	void PostAITick(float elapsed); // charscriptimplement.cpp:699
+	void ForceStateSwitch(bool bForceOn); // charscriptimplement.h:737
+	void ConvertCharToGlob(const TVector& charSpace, TVector& globSpace); // charscriptimplement.cpp:734
+	void ConvertGlobToChar(const TVector& globSpace, TVector& charSpace); // charscriptimplement.cpp:739
+	void ConvertCtrlToGlob(const TVector& ctrlSpace, TVector& globSpace); // charscriptimplement.cpp:744
+	void ConvertGlobToCtrl(const TVector& globSpace, TVector& ctrlSpace); // charscriptimplement.cpp:749
+	void ConvertCharToCtrl(const TVector& charSpace, TVector& ctrlSpace); // charscriptimplement.cpp:754
+protected:
+	TCharScriptData* pPrev;
+	TCharScriptData* pNext;
+	static TCharScriptData* pScriptDataList;
+};
+
+inline TCharScript_Navigation::TRule_WallSplat::TRule_WallSplat(scripting::TSequence* pSequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, unsigned int fallMode, bool bTempRule, const char* pScript) // FUNCTION: SHH 0x105c8fb0
+{
+	m_pSequence = pSequence;
+	m_tween = tween;
+	m_skip = skip;
+	m_bUpperBody = bUpperBody;
+	m_bLowerBody = bLowerBody;
+	m_angle = angle;
+	m_fov = fov;
+	m_requiredCategory = requiredCategory;
+	m_minVelocity = minVelocity;
+	m_preventCategory = preventCategory;
+	m_fallMode = fallMode;
+	m_bTempRule = bTempRule;
+	m_script = pScript;
+}
 
 #endif

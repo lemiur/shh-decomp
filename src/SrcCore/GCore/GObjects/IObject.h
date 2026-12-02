@@ -297,7 +297,7 @@ public:
 	const TMatrix4& Mtx_GetAbsolute() const; // iobject.cpp:2170
 	virtual void SynchronizeRigidBodies(const TMatrix4& mNewWorld, bool bTeleportBodies); // vtbl slot 111, iobject.cpp:2427
 	void Mtx_MeshVersionCorrect(); // iobject.cpp:2501
-	IObject* Hier_GetParent() const; // iobject.h:498
+	IObject* Hier_GetParent() const { return m_pParent.GetPtr(); } // iobject.h:498
 	int Hier_GetChildren(TArray<IInstancePtr<IObject> >& dList); // iobject.h:502
 	TArray<IInstancePtr<IObject> >& Hier_GetChildren(); // iobject.h:500
 	const TArray<IInstancePtr<IObject> >& Hier_GetChildren() const;
@@ -370,5 +370,10 @@ protected:
 private:
 	void AllocateTickData(); // iobject.h:602
 }; // sizeof 0x220 (X360: 0x210)
+
+inline const TVector& IObject::Mtx_GetPosition() const
+{
+	return m_matrix.rl;
+}
 
 #endif

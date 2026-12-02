@@ -35,4 +35,6 @@ struct TAICounterRule
 	float m_chanceUse;
 };
 
+bool& ScriptFunc_GetStreamMode();
+
 #endif

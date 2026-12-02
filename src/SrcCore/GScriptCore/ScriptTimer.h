@@ -8,7 +8,7 @@ struct ScriptTimer
 	float time;
 	static float elapsed;
 	static void UpdateElapsed(float fElapsed);
-	static float GetElapsed();
+	static float GetElapsed() { return elapsed; }
 	ScriptTimer() { time = 0.0f; ticks = 0; }
 	ScriptTimer(int i);
 	ScriptTimer(float f);

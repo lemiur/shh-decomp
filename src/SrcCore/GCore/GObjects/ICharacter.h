@@ -6,6 +6,8 @@
 #include "StdString.h"
 #include "StdIDString.hpp"
 
+namespace scripting { struct TSequence; }
+
 // Partial: only the members that the units in this tree call. The X360 PDB records the whole class
 // (icharacter.h, sizeof 0xA60 on X360); its layout and vtable are open work.
 struct ICharacter : public IEntity /* +0x0 */ {
@@ -15,6 +17,25 @@ struct ICharacter : public IEntity /* +0x0 */ {
 	void ExecuteScript(const TIDString& ScriptName, float delayTime, void* pData); // icharacter.cpp:7367
 	void Rumble(const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range); // icharacter.cpp:5024
 	void StopRumble(const char* pName); // icharacter.cpp:5029
+	void Health_InitialSetup(float health);
+	float Health_Get() const;
+	float Health_GetMax() const;
+	void Health_SetAmount(float amount);
+	void EnableFootstepsHACK();
+	bool Phys_SetEnvironCollisions(bool enabled);
+	bool Phys_SetDeathCollision(bool enabled);
+	void Momentum_Clear();
+	bool Phys_TurnOffAllCollisions();
+	bool Phys_RestoreCollisions();
+	int CreateGrowingBoundSet(float extraRadius, float extraHeight, int numBounds, float YOffset);
+	int CreateGrowingBoundSet(float innerRadius, float outerRadius, float innerHeight, float outerHeight, int numBounds, float YOffset);
+	bool EnableGrowingBound(bool bEnable, int boundSet, float growSpeed);
+	void Stun_Change(float amount);
+	bool IsAIControlled() const;
+	void EnableAI(bool bEnabled);
+	void OfferDodgeToTarget(const char* key, bool bActivate, int index);
+	bool ExecutingGoto(IObject* pObject) const;
+	void BindSequenceTrigger(int objectID, const scripting::TSequence* seq, int triggerAnimTick, int unTriggerAnimTick, bool triggerOnEnter, bool unTriggerOnExit);
 };
 
 struct TXMLPropertyFormatter;

@@ -48,4 +48,17 @@ private:
 	TString m_lastFXGroupName; /* +0x01C */
 }; // sizeof 0x20
 
+inline unsigned int TFXHandle::GetID() const
+{
+	return m_id;
+}
+
+struct IFXHandleManager
+{
+	static TFXHandle* SpawnHandle(const TIDString& fxId, IObject* pOwner);
+	static TFXHandle* SpawnTransientEffect(const TIDString& fxId);
+	static TFXHandle* GetHandle(unsigned int id);
+	static void ReleaseHandle(TFXHandle*& pHandle, bool bImmediate);
+};
+
 #endif
