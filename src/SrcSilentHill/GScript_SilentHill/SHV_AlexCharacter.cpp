@@ -8,6 +8,2105 @@
 struct TScrWatch;
 struct TRTTI;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// macro expansion (lines 33-76): char_script_Alex::SetupClassInfo, char_script_Alex::InitClassInfo // STUB: SHH 0x108c2e70 // STUB: SHH 0x108c2ef0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_Alex::AddStates() // STUB: SHH 0x108c30e0
+{
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+}
+
+
+
+void char_script_Alex::PreCache() // STUB: SHH 0x108c33e0
+{
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+}
+void char_script_Alex::PreCacheLevelSpecific() // STUB: SHH 0x108c3430
+{
+
+
+	// statement
+
+	// statement
+
+
+}
+
+
+
+void char_script_Alex::InitScript() // STUB: SHH 0x108c3470
+{
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+}
+void char_script_Alex::InitLevelSpecific() // STUB: SHH 0x108c4070
+{
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+
+
+}
+
+
+
+void char_script_Alex::InitInLevel() // STUB: SHH 0x108c4270
+{
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+}
+
+
+
+void char_script_Alex::StartFX() // FUNCTION: SHH 0x108c42b0
+{ parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex); }
+
+
+
+
+void char_script_Alex::StopFX() // FUNCTION: SHH 0x108c42d0
+{ parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex); }
+
+
+
+
+void char_script_Alex::TickScript(float elapsed) // STUB: SHH 0x108c42f0
+{
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+}
+
+
+
+
+bool char_script_Alex::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x108c4380
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Alex); bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_Alex::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x108c43d0
+{
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+bool char_script_Alex::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x108c4550
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
+
+
+
+
+}
+void char_script_Alex::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x108c4580
+{
+
+
+
+	// statement
+
+}
+
+
+
+
+void char_script_Alex::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108c45e0
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Alex); if (!bHandled)
+	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
+
+void char_script_Alex::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108c4630
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Alex); if (!bHandled)
+	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
+
+
+
+
+
+bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x108c4680
+{
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	return false; // STUB placeholder: the body is not reconstructed yet
+}
+
+
+
+
+
+
+
+
+bool char_script_Alex::ScriptReactToNavigationResults() // STUB: SHH 0x108c6820
+{
+
+
+	// statement
+	return false; // STUB placeholder: the body is not reconstructed yet
+}
+
+
+
+
+
+bool char_script_Alex::SetNavigationTestsFromScriptRequests() // STUB: SHH 0x108c6840
+{
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	return false; // STUB placeholder: the body is not reconstructed yet
+}
+
+
+
+
+void char_script_Alex::TickStateManager(float elapsed) // STUB: SHH 0x108c68e0
+{
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+}
+
+
+
+
+void char_script_Alex::UpdateVariables(float elapsed) // STUB: SHH 0x108c6960
+{
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+}
+
+
+
+
+void char_script_Alex::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x108c6fd0
+{
+
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+}
+
+
+
+
+
+void char_script_Alex::OnMapUnload() // STUB: SHH 0x108c7270
+{
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+	// statement
+	// statement
+}
+
+
+
+
+
+
+void char_script_Alex::SetupHealth() // STUB: SHH 0x108c7310
+{
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+}
+
+
+
+
+
+void char_script_Alex::RecoverFromDeath() // STUB: SHH 0x108c7390
+{
+
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+}
+
+
+
+
+void char_script_Alex::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x108c7470
+{
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+}
+
+
+
+
+
+void char_script_Alex::Unlockable_OverrideStatus(bool& bUnlockableFlag, int& iDebugFlag) // STUB: SHH 0x108c7770
+{
+
+
+	// statement
+	// statement
+}
+
+
+
+
+
+void char_script_Alex::Mesh_UpdateHiddenStatus() // STUB: SHH 0x108c77a0
+{
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+}
+
+void char_script_Alex::AnimCam_StopFinisherCam() // STUB: SHH 0x108c7910
+{
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+}
+
+
+
+
+void char_script_Alex::Camera_UpdateMode() // STUB: SHH 0x108c7980
+{
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+}
+
+
+
+
+void char_script_Alex::Camera_UpdateRotationLock() // STUB: SHH 0x108c8ce0
+{
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
+
+
+
+
+
+
+
+void char_script_Alex::Item_UpdateTarget() // STUB: SHH 0x108c8d50
+{
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+
+}
+
+
+
+
+
+void char_script_Alex::Melee_OfferAttacks() // STUB: SHH 0x108c94c0
+{
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+	// statement
+}
+
+
+
+
+
+void char_script_Alex::Melee_OfferFinishers() // STUB: SHH 0x108c9810
+{
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+}
+
+
+
+
+void char_script_Alex::Melee_OfferDefenses() // STUB: SHH 0x108ca090
+{
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+}
+
+
+// Compiler-generated in this object:
+// STUB: SHH 0x108cbfe0 ??_ETScriptState@scripting@@UAEPAXI@Z
+// STUB: SHH 0x108cc0a0 ??1TNavCamMessage@@QAE@XZ
+// STUB: SHH 0x108cf1c0 ??_E?$TScriptState_wade_nav@Uchar_script_Alex@@@@UAEPAXI@Z
+// STUB: SHH 0x108cf200 ??_G?$TScriptState_lookat@Uchar_script_Alex@@@@UAEPAXI@Z
+// STUB: SHH 0x108cf240 ??_E?$TScriptState_stalk@Uchar_script_Alex@@@@UAEPAXI@Z
+// STUB: SHH 0x108cf280 ??_E?$TScriptState_precision@Uchar_script_Alex@@@@UAEPAXI@Z
+// STUB: SHH 0x108cf2c0 ??_E?$TScriptState_investigation@Uchar_script_Alex@@@@UAEPAXI@Z
+// STUB: SHH 0x108cf300 ??_E?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UAEPAXI@Z
+// STUB: SHH 0x108d2540 ??_Echar_script_BaseCharacter@@UAEPAXI@Z
+// STUB: SHH 0x108d25c0 ??1char_script_BaseCharacter@@UAE@XZ
+// STUB: SHH 0x108d3ec0 ??_Echar_script_Human@@UAEPAXI@Z
+// STUB: SHH 0x108d3f60 ??1char_script_Human@@UAE@XZ
+// STUB: SHH 0x108d4920 ??_Echar_script_Alex@@UAEPAXI@Z
+// STUB: SHH 0x108d4960 ??1char_script_Alex@@UAE@XZ
+
+// STUB: SHH 0x108cfa70 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Alex@@@scripting@@UAEPAUTScriptCharacter@2@XZ
+template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Alex>::Construct();
 // FUNCTION: SHH 0x108cf340 ?Add@?$TArray@UTScrWatch@@@@QAEHABUTScrWatch@@@Z
 // FUNCTION: SHH 0x108cf4c0 ??$rtti_cast@Uchar_script_Sepulcher@@@@YAPAUchar_script_Sepulcher@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x108cf530 ?Expand@?$TArray@UTScrWatch@@@@AAEXH@Z

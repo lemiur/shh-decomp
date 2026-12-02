@@ -12,18 +12,15 @@ struct GSound;
 struct TString;
 struct char_script_Lurker : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Lurker", sizeof("char_script_Lurker"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_Nightmare Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_Lurker* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_Lurker, char_script_Nightmare) // FUNCTION: SHH 0x109b09a0 // FUNCTION: SHH 0x109b0a50 // FUNCTION: SHH 0x109b0a80
 	typedef char_script_Nightmare parent;
 	char_script_Lurker(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x109b08b0
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Lurker"; } // FUNCTION: SHH 0x109b0aa0
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x109b0ac0
+	{
+		
+names.Add("Lurker"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

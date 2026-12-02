@@ -5,6 +5,686 @@
 #include "../../SrcCore/GScriptCore/Scripting.h"
 
 namespace scripting { struct TScriptCharacter; }
+
+// macro expansion (lines 9-34): char_script_Smog::SetupClassInfo, char_script_Smog::InitClassInfo // STUB: SHH 0x109d8830 // STUB: SHH 0x109d88b0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_Smog::AddStates() // STUB: SHH 0x109d89e0
+{
+
+	// statement
+	// statement
+	// statement
+
+}
+
+
+
+
+void char_script_Smog::InitCollision() // STUB: SHH 0x109d8bb0
+{
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+}
+
+
+
+
+void char_script_Smog::PreCache() // STUB: SHH 0x109d8d60
+{
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+}
+
+
+
+void char_script_Smog::InitScript() // STUB: SHH 0x109d8f40
+{
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+}
+
+
+
+void char_script_Smog::InitInLevel() // FUNCTION: SHH 0x109d94f0
+{ parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Smog); }
+
+
+
+
+
+void char_script_Smog::StartFX() // FUNCTION: SHH 0x109d9510
+{ parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Smog); }
+
+
+
+
+void char_script_Smog::StopFX() // STUB: SHH 0x109d9530
+{
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+}
+
+
+
+
+void char_script_Smog::TickScript(float elapsed) // FUNCTION: SHH 0x109d95f0
+{ parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Smog); }
+
+
+
+
+
+bool char_script_Smog::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x109d9620
+{
+
+	// statement
+	// statement
+	return false; // STUB placeholder: the body is not reconstructed yet
+}
+
+
+
+void char_script_Smog::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x109d9690
+{
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+}
+
+
+
+
+bool char_script_Smog::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x109d9910
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
+	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
+
+
+
+
+}
+void char_script_Smog::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x109d9940
+{
+
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+}
+
+
+
+
+void char_script_Smog::Action_UpdateFaceTarget(TAIBrain& Brain) // STUB: SHH 0x109d9b90
+{
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+}
+
+
+
+
+bool char_script_Smog::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x109d9d00
+{
+
+
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	return false; // STUB placeholder: the body is not reconstructed yet
+}
+
+
+
+
+void char_script_Smog::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109d9df0
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Smog); if (!bHandled)
+	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_Smog::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109d9e40
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Smog); if (!bHandled)
+	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
+
+
+
+
+void char_script_Smog::TickStateManager(float elapsed) // STUB: SHH 0x109d9e90
+{
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+}
+
+
+
+
+void char_script_Smog::UpdateVariables(float elapsed) // STUB: SHH 0x109d9f10
+{
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+}
+
+
+
+
+void char_script_Smog::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x109d9ff0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Smog); parent::ExecuteFirstScriptTick(elapsed);
+
+
+}
+
+
+
+
+
+
+void char_script_Smog::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x109da020
+{
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+}
+
+
+
+
+
+void char_script_Smog::Bounds_Update() // STUB: SHH 0x109da1d0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void char_script_Smog::Anim_UpdateBlisters() // STUB: SHH 0x109da1f0
+{
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+}
+
+
+
+
+
+
+
+void char_script_Smog::Effects_UpdateSmokeCloud() // STUB: SHH 0x109da300
+{
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+}
+
+
+
+
+
+bool char_script_Smog::Damage_AreaEffect(float rAmount, float rRadius) // STUB: SHH 0x109da750
+{
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	return false; // STUB placeholder: the body is not reconstructed yet
+}
+
+
+// Compiler-generated in this object:
+// STUB: SHH 0x109dbae0 ??_G?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEPAXI@Z
+// STUB: SHH 0x109dbb20 ??_E?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEPAXI@Z
+// STUB: SHH 0x109dbb60 ??_G?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEPAXI@Z
+// STUB: SHH 0x109dbba0 ??_G?$TScriptStateImpl@Uchar_script_Smog@@@scripting@@UAEPAXI@Z
+// STUB: SHH 0x109dc070 ??_E?$TArray@PAUTScriptCharacter@scripting@@@@UAEPAXI@Z
+// STUB: SHH 0x109dc840 ??_Gchar_script_Smog@@UAEPAXI@Z
+
 struct TRTTI;
 
 // FUNCTION: SHH 0x109dbbe0 ??0?$TArray@PAUTScriptCharacter@scripting@@@@QAE@XZ

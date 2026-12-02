@@ -5,11 +5,15 @@
 
 struct char_script_Smog : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Smog, char_script_Nightmare)
+	SCRIPT_RTTI_DECLARE(char_script_Smog, char_script_Nightmare) // FUNCTION: SHH 0x109dc4c0 // FUNCTION: SHH 0x109dc570 // FUNCTION: SHH 0x109dc5a0
 	typedef char_script_Nightmare parent;
 	char_script_Smog(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x109dc370
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Smog"; } // FUNCTION: SHH 0x109dc5c0
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x109dc5e0
+	{
+		
+names.Add("Smog"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

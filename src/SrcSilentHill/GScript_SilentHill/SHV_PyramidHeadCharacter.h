@@ -11,18 +11,15 @@ struct TIDString;
 struct TVector;
 struct char_script_PyramidHead : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_PyramidHead", sizeof("char_script_PyramidHead"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_Nightmare Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_PyramidHead* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_PyramidHead, char_script_Nightmare) // FUNCTION: SHH 0x10a60fe0 // FUNCTION: SHH 0x10a61090 // FUNCTION: SHH 0x10a610c0
 	typedef char_script_Nightmare parent;
 	char_script_PyramidHead(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "PyramidHead"; } // FUNCTION: SHH 0x10a610e0
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x10a61100
+	{
+		
+names.Add("PyramidHead"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

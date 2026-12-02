@@ -5,11 +5,15 @@
 
 struct char_script_Siam : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Siam, char_script_Nightmare)
+	SCRIPT_RTTI_DECLARE(char_script_Siam, char_script_Nightmare) // FUNCTION: SHH 0x10a436f0 // FUNCTION: SHH 0x10a437a0 // FUNCTION: SHH 0x10a437d0
 	typedef char_script_Nightmare parent;
 	char_script_Siam(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10a43620
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Siam"; } // FUNCTION: SHH 0x10a437f0
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x10a43810
+	{
+		
+names.Add("Siam"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

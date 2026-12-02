@@ -11,18 +11,15 @@ struct TIDString;
 struct GSound;
 struct char_script_Feral : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Feral", sizeof("char_script_Feral"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_Nightmare Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_Feral* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_Feral, char_script_Nightmare) // FUNCTION: SHH 0x10963090 // FUNCTION: SHH 0x10963140 // FUNCTION: SHH 0x10963170
 	typedef char_script_Nightmare parent;
 	char_script_Feral(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10962fc0
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Feral"; } // FUNCTION: SHH 0x10963190
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x109631b0
+	{
+		
+names.Add("Feral"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

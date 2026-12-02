@@ -11,18 +11,15 @@ struct TVector;
 struct GSound;
 struct char_script_Needler : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Needler", sizeof("char_script_Needler"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_Nightmare Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_Needler* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_Needler, char_script_Nightmare) // FUNCTION: SHH 0x109f9350 // FUNCTION: SHH 0x109f9400 // FUNCTION: SHH 0x109f9430
 	typedef char_script_Nightmare parent;
 	char_script_Needler(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x109f91d0
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Needler"; } // FUNCTION: SHH 0x109f9450
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x109f9470
+	{
+		
+names.Add("Needler"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

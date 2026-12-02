@@ -5,11 +5,15 @@
 
 struct char_script_AxeHead : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_AxeHead, char_script_Nightmare)
+	SCRIPT_RTTI_DECLARE(char_script_AxeHead, char_script_Nightmare) // FUNCTION: SHH 0x10992ff0 // FUNCTION: SHH 0x109930a0 // FUNCTION: SHH 0x109930d0
 	typedef char_script_Nightmare parent;
 	char_script_AxeHead(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10992f20
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "AxeHead"; } // FUNCTION: SHH 0x109930f0
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x10993110
+	{
+		
+names.Add("AxeHead"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();
