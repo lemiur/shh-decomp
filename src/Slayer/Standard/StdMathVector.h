@@ -289,4 +289,56 @@ inline TVector TVector::operator%(const TVector& p2) const
 	return TVector(y * p2.z - z * p2.y, z * p2.x - x * p2.z, x * p2.y - y * p2.x);
 }
 
+// TVector4P: LF_STRUCTURE 0x9149
+// home: c:\slayer\main\slayer\standard\stdmathvector.h (2 line entries in 2 of its procs)
+// parameter names: 5 of 39 methods have a body in the PDB
+// check alignment: TVector4P is all floats, a multiple of 16 bytes, and on a multiple of 16 wherever this PDB holds one. CodeView records no alignment: declare it __declspec(align(16)) if the PC bytes agree
+struct TVector4;
+struct TVector;
+struct TVector4P {
+    float x; /* +0x000 */
+    float y; /* +0x004 */
+    float z; /* +0x008 */
+    float w; /* +0x00C */
+    TVector4P() {} // stdmathvector.h:431
+    TVector4P(float, float, float, float);
+    TVector4P(const TVector4P& pSrc); // stdmathvector.h:433
+    TVector4P(const TVector4&);
+    void Set(const TVector4P&);
+    void Set(float, float, float, float);
+    void SetZeroed(const TVector&);
+    float operator[](int) const;
+    float& operator[](int);
+    TVector4P operator+(float) const;
+    TVector4P operator+(const TVector4P&) const;
+    TVector4P operator-(float) const;
+    TVector4P operator-(const TVector4P&) const;
+    TVector4P operator-() const;
+    TVector4P operator*(float) const;
+    TVector4P operator*(const TVector4P&) const;
+    TVector4P operator/(float) const;
+    TVector4P operator/(const TVector4P&) const;
+    TVector4P& operator+=(float);
+    TVector4P& operator+=(const TVector4P&);
+    TVector4P& operator-=(float);
+    TVector4P& operator-=(const TVector4P&);
+    TVector4P& operator*=(float);
+    TVector4P& operator*=(const TVector4P&);
+    TVector4P& operator/=(float);
+    TVector4P& operator/=(const TVector4P&);
+    float operator^(const TVector4P&) const;
+    TVector4P operator|(const TVector4P&) const;
+    TVector4P operator&(const TVector4P&) const;
+    bool IsZero() const;
+    TVector4P Abs() const;
+    TVector4P Normal() const; // stdmathvector_x360.cpp:88
+    float Normalize(); // stdmathvector_x360.cpp:96
+    float Length() const; // stdmathvector_x360.cpp:110
+    float LengthSquared() const;
+    bool operator==(const TVector4P&) const;
+    bool operator!=(const TVector4P&) const;
+    bool Compare(const TVector4P&, float) const;
+    bool ValidNumbers() const;
+}; // sizeof 0x10
+
 #endif

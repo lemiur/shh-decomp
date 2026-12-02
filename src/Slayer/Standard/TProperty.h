@@ -458,4 +458,11 @@ protected:
 	}
 };
 
+template <class T>
+struct TControllerItemInterface
+{
+	static void* PropConstructor() { return Constructor(); }
+	static T* Constructor() { return new T; }
+	static void Destructor(void* pItem) { delete static_cast<T*>(pItem); }
+};
 #endif

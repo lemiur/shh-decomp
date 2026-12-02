@@ -1,0 +1,501 @@
+#include "SHV_CamComGrapple.h"
+#include "StdDynArray.hpp"
+#include "TXMLPropertyFormatter.hpp"
+#include "InstanceManager.h"
+
+#include <limits.h>
+
+
+
+
+
+
+
+TCamComGrapple::TCamComGrapple() // FUNCTION: SHH 0x10d24d70
+{
+	m_activeBehavior.Reset();
+	m_activeBehavior.m_slotFlags = ~0u;
+	m_executed = true;
+}
+
+TCamComGrapple::~TCamComGrapple() // FUNCTION: SHH 0x10d24e80
+{
+}
+
+void TCamComGrapple::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d24ee0
+{
+	Parent::Prop_Serialize(pScriptDef);
+}
+
+void TCamComGrapple::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d24f00
+{
+}
+
+
+void TCamComGrapple::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10d24f10
+{
+}
+
+void TCamComGrapple::GetDebugStrings(TArray<TColorString>& strings) // FUNCTION: SHH 0x10d24f20
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d24f30 ??0TBehaviorData@TCamComGrapple@@QAE@W4TBehaviorType@1@HABUTIDString@@ABUTVector@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+// STUB: SHH 0x10d25040 ??0TBehaviorData@TCamComGrapple@@QAE@W4TBehaviorType@1@HABUTIDString@@ABUTVector@@M@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+// STUB: SHH 0x10d250c0 ?AddBehavior@TCamComGrapple@@QAEXMW4TINTERPTYPE@@HIABUTBehaviorData@1@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+// STUB: SHH 0x10d25160 ?AddBehavior@TCamComGrapple@@QAEXMW4TINTERPTYPE@@HIABUTBehaviorData@1@1@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d25540 ?AddTranslateBehavior@TCamComGrapple@@QAEXABUTVector@@MW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
+
+
+
+
+// STUB: SHH 0x10d255e0 ?AddTranslateToBehavior@TCamComGrapple@@QAEXHABUTIDString@@ABUTVector@@MW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
+
+
+
+
+// STUB: SHH 0x10d25630 ?AddRotateBehavior@TCamComGrapple@@QAEXABUTVector@@MW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
+
+
+
+
+// STUB: SHH 0x10d256d0 ?AddFocusToBehavior@TCamComGrapple@@QAEXHABUTIDString@@ABUTVector@@MMW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
+
+
+
+
+// STUB: SHH 0x10d25720 ?AddTranslateToFocusToBehavior@TCamComGrapple@@QAEXHABUTIDString@@ABUTVector@@H01MMW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
+
+
+
+
+// STUB: SHH 0x10d25790 ?ExecuteBestBehavior@TCamComGrapple@@QAE_N_N@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d25b10 ?ClearBehaviors@TCamComGrapple@@QAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+void TCamComGrapple::Trigger() // FUNCTION: SHH 0x10d25b50
+{
+}
+
+
+
+
+
+// STUB: SHH 0x10d25b60 ?UnTrigger@TCamComGrapple@@UAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d25b90 ?ModifyCameraData@TCamComGrapple@@EAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d25e00 ?TickBehaviorTranslate@TCamComGrapple@@AAEXAAUTCamData@@ABUTBehaviorData@1@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d25ec0 ?TickBehaviorTranslateTo@TCamComGrapple@@AAEXAAUTCamData@@ABUTBehaviorData@1@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d25fb0 ?TickBehaviorTranslateRelative@TCamComGrapple@@AAEXAAUTCamData@@ABUTBehaviorData@1@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d260c0 ?TickBehaviorRotate@TCamComGrapple@@AAEXAAUTCamData@@ABUTBehaviorData@1@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d26400 ?TickBehaviorFocusTo@TCamComGrapple@@AAEXAAUTCamData@@ABUTBehaviorData@1@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d26560 ?TestCollision@TCamComGrapple@@ABE_NABUTBehavior@1@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d26810 ?SortDistance@TBehavior@TCamComGrapple@@SAHPAPAU12@0@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10d27310 ??_GTCamComGrapple@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d27460 ??0TBehaviorData@TCamComGrapple@@QAE@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d28060 ??_E?$TArray@UTBehavior@TCamComGrapple@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d280a0 ??0TBehavior@TCamComGrapple@@QAE@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d28160 ??_E?$TArray@PAUTBehavior@TCamComGrapple@@@@UAEPAXI@Z // Body requires reconstruction. 
+#include "SHV_CamComGrapple.h"
+#include "StdDynArray.hpp"
+
+// FUNCTION: SHH 0x10d27c60 ??1?$TArray@PAUTBehavior@TCamComGrapple@@@@UAE@XZ
+template TArray<TCamComGrapple::TBehavior*>::~TArray();
+// FUNCTION: SHH 0x10d27d50 ?Clear@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXXZ
+template void TArray<TCamComGrapple::TBehavior*>::Clear();
+// FUNCTION: SHH 0x10d27dd0 ?OnHeapSwitch@?$TArray@PAUTBehavior@TCamComGrapple@@@@UAEXXZ
+template void TArray<TCamComGrapple::TBehavior*>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d27e10 ?OnHeapReset@?$TArray@PAUTBehavior@TCamComGrapple@@@@UAEXXZ
+template void TArray<TCamComGrapple::TBehavior*>::OnHeapReset();
+// FUNCTION: SHH 0x10d27ed0 ?Add@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEHABQAUTBehavior@TCamComGrapple@@@Z
+template int TArray<TCamComGrapple::TBehavior*>::Add(TCamComGrapple::TBehavior* const&);
+// FUNCTION: SHH 0x10d28030 ?Sort@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXP6AHPBQAUTBehavior@TCamComGrapple@@0@Z@Z
+template void TArray<TCamComGrapple::TBehavior*>::Sort(int (__cdecl*)(TCamComGrapple::TBehavior* const*, TCamComGrapple::TBehavior* const*));
+// STUB: SHH 0x10d283b0 ?At@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEAAPAUTBehavior@TCamComGrapple@@H@Z // Not emitted by the reconstructed callers.
+
+// FUNCTION: SHH 0x10d284a0 ?Sort@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXHHP6AHPBQAUTBehavior@TCamComGrapple@@0@Z@Z
+template void TArray<TCamComGrapple::TBehavior*>::Sort(int, int, int (__cdecl*)(TCamComGrapple::TBehavior* const*, TCamComGrapple::TBehavior* const*));
+// FUNCTION: SHH 0x10d285b0 ?Expand@?$TArray@PAUTBehavior@TCamComGrapple@@@@AAEXH@Z
+template void TArray<TCamComGrapple::TBehavior*>::Expand(int);
+// FUNCTION: SHH 0x10d28650 ?MoveToNewBuffer@?$TArray@PAUTBehavior@TCamComGrapple@@@@AAEXXZ
+template void TArray<TCamComGrapple::TBehavior*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d28970 ?SetAllocLength@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXH@Z
+template void TArray<TCamComGrapple::TBehavior*>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d28b20 ?Allocate@?$TArray@PAUTBehavior@TCamComGrapple@@@@CAPAPAUTBehavior@TCamComGrapple@@H@Z
+
+// FUNCTION: SHH 0x10d28d40 ?Erase@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXPAPAUTBehavior@TCamComGrapple@@0@Z
+template void TArray<TCamComGrapple::TBehavior*>::Erase(TCamComGrapple::TBehavior**, TCamComGrapple::TBehavior**);
+
+// FUNCTION: SHH 0x10d276d0 ??0?$TArray@UTBehavior@TCamComGrapple@@@@QAE@XZ
+template TArray<TCamComGrapple::TBehavior>::TArray();
+// FUNCTION: SHH 0x10d27750 ??1?$TArray@UTBehavior@TCamComGrapple@@@@UAE@XZ
+template TArray<TCamComGrapple::TBehavior>::~TArray();
+// FUNCTION: SHH 0x10d27860 ?Clear@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXXZ
+template void TArray<TCamComGrapple::TBehavior>::Clear();
+// FUNCTION: SHH 0x10d27900 ?OnHeapSwitch@?$TArray@UTBehavior@TCamComGrapple@@@@UAEXXZ
+template void TArray<TCamComGrapple::TBehavior>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d27940 ?OnHeapReset@?$TArray@UTBehavior@TCamComGrapple@@@@UAEXXZ
+template void TArray<TCamComGrapple::TBehavior>::OnHeapReset();
+// FUNCTION: SHH 0x10d27a20 ?Add@?$TArray@UTBehavior@TCamComGrapple@@@@QAEHABUTBehavior@TCamComGrapple@@@Z
+template int TArray<TCamComGrapple::TBehavior>::Add(TCamComGrapple::TBehavior const&);
+// STUB: SHH 0x10d281a0 ?At@?$TArray@UTBehavior@TCamComGrapple@@@@QAEAAUTBehavior@TCamComGrapple@@H@Z // Not emitted by the reconstructed callers.
+
+// FUNCTION: SHH 0x10d28290 ?Expand@?$TArray@UTBehavior@TCamComGrapple@@@@AAEXH@Z
+template void TArray<TCamComGrapple::TBehavior>::Expand(int);
+// FUNCTION: SHH 0x10d28330 ?MoveToNewBuffer@?$TArray@UTBehavior@TCamComGrapple@@@@AAEXXZ
+template void TArray<TCamComGrapple::TBehavior>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d28700 ?SetAllocLength@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXH@Z
+template void TArray<TCamComGrapple::TBehavior>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d28860 ?Allocate@?$TArray@UTBehavior@TCamComGrapple@@@@CAPAUTBehavior@TCamComGrapple@@H@Z
+
+// FUNCTION: SHH 0x10d28b70 ?Erase@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXPAUTBehavior@TCamComGrapple@@0@Z
+template void TArray<TCamComGrapple::TBehavior>::Erase(TCamComGrapple::TBehavior*, TCamComGrapple::TBehavior*);
+
+
+
+
+// STUB: SHH 0x10d27500 ??DTVector4@@QBE?AU0@M@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d275e0 ??HTVector4@@QBE?AU0@ABU0@@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d288b0 ??$UninitializedCopy@PAUTBehavior@TCamComGrapple@@PAU12@@opt@@YAXPAUTBehavior@TCamComGrapple@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d28c80 ??$Move@PAUTBehavior@TCamComGrapple@@PAU12@@opt@@YAXPAUTBehavior@TCamComGrapple@@00@Z // Awaiting the owning inline or template body.

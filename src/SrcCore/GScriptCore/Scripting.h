@@ -175,6 +175,12 @@ struct TBitField
 		for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i)
 			m_BitArray[i] = src.m_BitArray[i];
 	}
+	TBitField& operator=(const TBitField& src)
+	{
+		for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i)
+			m_BitArray[i] = src.m_BitArray[i];
+		return *this;
+	}
 	void Binary_Serialize(TArchive& archive)
 	{
 		for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i)

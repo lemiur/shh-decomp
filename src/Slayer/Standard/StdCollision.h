@@ -28,4 +28,15 @@ struct TCollision {
 	}
 }; // sizeof 0x40
 
+// TSphere: LF_STRUCTURE 0xAD08
+// home: c:\slayer\main\slayer\standard\stdcollision.h (3 line entries in 1 of its procs)
+// parameter names: 1 of 1 methods have a body in the PDB
+// needs: TVectorP (by value)
+struct TSphere {
+    TSphere(); // stdcollision.h:78
+    // [compiler-generated] TSphere(const TSphere&);
+    float radius; /* +0x000 */
+    TVectorP center; /* +0x004 */
+}; // sizeof 0x10
+
 #endif

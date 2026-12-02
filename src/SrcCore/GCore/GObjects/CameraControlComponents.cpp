@@ -1,5 +1,6 @@
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
+#include "CameraControlComponents.h"
 
 struct TCameraControlComponentBase;
 struct ICameraControlHelper;
@@ -21,3 +22,114 @@ template TCameraControlComponentBase*& TArray<TCameraControlComponentBase*>::At(
 template IInstancePtr<ICameraControlHelper>::~IInstancePtr();
 // FUNCTION: SHH 0x10483120 ??1?$IInstancePtr@UICameraControl@@@@QAE@XZ
 template IInstancePtr<ICameraControl>::~IInstancePtr();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCameraControlComponentBase::TCameraControlComponentBase() : m_pOwner(0) // FUNCTION: SHH 0x10471dd0
+{
+
+
+}
+
+TCameraControlComponentBase::~TCameraControlComponentBase() // FUNCTION: SHH 0x10471e00
+{
+}
+
+
+void TCameraControlComponentBase::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10471e20
+{
+	m_pOwner = pOwner;
+}
+
+
+void TCameraControlComponentBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10471e40
+{
+}
+
+
+
+
+void TCameraControlComponentBase::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10471e50
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x1047fdb0 ??_ETCameraControlComponentBase@@UAEPAXI@Z

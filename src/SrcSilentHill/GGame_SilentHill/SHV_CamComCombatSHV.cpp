@@ -1,0 +1,1597 @@
+#include "SHV_CamComCombatSHV.h"
+#include "StdDynArray.hpp"
+#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include "InstanceManager.h"
+
+#include <limits.h>
+#include "../GScript_SilentHill/SHV_SequenceCategories.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCamComCombatSHV::TSHVCamComCombatWaypoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0d0f0 // XML helper locals, stack layout or inline boundaries differ from retail.
+{
+	f.XML_Attr("Name", m_name);
+	f.XML_Element("Offset", m_offset, 0, "id");
+	f.XML_Element("TargetOffset", m_targetOffset, 0, "id");
+}
+
+
+TCamComCombatSHV::TSHVCamComCombatWaypoint::TSHVCamComCombatWaypoint() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_offset(0.0f, 0.0f, 0.0f), m_targetOffset(0.0f, 0.0f, 0.0f) // FUNCTION: SHH 0x10d0d160
+{
+}
+
+
+// STUB: SHH 0x10d0d200 ?SetTargetOffsetDistance@TSHVCamComCombatWaypoint@TCamComCombatSHV@@QAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+void TCamComCombatSHV::TSHVCamComCombatPathPoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0d280 // XML helper locals, stack layout or inline boundaries differ from retail.
+{
+	f.XML_Attr("WaypointName", m_waypointName);
+	f.XML_Attr("LoacationInRange", m_locationInRange);
+}
+
+// STUB: SHH 0x10d0d2c0 ?CheckPathPoint@TSHVCamComCombatPathPoint@TCamComCombatSHV@@QAE_NAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCamComCombatSHV::TSHVCamComCombatPathPoint::TSHVCamComCombatPathPoint() : m_waypointName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_locationInRange(-1.0f), m_waypointIndex(-1) // FUNCTION: SHH 0x10d0d330
+{
+}
+
+
+// STUB: SHH 0x10d0d370 ?ComparePathPoints@TSHVCamComCombatPathPoint@TCamComCombatSHV@@SAHPBU12@0@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0d3c0 ?XML_Serialize@TSHVCamComCombatPath@TCamComCombatSHV@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0d460 ?CheckPath@TSHVCamComCombatPath@TCamComCombatSHV@@QAE_NAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCamComCombatSHV::TSHVCamComCombatPath::TSHVCamComCombatPath() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_rangeMin(0.0f), m_rangeMax(0.0f), m_bPathValid(false) // FUNCTION: SHH 0x10d0d940
+{
+}
+
+
+// STUB: SHH 0x10d0d9c0 ?GetTargetPositionByTValue@TSHVCamComCombatPath@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0dc90 ?GetPositionByTValue@TSHVCamComCombatPath@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TCamComCombatSHV::TSHVCamComCombatPath::GetNumberOfPathPoints() // FUNCTION: SHH 0x10d0df60
+{
+	return m_dPath.Length();
+}
+
+// STUB: SHH 0x10d0df80 ?GetPositionByPathPointIndex@TSHVCamComCombatPath@TCamComCombatSHV@@QAE?AUTVector@@HAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+// STUB: SHH 0x10d0dff0 ?GetTargetPositionByPathPointIndex@TSHVCamComCombatPath@TCamComCombatSHV@@QAE?AUTVector@@HAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+float TCamComCombatSHV::TSHVCamComCombatPath::GetLocationInRangeByPathPointIndex(int index) // FUNCTION: SHH 0x10d0e060
+{
+	return m_dPath.At(index).m_locationInRange;
+}
+
+// STUB: SHH 0x10d0e090 ?GetStartPointIndexByTValue@TSHVCamComCombatPath@TCamComCombatSHV@@QAEHM@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCamComCombatSHV::TSHVCamComPathSetEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0e150 // XML helper locals, stack layout or inline boundaries differ from retail.
+{
+	f.XML_Attr("StartDistance", m_startDistanceToTarget);
+	f.XML_Attr("PathName", m_pathName);
+}
+
+
+TCamComCombatSHV::TSHVCamComPathSetEntry::TSHVCamComPathSetEntry() : m_startDistanceToTarget(0.0f), m_pathName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_pathIndex(-1) // FUNCTION: SHH 0x10d0e190
+{
+}
+
+
+// STUB: SHH 0x10d0e1d0 ?CheckPath@TSHVCamComPathSetEntry@TCamComCombatSHV@@QAE_NAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0e240 ?ComparePaths@TSHVCamComPathSetEntry@TCamComCombatSHV@@SAHPBU12@0@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0e280 ?XML_Serialize@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0e300 ?GetPositionByTValue@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0e490 ?GetTargetPositionByTValue@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0e620 ?GetPositionByPathPointIndex@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@HAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0e7a0 ?GetTargetPositionByPathPointIndex@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@HAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0e920 ?GetNearPathIndexByDistance@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEHMAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0ea20 ?GetFarPathIndexByDistance@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEHMAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCamComCombatSHV::TSHVCamComCombatPathSet::TSHVCamComCombatPathSet() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_nearPathIndex(0), m_farPathIndex(0), m_t(0.0f), m_bPathSetValid(false) // FUNCTION: SHH 0x10d0eb50
+{
+}
+
+
+// STUB: SHH 0x10d0ebe0 ?CheckPathSet@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE_NAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0edf0 ?GetPathLength@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEMAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0ef00 ?GetLocationInRangeByPathPointIndex@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEMHAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0eff0 ?GetStartPointIndexByTValue@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEHMAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0f110 ?UpdateSetTAndIndices@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEXAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0f3b0 ?GetNumberOfPathPoints@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEHAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+TCamComCombatSHV::TCombatTargetSequenceCategory::TCombatTargetSequenceCategory() : m_pathSetName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_pathSetIndex(-1), m_collisionTraceRadius(-1.0f) // FUNCTION: SHH 0x10d0f430
+{
+	m_playerCategory.Set(_SQCAT_SHV_MAX);
+	m_targetCategory.Set(_SQCAT_SHV_MAX);
+}
+
+// STUB: SHH 0x10d0f500 ?XML_Serialize@TCombatTargetSequenceCategory@TCamComCombatSHV@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0f8a0 ?CheckCombatTargetSeqCat@TCombatTargetSequenceCategory@TCamComCombatSHV@@QAE_NABU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0f910 ?CheckCategories@TCombatTargetSequenceCategory@TCamComCombatSHV@@QAE?AW4SEQUENCE_CATEGORY_PRIORITY@2@ABU?$TBitField@$0GA@@@0@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCamComCombatSHV::TCombatTarget::TCombatTarget() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_defaultPathSetName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_defaultCollisionTraceRadius(6.0f), m_currentCategoryIndex(-1) // FUNCTION: SHH 0x10d0fa50
+{
+}
+
+
+// STUB: SHH 0x10d0fae0 ?XML_Serialize@TCombatTarget@TCamComCombatSHV@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0fb60 ?CheckCombatTarget@TCombatTarget@TCamComCombatSHV@@QAE_NABU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0fc30 ?GetCurrentPath@TCombatTarget@TCamComCombatSHV@@QAE_NABU?$TBitField@$0GA@@@0AAUTIDString@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0fe30 ?GetCurrentTargetOffset@TCombatTarget@TCamComCombatSHV@@QAE?AUTVector@@XZ // Retail body needs reconstruction.
+
+
+
+
+// STUB: SHH 0x10d0fe70 ?GetCollisionTraceRadius@TCombatTarget@TCamComCombatSHV@@QAEMXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d0fee0 ??0TCamComCombatSHV@@QAE@XZ // Not emitted by the reconstructed callers.
+
+
+
+
+TCamComCombatSHV::~TCamComCombatSHV() // FUNCTION: SHH 0x10d101a0
+{
+}
+
+
+// STUB: SHH 0x10d10250 ?ReceiveMessage@TCamComCombatSHV@@UAEXHPAUTScriptMessage@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d10290 ?XML_Serialize@TCamComCombatSHV@@UAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d10590 ?ModifyCameraData@TCamComCombatSHV@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCamComCombatSHV::Trigger() // FUNCTION: SHH 0x10d11730
+{
+	ResetVariables();
+}
+
+
+// STUB: SHH 0x10d11750 ?GetDebugStrings@TCamComCombatSHV@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d12ff0 ?UpdateTargetAndPathInfo@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d130a0 ?GetCurrentPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d13270 ?GetCurrentTargetPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d13760 ?UpdatePathLocation@TCamComCombatSHV@@IAEXM@Z // Retail body needs reconstruction.
+
+
+
+
+
+// STUB: SHH 0x10d13830 ?ResetVariables@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d13ad0 ?SetUsePath@TCamComCombatSHV@@IAE_NABUTIDString@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d13d60 ?SetTarget@TCamComCombatSHV@@IAEXPAUICharacter@@0@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d14250 ?GetPathBasePosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d14480 ?GetPathBaseTargetPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d146b0 ?FindClosestPointOnPathAndSetT@TCamComCombatSHV@@IAEXABUTVector@@@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d14d00 ?GetCollisionTraceRadius@TCamComCombatSHV@@IAEMXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d14d50 ?GetCurrentStartPathPointPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d14ed0 ?GetCurrentEndPathPointPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d15050 ?GoToNextPathPosition@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d152c0 ?GoToPreviousPathPosition@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d154d0 ?GetPathPointPositionByIndex@TCamComCombatSHV@@IAE?AUTVector@@H@Z // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d15700 ?GetCurrentStartPointIndex@TCamComCombatSHV@@IAEHXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d15790 ?AddToT@TCamComCombatSHV@@IAEXM@Z // Retail body needs reconstruction.
+
+
+
+
+
+// STUB: SHH 0x10d15840 ?GetNumberOfPathPoints@TCamComCombatSHV@@IAEHXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10d17d30 ??_ETCamComCombatSHV@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d19a40 ??_G?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d19b80 ??_E?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d19cc0 ??_E?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d19d00 ??_G?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d19d40 ??_G?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d19d80 ??_G?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d19dc0 ??_E?$TArray@UTCombatTarget@TCamComCombatSHV@@@@UAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1cb80 ??1TSHVCamComCombatPathPoint@TCamComCombatSHV@@QAE@XZ // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1cba0 ??1TSHVCamComPathSetEntry@TCamComCombatSHV@@QAE@XZ // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1cbc0 ??1TCombatTargetSequenceCategory@TCamComCombatSHV@@QAE@XZ // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1cc40 ??1TSHVCamComCombatWaypoint@TCamComCombatSHV@@QAE@XZ // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1cc60 ??1TSHVCamComCombatPath@TCamComCombatSHV@@QAE@XZ // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1ccc0 ??1TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE@XZ // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1cd20 ??1TCombatTarget@TCamComCombatSHV@@QAE@XZ // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1d730 ??0TCombatTargetSequenceCategory@TCamComCombatSHV@@QAE@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1d870 ??_GTCombatTargetSequenceCategory@TCamComCombatSHV@@QAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1d910 ??0TSHVCamComCombatWaypoint@TCamComCombatSHV@@QAE@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1d9d0 ??0TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d1da90 ??_GTCombatTarget@TCamComCombatSHV@@QAEPAXI@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d205b0 ??4TCombatTargetSequenceCategory@TCamComCombatSHV@@QAEAAU01@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d206b0 ??4TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEAAU01@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d20730 ??4TSHVCamComCombatPath@TCamComCombatSHV@@QAEAAU01@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d207a0 ??4TCombatTarget@TCamComCombatSHV@@QAEAAU01@ABU01@@Z // Body requires reconstruction. 
+// FUNCTION: SHH 0x10d183c0 ??1?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@UAE@XZ
+template TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::~TArray();
+// FUNCTION: SHH 0x10d184c0 ?OnHeapSwitch@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d18500 ?OnHeapReset@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::OnHeapReset();
+// FUNCTION: SHH 0x10d1a3c0 ?At@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEAAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatWaypoint& TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::At(int);
+// FUNCTION: SHH 0x10d1d140 ?SetLength@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEXHABUTSHVCamComCombatWaypoint@TCamComCombatSHV@@@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::SetLength(int, TCamComCombatSHV::TSHVCamComCombatWaypoint const&);
+// FUNCTION: SHH 0x10d1edd0 ?Add@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEHABUTSHVCamComCombatWaypoint@TCamComCombatSHV@@@Z
+template int TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::Add(TCamComCombatSHV::TSHVCamComCombatWaypoint const&);
+// FUNCTION: SHH 0x10d1efe0 ?Erase@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEXPAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@0@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::Erase(TCamComCombatSHV::TSHVCamComCombatWaypoint*, TCamComCombatSHV::TSHVCamComCombatWaypoint*);
+// STUB: SHH 0x10d1f120 ?SetAllocLength@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEXH@Z // Record move/copy helper stack layout differs from retail.
+template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d1f2d0 ?Expand@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::Expand(int);
+// FUNCTION: SHH 0x10d212c0 ?Allocate@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@CAPAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatWaypoint* TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::Allocate(int);
+// FUNCTION: SHH 0x10d21310 ?MoveToNewBuffer@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d17d70 ??0?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAE@XZ
+template TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::TArray();
+// FUNCTION: SHH 0x10d17df0 ?OnHeapSwitch@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d17e30 ?OnHeapReset@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::OnHeapReset();
+// FUNCTION: SHH 0x10d17f00 ?Sort@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXP6AHPBUTSHVCamComCombatPathPoint@TCamComCombatSHV@@0@Z@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Sort(int (*)(const TCamComCombatSHV::TSHVCamComCombatPathPoint*, const TCamComCombatSHV::TSHVCamComCombatPathPoint*));
+// FUNCTION: SHH 0x10d19a80 ??1?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@UAE@XZ
+template TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::~TArray();
+// FUNCTION: SHH 0x10d19e00 ?At@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEAAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatPathPoint& TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::At(int);
+// FUNCTION: SHH 0x10d19ef0 ?Sort@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXHHP6AHPBUTSHVCamComCombatPathPoint@TCamComCombatSHV@@0@Z@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Sort(int, int, int (*)(const TCamComCombatSHV::TSHVCamComCombatPathPoint*, const TCamComCombatSHV::TSHVCamComCombatPathPoint*));
+// FUNCTION: SHH 0x10d1cda0 ?SetLength@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXHABUTSHVCamComCombatPathPoint@TCamComCombatSHV@@@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::SetLength(int, TCamComCombatSHV::TSHVCamComCombatPathPoint const&);
+// FUNCTION: SHH 0x10d1db30 ??0?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAE@ABU0@@Z
+template TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::TArray(TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint> const&);
+// FUNCTION: SHH 0x10d1dc00 ?Add@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEHABUTSHVCamComCombatPathPoint@TCamComCombatSHV@@@Z
+template int TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Add(TCamComCombatSHV::TSHVCamComCombatPathPoint const&);
+// FUNCTION: SHH 0x10d1dde0 ?Erase@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXPAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@0@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Erase(TCamComCombatSHV::TSHVCamComCombatPathPoint*, TCamComCombatSHV::TSHVCamComCombatPathPoint*);
+// FUNCTION: SHH 0x10d1dee0 ?SetAllocLength@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d1e0c0 ?Expand@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@AAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Expand(int);
+// FUNCTION: SHH 0x10d20810 ??4?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEAAU0@ABU0@@Z
+template TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>& TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::operator=(TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint> const&);
+// FUNCTION: SHH 0x10d208f0 ?Add@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXABU1@@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Add(TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint> const&);
+// FUNCTION: SHH 0x10d20980 ?Allocate@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@CAPAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatPathPoint* TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Allocate(int);
+// FUNCTION: SHH 0x10d209d0 ?MoveToNewBuffer@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@AAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d219b0 ?Reset@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathPoint>::Reset();
+// FUNCTION: SHH 0x10d187e0 ??1?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@UAE@XZ
+template TArray<TCamComCombatSHV::TSHVCamComCombatPath>::~TArray();
+// FUNCTION: SHH 0x10d188e0 ?OnHeapSwitch@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d18920 ?OnHeapReset@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::OnHeapReset();
+// FUNCTION: SHH 0x10d1a7a0 ?At@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEAAUTSHVCamComCombatPath@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatPath& TArray<TCamComCombatSHV::TSHVCamComCombatPath>::At(int);
+// FUNCTION: SHH 0x10d1d3c0 ?SetLength@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEXHABUTSHVCamComCombatPath@TCamComCombatSHV@@@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::SetLength(int, TCamComCombatSHV::TSHVCamComCombatPath const&);
+// FUNCTION: SHH 0x10d1f8b0 ?Add@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEHABUTSHVCamComCombatPath@TCamComCombatSHV@@@Z
+template int TArray<TCamComCombatSHV::TSHVCamComCombatPath>::Add(TCamComCombatSHV::TSHVCamComCombatPath const&);
+// FUNCTION: SHH 0x10d1fbf0 ?Erase@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEXPAUTSHVCamComCombatPath@TCamComCombatSHV@@0@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::Erase(TCamComCombatSHV::TSHVCamComCombatPath*, TCamComCombatSHV::TSHVCamComCombatPath*);
+// FUNCTION: SHH 0x10d1fce0 ?SetAllocLength@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d1fe80 ?Expand@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@AAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::Expand(int);
+// FUNCTION: SHH 0x10d215e0 ?Allocate@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@CAPAUTSHVCamComCombatPath@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatPath* TArray<TCamComCombatSHV::TSHVCamComCombatPath>::Allocate(int);
+// FUNCTION: SHH 0x10d21630 ?MoveToNewBuffer@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@AAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d17f30 ??0?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAE@XZ
+template TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::TArray();
+// FUNCTION: SHH 0x10d17fb0 ?OnHeapSwitch@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d17ff0 ?OnHeapReset@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::OnHeapReset();
+// FUNCTION: SHH 0x10d180c0 ?Sort@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXP6AHPBUTSHVCamComPathSetEntry@TCamComCombatSHV@@0@Z@Z
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Sort(int (*)(const TCamComCombatSHV::TSHVCamComPathSetEntry*, const TCamComCombatSHV::TSHVCamComPathSetEntry*));
+// FUNCTION: SHH 0x10d19bc0 ??1?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@UAE@XZ
+template TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::~TArray();
+// FUNCTION: SHH 0x10d1a060 ?At@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEAAUTSHVCamComPathSetEntry@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComPathSetEntry& TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::At(int);
+// FUNCTION: SHH 0x10d1a150 ?Sort@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXHHP6AHPBUTSHVCamComPathSetEntry@TCamComCombatSHV@@0@Z@Z
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Sort(int, int, int (*)(const TCamComCombatSHV::TSHVCamComPathSetEntry*, const TCamComCombatSHV::TSHVCamComPathSetEntry*));
+// FUNCTION: SHH 0x10d1ced0 ?SetLength@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXHABUTSHVCamComPathSetEntry@TCamComCombatSHV@@@Z
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::SetLength(int, TCamComCombatSHV::TSHVCamComPathSetEntry const&);
+// FUNCTION: SHH 0x10d1e160 ??0?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAE@ABU0@@Z
+template TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::TArray(TArray<TCamComCombatSHV::TSHVCamComPathSetEntry> const&);
+// FUNCTION: SHH 0x10d1e230 ?Add@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEHABUTSHVCamComPathSetEntry@TCamComCombatSHV@@@Z
+template int TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Add(TCamComCombatSHV::TSHVCamComPathSetEntry const&);
+// FUNCTION: SHH 0x10d1e410 ?Erase@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXPAUTSHVCamComPathSetEntry@TCamComCombatSHV@@0@Z
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Erase(TCamComCombatSHV::TSHVCamComPathSetEntry*, TCamComCombatSHV::TSHVCamComPathSetEntry*);
+// FUNCTION: SHH 0x10d1e520 ?SetAllocLength@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d1e700 ?Expand@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@AAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Expand(int);
+// FUNCTION: SHH 0x10d20b80 ??4?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEAAU0@ABU0@@Z
+template TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>& TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::operator=(TArray<TCamComCombatSHV::TSHVCamComPathSetEntry> const&);
+// FUNCTION: SHH 0x10d20c60 ?Add@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXABU1@@Z
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Add(TArray<TCamComCombatSHV::TSHVCamComPathSetEntry> const&);
+// FUNCTION: SHH 0x10d20cf0 ?Allocate@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@CAPAUTSHVCamComPathSetEntry@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComPathSetEntry* TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Allocate(int);
+// FUNCTION: SHH 0x10d20d40 ?MoveToNewBuffer@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@AAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d21ab0 ?Reset@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComPathSetEntry>::Reset();
+// FUNCTION: SHH 0x10d185d0 ??1?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@UAE@XZ
+template TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::~TArray();
+// FUNCTION: SHH 0x10d186d0 ?OnHeapSwitch@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d18710 ?OnHeapReset@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::OnHeapReset();
+// FUNCTION: SHH 0x10d1a510 ?At@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEAAUTSHVCamComCombatPathSet@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatPathSet& TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::At(int);
+// FUNCTION: SHH 0x10d1a600 ?At@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QBEABUTSHVCamComCombatPathSet@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatPathSet const& TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::At(int) const;
+// FUNCTION: SHH 0x10d1d280 ?SetLength@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEXHABUTSHVCamComCombatPathSet@TCamComCombatSHV@@@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::SetLength(int, TCamComCombatSHV::TSHVCamComCombatPathSet const&);
+// FUNCTION: SHH 0x10d1f370 ?Add@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEHABUTSHVCamComCombatPathSet@TCamComCombatSHV@@@Z
+template int TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::Add(TCamComCombatSHV::TSHVCamComCombatPathSet const&);
+// FUNCTION: SHH 0x10d1f5b0 ?Erase@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEXPAUTSHVCamComCombatPathSet@TCamComCombatSHV@@0@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::Erase(TCamComCombatSHV::TSHVCamComCombatPathSet*, TCamComCombatSHV::TSHVCamComCombatPathSet*);
+// FUNCTION: SHH 0x10d1f6a0 ?SetAllocLength@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d1f810 ?Expand@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@AAEXH@Z
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::Expand(int);
+// FUNCTION: SHH 0x10d21450 ?Allocate@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@CAPAUTSHVCamComCombatPathSet@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TSHVCamComCombatPathSet* TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::Allocate(int);
+// FUNCTION: SHH 0x10d214a0 ?MoveToNewBuffer@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@AAEXXZ
+template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d180f0 ??0?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAE@XZ
+template TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::TArray();
+// FUNCTION: SHH 0x10d18170 ??1?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@UAE@XZ
+template TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::~TArray();
+// FUNCTION: SHH 0x10d18290 ?OnHeapSwitch@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d182d0 ?OnHeapReset@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::OnHeapReset();
+// FUNCTION: SHH 0x10d1a2d0 ?At@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEAAUTCombatTargetSequenceCategory@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TCombatTargetSequenceCategory& TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::At(int);
+// FUNCTION: SHH 0x10d1d000 ?SetLength@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEXHABUTCombatTargetSequenceCategory@TCamComCombatSHV@@@Z
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::SetLength(int, TCamComCombatSHV::TCombatTargetSequenceCategory const&);
+// FUNCTION: SHH 0x10d1e7a0 ??0?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAE@ABU0@@Z
+template TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::TArray(TArray<TCamComCombatSHV::TCombatTargetSequenceCategory> const&);
+// FUNCTION: SHH 0x10d1e870 ?Add@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEHABUTCombatTargetSequenceCategory@TCamComCombatSHV@@@Z
+template int TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::Add(TCamComCombatSHV::TCombatTargetSequenceCategory const&);
+// FUNCTION: SHH 0x10d1eab0 ?Erase@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEXPAUTCombatTargetSequenceCategory@TCamComCombatSHV@@0@Z
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::Erase(TCamComCombatSHV::TCombatTargetSequenceCategory*, TCamComCombatSHV::TCombatTargetSequenceCategory*);
+// FUNCTION: SHH 0x10d1ebd0 ?SetAllocLength@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEXH@Z
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d1ed30 ?Expand@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@AAEXH@Z
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::Expand(int);
+// FUNCTION: SHH 0x10d20ef0 ??4?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEAAU0@ABU0@@Z
+template TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>& TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::operator=(TArray<TCamComCombatSHV::TCombatTargetSequenceCategory> const&);
+// FUNCTION: SHH 0x10d20fd0 ?Add@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEXABU1@@Z
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::Add(TArray<TCamComCombatSHV::TCombatTargetSequenceCategory> const&);
+// FUNCTION: SHH 0x10d21060 ?Allocate@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@CAPAUTCombatTargetSequenceCategory@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TCombatTargetSequenceCategory* TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::Allocate(int);
+// FUNCTION: SHH 0x10d210b0 ?MoveToNewBuffer@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@AAEXXZ
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d21bb0 ?Reset@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEXXZ
+template void TArray<TCamComCombatSHV::TCombatTargetSequenceCategory>::Reset();
+// FUNCTION: SHH 0x10d189f0 ??1?$TArray@UTCombatTarget@TCamComCombatSHV@@@@UAE@XZ
+template TArray<TCamComCombatSHV::TCombatTarget>::~TArray();
+// FUNCTION: SHH 0x10d18b10 ?OnHeapSwitch@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TCombatTarget>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d18b50 ?OnHeapReset@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@UAEXXZ
+template void TArray<TCamComCombatSHV::TCombatTarget>::OnHeapReset();
+// FUNCTION: SHH 0x10d1a940 ?At@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEAAUTCombatTarget@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TCombatTarget& TArray<TCamComCombatSHV::TCombatTarget>::At(int);
+// FUNCTION: SHH 0x10d1d570 ?SetLength@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEXHABUTCombatTarget@TCamComCombatSHV@@@Z
+template void TArray<TCamComCombatSHV::TCombatTarget>::SetLength(int, TCamComCombatSHV::TCombatTarget const&);
+// FUNCTION: SHH 0x10d1ff20 ?Add@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEHABUTCombatTarget@TCamComCombatSHV@@@Z
+template int TArray<TCamComCombatSHV::TCombatTarget>::Add(TCamComCombatSHV::TCombatTarget const&);
+// FUNCTION: SHH 0x10d202a0 ?Erase@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEXPAUTCombatTarget@TCamComCombatSHV@@0@Z
+template void TArray<TCamComCombatSHV::TCombatTarget>::Erase(TCamComCombatSHV::TCombatTarget*, TCamComCombatSHV::TCombatTarget*);
+// FUNCTION: SHH 0x10d203b0 ?SetAllocLength@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEXH@Z
+template void TArray<TCamComCombatSHV::TCombatTarget>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d20510 ?Expand@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@AAEXH@Z
+template void TArray<TCamComCombatSHV::TCombatTarget>::Expand(int);
+// FUNCTION: SHH 0x10d217c0 ?Allocate@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@CAPAUTCombatTarget@TCamComCombatSHV@@H@Z
+template TCamComCombatSHV::TCombatTarget* TArray<TCamComCombatSHV::TCombatTarget>::Allocate(int);
+// FUNCTION: SHH 0x10d21810 ?MoveToNewBuffer@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@AAEXXZ
+template void TArray<TCamComCombatSHV::TCombatTarget>::MoveToNewBuffer();
+
+// STUB: SHH 0x10d18c40 ??$XML_ElementList@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d18e40 ??$XML_ElementList@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d19040 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d19240 ??$XML_ElementList@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d19440 ??$XML_ElementList@UTSHVCamComCombatPath@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d19640 ??$XML_ElementList@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d19840 ??$XML_ElementList@UTCombatTarget@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTarget@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d1a000 ??$Destroy@PAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d1a260 ??$Destroy@PAUTSHVCamComPathSetEntry@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComPathSetEntry@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d1a4b0 ??$Destroy@PAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d1a6f0 ??$Destroy@PAUTSHVCamComCombatPathSet@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComCombatPathSet@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d1a890 ??$Destroy@PAUTSHVCamComCombatPath@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComCombatPath@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// STUB: SHH 0x10d1aa30 ??$XML_ElementList@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1abc0 ??$XML_ElementList@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1ace0 ??$XML_ElementList@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1aeb0 ??$XML_ElementList@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1b040 ??$XML_ElementList@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1b160 ??$XML_ElementList@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1b330 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1b4e0 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1b620 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1b7f0 ??$XML_ElementList@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1b9c0 ??$XML_ElementList@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1bb10 ??$XML_ElementList@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1bce0 ??$XML_ElementList@UTSHVCamComCombatPath@TCamComCombatSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1bea0 ??$XML_ElementList@UTSHVCamComCombatPath@TCamComCombatSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1bfe0 ??$XML_ElementList@UTSHVCamComCombatPath@TCamComCombatSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1c1b0 ??$XML_ElementList@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1c370 ??$XML_ElementList@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1c4b0 ??$XML_ElementList@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1c680 ??$XML_ElementList@UTCombatTarget@TCamComCombatSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCombatTarget@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1c850 ??$XML_ElementList@UTCombatTarget@TCamComCombatSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCombatTarget@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d1c9b0 ??$XML_ElementList@UTCombatTarget@TCamComCombatSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCombatTarget@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d20ac0 ??$Move@PAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d20e30 ??$Move@PAUTSHVCamComPathSetEntry@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTSHVCamComPathSetEntry@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21130 ??$UninitializedCopy@PAUTCombatTargetSequenceCategory@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTCombatTargetSequenceCategory@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d211f0 ??$Move@PAUTCombatTargetSequenceCategory@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTCombatTargetSequenceCategory@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21390 ??$UninitializedCopy@PAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21520 ??$UninitializedCopy@PAUTSHVCamComCombatPathSet@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTSHVCamComCombatPathSet@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d216f0 ??$Move@PAUTSHVCamComCombatPath@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTSHVCamComCombatPath@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d218d0 ??$UninitializedCopy@PAUTCombatTarget@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTCombatTarget@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21940 ??$Move@PAUTCombatTarget@TCamComCombatSHV@@PAU12@@opt@@YAXPAUTCombatTarget@TCamComCombatSHV@@00@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21a70 ??$Add@PBUTSHVCamComCombatPathPoint@TCamComCombatSHV@@@?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@QAEXPBUTSHVCamComCombatPathPoint@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21b70 ??$Add@PBUTSHVCamComPathSetEntry@TCamComCombatSHV@@@?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@QAEXPBUTSHVCamComPathSetEntry@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21c90 ??$Add@PBUTCombatTargetSequenceCategory@TCamComCombatSHV@@@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@QAEXPBUTCombatTargetSequenceCategory@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21cd0 ??$MoveOpt@PAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@PAU12@@detail@opt@@YAXPAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@00U?$IsPODTag@$0A@@01@@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21d90 ??$MoveOpt@PAUTSHVCamComCombatPathSet@TCamComCombatSHV@@PAU12@@detail@opt@@YAXPAUTSHVCamComCombatPathSet@TCamComCombatSHV@@00U?$IsPODTag@$0A@@01@@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21e80 ??$placement_new@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@U12@@@YAPAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@PAXABU01@@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21f00 ??$placement_new@UTSHVCamComCombatPath@TCamComCombatSHV@@U12@@@YAPAUTSHVCamComCombatPath@TCamComCombatSHV@@PAXABU01@@Z // Awaiting the owning inline or template body.
+// FUNCTION: SHH 0x10d21fe0 ??$placement_new@UTCombatTarget@TCamComCombatSHV@@U12@@@YAPAUTCombatTarget@TCamComCombatSHV@@PAXABU01@@Z // Awaiting the owning inline or template body.
+
+// STUB: SHH 0x10d15890 static ValidateName // Assertion file-path spelling differs from retail.

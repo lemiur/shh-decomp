@@ -1,0 +1,92 @@
+#include "SHV_CamComConstPosFocOffset.h"
+#include "StdDynArray.hpp"
+#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include "InstanceManager.h"
+
+#include <limits.h>
+
+
+
+
+
+
+
+
+TCamComConstPosFocOffset::TCamComConstPosFocOffset() : m_smoothTimeGunOut(1.0f), m_smoothTimeGunAway(1.0f) // FUNCTION: SHH 0x10d228c0
+{
+}
+
+TCamComConstPosFocOffset::~TCamComConstPosFocOffset() // FUNCTION: SHH 0x10d22900
+{
+}
+
+void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d22920 // XML helper locals, stack layout or inline boundaries differ from retail.
+{
+	f.XML_Element("CamRelOffsetGun", m_camRelOffsetGun, 0, "id");
+	f.XML_Element("CamRelOffsetNoGun", m_camRelOffsetNoGun, 0, "id");
+	f.XML_Attr("SmoothTimeGunOut", m_smoothTimeGunOut);
+	f.XML_Attr("SmoothTimeGunAway", m_smoothTimeGunAway);
+}
+
+
+// STUB: SHH 0x10d22990 ?IsGunOut@TCamComConstPosFocOffset@@IAE_NXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d22a30 ?Trigger@TCamComConstPosFocOffset@@UAEXXZ // Retail body needs reconstruction.
+
+
+
+
+
+
+// STUB: SHH 0x10d22ac0 ?ModifyCameraData@TCamComConstPosFocOffset@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10d22cc0 ?GetDebugStrings@TCamComConstPosFocOffset@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10d233a0 ??_GTCamComConstPosFocOffset@@UAEPAXI@Z // Body requires reconstruction. 
+
+// STUB: SHH 0x10d22f50 static ValidateName // Assertion file-path spelling differs from retail.
