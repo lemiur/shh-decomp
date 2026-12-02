@@ -84,4 +84,8 @@ protected:
 	TGMMesh* m_pDraggedMesh;
 };
 
+struct TBlockSliderMessageDoneMoving : public TPuzzleControllerMessage /* +0x0 */ {
+	RTTI_DECLARE(TBlockSliderMessageDoneMoving, TPuzzleControllerMessage) // shv_iinvestigationpuzctlrblockslider.h:14
+}; // sizeof 0x4
+
 #endif

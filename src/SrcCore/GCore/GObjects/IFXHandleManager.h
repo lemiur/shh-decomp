@@ -59,6 +59,7 @@ struct IFXHandleManager
 	static TFXHandle* SpawnTransientEffect(const TIDString& fxId);
 	static TFXHandle* GetHandle(unsigned int id);
 	static void ReleaseHandle(TFXHandle*& pHandle, bool bImmediate);
+	static bool PreCacheEffect(const TIDString& fxID); // ifxhandlemanager.cpp:691
 };
 
 #endif

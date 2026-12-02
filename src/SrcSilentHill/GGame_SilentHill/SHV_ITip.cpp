@@ -1,3 +1,5 @@
+#include "SHV_ITip.h"
+#include "TXMLPropertyFormatter.h"
 #include "StdDynArray.hpp"
 
 namespace _UI { struct TTipIcon; }
@@ -58,3 +60,22 @@ template _UI::TTipIcon** TArray<_UI::TTipIcon*>::Allocate(int);
 template void TArray<_UI::TTipIcon*>::Erase(_UI::TTipIcon**, _UI::TTipIcon**);
 // FUNCTION: SHH 0x10d6de50 ??_G?$TArray@PAUTTipIcon@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6de90 ??_E?$TArray@PAUTImbeddedTipIcon@_UI@@@@UAEPAXI@Z
+
+_UI::TTipIcon::TTipIcon() // FUNCTION: SHH 0x10d6b410
+{
+	m_numberOfSpaces = 0;
+	m_xOffset = 0;
+	m_yOffset = 0;
+}
+
+_UI::TTipIcon::~TTipIcon() // STUB: SHH 0x10d6b470
+{
+}
+
+void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6b530
+{
+	f.XML_Attr("IconFileName", m_IconFileName);
+	f.XML_Attr("IconXOFfset", m_xOffset);
+	f.XML_Attr("IconYOffset", m_yOffset);
+	f.XML_Attr("NumberOfSpaces", m_numberOfSpaces);
+}

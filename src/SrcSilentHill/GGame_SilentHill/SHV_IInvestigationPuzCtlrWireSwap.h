@@ -4,6 +4,7 @@
 #include "SHV_IInvestigationFocusPointGrid.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "SHV_IInvestigationPuzzleController.h"
 
 struct TGMMesh;
 struct TRndTexture;
@@ -74,5 +75,18 @@ struct TXMLWirePuzzleOnOffData
 	void PreCacheDataFromXML();
 	void Clear();
 };
+
+struct TWireSwapMessageUnhideWire : public TPuzzleControllerMessage /* +0x0 */ {
+	RTTI_DECLARE(TWireSwapMessageUnhideWire, TPuzzleControllerMessage) // shv_iinvestigationpuzctlrwireswap.h:294
+	int nWireIdx; /* +0x004 */
+}; // sizeof 0x8
+
+struct TWireSwapMessageTestSolution : public TPuzzleControllerMessage /* +0x0 */ {
+	RTTI_DECLARE(TWireSwapMessageTestSolution, TPuzzleControllerMessage) // shv_iinvestigationpuzctlrwireswap.h:289
+}; // sizeof 0x4
+
+struct TWireSwapMessageActionOver : public TPuzzleControllerMessage /* +0x0 */ {
+	RTTI_DECLARE(TWireSwapMessageActionOver, TPuzzleControllerMessage) // shv_iinvestigationpuzctlrwireswap.h:284
+}; // sizeof 0x4
 
 #endif

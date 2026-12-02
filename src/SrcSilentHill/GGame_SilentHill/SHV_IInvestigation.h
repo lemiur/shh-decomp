@@ -1,6 +1,19 @@
 #ifndef SHV_IINVESTIGATION_H
 #define SHV_IINVESTIGATION_H
 
+#include "StdString.h"
+#include "../../SrcCore/GCore/GObjects/ITriggerSequence.h"
+
+struct TScriptDef;
+
+struct TInvestigationAnimationEvent {
+	TInvestigationAnimationEvent(); // shv_iinvestigation.cpp:2368
+	void Prop_Serialize(TScriptDef* pScriptDef); // shv_iinvestigation.cpp:2374
+	TSequenceController m_controller; /* +0x000 */
+	float m_TweenValue; /* +0x014 */
+	TString m_LimitToChar; /* +0x018 */
+}; // sizeof 0x1C
+
 enum TInvestigationInputEnum
 {
 	INPUT_NONE,

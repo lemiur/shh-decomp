@@ -1,3 +1,4 @@
+#include "StdRTTI.h"
 #include "SHV_IInvestigationPuzCtlrBlockSlider.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -842,3 +843,5 @@ template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapReset
 // STUB: SHH 0x10e7e290 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z // Open. The block-slider controller XML serializer must emit this formatter instantiation.
 // STUB: SHH 0x10e80650 ??$UninitializedCopy@PAUTXMLBlockSliderPiece@@PAU1@@opt@@YAXPAUTXMLBlockSliderPiece@@00@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
 // STUB: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+
+struct TRTTI;

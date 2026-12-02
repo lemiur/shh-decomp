@@ -4,6 +4,7 @@
 #include "SHV_IInvestigationFocusStates.h"
 #include "StdMathMatrix.h"
 #include "../../SrcCore/GCore/GSound.h"
+#include "SHV_IInvestigationFocusPointGrid.h"
 
 struct TInvestigationFocusState_PuzzleDigitLock : public IInvestigationFocusState
 {
@@ -108,5 +109,25 @@ public:
 	virtual void PuzzleControllerMessage(TPuzzleControllerMessage* pMessage);
 	TInvestigationFocusState_PuzzleWirePlacement() : m_bMoveDone(true) {}
 };
+
+struct TPuzzleStateMachineMessage : public TRTTI /* +0x0 */ {
+	RTTI_DECLARE(TPuzzleStateMachineMessage, TRTTI) // shv_iinvestigationfocusstate_puzzles.h:20
+}; // sizeof 0x4
+
+struct TPuzzleBlockSliderStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE(TPuzzleBlockSliderStateMachineMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:237
+	TXML2DGridLocation m_from; /* +0x004 */
+	TXML2DGridLocation m_to; /* +0x00C */
+}; // sizeof 0x14
+
+struct TPuzzleBlockSliderInteruptStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE(TPuzzleBlockSliderInteruptStateMachineMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:250
+}; // sizeof 0x4
+
+struct TPuzzleWireSwapSwitchMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE(TPuzzleWireSwapSwitchMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:173
+	TPuzzleWireSwapSwitchMessage(); // shv_iinvestigationfocusstate_puzzles.h
+	bool m_bStartActionDelay; /* +0x004 */
+}; // sizeof 0x8
 
 #endif

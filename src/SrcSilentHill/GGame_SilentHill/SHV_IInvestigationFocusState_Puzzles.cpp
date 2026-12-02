@@ -1,3 +1,6 @@
+#include "SHV_IInvestigationPuzCtlrWireSwap.h"
+#include "StdRTTI.h"
+#include "SHV_IInvestigationPuzCtlrBlockSlider.h"
 #include "SHV_IInvestigationFocusState_Puzzles.h"
 #include "StdArchive.h"
 
@@ -613,3 +616,11 @@ bool TInvestigationFocusState_PuzzleWirePlacement::IsDone() // FUNCTION: SHH 0x1
 {
 	return m_bMoveDone;
 }
+
+struct TRTTI;
+// STUB: SHH 0x10e73080 ??$rtti_cast@UTWireSwapMessageActionOver@@@@YAPAUTWireSwapMessageActionOver@@PAUTRTTI@@@Z
+template TWireSwapMessageActionOver* rtti_cast<TWireSwapMessageActionOver>(TRTTI*);
+// STUB: SHH 0x10e730f0 ??$rtti_cast@UTWireSwapMessageTestSolution@@@@YAPAUTWireSwapMessageTestSolution@@PAUTRTTI@@@Z
+template TWireSwapMessageTestSolution* rtti_cast<TWireSwapMessageTestSolution>(TRTTI*);
+// STUB: SHH 0x10e73160 ??$rtti_cast@UTBlockSliderMessageDoneMoving@@@@YAPAUTBlockSliderMessageDoneMoving@@PAUTRTTI@@@Z
+template TBlockSliderMessageDoneMoving* rtti_cast<TBlockSliderMessageDoneMoving>(TRTTI*);

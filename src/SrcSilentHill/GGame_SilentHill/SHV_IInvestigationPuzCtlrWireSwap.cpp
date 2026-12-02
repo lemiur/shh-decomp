@@ -1,3 +1,4 @@
+#include "StdRTTI.h"
 #include "StdDynArray.hpp"
 #include "SHV_IInvestigationPuzCtlrWireSwap.h"
 #include "StdSequenceOptimizers.hpp"
@@ -1270,3 +1271,7 @@ template void TArray<TXMLWirePuzzleOnOffData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10e9e4b0 ??4TXMLWirePuzzleWireData@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10e9e5a0 ??4TXMLWirePuzzleConnectorData@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10e9e630 ??4TXMLWirePuzzleOnOffData@@QAEAAU0@ABU0@@Z
+
+struct TRTTI;
+// STUB: SHH 0x10e98910 ??$rtti_cast@UTWireSwapMessageUnhideWire@@@@YAPAUTWireSwapMessageUnhideWire@@PAUTRTTI@@@Z
+template TWireSwapMessageUnhideWire* rtti_cast<TWireSwapMessageUnhideWire>(TRTTI*);

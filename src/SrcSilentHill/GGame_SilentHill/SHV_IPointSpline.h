@@ -1,0 +1,246 @@
+#ifndef SHV_IPOINTSPLINE_H
+#define SHV_IPOINTSPLINE_H
+
+#include "StdMathVector.h"
+#include "StdMathMatrix.h"
+#include "StdDynArray.hpp"
+
+struct TScriptDef;
+struct TArchive;
+struct TSplineCR;
+struct TStrippedIPointSpline;
+struct TControlPoint;
+struct TSplineCRQueryParams;
+
+struct TSplineCRQueryParams {
+	TVector m_nearestSplinePoint; /* +0x000 */
+	float m_nearestSplinePointTime; /* +0x010 */
+	TVector m_velocity; /* +0x020 */
+	TVector m_acceleration; /* +0x030 */
+	float m_distanceToSpline; /* +0x040 */
+	int m_nearestKeyframeIdx; /* +0x044 */
+	float m_dbgSegmentMin; /* +0x048 */
+}; // sizeof 0x50
+
+struct TControlPoint {
+	TControlPoint(); // shv_ipointspline.cpp:724
+	TControlPoint(const TVector& position, const TVector& up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:737
+	TVector m_position; /* +0x000 */
+	TVector m_up; /* +0x010 */
+	bool m_bLinear; /* +0x020 */
+	float m_deviationLeft; /* +0x024 */
+	float m_deviationRight; /* +0x028 */
+	float m_deviationUp; /* +0x02C */
+	float m_deviationDown; /* +0x030 */
+	void SetPosition(TVector& x) { m_position = x; }
+	void SetUp(TVector& x) { m_up = x; }
+	void SetLinear(bool x) { m_bLinear = x; }
+	void SetDeviationLeft(float x) { m_deviationLeft = x; }
+	void SetDeviationRight(float x) { m_deviationRight = x; }
+	void SetDeviationUp(float x) { m_deviationUp = x; }
+	void SetDeviationDown(float x) { m_deviationDown = x; }
+	TVector Position() { return m_position; }
+	TVector Up() { return m_up; }
+	bool IsLinear() { return m_bLinear; }
+	float DeviationLeft() { return m_deviationLeft; }
+	float DeviationRight() { return m_deviationRight; }
+	float DeviationUp() { return m_deviationUp; }
+	float DeviationDown() { return m_deviationDown; }
+	float m_distanceToNextPoint; /* +0x034 */
+	float m_firstEighthDistance; /* +0x038 */
+	float m_secondEighthDistance; /* +0x03C */
+	float m_thirdEighthDistance; /* +0x040 */
+	float m_fourthEighthDistance; /* +0x044 */
+	float m_fifthEighthDistance; /* +0x048 */
+	float m_sixthEighthDistance; /* +0x04C */
+	float m_seventhEighthDistance; /* +0x050 */
+	float m_eighthEighthDistance; /* +0x054 */
+	void SetDistanceToNextPoint(float x) { m_distanceToNextPoint = x; } // shv_ipointspline.h:119
+	void SetFirstEighthDistance(float x) { m_firstEighthDistance = x; } // shv_ipointspline.h:120
+	void SetSecondEighthDistance(float x) { m_secondEighthDistance = x; } // shv_ipointspline.h:121
+	void SetThirdEighthDistance(float x) { m_thirdEighthDistance = x; } // shv_ipointspline.h:122
+	void SetFourthEighthDistance(float x) { m_fourthEighthDistance = x; } // shv_ipointspline.h:123
+	void SetFifthEighthDistance(float x) { m_fifthEighthDistance = x; } // shv_ipointspline.h:124
+	void SetSixthEighthDistance(float x) { m_sixthEighthDistance = x; } // shv_ipointspline.h:125
+	void SetSeventhEighthDistance(float x) { m_seventhEighthDistance = x; } // shv_ipointspline.h:126
+	void SetEighthEighthDistance(float x) { m_eighthEighthDistance = x; } // shv_ipointspline.h:127
+	float DistanceToNextPoint() { return m_distanceToNextPoint; } // shv_ipointspline.h:129
+	float FirstEighthDistance(); // shv_ipointspline.h:130
+	float SecondEighthDistance(); // shv_ipointspline.h:131
+	float ThirdEighthDistance(); // shv_ipointspline.h:132
+	float FourthEighthDistance(); // shv_ipointspline.h:133
+	float FifthEighthDistance(); // shv_ipointspline.h:134
+	float SixthEighthDistance(); // shv_ipointspline.h:135
+	float SeventhEighthDistance(); // shv_ipointspline.h:136
+	float EighthEighthDistance(); // shv_ipointspline.h:137
+	// The sums of consecutive eighths, from the front (the first eighth on) or from the back (the eighth
+	// before the last on): the addends in the order the original summed them (shv_ipointspline.h:139-181).
+	float FrontFirstOneEighthsDistance(); // shv_ipointspline.h:139
+	float FrontFirstTwoEighthsDistance(); // shv_ipointspline.h:140
+	float FrontFirstThreeEighthsDistance(); // shv_ipointspline.h:141
+	float FrontFirstFourEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance(); } // STUB: SHH 0x10ebc350 // shv_ipointspline.h:142
+	float FrontFirstFiveEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance(); } // STUB: SHH 0x10ebc3c0 // shv_ipointspline.h:143
+	float FrontFirstSixEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // STUB: SHH 0x10ebc440 // shv_ipointspline.h:144
+	float FrontFirstSevenEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc4d0 // shv_ipointspline.h:145
+	float FrontFirstEightEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebb1b0 // shv_ipointspline.h:146
+	float FrontSecondOneEighthsDistance(); // shv_ipointspline.h:148
+	float FrontSecondTwoEighthsDistance(); // shv_ipointspline.h:149
+	float FrontSecondThreeEighthsDistance(); // shv_ipointspline.h:150
+	float FrontSecondFourEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance(); } // STUB: SHH 0x10ebc580 // shv_ipointspline.h:151
+	float FrontSecondFiveEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // STUB: SHH 0x10ebc5f0 // shv_ipointspline.h:152
+	float FrontSecondSixEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc670 // shv_ipointspline.h:153
+	float FrontSecondSevenEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebc700 // shv_ipointspline.h:154
+	float FrontThirdOneEighthsDistance(); // shv_ipointspline.h:156
+	float FrontThirdTwoEighthsDistance(); // shv_ipointspline.h:157
+	float FrontThirdThreeEighthsDistance(); // shv_ipointspline.h:158
+	float FrontThirdFourEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // STUB: SHH 0x10ebc7b0 // shv_ipointspline.h:159
+	float FrontThirdFiveEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc820 // shv_ipointspline.h:160
+	float FrontThirdSixEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebc8a0 // shv_ipointspline.h:161
+	float FrontFourthOneEighthsDistance(); // shv_ipointspline.h:163
+	float FrontFourthTwoEighthsDistance(); // shv_ipointspline.h:164
+	float FrontFourthThreeEighthsDistance(); // shv_ipointspline.h:165
+	float FrontFourthFourEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc930 // shv_ipointspline.h:166
+	float FrontFourthFiveEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebc9a0 // shv_ipointspline.h:167
+	float FrontFifthOneEighthsDistance(); // shv_ipointspline.h:169
+	float FrontFifthTwoEighthsDistance(); // shv_ipointspline.h:170
+	float FrontFifthThreeEighthsDistance(); // shv_ipointspline.h:171
+	float FrontFifthFourEighthsDistance() { return FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebca20 // shv_ipointspline.h:172
+	float FrontSixthOneEighthsDistance(); // shv_ipointspline.h:174
+	float FrontSixthTwoEighthsDistance(); // shv_ipointspline.h:175
+	float FrontSixthThreeEighthsDistance(); // shv_ipointspline.h:176
+	float FrontSeventhOneEighthsDistance(); // shv_ipointspline.h:178
+	float FrontSeventhTwoEighthsDistance(); // shv_ipointspline.h:179
+	float FrontEighthOneEighthsDistance(); // shv_ipointspline.h:181
+	float BackFirstOneEighthsDistance(); // shv_ipointspline.h:183
+	float BackFirstTwoEighthsDistance(); // shv_ipointspline.h:184
+	float BackFirstThreeEighthsDistance(); // shv_ipointspline.h:185
+	float BackFirstFourEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance(); } // STUB: SHH 0x10ebca90 // shv_ipointspline.h:186
+	float BackFirstFiveEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance(); } // STUB: SHH 0x10ebcb00 // shv_ipointspline.h:187
+	float BackFirstSixEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // STUB: SHH 0x10ebcb80 // shv_ipointspline.h:188
+	float BackFirstSevenEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebcc10 // shv_ipointspline.h:189
+	float BackFirstEightEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackSecondOneEighthsDistance(); // shv_ipointspline.h:192
+	float BackSecondTwoEighthsDistance(); // shv_ipointspline.h:193
+	float BackSecondThreeEighthsDistance(); // shv_ipointspline.h:194
+	float BackSecondFourEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance(); } // STUB: SHH 0x10ebccc0 // shv_ipointspline.h:195
+	float BackSecondFiveEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // STUB: SHH 0x10ebcd30 // shv_ipointspline.h:196
+	float BackSecondSixEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebcdb0 // shv_ipointspline.h:197
+	float BackSecondSevenEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackThirdOneEighthsDistance(); // shv_ipointspline.h:200
+	float BackThirdTwoEighthsDistance(); // shv_ipointspline.h:201
+	float BackThirdThreeEighthsDistance(); // shv_ipointspline.h:202
+	float BackThirdFourEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // STUB: SHH 0x10ebce40 // shv_ipointspline.h:203
+	float BackThirdFiveEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebceb0 // shv_ipointspline.h:204
+	float BackThirdSixEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackFourthOneEighthsDistance(); // shv_ipointspline.h:207
+	float BackFourthTwoEighthsDistance(); // shv_ipointspline.h:208
+	float BackFourthThreeEighthsDistance(); // shv_ipointspline.h:209
+	float BackFourthFourEighthsDistance() { return FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebcf30 // shv_ipointspline.h:210
+	float BackFourthFiveEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackFifthOneEighthsDistance(); // shv_ipointspline.h:213
+	float BackFifthTwoEighthsDistance(); // shv_ipointspline.h:214
+	float BackFifthThreeEighthsDistance(); // shv_ipointspline.h:215
+	float BackFifthFourEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackSixthOneEighthsDistance(); // shv_ipointspline.h:218
+	float BackSixthTwoEighthsDistance(); // shv_ipointspline.h:219
+	float BackSixthThreeEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackSeventhOneEighthsDistance(); // shv_ipointspline.h:222
+	float BackSeventhTwoEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackEighthOneEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontFirstQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontSecondQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontThirdQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontFourthQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackFirstQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackSecondQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackThirdQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackFourthQuarterDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontFirstOneQuartersDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontFirstTwoQuartersDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontFirstThreeQuartersDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackFirstOneQuartersDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackFirstTwoQuartersDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackFirstThreeQuartersDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float FrontHalfDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+	float BackHalfDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
+}; // sizeof 0x60
+
+struct TSplineCR {
+	TSplineCR(); // shv_ipointspline.cpp:760
+	TSplineCR(TArray<TVector>& dPosition, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:773
+	TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:791
+	TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, TArray<bool>& dbLinear, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft); // shv_ipointspline.cpp:809
+	~TSplineCR(); // shv_ipointspline.cpp:1884
+	bool Init(); // shv_ipointspline.cpp:818
+	void ComputeArcLengths(); // shv_ipointspline.cpp:865
+	void GetNearestPointOnSpline(TVector& inputLocation, TSplineCRQueryParams& outputParams); // shv_ipointspline.cpp:948
+	void GetNearestPointByTime(float time, TSplineCRQueryParams& outputParams, bool ignoreDerivatives); // shv_ipointspline.cpp:1028
+	TControlPoint* GetControlPoint(unsigned int index); // shv_ipointspline.cpp:1039
+	TControlPoint* GetFirstTruControlPoint(); // shv_ipointspline.cpp:1047
+	TControlPoint* GetLastTruControlPoint(); // shv_ipointspline.cpp:1052
+	float GetSplineTime(); // shv_ipointspline.cpp:1060
+	bool PrependControlPoint(TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:1072
+	bool PrependControlPoint(TControlPoint* pControlPoint); // shv_ipointspline.cpp:1098
+	bool AppendControlPoint(TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:1125
+	bool AppendControlPoint(TControlPoint* pControlPoint); // shv_ipointspline.cpp:1158
+	bool InsertControlPoint(int segmentIndex, TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:1181
+	bool InsertControlPoint(int segmentIndex, TControlPoint* pControlPoint); // shv_ipointspline.cpp:1206
+	void RemoveAll(); // shv_ipointspline.cpp:1237
+	unsigned int NumControlPoints();
+	unsigned int NumSegments(); // shv_ipointspline.h:303
+	unsigned int NumCombinedSegments(); // shv_ipointspline.h:304
+	unsigned int CalculateNumCombinedSegments(); // shv_ipointspline.cpp:1766
+	bool IsSplineValid(); // shv_ipointspline.h:306
+	void Deviation(float time, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft); // shv_ipointspline.cpp:1743
+	TVector GenerateRandomPoint(float time); // shv_ipointspline.cpp:1782
+	TControlPoint GenerateRandomControlPoint(float time); // shv_ipointspline.cpp:1799
+	void GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVector>& dControlUp); // shv_ipointspline.cpp:1813
+	void GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVector>& dControlUp, TVector& startPoint); // shv_ipointspline.cpp:1830
+	TSplineCR* GenerateRandomSpline(); // shv_ipointspline.cpp:1852
+	TSplineCR* GenerateRandomSpline(TVector& startPoint); // shv_ipointspline.cpp:1868
+	TSplineCR* Reverse(); // shv_ipointspline.cpp:1900
+	TSplineCR* Reverse(TSplineCR* pPrevSpline); // shv_ipointspline.cpp:1907
+	void SetRenderSpline(bool bEnable); // shv_ipointspline.cpp:1541
+	void SetRenderVolume(bool bEnable); // shv_ipointspline.cpp:1548
+	void RenderSpline(float Increment, bool bWholeSpline); // shv_ipointspline.cpp:1555
+	void RenderVolume(float Increment, bool bWholeSpline); // shv_ipointspline.cpp:1629
+	TVector InterpVector(float time); // shv_ipointspline.cpp:1254
+	TMatrix3 InterpMatrix3(float time, float& velocity); // shv_ipointspline.cpp:1276
+	TMatrix4 InterpMatrix4(float time, float& velocity); // shv_ipointspline.cpp:1296
+	TVector FirstDerivative(float time); // shv_ipointspline.cpp:1316
+	TVector SecondDerivative(float time); // shv_ipointspline.cpp:1337
+	float ArcLength(); // shv_ipointspline.h:337
+	float ArcLength(float Time1, float Time2); // shv_ipointspline.cpp:1357
+	float ArcLength(float Time); // shv_ipointspline.cpp:1382
+	float SegmentArcLength(unsigned int seg); // shv_ipointspline.cpp:1414
+	float FindTime(float dist, float accuracy); // shv_ipointspline.cpp:1431
+	int m_id; /* +0x000 */
+	TArray<TControlPoint *> m_dpControlPoints; /* +0x004 */
+	bool m_bInited; /* +0x024 */
+	bool m_bArcLengthsCalculated; /* +0x025 */
+	float m_totalLength; /* +0x028 */
+	bool m_bRenderSpline; /* +0x02C */
+	bool m_bRenderVolume; /* +0x02D */
+	int m_nextSplineID; /* +0x030 */
+	TSplineCR* m_pNextSpline; /* +0x034 */
+	unsigned int m_numCombinedSegments; /* +0x038 */
+}; // sizeof 0x3C
+
+struct TStrippedIPointSpline {
+	TStrippedIPointSpline(); // shv_ipointspline.cpp:683
+	int m_id; /* +0x000 */
+	TVector m_position; /* +0x010 */
+	TVector m_up; /* +0x020 */
+	float m_deviationRight; /* +0x030 */
+	float m_deviationLeft; /* +0x034 */
+	float m_deviationUp; /* +0x038 */
+	float m_deviationDown; /* +0x03C */
+	bool m_bLinear; /* +0x040 */
+	int m_nextPointID; /* +0x044 */
+	TStrippedIPointSpline* m_pNext; /* +0x048 */
+	bool m_bNextPointIsNewSpline; /* +0x04C */
+	void Prop_Serialize(TScriptDef* pScriptDef); // shv_ipointspline.cpp:687
+}; // sizeof 0x50
+
+#endif
+
