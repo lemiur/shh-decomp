@@ -291,6 +291,8 @@ struct TGO {
 	static unsigned int AddNewTriggerEvent(const TTriggerInfo& aInfo); // go.cpp:2696
 	static bool GetButton(COMMAND com, INPUT_STREAM is, bool debounce); // go.cpp:2714
 	static float GetControl(COMMAND com, INPUT_STREAM is); // go.cpp:2734
+	static bool GetButton(unsigned char com, unsigned char is, bool debounce);
+	static float GetControl(unsigned char com, unsigned char is);
 	static void AppendLanguageString(TString& strFile); // go.cpp:2868
 	static bool ParseXMLFile(const TFileName& xmlFileName, TSaxXMLHandlerInterface* pParseHandler); // go.cpp:2880
 protected:

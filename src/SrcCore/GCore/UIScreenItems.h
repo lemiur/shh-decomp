@@ -1,0 +1,465 @@
+#ifndef UISCREENITEMS_H
+#define UISCREENITEMS_H
+
+#include "IUIManager.h"
+#include "StdMathMatrix.h"
+#include "StdColor.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+
+struct TRndRenderAgent;
+struct TRndRenderAgent_Mesh;
+struct TRndSector;
+namespace localization { struct TText; }
+struct TRndTexture;
+struct TRndLight;
+struct TRndMeshStatic;
+struct IWeapon;
+struct TGMAttachment;
+struct TGMMesh;
+struct TRectangle;
+
+namespace _UI
+{
+struct TUIControllerComponent;
+struct TUILightScreenItem;
+struct TUITextLine;
+struct TUISimpleRenderParameters;
+
+enum UIJustification
+{
+	Justify_Left = 0,
+	Justify_Right = 1,
+	Justify_Center = 2,
+	Justify_Center_Left_Aligned = 3
+};
+
+struct TUIScreenItem : public TUIElement
+{
+	TUIScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUIScreenItem();
+	UI_XML_DECLARE("ScreenItem")
+	RTTI_DECLARE(TUIScreenItem, TUIElement)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void PreCache();
+	virtual void Init();
+	virtual void InitInLevel();
+	virtual void Tick(float elapsed);
+	virtual void Render();
+	virtual void RenderChildren();
+	virtual void GetRenderPosition(TVector& renderPosition) const;
+	virtual void GetRenderBounds(TRectangle& bounds) const;
+	virtual TUIElement* Find(const TIDString& name);
+	virtual void FreeLevelData();
+	void SetVisible(bool bVisible);
+	void SetBaseAlpha(float alpha);
+	void SetBasePosition(const TVector& newPosition) { m_position = newPosition; }
+	void SetBaseYCoordinate(float yCord) { m_position.y = yCord; }
+	void SetBaseXCoordinate(float xCord) { m_position.x = xCord; }
+	void SetBaseZCoordinate(float zCord) { m_position.z = zCord; }
+	void GetBasePosition(TVector& basePosition) const { basePosition = m_position; }
+	void GetChildren(TArray<TUIScreenItem *>& dChildren, bool bIncludeRoot);
+	float GetBaseYCoordinate() const { return m_position.y; }
+	float GetBaseXCoordinate() const { return m_position.x; }
+	float GetBaseZCoordinate() const { return m_position.z; }
+	bool IsVisible() const;
+	float GetRenderAlpha() const;
+	float GetBaseAlpha() const { return m_alpha; }
+	TUIScreenItem* GetParent() const { return m_pParent; }
+	TUIScreen* GetScreen() const { return m_pScreen; }
+	TUIScreenItem* GetChild(TIDString) const;
+	void AddComponent(TUIControllerComponent* pController);
+	void RemoveComponent(TUIControllerComponent* pController);
+protected:
+	TArray<TUIControllerComponent *> m_dComponents;
+private:
+	TVector m_position;
+	TArray<TUIScreenItem *> m_dChildren;
+	TUIScreenItem* m_pParent;
+	TUIScreen* m_pScreen;
+	float m_alpha;
+	bool m_bVisible;
+};
+
+struct TUITextScreenItem : public TUIScreenItem
+{
+	TUITextScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	UI_XML_DECLARE("Text")
+	RTTI_DECLARE(TUITextScreenItem, TUIScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void Init();
+	virtual void GetRenderBounds(TRectangle& bounds) const;
+	virtual void Render();
+	virtual void Clone(TUITextScreenItem* pScreenItem);
+	virtual void SetText(TIDString);
+
+	virtual void SetText(const unsigned short* pText);
+	virtual void ClearText();
+	virtual int GetWidth() const;
+
+
+	void SetTextColorName(TIDString colorName) { m_colorName = colorName; }
+	void SetFontName(TIDString fontName) { m_fontName = fontName; }
+	void SetHorizontalJustification(UIJustification eJustification);
+	void SetVerticalJustification(UIJustification eJustification);
+	TIDString GetFontName() const;
+
+	TIDString GetColorName() const;
+	TIDString GetTextTag() const;
+
+	const unsigned short* GetText() const;
+	void GetColor(TColor& color) const;
+
+
+	UIJustification GetHorizontalJustification() const;
+	UIJustification GetVerticalJustification() const;
+
+	bool RenderPost3D() const;
+	float GetHeightScale() const;
+	float GetWidthScale() const;
+
+
+	void SetHeightScale(float scale) { m_heightScale = scale; }
+	void SetWidthScale(float scale) { m_widthScale = scale; }
+private:
+	UIJustification m_eHorizontalJustification;
+	UIJustification m_eVerticalJustification;
+	TIDString m_fontName;
+	TIDString m_colorName;
+	TIDString m_textTag;
+	const unsigned short* m_pText;
+	float m_heightScale;
+	float m_widthScale;
+	bool m_bRenderPost3D;
+};
+
+struct TUIWordWrappedTextScreenItem : public TUITextScreenItem
+{
+	TUIWordWrappedTextScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUIWordWrappedTextScreenItem();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	UI_XML_DECLARE("WordWrappedText")
+	RTTI_DECLARE(TUIWordWrappedTextScreenItem, TUITextScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void Init();
+	virtual void Render();
+	virtual void SetText(TIDString);
+	virtual void SetText(localization::TText);
+	virtual void ClearText();
+	virtual int GetWidth() const;
+	virtual int GetLineWidth(int lineIndex) const;
+	virtual void FreeLevelData();
+
+
+
+
+
+	int GetNumberLines() const { return m_dTextLines.Length(); }
+	int GetLineSpacing() const;
+
+	void SetStartingLine(int line) { m_startingLine = line; }
+	int GetStartingLine() const { return m_startingLine; }
+
+	int GetMaxLines() const { return m_maxLines; }
+protected:
+
+
+
+
+
+	virtual bool OnSpaceEvent();
+	virtual bool OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound);
+	virtual bool OnLineEndEvent();
+private:
+	int m_maxWidth;
+	int m_maxLines;
+	int m_lineSpacing;
+	int m_startingLine;
+	TArray<TUITextLine *> m_dTextLines;
+};
+
+struct TUIStreamingScreenItem : public TUIScreenItem
+{
+	TUIStreamingScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUIStreamingScreenItem();
+
+
+	RTTI_DECLARE(TUIStreamingScreenItem, TUIScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void PreCache();
+	virtual void Init();
+
+	virtual void OnStreamGroupLoaded();
+	virtual void OnStreamGroupUnloaded();
+	bool IsLoaded() const;
+
+	bool IsStreamed() const;
+	TUIControllerStreamGroup* GetStreamGroup() const;
+protected:
+	void SetupStreamGroup();
+private:
+	TUIControllerStreamGroup* m_pStreamGroup;
+	TIDString m_streamingGroupName;
+};
+
+struct TUITextureScreenItem : public TUIStreamingScreenItem
+{
+	TUITextureScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUITextureScreenItem();
+
+
+
+
+	UI_XML_DECLARE("Texture")
+	RTTI_DECLARE(TUITextureScreenItem, TUIStreamingScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void PreCache();
+	virtual void Init();
+	virtual void GetRenderBounds(TRectangle& bounds) const;
+	virtual void Render();
+
+	bool IsValid() const;
+	void ClearTexture(bool bClearTextureName);
+	void SetTexture(const TString& textureName);
+	void SetTextureFrame(unsigned int frameNumber);
+	int GetBaseWidth() const;
+	int GetBaseHeight() const;
+	unsigned int GetNumberOfTextureFrames() const;
+	virtual void GetRenderParams(TUISimpleRenderParameters& params) const;
+
+
+
+	virtual int GetRenderWidth() const;
+	virtual int GetRenderHeight() const;
+	virtual unsigned int GetRenderFlags() const;
+	virtual unsigned int GetFinalBlendType() const;
+	virtual TResource<TRndTexture> GetTexture() const;
+protected:
+	TResource<TRndTexture> m_pTexture;
+private:
+	TString m_textureFileName;
+	TString m_pcTextureFileName;
+	TString m_xboxTextureFileName;
+	TString m_ps3TextureFileName;
+};
+
+struct TUIHeavyTextureScreenItem : public TUITextureScreenItem
+{
+	TUIHeavyTextureScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+
+
+
+
+
+
+
+
+
+	UI_XML_DECLARE("HeavyTexture")
+	RTTI_DECLARE(TUIHeavyTextureScreenItem, TUITextureScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void GetRenderParams(TUISimpleRenderParameters& params) const;
+	virtual unsigned int GetRenderFlags() const;
+	virtual unsigned int GetFinalBlendType() const;
+	virtual int GetRenderWidth() const;
+	virtual int GetRenderHeight() const;
+	virtual TRndTexture* GetTextureOverride() const;
+	void SetUV(float minU, float maxU, float minV, float maxV);
+
+
+
+	void SetColor(const TColor& color) { m_color = color; }
+	void SetRotation(int);
+	void SetHeightScale(float scale) { m_heightScale = scale; }
+	void SetWidthScale(float scale) { m_widthScale = scale; }
+	void SetTextureOverride(TRndTexture* pTexture) { m_pTextureOverride = pTexture; }
+	float GetWidthScale() const;
+	float GetHeightScale() const;
+	void GetColor(TColor& color) const;
+	int GetRotation() const;
+
+
+	UIJustification GetHorizontalJustification() const;
+	UIJustification GetVerticalJustification() const;
+
+	bool IsVerticallyInverted() const;
+	bool IsHorizontallyInverted() const;
+	bool IsAdditiveMode() const;
+private:
+	TColor m_color;
+	TRndTexture* m_pTextureOverride;
+	float m_heightScale;
+	float m_widthScale;
+	float m_upperLeftU;
+	float m_upperLeftV;
+	float m_upperRightU;
+	float m_upperRightV;
+	float m_lowerLeftU;
+	float m_lowerLeftV;
+	float m_lowerRightU;
+	float m_lowerRightV;
+	int m_rotation;
+	unsigned int m_finalBlendType;
+	UIJustification m_eHorizontalJustification;
+	UIJustification m_eVerticalJustification;
+	bool m_bAdditiveMode;
+	bool m_bInvertVertically;
+	bool m_bInvertHorizontally;
+	bool m_bPost3D;
+};
+
+struct TUIMeshScreenItem : public TUIStreamingScreenItem
+{
+	TUIMeshScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUIMeshScreenItem();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	UI_XML_DECLARE("Mesh")
+	RTTI_DECLARE(TUIMeshScreenItem, TUIStreamingScreenItem)
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	virtual void PreCache();
+	virtual void Init();
+	virtual void Render();
+	virtual void Tick(float elapsed);
+	virtual void OnStreamGroupLoaded();
+	virtual void OnStreamGroupUnloaded();
+	virtual void FreeLevelData();
+	void SetMesh(const TString& meshName);
+	void SetWeapon(const IWeapon* pWeapon, TIDString& glowName);
+	void Release();
+	void AddLight(TUILightScreenItem* pLight);
+
+
+
+
+
+	void SetXRotation(float xRotation);
+	void SetYRotation(float yRotation);
+	void SetZRotation(float zRotation);
+	void SetScale(float);
+	float GetLerpPercent() const;
+
+
+	bool IsValid() const;
+	float GetXRotation() const;
+	float GetYRotation() const;
+
+	float GetZRotation() const;
+	void UpdateMesh(float elapsed);
+	TGMAttachment* GetAttachment(TIDString) const;
+protected:
+	void CreateLightList();
+private:
+	void ReleaseMeshAndWeapon();
+	void GetMeshCenter();
+	void AddModelToLights();
+	unsigned short m_glowMeshIdx;
+	TVector m_center;
+	TArray<TIDString> m_dLightLinkList;
+	TArray<TUILightScreenItem *> m_dLightList;
+	TString m_meshFileName;
+	TGMMesh* m_pMesh;
+	IWeapon* m_pWeapon;
+	TMatrix4 m_SaveMtx;
+	float m_xRotation;
+	float m_yRotation;
+	float m_zRotation;
+	float m_scale;
+	bool m_bRenderInWorldList;
+};
+
+} // namespace _UI
+
+#endif
