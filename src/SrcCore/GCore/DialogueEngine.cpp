@@ -1,3 +1,6 @@
+#include "DialogueInput.h"
+#include "GOTypes.h"
+#include "StdSequenceOptimizers.hpp"
 #include "StdDynArray.hpp"
 #include "IAnimatedMesh.h"
 #include "StdRTTI.h"
@@ -102,3 +105,33 @@ template void TArray<IObject*>::Add(TArray<IObject*> const&);
 template void TArray<ICharacter*>::Add(TArray<ICharacter*> const&);
 // FUNCTION: SHH 0x101443e0 ??4?$TArray@PAUICharacter@@@@QAEAAU0@ABU0@@Z
 template TArray<ICharacter*>& TArray<ICharacter*>::operator=(TArray<ICharacter*> const&);
+
+// FUNCTION: SHH 0x101357f0 ??1?$TArray@UTTalker@@@@UAE@XZ
+template TArray<TTalker>::~TArray();
+// FUNCTION: SHH 0x10135900 ?Reset@?$TArray@UTTalker@@@@QAEXXZ
+template void TArray<TTalker>::Reset();
+// FUNCTION: SHH 0x101359d0 ?OnHeapSwitch@?$TArray@UTTalker@@@@UAEXXZ
+template void TArray<TTalker>::OnHeapSwitch();
+// FUNCTION: SHH 0x10135a10 ?OnHeapReset@?$TArray@UTTalker@@@@UAEXXZ
+template void TArray<TTalker>::OnHeapReset();
+// FUNCTION: SHH 0x10138450 ?Add@?$TArray@UTColorString@@@@QAEHABUTColorString@@@Z
+template int TArray<TColorString>::Add(TColorString const&);
+// FUNCTION: SHH 0x1013dcf0 ?Expand@?$TArray@UTColorString@@@@AAEXH@Z
+template void TArray<TColorString>::Expand(int);
+// FUNCTION: SHH 0x1013dd90 ?MoveToNewBuffer@?$TArray@UTColorString@@@@AAEXXZ
+template void TArray<TColorString>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10141240 ?SetAllocLength@?$TArray@UTColorString@@@@QAEXH@Z
+template void TArray<TColorString>::SetAllocLength(int);
+// FUNCTION: SHH 0x101413b0 ?Allocate@?$TArray@UTColorString@@@@CAPAUTColorString@@H@Z
+template TColorString* TArray<TColorString>::Allocate(int);
+// FUNCTION: SHH 0x10143190 ?Erase@?$TArray@UTColorString@@@@QAEXPAUTColorString@@0@Z
+template void TArray<TColorString>::Erase(TColorString*, TColorString*);
+// FUNCTION: SHH 0x101432a0 ??$Destroy@PAUTColorString@@@opt@@YAXPAUTColorString@@0@Z
+template void opt::Destroy<TColorString*>(TColorString*, TColorString*);
+// FUNCTION: SHH 0x1013a7a0 ??_E?$TArray@UTTalker@@@@UAEPAXI@Z
+
+// Compiler-generated functions
+// FUNCTION: SHH 0x10133230 ??1TColorString@@QAE@XZ
+// FUNCTION: SHH 0x1013aae0 ??0TColorString@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10141400 ??$UninitializedCopy@PAUTColorString@@PAU1@@opt@@YAXPAUTColorString@@00@Z
+// FUNCTION: SHH 0x10144310 ??$MoveOpt@PAUTColorString@@PAU1@@detail@opt@@YAXPAUTColorString@@00U?$IsPODTag@$0A@@01@@Z

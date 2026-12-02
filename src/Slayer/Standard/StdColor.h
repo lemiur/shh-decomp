@@ -138,6 +138,11 @@ struct TRGBA {
 }; // sizeof 0x10
 
 // stdcolor.h:382, emitted out of line at 0x10eba7e0 (SHV_IPointSpline.obj)
+inline TRGB::TRGB(const TColor& tcColor)
+{
+	Set(tcColor);
+}
+
 inline TRGB::TRGB(const TRGBA& source)
 {
 	r = source.r;

@@ -9,6 +9,11 @@ struct ICharacter;
 // (ipoint.h); their virtuals and the rest of IPointSpawnPlayer are open work. The offsets are the PC ones.
 struct IPoint : public IEntity /* +0x0 */ {
 	RTTI_DECLARE(IPoint, IEntity) // ipoint.h:20
+	IPoint();
+	virtual ~IPoint();
+	virtual void Prop_Serialize();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
+	virtual const char* SlayEd_QueryDrawSpriteID();
 	bool m_bShowDirection; /* +0x220 */
 }; // sizeof 0x230 (X360: 0x220)
 

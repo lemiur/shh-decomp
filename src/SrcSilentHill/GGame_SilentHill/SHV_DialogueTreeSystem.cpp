@@ -1,7 +1,1656 @@
-#include "StdDynArray.hpp"
-#include "IEntity.h"
-#include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "SHV_DialogueTreeSystem.h"
+#include "GO.h"
+#include "DialogueEngine.h"
+#include "InstanceManager.h"
+#include "StdDynArray.hpp"
+#include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
+#include <limits.h>
+
+
+
+
+
+
+
+// The PDB records each trigger factory branch on one line. The macro name is unrecorded.
+#define DESERIALIZE_DIALOGUE_TRIGGER(TriggerType) \
+	if (StrICmp(name, TriggerType::XML_GetName()) == 0) \
+	{ \
+		TriggerType* pTrigger = new TriggerType; \
+		pTrigger->XML_Serialize(f); \
+		return pTrigger; \
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+struct TDialogueTreeResponseSerializer
+{
+	TDialogueTreeResponseSerializer();
+	TDialogueTreeResponse* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+
+struct TDialogueTreeTopicSerializer
+{
+	TDialogueTreeTopicSerializer();
+	TDialogueTreeTopic* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+
+struct TDialogueTreeConversationSerializer
+{
+	TDialogueTreeConversationSerializer();
+	TDialogueTreeConversation* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+
+struct TDialogueTreeVariableListenerSerializer
+{
+	TDialogueTreeVariableListenerSerializer();
+	TDialogueTreeVariableListener* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+
+struct TDialogueTreeTriggerSerializer
+{
+	TDialogueTreeTriggerSerializer();
+	TDialogueTreeTrigger* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+TDialogueTreeResponseSerializer::TDialogueTreeResponseSerializer() // FUNCTION: SHH 0x10d3f460
+{
+
+}
+
+TDialogueTreeResponse* TDialogueTreeResponseSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f470
+{
+	if (StrICmp(name, TDialogueTreeResponse::XML_GetName()) == 0)
+	{
+		TDialogueTreeResponse* pItem = new TDialogueTreeResponse;
+		pItem->XML_Serialize(f);
+		return pItem;
+	}
+	return 0;
+}
+TDialogueTreeTopicSerializer::TDialogueTreeTopicSerializer() // FUNCTION: SHH 0x10d3f510
+{
+}
+
+TDialogueTreeTopic* TDialogueTreeTopicSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f520
+{
+	if (StrICmp(name, TDialogueTreeTopic::XML_GetName()) == 0)
+	{
+		TDialogueTreeTopic* pItem = new TDialogueTreeTopic;
+		pItem->XML_Serialize(f);
+		return pItem;
+	}
+	return 0;
+}
+TDialogueTreeConversationSerializer::TDialogueTreeConversationSerializer() // FUNCTION: SHH 0x10d3f5c0
+{
+}
+
+TDialogueTreeConversation* TDialogueTreeConversationSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f5d0
+{
+	if (StrICmp(name, TDialogueTreeConversation::XML_GetName()) == 0)
+	{
+		TDialogueTreeConversation* pItem = new TDialogueTreeConversation;
+		pItem->XML_Serialize(f);
+		return pItem;
+	}
+	return 0;
+}
+TDialogueTreeVariableListenerSerializer::TDialogueTreeVariableListenerSerializer() // FUNCTION: SHH 0x10d3f670
+{
+}
+
+TDialogueTreeVariableListener* TDialogueTreeVariableListenerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f680
+{
+	if (StrICmp(name, TDialogueTreeVariableListener::XML_GetName()) == 0)
+	{
+		TDialogueTreeVariableListener* pItem = new TDialogueTreeVariableListener;
+		pItem->XML_Serialize(f);
+		return pItem;
+	}
+	return 0;
+}
+TDialogueTreeTriggerSerializer::TDialogueTreeTriggerSerializer() // FUNCTION: SHH 0x10d3f720
+{
+}
+
+
+TDialogueTreeTrigger* TDialogueTreeTriggerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f730
+{
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerStartConversation)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerChangeTopic)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerGhostResponse)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerUnghostResponse)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerExitTree)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerGameObject)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerDisableTree)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerEnableTree)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerChangeFirstConversation)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerChangeFirstTopic)
+	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerChangeRefusal)
+
+	return 0;
+}
+#undef DESERIALIZE_DIALOGUE_TRIGGER
+
+
+
+TDialogueTreeVariableListener::TDialogueTreeVariableListener() // FUNCTION: SHH 0x10d3fd10
+{
+}
+
+
+TDialogueTreeVariableListener::~TDialogueTreeVariableListener() // FUNCTION: SHH 0x10d3fd70
+{
+	ClearAndDelete(m_dTriggerList);
+}
+
+void TDialogueTreeVariableListener::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d3fde0 // The retail XML_Attr<TIDString> inline path leaves an extra initialized temporary.
+{
+	f.XML_Attr("VariableName", m_variableName);
+	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
+}
+
+void TDialogueTreeVariableListener::Stimulate() // FUNCTION: SHH 0x10d3fe40
+{
+	if (TestVariable() == true)
+		SendTriggers();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueTreeVariableListener::SendTriggers() // STUB: SHH 0x10d40000 // The loop bounds and array access still use different stack slots.
+{
+	for (int i = 0, nTriggers = m_dTriggerList.Length(); i < nTriggers; ++i)
+		m_dTriggerList[i]->Trigger();
+}
+
+
+
+
+
+
+TDialogueTreeResponse::TDialogueTreeResponse() // FUNCTION: SHH 0x10d40060
+	: m_eCommand(DTC_A), m_bGhosted(false), m_bIsExitResponse(false)
+{
+}
+
+
+TDialogueTreeResponse::~TDialogueTreeResponse() // FUNCTION: SHH 0x10d400f0
+{
+	ClearAndDelete(m_dTriggerList);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueTreeResponse::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d40220
+{
+	archive << m_bGhosted;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDialogueTreeConversation::TDialogueTreeConversation() // FUNCTION: SHH 0x10d40330
+{
+}
+
+
+TDialogueTreeConversation::~TDialogueTreeConversation() // FUNCTION: SHH 0x10d403d0
+{
+	ClearAndDelete(m_dTriggerList);
+}
+
+void TDialogueTreeConversation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d40480 // The local frame around XML_Attr<TIDString> differs.
+{
+	f.XML_Attr("DialogueType", m_dialogueType);
+	f.XML_Attr("DialogueTag", m_dialogueTag);
+	f.XML_Attr("LineID", m_lineID);
+	f.XML_Attr("SpeakerTag", m_speakerTag);
+	f.XML_Attr("Name", m_conversationName);
+	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
+}
+
+void TDialogueTreeConversation::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d40510
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TDialogueTreeConversation::IsPlaying() const // FUNCTION: SHH 0x10d406f0
+{
+	return TGO::Interface_DialogueEngine()->IsThreadPlaying(m_playingThread);
+}
+
+TIDString TDialogueTreeConversation::GetNextTopicName() const // FUNCTION: SHH 0x10d40710
+{
+	for (int i = 0; i < m_dTriggerList.Length(); ++i)
+	{
+		TDialogueTreeTriggerChangeTopic* pTrigger = rtti_cast<TDialogueTreeTriggerChangeTopic>(m_dTriggerList[i]);
+		if (pTrigger)
+			return pTrigger->GetTargetTopicName();
+	}
+	return TIDStringLiteral("");
+}
+
+
+
+
+
+
+TDialogueTreeTopic::TDialogueTreeTopic() // FUNCTION: SHH 0x10d407b0
+{
+	for (int i = 0; i < DTC_Count; ++i)
+		m_dCurrentResponseList[i] = 0;
+}
+
+
+
+TDialogueTreeTopic::~TDialogueTreeTopic() // FUNCTION: SHH 0x10d40850
+{
+	ClearAndDelete(m_dResponseList);
+}
+
+void TDialogueTreeTopic::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d408d0 // The retail XML_Attr<TIDString> inline path leaves extra initialized temporaries.
+{
+	f.XML_Attr("Name", m_topicName);
+	f.XML_Attr("DescriptionTag", m_descriptionTag);
+	f.XML_ElementInstanceList(TDialogueTreeResponseSerializer(), m_dResponseList, INT_MAX);
+}
+
+void TDialogueTreeTopic::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d40940
+{
+	for (int i = 0; i < m_dResponseList.Length(); ++i)
+		m_dResponseList[i]->SerializePersistentData(aArchive);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueTreeTopic::Deactivate() // FUNCTION: SHH 0x10d40a20
+{
+	ClearUserInterface();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDialogueTreeResponse* TDialogueTreeTopic::GetResponse(TIDString name) const // STUB: SHH 0x10d40f70 // The name comparison and iteration produce a different temporary or stack layout.
+{
+	for (int i = 0, count = m_dResponseList.Length(); i < count; ++i)
+	{
+		if (m_dResponseList[i]->GetResponseName() == name)
+			return m_dResponseList[i];
+	}
+	return 0;
+}
+
+
+bool TDialogueTreeTopic::HasAvailableResponse() const // FUNCTION: SHH 0x10d410c0
+{
+	for (int i = 0; i < m_dResponseList.Length(); ++i)
+	{
+		if (m_dResponseList[i] && !m_dResponseList[i]->IsGhosted())
+			return true;
+	}
+	return false;
+}
+
+
+bool TDialogueTreeTopic::HasAvailableNonExitResponse() const // FUNCTION: SHH 0x10d41140
+{
+	for (int i = 0; i < m_dResponseList.Length(); ++i)
+	{
+		if (m_dResponseList[i] && !m_dResponseList[i]->IsGhosted() && !m_dResponseList[i]->IsExitResponse())
+			return true;
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+TDialogueTreeData::TDialogueTreeData() // FUNCTION: SHH 0x10d411e0
+	: m_pActiveTopic(0), m_pActiveConversation(0), m_refusalThread(-1), m_bDisabled(false)
+{
+	m_invitationTextTag = TIDStringLiteral("IDS_DIALOGUE_TREE_TALK");
+}
+
+TDialogueTreeData::~TDialogueTreeData() // FUNCTION: SHH 0x10d41350
+{
+	ClearAndDelete(m_dTopicList);
+	ClearAndDelete(m_dConversationList);
+	ClearAndDelete(m_dVariableListenerList);
+}
+
+void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d41480 // The XML attribute and instance-list call sequence is present. The stack frame still differs.
+{
+	f.XML_Attr("FirstTopic", m_firstTopic);
+	f.XML_Attr("FirstConversation", m_firstConversation);
+	f.XML_Attr("Name", m_treeName);
+	f.XML_Attr("InvitationTextTag", m_invitationTextTag);
+	f.XML_Attr("RefusalDialogueType", m_refusalDialogueType);
+	f.XML_Attr("RefusalDialogueTag", m_refusalDialogueTag);
+	f.XML_Attr("RefusalLineID", m_refusalLineID);
+	f.XML_Attr("RefusalSpeakerTag", m_refusalSpeakerTag);
+	f.XML_Attr("RefusalListenerTag", m_refusalListenerTag);
+	f.XML_ElementInstanceList(TDialogueTreeTopicSerializer(), m_dTopicList, INT_MAX);
+	f.XML_ElementInstanceList(TDialogueTreeConversationSerializer(), m_dConversationList, INT_MAX);
+	f.XML_ElementInstanceList(TDialogueTreeVariableListenerSerializer(), m_dVariableListenerList, INT_MAX);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueTreeData::Tick(float elapsed) // FUNCTION: SHH 0x10d41680
+{
+	TickActiveConversation();
+	m_minimumConversationCountdown -= elapsed;
+}
+
+
+void TDialogueTreeData::TickActiveConversation() // FUNCTION: SHH 0x10d416c0
+{
+	if (!GetActiveConversation())
+		return;
+
+	if (m_minimumConversationCountdown > 0.0)
+		return;
+
+	if (!GetActiveConversation()->IsPlaying())
+		EndActiveConversation();
+}
+
+
+void TDialogueTreeData::EndActiveConversation() // FUNCTION: SHH 0x10d41720
+{
+	TDialogueTreeConversation* pConversation = m_pActiveConversation;
+	if (pConversation)
+		pConversation->End();
+
+	// End can trigger a change of conversation.
+	if (m_pActiveConversation == pConversation)
+		m_pActiveConversation = 0;
+}
+
+
+
+
+void TDialogueTreeData::StimulateVariableListeners() // FUNCTION: SHH 0x10d41760
+{
+	for (int i = 0, nListeners = m_dVariableListenerList.Length(); i < nListeners; ++i)
+		m_dVariableListenerList[i]->Stimulate();
+}
+
+
+
+bool TDialogueTreeData::IsDisabled() const // FUNCTION: SHH 0x10d417b0
+{
+	if (m_bDisabled)
+		return true;
+
+	TDialogueTreeTopic* pTopic = GetFirstTopic();
+	if (!pTopic)
+		return true;
+
+	if (!pTopic->HasAvailableNonExitResponse())
+		return true;
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
+{
+	if (TGO::Interface_DialogueEngine()->IsThreadPlaying(m_refusalThread))
+		return true;
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TDialogueTreeData::ScanTreeInput() // FUNCTION: SHH 0x10d41f70
+{
+	if (!GetActiveTopic())
+		return false;
+
+	if (GetActiveTopic()->ScanTopicInput() == true)
+		return true;
+	return false;
+}
+
+
+
+
+TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: SHH 0x10d41fb0 // The name comparison and iteration produce a different temporary or stack layout.
+{
+	for (int i = 0, count = m_dTopicList.Length(); i < count; ++i)
+	{
+		if (m_dTopicList[i]->GetTopicName() == name)
+			return m_dTopicList[i];
+	}
+	return 0;
+}
+
+
+TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) const // STUB: SHH 0x10d42100 // The name comparison and iteration produce a different temporary or stack layout.
+{
+	for (int i = 0, count = m_dConversationList.Length(); i < count; ++i)
+	{
+		if (m_dConversationList[i]->GetConversationName() == name)
+			return m_dConversationList[i];
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IDialogueTree, IEntity) // FUNCTION: SHH 0x10d42380 // FUNCTION: SHH 0x10d42390 // FUNCTION: SHH 0x10d423a0 // FUNCTION: SHH 0x10d423b0 // FUNCTION: SHH 0x10d423c0
+
+IDialogueTree::IDialogueTree() // STUB: SHH 0x10d42400 // Retail writes the sort byte at +0x155. The shared IObject declaration places managerSortOrder at +0x154.
+	: m_pTree(0)
+{
+	managerSortOrder = 22;
+}
+
+IDialogueTree::~IDialogueTree() // FUNCTION: SHH 0x10d424b0
+{
+	UnloadDialogueTree();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IDialogueTree::Prop_Serialize() // FUNCTION: SHH 0x10d425b0
+{
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddStr("TreeFileName", m_treeFileName, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("TriggerOnOpenTree", m_pTriggerOnOpenTree, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("TriggerOnCloseTree", m_pTriggerOnCloseTree, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IDialogueTree::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d42b10
+{
+	if (!m_pTree)
+		LoadDialogueTreeFromXML();
+	m_pTree->SerializePersistentData(aArchive);
+	return aArchive.errorMessage == 0;
+}
+
+
+
+bool IDialogueTree::Init() // FUNCTION: SHH 0x10d42b60
+{
+	if (!Parent::Init())
+		return false;
+	if (!m_pTree)
+		LoadDialogueTreeFromXML();
+	return true;
+}
+
+
+
+
+
+
+
+
+bool IDialogueTree::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d42c20
+{
+	return this == IDialogueTreeManager::Instance()->GetActiveTree();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IDialogueTreePoint, IPoint) // FUNCTION: SHH 0x10d43550 // FUNCTION: SHH 0x10d43560 // FUNCTION: SHH 0x10d43570 // FUNCTION: SHH 0x10d43580 // FUNCTION: SHH 0x10d43590
+
+
+IDialogueTreePoint::IDialogueTreePoint() // FUNCTION: SHH 0x10d435d0
+{
+	m_allowedDistanceFromPlayer = 30.0f;
+}
+
+IDialogueTreePoint::~IDialogueTreePoint() // FUNCTION: SHH 0x10d43620
+{
+}
+
+
+void IDialogueTreePoint::Prop_Serialize() // FUNCTION: SHH 0x10d43640
+{
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddInstPtr("Linked Dialogue Tree", m_pDialogue_LinkedTree, 0);
+	GetClassScriptDef()->Prop_AddFlt("Allowed Distance From Player", m_allowedDistanceFromPlayer, 0, 0.0f, 1.0e38f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IDialogueTreeManager, IEntity) // FUNCTION: SHH 0x10d436f0 // FUNCTION: SHH 0x10d43700 // FUNCTION: SHH 0x10d43710 // FUNCTION: SHH 0x10d43720 // FUNCTION: SHH 0x10d43730
+// GLOBAL: SHH 0x11de9460
+IDialogueTreeManager* IDialogueTreeManager::m_spInstance;
+
+
+
+
+IDialogueTreeManager::IDialogueTreeManager() // STUB: SHH 0x10d43770 // Retail writes the sort byte at +0x155. The shared IObject declaration places managerSortOrder at +0x154.
+	: m_pCurrentBestMatch(0), m_pActiveTree(0), m_elapsedSinceLastUpdate(0.0f), m_elapsedSinceLastInput(0.0f)
+{
+	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
+	managerSortOrder = 22;
+}
+
+IDialogueTreeManager::~IDialogueTreeManager() // FUNCTION: SHH 0x10d43830
+{
+}
+
+
+bool IDialogueTreeManager::Init() // FUNCTION: SHH 0x10d43890
+{
+	if (!Parent::Init())
+		return false;
+	m_spInstance = this;
+	return true;
+}
+
+
+
+void IDialogueTreeManager::CleanupSingleton() // FUNCTION: SHH 0x10d438c0
+{
+	m_pActiveTree = 0;
+	m_elapsedSinceLastUpdate = 0.0f;
+	m_elapsedSinceLastInput = 0.0f;
+	m_pCurrentBestMatch = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IDialogueTree* IDialogueTreeManager::GetActiveTree() const // FUNCTION: SHH 0x10d43a60
+{
+	return m_pActiveTree;
+}
+
+IDialogueTree* IDialogueTreeManager::GetBestMatch() const // FUNCTION: SHH 0x10d43a80
+{
+	return m_pCurrentBestMatch;
+}
+
+void IDialogueTreeManager::SetActiveTree(IDialogueTree* pTree) // FUNCTION: SHH 0x10d43aa0
+{
+	m_pActiveTree = pTree;
+}
+
+void IDialogueTreeManager::ClearCurrentTree() // FUNCTION: SHH 0x10d43ac0
+{
+	m_pActiveTree = 0;
+}
+
+bool IDialogueTreeManager::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d43ae0
+{
+	return m_pActiveTree != 0;
+}
+
+void IDialogueTreeManager::ForceUpdateBestMatch() // FUNCTION: SHH 0x10d43b00
+{
+	UpdateBestMatch();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDialogueTreeTrigger::TDialogueTreeTrigger() // FUNCTION: SHH 0x10d44630
+{
+}
+
+
+void TDialogueTreeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44690 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("Name", m_triggerName);
+}
+
+
+
+
+TDialogueTreeTriggerStartConversation::TDialogueTreeTriggerStartConversation() // FUNCTION: SHH 0x10d446c0
+{
+}
+
+
+void TDialogueTreeTriggerStartConversation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44720 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("TargetConversation", m_targetConversationName);
+}
+
+void TDialogueTreeTriggerStartConversation::Trigger() // FUNCTION: SHH 0x10d44750
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->SetActiveConversation(m_targetConversationName);
+}
+
+
+
+
+TDialogueTreeTriggerChangeTopic::TDialogueTreeTriggerChangeTopic() // FUNCTION: SHH 0x10d447a0
+{
+}
+
+
+void TDialogueTreeTriggerChangeTopic::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44800 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("TargetTopic", m_targetTopicName);
+}
+
+void TDialogueTreeTriggerChangeTopic::Trigger() // FUNCTION: SHH 0x10d44830
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->SetActiveTopic(m_targetTopicName);
+}
+
+
+
+
+TDialogueTreeTriggerGhostResponse::TDialogueTreeTriggerGhostResponse() // FUNCTION: SHH 0x10d44880
+{
+}
+
+
+void TDialogueTreeTriggerGhostResponse::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d448f0 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("TargetTopic", m_targetTopicName);
+	f.XML_Attr("TargetResponse", m_targetResponseName);
+}
+
+void TDialogueTreeTriggerGhostResponse::Trigger() // FUNCTION: SHH 0x10d44930
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->GetTopic(m_targetTopicName)->GetResponse(m_targetResponseName)->Ghost();
+}
+
+
+
+
+TDialogueTreeTriggerUnghostResponse::TDialogueTreeTriggerUnghostResponse() // FUNCTION: SHH 0x10d449b0
+{
+}
+
+
+void TDialogueTreeTriggerUnghostResponse::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44a20 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("TargetTopic", m_targetTopicName);
+	f.XML_Attr("TargetResponse", m_targetResponseName);
+}
+
+void TDialogueTreeTriggerUnghostResponse::Trigger() // FUNCTION: SHH 0x10d44a60
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->GetTopic(m_targetTopicName)->GetResponse(m_targetResponseName)->Unghost();
+}
+
+
+
+
+TDialogueTreeTriggerExitTree::TDialogueTreeTriggerExitTree() // FUNCTION: SHH 0x10d44ae0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+TDialogueTreeTriggerGameObject::TDialogueTreeTriggerGameObject() // FUNCTION: SHH 0x10d44b50
+{
+}
+
+
+void TDialogueTreeTriggerGameObject::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44bb0 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("GameObjectName", m_gameObjectName);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDialogueTreeTriggerDisableTree::TDialogueTreeTriggerDisableTree() // FUNCTION: SHH 0x10d44ce0
+{
+}
+
+
+void TDialogueTreeTriggerDisableTree::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44d00
+{
+}
+
+
+void TDialogueTreeTriggerDisableTree::Trigger() // FUNCTION: SHH 0x10d44d10
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->DisableTree();
+}
+
+
+
+
+TDialogueTreeTriggerEnableTree::TDialogueTreeTriggerEnableTree() // FUNCTION: SHH 0x10d44d50
+{
+}
+
+
+void TDialogueTreeTriggerEnableTree::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44d70
+{
+}
+
+
+void TDialogueTreeTriggerEnableTree::Trigger() // FUNCTION: SHH 0x10d44d80
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->EnableTree();
+}
+
+
+
+
+TDialogueTreeTriggerChangeFirstConversation::TDialogueTreeTriggerChangeFirstConversation() // FUNCTION: SHH 0x10d44dc0
+{
+}
+
+
+void TDialogueTreeTriggerChangeFirstConversation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44e20 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("NewFirstConversation", m_newFirstConversation);
+}
+
+
+
+
+
+
+
+
+
+TDialogueTreeTriggerChangeFirstTopic::TDialogueTreeTriggerChangeFirstTopic() // FUNCTION: SHH 0x10d44ee0
+{
+}
+
+
+void TDialogueTreeTriggerChangeFirstTopic::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44f40 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("NewFirstTopic", m_newFirstTopic);
+}
+
+
+
+
+
+
+
+
+
+TDialogueTreeTriggerChangeRefusal::TDialogueTreeTriggerChangeRefusal() // FUNCTION: SHH 0x10d45000
+{
+}
+
+
+void TDialogueTreeTriggerChangeRefusal::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d450a0 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+{
+	f.XML_Attr("NewRefusalDialogueType", m_newRefusalDialogueType);
+	f.XML_Attr("NewRefusalDialogueTag", m_newRefusalDialogueTag);
+	f.XML_Attr("NewRefusalLineID", m_newRefusalLineID);
+	f.XML_Attr("NewRefusalSpeakerTag", m_newRefusalSpeakerTag);
+	f.XML_Attr("NewRefusalListenerTag", m_newRefusalListenerTag);
+}
 
 struct TDialogueTreeTrigger;
 struct TDialogueTreeResponse;
@@ -225,3 +1874,82 @@ template TArray<TDialogueTreeTopic*>& TArray<TDialogueTreeTopic*>::operator=(TAr
 template TArray<TDialogueTreeConversation*>& TArray<TDialogueTreeConversation*>::operator=(TArray<TDialogueTreeConversation*> const&);
 // FUNCTION: SHH 0x10d50330 ??4?$TArray@PAUTDialogueTreeVariableListener@@@@QAEAAU0@ABU0@@Z
 template TArray<TDialogueTreeVariableListener*>& TArray<TDialogueTreeVariableListener*>::operator=(TArray<TDialogueTreeVariableListener*> const&);
+
+
+// FUNCTION: SHH 0x10d494f0 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeTrigger@@@@@@YAXAAU?$TArray@PAUTDialogueTreeTrigger@@@@@Z
+template void ClearAndDelete<TArray<TDialogueTreeTrigger*> >(TArray<TDialogueTreeTrigger*>&);
+// FUNCTION: SHH 0x10d49710 ??$rtti_cast@UTDialogueTreeTriggerChangeTopic@@@@YAPAUTDialogueTreeTriggerChangeTopic@@PAUTRTTI@@@Z
+template TDialogueTreeTriggerChangeTopic* rtti_cast<TDialogueTreeTriggerChangeTopic>(TRTTI*);
+// FUNCTION: SHH 0x10d49780 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeResponse@@@@@@YAXAAU?$TArray@PAUTDialogueTreeResponse@@@@@Z
+template void ClearAndDelete<TArray<TDialogueTreeResponse*> >(TArray<TDialogueTreeResponse*>&);
+// FUNCTION: SHH 0x10d499c0 ??0?$TArray@UTDialogueTreeUIData@@@@QAE@XZ
+template TArray<TDialogueTreeUIData>::TArray();
+// FUNCTION: SHH 0x10d49a40 ??1?$TArray@UTDialogueTreeUIData@@@@UAE@XZ
+template TArray<TDialogueTreeUIData>::~TArray();
+// FUNCTION: SHH 0x10d49b40 ?OnHeapSwitch@?$TArray@UTDialogueTreeUIData@@@@UAEXXZ
+template void TArray<TDialogueTreeUIData>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d49b80 ?OnHeapReset@?$TArray@UTDialogueTreeUIData@@@@UAEXXZ
+template void TArray<TDialogueTreeUIData>::OnHeapReset();
+// FUNCTION: SHH 0x10d49c50 ?Add@?$TArray@UTDialogueTreeUIData@@@@QAEHABUTDialogueTreeUIData@@@Z
+template int TArray<TDialogueTreeUIData>::Add(TDialogueTreeUIData const&);
+// FUNCTION: SHH 0x10d49e10 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeTopic@@@@@@YAXAAU?$TArray@PAUTDialogueTreeTopic@@@@@Z
+template void ClearAndDelete<TArray<TDialogueTreeTopic*> >(TArray<TDialogueTreeTopic*>&);
+// FUNCTION: SHH 0x10d4bbb0 ??$rtti_cast@UIDialogueTreePoint@@@@YAPAUIDialogueTreePoint@@PAUTRTTI@@@Z
+template IDialogueTreePoint* rtti_cast<IDialogueTreePoint>(TRTTI*);
+// FUNCTION: SHH 0x10d4d4d0 ?Expand@?$TArray@UTDialogueTreeUIData@@@@AAEXH@Z
+template void TArray<TDialogueTreeUIData>::Expand(int);
+// FUNCTION: SHH 0x10d4d570 ?MoveToNewBuffer@?$TArray@UTDialogueTreeUIData@@@@AAEXXZ
+template void TArray<TDialogueTreeUIData>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d4d660 ??$Destroy@PAUTDialogueTreeUIData@@@opt@@YAXPAUTDialogueTreeUIData@@0@Z
+template void opt::Destroy<TDialogueTreeUIData*>(TDialogueTreeUIData*, TDialogueTreeUIData*);
+// FUNCTION: SHH 0x10d50570 ?SetAllocLength@?$TArray@UTDialogueTreeUIData@@@@QAEXH@Z
+template void TArray<TDialogueTreeUIData>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d50750 ?Allocate@?$TArray@UTDialogueTreeUIData@@@@CAPAUTDialogueTreeUIData@@H@Z
+template TDialogueTreeUIData* TArray<TDialogueTreeUIData>::Allocate(int);
+// FUNCTION: SHH 0x10d51d30 ?Erase@?$TArray@UTDialogueTreeUIData@@@@QAEXPAUTDialogueTreeUIData@@0@Z
+template void TArray<TDialogueTreeUIData>::Erase(TDialogueTreeUIData*, TDialogueTreeUIData*);
+// FUNCTION: SHH 0x10d52b80 ?CreateInstance@?$TScriptDefTemplate@UIDialogueTree@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDialogueTree>::CreateInstance();
+// FUNCTION: SHH 0x10d52d00 ?GetTypeInfo@?$TScriptDefTemplate@UIDialogueTree@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IDialogueTree>::GetTypeInfo();
+// FUNCTION: SHH 0x10d52d30 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDialogueTree@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDialogueTree>::CreateDefaultInstance();
+// FUNCTION: SHH 0x10d52f20 ?CreateInstance@?$TScriptDefTemplate@UIDialogueTreePoint@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDialogueTreePoint>::CreateInstance();
+// FUNCTION: SHH 0x10d530a0 ?GetTypeInfo@?$TScriptDefTemplate@UIDialogueTreePoint@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IDialogueTreePoint>::GetTypeInfo();
+// FUNCTION: SHH 0x10d530d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDialogueTreePoint@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDialogueTreePoint>::CreateDefaultInstance();
+// FUNCTION: SHH 0x10d532c0 ?CreateInstance@?$TScriptDefTemplate@UIDialogueTreeManager@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDialogueTreeManager>::CreateInstance();
+// FUNCTION: SHH 0x10d53440 ?GetTypeInfo@?$TScriptDefTemplate@UIDialogueTreeManager@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IDialogueTreeManager>::GetTypeInfo();
+// FUNCTION: SHH 0x10d53470 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDialogueTreeManager@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IDialogueTreeManager>::CreateDefaultInstance();
+// FUNCTION: SHH 0x10d4bd60 ??_E?$TArray@UTDialogueTreeUIData@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d46b60 ??_ETDialogueTreeTopic@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d46bf0 ??1TDialogueTreeUIData@@QAE@XZ
+// FUNCTION: SHH 0x10d46e20 ??_GIDialogueTree@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47030 ??_EIDialogueTreePoint@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47190 ??_EIDialogueTreeManager@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d471f0 ??_ETDialogueTreeTrigger@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47430 ??_ETDialogueTreeTriggerStartConversation@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47620 ??_GTDialogueTreeTriggerChangeTopic@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47810 ??_ETDialogueTreeTriggerGhostResponse@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47850 ??1TDialogueTreeTriggerGhostResponse@@UAE@XZ
+// FUNCTION: SHH 0x10d47a30 ??_ETDialogueTreeTriggerUnghostResponse@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47a70 ??1TDialogueTreeTriggerUnghostResponse@@UAE@XZ
+// FUNCTION: SHH 0x10d47c50 ??_ETDialogueTreeTriggerExitTree@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d47e20 ??_GTDialogueTreeTriggerGameObject@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d48010 ??_GTDialogueTreeTriggerDisableTree@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d481e0 ??_ETDialogueTreeTriggerEnableTree@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d483b0 ??_GTDialogueTreeTriggerChangeFirstConversation@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d485a0 ??_ETDialogueTreeTriggerChangeFirstTopic@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d48790 ??_ETDialogueTreeTriggerChangeRefusal@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d487d0 ??1TDialogueTreeTriggerChangeRefusal@@UAE@XZ
+// FUNCTION: SHH 0x10d52ed0 ??_E?$TScriptDefTemplate@UIDialogueTree@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d53270 ??_G?$TScriptDefTemplate@UIDialogueTreePoint@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d53610 ??_G?$TScriptDefTemplate@UIDialogueTreeManager@@@@UAEPAXI@Z
+
+// Compiler-generated functions
+// FUNCTION: SHH 0x10d51e20 ??$Move@PAUTDialogueTreeUIData@@PAU1@@opt@@YAXPAUTDialogueTreeUIData@@00@Z
