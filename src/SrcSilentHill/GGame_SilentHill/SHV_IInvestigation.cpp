@@ -1,5 +1,6 @@
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
+#include "StdSequenceOptimizers.hpp"
 
 struct IInvestigationFocusPoint;
 struct IInvestigation;
@@ -54,3 +55,6 @@ template int TArray<IInstancePtr<IInvestigationFocusPoint> >::Add(IInstancePtr<I
 template void TArray<IInstancePtr<IInvestigationFocusPoint> >::MoveToNewBuffer();
 // FUNCTION: SHH 0x10e5e040 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEXH@Z
 template void TArray<IInstancePtr<IInvestigationFocusPoint> >::SetAllocLength(int);
+
+// FUNCTION: SHH 0x10e5ea50 ??$Move@PAU?$IInstancePtr@UIInvestigationFocusPoint@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInvestigationFocusPoint@@@@00@Z
+template void opt::Move<IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*>(IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*);

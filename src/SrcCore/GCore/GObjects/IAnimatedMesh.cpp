@@ -161,3 +161,10 @@ template TProperty_GroupList<TMesh_HitReaction>* rtti_cast<TProperty_GroupList<T
 // FUNCTION: SHH 0x10351bf0 ??$rtti_cast@U?$TProperty_GroupList@UTMesh_Sequence@@@@@@YAPAU?$TProperty_GroupList@UTMesh_Sequence@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TMesh_Sequence>* rtti_cast<TProperty_GroupList<TMesh_Sequence> >(TRTTI*);
 // FUNCTION: SHH 0x10351220 ??_E?$TProperty_GroupList@UTMesh_Sequence@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10351450 ?SetLength@?$TArray@UTMesh_Sequence@@@@QAEXHABUTMesh_Sequence@@@Z
+template void TArray<TMesh_Sequence>::SetLength(int, TMesh_Sequence const&);
+// FUNCTION: SHH 0x10351590 ?Add@?$TArray@UTMesh_Sequence@@@@QAEHABUTMesh_Sequence@@@Z
+template int TArray<TMesh_Sequence>::Add(TMesh_Sequence const&);
+// FUNCTION: SHH 0x10352190 ?MoveToNewBuffer@?$TArray@UTMesh_Sequence@@@@AAEXXZ
+template void TArray<TMesh_Sequence>::MoveToNewBuffer();

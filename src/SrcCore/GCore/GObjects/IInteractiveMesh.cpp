@@ -1399,3 +1399,19 @@ template TArray<TInteractiveMeshBound>& TArray<TInteractiveMeshBound>::operator=
 // FUNCTION: SHH 0x103faeb0 ??_E?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103fb0f0 ??_E?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103fb280 ??_E?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x103fb760 ??4?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEAAU0@ABU0@@Z
+template TArray<TMeshAttachmentInfo::TAttachment>& TArray<TMeshAttachmentInfo::TAttachment>::operator=(TArray<TMeshAttachmentInfo::TAttachment> const&);
+// FUNCTION: SHH 0x10404600 ?Add@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXABU1@@Z
+template void TArray<TMeshAttachmentInfo::TAttachment>::Add(TArray<TMeshAttachmentInfo::TAttachment> const&);
+// FUNCTION: SHH 0x10405030 ?Add@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEHABU?$IInstancePtr@UIPickup@@@@@Z
+template int TArray<IInstancePtr<IPickup> >::Add(IInstancePtr<IPickup> const&);
+// FUNCTION: SHH 0x10406bf0 ?Erase@?$TArray@UTInteractiveChunk@@@@QAEXPAUTInteractiveChunk@@0@Z
+template void TArray<TInteractiveChunk>::Erase(TInteractiveChunk*, TInteractiveChunk*);
+// FUNCTION: SHH 0x10410070 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIPickup@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IPickup> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x10415820 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IPickup> >::SetAllocLength(int);
+// FUNCTION: SHH 0x104178d0 ??$Move@PAU?$IInstancePtr@UIPickup@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIPickup@@@@00@Z
+template void opt::Move<IInstancePtr<IPickup>*, IInstancePtr<IPickup>*>(IInstancePtr<IPickup>*, IInstancePtr<IPickup>*, IInstancePtr<IPickup>*);
+

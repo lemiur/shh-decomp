@@ -82,3 +82,8 @@ template bool TPropertyTemplateBase<TProperty_GroupList<TQuickInventoryBoundData
 // FUNCTION: SHH 0x10d59bd0 ??$rtti_cast@U?$TProperty_GroupList@UTQuickInventoryBoundData@@@@@@YAPAU?$TProperty_GroupList@UTQuickInventoryBoundData@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TQuickInventoryBoundData>* rtti_cast<TProperty_GroupList<TQuickInventoryBoundData> >(TRTTI*);
 // FUNCTION: SHH 0x10d59750 ??_E?$TProperty_GroupList@UTQuickInventoryBoundData@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10d597d0 ?SetLength@?$TArray@UTQuickInventoryBoundData@@@@QAEXHABUTQuickInventoryBoundData@@@Z
+template void TArray<TQuickInventoryBoundData>::SetLength(int, TQuickInventoryBoundData const&);
+// FUNCTION: SHH 0x10d59940 ?Add@?$TArray@UTQuickInventoryBoundData@@@@QAEHABUTQuickInventoryBoundData@@@Z
+template int TArray<TQuickInventoryBoundData>::Add(TQuickInventoryBoundData const&);

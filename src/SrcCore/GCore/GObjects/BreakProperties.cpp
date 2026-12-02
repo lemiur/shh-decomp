@@ -71,3 +71,6 @@ template ChunkSystem::TChunkMeshTemplate* TArray<ChunkSystem::TChunkMeshTemplate
 template TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>* rtti_cast<TProperty_GroupList<ChunkSystem::TChunkMeshTemplate> >(TRTTI*);
 
 // FUNCTION: SHH 0x104ff1c0 ??_E?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104ffab0 ?SetValue@?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UAEXPAXABQAUTChunkMeshTemplate@ChunkSystem@@F@Z
+template void TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>::SetValue(void*, ChunkSystem::TChunkMeshTemplate* const&, short);

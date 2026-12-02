@@ -1,5 +1,6 @@
 #include "../IInstancePtr.hpp"
 #include "StdDynArray.hpp"
+#include "StdSequenceOptimizers.hpp"
 
 struct IAudioBound;
 
@@ -22,3 +23,12 @@ template IInstancePtr<IAudioBound>* TArray<IInstancePtr<IAudioBound> >::Allocate
 // FUNCTION: SHH 0x104b4c30 ?Erase@?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@QAEXPAU?$IInstancePtr@UIAudioBound@@@@0@Z
 template void TArray<IInstancePtr<IAudioBound> >::Erase(IInstancePtr<IAudioBound>*, IInstancePtr<IAudioBound>*);
 // FUNCTION: SHH 0x104b4760 ??_E?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104b4540 ?Add@?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@QAEHABU?$IInstancePtr@UIAudioBound@@@@@Z
+template int TArray<IInstancePtr<IAudioBound> >::Add(IInstancePtr<IAudioBound> const&);
+// FUNCTION: SHH 0x104b4930 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IAudioBound> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x104b4a10 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IAudioBound> >::SetAllocLength(int);
+// FUNCTION: SHH 0x104b4d50 ??$Move@PAU?$IInstancePtr@UIAudioBound@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIAudioBound@@@@00@Z
+template void opt::Move<IInstancePtr<IAudioBound>*, IInstancePtr<IAudioBound>*>(IInstancePtr<IAudioBound>*, IInstancePtr<IAudioBound>*, IInstancePtr<IAudioBound>*);

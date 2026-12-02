@@ -136,3 +136,6 @@ template void TArray<IInstancePtr<IInstance> >::MoveToNewBuffer();
 template void TArray<IInstancePtr<IInstance> >::SetAllocLength(int);
 // FUNCTION: SHH 0x10320af0 ??$Move@PAU?$IInstancePtr@UIInstance@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInstance@@@@00@Z
 template void opt::Move<IInstancePtr<IInstance>*, IInstancePtr<IInstance>*>(IInstancePtr<IInstance>*, IInstancePtr<IInstance>*, IInstancePtr<IInstance>*);
+
+// FUNCTION: SHH 0x1031e2b0 ??0?$THash@PAUTScriptDef@@@@QAE@I@Z
+template THash<TScriptDef*>::THash(unsigned int);

@@ -82,3 +82,8 @@ template bool TPropertyTemplateBase<TProperty_GroupList<TBreakableInclusionItem>
 // FUNCTION: SHH 0x10357290 ??$rtti_cast@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@@@YAPAU?$TProperty_GroupList@UTBreakableInclusionItem@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TBreakableInclusionItem>* rtti_cast<TProperty_GroupList<TBreakableInclusionItem> >(TRTTI*);
 // FUNCTION: SHH 0x10356e10 ??_E?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10356e90 ?SetLength@?$TArray@UTBreakableInclusionItem@@@@QAEXHABUTBreakableInclusionItem@@@Z
+template void TArray<TBreakableInclusionItem>::SetLength(int, TBreakableInclusionItem const&);
+// FUNCTION: SHH 0x10357000 ?Add@?$TArray@UTBreakableInclusionItem@@@@QAEHABUTBreakableInclusionItem@@@Z
+template int TArray<TBreakableInclusionItem>::Add(TBreakableInclusionItem const&);

@@ -1,5 +1,6 @@
 #include "SHV_IInvestigationFocus.h"
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 
 
 
@@ -628,3 +629,10 @@ void IInvestigationFocusPoint::RemoveAllMessages() // FUNCTION: SHH 0x10e60e80
 // STUB: SHH 0x10e61de0 ??1TInvestigationFocusState_PuzzleBlockSlider@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
 // STUB: SHH 0x10e61e10 ??1TInvestigationFocusState_PuzzleDigitLock@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
 // STUB: SHH 0x10e61ea0 ??1TInvestigationFocusState_PuzzleWirePlacement@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
+
+// FUNCTION: SHH 0x10e62160 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IInvestigationFocusPoint>::CreateInstance();
+// FUNCTION: SHH 0x10e622e0 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IInvestigationFocusPoint>::GetTypeInfo();
+// FUNCTION: SHH 0x10e62310 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IInvestigationFocusPoint>::CreateDefaultInstance();

@@ -5,6 +5,7 @@
 #include "IObject.h"
 #include "ILightEffectsManager.h"
 #include "GameDecalManager.h"
+#include "StdSequenceOptimizers.hpp"
 
 struct TDecalSurfaceParams;
 struct TDecalTemplate;
@@ -169,3 +170,14 @@ template TArray<TOverlapData>& TArray<TOverlapData>::operator=(TArray<TOverlapDa
 template TArray<TLightEffectInfo>& TArray<TLightEffectInfo>::operator=(TArray<TLightEffectInfo> const&);
 // FUNCTION: SHH 0x101b93e0 ??4?$TArray@PAUTDecalTemplate@@@@QAEAAU0@ABU0@@Z
 template TArray<TDecalTemplate*>& TArray<TDecalTemplate*>::operator=(TArray<TDecalTemplate*> const&);
+
+// FUNCTION: SHH 0x101b8270 ?Add@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEHABU?$IInstancePtr@UIObject@@@@@Z
+template int TArray<IInstancePtr<IObject> >::Add(IInstancePtr<IObject> const&);
+// FUNCTION: SHH 0x101b8420 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IObject> >::SetAllocLength(int);
+// FUNCTION: SHH 0x101ba7a0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIObject@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IObject> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x101ba880 ??$Move@PAU?$IInstancePtr@UIObject@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIObject@@@@00@Z
+template void opt::Move<IInstancePtr<IObject>*, IInstancePtr<IObject>*>(IInstancePtr<IObject>*, IInstancePtr<IObject>*, IInstancePtr<IObject>*);
+// FUNCTION: SHH 0x101bc440 ?MoveToNewBuffer@?$TArray@UTLightEffectInfo@@@@AAEXXZ
+template void TArray<TLightEffectInfo>::MoveToNewBuffer();

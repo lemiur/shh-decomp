@@ -129,3 +129,10 @@ template TMaterialBlendMesh& TPropertyTemplateBase<TProperty_GroupList<TMaterial
 template bool TPropertyTemplateBase<TProperty_GroupList<TMaterialBlendMesh>, TMaterialBlendMesh, TProperty_GroupInterface, TMaterialBlendMesh*>::IsEqualItem(void*, TProperty*, void*, void*, short);
 // FUNCTION: SHH 0x102aef50 ??$rtti_cast@U?$TProperty_GroupList@UTMaterialBlendMesh@@@@@@YAPAU?$TProperty_GroupList@UTMaterialBlendMesh@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TMaterialBlendMesh>* rtti_cast<TProperty_GroupList<TMaterialBlendMesh> >(TRTTI*);
+
+// FUNCTION: SHH 0x102aeb20 ?SetLength@?$TArray@UTMaterialBlendMesh@@@@QAEXHABUTMaterialBlendMesh@@@Z
+template void TArray<TMaterialBlendMesh>::SetLength(int, TMaterialBlendMesh const&);
+// FUNCTION: SHH 0x102aec70 ?Add@?$TArray@UTMaterialBlendMesh@@@@QAEHABUTMaterialBlendMesh@@@Z
+template int TArray<TMaterialBlendMesh>::Add(TMaterialBlendMesh const&);
+// FUNCTION: SHH 0x102af6e0 ?MoveToNewBuffer@?$TArray@UTMaterialBlendMesh@@@@AAEXXZ
+template void TArray<TMaterialBlendMesh>::MoveToNewBuffer();

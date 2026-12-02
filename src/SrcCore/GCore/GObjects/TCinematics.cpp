@@ -1,4 +1,6 @@
 #include "StdDynArray.hpp"
+#include "TCine_Events.h"
+#include "TPropertyDef.h"
 
 struct TCinematic;
 
@@ -21,3 +23,8 @@ template void TArray<TCinematic*>::Expand(int);
 template void TArray<TCinematic*>::MoveToNewBuffer();
 template void TArray<TCinematic*>::SetAllocLength(int);
 template TCinematic** TArray<TCinematic*>::Allocate(int);
+
+// FUNCTION: SHH 0x107b3bc0 ??1?$TPropertyDef@UTCine_Rotation@@UTCine_Orientation@@@@UAE@XZ
+template TPropertyDef<TCine_Rotation, TCine_Orientation>::~TPropertyDef();
+// FUNCTION: SHH 0x107b3c50 ??1?$TPropertyDef@UTCine_LocalRotation@@UTCine_Orientation@@@@UAE@XZ
+template TPropertyDef<TCine_LocalRotation, TCine_Orientation>::~TPropertyDef();

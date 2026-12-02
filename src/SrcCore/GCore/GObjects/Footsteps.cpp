@@ -19,3 +19,6 @@ template void THash<TFXHandle*>::Clear();
 template THash<TFXHandle*>::iterator::iterator(THash<TFXHandle*> const*);
 // FUNCTION: SHH 0x10598040 ?FreeNode@?$THash@PAUTFXHandle@@@@IAEXPAUTHashNode@1@@Z
 template void THash<TFXHandle*>::FreeNode(THash<TFXHandle*>::THashNode*);
+
+// FUNCTION: SHH 0x10596020 ??0?$THash@PAUTFXHandle@@@@QAE@I@Z
+template THash<TFXHandle*>::THash(unsigned int);

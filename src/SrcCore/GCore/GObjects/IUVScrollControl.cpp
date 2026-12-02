@@ -3,6 +3,7 @@
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
 #include "StdRTTI.h"
+#include "TCine_Events.h"
 struct TArchive;
 struct TProperty;
 struct TRTTI;
@@ -125,3 +126,6 @@ template TUVScrollMesh& TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>
 template bool TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::IsEqualItem(void*, TProperty*, void*, void*, short);
 // FUNCTION: SHH 0x102bd580 ??$rtti_cast@U?$TProperty_GroupList@UTUVScrollMesh@@@@@@YAPAU?$TProperty_GroupList@UTUVScrollMesh@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TUVScrollMesh>* rtti_cast<TProperty_GroupList<TUVScrollMesh> >(TRTTI*);
+
+// FUNCTION: SHH 0x102bb910 ??$rtti_cast@UTCine_Interp@@@@YAPAUTCine_Interp@@PAUTRTTI@@@Z
+template TCine_Interp* rtti_cast<TCine_Interp>(TRTTI*);
