@@ -183,7 +183,7 @@ struct TSurfaceEdgePropertyManager
 	const TBaseProperty* Find(const TString& propertyName) const;
 	const TBaseProperty* Find(const TIDString& propertyName) const;
 	const TBaseProperty* GetBaseProperty(unsigned int MaterialId) const;
-	const TSurfaceEdgePropertyManager::TPropertyGroupList& GetNavMeshProps() const;
+	const TPropertyGroupList& GetNavMeshProps() const { return m_NavMeshProps; }
 private:
 	TBaseProperty* FindMaterial(const TIDString& propertyName) const;
 	static TSurfaceEdgePropertyManager* m_instance;

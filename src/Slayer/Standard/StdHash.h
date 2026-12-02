@@ -95,7 +95,7 @@ public:
 		ppNode = 0;
 		divisor = 0;
 	}
-
+	int Length() const { return nCount; }
 	void SetDivisor(unsigned int _divisor);
 	unsigned int GetDivisor() const { return divisor; }
 	iterator begin() const { return iterator(this); }

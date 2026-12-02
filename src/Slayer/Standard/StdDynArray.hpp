@@ -498,11 +498,11 @@ void TArray<T>::Add(Iterator first, Iterator last)
 
 
 
-
-
-
-
-
+template <class T>
+inline void TArray<T>::Erase(T* where)
+{
+	Erase(where, where + 1);
+}
 
 
 

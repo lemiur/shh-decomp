@@ -168,4 +168,41 @@ enum EAIStalkMode {
 	STALK_Idle = 5,
 };
 
+enum EAIAwareness
+{
+	AWARE_INVALID = -1,
+	AWARE_None = 0,
+	AWARE_Relaxed = 1,
+	AWARE_Suspicious = 2,
+	AWARE_Alert = 3,
+	AWARE_Count = 4,
+}; // sizeof 0x4
+
+enum EAIHintType
+{
+	HINTTYPE_INVALID = 0,
+	HINTTYPE_InterestPoint = 1,
+	HINTTYPE_CoverPoint = 2,
+	HINTTYPE_CharacterGoto = 4,
+	HINTTYPE_GenericRegion = 8,
+	HINTTYPE_CoverRegion = 16,
+	HINTTYPE_ContainmentRegion = 32,
+	HINTTYPE_AmbushPoint = 64,
+	HINTTYPE_FleeToRegion = 128,
+	HINTTYPE_PatrolNode = 256,
+	HINTTYPE_InfoBound = 512,
+	HINTTYPE_Search = 1024,
+	HINTTYPE_AttackOpportunity = 2048,
+}; // sizeof 0x4
+
+enum EAISenseType
+{
+	SENSETYPE_INVALID = 0,
+	SENSETYPE_Visual = 1,
+	SENSETYPE_AudioMinor = 2,
+	SENSETYPE_AudioMajor = 4,
+	SENSETYPE_Tactile = 8,
+	SENSETYPE_All = -1,
+}; // sizeof 0x4
+
 #endif

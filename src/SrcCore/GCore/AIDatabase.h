@@ -1,0 +1,359 @@
+#ifndef AIDATABASE_H
+#define AIDATABASE_H
+
+#include "AIXML.h"
+#include "../GScriptCore/Scripting.h"
+#include "StdHash.h"
+#include "StdMathVector.h"
+#include "StdMemory.h"
+#include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+
+struct TAIObjectBase;
+struct TAIDB_AttributeSetRecord;
+
+struct TAIDB_ConstantsRecord : public TXMLCustomFieldContainer
+{
+	struct TDBInterestPointType
+	{
+		TIDString typeName;
+		virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	};
+	struct TDBAggressionLevel
+	{
+		TIDString aggressionLevelName;
+		virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	};
+	float fPathNodeDistThreshold;
+	float fTargetWalkableOptimizeTime;
+	float fEasyAIBlockDelayMultiplier;
+	float fMoveInCoverArrivalThreshold;
+	float fSquadBoundWidth;
+	float fSquadBoundHeight;
+	float fPathHeatInitial;
+	float fPathHeatDecayRate;
+	float fDynBlocking_NodeShiftBuffer;
+	TArray<TIDString> m_dInterestPointTypes;
+	TArray<TIDString> m_dAggressionLevels;
+	TAIDB_ConstantsRecord();
+	TArray<TAIDB_ConstantsRecord::TDBInterestPointType> dIPList;
+	TArray<TAIDB_ConstantsRecord::TDBAggressionLevel> dAggrList;
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	const TArray<TIDString>& GetInterestPointTypes();
+};
+
+struct TAIDB_ActionRecord : public TXMLCustomFieldContainer
+{
+	EAIActionType eActionType;
+	EAIActionType eActionClass;
+	float fActionCost;
+	float fActionPrecedence;
+	bool bInterruptible;
+	float fActionProbability;
+	EAIAwareness eAwareness;
+	float fUpdateRate;
+	EAIHintType eHintType;
+	bool bHeadTrackTarget;
+	bool bFaceTarget;
+	bool bRequired;
+	TIDString minAggression;
+	TIDString maxAggression;
+	TString sequenceName;
+	TAIDB_ActionRecord(TAIXMLAction& data);
+};
+
+struct TAIDB_StimulusRecord : public TXMLCustomFieldContainer
+{
+	EAIStimulusType eStimulusType;
+	EAISenseType eSenseType;
+	int bitsRequiredStance;
+	float fDistance;
+	float fVerticalRadius;
+	float fDuration;
+	unsigned char nAlarmLevel;
+	TVector2 v2ReactionDelay;
+	float fStimulationIncreaseRateAlert;
+	float fStimulationIncreaseRateSuspicious;
+	float fStimulationIncreaseRateUnalert;
+	float fStimulationDecreaseRateAlert;
+	float fStimulationDecreaseRateSuspicious;
+	float fStimulationDecreaseRateUnalert;
+	unsigned char nFalseStimulationLimit;
+	bool bRequireSourceIsNotSelf;
+	bool bRequireSourceIsSelf;
+	TAIDB_StimulusRecord(TAIXMLStimulusType& data);
+};
+
+struct TAIDB_SensorRecord : public TXMLCustomFieldContainer
+{
+	EAISensorType eSensorType;
+	EAISensorType eSensorClass;
+	float fSensorUpdateRate;
+	EAIHintType eHintType;
+	TString infoBoundType;
+	unsigned int dwStimulusTypes;
+	TAIDB_SensorRecord(TAIXMLSensor& data);
+};
+
+struct TAIDB_GoalRecord : public TXMLCustomFieldContainer
+{
+	EAIGoalType eGoalType;
+	EAIGoalType eGoalClass;
+	float fIntrinsicRelevance;
+	bool bReEvalOnSatisfaction;
+	EAIHintType eHintType;
+	float fRecalcRateMin;
+	float fRecalcRateMax;
+	float fActivateChance;
+	float fInterruptPriority;
+	float fFrequency;
+	EAIAwareness eMinAwareness;
+	EAIAwareness eMaxAwareness;
+	bool bRequired;
+	TArray<EAISensorType> dSensorTypes;
+	TIDString minAggression;
+	TIDString maxAggression;
+	TAIDB_GoalRecord(TAIXMLGoal& data);
+};
+
+struct TAIDB_ActionSetRecord
+{
+	TAIDB_ActionSetRecord();
+	TAIDB_ActionSetRecord(TAIXMLActionSet& data);
+	TString actionSetName;
+	unsigned int actionSetID;
+	TArray<EAIActionType> dActions;
+};
+
+struct TAIDB_GoalSetRecord
+{
+	TAIDB_GoalSetRecord();
+	TAIDB_GoalSetRecord(TAIXMLGoalSet& data);
+	unsigned int goalSetID;
+	TArray<EAIGoalType> dGoalTypes;
+	TString goalSetName;
+};
+
+struct TAIDB_ActivityRecord : public TXMLCustomFieldContainer
+{
+	TAIDB_ActivityRecord();
+	TAIDB_ActivityRecord(TAIXMLActivity& data);
+	EAIActivityType eActivity;
+	int nPriority;
+	float fUpdateRate;
+	float fTimeout;
+	virtual void InitFromXmlData(TAIXMLActivity& data);
+};
+
+struct TAIDB_ActivitySetRecord
+{
+	TAIDB_ActivitySetRecord();
+	TAIDB_ActivitySetRecord(TAIXMLActivitySet& data);
+	unsigned int activitySetID;
+	TString activitySetName;
+	TArray<EAIActivityType> dActivities;
+	virtual void InitFromXmlData(TAIXMLActivitySet& data);
+};
+
+struct TAIDB_NavMeshFlagsRecord : public TXMLCustomFieldContainer
+{
+	TAIDB_NavMeshFlagsRecord();
+	TArray<TIDString> m_dFaceFlagNames;
+	TArray<TIDString> m_dEdgeFlagNames;
+	TBitField<64> m_dDisallowCharacterBits;
+	TXMLNavmeshFacePropGroup propGroupFaces;
+	TXMLNavmeshFacePropGroup propGroupChars;
+	TXMLNavmeshEdgePropGroup propGroupEdges;
+	void XML_Serialize(TXMLPropertyFormatter& f);
+	bool LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList);
+};
+
+struct TAIDatabaseMgr
+{
+protected:
+	TAIDatabaseMgr();
+	~TAIDatabaseMgr();
+	static TAIDatabaseMgr* s_pDBMGR;
+public:
+	static TAIDatabaseMgr* GetInstance();
+	static void Destroy();
+	bool LoadAIData();
+	bool LoadConstantsData(const char* filename);
+	bool LoadActionData(const char* filename);
+	bool LoadStimulusData(const char* filename);
+	bool LoadSensorData(const char* filename);
+	bool LoadActionSetData(const char* filename);
+	bool LoadGoalData(const char* filename);
+	bool LoadGoalSetData(const char* filename);
+	bool LoadAttributeSetData(const char* filename);
+	bool LoadActivityData(const char* filename);
+	bool LoadActivitySetData(const char* filename);
+	bool LoadNavMeshFlagData(const char* filename);
+	static void SendRefreshNotifications();
+protected:
+	bool DeleteAllData();
+	static void ResourceCallback(const char* pRootDir, const char* pDirectory, const char* pName, void* pAppData);
+	static TArray<TAIObjectBase*> s_dNotifyOnRefresh;
+public:
+	static void RegisterNotifyOnRefresh(TAIObjectBase* pObjectBase);
+	static void UnRegisterNotifyOnRefresh(TAIObjectBase* pObjectBase);
+	bool DeleteAllActionData();
+	bool DeleteAllStimulusData();
+	bool DeleteAllSensorData();
+	bool DeleteAllActionSetData();
+	bool DeleteAllGoalData();
+	bool DeleteAllGoalSetData();
+	bool DeleteAllAttributeSetData();
+	bool DeleteAllActivityData();
+	bool DeleteAllActivitySetData();
+	unsigned int GetNumActionRecords() { return m_dActionRecords.Length(); }
+	unsigned int GetNumStimulusRecords() { return m_dStimulusRecords.Length(); }
+	unsigned int GetNumSensorRecords() { return m_dSensorRecords.Length(); }
+	unsigned int GetNumActionSetRecords() { return m_dActionSetRecords.Length(); }
+	unsigned int GetNumGoalSetRecords() { return m_dGoalSetRecords.Length(); }
+	unsigned int GetNumGoalRecords() { return m_dGoalRecords.Length(); }
+	unsigned int GetNumAttributeSetRecords() { return m_dAttributeSetRecords.Length(); }
+	unsigned int GetNumActivitySetRecords() { return m_dActivitySetRecords.Length(); }
+	unsigned int GetNumActivityRecords() { return m_dActivityRecords.Length(); }
+	int GetNumActions();
+	int GetNumSensors();
+	int GetNumGoals();
+	int GetNumCharClasses();
+	int GetNumActivities();
+protected:
+	static bool m_bResourceCallbackCalled;
+	int m_nNumActions;
+	int m_nNumSensors;
+	int m_nNumGoals;
+	int m_nNumCharClasses;
+	int m_nNumActivities;
+	THash<TAIDB_ActionRecord*> m_dActionRecords;
+	THash<TAIDB_StimulusRecord*> m_dStimulusRecords;
+	THash<TAIDB_SensorRecord*> m_dSensorRecords;
+	THash<TAIDB_ActionSetRecord*> m_dActionSetRecords;
+	THash<TAIDB_GoalRecord*> m_dGoalRecords;
+	THash<TAIDB_GoalSetRecord*> m_dGoalSetRecords;
+	THash<TAIDB_AttributeSetRecord*> m_dAttributeSetRecords;
+	THash<TAIDB_ActivitySetRecord*> m_dActivitySetRecords;
+	THash<TAIDB_ActivityRecord*> m_dActivityRecords;
+	bool m_bTablesInitialized;
+	TAIDB_ConstantsRecord* m_pConstantsRecord;
+	TAIDB_NavMeshFlagsRecord* m_pNavMeshFlagsRecord;
+public:
+	TAIDB_StimulusRecord* GetStimulusRecord(EAIStimulusType eStimType);
+	TAIDB_ActionRecord* GetActionRecord(EAIActionType eAction);
+	TAIDB_SensorRecord* GetSensorRecord(EAISensorType eSensorType);
+	TAIDB_ActionSetRecord* GetActionSetRecord(unsigned int actionSetID);
+	TAIDB_ActionSetRecord* GetActionSetRecord(const char* actionSetName);
+	TAIDB_GoalRecord* GetGoalRecord(EAIGoalType eGoalType);
+	TAIDB_GoalSetRecord* GetGoalSetRecord(unsigned int goalSetID);
+	TAIDB_GoalSetRecord* GetGoalSetRecord(const char* goalSetName);
+	TAIDB_AttributeSetRecord* GetAttributeSetRecord(unsigned int attribSetID);
+	TAIDB_AttributeSetRecord* GetAttributeSetRecord(const char* attribSetName);
+	TAIDB_ActivitySetRecord* GetActivitySetRecord(unsigned int activitySetID);
+	TAIDB_ActivitySetRecord* GetActivitySetRecord(const char* activitySetName);
+	TAIDB_ActivityRecord* GetActivityRecord(EAIActivityType eActivityType);
+	TAIDB_ActivityRecord* GetActivityRecord(const char*);
+	TAIDB_ConstantsRecord* GetConstantsRecord();
+	TAIDB_NavMeshFlagsRecord* GetNavMeshFlagsRecord();
+	struct TAIXMLAttributeSetListCore;
+
+protected:
+	template <class T>
+	static bool DeserializeRecords(const char* szFilename, const char* szDirName, const char* szRootName, T& xmlData);
+};
+
+inline void TAIDB_ConstantsRecord::TDBInterestPointType::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106539b0 // The compiler-generated special member still differs from retail.
+{
+	f.XML_Attr("Type", typeName);
+}
+
+inline void TAIDB_ConstantsRecord::TDBAggressionLevel::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10653fc0 // The compiler-generated special member still differs from retail.
+{
+	f.XML_Attr("Name", aggressionLevelName);
+}
+
+inline TAIDB_ActivitySetRecord::TAIDB_ActivitySetRecord(TAIXMLActivitySet& data) // STUB: SHH 0x106303d0 // This inline conversion constructor is emitted by the activity-set loader.
+{
+	InitFromXmlData(data);
+}
+
+inline void TAIDB_ActivityRecord::InitFromXmlData(TAIXMLActivity& data) // FUNCTION: SHH 0x10630770
+{
+	eActivity = data.eActivity;
+	nPriority = data.nPriority;
+	fUpdateRate = data.fUpdateRate;
+	fTimeout = data.fTimeout;
+	m_dCustomFields = data.m_dCustomFields;
+}
+
+inline TAIDB_NavMeshFlagsRecord::TAIDB_NavMeshFlagsRecord() // FUNCTION: SHH 0x10631160
+{
+}
+
+
+inline TAIDB_ConstantsRecord::TAIDB_ConstantsRecord()
+	: fPathNodeDistThreshold(30.0f), fTargetWalkableOptimizeTime(8.0f), fEasyAIBlockDelayMultiplier(1.0f),
+	  fMoveInCoverArrivalThreshold(6.0f), fSquadBoundWidth(240.0f), fSquadBoundHeight(120.0f),
+	  fPathHeatInitial(5.0f), fPathHeatDecayRate(1.0f), fDynBlocking_NodeShiftBuffer(20.0f)
+{
+}
+
+inline void TAIDB_ConstantsRecord::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TXMLCustomFieldContainer::XML_Serialize(f);
+	f.XML_ChildValue("PathNodeArrivalThreshold", fPathNodeDistThreshold);
+	f.XML_ChildValue("TargetWalkableOptimizeTime", fTargetWalkableOptimizeTime);
+	f.XML_ChildValue("EasyAIBlockDelayMultiplier", fEasyAIBlockDelayMultiplier);
+	f.XML_ChildValue("MoveInCoverArrivalThreshold", fMoveInCoverArrivalThreshold);
+	f.XML_ChildValue("SquadBoundWidth", fSquadBoundWidth);
+	f.XML_ChildValue("SquadBoundHeight", fSquadBoundHeight);
+	f.XML_ChildValue("PathHeatInitial", fPathHeatInitial);
+	f.XML_ChildValue("PathHeatDecayRate", fPathHeatDecayRate);
+	f.XML_ChildValue("DynBlocking_NodeShiftBuffer", fDynBlocking_NodeShiftBuffer);
+	f.XML_ElementList("InterestPoint", dIPList, INT_MAX);
+	f.XML_ElementList("AggressionLevel", dAggrList, INT_MAX);
+	if (f.XML_IsReading())
+	{
+		m_dInterestPointTypes.Clear();
+		for (int i = 0; i < dIPList.Length(); ++i)
+			m_dInterestPointTypes.Add(dIPList.At(i).typeName);
+		m_dAggressionLevels.Clear();
+		for (int i = 0; i < dAggrList.Length(); ++i)
+			m_dAggressionLevels.Add(dAggrList.At(i).aggressionLevelName);
+	}
+}
+
+inline const TArray<TIDString>& TAIDB_ConstantsRecord::GetInterestPointTypes()
+{
+	return m_dInterestPointTypes;
+}
+
+inline TAIDB_ActivityRecord::TAIDB_ActivityRecord(TAIXMLActivity& data)
+{
+	InitFromXmlData(data);
+}
+
+inline TAIDatabaseMgr* TAIDatabaseMgr::GetInstance()
+{
+	if (!s_pDBMGR)
+	{
+		Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+		s_pDBMGR = new TAIDatabaseMgr;
+		Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	}
+	return s_pDBMGR;
+}
+
+inline void TAIDatabaseMgr::Destroy()
+{
+	if (s_pDBMGR)
+		delete s_pDBMGR;
+}
+
+inline int TAIDatabaseMgr::GetNumActions() { return m_nNumActions; }
+inline int TAIDatabaseMgr::GetNumSensors() { return m_nNumSensors; }
+inline int TAIDatabaseMgr::GetNumGoals() { return m_nNumGoals; }
+inline int TAIDatabaseMgr::GetNumCharClasses() { return m_nNumCharClasses; }
+inline int TAIDatabaseMgr::GetNumActivities() { return m_nNumActivities; }
+
+#endif
