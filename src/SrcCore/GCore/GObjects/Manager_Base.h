@@ -1,7 +1,23 @@
 #ifndef MANAGER_BASE_H
 #define MANAGER_BASE_H
 
-struct TGameStatus;
+#include "StdString.h"
+
+struct TGameStatus
+{
+	bool renderGame; /* +0x000 */
+	bool mapLoaded; /* +0x001 */
+	TString mapName; /* +0x004 */
+	bool mapCompleted; /* +0x008 */
+	bool gamePaused; /* +0x009 */
+	float timeScale; /* +0x00C */
+	bool input_holdingControl; /* +0x010 */
+	bool input_holdingAlt; /* +0x011 */
+	TGameStatus() // STUB: SHH 0x101dde20 // The reconstructed callers do not emit this inline game-status constructor.
+		: renderGame(true), mapLoaded(false), gamePaused(false), timeScale(1.0f), input_holdingControl(false), input_holdingAlt(false)
+	{
+	}
+}; // sizeof 0x14
 struct TStartupParameters;
 struct TMapSetParameters;
 struct TString;

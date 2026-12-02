@@ -107,4 +107,70 @@ struct THavokUtilInterface
 	virtual void CreateHavokNativeFile(int type, TString, TString, bool, bool);
 };
 
+inline TCrashDataContext::TCrashDataContext() // STUB: SHH 0x1118bda0 // The reconstructed startup path does not emit the inline default crash-context constructor.
+{
+}
+
+inline TCrashDataContext::TCrashDataContext(TCrashArea crashArea, int crashId, const char* pCrashData) // STUB: SHH 0x1118bdb0 // The reconstructed startup path does not emit the inline crash-context initialization helper.
+	: m_crashArea(crashArea), m_crashId(crashId), m_pCrashData(pCrashData)
+{
+}
+
+inline void TEInterface::SetCrashInfo(TCrashArea area, const char* pIdentifier, int id) // STUB: SHH 0x1118bdd0 // The reconstructed startup path does not emit the inline crash-info setter.
+{
+	context = TCrashDataContext(area, id, pIdentifier);
+	saveContext = context;
+}
+
+inline TCrashDataContext TEInterface::PushCrashDataContext(const TCrashDataContext& _context) // STUB: SHH 0x1118be20 // The reconstructed startup path does not emit the inline crash-context push.
+{
+	TCrashDataContext oldContext = context;
+	context = _context;
+	return oldContext;
+}
+
+inline void TEInterface::PopCrashDataContext(const TCrashDataContext& _context) // STUB: SHH 0x1118be70 // The reconstructed startup path does not emit the inline crash-context pop.
+{
+	context = _context;
+}
+
+inline TEInterface::TEInterface() // STUB: SHH 0x1118bea0 // The reconstructed startup path does not emit the inline engine-interface constructor.
+{
+	pHavokUtilInterface = 0;
+	pStaticParams = 0;
+	pDynamicParams = 0;
+	pLanguageString = "";
+	pCinematicPool = 0;
+	pMath = 0;
+	pRes = 0;
+	pStreamMgr = 0;
+	pInput = 0;
+	pCollision = 0;
+	pMovieSubtitleManager = 0;
+	pGame = 0;
+	pLoadLog = 0;
+	bSlayEd = false;
+	bEngineMode = false;
+	pStringTable = 0;
+	bIgnoreExceptionMsg = false;
+	szCrashReportXMLFile[0] = 0;
+	lpConsole = 0;
+	pMapSequencer = 0;
+	pSessionStorageManager = 0;
+	pProfile = 0;
+	pShellInterface = 0;
+	pInstantProfiler = 0;
+	pFunctionProfilers = 0;
+	pSaxParser = 0;
+	pXMLPropertySystem = 0;
+	pContainerMgr = 0;
+	context.m_crashArea = CRASH_UNDEFINED;
+	context.m_pCrashData = 0;
+	pTickCrashName = 0;
+}
+
+inline TEInterface::~TEInterface() // STUB: SHH 0x1118bf40 // The reconstructed startup path does not emit the inline engine-interface destructor.
+{
+}
+
 #endif

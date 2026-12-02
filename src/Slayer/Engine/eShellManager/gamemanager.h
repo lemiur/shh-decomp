@@ -33,6 +33,9 @@ public:
 	static bool Load(bool firstTime, const bool firstTimeLoad);
 	static bool Unload(bool done);
 	static bool Frame();
+	static bool Activate(bool active);
+	static bool Pause(bool pause);
+	static bool ReportBug(const char* description);
 	static bool CloseThreads();
 	static bool SetupGameSpecificModules();
 	static void LogTimer();

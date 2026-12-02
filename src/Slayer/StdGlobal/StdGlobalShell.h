@@ -16,6 +16,8 @@ struct TShellInterface
 		static TShellInterface* s_Interface;
 
 	public:
+	inline TShellInterface();
+	inline ~TShellInterface();
 	static TShellInterface* GetInterface() { return s_Interface; }
 
 	virtual void GetEngineWindowHandle(void*) = 0;
@@ -46,5 +48,15 @@ struct TShellInterface
 	virtual void AddPanicCondition(const TString& string);
 	virtual void LostContext();
 };
+
+inline TShellInterface::TShellInterface() // STUB: SHH 0x1118bbd0 // The shell implementation startup caller that emits this inline constructor remains open.
+{
+	s_Interface = this;
+}
+
+inline TShellInterface::~TShellInterface() // STUB: SHH 0x1118bbf0 // The shell implementation cleanup caller that emits this inline destructor remains open.
+{
+	s_Interface = 0;
+}
 
 #endif

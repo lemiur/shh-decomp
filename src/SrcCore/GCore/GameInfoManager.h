@@ -1,0 +1,72 @@
+#ifndef GAMEINFOMANAGER_H
+#define GAMEINFOMANAGER_H
+
+#include "StdDynArray.h"
+#include "StdString.h"
+
+struct TXMLPropertyFormatter;
+
+struct TGlobalCue
+{
+	TGlobalCue() {} // gameinfomanager.h:39
+	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.cpp:7
+	TString mCue; /* +0x000 */
+	TString mPath; /* +0x004 */
+}; // sizeof 0x8
+
+struct TGlobalAudioInfo
+{
+	virtual const char* XML_GetInstName() const; // vtbl slot 0, gameinfomanager.h:13
+	static const char* XML_GetName();
+	TString GlobalHierarchyXML; /* +0x004 */
+	TString GlobalConfigSAC; /* +0x008 */
+	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.h:18
+}; // sizeof 0xC
+
+struct TGlobalAudioCues
+{
+	virtual const char* XML_GetInstName() const; // vtbl slot 0, gameinfomanager.h:55
+	static const char* XML_GetName();
+	TArray<TGlobalCue> m_GlobalSounds; /* +0x004 */
+	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.cpp:13
+	TString GetCue(const TString& Cue); // gameinfomanager.h:61
+}; // sizeof 0x24
+
+struct TGameInfoManager
+{
+	virtual const char* XML_GetInstName() const; // vtbl slot 0, gameinfomanager.h:76
+	static const char* XML_GetName();
+	static TGameInfoManager* GetSingleton(); // gameinfomanager.h:80
+	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.cpp:60
+	TGlobalAudioInfo Audio; /* +0x004 */
+	TGlobalAudioCues GlobalAudioCues; /* +0x010 */
+	float m_DEBUG_Camera_MoveSpeed; /* +0x034 */
+	float m_DEBUG_Camera_RotateSpeed; /* +0x038 */
+	TString m_GammaTexture; /* +0x03C */
+	int m_CHEATWINDOW_Start1; /* +0x040 */
+	int m_CHEATWINDOW_Start2; /* +0x044 */
+	int m_CHEATWINDOW_Start3; /* +0x048 */
+	int m_CHEATWINDOW_Start4; /* +0x04C */
+	int m_DEBUG_CameraCommand_Forward; /* +0x050 */
+	int m_DEBUG_CameraCommand_Back; /* +0x054 */
+	int m_DEBUG_CameraCommand_Left; /* +0x058 */
+	int m_DEBUG_CameraCommand_Right; /* +0x05C */
+	int m_DEBUG_CameraCommand_MoveUp; /* +0x060 */
+	int m_DEBUG_CameraCommand_MoveDown; /* +0x064 */
+	int m_DEBUG_CameraCommand_CameraX; /* +0x068 */
+	int m_DEBUG_CameraCommand_CameraY; /* +0x06C */
+	int m_DEBUG_CameraCommand_PauseGame; /* +0x070 */
+	int m_DEBUG_CameraCommand_SpeedUp; /* +0x074 */
+	int m_DEBUG_CameraCommand_SpeedDown; /* +0x078 */
+	int m_DEBUG_CameraCommand_WiredOrShaded; /* +0x07C */
+	int m_DEBUG_CameraCommand_ShowCollision; /* +0x080 */
+	int m_DEBUG_CameraCommand_LightToggle; /* +0x084 */
+	int m_DEBUG_CameraCommand_ShowLightSplitting; /* +0x088 */
+	int m_DEBUG_CameraCommand_ShowSectors; /* +0x08C */
+	int m_DEBUG_CameraCommand_ShowPortals; /* +0x090 */
+	int m_DEBUG_CameraCommand_ShowRealTimeLights; /* +0x094 */
+private:
+	TGameInfoManager(); // gameinfomanager.cpp:46
+}; // sizeof 0x98
+
+#endif
