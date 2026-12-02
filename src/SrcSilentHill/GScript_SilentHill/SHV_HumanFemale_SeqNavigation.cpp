@@ -50,13 +50,13 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Female_Look)
 short sq_idx_Female_Omni_NavF;
 SCRIPT_SEQUENCE(seq_Female_Omni_NavF, char_script_Human, "Female_Omni_NavF", sq_idx_Female_Omni_NavF) // FUNCTION: SHH 0x10b88320
 
-SCRIPT_SEQUENCE_INIT(seq_Female_Omni_NavF) // STUB: SHH 0x10b88370 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Female_Omni_NavF) // FUNCTION: SHH 0x10b88370
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
 	m_ScriptBinds.Add(TString("charElle"));
-
-
+	m_animName = "ELL_WalkF, ELL_WalkFR, ELL_WalkB, ELL_WalkFL, ELL_Idle, \t\t\t\t\t\t\t\t\tELL_RunF, ELL_RunFR, ELL_RunB, ELL_RunFL, ELL_Idle";
+	m_style = 12;
 
 
 
@@ -72,13 +72,13 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Female_Omni_NavF)
 short sq_idx_Female_Omni_NavB;
 SCRIPT_SEQUENCE(seq_Female_Omni_NavB, char_script_Human, "Female_Omni_NavB", sq_idx_Female_Omni_NavB) // FUNCTION: SHH 0x10b88510
 
-SCRIPT_SEQUENCE_INIT(seq_Female_Omni_NavB) // STUB: SHH 0x10b88560 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Female_Omni_NavB) // FUNCTION: SHH 0x10b88560
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
 	m_ScriptBinds.Add(TString("charElle"));
-
-
+	m_animName = "ELL_WalkF, ELL_WalkBR, ELL_WalkB, ELL_WalkBL, ELL_Idle, \t\t\t\t\t\t\t\t\tELL_RunF, ELL_RunBR, ELL_RunB, ELL_RunBL, ELL_Idle";
+	m_style = 12;
 
 
 
@@ -311,7 +311,7 @@ SCRIPT_SEQUENCE_INIT(seq_Female_Duck) // FUNCTION: SHH 0x10b89930
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_Duck) // FUNCTION: SHH 0x10b899c0
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89ba0
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b89bc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Duck, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (!c.giRandom(0, 2)) { c.Blend(sq_idx_Female_Point, 0, 0, false); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10b89bc0
 
 
 
@@ -342,7 +342,7 @@ SCRIPT_SEQUENCE_INIT(seq_Female_Point) // FUNCTION: SHH 0x10b89d60
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_Point) // FUNCTION: SHH 0x10b89de0
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89ea0
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b89ec0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), const int iAnimTick = c.giRandom(1, 3); switch (iAnimTick) { case 1: c.SoundPlay(c.sfxElleAngry01, 1.0f); break; case 2: c.SoundPlay(c.sfxElleAngry02, 1.0f); break; case 3: c.SoundPlay(c.sfxElleAngry03, 1.0f); break; }) // STUB: SHH 0x10b89ec0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b89f50
 

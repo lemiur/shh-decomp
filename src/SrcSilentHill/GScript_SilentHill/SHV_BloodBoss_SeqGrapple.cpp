@@ -1,7 +1,7 @@
 // SHV_BloodBoss_SeqGrapple.cpp
 #include "SHV_BloodBossCharacter.h"
 #include "AutoGenCharSeq.h"
-
+#include "SHV_SequenceCategories.h"
 
 
 
@@ -24,7 +24,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1094cf60
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1094cfa0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.SetQuadOnCeiling(false); c.Phys_ScaleMyGravity(1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_leftHand); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_rightHand); c.ClearImmunity(0); c.bCamResetAlready = false;) // FUNCTION: SHH 0x1094cfa0
 
 
 
@@ -42,7 +42,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x1094d070
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x1094d090 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(50, 50, 0), c.FX_SpawnTransient(c.fxDustFall, TIDStringLiteral("IDS_FX_BB_CEILGRABDUST")); c.FX_AttachBone(c.fxDustFall, TIDStringLiteral("bind_hips"), false, 0); c.FX_SetOffset(c.fxDustFall, 0.0f, -305.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxDustFall, PEM_TRIGGER); c.SoundPlay(c.sfxCeilingBloodDrip, 1.0f);) // FUNCTION: SHH 0x1094d090
 
 
 
@@ -53,27 +53,27 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1
 		c.AI_Offer_Dodge("DodgeRoll_BLR_NoStalk", 0, true);) // FUNCTION: SHH 0x1094d1c0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(52, 89, -1), ) // FUNCTION: SHH 0x1094d200
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(90, 90, 0), ) // STUB: SHH 0x1094d220 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(90, 90, 0), c.Phys_ScaleMyGravity(0.0f);) // FUNCTION: SHH 0x1094d220
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(91, 91, 0), ) // FUNCTION: SHH 0x1094d250
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(92, 92, 0), ) // STUB: SHH 0x1094d270 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(92, 92, 0), c.Anim_SetSpeed(0.6f, 0); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 1.0f, 15.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 1.0f, 15.0f);) // FUNCTION: SHH 0x1094d270
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, TFrameRangeCondition condition(93, -1, -1), ) // FUNCTION: SHH 0x1094d310
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss) // STUB: SHH 0x1094d330 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss) // STUB: SHH 0x1094d330
+	if (c.Anim_GetTick(0) >= 82 || c.Target_IsSqCat(_sqcat_perfectDefense, -1))
+	{
+		c.Hud_UntriggerStrugglePrompt();
+		c.AI_Offer_Dodge("DodgeRoll_BLR_NoStalk", 0, false);
+	}
+	if (c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.bCamResetAlready)
+	{
+		c.bCamResetAlready = true;
+		c.ResetCamera(0.5f);
+	}
 
 
 
@@ -94,7 +94,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH 0x1094d460
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094d5e0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094d600 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_SetCharacterCollision(false); c.Phys_ScaleMyGravity(0.0f); if (c.bDisallowCombatCam) { c.bDisallowCombatCam = false; } c.Immunity(99, 1.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x1094d600
 
 
 
@@ -106,7 +106,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1094d670 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_SetCharacterCollision(true); c.Phys_ScaleMyGravity(1.0f); c.ClearImmunity(0);) // FUNCTION: SHH 0x1094d670
 
 
 
@@ -118,7 +118,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH
 
 		c.SwitchState(11, true);) // FUNCTION: SHH 0x1094d6b0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(0, 5, -1), ) // FUNCTION: SHH 0x1094d6f0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(6, 6, 0), ) // STUB: SHH 0x1094d710 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(6, 6, 0), c.Phys_SetCharacterCollision(true); c.Phys_ScaleMyGravity(1.0f);) // FUNCTION: SHH 0x1094d710
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, TFrameRangeCondition condition(7, -1, -1), ) // FUNCTION: SHH 0x1094d740
@@ -154,7 +154,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x109
 		c.AnimCam_Stop();
 
 		c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x1094da30
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1094da70 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Trans(sq_idx_BloodBoss_Quad_Struggle_GA, 0, 1, 0.0f, false); c.FX_SpawnTransient(c.fxMouthBloodDrip, TIDStringLiteral("IDS_FX_BB_MOUTHBLOODDRIP")); c.FX_AttachBone(c.fxMouthBloodDrip, TIDStringLiteral("bind_jaw"), false, 0); c.FX_SetOffset(c.fxMouthBloodDrip, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxMouthBloodDrip, PEM_TRIGGER); c.SendTriggerEvent(0, false); c.Hud_TriggerStrugglePrompt(5); c.SoundPlay(c.sfxStruggleGrunt, 1.0f);) // FUNCTION: SHH 0x1094da70
 
 
 

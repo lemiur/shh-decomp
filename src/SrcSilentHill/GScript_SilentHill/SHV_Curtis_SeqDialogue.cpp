@@ -56,7 +56,7 @@ SCRIPT_SEQUENCE_INIT(seq_CUR_Gun_Examine_Idle) // FUNCTION: SHH 0x108ff110
 
 SCRIPT_SEQUENCE_EVENTS(seq_CUR_Gun_Examine_Idle) // FUNCTION: SHH 0x108ff1a0
 	SCRIPT_SEQUENCE_EVENT(seq_CUR_Gun_Examine_Idle, char_script_Curtis, TDummyCondition condition, ) // FUNCTION: SHH 0x108ff240
-	SCRIPT_SEQUENCE_EVENT(seq_CUR_Gun_Examine_Idle, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ff260 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CUR_Gun_Examine_Idle, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EquipID(c.Weapon_GetID("M04_Revolver_Curtis"), true, 0, false); c.Item_AttachToOwner("Cigarette");) // FUNCTION: SHH 0x108ff260
 
 
 
@@ -153,7 +153,7 @@ SCRIPT_SEQUENCE_INIT(seq_CUR_Clock_Examine_Idle) // FUNCTION: SHH 0x10902650
 
 SCRIPT_SEQUENCE_EVENTS(seq_CUR_Clock_Examine_Idle) // FUNCTION: SHH 0x109026d0
 	SCRIPT_SEQUENCE_EVENT(seq_CUR_Clock_Examine_Idle, char_script_Curtis, TDummyCondition condition, ) // FUNCTION: SHH 0x10902790
-	SCRIPT_SEQUENCE_EVENT(seq_CUR_Clock_Examine_Idle, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109027b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_CUR_Clock_Examine_Idle, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EquipID(c.Weapon_GetID("M04_Clock"), true, 0, false); c.Item_AttachToOwner("Cigarette");) // FUNCTION: SHH 0x109027b0
 
 
 

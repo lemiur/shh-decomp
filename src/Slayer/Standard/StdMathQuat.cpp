@@ -24,10 +24,10 @@ inline TQuat TQuat::operator-(const TQuat& q) const
 	return TQuat(x - q.x, y - q.y, z - q.z, w - q.w);
 }
 
-inline float MClamp(float value, float min, float max)
-{
-	return MMin(MMax(value, min), max);
-}
+
+
+
+
 
 inline float MACos(float value)
 {

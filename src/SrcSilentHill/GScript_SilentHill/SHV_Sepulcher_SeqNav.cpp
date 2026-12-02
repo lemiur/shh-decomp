@@ -49,7 +49,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RotateL) // FUNCTION: SHH 0x10a759f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(0, 22, -1), ) // FUNCTION: SHH 0x10a75b80
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(23, 23, 0), ) // STUB: SHH 0x10a75ba0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(23, 23, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_01")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("hook_D_1"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a75ba0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(24, -1, -1), ) // FUNCTION: SHH 0x10a75c80
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RotateL, char_script_Sepulcher) // FUNCTION: SHH 0x10a75ca0
@@ -70,7 +70,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RotateR) // FUNCTION: SHH 0x10a75d50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(0, 22, -1), ) // FUNCTION: SHH 0x10a75ee0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(23, 23, 0), ) // STUB: SHH 0x10a75f00 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(23, 23, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_01")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("hook_D_1"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a75f00
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(24, -1, -1), ) // FUNCTION: SHH 0x10a75fe0
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RotateR, char_script_Sepulcher) // FUNCTION: SHH 0x10a76000
@@ -107,7 +107,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_Taunt2) // FUNCTION: SHH 0x10a76240
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_Taunt2) // FUNCTION: SHH 0x10a76270
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Taunt2, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a76310
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Taunt2, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a76330 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Taunt2, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1); c.tAttackTimer = 0;) // FUNCTION: SHH 0x10a76330
 
 
 
@@ -153,7 +153,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RotateL) // FUNCTION: SHH 0x10a765b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(0, 23, -1), ) // FUNCTION: SHH 0x10a76740
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x10a76760 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(24, 24, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_02")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("bind_mainVictim_head"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a76760
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateL, char_script_Sepulcher, TFrameRangeCondition condition(25, -1, -1), ) // FUNCTION: SHH 0x10a76840
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RotateL, char_script_Sepulcher) // FUNCTION: SHH 0x10a76860
@@ -174,7 +174,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RotateR) // FUNCTION: SHH 0x10a76910
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(0, 23, -1), ) // FUNCTION: SHH 0x10a76aa0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x10a76ac0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(24, 24, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_02")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("bind_mainVictim_head"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a76ac0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RotateR, char_script_Sepulcher, TFrameRangeCondition condition(25, -1, -1), ) // FUNCTION: SHH 0x10a76ba0
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RotateR, char_script_Sepulcher) // FUNCTION: SHH 0x10a76bc0

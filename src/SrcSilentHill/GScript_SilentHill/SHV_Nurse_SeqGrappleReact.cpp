@@ -19,7 +19,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Nurse_Knife_GR) // FUNCTION: SHH 0x10a2a9
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Knife_GR) // FUNCTION: SHH 0x10a2a990
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a2ac60
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a2ac80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SnapFriction(); c.bDoNotSetDeathAnimation = true; c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f); c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10a2ac80
 
 
 
@@ -67,7 +67,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Nurse_Pipe_GR) // FUNCTION: SHH 0x10a2b08
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Pipe_GR) // FUNCTION: SHH 0x10a2b0e0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a2b3b0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a2b3d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 1.0f); c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10a2b3d0
 
 
 

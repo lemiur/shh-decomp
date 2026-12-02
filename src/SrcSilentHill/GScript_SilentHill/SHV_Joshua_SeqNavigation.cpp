@@ -349,10 +349,10 @@ SCRIPT_SEQUENCE_INIT(seq_Josh_Drawing) // FUNCTION: SHH 0x10922a50
 
 SCRIPT_SEQUENCE_EVENTS(seq_Josh_Drawing) // FUNCTION: SHH 0x10922a80
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TDummyCondition condition, ) // FUNCTION: SHH 0x10922b40
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10922b60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EquipID(c.Weapon_GetID("M01_Crayon"), true, 0, false);) // FUNCTION: SHH 0x10922b60
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10922ba0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_Pack(c.Weapon_GetID("M01_Crayon"), false);) // FUNCTION: SHH 0x10922ba0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Josh_Drawing, char_script_Joshua, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10922bd0

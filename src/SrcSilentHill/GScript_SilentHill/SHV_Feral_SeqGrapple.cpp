@@ -26,13 +26,13 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Takedown_GA) // FUNCTION: SHH 0x1096ac50
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Takedown_GA) // FUNCTION: SHH 0x1096aca0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096aec0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096aee0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false); c.iButtonPressCounter = 0; c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_Pounce_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096aee0
 
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x1096af40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x1096af40
 
 
 
@@ -69,12 +69,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake_GA) // FUNCTION: SHH 0x1096b130
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
 		c.Target_Trans("Feral_ArmMaul_Shake_Knife_GR", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x1096b230
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096b270 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_Shake_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096b270
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(1, 53, -1), ) // FUNCTION: SHH 0x1096b2c0
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_GA, char_script_Feral) // STUB: SHH 0x1096b2e0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_GA, char_script_Feral) // FUNCTION: SHH 0x1096b2e0
+	if (c.iButtonPressCounter >= 3) { c.Trans(sq_idx_Feral_ArmMaul_React_GA, 0, 0, 0.0f, false); } else { if (c.TargetHealth_GetPoints(c.stalkTarget) <= 1.0f && c.GetCharacterClass(c.stalkTarget) == 1) { c.Trans(sq_idx_Feral_ArmMaul_Finisher_GA, 0, 0, 0.0f, false); } }
 
 
 
@@ -100,7 +100,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shake2_GA) // FUNCTION: SHH 0x1096b3d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake2_GA) // FUNCTION: SHH 0x1096b420
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096b4e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096b500 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Target_Trans("Feral_ArmMaul_Shake_Knife_GR", 0, 0, false, 0, 0.0f, false, 0); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_Shake_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096b500
 
 
 
@@ -109,11 +109,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake2_GA) // FUNCTION: SHH 0x1096b420
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1096b5a0
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral) // STUB: SHH 0x1096b5c0 // seqgen: tick statement
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral) // FUNCTION: SHH 0x1096b5c0
+	if (c.TargetHealth_GetPoints(c.stalkTarget) <= 1.0f && c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		c.Blend(sq_idx_Feral_ArmMaul_Finisher_GA, 0, 0, false);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shake2_GA)
 
 
@@ -155,7 +155,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React_GA) // FUNCTION: SHH 0x1096b6d0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1096bac0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.iButtonPressCounter >= 8) { c.Blend(sq_idx_Feral_ArmMaul_Knockoff_GA, 0, 0, false); } else { if (c.iButtonPressCounter >= 3) { c.Blend(sq_idx_Feral_ArmMaul_React2_GA, 0, 0, false); } else { c.Blend(sq_idx_Feral_ArmMaul_Shake_GA, 0, 0, false); } }) // FUNCTION: SHH 0x1096bac0
 
 
 
@@ -167,11 +167,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React_GA) // FUNCTION: SHH 0x1096b6d0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x1096bb50 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TFrameRangeCondition condition(16, 43, -1), ) // FUNCTION: SHH 0x1096bc40
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React_GA, char_script_Feral) // STUB: SHH 0x1096bc60 // seqgen: tick statement
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React_GA, char_script_Feral) // FUNCTION: SHH 0x1096bc60
+	if (c.TargetHealth_GetPoints(c.stalkTarget) <= 1.0f && c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		c.Blend(sq_idx_Feral_ArmMaul_Finisher_GA, 0, 0, false);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_React_GA)
 
 
@@ -190,7 +190,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_React2_GA) // FUNCTION: SHH 0x1096bd20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React2_GA) // FUNCTION: SHH 0x1096bd70
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096bed0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096bef0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0; c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_ShakeHit_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); if (c.Item_IsWeaponInHand(2, c.stalkTarget) || c.Item_IsWeaponInHand(8, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Knife_Hit2_GR", 0, 12, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(4, c.stalkTarget) || c.Item_IsWeaponInHand(5, c.stalkTarget) || c.Item_IsWeaponInHand(7, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Pipe_Hit2_GR", 0, 12, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(10, c.stalkTarget) || c.Item_IsWeaponInHand(9, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Shotgun_Hit2_GR", 0, 12, false, 0, 0.0f, false, 0); } else { c.Target_Trans("Feral_ArmMaul_Knife_Hit2_GR", 0, 12, false, 0, 0.0f, false, 0); } } }) // FUNCTION: SHH 0x1096bef0
 
 
 
@@ -213,7 +213,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React2_GA) // FUNCTION: SHH 0x1096bd70
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1096c080 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.iButtonPressCounter >= 6) { c.Blend(sq_idx_Feral_ArmMaul_Knockoff_GA, 0, 0, false); } else { if (c.iButtonPressCounter >= 3) { c.Blend(sq_idx_Feral_ArmMaul_React3_GA, 0, 0, false); } else { c.Blend(sq_idx_Feral_ArmMaul_Shake_GA, 0, 0, false); } }) // FUNCTION: SHH 0x1096c080
 
 
 
@@ -225,11 +225,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React2_GA) // FUNCTION: SHH 0x1096bd70
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x1096c110 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TFrameRangeCondition condition(16, 43, -1), ) // FUNCTION: SHH 0x1096c200
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React2_GA, char_script_Feral) // STUB: SHH 0x1096c220 // seqgen: tick statement
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React2_GA, char_script_Feral) // FUNCTION: SHH 0x1096c220
+	if (c.TargetHealth_GetPoints(c.stalkTarget) <= 1.0f && c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		c.Blend(sq_idx_Feral_ArmMaul_Finisher_GA, 0, 0, false);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_React2_GA)
 
 
@@ -281,11 +281,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React3_GA) // FUNCTION: SHH 0x1096c330
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TFrameRangeCondition condition(16, 43, -1), ) // FUNCTION: SHH 0x1096c870
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React3_GA, char_script_Feral) // STUB: SHH 0x1096c890 // seqgen: tick statement
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React3_GA, char_script_Feral) // FUNCTION: SHH 0x1096c890
+	if (c.TargetHealth_GetPoints(c.stalkTarget) <= 1.0f && c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		c.Blend(sq_idx_Feral_ArmMaul_Finisher_GA, 0, 0, false);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_React3_GA)
 
 
@@ -304,7 +304,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knockoff_GA) // FUNCTION: SHH 0x1096c950
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knockoff_GA) // FUNCTION: SHH 0x1096c9b0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096ca90
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096cab0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knockoff_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); c.iButtonPressCounter = 0; c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_KnockOff_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); c.Target_Trans("Feral_ArmMaul_Knockoff_Knife_GR", 0, 0, false, 0, 0.0f, false, 0); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x1096cab0
 
 
 
@@ -340,7 +340,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Finisher_GA) // FUNCTION: SHH 0x1096cc80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Finisher_GA) // FUNCTION: SHH 0x1096ccd0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096ce30
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096ce50 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); c.Target_Trans("Feral_ArmMaul_Finisher_Knife_GR", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x1096ce50
 
 
 
@@ -374,7 +374,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096d
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RemoveBoundFromWorld(c.combatBound);) // FUNCTION: SHH 0x1096d120
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096d150 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_DeathIdle_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096d150
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(1, 69, -1), ) // FUNCTION: SHH 0x1096d1a0
 SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral) // FUNCTION: SHH 0x1096d1c0
@@ -404,7 +404,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_GA) // FUNCTION: SHH 0x1096d240
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_GA) // FUNCTION: SHH 0x1096d290
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096d350
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096d370 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false); c.nFinisherCameraPath = -1; c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_FrontMaul_Pounce_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x1096d370
 
 
 
@@ -416,8 +416,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_GA) // FUNCTION: SHH 0x1096d2
 
 		c.Blend(sq_idx_Feral_FaceMaul_Shake_GA, 0, 0, false);) // FUNCTION: SHH 0x1096d3e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1096d420
-SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral) // STUB: SHH 0x1096d440 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral) // FUNCTION: SHH 0x1096d440
+	if (c.iButtonPressCounter >= 8) { c.Blend(sq_idx_Feral_ArmMaul_Knockoff_GA, 0, 0, false); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_GA)
@@ -438,7 +438,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_GA) // FUNCTION: SHH 0x1096d4e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_GA) // FUNCTION: SHH 0x1096d540
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096d640
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096d660 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_FrontMaul_Shake_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); if (c.Item_IsWeaponInHand(2, c.stalkTarget) || c.Item_IsWeaponInHand(8, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Shake_Knife_GR", 0, 0, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(4, c.stalkTarget) || c.Item_IsWeaponInHand(5, c.stalkTarget) || c.Item_IsWeaponInHand(7, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Shake_Pipe_GR", 0, 0, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(10, c.stalkTarget) || c.Item_IsWeaponInHand(9, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Shake_Shotgun_GR", 0, 0, false, 0, 0.0f, false, 0); } else { c.Target_Trans("Feral_FaceMaul_Shake_Knife_GR", 0, 0, false, 0, 0.0f, false, 0); } } }) // FUNCTION: SHH 0x1096d660
 
 
 
@@ -460,14 +460,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_GA) // FUNCTION: SHH 0x1096d540
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1096d800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x1096d800
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096d820 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_FrontMaul_Shake_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096d820
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, TFrameRangeCondition condition(1, 53, -1), ) // FUNCTION: SHH 0x1096d870
-SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_GA, char_script_Feral) // STUB: SHH 0x1096d890 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_GA, char_script_Feral) // FUNCTION: SHH 0x1096d890
+	if (c.iButtonPressCounter >= 5) { if (c.Item_IsWeaponInHand(2, c.stalkTarget) || c.Item_IsWeaponInHand(8, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Knockoff_Knife_GR", 5, 8, false, 0, 0.0f, false, 0); c.Trans(sq_idx_Feral_FaceMaul_Knockoff_GA, 5, 8, 0.0f, false); c.iButtonPressCounter = 0; } else { if (c.Item_IsWeaponInHand(4, c.stalkTarget) || c.Item_IsWeaponInHand(5, c.stalkTarget) || c.Item_IsWeaponInHand(7, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Knockoff_Pipe_GR", 5, 8, false, 0, 0.0f, false, 0); c.Trans(sq_idx_Feral_FaceMaul_Knockoff_GA, 5, 8, 0.0f, false); c.iButtonPressCounter = 0; } else { if (c.Item_IsWeaponInHand(10, c.stalkTarget) || c.Item_IsWeaponInHand(9, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Knockoff_Shotgun_GR", 5, 8, false, 0, 0.0f, false, 0); c.Trans(sq_idx_Feral_FaceMaul_Knockoff_GA, 5, 8, 0.0f, false); c.iButtonPressCounter = 0; } else { c.Target_Trans("Feral_FaceMaul_Knockoff_Knife_GR", 5, 8, false, 0, 0.0f, false, 0); c.Trans(sq_idx_Feral_FaceMaul_Knockoff_GA, 5, 8, 0.0f, false); c.iButtonPressCounter = 0; } } } } else { if (c.TargetHealth_GetPoints(c.stalkTarget) <= 1.0f && c.GetCharacterClass(c.stalkTarget) == 1) { c.Blend(sq_idx_Feral_FaceMaul_Finisher_GA, 0, 0, false); } }
 
 
 
@@ -525,7 +525,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Knockoff_GA) // FUNCTION: SHH 0x1096db40
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Knockoff_GA) // FUNCTION: SHH 0x1096dba0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096dc80
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096dca0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_FrontMaul_KnockOff_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x1096dca0
 
 
 
@@ -558,7 +558,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Finisher_GA) // FUNCTION: SHH 0x1096de30
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GA) // FUNCTION: SHH 0x1096de80
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096df60
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096df80 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_FrontMaul_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); if (c.Item_IsWeaponInHand(2, c.stalkTarget) || c.Item_IsWeaponInHand(8, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Finisher_GR_Knife", 0, 0, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(4, c.stalkTarget) || c.Item_IsWeaponInHand(5, c.stalkTarget) || c.Item_IsWeaponInHand(7, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Finisher_GR_Pipe", 0, 0, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(10, c.stalkTarget) || c.Item_IsWeaponInHand(9, c.stalkTarget)) { c.Target_Trans("Feral_FaceMaul_Finisher_GR_Shotgun", 0, 0, false, 0, 0.0f, false, 0); } else { c.Target_Trans("Feral_FaceMaul_Finisher_GR_Knife", 0, 0, false, 0, 0.0f, false, 0); } } }) // FUNCTION: SHH 0x1096df80
 
 
 
@@ -609,7 +609,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RemoveBoundFromWorld(c.combatBound);) // FUNCTION: SHH 0x1096e350
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096e380 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_FrontMaul_DeathIdle_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096e380
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(1, -1, -1), ) // FUNCTION: SHH 0x1096e3d0
 SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral) // FUNCTION: SHH 0x1096e3f0
@@ -640,7 +640,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Takedown_GA) // FUNCTION: SHH 0x1096e470
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Takedown_GA) // FUNCTION: SHH 0x1096e4c0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096e620
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096e640 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Takedown_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_BackMaul_Pounce_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096e640
 
 
 
@@ -672,7 +672,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Shake_GA) // FUNCTION: SHH 0x1096e7c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Shake_GA) // FUNCTION: SHH 0x1096e810
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096e8d0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096e8f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Target_Trans("Feral_Back_Shake_GR", 0, 0, false, 0, 0.0f, false, 0); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_BackMaul_Shake_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096e8f0
 
 
 
@@ -680,11 +680,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Shake_GA) // FUNCTION: SHH 0x1096e810
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GA, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1096e990
-SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Shake_GA, char_script_Feral) // STUB: SHH 0x1096e9b0 // seqgen: tick statement
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Shake_GA, char_script_Feral) // FUNCTION: SHH 0x1096e9b0
+	if (c.TargetHealth_GetPoints(c.stalkTarget) <= 1.0f && c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		c.Blend(sq_idx_Feral_Back_Finish_GA, 0, 0, false);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Shake_GA)
 
 
@@ -702,7 +702,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Dismount_GA) // FUNCTION: SHH 0x1096ea70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Dismount_GA) // FUNCTION: SHH 0x1096eac0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096ec20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096ec40 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Dismount_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Target_Trans("Feral_Back_Dismount_GR", 0, 0, false, 0, 0.0f, false, 0); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_BackMaul_Dismount_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096ec40
 
 
 
@@ -732,7 +732,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Finish_GA) // FUNCTION: SHH 0x1096edc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Finish_GA) // FUNCTION: SHH 0x1096ee10
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finish_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096eed0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finish_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096eef0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finish_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false); c.Target_Trans("Feral_Back_Finisher_GR", 0, 0, false, 0, 0.0f, false, 0); c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_BackMaul_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096eef0
 
 
 
@@ -762,7 +762,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_BackMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RemoveBoundFromWorld(c.combatBound);) // FUNCTION: SHH 0x1096f180
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // STUB: SHH 0x1096f1b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_BackMaul_DeathIdle_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1096f1b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, TFrameRangeCondition condition(1, -1, -1), ) // FUNCTION: SHH 0x1096f200
 SCRIPT_SEQUENCE_TICK(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral) // FUNCTION: SHH 0x1096f220

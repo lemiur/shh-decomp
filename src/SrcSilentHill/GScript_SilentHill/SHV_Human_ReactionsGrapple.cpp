@@ -116,13 +116,13 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Human_SwarmAttach_React)
 
 
 short sq_idx_GA_Swarm_Remove_Head;
-SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_Head, char_script_Human, "GA_Swarm_Remove_Head", sq_idx_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_Head) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_Face2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(61, 110, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(111, 111, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(112, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_Head, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_Head) short sq_idx_GA_Swarm_Remove_RightArm; // FUNCTION: SHH 0x10b8a9f0 // FUNCTION: SHH 0x10b8aa40 // FUNCTION: SHH 0x10b8aae0 // FUNCTION: SHH 0x10b8ad00 // STUB: SHH 0x10b8ad20 // seqgen: functor statement // FUNCTION: SHH 0x10b8ade0 // FUNCTION: SHH 0x10b8ae10 // FUNCTION: SHH 0x10b8ae40 // FUNCTION: SHH 0x10b8ae60 // STUB: SHH 0x10b8ae90 // seqgen: functor statement // STUB: SHH 0x10b8af00 // seqgen: functor statement // FUNCTION: SHH 0x10b8af60 // FUNCTION: SHH 0x10b8af80
-SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightArm, char_script_Human, "GA_Swarm_Remove_RightArm", sq_idx_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightArm) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightArm_MoCp"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(51, 80, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(81, 81, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(82, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightArm, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightArm) short sq_idx_GA_Swarm_Remove_LeftArm; // FUNCTION: SHH 0x10b8afb0 // FUNCTION: SHH 0x10b8b000 // FUNCTION: SHH 0x10b8b0a0 // FUNCTION: SHH 0x10b8b2c0 // STUB: SHH 0x10b8b2e0 // seqgen: functor statement // FUNCTION: SHH 0x10b8b3a0 // FUNCTION: SHH 0x10b8b3d0 // FUNCTION: SHH 0x10b8b400 // FUNCTION: SHH 0x10b8b420 // STUB: SHH 0x10b8b450 // seqgen: functor statement // STUB: SHH 0x10b8b4c0 // seqgen: functor statement // FUNCTION: SHH 0x10b8b520 // FUNCTION: SHH 0x10b8b540
-SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftArm, char_script_Human, "GA_Swarm_Remove_LeftArm", sq_idx_GA_Swarm_Remove_LeftArm) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftArm) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftArm"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftArm) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(0, 65, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(66, 66, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(67, 116, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(117, 117, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(118, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftArm, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftArm) short sq_idx_GA_Swarm_Remove_RightLeg; // FUNCTION: SHH 0x10b8b570 // FUNCTION: SHH 0x10b8b5c0 // FUNCTION: SHH 0x10b8b660 // FUNCTION: SHH 0x10b8b880 // STUB: SHH 0x10b8b8a0 // seqgen: functor statement // FUNCTION: SHH 0x10b8b960 // FUNCTION: SHH 0x10b8b990 // FUNCTION: SHH 0x10b8b9c0 // FUNCTION: SHH 0x10b8b9e0 // STUB: SHH 0x10b8ba10 // seqgen: functor statement // STUB: SHH 0x10b8ba80 // seqgen: functor statement // FUNCTION: SHH 0x10b8bae0 // FUNCTION: SHH 0x10b8bb00
-SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightLeg, char_script_Human, "GA_Swarm_Remove_RightLeg", sq_idx_GA_Swarm_Remove_RightLeg) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightLeg) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightLeg"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightLeg) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(0, 69, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(70, 70, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(71, 120, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(121, 121, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(122, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightLeg, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightLeg) short sq_idx_GA_Swarm_Remove_LeftLeg; // FUNCTION: SHH 0x10b8bb30 // FUNCTION: SHH 0x10b8bb80 // FUNCTION: SHH 0x10b8bc20 // FUNCTION: SHH 0x10b8be40 // STUB: SHH 0x10b8be60 // seqgen: functor statement // FUNCTION: SHH 0x10b8bf20 // FUNCTION: SHH 0x10b8bf50 // FUNCTION: SHH 0x10b8bf80 // FUNCTION: SHH 0x10b8bfa0 // STUB: SHH 0x10b8bfd0 // seqgen: functor statement // STUB: SHH 0x10b8c040 // seqgen: functor statement // FUNCTION: SHH 0x10b8c0a0 // FUNCTION: SHH 0x10b8c0c0
-SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, "GA_Swarm_Remove_LeftLeg", sq_idx_GA_Swarm_Remove_LeftLeg) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftLeg) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftLeg"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftLeg) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(0, 54, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(55, 55, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(56, 105, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(106, 106, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(107, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftLeg, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftLeg) short sq_idx_GA_Swarm_Remove_RightLeg2; // FUNCTION: SHH 0x10b8c0f0 // FUNCTION: SHH 0x10b8c140 // FUNCTION: SHH 0x10b8c1e0 // FUNCTION: SHH 0x10b8c400 // STUB: SHH 0x10b8c420 // seqgen: functor statement // FUNCTION: SHH 0x10b8c4e0 // FUNCTION: SHH 0x10b8c510 // FUNCTION: SHH 0x10b8c540 // FUNCTION: SHH 0x10b8c560 // STUB: SHH 0x10b8c590 // seqgen: functor statement // STUB: SHH 0x10b8c600 // seqgen: functor statement // FUNCTION: SHH 0x10b8c660 // FUNCTION: SHH 0x10b8c680
-SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, "GA_Swarm_Remove_RightLeg2", sq_idx_GA_Swarm_Remove_RightLeg2) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightLeg2) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightLeg2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightLeg2) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(0, 57, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(58, 58, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(59, 108, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(109, 109, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(110, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightLeg2, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightLeg2) short sq_idx_GA_Swarm_Remove_LeftLeg2; // FUNCTION: SHH 0x10b8c6b0 // FUNCTION: SHH 0x10b8c700 // FUNCTION: SHH 0x10b8c7a0 // FUNCTION: SHH 0x10b8c9c0 // STUB: SHH 0x10b8c9e0 // seqgen: functor statement // FUNCTION: SHH 0x10b8caa0 // FUNCTION: SHH 0x10b8cad0 // FUNCTION: SHH 0x10b8cb00 // FUNCTION: SHH 0x10b8cb20 // STUB: SHH 0x10b8cb50 // seqgen: functor statement // STUB: SHH 0x10b8cbc0 // seqgen: functor statement // FUNCTION: SHH 0x10b8cc20 // FUNCTION: SHH 0x10b8cc40
-SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, "GA_Swarm_Remove_LeftLeg2", sq_idx_GA_Swarm_Remove_LeftLeg2) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftLeg2) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftLeg2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftLeg2) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(0, 65, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(66, 66, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(67, 116, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(117, 117, 0), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(118, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftLeg2) // FUNCTION: SHH 0x10b8cc70 // FUNCTION: SHH 0x10b8ccc0 // FUNCTION: SHH 0x10b8cd60 // FUNCTION: SHH 0x10b8cf80 // STUB: SHH 0x10b8cfa0 // seqgen: functor statement // FUNCTION: SHH 0x10b8d060 // FUNCTION: SHH 0x10b8d090 // FUNCTION: SHH 0x10b8d0c0 // FUNCTION: SHH 0x10b8d0e0 // STUB: SHH 0x10b8d110 // seqgen: functor statement // STUB: SHH 0x10b8d180 // seqgen: functor statement // FUNCTION: SHH 0x10b8d1e0 // FUNCTION: SHH 0x10b8d200
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_Head, char_script_Human, "GA_Swarm_Remove_Head", sq_idx_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_Head) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_Face2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_Head", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(61, 110, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(111, 111, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(112, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_Head, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_Head) short sq_idx_GA_Swarm_Remove_RightArm; // FUNCTION: SHH 0x10b8a9f0 // FUNCTION: SHH 0x10b8aa40 // FUNCTION: SHH 0x10b8aae0 // FUNCTION: SHH 0x10b8ad00 // FUNCTION: SHH 0x10b8ad20 // FUNCTION: SHH 0x10b8ade0 // FUNCTION: SHH 0x10b8ae10 // FUNCTION: SHH 0x10b8ae40 // FUNCTION: SHH 0x10b8ae60 // FUNCTION: SHH 0x10b8ae90 // FUNCTION: SHH 0x10b8af00 // FUNCTION: SHH 0x10b8af60 // FUNCTION: SHH 0x10b8af80
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightArm, char_script_Human, "GA_Swarm_Remove_RightArm", sq_idx_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightArm) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightArm_MoCp"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_RightArm", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(51, 80, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(81, 81, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(82, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightArm, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightArm) short sq_idx_GA_Swarm_Remove_LeftArm; // FUNCTION: SHH 0x10b8afb0 // FUNCTION: SHH 0x10b8b000 // FUNCTION: SHH 0x10b8b0a0 // FUNCTION: SHH 0x10b8b2c0 // FUNCTION: SHH 0x10b8b2e0 // FUNCTION: SHH 0x10b8b3a0 // FUNCTION: SHH 0x10b8b3d0 // FUNCTION: SHH 0x10b8b400 // FUNCTION: SHH 0x10b8b420 // FUNCTION: SHH 0x10b8b450 // FUNCTION: SHH 0x10b8b4c0 // FUNCTION: SHH 0x10b8b520 // FUNCTION: SHH 0x10b8b540
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftArm, char_script_Human, "GA_Swarm_Remove_LeftArm", sq_idx_GA_Swarm_Remove_LeftArm) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftArm) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftArm"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftArm) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_LeftArm", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(0, 65, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(66, 66, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(67, 116, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(117, 117, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftArm, char_script_Human, TFrameRangeCondition condition(118, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftArm, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftArm) short sq_idx_GA_Swarm_Remove_RightLeg; // FUNCTION: SHH 0x10b8b570 // FUNCTION: SHH 0x10b8b5c0 // FUNCTION: SHH 0x10b8b660 // FUNCTION: SHH 0x10b8b880 // FUNCTION: SHH 0x10b8b8a0 // FUNCTION: SHH 0x10b8b960 // FUNCTION: SHH 0x10b8b990 // FUNCTION: SHH 0x10b8b9c0 // FUNCTION: SHH 0x10b8b9e0 // FUNCTION: SHH 0x10b8ba10 // FUNCTION: SHH 0x10b8ba80 // FUNCTION: SHH 0x10b8bae0 // FUNCTION: SHH 0x10b8bb00
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightLeg, char_script_Human, "GA_Swarm_Remove_RightLeg", sq_idx_GA_Swarm_Remove_RightLeg) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightLeg) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightLeg"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightLeg) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_RightLeg", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(0, 69, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(70, 70, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(71, 120, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(121, 121, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg, char_script_Human, TFrameRangeCondition condition(122, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightLeg, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightLeg) short sq_idx_GA_Swarm_Remove_LeftLeg; // FUNCTION: SHH 0x10b8bb30 // FUNCTION: SHH 0x10b8bb80 // FUNCTION: SHH 0x10b8bc20 // FUNCTION: SHH 0x10b8be40 // FUNCTION: SHH 0x10b8be60 // FUNCTION: SHH 0x10b8bf20 // FUNCTION: SHH 0x10b8bf50 // FUNCTION: SHH 0x10b8bf80 // FUNCTION: SHH 0x10b8bfa0 // FUNCTION: SHH 0x10b8bfd0 // FUNCTION: SHH 0x10b8c040 // FUNCTION: SHH 0x10b8c0a0 // FUNCTION: SHH 0x10b8c0c0
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, "GA_Swarm_Remove_LeftLeg", sq_idx_GA_Swarm_Remove_LeftLeg) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftLeg) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftLeg"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftLeg) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_LeftLeg", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(0, 54, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(55, 55, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(56, 105, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(106, 106, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg, char_script_Human, TFrameRangeCondition condition(107, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftLeg, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftLeg) short sq_idx_GA_Swarm_Remove_RightLeg2; // FUNCTION: SHH 0x10b8c0f0 // FUNCTION: SHH 0x10b8c140 // FUNCTION: SHH 0x10b8c1e0 // FUNCTION: SHH 0x10b8c400 // FUNCTION: SHH 0x10b8c420 // FUNCTION: SHH 0x10b8c4e0 // FUNCTION: SHH 0x10b8c510 // FUNCTION: SHH 0x10b8c540 // FUNCTION: SHH 0x10b8c560 // FUNCTION: SHH 0x10b8c590 // FUNCTION: SHH 0x10b8c600 // FUNCTION: SHH 0x10b8c660 // FUNCTION: SHH 0x10b8c680
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, "GA_Swarm_Remove_RightLeg2", sq_idx_GA_Swarm_Remove_RightLeg2) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightLeg2) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightLeg2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightLeg2) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_RightLeg2", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(0, 57, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(58, 58, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(59, 108, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(109, 109, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightLeg2, char_script_Human, TFrameRangeCondition condition(110, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightLeg2, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightLeg2) short sq_idx_GA_Swarm_Remove_LeftLeg2; // FUNCTION: SHH 0x10b8c6b0 // FUNCTION: SHH 0x10b8c700 // FUNCTION: SHH 0x10b8c7a0 // FUNCTION: SHH 0x10b8c9c0 // FUNCTION: SHH 0x10b8c9e0 // FUNCTION: SHH 0x10b8caa0 // FUNCTION: SHH 0x10b8cad0 // FUNCTION: SHH 0x10b8cb00 // FUNCTION: SHH 0x10b8cb20 // FUNCTION: SHH 0x10b8cb50 // FUNCTION: SHH 0x10b8cbc0 // FUNCTION: SHH 0x10b8cc20 // FUNCTION: SHH 0x10b8cc40
+SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, "GA_Swarm_Remove_LeftLeg2", sq_idx_GA_Swarm_Remove_LeftLeg2) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_LeftLeg2) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_LeftLeg2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_LeftLeg2) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_LeftLeg2", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(0, 65, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(66, 66, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(67, 116, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(117, 117, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, TFrameRangeCondition condition(118, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_LeftLeg2) // FUNCTION: SHH 0x10b8cc70 // FUNCTION: SHH 0x10b8ccc0 // FUNCTION: SHH 0x10b8cd60 // FUNCTION: SHH 0x10b8cf80 // FUNCTION: SHH 0x10b8cfa0 // FUNCTION: SHH 0x10b8d060 // FUNCTION: SHH 0x10b8d090 // FUNCTION: SHH 0x10b8d0c0 // FUNCTION: SHH 0x10b8d0e0 // FUNCTION: SHH 0x10b8d110 // FUNCTION: SHH 0x10b8d180 // FUNCTION: SHH 0x10b8d1e0 // FUNCTION: SHH 0x10b8d200
 
 
 
@@ -184,10 +184,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8d5
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8d630
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8d840
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8d860 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8d860
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8d880 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8d880
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 1, -1), ) // FUNCTION: SHH 0x10b8d8a0
@@ -197,8 +197,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b8d9d0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(42, -1, -1), ) // FUNCTION: SHH 0x10b8dac0
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human) // STUB: SHH 0x10b8dae0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8dae0
+	c.Damage(0.6f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -221,15 +221,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knife_Hit_GR) // FUNCTION: SHH 0x10b8dba0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knife_Hit_GR) // FUNCTION: SHH 0x10b8dc60
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8dd20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8dd40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8dd40
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8dd60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8dd60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8dd80
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human) // STUB: SHH 0x10b8dda0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human) // FUNCTION: SHH 0x10b8dda0
+	c.Damage(0.06f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -252,15 +252,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knife_Hit2_GR) // FUNCTION: SHH 0x10b8de6
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knife_Hit2_GR) // FUNCTION: SHH 0x10b8df20
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8dfe0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e000 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8e000
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8e020 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8e020
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8e040
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human) // STUB: SHH 0x10b8e060 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human) // FUNCTION: SHH 0x10b8e060
+	c.Damage(0.06f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -283,7 +283,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Knife_Hit3_GR) // FUNCTION: SHH 0x10b8e12
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Knife_Hit3_GR) // FUNCTION: SHH 0x10b8e1e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8e2a0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e2c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8e2c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b8e2e0
@@ -312,15 +312,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Pipe_Hit_GR) // FUNCTION: SHH 0x10b8e3a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Pipe_Hit_GR) // FUNCTION: SHH 0x10b8e460
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8e520
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e540 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8e540
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8e560 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8e560
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8e580
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human) // STUB: SHH 0x10b8e5a0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human) // FUNCTION: SHH 0x10b8e5a0
+	c.Damage(0.06f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -343,15 +343,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Pipe_Hit2_GR) // FUNCTION: SHH 0x10b8e660
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Pipe_Hit2_GR) // FUNCTION: SHH 0x10b8e720
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8e7e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8e800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8e800
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8e820 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8e820
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8e840
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human) // STUB: SHH 0x10b8e860 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human) // FUNCTION: SHH 0x10b8e860
+	c.Damage(0.06f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -374,7 +374,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Pipe_Hit3_GR) // FUNCTION: SHH 0x10b8e920
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Pipe_Hit3_GR) // FUNCTION: SHH 0x10b8e9e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8eaa0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8eac0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8eac0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b8eae0
@@ -405,15 +405,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shotgun_Hit_GR) // FUNCTION: SHH 0x10b8eb
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shotgun_Hit_GR) // FUNCTION: SHH 0x10b8ec60
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8ed20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8ed40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8ed40
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8ed60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8ed60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8ed80
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human) // STUB: SHH 0x10b8eda0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human) // FUNCTION: SHH 0x10b8eda0
+	c.Damage(0.06f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -436,15 +436,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shotgun_Hit2_GR) // FUNCTION: SHH 0x10b8e
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shotgun_Hit2_GR) // FUNCTION: SHH 0x10b8ef20
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8efe0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8f000 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8f000
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b8f020 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8f020
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b8f040
-SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human) // STUB: SHH 0x10b8f060 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human) // FUNCTION: SHH 0x10b8f060
+	c.Damage(0.06f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -467,7 +467,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Shotgun_Hit3_GR) // FUNCTION: SHH 0x10b8f
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shotgun_Hit3_GR) // FUNCTION: SHH 0x10b8f1e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8f2a0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b8f2c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10b8f2c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10b8f2e0
@@ -526,15 +526,15 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_Finisher_Knife_GR) // FUNCTION: SHH 0x10b
 	m_speed = 1.0f;
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Finisher_Knife_GR) // STUB: SHH 0x10b8f7d0
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Finisher_Knife_GR) // FUNCTION: SHH 0x10b8f7d0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b8f930
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_ArmMaul_Death_Idle_GR, 0, 0, false);) // FUNCTION: SHH 0x10b8f950
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_DisableInventoryWheel(false);) // FUNCTION: SHH 0x10b8f980
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(61, 125, -1), ) // FUNCTION: SHH 0x10b8f9a0 // FUNCTION: SHH 0x10b8fac0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) // FUNCTION: SHH 0x10b8f9a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10b8f9c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(60, 60, 0), ) SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(61, 125, -1), ) // STUB: SHH 0x10b8f9c0 // FUNCTION: SHH 0x10b8fac0
 SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8fae0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Finisher_Knife_GR)
@@ -620,8 +620,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b90450
-SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human) // STUB: SHH 0x10b90470 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b90470
+	c.Damage(0.3f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -672,13 +672,13 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Pipe_GR) // FUNCTION: SHH 0x10b
 	m_speed = 1.0f;
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Pipe_GR) // STUB: SHH 0x10b908b0
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Pipe_GR) // FUNCTION: SHH 0x10b908b0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b90970
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SnapFriction(); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x10b90990
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b909d0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b90a00
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b90a00
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // STUB: SHH 0x10b909d0
 SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human) // FUNCTION: SHH 0x10b90a20
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Pipe_GR)
@@ -708,8 +708,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Pipe_GR) // FUNCTION: SHH 0x10b9
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b90ec0
-SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human) // STUB: SHH 0x10b90ee0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human) // FUNCTION: SHH 0x10b90ee0
+	c.Damage(0.3f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -760,13 +760,13 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Takedown_Shotgun_GR) // FUNCTION: SHH 0x
 	m_speed = 1.0f;
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Shotgun_GR) // STUB: SHH 0x10b91320
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Takedown_Shotgun_GR) // FUNCTION: SHH 0x10b91320
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b913e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SnapFriction(); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x10b91400
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10b91440
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b91470
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b91470
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.GrowingBound_Enable(false, 0, 0.1f);) // STUB: SHH 0x10b91440
 SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human) // FUNCTION: SHH 0x10b91490
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Shotgun_GR)
@@ -796,8 +796,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Shotgun_GR) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b91930
-SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human) // STUB: SHH 0x10b91950 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human) // FUNCTION: SHH 0x10b91950
+	c.Damage(0.3f, 0); if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 
@@ -1040,14 +1040,14 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Finisher_GR) // FUNCTION: SHH 0x10b93380
 	m_speed = 1.0f;
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Finisher_GR) // STUB: SHH 0x10b93440
+SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Finisher_GR) // FUNCTION: SHH 0x10b93440
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b93580
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), // FUNCTION: SHH 0x10b935a0
 		c.PlayDialogLine("PGH", 0, true, true, 0);
-		c.Blend(sq_idx_Feral_BackMaul_Death_Idle_GR, 0, 0, false);) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(100, 100, 0), c.Grapple_Release();) // FUNCTION: SHH 0x10b935a0 // STUB: SHH 0x10b93610
+		c.Blend(sq_idx_Feral_BackMaul_Death_Idle_GR, 0, 0, false);)
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(0, 99, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(100, 100, 0), c.Grapple_Release();) // FUNCTION: SHH 0x10b935f0 // FUNCTION: SHH 0x10b93610
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x10b93630
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Finisher_GR, char_script_Human, TFrameRangeCondition condition(0, 99, -1), ) // STUB: SHH 0x10b935f0
 SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Finisher_GR, char_script_Human) // FUNCTION: SHH 0x10b93650
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Finisher_GR)
@@ -1113,7 +1113,7 @@ SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93b60
 	m_speed = 1.25f;
 SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93c00
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b93ce0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b93d00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SnapFriction(); c.Target_Trans("AxeHead_Suspend_Loop_GA", 0, 0, false, 0, 0.0f, false, 0); c.iButtonPressCounter = 0; c.DisplayButtonPressPrompt(true, -1);) // FUNCTION: SHH 0x10b93d00
 
 
 
@@ -1121,7 +1121,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93c00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b93d60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.iButtonPressCounter > 6) { c.Blend(sq_idx_AxeHead_Suspend_Release_GR, 0, 10, false); } else { c.Blend(sq_idx_AxeHead_Suspend_FinisherA_GR, 0, 10, false); }) // FUNCTION: SHH 0x10b93d60
 
 
 
@@ -1132,8 +1132,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93c00
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) // FUNCTION: SHH 0x10b93db0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Loop_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b93de0
-SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Loop_GR, char_script_Human) // STUB: SHH 0x10b93e00 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Loop_GR, char_script_Human) // FUNCTION: SHH 0x10b93e00
+	if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; } if (c.iButtonPressCounter > 6) { c.Trans(sq_idx_AxeHead_Suspend_Release_GR, 6, 0, 0.0f, false); }
 
 
 
@@ -1241,7 +1241,7 @@ SCRIPT_SEQUENCE_INIT(seq_GR_NDL_Grab_Connect) // FUNCTION: SHH 0x10b94db0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Connect) // FUNCTION: SHH 0x10b94e50
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Connect, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b94f10
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Connect, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b94f30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Connect, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SnapFriction(); if (!c.Target_CurSequence_Named("GA_NDL_Grab_Connect", 0) || c.GetCharacterClass(0) == 2) { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10b94f30
 
 
 
@@ -1273,7 +1273,7 @@ SCRIPT_SEQUENCE_INIT(seq_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95050
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95100
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b951e0
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b95200 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.tTicksUntilNextSeqEvent = 0; c.rHumanGrapplePowerPool = -2.5f; c.bInitialSeqValues = true; c.Grapple_Grab(true, false, false); c.Target_Trans("GA_NDL_Grab_Struggle", 0, 0, false, 0, 0.0f, false, 0); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.DisplayButtonPressPrompt(true, -1); }) // FUNCTION: SHH 0x10b95200
 
 
 
@@ -1285,7 +1285,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95100
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) // FUNCTION: SHH 0x10b952c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b952f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.tTicksSpentInSeq >= 200)) { c.Blend(sq_idx_GR_NDL_Grab_Win, 0, 0, false); } else { c.Blend(sq_idx_GR_NDL_Grab_Fail, 0, 0, false); }) // FUNCTION: SHH 0x10b952f0
 
 
 
@@ -1356,7 +1356,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Fail) // FUNCTION: SHH 0x10b956d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(61, 75, -1), c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b95960
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(76, -1, -1), ) // STUB: SHH 0x10b95990 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Fail, char_script_Human, TFrameRangeCondition condition(76, -1, -1), if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)) { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10b95990
 
 
 SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Fail, char_script_Human) // FUNCTION: SHH 0x10b959d0
@@ -1397,12 +1397,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Win) // FUNCTION: SHH 0x10b95af0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(89, 89, 0), ) // STUB: SHH 0x10b96110 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(90, 94, -1), ) // FUNCTION: SHH 0x10b96200
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(95, 95, 0), ) // STUB: SHH 0x10b96220 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(95, 95, 0), c.Grapple_Release(); if (c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2)) { c.bGetUp_InputInvalid = true; }) // FUNCTION: SHH 0x10b96220
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(96, 104, -1), ) // FUNCTION: SHH 0x10b962f0
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(105, 105, 0), ) // STUB: SHH 0x10b96310 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(105, 105, 0), if (!c.bGetUp_InputInvalid && (c.Player_Controlled() && (c.gbCommand_WasOn(34, 8, 0, 2) || c.gbCommand_WasOn(6, 8, 0, 2) || c.gbCommand_WasOn(5, 8, 0, 2) || c.gbCommand_WasOn(4, 8, 0, 2) || c.gbCommand_WasOn(24, 8, 0, 2) || c.gbCommand_WasOn(63, 8, 0, 2) || c.gbCommand_WasOn(7, 8, 0, 2)))) { if (c.Health_GetPoints() > 0.0f) { c.Blend(sq_idx_OnBack_GetUp_Handspring, 0, 10, false); } }) // FUNCTION: SHH 0x10b96310
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(106, -1, -1), ) // FUNCTION: SHH 0x10b96420
@@ -1435,7 +1435,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Knife_GR) // FUNCTION: SHH 0x10b964
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Knife_GR) // FUNCTION: SHH 0x10b965b0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b967d0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b967f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); if (c.Item_IsWeaponInHand(6, -1)) { c.SoundPlay(c.sfxSawStall, 1.0f); } c.FX_SendEvent(c.fxSawEngineIdle, PEM_UNTRIGGER); c.SoundStop(c.sfxSawIdleLoop); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 0.25f); c.bDoNotSetDeathAnimation = true; c.bDoNotPlayDeathDialog = true;) // FUNCTION: SHH 0x10b967f0
 
 
 
@@ -1478,7 +1478,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Pipe_GR) // FUNCTION: SHH 0x10b96bd
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Pipe_GR) // FUNCTION: SHH 0x10b96cc0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b96ee0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b96f00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); if (c.Item_IsWeaponInHand(6, -1)) { c.SoundPlay(c.sfxSawStall, 1.0f); } c.FX_SendEvent(c.fxSawEngineIdle, PEM_UNTRIGGER); c.SoundStop(c.sfxSawIdleLoop); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 0.25f); c.bDoNotSetDeathAnimation = true; c.bDoNotPlayDeathDialog = true;) // FUNCTION: SHH 0x10b96f00
 
 
 
@@ -1525,7 +1525,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Order_Axe_GR) // FUNCTION: SHH 0x10b972e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Axe_GR) // FUNCTION: SHH 0x10b973d0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b97550
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b97570 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); if (c.Item_IsWeaponInHand(6, -1)) { c.SoundPlay(c.sfxSawStall, 1.0f); } c.FX_SendEvent(c.fxSawEngineIdle, PEM_UNTRIGGER); c.SoundStop(c.sfxSawIdleLoop); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 0.25f); c.bDoNotSetDeathAnimation = true; c.bDoNotPlayDeathDialog = true;) // FUNCTION: SHH 0x10b97570
 
 
 
@@ -1593,8 +1593,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b97890
 
 		c.Tween(sq_idx_R3_Hit_High_Front_Up, 3, 3, false);) // FUNCTION: SHH 0x10b97cb0
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b97cf0
-SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_GR, char_script_Human) // STUB: SHH 0x10b97d10 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_GR, char_script_Human) // FUNCTION: SHH 0x10b97d10
+	if (c.Health_GetPoints() > 3.0f) { c.Damage(2.0f, 0); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_GR)

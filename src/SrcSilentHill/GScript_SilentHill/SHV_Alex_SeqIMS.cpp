@@ -255,12 +255,12 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0x10bca750
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bca8d0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bca8f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AnimCam_StandardPlay(c.IMS_TortureChairS1_Struggle_Cam, 0.0f, 0.0f, false, ITP_NONE, true); c.Target_Trans("IMS_Alex_Chair_Struggle_Straps_GR", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x10bca8f0
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bca950 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bca950 // blocked: fxLegBlood is at +0x16fc in PC vs +0x16f8 in SHV_AlexCharacter.h
 
 
 
@@ -275,7 +275,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(0, 264, -1), ) // FUNCTION: SHH 0x10bca9e0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(265, 265, 0), ) // STUB: SHH 0x10bcaa00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(265, 265, 0), ) // STUB: SHH 0x10bcaa00 // blocked: fxLegBlood is at +0x16fc in PC vs +0x16f8 in SHV_AlexCharacter.h
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(266, -1, -1), ) // FUNCTION: SHH 0x10bcaa30
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex) // STUB: SHH 0x10bcaa50 // seqgen: tick statement
@@ -325,7 +325,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x10
 	m_speed = 1.5f;
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x10bcacb0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcad90
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcadb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AnimCam_StandardPlay(c.IMS_TortureChairS1_Struggle_Cam, 0.0f, 0.0f, false, ITP_NONE, true); c.IMS_MeshAnimation("IMS_TortureChairS1_Struggle_Chair", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.Target_Trans("IMS_Alex_Chair_Straps_Reverse_GR", 0, c.Sequence_GetTick(0), false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x10bcadb0
 
 
 
@@ -341,7 +341,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10bcae90
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcaeb0 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcaeb0 // blocked: fxLegBlood is at +0x16fc in PC vs +0x16f8 in SHV_AlexCharacter.h
 
 
 
@@ -393,7 +393,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcb030
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bcb220 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_UntriggerStrugglePrompt(); c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10bcb220
 
 
 
@@ -483,7 +483,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_Reverse_GA) // FUNCTION: SHH 0x10bcb510
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_Reverse_GA) // FUNCTION: SHH 0x10bcb560
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcb640
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcb660 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AnimCam_StandardPlay(c.IMS_TortureChairS2_Loose_Cam, 0.0f, 0.0f, false, ITP_NONE, true); c.Target_Trans("IMS_Alex_Losing_Reverse_GR", 0, c.Sequence_GetTick(0), false, 0, 0.0f, false, 0); c.IMS_MeshAnimation("IMS_TortureChairS2_Loose_Chair", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.Hud_TriggerStrugglePrompt(4);) // FUNCTION: SHH 0x10bcb660
 
 
 
@@ -555,7 +555,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb940
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb990
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcbbb0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcbbd0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AnimCam_StandardPlay(c.IMS_TortureChairS2_Win_Cam, 0.0f, 0.0f, false, ITP_NONE, true); c.Target_Trans("IMS_Alex_Winning_GR", 0, c.Sequence_GetTick(0), false, 0, 0.0f, false, 0); c.IMS_MeshAnimation("IMS_TortureChairS2_Win_Chair", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.Hud_TriggerStrugglePrompt(4);) // FUNCTION: SHH 0x10bcbbd0
 
 
 
@@ -570,7 +570,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb990
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10bcbcc0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10bcbce0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(50, 50, 0), if (c.bFirstTimeWinning) { c.iForcedPushBack = 50; }) // FUNCTION: SHH 0x10bcbce0
 
 
 
@@ -648,7 +648,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Winning_Reverse_GA) // FUNCTION: SHH 0x10bcbfb
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_Reverse_GA) // FUNCTION: SHH 0x10bcc000
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcc0c0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcc0e0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AnimCam_StandardPlay(c.IMS_TortureChairS2_Win_Cam, 0.0f, 0.0f, false, ITP_NONE, true); c.Target_Trans("IMS_Alex_Winning_Reverse_GR", 0, c.Sequence_GetTick(0), false, 0, 0.0f, false, 0); c.IMS_MeshAnimation("IMS_TortureChairS2_Win_Chair", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.Hud_TriggerStrugglePrompt(4);) // FUNCTION: SHH 0x10bcc0e0
 
 
 

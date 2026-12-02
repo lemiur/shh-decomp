@@ -1,7 +1,7 @@
 // SHV_Feral_SeqAttack.cpp
 #include "SHV_FeralCharacter.h"
 #include "AutoGenCharSeq.h"
-
+#include "SHV_SequenceCategories.h"
 
 
 
@@ -26,7 +26,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Grapple_Attempt) // FUNCTION: SHH 0x10963880
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt) // FUNCTION: SHH 0x109638c0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10963a40
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10963a60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iRandomGrapple = c.giRandom(1, 2); if (c.iRandomGrapple == 1) { c.SetLabel("ArmMaul"); } else { c.SetLabel("FaceMaul"); }) // FUNCTION: SHH 0x10963a60
 
 
 
@@ -42,7 +42,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt) // FUNCTION: SHH 0x109638c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10963ac0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bJumpInAir = false; c.ClearLabel(); c.Coll_EnableOffensive(c.m_capsule_Dhead, false); if (c.BoundInWorld(c.combatBoundGrapple)) { c.RemoveBoundFromWorld(c.combatBoundGrapple); c.AddBoundToWorld(c.combatBound); }) // FUNCTION: SHH 0x10963ac0
 
 
 
@@ -52,14 +52,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt) // FUNCTION: SHH 0x109638c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10963b40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.InTargetFOV(180.0f, 6, false)) { c.Blend(sq_idx_Feral_Knockdown_AttemptR, 1, 0, false); } else { c.Blend(sq_idx_Feral_Knockdown_AttemptL, 1, 0, false); }) // FUNCTION: SHH 0x10963b40
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TFrameRangeCondition condition(0, 20, -1), ) // FUNCTION: SHH 0x10963ba0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TFrameRangeCondition condition(21, 21, 0), ) // STUB: SHH 0x10963bc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TFrameRangeCondition condition(21, 21, 0), if (c.BoundInWorld(c.combatBound)) { c.RemoveBoundFromWorld(c.combatBound); c.AddBoundToWorld(c.combatBoundGrapple); } c.Coll_EnableOffensive(c.m_capsule_Dhead, true);) // FUNCTION: SHH 0x10963bc0
 
 
 
@@ -68,12 +68,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt) // FUNCTION: SHH 0x109638c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt, char_script_Feral, TFrameRangeCondition condition(22, 34, -1), ) // FUNCTION: SHH 0x10963c30
-SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt, char_script_Feral) // STUB: SHH 0x10963c50 // seqgen: tick statement
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt, char_script_Feral) // FUNCTION: SHH 0x10963c50
+	c.Melee_OfferPerfectDefense("Dodge_R", 18, -1, 15);
+	if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0)
+	{
+		c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f);
+	}
 
 
 
@@ -93,7 +93,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_BackGrapple_Attempt) // FUNCTION: SHH 0x10963d20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_BackGrapple_Attempt) // FUNCTION: SHH 0x10963d60
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10963ec0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10963ee0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bJumpInAir = false; c.Coll_EnableOffensive(c.m_capsule_Dhead, false); c.Coll_CapsuleScale(c.m_capsule_Dhead, 1.0f, 1.0f); if (c.BoundInWorld(c.combatBoundGrapple)) { c.RemoveBoundFromWorld(c.combatBoundGrapple); c.AddBoundToWorld(c.combatBound); }) // FUNCTION: SHH 0x10963ee0
 
 
 
@@ -102,14 +102,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_BackGrapple_Attempt) // FUNCTION: SHH 0x10963d6
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10963f70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.InTargetFOV(180.0f, 6, false)) { c.Blend(sq_idx_Feral_Knockdown_AttemptR, 1, 0, false); } else { c.Blend(sq_idx_Feral_Knockdown_AttemptL, 1, 0, false); }) // FUNCTION: SHH 0x10963f70
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TFrameRangeCondition condition(0, 26, -1), ) // FUNCTION: SHH 0x10963fd0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TFrameRangeCondition condition(27, 27, 0), ) // STUB: SHH 0x10963ff0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TFrameRangeCondition condition(27, 27, 0), c.Anim_SetSpeed(1.0f, 0); if (c.BoundInWorld(c.combatBound)) { c.RemoveBoundFromWorld(c.combatBound); c.AddBoundToWorld(c.combatBoundGrapple); } c.Coll_EnableOffensive(c.m_capsule_Dhead, true); c.Coll_CapsuleScale(c.m_capsule_Dhead, 1.0f, 1.0f);) // FUNCTION: SHH 0x10963ff0
 
 
 
@@ -119,21 +119,21 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_BackGrapple_Attempt) // FUNCTION: SHH 0x10963d6
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_BackGrapple_Attempt, char_script_Feral, TFrameRangeCondition condition(28, 34, -1), ) // FUNCTION: SHH 0x10964090
-SCRIPT_SEQUENCE_TICK(seq_Feral_BackGrapple_Attempt, char_script_Feral) // STUB: SHH 0x109640b0 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_BackGrapple_Attempt, char_script_Feral) // FUNCTION: SHH 0x109640b0
+	if (c.Anim_GetTick(0) <= 11)
+	{
+		c.PlayRumble("Attack3", 0.25f, 0.0f, 0.0f, false, 60.0f);
+		c.Phys_Nudge(0.0f, 0.0f, 5.0f);
+	}
+	else
+	{
+		c.Phys_Nudge(0.0f, 0.0f, 20.0f);
+	}
+	c.Melee_OfferPerfectDefense("Dodge_R", 24, -1, 15);
+	if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0)
+	{
+		c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f);
+	}
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_BackGrapple_Attempt)
 
@@ -150,7 +150,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Grapple_Attempt_StalkRight) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkRight) // FUNCTION: SHH 0x10964240
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109643c0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109643e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iRandomGrapple = c.giRandom(1, 2); if (c.iRandomGrapple == 1) { c.SetLabel("ArmMaul"); } else { c.SetLabel("FaceMaul"); }) // FUNCTION: SHH 0x109643e0
 
 
 
@@ -162,7 +162,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkRight) // FUNCTION: SHH 0x
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10964440 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bJumpInAir = false; c.ClearLabel(); c.Coll_EnableOffensive(c.m_capsule_Dhead, false); c.Coll_CapsuleScale(c.m_capsule_Dhead, 1.0f, 1.0f); if (c.BoundInWorld(c.combatBoundGrapple)) { c.RemoveBoundFromWorld(c.combatBoundGrapple); c.AddBoundToWorld(c.combatBound); }) // FUNCTION: SHH 0x10964440
 
 
 
@@ -172,14 +172,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkRight) // FUNCTION: SHH 0x
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109644e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.InTargetFOV(180.0f, 6, false)) { c.Blend(sq_idx_Feral_Knockdown_AttemptR, 1, 0, false); } else { c.Blend(sq_idx_Feral_Knockdown_AttemptL, 1, 0, false); }) // FUNCTION: SHH 0x109644e0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TFrameRangeCondition condition(0, 45, -1), ) // FUNCTION: SHH 0x10964540
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x10964560 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TFrameRangeCondition condition(46, 46, 0), c.bJumpInAir = true; if (c.BoundInWorld(c.combatBound)) { c.RemoveBoundFromWorld(c.combatBound); c.AddBoundToWorld(c.combatBoundGrapple); } c.Coll_EnableOffensive(c.m_capsule_Dhead, true); c.Coll_CapsuleScale(c.m_capsule_Dhead, 1.0f, 1.0f);) // FUNCTION: SHH 0x10964560
 
 
 
@@ -189,12 +189,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkRight) // FUNCTION: SHH 0x
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, TFrameRangeCondition condition(47, 58, -1), ) // FUNCTION: SHH 0x109645f0
-SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral) // STUB: SHH 0x10964610 // seqgen: tick statement
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral) // FUNCTION: SHH 0x10964610
+	c.Melee_OfferPerfectDefense("Dodge_R", 39, -1, 15);
+	if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0)
+	{
+		c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f);
+	}
 
 
 
@@ -214,7 +214,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Grapple_Attempt_StalkLeft) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkLeft) // FUNCTION: SHH 0x10964720
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109648a0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109648c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iRandomGrapple = c.giRandom(1, 2); if (c.iRandomGrapple == 1) { c.SetLabel("ArmMaul"); } else { c.SetLabel("FaceMaul"); }) // FUNCTION: SHH 0x109648c0
 
 
 
@@ -226,7 +226,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkLeft) // FUNCTION: SHH 0x1
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10964920 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bJumpInAir = false; c.ClearLabel(); c.Coll_EnableOffensive(c.m_capsule_Dhead, false); c.Coll_CapsuleScale(c.m_capsule_Dhead, 1.0f, 1.0f); if (c.BoundInWorld(c.combatBoundGrapple)) { c.RemoveBoundFromWorld(c.combatBoundGrapple); c.AddBoundToWorld(c.combatBound); }) // FUNCTION: SHH 0x10964920
 
 
 
@@ -236,14 +236,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkLeft) // FUNCTION: SHH 0x1
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109649c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.InTargetFOV(180.0f, 6, false)) { c.Blend(sq_idx_Feral_Knockdown_AttemptR, 1, 0, false); } else { c.Blend(sq_idx_Feral_Knockdown_AttemptL, 1, 0, false); }) // FUNCTION: SHH 0x109649c0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TFrameRangeCondition condition(0, 45, -1), ) // FUNCTION: SHH 0x10964a20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x10964a40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TFrameRangeCondition condition(46, 46, 0), c.bJumpInAir = true; if (c.BoundInWorld(c.combatBound)) { c.RemoveBoundFromWorld(c.combatBound); c.AddBoundToWorld(c.combatBoundGrapple); } c.Coll_EnableOffensive(c.m_capsule_Dhead, true); c.Coll_CapsuleScale(c.m_capsule_Dhead, 1.0f, 1.0f);) // FUNCTION: SHH 0x10964a40
 
 
 
@@ -253,12 +253,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Grapple_Attempt_StalkLeft) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, TFrameRangeCondition condition(47, 58, -1), ) // FUNCTION: SHH 0x10964ad0
-SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral) // STUB: SHH 0x10964af0 // seqgen: tick statement
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral) // FUNCTION: SHH 0x10964af0
+	c.Melee_OfferPerfectDefense("Dodge_R", 39, -1, 15);
+	if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0)
+	{
+		c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f);
+	}
 
 
 
@@ -296,8 +296,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Knockdown_AttemptL) // FUNCTION: SHH 0x10964c00
 
 		c.bJumpInAir = false;) // FUNCTION: SHH 0x10964f20
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptL, char_script_Feral, TFrameRangeCondition condition(27, 30, -1), ) // FUNCTION: SHH 0x10964f40
-SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptL, char_script_Feral) // STUB: SHH 0x10964f60 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptL, char_script_Feral) // FUNCTION: SHH 0x10964f60
+	c.Anim_Translate(true, false, true); if (c.Anim_GetTick(0) <= 10) { c.Phys_Nudge(-4.0f, 0.0f, 3.0f); }
 
 
 
@@ -335,8 +335,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Knockdown_AttemptR) // FUNCTION: SHH 0x10965060
 
 		c.bJumpInAir = false;) // FUNCTION: SHH 0x10965380
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Knockdown_AttemptR, char_script_Feral, TFrameRangeCondition condition(27, 30, -1), ) // FUNCTION: SHH 0x109653a0
-SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptR, char_script_Feral) // STUB: SHH 0x109653c0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptR, char_script_Feral) // FUNCTION: SHH 0x109653c0
+	c.Anim_Translate(true, false, true); if (c.Anim_GetTick(0) <= 10) { c.Phys_Nudge(3.0f, 0.0f, 3.0f); }
 
 
 
@@ -362,7 +362,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe) // FUNCTION: SHH 0x109654c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10965920 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, false); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, false);) // FUNCTION: SHH 0x10965920
 
 
 
@@ -383,7 +383,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe) // FUNCTION: SHH 0x109654c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(19, 22, -1), ) // FUNCTION: SHH 0x10965a40
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(23, 23, 0), ) // STUB: SHH 0x10965a60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(23, 23, 0), c.CurSequence_SetCategory(_sqcat_vulnerable, true, -1); c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, true); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, true);) // FUNCTION: SHH 0x10965a60
 
 
 
@@ -391,7 +391,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe) // FUNCTION: SHH 0x109654c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(24, 35, -1), ) // FUNCTION: SHH 0x10965ab0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(36, 36, 0), ) // STUB: SHH 0x10965ad0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe, char_script_Feral, TFrameRangeCondition condition(36, 36, 0), c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, false); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, false); c.CurSequence_SetCategory(_sqcat_vulnerable, false, -1);) // FUNCTION: SHH 0x10965ad0
 
 
 
@@ -449,19 +449,19 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe_StalkLeft) // FUNCTION: SHH 0x10965c5
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10965e90
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10965eb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, false); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, false);) // FUNCTION: SHH 0x10965eb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10965ef0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TFrameRangeCondition condition(0, 30, -1), ) // FUNCTION: SHH 0x10965f20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TFrameRangeCondition condition(31, 31, 0), ) // STUB: SHH 0x10965f40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TFrameRangeCondition condition(31, 31, 0), c.CurSequence_SetCategory(_sqcat_vulnerable, true, -1); c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, true); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, true);) // FUNCTION: SHH 0x10965f40
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TFrameRangeCondition condition(32, 38, -1), ) // FUNCTION: SHH 0x10965f90
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TFrameRangeCondition condition(39, 39, 0), ) // STUB: SHH 0x10965fb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, TFrameRangeCondition condition(39, 39, 0), c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, false); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, false); c.CurSequence_SetCategory(_sqcat_vulnerable, false, -1);) // FUNCTION: SHH 0x10965fb0
 
 
 
@@ -486,7 +486,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ClawSwipe_StalkRight) // FUNCTION: SHH 0x109660b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe_StalkRight) // FUNCTION: SHH 0x109660f0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10966310
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10966330 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iSoundVar = c.giRandom(1, 3);) // FUNCTION: SHH 0x10966330
 
 
 
@@ -501,19 +501,19 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ClawSwipe_StalkRight) // FUNCTION: SHH 0x109660
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10966360 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, false); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, false);) // FUNCTION: SHH 0x10966360
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109663a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TFrameRangeCondition condition(0, 30, -1), ) // FUNCTION: SHH 0x109663d0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TFrameRangeCondition condition(31, 31, 0), ) // STUB: SHH 0x109663f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TFrameRangeCondition condition(31, 31, 0), c.CurSequence_SetCategory(_sqcat_vulnerable, true, -1); c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, true); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, true);) // FUNCTION: SHH 0x109663f0
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TFrameRangeCondition condition(32, 38, -1), ) // FUNCTION: SHH 0x10966440
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TFrameRangeCondition condition(39, 39, 0), ) // STUB: SHH 0x10966460 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, TFrameRangeCondition condition(39, 39, 0), c.Coll_EnableOffensive(c.m_capsule_DLeftForeArm, false); c.Coll_EnableOffensive(c.m_capsule_DRightForeArm, false); c.CurSequence_SetCategory(_sqcat_vulnerable, false, -1);) // FUNCTION: SHH 0x10966460
 
 
 
@@ -563,24 +563,24 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_HeadButt_Left) // FUNCTION: SHH 0x109665b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x10966a80
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x10966aa0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), ) // STUB: SHH 0x10966ac0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), c.CurSequence_SetCategory(_sqcat_vulnerable, true, -1); c.Anim_SetSpeed(0.1f, 0); if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f); }) // FUNCTION: SHH 0x10966ac0
 
 
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(18, 18, 0), ) // STUB: SHH 0x10966b40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(18, 18, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f); }) // FUNCTION: SHH 0x10966b40
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x10966ba0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(19, 19, 0), c.Anim_SetSpeed(1.0f, 0); if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f); }) // FUNCTION: SHH 0x10966ba0
 
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(20, 20, 0), ) // STUB: SHH 0x10966c10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_HeadButt_Left, char_script_Feral, TFrameRangeCondition condition(20, 20, 0), c.Coll_EnableOffensive(c.m_capsule_Dhead, true); if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f); }) // FUNCTION: SHH 0x10966c10
 
 
 
@@ -835,10 +835,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_RunF_Attack) // FUNCTION: SHH 0x10967230
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Attack) // FUNCTION: SHH 0x10967280
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10967360
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10967380 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SoundPlay(c.sfxFeralRun, 1.0f);) // FUNCTION: SHH 0x10967380
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109673b0 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.SoundStop(c.sfxFeralRun);) // FUNCTION: SHH 0x109673b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -846,17 +846,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Attack) // FUNCTION: SHH 0x10967280
 
 		c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x109673e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10967430
-SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Attack, char_script_Feral) // STUB: SHH 0x10967450 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Attack, char_script_Feral) // FUNCTION: SHH 0x10967450
+	if (c.Target_DistanceWithin(100.0f, -1) || !c.TargetInFOV(180.0f, 0, false, c.stalkTarget))
+	{
+		c.BlendFromCommittedState(-1, -1);
+	}
+	else
+	{
+		c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24);
+		c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_Grapple_Attempt, 0, 10, true, 24);
+		c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_BackGrapple_Attempt, 0, 10, true, 24);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF_Attack)
 
 
@@ -876,10 +876,10 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_RunF_Attack2) // FUNCTION: SHH 0x109675a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Attack2) // FUNCTION: SHH 0x109675f0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109676d0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109676f0 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SoundPlay(c.sfxFeralSprint, 1.0f);) // FUNCTION: SHH 0x109676f0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10967720 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.SoundStop(c.sfxFeralSprint);) // FUNCTION: SHH 0x10967720
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -887,17 +887,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_RunF_Attack2) // FUNCTION: SHH 0x109675f0
 
 		c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x10967750
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_RunF_Attack2, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10967790
-SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Attack2, char_script_Feral) // STUB: SHH 0x109677b0 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Attack2, char_script_Feral) // FUNCTION: SHH 0x109677b0
+	if (c.Target_DistanceWithin(100.0f, -1) || !c.TargetInFOV(180.0f, 0, false, c.stalkTarget))
+	{
+		c.BlendFromCommittedState(-1, -1);
+	}
+	else
+	{
+		c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24);
+		c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_Grapple_Attempt, 0, 10, true, 24);
+		c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_BackGrapple_Attempt, 0, 10, true, 24);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF_Attack2)
 
 
@@ -927,7 +927,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Chomp_Left) // FUNCTION: SHH 0x10967950
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Chomp_Left, char_script_Feral, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x10967c30
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Chomp_Left, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), ) // STUB: SHH 0x10967c50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Chomp_Left, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, -15, 0.0f); }) // FUNCTION: SHH 0x10967c50
 
 
 
@@ -963,7 +963,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Chomp_Right) // FUNCTION: SHH 0x10967e40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Chomp_Right, char_script_Feral, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x10968120
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Chomp_Right, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), ) // STUB: SHH 0x10968140 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Chomp_Right, char_script_Feral, TFrameRangeCondition condition(17, 17, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 15, 0.0f); }) // FUNCTION: SHH 0x10968140
 
 
 
@@ -1004,7 +1004,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Howl) // FUNCTION: SHH 0x109682e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Howl) // FUNCTION: SHH 0x10968320
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Howl, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10968480
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Howl, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109684a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Howl, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iSoundVar = c.giRandom(1, 2);) // FUNCTION: SHH 0x109684a0
 
 
 
@@ -1020,7 +1020,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Howl) // FUNCTION: SHH 0x10968320
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Howl, char_script_Feral, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10968500
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Howl, char_script_Feral, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10968520 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Howl, char_script_Feral, TFrameRangeCondition condition(55, 55, 0), if (c.IsInInfoBound(31, 0, 0, 0)) { c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_Charge, 0, 10, true, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24); } else { c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_Charge, 0, 10, true, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24); if (c.rTargetHeightDiff <= 15.0f) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_Grapple_Attempt, 0, 10, true, 24); } }) // FUNCTION: SHH 0x10968520
 
 
 
@@ -1048,8 +1048,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Howl) // FUNCTION: SHH 0x10968320
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Howl, char_script_Feral, TFrameRangeCondition condition(56, -1, -1), ) // FUNCTION: SHH 0x10968640
-SCRIPT_SEQUENCE_TICK(seq_Feral_Howl, char_script_Feral) // STUB: SHH 0x10968660 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Howl, char_script_Feral) // FUNCTION: SHH 0x10968660
+	if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Howl)
@@ -1068,17 +1068,17 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Charge) // FUNCTION: SHH 0x10968720
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Charge) // FUNCTION: SHH 0x10968760
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109688e0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10968900 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SoundPlay(c.sfxFeralSprint, 1.0f);) // FUNCTION: SHH 0x10968900
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10968930 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.SoundStop(c.sfxFeralSprint);) // FUNCTION: SHH 0x10968930
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Feral_Charge1, 0, 0, false);) // FUNCTION: SHH 0x10968960
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x10968990
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), ) // STUB: SHH 0x109689b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), if (c.IsInInfoBound(31, 0, 0, 0)) { c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_QuickBite, 0, 10, true, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24); } else { c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_QuickBite, 0, 10, true, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24); if (c.rTargetHeightDiff <= 15.0f) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_Grapple_Attempt, 0, 10, true, 24); } }) // FUNCTION: SHH 0x109689b0
 
 
 
@@ -1094,8 +1094,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Charge) // FUNCTION: SHH 0x10968760
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x10968ad0
-SCRIPT_SEQUENCE_TICK(seq_Feral_Charge, char_script_Feral) // STUB: SHH 0x10968af0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Charge, char_script_Feral) // FUNCTION: SHH 0x10968af0
+	if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Charge)
@@ -1114,17 +1114,17 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Charge1) // FUNCTION: SHH 0x10968bb0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Charge1) // FUNCTION: SHH 0x10968bf0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10968d70
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10968d90 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SoundPlay(c.sfxFeralSprint, 1.0f);) // FUNCTION: SHH 0x10968d90
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10968dc0 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.SoundStop(c.sfxFeralSprint);) // FUNCTION: SHH 0x10968dc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10968df0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TFrameRangeCondition condition(0, 7, -1), ) // FUNCTION: SHH 0x10968e20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TFrameRangeCondition condition(8, 16, -1), ) // STUB: SHH 0x10968e40 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TFrameRangeCondition condition(8, 16, -1), if (c.IsInInfoBound(31, 0, 0, 0)) { c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_QuickBite, 0, 10, true, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24); } else { c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_QuickBite, 0, 10, true, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24); if (c.rTargetHeightDiff <= 15.0f) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Feral_Grapple_Attempt, 0, 10, true, 24); } }) // FUNCTION: SHH 0x10968e40
 
 
 
@@ -1140,8 +1140,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Charge1) // FUNCTION: SHH 0x10968bf0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Charge1, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x10968f60
-SCRIPT_SEQUENCE_TICK(seq_Feral_Charge1, char_script_Feral) // STUB: SHH 0x10968f80 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Charge1, char_script_Feral) // FUNCTION: SHH 0x10968f80
+	if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Charge1)
@@ -1195,7 +1195,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_QuickBite) // FUNCTION: SHH 0x10969080
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(27, 39, -1), ) // FUNCTION: SHH 0x10969410
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10969430 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_QuickBite, char_script_Feral, TFrameRangeCondition condition(40, 40, 0), c.Coll_EnableOffensive(c.m_capsule_Dhead, false); c.bVulnerable = false;) // FUNCTION: SHH 0x10969430
 
 
 

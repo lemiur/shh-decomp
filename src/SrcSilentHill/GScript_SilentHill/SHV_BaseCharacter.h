@@ -818,6 +818,10 @@ struct char_script_BaseCharacter : public scripting::TScriptCharacter
 	void Investigation_GhostAllPlaceItems();
 	void SetAchievement(unsigned int nAchievementId);
 	void SetRichPresence(unsigned int nPresenceId, unsigned int nLocationId);
+	int AnimCam_StandardPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA);
+	int AnimCam_RandomPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA);
+	int AnimCam_PreferLastPath(int AnimCamID, int nLastPath, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA);
+	void Hud_TurnOffAmmoCountInstantly();
 	static bool m_unDeadStripped;
 };
 

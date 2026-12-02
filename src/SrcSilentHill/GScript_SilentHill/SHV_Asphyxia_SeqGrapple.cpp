@@ -26,7 +26,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Grab_Attempt) // FUNCTION: SHH 0x10a80350
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a80680
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a806b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.Coll_EnableOffensive(c.m_capsule_DrightForearm_A, false); c.Coll_EnableOffensive(c.m_capsule_DleftForearm_A, false); c.Coll_CapsuleScale(c.m_capsule_DrightForearm_A, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_DleftForearm_A, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a806b0
 
 
 
@@ -34,7 +34,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Grab_Attempt) // FUNCTION: SHH 0x10a80350
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TFrameRangeCondition condition(0, 53, -1), ) // FUNCTION: SHH 0x10a80740
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TFrameRangeCondition condition(54, 54, 0), ) // STUB: SHH 0x10a80760 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TFrameRangeCondition condition(54, 54, 0), c.Coll_EnableOffensive(c.m_capsule_DrightForearm_A, true); c.Coll_EnableOffensive(c.m_capsule_DleftForearm_A, true); c.Coll_CapsuleScale(c.m_capsule_DrightForearm_A, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_DleftForearm_A, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a80760
 
 
 
@@ -68,11 +68,11 @@ SCRIPT_SEQUENCE_INIT(seq_GA_Asph_Grapple) // FUNCTION: SHH 0x10a80c50
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_Grapple) // FUNCTION: SHH 0x10a80c80
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a80d40
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a80d60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Grapple_Grab(true, false, false); c.DisplayButtonPressPrompt(true, -1); c.nLastCameraPath = c.AnimCam_RandomPlay(c.CAM_Asph_Strug, 0.0f, 0.0f, false, ITP_NONE, false);) // FUNCTION: SHH 0x10a80d60
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a80dc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10a80dc0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Grapple, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a80de0
 SCRIPT_SEQUENCE_TICK(seq_GA_Asph_Grapple, char_script_Asphyxia) // FUNCTION: SHH 0x10a80e00
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_Asph_GrappleP2) // FUNCTION: SHH 0x10a80e80
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_GrappleP2) // FUNCTION: SHH 0x10a80eb0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_GrappleP2, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a80f70
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_GrappleP2, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a80f90 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_GrappleP2, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.nLastCameraPath = c.AnimCam_RandomPlay(c.CAM_Asph_StrugP2, 0.0f, 0.0f, false, ITP_NONE, false);) // FUNCTION: SHH 0x10a80f90
 
 
 
@@ -100,7 +100,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_GrappleP2) // FUNCTION: SHH 0x10a80eb0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_GrappleP2, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a80fe0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_GrappleP2, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10a80fe0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_GrappleP2, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a81000
 SCRIPT_SEQUENCE_TICK(seq_GA_Asph_GrappleP2, char_script_Asphyxia) // FUNCTION: SHH 0x10a81020
@@ -118,7 +118,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_Asph_Strug_Lose) // FUNCTION: SHH 0x10a810a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_Strug_Lose) // FUNCTION: SHH 0x10a810d0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a812e0
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a81300 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); c.nLastCameraPath = c.AnimCam_PreferLastPath(c.CAM_Asph_Strug_Lose, c.nLastCameraPath, 0.0f, 0.0f, false, ITP_NONE, false);) // FUNCTION: SHH 0x10a81300
 
 
 
@@ -133,10 +133,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_Strug_Lose) // FUNCTION: SHH 0x10a810d0
 
 		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a81360
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TFrameRangeCondition condition(0, 41, -1), ) // FUNCTION: SHH 0x10a81390
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a813b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TFrameRangeCondition condition(42, 42, 0), c.FX_SpawnTransient(c.fxAsphAttackEvent, TIDStringLiteral("IDS_FX_ASPHYXIA_FACEHUG")); c.FX_AttachBone(c.fxAsphAttackEvent, TIDStringLiteral("jaw"), false, 0); c.FX_SendEvent(c.fxAsphAttackEvent, PEM_TRIGGER);) // FUNCTION: SHH 0x10a813b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TFrameRangeCondition condition(43, 179, -1), ) // FUNCTION: SHH 0x10a81490
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TFrameRangeCondition condition(180, 180, 0), ) // STUB: SHH 0x10a814b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TFrameRangeCondition condition(180, 180, 0), c.FX_SendEvent(c.fxAsphAttackEvent, PEM_UNTRIGGER);) // FUNCTION: SHH 0x10a814b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, TFrameRangeCondition condition(181, -1, -1), ) // FUNCTION: SHH 0x10a814e0
 SCRIPT_SEQUENCE_TICK(seq_GA_Asph_Strug_Lose, char_script_Asphyxia) // FUNCTION: SHH 0x10a81500
@@ -154,7 +154,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_Asph_Strug_Win) // FUNCTION: SHH 0x10a81580
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_Strug_Win) // FUNCTION: SHH 0x10a815b0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a81710
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a81730 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); c.nLastCameraPath = c.AnimCam_PreferLastPath(c.CAM_Asph_Strug_Win, c.nLastCameraPath, 0.0f, 0.0f, false, ITP_NONE, false);) // FUNCTION: SHH 0x10a81730
 
 
 

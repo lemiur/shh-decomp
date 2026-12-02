@@ -72,7 +72,7 @@ SCRIPT_SEQUENCE_INIT(seq_MeatSack_Raise) // FUNCTION: SHH 0x10abf600
 
 SCRIPT_SEQUENCE_EVENTS(seq_MeatSack_Raise) // FUNCTION: SHH 0x10abf630
 	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Raise, char_script_Meatsack, TDummyCondition condition, ) // FUNCTION: SHH 0x10abf6d0
-	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Raise, char_script_Meatsack, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10abf6f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Raise, char_script_Meatsack, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, c.giRandom(0, c.GetAnimationLastFrame(c.sIdle)), 10, false);) // FUNCTION: SHH 0x10abf6f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Raise, char_script_Meatsack, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10abf740

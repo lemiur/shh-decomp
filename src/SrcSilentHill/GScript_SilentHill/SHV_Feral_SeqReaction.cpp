@@ -1,7 +1,7 @@
 // SHV_Feral_SeqReaction.cpp
 #include "SHV_FeralCharacter.h"
 #include "AutoGenCharSeq.h"
-
+#include "SHV_SequenceCategories.h"
 
 
 
@@ -107,14 +107,14 @@ SCRIPT_SEQUENCE(seq_FRL_R2_HeadB, char_script_Feral, "FRL_R2_HeadB", sq_idx_FRL_
 SCRIPT_SEQUENCE(seq_FRL_R2_HeadL, char_script_Feral, "FRL_R2_HeadL", sq_idx_FRL_R2_HeadL) SCRIPT_SEQUENCE_INIT(seq_FRL_R2_HeadL) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R2_Head_Right"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R2_HeadL) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadL, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R2_HeadL, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R2_HeadL) short sq_idx_FRL_R2_HeadR; // FUNCTION: SHH 0x10982e90 // FUNCTION: SHH 0x10982ee0 // FUNCTION: SHH 0x10982f20 // FUNCTION: SHH 0x10983000 // FUNCTION: SHH 0x10983020 // FUNCTION: SHH 0x10983060 // FUNCTION: SHH 0x10983080 // FUNCTION: SHH 0x109830b0 // FUNCTION: SHH 0x109830d0
 SCRIPT_SEQUENCE(seq_FRL_R2_HeadR, char_script_Feral, "FRL_R2_HeadR", sq_idx_FRL_R2_HeadR) SCRIPT_SEQUENCE_INIT(seq_FRL_R2_HeadR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R2_Head_Left"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R2_HeadR) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadR, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_HeadR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R2_HeadR, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R2_HeadR) // FUNCTION: SHH 0x10983100 // FUNCTION: SHH 0x10983150 // FUNCTION: SHH 0x10983190 // FUNCTION: SHH 0x10983270 // FUNCTION: SHH 0x10983290 // FUNCTION: SHH 0x109832d0 // FUNCTION: SHH 0x109832f0 // FUNCTION: SHH 0x10983320 // FUNCTION: SHH 0x10983340
 short sq_idx_FRL_R3_HeadF;
-SCRIPT_SEQUENCE(seq_FRL_R3_HeadF, char_script_Feral, "FRL_R3_HeadF", sq_idx_FRL_R3_HeadF) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadF) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Up"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadF) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadF, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadF) short sq_idx_FRL_R3_HeadB; // FUNCTION: SHH 0x10983370 // FUNCTION: SHH 0x109833c0 // FUNCTION: SHH 0x10983400 // FUNCTION: SHH 0x109834e0 // FUNCTION: SHH 0x10983500 // FUNCTION: SHH 0x10983540 // FUNCTION: SHH 0x10983560 // FUNCTION: SHH 0x10983590 // STUB: SHH 0x109835b0 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_FRL_R3_HeadB, char_script_Feral, "FRL_R3_HeadB", sq_idx_FRL_R3_HeadB) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadB) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Down"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadB) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadB, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadB) short sq_idx_FRL_R3_HeadL; // FUNCTION: SHH 0x10983630 // FUNCTION: SHH 0x10983680 // FUNCTION: SHH 0x109836c0 // FUNCTION: SHH 0x109837a0 // FUNCTION: SHH 0x109837c0 // FUNCTION: SHH 0x10983800 // FUNCTION: SHH 0x10983820 // FUNCTION: SHH 0x10983850 // STUB: SHH 0x10983870 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_FRL_R3_HeadL, char_script_Feral, "FRL_R3_HeadL", sq_idx_FRL_R3_HeadL) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadL) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Right"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadL) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadL, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadL) short sq_idx_FRL_R3_HeadR; // FUNCTION: SHH 0x109838f0 // FUNCTION: SHH 0x10983940 // FUNCTION: SHH 0x10983980 // FUNCTION: SHH 0x10983a60 // FUNCTION: SHH 0x10983a80 // FUNCTION: SHH 0x10983ac0 // FUNCTION: SHH 0x10983ae0 // FUNCTION: SHH 0x10983b10 // STUB: SHH 0x10983b30 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_FRL_R3_HeadR, char_script_Feral, "FRL_R3_HeadR", sq_idx_FRL_R3_HeadR) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Left"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadR) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadR, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadR) short sq_idx_FRL_R3_HitR_Stunned; // FUNCTION: SHH 0x10983bb0 // FUNCTION: SHH 0x10983c00 // FUNCTION: SHH 0x10983c40 // FUNCTION: SHH 0x10983d20 // FUNCTION: SHH 0x10983d40 // FUNCTION: SHH 0x10983d80 // FUNCTION: SHH 0x10983da0 // FUNCTION: SHH 0x10983dd0 // STUB: SHH 0x10983df0 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_FRL_R3_HitR_Stunned, char_script_Feral, "FRL_R3_HitR_Stunned", sq_idx_FRL_R3_HitR_Stunned) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HitR_Stunned) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Left"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HitR_Stunned) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HitR_Stunned, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HitR_Stunned) short sq_idx_FRL_R3_BodyB; // FUNCTION: SHH 0x10983e70 // FUNCTION: SHH 0x10983ec0 // FUNCTION: SHH 0x10983f00 // FUNCTION: SHH 0x10983fe0 // FUNCTION: SHH 0x10984000 // FUNCTION: SHH 0x10984040 // FUNCTION: SHH 0x10984060 // FUNCTION: SHH 0x10984090 // STUB: SHH 0x109840b0 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_FRL_R3_BodyB, char_script_Feral, "FRL_R3_BodyB", sq_idx_FRL_R3_BodyB) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_BodyB) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Mid_Down"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_BodyB) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyB, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyB) short sq_idx_FRL_R3_BodyL; // FUNCTION: SHH 0x10984130 // FUNCTION: SHH 0x10984180 // FUNCTION: SHH 0x109841c0 // FUNCTION: SHH 0x109842a0 // FUNCTION: SHH 0x109842c0 // FUNCTION: SHH 0x10984300 // FUNCTION: SHH 0x10984320 // FUNCTION: SHH 0x10984350 // STUB: SHH 0x10984370 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_FRL_R3_BodyL, char_script_Feral, "FRL_R3_BodyL", sq_idx_FRL_R3_BodyL) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_BodyL) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Mid_Left"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_BodyL) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyL, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyL) short sq_idx_FRL_R3_BodyR; // FUNCTION: SHH 0x109843f0 // FUNCTION: SHH 0x10984440 // FUNCTION: SHH 0x10984480 // FUNCTION: SHH 0x10984560 // FUNCTION: SHH 0x10984580 // FUNCTION: SHH 0x109845c0 // FUNCTION: SHH 0x109845e0 // FUNCTION: SHH 0x10984610 // STUB: SHH 0x10984630 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_FRL_R3_BodyR, char_script_Feral, "FRL_R3_BodyR", sq_idx_FRL_R3_BodyR) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_BodyR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Mid_Right"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_BodyR) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyR, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyR) // FUNCTION: SHH 0x109846b0 // FUNCTION: SHH 0x10984700 // FUNCTION: SHH 0x10984740 // FUNCTION: SHH 0x10984820 // FUNCTION: SHH 0x10984840 // FUNCTION: SHH 0x10984880 // FUNCTION: SHH 0x109848a0 // FUNCTION: SHH 0x109848d0 // STUB: SHH 0x109848f0 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_FRL_R3_HeadF, char_script_Feral, "FRL_R3_HeadF", sq_idx_FRL_R3_HeadF) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadF) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Up"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadF) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadF, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadF) short sq_idx_FRL_R3_HeadB; // FUNCTION: SHH 0x10983370 // FUNCTION: SHH 0x109833c0 // FUNCTION: SHH 0x10983400 // FUNCTION: SHH 0x109834e0 // FUNCTION: SHH 0x10983500 // FUNCTION: SHH 0x10983540 // FUNCTION: SHH 0x10983560 // FUNCTION: SHH 0x10983590 // FUNCTION: SHH 0x109835b0
+SCRIPT_SEQUENCE(seq_FRL_R3_HeadB, char_script_Feral, "FRL_R3_HeadB", sq_idx_FRL_R3_HeadB) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadB) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Down"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadB) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadB, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadB, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadB) short sq_idx_FRL_R3_HeadL; // FUNCTION: SHH 0x10983630 // FUNCTION: SHH 0x10983680 // FUNCTION: SHH 0x109836c0 // FUNCTION: SHH 0x109837a0 // FUNCTION: SHH 0x109837c0 // FUNCTION: SHH 0x10983800 // FUNCTION: SHH 0x10983820 // FUNCTION: SHH 0x10983850 // FUNCTION: SHH 0x10983870
+SCRIPT_SEQUENCE(seq_FRL_R3_HeadL, char_script_Feral, "FRL_R3_HeadL", sq_idx_FRL_R3_HeadL) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadL) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Right"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadL) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadL, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadL) short sq_idx_FRL_R3_HeadR; // FUNCTION: SHH 0x109838f0 // FUNCTION: SHH 0x10983940 // FUNCTION: SHH 0x10983980 // FUNCTION: SHH 0x10983a60 // FUNCTION: SHH 0x10983a80 // FUNCTION: SHH 0x10983ac0 // FUNCTION: SHH 0x10983ae0 // FUNCTION: SHH 0x10983b10 // FUNCTION: SHH 0x10983b30
+SCRIPT_SEQUENCE(seq_FRL_R3_HeadR, char_script_Feral, "FRL_R3_HeadR", sq_idx_FRL_R3_HeadR) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HeadR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Left"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HeadR) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HeadR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HeadR, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HeadR) short sq_idx_FRL_R3_HitR_Stunned; // FUNCTION: SHH 0x10983bb0 // FUNCTION: SHH 0x10983c00 // FUNCTION: SHH 0x10983c40 // FUNCTION: SHH 0x10983d20 // FUNCTION: SHH 0x10983d40 // FUNCTION: SHH 0x10983d80 // FUNCTION: SHH 0x10983da0 // FUNCTION: SHH 0x10983dd0 // FUNCTION: SHH 0x10983df0
+SCRIPT_SEQUENCE(seq_FRL_R3_HitR_Stunned, char_script_Feral, "FRL_R3_HitR_Stunned", sq_idx_FRL_R3_HitR_Stunned) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_HitR_Stunned) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Head_Left"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_HitR_Stunned) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_HitR_Stunned, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_HitR_Stunned, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_HitR_Stunned) short sq_idx_FRL_R3_BodyB; // FUNCTION: SHH 0x10983e70 // FUNCTION: SHH 0x10983ec0 // FUNCTION: SHH 0x10983f00 // FUNCTION: SHH 0x10983fe0 // FUNCTION: SHH 0x10984000 // FUNCTION: SHH 0x10984040 // FUNCTION: SHH 0x10984060 // FUNCTION: SHH 0x10984090 // FUNCTION: SHH 0x109840b0
+SCRIPT_SEQUENCE(seq_FRL_R3_BodyB, char_script_Feral, "FRL_R3_BodyB", sq_idx_FRL_R3_BodyB) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_BodyB) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Mid_Down"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_BodyB) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyB, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyB, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyB) short sq_idx_FRL_R3_BodyL; // FUNCTION: SHH 0x10984130 // FUNCTION: SHH 0x10984180 // FUNCTION: SHH 0x109841c0 // FUNCTION: SHH 0x109842a0 // FUNCTION: SHH 0x109842c0 // FUNCTION: SHH 0x10984300 // FUNCTION: SHH 0x10984320 // FUNCTION: SHH 0x10984350 // FUNCTION: SHH 0x10984370
+SCRIPT_SEQUENCE(seq_FRL_R3_BodyL, char_script_Feral, "FRL_R3_BodyL", sq_idx_FRL_R3_BodyL) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_BodyL) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Mid_Left"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_BodyL) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyL, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyL) short sq_idx_FRL_R3_BodyR; // FUNCTION: SHH 0x109843f0 // FUNCTION: SHH 0x10984440 // FUNCTION: SHH 0x10984480 // FUNCTION: SHH 0x10984560 // FUNCTION: SHH 0x10984580 // FUNCTION: SHH 0x109845c0 // FUNCTION: SHH 0x109845e0 // FUNCTION: SHH 0x10984610 // FUNCTION: SHH 0x10984630
+SCRIPT_SEQUENCE(seq_FRL_R3_BodyR, char_script_Feral, "FRL_R3_BodyR", sq_idx_FRL_R3_BodyR) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_BodyR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Mid_Right"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_BodyR) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyR, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyR) // FUNCTION: SHH 0x109846b0 // FUNCTION: SHH 0x10984700 // FUNCTION: SHH 0x10984740 // FUNCTION: SHH 0x10984820 // FUNCTION: SHH 0x10984840 // FUNCTION: SHH 0x10984880 // FUNCTION: SHH 0x109848a0 // FUNCTION: SHH 0x109848d0 // FUNCTION: SHH 0x109848f0
 
 
 
@@ -176,18 +176,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadF) // FUNCTION: SHH 0x10984c70
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10984ed0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10984ef0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10984ef0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10984f50
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10984f70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10984f70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TFrameRangeCondition condition(6, 28, -1), ) // FUNCTION: SHH 0x10984fa0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x10984fc0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10984fc0
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadF, char_script_Feral, TFrameRangeCondition condition(30, -1, -1), ) // FUNCTION: SHH 0x109850a0
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadF, char_script_Feral) // FUNCTION: SHH 0x109850c0
@@ -221,18 +221,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadB) // FUNCTION: SHH 0x10985190
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x109853f0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10985410 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10985410
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10985470
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10985490 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10985490
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TFrameRangeCondition condition(6, 28, -1), ) // FUNCTION: SHH 0x109854c0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x109854e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x109854e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadB, char_script_Feral, TFrameRangeCondition condition(30, -1, -1), ) // FUNCTION: SHH 0x109855c0
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadB, char_script_Feral) // FUNCTION: SHH 0x109855e0
@@ -265,18 +265,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadL) // FUNCTION: SHH 0x109856a0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10985900
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10985920 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10985920
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10985980
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x109859a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x109859a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TFrameRangeCondition condition(6, 28, -1), ) // FUNCTION: SHH 0x109859d0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x109859f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x109859f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadL, char_script_Feral, TFrameRangeCondition condition(30, -1, -1), ) // FUNCTION: SHH 0x10985ad0
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadL, char_script_Feral) // FUNCTION: SHH 0x10985af0
@@ -309,18 +309,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_HeadR) // FUNCTION: SHH 0x10985bb0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10985e10
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10985e30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Leftside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_LeftSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10985e30
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10985e90
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10985eb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10985eb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TFrameRangeCondition condition(6, 28, -1), ) // FUNCTION: SHH 0x10985ee0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x10985f00 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10985f00
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_HeadR, char_script_Feral, TFrameRangeCondition condition(30, -1, -1), ) // FUNCTION: SHH 0x10985fe0
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadR, char_script_Feral) // FUNCTION: SHH 0x10986000
@@ -353,18 +353,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyF) // FUNCTION: SHH 0x109860c0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10986320
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10986340 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10986340
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x109863a0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x109863c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x109863c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TFrameRangeCondition condition(6, 53, -1), ) // FUNCTION: SHH 0x109863f0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TFrameRangeCondition condition(54, 54, 0), ) // STUB: SHH 0x10986410 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TFrameRangeCondition condition(54, 54, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10986410
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyF, char_script_Feral, TFrameRangeCondition condition(55, -1, -1), ) // FUNCTION: SHH 0x109864f0
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyF, char_script_Feral) // FUNCTION: SHH 0x10986510
@@ -397,18 +397,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyB) // FUNCTION: SHH 0x109865d0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10986830
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10986850 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10986850
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x109868b0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x109868d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x109868d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TFrameRangeCondition condition(6, 81, -1), ) // FUNCTION: SHH 0x10986900
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TFrameRangeCondition condition(82, 82, 0), ) // STUB: SHH 0x10986920 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TFrameRangeCondition condition(82, 82, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10986920
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyB, char_script_Feral, TFrameRangeCondition condition(83, -1, -1), ) // FUNCTION: SHH 0x10986a00
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyB, char_script_Feral) // FUNCTION: SHH 0x10986a20
@@ -441,18 +441,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyL) // FUNCTION: SHH 0x10986ae0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10986d40
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10986d60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10986d60
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10986dc0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10986de0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10986de0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TFrameRangeCondition condition(6, 41, -1), ) // FUNCTION: SHH 0x10986e10
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10986e30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TFrameRangeCondition condition(42, 42, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10986e30
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyL, char_script_Feral, TFrameRangeCondition condition(43, -1, -1), ) // FUNCTION: SHH 0x10986f10
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyL, char_script_Feral) // FUNCTION: SHH 0x10986f30
@@ -485,18 +485,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_BodyR) // FUNCTION: SHH 0x10986ff0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10987250
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10987270 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Leftside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_LeftSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10987270
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x109872d0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x109872f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x109872f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TFrameRangeCondition condition(6, 41, -1), ) // FUNCTION: SHH 0x10987320
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10987340 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TFrameRangeCondition condition(42, 42, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10987340
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_BodyR, char_script_Feral, TFrameRangeCondition condition(43, -1, -1), ) // FUNCTION: SHH 0x10987420
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyR, char_script_Feral) // FUNCTION: SHH 0x10987440
@@ -597,7 +597,7 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_LeftSide_Ground_Stunned) // FUNCTION: SHH 0x10987b7
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_LeftSide_Ground_Stunned) // FUNCTION: SHH 0x10987bd0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10987cb0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10987cd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.Health_GetPoints() <= 0.0f) { c.Blend(sq_idx_Feral_Leftside_Death, 0, 10, false); }) // FUNCTION: SHH 0x10987cd0
 
 
 
@@ -658,7 +658,7 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_RightSide_Ground) // FUNCTION: SHH 0x10988160
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_RightSide_Ground) // FUNCTION: SHH 0x109881c0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109882a0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109882c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.Health_GetPoints() <= 0.0f) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); }) // FUNCTION: SHH 0x109882c0
 
 
 
@@ -688,7 +688,7 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_RightSide_Ground_Stunned) // FUNCTION: SHH 0x109883
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_RightSide_Ground_Stunned) // FUNCTION: SHH 0x10988450
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground_Stunned, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x10988530
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10988550 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_RightSide_Ground_Stunned, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.Health_GetPoints() <= 0.0f) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); }) // FUNCTION: SHH 0x10988550
 
 
 
@@ -756,7 +756,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Front) // FUNCTION: SHH 0x109889a0
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10988c00
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10988c20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10988c20
 
 
 
@@ -764,7 +764,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Front) // FUNCTION: SHH 0x109889a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10988c80
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10988ca0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10988ca0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front, char_script_Feral, TFrameRangeCondition condition(6, 32, -1), ) // FUNCTION: SHH 0x10988cd0
@@ -804,14 +804,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Knife_Ender) // FUNCTION: SHH 0x10988e10
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10989070
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10989090 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10989090
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x109890f0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10989110 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10989110
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, TFrameRangeCondition condition(6, 21, -1), ) // FUNCTION: SHH 0x10989140
@@ -848,14 +848,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Front_Splat) // FUNCTION: SHH 0x10989280
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10989440
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10989460 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x10989460
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TFrameRangeCondition condition(0, 10, -1), ) // FUNCTION: SHH 0x109894c0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TFrameRangeCondition condition(11, 11, 0), ) // STUB: SHH 0x109894e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TFrameRangeCondition condition(11, 11, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x109894e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, TFrameRangeCondition condition(12, -1, -1), ) // FUNCTION: SHH 0x10989510
@@ -878,14 +878,14 @@ SCRIPT_SEQUENCE_INIT(seq_FRL_R2_InAir_Front) // FUNCTION: SHH 0x109895c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_FRL_R2_InAir_Front) // FUNCTION: SHH 0x10989600
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_InAir_Front, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x109896e0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10989700 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_ScaleMyGravity(0.0f); c.Phys_EnableMomentumDistance(true, true, 7, 3.0f, 1.0f);) // FUNCTION: SHH 0x10989700
 
 
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10989750 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R2_InAir_Front, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_ScaleMyGravity(1.0f); c.Phys_DisableMomentum();) // FUNCTION: SHH 0x10989750
 
 
 
@@ -997,18 +997,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Left) // FUNCTION: SHH 0x10989db0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098a010
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098a030 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x1098a030
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x1098a090
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x1098a0b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x1098a0b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TFrameRangeCondition condition(6, 17, -1), ) // FUNCTION: SHH 0x1098a0e0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TFrameRangeCondition condition(18, 18, 0), ) // STUB: SHH 0x1098a100 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TFrameRangeCondition condition(18, 18, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x1098a100
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Left, char_script_Feral, TFrameRangeCondition condition(19, -1, -1), ) // FUNCTION: SHH 0x1098a1e0
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_InAir_Left, char_script_Feral) // FUNCTION: SHH 0x1098a200
@@ -1042,18 +1042,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_FRL_R4_InAir_Right) // FUNCTION: SHH 0x1098a2d0
 
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098a530
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098a550 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Leftside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_LeftSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x1098a550
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x1098a5b0
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x1098a5d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x1098a5d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TFrameRangeCondition condition(6, 13, -1), ) // FUNCTION: SHH 0x1098a600
-	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TFrameRangeCondition condition(14, 14, 0), ) // STUB: SHH 0x1098a620 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TFrameRangeCondition condition(14, 14, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x1098a620
 
 	SCRIPT_SEQUENCE_EVENT(seq_FRL_R4_InAir_Right, char_script_Feral, TFrameRangeCondition condition(15, -1, -1), ) // FUNCTION: SHH 0x1098a700
 SCRIPT_SEQUENCE_TICK(seq_FRL_R4_InAir_Right, char_script_Feral) // FUNCTION: SHH 0x1098a720
@@ -1180,18 +1180,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_FacePlant) // FUNCTION: SHH 0x1098afc0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098b320 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Leftside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_LeftSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x1098b320
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x1098b380
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x1098b3a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x1098b3a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(6, 28, -1), ) // FUNCTION: SHH 0x1098b3d0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x1098b3f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x1098b3f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(30, 39, -1), ) // FUNCTION: SHH 0x1098b4d0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_FacePlant, char_script_Feral, TFrameRangeCondition condition(40, 40, 0), c.CurSequence_SetCategory(14, true, -1);) // FUNCTION: SHH 0x1098b4f0
@@ -1225,18 +1225,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_TumbleR) // FUNCTION: SHH 0x1098b610
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098b970 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x1098b970
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x1098b9d0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x1098b9f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x1098b9f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(6, 28, -1), ) // FUNCTION: SHH 0x1098ba20
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x1098ba40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x1098ba40
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(30, 39, -1), ) // FUNCTION: SHH 0x1098bb20
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleR, char_script_Feral, TFrameRangeCondition condition(40, 40, 0), c.CurSequence_SetCategory(17, true, -1);) // FUNCTION: SHH 0x1098bb40
@@ -1268,18 +1268,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_TumbleL) // FUNCTION: SHH 0x1098bc60
 		c.bDoNotSetDeathAnimation = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x1098bf90
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098bfc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Leftside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_LeftSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x1098bfc0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x1098c020
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x1098c040 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x1098c040
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(6, 28, -1), ) // FUNCTION: SHH 0x1098c070
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x1098c090 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(29, 29, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("spine1"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x1098c090
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(30, 39, -1), ) // FUNCTION: SHH 0x1098c170
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_TumbleL, char_script_Feral, TFrameRangeCondition condition(40, 40, 0), c.CurSequence_SetCategory(14, true, -1);) // FUNCTION: SHH 0x1098c190
@@ -1305,11 +1305,11 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Saw_React) // FUNCTION: SHH 0x1098c270
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Saw_React) // FUNCTION: SHH 0x1098c2c0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Saw_React, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1098c340
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Saw_React, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x1098c360 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Saw_React, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), if ((c.Sequence_GetTick(0) % 7) == 1) { c.Phys_Nudge(0.0f, 0.0f, -2.5f); }) // FUNCTION: SHH 0x1098c360
 
 
-SCRIPT_SEQUENCE_TICK(seq_Feral_Saw_React, char_script_Feral) // STUB: SHH 0x1098c3b0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_Saw_React, char_script_Feral) // FUNCTION: SHH 0x1098c3b0
+	if (!(c.Health_GetPoints() > 0.0f)) { c.BlendFromCommittedState(-1, -1); } else { if (!c.Target_IsSqCat(_sqcat_attack, -1) || c.Target_DistanceBeyond(60.0f, c.stalkTarget)) { c.Blend(sq_idx_FRL_R3_HeadF, 0, 10, false); } } if (c.stalkTarget != 0) { c.Rotate_FaceTarget(c.stalkTarget, 2000.0f, 0, 0.0f); }
 
 
 
@@ -1352,7 +1352,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_ElectricFence) // FUNCTION: SHH 0x1098c510
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x1098c820
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1098c840 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Feral_Rightside_Death, 0, 10, false); } else { c.Blend(sq_idx_FRL_RightSide_Ground, 0, 10, false); }) // FUNCTION: SHH 0x1098c840
 
 
 
@@ -1363,7 +1363,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_ElectricFence) // FUNCTION: SHH 0x1098c510
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(1, 1, 0), ) // STUB: SHH 0x1098c8c0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(2, 4, -1), ) // FUNCTION: SHH 0x1098c9b0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x1098c9d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x1098c9d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(6, 32, -1), ) // FUNCTION: SHH 0x1098ca00

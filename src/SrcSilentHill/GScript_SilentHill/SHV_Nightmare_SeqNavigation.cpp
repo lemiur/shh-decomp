@@ -33,12 +33,12 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nightmare_Idle)
 short sq_idx_Nightmare_Omni_Walk;
 SCRIPT_SEQUENCE(seq_Nightmare_Omni_Walk, char_script_Nightmare, "Nightmare_Omni_Walk", sq_idx_Nightmare_Omni_Walk) // FUNCTION: SHH 0x10bc8240
 
-SCRIPT_SEQUENCE_INIT(seq_Nightmare_Omni_Walk) // STUB: SHH 0x10bc8290 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Nightmare_Omni_Walk) // FUNCTION: SHH 0x10bc8290
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
-
-
+	m_animName = "ALX_Knife_WalkF, ALX_Knife_WalkFR, ALX_Knife_WalkB, ALX_Knife_WalkFL, ALX_Knife_Idle, \t\t\t\t\t\t\t\t\tALX_Knife_RunF, ALX_Knife_RunFR, ALX_Knife_RunB, ALX_Knife_RunFL, ALX_Knife_Idle";
+	m_style = 12;
 
 
 
@@ -55,12 +55,12 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nightmare_Omni_Walk)
 short sq_idx_Nightmare_Omni_Run;
 SCRIPT_SEQUENCE(seq_Nightmare_Omni_Run, char_script_Nightmare, "Nightmare_Omni_Run", sq_idx_Nightmare_Omni_Run) // FUNCTION: SHH 0x10bc83d0
 
-SCRIPT_SEQUENCE_INIT(seq_Nightmare_Omni_Run) // STUB: SHH 0x10bc8420 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Nightmare_Omni_Run) // FUNCTION: SHH 0x10bc8420
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
-
-
+	m_animName = "ALX_Knife_WalkF, ALX_Knife_WalkBR, ALX_Knife_WalkB, ALX_Knife_WalkBL, ALX_Knife_Idle, \t\t\t\t\t\t\t\t\tALX_Knife_RunF, ALX_Knife_RunBR, ALX_Knife_RunB, ALX_Knife_RunBL, ALX_Knife_Idle";
+	m_style = 12;
 
 
 

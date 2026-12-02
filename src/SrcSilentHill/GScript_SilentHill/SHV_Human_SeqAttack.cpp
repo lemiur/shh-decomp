@@ -32,17 +32,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_Melee_AimBlend) // FUNCTION: SHH 0x10afd300
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Melee_AimBlend, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10afd430
-SCRIPT_SEQUENCE_TICK(seq_Melee_AimBlend, char_script_Human) // STUB: SHH 0x10afd450 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Melee_AimBlend, char_script_Human) // FUNCTION: SHH 0x10afd450
+	if (!c.IsSqCat(_sqcat_dodge, -1))
+	{
+		c.Melee_UpdateAimBlend();
+	}
+	else
+	{
+		c.bTrackingTarget = false;
+		c.Melee_ResetAimBlendData();
+		c.Melee_UpdateAimBlend();
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Melee_AimBlend)
 
 
@@ -65,7 +65,8 @@ SCRIPT_SEQUENCE_INIT(seq_Pistol_AimBlend) // FUNCTION: SHH 0x10afd500
 
 SCRIPT_SEQUENCE_EVENTS(seq_Pistol_AimBlend) // FUNCTION: SHH 0x10afd540
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_AimBlend, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10afd5e0
-	SCRIPT_SEQUENCE_EVENT(seq_Pistol_AimBlend, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10afd600 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Pistol_AimBlend, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.rAimDirection = sinf(c.Camera_LookDirection().y);) // FUNCTION: SHH 0x10afd600
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Pistol_AimBlend, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10afd640
@@ -90,7 +91,8 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_AimBlend) // FUNCTION: SHH 0x10afd6e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_AimBlend) // FUNCTION: SHH 0x10afd7c0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_AimBlend, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10afd860
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_AimBlend, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10afd880 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_AimBlend, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.rAimDirection = sinf(c.Camera_LookDirection().y);) // FUNCTION: SHH 0x10afd880
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_AimBlend, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10afd8c0

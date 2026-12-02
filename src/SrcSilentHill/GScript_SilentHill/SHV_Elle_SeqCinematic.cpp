@@ -1,6 +1,6 @@
 // SHV_Elle_SeqCinematic.cpp
 #include "SHV_ElleCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -89,8 +89,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Elle_Scared_Fidget1) // FUNCTION: SHH 0x10912720
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Fidget1, char_script_Elle, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10912810
-SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Fidget1, char_script_Elle) // STUB: SHH 0x10912830 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Fidget1, char_script_Elle) // FUNCTION: SHH 0x10912830
+	if (c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2) || !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) { c.BlendFromCommittedState(-1, -1); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Scared_Fidget1)
@@ -111,11 +111,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Elle_Scared_Fidget2) // FUNCTION: SHH 0x10912a20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Fidget2, char_script_Elle, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10912b10
-SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Fidget2, char_script_Elle) // STUB: SHH 0x10912b30 // seqgen: tick statement
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Fidget2, char_script_Elle) // FUNCTION: SHH 0x10912b30
+	if (c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2) || !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || !(c.replicatedControls.ctrlCameraSpeed <= 0.1f))
+	{
+		c.BlendFromCommittedState(-1, -1);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Scared_Fidget2)
 
 
@@ -132,21 +132,21 @@ SCRIPT_SEQUENCE_INIT(seq_Elle_Scared_Idle) // FUNCTION: SHH 0x10912ca0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Elle_Scared_Idle) // FUNCTION: SHH 0x10912d30
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TDummyCondition condition, ) // FUNCTION: SHH 0x10912df0
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10912e10 // seqgen: functor unexpected prologue
-
-
-
-
-
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10912e80 // seqgen: functor statement
-
-
-
-
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), // FUNCTION: SHH 0x10912e10
+		int i = c.giRandom(0, 11);
+		if (i > 6 && i < 10)
+			c.Blend(sq_idx_Elle_Scared_Look, 0, 30, false);
+		else if (i > 9)
+			c.Blend(sq_idx_Elle_Scared_Fidget2, 0, 30, false);)
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), // STUB: SHH 0x10912e80
+		switch (c.giRandom(0, 4))
+		{
+		default: break;
+		case 1: case 2:
+			c.Blend(sq_idx_Elle_Scared_Look, 0, 10, false); break;
+		case 3: case 4:
+			c.Blend(sq_idx_Elle_Scared_Fidget2, 0, 10, false); break;
+		})
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10912f00
 SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Idle, char_script_Elle) // FUNCTION: SHH 0x10912f20
 
@@ -168,8 +168,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Elle_Scared_Look) // FUNCTION: SHH 0x10913020
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Look, char_script_Elle, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10913110
-SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Look, char_script_Elle) // STUB: SHH 0x10913130 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Look, char_script_Elle) // FUNCTION: SHH 0x10913130
+	if (c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2) || !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) { c.BlendFromCommittedState(-1, -1); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Scared_Look)

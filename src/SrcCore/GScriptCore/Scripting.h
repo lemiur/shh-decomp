@@ -346,7 +346,7 @@ struct TSequence
 	virtual void InternalTick(scripting::TScriptCharacter* c, float elapsed);
 	void Trans(scripting::TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed);
 	void OnEvent(scripting::TScriptCharacter* c, scripting::TAnimEventCondition::Type e);
-	const char* GetName() const;
+	const char* GetName() const { return m_name; }
 	const TIDString GetIdsName() const;
 	const char* GetAnimName() const;
 	const TBitField<96>& GetDefaultSequenceCategory() const;
@@ -476,7 +476,7 @@ struct TScriptState : public TRTTI
 	virtual void ExecuteNavigation(float elapsed);
 	virtual void ExecuteMoves(float elapsed);
 	virtual void DuringCommitted(float elapsed);
-	const char* GetName() const;
+	const char* GetName() const { return m_name; }
 	int GetScore() const { return m_score; }
 	unsigned int GetStateId() const;
 private:

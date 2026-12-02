@@ -23,11 +23,11 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_LeftPunch) // FUNCTION: SHH 0x10a6a240
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_LeftPunch) // FUNCTION: SHH 0x10a6a2a0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6a690
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a6a6b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bHitWithPunch = false; c.ScriptOnHit(TIDString("HitWithPunch"), c.stalkTarget);) // FUNCTION: SHH 0x10a6a6b0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6a740 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.tAttackTimer = 0; if (c.bHitWithPunch) { c.Blend(sq_idx_Sepul_Susp_Taunt2, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10a6a740
 
 
 
@@ -35,20 +35,20 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_LeftPunch) // FUNCTION: SHH 0x10a6a2a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(0, 32, -1), ) // FUNCTION: SHH 0x10a6a7a0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10a6a7c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(33, 33, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_01")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("hook_D_1"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a6a7c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(34, 38, -1), ) // FUNCTION: SHH 0x10a6a8a0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), c.Sepulcher_AlertMeatSacks(45.0f, 0, 600.0f);) // FUNCTION: SHH 0x10a6a8c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(40, 42, -1), ) // FUNCTION: SHH 0x10a6a900
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a6a920 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), c.Anim_SetSpeed(1.0f, 0); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 2.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a6a920
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(44, 51, -1), ) // FUNCTION: SHH 0x10a6aa20
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a6aa40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(52, 52, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_01")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("hook_D_1"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a6aa40
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(53, 57, -1), ) // FUNCTION: SHH 0x10a6ab20
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6ab40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a6ab40
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6abb0
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6abd0
@@ -70,11 +70,11 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RightPunch) // FUNCTION: SHH 0x10a6ac60
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RightPunch) // FUNCTION: SHH 0x10a6acc0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6b0b0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a6b0d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bHitWithPunch = false; c.ScriptOnHit(TIDString("HitWithPunch"), c.stalkTarget);) // FUNCTION: SHH 0x10a6b0d0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6b160 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.tAttackTimer = 0; if (c.bHitWithPunch) { c.Blend(sq_idx_Sepul_Susp_Taunt2, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10a6b160
 
 
 
@@ -82,20 +82,20 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RightPunch) // FUNCTION: SHH 0x10a6acc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(0, 32, -1), ) // FUNCTION: SHH 0x10a6b1c0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x10a6b1e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(33, 33, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_01")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("hook_D_1"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a6b1e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(34, 38, -1), ) // FUNCTION: SHH 0x10a6b2c0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), c.Sepulcher_AlertMeatSacks(45.0f, 0, 600.0f);) // FUNCTION: SHH 0x10a6b2e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(40, 42, -1), ) // FUNCTION: SHH 0x10a6b320
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a6b340 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), c.Anim_SetSpeed(1.0f, 0); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 2.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a6b340
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(44, 51, -1), ) // FUNCTION: SHH 0x10a6b440
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a6b460 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(52, 52, 0), c.FX_SpawnTransient(c.fxSepulDustFall, TIDStringLiteral("IDS_FX_SEPUL_DUST_01")); c.FX_AttachBone(c.fxSepulDustFall, TIDStringLiteral("hook_D_1"), false, 0); c.FX_SendEvent(c.fxSepulDustFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10a6b460
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(53, 57, -1), ) // FUNCTION: SHH 0x10a6b540
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6b560 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6b560
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6b5d0
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6b5f0
@@ -120,10 +120,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RightBackhand) // FUNCTION: SHH 0x10a6b6d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(0, 35, -1), ) // FUNCTION: SHH 0x10a6b900
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(36, 36, 0), ) // STUB: SHH 0x10a6b920 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(36, 36, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 2.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a6b920
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(37, 54, -1), ) // FUNCTION: SHH 0x10a6ba10
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a6ba30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6ba30
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(56, -1, -1), ) // FUNCTION: SHH 0x10a6baa0
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6bac0
@@ -148,10 +148,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_LeftBackhand) // FUNCTION: SHH 0x10a6bba0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(0, 35, -1), ) // FUNCTION: SHH 0x10a6bdd0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(36, 36, 0), ) // STUB: SHH 0x10a6bdf0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(36, 36, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 2.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a6bdf0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(37, 54, -1), ) // FUNCTION: SHH 0x10a6bee0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a6bf00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a6bf00
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(56, -1, -1), ) // FUNCTION: SHH 0x10a6bf70
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6bf90
@@ -213,7 +213,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RecoilLeftPunch) // FUNCTION: SHH 0x10a6c410
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RecoilLeftPunch) // FUNCTION: SHH 0x10a6c450
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RecoilLeftPunch, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6c4f0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RecoilLeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6c510 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RecoilLeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sepul_Susp_Punch_Recovery, 0, 10, false); c.tAttackTimer = -5.0f;) // FUNCTION: SHH 0x10a6c510
 
 
 
@@ -233,7 +233,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RecoilRightPunch) // FUNCTION: SHH 0x10a6c60
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_RecoilRightPunch) // FUNCTION: SHH 0x10a6c640
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RecoilRightPunch, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6c6e0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RecoilRightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6c700 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_RecoilRightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sepul_Susp_Punch_Recovery, 0, 10, false); c.tAttackTimer = -5.0f;) // FUNCTION: SHH 0x10a6c700
 
 
 
@@ -298,7 +298,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cbb0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter),
 
 		c.bHitWhileArmStuck = false;) // FUNCTION: SHH 0x10a6ce30
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6ce50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1); c.tAttackTimer = -1.0f;) // FUNCTION: SHH 0x10a6ce50
 
 
 
@@ -340,47 +340,47 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_ClearAttack) // FUNCTION: SHH 0x10a6d560
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(0, 18, -1), ) // FUNCTION: SHH 0x10a6db70
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x10a6db90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(19, 19, 0), c.FX_ScreenShake(0, 0.3f, 3.0f, 15.0f, 0.2f); if (c.TargetHealth_GetPoints(0) > 0.0f && c.Target_DistanceWithin(220.0f, -1)) { c.BlendTarget("R2_Hit_High_Front_Up", 0, 10, 0, false, false); } c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 4.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 4.0f, 1.0f);) // FUNCTION: SHH 0x10a6db90
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(20, 21, -1), ) // FUNCTION: SHH 0x10a6dd70
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(22, 22, 0), ) // STUB: SHH 0x10a6dd90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(22, 22, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6dd90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(23, 39, -1), ) // FUNCTION: SHH 0x10a6de20
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a6de40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), c.FX_ScreenShake(0, 0.3f, 3.0f, 15.0f, 0.2f); if (c.TargetHealth_GetPoints(0) > 0.0f && c.Target_DistanceWithin(220.0f, -1)) { c.BlendTarget("R2_Hit_High_Front_Left", 0, 10, 0, false, false); } c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 4.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 4.0f, 1.0f);) // FUNCTION: SHH 0x10a6de40
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(40, 41, -1), ) // FUNCTION: SHH 0x10a6e020
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a6e040 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6e040
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(43, 54, -1), ) // FUNCTION: SHH 0x10a6e0d0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a6e0f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), c.FX_ScreenShake(0, 0.3f, 3.0f, 15.0f, 0.2f); if (c.TargetHealth_GetPoints(0) > 0.0f && c.Target_DistanceWithin(220.0f, -1)) { c.BlendTarget("R2_Hit_High_Front_Right", 0, 10, 0, false, false); } c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 4.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 4.0f, 1.0f);) // FUNCTION: SHH 0x10a6e0f0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(56, 57, -1), ) // FUNCTION: SHH 0x10a6e2d0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6e2f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6e2f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(59, 69, -1), ) // FUNCTION: SHH 0x10a6e380
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(70, 70, 0), ) // STUB: SHH 0x10a6e3a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(70, 70, 0), c.FX_ScreenShake(0, 0.3f, 3.0f, 15.0f, 0.2f); if (c.TargetHealth_GetPoints(0) > 0.0f && c.Target_DistanceWithin(220.0f, -1)) { c.BlendTarget("R2_Hit_High_Front_Up", 0, 10, 0, false, false); } c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 4.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 4.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 4.0f, 1.0f);) // FUNCTION: SHH 0x10a6e3a0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(71, 72, -1), ) // FUNCTION: SHH 0x10a6e580
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(73, 73, 0), ) // STUB: SHH 0x10a6e5a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(73, 73, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6e5a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, TFrameRangeCondition condition(74, -1, -1), ) // FUNCTION: SHH 0x10a6e630
@@ -408,15 +408,15 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftPunch) // FUNCTION: SHH 0x10a6e6d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftPunch) // FUNCTION: SHH 0x10a6e730
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6e910
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6e930 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1); c.tAttackTimer = 0;) // FUNCTION: SHH 0x10a6e930
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(0, 42, -1), ) // FUNCTION: SHH 0x10a6e970
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a6e990 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 2.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a6e990
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(44, 57, -1), ) // FUNCTION: SHH 0x10a6ea80
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6eaa0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a6eaa0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6eb10
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6eb30
@@ -438,15 +438,15 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightPunch) // FUNCTION: SHH 0x10a6ebc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightPunch) // FUNCTION: SHH 0x10a6ec20
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6ee00
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6ee20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1); c.tAttackTimer = 0;) // FUNCTION: SHH 0x10a6ee20
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(0, 42, -1), ) // FUNCTION: SHH 0x10a6ee60
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a6ee80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 2.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a6ee80
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(44, 57, -1), ) // FUNCTION: SHH 0x10a6ef70
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a6ef90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(58, 58, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6ef90
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, TFrameRangeCondition condition(59, -1, -1), ) // FUNCTION: SHH 0x10a6f000
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightPunch, char_script_Sepulcher) // FUNCTION: SHH 0x10a6f020
@@ -471,10 +471,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightBackhand) // FUNCTION: SHH 0x10a6f100
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a6f330
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a6f350 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 2.0f, 2.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 2.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 2.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 2.0f);) // FUNCTION: SHH 0x10a6f350
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(39, 44, -1), ) // FUNCTION: SHH 0x10a6f450
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10a6f470 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(45, 45, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a6f470
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, TFrameRangeCondition condition(46, -1, -1), ) // FUNCTION: SHH 0x10a6f4e0
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6f500
@@ -499,10 +499,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftBackhand) // FUNCTION: SHH 0x10a6f5e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a6f810
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a6f830 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 2.0f, 2.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 2.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 2.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 2.0f);) // FUNCTION: SHH 0x10a6f830
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(39, 44, -1), ) // FUNCTION: SHH 0x10a6f930
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10a6f950 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(45, 45, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a6f950
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, TFrameRangeCondition condition(46, -1, -1), ) // FUNCTION: SHH 0x10a6f9c0
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher) // FUNCTION: SHH 0x10a6f9e0
@@ -523,16 +523,16 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSwipe) // FUNCTION: SHH 0x10a6fa70
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSwipe) // FUNCTION: SHH 0x10a6fac0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a6fca0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a6fcc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1); c.tAttackTimer = 0;) // FUNCTION: SHH 0x10a6fcc0
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(0, 41, -1), ) // FUNCTION: SHH 0x10a6fd00
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a6fd20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(43, 43, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a6fd20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(44, 47, -1), ) // FUNCTION: SHH 0x10a6fe30
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10a6fe50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(48, 48, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArm, false);) // FUNCTION: SHH 0x10a6fe50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, TFrameRangeCondition condition(49, -1, -1), ) // FUNCTION: SHH 0x10a6fed0
@@ -552,29 +552,29 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftSlam) // FUNCTION: SHH 0x10a6ff80
 	m_defaultCategory.Set(_sqcat_blockBreaker);
 	m_animName = "upr_leftslam";
 
-SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSlam) // STUB: SHH 0x10a6ffd0
+SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSlam) // FUNCTION: SHH 0x10a6ffd0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a70340
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a70360 // seqgen: functor statement
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a70390
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a703c0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a703e0
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a70400 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a70400
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a704c0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a70780
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a704e0 // seqgen: functor unexpected prologue
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a705e0
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a70600 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a70600
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a70660
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a70680 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a70780
+
+
+
+
+
+
+
+
+
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher) // FUNCTION: SHH 0x10a707a0
 	c.Melee_OfferPerfectDefense("Dodge_L_Sepul", 34, 35, 20);
 
@@ -591,29 +591,29 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSlam) // FUNCTION: SHH 0x10a70830
 	m_defaultCategory.Set(_sqcat_blockBreaker);
 	m_animName = "upr_rightslam";
 
-SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSlam) // STUB: SHH 0x10a70880
+SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSlam) // FUNCTION: SHH 0x10a70880
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a70bf0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a70c10 // seqgen: functor statement
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a70c40
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a70c70
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a70c90
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a70cb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a70cb0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a70d70
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a71030
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a70d90 // seqgen: functor unexpected prologue
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a70e90
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a70eb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a70eb0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a70f10
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a70f30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a71030
+
+
+
+
+
+
+
+
+
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSlam, char_script_Sepulcher) // FUNCTION: SHH 0x10a71050
 	c.Melee_OfferPerfectDefense("Dodge_R_Sepul", 34, 35, 20);
 
@@ -630,29 +630,29 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftSmash) // FUNCTION: SHH 0x10a710e0
 	m_defaultCategory.Set(_sqcat_blockBreaker);
 	m_animName = "upr_leftsmash";
 
-SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSmash) // STUB: SHH 0x10a71130
+SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSmash) // FUNCTION: SHH 0x10a71130
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a714a0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a714c0 // seqgen: functor statement
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a714f0
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a71520
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a71540
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a71560 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a71560
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a71620
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a718e0
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a71640 // seqgen: functor unexpected prologue
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a71740
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a71760 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a71760
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a717c0
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a717e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a718e0
+
+
+
+
+
+
+
+
+
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher) // FUNCTION: SHH 0x10a71900
 	c.Melee_OfferPerfectDefense("Dodge_L_Sepul", 34, 35, 20);
 
@@ -669,29 +669,29 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSmash) // FUNCTION: SHH 0x10a71990
 	m_defaultCategory.Set(_sqcat_blockBreaker);
 	m_animName = "upr_rightsmash";
 
-SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSmash) // STUB: SHH 0x10a719e0
+SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSmash) // FUNCTION: SHH 0x10a719e0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a71d50
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a71d70 // seqgen: functor statement
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a71da0
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a71dd0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a71df0
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a71e10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a71e10
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a71ed0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a72190
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a71ef0 // seqgen: functor unexpected prologue
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a71ff0
-
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x10a72010 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a72010
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a72070
-
-
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a72090 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a72190
+
+
+
+
+
+
+
+
+
 SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSmash, char_script_Sepulcher) // FUNCTION: SHH 0x10a721b0
 	c.Melee_OfferPerfectDefense("Dodge_R_Sepul", 34, 35, 20);
 

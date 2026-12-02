@@ -541,7 +541,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AR_Revolver_Pull_Out) // FUNCTION: SHH 0x108e6050
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Pull_Out, char_script_Alex, TFrameRangeCondition condition(0, 16, -1), ) // FUNCTION: SHH 0x108e61e0
-	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Pull_Out, char_script_Alex, TFrameRangeCondition condition(17, 17, 0), ) // STUB: SHH 0x108e6200 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Pull_Out, char_script_Alex, TFrameRangeCondition condition(17, 17, 0), c.Inventory_EquipID(c.Weapon_GetID("M04_Revolver"), true, 0, true);) // FUNCTION: SHH 0x108e6200
 
 	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Pull_Out, char_script_Alex, TFrameRangeCondition condition(18, -1, -1), ) // FUNCTION: SHH 0x108e6240
 SCRIPT_SEQUENCE_TICK(seq_AR_Revolver_Pull_Out, char_script_Alex) // FUNCTION: SHH 0x108e6260
@@ -578,7 +578,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AR_Revolver_Put_Away) // FUNCTION: SHH 0x108e6470
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Put_Away, char_script_Alex, TFrameRangeCondition condition(0, 41, -1), ) // FUNCTION: SHH 0x108e6600
-	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Put_Away, char_script_Alex, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x108e6620 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Put_Away, char_script_Alex, TFrameRangeCondition condition(42, 42, 0), c.Inventory_Pack(c.Weapon_GetID("M04_Revolver"), false);) // FUNCTION: SHH 0x108e6620
 
 	SCRIPT_SEQUENCE_EVENT(seq_AR_Revolver_Put_Away, char_script_Alex, TFrameRangeCondition condition(43, -1, -1), ) // FUNCTION: SHH 0x108e6650
 SCRIPT_SEQUENCE_TICK(seq_AR_Revolver_Put_Away, char_script_Alex) // FUNCTION: SHH 0x108e6670

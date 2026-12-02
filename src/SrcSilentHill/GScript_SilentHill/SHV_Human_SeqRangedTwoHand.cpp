@@ -77,7 +77,7 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Idle_ToStalk) // FUNCTION: SHH 0x10b59870
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Idle_ToStalk) // FUNCTION: SHH 0x10b599c0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b59aa0 // FUNCTION: SHH 0x10b59ac0 // FUNCTION: SHH 0x10b59ae0 // STUB: SHH 0x10b59b00 // seqgen: functor statement
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b59b40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), if (c.stalkTarget != 0 && c.GetTurnSpeed() > 0.0f) { c.Rotate_FaceTarget(c.stalkTarget, c.GetTurnSpeed(), 0, 0.0f); }) // FUNCTION: SHH 0x10b59b40
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b59ba0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_Idle_ToStalk)
@@ -110,7 +110,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Idle_FromStalk) // FUNCTION: SHH 0x10b59d70
 		c.bIdleStalkTransition = false; c.TwoHandWeaponIK_Enable(false);) // FUNCTION: SHH 0x10b59ea0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b59ed0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b59ed0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_FromStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b59f00
@@ -124,7 +124,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_Idle_FromStalk)
 short sq_idx_Shotgun_OmniNavF;
 SCRIPT_SEQUENCE(seq_Shotgun_OmniNavF, char_script_Human, "Shotgun_OmniNavF", sq_idx_Shotgun_OmniNavF) // FUNCTION: SHH 0x10b59f50
 
-SCRIPT_SEQUENCE_INIT(seq_Shotgun_OmniNavF) // STUB: SHH 0x10b59fa0 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Shotgun_OmniNavF) // FUNCTION: SHH 0x10b59fa0
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
@@ -132,8 +132,8 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_OmniNavF) // STUB: SHH 0x10b59fa0 // seqgen: an
 	m_ScriptBinds.Add(TString("wpnShotgunUpg"));
 	m_ScriptBinds.Add(TString("wpnRifle"));
 	m_ScriptBinds.Add(TString("wpnRifleUpg"));
-
-
+	m_animName = "ALX_Shotgun_WalkF, ALX_Shotgun_WalkFR, ALX_Shotgun_WalkB, ALX_Shotgun_WalkFL, ALX_Shotgun_Idle, \t\t\t\t\t\t\t\t\tALX_Shotgun_RunF_v2, ALX_Shotgun_RunFR_v2, ALX_Shotgun_RunB, ALX_Shotgun_RunFL_v2, ALX_Shotgun_Idle";
+	m_style = 12;
 
 
 
@@ -151,7 +151,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_OmniNavF)
 short sq_idx_Shotgun_OmniNavB;
 SCRIPT_SEQUENCE(seq_Shotgun_OmniNavB, char_script_Human, "Shotgun_OmniNavB", sq_idx_Shotgun_OmniNavB) // FUNCTION: SHH 0x10b5a1f0
 
-SCRIPT_SEQUENCE_INIT(seq_Shotgun_OmniNavB) // STUB: SHH 0x10b5a240 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Shotgun_OmniNavB) // FUNCTION: SHH 0x10b5a240
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
@@ -159,8 +159,8 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_OmniNavB) // STUB: SHH 0x10b5a240 // seqgen: an
 	m_ScriptBinds.Add(TString("wpnShotgunUpg"));
 	m_ScriptBinds.Add(TString("wpnRifle"));
 	m_ScriptBinds.Add(TString("wpnRifleUpg"));
-
-
+	m_animName = "ALX_Shotgun_WalkF, ALX_Shotgun_WalkBR, ALX_Shotgun_WalkB, ALX_Shotgun_WalkBL, ALX_Shotgun_Idle, \t\t\t\t\t\t\t\t\tALX_Shotgun_RunF_v2, ALX_Shotgun_RunBR, ALX_Shotgun_RunB, ALX_Shotgun_RunBL, ALX_Shotgun_Idle";
+	m_style = 12;
 
 
 
@@ -269,10 +269,10 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnR)
 
 
 short sq_idx_Shotgun_TurnL90;
-SCRIPT_SEQUENCE(seq_Shotgun_TurnL90, char_script_Human, "Shotgun_TurnL90", sq_idx_Shotgun_TurnL90) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnL90) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnL90_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnL90) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnL90, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnL90) short sq_idx_Shotgun_TurnL180; // FUNCTION: SHH 0x10b5aaf0 // FUNCTION: SHH 0x10b5ab40 // FUNCTION: SHH 0x10b5ac80 // FUNCTION: SHH 0x10b5ad60 // FUNCTION: SHH 0x10b5ad80 // FUNCTION: SHH 0x10b5ada0 // FUNCTION: SHH 0x10b5adc0 // STUB: SHH 0x10b5adf0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5ae40
-SCRIPT_SEQUENCE(seq_Shotgun_TurnL180, char_script_Human, "Shotgun_TurnL180", sq_idx_Shotgun_TurnL180) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnL180) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnL180_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnL180) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnL180, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnL180) short sq_idx_Shotgun_TurnR90; // FUNCTION: SHH 0x10b5ae70 // FUNCTION: SHH 0x10b5aec0 // FUNCTION: SHH 0x10b5b000 // FUNCTION: SHH 0x10b5b0e0 // FUNCTION: SHH 0x10b5b100 // FUNCTION: SHH 0x10b5b120 // FUNCTION: SHH 0x10b5b140 // STUB: SHH 0x10b5b170 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5b1c0
-SCRIPT_SEQUENCE(seq_Shotgun_TurnR90, char_script_Human, "Shotgun_TurnR90", sq_idx_Shotgun_TurnR90) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnR90) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnR90_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnR90) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnR90, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnR90) short sq_idx_Shotgun_TurnR180; // FUNCTION: SHH 0x10b5b1f0 // FUNCTION: SHH 0x10b5b240 // FUNCTION: SHH 0x10b5b380 // FUNCTION: SHH 0x10b5b460 // FUNCTION: SHH 0x10b5b480 // FUNCTION: SHH 0x10b5b4a0 // FUNCTION: SHH 0x10b5b4c0 // STUB: SHH 0x10b5b4f0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5b540
-SCRIPT_SEQUENCE(seq_Shotgun_TurnR180, char_script_Human, "Shotgun_TurnR180", sq_idx_Shotgun_TurnR180) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnR180) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnR180_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnR180) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnR180, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnR180) // FUNCTION: SHH 0x10b5b570 // FUNCTION: SHH 0x10b5b5c0 // FUNCTION: SHH 0x10b5b700 // FUNCTION: SHH 0x10b5b7e0 // FUNCTION: SHH 0x10b5b800 // FUNCTION: SHH 0x10b5b820 // FUNCTION: SHH 0x10b5b840 // STUB: SHH 0x10b5b870 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5b8c0
+SCRIPT_SEQUENCE(seq_Shotgun_TurnL90, char_script_Human, "Shotgun_TurnL90", sq_idx_Shotgun_TurnL90) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnL90) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnL90_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnL90) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL90, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(90 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnL90, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnL90) short sq_idx_Shotgun_TurnL180; // FUNCTION: SHH 0x10b5aaf0 // FUNCTION: SHH 0x10b5ab40 // FUNCTION: SHH 0x10b5ac80 // FUNCTION: SHH 0x10b5ad60 // FUNCTION: SHH 0x10b5ad80 // FUNCTION: SHH 0x10b5ada0 // FUNCTION: SHH 0x10b5adc0 // FUNCTION: SHH 0x10b5adf0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5ae40
+SCRIPT_SEQUENCE(seq_Shotgun_TurnL180, char_script_Human, "Shotgun_TurnL180", sq_idx_Shotgun_TurnL180) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnL180) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnL180_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnL180) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnL180, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(180 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnL180, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnL180) short sq_idx_Shotgun_TurnR90; // FUNCTION: SHH 0x10b5ae70 // FUNCTION: SHH 0x10b5aec0 // FUNCTION: SHH 0x10b5b000 // FUNCTION: SHH 0x10b5b0e0 // FUNCTION: SHH 0x10b5b100 // FUNCTION: SHH 0x10b5b120 // FUNCTION: SHH 0x10b5b140 // FUNCTION: SHH 0x10b5b170 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5b1c0
+SCRIPT_SEQUENCE(seq_Shotgun_TurnR90, char_script_Human, "Shotgun_TurnR90", sq_idx_Shotgun_TurnR90) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnR90) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnR90_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnR90) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR90, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(-90 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnR90, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnR90) short sq_idx_Shotgun_TurnR180; // FUNCTION: SHH 0x10b5b1f0 // FUNCTION: SHH 0x10b5b240 // FUNCTION: SHH 0x10b5b380 // FUNCTION: SHH 0x10b5b460 // FUNCTION: SHH 0x10b5b480 // FUNCTION: SHH 0x10b5b4a0 // FUNCTION: SHH 0x10b5b4c0 // FUNCTION: SHH 0x10b5b4f0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5b540
+SCRIPT_SEQUENCE(seq_Shotgun_TurnR180, char_script_Human, "Shotgun_TurnR180", sq_idx_Shotgun_TurnR180) SCRIPT_SEQUENCE_INIT(seq_Shotgun_TurnR180) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnShotgun")); m_ScriptBinds.Add(TString("wpnShotgunUpg")); m_ScriptBinds.Add(TString("wpnRifle")); m_ScriptBinds.Add(TString("wpnRifleUpg")); m_animName = "ALX_Shotgun_TurnR180_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_TurnR180) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_TurnR180, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(-180 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Shotgun_TurnR180, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_TurnR180) // FUNCTION: SHH 0x10b5b570 // FUNCTION: SHH 0x10b5b5c0 // FUNCTION: SHH 0x10b5b700 // FUNCTION: SHH 0x10b5b7e0 // FUNCTION: SHH 0x10b5b800 // FUNCTION: SHH 0x10b5b820 // FUNCTION: SHH 0x10b5b840 // FUNCTION: SHH 0x10b5b870 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b5b8c0
 
 
 
@@ -301,7 +301,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Butt) // FUNCTION: SHH 0x10b5ba90
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Butt, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b5bcf0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Butt, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b5bd10
 
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Butt, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b5bd40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Butt, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.SetSqCat(7, false); c.IV.InMeleeSqCat = false; } c.BlendFromCommittedState(-1, -1); if (c.GetCharacterClass(0) == 3 && c.Target_Get() && !c.Target_Dead(-1) && c.Weapon_HasAmmo()) { c.SwitchState(6, true); c.Ranged_Fire(); }) // FUNCTION: SHH 0x10b5bd40
 
 
 
@@ -323,12 +323,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Butt) // FUNCTION: SHH 0x10b5ba90
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Butt, char_script_Human, TFrameRangeCondition condition(30, 33, -1), c.Anim_SetSpeed(0.4f, 0);) // FUNCTION: SHH 0x10b5bea0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Butt, char_script_Human, TFrameRangeCondition condition(34, -1, -1), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10b5bed0
-SCRIPT_SEQUENCE_TICK(seq_Shotgun_Butt, char_script_Human) // STUB: SHH 0x10b5bf00 // seqgen: tick statement
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Shotgun_Butt, char_script_Human) // FUNCTION: SHH 0x10b5bf00
+	if (c.GetCharacterClass(0) == 11 && c.Sequence_GetTick(0) >= 35)
+	{
+		c.Anim_SetSpeed(0.4f, 0);
+	}
+	c.Melee_OfferPerfectDefense("Dodge_BR", 20, 23, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_Butt)
 
@@ -355,7 +355,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Hook) // FUNCTION: SHH 0x10b5c110
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10b5c390
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10b5c3c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1); if (c.GetCharacterClass(0) == 3 && c.Target_Get() && !c.Target_Dead(-1) && c.Weapon_HasAmmo()) { c.SwitchState(6, true); c.Ranged_Fire(); }) // FUNCTION: SHH 0x10b5c3c0
 
 
 
@@ -374,12 +374,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Hook) // FUNCTION: SHH 0x10b5c110
 		c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b5c4e0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Hook, char_script_Human, TFrameRangeCondition condition(34, -1, -1), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10b5c520
 
-SCRIPT_SEQUENCE_TICK(seq_Shotgun_Hook, char_script_Human) // STUB: SHH 0x10b5c550 // seqgen: tick statement
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Shotgun_Hook, char_script_Human) // FUNCTION: SHH 0x10b5c550
+	if (c.GetCharacterClass(0) == 11 && c.Sequence_GetTick(0) >= 35)
+	{
+		c.Anim_SetSpeed(0.4f, 0);
+	}
+	c.Melee_OfferPerfectDefense("Dodge_L", 20, 23, 15);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Shotgun_Hook)
 
@@ -615,13 +615,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_3rd) // FUNCTION: SHH 0x10b5ddc0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Shotgun_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5df90
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5dfe0 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.SoundIsPlaying(c.sfxShotgunReload)) { c.SoundStop(c.sfxShotgunReload); } if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5dfe0
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x10b5e0b0
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e0d0 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(49, 49, 0), c.SoundPlay(c.sfxShotgunReload, 1.0f);) // FUNCTION: SHH 0x10b5e0d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b5e100
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5e130
@@ -645,14 +645,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_1st) // FUNCTION: SHH 0x10b5e290
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Shotgun_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5e460
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5e4b0 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.SoundIsPlaying(c.sfxShotgunReload)) { c.SoundStop(c.sfxShotgunReload); } if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5e4b0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(0, 48, -1), ) // FUNCTION: SHH 0x10b5e580
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10b5e5a0 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(49, 49, 0), c.SoundPlay(c.sfxShotgunReload, 1.0f);) // FUNCTION: SHH 0x10b5e5a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.Weapon_ReloadAmmo(false);) // FUNCTION: SHH 0x10b5e5d0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10b5e600
@@ -679,7 +679,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_3rd) // FUNCTION: SHH 0x10b5e770
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Rifle_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5e8f0
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5e940 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5e940
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b5e9e0
@@ -705,7 +705,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_1st) // FUNCTION: SHH 0x10b5eb90
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Rifle_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5ed10
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b5ed60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5ed60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b5ee00

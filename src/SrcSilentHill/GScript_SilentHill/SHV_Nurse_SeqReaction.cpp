@@ -1,7 +1,7 @@
 // SHV_Nurse_SeqReaction.cpp
 #include "SHV_NurseCharacter.h"
 #include "AutoGenCharSeq.h"
-
+#include "SHV_SequenceCategories.h"
 
 
 
@@ -113,18 +113,18 @@
 
 
 short sq_idx_Nurse_R1_Hit_Front;
-SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Front, char_script_Nurse, "Nurse_R1_Hit_Front", sq_idx_Nurse_R1_Hit_Front) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Front) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Front, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Front) short sq_idx_Nurse_R1_Hit_Left; // FUNCTION: SHH 0x10a33570 // FUNCTION: SHH 0x10a335c0 // FUNCTION: SHH 0x10a33600 // FUNCTION: SHH 0x10a336e0 // STUB: SHH 0x10a33700 // seqgen: functor call arguments // FUNCTION: SHH 0x10a33780 // FUNCTION: SHH 0x10a337a0 // FUNCTION: SHH 0x10a337d0 // FUNCTION: SHH 0x10a337f0
-SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Left, char_script_Nurse, "Nurse_R1_Hit_Left", sq_idx_Nurse_R1_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Left, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Left) short sq_idx_Nurse_R1_Hit_Right; // FUNCTION: SHH 0x10a33820 // FUNCTION: SHH 0x10a33870 // FUNCTION: SHH 0x10a338b0 // FUNCTION: SHH 0x10a33990 // STUB: SHH 0x10a339b0 // seqgen: functor call arguments // FUNCTION: SHH 0x10a33a30 // FUNCTION: SHH 0x10a33a50 // FUNCTION: SHH 0x10a33a80 // FUNCTION: SHH 0x10a33aa0
-SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Right, char_script_Nurse, "Nurse_R1_Hit_Right", sq_idx_Nurse_R1_Hit_Right) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Right) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Right, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Right) // FUNCTION: SHH 0x10a33ad0 // FUNCTION: SHH 0x10a33b20 // FUNCTION: SHH 0x10a33b60 // FUNCTION: SHH 0x10a33c40 // STUB: SHH 0x10a33c60 // seqgen: functor call arguments // FUNCTION: SHH 0x10a33ce0 // FUNCTION: SHH 0x10a33d00 // FUNCTION: SHH 0x10a33d30 // FUNCTION: SHH 0x10a33d50
+SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Front, char_script_Nurse, "Nurse_R1_Hit_Front", sq_idx_Nurse_R1_Hit_Front) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Front) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Front, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Front) short sq_idx_Nurse_R1_Hit_Left; // FUNCTION: SHH 0x10a33570 // FUNCTION: SHH 0x10a335c0 // FUNCTION: SHH 0x10a33600 // FUNCTION: SHH 0x10a336e0 // FUNCTION: SHH 0x10a33700 // FUNCTION: SHH 0x10a33780 // FUNCTION: SHH 0x10a337a0 // FUNCTION: SHH 0x10a337d0 // FUNCTION: SHH 0x10a337f0
+SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Left, char_script_Nurse, "Nurse_R1_Hit_Left", sq_idx_Nurse_R1_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Left, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Left) short sq_idx_Nurse_R1_Hit_Right; // FUNCTION: SHH 0x10a33820 // FUNCTION: SHH 0x10a33870 // FUNCTION: SHH 0x10a338b0 // FUNCTION: SHH 0x10a33990 // FUNCTION: SHH 0x10a339b0 // FUNCTION: SHH 0x10a33a30 // FUNCTION: SHH 0x10a33a50 // FUNCTION: SHH 0x10a33a80 // FUNCTION: SHH 0x10a33aa0
+SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Right, char_script_Nurse, "Nurse_R1_Hit_Right", sq_idx_Nurse_R1_Hit_Right) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Right) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Right, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Right, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Right) // FUNCTION: SHH 0x10a33ad0 // FUNCTION: SHH 0x10a33b20 // FUNCTION: SHH 0x10a33b60 // FUNCTION: SHH 0x10a33c40 // FUNCTION: SHH 0x10a33c60 // FUNCTION: SHH 0x10a33ce0 // FUNCTION: SHH 0x10a33d00 // FUNCTION: SHH 0x10a33d30 // FUNCTION: SHH 0x10a33d50
 short sq_idx_Nurse_R2_Hit_Front;
-SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Front, char_script_Nurse, "Nurse_R2_Hit_Front", sq_idx_Nurse_R2_Hit_Front) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Front) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Front, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Front) short sq_idx_Nurse_R2_Hit_Right; // FUNCTION: SHH 0x10a33d80 // FUNCTION: SHH 0x10a33dd0 // FUNCTION: SHH 0x10a33e10 // FUNCTION: SHH 0x10a33ef0 // STUB: SHH 0x10a33f10 // seqgen: functor call arguments // FUNCTION: SHH 0x10a33f90 // FUNCTION: SHH 0x10a33fb0 // FUNCTION: SHH 0x10a33fe0 // STUB: SHH 0x10a34000 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Right, char_script_Nurse, "Nurse_R2_Hit_Right", sq_idx_Nurse_R2_Hit_Right) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Right) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Right, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Right) short sq_idx_Nurse_R2_Hit_Left; // FUNCTION: SHH 0x10a340b0 // FUNCTION: SHH 0x10a34100 // FUNCTION: SHH 0x10a34140 // FUNCTION: SHH 0x10a34220 // STUB: SHH 0x10a34240 // seqgen: functor call arguments // FUNCTION: SHH 0x10a342c0 // FUNCTION: SHH 0x10a342e0 // FUNCTION: SHH 0x10a34310 // STUB: SHH 0x10a34330 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Left, char_script_Nurse, "Nurse_R2_Hit_Left", sq_idx_Nurse_R2_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Left, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Left) short sq_idx_Nurse_R2_Hit_Back; // FUNCTION: SHH 0x10a343e0 // FUNCTION: SHH 0x10a34430 // FUNCTION: SHH 0x10a34470 // FUNCTION: SHH 0x10a34550 // STUB: SHH 0x10a34570 // seqgen: functor call arguments // FUNCTION: SHH 0x10a345f0 // FUNCTION: SHH 0x10a34610 // FUNCTION: SHH 0x10a34640 // STUB: SHH 0x10a34660 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Back, char_script_Nurse, "Nurse_R2_Hit_Back", sq_idx_Nurse_R2_Hit_Back) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Back) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Back, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Back) // FUNCTION: SHH 0x10a34710 // FUNCTION: SHH 0x10a34760 // FUNCTION: SHH 0x10a347a0 // FUNCTION: SHH 0x10a34880 // STUB: SHH 0x10a348a0 // seqgen: functor call arguments // FUNCTION: SHH 0x10a34920 // FUNCTION: SHH 0x10a34940 // FUNCTION: SHH 0x10a34970 // STUB: SHH 0x10a34990 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Front, char_script_Nurse, "Nurse_R2_Hit_Front", sq_idx_Nurse_R2_Hit_Front) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Front) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Front, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Front, char_script_Nurse) if (c.Sequence_GetTick(0) > 20 && c.InReactionForAmountOfTime(2.0f) && c.Target_IsSqCat(_sqcat_heavyAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Front) short sq_idx_Nurse_R2_Hit_Right; // FUNCTION: SHH 0x10a33d80 // FUNCTION: SHH 0x10a33dd0 // FUNCTION: SHH 0x10a33e10 // FUNCTION: SHH 0x10a33ef0 // FUNCTION: SHH 0x10a33f10 // FUNCTION: SHH 0x10a33f90 // FUNCTION: SHH 0x10a33fb0 // FUNCTION: SHH 0x10a33fe0 // FUNCTION: SHH 0x10a34000
+SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Right, char_script_Nurse, "Nurse_R2_Hit_Right", sq_idx_Nurse_R2_Hit_Right) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Right) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Right, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Right, char_script_Nurse) if (c.Sequence_GetTick(0) > 20 && c.InReactionForAmountOfTime(2.0f) && c.Target_IsSqCat(_sqcat_heavyAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Right) short sq_idx_Nurse_R2_Hit_Left; // FUNCTION: SHH 0x10a340b0 // FUNCTION: SHH 0x10a34100 // FUNCTION: SHH 0x10a34140 // FUNCTION: SHH 0x10a34220 // FUNCTION: SHH 0x10a34240 // FUNCTION: SHH 0x10a342c0 // FUNCTION: SHH 0x10a342e0 // FUNCTION: SHH 0x10a34310 // FUNCTION: SHH 0x10a34330
+SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Left, char_script_Nurse, "Nurse_R2_Hit_Left", sq_idx_Nurse_R2_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Left, char_script_Nurse) if (c.Sequence_GetTick(0) > 20 && c.InReactionForAmountOfTime(2.0f) && c.Target_IsSqCat(_sqcat_heavyAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Left) short sq_idx_Nurse_R2_Hit_Back; // FUNCTION: SHH 0x10a343e0 // FUNCTION: SHH 0x10a34430 // FUNCTION: SHH 0x10a34470 // FUNCTION: SHH 0x10a34550 // FUNCTION: SHH 0x10a34570 // FUNCTION: SHH 0x10a345f0 // FUNCTION: SHH 0x10a34610 // FUNCTION: SHH 0x10a34640 // FUNCTION: SHH 0x10a34660
+SCRIPT_SEQUENCE(seq_Nurse_R2_Hit_Back, char_script_Nurse, "Nurse_R2_Hit_Back", sq_idx_Nurse_R2_Hit_Back) SCRIPT_SEQUENCE_INIT(seq_Nurse_R2_Hit_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R2_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R2_Hit_Back) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R2_Hit_Back, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R2_Hit_Back, char_script_Nurse) if (c.Sequence_GetTick(0) > 20 && c.InReactionForAmountOfTime(2.0f) && c.Target_IsSqCat(_sqcat_heavyAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R2_Hit_Back) // FUNCTION: SHH 0x10a34710 // FUNCTION: SHH 0x10a34760 // FUNCTION: SHH 0x10a347a0 // FUNCTION: SHH 0x10a34880 // FUNCTION: SHH 0x10a348a0 // FUNCTION: SHH 0x10a34920 // FUNCTION: SHH 0x10a34940 // FUNCTION: SHH 0x10a34970 // FUNCTION: SHH 0x10a34990
 short sq_idx_Nurse_R3_Hit_Front;
-SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Front, char_script_Nurse, "Nurse_R3_Hit_Front", sq_idx_Nurse_R3_Hit_Front) SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R3_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Front) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Front, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Front) short sq_idx_Nurse_R3_Hit_Right; // FUNCTION: SHH 0x10a34a40 // FUNCTION: SHH 0x10a34a90 // FUNCTION: SHH 0x10a34ad0 // FUNCTION: SHH 0x10a34bb0 // STUB: SHH 0x10a34bd0 // seqgen: functor call arguments // FUNCTION: SHH 0x10a34c50 // FUNCTION: SHH 0x10a34c70 // FUNCTION: SHH 0x10a34ca0 // STUB: SHH 0x10a34cc0 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Right, char_script_Nurse, "Nurse_R3_Hit_Right", sq_idx_Nurse_R3_Hit_Right) SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R3_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Right) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Right, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Right) short sq_idx_Nurse_R3_Hit_Left; // FUNCTION: SHH 0x10a34d70 // FUNCTION: SHH 0x10a34dc0 // FUNCTION: SHH 0x10a34e00 // FUNCTION: SHH 0x10a34ee0 // STUB: SHH 0x10a34f00 // seqgen: functor call arguments // FUNCTION: SHH 0x10a34f80 // FUNCTION: SHH 0x10a34fa0 // FUNCTION: SHH 0x10a34fd0 // STUB: SHH 0x10a34ff0 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Left, char_script_Nurse, "Nurse_R3_Hit_Left", sq_idx_Nurse_R3_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R3_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Left, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Left) // FUNCTION: SHH 0x10a350a0 // FUNCTION: SHH 0x10a350f0 // FUNCTION: SHH 0x10a35130 // FUNCTION: SHH 0x10a35210 // STUB: SHH 0x10a35230 // seqgen: functor call arguments // FUNCTION: SHH 0x10a352b0 // FUNCTION: SHH 0x10a352d0 // FUNCTION: SHH 0x10a35300 // STUB: SHH 0x10a35320 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Front, char_script_Nurse, "Nurse_R3_Hit_Front", sq_idx_Nurse_R3_Hit_Front) SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R3_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Front) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Front, char_script_Nurse) if (c.Sequence_GetTick(0) > 35 && c.InReactionForAmountOfTime(3.0f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Front) short sq_idx_Nurse_R3_Hit_Right; // FUNCTION: SHH 0x10a34a40 // FUNCTION: SHH 0x10a34a90 // FUNCTION: SHH 0x10a34ad0 // FUNCTION: SHH 0x10a34bb0 // FUNCTION: SHH 0x10a34bd0 // FUNCTION: SHH 0x10a34c50 // FUNCTION: SHH 0x10a34c70 // FUNCTION: SHH 0x10a34ca0 // FUNCTION: SHH 0x10a34cc0
+SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Right, char_script_Nurse, "Nurse_R3_Hit_Right", sq_idx_Nurse_R3_Hit_Right) SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R3_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Right) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Right, char_script_Nurse) if (c.Sequence_GetTick(0) > 35 && c.InReactionForAmountOfTime(3.0f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Right) short sq_idx_Nurse_R3_Hit_Left; // FUNCTION: SHH 0x10a34d70 // FUNCTION: SHH 0x10a34dc0 // FUNCTION: SHH 0x10a34e00 // FUNCTION: SHH 0x10a34ee0 // FUNCTION: SHH 0x10a34f00 // FUNCTION: SHH 0x10a34f80 // FUNCTION: SHH 0x10a34fa0 // FUNCTION: SHH 0x10a34fd0 // FUNCTION: SHH 0x10a34ff0
+SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Left, char_script_Nurse, "Nurse_R3_Hit_Left", sq_idx_Nurse_R3_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R3_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Left, char_script_Nurse) if (c.Sequence_GetTick(0) > 35 && c.InReactionForAmountOfTime(3.0f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Left) // FUNCTION: SHH 0x10a350a0 // FUNCTION: SHH 0x10a350f0 // FUNCTION: SHH 0x10a35130 // FUNCTION: SHH 0x10a35210 // FUNCTION: SHH 0x10a35230 // FUNCTION: SHH 0x10a352b0 // FUNCTION: SHH 0x10a352d0 // FUNCTION: SHH 0x10a35300 // FUNCTION: SHH 0x10a35320
 
 
 
@@ -141,7 +141,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Front_Stunned) // FUNCTION: SHH 0x10a35420
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Front_Stunned) // FUNCTION: SHH 0x10a35460
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front_Stunned, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a35520
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a35540 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false);) // FUNCTION: SHH 0x10a35540
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Front_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Nurse_Stunned, 5, 5, false);) // FUNCTION: SHH 0x10a35580
@@ -167,7 +167,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Left_Stunned) // FUNCTION: SHH 0x10a35650
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Left_Stunned) // FUNCTION: SHH 0x10a35690
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left_Stunned, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a35750
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a35770 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false);) // FUNCTION: SHH 0x10a35770
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Nurse_Stunned, 5, 5, false);) // FUNCTION: SHH 0x10a357b0
@@ -193,7 +193,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Right_Stunned) // FUNCTION: SHH 0x10a35880
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Right_Stunned) // FUNCTION: SHH 0x10a358c0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right_Stunned, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a35980
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a359a0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false);) // FUNCTION: SHH 0x10a359a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Right_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Nurse_Stunned, 5, 5, false);) // FUNCTION: SHH 0x10a359e0
@@ -217,7 +217,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_LegR) // FUNCTION: SHH 0x10a35ab0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_LegR) // FUNCTION: SHH 0x10a35af0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_LegR, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a35bd0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_LegR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a35bf0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_LegR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.bRightLegHit = true;) // FUNCTION: SHH 0x10a35bf0
 
 
 
@@ -246,7 +246,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_LegL) // FUNCTION: SHH 0x10a35d20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_LegL) // FUNCTION: SHH 0x10a35d60
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_LegL, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a35e40
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_LegL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a35e60 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_LegL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.bLeftLegHit = true;) // FUNCTION: SHH 0x10a35e60
 
 
 
@@ -321,7 +321,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_StunnedL) // FUNCTION: SHH 0x10a36350
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_StunnedL) // FUNCTION: SHH 0x10a363a0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_StunnedL, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a36460
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_StunnedL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a36480 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_StunnedL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false);) // FUNCTION: SHH 0x10a36480
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_StunnedL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Nurse_Stunned_Idle, 0, 10, false);) // FUNCTION: SHH 0x10a364c0
@@ -379,14 +379,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedF) // FUNCTION: SHH 0x10a367c0
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a36a40
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a36a80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnBack_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnBack, 0, 10, false); }) // FUNCTION: SHH 0x10a36a80
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a36ae0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a36b00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedF, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a36b00
 
 
 
@@ -414,7 +414,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_StunnedL) // FUNCTION: SHH 0x10a36c20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedL) // FUNCTION: SHH 0x10a36c70
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a36e90
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a36eb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a36eb0
 
 
 
@@ -424,14 +424,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedL) // FUNCTION: SHH 0x10a36c70
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a36f10
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a36f50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnBack_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnBack, 0, 10, false); }) // FUNCTION: SHH 0x10a36f50
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a36fb0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a36fd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedL, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a36fd0
 
 
 
@@ -459,7 +459,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_StunnedR) // FUNCTION: SHH 0x10a370f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedR) // FUNCTION: SHH 0x10a37140
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a37360
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a37380 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a37380
 
 
 
@@ -469,14 +469,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedR) // FUNCTION: SHH 0x10a37140
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a373e0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a37420 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnBack_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnBack, 0, 10, false); }) // FUNCTION: SHH 0x10a37420
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a37480
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a374a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedR, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a374a0
 
 
 
@@ -505,7 +505,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_StunnedB) // FUNCTION: SHH 0x10a375c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedB) // FUNCTION: SHH 0x10a37610
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a37830
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a37850 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a37850
 
 
 
@@ -515,14 +515,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_StunnedB) // FUNCTION: SHH 0x10a37610
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a378b0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a378f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnFront_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnFront, 0, 10, false); }) // FUNCTION: SHH 0x10a378f0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a37950
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a37970 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_StunnedB, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a37970
 
 
 
@@ -550,7 +550,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_Stunned) // FUNCTION: SHH 0x10a37a90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_Stunned) // FUNCTION: SHH 0x10a37ad0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a37ca0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a37cc0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Stunned, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 1.0f);) // FUNCTION: SHH 0x10a37cc0
 
 
 
@@ -644,14 +644,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighF) // FUNCTION: SHH 0x10a382f0
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a38570
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a385b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnBack_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnBack, 0, 10, false); }) // FUNCTION: SHH 0x10a385b0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a38610
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a38630 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighF, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a38630
 
 
 
@@ -688,14 +688,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighL) // FUNCTION: SHH 0x10a387a0
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a38a20
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a38a60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnFront_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnFront, 0, 10, false); }) // FUNCTION: SHH 0x10a38a60
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a38ac0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a38ae0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighL, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a38ae0
 
 
 
@@ -724,7 +724,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_HighR) // FUNCTION: SHH 0x10a38c10
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighR) // FUNCTION: SHH 0x10a38c50
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a38e70
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a38e90 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a38e90
 
 
 
@@ -734,14 +734,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighR) // FUNCTION: SHH 0x10a38c50
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a38ef0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a38f30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnFront_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnFront, 0, 10, false); }) // FUNCTION: SHH 0x10a38f30
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a38f90
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a38fb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighR, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a38fb0
 
 
 
@@ -770,7 +770,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_LowF) // FUNCTION: SHH 0x10a390e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_LowF) // FUNCTION: SHH 0x10a39120
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a39340
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a39360 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a39360
 
 
 
@@ -780,14 +780,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_LowF) // FUNCTION: SHH 0x10a39120
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a393c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a39400 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnFront_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnFront, 0, 10, false); }) // FUNCTION: SHH 0x10a39400
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a39460
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a39480 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a39480
 
 
 
@@ -816,7 +816,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_LowF_Death) // FUNCTION: SHH 0x10a395a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_LowF_Death) // FUNCTION: SHH 0x10a395e0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF_Death, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a39760
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF_Death, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a39780 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowF_Death, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a39780
 
 
 
@@ -853,7 +853,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_HighB) // FUNCTION: SHH 0x10a39920
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighB) // FUNCTION: SHH 0x10a39960
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a39b80
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a39ba0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a39ba0
 
 
 
@@ -863,7 +863,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighB) // FUNCTION: SHH 0x10a39960
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a39c00
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a39c40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnFront_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnFront, 0, 10, false); }) // FUNCTION: SHH 0x10a39c40
 
 
 
@@ -871,7 +871,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_HighB) // FUNCTION: SHH 0x10a39960
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a39ca0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a39cc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_HighB, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a39cc0
 
 
 
@@ -898,7 +898,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_Splat) // FUNCTION: SHH 0x10a39de0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_Splat) // FUNCTION: SHH 0x10a39e20
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a3a040
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a3a060 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a3a060
 
 
 
@@ -908,14 +908,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_Splat) // FUNCTION: SHH 0x10a39e20
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a3a0c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a3a100 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnFront_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnFront, 0, 10, false); }) // FUNCTION: SHH 0x10a3a100
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a3a160
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a3a180 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_Splat, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a3a180
 
 
 
@@ -942,7 +942,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_R4_LowB) // FUNCTION: SHH 0x10a3a2a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_LowB) // FUNCTION: SHH 0x10a3a2e0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a3a500
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a3a520 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDoNotSetDeathAnimation = true; c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); c.GrowingBound_Enable(true, c.nurseGrowingR4BoundSet, 0.5f);) // FUNCTION: SHH 0x10a3a520
 
 
 
@@ -952,14 +952,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R4_LowB) // FUNCTION: SHH 0x10a3a2e0
 		c.bDoNotSetDeathAnimation = false; c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x10a3a580
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a3a5c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bPlayOnGroundDeath) { c.Blend(sq_idx_Nurse_OnBack_Death, 0, 10, false); } else { c.Blend(sq_idx_Nurse_OnBack, 0, 10, false); }) // FUNCTION: SHH 0x10a3a5c0
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a3a620
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), ) // STUB: SHH 0x10a3a640 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_R4_LowB, char_script_Nurse, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x10a3a640
 
 
 
@@ -1020,7 +1020,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_OnBack_React) // FUNCTION: SHH 0x10a3aad0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_OnBack_React) // FUNCTION: SHH 0x10a3ab20
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnBack_React, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a3abe0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnBack_React, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a3ac00 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnBack_React, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.Health_GetPoints() <= 0.0f) { c.Blend(sq_idx_Nurse_OnBack_Death, 0, 10, false); }) // FUNCTION: SHH 0x10a3ac00
 
 
 
@@ -1144,7 +1144,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_OnFront_React) // FUNCTION: SHH 0x10a3b5e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_OnFront_React) // FUNCTION: SHH 0x10a3b630
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnFront_React, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a3b6f0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnFront_React, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a3b710 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_OnFront_React, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.Health_GetPoints() <= 0.0f) { c.Blend(sq_idx_Nurse_OnFront_Death, 0, 10, false); }) // FUNCTION: SHH 0x10a3b710
 
 
 

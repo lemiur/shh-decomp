@@ -1,6 +1,6 @@
 // SHV_HumanFemale_SeqIMS.cpp
 #include "SHV_HumanCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -84,15 +84,15 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Idle) // FUNCTION: SHH 0x10b7fea0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Idle) // FUNCTION: SHH 0x10b7fee0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b7ffa0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b7ffc0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); c.tTimeInIMSTimer = 0;) // FUNCTION: SHH 0x10b7ffc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b80010
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Idle, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b80030
-SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Idle, char_script_Human) // STUB: SHH 0x10b80050 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Idle, char_script_Human) // FUNCTION: SHH 0x10b80050
+	c.tTimeInIMSTimer++; if (c.tTimeInIMSTimer.time > 15.0f) { c.IMS_SwitchState("Out", "attachmentPoint1", false); } if (c.gbCommand_WasOn(5, 5, 0, 2)) { c.IMS_SwitchState("Turn", "attachmentPoint1", false); } else { if (c.gbCommand_WasOn(6, 5, 0, 2)) { c.IMS_SwitchState("Out", "attachmentPoint1", false); } }
 
 
 
@@ -118,7 +118,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b8016
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b80190
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80270
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80290 // seqgen: functor member argument
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); if (c.IsMap("m06_SGTown3b")) { c.SoundStop(c.sfxSewer_Door_Close); c.SoundPlay(c.sfxSewer_Door_Open, 1.0f); } else { if (c.IsMap("m14_lair")) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // FUNCTION: SHH 0x10b80290
 
 
 
@@ -258,7 +258,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Female_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b8
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b80ee0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b80fc0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b80fe0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); c.tTimeInIMSTimer = 0.0f;) // FUNCTION: SHH 0x10b80fe0
 
 
 
@@ -266,7 +266,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10
 		c.IMS_SwitchState("OutNew", "attachmentPoint1", false);
 
 		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b81030
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b81070 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.tTimeInIMSTimer = 0.0f; if (c.IsMap("m06_SGTown3b")) { c.SoundStop(c.sfxSewer_Door_Open); c.SoundPlay(c.sfxSewer_Door_Close, 1.0f); } else { if (c.IsMap("m14_lair")) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } }) // FUNCTION: SHH 0x10b81070
 
 
 
@@ -282,17 +282,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Female_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, TFrameRangeCondition condition(130, 120, -1), ) // FUNCTION: SHH 0x10b81130
-SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human) // STUB: SHH 0x10b81150 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human) // STUB: SHH 0x10b81150
+	c.tTimeInIMSTimer++;
+	if (c.tTimeInIMSTimer.time > 15.0f)
+	{
+		c.IMS_SwitchState("OutNew", "attachmentPoint1", false);
+		c.BlendFromCommittedState(-1, -1);
+	}
+	if ((c.IMS_StateName() == TIDStringLiteral("OutNew")))
+	{
+		c.BlendFromCommittedState(-1, -1);
+	}
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Hold_Open)
 
@@ -397,7 +397,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate_Female) // FUNCTION: SHH 0x10b817c
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate_Female) // FUNCTION: SHH 0x10b817f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate_Female, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b818d0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b818f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // STUB: SHH 0x10b818f0
 
 
 
@@ -433,7 +433,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate2_Female) // FUNCTION: SHH 0x10b81c
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate2_Female) // FUNCTION: SHH 0x10b81ca0
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2_Female, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b81d80
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b81da0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } } c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false);) // STUB: SHH 0x10b81da0
 
 
 
@@ -464,7 +464,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate3_Female) // FUNCTION: SHH 0x10b821
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate3_Female) // FUNCTION: SHH 0x10b82150
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3_Female, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b82230
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b82250 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } } c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false);) // STUB: SHH 0x10b82250
 
 
 
@@ -496,17 +496,17 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Hold_Open_Female) // FUNCTION: SHH 0x10b8
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Hold_Open_Female) // FUNCTION: SHH 0x10b82620
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Hold_Open_Female, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b826e0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Hold_Open_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b82700 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Hold_Open_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTimeInIMSTimer = 0.0f; c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10b82700
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Hold_Open_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b82750 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Hold_Open_Female, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.tTimeInIMSTimer = 0.0f;) // FUNCTION: SHH 0x10b82750
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Hold_Open_Female, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b82790
-SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Hold_Open_Female, char_script_Human) // STUB: SHH 0x10b827b0 // seqgen: tick unexpected prologue
-
+SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Hold_Open_Female, char_script_Human) // STUB: SHH 0x10b827b0
+	c.tTimeInIMSTimer++; if (c.tTimeInIMSTimer.time > 15.0f) { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankF); c.SoundPlay(c.sfxSewer_Door_CrankB, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } } c.IMS_Interrupt(); c.Blend(sq_idx_ValveTurnMash_Out_Early_Female, 0, 10, false); }
 
 
 

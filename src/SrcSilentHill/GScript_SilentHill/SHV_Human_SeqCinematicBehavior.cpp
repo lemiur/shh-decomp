@@ -90,15 +90,15 @@ SCRIPT_SEQUENCE_INIT(seq_Human_R3_Fear_Loop) // FUNCTION: SHH 0x10b078d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Human_R3_Fear_Loop) // FUNCTION: SHH 0x10b07900
 	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_Loop, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b079c0
-	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b079e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10b079e0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b07a10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10b07a10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_R3_Fear_Loop, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b07a40
-SCRIPT_SEQUENCE_TICK(seq_Human_R3_Fear_Loop, char_script_Human) // STUB: SHH 0x10b07a60 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Human_R3_Fear_Loop, char_script_Human) // FUNCTION: SHH 0x10b07a60
+	c.tTicksSpentInSeq++; if ((c.tTicksSpentInSeq <= 150)) { c.Blend(sq_idx_Human_R3_Fear_Out, 0, 10, false); }
 
 
 
@@ -163,15 +163,15 @@ SCRIPT_SEQUENCE_INIT(seq_Human_Cower_Loop) // FUNCTION: SHH 0x10b07ea0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Human_Cower_Loop) // FUNCTION: SHH 0x10b07ed0
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_Loop, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b07f90
-	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b07fb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10b07fb0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b07fe0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_Loop, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10b07fe0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cower_Loop, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b08010
-SCRIPT_SEQUENCE_TICK(seq_Human_Cower_Loop, char_script_Human) // STUB: SHH 0x10b08030 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Human_Cower_Loop, char_script_Human) // FUNCTION: SHH 0x10b08030
+	c.tTicksSpentInSeq++; if ((c.tTicksSpentInSeq <= 150)) { c.Blend(sq_idx_Human_Cower_Out, 0, 10, false); }
 
 
 

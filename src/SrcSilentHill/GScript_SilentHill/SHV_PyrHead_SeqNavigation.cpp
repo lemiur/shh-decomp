@@ -1,5 +1,6 @@
 // SHV_PyrHead_SeqNavigation.cpp
 #include "SHV_PyramidHeadCharacter.h"
+#include "../../Slayer/Standard/StdMathTrig.h"
 #include "AutoGenCharSeq.h"
 
 
@@ -169,12 +170,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_TurnR) // FUNCTION: SHH 0x10a63f80
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TFrameRangeCondition condition(0, 240, -1), ) // FUNCTION: SHH 0x10a641d0
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TFrameRangeCondition condition(241, 241, 0), ) // FUNCTION: SHH 0x10a641f0
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnR, char_script_PyramidHead, TFrameRangeCondition condition(242, -1, -1), ) // FUNCTION: SHH 0x10a64210
-SCRIPT_SEQUENCE_TICK(seq_PH_TurnR, char_script_PyramidHead) // STUB: SHH 0x10a64230 // seqgen: tick statement
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_PH_TurnR, char_script_PyramidHead) // FUNCTION: SHH 0x10a64230
+	if (c.Sequence_GetTick(0) >= 200 && MAbs(c.Target_Angle(0)) > 15.0)
+	{
+		c.Anim_Translate(false, false, true);
+		c.Rotate_TowardsFacing(c.IntendedFacingDir(), 800.0f, false, false);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_TurnR)
 
 
@@ -207,12 +208,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_PH_TurnL) // FUNCTION: SHH 0x10a64370
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TFrameRangeCondition condition(0, 240, -1), ) // FUNCTION: SHH 0x10a645c0
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TFrameRangeCondition condition(241, 241, 0), ) // FUNCTION: SHH 0x10a645e0
 	SCRIPT_SEQUENCE_EVENT(seq_PH_TurnL, char_script_PyramidHead, TFrameRangeCondition condition(242, -1, -1), ) // FUNCTION: SHH 0x10a64600
-SCRIPT_SEQUENCE_TICK(seq_PH_TurnL, char_script_PyramidHead) // STUB: SHH 0x10a64620 // seqgen: tick statement
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_PH_TurnL, char_script_PyramidHead) // FUNCTION: SHH 0x10a64620
+	if (c.Sequence_GetTick(0) >= 200 && MAbs(c.Target_Angle(0)) > 15.0)
+	{
+		c.Anim_Translate(false, false, true);
+		c.Rotate_TowardsFacing(c.IntendedFacingDir(), 800.0f, false, false);
+	}
 
 
 

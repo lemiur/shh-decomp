@@ -1,6 +1,6 @@
 // SHV_AxeHead_SeqNavigation.cpp
 #include "SHV_AxeHeadCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -97,7 +97,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_1) // FUNCTION: SHH 0x1099c530
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_1, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099c610
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_1, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099c640 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_1, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sWalk = sq_idx_AxeHead_WalkF_1; if (c.Nav_SelectWalkSequence(sWalk) && !c.IsCurSequence(sWalk)) { c.Blend(sWalk, 0, 15, false); }) // STUB: SHH 0x1099c640
 
 
 
@@ -124,7 +124,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_2) // FUNCTION: SHH 0x1099c790
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_2, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099c870
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_2, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099c8a0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_2, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sWalk = sq_idx_AxeHead_WalkF_1; if (c.Nav_SelectWalkSequence(sWalk) && !c.IsCurSequence(sWalk)) { c.Blend(sWalk, 0, 15, false); }) // STUB: SHH 0x1099c8a0
 
 
 
@@ -151,7 +151,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_3) // FUNCTION: SHH 0x1099c9f0
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_3, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099cad0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_3, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099cb00 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_3, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sWalk = sq_idx_AxeHead_WalkF_1; if (c.Nav_SelectWalkSequence(sWalk) && !c.IsCurSequence(sWalk)) { c.Blend(sWalk, 0, 15, false); }) // STUB: SHH 0x1099cb00
 
 
 
@@ -178,7 +178,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_WalkF_4) // FUNCTION: SHH 0x1099cc50
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_4, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.PlayDialogLine("EBL", 0, true, true, 0);) // FUNCTION: SHH 0x1099cd30
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_4, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1099cd60 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_WalkF_4, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sWalk = sq_idx_AxeHead_WalkF_1; if (c.Nav_SelectWalkSequence(sWalk) && !c.IsCurSequence(sWalk)) { c.Blend(sWalk, 0, 15, false); }) // STUB: SHH 0x1099cd60
 
 
 

@@ -1,7 +1,7 @@
 // SHV_Nurse_SeqAttack.cpp
 #include "SHV_NurseCharacter.h"
 #include "AutoGenCharSeq.h"
-
+#include "SHV_SequenceCategories.h"
 
 
 short sq_idx_Nurse_SliceLeft;
@@ -33,7 +33,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft) // FUNCTION: SHH 0x10a21930
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft, char_script_Nurse, TFrameRangeCondition condition(52, 59, -1), ) // FUNCTION: SHH 0x10a21d00
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a21d20 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRight, 0, 10, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRight_Step, 0, 10, false, 24); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); }) // FUNCTION: SHH 0x10a21d20
 
 
 
@@ -105,7 +105,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft_Step) // FUNCTION: SHH 0x10a22100
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Step, char_script_Nurse, TFrameRangeCondition condition(27, 34, -1), ) // FUNCTION: SHH 0x10a22640
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Step, char_script_Nurse, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x10a22660 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Step, char_script_Nurse, TFrameRangeCondition condition(35, 35, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRight, 0, 10, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRight_Step, 0, 10, false, 24); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); }) // FUNCTION: SHH 0x10a22660
 
 
 
@@ -154,7 +154,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeft_Rotate) // FUNCTION: SHH 0x10a22870
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(51, 51, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10a22ca0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(52, 59, -1), ) // FUNCTION: SHH 0x10a22cd0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a22cf0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRight, 0, 10, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_Lunge, 0, 10, false, 24); }) // FUNCTION: SHH 0x10a22cf0
 
 
 
@@ -199,7 +199,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRight) // FUNCTION: SHH 0x10a22f00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight, char_script_Nurse, TFrameRangeCondition condition(27, 49, -1), ) // FUNCTION: SHH 0x10a232d0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a232f0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_Lunge", 0, 10, 1.0f, -1.0f); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_Lunge, 0, 10, false, 24); }) // FUNCTION: SHH 0x10a232f0
 
 
 
@@ -241,7 +241,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRight_Step) // FUNCTION: SHH 0x10a234e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight_Step, char_script_Nurse, TFrameRangeCondition condition(34, 59, -1), ) // FUNCTION: SHH 0x10a238b0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight_Step, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a238d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRight_Step, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_Lunge, 0, 10, false, 24); }) // FUNCTION: SHH 0x10a238d0
 
 
 
@@ -301,11 +301,11 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_WalkF_Attack) // FUNCTION: SHH 0x10a23e30
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack) // FUNCTION: SHH 0x10a23e70
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a24090
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a240b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iBerserkerWalkHit = 0; c.ScriptOnHit(TIDString("NurseHits"), 0);) // FUNCTION: SHH 0x10a240b0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a24130 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.Target_DistanceWithin(40.0f, -1) || !c.TargetInFOV(180.0f, 0, false, c.stalkTarget)) { c.BlendFromCommittedState(-1, -1); } else { c.Blend(sq_idx_Nurse_WalkF_Attack2, 50, 0, false); }) // FUNCTION: SHH 0x10a24130
 
 
 
@@ -361,10 +361,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_WalkF_Attack2) // FUNCTION: SHH 0x10a24390
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack2) // FUNCTION: SHH 0x10a243d0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack2, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a24740
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a24760 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(TIDString("NurseHits"), 0);) // FUNCTION: SHH 0x10a24760
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a247d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.Target_DistanceWithin(40.0f, -1) || !c.TargetInFOV(180.0f, 0, false, c.stalkTarget)) { c.BlendFromCommittedState(-1, -1); } else { c.Blend(sq_idx_Nurse_WalkF_Attack3, 0, 0, false); }) // FUNCTION: SHH 0x10a247d0
 
 
 
@@ -422,10 +422,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_WalkF_Attack3) // FUNCTION: SHH 0x10a24ae0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack3) // FUNCTION: SHH 0x10a24b20
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack3, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a24d40
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a24d60 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(TIDString("NurseHits"), 0);) // FUNCTION: SHH 0x10a24d60
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a24dd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.Target_DistanceWithin(40.0f, -1) || !c.TargetInFOV(180.0f, 0, false, c.stalkTarget)) { c.BlendFromCommittedState(-1, -1); } else { if (c.iBerserkerWalkHit >= 3) { c.BlendFromCommittedState(-1, -1); } else { c.Blend(sq_idx_Nurse_WalkF_Attack4, 50, 0, false); } }) // FUNCTION: SHH 0x10a24dd0
 
 
 
@@ -484,10 +484,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_WalkF_Attack4) // FUNCTION: SHH 0x10a25050
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack4) // FUNCTION: SHH 0x10a25090
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack4, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a25400
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack4, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a25420 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack4, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(TIDString("NurseHits"), 0);) // FUNCTION: SHH 0x10a25420
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack4, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a25490 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack4, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.Target_DistanceWithin(40.0f, -1) || !c.TargetInFOV(180.0f, 0, false, c.stalkTarget)) { c.BlendFromCommittedState(-1, -1); } else { if (c.iBerserkerWalkHit >= 3) { c.BlendFromCommittedState(-1, -1); } else { c.Blend(sq_idx_Nurse_WalkF_Attack5, 0, 0, false); } }) // FUNCTION: SHH 0x10a25490
 
 
 
@@ -547,10 +547,10 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_WalkF_Attack5) // FUNCTION: SHH 0x10a257c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack5) // FUNCTION: SHH 0x10a25800
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack5, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a25a20
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack5, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a25a40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack5, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(TIDString("NurseHits"), 0);) // FUNCTION: SHH 0x10a25a40
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack5, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a25ab0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack5, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.Target_DistanceWithin(40.0f, -1) || !c.TargetInFOV(180.0f, 0, false, c.stalkTarget)) { c.BlendFromCommittedState(-1, -1); } else { if (c.iBerserkerWalkHit >= 3) { c.BlendFromCommittedState(-1, -1); } else { c.Blend(sq_idx_Nurse_WalkF_Attack6, 50, 0, false); } }) // FUNCTION: SHH 0x10a25ab0
 
 
 
@@ -678,8 +678,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_Grapple_Attempt) // FUNCTION: SHH 0x10a263e0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_Attempt, char_script_Nurse, TFrameRangeCondition condition(41, 41, 0), c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10a266e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_Attempt, char_script_Nurse, TFrameRangeCondition condition(42, -1, -1), ) // FUNCTION: SHH 0x10a26710
-SCRIPT_SEQUENCE_TICK(seq_Nurse_Grapple_Attempt, char_script_Nurse) // STUB: SHH 0x10a26730 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_Grapple_Attempt, char_script_Nurse) // FUNCTION: SHH 0x10a26730
+	if (c.Anim_GetTick(0) >= 37) { c.Phys_Nudge(0.0f, 0.0f, 1.0f); } c.Melee_OfferPerfectDefense("Dodge_L", 20, 30, 5);
 
 
 
@@ -719,7 +719,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeftM13) // FUNCTION: SHH 0x10a26840
 
 		c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10a26bf0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13, char_script_Nurse, TFrameRangeCondition condition(52, 59, -1), ) // FUNCTION: SHH 0x10a26c30
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a26c50 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRightM13, 0, 10, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRightM13_Step, 0, 10, false, 24); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_LungeM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_SliceLeft_StepM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_SliceLeftM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_LungeM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_SliceLeft_StepM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_SliceLeftM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); }) // FUNCTION: SHH 0x10a26c50
 
 
 
@@ -779,7 +779,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceLeftM13_Step) // FUNCTION: SHH 0x10a26fa0
 		c.Inventory_EnableOffensive(false, false);
 		c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10a274c0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13_Step, char_script_Nurse, TFrameRangeCondition condition(27, 34, -1), ) // FUNCTION: SHH 0x10a27500
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13_Step, char_script_Nurse, TFrameRangeCondition condition(35, 35, 0), ) // STUB: SHH 0x10a27520 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceLeftM13_Step, char_script_Nurse, TFrameRangeCondition condition(35, 35, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_Log(TString("35")); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRightM13, 0, 0, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceRightM13_Step, 0, 0, false, 24); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_LungeM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_SliceLeft_StepM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_SliceLeftM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_LungeM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_SliceLeft_StepM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_SliceLeftM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); }) // FUNCTION: SHH 0x10a27520
 
 
 
@@ -837,7 +837,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRightM13) // FUNCTION: SHH 0x10a278d0
 
 		c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10a27c80
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13, char_script_Nurse, TFrameRangeCondition condition(27, 49, -1), ) // FUNCTION: SHH 0x10a27cc0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a27ce0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13, char_script_Nurse, TFrameRangeCondition condition(50, 50, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceLeftM13, 0, 0, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceLeftM13_Step, 0, 0, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_LungeM13, 0, 10, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_Grapple_Attempt, 0, 10, false, 24); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_LungeM13", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_LungeM13", 0, 10, 1.0f, -1.0f); }) // FUNCTION: SHH 0x10a27ce0
 
 
 
@@ -886,7 +886,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_SliceRightM13_Step) // FUNCTION: SHH 0x10a27fb0
 
 		c.Anim_SetSpeed(1.5f, 0);) // FUNCTION: SHH 0x10a28360
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13_Step, char_script_Nurse, TFrameRangeCondition condition(34, 46, -1), ) // FUNCTION: SHH 0x10a283a0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13_Step, char_script_Nurse, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x10a283c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_SliceRightM13_Step, char_script_Nurse, TFrameRangeCondition condition(47, 47, 0), if (!c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.AI_FriendlyInWayOfTarget(c.stalkTarget, 5.0f)) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceLeftM13, 0, 0, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_SliceLeftM13_Step, 0, 0, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_LungeM13, 0, 10, false, 24); c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Nurse_Grapple_Attempt, 0, 10, false, 24); c.AI_BuddyBlend(90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); c.AI_BuddyBlend(-90.0f, 90.0f, "Nurse_WalkF_Attack", 0, 10, 1.0f, -1.0f); }) // FUNCTION: SHH 0x10a283c0
 
 
 

@@ -8,7 +8,7 @@
 short sq_idx_Alex_Investigation_Enter_WorkBench;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_WorkBench, char_script_Alex, "Alex_Investigation_Enter_WorkBench", sq_idx_Alex_Investigation_Enter_WorkBench) // FUNCTION: SHH 0x108f66e0
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WorkBench) // STUB: SHH 0x108f6730 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WorkBench) // FUNCTION: SHH 0x108f6730
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
@@ -21,10 +21,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WorkBench) // STUB: SHH 0x108f
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 5;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_WorkBench) // FUNCTION: SHH 0x108f67b0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WorkBench, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f6870
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WorkBench, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f6890 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WorkBench, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SetupNPoseBlendRatios(0.0f, 0.0f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(18, 0);) // FUNCTION: SHH 0x108f6890
 
 
 
@@ -46,7 +46,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_WorkBench)
 short sq_idx_Alex_Investigation_Enter_Desk_Slider_Puzzle;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle, char_script_Alex, "Alex_Investigation_Enter_Desk_Slider_Puzzle", sq_idx_Alex_Investigation_Enter_Desk_Slider_Puzzle) // FUNCTION: SHH 0x108f6950
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle) // STUB: SHH 0x108f69a0 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle) // FUNCTION: SHH 0x108f69a0
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
@@ -59,10 +59,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle) // STUB: S
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 5;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle) // FUNCTION: SHH 0x108f6a20
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f6ae0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f6b00 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(30.0f, 0.0f); c.SetupNPoseBlendRatios(0.0f, -0.6f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(18, 0);) // FUNCTION: SHH 0x108f6b00
 
 
 
@@ -119,7 +119,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_ToiletTub)
 short sq_idx_Alex_Investigation_Enter_Keypad_Standing;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Keypad_Standing, char_script_Alex, "Alex_Investigation_Enter_Keypad_Standing", sq_idx_Alex_Investigation_Enter_Keypad_Standing) // FUNCTION: SHH 0x108f6e50
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Keypad_Standing) // STUB: SHH 0x108f6ea0 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Keypad_Standing) // FUNCTION: SHH 0x108f6ea0
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
 	m_defaultCategory.Set(_sqcat_looped);
@@ -132,10 +132,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Keypad_Standing) // STUB: SHH 
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 3;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_Keypad_Standing) // FUNCTION: SHH 0x108f6f20
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Keypad_Standing, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f6fe0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Keypad_Standing, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f7000 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Keypad_Standing, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(30.0f, 0.0f); c.SetupNPoseBlendRatios(0.0f, 0.0f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(16, 0);) // FUNCTION: SHH 0x108f7000
 
 
 
@@ -205,7 +205,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_CoffinPuzzle) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_CoffinPuzzle) // FUNCTION: SHH 0x108f73e0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_CoffinPuzzle, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f74a0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_CoffinPuzzle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f74c0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_CoffinPuzzle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(45.0f, 0.0f); c.SetupNPoseBlendRatios(0.0f, 0.0f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(18, 0);) // FUNCTION: SHH 0x108f74c0
 
 
 
@@ -228,7 +228,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_CoffinPuzzle)
 short sq_idx_Alex_Investigation_Enter_Bookshelf;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Bookshelf, char_script_Alex, "Alex_Investigation_Enter_Bookshelf", sq_idx_Alex_Investigation_Enter_Bookshelf) // FUNCTION: SHH 0x108f7590
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Bookshelf) // STUB: SHH 0x108f75e0 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Bookshelf) // FUNCTION: SHH 0x108f75e0
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
 	m_defaultCategory.Set(_sqcat_looped);
@@ -241,10 +241,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Bookshelf) // STUB: SHH 0x108f
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 3;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_Bookshelf) // FUNCTION: SHH 0x108f7660
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Bookshelf, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f7720
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Bookshelf, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f7740 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Bookshelf, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SetupNPoseBlendRatios(0.0f, 0.0f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(18, 0);) // FUNCTION: SHH 0x108f7740
 
 
 
@@ -265,7 +265,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_Bookshelf)
 short sq_idx_Alex_Investigation_Enter_FoundCross;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_FoundCross, char_script_Alex, "Alex_Investigation_Enter_FoundCross", sq_idx_Alex_Investigation_Enter_FoundCross) // FUNCTION: SHH 0x108f7800
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_FoundCross) // STUB: SHH 0x108f7850 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_FoundCross) // FUNCTION: SHH 0x108f7850
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
 	m_defaultCategory.Set(_sqcat_looped);
@@ -278,10 +278,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_FoundCross) // STUB: SHH 0x108
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 3;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_FoundCross) // FUNCTION: SHH 0x108f78d0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_FoundCross, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f7990
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_FoundCross, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f79b0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_FoundCross, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(80.0f, 0.0f); c.SetupNPoseBlendRatios(0.0f, 0.0f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(16, 0);) // FUNCTION: SHH 0x108f79b0
 
 
 
@@ -303,7 +303,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_FoundCross)
 short sq_idx_Alex_Investigation_Enter_IronCurtain;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_IronCurtain, char_script_Alex, "Alex_Investigation_Enter_IronCurtain", sq_idx_Alex_Investigation_Enter_IronCurtain) // FUNCTION: SHH 0x108f7a80
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_IronCurtain) // STUB: SHH 0x108f7ad0 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_IronCurtain) // FUNCTION: SHH 0x108f7ad0
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
 	m_defaultCategory.Set(_sqcat_looped);
@@ -316,10 +316,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_IronCurtain) // STUB: SHH 0x10
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 3;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_IronCurtain) // FUNCTION: SHH 0x108f7b50
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_IronCurtain, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f7c10
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_IronCurtain, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f7c30 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_IronCurtain, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(80.0f, 0.0f); c.SetupNPoseBlendRatios(0.0f, -0.6f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(17, 0);) // FUNCTION: SHH 0x108f7c30
 
 
 
@@ -343,7 +343,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_IronCurtain)
 short sq_idx_Alex_Investigation_Enter_Table;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Table, char_script_Alex, "Alex_Investigation_Enter_Table", sq_idx_Alex_Investigation_Enter_Table) // FUNCTION: SHH 0x108f7d10
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Table) // STUB: SHH 0x108f7d60 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Table) // FUNCTION: SHH 0x108f7d60
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
 	m_defaultCategory.Set(_sqcat_looped);
@@ -356,10 +356,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_Table) // STUB: SHH 0x108f7d60
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 3;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_Table) // FUNCTION: SHH 0x108f7de0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Table, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f7ea0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Table, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f7ec0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_Table, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(30.0f, 0.0f); c.SetupNPoseBlendRatios(0.0f, 0.0f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(16, 0);) // FUNCTION: SHH 0x108f7ec0
 
 
 
@@ -383,7 +383,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_Table)
 short sq_idx_Alex_Investigation_Enter_WallLook;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_WallLook, char_script_Alex, "Alex_Investigation_Enter_WallLook", sq_idx_Alex_Investigation_Enter_WallLook) // FUNCTION: SHH 0x108f7f90
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WallLook) // STUB: SHH 0x108f7fe0 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WallLook) // FUNCTION: SHH 0x108f7fe0
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
 	m_defaultCategory.Set(_sqcat_looped);
@@ -396,10 +396,10 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WallLook) // STUB: SHH 0x108f7
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 3;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_WallLook) // FUNCTION: SHH 0x108f8060
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WallLook, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f8120
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WallLook, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f8140 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WallLook, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(80.0f, 0.1f); c.SetupNPoseBlendRatios(0.0f, 0.5f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(17, 0);) // FUNCTION: SHH 0x108f8140
 
 
 
@@ -421,7 +421,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_WallLook)
 short sq_idx_Alex_Investigation_Enter_KnifeBench;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_KnifeBench, char_script_Alex, "Alex_Investigation_Enter_KnifeBench", sq_idx_Alex_Investigation_Enter_KnifeBench) // FUNCTION: SHH 0x108f8220
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_KnifeBench) // STUB: SHH 0x108f8270 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_KnifeBench) // FUNCTION: SHH 0x108f8270
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
@@ -434,7 +434,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_KnifeBench) // STUB: SHH 0x108
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 5;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_KnifeBench) // FUNCTION: SHH 0x108f82f0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_KnifeBench, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f83b0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_KnifeBench, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
@@ -476,7 +476,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_KnifeBench2) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_KnifeBench2) // FUNCTION: SHH 0x108f8540
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_KnifeBench2, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f8600
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_KnifeBench2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f8620 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_KnifeBench2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.InvestigationCamera_SetFOV(60.0f, 0.0f); c.SetupNPoseBlendRatios(0.0f, -0.8f); c.UpdateBlendRatio(0, 1.0f); c.SendMessageToInvestigation(17, 0);) // FUNCTION: SHH 0x108f8620
 
 
 
@@ -497,7 +497,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_KnifeBench2)
 short sq_idx_Alex_Investigation_Enter_WheelOfFate;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_WheelOfFate, char_script_Alex, "Alex_Investigation_Enter_WheelOfFate", sq_idx_Alex_Investigation_Enter_WheelOfFate) // FUNCTION: SHH 0x108f8700
 
-SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WheelOfFate) // STUB: SHH 0x108f8750 // seqgen: statement mov    dword ptr [eax + 0x10], 0x116ae51
+SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WheelOfFate) // FUNCTION: SHH 0x108f8750
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_suspended);
 	m_defaultCategory.Set(_sqcat_looped);
@@ -510,7 +510,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Investigation_Enter_WheelOfFate) // STUB: SHH 0x10
 	m_stylePoseCounts[1] = 3;
 	m_stylePoseCounts[2] = 3;
 	m_stylePoseCounts[3] = 3;
-
+	m_pPoseViewSightBoneName = "bind_sight";
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Investigation_Enter_WheelOfFate) // FUNCTION: SHH 0x108f87d0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WheelOfFate, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f8890
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Investigation_Enter_WheelOfFate, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),

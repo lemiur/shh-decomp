@@ -108,7 +108,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_IMS_8fWall_JumpUp) // FUNCTION: SHH 0x109d37d0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_IMS_8fWall_JumpUp, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d38b0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_IMS_8fWall_JumpUp, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) // FUNCTION: SHH 0x109d38d0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_IMS_8fWall_JumpUp, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109d38f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_IMS_8fWall_JumpUp, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_ScaleMyGravity(1.0f); c.IMS_ClearIMS();) // FUNCTION: SHH 0x109d38f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_IMS_8fWall_JumpUp, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109d3920
@@ -324,7 +324,7 @@ SCRIPT_SEQUENCE_INIT(seq_Swarm_Stunned_OnBack) // FUNCTION: SHH 0x109d4ec0
 	m_animName = "Swm_Stunned_OnBack";
 SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Stunned_OnBack) // FUNCTION: SHH 0x109d4f00
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d4fc0
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109d4fe0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.Stun_GetCurrent() < 0.0f) { c.Blend(sq_idx_Swarm_Stunned_OnBack_Death, 0, 10, false); } else { c.Phys_AddVeloc(0.0f, 0.0f, 25.0f); c.Rotate_FaceTarget(c.stalkTarget, 100.0f, 0, 0.0f); }) // FUNCTION: SHH 0x109d4fe0
 
 
 
@@ -393,7 +393,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_OnBack_Getup) // FUNCTION: SHH 0x109d56e0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OnBack_Getup, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d57a0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OnBack_Getup, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109d57c0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OnBack_Getup, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109d57f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OnBack_Getup, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), c.tAttackDelay = 1.0f;) // FUNCTION: SHH 0x109d57f0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OnBack_Getup, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109d5820
 SCRIPT_SEQUENCE_TICK(seq_Swarm_OnBack_Getup, char_script_Swarm) // FUNCTION: SHH 0x109d5840
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_OnBack_Getup)

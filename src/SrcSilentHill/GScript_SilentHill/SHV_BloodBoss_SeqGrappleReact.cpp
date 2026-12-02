@@ -19,7 +19,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Pipe_BiPry_Into_GR) // FUNCTION: SHH 0x1094f3
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Into_GR) // FUNCTION: SHH 0x1094f410
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094f5f0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094f610 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_ALX_Pipe_BiPry_Into_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x1094f610
 
 
 
@@ -48,7 +48,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Pipe_BiPry_Struggle_GR) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Struggle_GR) // FUNCTION: SHH 0x1094f940
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094fb50
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094fb70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.nLastCameraPath = c.AnimCam_PreferLastPath(c.GA_ALX_Pipe_BiPry_Into_CAM, c.nLastCameraPath, 0.0f, 0.0f, false, ITP_LINEAR, false);) // FUNCTION: SHH 0x1094fb70
 
 
 
@@ -142,7 +142,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Pipe_QuadStunStab_GR) // FUNCTION: SHH 0x1095
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_QuadStunStab_GR) // FUNCTION: SHH 0x109505e0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10950760
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10950780 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bStayStunned = false; if (c.bQuadStunOnePast && c.bQuadStunTwoPast) { c.BloodBoss_TriggerCine(2); c.Death_KillCharacter(false); } else { c.AnimCam_RandomPlay(c.GA_ALX_Pipe_QuadHeartStab_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); } c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10950780
 
 
 
@@ -160,7 +160,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_QuadStunStab_GR) // FUNCTION: SHH 0x10
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10950800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), if (!c.bQuadStunOnePast) { c.bQuadStunOnePast = true; } else { if (!c.bQuadStunTwoPast) { c.bQuadStunTwoPast = true; } } c.AnimCam_Stop();) // FUNCTION: SHH 0x10950800
 
 
 

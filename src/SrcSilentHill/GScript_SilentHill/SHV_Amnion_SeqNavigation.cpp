@@ -530,7 +530,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmStuckToIdle) // FUNCTION: SHH 0x10aac81
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, TFrameRangeCondition condition(0, 17, -1), ) // FUNCTION: SHH 0x10aaca40
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, TFrameRangeCondition condition(18, 18, 0), ) // STUB: SHH 0x10aaca60 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, TFrameRangeCondition condition(18, 18, 0), c.FX_SpawnTransient(c.fxAmnFootDust, TIDStringLiteral("IDS_FX_AMN_ARMIMPALE_PULLOUT")); c.FX_AttachBone(c.fxAmnFootDust, TIDStringLiteral("rightTopHand"), false, 0); c.FX_SendEvent(c.fxAmnFootDust, PEM_TRIGGER);) // FUNCTION: SHH 0x10aaca60
 
 
 
@@ -683,8 +683,8 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_WalkB) // FUNCTION: SHH 0x10aae140
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_WalkB) // FUNCTION: SHH 0x10aae190
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_WalkB, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aae210
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_WalkB, char_script_Amnion, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10aae230
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkB, char_script_Amnion) // STUB: SHH 0x10aae250 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkB, char_script_Amnion) // STUB: SHH 0x10aae250
+	TBitField<96> cats; cats.Set(_sqcat_knockdown); cats.Set(_sqcat_knockedfacedown); if (!c.Target_IsSqCat(cats, 0)) { c.Blend(sq_idx_Amnion_BF_Taunt, 0, 10, false); } c.Rotate_FacePlayer(350.0f, 0, 0.0f);
 
 
 
@@ -925,7 +925,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_TwoArmsStuck) // FUNCTION: SHH 0x10ab2ed0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmsStuck) // FUNCTION: SHH 0x10ab2f40
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmsStuck, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab2fe0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmsStuck, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab3000 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmsStuck, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AddBoundToWorld(c.m_HFBackLDLeg); c.AddBoundToWorld(c.m_HFBackRDLeg);) // FUNCTION: SHH 0x10ab3000
 
 
 
@@ -984,7 +984,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_Stunned) // FUNCTION: SHH 0x10ab34c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_Stunned) // FUNCTION: SHH 0x10ab3510
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Stunned, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab35b0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Stunned, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab35d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Stunned, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AddBoundToWorld(c.m_HFBackLDLeg); c.AddBoundToWorld(c.m_HFBackRDLeg);) // FUNCTION: SHH 0x10ab35d0
 
 
 
@@ -1013,7 +1013,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_StunToIdle) // FUNCTION: SHH 0x10ab3720
 		c.Health_RestorePoints(50.0f);
 
 		c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10ab3820
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10ab3870 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_StunToIdle, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.RemoveBoundFromWorld(c.m_HFBackLDLeg); c.RemoveBoundFromWorld(c.m_HFBackRDLeg); c.bAmnNearDeath = false; c.ClearImmunity(0);) // FUNCTION: SHH 0x10ab3870
 
 
 

@@ -22,10 +22,10 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Front) // FUNCTION: SHH 0x10a85460
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Front) // FUNCTION: SHH 0x10a854a0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85560
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85580 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iSuccessfulDodges = c.iSuccessfulDodges - 1;) // FUNCTION: SHH 0x10a85580
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a855b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bStageScream) { c.Blend(sq_idx_Asph_Taunt, 0, 10, false); } else { if (c.iSuccessfulDodges > 0) { c.Blend(sq_idx_Asph_Idle_Forced, 0, 10, false); } else { if (c.bStageMelee) { c.Blend(sq_idx_Asph_Taunt2, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); } } }) // FUNCTION: SHH 0x10a855b0
 
 
 
@@ -63,10 +63,10 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R2_Front) // FUNCTION: SHH 0x10a856e0
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Front) // FUNCTION: SHH 0x10a85720
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a857e0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iSuccessfulDodges = c.iSuccessfulDodges - 1;) // FUNCTION: SHH 0x10a85800
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85830 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Front, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bStageScream) { c.Blend(sq_idx_Asph_Taunt, 0, 10, false); } else { if (c.iSuccessfulDodges > 0) { c.Blend(sq_idx_Asph_Idle_Forced, 0, 10, false); } else { if (c.bStageMelee) { c.Blend(sq_idx_Asph_Taunt2, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); } } }) // FUNCTION: SHH 0x10a85830
 
 
 
@@ -104,10 +104,10 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Left) // FUNCTION: SHH 0x10a85960
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Left) // FUNCTION: SHH 0x10a859a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85a60
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85a80 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iSuccessfulDodges = c.iSuccessfulDodges - 1;) // FUNCTION: SHH 0x10a85a80
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85ab0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Left, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bStageScream) { c.Blend(sq_idx_Asph_Taunt, 0, 10, false); } else { if (c.iSuccessfulDodges > 0) { c.Blend(sq_idx_Asph_Idle_Forced, 0, 10, false); } else { if (c.bStageMelee) { c.Blend(sq_idx_Asph_Taunt2, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); } } }) // FUNCTION: SHH 0x10a85ab0
 
 
 
@@ -145,10 +145,10 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Right) // FUNCTION: SHH 0x10a85be0
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Right) // FUNCTION: SHH 0x10a85c20
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85ce0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85d00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iSuccessfulDodges = c.iSuccessfulDodges - 1;) // FUNCTION: SHH 0x10a85d00
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a85d30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Right, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bStageScream) { c.Blend(sq_idx_Asph_Taunt, 0, 10, false); } else { if (c.iSuccessfulDodges > 0) { c.Blend(sq_idx_Asph_Idle_Forced, 0, 10, false); } else { if (c.bStageMelee) { c.Blend(sq_idx_Asph_Taunt2, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); } } }) // FUNCTION: SHH 0x10a85d30
 
 
 
@@ -192,7 +192,7 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R2_Tail) // FUNCTION: SHH 0x10a85e60
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Tail) // FUNCTION: SHH 0x10a85ea0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a85f80
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a85fa0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.hitsToTail = c.hitsToTail + 1; c.Immunity(5, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10a85fa0
 
 
 
@@ -231,7 +231,7 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Tail) // FUNCTION: SHH 0x10a860e0
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Tail) // FUNCTION: SHH 0x10a86120
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a861e0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86200 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.hitsToTail = c.hitsToTail + 1;) // FUNCTION: SHH 0x10a86200
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Tail, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Asph_Taunt2, 20, 20, false);) // FUNCTION: SHH 0x10a86230
@@ -267,12 +267,12 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a86300
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a86350
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a864b0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a864d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.bFinishAsphyxia = false;) // FUNCTION: SHH 0x10a864d0
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a86510 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bFinishAsphyxia = false; c.Hud_UntriggerStrugglePrompt(); c.CurSequence_SetCategory(_sqcat_stunned, false, -1);) // FUNCTION: SHH 0x10a86510
 
 
 
@@ -282,8 +282,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a86350
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a86550
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(5, 5, 0), ) // FUNCTION: SHH 0x10a86570
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(6, -1, -1), ) // FUNCTION: SHH 0x10a86590
-SCRIPT_SEQUENCE_TICK(seq_Asph_Stunned_Loop, char_script_Asphyxia) // STUB: SHH 0x10a865b0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Asph_Stunned_Loop, char_script_Asphyxia) // STUB: SHH 0x10a865b0
+	if (c.hitsToTail > 4 || c.Health_Critical() || c.iTotalFaceHits >= 6) { if (c.Target_Distance(-1, 0.0f, 0.0f, 0.0f) <= 200.0f) { c.Hud_TriggerStrugglePrompt(4); c.bFinishAsphyxia = true; } else { c.Hud_UntriggerStrugglePrompt(); c.bFinishAsphyxia = false; } } else { c.Hud_UntriggerStrugglePrompt(); c.bFinishAsphyxia = false; } c.tTicksSpentInSeq++; if ((c.tTicksSpentInSeq > 400)) { c.Blend(sq_idx_Asph_Taunt2, 20, 20, false); }
 
 
 
@@ -320,11 +320,11 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R1_Face) // FUNCTION: SHH 0x10a866e0
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_R1_Face) // FUNCTION: SHH 0x10a86740
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a86800
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86820 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iFaceHits = c.iFaceHits + 1; c.iTotalFaceHits = c.iTotalFaceHits + 1;) // FUNCTION: SHH 0x10a86820
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a86860 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R1_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.iFaceHits < 3) { c.Blend(sq_idx_Asph_Stunned_Loop, 0, 10, false); } else { c.Blend(sq_idx_Asph_Taunt2, 20, 20, false); c.iFaceHits = 0; }) // FUNCTION: SHH 0x10a86860
 
 
 
@@ -386,15 +386,13 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_R2_Face) // FUNCTION: SHH 0x10a86bf0
 	m_speed = 1.0f;
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Face) // STUB: SHH 0x10a86c40
-
+SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Face) // FUNCTION: SHH 0x10a86c40
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a86d20
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a86d40 // seqgen: functor statement
-
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10a86df0
-
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iTotalFaceHits = c.iTotalFaceHits + 1; c.Immunity(5, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10a86d40
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Exit),
-		c.ClearImmunity(0);) // STUB: SHH 0x10a86d90
+		c.ClearImmunity(0);) // FUNCTION: SHH 0x10a86d90
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iFaceHits = 0; c.Blend(sq_idx_Asph_Taunt2, 20, 20, false);) // FUNCTION: SHH 0x10a86db0
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a86df0
 
 
 
@@ -406,7 +404,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_R2_Face) // STUB: SHH 0x10a86c40
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_R2_Face, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iFaceHits = 0; c.Blend(sq_idx_Asph_Taunt2, 20, 20, false);) // STUB: SHH 0x10a86db0
+
+
+
 SCRIPT_SEQUENCE_TICK(seq_Asph_R2_Face, char_script_Asphyxia) // FUNCTION: SHH 0x10a86e10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R2_Face)

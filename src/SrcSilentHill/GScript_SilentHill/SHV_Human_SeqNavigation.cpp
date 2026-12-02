@@ -1,6 +1,6 @@
 // SHV_Human_SeqNavigation.cpp
 #include "SHV_HumanCharacter.h"
-
+#include "AutoGenCharSeq.h"
 
 
 
@@ -63,7 +63,7 @@ SCRIPT_SEQUENCE_INIT(seq_Idle_ToStalk) // FUNCTION: SHH 0x10b40870
 
 SCRIPT_SEQUENCE_EVENTS(seq_Idle_ToStalk) // FUNCTION: SHH 0x10b408a0
 	SCRIPT_SEQUENCE_EVENT(seq_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b40980 // FUNCTION: SHH 0x10b409a0 // FUNCTION: SHH 0x10b409c0 // STUB: SHH 0x10b409e0 // seqgen: functor statement
-	SCRIPT_SEQUENCE_EVENT(seq_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b40a20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), if (c.stalkTarget != 0 && c.GetTurnSpeed() > 0.0f) { c.Rotate_FaceTarget(c.stalkTarget, c.GetTurnSpeed(), 0, 0.0f); }) // FUNCTION: SHH 0x10b40a20
 SCRIPT_SEQUENCE_TICK(seq_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b40a80
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Idle_ToStalk)
@@ -92,12 +92,12 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Idle_FromStalk)
 short sq_idx_Omni_NavigationF;
 SCRIPT_SEQUENCE(seq_Omni_NavigationF, char_script_Human, "Omni_NavigationF", sq_idx_Omni_NavigationF) // FUNCTION: SHH 0x10b40cf0
 
-SCRIPT_SEQUENCE_INIT(seq_Omni_NavigationF) // STUB: SHH 0x10b40d40 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Omni_NavigationF) // FUNCTION: SHH 0x10b40d40
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
-
-
+	m_animName = "alx_unarmed_walkf, alx_unarmed_walkfr, alx_unarmed_walkb, alx_unarmed_walkfl, alx_unarmed_idle, \t\t\t\t\t\t\t\t\talx_unarmed_runf, alx_unarmed_runfr, alx_unarmed_runb, alx_unarmed_runfl, alx_unarmed_idle";
+	m_style = 12;
 
 
 
@@ -113,12 +113,12 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Omni_NavigationF)
 short sq_idx_Omni_NavigationB;
 SCRIPT_SEQUENCE(seq_Omni_NavigationB, char_script_Human, "Omni_NavigationB", sq_idx_Omni_NavigationB) // FUNCTION: SHH 0x10b40e80
 
-SCRIPT_SEQUENCE_INIT(seq_Omni_NavigationB) // STUB: SHH 0x10b40ed0 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Omni_NavigationB) // FUNCTION: SHH 0x10b40ed0
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
-
-
+	m_animName = "alx_unarmed_walkf, alx_unarmed_walkbr, alx_unarmed_walkb, alx_unarmed_walkbl, alx_unarmed_idle, \t\t\t\t\t\t\t\t\talx_unarmed_runf, alx_unarmed_runbr, alx_unarmed_runb, alx_unarmed_runbl, alx_unarmed_idle";
+	m_style = 12;
 
 
 
@@ -236,7 +236,7 @@ SCRIPT_SEQUENCE_INIT(seq_Hurt_Idle_ToStalk) // FUNCTION: SHH 0x10b41890
 
 SCRIPT_SEQUENCE_EVENTS(seq_Hurt_Idle_ToStalk) // FUNCTION: SHH 0x10b418c0
 	SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b419a0 // FUNCTION: SHH 0x10b419c0 // FUNCTION: SHH 0x10b419e0 // STUB: SHH 0x10b41a00 // seqgen: functor statement
-	SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10b41a40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), if (c.stalkTarget != 0 && c.GetTurnSpeed() > 0.0f) { c.Rotate_FaceTarget(c.stalkTarget, c.GetTurnSpeed(), 0, 0.0f); }) // FUNCTION: SHH 0x10b41a40
 SCRIPT_SEQUENCE_TICK(seq_Hurt_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b41aa0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Idle_ToStalk)
@@ -266,12 +266,12 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Idle_FromStalk)
 short sq_idx_Hurt_Omni_NavigationF;
 SCRIPT_SEQUENCE(seq_Hurt_Omni_NavigationF, char_script_Human, "Hurt_Omni_NavigationF", sq_idx_Hurt_Omni_NavigationF) // FUNCTION: SHH 0x10b41d10
 
-SCRIPT_SEQUENCE_INIT(seq_Hurt_Omni_NavigationF) // STUB: SHH 0x10b41d60 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Hurt_Omni_NavigationF) // FUNCTION: SHH 0x10b41d60
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
-
-
+	m_animName = "ALX_DAM_WalkF, ALX_DAM_WalkFR, ALX_DAM_WalkB, ALX_DAM_WalkFL, ALX_DAM_Idle, \t\t\t\t\t\t\t\t\tALX_DAM_RunF, ALX_DAM_RunFR, ALX_DAM_WalkB, ALX_DAM_RunFL, ALX_DAM_Idle";
+	m_style = 12;
 
 
 
@@ -289,12 +289,12 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Omni_NavigationF)
 short sq_idx_Hurt_Omni_NavigationB;
 SCRIPT_SEQUENCE(seq_Hurt_Omni_NavigationB, char_script_Human, "Hurt_Omni_NavigationB", sq_idx_Hurt_Omni_NavigationB) // FUNCTION: SHH 0x10b41ea0
 
-SCRIPT_SEQUENCE_INIT(seq_Hurt_Omni_NavigationB) // STUB: SHH 0x10b41ef0 // seqgen: animation name
+SCRIPT_SEQUENCE_INIT(seq_Hurt_Omni_NavigationB) // FUNCTION: SHH 0x10b41ef0
 	m_defaultCategory.Set(_sqcat_walk);
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_smoothinterp);
-
-
+	m_animName = "ALX_DAM_WalkF, ALX_DAM_WalkBR, ALX_DAM_WalkB, ALX_DAM_WalkBL, ALX_DAM_Idle, \t\t\t\t\t\t\t\t\tALX_DAM_RunF, ALX_DAM_WalkBR, ALX_DAM_WalkB, ALX_DAM_WalkBL, ALX_DAM_Idle";
+	m_style = 12;
 
 
 
@@ -601,7 +601,7 @@ SCRIPT_SEQUENCE_INIT(seq_DodgeRoll_Omni) // FUNCTION: SHH 0x10b435a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Omni) // FUNCTION: SHH 0x10b43600
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Omni, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b43720
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b43740 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bLockFlashlightAlexRel = true; c.bForceDodgeCamOff = false; c.rDodgeNavAngle = 0.0f; c.bDirTransFromOmniDodge = (c.Melee_SelectDodgeDirection() != 1); if (c.bDirTransFromOmniDodge) { if (c.Melee_SelectDodgeDirection() == 2) { c.Blend(sq_idx_DodgeRoll_Backward, 0, 10, false); } else { if (c.Melee_SelectDodgeDirection() == 3) { c.Blend(sq_idx_DodgeRoll_Left, 0, 10, false); } else { c.Blend(sq_idx_DodgeRoll_Right, 0, 10, false); } } }) // STUB: SHH 0x10b43740
 
 
 
@@ -622,7 +622,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Omni) // FUNCTION: SHH 0x10b43600
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b43800 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLockFlashlightAlexRel = false; c.bForceDodgeCamOff = true; c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b43800
 
 
 
@@ -665,7 +665,7 @@ SCRIPT_SEQUENCE_INIT(seq_DodgeRoll_Forward) // FUNCTION: SHH 0x10b43960
 
 SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Forward) // FUNCTION: SHH 0x10b439c0
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b43b90
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b43bb0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bLockFlashlightAlexRel = true; c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.bForceDodgeCamOff = false; c.rDodgeNavAngle = 0.0f;) // FUNCTION: SHH 0x10b43bb0
 
 
 
@@ -674,7 +674,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Forward) // FUNCTION: SHH 0x10b439c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b43c10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLockFlashlightAlexRel = false; c.bForceDodgeCamOff = true; c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b43c10
 
 
 
@@ -683,7 +683,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Forward) // FUNCTION: SHH 0x10b439c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TFrameRangeCondition condition(0, 23, -1), c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b43c90
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x10b43cb0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Forward, char_script_Human, TFrameRangeCondition condition(24, 24, 0), c.GroundEffect(TString("bind_root"), true, 3); c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b43cb0
 
 
 
@@ -715,7 +715,7 @@ SCRIPT_SEQUENCE_INIT(seq_DodgeRoll_Backward) // FUNCTION: SHH 0x10b43dd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Backward) // FUNCTION: SHH 0x10b43e30
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b440b0
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b440d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bLockFlashlightAlexRel = true; c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.bForceDodgeCamOff = false; c.rDodgeNavAngle = 180.0f;) // FUNCTION: SHH 0x10b440d0
 
 
 
@@ -724,7 +724,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Backward) // FUNCTION: SHH 0x10b43e30
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b44130 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLockFlashlightAlexRel = false; c.bForceDodgeCamOff = true; c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b44130
 
 
 
@@ -733,7 +733,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Backward) // FUNCTION: SHH 0x10b43e30
 
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TFrameRangeCondition condition(0, 23, -1), c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b441b0
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x10b441d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Backward, char_script_Human, TFrameRangeCondition condition(24, 24, 0), c.GroundEffect(TString("bind_root"), true, 3); c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b441d0
 
 
 
@@ -768,7 +768,7 @@ SCRIPT_SEQUENCE_INIT(seq_DodgeRoll_Left) // FUNCTION: SHH 0x10b44340
 
 SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Left) // FUNCTION: SHH 0x10b443a0
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b44570
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b44590 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bLockFlashlightAlexRel = true; c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.bForceDodgeCamOff = false; c.rDodgeNavAngle = -90.0f;) // FUNCTION: SHH 0x10b44590
 
 
 
@@ -777,7 +777,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Left) // FUNCTION: SHH 0x10b443a0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b445f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLockFlashlightAlexRel = false; c.bForceDodgeCamOff = true; c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b445f0
 
 
 
@@ -786,7 +786,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Left) // FUNCTION: SHH 0x10b443a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TFrameRangeCondition condition(0, 47, -1), c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b44670
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b44690 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Left, char_script_Human, TFrameRangeCondition condition(48, 48, 0), c.GroundEffect(TString("bind_root"), true, 3); c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b44690
 
 
 
@@ -818,7 +818,7 @@ SCRIPT_SEQUENCE_INIT(seq_DodgeRoll_Right) // FUNCTION: SHH 0x10b447b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Right) // FUNCTION: SHH 0x10b44810
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b449e0
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b44a00 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bLockFlashlightAlexRel = true; c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.bForceDodgeCamOff = false; c.rDodgeNavAngle = 90.0f;) // FUNCTION: SHH 0x10b44a00
 
 
 
@@ -827,7 +827,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Right) // FUNCTION: SHH 0x10b44810
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b44a60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLockFlashlightAlexRel = false; c.bForceDodgeCamOff = true; c.rDodgeNavAngle = 0.0f; c.Melee_DefenseHandleExit();) // FUNCTION: SHH 0x10b44a60
 
 
 
@@ -836,7 +836,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_DodgeRoll_Right) // FUNCTION: SHH 0x10b44810
 
 	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TFrameRangeCondition condition(0, 47, -1), c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b44ae0
 
-	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b44b00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_DodgeRoll_Right, char_script_Human, TFrameRangeCondition condition(48, 48, 0), c.GroundEffect(TString("bind_root"), true, 3); c.Nav_DodgeRollControl();) // FUNCTION: SHH 0x10b44b00
 
 
 

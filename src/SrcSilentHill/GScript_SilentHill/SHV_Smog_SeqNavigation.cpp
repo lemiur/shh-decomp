@@ -5,54 +5,53 @@
 
 
 
+short char_script_Smog::Nav_GetRandom_Idle(bool bFast) // FUNCTION: SHH 0x109e0c40
+{
+	char_script_Smog& c = *this;
+
+	if (!bFast)
+		return sq_idx_Smog_Idle_Base1;
+
+	switch (c.giRandom(0, 10))
+	{
+		default:
+		case 0: return sq_idx_Smog_Idle_Base1;
+		case 1: return sq_idx_Smog_Idle_Base2;
+		case 2: return sq_idx_Smog_Idle_Base3;
+
+		case 3: return sq_idx_Smog_Idle_LeanL1;
+		case 4: return sq_idx_Smog_Idle_LeanL2;
+		case 5: return sq_idx_Smog_Idle_LeanL3;
+		case 6: return sq_idx_Smog_Idle_LeanL4;
+
+		case 7: return sq_idx_Smog_Idle_LeanR1;
+		case 8: return sq_idx_Smog_Idle_LeanR2;
+		case 9: return sq_idx_Smog_Idle_LeanR3;
+		case 10: return sq_idx_Smog_Idle_LeanR4;
+	}
+}
 
 
 
 
+short char_script_Smog::Nav_GetRandom_Walk(bool bFast) // FUNCTION: SHH 0x109e0d10
+{
+	char_script_Smog& c = *this;
 
+	if (!bFast)
+		return sq_idx_Smog_WalkF1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (c.giRandom(0, 5))
+	{
+		default:
+		case 0: return sq_idx_Smog_WalkF1;
+		case 1: return sq_idx_Smog_WalkF2;
+		case 2: return sq_idx_Smog_WalkF3;
+		case 3: return sq_idx_Smog_WalkF4;
+		case 4: return sq_idx_Smog_WalkF5;
+		case 5: return sq_idx_Smog_WalkF6;
+	}
+}
 
 
 
@@ -80,19 +79,19 @@
 
 
 short sq_idx_Smog_Idle_Base1;
-SCRIPT_SEQUENCE(seq_Smog_Idle_Base1, char_script_Smog, "Smog_Idle_Base1", sq_idx_Smog_Idle_Base1) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base1) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base1) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base1) short sq_idx_Smog_Idle_Base2; // FUNCTION: SHH 0x109e0da0 // FUNCTION: SHH 0x109e0df0 // FUNCTION: SHH 0x109e0e20 // FUNCTION: SHH 0x109e0ec0 // STUB: SHH 0x109e0ee0 // seqgen: functor statement // FUNCTION: SHH 0x109e0f30 // FUNCTION: SHH 0x109e0f50
-SCRIPT_SEQUENCE(seq_Smog_Idle_Base2, char_script_Smog, "Smog_Idle_Base2", sq_idx_Smog_Idle_Base2) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base2) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base2) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base2) short sq_idx_Smog_Idle_Base3; // FUNCTION: SHH 0x109e0f80 // FUNCTION: SHH 0x109e0fd0 // FUNCTION: SHH 0x109e1000 // FUNCTION: SHH 0x109e10a0 // STUB: SHH 0x109e10c0 // seqgen: functor statement // FUNCTION: SHH 0x109e1110 // FUNCTION: SHH 0x109e1130
-SCRIPT_SEQUENCE(seq_Smog_Idle_Base3, char_script_Smog, "Smog_Idle_Base3", sq_idx_Smog_Idle_Base3) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base3) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base3) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base3) // FUNCTION: SHH 0x109e1160 // FUNCTION: SHH 0x109e11b0 // FUNCTION: SHH 0x109e11e0 // FUNCTION: SHH 0x109e1280 // STUB: SHH 0x109e12a0 // seqgen: functor statement // FUNCTION: SHH 0x109e12f0 // FUNCTION: SHH 0x109e1310
+SCRIPT_SEQUENCE(seq_Smog_Idle_Base1, char_script_Smog, "Smog_Idle_Base1", sq_idx_Smog_Idle_Base1) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base1) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base1) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base1) short sq_idx_Smog_Idle_Base2; // FUNCTION: SHH 0x109e0da0 // FUNCTION: SHH 0x109e0df0 // FUNCTION: SHH 0x109e0e20 // FUNCTION: SHH 0x109e0ec0 // FUNCTION: SHH 0x109e0ee0 // FUNCTION: SHH 0x109e0f30 // FUNCTION: SHH 0x109e0f50
+SCRIPT_SEQUENCE(seq_Smog_Idle_Base2, char_script_Smog, "Smog_Idle_Base2", sq_idx_Smog_Idle_Base2) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base2) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base2) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base2) short sq_idx_Smog_Idle_Base3; // FUNCTION: SHH 0x109e0f80 // FUNCTION: SHH 0x109e0fd0 // FUNCTION: SHH 0x109e1000 // FUNCTION: SHH 0x109e10a0 // FUNCTION: SHH 0x109e10c0 // FUNCTION: SHH 0x109e1110 // FUNCTION: SHH 0x109e1130
+SCRIPT_SEQUENCE(seq_Smog_Idle_Base3, char_script_Smog, "Smog_Idle_Base3", sq_idx_Smog_Idle_Base3) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base3) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base3) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base3) // FUNCTION: SHH 0x109e1160 // FUNCTION: SHH 0x109e11b0 // FUNCTION: SHH 0x109e11e0 // FUNCTION: SHH 0x109e1280 // FUNCTION: SHH 0x109e12a0 // FUNCTION: SHH 0x109e12f0 // FUNCTION: SHH 0x109e1310
 short sq_idx_Smog_Idle_LeanL1;
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL1, char_script_Smog, "Smog_Idle_LeanL1", sq_idx_Smog_Idle_LeanL1) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL1) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL1) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL1) short sq_idx_Smog_Idle_LeanL2; // FUNCTION: SHH 0x109e1340 // FUNCTION: SHH 0x109e1390 // FUNCTION: SHH 0x109e13c0 // FUNCTION: SHH 0x109e1460 // STUB: SHH 0x109e1480 // seqgen: functor statement // FUNCTION: SHH 0x109e14d0 // FUNCTION: SHH 0x109e14f0
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL2, char_script_Smog, "Smog_Idle_LeanL2", sq_idx_Smog_Idle_LeanL2) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL2) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL2) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL2) short sq_idx_Smog_Idle_LeanL3; // FUNCTION: SHH 0x109e1520 // FUNCTION: SHH 0x109e1570 // FUNCTION: SHH 0x109e15a0 // FUNCTION: SHH 0x109e1640 // STUB: SHH 0x109e1660 // seqgen: functor statement // FUNCTION: SHH 0x109e16b0 // FUNCTION: SHH 0x109e16d0
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL3, char_script_Smog, "Smog_Idle_LeanL3", sq_idx_Smog_Idle_LeanL3) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL3) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL3) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL3) short sq_idx_Smog_Idle_LeanL4; // FUNCTION: SHH 0x109e1700 // FUNCTION: SHH 0x109e1750 // FUNCTION: SHH 0x109e1780 // FUNCTION: SHH 0x109e1820 // STUB: SHH 0x109e1840 // seqgen: functor statement // FUNCTION: SHH 0x109e1890 // FUNCTION: SHH 0x109e18b0
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL4, char_script_Smog, "Smog_Idle_LeanL4", sq_idx_Smog_Idle_LeanL4) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL4) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl4"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL4) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL4, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL4, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL4, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL4, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL4) // FUNCTION: SHH 0x109e18e0 // FUNCTION: SHH 0x109e1930 // FUNCTION: SHH 0x109e1960 // FUNCTION: SHH 0x109e1a00 // STUB: SHH 0x109e1a20 // seqgen: functor statement // FUNCTION: SHH 0x109e1a70 // FUNCTION: SHH 0x109e1a90
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL1, char_script_Smog, "Smog_Idle_LeanL1", sq_idx_Smog_Idle_LeanL1) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL1) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL1) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL1) short sq_idx_Smog_Idle_LeanL2; // FUNCTION: SHH 0x109e1340 // FUNCTION: SHH 0x109e1390 // FUNCTION: SHH 0x109e13c0 // FUNCTION: SHH 0x109e1460 // FUNCTION: SHH 0x109e1480 // FUNCTION: SHH 0x109e14d0 // FUNCTION: SHH 0x109e14f0
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL2, char_script_Smog, "Smog_Idle_LeanL2", sq_idx_Smog_Idle_LeanL2) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL2) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL2) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL2) short sq_idx_Smog_Idle_LeanL3; // FUNCTION: SHH 0x109e1520 // FUNCTION: SHH 0x109e1570 // FUNCTION: SHH 0x109e15a0 // FUNCTION: SHH 0x109e1640 // FUNCTION: SHH 0x109e1660 // FUNCTION: SHH 0x109e16b0 // FUNCTION: SHH 0x109e16d0
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL3, char_script_Smog, "Smog_Idle_LeanL3", sq_idx_Smog_Idle_LeanL3) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL3) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL3) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL3) short sq_idx_Smog_Idle_LeanL4; // FUNCTION: SHH 0x109e1700 // FUNCTION: SHH 0x109e1750 // FUNCTION: SHH 0x109e1780 // FUNCTION: SHH 0x109e1820 // FUNCTION: SHH 0x109e1840 // FUNCTION: SHH 0x109e1890 // FUNCTION: SHH 0x109e18b0
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanL4, char_script_Smog, "Smog_Idle_LeanL4", sq_idx_Smog_Idle_LeanL4) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanL4) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanl4"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanL4) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL4, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL4, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanL4, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanL4, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanL4) // FUNCTION: SHH 0x109e18e0 // FUNCTION: SHH 0x109e1930 // FUNCTION: SHH 0x109e1960 // FUNCTION: SHH 0x109e1a00 // FUNCTION: SHH 0x109e1a20 // FUNCTION: SHH 0x109e1a70 // FUNCTION: SHH 0x109e1a90
 short sq_idx_Smog_Idle_LeanR1;
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR1, char_script_Smog, "Smog_Idle_LeanR1", sq_idx_Smog_Idle_LeanR1) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR1) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR1) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR1) short sq_idx_Smog_Idle_LeanR2; // FUNCTION: SHH 0x109e1ac0 // FUNCTION: SHH 0x109e1b10 // FUNCTION: SHH 0x109e1b40 // FUNCTION: SHH 0x109e1be0 // STUB: SHH 0x109e1c00 // seqgen: functor statement // FUNCTION: SHH 0x109e1c50 // FUNCTION: SHH 0x109e1c70
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR2, char_script_Smog, "Smog_Idle_LeanR2", sq_idx_Smog_Idle_LeanR2) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR2) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR2) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR2) short sq_idx_Smog_Idle_LeanR3; // FUNCTION: SHH 0x109e1ca0 // FUNCTION: SHH 0x109e1cf0 // FUNCTION: SHH 0x109e1d20 // FUNCTION: SHH 0x109e1dc0 // STUB: SHH 0x109e1de0 // seqgen: functor statement // FUNCTION: SHH 0x109e1e30 // FUNCTION: SHH 0x109e1e50
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR3, char_script_Smog, "Smog_Idle_LeanR3", sq_idx_Smog_Idle_LeanR3) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR3) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR3) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR3) short sq_idx_Smog_Idle_LeanR4; // FUNCTION: SHH 0x109e1e80 // FUNCTION: SHH 0x109e1ed0 // FUNCTION: SHH 0x109e1f00 // FUNCTION: SHH 0x109e1fa0 // STUB: SHH 0x109e1fc0 // seqgen: functor statement // FUNCTION: SHH 0x109e2010 // FUNCTION: SHH 0x109e2030
-SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR4, char_script_Smog, "Smog_Idle_LeanR4", sq_idx_Smog_Idle_LeanR4) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR4) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr4"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR4) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR4, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR4, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR4, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR4, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR4) // FUNCTION: SHH 0x109e2060 // FUNCTION: SHH 0x109e20b0 // FUNCTION: SHH 0x109e20e0 // FUNCTION: SHH 0x109e2180 // STUB: SHH 0x109e21a0 // seqgen: functor statement // FUNCTION: SHH 0x109e21f0 // FUNCTION: SHH 0x109e2210
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR1, char_script_Smog, "Smog_Idle_LeanR1", sq_idx_Smog_Idle_LeanR1) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR1) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR1) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR1) short sq_idx_Smog_Idle_LeanR2; // FUNCTION: SHH 0x109e1ac0 // FUNCTION: SHH 0x109e1b10 // FUNCTION: SHH 0x109e1b40 // FUNCTION: SHH 0x109e1be0 // FUNCTION: SHH 0x109e1c00 // FUNCTION: SHH 0x109e1c50 // FUNCTION: SHH 0x109e1c70
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR2, char_script_Smog, "Smog_Idle_LeanR2", sq_idx_Smog_Idle_LeanR2) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR2) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR2) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR2) short sq_idx_Smog_Idle_LeanR3; // FUNCTION: SHH 0x109e1ca0 // FUNCTION: SHH 0x109e1cf0 // FUNCTION: SHH 0x109e1d20 // FUNCTION: SHH 0x109e1dc0 // FUNCTION: SHH 0x109e1de0 // FUNCTION: SHH 0x109e1e30 // FUNCTION: SHH 0x109e1e50
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR3, char_script_Smog, "Smog_Idle_LeanR3", sq_idx_Smog_Idle_LeanR3) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR3) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR3) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR3) short sq_idx_Smog_Idle_LeanR4; // FUNCTION: SHH 0x109e1e80 // FUNCTION: SHH 0x109e1ed0 // FUNCTION: SHH 0x109e1f00 // FUNCTION: SHH 0x109e1fa0 // FUNCTION: SHH 0x109e1fc0 // FUNCTION: SHH 0x109e2010 // FUNCTION: SHH 0x109e2030
+SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR4, char_script_Smog, "Smog_Idle_LeanR4", sq_idx_Smog_Idle_LeanR4) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_LeanR4) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_leanr4"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_LeanR4) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR4, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR4, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_LeanR4, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_LeanR4, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_LeanR4) // FUNCTION: SHH 0x109e2060 // FUNCTION: SHH 0x109e20b0 // FUNCTION: SHH 0x109e20e0 // FUNCTION: SHH 0x109e2180 // FUNCTION: SHH 0x109e21a0 // FUNCTION: SHH 0x109e21f0 // FUNCTION: SHH 0x109e2210
 
 
 
@@ -117,12 +116,12 @@ SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR4, char_script_Smog, "Smog_Idle_LeanR4", sq_i
 
 
 short sq_idx_Smog_WalkF1;
-SCRIPT_SEQUENCE(seq_Smog_WalkF1, char_script_Smog, "Smog_WalkF1", sq_idx_Smog_WalkF1) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF1) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF1) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF1) short sq_idx_Smog_WalkF2; // FUNCTION: SHH 0x109e2240 // FUNCTION: SHH 0x109e2290 // FUNCTION: SHH 0x109e22c0 // FUNCTION: SHH 0x109e2360 // STUB: SHH 0x109e2380 // seqgen: functor call arguments // FUNCTION: SHH 0x109e23b0 // FUNCTION: SHH 0x109e23d0
-SCRIPT_SEQUENCE(seq_Smog_WalkF2, char_script_Smog, "Smog_WalkF2", sq_idx_Smog_WalkF2) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF2) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF2) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF2) short sq_idx_Smog_WalkF3; // FUNCTION: SHH 0x109e2400 // FUNCTION: SHH 0x109e2450 // FUNCTION: SHH 0x109e2480 // FUNCTION: SHH 0x109e2520 // STUB: SHH 0x109e2540 // seqgen: functor call arguments // FUNCTION: SHH 0x109e2570 // FUNCTION: SHH 0x109e2590
-SCRIPT_SEQUENCE(seq_Smog_WalkF3, char_script_Smog, "Smog_WalkF3", sq_idx_Smog_WalkF3) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF3) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF3) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF3) short sq_idx_Smog_WalkF4; // FUNCTION: SHH 0x109e25c0 // FUNCTION: SHH 0x109e2610 // FUNCTION: SHH 0x109e2640 // FUNCTION: SHH 0x109e26e0 // STUB: SHH 0x109e2700 // seqgen: functor call arguments // FUNCTION: SHH 0x109e2730 // FUNCTION: SHH 0x109e2750
-SCRIPT_SEQUENCE(seq_Smog_WalkF4, char_script_Smog, "Smog_WalkF4", sq_idx_Smog_WalkF4) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF4) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF4"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF4) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF4, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF4, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF4, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF4, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF4) short sq_idx_Smog_WalkF5; // FUNCTION: SHH 0x109e2780 // FUNCTION: SHH 0x109e27d0 // FUNCTION: SHH 0x109e2800 // FUNCTION: SHH 0x109e28a0 // STUB: SHH 0x109e28c0 // seqgen: functor call arguments // FUNCTION: SHH 0x109e28f0 // FUNCTION: SHH 0x109e2910
-SCRIPT_SEQUENCE(seq_Smog_WalkF5, char_script_Smog, "Smog_WalkF5", sq_idx_Smog_WalkF5) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF5) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF5"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF5) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF5, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF5, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF5, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF5, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF5) short sq_idx_Smog_WalkF6; // FUNCTION: SHH 0x109e2940 // FUNCTION: SHH 0x109e2990 // FUNCTION: SHH 0x109e29c0 // FUNCTION: SHH 0x109e2a60 // STUB: SHH 0x109e2a80 // seqgen: functor call arguments // FUNCTION: SHH 0x109e2ab0 // FUNCTION: SHH 0x109e2ad0
-SCRIPT_SEQUENCE(seq_Smog_WalkF6, char_script_Smog, "Smog_WalkF6", sq_idx_Smog_WalkF6) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF6) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF6"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF6) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF6, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF6) // FUNCTION: SHH 0x109e2b00 // FUNCTION: SHH 0x109e2b50 // FUNCTION: SHH 0x109e2b80 // FUNCTION: SHH 0x109e2c20 // STUB: SHH 0x109e2c40 // seqgen: functor call arguments // FUNCTION: SHH 0x109e2c70 // FUNCTION: SHH 0x109e2c90
+SCRIPT_SEQUENCE(seq_Smog_WalkF1, char_script_Smog, "Smog_WalkF1", sq_idx_Smog_WalkF1) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF1) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF1) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF1) short sq_idx_Smog_WalkF2; // FUNCTION: SHH 0x109e2240 // FUNCTION: SHH 0x109e2290 // FUNCTION: SHH 0x109e22c0 // FUNCTION: SHH 0x109e2360 // FUNCTION: SHH 0x109e2380 // FUNCTION: SHH 0x109e23b0 // FUNCTION: SHH 0x109e23d0
+SCRIPT_SEQUENCE(seq_Smog_WalkF2, char_script_Smog, "Smog_WalkF2", sq_idx_Smog_WalkF2) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF2) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF2) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF2) short sq_idx_Smog_WalkF3; // FUNCTION: SHH 0x109e2400 // FUNCTION: SHH 0x109e2450 // FUNCTION: SHH 0x109e2480 // FUNCTION: SHH 0x109e2520 // FUNCTION: SHH 0x109e2540 // FUNCTION: SHH 0x109e2570 // FUNCTION: SHH 0x109e2590
+SCRIPT_SEQUENCE(seq_Smog_WalkF3, char_script_Smog, "Smog_WalkF3", sq_idx_Smog_WalkF3) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF3) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF3"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF3) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF3, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF3, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF3, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF3) short sq_idx_Smog_WalkF4; // FUNCTION: SHH 0x109e25c0 // FUNCTION: SHH 0x109e2610 // FUNCTION: SHH 0x109e2640 // FUNCTION: SHH 0x109e26e0 // FUNCTION: SHH 0x109e2700 // FUNCTION: SHH 0x109e2730 // FUNCTION: SHH 0x109e2750
+SCRIPT_SEQUENCE(seq_Smog_WalkF4, char_script_Smog, "Smog_WalkF4", sq_idx_Smog_WalkF4) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF4) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF4"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF4) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF4, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF4, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF4, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF4, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF4) short sq_idx_Smog_WalkF5; // FUNCTION: SHH 0x109e2780 // FUNCTION: SHH 0x109e27d0 // FUNCTION: SHH 0x109e2800 // FUNCTION: SHH 0x109e28a0 // FUNCTION: SHH 0x109e28c0 // FUNCTION: SHH 0x109e28f0 // FUNCTION: SHH 0x109e2910
+SCRIPT_SEQUENCE(seq_Smog_WalkF5, char_script_Smog, "Smog_WalkF5", sq_idx_Smog_WalkF5) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF5) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF5"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF5) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF5, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF5, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF5, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF5, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF5) short sq_idx_Smog_WalkF6; // FUNCTION: SHH 0x109e2940 // FUNCTION: SHH 0x109e2990 // FUNCTION: SHH 0x109e29c0 // FUNCTION: SHH 0x109e2a60 // FUNCTION: SHH 0x109e2a80 // FUNCTION: SHH 0x109e2ab0 // FUNCTION: SHH 0x109e2ad0
+SCRIPT_SEQUENCE(seq_Smog_WalkF6, char_script_Smog, "Smog_WalkF6", sq_idx_Smog_WalkF6) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF6) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF6"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF6) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF6, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF6) // FUNCTION: SHH 0x109e2b00 // FUNCTION: SHH 0x109e2b50 // FUNCTION: SHH 0x109e2b80 // FUNCTION: SHH 0x109e2c20 // FUNCTION: SHH 0x109e2c40 // FUNCTION: SHH 0x109e2c70 // FUNCTION: SHH 0x109e2c90
 
 
 
@@ -194,8 +193,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_Blister_Layer) // FUNCTION: SHH 0x109e3170
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer, char_script_Smog, TFrameRangeCondition condition(5, 178, -1), ) // FUNCTION: SHH 0x109e3270
-SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer, char_script_Smog) // STUB: SHH 0x109e3290 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer, char_script_Smog) // STUB: SHH 0x109e3290
+	TBitField<96> cats; cats.Set(_sqcat_reaction); cats.Set(_sqcat_grabreact); if (c.IsSqCat(cats, -1)) { c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Reaction, 23, 10, 10, 5, 1.0f, true); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Blister_Layer)
@@ -211,7 +210,7 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Blister_Layer_Reaction) // FUNCTION: SHH 0x109e337
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Blister_Layer_Reaction) // FUNCTION: SHH 0x109e33a0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Reaction, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109e3440
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Reaction, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109e3460 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Reaction, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.giRandom(0, 1)) { c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer, 23, 10, 10, 5, 1.0f, true); } else { c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Reaction, 23, 10, 10, 5, 1.0f, true); }) // FUNCTION: SHH 0x109e3460
 
 
 
@@ -234,11 +233,11 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Blister_Layer_Death) // FUNCTION: SHH 0x109e3570
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Blister_Layer_Death) // FUNCTION: SHH 0x109e35a0
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109e3660
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109e3680 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.iDeathLayerLoops == -1) { c.iDeathLayerLoops = c.iDeathLayerLoops + 1; }) // FUNCTION: SHH 0x109e3680
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109e36c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iDeathLayerLoops = c.iDeathLayerLoops + 1; if (c.iDeathLayerLoops >= 2) { c.iDeathLayerLoops = 0; c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Death_2, 23, 10, 10, 5, 1.0f, true); } else { c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Death, 23, 10, 10, 5, 1.0f, true); }) // FUNCTION: SHH 0x109e36c0
 
 
 
@@ -265,7 +264,7 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Blister_Layer_Death_2) // FUNCTION: SHH 0x109e37f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Blister_Layer_Death_2) // FUNCTION: SHH 0x109e3820
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death_2, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109e38c0
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death_2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109e38e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death_2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iDeathLayerLoops = c.iDeathLayerLoops + 1; if (c.iDeathLayerLoops >= 1) { c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Death_3, 23, 10, 10, 5, 1.0f, true); } else { c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Death_2, 23, 10, 10, 5, 1.0f, true); }) // FUNCTION: SHH 0x109e38e0
 
 
 
@@ -291,7 +290,7 @@ SCRIPT_SEQUENCE_INIT(seq_Smog_Blister_Layer_Death_3) // FUNCTION: SHH 0x109e3a00
 
 SCRIPT_SEQUENCE_EVENTS(seq_Smog_Blister_Layer_Death_3) // FUNCTION: SHH 0x109e3a40
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death_3, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109e3ae0
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death_3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109e3b00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer_Death_3, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.giRandom(0, 1)) { if (c.IsSqCat(_sqcat_knockdown, -1)) { c.Blend(sq_idx_Smog_R_OnBack, 0, 10, false); } else { c.Blend(sq_idx_Smog_R_OnFront, 0, 10, false); } c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Death_4, 23, 10, 10, 5, 1.0f, true); } else { c.StopLayeredSequence(23, 200); }) // FUNCTION: SHH 0x109e3b00
 
 
 

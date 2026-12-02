@@ -1,5 +1,6 @@
 // SHV_Amnion_SeqReaction.cpp
 #include "SHV_AmnionCharacter.h"
+#include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
 
@@ -282,7 +283,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_R2_FrontL) // FUNCTION: SHH 0x10aba350
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_FrontL) // FUNCTION: SHH 0x10aba390
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_FrontL, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aba430
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_FrontL, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aba450 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_FrontL, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iBFArmorBrokenCtr = c.iBFArmorBrokenCtr + 1; if (c.iBFArmorBrokenCtr >= 2) { c.bDoBFImpale = true; c.iBFArmorBrokenCtr = 0; c.Blend(sq_idx_Amnion_BF_R3_StomachHit, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10aba450
 
 
 
@@ -311,7 +312,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_R2_FrontR) // FUNCTION: SHH 0x10aba570
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_FrontR) // FUNCTION: SHH 0x10aba5b0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_FrontR, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aba650
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_FrontR, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aba670 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_FrontR, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iBFArmorBrokenCtr = c.iBFArmorBrokenCtr + 1; if (c.iBFArmorBrokenCtr >= 2) { c.bDoBFImpale = true; c.iBFArmorBrokenCtr = 0; c.Blend(sq_idx_Amnion_BF_R3_StomachHit, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10aba670
 
 
 
@@ -340,7 +341,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_R2_BackL) // FUNCTION: SHH 0x10aba790
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_BackL) // FUNCTION: SHH 0x10aba7d0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_BackL, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aba870
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_BackL, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aba890 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_BackL, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iBFArmorBrokenCtr = c.iBFArmorBrokenCtr + 1; if (c.iBFArmorBrokenCtr >= 2) { c.bDoBFImpale = true; c.iBFArmorBrokenCtr = 0; c.Blend(sq_idx_Amnion_BF_R3_StomachHit, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10aba890
 
 
 
@@ -369,7 +370,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_R2_BackR) // FUNCTION: SHH 0x10aba9b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_BackR) // FUNCTION: SHH 0x10aba9f0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_BackR, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10abaa90
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_BackR, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10abaab0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R2_BackR, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.iBFArmorBrokenCtr = c.iBFArmorBrokenCtr + 1; if (c.iBFArmorBrokenCtr >= 2) { c.bDoBFImpale = true; c.iBFArmorBrokenCtr = 0; c.Blend(sq_idx_Amnion_BF_R3_StomachHit, 0, 10, false); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10abaab0
 
 
 
@@ -585,7 +586,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_IdleToStun) // FUNCTION: SHH 0x10abbc80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToStun) // FUNCTION: SHH 0x10abbcc0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10abbda0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10abbdc0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bAmnNearDeath = true; c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); TScriptCharacter* pPlayer = c.GetScriptCharacter(c.Get_PlayerID()); if (pPlayer != 0) { pPlayer->Target_FindProspects(); pPlayer->Target_FindCharacterProspects(); pPlayer->stalkTarget = c.GetMyID(); }) // STUB: SHH 0x10abbdc0
 
 
 
@@ -664,7 +665,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_DeathSeq) // FUNCTION: SHH 0x10abc300
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_DeathSeq) // FUNCTION: SHH 0x10abc350
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_DeathSeq, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10abc410
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_DeathSeq, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10abc430 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_DeathSeq, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), char_script_Human* pPlayer = static_cast<char_script_Human*>(c.GetScriptCharacter(c.Get_PlayerID())); if (pPlayer != 0) { pPlayer->Item_UnequipSelected(false); pPlayer->Hud_TurnOffAmmoCountInstantly(); } c.SendTriggerEvent(0, false);) // FUNCTION: SHH 0x10abc430
 
 
 

@@ -21,31 +21,31 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_Backhand_Left) // FUNCTION: SHH 0x10a43c00
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_Backhand_Left) // FUNCTION: SHH 0x10a43c40
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a43fb0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a43fd0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a43fd0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a44000 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a44000
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a44080
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10a440b0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a440d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(55, 55, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a440d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(56, 67, -1), ) // FUNCTION: SHH 0x10a44150
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(68, 68, 0), ) // STUB: SHH 0x10a44170 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(68, 68, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a44170
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(69, 99, -1), ) // FUNCTION: SHH 0x10a441f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(100, 100, 0), ) // FUNCTION: SHH 0x10a44210
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(101, 130, -1), ) // FUNCTION: SHH 0x10a44230
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(131, 131, 0), ) // STUB: SHH 0x10a44250 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(131, 131, 0), c.AI_Blend(c.gbCommand_WasOn(4, 15, 0, 2), sq_idx_SAM_SuperPunch, 0, 20, false, 24);) // FUNCTION: SHH 0x10a44250
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Left, char_script_Siam, TFrameRangeCondition condition(132, -1, -1), ) // FUNCTION: SHH 0x10a44290
-SCRIPT_SEQUENCE_TICK(seq_SAM_Backhand_Left, char_script_Siam) // STUB: SHH 0x10a442b0 // seqgen: tick statement
-
-
+SCRIPT_SEQUENCE_TICK(seq_SAM_Backhand_Left, char_script_Siam) // FUNCTION: SHH 0x10a442b0
+	c.Melee_OfferPerfectDefense("Dodge_L", 55, 55, 20);
+	c.tTicksSpentInSeq++;
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Backhand_Left)
 
@@ -62,12 +62,12 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_Backhand_Right) // FUNCTION: SHH 0x10a44350
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_Backhand_Right) // FUNCTION: SHH 0x10a44390
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a44700
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a44720 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) // FUNCTION: SHH 0x10a44720
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a44780 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a44780
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a44800
@@ -75,10 +75,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_Backhand_Right) // FUNCTION: SHH 0x10a44390
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(0, 56, -1), ) // FUNCTION: SHH 0x10a44830
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(57, 57, 0), ) // STUB: SHH 0x10a44850 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(57, 57, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a44850
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(58, 67, -1), ) // FUNCTION: SHH 0x10a448d0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(68, 68, 0), ) // STUB: SHH 0x10a448f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(68, 68, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a448f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(69, 94, -1), ) // FUNCTION: SHH 0x10a44970
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(95, 95, 0), c.Anim_SetSpeed(1.35f, 0);) // FUNCTION: SHH 0x10a44990
@@ -88,9 +88,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_Backhand_Right) // FUNCTION: SHH 0x10a44390
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x10a44ad0
-SCRIPT_SEQUENCE_TICK(seq_SAM_Backhand_Right, char_script_Siam) // STUB: SHH 0x10a44af0 // seqgen: tick statement
-
-
+SCRIPT_SEQUENCE_TICK(seq_SAM_Backhand_Right, char_script_Siam) // FUNCTION: SHH 0x10a44af0
+	c.Melee_OfferPerfectDefense("DodgeRoll_L", 45, 45, 11);
+	c.tTicksSpentInSeq++;
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Backhand_Right)
 
@@ -108,12 +108,12 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_SuperPunch) // FUNCTION: SHH 0x10a44b90
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_SuperPunch) // FUNCTION: SHH 0x10a44bd0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a44ea0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a44ec0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) // FUNCTION: SHH 0x10a44ec0
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a44f20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a44f20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a44fa0
@@ -121,22 +121,22 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_SuperPunch) // FUNCTION: SHH 0x10a44bd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a44fd0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a44ff0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 0.75f, 0.75f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 0.75f, 0.75f);) // FUNCTION: SHH 0x10a44ff0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(39, 42, -1), ) // FUNCTION: SHH 0x10a45080
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x10a450a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(43, 43, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a450a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(44, 51, -1), ) // FUNCTION: SHH 0x10a45120
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a45140 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(52, 52, 0), c.AI_Blend(c.gbCommand_WasOn(5, 15, 0, 2), sq_idx_SAM_Backhand_Right, 15, 15, false, 24);) // FUNCTION: SHH 0x10a45140
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(53, -1, -1), ) // FUNCTION: SHH 0x10a45180
-SCRIPT_SEQUENCE_TICK(seq_SAM_SuperPunch, char_script_Siam) // STUB: SHH 0x10a451a0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_SAM_SuperPunch, char_script_Siam) // STUB: SHH 0x10a451a0
+	c.Melee_OfferPerfectDefense("DodgeRoll_L", 31, 31, 15);
+	c.tTicksSpentInSeq++;
+	if (c.Anim_GetTick(0) > 14 && c.Anim_GetTick(0) <= 33 && c.stalkTarget != 0)
+	{
+		c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_SuperPunch)
 
 
@@ -153,32 +153,32 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_HeadCrusher) // FUNCTION: SHH 0x10a45290
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_HeadCrusher) // FUNCTION: SHH 0x10a452c0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a454e0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a45500 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) // FUNCTION: SHH 0x10a45500
 
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a45560 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a45560
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a45640
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10a45670
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a45690 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(55, 55, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a45690
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(56, 59, -1), ) // FUNCTION: SHH 0x10a45770
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a45790 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a45790
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(61, -1, -1), ) // FUNCTION: SHH 0x10a45870
-SCRIPT_SEQUENCE_TICK(seq_SAM_HeadCrusher, char_script_Siam) // STUB: SHH 0x10a45890 // seqgen: tick unexpected prologue
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_SAM_HeadCrusher, char_script_Siam) // STUB: SHH 0x10a45890
+	c.Melee_OfferPerfectDefense("DodgeRoll_R", 40, 40, 20);
+	c.tTicksSpentInSeq++;
+	if (c.Anim_GetTick(0) > 38 && c.Anim_GetTick(0) <= 49 && c.TargetInFOV(120.0f, 0, false, c.stalkTarget) && !c.Target_IsSqCat(_sqcat_dodge, -1))
+	{
+		c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
+	}
 
 
 
@@ -200,7 +200,7 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_LeftHook) // FUNCTION: SHH 0x10a459b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_LeftHook) // FUNCTION: SHH 0x10a459f0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a45c00
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a45c20 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a45c20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a45c50 // seqgen: functor unexpected prologue
@@ -211,10 +211,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_LeftHook) // FUNCTION: SHH 0x10a459f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(0, 46, -1), ) // FUNCTION: SHH 0x10a45d40
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x10a45d60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(47, 47, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a45d60
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(48, 55, -1), ) // FUNCTION: SHH 0x10a45de0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(56, 56, 0), ) // STUB: SHH 0x10a45e00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(56, 56, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a45e00
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TFrameRangeCondition condition(57, 71, -1), ) // FUNCTION: SHH 0x10a45e80
 SCRIPT_SEQUENCE_TICK(seq_SAM_LeftHook, char_script_Siam) // FUNCTION: SHH 0x10a45ea0
@@ -254,7 +254,7 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_LeftHook_Combo) // FUNCTION: SHH 0x10a46100
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_LeftHook_Combo) // FUNCTION: SHH 0x10a46140
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a46350
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a46370 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a46370
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a463a0
@@ -262,10 +262,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_LeftHook_Combo) // FUNCTION: SHH 0x10a46140
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(72, 98, -1), ) // FUNCTION: SHH 0x10a463d0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(99, 99, 0), ) // STUB: SHH 0x10a463f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(99, 99, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a463f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(100, 110, -1), ) // FUNCTION: SHH 0x10a46470
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(111, 111, 0), ) // STUB: SHH 0x10a46490 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(111, 111, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a46490
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook_Combo, char_script_Siam, TFrameRangeCondition condition(112, -1, -1), ) // FUNCTION: SHH 0x10a46510
@@ -289,21 +289,21 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_Charge_Atk) // FUNCTION: SHH 0x10a465c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_Charge_Atk) // FUNCTION: SHH 0x10a46600
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a468b0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a468d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a468d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a46900
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(0, 17, -1), ) // FUNCTION: SHH 0x10a46930
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(18, 18, 0), ) // STUB: SHH 0x10a46950 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(18, 18, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a46950
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(19, 23, -1), ) // FUNCTION: SHH 0x10a469d0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x10a469f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(24, 24, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a469f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(25, 27, -1), ) // FUNCTION: SHH 0x10a46ad0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(28, 28, 0), ) // STUB: SHH 0x10a46af0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(28, 28, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a46af0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Charge_Atk, char_script_Siam, TFrameRangeCondition condition(29, -1, -1), ) // FUNCTION: SHH 0x10a46b70
 SCRIPT_SEQUENCE_TICK(seq_SAM_Charge_Atk, char_script_Siam) // FUNCTION: SHH 0x10a46b90
@@ -326,7 +326,7 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_GroundPummel) // FUNCTION: SHH 0x10a46c10
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_GroundPummel) // FUNCTION: SHH 0x10a46c70
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a47250
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a47270 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) // FUNCTION: SHH 0x10a47270
 
 
 
@@ -342,20 +342,20 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_GroundPummel) // FUNCTION: SHH 0x10a46c70
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(53, 53, 0), c.Anim_SetSpeed(1.0f, 0);) // FUNCTION: SHH 0x10a47370
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(54, 57, -1), ) // FUNCTION: SHH 0x10a473a0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(58, 58, 0), ) // STUB: SHH 0x10a473c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(58, 58, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 0.25f, 0.5f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 0.25f, 0.5f);) // FUNCTION: SHH 0x10a473c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(59, 59, 0), ) // FUNCTION: SHH 0x10a47450
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a47470 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(61, 62, -1), ) // FUNCTION: SHH 0x10a476f0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(63, 63, 0), ) // STUB: SHH 0x10a47710 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(63, 63, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 0.25f, 0.5f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 0.25f, 0.5f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a47710
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(64, 65, -1), ) // FUNCTION: SHH 0x10a47800
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(66, 66, 0), ) // STUB: SHH 0x10a47820 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(67, 67, 0), ) // FUNCTION: SHH 0x10a47aa0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(68, 68, 0), ) // STUB: SHH 0x10a47ac0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(68, 68, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a47ac0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(69, 107, -1), ) // FUNCTION: SHH 0x10a47b40
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(108, 108, 0), ) // STUB: SHH 0x10a47b60 // seqgen: functor unexpected prologue
@@ -411,10 +411,10 @@ SCRIPT_SEQUENCE_INSTANCE(seq_SAM_GroundPummel)
 
 
 short sq_idx_SAM_Turn90_L_Atk;
-SCRIPT_SEQUENCE(seq_SAM_Turn90_L_Atk, char_script_Siam, "SAM_Turn90_L_Atk", sq_idx_SAM_Turn90_L_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn90_L_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Left_90"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn90_L_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(0, 33, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(34, 34, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(35, 44, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(45, 45, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(46, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn90_L_Atk, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn90_L_Atk) short sq_idx_SAM_Turn180_L_Atk; // FUNCTION: SHH 0x10a47e40 // FUNCTION: SHH 0x10a47e90 // FUNCTION: SHH 0x10a47ee0 // FUNCTION: SHH 0x10a48100 // STUB: SHH 0x10a48120 // seqgen: functor statement // FUNCTION: SHH 0x10a481a0 // FUNCTION: SHH 0x10a481e0 // FUNCTION: SHH 0x10a48210 // STUB: SHH 0x10a48230 // seqgen: functor statement // FUNCTION: SHH 0x10a482b0 // STUB: SHH 0x10a482d0 // seqgen: functor statement // FUNCTION: SHH 0x10a483d0 // STUB: SHH 0x10a483f0 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_SAM_Turn180_L_Atk, char_script_Siam, "SAM_Turn180_L_Atk", sq_idx_SAM_Turn180_L_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn180_L_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Left_180"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn180_L_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(0, 35, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(36, 36, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(37, 51, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(52, 52, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(53, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn180_L_Atk, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn180_L_Atk) short sq_idx_SAM_Turn90_R_Atk; // FUNCTION: SHH 0x10a48450 // FUNCTION: SHH 0x10a484a0 // FUNCTION: SHH 0x10a484f0 // FUNCTION: SHH 0x10a48710 // STUB: SHH 0x10a48730 // seqgen: functor statement // FUNCTION: SHH 0x10a487b0 // FUNCTION: SHH 0x10a487f0 // FUNCTION: SHH 0x10a48820 // STUB: SHH 0x10a48840 // seqgen: functor statement // FUNCTION: SHH 0x10a488c0 // STUB: SHH 0x10a488e0 // seqgen: functor statement // FUNCTION: SHH 0x10a489e0 // STUB: SHH 0x10a48a00 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_SAM_Turn90_R_Atk, char_script_Siam, "SAM_Turn90_R_Atk", sq_idx_SAM_Turn90_R_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn90_R_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Right_90"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn90_R_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(0, 34, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(35, 35, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(36, 49, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(50, 50, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(51, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn90_R_Atk, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn90_R_Atk) short sq_idx_SAM_Turn180_R_Atk; // FUNCTION: SHH 0x10a48a60 // FUNCTION: SHH 0x10a48ab0 // FUNCTION: SHH 0x10a48b00 // FUNCTION: SHH 0x10a48d20 // STUB: SHH 0x10a48d40 // seqgen: functor statement // FUNCTION: SHH 0x10a48dc0 // FUNCTION: SHH 0x10a48e00 // FUNCTION: SHH 0x10a48e30 // STUB: SHH 0x10a48e50 // seqgen: functor statement // FUNCTION: SHH 0x10a48ed0 // STUB: SHH 0x10a48ef0 // seqgen: functor statement // FUNCTION: SHH 0x10a48ff0 // STUB: SHH 0x10a49010 // seqgen: tick statement
-SCRIPT_SEQUENCE(seq_SAM_Turn180_R_Atk, char_script_Siam, "SAM_Turn180_R_Atk", sq_idx_SAM_Turn180_R_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn180_R_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Right_180"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn180_R_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(0, 35, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(36, 36, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(37, 52, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(53, 53, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(54, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn180_R_Atk, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn180_R_Atk) // FUNCTION: SHH 0x10a49070 // FUNCTION: SHH 0x10a490c0 // FUNCTION: SHH 0x10a49110 // FUNCTION: SHH 0x10a49330 // STUB: SHH 0x10a49350 // seqgen: functor statement // FUNCTION: SHH 0x10a493d0 // FUNCTION: SHH 0x10a49410 // FUNCTION: SHH 0x10a49440 // STUB: SHH 0x10a49460 // seqgen: functor statement // FUNCTION: SHH 0x10a494e0 // STUB: SHH 0x10a49500 // seqgen: functor statement // FUNCTION: SHH 0x10a49600 // STUB: SHH 0x10a49620 // seqgen: tick statement
+SCRIPT_SEQUENCE(seq_SAM_Turn90_L_Atk, char_script_Siam, "SAM_Turn90_L_Atk", sq_idx_SAM_Turn90_L_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn90_L_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Left_90"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn90_L_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.bNMareInTurnSeq = true; c.Anim_Translate(true, false, true); c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(0, 33, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(34, 34, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(35, 44, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(45, 45, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f); if (!c.bRetreatingToResetArmor) { c.CurSequence_SetCategory(_sqcat_fullycommitted, false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_L_Atk, char_script_Siam, TFrameRangeCondition condition(46, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn90_L_Atk, char_script_Siam) c.Melee_OfferPerfectDefense("DodgeRoll_B", 30, 30, 10); if (c.Anim_GetTick(0) >= 30) { c.bTurnAttackIsArmored = true; } SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn90_L_Atk) short sq_idx_SAM_Turn180_L_Atk; // FUNCTION: SHH 0x10a47e40 // FUNCTION: SHH 0x10a47e90 // FUNCTION: SHH 0x10a47ee0 // FUNCTION: SHH 0x10a48100 // FUNCTION: SHH 0x10a48120 // FUNCTION: SHH 0x10a481a0 // FUNCTION: SHH 0x10a481e0 // FUNCTION: SHH 0x10a48210 // FUNCTION: SHH 0x10a48230 // FUNCTION: SHH 0x10a482b0 // FUNCTION: SHH 0x10a482d0 // FUNCTION: SHH 0x10a483d0 // FUNCTION: SHH 0x10a483f0
+SCRIPT_SEQUENCE(seq_SAM_Turn180_L_Atk, char_script_Siam, "SAM_Turn180_L_Atk", sq_idx_SAM_Turn180_L_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn180_L_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Left_180"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn180_L_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.bNMareInTurnSeq = true; c.Anim_Translate(true, false, true); c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(0, 35, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(36, 36, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(37, 51, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(52, 52, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f); if (!c.bRetreatingToResetArmor) { c.CurSequence_SetCategory(_sqcat_fullycommitted, false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_L_Atk, char_script_Siam, TFrameRangeCondition condition(53, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn180_L_Atk, char_script_Siam) c.Melee_OfferPerfectDefense("DodgeRoll_B", 32, 32, 10); if (c.Anim_GetTick(0) >= 40) { c.bTurnAttackIsArmored = true; } SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn180_L_Atk) short sq_idx_SAM_Turn90_R_Atk; // FUNCTION: SHH 0x10a48450 // FUNCTION: SHH 0x10a484a0 // FUNCTION: SHH 0x10a484f0 // FUNCTION: SHH 0x10a48710 // FUNCTION: SHH 0x10a48730 // FUNCTION: SHH 0x10a487b0 // FUNCTION: SHH 0x10a487f0 // FUNCTION: SHH 0x10a48820 // FUNCTION: SHH 0x10a48840 // FUNCTION: SHH 0x10a488c0 // FUNCTION: SHH 0x10a488e0 // FUNCTION: SHH 0x10a489e0 // FUNCTION: SHH 0x10a48a00
+SCRIPT_SEQUENCE(seq_SAM_Turn90_R_Atk, char_script_Siam, "SAM_Turn90_R_Atk", sq_idx_SAM_Turn90_R_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn90_R_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Right_90"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn90_R_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.bNMareInTurnSeq = true; c.Anim_Translate(true, false, true); c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(0, 34, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(35, 35, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(36, 49, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(50, 50, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f); if (!c.bRetreatingToResetArmor) { c.CurSequence_SetCategory(_sqcat_fullycommitted, false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn90_R_Atk, char_script_Siam, TFrameRangeCondition condition(51, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn90_R_Atk, char_script_Siam) c.Melee_OfferPerfectDefense("DodgeRoll_B", 31, 31, 10); if (c.Anim_GetTick(0) >= 30) { c.bTurnAttackIsArmored = true; } SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn90_R_Atk) short sq_idx_SAM_Turn180_R_Atk; // FUNCTION: SHH 0x10a48a60 // FUNCTION: SHH 0x10a48ab0 // FUNCTION: SHH 0x10a48b00 // FUNCTION: SHH 0x10a48d20 // FUNCTION: SHH 0x10a48d40 // FUNCTION: SHH 0x10a48dc0 // FUNCTION: SHH 0x10a48e00 // FUNCTION: SHH 0x10a48e30 // FUNCTION: SHH 0x10a48e50 // FUNCTION: SHH 0x10a48ed0 // FUNCTION: SHH 0x10a48ef0 // FUNCTION: SHH 0x10a48ff0 // FUNCTION: SHH 0x10a49010
+SCRIPT_SEQUENCE(seq_SAM_Turn180_R_Atk, char_script_Siam, "SAM_Turn180_R_Atk", sq_idx_SAM_Turn180_R_Atk) SCRIPT_SEQUENCE_INIT(seq_SAM_Turn180_R_Atk) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Backhand_Right_180"; m_speed = 0.75f; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Turn180_R_Atk) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.bNMareInTurnSeq = true; c.Anim_Translate(true, false, true); c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false; c.Anim_Translate(false, false, true); c.bTurnAttackIsArmored = false; c.ResetIntendedFacingDir();) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(0, 35, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(36, 36, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(37, 52, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(53, 53, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f); if (!c.bRetreatingToResetArmor) { c.CurSequence_SetCategory(_sqcat_fullycommitted, false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_SAM_Turn180_R_Atk, char_script_Siam, TFrameRangeCondition condition(54, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Turn180_R_Atk, char_script_Siam) c.Melee_OfferPerfectDefense("DodgeRoll_B", 32, 32, 10); if (c.Anim_GetTick(0) >= 40) { c.bTurnAttackIsArmored = true; } SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Turn180_R_Atk) // FUNCTION: SHH 0x10a49070 // FUNCTION: SHH 0x10a490c0 // FUNCTION: SHH 0x10a49110 // FUNCTION: SHH 0x10a49330 // FUNCTION: SHH 0x10a49350 // FUNCTION: SHH 0x10a493d0 // FUNCTION: SHH 0x10a49410 // FUNCTION: SHH 0x10a49440 // FUNCTION: SHH 0x10a49460 // FUNCTION: SHH 0x10a494e0 // FUNCTION: SHH 0x10a49500 // FUNCTION: SHH 0x10a49600 // FUNCTION: SHH 0x10a49620
 
 
 
@@ -430,7 +430,7 @@ SCRIPT_SEQUENCE_INIT(seq_SAM_StunRecover_Atk) // FUNCTION: SHH 0x10a496d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_SAM_StunRecover_Atk) // FUNCTION: SHH 0x10a49710
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a49930
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a49950 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0; c.AI_BuddyBlend(-90.0f, 360.0f, "SAM_Taunt_Bob", 0, 10, 1.0f, -1.0f); c.Anim_Translate(true, false, true); c.bTurnAttackIsArmored = true;) // FUNCTION: SHH 0x10a49950
 
 
 
@@ -446,10 +446,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_StunRecover_Atk) // FUNCTION: SHH 0x10a49710
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(0, 40, -1), ) // FUNCTION: SHH 0x10a49a30
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10a49a50 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(41, 41, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a49a50
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(42, 55, -1), ) // FUNCTION: SHH 0x10a49ad0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(56, 56, 0), ) // STUB: SHH 0x10a49af0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(56, 56, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a49af0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_StunRecover_Atk, char_script_Siam, TFrameRangeCondition condition(57, -1, -1), ) // FUNCTION: SHH 0x10a49b70
 SCRIPT_SEQUENCE_TICK(seq_SAM_StunRecover_Atk, char_script_Siam) // FUNCTION: SHH 0x10a49b90

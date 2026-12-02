@@ -57,16 +57,16 @@ SCRIPT_SEQUENCE_INIT(seq_JDG_Back_Trans_Front) // FUNCTION: SHH 0x10928ee0
 	m_animName = "JDG_BLnToFLn_Trans";
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_JDG_Back_Trans_Front) // STUB: SHH 0x10928f60
+SCRIPT_SEQUENCE_EVENTS(seq_JDG_Back_Trans_Front) // FUNCTION: SHH 0x10928f60
 
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x109290c0
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x109290e0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_LeftPage, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x10929120 // STUB: SHH 0x109291b0
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_LeftPage, 0, 10, false);) // FUNCTION: SHH 0x10929120
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x10929150
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_blntofln_trans", false, 0, -1, -1, 1.0f, 0.0f, true, false);) // STUB: SHH 0x10929170
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_blntofln_trans", false, 0, -1, -1, 1.0f, 0.0f, true, false);) SCRIPT_SEQUENCE_EVENT(seq_JDG_Back_Trans_Front, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x10929170 // FUNCTION: SHH 0x109291b0
 SCRIPT_SEQUENCE_TICK(seq_JDG_Back_Trans_Front, char_script_Judge) // FUNCTION: SHH 0x109291d0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Back_Trans_Front)
@@ -82,16 +82,16 @@ SCRIPT_SEQUENCE_INIT(seq_JDG_Front_LookUp_Trans_Back) // FUNCTION: SHH 0x1092925
 	m_animName = "JDG_FLn_LookupToBLn_Trans";
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_LookUp_Trans_Back) // STUB: SHH 0x109292d0
+SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_LookUp_Trans_Back) // FUNCTION: SHH 0x109292d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10929430
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10929450
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Back_Idle, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x10929490 // STUB: SHH 0x10929520
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Back_Idle, 0, 10, false);) // FUNCTION: SHH 0x10929490
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x109294c0
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_fln_lookuptobln_trans", false, 0, -1, -1, 1.0f, 0.0f, true, false);) // STUB: SHH 0x109294e0
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_fln_lookuptobln_trans", false, 0, -1, -1, 1.0f, 0.0f, true, false);) SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x109294e0 // FUNCTION: SHH 0x10929520
 SCRIPT_SEQUENCE_TICK(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge) // FUNCTION: SHH 0x10929540
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_LookUp_Trans_Back)
@@ -107,12 +107,12 @@ SCRIPT_SEQUENCE_INIT(seq_JDG_Front_LookUpToRead_Trans) // FUNCTION: SHH 0x109295
 	m_animName = "JDG_FLn_LookUpToRead_Trans";
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_LookUpToRead_Trans) // STUB: SHH 0x10929640
+SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_LookUpToRead_Trans) // FUNCTION: SHH 0x10929640
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10929700
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10929720
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_LeftPage, 0, 10, false);) // FUNCTION: SHH 0x10929760
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10929790
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10929790
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_LeftPage, 0, 10, false);) // STUB: SHH 0x10929760
 SCRIPT_SEQUENCE_TICK(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge) // FUNCTION: SHH 0x109297b0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_LookUpToRead_Trans)
@@ -147,12 +147,12 @@ SCRIPT_SEQUENCE_INIT(seq_JDG_Front_Read_LtoR_Page) // FUNCTION: SHH 0x10929a60
 	m_animName = "JDG_FLn_Read_LToRPage";
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_Read_LtoR_Page) // STUB: SHH 0x10929ae0
+SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_Read_LtoR_Page) // FUNCTION: SHH 0x10929ae0
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_LtoR_Page, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10929ba0
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_LtoR_Page, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10929bc0
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_LtoR_Page, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_Right_Page, 0, 10, false);) // FUNCTION: SHH 0x10929c00
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_LtoR_Page, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10929c30
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_LtoR_Page, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x10929c30
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_LtoR_Page, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_Right_Page, 0, 10, false);) // STUB: SHH 0x10929c00
 SCRIPT_SEQUENCE_TICK(seq_JDG_Front_Read_LtoR_Page, char_script_Judge) // FUNCTION: SHH 0x10929c50
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Read_LtoR_Page)
@@ -168,16 +168,16 @@ SCRIPT_SEQUENCE_INIT(seq_JDG_Front_Read_PageTurn) // FUNCTION: SHH 0x10929cd0
 	m_animName = "JDG_FLn_Read_PageTurn";
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_Read_PageTurn) // STUB: SHH 0x10929d50
+SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_Read_PageTurn) // FUNCTION: SHH 0x10929d50
 
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x10929eb0
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10929ed0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_LeftPage, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x10929f10 // STUB: SHH 0x10929fa0
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_Read_LeftPage, 0, 10, false);) // FUNCTION: SHH 0x10929f10
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x10929f40
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_fln_read_pageturn", false, 0, -1, -1, 1.0f, 0.0f, true, false);) // STUB: SHH 0x10929f60
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_fln_read_pageturn", false, 0, -1, -1, 1.0f, 0.0f, true, false);) SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Read_PageTurn, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x10929f60 // FUNCTION: SHH 0x10929fa0
 SCRIPT_SEQUENCE_TICK(seq_JDG_Front_Read_PageTurn, char_script_Judge) // FUNCTION: SHH 0x10929fc0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Read_PageTurn)
@@ -213,12 +213,12 @@ SCRIPT_SEQUENCE_INIT(seq_JDG_Front_ReadLookUp_Trans) // FUNCTION: SHH 0x1092a270
 	m_animName = "JDG_FLn_ReadToLookUp_Trans";
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_ReadLookUp_Trans) // STUB: SHH 0x1092a2f0
+SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_ReadLookUp_Trans) // FUNCTION: SHH 0x1092a2f0
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x1092a3b0
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1092a3d0
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_LookUp_Idle, 0, 10, false);) // FUNCTION: SHH 0x1092a410
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1092a440
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // STUB: SHH 0x1092a440
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_LookUp_Idle, 0, 10, false);) // STUB: SHH 0x1092a410
 SCRIPT_SEQUENCE_TICK(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge) // FUNCTION: SHH 0x1092a460
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_ReadLookUp_Trans)
@@ -234,15 +234,15 @@ SCRIPT_SEQUENCE_INIT(seq_JDG_Front_Trans_Back) // FUNCTION: SHH 0x1092a4e0
 	m_animName = "JDG_FLnToBLn_Trans";
 
 
-SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_Trans_Back) // STUB: SHH 0x1092a560
+SCRIPT_SEQUENCE_EVENTS(seq_JDG_Front_Trans_Back) // FUNCTION: SHH 0x1092a560
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TDummyCondition condition, ) // FUNCTION: SHH 0x1092a6c0
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x1092a6e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Back_Idle, 0, 10, false);) // FUNCTION: SHH 0x1092a720
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TFrameRangeCondition condition(0, 0, 0), ) SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x1092a750 // STUB: SHH 0x1092a7b0
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x1092a750
 
-	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_fln_lookuptobln_trans", false, 0, -1, -1, 1.0f, 0.0f, true, false);) // STUB: SHH 0x1092a770
+	SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TFrameRangeCondition condition(1, 1, 0), c.IMS_MeshAnimation("cdb_fln_lookuptobln_trans", false, 0, -1, -1, 1.0f, 0.0f, true, false);) SCRIPT_SEQUENCE_EVENT(seq_JDG_Front_Trans_Back, char_script_Judge, TFrameRangeCondition condition(2, -1, -1), ) // FUNCTION: SHH 0x1092a770 // FUNCTION: SHH 0x1092a7b0
 SCRIPT_SEQUENCE_TICK(seq_JDG_Front_Trans_Back, char_script_Judge) // FUNCTION: SHH 0x1092a7d0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Trans_Back)

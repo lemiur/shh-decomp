@@ -60,6 +60,7 @@ struct char_script_Mayor : public char_script_Human
 	virtual void ExecuteFirstScriptTick(float elapsed);
 	virtual void ExecuteConditionalScripts(float elapsed);
 	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData);
+	short Mayor_GetRandom_Idle();
 	static bool m_unDeadStripped;
 };
 

@@ -44,10 +44,10 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Struggle_GR) // FUNCTION: SHH 0x108f22e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Struggle_GR) // FUNCTION: SHH 0x108f2390
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f2450
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f2470 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x108f2470
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f2490 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x108f2490
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x108f24b0
@@ -97,10 +97,10 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_ReverseStruggle_GR) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ReverseStruggle_GR) // FUNCTION: SHH 0x108f26f0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f27b0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f27d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x108f27d0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f27f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x108f27f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x108f2810
@@ -232,15 +232,15 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Asph_Grapple) // FUNCTION: SHH 0x108f39a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Asph_Grapple) // FUNCTION: SHH 0x108f3a50
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f3b10
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f3b30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x108f3b30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.Trans(sq_idx_GR_Asph_GrappleP2, 0, 0, 0.0f, false);
 
 		c.Target_Trans("GA_Asph_GrappleP2", 0, 0, false, 0, 0.0f, false, 0);) SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Grapple, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x108f3b50 // FUNCTION: SHH 0x108f3bb0
-SCRIPT_SEQUENCE_TICK(seq_GR_Asph_Grapple, char_script_Alex) // STUB: SHH 0x108f3bd0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_GR_Asph_Grapple, char_script_Alex) // FUNCTION: SHH 0x108f3bd0
+	if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Asph_Grapple)
@@ -261,11 +261,11 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Asph_GrappleP2) // FUNCTION: SHH 0x108f3c80
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Asph_GrappleP2) // FUNCTION: SHH 0x108f3d30
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f3e10
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f3e30 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_ScaleMyGravity(0.0f);) // FUNCTION: SHH 0x108f3e30
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f3e60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_ScaleMyGravity(1.0f);) // FUNCTION: SHH 0x108f3e60
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108f3e90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.iButtonPressCounter > 7) { c.Trans(sq_idx_GR_Asph_Strug_Win, 0, 0, 0.0f, false); c.Target_Trans("GA_Asph_Strug_Win", 0, 0, false, 0, 0.0f, false, 0); } else { c.Trans(sq_idx_GR_Asph_Strug_Lose, 0, 0, 0.0f, false); c.Target_Trans("GA_Asph_Strug_Lose", 0, 0, false, 0, 0.0f, false, 0); }) // FUNCTION: SHH 0x108f3e90
 
 
 
@@ -278,8 +278,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_Asph_GrappleP2) // FUNCTION: SHH 0x108f3d30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_GrappleP2, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x108f3f30
-SCRIPT_SEQUENCE_TICK(seq_GR_Asph_GrappleP2, char_script_Alex) // STUB: SHH 0x108f3f50 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_GR_Asph_GrappleP2, char_script_Alex) // FUNCTION: SHH 0x108f3f50
+	if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Asph_GrappleP2)
@@ -301,9 +301,9 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Asph_Strug_Win) // FUNCTION: SHH 0x108f4000
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Asph_Strug_Win) // FUNCTION: SHH 0x108f40b0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f4230
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f4250 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_ScaleMyGravity(0.0f);) // FUNCTION: SHH 0x108f4250
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f4280 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_ScaleMyGravity(1.0f);) // FUNCTION: SHH 0x108f4280
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
@@ -311,7 +311,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_Asph_Strug_Win) // FUNCTION: SHH 0x108f40b0
 
 		c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x108f42b0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TFrameRangeCondition condition(0, 28, -1), ) // FUNCTION: SHH 0x108f42e0
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TFrameRangeCondition condition(29, 29, 0), ) // STUB: SHH 0x108f4300 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Win, char_script_Alex, TFrameRangeCondition condition(29, 29, 0), c.BlendFromCommittedState(-1, -1); c.Phys_ScaleMyGravity(1.0f); c.Grapple_Release();) // FUNCTION: SHH 0x108f4300
 
 
 
@@ -336,9 +336,9 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Asph_Strug_Lose) // FUNCTION: SHH 0x108f43e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Asph_Strug_Lose) // FUNCTION: SHH 0x108f4490
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Lose, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f4610
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Lose, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f4630 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Lose, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_ScaleMyGravity(0.0f);) // FUNCTION: SHH 0x108f4630
 
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Lose, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f4660 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Lose, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_ScaleMyGravity(1.0f);) // FUNCTION: SHH 0x108f4660
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Asph_Strug_Lose, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
 		c.Grapple_Release();
@@ -367,7 +367,7 @@ SCRIPT_SEQUENCE_INIT(seq_GA_Sepul_GrappleLift) // FUNCTION: SHH 0x108f47b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleLift) // FUNCTION: SHH 0x108f4850
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f49b0
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f49d0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.TriggerCamera("Navigation", true, false); c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x108f49d0
 
 
 
@@ -379,11 +379,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleLift) // FUNCTION: SHH 0x108f4850
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TFrameRangeCondition condition(59, 59, 0), c.Hud_TriggerStrugglePrompt(5);) // FUNCTION: SHH 0x108f4a90
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleLift, char_script_Alex, TFrameRangeCondition condition(60, -1, -1), ) // FUNCTION: SHH 0x108f4ab0
-SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleLift, char_script_Alex) // STUB: SHH 0x108f4ad0 // seqgen: tick statement
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleLift, char_script_Alex) // FUNCTION: SHH 0x108f4ad0
+	if (c.Anim_GetTick(0) > 58 && (c.gbCommand_WasOn(5, 0, 0, 2) || c.gbCommand_WasOn(4, 0, 0, 2)))
+	{
+		c.iButtonPressCounter = c.iButtonPressCounter + 1;
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Sepul_GrappleLift)
 
 
@@ -403,7 +403,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x108f
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x108f4d20
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x108f4d40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.iButtonPressCounter > 7) { c.Trans(sq_idx_GA_Sepul_GrappleRelease, 0, 0, 0.0f, false); c.Target_Trans("GR_Sepul_GrappleRelease", 0, 0, false, 0, 0.0f, false, 0); } else { c.Trans(sq_idx_GA_Sepul_GrappleFinisher, 0, 0, 0.0f, false); c.Target_Trans("GR_Sepul_GrappleFinisher", 0, 0, false, 0, 0.0f, false, 0); }) // FUNCTION: SHH 0x108f4d40
 
 
 
@@ -416,8 +416,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x108f
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x108f4de0
-SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex) // STUB: SHH 0x108f4e00 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex) // FUNCTION: SHH 0x108f4e00
+	if (c.gbCommand_WasOn(5, 0, 0, 2) || c.gbCommand_WasOn(4, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; }
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Sepul_GrappleStruggleLoop)
 
@@ -445,7 +445,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Sepul_GrappleFinisher) // FUNCTION: SHH 0x108f4f60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x108f51d0
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x108f51f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(50, 50, 0), c.FX_SpawnTransient(c.fxBodyFallDust, TIDStringLiteral("IDS_FX_DUST_HUMAN_BODY_FALL")); c.FX_AttachBone(c.fxBodyFallDust, TIDStringLiteral("bind_root"), false, 0); c.FX_SendEvent(c.fxBodyFallDust, PEM_TRIGGER); c.Damage(25.0f, 0);) // FUNCTION: SHH 0x108f51f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Sepul_GrappleFinisher, char_script_Alex, TFrameRangeCondition condition(51, 92, -1), ) // FUNCTION: SHH 0x108f52e0

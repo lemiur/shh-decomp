@@ -35,6 +35,12 @@ inline float MMax(float x, float y)
 	return x > y ? x : y;
 }
 
+inline float MClamp(const float value, const float min, const float max)
+{
+	float v = value;
+	return MMin(MMax(v, min), max);
+}
+
 inline float MAbs(float value) { return value < 0.0f ? -value : value; }
 inline double MAbs(double value) { return value < 0.0 ? -value : value; }
 inline float MSqrt(float value) { return sqrtf(value); }

@@ -3,6 +3,8 @@
 
 #include "Scripting.h"
 #include "../GCore/AIEnumValues.h"
+#include "../GCore/TCameraInterp.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXEventMapper.h"
 #include "../../Slayer/Standard/StdRTTI.h"
 #include "../../Slayer/Standard/StdIDString.hpp"
 #include "../../Slayer/Standard/StdDynArray.h"
@@ -543,6 +545,65 @@ public:
 	void AI_TriggerBestHint(int* ids, int count, const TVector& vAvoidPos, int* pOptionalCharacter);
 	int AI_GetCurrentHint();
 	GSound* SoundCache(const char* name, int optionalID);
+	ICharacter* GetOwner() const { return m_owner; }
+	scripting::TSequence* NextSequence_Get();
+	bool Target_Dead(int id);
+	int GetLastReactionPowerLevel();
+	void GetPositionOfTarget(int id, TVector* vec);
+	void Rotate_TowardsFacing(const TVector& facing, float speed, bool forceLeftTurn, bool forceRightTurn);
+	int Target_Get();
+	bool IsLayeredSequencePlaying(int slot, bool bIgnoreTweeningOut, short optionalSequenceMatchIndex);
+	bool Target_FindProspects();
+	bool Target_FindCharacterProspects();
+	void Grapple_GrabTarget(int target, bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
+	void Grapple_FlipAttackerAndDefender();
+	float Target_Angle(int optionalTarget);
+	float Target_Distance(int TargetId, float dx, float dy, float dz);
+	void AnimCam_FillInPathSetBasedOnQuadrant(TAnimatedCameraPotentialPathSet& pathSet, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType);
+	int AnimCam_Play(const TAnimatedCameraPotentialPathSet& pathSet);
+	int AnimCam_PlayLast();
+	int AnimCam_PlayPath(int animCamHandle, int path, float blendInSecs, float blendOutSecs, bool bMoveWhileTweening, TINTERPTYPE interpType);
+	void FX_SendEvent(unsigned int& fx, EParticleEventMsg event);
+	void FX_AttachAttachment(unsigned int& fx, int objectId, const TIDString& attachmentName);
+	void FX_AttachBone(unsigned int& fx, const TIDString& boneName, bool boneOrientation, int relativeChar);
+	void FX_SetOffset(unsigned int& fx, float offsetX, float offsetY, float offsetZ, float yaw, float pitch, float roll, int axis);
+	bool FX_CreateDecal(const char* templateName, const TAttachmentInfo& srcInfo, TXYZ, float);
+	void SendTriggerEvent(int index, bool untrigger);
+	void SendMessageToCamera(int MessageId, TScriptMessage* pMessage);
+	void ScriptOnHit(const TIDString& pString, int optionalTarget);
+	void Death_Begin(int delayTicks);
+	void Stun_ChangeTarget(float amount, int optionalTargetID);
+	void Damage_Target(float amount, int optionalType, int optionalID);
+	const TVector& IntendedFacingDir();
+	void Command_IgnoreUntilReleased(unsigned int Command);
+	bool Item_AttachToOwner(const char* itemName);
+	int Inventory_GetObjectIDOfPickup(int target);
+	void Inventory_Delete(const char* name);
+	void Inventory_Pack(int pickupID, bool dropIfCannotPack);
+	bool Weapon_IsAnythingHeld(int target);
+	TIDString IMS_TypeName();
+	TIDString IMS_StateName();
+	TIDString IMS_AttachmentName();
+	bool IMS_IsProfile(const char* profileName);
+	void Phys_SetVeloc(float x, float y, float z);
+	void SetFriction(float friction);
+	float DistToGroundOffset(float rTraceOffsetAngle, float rTraceOffsetDist, float rTraceTopY, float rTraceBottomY, bool bTraceDebug, int* pOptionalID);
+	bool IsOnGround();
+	float Coll_GetCapsuleRadius(int capIndex);
+	void Coll_CapsuleScaleReset(int capIndex);
+	void Coll_CapsuleScaleResetAll();
+	int Projectile(unsigned int ulTemplate, const TProjectileInfo& origin, const TProjectileInfo& target, int lFXType);
+	int CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset);
+	void CombatBound_SetEnabled(bool enable);
+	void AI_NotifySound(int eStimType, float volume, bool bTrackNoisemaker, int* pOptionalID, TVector* pOptionalLocation, bool bRequireLOS);
+	void AI_Log(const TString& str);
+	TAIBrain& AI_GetBrain();
+	int AI_GetTargetCharClass();
+	bool AI_GetFacingDirWorld(TVector& dir, float* pfTurnAngleDeg);
+	bool AI_GetMovementDirection(TVector& dir);
+	void AI_GetFacingToObjectByID(int id, TVector& facing);
+	void AI_GetAngleToTarget(float& angleDegs);
+	bool AI_CanMoveInDirectionCharRel(const TVector& vDirCharRel, float fDist);
 };
 } // namespace scripting
 
