@@ -145,4 +145,55 @@ struct TConsoleDebugDisplay : public TRTTI
 	virtual void PostRender();
 };
 
+inline TTypeInfoPrim TConsoleDebugDisplay::GetRTTI()
+{
+	return TTypeInfoPrim("TConsoleDebugDisplay", sizeof("TConsoleDebugDisplay"), 0);
+}
+
+inline TTypeInfoPrim TConsoleDebugDisplay::GetTypeInfo() const // FUNCTION: SHH 0x10197330
+{
+	return GetRTTI();
+}
+
+inline bool TConsoleDebugDisplay::IsTypeOf(TTypeInfoPrim aTypeInfo) const
+{
+	return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo);
+}
+
+inline TTypeInfoPrim TConsoleDebugDisplay::GetParentTypeInfo() const // FUNCTION: SHH 0x10197360
+{
+	return Parent::GetRTTI();
+}
+
+inline const char* TConsoleDebugDisplay::GetRTTIName()
+{
+	return "TConsoleDebugDisplay";
+}
+
+inline const char* TConsoleDebugDisplay::GetTypeName() // FUNCTION: SHH 0x10197390
+{
+	return GetRTTIName();
+}
+
+inline TConsoleDebugDisplay::~TConsoleDebugDisplay() // FUNCTION: SHH 0x10197e10
+{
+}
+
+inline void TConsoleDebugDisplay::Show() // FUNCTION: SHH 0x101973b0
+{
+}
+
+inline void TConsoleDebugDisplay::Hide() // FUNCTION: SHH 0x101973c0
+{
+}
+
+inline bool TConsoleDebugDisplay::CanDisplay() // FUNCTION: SHH 0x101973d0
+{
+	return true;
+}
+
+inline void TConsoleDebugDisplay::DrawDebugInfo(const TRectangle&, const TVector2&) // FUNCTION: SHH 0x101973e0
+{
+}
+
 #endif

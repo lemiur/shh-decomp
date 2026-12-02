@@ -1,6 +1,8 @@
 #ifndef STDMATHVECTOR_H
 #define STDMATHVECTOR_H
 
+#include "IsPOD.h"
+
 #include <math.h>
 
 // Partial. The X360 PDB records the class in standard\stdmathvector.h and its inline members in
@@ -340,5 +342,10 @@ struct TVector4P {
     bool Compare(const TVector4P&, float) const;
     bool ValidNumbers() const;
 }; // sizeof 0x10
+
+namespace opt
+{
+	template <> struct IsPOD<TVector2> : public detail::IsPODTrue {};
+}
 
 #endif

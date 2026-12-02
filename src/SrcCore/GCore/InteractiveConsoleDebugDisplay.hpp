@@ -1,0 +1,136 @@
+#ifndef INTERACTIVECONSOLEDEBUGDISPLAY_HPP
+#define INTERACTIVECONSOLEDEBUGDISPLAY_HPP
+
+#include "InteractiveConsoleDebugDisplay.h"
+
+inline void TI_C_D_D_Base::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x10232d60
+{
+	m_pMaster = pMaster;
+}
+
+inline void TInteractiveConsoleDebugDisplay::SetInputHasBeenUsed(const bool bInputUsed)
+{
+	m_bInputUsed = bInputUsed;
+}
+
+inline bool TInteractiveConsoleDebugDisplay::HasInputBeenUsed() const
+{
+	return m_bInputUsed;
+}
+
+inline void TI_C_D_D_CommandList::AddCommand(const int key)
+{
+	m_dKeys.AddUnique(key);
+}
+
+inline void TI_C_D_D_ElementEdit::AddUpCommand(const int upCommand) // FUNCTION: SHH 0x10234ab0
+{
+	m_upCommands.AddCommand(upCommand);
+}
+
+inline void TI_C_D_D_ElementEdit::AddDownCommand(const int downCommand) // FUNCTION: SHH 0x10234b10
+{
+	m_downCommands.AddCommand(downCommand);
+}
+
+inline void TI_C_D_D_ElementEdit::AddStartCommand(const int startCommand) // FUNCTION: SHH 0x10234b70
+{
+	m_startEditCommands.AddCommand(startCommand);
+}
+
+inline void TI_C_D_D_ElementEdit::AddEndCommand(const int endCommand) // FUNCTION: SHH 0x10234bd0
+{
+	m_endEditCommands.AddCommand(endCommand);
+}
+
+inline void TI_C_D_D_ElementEdit::AddCancelCommand(const int cancelCommand) // FUNCTION: SHH 0x10234c30
+{
+	m_cancelEditCommands.AddCommand(cancelCommand);
+}
+
+inline void TI_C_D_D_ElementEdit::AddScrollRightCommand(const int rightCommand) // FUNCTION: SHH 0x10234c90
+{
+	m_inputScrollRightCommands.AddCommand(rightCommand);
+}
+
+inline void TI_C_D_D_ElementEdit::AddScrollLeftCommand(const int leftCommand) // FUNCTION: SHH 0x10234cf0
+{
+	m_inputScrollLeftCommands.AddCommand(leftCommand);
+}
+
+inline void TI_C_D_D_ElementEdit::AddSelectInputCommand(const int selectInputCommand) // FUNCTION: SHH 0x10234d50
+{
+	m_selectInputCommands.AddCommand(selectInputCommand);
+}
+
+inline void TI_C_D_D_ElementGroup::AddUpCommand(const int upCommand) // FUNCTION: SHH 0x102351a0
+{
+	m_upCommands.AddCommand(upCommand);
+}
+
+inline void TI_C_D_D_ElementGroup::AddDownCommand(const int downCommand) // FUNCTION: SHH 0x10235200
+{
+	m_downCommands.AddCommand(downCommand);
+}
+
+inline void TI_C_D_D_ElementGroup::AddCollapseCommand(const int collapseCommand) // FUNCTION: SHH 0x10235260
+{
+	m_collapseCommands.AddCommand(collapseCommand);
+}
+
+inline void TI_C_D_D_ElementGroup::AddExpandCommand(const int expandCommand) // FUNCTION: SHH 0x102352c0
+{
+	m_expandCommands.AddCommand(expandCommand);
+}
+
+inline void TI_C_D_D_ElementToggle::AddToggleCommand(const int toggleCommand) // FUNCTION: SHH 0x102354b0
+{
+	m_toggleCommand.AddCommand(toggleCommand);
+}
+
+inline void TI_C_D_D_ElementToggleFlags::AddToggleCommand(const int toggleCommand) // FUNCTION: SHH 0x10235700
+{
+	m_toggleCommand.AddCommand(toggleCommand);
+}
+
+inline void TI_C_D_D_ElementToggleFlags::AddUpCommand(const int upCommand) // FUNCTION: SHH 0x10235760
+{
+	m_upCommand.AddCommand(upCommand);
+}
+
+inline void TI_C_D_D_ElementToggleFlags::AddDownCommand(const int downCommand) // FUNCTION: SHH 0x102357c0
+{
+	m_downCommand.AddCommand(downCommand);
+}
+
+inline void TI_C_D_D_ElementToggleFlagsByte::AddToggleCommand(const int toggleCommand) // FUNCTION: SHH 0x10235a10
+{
+	m_toggleCommand.AddCommand(toggleCommand);
+}
+
+inline void TI_C_D_D_ElementToggleFlagsByte::AddUpCommand(const int upCommand) // FUNCTION: SHH 0x10235a70
+{
+	m_upCommand.AddCommand(upCommand);
+}
+
+inline void TI_C_D_D_ElementToggleFlagsByte::AddDownCommand(const int downCommand) // FUNCTION: SHH 0x10235ad0
+{
+	m_downCommand.AddCommand(downCommand);
+}
+
+inline void TI_C_D_D_ElementToggleEnum::AddToggleCommand(const int toggleCommand) // FUNCTION: SHH 0x10235d10
+{
+	m_toggleCommand.AddCommand(toggleCommand);
+}
+
+inline void TI_C_D_D_ElementToggleEnum::AddUpCommand(const int upCommand) // FUNCTION: SHH 0x10235d70
+{
+	m_upCommand.AddCommand(upCommand);
+}
+
+inline void TI_C_D_D_ElementToggleEnum::AddDownCommand(const int downCommand) // FUNCTION: SHH 0x10235dd0
+{
+	m_downCommand.AddCommand(downCommand);
+}
+
+#endif

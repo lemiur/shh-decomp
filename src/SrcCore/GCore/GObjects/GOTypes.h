@@ -2,6 +2,9 @@
 #define GOTYPES_H
 
 #include "../../../Slayer/Standard/TPropertySystem.h"
+#include "../../../Slayer/Standard/StdString.h"
+#include "../../../Slayer/Standard/StdColor.h"
+#include "../../../Slayer/Standard/StdIDString.hpp"
 
 // The home of TPropertyGroupInterface is not recorded; it is kept with its first user here.
 struct TPropertySystem;
@@ -65,5 +68,90 @@ struct TDListFields {
 	TDListFields(); // gotypes.h:550
 	void Reset(); // gotypes.h:551
 }; // sizeof 0xC
+
+struct TNetworkInfo
+{
+	TNetworkInfo(int _playerId, const TString& _msg, bool _isImportant, float _fTimeSinceEvent)
+	{
+		playerId = _playerId;
+		msg = _msg;
+		isImportant = _isImportant;
+		fTimeSinceEvent = _fTimeSinceEvent;
+	}
+	TNetworkInfo(const TNetworkInfo& copy) // FUNCTION: SHH 0x101a3900
+	{
+		playerId = copy.playerId;
+		msg = copy.msg;
+		isImportant = copy.isImportant;
+		fTimeSinceEvent = copy.fTimeSinceEvent;
+	}
+	int playerId; /* +0x000 */
+	TString msg; /* +0x004 */
+	bool isImportant; /* +0x008 */
+	float fTimeSinceEvent; /* +0x00C */
+
+}; // sizeof 0x10
+
+struct TTriggerInfo
+{
+	float fTimeSinceEvent; /* +0x000 */
+	TString strDest; /* +0x004 */
+	TString strSource; /* +0x008 */
+	bool bResult; /* +0x00C */
+	bool bUntrigger; /* +0x00D */
+	bool bCinematicsTrigger; /* +0x00E */
+	TString strSequence; /* +0x010 */
+	bool bRelative; /* +0x014 */
+	int nTriggerStackDepth; /* +0x018 */
+	unsigned int nEventID; /* +0x01C */
+	int m_TriggerFilter; /* +0x020 */
+	TTriggerInfo()
+		: fTimeSinceEvent(0.0f), bResult(true), bUntrigger(false), bCinematicsTrigger(false),
+		  bRelative(false), nTriggerStackDepth(0), nEventID(0), m_TriggerFilter(0)
+	{
+	}
+	TTriggerInfo(const TString& _strDest, const TString& _strSource, bool _bResult, int _nTriggerStackDepth, bool _bUntrigger, bool _bCinematicsTrigger, const TString* _pstrSequence, bool _bRelative, int TriggerFilter) : m_TriggerFilter(TriggerFilter)
+	{
+		fTimeSinceEvent = 0.0f;
+		bResult = _bResult;
+		strDest = _strDest;
+		strSource = _strSource;
+		bUntrigger = _bUntrigger;
+		bCinematicsTrigger = _bCinematicsTrigger;
+		if (_pstrSequence)
+			strSequence = *_pstrSequence;
+		bRelative = _bRelative;
+		nTriggerStackDepth = _nTriggerStackDepth;
+	}
+
+}; // sizeof 0x24
+
+struct TStreamCinematicStatus
+{
+	float elapsed; /* +0x000 */
+	float totalTime; /* +0x004 */
+	bool dynamicLoad; /* +0x008 */
+	bool dynamicLoading; /* +0x009 */
+	bool inMemory; /* +0x00A */
+	int nObject; /* +0x00C */
+	float elapsedInSegment; /* +0x010 */
+	int iSegment; /* +0x014 */
+	int nTotalSegment; /* +0x018 */
+	int nObjectsInSegment; /* +0x01C */
+	TArray<TIDString> dUnfoundObjects; /* +0x020 */
+
+}; // sizeof 0x40
+
+struct TColorString
+{
+	TColorString();
+	TColorString(const char* s);
+	TColorString(const TString& s);
+	TColorString(const TRGBA color, const TString& s);
+	TColorString(const TRGBA color, const char* s);
+
+	TRGBA m_color;
+	TString m_string;
+};
 
 #endif

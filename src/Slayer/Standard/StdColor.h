@@ -2,6 +2,7 @@
 #define STDCOLOR_H
 
 #include "StdArchive.h"
+#include "IsPOD.h"
 
 struct TRGB;
 struct TRGBA;
@@ -309,5 +310,26 @@ inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 
 TArchive& operator<<(TArchive& aArchive, TRGB& rgbColor);
 TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor);
+
+// TColor stores one packed pixel in the order b, g, r, a.
+inline unsigned int& TColor::Data()
+{
+	return *reinterpret_cast<unsigned int*>(&b);
+}
+
+inline unsigned int TColor::Data() const
+{
+	return *reinterpret_cast<const unsigned int*>(&b);
+}
+
+inline TColor::TColor(const TColor& pSrc)
+{
+	Data() = pSrc.Data();
+}
+
+namespace opt
+{
+	template <> struct IsPOD<TColor> : public detail::IsPODTrue {};
+}
 
 #endif
