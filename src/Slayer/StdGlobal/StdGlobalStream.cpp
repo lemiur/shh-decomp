@@ -931,7 +931,7 @@ void TStreamManager::RegisterInstanceCallback(TResource_Base* pMaster, void* pTh
 
 
 
-void TStreamManager::RemoveInstanceCallback(TResource_Base* pMaster, void* pThis) // STUB: SHH 0x10f2c190 // Open. Shared TArray::Remove expands inline here, while retail calls its out-of-line instance.
+void TStreamManager::RemoveInstanceCallback(TResource_Base* pMaster, void* pThis) // FUNCTION: SHH 0x10f2c190
 {
 	int i = m_StreamingInstanceData.Length();
 	while (i--)
@@ -951,7 +951,7 @@ void TStreamManager::RemoveInstanceCallback(TResource_Base* pMaster, void* pThis
 
 
 
-void TStreamManager::RemoveInstanceCallbacks(void* pInstance) // STUB: SHH 0x10f2c200 // Open. Shared TArray::Remove expands inline here, while retail calls its out-of-line instance.
+void TStreamManager::RemoveInstanceCallbacks(void* pInstance) // FUNCTION: SHH 0x10f2c200
 {
 	int i = m_StreamingInstanceData.Length();
 	while (i--)

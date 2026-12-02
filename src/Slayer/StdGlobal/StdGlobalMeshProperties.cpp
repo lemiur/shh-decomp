@@ -144,7 +144,7 @@ void TMeshBoundInfo::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	TBound::XML_Serialize(f);
 }
 
-void TMeshBoundInfo::TMesh::Binary_Serialize(TArchive& archive) // STUB: SHH 0x10efcb30 // The packed-vector area calculation and log temporaries have different compiler expansions.
+void TMeshBoundInfo::TMesh::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efcb30
 {
 	TBound::Binary_Serialize(archive);
 	archive << m_vertices;

@@ -4,6 +4,7 @@
 #include "StdRTTI.h"
 #include "StdAssert.h"
 #include "StdDynArray.h"
+#include "StdArchive.h"
 
 template <class T> struct TArray;
 template <class T> struct THash;
@@ -78,7 +79,7 @@ struct TProperty_GroupInterface : public TProperty
 
 	TProperty_GroupInterface();
 	TProperty_GroupInterface(const char* _file, int _line);
-	virtual ~TProperty_GroupInterface();
+	virtual ~TProperty_GroupInterface() { if (m_bDestroyChildren) ClearAndDelete(dChild); }
 	virtual void SetConstraints(const TArray<TProperty*>& aPropertyArray);
 	virtual void InitProperty(const TProperty* pProperty);
 	virtual int GetListLength(void* const aPropertyDataPtr) const;
@@ -281,7 +282,6 @@ struct TRefLinkBase
 
 
 
-
 // TPropertyTemplateBase
 template <class TClass, class TData, class TBase, class TValue>
 struct TPropertyTemplateBase : public TBase
@@ -362,11 +362,11 @@ inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Constrain(void*
 {
 	if (this->maxItem && nArrayIndex == -1)
 	{
-		int nCount = GetListLength(aPropertyDataPtr);
-		for (int i = 0; i < nCount; ++i)
+		for (int ii = 0, iTotal = GetListLength(aPropertyDataPtr); ii < iTotal; ++ii)
 		{
-			ConstrainItem(aPropertyDataPtr, i);
+			ConstrainItem(aPropertyDataPtr, ii);
 		}
+
 	}
 	else
 	{
@@ -385,5 +385,77 @@ inline TData& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetData(void*
 	ASSERT(aPropertyDataPtr);
 	return this->maxItem ? GetList(aPropertyDataPtr)[nArrayIndex] : *static_cast<TData*>(this->GetPropertyDataPtr(aPropertyDataPtr));
 }
+
+// tproperty.h:318
+template <class TClass, class TData, class TBase, class TValue>
+inline TProperty* TPropertyTemplateBase<TClass, TData, TBase, TValue>::NewProperty() const
+{
+	return new TClass;
+}
+
+// tproperty.h:390
+template <class TClass, class TData, class TBase, class TValue>
+inline bool TPropertyTemplateBase<TClass, TData, TBase, TValue>::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex)
+{
+	return GetValue(aPropertyDataPtr, nArrayIndex) == rtti_cast<TClass>(pProperty2)->GetValue(aPropertyDataPtr2, nArrayIndex);
+}
+
+// A list of records, each edited as a group of child properties (tproperty.h:452).
+template <class T>
+struct TProperty_GroupList : public TPropertyTemplateBase<TProperty_GroupList<T>, T, TProperty_GroupInterface, T*>
+{
+	typedef TPropertyTemplateBase<TProperty_GroupList<T>, T, TProperty_GroupInterface, T*> TParentGroupTemplate;
+	RTTI_DECLARE_NO_ID(TProperty_GroupList, TParentGroupTemplate)
+
+	TProperty_GroupList() {}
+	TProperty_GroupList(const char* _file, int _line) { this->pCreatedFile = _file; this->nCreatedLine = _line; }
+
+	virtual TProperty* NewProperty() const { return new TProperty_GroupList<T>(this->pCreatedFile, this->nCreatedLine); }
+	virtual void* GetPropertyDataPtrForItem(void* const aPropertyDataPtr, short nArrayIndex) const { return GetValue(aPropertyDataPtr, nArrayIndex); }
+
+	virtual T* GetValue(void* const aPropertyDataPtr, short nArrayIndex) const
+	{
+		bool bUninit = true;
+
+		if (aPropertyDataPtr && (!this->maxItem || (nArrayIndex >= 0 && nArrayIndex < this->GetListLength(aPropertyDataPtr))))
+		{
+			bUninit = false;
+		}
+
+		return bUninit ? 0 : &this->GetData(aPropertyDataPtr, nArrayIndex);
+	}
+
+	virtual void SetValue(void* aPropertyDataPtr, T* const& aValue, short nArrayIndex)
+	{
+		this->GetData(aPropertyDataPtr, nArrayIndex) = aValue ? *aValue : T();
+	}
+
+protected:
+	virtual void SerializeList(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault)
+	{
+		int nTotal = this->GetListLength(aPropertyDataPtr);
+
+		aArchive << nTotal;
+		if (aArchive.IsReading())
+		{
+			this->GetList(aPropertyDataPtr).SetLength(nTotal, T());
+		}
+
+		for (int ii = 0; ii < nTotal; ++ii)
+		{
+			SerializeItem(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, ii);
+		}
+	}
+
+	virtual void SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex)
+	{
+		TProperty_GroupInterface::SerializeItem(aArchive, GetPropertyDataPtrForItem(aPropertyDataPtr, nArrayIndex), GetPropertyDataPtrForItem(aPropertyDataPtrDefault, nArrayIndex));
+	}
+
+	virtual void ConstrainItem(void* aPropertyDataPtr, short nArrayIndex)
+	{
+		TProperty_GroupInterface::ConstrainItem(GetPropertyDataPtrForItem(aPropertyDataPtr, nArrayIndex));
+	}
+};
 
 #endif

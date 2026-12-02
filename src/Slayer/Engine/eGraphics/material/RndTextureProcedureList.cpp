@@ -61,7 +61,7 @@ void TRndTextureProcedureList::AddProcedure(TRndTextureProcedure* pProcedure) //
 
 
 
-void TRndTextureProcedureList::RemoveProcedure(TRndTextureProcedure* pProcedure) // STUB: SHH 0x1106ebf0 // Recover the inline removal-by-value helper and its call to the out-of-line Remove.
+void TRndTextureProcedureList::RemoveProcedure(TRndTextureProcedure* pProcedure) // FUNCTION: SHH 0x1106ebf0
 {
 	ASSERT(m_ProcedureList.Contains( pProcedure ));
 
@@ -196,7 +196,7 @@ TRndTextureProcedureList::~TRndTextureProcedureList() // FUNCTION: SHH 0x1106f02
 // STUB: SHH 0x1106f7d0 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyFormatter@@QAEXABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z // The typed formatter dispatch and archive mode branches differ.
 // STUB: SHH 0x1106f930 ??$XML_DeserializeText@UTRndTextureProcedureList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTRndTextureProcedureList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Recover the archive handler's text-deserialization template.
 // FUNCTION: SHH 0x1106fa60 ?At@?$TArray@PAVTRndTextureProcedure@@@@QAEAAPAVTRndTextureProcedure@@H@Z
-// STUB: SHH 0x1106fb50 ?Remove@?$TArray@PAVTRndTextureProcedure@@@@QAE_NH@Z // Recover the array's bounds-checked single-element removal.
+// FUNCTION: SHH 0x1106fb50 ?Remove@?$TArray@PAVTRndTextureProcedure@@@@QAE_NH@Z
 // FUNCTION: SHH 0x1106fbc0 ?Idx@?$TArray@PAVTRndTextureProcedure@@@@QBEHABQAVTRndTextureProcedure@@@Z
 // FUNCTION: SHH 0x1106fc20 ?Expand@?$TArray@PAVTRndTextureProcedure@@@@AAEXH@Z
 // FUNCTION: SHH 0x1106fcc0 ?MoveToNewBuffer@?$TArray@PAVTRndTextureProcedure@@@@AAEXXZ

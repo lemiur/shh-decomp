@@ -101,7 +101,7 @@ bool TNMFaceBlockerIDSet::IsBlocker(unsigned int nObjID) // FUNCTION: SHH 0x1007
 }
 
 
-void TNMFaceBlockerIDSet::ClearBlocker(unsigned char n) // STUB: SHH 0x10072b10 // The shared TArray::Remove body inlines here, while retail calls its out-of-line instance.
+void TNMFaceBlockerIDSet::ClearBlocker(unsigned char n) // FUNCTION: SHH 0x10072b10
 {
 	// The original compares the byte index against the 16-bit sentinel.
 	if (n == InvalidIndex)

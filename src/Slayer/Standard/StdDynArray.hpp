@@ -639,7 +639,7 @@ void TArray<T>::InsertAtIndex(int slot, T const& value)
 
 
 template <class T>
-inline bool TArray<T>::Remove(int index)
+bool TArray<T>::Remove(int index)
 {
 	if (index < 0 || index >= nItem)
 		return false;

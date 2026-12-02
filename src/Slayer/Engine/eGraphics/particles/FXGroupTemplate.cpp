@@ -93,7 +93,7 @@ TFXEventMapper* TFXGroupTemplate::AppendEventMapper() // FUNCTION: SHH 0x1100ebb
 	return m_dEventArray[m_dEventArray.Length() - 1];
 }
 
-bool TFXGroupTemplate::DeleteEventMapper(int nIndex) // STUB: SHH 0x1100ec60 // The shared array removal expands in this caller where retail makes a call.
+bool TFXGroupTemplate::DeleteEventMapper(int nIndex) // FUNCTION: SHH 0x1100ec60
 {
 	bool bResult = false;
 
@@ -615,7 +615,7 @@ void TFXGroupTemplate::GetOptionsList(TOptionsList&) // STUB: SHH 0x110102a0 // 
 // FUNCTION: SHH 0x11010f70 ?OnHeapSwitch@?$TArray@PAUTFXEventMapper@@@@UAEXXZ
 // FUNCTION: SHH 0x11010fb0 ?OnHeapReset@?$TArray@PAUTFXEventMapper@@@@UAEXXZ
 // FUNCTION: SHH 0x11011070 ?Add@?$TArray@PAUTFXEventMapper@@@@QAEHABQAUTFXEventMapper@@@Z
-// STUB: SHH 0x110111d0 ?Remove@?$TArray@PAUTFXEventMapper@@@@QAE_NH@Z // The unrecovered caller path still needs to emit this TArray instance.
+// FUNCTION: SHH 0x110111d0 ?Remove@?$TArray@PAUTFXEventMapper@@@@QAE_NH@Z
 // FUNCTION: SHH 0x11011280 ?At@?$TArray@PAUTFXEventMapper@@@@QAEAAPAUTFXEventMapper@@H@Z
 // FUNCTION: SHH 0x11011370 ?Erase@?$TArray@PAUTFXEventMapper@@@@QAEXPAPAUTFXEventMapper@@0@Z
 // FUNCTION: SHH 0x11011450 ?Expand@?$TArray@PAUTFXEventMapper@@@@AAEXH@Z
