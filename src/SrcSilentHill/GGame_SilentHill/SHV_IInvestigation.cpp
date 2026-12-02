@@ -47,3 +47,10 @@ template void TArray<IInstancePtr<IInvestigationFocusPoint> >::Expand(int);
 template IInstancePtr<IInvestigationFocusPoint>* TArray<IInstancePtr<IInvestigationFocusPoint> >::Allocate(int);
 // FUNCTION: SHH 0x10e5e930 ?Erase@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEXPAU?$IInstancePtr@UIInvestigationFocusPoint@@@@0@Z
 template void TArray<IInstancePtr<IInvestigationFocusPoint> >::Erase(IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*);
+
+// FUNCTION: SHH 0x10e5bef0 ?Add@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEHABU?$IInstancePtr@UIInvestigationFocusPoint@@@@@Z
+template int TArray<IInstancePtr<IInvestigationFocusPoint> >::Add(IInstancePtr<IInvestigationFocusPoint> const&);
+// FUNCTION: SHH 0x10e5cbc0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IInvestigationFocusPoint> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x10e5e040 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IInvestigationFocusPoint> >::SetAllocLength(int);

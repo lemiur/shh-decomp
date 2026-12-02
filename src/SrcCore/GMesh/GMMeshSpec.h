@@ -24,7 +24,14 @@ struct TGMMeshSpec {
 	bool AcceptFileRemap(TFileName& remap); // gmmeshspec.h:39
 	bool operator==(const TGMMeshSpec& rhs) const; // gmmeshspec.h:46
 	void Set(const TGMMeshSpec& copy); // gmmeshspec.h:50
-	TGMMeshSpec& operator=(const TGMMeshSpec& copy); // gmmeshspec.h:58
+	TGMMeshSpec& operator=(const TGMMeshSpec& copy) // gmmeshspec.h:58
+	{
+		if (this == &copy)
+			return *this;
+
+		Set(copy);
+		return *this;
+	}
 	void XML_Serialize(TXMLPropertyFormatter& f); // gmmeshspec.h:66
 }; // sizeof 0x58
 

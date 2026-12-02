@@ -1,7 +1,68 @@
-#include "../../SrcCore/GCore/IInstancePtr.hpp"
+#include "SHV_IInvestigationPuzCtlrDigitLock.h"
+#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "StdDynArray.hpp"
+INSTANCE_IMPLEMENT(IInvestigationPuzzle_DigitLock, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e81070 // FUNCTION: SHH 0x10e81080 // FUNCTION: SHH 0x10e81090 // FUNCTION: SHH 0x10e810a0 // FUNCTION: SHH 0x10e810b0
 
-struct IInvestigationPuzzle_DigitLock;
+
+
+
+
+
+
+
+
+
+
+void IInvestigationPuzzle_DigitLock::Tick() // FUNCTION: SHH 0x10e81170
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IInvestigationPuzzle_DigitLock::ProcessInterrupt() // FUNCTION: SHH 0x10e81260
+{
+	return true;
+}
+
+bool IInvestigationPuzzle_DigitLock::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e81270
+{
+	return false;
+}
+
+
+
+// FUNCTION: SHH 0x10e82590 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e82710 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@UAE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10e82740 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@MAEPAUIInstance@@XZ // Open. The declined default object constructor reserves a different frame in retail.
+// FUNCTION: SHH 0x10e82ad0 ??_GIInvestigationPuzzle_DigitLock@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e82b70 ??_E?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10e81bf0 ?Add@?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@QAEHABU?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@Z
+template int TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::Add(IInstancePtr<IInvestigationPuzzle_DigitLock> const&);
+// FUNCTION: SHH 0x10e820d0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@AAEXXZ
+template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x10e821b0 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@QAEXH@Z
+template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::SetAllocLength(int);
 
 // FUNCTION: SHH 0x10e81b30 ?Clear@?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@QAEXXZ
 template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::Clear();
@@ -24,3 +85,6 @@ template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::OnHeapSwitc
 // FUNCTION: SHH 0x10e82db0 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@UAEXXZ
 template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::OnHeapReset();
 // FUNCTION: SHH 0x10e82eb0 ??_E?$TArray@U?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@@@UAEPAXI@Z
+
+
+// FUNCTION: SHH 0x10e824f0 ??$Move@PAU?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@00@Z

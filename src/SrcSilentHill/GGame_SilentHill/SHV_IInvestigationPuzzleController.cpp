@@ -1,7 +1,718 @@
-#include "../../SrcCore/GCore/IInstancePtr.hpp"
+#include "SHV_IInvestigationPuzzleController.h"
+#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "StdDynArray.hpp"
+#include "TXMLPropertyFormatter.hpp"
+#include "StdSequenceOptimizers.hpp"
 
-struct IInvestigationFocusPoint;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IInvestigationPuzzleController::~IInvestigationPuzzleController() // FUNCTION: SHH 0x10e9f760
+{
+	delete m_pXMLData;
+	m_pXMLData = 0;
+}
+
+void IInvestigationPuzzleController::Reset() // FUNCTION: SHH 0x10e9f8d0
+{
+	m_dSelectedFPList.Clear();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IInvestigationPuzzleController::PerformSelectionAction() // FUNCTION: SHH 0x10ea0b10
+{
+}
+
+
+void IInvestigationPuzzleController::DisplaySelection() // FUNCTION: SHH 0x10ea0b20
+{
+}
+
+
+bool IInvestigationPuzzleController::IsSolved() // FUNCTION: SHH 0x10ea0b30
+{
+	if (m_bSolved)
+		return true;
+
+	bool bSolved = TestForSolution();
+	return bSolved;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IInvestigationPuzzleController, IEntity) // FUNCTION: SHH 0x10ea0e80 // FUNCTION: SHH 0x10ea0e90 // FUNCTION: SHH 0x10ea0ea0 // FUNCTION: SHH 0x10ea0eb0 // FUNCTION: SHH 0x10ea0ec0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IInvestigationPuzzleController::SetInvestigationObject(IInstancePtr<IInvestigation> pInvestigation) // FUNCTION: SHH 0x10ea2300
+{
+	m_pInvestigation = pInvestigation;
+}
+
+
+
+
+
+
+
+
+
+
+
+void TXMLPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ea2540 // Open. The XML_Element referent agrees, but the declined inlining leaves different frame operands.
+{
+	f.XML_Element("puzzles:FocusPointGrid", m_focusPointGrid, 0, "id");
+}
+
+void TXMLPuzzleControllerData::Clear() // FUNCTION: SHH 0x10ea2580
+{
+	m_focusPointGrid.Clear();
+}
+
+bool TXMLPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10ea25a0
+{
+	return m_focusPointGrid.ValidateXMLData();
+}
+
+void TXMLPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10ea25c0
+{
+}
+
+void TXMLPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10ea25d0
+{
+	m_focusPointGrid.CreateXMLAssets();
+}
+
+
+void TXMLPuzzleControllerData::DebugRender() // FUNCTION: SHH 0x10ea25f0
+{
+	m_focusPointGrid.DebugRender();
+}
+
+void TXMLPuzzleControllerData::SlayEdRender(TArray<TInstRenderData*>& renderData, const TMatrix4& worldMat) // FUNCTION: SHH 0x10ea2610
+{
+	m_focusPointGrid.SlayEdRender(renderData, worldMat);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TXMLPuzzleControllerData::CreateFocusPoints(IInvestigation* pInvestigationObject) // FUNCTION: SHH 0x10ea2630
+{
+	ASSERT(pInvestigationObject);
+	return m_focusPointGrid.CreateFocusPoints(m_eFocusPointType, pInvestigationObject);
+}
+
+void TXMLPuzzleControllerData::SetFocusPointParent(IObject* pParent) // FUNCTION: SHH 0x10ea2690
+{
+	m_focusPointGrid.SetFocusPointParent(pParent);
+}
 
 // FUNCTION: SHH 0x10ea4cf0 ?At@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QBEABU?$IInstancePtr@UIInvestigationFocusPoint@@@@H@Z
-template IInstancePtr<IInvestigationFocusPoint> const& TArray<IInstancePtr<IInvestigationFocusPoint> >::At(int)const ;
+template const IInstancePtr<IInvestigationFocusPoint>& TArray<IInstancePtr<IInvestigationFocusPoint> >::At(int) const;
+
+// FUNCTION: SHH 0x10ea3280 ?Add@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEHABUTMeshMovementData@IInvestigationPuzzleController@@@Z
+template int TArray<IInvestigationPuzzleController::TMeshMovementData>::Add(const IInvestigationPuzzleController::TMeshMovementData&);
+// FUNCTION: SHH 0x10ea34d0 ?Remove@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAE_NH@Z
+template bool TArray<IInvestigationPuzzleController::TMeshMovementData>::Remove(int);
+// FUNCTION: SHH 0x10ea3540 ?Add@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAEHABUTMeshFadeData@IInvestigationPuzzleController@@@Z
+template int TArray<IInvestigationPuzzleController::TMeshFadeData>::Add(const IInvestigationPuzzleController::TMeshFadeData&);
+// FUNCTION: SHH 0x10ea36c0 ?Remove@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAE_NH@Z
+template bool TArray<IInvestigationPuzzleController::TMeshFadeData>::Remove(int);
+// STUB: SHH 0x10ea45b0 ??0TMeshMovementData@IInvestigationPuzzleController@@QAE@ABU01@@Z // Open. The TMatrix4 member-copy sequence differs in the generated record constructor.
+// FUNCTION: SHH 0x10ea4620 ?At@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEAAUTMeshMovementData@IInvestigationPuzzleController@@H@Z
+template IInvestigationPuzzleController::TMeshMovementData& TArray<IInvestigationPuzzleController::TMeshMovementData>::At(int);
+// FUNCTION: SHH 0x10ea4720 ?Erase@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEXPAUTMeshMovementData@IInvestigationPuzzleController@@0@Z
+template void TArray<IInvestigationPuzzleController::TMeshMovementData>::Erase(IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*);
+// FUNCTION: SHH 0x10ea4840 ?Expand@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@AAEXH@Z
+template void TArray<IInvestigationPuzzleController::TMeshMovementData>::Expand(int);
+// STUB: SHH 0x10ea48e0 ?MoveToNewBuffer@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@AAEXXZ // Open. The retail template expansion differs in record copy, allocation or cleanup.
+template void TArray<IInvestigationPuzzleController::TMeshMovementData>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10ea4960 ?At@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAEAAUTMeshFadeData@IInvestigationPuzzleController@@H@Z
+template IInvestigationPuzzleController::TMeshFadeData& TArray<IInvestigationPuzzleController::TMeshFadeData>::At(int);
+// FUNCTION: SHH 0x10ea4a50 ?Erase@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAEXPAUTMeshFadeData@IInvestigationPuzzleController@@0@Z
+template void TArray<IInvestigationPuzzleController::TMeshFadeData>::Erase(IInvestigationPuzzleController::TMeshFadeData*, IInvestigationPuzzleController::TMeshFadeData*);
+// FUNCTION: SHH 0x10ea4b60 ?Expand@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@AAEXH@Z
+template void TArray<IInvestigationPuzzleController::TMeshFadeData>::Expand(int);
+// FUNCTION: SHH 0x10ea4c00 ?MoveToNewBuffer@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@AAEXXZ
+template void TArray<IInvestigationPuzzleController::TMeshFadeData>::MoveToNewBuffer();
+// STUB: SHH 0x10ea5850 ?SetAllocLength@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEXH@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+template void TArray<IInvestigationPuzzleController::TMeshMovementData>::SetAllocLength(int);
+// FUNCTION: SHH 0x10ea5a00 ?Allocate@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@CAPAUTMeshMovementData@IInvestigationPuzzleController@@H@Z
+template IInvestigationPuzzleController::TMeshMovementData* TArray<IInvestigationPuzzleController::TMeshMovementData>::Allocate(int);
+// STUB: SHH 0x10ea5a50 ??$UninitializedCopy@PAUTMeshMovementData@IInvestigationPuzzleController@@PAU12@@opt@@YAXPAUTMeshMovementData@IInvestigationPuzzleController@@00@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+template void opt::UninitializedCopy<IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*>(IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*);
+// FUNCTION: SHH 0x10ea5b20 ?SetAllocLength@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAEXH@Z
+template void TArray<IInvestigationPuzzleController::TMeshFadeData>::SetAllocLength(int);
+// FUNCTION: SHH 0x10ea5d70 ?Allocate@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@CAPAUTMeshFadeData@IInvestigationPuzzleController@@H@Z
+template IInvestigationPuzzleController::TMeshFadeData* TArray<IInvestigationPuzzleController::TMeshFadeData>::Allocate(int);
+// STUB: SHH 0x10ea6240 ??$Move@PAUTMeshMovementData@IInvestigationPuzzleController@@PAU12@@opt@@YAXPAUTMeshMovementData@IInvestigationPuzzleController@@00@Z // Open. The current body emits different instructions or relocation targets.
+template void opt::Move<IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*>(IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*);

@@ -9,7 +9,7 @@ template <class T>
 struct IInstancePtr {
 	IInstancePtr(int nId) { m_data = nId; } // iinstanceptr.hpp:52
 	IInstancePtr(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; } // iinstanceptr.hpp:19
-	IInstancePtr(const IInstancePtr<T>& rhs); // iinstanceptr.hpp:31
+	IInstancePtr(const IInstancePtr<T>& rhs) { m_data = rhs.m_data; } // iinstanceptr.hpp:31
 	template <class U> IInstancePtr(const IInstancePtr<U>& rhs) { m_data = rhs.m_data; } // iinstanceptr.hpp:39
 	IInstancePtr() { m_data = -1; } // iinstanceptr.hpp:12
 	~IInstancePtr() {} // FUNCTION: SHH 0x102b83c0 // FUNCTION: SHH 0x102b0c90

@@ -12,6 +12,7 @@ struct TSoundFadeCtrl;
 struct GSound {
 	// vfptr /* +0x000 */, 1-slot vtable
 	GSound(); // gsound.cpp:33
+	GSound(const GSound&);
 	GSound(const char*, const char*);
 	virtual ~GSound(); // vtbl slot 0, gsound.cpp:38
 	bool Init(); // gsound.cpp:82
