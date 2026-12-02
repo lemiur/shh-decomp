@@ -6,13 +6,865 @@
 #include "ILightEffectsManager.h"
 #include "GameDecalManager.h"
 #include "StdSequenceOptimizers.hpp"
+#include "InstanceManager.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
-struct TDecalSurfaceParams;
-struct TDecalTemplate;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDecalSurfaceParams::TDecalSurfaceParams() : m_bLeaveNoDecal(false), m_minWidth(0.0f), m_maxWidth(0.0f), m_minHeight(0.0f), m_maxHeight(0.0f), m_bWidthMustEqualHeight(true), m_bRandomRotation(true) // FUNCTION: SHH 0x101ac3e0
+{
+	m_type = TIDString("default");
+}
+
+
+
+
+
+
+
+
+// BUG: original copy constructor copies only the scalar members; m_type, m_materials, m_impactParticleFXId and m_materialFilenames stay default-constructed.
+TDecalSurfaceParams::TDecalSurfaceParams(const TDecalSurfaceParams& DecalSurfaceParams) : m_bLeaveNoDecal(DecalSurfaceParams.m_bLeaveNoDecal), m_minWidth(DecalSurfaceParams.m_minWidth), m_maxWidth(DecalSurfaceParams.m_maxWidth), m_minHeight(DecalSurfaceParams.m_minHeight), m_maxHeight(DecalSurfaceParams.m_maxHeight), m_bWidthMustEqualHeight(DecalSurfaceParams.m_bWidthMustEqualHeight), m_bRandomRotation(DecalSurfaceParams.m_bRandomRotation) // FUNCTION: SHH 0x101ac4e0
+{
+}
+
+
+TDecalSurfaceParams::~TDecalSurfaceParams() // STUB: SHH 0x101ac5b0
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+}
+
+void TDecalSurfaceParams::Precache() // STUB: SHH 0x101ac6d0
+{
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+}
+
+void TDecalSurfaceParams::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101ac7c0
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
+
+bool TDecalSurfaceParams::Init() // STUB: SHH 0x101ac8a0
+{
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+	return false;
+}
+
+
+
+
+
+
+TDecalTemplate::TDecalTemplate() // FUNCTION: SHH 0x101aca30
+{
+}
+
+TDecalTemplate::~TDecalTemplate() // STUB: SHH 0x101acaa0
+{
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+}
+
+
+
+
+TDecalSurfaceParams* TDecalSurfaceParamsController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101b60a0
+{
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	return 0;
+}
+
+
+
+void TDecalTemplate::PreCache() // STUB: SHH 0x101acbb0
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+}
+
+void TDecalTemplate::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101acc30
+{
+	// statement
+	// statement
+}
+
+const TDecalSurfaceParams* TDecalTemplate::GetDecalSurfaceParamsBasedOnMaterial(unsigned int surfaceMaterialId) // STUB: SHH 0x101acc90
+{
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	return 0;
+}
+
+bool TDecalTemplate::Init() // STUB: SHH 0x101acd20
+{
+	m_DefaultSurfaceParams.Init();
+
+	for (unsigned int i = 0, count = m_SurfaceParams.Length(); i < count; i++)
+	{
+		if (m_SurfaceParams.At(i))
+			m_SurfaceParams.At(i)->Init();
+	}
+
+	return true;
+}
+
+
+
+
+
+
+
+TDecal::TDecal() : m_pDecalGeom(0), m_bIsAlive(false) // FUNCTION: SHH 0x101acda0
+{
+	m_bReadyToBeRendered = false;
+}
+
+TDecal::~TDecal() // STUB: SHH 0x101acdf0
+{
+	if (m_pDecalGeom)
+	{
+		m_pDecalGeom->MarkForDeletion();
+		m_pDecalGeom = 0;
+	}
+}
+
+void TDecal::Render() // FUNCTION: SHH 0x101ace70
+{
+	if (!m_bIsAlive) return;
+	if (!IsMaterialValid()) return;
+
+	if (m_pDecalGeom) m_pDecalGeom->AddToRenderList(TRndScene::GetDefaultWorldListID(), -1);
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, const TVector& ownerFacing) // STUB: SHH 0x101acee0
+{
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+	return false;
+}
+
+bool TDecal::Init() // FUNCTION: SHH 0x101ad730
+{
+	m_bIsAlive = true;
+
+	return true;
+}
+
+void TDecal::Reset() // FUNCTION: SHH 0x101ad750
+{
+	if (m_pDecalGeom)
+	{
+		m_pDecalGeom->MarkForDeletion();
+		m_pDecalGeom = 0;
+	}
+
+
+
+
+	m_bIsAlive = false; m_bReadyToBeRendered = false; m_material = TResource<TRndMaterial>::Null;
+}
+
+void TDecal::Kill() // FUNCTION: SHH 0x101ad7a0
+{
+	m_bIsAlive = false;
+}
+
+void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // STUB: SHH 0x101ad7c0
+{
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+}
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IGameDecalManager, IEntity) // FUNCTION: SHH 0x101af060 // FUNCTION: SHH 0x101af070 // FUNCTION: SHH 0x101af080 // FUNCTION: SHH 0x101af090 // FUNCTION: SHH 0x101af0a0
+
+IGameDecalManager::IGameDecalManager() // STUB: SHH 0x101af0e0
+{
+
+
+
+
+	// statement
+}
+
+IGameDecalManager::~IGameDecalManager() // FUNCTION: SHH 0x101af180
+{
+}
+
+void IGameDecalManager::PreCache() // STUB: SHH 0x101af1f0
+{
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+}
+
+bool IGameDecalManager::Init() // STUB: SHH 0x101af460
+{
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	return false;
+}
+
+bool IGameDecalManager::LoadXML() // STUB: SHH 0x101af630
+{
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+	return false;
+}
+
+
+
+
+TDecalTemplate* TDecalController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101b70f0
+{
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	return 0;
+}
+
+
+
+void IGameDecalManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101af7c0
+{
+	// statement
+}
+
+void IGameDecalManager::RemoveDecalsFromObject(IObject* pObject) // STUB: SHH 0x101af810
+{
+	for (unsigned int i = 0; i < m_Decals.Length(); i++)
+	{
+		TDecal& decal = m_Decals.At(i);
+
+		if (pObject == decal.pOwner) DestroyDecal((unsigned int)&m_Decals.At(i));
+	}
+
+}
+
+void IGameDecalManager::RepositionDecalsOnObject(IObject* pObject) // FUNCTION: SHH 0x101af890
+{
+
+
+}
+
+
+unsigned int IGameDecalManager::CreateDecal(TIDString, const TVector&, const TVector&, unsigned int, IObject*, const TVector&) // STUB: SHH 0x101af8a0
+{
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+	return 0;
+}
+
+void IGameDecalManager::DestroyDecal(const unsigned int decal) // FUNCTION: SHH 0x101aff00
+{
+
+	TDecal* pDecal = (TDecal*)decal; if (pDecal) pDecal->Kill();
+
+}
+
+
+
+void IGameDecalManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x101aff30
+{
+	for (TDecal* pDecal = m_Decals.Begin(); pDecal != m_Decals.End(); pDecal++)
+	{
+		if (pDecal->IsAlive())
+			pDecal->Render();
+
+		pDecal->m_bReadyToBeRendered = false;
+	}
+}
+
+void IGameDecalManager::CleanupSingleton() // STUB: SHH 0x101affb0
+{
+	// statement
+
+	// statement
+
+}
+
+// STUB: SHH 0x101b17b0 (no PDB evidence: ?SlayEd_QueryDrawSpriteID@IEntity@@UAEPBDXZ)
+
+// STUB: SHH 0x101b1ab0 (no PDB evidence: ??$XML_Attr@UTIDString@@@TXMLPropertyFormatter@@QAE_NPBDAAUTIDString@@@Z)
+
+// STUB: SHH 0x101b2e50 (no PDB evidence: ?FindChild@TXMLPropertyTextStream@@IBEPBUTXMLPropNodeLink@@PBD00@Z)
+
+// STUB: SHH 0x101b5260 (no PDB evidence: ??0TXMLPropNodeLink@@QAE@ABUTString@@@Z)
+
+// STUB: SHH 0x101b76e0 (no PDB evidence: ??4IGameDecalManager@@QAEAAU0@ABU0@@Z)
+
+// STUB: SHH 0x101b7760 (no PDB evidence: ??4IObject@@QAEAAU0@ABU0@@Z)
+
+// STUB: SHH 0x101b7f10 (no PDB evidence: ??4IInstance@@QAEAAU0@ABU0@@Z)
+
+// STUB: SHH 0x101b88e0 (no PDB evidence: ??$DeserializeAttribute@UTIDString@@@TXMLPropNodeLink@@QBE_NPBDAAUTIDString@@@Z)
+
+// STUB: SHH 0x101b8980 (no PDB evidence: ??$SerializeAttribute@UTIDString@@@TXMLPropNodeLink@@QAEXPBDABUTIDString@@@Z)
+
+// STUB: SHH 0x101b8b40 (no PDB evidence: ??1TXMLPropDataLink@@QAE@XZ)
+
+// STUB: SHH 0x101b9620 (no PDB evidence: ??4?$TArray@UTDecal@@@@QAEAAU0@ABU0@@Z)
+
+// STUB: SHH 0x101bb9b0 (no PDB evidence: ?Reset@?$TArray@UTDecal@@@@QAEXXZ)
+
+// STUB: SHH 0x101bbaa0 (no PDB evidence: ?Add@?$TArray@UTDecal@@@@QAEXABU1@@Z)
+
+// STUB: SHH 0x101bbb30 (no PDB evidence: ?Add@?$TArray@UTDecal@@@@QAEHABUTDecal@@@Z)
+
+// STUB: SHH 0x101bc940 (no PDB evidence: ?MoveToNewBuffer@?$TArray@UTDecal@@@@AAEXXZ)
+
+// STUB: SHH 0x101bc9c0 (no PDB evidence: ??$Add@PBUTDecal@@@?$TArray@UTDecal@@@@QAEXPBUTDecal@@0@Z)
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x101b1140 ??_ETDecalTemplate@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b1180 ??_GTDecal@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b18e0 ??_EIGameDecalManager@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b4450 ??_G?$TArray@U?$TResource@UTRndMaterial@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b4490 ??_G?$TArray@PAUTDecalSurfaceParams@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b44d0 ??_G?$TArray@PAUTDecalTemplate@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b4510 ??_E?$TArray@UTDecal@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b4550 ??0TDecal@@QAE@ABU0@@Z
+// STUB: SHH 0x101b5330 ??_ETXMLPropNodeLink@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b55e0 ??_G?$TArray@PAUTXMLPropAttrLink@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101b75d0 ??4TDecal@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x101bade0 ??_GTLightEffectInfo@@QAEPAXI@Z
+// FUNCTION: SHH 0x101bb180 ??1TLightEffectInfo@@QAE@XZ
+// FUNCTION: SHH 0x101bbfa0 ??0TLightEffectInfo@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x101bc0e0 ??4TLightEffectInfo@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x101bd740 ??_E?$TScriptDefTemplate@UIGameDecalManager@@@@UAEPAXI@Z
+
 struct TXMLPropAttrLink;
 struct TOverlapData;
 struct TLightEffectInfo;
-struct IObject;
 
 // FUNCTION: SHH 0x101b1c70 ??0?$TArray@U?$TResource@UTRndMaterial@@@@@@QAE@XZ
 template TArray<TResource<TRndMaterial> >::TArray();
@@ -148,10 +1000,6 @@ template TOverlapData* TArray<TOverlapData>::Allocate(int);
 template TLightEffectInfo* TArray<TLightEffectInfo>::Allocate(int);
 // FUNCTION: SHH 0x101bd240 ?Erase@?$TArray@PAUTDecalSurfaceParams@@@@QAEXPAPAUTDecalSurfaceParams@@0@Z
 template void TArray<TDecalSurfaceParams*>::Erase(TDecalSurfaceParams**, TDecalSurfaceParams**);
-// FUNCTION: SHH 0x101b4450 ??_G?$TArray@U?$TResource@UTRndMaterial@@@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x101b4490 ??_G?$TArray@PAUTDecalSurfaceParams@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x101b44d0 ??_G?$TArray@PAUTDecalTemplate@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x101b55e0 ??_G?$TArray@PAUTXMLPropAttrLink@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101b4230 ??$ClearAndDelete@U?$TArray@PAUTDecalTemplate@@@@@@YAXAAU?$TArray@PAUTDecalTemplate@@@@@Z
 template void ClearAndDelete<TArray<TDecalTemplate*> >(TArray<TDecalTemplate*>&);
 // FUNCTION: SHH 0x101b81a0 ?Add@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEXABU1@@Z
@@ -181,3 +1029,34 @@ template void TArray<IInstancePtr<IObject> >::MoveToNewBuffer();
 template void opt::Move<IInstancePtr<IObject>*, IInstancePtr<IObject>*>(IInstancePtr<IObject>*, IInstancePtr<IObject>*, IInstancePtr<IObject>*);
 // FUNCTION: SHH 0x101bc440 ?MoveToNewBuffer@?$TArray@UTLightEffectInfo@@@@AAEXXZ
 template void TArray<TLightEffectInfo>::MoveToNewBuffer();
+
+// FUNCTION: SHH 0x101b25f0 ??0?$TArray@UTDecal@@@@QAE@XZ
+template TArray<TDecal>::TArray();
+// FUNCTION: SHH 0x101b2670 ??1?$TArray@UTDecal@@@@UAE@XZ
+template TArray<TDecal>::~TArray();
+// FUNCTION: SHH 0x101b27a0 ?Clear@?$TArray@UTDecal@@@@QAEXXZ
+template void TArray<TDecal>::Clear();
+// FUNCTION: SHH 0x101b2860 ?OnHeapSwitch@?$TArray@UTDecal@@@@UAEXXZ
+template void TArray<TDecal>::OnHeapSwitch();
+// FUNCTION: SHH 0x101b28a0 ?OnHeapReset@?$TArray@UTDecal@@@@UAEXXZ
+template void TArray<TDecal>::OnHeapReset();
+// FUNCTION: SHH 0x101b29a0 ?SetLength@?$TArray@UTDecal@@@@QAEXHABUTDecal@@@Z
+template void TArray<TDecal>::SetLength(int, TDecal const&);
+// FUNCTION: SHH 0x101b4cc0 ?At@?$TArray@UTDecal@@@@QAEAAUTDecal@@H@Z
+template TDecal& TArray<TDecal>::At(int);
+// FUNCTION: SHH 0x101b4db0 ?Erase@?$TArray@UTDecal@@@@QAEXPAUTDecal@@0@Z
+template void TArray<TDecal>::Erase(TDecal*, TDecal*);
+// FUNCTION: SHH 0x101b4ed0 ?SetAllocLength@?$TArray@UTDecal@@@@QAEXH@Z
+template void TArray<TDecal>::SetAllocLength(int);
+// FUNCTION: SHH 0x101b5030 ?Expand@?$TArray@UTDecal@@@@AAEXH@Z
+template void TArray<TDecal>::Expand(int);
+// FUNCTION: SHH 0x101b9700 ?Allocate@?$TArray@UTDecal@@@@CAPAUTDecal@@H@Z
+template TDecal* TArray<TDecal>::Allocate(int);
+// STUB: SHH 0x101bcfd0 ?SetAllocLength@?$TArray@UTLightEffectInfo@@@@QAEXH@Z
+template void TArray<TLightEffectInfo>::SetAllocLength(int);
+// FUNCTION: SHH 0x101bd3f0 ?CreateInstance@?$TScriptDefTemplate@UIGameDecalManager@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateInstance();
+// FUNCTION: SHH 0x101bd570 ?GetTypeInfo@?$TScriptDefTemplate@UIGameDecalManager@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IGameDecalManager>::GetTypeInfo();
+// FUNCTION: SHH 0x101bd5a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIGameDecalManager@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateDefaultInstance();
