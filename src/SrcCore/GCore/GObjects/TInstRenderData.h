@@ -95,4 +95,6 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 	virtual ~TInstRenderDataLink(); // override, tinstrenderdata.h:556
 }; // sizeof 0xC0
 
+inline TInstRenderDataSprite::~TInstRenderDataSprite() {}
+
 #endif

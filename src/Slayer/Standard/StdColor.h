@@ -332,4 +332,23 @@ namespace opt
 	template <> struct IsPOD<TColor> : public detail::IsPODTrue {};
 }
 
+inline TRGBA& TRGBA::operator+=(const TRGBA& rgbColor) // FUNCTION: SHH 0x1026c9a0
+{
+	a += rgbColor.a;
+	r += rgbColor.r;
+	g += rgbColor.g;
+	b += rgbColor.b;
+	return *this;
+}
+
+inline TRGBA TRGBA::operator-(const TRGBA& rgbColor) const // FUNCTION: SHH 0x1026ca50
+{
+	return TRGBA(a - rgbColor.a, r - rgbColor.r, g - rgbColor.g, b - rgbColor.b);
+}
+
+inline TRGBA TRGBA::operator*(float fMul) const // FUNCTION: SHH 0x1026cb40
+{
+	return TRGBA(a * fMul, r * fMul, g * fMul, b * fMul);
+}
+
 #endif
