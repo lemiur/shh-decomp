@@ -2,10 +2,12 @@
 #define VARIABLEDEFINITION_H
 
 #include "StdString.h"
+#include "StdDynArray.h"
+#include "TXMLPropertyFormatter.h"
+#include <limits.h>
 #include "StdIDString.hpp"
 
 struct IObject;
-struct TXMLPropertyFormatter;
 
 enum EVariableType
 {
@@ -41,5 +43,49 @@ struct TVariableDefinition
 	static EVariableType VarTypeNameToEnum(const char* pName);
 	static const char* VarTypeEnumToName(EVariableType eType);
 };
+
+struct TXMLVariableList
+{
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	TArray<TVariableDefinition> m_dVariables;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TXMLVariableList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1025ab70 // The formatter call agrees with retail and the caller frame still differs.
+{
+	f.XML_ElementList("Variable", m_dVariables, INT_MAX);
+}
 
 #endif

@@ -7,6 +7,10 @@
 
 struct TIDString;
 struct TMatrix4;
+struct TVector;
+struct TQuat;
+struct TRndBoneData;
+struct TRndPSDData;
 struct TAnimCameraInfo;
 namespace HavokAnimationAPI { struct THavokAnimData; }
 
@@ -61,6 +65,27 @@ struct TAnimationCallback
 	virtual void Update(float Elapsed) = 0;
 };
 
+struct TSkeletonState;
+void ReleaseSkeletonInstance(void* hAnim);
+TIDString Skel_GetBoneName(void* hAnim, int boneIndex);
+void ReleaseBoneGroup(void* hBoneGroup);
+
+void Skel_Update(TSkeletonState& state);
+void Skel_PostAnimUpdate(TSkeletonState& state);
+void Skel_SetModelToWorldMatrix(void* hAnim, const TMatrix4& transform);
+void Skel_GetModelToWorldMatrix(void* hAnim, TMatrix4& transform);
+void Skel_UpdateWorldMatrices(void* hAnim, const TMatrix4& transform);
+void Skel_UpdateMatrixArray(void* hAnim, const TMatrix4& transform, TMatrix4* renderTransforms);
+void Skel_SetBoneRenderTransform(void* hAnim, int boneIndex, const TMatrix4& transform, TMatrix4* renderTransforms);
+void Skel_GetBoneTransformInLocalSpace(void* hAnim, int boneIndex, TMatrix4& transform);
+void Skel_SetBoneTRSInLocalSpace(void* hAnim, int boneIndex, const TVector& translation, const TQuat& rotation, const TVector& scale);
+void Skel_SetBoneTRSInModelSpace(void* hAnim, int boneIndex, const TVector& translation, const TQuat& rotation, const TVector& scale);
+void Skel_GetBoneRefPoseS(void* hAnim, int boneIndex, TVector& transform);
+void Skel_GetBoneRefPoseR(void* hAnim, int boneIndex, TQuat& transform);
+void Skel_GetBoneRefPoseT(void* hAnim, int boneIndex, TVector& transform);
+void Skel_GetBoneRefPoseM(void* hAnim, int boneIndex, TMatrix4& transform);
+void Skel_GetFacialBlendWeights(void* hAnim, int numWeights, float* weights);
+void Skel_GetPSDDriverBoneEulerAngles(void* hAnim, const TRndBoneData* bones, TRndPSDData* psdData);
 void GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>&);
 int Skel_GetBoneIndex(void* hAnim, const TIDString& boneName);
 int Skel_GetBoneIndex(void* hAnim, const char* boneName);
@@ -107,6 +132,34 @@ private:
 	bool m_isFacial;
 	float m_time;
 	float m_weight;
+};
+}
+
+namespace TAnimationAPI
+{
+struct TSkeletonState
+{
+	TSkeletonState();
+	TSkeletonState(void*, TResource<HavokAnimationAPI::THavokAnimData>, void*);
+	~TSkeletonState();
+	void SetDirty();
+	void SetClean() { m_dirty = false; }
+	void SetInstanceData(void*);
+	void AddRep(const TAnimationRep&);
+	void RemoveRep(int);
+	void RemoveAllReps();
+	void* GetInstanceData() { return m_instanceData; }
+	bool GetDirtyFlag() const;
+	int GetNumAnimation() const;
+	int GetNumFacialAnimReps() const;
+	TAnimationRep& operator[](unsigned int);
+	const TAnimationRep& operator[](unsigned int) const;
+	int FindRep(TResource<HavokAnimationAPI::THavokAnimData>);
+private:
+	void* m_instanceData;
+	bool m_dirty;
+	int m_numFacialAnimReps;
+	TArray<TAnimationRep> m_dAnimation;
 };
 }
 

@@ -1,7 +1,845 @@
+#include "VariableSystem.h"
 #include "StdDynArray.hpp"
+#include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
+#include <limits.h>
+#include "StdFileName.h"
 
-struct TIDString;
-struct TVariableDefinition;
+#include "XMLDataLoader.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+
+TVariableSystem* TVariableSystem::s_pVariableSystem;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TVariableSystem::TVariableSystem() : m_bDataLoaded(false) // FUNCTION: SHH 0x10257400
+{
+
+
+}
+TVariableSystem::~TVariableSystem() // FUNCTION: SHH 0x102574e0
+{
+
+
+}
+void TVariableSystem::Destroy() // FUNCTION: SHH 0x102575f0
+{
+	ClearAllVariables();
+}
+
+void TVariableSystem::ClearAllVariables() // STUB: SHH 0x10257610 // Character-map deletion and loop layout still need byte verification.
+{
+
+	m_dVariableDefinitions.Clear();
+
+
+	const TArray<unsigned int>& dKeys = m_dCharacterVariables.EnumerateKeys();
+	for (unsigned int i = 0; i < dKeys.Length(); ++i)
+	{
+		unsigned int hCharacter = dKeys[i];
+
+		TMap<unsigned __int64, TVariableDefinition>* pCharMap = 0;
+
+		if (m_dCharacterVariables.Get(hCharacter, pCharMap))
+			delete pCharMap;
+	}
+
+	m_dCharacterVariables.Clear();
+}
+
+
+
+
+
+
+
+
+
+
+void TVariableSystem::PreCache(const char* pFilename) // STUB: SHH 0x10257760 // The compiled body has a different extent from retail.
+{
+
+	TFileName fileName;
+	if (pFilename)
+		fileName.SetFile(pFilename);
+	else
+		fileName.SetFile(TString("%s/%s", "GameInfo", "Variables.xml"));
+
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->Res()->QueryResourceExists(fileName, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_XML, 0);
+}
+
+
+
+
+
+
+
+
+
+bool TVariableSystem::LoadVariableDefinitions(const char* pFilename) // FUNCTION: SHH 0x10257880
+{
+	TXMLVariableList variableList;
+
+
+	TFileName fileName;
+	if (pFilename)
+		fileName.SetFile(pFilename);
+	else
+
+		fileName.SetFile(TString("%s/%s", "GameInfo", "Variables.xml"));
+
+
+
+	m_bDataLoaded = false;
+	if (TXMLDataLoader::XML_Deserialize("VariableDefinitions", variableList, fileName, true))
+	{
+		CreateVariableMapFromXMLData(variableList);
+		m_bDataLoaded = true;
+	}
+
+	return m_bDataLoaded;
+}
+
+
+
+
+
+
+
+
+
+void TVariableSystem::CreateVariableMapFromXMLData(TXMLVariableList& xmlVarList) // FUNCTION: SHH 0x102579b0
+{
+	m_dVariableDefinitions.Clear();
+
+	for (unsigned int i = 0; i < xmlVarList.m_dVariables.Length(); ++i)
+	{
+		TVariableDefinition& varDef = xmlVarList.m_dVariables[i];
+		m_dVariableDefinitions.Add(varDef.m_name.ToUlong(), varDef);
+	}
+}
+
+
+
+
+
+
+
+
+
+bool TVariableSystem::ReloadVariableDefinitions(const char* pFilename) // FUNCTION: SHH 0x10257a70
+{
+	TXMLVariableList variableList;
+
+
+	TFileName fileName;
+	if (pFilename)
+		fileName.SetFile(pFilename);
+	else
+
+		fileName.SetFile(TString("%s/%s", "GameInfo", "Variables.xml"));
+
+
+
+	m_bDataLoaded = false;
+	if (TXMLDataLoader::XML_Deserialize("VariableDefinitions", variableList, fileName, true))
+	{
+		RestoreVariableMapFromXMLData(variableList);
+		m_bDataLoaded = true;
+	}
+
+	return m_bDataLoaded;
+}
+
+
+
+
+
+
+
+
+
+void TVariableSystem::RestoreVariableMapFromXMLData(TXMLVariableList& xmlVarList) // FUNCTION: SHH 0x10257ba0
+{
+	for (unsigned int i = 0; i < xmlVarList.m_dVariables.Length(); ++i)
+	{
+		TVariableDefinition& varDef = xmlVarList.m_dVariables.At(i);
+		UpdateGlobalVariable(varDef);
+	}
+}
+
+
+
+
+
+
+
+
+
+// void TVariableSystem::UpdateGlobalVariable(const TVariableDefinition& varDef) // STUB: SHH 0x10257c00 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TVariableSystem::GetVariableDefinition(const TIDString& idString, TVariableDefinition& varDef) // STUB: SHH 0x10257fb0 // The emitted instructions still differ from retail.
+{
+	if (m_dVariableDefinitions.Get(idString.ToUlong(), varDef))
+		return true;
+
+	return false;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariableDefinition& varDef) // STUB: SHH 0x10258010 // The compiled body has a different extent from retail.
+{
+	if (m_dVariableDefinitions.Get(idString, varDef))
+		return true;
+
+	return false;
+
+}
+
+
+
+
+
+
+
+
+
+// bool TVariableSystem::GetCharacterVariable(unsigned int hCharacter, const TIDString& idString, TVariableDefinition& varDef) // STUB: SHH 0x10258040 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // STUB: SHH 0x102582f0 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+// void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // STUB: SHH 0x10258430 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+// void TVariableSystem::UpdateCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // STUB: SHH 0x102585b0 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const TArray<TVariableDefinition>& TVariableSystem::GetDefinitionList() // FUNCTION: SHH 0x102589e0
+{
+	return m_dVariableDefinitions.EnumerateData();
+}
+
+
+
+
+
+
+
+
+
+
+// bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // STUB: SHH 0x10258a00 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TVariableSystem::RegisterVariableCallback(const TIDString& idString, void (*pfnCallback)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)) // STUB: SHH 0x10258b90 // The emitted instructions still differ from retail.
+{
+	m_dCallbacks.Set(idString.ToUlong(), pfnCallback);
+}
+
+
+
+
+
+
+
+
+
+
+void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TIDString& scriptName) // STUB: SHH 0x10258be0 // The emitted instructions still differ from retail.
+{
+	m_dScripts.Set(idString.ToUlong(), scriptName);
+}
+
+
+
+
+
+
+
+
+
+
+// void IToA<unsigned __int64>(unsigned __int64 number, char* pOutputBuffer) // STUB: SHH 0x1025cd00 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// void AToI<unsigned __int64>(const char* pInputBuffer, unsigned __int64& result) // STUB: SHH 0x1025ce20 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // STUB: SHH 0x10258c40 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // STUB: SHH 0x102594d0 // The retail body remains to reconstruct.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x1025aa50 ??1?$TMap@_KUTVariableDefinition@@@@QAE@XZ
+// FUNCTION: SHH 0x1025aab0 ??1?$TMap@_KP6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAE@XZ
+// FUNCTION: SHH 0x1025ab10 ??1?$TMap@_KUTIDString@@@@QAE@XZ
+
+// FUNCTION: SHH 0x1025abe0 ??0TVariableDefinition@@QAE@ABU0@@Z
+
+// FUNCTION: SHH 0x1025cfd0 ??_G?$TArray@UTVariableDefinition@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1025d010 ??4TVariableDefinition@@QAEAAU0@ABU0@@Z
+
+// FUNCTION: SHH 0x1025d110 ??_G?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1025faf0 ??_GTVariableDefinition@@QAEPAXI@Z
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x1025abc0 ??1TXMLVariableList@@QAE@XZ
+
+// STUB: SHH 0x1025acf0 ??0TXMLVariableList@@QAE@XZ // The original caller or body that emits this symbol remains open.
+
+
+
+// STUB: SHH 0x1025b1e0 ?Get@?$TMap@_KUTVariableDefinition@@@@QBE_NAB_KAAUTVariableDefinition@@@Z // The compiled body has a different extent from retail.
+template bool TMap<unsigned __int64, TVariableDefinition>::Get(const unsigned __int64&, TVariableDefinition&) const;
+// FUNCTION: SHH 0x1025b2a0 ?Set@?$TMap@_KUTVariableDefinition@@@@QAEXAB_KABUTVariableDefinition@@@Z
+template void TMap<unsigned __int64, TVariableDefinition>::Set(const unsigned __int64&, const TVariableDefinition&);
 
 // FUNCTION: SHH 0x1025b370 ??0?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAE@XZ
 // FUNCTION: SHH 0x1025b3f0 ??1?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@UAE@XZ
@@ -12,7 +850,6 @@ struct TVariableDefinition;
 // FUNCTION: SHH 0x1025f1f0 ?Expand@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@AAEXH@Z
 // FUNCTION: SHH 0x1025f290 ?MoveToNewBuffer@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@AAEXXZ
 // FUNCTION: SHH 0x1025fed0 ?SetAllocLength@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEXH@Z
-
 template TArray<void (__cdecl*)(TIDString const&, int, TVariableDefinition const&, TVariableDefinition const&)>::TArray();
 template TArray<void (__cdecl*)(TIDString const&, int, TVariableDefinition const&, TVariableDefinition const&)>::~TArray();
 template void TArray<void (__cdecl*)(TIDString const&, int, TVariableDefinition const&, TVariableDefinition const&)>::OnHeapSwitch();
@@ -21,3 +858,79 @@ template void TArray<unsigned __int64>::Clear();
 template void TArray<void (__cdecl*)(TIDString const&, int, TVariableDefinition const&, TVariableDefinition const&)>::Expand(int);
 template void TArray<void (__cdecl*)(TIDString const&, int, TVariableDefinition const&, TVariableDefinition const&)>::MoveToNewBuffer();
 template void TArray<void (__cdecl*)(TIDString const&, int, TVariableDefinition const&, TVariableDefinition const&)>::SetAllocLength(int);
+
+// FUNCTION: SHH 0x1025ad20 ??0?$TArray@UTVariableDefinition@@@@QAE@XZ
+template TArray<TVariableDefinition>::TArray();
+// FUNCTION: SHH 0x1025ada0 ??1?$TArray@UTVariableDefinition@@@@UAE@XZ
+template TArray<TVariableDefinition>::~TArray();
+// FUNCTION: SHH 0x1025aec0 ?OnHeapSwitch@?$TArray@UTVariableDefinition@@@@UAEXXZ
+template void TArray<TVariableDefinition>::OnHeapSwitch();
+// FUNCTION: SHH 0x1025af00 ?OnHeapReset@?$TArray@UTVariableDefinition@@@@UAEXXZ
+template void TArray<TVariableDefinition>::OnHeapReset();
+// FUNCTION: SHH 0x1025aff0 ?Add@?$TArray@UTVariableDefinition@@@@QAEHABUTVariableDefinition@@@Z
+template int TArray<TVariableDefinition>::Add(TVariableDefinition const&);
+// FUNCTION: SHH 0x1025b900 ??0?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@QAE@XZ
+template TArray<TMap<unsigned __int64, TVariableDefinition>*>::TArray();
+// FUNCTION: SHH 0x1025b980 ??1?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@UAE@XZ
+template TArray<TMap<unsigned __int64, TVariableDefinition>*>::~TArray();
+// FUNCTION: SHH 0x1025ba70 ?OnHeapSwitch@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@UAEXXZ
+template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::OnHeapSwitch();
+// FUNCTION: SHH 0x1025bab0 ?OnHeapReset@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@UAEXXZ
+template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::OnHeapReset();
+// FUNCTION: SHH 0x1025d1f0 ?Clear@?$TArray@UTVariableDefinition@@@@QAEXXZ
+template void TArray<TVariableDefinition>::Clear();
+// FUNCTION: SHH 0x1025d2a0 ?At@?$TArray@UTVariableDefinition@@@@QAEAAUTVariableDefinition@@H@Z
+template TVariableDefinition& TArray<TVariableDefinition>::At(int);
+// FUNCTION: SHH 0x1025d390 ?Expand@?$TArray@UTVariableDefinition@@@@AAEXH@Z
+template void TArray<TVariableDefinition>::Expand(int);
+// FUNCTION: SHH 0x1025d430 ?MoveToNewBuffer@?$TArray@UTVariableDefinition@@@@AAEXXZ
+template void TArray<TVariableDefinition>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1025d610 ?Clear@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@QAEXXZ
+template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::Clear();
+// FUNCTION: SHH 0x1025d690 ?Add@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@QAEHABQAU?$TMap@_KUTVariableDefinition@@@@@Z
+template int TArray<TMap<unsigned __int64, TVariableDefinition>*>::Add(TMap<unsigned __int64, TVariableDefinition>* const&);
+// FUNCTION: SHH 0x1025d7f0 ??$XML_ElementList@UTVariableDefinition@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariableDefinition@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TVariableDefinition>(TXMLPropertyFormatter&, char const*, TArray<TVariableDefinition>&, int);
+// FUNCTION: SHH 0x1025d9a0 ??$XML_ElementList@UTVariableDefinition@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariableDefinition@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TVariableDefinition>(TXMLPropertyFormatter&, char const*, TArray<TVariableDefinition>&, int);
+// FUNCTION: SHH 0x1025dae0 ??$XML_ElementList@UTVariableDefinition@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariableDefinition@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TVariableDefinition>(TXMLPropertyFormatter&, char const*, TArray<TVariableDefinition>&, int);
+// FUNCTION: SHH 0x1025eb80 ??4?$TArray@UTVariableDefinition@@@@QAEAAU0@ABU0@@Z
+template TArray<TVariableDefinition>& TArray<TVariableDefinition>::operator=(TArray<TVariableDefinition> const&);
+// FUNCTION: SHH 0x1025ec60 ?SetLength@?$TArray@UTVariableDefinition@@@@QAEXHABUTVariableDefinition@@@Z
+template void TArray<TVariableDefinition>::SetLength(int, TVariableDefinition const&);
+// FUNCTION: SHH 0x1025eda0 ?SetAllocLength@?$TArray@UTVariableDefinition@@@@QAEXH@Z
+template void TArray<TVariableDefinition>::SetAllocLength(int);
+// FUNCTION: SHH 0x1025ef00 ?Allocate@?$TArray@UTVariableDefinition@@@@CAPAUTVariableDefinition@@H@Z
+template TVariableDefinition* TArray<TVariableDefinition>::Allocate(int);
+// FUNCTION: SHH 0x1025f340 ?At@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@QAEAAPAU?$TMap@_KUTVariableDefinition@@@@H@Z
+template TMap<unsigned __int64, TVariableDefinition>*& TArray<TMap<unsigned __int64, TVariableDefinition>*>::At(int);
+// FUNCTION: SHH 0x1025f430 ?At@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@QBEABQAU?$TMap@_KUTVariableDefinition@@@@H@Z
+template TMap<unsigned __int64, TVariableDefinition>* const& TArray<TMap<unsigned __int64, TVariableDefinition>*>::At(int)const ;
+// FUNCTION: SHH 0x1025f520 ?Expand@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@AAEXH@Z
+template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::Expand(int);
+// FUNCTION: SHH 0x1025f5c0 ?MoveToNewBuffer@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@AAEXXZ
+template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1025fb80 ?Reset@?$TArray@UTVariableDefinition@@@@QAEXXZ
+template void TArray<TVariableDefinition>::Reset();
+// FUNCTION: SHH 0x1025fc60 ?Add@?$TArray@UTVariableDefinition@@@@QAEXABU1@@Z
+template void TArray<TVariableDefinition>::Add(TArray<TVariableDefinition> const&);
+// FUNCTION: SHH 0x1025fcf0 ?Erase@?$TArray@UTVariableDefinition@@@@QAEXPAUTVariableDefinition@@0@Z
+template void TArray<TVariableDefinition>::Erase(TVariableDefinition*, TVariableDefinition*);
+// FUNCTION: SHH 0x102600d0 ?SetAllocLength@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@QAEXH@Z
+template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::SetAllocLength(int);
+// FUNCTION: SHH 0x10260280 ?Allocate@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@CAPAPAU?$TMap@_KUTVariableDefinition@@@@H@Z
+template TMap<unsigned __int64, TVariableDefinition>** TArray<TMap<unsigned __int64, TVariableDefinition>*>::Allocate(int);
+// FUNCTION: SHH 0x102606e0 ??$Add@PBUTVariableDefinition@@@?$TArray@UTVariableDefinition@@@@QAEXPBUTVariableDefinition@@0@Z
+template void TArray<TVariableDefinition>::Add<TVariableDefinition const*>(TVariableDefinition const*, TVariableDefinition const*);
+// FUNCTION: SHH 0x10260800 ?Erase@?$TArray@PAU?$TMap@_KUTVariableDefinition@@@@@@QAEXPAPAU?$TMap@_KUTVariableDefinition@@@@0@Z
+template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::Erase(TMap<unsigned __int64, TVariableDefinition>**, TMap<unsigned __int64, TVariableDefinition>**);
+
+
+
+// FUNCTION: SHH 0x1025b6a0
+template void TMap<unsigned __int64, void (*)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)>::Set(const unsigned __int64&, void (*const&)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&));
+// FUNCTION: SHH 0x1025b830
+template void TMap<unsigned __int64, TIDString>::Set(const unsigned __int64&, const TIDString&);
+// FUNCTION: SHH 0x1025bc00
+template void TMap<unsigned int, TMap<unsigned __int64, TVariableDefinition>*>::Set(const unsigned int&, TMap<unsigned __int64, TVariableDefinition>* const&);

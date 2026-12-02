@@ -6,8 +6,8 @@
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
-
-
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
 
 
 
@@ -219,28 +219,28 @@ void TDialogueTreeResponse::SerializePersistentData(TArchive& archive) // FUNCTI
 	archive << m_bGhosted;
 }
 
+void TDialogueTreeResponse::Select() // STUB: SHH 0x10d40250 // The emitted instructions still differ from retail.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_AnimateResponse(GetButton());
 
+	for (int i = 0, nTriggers = m_dTriggerList.Length(); i < nTriggers; ++i)
+	{
+		m_dTriggerList[i]->Trigger();
+	}
+}
 
+int TDialogueTreeResponse::GetButton() const // FUNCTION: SHH 0x10d402d0
+{
+	switch (m_eCommand)
+	{
+	case DTC_A: return 46;
+	case DTC_B: return 49;
+	case DTC_X: return 54;
+	case DTC_Y: return 55;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 93;
+}
 
 
 
@@ -289,34 +289,34 @@ void TDialogueTreeConversation::SerializePersistentData(TArchive& archive) // FU
 
 
 
+void TDialogueTreeConversation::End() // STUB: SHH 0x10d40620 // The emitted instructions still differ from retail.
+{
+	if (IsPlaying())
+		return;
 
 
 
+	TGO::Interface_DialogueEngine()->SetDialogueTreeActive(false);
+
+
+	for (int i = 0, nTriggers = m_dTriggerList.Length(); i < nTriggers; ++i)
+	{
+		m_dTriggerList[i]->Trigger();
+	}
+}
+
+void TDialogueTreeConversation::Abort() // FUNCTION: SHH 0x10d406a0
+{
+	if (!IsPlaying())
+		return;
 
 
 
+	TGO::Interface_DialogueEngine()->SetDialogueTreeActive(false);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TGO::Interface_DialogueEngine()->StopDialogLine(m_playingThread, false);
+}
 
 bool TDialogueTreeConversation::IsPlaying() const // FUNCTION: SHH 0x10d406f0
 {
@@ -367,27 +367,36 @@ void TDialogueTreeTopic::SerializePersistentData(TArchive& aArchive) // FUNCTION
 
 
 
+void TDialogueTreeTopic::Activate() // FUNCTION: SHH 0x10d409a0
+{
+	UpdateResponses();
 
 
+	bool bEmpty = true;
 
 
+	for (int i = 0; i < DTC_Count; ++i)
+		if (m_dCurrentResponseList[i])
+			bEmpty = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bEmpty)
+		IObject::GlobalSendTrigger(IDialogueTreeManager::Instance()->GetActiveTree(), true, 0, 0, 0, 0);
+	else
+		UpdateUserInterface();
+}
 
 void TDialogueTreeTopic::Deactivate() // FUNCTION: SHH 0x10d40a20
 {
 	ClearUserInterface();
+}
+
+void TDialogueTreeTopic::UpdateResponses() // FUNCTION: SHH 0x10d40a40
+{
+	for (int i = 0; i < DTC_Count; ++i)
+	{
+		if (!m_dCurrentResponseList[i] || m_dCurrentResponseList[i]->IsGhosted())
+			m_dCurrentResponseList[i] = GetNextAvailableResponse(static_cast<TDialogueTreeCommand>(i));
+	}
 }
 
 
@@ -442,19 +451,10 @@ void TDialogueTreeTopic::Deactivate() // FUNCTION: SHH 0x10d40a20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueTreeTopic::ClearUserInterface() // FUNCTION: SHH 0x10d40d00
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_DeactivateResponseList();
+}
 
 
 
@@ -949,13 +949,13 @@ bool IDialogueTree::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d42c20
 
 
 
+void IDialogueTree::UnTrigger() // STUB: SHH 0x10d42e10 // The head-tracking and facial-animation flags live in TCharacterHeadTracker and GMAnimMesh.
+{
 
 
-
-
-
-
-
+	IObject::UnTrigger();
+	CloseTree();
+}
 
 
 
@@ -1169,15 +1169,15 @@ void IDialogueTreeManager::CleanupSingleton() // FUNCTION: SHH 0x10d438c0
 
 
 
+void IDialogueTreeManager::ActivateBestMatch() // FUNCTION: SHH 0x10d43a20
+{
+	if (m_pCurrentBestMatch)
+	{
+		IObject::GlobalSendTrigger(m_pCurrentBestMatch, false, 0, 0, 0, 0);
 
-
-
-
-
-
-
-
-
+		m_pCurrentBestMatch = 0;
+	}
+}
 
 IDialogueTree* IDialogueTreeManager::GetActiveTree() const // FUNCTION: SHH 0x10d43a60
 {
@@ -1258,14 +1258,14 @@ void IDialogueTreeManager::ForceUpdateBestMatch() // FUNCTION: SHH 0x10d43b00
 
 
 
+void IDialogueTreeManager::ScanInput() // FUNCTION: SHH 0x10d43db0
+{
+	if (!IsDialogueTreeActive())
+		return;
 
-
-
-
-
-
-
-
+	if (m_pActiveTree->ScanTreeInput() == true)
+		m_elapsedSinceLastInput = 0.0f;
+}
 
 
 
@@ -1527,11 +1527,11 @@ TDialogueTreeTriggerExitTree::TDialogueTreeTriggerExitTree() // FUNCTION: SHH 0x
 }
 
 
-
-
-
-
-
+void TDialogueTreeTriggerExitTree::Trigger() // FUNCTION: SHH 0x10d44b00
+{
+	if (IDialogueTreeManager::Instance()->GetActiveTree())
+		IObject::GlobalSendTrigger(IDialogueTreeManager::Instance()->GetActiveTree(), true, 0, 0, 0, 0);
+}
 
 
 

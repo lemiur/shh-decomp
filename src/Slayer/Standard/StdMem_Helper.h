@@ -16,6 +16,7 @@ int StrICmp(const char* pDst, const char* pSrc);
 int StrNCmp(const char* pDst, const char* pSrc, unsigned int len);
 int StrNICmp(const char* pDst, const char* pSrc, unsigned int len);
 char* StrStr(const char* pString, const char* pSearch);
+char* StrIStr(const char* fullString, const char* containedString);
 char* StrChr(const char* ps1, int ch);
 char* StrRChr(const char* ps1, int ch);
 

@@ -1882,6 +1882,7 @@ public:
 	~TSList() { Clear(); }
 	void Clear();
 	void PushBack(const T& item);
+	void Serialize(TArchive& aArchive);
 
 	struct iterator
 	{

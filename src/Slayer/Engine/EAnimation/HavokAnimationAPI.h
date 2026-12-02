@@ -112,8 +112,8 @@ struct THavokSkeletonInst
 	const TString& GetModelName() const;
 	bool IsSkeletonMapped() const;
 	int GetNumBones() const { return m_pSkeletonData->GetNumBones(); }
-	void SetModelToWorldTM(const TMatrix4&);
-	const TMatrix4& GetModelToWorldTM();
+	void SetModelToWorldTM(const TMatrix4& transform) { m_modelToWorldTM = transform; }
+	const TMatrix4& GetModelToWorldTM() { return m_modelToWorldTM; }
 	const char* GetBoneName(int);
 	int GetBoneIndex(const char* name) { return m_pSkeletonData->GetBoneIndex(name); }
 	int GetBoneIndex(const TIDString& name) { return m_pSkeletonData->GetBoneIndex(name); }
@@ -165,10 +165,10 @@ struct THavokSkeletonInst
 	hkaAnimatedSkeleton* GetAnimatedSkeleton();
 	void SetBonePoseLocalSpace(int, const hkQsTransform&);
 	void SetBonePoseModelSpace(int, const hkQsTransform&, int);
-	void GetBoneRefPoseS(int, TVector&);
-	void GetBoneRefPoseR(int, TQuat&);
-	void GetBoneRefPoseT(int, TVector&);
-	void GetBoneRefPoseM(int, TMatrix4&);
+	void GetBoneRefPoseS(int boneIndex, TVector& transform) { m_pSkeletonData->GetBoneRefPoseS(boneIndex, transform); }
+	void GetBoneRefPoseR(int boneIndex, TQuat& transform) { m_pSkeletonData->GetBoneRefPoseR(boneIndex, transform); }
+	void GetBoneRefPoseT(int boneIndex, TVector& transform) { m_pSkeletonData->GetBoneRefPoseT(boneIndex, transform); }
+	void GetBoneRefPoseM(int boneIndex, TMatrix4& transform) { m_pSkeletonData->GetBoneRefPoseM(boneIndex, transform); }
 	TAnimationAPI::TSkeletonState* m_pSkeletonState; 
 private:
 	void BubbleUpSortTrackMask(HavokAnimationAPI::THavokTrackMask*);
