@@ -3,6 +3,9 @@
 #include "StdDynArray.hpp"
 #include "../GSound.h"
 #include "IFXHandleManager.h"
+#include "CharEventManager.h"
+#include "StdHash.h"
+#include "StdSequenceOptimizers.hpp"
 
 struct GSound;
 struct TCharEvent_Sequence;
@@ -120,3 +123,142 @@ template THashAllocator<TFXHandle*>::~THashAllocator();
 template void TArray<TCharEventNode*>::Add(TArray<TCharEventNode*> const&);
 // FUNCTION: SHH 0x10720800 ??4?$TArray@PAUTCharEventNode@@@@QAEAAU0@ABU0@@Z
 template TArray<TCharEventNode*>& TArray<TCharEventNode*>::operator=(TArray<TCharEventNode*> const&);
+
+struct GSound;
+struct TCharEvent_Sequence;
+struct TFXHandle;
+struct TLoadedSoundInfo;
+
+// FUNCTION: SHH 0x10717d60 ??Eiterator@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEAAU01@XZ
+template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator& THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator::operator++();
+// FUNCTION: SHH 0x107185a0 ??Eiterator@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE?AU01@H@Z
+template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator::operator++(int);
+// FUNCTION: SHH 0x10718d30 ??0?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@QAE@XZ
+template TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::TArray();
+// FUNCTION: SHH 0x10718db0 ??1?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@UAE@XZ
+template TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::~TArray();
+// FUNCTION: SHH 0x10718ec0 ?OnHeapSwitch@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@UAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::OnHeapSwitch();
+// FUNCTION: SHH 0x10718f00 ?OnHeapReset@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@UAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::OnHeapReset();
+// FUNCTION: SHH 0x107191f0 ??0?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@QAE@XZ
+template TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::TArray();
+// FUNCTION: SHH 0x10719270 ??1?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@UAE@XZ
+template TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::~TArray();
+// FUNCTION: SHH 0x10719380 ?Reset@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@QAEXXZ
+template void TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::Reset();
+// FUNCTION: SHH 0x10719450 ?OnHeapSwitch@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@UAEXXZ
+template void TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::OnHeapSwitch();
+// FUNCTION: SHH 0x10719490 ?OnHeapReset@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@UAEXXZ
+template void TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::OnHeapReset();
+// FUNCTION: SHH 0x10719570 ?Add@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@QAEHABUTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@Z
+template int TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::Add(TCharEventManager::THashTemplate<GSound*>::TPair const&);
+// FUNCTION: SHH 0x107196d0 ?SetAllocLength@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@QAEXH@Z
+template void TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::SetAllocLength(int);
+// FUNCTION: SHH 0x10719b10 ??0?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@QAE@XZ
+template TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::TArray();
+// FUNCTION: SHH 0x10719b90 ??1?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@UAE@XZ
+template TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::~TArray();
+// FUNCTION: SHH 0x10719ca0 ?OnHeapSwitch@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@UAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::OnHeapSwitch();
+// FUNCTION: SHH 0x10719ce0 ?OnHeapReset@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@UAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::OnHeapReset();
+// FUNCTION: SHH 0x1071b3c0 ??1?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@UAE@XZ
+template TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::~TArray();
+// FUNCTION: SHH 0x1071b4b0 ?Clear@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXXZ
+template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Clear();
+// FUNCTION: SHH 0x1071b530 ?OnHeapSwitch@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@UAEXXZ
+template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::OnHeapSwitch();
+// FUNCTION: SHH 0x1071b570 ?OnHeapReset@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@UAEXXZ
+template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::OnHeapReset();
+// FUNCTION: SHH 0x1071b630 ?Add@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEHABQAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@Z
+template int TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Add(TArray<TCharEventManager::THashTemplate<GSound*>::TPair>* const&);
+// FUNCTION: SHH 0x1071b790 ??0?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE@I@Z
+template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::THash(unsigned int);
+// STUB: SHH 0x1071b810 ?Insert@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE_NIPAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@Z
+template bool THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Insert(unsigned int, TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*);
+// FUNCTION: SHH 0x1071b930 ??0iterator@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE@PBU1@@Z
+template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator::iterator(THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*> const*);
+// FUNCTION: SHH 0x1071b980 ?Remove@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE_NI@Z
+template bool THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Remove(unsigned int);
+// FUNCTION: SHH 0x1071bc60 ?Clear@?$TArray@UTLoadedSoundInfo@@@@QAEXXZ
+template void TArray<TLoadedSoundInfo>::Clear();
+// FUNCTION: SHH 0x1071bcf0 ?Add@?$TArray@UTLoadedSoundInfo@@@@QAEHABUTLoadedSoundInfo@@@Z
+template int TArray<TLoadedSoundInfo>::Add(TLoadedSoundInfo const&);
+// FUNCTION: SHH 0x1071d390 ?Reset@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@QAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::Reset();
+// FUNCTION: SHH 0x1071d460 ?Add@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@QAEHABUTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@Z
+template int TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::Add(TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair const&);
+// FUNCTION: SHH 0x1071d5c0 ?At@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@QAEAAUTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@H@Z
+template TCharEventManager::THashTemplate<GSound*>::TPair& TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::At(int);
+// FUNCTION: SHH 0x1071d6b0 ?Erase@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@QAEXPAUTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@0@Z
+template void TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::Erase(TCharEventManager::THashTemplate<GSound*>::TPair*, TCharEventManager::THashTemplate<GSound*>::TPair*);
+// FUNCTION: SHH 0x1071d7b0 ?Expand@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@AAEXH@Z
+template void TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::Expand(int);
+// FUNCTION: SHH 0x1071d850 ?Allocate@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@CAPAUTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@H@Z
+template TCharEventManager::THashTemplate<GSound*>::TPair* TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::Allocate(int);
+// FUNCTION: SHH 0x1071d8a0 ?MoveToNewBuffer@?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@AAEXXZ
+template void TArray<TCharEventManager::THashTemplate<GSound*>::TPair>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1071d980 ?Reset@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@QAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::Reset();
+// FUNCTION: SHH 0x1071da50 ?Add@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@QAEHABUTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@Z
+template int TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::Add(TCharEventManager::THashTemplate<TFXHandle*>::TPair const&);
+// FUNCTION: SHH 0x1071fe30 ?At@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEAAPAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@H@Z
+template TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*& TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::At(int);
+// FUNCTION: SHH 0x1071ff20 ?SetAllocLength@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXH@Z
+template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::SetAllocLength(int);
+// FUNCTION: SHH 0x107200d0 ?Expand@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@AAEXH@Z
+template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Expand(int);
+// FUNCTION: SHH 0x10720170 ?MoveToNewBuffer@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@AAEXXZ
+template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10720220 ?SetDivisor@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXI@Z
+template void THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::SetDivisor(unsigned int);
+// FUNCTION: SHH 0x10720540 ?FreeNode@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@IAEXPAUTHashNode@1@@Z
+template void THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::FreeNode(THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::THashNode*);
+// FUNCTION: SHH 0x107205d0 ?Expand@?$TArray@UTLoadedSoundInfo@@@@AAEXH@Z
+template void TArray<TLoadedSoundInfo>::Expand(int);
+// FUNCTION: SHH 0x10720670 ?MoveToNewBuffer@?$TArray@UTLoadedSoundInfo@@@@AAEXXZ
+template void TArray<TLoadedSoundInfo>::MoveToNewBuffer();
+// FUNCTION: SHH 0x107206f0 ??$Destroy@PAUTLoadedSoundInfo@@@opt@@YAXPAUTLoadedSoundInfo@@0@Z
+template void opt::Destroy<TLoadedSoundInfo*>(TLoadedSoundInfo*, TLoadedSoundInfo*);
+// FUNCTION: SHH 0x10720ce0 ?At@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@QAEAAUTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@H@Z
+template TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair& TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::At(int);
+// FUNCTION: SHH 0x10720dd0 ?Expand@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@AAEXH@Z
+template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::Expand(int);
+// FUNCTION: SHH 0x10720e70 ?MoveToNewBuffer@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@AAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10720f50 ?At@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@QAEAAUTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@H@Z
+template TCharEventManager::THashTemplate<TFXHandle*>::TPair& TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::At(int);
+// FUNCTION: SHH 0x10721040 ?Expand@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@AAEXH@Z
+template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::Expand(int);
+// FUNCTION: SHH 0x107210e0 ?MoveToNewBuffer@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@AAEXXZ
+template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10721770 ?Erase@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXPAPAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@0@Z
+template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Erase(TArray<TCharEventManager::THashTemplate<GSound*>::TPair>**, TArray<TCharEventManager::THashTemplate<GSound*>::TPair>**);
+// FUNCTION: SHH 0x10721850 ?Allocate@?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@CAPAPAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@H@Z
+template TArray<TCharEventManager::THashTemplate<GSound*>::TPair>** TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Allocate(int);
+// FUNCTION: SHH 0x107218a0 ?Clear@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXXZ
+template void THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Clear();
+// FUNCTION: SHH 0x10721940 ?SetAllocLength@?$TArray@UTLoadedSoundInfo@@@@QAEXH@Z
+template void TArray<TLoadedSoundInfo>::SetAllocLength(int);
+// FUNCTION: SHH 0x10721ab0 ?Allocate@?$TArray@UTLoadedSoundInfo@@@@CAPAUTLoadedSoundInfo@@H@Z
+template TLoadedSoundInfo* TArray<TLoadedSoundInfo>::Allocate(int);
+// FUNCTION: SHH 0x10721e00 ?SetAllocLength@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@QAEXH@Z
+template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::SetAllocLength(int);
+// FUNCTION: SHH 0x10722030 ?Allocate@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@CAPAUTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@H@Z
+template TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair* TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::Allocate(int);
+// FUNCTION: SHH 0x10722080 ?SetAllocLength@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@QAEXH@Z
+template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::SetAllocLength(int);
+// FUNCTION: SHH 0x107222b0 ?Allocate@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@CAPAUTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@H@Z
+template TCharEventManager::THashTemplate<TFXHandle*>::TPair* TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::Allocate(int);
+// FUNCTION: SHH 0x10722700 ?Erase@?$TArray@UTLoadedSoundInfo@@@@QAEXPAUTLoadedSoundInfo@@0@Z
+template void TArray<TLoadedSoundInfo>::Erase(TLoadedSoundInfo*, TLoadedSoundInfo*);
+// FUNCTION: SHH 0x10722840 ?Erase@?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@QAEXPAUTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@0@Z
+template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::Erase(TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair*, TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair*);
+// FUNCTION: SHH 0x10722940 ?Erase@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@QAEXPAUTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@0@Z
+template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::Erase(TCharEventManager::THashTemplate<TFXHandle*>::TPair*, TCharEventManager::THashTemplate<TFXHandle*>::TPair*);
+// STUB: SHH 0x10717290 ??_G?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEPAXI@Z
+// FUNCTION: SHH 0x1071bf70 ??_G?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1071bfb0 ??_G?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1071bff0 ??_E?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1071c070 ??_G?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@UAEPAXI@Z

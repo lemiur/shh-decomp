@@ -3,7 +3,7 @@
 #include "Scripting.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../GCore/GSound.h"
-
+#include "Style.h"
 namespace scripting { struct TStickyCapHierDef; }
 namespace scripting { struct TSequenceMapping; }
 namespace scripting { struct TStyle; }
@@ -235,3 +235,25 @@ template void TArray<scripting::TScriptCharacter::TSecondaryAnim>::Erase(scripti
 
 // FUNCTION: SHH 0x111a0af0 ??_E?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0e20 ??_E?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1119dbc0 ??0?$TArray@UTAnimRef@TStyle@scripting@@@@QAE@XZ
+template TArray<scripting::TStyle::TAnimRef>::TArray();
+// FUNCTION: SHH 0x1119dc40 ??1?$TArray@UTAnimRef@TStyle@scripting@@@@UAE@XZ
+template TArray<scripting::TStyle::TAnimRef>::~TArray();
+// FUNCTION: SHH 0x1119dd50 ?OnHeapSwitch@?$TArray@UTAnimRef@TStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle::TAnimRef>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119dd90 ?OnHeapReset@?$TArray@UTAnimRef@TStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle::TAnimRef>::OnHeapReset();
+// FUNCTION: SHH 0x1119de70 ??0?$TArray@UTStyle@scripting@@@@QAE@XZ
+template TArray<scripting::TStyle>::TArray();
+// FUNCTION: SHH 0x1119def0 ??1?$TArray@UTStyle@scripting@@@@UAE@XZ
+template TArray<scripting::TStyle>::~TArray();
+// FUNCTION: SHH 0x1119dff0 ?OnHeapSwitch@?$TArray@UTStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119e030 ?OnHeapReset@?$TArray@UTStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle>::OnHeapReset();
+// FUNCTION: SHH 0x111a0ea0 ??$Destroy@PAUTStyle@scripting@@@opt@@YAXPAUTStyle@scripting@@0@Z
+template void opt::Destroy<scripting::TStyle*>(scripting::TStyle*, scripting::TStyle*);
+// STUB: SHH 0x111a2f20 ?SetAllocLength@?$TArray@UTStickyCapsule@scripting@@@@QAEXH@Z
+template void TArray<scripting::TStickyCapsule>::SetAllocLength(int);
+// FUNCTION: SHH 0x111a0a70 ??_G?$TArray@UTAnimRef@TStyle@scripting@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x111a0ab0 ??_E?$TArray@UTStyle@scripting@@@@UAEPAXI@Z

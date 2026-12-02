@@ -2,8 +2,13 @@
 #define CHARSCRIPTIMPLEMENT_H
 
 #include "../../GScriptCore/Scripting.h"
-#include "StdMathMatrix.h"
+#include "StdRTTI.h"
 #include "StdString.h"
+#include "StdIDString.hpp"
+#include "StdDynArray.hpp"
+#include "StdFileName.h"
+#include "StdMathVector.h"
+#include "StdMathMatrix.h"
 #include "TargetHoming.h"
 
 struct ICharacter;
@@ -282,6 +287,97 @@ struct TGCharInteraction
 	THoming homing;
 	int special;
 	TBitField<96> categoryRequirement;
+};
+
+struct TCharScript_Render
+{
+	struct TGroup
+	{
+		TIDString m_name;
+		TArray<char const *> m_dMaterialName;
+		TArray<TCapsuleRef> m_dBones;
+		TArray<int> m_dBodyParts;
+		bool m_bVisible;
+	};
+	struct TBoneCreator
+	{
+		TIDString m_nameOfBone;
+		TIDString m_nameOfMesh;
+		bool m_bUseGinFile;
+		short m_boneId;
+		int m_effectID;
+		float m_randomScale;
+		int m_meshHandle;
+		float m_chunkGravity;
+		TBoneCreator();
+	};
+	TCharScript_Render();
+	TCharScript_Render(ICharacter* pCharRef, const TCharScript_Render& copy);
+	~TCharScript_Render();
+	bool SetChunksFilename(ICharacter* pCharacter, const char* pName);
+	void DefMaterialGroup(const TIDString& pName);
+	bool AddMaterialToGroup(const char* pMaterial);
+	int AddBodyPartName(ICharacter* pCharacter, const TIDString& meshname, const TIDString& nameOfBone, int effectId, bool bPrecache);
+	bool AddBodyPartToGroup(int index);
+	bool AddBoneToGroup(const TCapsuleRef& capsule);
+	bool HideMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter, const TVector& vChSVelocity, float fRotSpeed, float fRandomize, int nEffectID);
+	bool EnableMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter);
+	bool DisableMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter);
+	TCharScript_Render::TGroup* FindGroup(const TIDString& pName);
+	const char* GetAssignedChunkName() const;
+	const TFileName& GetFileName() const;
+	TCharScript_Render::TBoneCreator& GetBoneCreator(int);
+private:
+	bool SetMaterialGroupState(const TIDString& pGroupName, ICharacter* pCharacter, bool bActive);
+	void CreateCopy(ICharacter*, const TCharScript_Render&);
+	const char* m_chunksAssignedName;
+	TFileName m_chunksFilename;
+	TArray<TCharScript_Render::TGroup *> m_dGroup;
+	TCharScript_Render::TGroup* m_pCurrent;
+	TArray<TCharScript_Render::TBoneCreator> m_dBoneCreator;
+};
+
+struct TCharScript_LocalHealth_EventHandler;
+struct IPickup;
+
+struct TCharScript_LocalHealth
+{
+	struct HPGroup
+	{
+		TIDString m_GroupName;
+		float m_HitPoints;
+		float m_InitHitPoints;
+		TArray<TCapsuleRef> m_dHPGroup;
+		enum EPartState
+		{
+			PART_ACTIVE = 0,
+			PART_BLOCKED = 1,
+			PART_DESTROYED = 2,
+		};
+		TCharScript_LocalHealth::HPGroup::EPartState m_partState;
+		HPGroup();
+		void ResetToInitalState();
+	};
+	TCharScript_LocalHealth();
+	TCharScript_LocalHealth(ICharacter* pRefChar, const TCharScript_LocalHealth& copy);
+	virtual ~TCharScript_LocalHealth();
+	bool DefineGroup(const TIDString& pGroupName, float hitPoints);
+	bool AddToGroup(const TCapsuleRef& capsule, const TIDString& pGroupName);
+	float GetHitPoints(const TIDString& pGroupName);
+	bool SetGroupHitPoints(const TIDString& pGroupName, float newHitPoints);
+	bool UpdateGroupHitPoints(const TIDString& pGroupName, float hpDelta);
+	bool UpdateHitPoints(const TIDString& BoneName, float HPDelta);
+	bool RemoveGroup(const TIDString& pGroupName);
+	TCharScript_LocalHealth::HPGroup* FindGroup(const TIDString& pGroupName);
+	void SetEventHandler(TCharScript_LocalHealth_EventHandler*);
+	TCharScript_LocalHealth_EventHandler* GetEventHandler() const;
+	bool BlockPartDestruction(const TIDString& groupName);
+	bool UnblockPartDestruction(const TIDString& groupName);
+private:
+	TArray<TCharScript_LocalHealth::HPGroup *> m_dHPGroups;
+	TCharScript_LocalHealth::HPGroup* m_pCurrentGroup;
+	TCharScript_LocalHealth_EventHandler* m_pEventHandler;
+	void NotifyEventHandler(const TIDString& groupName, const TIDString& boneName);
 };
 
 struct TCharScript_Navigation

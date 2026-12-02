@@ -1,9 +1,565 @@
+#include "GameCharState.h"
 #include "StdIDString.hpp"
 #include "StdDynArray.hpp"
 #include "StdTimer.h"
+#include "../../GScriptCore/ScriptCharacter.h"
 
 struct TIDString;
 struct TProfiler;
+
+// GLOBAL: SHH 0x11a9d1c3
+bool g_bSTREAM;
+#include "CharScriptImplement.h"
+#include "ICharacter.h"
+
+
+
+
+
+
+
+void TCharState::SetTimerManager(TTimerManagerContext* pManager) // FUNCTION: SHH 0x10585670
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharState::ExecuteScript(const TIDString& ScriptName, void* pData) // FUNCTION: SHH 0x10585870
+{
+	m_script->Script_ExecuteScript(ScriptName, pData);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool& ScriptFunc_GetStreamMode() // FUNCTION: SHH 0x10585980
+{
+	return g_bSTREAM;
+}
+
+void ScriptFunc_SetStreamMode(bool bTrue) // FUNCTION: SHH 0x10585990
+{
+	g_bSTREAM = bTrue;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TCharState::CacheSound(const TString& name) // FUNCTION: SHH 0x10585c90
+{
+
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharState::SetRunMode(unsigned int runMode) // FUNCTION: SHH 0x10585da0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void TCharState::PushRunMode(unsigned int runMode) // FUNCTION: SHH 0x10585db0
+{
+	if (runMode != m_runMode)
+	{
+		m_oldRunMode = m_runMode;
+		SetRunMode(runMode);
+	}
+
+}
+
+void TCharState::PopRunMode() // FUNCTION: SHH 0x10585df0
+{
+	SetRunMode(m_oldRunMode);
+}
+
+void TCharState::UpdatePreviewAnimState() // STUB: SHH 0x10585e10
+{
+	m_pScriptData->pCharacter->Mtx_SetWorld(m_InitialMatrix, true);
+	m_previewModeTime = 0;
+
+
+
+
+
+
+}
+
+void TCharState::SetPreviewModeAnim(short anim) // FUNCTION: SHH 0x10585e60
+{
+	m_previewModeAnim.anim = anim;
+	if (m_runMode == 2)
+		UpdatePreviewAnimState();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharState::Update() // FUNCTION: SHH 0x10586190
+{
+	m_homingBones.Clear();
+}
+
+void TCharState::ClearBufferedTrans() // FUNCTION: SHH 0x105861b0
+{
+	m_dBufferedAI.Clear();
+
+	if (m_bClearBuddyTransListHACK)
+	{
+		m_dBufferedBuddyAI.Clear();
+		m_bClearBuddyTransListHACK = false;
+	}
+	else
+	{
+		m_bClearBuddyTransListHACK = true;
+	}
+}
+
+void TCharState::ClearCurrentTransList() // FUNCTION: SHH 0x10586200
+{
+	if (m_bBuddyMode)
+	{
+		m_dBufferedBuddyAI.Clear();
+	}
+	else
+	{
+		m_dBufferedAI.Clear();
+	}
+}
+
+unsigned int TCharState::GetCurrentStateId() const // STUB: SHH 0x10586240
+{
+	scripting::TScriptState* pState = m_script->GetCurrentState();
+	if (pState)
+		return pState->GetStateId();
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharState::BeginProfiler(const char* name) // STUB: SHH 0x10586520
+{
+	m_pScriptData->pCharacter->BeginScriptProfiler(name);
+}
+
+void TCharState::EndProfiler(const char* name) // STUB: SHH 0x10586550
+{
+	m_pScriptData->pCharacter->EndScriptProfiler(name);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Compiler-generated in this object:
+// STUB: SHH 0x10587170 ??1?$TMap@UTIDString@@UTCatOverrideEntry@TCharState@@@@QAE@XZ
+// STUB: SHH 0x105871d0 ??1TCApplyBoneAnim@@QAE@XZ
+// STUB: SHH 0x10587270 ??0TCatOverrideEntry@TCharState@@QAE@XZ
+// FUNCTION: SHH 0x10587c30 ??_G?$TArray@UTCatOverrideEntry@TCharState@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10587c70 ??4TCatOverrideEntry@TCharState@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x10587d10 ??_G?$TArray@UTAITrans@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10588060 ??0TCatOverrideEntry@TCharState@@QAE@ABU01@@Z
+
 
 // FUNCTION: SHH 0x10587330 ?FindItem@?$TArray@UTIDString@@@@QBE_NABUTIDString@@AAH@Z
 // FUNCTION: SHH 0x10587b10 ?Clear@?$TArray@F@@QAEXXZ
@@ -12,3 +568,37 @@ struct TProfiler;
 template bool TArray<TIDString>::FindItem(TIDString const&, int&)const ;
 template void TArray<short>::Clear();
 template void ClearAndDelete<TArray<TProfiler*> >(TArray<TProfiler*>&);
+
+// FUNCTION: SHH 0x105877c0 ??0?$TArray@UTAITrans@@@@QAE@XZ
+template TArray<TAITrans>::TArray();
+// FUNCTION: SHH 0x10587840 ??1?$TArray@UTAITrans@@@@UAE@XZ
+template TArray<TAITrans>::~TArray();
+// FUNCTION: SHH 0x10587950 ?Clear@?$TArray@UTAITrans@@@@QAEXXZ
+template void TArray<TAITrans>::Clear();
+// FUNCTION: SHH 0x105879f0 ?OnHeapSwitch@?$TArray@UTAITrans@@@@UAEXXZ
+template void TArray<TAITrans>::OnHeapSwitch();
+// FUNCTION: SHH 0x10587a30 ?OnHeapReset@?$TArray@UTAITrans@@@@UAEXXZ
+template void TArray<TAITrans>::OnHeapReset();
+// FUNCTION: SHH 0x10587f70 ?At@?$TArray@UTAITrans@@@@QAEAAUTAITrans@@H@Z
+template TAITrans& TArray<TAITrans>::At(int);
+
+// FUNCTION: SHH 0x105872c0 ??0?$TMap@UTIDString@@UTCatOverrideEntry@TCharState@@@@QAE@XZ
+template TMap<TIDString, TCharState::TCatOverrideEntry>::TMap();
+// FUNCTION: SHH 0x105873b0 ??0?$TArray@UTCatOverrideEntry@TCharState@@@@QAE@XZ
+template TArray<TCharState::TCatOverrideEntry>::TArray();
+// FUNCTION: SHH 0x10587430 ??1?$TArray@UTCatOverrideEntry@TCharState@@@@UAE@XZ
+template TArray<TCharState::TCatOverrideEntry>::~TArray();
+// FUNCTION: SHH 0x10587540 ?OnHeapSwitch@?$TArray@UTCatOverrideEntry@TCharState@@@@UAEXXZ
+template void TArray<TCharState::TCatOverrideEntry>::OnHeapSwitch();
+// FUNCTION: SHH 0x10587580 ?OnHeapReset@?$TArray@UTCatOverrideEntry@TCharState@@@@UAEXXZ
+template void TArray<TCharState::TCatOverrideEntry>::OnHeapReset();
+// FUNCTION: SHH 0x10587d50 ?Add@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEHABUTCatOverrideEntry@TCharState@@@Z
+template int TArray<TCharState::TCatOverrideEntry>::Add(TCharState::TCatOverrideEntry const&);
+// FUNCTION: SHH 0x105882e0 ?Expand@?$TArray@UTCatOverrideEntry@TCharState@@@@AAEXH@Z
+template void TArray<TCharState::TCatOverrideEntry>::Expand(int);
+// FUNCTION: SHH 0x10588380 ?MoveToNewBuffer@?$TArray@UTCatOverrideEntry@TCharState@@@@AAEXXZ
+template void TArray<TCharState::TCatOverrideEntry>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10588400 ?SetAllocLength@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEXH@Z
+template void TArray<TCharState::TCatOverrideEntry>::SetAllocLength(int);
+// FUNCTION: SHH 0x105886b0 ?Erase@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEXPAUTCatOverrideEntry@TCharState@@0@Z
+template void TArray<TCharState::TCatOverrideEntry>::Erase(TCharState::TCatOverrideEntry*, TCharState::TCatOverrideEntry*);
