@@ -136,3 +136,54 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TWeaponAnimationData
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponAnimationData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponAnimationData>&, int);
 // FUNCTION: SHH 0x104487f0 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponAnimationData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponAnimationData>&, int);
+
+// STUB: SHH 0x10445090 ??0?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAE@XZ
+template TArray<TWeaponXMLPreCacher::TAnimation>::TArray();
+// STUB: SHH 0x10445110 ??1?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAE@XZ
+template TArray<TWeaponXMLPreCacher::TAnimation>::~TArray();
+// STUB: SHH 0x10445210 ?OnHeapSwitch@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
+template void TArray<TWeaponXMLPreCacher::TAnimation>::OnHeapSwitch();
+// STUB: SHH 0x10445250 ?OnHeapReset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
+template void TArray<TWeaponXMLPreCacher::TAnimation>::OnHeapReset();
+// STUB: SHH 0x104478a0 ??$Destroy@PAUTAnimation@TWeaponXMLPreCacher@@@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
+template void opt::Destroy<TWeaponXMLPreCacher::TAnimation*>(TWeaponXMLPreCacher::TAnimation*, TWeaponXMLPreCacher::TAnimation*);
+// STUB: SHH 0x104498c0 ??4?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAU0@ABU0@@Z
+template TArray<TWeaponXMLPreCacher::TAnimation>& TArray<TWeaponXMLPreCacher::TAnimation>::operator=(TArray<TWeaponXMLPreCacher::TAnimation> const&);
+// STUB: SHH 0x1044ace0 ?Reset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXXZ
+template void TArray<TWeaponXMLPreCacher::TAnimation>::Reset();
+// STUB: SHH 0x1044ada0 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXABU1@@Z
+template void TArray<TWeaponXMLPreCacher::TAnimation>::Add(TArray<TWeaponXMLPreCacher::TAnimation> const&);
+// STUB: SHH 0x1044ae30 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEHABUTAnimation@TWeaponXMLPreCacher@@@Z
+template int TArray<TWeaponXMLPreCacher::TAnimation>::Add(TWeaponXMLPreCacher::TAnimation const&);
+// STUB: SHH 0x1044b020 ?Erase@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
+template void TArray<TWeaponXMLPreCacher::TAnimation>::Erase(TWeaponXMLPreCacher::TAnimation*, TWeaponXMLPreCacher::TAnimation*);
+// STUB: SHH 0x1044b100 ?SetAllocLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXH@Z
+template void TArray<TWeaponXMLPreCacher::TAnimation>::SetAllocLength(int);
+// STUB: SHH 0x1044b270 ?Expand@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXH@Z
+template void TArray<TWeaponXMLPreCacher::TAnimation>::Expand(int);
+// STUB: SHH 0x1044ba80 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
+// blocked: TXMLPropertyTextStreamReader::XML_ElementList<TAnimation> at 10.8% (315/333 bytes), codegen differs
+template void TXMLPropertyTextStreamReader::XML_ElementList<TWeaponXMLPreCacher::TAnimation>(TXMLPropertyFormatter&, char const*, TArray<TWeaponXMLPreCacher::TAnimation>&, int);
+// STUB: SHH 0x1044bc20 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
+// blocked: TXMLPropertyBinaryStreamReader::XML_ElementList<TAnimation> at 96.4%, one codegen difference
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponXMLPreCacher::TAnimation>(TXMLPropertyFormatter&, char const*, TArray<TWeaponXMLPreCacher::TAnimation>&, int);
+// STUB: SHH 0x1044bd40 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
+// blocked: TXMLPropertyTextStreamWriter::XML_ElementList<TAnimation> at 97.0%, one codegen difference
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponXMLPreCacher::TAnimation>(TXMLPropertyFormatter&, char const*, TArray<TWeaponXMLPreCacher::TAnimation>&, int);
+// STUB: SHH 0x1044c450 ?SetLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXHABUTAnimation@TWeaponXMLPreCacher@@@Z
+template void TArray<TWeaponXMLPreCacher::TAnimation>::SetLength(int, TWeaponXMLPreCacher::TAnimation const&);
+// STUB: SHH 0x1044c5a0 ?At@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAUTAnimation@TWeaponXMLPreCacher@@H@Z
+template TWeaponXMLPreCacher::TAnimation& TArray<TWeaponXMLPreCacher::TAnimation>::At(int);
+// STUB: SHH 0x1044d080 ?Allocate@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@CAPAUTAnimation@TWeaponXMLPreCacher@@H@Z
+template TWeaponXMLPreCacher::TAnimation* TArray<TWeaponXMLPreCacher::TAnimation>::Allocate(int);
+// STUB: SHH 0x1044d0d0 ?MoveToNewBuffer@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXXZ
+template void TArray<TWeaponXMLPreCacher::TAnimation>::MoveToNewBuffer();
+// STUB: SHH 0x1044d150 ??$Add@PBUTAnimation@TWeaponXMLPreCacher@@@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPBUTAnimation@TWeaponXMLPreCacher@@0@Z
+template void TArray<TWeaponXMLPreCacher::TAnimation>::Add<TWeaponXMLPreCacher::TAnimation const*>(TWeaponXMLPreCacher::TAnimation const*, TWeaponXMLPreCacher::TAnimation const*);
+// STUB: SHH 0x1044d660 ?CreateInstance@?$TScriptDefTemplate@UIWeapon@@@@UAEPAUIInstance@@XZ
+// blocked: TScriptDefTemplate<IWeapon>::CreateInstance at 99.3%, codegen difference
+template IInstance* TScriptDefTemplate<IWeapon>::CreateInstance();
+// STUB: SHH 0x1044d810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIWeapon@@@@MAEPAUIInstance@@XZ
+// blocked: TScriptDefTemplate<IWeapon>::CreateDefaultInstance at 74.2% (353/332 bytes)
+template IInstance* TScriptDefTemplate<IWeapon>::CreateDefaultInstance();
+// STUB: SHH 0x10446840 ??_G?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEPAXI@Z

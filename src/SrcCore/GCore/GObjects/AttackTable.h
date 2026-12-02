@@ -2,28 +2,19 @@
 #define ATTACKTABLE_H
 
 #include "StdString.h"
+#include "StdIDString.hpp"
 #include "StdDynArray.h"
+#include "StdMap.h"
+#include "../../GScriptCore/Scripting.h"
+#include "GenericTable.h"
 
 struct TItemBase;
 struct TAttackEntry;
-struct TTableField {
-	// vfptr /* +0x000 */, 1-slot vtable
-	TString fieldName; /* +0x004 */
-	TArray<TItemBase *> dData; /* +0x008 */
-	TTableField(const TString& _fieldName); // attacktable.cpp:51
-	~TTableField(); // attacktable.cpp:52
-	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // vtbl slot 0, attacktable.cpp:1211
-}; // sizeof 0x28
-
-struct TItemBase {
-	// vfptr /* +0x000 */, 2-slot vtable
-	bool optional; /* +0x004 */
-	int offset; /* +0x008 */
-	TItemBase(); // attacktable.cpp:40
-	virtual ~TItemBase(); // vtbl slot 0, attacktable.cpp:41
-	TItemBase* Optional(); // attacktable.cpp:43
-	virtual void Process(void*, const char*) = 0; // vtbl slot 1
-}; // sizeof 0xC
+struct TAttackInfo;
+struct TIDString;
+struct TString;
+namespace scripting { struct TScriptCharacter; }
+template <class T0, class T1> struct TMap;
 
 struct TTableRep_Homing {
 	unsigned char nTicks; /* +0x000 */
@@ -43,5 +34,319 @@ struct TTableRep_MomentumAttack {
 	unsigned char pad_2; /* +0x009 */
 	void Clear(); // attacktable.h:76
 }; // sizeof 0xA
+
+struct TAttackRep_AITrans {
+	unsigned char autoGenGroup; /* +0x000 */
+	unsigned char targetAngle; /* +0x001 */
+	short arcLength; /* +0x002 */
+	short minRange; /* +0x004 */
+	short minPlayerRange; /* +0x006 */
+	short maxRange; /* +0x008 */
+	short minVRange; /* +0x00A */
+	short maxVRange; /* +0x00C */
+	short speed; /* +0x00E */
+	short open; /* +0x010 */
+	short safeCheckX; /* +0x012 */
+	short safeCheckZ; /* +0x014 */
+	unsigned char enemyFacingAngle; /* +0x016 */
+	short facingArcLength; /* +0x018 */
+	TTableRep_Homing homing; /* +0x01A */
+	TAttackRep_AITrans(); // attacktable.h:120
+	void Clear(); // attacktable.h:125
+}; // sizeof 0x22
+
+struct TPowerLevelRank {
+	unsigned char powerLevel; /* +0x000 */
+	unsigned int rankFlags; /* +0x004 */
+	TPowerLevelRank(); // attacktable.h:255
+}; // sizeof 0x8
+
+struct TAttackEntry {
+	unsigned short sAttack; /* +0x000 */
+	unsigned short attackers; /* +0x002 */
+	unsigned int states; /* +0x004 */
+	TBitField<96> enemyCategories; /* +0x008 */
+	TBitField<96> notEnemyCategories; /* +0x014 */
+	TString enemyClasses; /* +0x020 */
+	TPowerLevelRank powerLevelRank; /* +0x024 */
+	unsigned char pad_1; /* +0x02C */
+	short damage; /* +0x02E */
+	short damageTicks; /* +0x030 */
+	short damageAttacker; /* +0x032 */
+	unsigned char pad_2; /* +0x034 */
+	unsigned char pad_3; /* +0x035 */
+	short timingLengthMod; /* +0x036 */
+	short timingLengthMod2; /* +0x038 */
+	TTableRep_MomentumAttack momentumData; /* +0x03A */
+	unsigned int flags; /* +0x044 */
+	unsigned int conditions; /* +0x048 */
+	TString weaponName; /* +0x04C */
+	TString ammoName; /* +0x050 */
+	unsigned short sSound; /* +0x054 */
+	unsigned short sFX; /* +0x056 */
+	TAttackRep_AITrans aiTrans; /* +0x058 */
+	float bias; /* +0x07C */
+	unsigned int requirementFlags_OBSOLETE; /* +0x080 */
+	unsigned int countersLocationOBSELETE; /* +0x084 */
+	int stunDamage; /* +0x088 */
+	short slayerPower; /* +0x08C */
+	float delaymin; /* +0x090 */
+	float delaymax; /* +0x094 */
+	float probability; /* +0x098 */
+	TIDString aggression; /* +0x09C */
+	short confidenceMin; /* +0x0A8 */
+	short confidenceMax; /* +0x0AA */
+	unsigned short sWoundDamageType; /* +0x0AC */
+	short dummy; /* +0x0AE */
+	TAttackEntry(); // attacktable.h:314
+	TAttackEntry(const void* __formal); // attacktable.h:347
+}; // sizeof 0xB0
+
+struct TAttackInfo {
+	const char* attack_OLDFORMAT; /* +0x000 */
+	const char* attackers[24]; /* +0x004 */
+	unsigned int states; /* +0x064 */
+	TBitField<96> enemyCategories; /* +0x068 */
+	TBitField<96> notEnemyCategories; /* +0x074 */
+	TString enemyClasses; /* +0x080 */
+	unsigned int countersLocationOBSELETE; /* +0x084 */
+	int stunDamage; /* +0x088 */
+	int powerLevel; /* +0x08C */
+	int rankFlags; /* +0x090 */
+	short damage; /* +0x094 */
+	short damageAttacker; /* +0x096 */
+	short damageTicks; /* +0x098 */
+	TTableRep_MomentumAttack momentumData; /* +0x09A */
+	short timingLengthMod; /* +0x0A4 */
+	short timingLengthMod2; /* +0x0A6 */
+	unsigned int flags; /* +0x0A8 */
+	unsigned int conditions; /* +0x0AC */
+	TString weaponName; /* +0x0B0 */
+	TString ammoName; /* +0x0B4 */
+	TIDString fx; /* +0x0B8 */
+	TAttackRep_AITrans aiTrans; /* +0x0C4 */
+	float bias; /* +0x0E8 */
+	unsigned int requirementFlags_OBSOLETE; /* +0x0EC */
+	short slayerPower; /* +0x0F0 */
+	float delaymin; /* +0x0F4 */
+	float delaymax; /* +0x0F8 */
+	float probability; /* +0x0FC */
+	TIDString woundDamageType; /* +0x100 */
+	TAttackInfo(); // attacktable.h:180
+	void Clear(); // attacktable.cpp:1578
+}; // sizeof 0x10C
+
+struct TAttackTable : public TGenericTable /* +0x0 */ {
+	int count_attack; /* +0x008 */
+	int count_string; /* +0x00C */
+	int offset_attack; /* +0x010 */
+	int offset_string; /* +0x014 */
+	int m_nSubClasses; /* +0x018 */
+	char m_szSubClasses[24][32]; /* +0x01C */
+	TAttackTable(); // attacktable.cpp:829
+	virtual ~TAttackTable(); // override, attacktable.cpp:835
+	void InitAfterLoad(); // attacktable.cpp:862
+	bool Get(TAttackInfo& dst, int idxMove); // attacktable.cpp:875
+	const TAttackEntry* GetAttackEntry(int idxMove); // attacktable.cpp:866
+	int GetIndexOf(TIDString); // attacktable.cpp:994
+	TString GetTableName(); // attacktable.cpp:1316
+	static TAttackTable* Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type); // attacktable.cpp:1030
+	static void Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs); // attacktable.cpp:1183
+	void SpecialModification(float radiusChange); // attacktable.cpp:841
+protected:
+	TAttackTable* pNext; /* +0x31C */
+	TAttackTable* pPrev; /* +0x320 */
+	TArray<int> dSound; /* +0x324 */
+	TMap<TIDString,int>* m_attackNameMap; /* +0x344 */
+	static TAttackTable* LoadTable(const TString& fullPath); // attacktable.cpp:1321
+	TAttackEntry* Get_Attack(); // attacktable.h:228
+	const char* Get_String(short index); // attacktable.h:230
+private:
+	void LinkSequencesToTable(const scripting::TScriptCharacter* pDst, unsigned char type); // attacktable.cpp:1012
+	bool m_bSpecialModified; /* +0x348 */
+}; // sizeof 0x34C
+
+struct TTableField {
+	TString fieldName; /* +0x004 */
+	TArray<TItemBase *> dData; /* +0x008 */
+	TTableField(const TString& _fieldName); // attacktable.cpp:51
+	~TTableField(); // attacktable.cpp:52
+	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // vtbl slot 0, attacktable.cpp:1211
+}; // sizeof 0x28
+
+struct TTableFieldMomentum : public TTableField {
+	TTableFieldMomentum(const TString& _fieldName); // attacktable.cpp:803
+	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // override, attacktable.cpp:1260
+}; // sizeof 0x28
+
+struct TTableFieldDamage : public TTableField {
+	TTableFieldDamage(const TString& _fieldName); // attacktable.cpp:809
+	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // override, attacktable.cpp:1285
+}; // sizeof 0x28
+
+struct TTableFieldBlank : public TTableField {
+	TTableFieldBlank();
+	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // override, attacktable.cpp:1294
+}; // sizeof 0x28
+
+struct TTableFieldMultiString : public TTableField {
+	TTableFieldMultiString(const TString& _fieldName); // attacktable.cpp:821
+	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // override, attacktable.cpp:1299
+}; // sizeof 0x28
+
+struct TItemBase {
+	bool optional; /* +0x004 */
+	int offset; /* +0x008 */
+	TItemBase(); // attacktable.cpp:40
+	virtual ~TItemBase(); // vtbl slot 0, attacktable.cpp:41
+	TItemBase* Optional(); // attacktable.cpp:43
+	virtual void Process(void*, const char*) = 0; // vtbl slot 1
+}; // sizeof 0xC
+
+struct TItemByte : public TItemBase {
+	int defaultValue; /* +0x00C */
+	int min; /* +0x010 */
+	int max; /* +0x014 */
+	TItemByte(int _offset, unsigned char _min, unsigned char _max); // attacktable.cpp:97
+	TItemByte* SetDefault(unsigned char _defaultValue); // attacktable.cpp:98
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:100
+}; // sizeof 0x18
+
+struct TItemPowerRank : public TItemBase {
+	TItemPowerRank(int _offset); // attacktable.cpp:117
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:119
+}; // sizeof 0xC
+
+struct TItemUnit : public TItemBase {
+	float defaultValue; /* +0x00C */
+	float min; /* +0x010 */
+	float max; /* +0x014 */
+	TItemUnit(int _offset, float _min, float _max); // attacktable.cpp:147
+	TItemUnit* SetDefault(float _defaultValue); // attacktable.cpp:148
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:150
+}; // sizeof 0x18
+
+struct TItemShort : public TItemBase {
+	int defaultValue; /* +0x00C */
+	int min; /* +0x010 */
+	int max; /* +0x014 */
+	TItemShort(int _offset, short _min, short _max); // attacktable.cpp:193
+	TItemShort* SetDefault(short _defaultValue); // attacktable.cpp:194
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:196
+}; // sizeof 0x18
+
+struct TItemModifiedShort : public TItemBase {
+	int defaultValue; /* +0x00C */
+	int min; /* +0x010 */
+	int max; /* +0x014 */
+	int index; /* +0x018 */
+	int offset2; /* +0x01C */
+	TItemModifiedShort(int _offset, int _offset2, short _min, short _max); // attacktable.cpp:225
+	TItemModifiedShort* SetDefault(short _defaultValue); // attacktable.cpp:226
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:228
+}; // sizeof 0x20
+
+struct TItemString : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemString(int _offset, bool _mustContainData); // attacktable.cpp:264
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:266
+}; // sizeof 0x10
+
+struct TItemStandardFlags : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	struct TStandardFlagsLookup {
+		unsigned int value; /* +0x000 */
+		const char* pDesc; /* +0x004 */
+	}; // sizeof 0x8
+	TItemStandardFlags(int _offset, bool _mustContainData); // attacktable.cpp:283
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:285
+}; // sizeof 0x10
+
+struct TItemRotationDir : public TItemBase {
+	bool defaultValid; /* +0x00C */
+	int defaultValue; /* +0x010 */
+	struct TAngleLookup {
+		char* pDesc; /* +0x000 */
+		unsigned char angle; /* +0x004 */
+	}; // sizeof 0x8
+	TItemRotationDir(int _offset); // attacktable.cpp:408
+	TItemRotationDir* SetDefault(unsigned char angle); // attacktable.cpp:409
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:412
+}; // sizeof 0x14
+
+struct TItemReverseRotationDir : public TItemBase {
+	bool defaultValid; /* +0x00C */
+	int defaultValue; /* +0x010 */
+	struct TAngleLookup {
+		char* pDesc; /* +0x000 */
+		unsigned char angle; /* +0x004 */
+	}; // sizeof 0x8
+	TItemReverseRotationDir(int _offset); // attacktable.cpp:474
+	TItemReverseRotationDir* SetDefault(unsigned char angle); // attacktable.cpp:475
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:478
+}; // sizeof 0x14
+
+struct TItemRotationAngle : public TItemBase {
+	bool defaultValid; /* +0x00C */
+	int defaultValue; /* +0x010 */
+	TItemRotationAngle(int _offset); // attacktable.cpp:534
+	TItemRotationAngle* SetDefault(short angle); // attacktable.cpp:535
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:537
+}; // sizeof 0x14
+
+struct TItemAggression : public TItemBase {
+	TItemAggression(int _offset); // attacktable.cpp:551
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:554
+}; // sizeof 0xC
+
+struct TItemCharState : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemCharState(int _offset, bool _mustContainData); // attacktable.cpp:563
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:566
+}; // sizeof 0x10
+
+struct TItemCharSeqCategory : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	int offsetNotCategories; /* +0x010 */
+	int offsetClasses; /* +0x014 */
+	TItemCharSeqCategory(int _offset, int _offsetNotCategories, int _offsetClasses, bool _mustContainData); // attacktable.cpp:592
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:595
+}; // sizeof 0x18
+
+struct TItemCounterCategory : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemCounterCategory(int _offset, bool _mustContainData); // attacktable.cpp:640
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:643
+}; // sizeof 0x10
+
+struct TItemMoveCondition : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemMoveCondition(int _offset, bool _mustContainData); // attacktable.cpp:667
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:670
+}; // sizeof 0x10
+
+struct TItemMoveRequirement : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemMoveRequirement(int _offset, bool _mustContainData); // attacktable.cpp:694
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:697
+}; // sizeof 0x10
+
+struct TItemCharSubClass : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemCharSubClass(int _offset, bool _mustContainData); // attacktable.cpp:710
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:713
+}; // sizeof 0x10
+
+struct TItemPickup : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemPickup(int _offset, bool _mustContainData); // attacktable.cpp:746
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:749
+}; // sizeof 0x10
+
+struct TItemStunDamage : public TItemBase {
+	bool mustContainData; /* +0x00C */
+	TItemStunDamage(int _offset, bool _mustContainData); // attacktable.cpp:778
+	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:781
+}; // sizeof 0x10
 
 #endif
