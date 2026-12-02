@@ -1,4 +1,6 @@
 #include "StdDynArray.hpp"
+#include "SHV_ObjectiveSystem.h"
+#include "SHV_JournalSystem.h"
 
 namespace _UI { struct TUITextScreenItem; }
 namespace _UI { struct TUIWordWrappedTextScreenItem; }
@@ -48,3 +50,8 @@ template void TArray<_UI::TUITextScreenItem*>::Erase(_UI::TUITextScreenItem**, _
 template void TArray<_UI::TUIWordWrappedTextScreenItem*>::Erase(_UI::TUIWordWrappedTextScreenItem**, _UI::TUIWordWrappedTextScreenItem**);
 // FUNCTION: SHH 0x10d95040 ??_E?$TArray@PAUTUITextScreenItem@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d95080 ??_G?$TArray@PAUTUIWordWrappedTextScreenItem@_UI@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10d94310 ?Clear@?$TArray@UTSilentHillObjective@@@@QAEXXZ
+template void TArray<TSilentHillObjective>::Clear();
+// FUNCTION: SHH 0x10d943a0 ?Clear@?$TArray@UTSilentHillJournalEntry@@@@QAEXXZ
+template void TArray<TSilentHillJournalEntry>::Clear();

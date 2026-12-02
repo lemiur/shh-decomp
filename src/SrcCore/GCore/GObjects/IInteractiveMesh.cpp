@@ -1415,3 +1415,5 @@ template void TArray<IInstancePtr<IPickup> >::SetAllocLength(int);
 // FUNCTION: SHH 0x104178d0 ??$Move@PAU?$IInstancePtr@UIPickup@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIPickup@@@@00@Z
 template void opt::Move<IInstancePtr<IPickup>*, IInstancePtr<IPickup>*>(IInstancePtr<IPickup>*, IInstancePtr<IPickup>*, IInstancePtr<IPickup>*);
 
+
+// FUNCTION: SHH 0x103fad20 ??_G?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEPAXI@Z

@@ -1,6 +1,9 @@
 #include "IInstancePtr.hpp"
 #include "AIXML.h"
 #include "StdDynArray.hpp"
+#include "AIConfidence.h"
+#include "StdSequenceOptimizers.hpp"
+struct TEventConfidenceEffect;
 struct TXMLCustomField;
 
 struct IAIHintRegion;
@@ -42,3 +45,36 @@ template void TArray<TXMLCustomField>::SetAllocLength(int);
 template TXMLCustomField* TArray<TXMLCustomField>::Allocate(int);
 
 // FUNCTION: SHH 0x105f29d0 ??_E?$TArray@UTXMLCustomField@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x105f0130 ??0?$TArray@UTEventConfidenceEffect@@@@QAE@XZ
+template TArray<TEventConfidenceEffect>::TArray();
+// FUNCTION: SHH 0x105f01b0 ??1?$TArray@UTEventConfidenceEffect@@@@UAE@XZ
+template TArray<TEventConfidenceEffect>::~TArray();
+// FUNCTION: SHH 0x105f02b0 ??4?$TArray@UTEventConfidenceEffect@@@@QAEAAU0@ABU0@@Z
+template TArray<TEventConfidenceEffect>& TArray<TEventConfidenceEffect>::operator=(TArray<TEventConfidenceEffect> const&);
+// FUNCTION: SHH 0x105f0390 ?OnHeapSwitch@?$TArray@UTEventConfidenceEffect@@@@UAEXXZ
+template void TArray<TEventConfidenceEffect>::OnHeapSwitch();
+// FUNCTION: SHH 0x105f03d0 ?OnHeapReset@?$TArray@UTEventConfidenceEffect@@@@UAEXXZ
+template void TArray<TEventConfidenceEffect>::OnHeapReset();
+// FUNCTION: SHH 0x105f12e0 ?Reset@?$TArray@UTEventConfidenceEffect@@@@QAEXXZ
+template void TArray<TEventConfidenceEffect>::Reset();
+// FUNCTION: SHH 0x105f13a0 ?Add@?$TArray@UTEventConfidenceEffect@@@@QAEXABU1@@Z
+template void TArray<TEventConfidenceEffect>::Add(TArray<TEventConfidenceEffect> const&);
+// FUNCTION: SHH 0x105f1430 ?Add@?$TArray@UTEventConfidenceEffect@@@@QAEHABUTEventConfidenceEffect@@@Z
+template int TArray<TEventConfidenceEffect>::Add(TEventConfidenceEffect const&);
+// FUNCTION: SHH 0x105f1680 ?Erase@?$TArray@UTEventConfidenceEffect@@@@QAEXPAUTEventConfidenceEffect@@0@Z
+template void TArray<TEventConfidenceEffect>::Erase(TEventConfidenceEffect*, TEventConfidenceEffect*);
+// FUNCTION: SHH 0x105f1770 ??$Destroy@PAUTEventConfidenceEffect@@@opt@@YAXPAUTEventConfidenceEffect@@0@Z
+template void opt::Destroy<TEventConfidenceEffect*>(TEventConfidenceEffect*, TEventConfidenceEffect*);
+// FUNCTION: SHH 0x105f2d40 ?Expand@?$TArray@UTEventConfidenceEffect@@@@AAEXH@Z
+template void TArray<TEventConfidenceEffect>::Expand(int);
+// FUNCTION: SHH 0x105f2de0 ?MoveToNewBuffer@?$TArray@UTEventConfidenceEffect@@@@AAEXXZ
+template void TArray<TEventConfidenceEffect>::MoveToNewBuffer();
+// FUNCTION: SHH 0x105f2e60 ??$Add@PBUTEventConfidenceEffect@@@?$TArray@UTEventConfidenceEffect@@@@QAEXPBUTEventConfidenceEffect@@0@Z
+template void TArray<TEventConfidenceEffect>::Add<TEventConfidenceEffect const*>(TEventConfidenceEffect const*, TEventConfidenceEffect const*);
+// FUNCTION: SHH 0x105f3d50 ?SetAllocLength@?$TArray@UTEventConfidenceEffect@@@@QAEXH@Z
+template void TArray<TEventConfidenceEffect>::SetAllocLength(int);
+// FUNCTION: SHH 0x105f3ec0 ?Allocate@?$TArray@UTEventConfidenceEffect@@@@CAPAUTEventConfidenceEffect@@H@Z
+template TEventConfidenceEffect* TArray<TEventConfidenceEffect>::Allocate(int);
+
+// FUNCTION: SHH 0x105f11e0 ??_G?$TArray@UTEventConfidenceEffect@@@@UAEPAXI@Z

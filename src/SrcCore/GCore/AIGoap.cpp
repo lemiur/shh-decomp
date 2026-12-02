@@ -1,4 +1,7 @@
 #include "StdDynArray.hpp"
+#include "IAIHint.h"
+#include "StdRTTI.h"
+struct TRTTI;
 
 struct TAIStateBase;
 
@@ -21,3 +24,6 @@ template void TArray<TAIStateBase*>::MoveToNewBuffer();
 template void TArray<TAIStateBase*>::SetAllocLength(int);
 template TAIStateBase** TArray<TAIStateBase*>::Allocate(int);
 template void TArray<TAIStateBase*>::Erase(TAIStateBase**, TAIStateBase**);
+
+// FUNCTION: SHH 0x10604da0 ??$rtti_cast@UIAIHint@@@@YAPAUIAIHint@@PAUTRTTI@@@Z
+template IAIHint* rtti_cast<IAIHint>(TRTTI*);

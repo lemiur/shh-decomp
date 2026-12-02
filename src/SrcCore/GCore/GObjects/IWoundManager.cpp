@@ -5349,3 +5349,6 @@ template TArray<IWoundManager::TWoundXML::TDamage*>& TArray<IWoundManager::TWoun
 // FUNCTION: SHH 0x102ed350 ??_E?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x102ed390 ??_G?$TArray@UTWoundRenderTarget@IWoundManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x102ed410 ??_G?$TArray@UTDamageChoice@IWoundManager@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x103004b0 ?SetAllocLength@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXH@Z
+template void TArray<IWoundManager::TWoundXML::TBillboard>::SetAllocLength(int);

@@ -1,4 +1,7 @@
 #include "StdDynArray.hpp"
+#include "InteractiveConsoleDebugDisplay.h"
+#include "StdRTTI.h"
+struct TRTTI;
 
 struct TI_C_D_D_Field;
 
@@ -21,3 +24,6 @@ template void TArray<TI_C_D_D_Field*>::MoveToNewBuffer();
 template void TArray<TI_C_D_D_Field*>::SetAllocLength(int);
 template TI_C_D_D_Field** TArray<TI_C_D_D_Field*>::Allocate(int);
 template void TArray<TI_C_D_D_Field*>::Erase(TI_C_D_D_Field**, TI_C_D_D_Field**);
+
+// FUNCTION: SHH 0x1011d250 ??$rtti_cast@UTI_C_D_D_ElementToggleFlags@@@@YAPAUTI_C_D_D_ElementToggleFlags@@PAUTRTTI@@@Z
+template TI_C_D_D_ElementToggleFlags* rtti_cast<TI_C_D_D_ElementToggleFlags>(TRTTI*);

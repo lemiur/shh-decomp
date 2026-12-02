@@ -6,6 +6,8 @@
 #include "StdSequenceOptimizers.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
+#include "GOTypes.h"
+#include "GameConsoleDebugDisplays.h"
 
 struct IInstance;
 struct TResource_Base;
@@ -149,3 +151,36 @@ template TMapSequencer::TEntry& TArray<TMapSequencer::TEntry>::At(int);
 
 // FUNCTION: SHH 0x101e5c40 ??_G?$TArray@UTAttachment@TMeshAttachmentInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e5c80 ??_G?$TArray@UTCapsule@TMeshCapsuleInfo@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x101e3230 ?Clear@?$TArray@UTTriggerInfo@@@@QAEXXZ
+template void TArray<TTriggerInfo>::Clear();
+// FUNCTION: SHH 0x101e32e0 ??0?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@QAE@XZ
+template TArray<TConsoleDebugDisplaySpawner::TObject>::TArray();
+// FUNCTION: SHH 0x101e3360 ??1?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@UAE@XZ
+template TArray<TConsoleDebugDisplaySpawner::TObject>::~TArray();
+// FUNCTION: SHH 0x101e3470 ?OnHeapSwitch@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@UAEXXZ
+template void TArray<TConsoleDebugDisplaySpawner::TObject>::OnHeapSwitch();
+// FUNCTION: SHH 0x101e34b0 ?OnHeapReset@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@UAEXXZ
+template void TArray<TConsoleDebugDisplaySpawner::TObject>::OnHeapReset();
+// FUNCTION: SHH 0x101e3590 ?Reset@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAEXXZ
+template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::Reset();
+// FUNCTION: SHH 0x101e3660 ??0?$TArray@UTShowInfo@@@@QAE@XZ
+template TArray<TShowInfo>::TArray();
+// FUNCTION: SHH 0x101e36e0 ??1?$TArray@UTShowInfo@@@@UAE@XZ
+template TArray<TShowInfo>::~TArray();
+// FUNCTION: SHH 0x101e37f0 ?OnHeapSwitch@?$TArray@UTShowInfo@@@@UAEXXZ
+template void TArray<TShowInfo>::OnHeapSwitch();
+// FUNCTION: SHH 0x101e3830 ?OnHeapReset@?$TArray@UTShowInfo@@@@UAEXXZ
+template void TArray<TShowInfo>::OnHeapReset();
+// FUNCTION: SHH 0x101e3910 ??0?$TArray@UTTraceInfo@TConsoleDebugDisplayTrace@@@@QAE@XZ
+template TArray<TConsoleDebugDisplayTrace::TTraceInfo>::TArray();
+// FUNCTION: SHH 0x101e3990 ??1?$TArray@UTTraceInfo@TConsoleDebugDisplayTrace@@@@UAE@XZ
+template TArray<TConsoleDebugDisplayTrace::TTraceInfo>::~TArray();
+// FUNCTION: SHH 0x101e3aa0 ?OnHeapSwitch@?$TArray@UTTraceInfo@TConsoleDebugDisplayTrace@@@@UAEXXZ
+template void TArray<TConsoleDebugDisplayTrace::TTraceInfo>::OnHeapSwitch();
+// FUNCTION: SHH 0x101e3ae0 ?OnHeapReset@?$TArray@UTTraceInfo@TConsoleDebugDisplayTrace@@@@UAEXXZ
+template void TArray<TConsoleDebugDisplayTrace::TTraceInfo>::OnHeapReset();
+
+// FUNCTION: SHH 0x101e5cc0 ??_G?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e5d00 ??_G?$TArray@UTShowInfo@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e5d40 ??_E?$TArray@UTTraceInfo@TConsoleDebugDisplayTrace@@@@UAEPAXI@Z

@@ -8,6 +8,7 @@
 #include "StdRTTI.h"
 #include "TInstRenderData.h"
 #include "StdSequenceOptimizers.hpp"
+#include "Manager_Object.h"
 
 struct IObject;
 struct TClassType;
@@ -88,3 +89,18 @@ template void opt::Destroy<TWatchText*>(TWatchText*, TWatchText*);
 template void TArray<TClassType*>::SetAllocLength(int);
 template TClassType** TArray<TClassType*>::Allocate(int);
 template void TArray<TClassType*>::Erase(TClassType**, TClassType**);
+
+// FUNCTION: SHH 0x1024a310 ?Clear@?$TArray@UTType@TSleepStats@@@@QAEXXZ
+template void TArray<TSleepStats::TType>::Clear();
+// FUNCTION: SHH 0x1024a3a0 ?Add@?$TArray@UTType@TSleepStats@@@@QAEHABUTType@TSleepStats@@@Z
+template int TArray<TSleepStats::TType>::Add(TSleepStats::TType const&);
+// FUNCTION: SHH 0x1024c080 ?Expand@?$TArray@UTType@TSleepStats@@@@AAEXH@Z
+template void TArray<TSleepStats::TType>::Expand(int);
+// FUNCTION: SHH 0x1024c120 ?MoveToNewBuffer@?$TArray@UTType@TSleepStats@@@@AAEXXZ
+template void TArray<TSleepStats::TType>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1024d000 ?SetAllocLength@?$TArray@UTType@TSleepStats@@@@QAEXH@Z
+template void TArray<TSleepStats::TType>::SetAllocLength(int);
+// FUNCTION: SHH 0x1024d170 ?Allocate@?$TArray@UTType@TSleepStats@@@@CAPAUTType@TSleepStats@@H@Z
+template TSleepStats::TType* TArray<TSleepStats::TType>::Allocate(int);
+// FUNCTION: SHH 0x1024d710 ?Erase@?$TArray@UTType@TSleepStats@@@@QAEXPAUTType@TSleepStats@@0@Z
+template void TArray<TSleepStats::TType>::Erase(TSleepStats::TType*, TSleepStats::TType*);

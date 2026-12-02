@@ -10,3 +10,10 @@ struct TWatchText;
 template void TArray<TWatchText>::Expand(int);
 template TWatchText* TArray<TWatchText>::Allocate(int);
 template void TArray<TWatchText>::Erase(TWatchText*, TWatchText*);
+
+// FUNCTION: SHH 0x10283e00 ?Add@?$TArray@UTWatchText@@@@QAEHABUTWatchText@@@Z
+template int TArray<TWatchText>::Add(TWatchText const&);
+// FUNCTION: SHH 0x102840d0 ?MoveToNewBuffer@?$TArray@UTWatchText@@@@AAEXXZ
+template void TArray<TWatchText>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10284150 ?SetAllocLength@?$TArray@UTWatchText@@@@QAEXH@Z
+template void TArray<TWatchText>::SetAllocLength(int);

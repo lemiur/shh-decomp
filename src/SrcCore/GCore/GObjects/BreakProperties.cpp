@@ -74,3 +74,10 @@ template TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>* rtti_cast<TProper
 
 // FUNCTION: SHH 0x104ffab0 ?SetValue@?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UAEXPAXABQAUTChunkMeshTemplate@ChunkSystem@@F@Z
 template void TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>::SetValue(void*, ChunkSystem::TChunkMeshTemplate* const&, short);
+
+// FUNCTION: SHH 0x104ff3e0 ?MoveToNewBuffer@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@AAEXXZ
+template void TArray<ChunkSystem::TChunkMeshTemplate>::MoveToNewBuffer();
+// FUNCTION: SHH 0x105003b0 ?SetLength@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEXHABUTChunkMeshTemplate@ChunkSystem@@@Z
+template void TArray<ChunkSystem::TChunkMeshTemplate>::SetLength(int, ChunkSystem::TChunkMeshTemplate const&);
+
+// FUNCTION: SHH 0x10500330 ??_G?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UAEPAXI@Z

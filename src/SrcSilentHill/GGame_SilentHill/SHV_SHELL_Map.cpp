@@ -1,4 +1,8 @@
 #include "StdDynArray.hpp"
+#include "SHV_MapSystem.h"
+#include "../../SrcCore/GCore/UIControllers.h"
+#include "StdRTTI.h"
+struct TRTTI;
 
 struct IMapNotation;
 
@@ -28,3 +32,12 @@ template void TArray<IMapNotation*>::MoveToNewBuffer();
 template void TArray<IMapNotation*>::SetAllocLength(int);
 template IMapNotation** TArray<IMapNotation*>::Allocate(int);
 template void TArray<IMapNotation*>::Erase(IMapNotation**, IMapNotation**);
+
+// FUNCTION: SHH 0x10d9d630 ?Clear@?$TArray@UTSilentHillMap@@@@QAEXXZ
+template void TArray<TSilentHillMap>::Clear();
+// FUNCTION: SHH 0x10d9db10 ??$rtti_cast@UTUICursorHoverController@_UI@@@@YAPAUTUICursorHoverController@_UI@@PAUTRTTI@@@Z
+template _UI::TUICursorHoverController* rtti_cast<_UI::TUICursorHoverController>(TRTTI*);
+// FUNCTION: SHH 0x10d9db80 ??$rtti_cast@UICurrentMap@@@@YAPAUICurrentMap@@PAUTRTTI@@@Z
+template ICurrentMap* rtti_cast<ICurrentMap>(TRTTI*);
+// FUNCTION: SHH 0x10d9de70 ??$rtti_cast@UIMapNotation@@@@YAPAUIMapNotation@@PAUTRTTI@@@Z
+template IMapNotation* rtti_cast<IMapNotation>(TRTTI*);
