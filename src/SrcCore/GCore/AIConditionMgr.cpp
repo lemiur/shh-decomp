@@ -1,4 +1,5 @@
 #include "StdDynArray.hpp"
+#include "AIConditions.h"
 
 struct TAIConditionBase;
 
@@ -30,3 +31,15 @@ template void TArray<TAIConditionBase*>::Expand(int);
 template void TArray<TAIConditionBase*>::MoveToNewBuffer();
 template void TArray<TAIConditionBase*>::SetAllocLength(int);
 template TAIConditionBase** TArray<TAIConditionBase*>::Allocate(int);
+
+// FUNCTION: SHH 0x10624150 ??0?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@QAE@XZ
+template TArray<TAIConditionControllerBase::TAIConditionArg>::TArray();
+// FUNCTION: SHH 0x106241d0 ??1?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@UAE@XZ
+template TArray<TAIConditionControllerBase::TAIConditionArg>::~TArray();
+// FUNCTION: SHH 0x106242d0 ?OnHeapSwitch@?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@UAEXXZ
+template void TArray<TAIConditionControllerBase::TAIConditionArg>::OnHeapSwitch();
+// FUNCTION: SHH 0x10624310 ?OnHeapReset@?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@UAEXXZ
+template void TArray<TAIConditionControllerBase::TAIConditionArg>::OnHeapReset();
+// FUNCTION: SHH 0x10625730 ??$Destroy@PAUTAIConditionArg@TAIConditionControllerBase@@@opt@@YAXPAUTAIConditionArg@TAIConditionControllerBase@@0@Z
+template void opt::Destroy<TAIConditionControllerBase::TAIConditionArg*>(TAIConditionControllerBase::TAIConditionArg*, TAIConditionControllerBase::TAIConditionArg*);
+// FUNCTION: SHH 0x10624820 ??_G?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@UAEPAXI@Z

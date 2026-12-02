@@ -1,11 +1,115 @@
 #ifndef IAIHINT_H
 #define IAIHINT_H
 
+#include "IEntity.h"
+#include "IInstancePtr.hpp"
+#include "StdDynArray.hpp"
+#include "StdIDString.hpp"
+#include "TProperty.h"
+#include "AIEnumValues.h"
+#include "AIConditions.h"
+#include "ITriggerSequence.h"
+
 struct TScriptDef;
 struct TAIHintDependencyInfo {
 	// vfptr /* +0x000 */, 2-slot vtable
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 0, iaihint.h:54
 	virtual void UpdateProperties(); // vtbl slot 1, iaihint.h:55
 }; // sizeof 0x4
+
+struct IInteractiveMesh;
+struct IMesh;
+
+struct TAIHintDependency : public TControllerInterface<enum EAIHintDependencyType,TAIHintDependencyInfo> /* +0x4 */ {
+	// vfptr /* +0x000 */, 3-slot vtable
+	TAIHintDependency(); // iaihint.cpp:1175
+	virtual ~TAIHintDependency(); // vtbl slot 0, iaihint.cpp:1180
+	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 1, iaihint.cpp:1185
+	virtual void UpdateProperties(); // vtbl slot 2, iaihint.cpp:1232
+	void SetTrait(EAIHintDependencyType eTrait); // iaihint.cpp:1215
+	TArray<TAIConditionProps> m_dConditions; /* +0x00C */
+	static void SerializeControllers(TScriptDef* pScriptDef); // iaihint.cpp:1198
+	struct TAIHintDependencyInfo_PlaySequence : public TAIHintDependencyInfo /* +0x0 */, public TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_PlaySequence> /* +0x4 */ {
+		TAIHintDependencyInfo_PlaySequence(); // iaihint.h:92
+		TSequenceController m_seqController; /* +0x004 */
+		unsigned int m_ePlayMode; /* +0x018 */
+		virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, iaihint.cpp:1242
+		virtual void UpdateProperties(); // override, iaihint.cpp:1270
+	}; // sizeof 0x1C
+	struct TAIHintDependencyInfo_Pause : public TAIHintDependencyInfo /* +0x0 */, public TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Pause> /* +0x4 */ {
+		TAIHintDependencyInfo_Pause(); // iaihint.h:106
+		float m_fPauseTimeMin; /* +0x004 */
+		float m_fPauseTimeMax; /* +0x008 */
+		virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, iaihint.cpp:1248
+	}; // sizeof 0xC
+	struct TAIHintDependencyInfo_Interact : public TAIHintDependencyInfo /* +0x0 */, public TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Interact> /* +0x4 */ {
+		TAIHintDependencyInfo_Interact(); // iaihint.h:118
+		IInstancePtr<IInteractiveMesh> m_pInteractiveMesh; /* +0x004 */
+		IInstancePtr<IInteractiveMesh> m_pPreviousMesh; /* +0x008 */
+		float m_fShiftOnZAfterIMSUse; /* +0x00C */
+		TIDString m_successState; /* +0x010 */
+		TIDString m_failureState; /* +0x01C */
+		bool m_bCancelTaskOnFailure; /* +0x028 */
+		bool m_bForceAlignToHint; /* +0x029 */
+		TArray<TIDString> m_dStates; /* +0x02C */
+		virtual void UpdateProperties(); // override, iaihint.cpp:1276
+		virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, iaihint.cpp:1254
+		void UpdateStates(); // iaihint.cpp:1294
+	}; // sizeof 0x4C
+}; // sizeof 0x2C
+
+struct TAIHintDependency;
+struct TAI;
+struct TGTickParams;
+struct TVector;
+struct THintUsageRequest;
+struct THintUsageResponse;
+struct TArchive;
+struct ICharacter;
+
+enum EAITacticsStrictnessLevel {
+	TACTICS_None = 0,
+	TACTICS_Standard = 1,
+	TACTICS_Strict = 2,
+};
+
+// Partial: the nested record type and the virtual interface (the vtable has 149 IEntity slots plus
+// the 16 IAIHint slots 130-145 of the PDB, 165 in all). The other members (after m_dConditions) and the
+// non-virtual methods are not declared yet.
+struct IAIHint : public IEntity /* +0x0 */ {
+	INSTANCE_DECLARE(IAIHint, IEntity, true) // iaihint.h:212
+	IAIHint(); // iaihint.cpp:85
+	virtual ~IAIHint(); // override, iaihint.cpp:89
+	virtual bool Init(); // override, iaihint.cpp:103
+	virtual void InitInLevel(); // override, iaihint.cpp:153
+	virtual bool ClaimHint(TAI* pAI); // vtbl slot 130, iaihint.cpp:475
+	virtual void UnclaimHint(TAI* pAI); // vtbl slot 131, iaihint.cpp:494
+	virtual bool IsClaimedBy(TAI* pAI); // vtbl slot 132, iaihint.cpp:461
+	virtual void HandleArrival(TAI* pAI); // vtbl slot 133, iaihint.cpp:367
+	virtual void HandleDeparture(TAI* pAI); // vtbl slot 134, iaihint.cpp:514
+	virtual void HandleUseBegin(TAI* pAI); // vtbl slot 135, iaihint.cpp:395
+	virtual void HandleUseComplete(TAI* pAI); // vtbl slot 136, iaihint.cpp:400
+	virtual bool CanHintMove(); // vtbl slot 137, iaihint.h:229
+	virtual void Tick(const TGTickParams& params); // override, iaihint.cpp:128
+	virtual void RenderDebug(); // vtbl slot 138, iaihint.cpp:925
+	virtual const TVector& GetHintUsePosition(TAI* pAI); // vtbl slot 139, iaihint.cpp:448
+	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically); // vtbl slot 140, iaihint.h:239
+	virtual bool IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness); // vtbl slot 141, iaihint.cpp:241
+	virtual bool GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response); // vtbl slot 142, iaihint.cpp:347
+	virtual void Trigger(); // override, iaihint.cpp:956
+	virtual void UnTrigger(); // override, iaihint.cpp:1004
+	virtual void TriggerCharacter(ICharacter* pCharacter); // vtbl slot 143, iaihint.cpp:984
+	virtual void UnTriggerCharacter(ICharacter* pCharacter); // vtbl slot 144, iaihint.cpp:1025
+	virtual bool ValidForCharacter(ICharacter* pCharacter); // vtbl slot 145, iaihint.cpp:599
+	virtual void SerializeProperties(TArchive& aArchive); // override, iaihint.cpp:711
+	virtual void Prop_Serialize(); // override, iaihint.cpp:716
+	virtual void Script_Setup(); // override, iaihint.cpp:780
+	struct TLiveObjectData {
+		TLiveObjectData() : m_pLiveObject(0), m_fMinHealth(1.0f) {} // iaihint.h:356
+		IInstancePtr<IMesh> m_pLiveObject; /* +0x000 */
+		float m_fMinHealth; /* +0x004 */
+		void Prop_Serialize(TScriptDef* pScriptDef); // iaihint.cpp:766
+	}; // sizeof 0x8
+};
 
 #endif

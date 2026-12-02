@@ -1,0 +1,31 @@
+#ifndef AICONDITIONMGR_H
+#define AICONDITIONMGR_H
+
+#include "StdMap.h"
+#include "AIConditions.h"
+
+struct TAI;
+struct TIDString;
+struct TScriptDef;
+
+struct TAIConditionMgr {
+	// vfptr /* +0x000 */, 3-slot vtable
+	TAIConditionMgr(); // aiconditionmgr.cpp:116
+	~TAIConditionMgr(); // aiconditionmgr.cpp:121
+	static TAIConditionMgr* GetInstance(); // aiconditionmgr.h:41
+	void Destroy(); // aiconditionmgr.h:51
+	virtual void InitializeConditions(); // vtbl slot 0, aiconditionmgr.cpp:37
+	void RegisterCondition(TAIConditionBase* pCondition); // aiconditionmgr.cpp:146
+	bool EvaluateCondition(TAI* pAI, const TAIConditionProps* pConditionProps); // aiconditionmgr.cpp:162
+	TAIConditionBase* FindCondition(const TIDString& conditionName); // aiconditionmgr.cpp:277
+	TAIConditionBase* FindCondition(unsigned int conditionID); // aiconditionmgr.cpp:284
+	virtual void SerializeConditionControllers(TScriptDef* pScriptDef); // vtbl slot 1, aiconditionmgr.cpp:55
+	virtual void SerializeTriggers(TScriptDef* pScriptDef); // vtbl slot 2, aiconditionmgr.cpp:76
+protected:
+	bool EvaluateCondition_Bool(TAI* pAI, const TAIConditionProps* pProps, TAIConditionBase* pCondition); // aiconditionmgr.cpp:189
+	bool EvaluateCondition_Float(TAI* pAI, const TAIConditionProps* pProps, TAIConditionBase* pCondition); // aiconditionmgr.cpp:221
+	TMap<unsigned int,TAIConditionBase *> m_dRegisteredConditions; /* +0x004 */
+	static TAIConditionMgr* s_pConditionMgr;
+}; // sizeof 0x44
+
+#endif

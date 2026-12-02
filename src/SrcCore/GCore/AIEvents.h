@@ -2,11 +2,15 @@
 #define AIEVENTS_H
 
 #include "StdDynArray.h"
+#include "StdIDString.hpp"
+#include "IInstancePtr.hpp"
 
 struct TScriptDef;
 struct TAI;
 struct TAITriggerBase;
 struct TAIConditionProps;
+struct IObject;
+struct IAIHint;
 struct TAIEventHandler {
 	// vfptr /* +0x000 */, 1-slot vtable
 	TAIEventHandler(); // aievents.cpp:383
@@ -19,5 +23,36 @@ struct TAIEventHandler {
 protected:
 	TArray<TAIConditionProps> m_dConditionProps; /* +0x028 */
 }; // sizeof 0x48
+
+struct TAIEventDef {
+	TAIEventDef(); // aievents.h:64
+	IInstancePtr<IObject> pTriggerObject; /* +0x000 */
+	TIDString sScriptName; /* +0x004 */
+	TIDString idsEventName; /* +0x010 */
+	char* szDlgType; /* +0x01C */
+}; // sizeof 0x20
+
+struct TAIEvents {
+	// vfptr /* +0x000 */, 6-slot vtable
+	TAIEvents(); // aievents.cpp:59
+	~TAIEvents(); // aievents.h:80
+	virtual bool Initialize(TAI* pAI); // vtbl slot 0, aievents.cpp:78
+	virtual void UpdateProperties(); // vtbl slot 1, aievents.cpp:359
+	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 2, aievents.cpp:97
+	virtual void HandleEvent(int eEvent, void* pScriptData); // vtbl slot 3, aievents.cpp:116
+	virtual void AttachScript(int eEvent, const TIDString& scriptName); // vtbl slot 4, aievents.cpp:179
+protected:
+	virtual void HandleEventSpecial(int eEvent, void* pScriptData); // vtbl slot 5, aievents.cpp:196
+	void ApplyConfidenceEffects(const TAIEventDef& eventDef); // aievents.cpp:153
+	void TriggerObject(IObject* pObject); // aievents.cpp:292
+	void TriggerScript(const TIDString& scriptName, void* pScriptData); // aievents.cpp:276
+	void TriggerDialog(char* dlgType); // aievents.cpp:308
+	void ClearHintTasks(); // aievents.cpp:324
+	IAIHint* GetDestinationHint(); // aievents.cpp:340
+	IAIHint* GetCurrentHint(); // aievents.cpp:354
+	TAI* m_pAI; /* +0x004 */
+	TAIEventDef m_dEventDefs[15]; /* +0x008 */
+	TArray<TAIEventHandler> m_dEventHandlerArrays[15]; /* +0x1E8 */
+}; // sizeof 0x3C8
 
 #endif

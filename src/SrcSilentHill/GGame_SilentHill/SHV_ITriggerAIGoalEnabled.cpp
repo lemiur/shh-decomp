@@ -1,0 +1,203 @@
+#include "SHV_ITriggerAIGoalEnabled.h"
+#include "StdDynArray.hpp"
+#include "TProperty.h"
+#include "StdRTTI.h"
+#include "InstanceManager.h"
+struct TArchive;
+struct TProperty;
+struct TRTTI;
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(ITriggerAIGoalEnabled, IEntity) // FUNCTION: SHH 0x10e355e0 // FUNCTION: SHH 0x10e355f0 // FUNCTION: SHH 0x10e35600 // FUNCTION: SHH 0x10e35610 // FUNCTION: SHH 0x10e35620
+
+
+
+ITriggerAIGoalEnabled::ITriggerAIGoalEnabled() // FUNCTION: SHH 0x10e35660
+{
+
+}
+
+ITriggerAIGoalEnabled::~ITriggerAIGoalEnabled() // FUNCTION: SHH 0x10e356d0
+{
+
+}
+
+void ITriggerAIGoalEnabled::Prop_Serialize() // STUB: SHH 0x10e35740
+{
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+}
+
+void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+
+}
+
+void ITriggerAIGoalEnabled::SlayEd_Init() // FUNCTION: SHH 0x10e35930
+{
+	CheckGoalNamesLoaded();
+
+}
+
+
+void ITriggerAIGoalEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e35950
+{
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ITriggerAIGoalEnabled::TGoalSwitch::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10e35b30
+{
+
+	// statement
+
+	// statement
+}
+
+void ITriggerAIGoalEnabled::CheckGoalNamesLoaded() // STUB: SHH 0x10e35b90
+{
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10e35eb0 ??_GITriggerAIGoalEnabled@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e361a0 ??_G?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEPAXI@Z
+// STUB: SHH 0x10e365b0 ??1?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAE@XZ
+// FUNCTION: SHH 0x10e36f50 ??_E?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e36f90 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e37b70 ??_E?$TScriptDefTemplate@UITriggerAIGoalEnabled@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10e35ef0 ??0?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAE@XZ
+template TArray<ITriggerAIGoalEnabled::TGoalSwitch>::TArray();
+// FUNCTION: SHH 0x10e35f70 ??1?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAE@XZ
+template TArray<ITriggerAIGoalEnabled::TGoalSwitch>::~TArray();
+// FUNCTION: SHH 0x10e36080 ?OnHeapSwitch@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEXXZ
+template void TArray<ITriggerAIGoalEnabled::TGoalSwitch>::OnHeapSwitch();
+// FUNCTION: SHH 0x10e360c0 ?OnHeapReset@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEXXZ
+template void TArray<ITriggerAIGoalEnabled::TGoalSwitch>::OnHeapReset();
+// FUNCTION: SHH 0x10e361e0 ?At@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAEAAUTGoalSwitch@ITriggerAIGoalEnabled@@H@Z
+template ITriggerAIGoalEnabled::TGoalSwitch& TArray<ITriggerAIGoalEnabled::TGoalSwitch>::At(int);
+// FUNCTION: SHH 0x10e365d0 ?GetTypeInfo@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x10e36600 ?IsTypeOf@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x10e36680 ?GetParentTypeInfo@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x10e366b0 ?GetTypeName@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEPBDXZ
+template char const* TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::GetTypeName();
+// FUNCTION: SHH 0x10e366d0 ?NewProperty@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::NewProperty()const ;
+// FUNCTION: SHH 0x10e367b0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x10e367e0 ?GetValue@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UBEPAUTGoalSwitch@ITriggerAIGoalEnabled@@QAXF@Z
+template ITriggerAIGoalEnabled::TGoalSwitch* TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x10e36880 ?SetValue@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEXPAXABQAUTGoalSwitch@ITriggerAIGoalEnabled@@F@Z
+template void TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::SetValue(void*, ITriggerAIGoalEnabled::TGoalSwitch* const&, short);
+// FUNCTION: SHH 0x10e36900 ?SerializeList@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x10e369e0 ?SerializeItem@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10e36a40 ?ConstrainItem@?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@MAEXPAXF@Z
+template void TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x10e36a80 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::NewProperty()const ;
+// FUNCTION: SHH 0x10e36b30 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x10e36ba0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x10e36be0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x10e36c20 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x10e36c80 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10e36d00 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::Constrain(void*, short);
+// FUNCTION: SHH 0x10e36db0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAX@Z
+template TArray<ITriggerAIGoalEnabled::TGoalSwitch>& TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x10e36e10 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTGoalSwitch@ITriggerAIGoalEnabled@@QAXF@Z
+template ITriggerAIGoalEnabled::TGoalSwitch& TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x10e36ed0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>, ITriggerAIGoalEnabled::TGoalSwitch, TProperty_GroupInterface, ITriggerAIGoalEnabled::TGoalSwitch*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x10e36fd0 ?SetLength@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAEXHABUTGoalSwitch@ITriggerAIGoalEnabled@@@Z
+template void TArray<ITriggerAIGoalEnabled::TGoalSwitch>::SetLength(int, ITriggerAIGoalEnabled::TGoalSwitch const&);
+// FUNCTION: SHH 0x10e370e0 ?Add@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAEHABUTGoalSwitch@ITriggerAIGoalEnabled@@@Z
+template int TArray<ITriggerAIGoalEnabled::TGoalSwitch>::Add(ITriggerAIGoalEnabled::TGoalSwitch const&);
+// FUNCTION: SHH 0x10e37240 ?Remove@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAE_NH@Z
+template bool TArray<ITriggerAIGoalEnabled::TGoalSwitch>::Remove(int);
+// FUNCTION: SHH 0x10e372b0 ??$rtti_cast@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@@@YAPAU?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch>* rtti_cast<TProperty_GroupList<ITriggerAIGoalEnabled::TGoalSwitch> >(TRTTI*);
+// FUNCTION: SHH 0x10e37320 ?Erase@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAEXPAUTGoalSwitch@ITriggerAIGoalEnabled@@0@Z
+template void TArray<ITriggerAIGoalEnabled::TGoalSwitch>::Erase(ITriggerAIGoalEnabled::TGoalSwitch*, ITriggerAIGoalEnabled::TGoalSwitch*);
+// FUNCTION: SHH 0x10e37420 ?Expand@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@AAEXH@Z
+template void TArray<ITriggerAIGoalEnabled::TGoalSwitch>::Expand(int);
+// FUNCTION: SHH 0x10e374c0 ?MoveToNewBuffer@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@AAEXXZ
+template void TArray<ITriggerAIGoalEnabled::TGoalSwitch>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10e375a0 ?SetAllocLength@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@QAEXH@Z
+template void TArray<ITriggerAIGoalEnabled::TGoalSwitch>::SetAllocLength(int);
+// FUNCTION: SHH 0x10e377d0 ?Allocate@?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@CAPAUTGoalSwitch@ITriggerAIGoalEnabled@@H@Z
+template ITriggerAIGoalEnabled::TGoalSwitch* TArray<ITriggerAIGoalEnabled::TGoalSwitch>::Allocate(int);
+// FUNCTION: SHH 0x10e37820 ?CreateInstance@?$TScriptDefTemplate@UITriggerAIGoalEnabled@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ITriggerAIGoalEnabled>::CreateInstance();
+// FUNCTION: SHH 0x10e379a0 ?GetTypeInfo@?$TScriptDefTemplate@UITriggerAIGoalEnabled@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<ITriggerAIGoalEnabled>::GetTypeInfo();
+// FUNCTION: SHH 0x10e379d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UITriggerAIGoalEnabled@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ITriggerAIGoalEnabled>::CreateDefaultInstance();

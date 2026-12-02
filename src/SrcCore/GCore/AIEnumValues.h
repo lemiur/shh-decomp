@@ -205,4 +205,43 @@ enum EAISenseType
 	SENSETYPE_All = -1,
 }; // sizeof 0x4
 
+enum EAIConditionType {
+	AICONDITION_INVALID = -1,
+	AICONDITION_Bool = 0,
+	AICONDITION_Float = 1,
+}; // sizeof 0x4
+
+enum EAIConditionControllerType {
+	AICONDITIONCONTROLLER_INVALID = -1,
+	AICONDITIONCONTROLLER_Bool = 0,
+	AICONDITIONCONTROLLER_Float = 1,
+	AICONDITIONCONTROLLER_Var = 2,
+}; // sizeof 0x4
+
+enum EAIConditionArgType {
+	AICONDITIONARGTYPE_INVALID = 0,
+	AICONDITIONARGTYPE_Bool = 1,
+	AICONDITIONARGTYPE_Float = 2,
+	AICONDITIONARGTYPE_Int = 3,
+	AICONDITIONARGTYPE_String = 4,
+	AICONDITIONARGTYPE_InstPtr = 5,
+}; // sizeof 0x4
+
+enum EAITriggerType {
+	AITRIGGER_INVALID = -1,
+	AITRIGGER_Standard = 0,
+	AITRIGGER_Ghosting = 1,
+	AITRIGGER_UpdateVariable = 2,
+	AITRIGGER_Command = 3,
+	AITRIGGER_Confidence = 4,
+	AITRIGGER_HintList = 5,
+}; // sizeof 0x4
+
+enum EAIHintDependencyType {
+	HINTDEP_None = 0,
+	HINTDEP_PlaySequence = 1,
+	HINTDEP_Pause = 2,
+	HINTDEP_Interact = 3,
+}; // sizeof 0x4
+
 #endif
