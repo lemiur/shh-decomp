@@ -46,8 +46,8 @@ struct TInterpTime {
     ~TInterpTime() {} // tcamerainterp.h:46
     void Set(TINTERPTYPE type, float duration); // tcamerainterp.h:48
     float Get(float elapsedTime) const; // tcamerainterp.cpp:50
-    TINTERPTYPE GetType() const; // tcamerainterp.h:50
-    float GetDuration() const; // tcamerainterp.h:51
+    TINTERPTYPE GetType() const { return m_type; } // tcamerainterp.h:50
+    float GetDuration() const { return m_duration; } // tcamerainterp.h:51
     void Prop_Serialize(TScriptDef* pScriptDef); // tcamerainterp.cpp:78
     void XML_Serialize(TXMLPropertyFormatter& formatter); // tcamerainterp.cpp:87
     TINTERPTYPE m_type; /* +0x000 */
@@ -88,7 +88,7 @@ struct TCameraPFF {
     void Set(const TVector& pos, const TVector& foc, float fov); // tcamerainterp.h:89
     void Interp(const TCameraPFF& to, float t, TCameraPFF& out) const; // tcamerainterp.cpp:153
     void GetMat(TMatrix4& out) const; // tcamerainterp.cpp:162
-    float GetFov() const; // tcamerainterp.h:92
+    float GetFov() const { return m_fov; } // tcamerainterp.h:92
     float GetLen() const;
     TVector m_pos; /* +0x000 */ // check alignment
     TVector m_foc; /* +0x010 */ // check alignment

@@ -1,11 +1,11 @@
 #include "StdDynArray.hpp"
-#include "../IInstancePtr.hpp"
+#include "TInstRenderData.h"
 #include "CameraControlComponents.h"
 #include "TProperty.h"
 #include "TXMLPropertyFormatter.hpp"
-#include "StdSequenceOptimizers.hpp"
-
-
+#undef GetObject
+#include "GO.h"
+#include "ICameraControl.h"
 // FUNCTION: SHH 0x10481c40 ??0?$TArray@PAUTCameraControlComponentBase@@@@QAE@XZ
 // FUNCTION: SHH 0x10481cc0 ??1?$TArray@PAUTCameraControlComponentBase@@@@UAE@XZ
 // FUNCTION: SHH 0x10481db0 ?OnHeapSwitch@?$TArray@PAUTCameraControlComponentBase@@@@UAEXXZ
@@ -1090,7 +1090,7 @@ TCamComCollideGeometry::~TCamComCollideGeometry() // FUNCTION: SHH 0x104765c0
 
 
 
-void TCamComCollideGeometry::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10476660
+void TCamComCollideGeometry::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10476660 // Recover the retail formatter temporary and float attribute call.
 {
     formatter.XML_Attr("TraceRadius", m_traceRadius);
 }
@@ -1227,14 +1227,14 @@ void TCamComSmoothing::Reset(TCamData& camData, float resetTime) // FUNCTION: SH
 
 
 
+TCamComFraming::TCamComFraming() // FUNCTION: SHH 0x104770e0
+{
 
-
-
-
-
-
-
-
+	m_focusList = 0;
+	m_frameSize = 0.7f;
+	m_distVsFov = 0.5f;
+	m_defaultFov = 45.0f;
+}
 
 TCamComFraming::~TCamComFraming() // FUNCTION: SHH 0x10477140
 {
@@ -1463,7 +1463,7 @@ TCamComLookAhead::~TCamComLookAhead() // FUNCTION: SHH 0x10477cf0
 
 
 
-void TCamComLookAhead::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10477ed0
+void TCamComLookAhead::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10477ed0 // Recover the retail formatter temporary and float attribute call.
 {
     formatter.XML_Attr("LookAngle", m_lookAngle);
 }
@@ -1571,7 +1571,7 @@ void TCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x104784b
 
 
 
-void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104785a0
+void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104785a0 // The inline formatter state differs.
 {
     formatter.XML_Element("Focus", m_Focus, 0, "id");
 }
@@ -1656,6 +1656,10 @@ void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
+TPropVector::TPropVector() // FUNCTION: SHH 0x10478b20
+	: m_v(0.0f, 0.0f, 0.0f)
+{
+}
 
 
 
@@ -1839,6 +1843,10 @@ void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
+IObject* TObjectPoint::GetObject() // FUNCTION: SHH 0x10479550
+{
+	return m_bUsePlayer ? TGO::GetPlayer() : TGO::GetObject(m_objId, false);
+}
 
 
 
@@ -1846,20 +1854,12 @@ void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
+{
+	m_bActive = false;
+	m_rejectDistance = 0.0f;
+	m_clampDistance = 0.0f;
+}
 
 
 
@@ -1939,15 +1939,15 @@ bool TPrimaryFocus::Init() // FUNCTION: SHH 0x10479710
 
 
 
-
-
-
-
-
-
-
-
-
+THelperBound::THelperBound() // FUNCTION: SHH 0x104799e0
+{
+	m_radius = 16.0f;
+	m_height = 64.0f;
+	m_width = 64.0f;
+	m_length = 64.0f;
+	m_type = HB_POINT;
+	m_pOwner = 0;
+}
 
 
 void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
@@ -2113,13 +2113,13 @@ void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
 
 
 
-
-
-
-
-
-
-
+TControlInput::TControlInput() // FUNCTION: SHH 0x1047ade0
+{
+	m_bUsingMouse = false;
+	m_moveInput.Zero();
+	m_rotInput.Set(0.0f, 0.0f);
+	m_fovZoom.Set(0.0f, 0.0f);
+}
 
 
 
@@ -2163,9 +2163,17 @@ TActiveCameraControl::TActiveCameraControl(ICameraControl* pCamera) // FUNCTION:
 
 
 
+void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
+{
+	m_elapsed += elapsed;
+	if (m_elapsed > m_time.GetDuration() || m_time.GetType() == ITP_NONE)
+	{
+		m_bActive = false;
+	}
 
 
 
+}
 
 
 
@@ -2307,26 +2315,18 @@ TActiveCameraControl::TActiveCameraControl(ICameraControl* pCamera) // FUNCTION:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
+{
+	if (m_bActive)
+	{
+		m_elapsed += elapsed;
+		if (m_elapsed > m_data.m_duration)
+		{
+			m_data.Toggle(false);
+			m_bActive = false;
+		}
+	}
+}
 
 
 
@@ -2588,17 +2588,17 @@ template TArray<TPrimaryFocus>& TPropertyTemplateBase<TProperty_GroupList<TPrima
 template TPrimaryFocus& TPropertyTemplateBase<TProperty_GroupList<TPrimaryFocus>, TPrimaryFocus, TProperty_GroupInterface, TPrimaryFocus*>::GetData(void* const, short)const ;
 // FUNCTION: SHH 0x10485e30 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
 template bool TPropertyTemplateBase<TProperty_GroupList<TPrimaryFocus>, TPrimaryFocus, TProperty_GroupInterface, TPrimaryFocus*>::IsEqualItem(void*, TProperty*, void*, void*, short);
-// STUB: SHH 0x10486ac0 ?SetLength@?$TArray@UTPrimaryFocus@@@@QAEXHABUTPrimaryFocus@@@Z
+// STUB: SHH 0x10486ac0 ?SetLength@?$TArray@UTPrimaryFocus@@@@QAEXHABUTPrimaryFocus@@@Z // The TPrimaryFocus array unwind funclet differs.
 template void TArray<TPrimaryFocus>::SetLength(int, TPrimaryFocus const&);
 // FUNCTION: SHH 0x10486c00 ?Add@?$TArray@UTPrimaryFocus@@@@QAEHABUTPrimaryFocus@@@Z
 template int TArray<TPrimaryFocus>::Add(TPrimaryFocus const&);
 // FUNCTION: SHH 0x10487320 ??$rtti_cast@U?$TProperty_GroupList@UTPrimaryFocus@@@@@@YAPAU?$TProperty_GroupList@UTPrimaryFocus@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TPrimaryFocus>* rtti_cast<TProperty_GroupList<TPrimaryFocus> >(TRTTI*);
-// STUB: SHH 0x10487730 ?SetAllocLength@?$TArray@UTPrimaryFocus@@@@QAEXH@Z
+// STUB: SHH 0x10487730 ?SetAllocLength@?$TArray@UTPrimaryFocus@@@@QAEXH@Z // The TPrimaryFocus allocator path differs.
 template void TArray<TPrimaryFocus>::SetAllocLength(int);
 // FUNCTION: SHH 0x10487890 ?Expand@?$TArray@UTPrimaryFocus@@@@AAEXH@Z
 template void TArray<TPrimaryFocus>::Expand(int);
-// STUB: SHH 0x10487930 ?MoveToNewBuffer@?$TArray@UTPrimaryFocus@@@@AAEXXZ
+// STUB: SHH 0x10487930 ?MoveToNewBuffer@?$TArray@UTPrimaryFocus@@@@AAEXXZ // The TPrimaryFocus buffer movement path differs.
 template void TArray<TPrimaryFocus>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10487ad0 ?Allocate@?$TArray@UTPrimaryFocus@@@@CAPAUTPrimaryFocus@@H@Z
 template TPrimaryFocus* TArray<TPrimaryFocus>::Allocate(int);
@@ -2625,9 +2625,9 @@ template void TArray<TCameraControlBlenderData>::Erase(TCameraControlBlenderData
 template TCameraControlBlenderData* TArray<TCameraControlBlenderData>::Allocate(int);
 // FUNCTION: SHH 0x10483040 ??$Destroy@PAUTCameraControlBlenderData@@@opt@@YAXPAUTCameraControlBlenderData@@0@Z
 template void opt::Destroy<TCameraControlBlenderData*>(TCameraControlBlenderData*, TCameraControlBlenderData*);
-// STUB: SHH 0x104840f0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
+// STUB: SHH 0x104840f0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z // The blender record construction in the text reader differs.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TCameraControlBlenderData>(TXMLPropertyFormatter&, char const*, TArray<TCameraControlBlenderData>&, int);
-// STUB: SHH 0x104842b0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
+// STUB: SHH 0x104842b0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z // The blender record construction in the binary reader differs.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TCameraControlBlenderData>(TXMLPropertyFormatter&, char const*, TArray<TCameraControlBlenderData>&, int);
 // FUNCTION: SHH 0x10484400 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TCameraControlBlenderData>(TXMLPropertyFormatter&, char const*, TArray<TCameraControlBlenderData>&, int);
@@ -2647,9 +2647,9 @@ template TProperty* TProperty_GroupList<TCameraControlBlenderData>::NewProperty(
 template void* TProperty_GroupList<TCameraControlBlenderData>::GetPropertyDataPtrForItem(void* const, short)const ;
 // FUNCTION: SHH 0x104860c0 ?GetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBEPAUTCameraControlBlenderData@@QAXF@Z
 template TCameraControlBlenderData* TProperty_GroupList<TCameraControlBlenderData>::GetValue(void* const, short)const ;
-// STUB: SHH 0x10486160 ?SetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEXPAXABQAUTCameraControlBlenderData@@F@Z
+// STUB: SHH 0x10486160 ?SetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEXPAXABQAUTCameraControlBlenderData@@F@Z // The property default value uses a different blender record constructor path.
 template void TProperty_GroupList<TCameraControlBlenderData>::SetValue(void*, TCameraControlBlenderData* const&, short);
-// STUB: SHH 0x10486270 ?SerializeList@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1@Z
+// STUB: SHH 0x10486270 ?SerializeList@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1@Z // The property list uses a different blender record constructor path.
 template void TProperty_GroupList<TCameraControlBlenderData>::SerializeList(TArchive&, void*, void*);
 // FUNCTION: SHH 0x104863d0 ?SerializeItem@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1F@Z
 template void TProperty_GroupList<TCameraControlBlenderData>::SerializeItem(TArchive&, void*, void*, short);
@@ -2657,7 +2657,7 @@ template void TProperty_GroupList<TCameraControlBlenderData>::SerializeItem(TArc
 template void TProperty_GroupList<TCameraControlBlenderData>::ConstrainItem(void*, short);
 // FUNCTION: SHH 0x10486470 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
 template TProperty* TPropertyTemplateBase<TProperty_GroupList<TCameraControlBlenderData>, TCameraControlBlenderData, TProperty_GroupInterface, TCameraControlBlenderData*>::NewProperty()const ;
-// STUB: SHH 0x10486520 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// STUB: SHH 0x10486520 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z // The property insertion uses a different blender record constructor path.
 template int TPropertyTemplateBase<TProperty_GroupList<TCameraControlBlenderData>, TCameraControlBlenderData, TProperty_GroupInterface, TCameraControlBlenderData*>::AddItem(void* const, void* const);
 // FUNCTION: SHH 0x10486610 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
 template void TPropertyTemplateBase<TProperty_GroupList<TCameraControlBlenderData>, TCameraControlBlenderData, TProperty_GroupInterface, TCameraControlBlenderData*>::RemoveItem(void* const, short);
@@ -2689,3 +2689,31 @@ template void TArray<TCameraControlBlenderData>::Expand(int);
 template void TArray<TCameraControlBlenderData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10482b20 ??_E?$TArray@UTCameraControlBlenderData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10486a00 ??_E?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEPAXI@Z
+
+
+void TCamComPositioning::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10472a80
+{
+    if (m_helper && pOwner)
+    {
+        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
+    }
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
+
+void TCamComConstrainPosition::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10473d20
+{
+    if (m_helper && pOwner)
+    {
+        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
+    }
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
+
+void TCamComConstrainRotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474290
+{
+    if (m_helper && pOwner)
+    {
+        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
+    }
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}

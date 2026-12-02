@@ -5,7 +5,7 @@
 #include "../../../Slayer/Standard/StdString.h"
 #include "../../../Slayer/Standard/StdColor.h"
 #include "../../../Slayer/Standard/StdIDString.hpp"
-
+#include "GPhysicsData.h"
 // The home of TPropertyGroupInterface is not recorded; it is kept with its first user here.
 struct TPropertySystem;
 struct TPropertyGroupInterface {
@@ -152,6 +152,39 @@ struct TColorString
 
 	TRGBA m_color;
 	TString m_string;
+};
+
+
+namespace physics { struct TCollisionRep; }
+struct IObject;
+struct TVector;
+struct TScriptDef;
+
+struct TCollisionBound
+{
+	float m_radius;
+	float m_height;
+	float m_width;
+	float m_length;
+	enum
+	{
+		CB_NONE = 0,
+		CB_CYLINDER = 1,
+		CB_SPHERE = 2,
+		CB_BOX = 3,
+	} m_type;
+	physics::TCollisionRep* m_handle;
+	IObject* m_pOwner;
+	PHYSICS_CLASS m_nMyClass;
+
+	TCollisionBound();
+	void Init(IObject* owner, PHYSICS_CLASS myClass, const TVector& offset);
+	bool Update();
+	void Resize(float units);
+	void Prop_Serialize(TScriptDef* pScriptDef);
+	void SetOwner(IObject* pObject) { m_pOwner = pObject; }
+	bool ContainsWorldPoint(const TVector& v) const;
+	bool ContainsPoint(const TVector& v) const;
 };
 
 #endif

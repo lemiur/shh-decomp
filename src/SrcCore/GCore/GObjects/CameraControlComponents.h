@@ -151,7 +151,7 @@ struct TPrimaryFocus { // FUNCTION: SHH 0x10483690
     float m_clampDistance; /* +0x068 */
 }; // sizeof 0x70
 
-struct TCamData : public TCameraPFFR /* +0x0 */ { // STUB: SHH 0x104800f0
+struct TCamData : public TCameraPFFR /* +0x0 */ { // STUB: SHH 0x104800f0 // The implicit destructor has no emitted copy in the unit.
     TCamData(); // cameracontrolcomponents.cpp:1640
     TString GetDebugString(); // cameracontrolcomponents.cpp:1649
     float m_elapsed; /* +0x040 */
@@ -217,7 +217,7 @@ struct THelperBound {
 
 
 struct TFullscreenEffectData { // FUNCTION: SHH 0x10483100
-    TFullscreenEffectData(); // cameracontrolcomponents.h:220
+    TFullscreenEffectData() { m_type = FED_NONE; m_dir = FED_LEFTTORIGHT; m_duration = 1.0f; } // cameracontrolcomponents.h:220
     void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:2367
     void XML_Serialize(TXMLPropertyFormatter& formatter); // cameracontrolcomponents.cpp:2377
     bool Toggle(bool bOn); // cameracontrolcomponents.cpp:2422
@@ -247,7 +247,7 @@ struct TFullscreenEffectData { // FUNCTION: SHH 0x10483100
 
 
 struct TFullscreenEffect {
-    TFullscreenEffect(); // cameracontrolcomponents.h:250
+    TFullscreenEffect() { m_bActive = false; } // cameracontrolcomponents.h:250
 
     bool IsActive(); // cameracontrolcomponents.h:252
     void Tick(float elapsed); // cameracontrolcomponents.cpp:2319
@@ -263,7 +263,7 @@ struct TFullscreenEffect {
 
 
 struct TCameraControlBlender {
-    TCameraControlBlender(); // cameracontrolcomponents.h:266
+    TCameraControlBlender() { m_bActive = false; m_bCacheActive = false; m_from = 0; m_to = 0; } // cameracontrolcomponents.h:266 // FUNCTION: SHH 0x1049eb00
 
     bool IsActive(); // cameracontrolcomponents.h:268
     void Tick(float elapsed); // cameracontrolcomponents.cpp:2167
@@ -406,7 +406,7 @@ struct TCamComPrimaryFocusList : public TCameraControlComponentBase /* +0x0 */, 
 
 struct TCamComPositioning : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComPositioning> /* +0x8 */ {
     RTTI_DECLARE(TCamComPositioning, TCameraControlComponentBase) // FUNCTION: SHH 0x1047ff70 // FUNCTION: SHH 0x1047ffa0 // FUNCTION: SHH 0x10480020 // FUNCTION: SHH 0x10480050 // cameracontrolcomponents.h:408
-    CAMERA_COMPONENT_XML_DECLARE("ComponentPositioning") // cameracontrolcomponents.h:409 // FUNCTION: SHH 0x10480070
+    CAMERA_COMPONENT_XML_DECLARE("ComponentPositioning") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:409 // FUNCTION: SHH 0x10480070
     TCamComPositioning(); // cameracontrolcomponents.cpp:305
     virtual ~TCamComPositioning(); // cameracontrolcomponents.cpp:313 // FUNCTION: SHH 0x104800b0
     virtual void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:318
@@ -460,7 +460,7 @@ struct TCamComConstrainDistance : public TCameraControlComponentBase /* +0x0 */,
 
 struct TCamComConstrainPosition : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComConstrainPosition> /* +0x8 */ {
     RTTI_DECLARE(TCamComConstrainPosition, TCameraControlComponentBase) // FUNCTION: SHH 0x10480280 // FUNCTION: SHH 0x104802b0 // FUNCTION: SHH 0x10480330 // FUNCTION: SHH 0x10480360 // cameracontrolcomponents.h:462
-    CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainPosition") // cameracontrolcomponents.h:463 // FUNCTION: SHH 0x10480380
+    CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainPosition") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:463 // FUNCTION: SHH 0x10480380
     TCamComConstrainPosition(); // cameracontrolcomponents.cpp:566
     virtual ~TCamComConstrainPosition(); // cameracontrolcomponents.cpp:572 // FUNCTION: SHH 0x104803c0
     virtual void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:577
@@ -485,7 +485,7 @@ struct TCamComConstrainPosition : public TCameraControlComponentBase /* +0x0 */,
 
 struct TCamComConstrainRotation : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComConstrainRotation> /* +0x8 */ {
     RTTI_DECLARE(TCamComConstrainRotation, TCameraControlComponentBase) // FUNCTION: SHH 0x10480400 // FUNCTION: SHH 0x10480430 // FUNCTION: SHH 0x104804b0 // FUNCTION: SHH 0x104804e0 // cameracontrolcomponents.h:487
-    CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainRotation") // cameracontrolcomponents.h:488 // FUNCTION: SHH 0x10480500
+    CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainRotation") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:488 // FUNCTION: SHH 0x10480500
     TCamComConstrainRotation(); // cameracontrolcomponents.cpp:627
     virtual ~TCamComConstrainRotation(); // cameracontrolcomponents.cpp:636 // FUNCTION: SHH 0x10480540
     virtual void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:641
@@ -791,5 +791,16 @@ struct TActiveCameraControl {
     ICameraControl* m_camera; /* +0x004 */
     TCamData m_camData; /* +0x010 */ // check alignment
 }; // sizeof 0x60
+
+struct TControlInput
+{
+	TControlInput();
+	void GetInput(float smooth);
+	void Interpolate(TControlInput& to, float t);
+	bool m_bUsingMouse;
+	TVector m_moveInput;
+	TVector2 m_rotInput;
+	TVector2 m_fovZoom;
+};
 
 #endif

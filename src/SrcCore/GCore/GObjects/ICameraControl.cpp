@@ -6,8 +6,8 @@
 #include "InstanceManager.h"
 #include "CameraControlComponents.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-struct IScreenShake;
-
+#include "CamComOmniNavigation.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 // FUNCTION: SHH 0x104a1a80 ??0?$TArray@PAUICameraControl@@@@QAE@XZ
 // FUNCTION: SHH 0x104a1b00 ??1?$TArray@PAUICameraControl@@@@UAE@XZ
 // FUNCTION: SHH 0x104a1bf0 ?Clear@?$TArray@PAUICameraControl@@@@QAEXXZ
@@ -95,6 +95,9 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+#include "ICharacter.h"
+#undef GetObject
+#include "GO.h"
 
 
 
@@ -119,6 +122,9 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+// GLOBAL: SHH 0x11a98d78
+ICameraControlManager* ICameraControlManager::m_pSingleton = 0;
+INSTANCE_IMPLEMENT(ICameraControlManager, IEntity) // FUNCTION: SHH 0x1048d9d0 // FUNCTION: SHH 0x1048d9e0 // FUNCTION: SHH 0x1048d9f0 // FUNCTION: SHH 0x1048da00 // FUNCTION: SHH 0x1048da10
 
 
 
@@ -145,12 +151,41 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+ICameraControlManager::ICameraControlManager() // STUB: SHH 0x1048da50 // Constructor unwind funclets differ.
+	: m_CameraMode(0), m_SlayEdCameraSlowMode(false), m_Debug_IsCameraLocked(false),
+	  m_Debug_LockedInObjectCamera(false), m_DebugKeyHeld(false), m_LockDebugCameraChange(false),
+	  m_InputStreamWasLocked(false), m_Debug_LockedCameraMatrix(true), m_Debug_ObjectCameraFocusId(0),
+	  m_Debug_Zoom(10.0f), m_Debug_Pitch(0.0f), m_Debug_Yaw(0.0f),
+	  m_MovementScale(1.0f), m_RotationScale(1.0f), m_pDefaultCamera(0),
+	  m_bEnableTraceLineFading(true), m_IsCameraCached(false),
+	  m_LockedCameraFOV(45.0f), m_IsCameraLocked(false), m_IsCameraInputLocked(false)
+{
 
+	managerFlags |= MANAGERFLAG_UNK8;
 
+	managerSortOrder = 3;
+	m_timerGroup = 25;
+	m_inputSmoothing = 0.1f;
+	Sleep_Allow(false);
+	mPendingUnTrigger = false;
+	m_pRenderCamera = new TRndCamera;
+	m_pRenderCamera->SetNearClip(3.0f);
 
+	m_pRenderCamera->SetClearFunction(0x71, TColor(255, 0, 0, 0), 1.0f, 0);
 
+	m_dActiveCameras.SetManagedFlags(TStdContainerManaged::MANAGED_UnRegistered);
+}
 
 
+ICameraControlManager::~ICameraControlManager() // FUNCTION: SHH 0x1048ddc0
+{
+	m_dActiveCameras.Clear();
+	m_dDefaultCameras.Clear();
+	if (m_pSingleton == this)
+		m_pSingleton = 0;
+	m_pRenderCamera->MarkForDeletion();
+	m_pRenderCamera = 0;
+}
 
 
 
@@ -158,12 +193,22 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+bool ICameraControlManager::Init() // FUNCTION: SHH 0x1048df40
+{
 
+	if (!Mem_IsInLevelHeap())
 
+		AddDefaultCameras();
 
 
+	return IEntity::Init();
+}
 
+void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
+{
 
+	PrecacheDefaultCameras();
+}
 
 
 
@@ -990,6 +1035,10 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+void ICameraControlManager::Debug_SetLockDebugCameraChange(bool LockDebugCameraChange) // FUNCTION: SHH 0x10492c20
+{
+	m_LockDebugCameraChange = LockDebugCameraChange;
+}
 
 
 
@@ -1147,8 +1196,16 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+float ICameraControlManager::GetFOV() // FUNCTION: SHH 0x104931e0
+{
+	if (m_IsFOVTemp)
+		return m_LockedCameraFOV;
 
+	if (m_IsCameraLocked)
+		return m_LockedCameraFOV;
 
+	return m_camData.GetFov();
+}
 
 
 
@@ -1410,8 +1467,15 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+ICameraControl* ICameraControlManager::GetPrimaryCamera() // FUNCTION: SHH 0x10493fe0
+{
 
+	if (m_dActiveCameras.Length())
+		return m_dActiveCameras.Back().m_camera;
+	else
+		return m_pDefaultCamera;
 
+}
 
 
 
@@ -1643,6 +1707,16 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+void ICameraControlManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10494c50
+{
+	switch (eEvent)
+	{
+	case MAPEVENT_Unload:
+		SetCameraLocked(false);
+		m_dActiveCameras.Reset();
+		break;
+	}
+}
 
 
 
@@ -1810,6 +1884,10 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
+void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x104954a0
+{
+	m_dDefaultCameras.Add(pCamera);
+}
 
 
 
@@ -2200,87 +2278,9 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::TickCombatEffectCamera(float elapsed) // FUNCTION: SHH 0x10497d60
+{
+}
 
 
 
@@ -2424,6 +2424,11 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
+void ICameraControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10498af0
+{
+	if (m_bTriggered)
+		m_elapsed += params.elapsed;
+}
 
 
 
@@ -2439,6 +2444,11 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
+bool ICameraControl::ValidTouch(IObject* pObject) // FUNCTION: SHH 0x10498b80
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+	return pCharacter == TGO::GetPlayer();
+}
 
 
 
@@ -2471,9 +2481,18 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
+void ICameraControl::UnTrigger() // FUNCTION: SHH 0x10498c90
+{
+	if (m_bTriggered)
+	{
 
 
 
+		TGO::GetCameraManager()->RemoveCamera(this);
+		UnTriggerComponents();
+		m_bTriggered = false;
+	}
+}
 
 
 
@@ -2487,8 +2506,20 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
+void ICameraControl::ControlledTrigger(ICameraControlTriggerBound* pCameraControlTriggerBound) // FUNCTION: SHH 0x10498d50
+{
+	++m_controlledTriggerCount;
+	if (m_controlledTriggerCount == 1)
+		Trigger();
+}
 
 
+void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraControlTriggerBound) // FUNCTION: SHH 0x10498d90
+{
+	--m_controlledTriggerCount;
+	if (m_controlledTriggerCount == 0)
+		UnTrigger();
+}
 
 
 
@@ -2684,42 +2715,11 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10499700
+{
+	bool bResult = IEntity::GetDebugWatchInfo(dList, mode, worldOrigin);
+	return bResult;
+}
 
 
 
@@ -2982,11 +2982,11 @@ INSTANCE_IMPLEMENT(ICameraControlHelper, IEntity) // FUNCTION: SHH 0x1049a8d0 //
 
 
 
-
-
-
-
-
+ICameraControlHelper::ICameraControlHelper() // FUNCTION: SHH 0x1049a950
+{
+	m_pCameraControl = 0;
+	m_timerGroup = 25;
+}
 
 
 
@@ -3049,7 +3049,7 @@ template void TArray<TPrimaryFocus>::Clear();
 template TArray<TCameraControlBlenderData>& TArray<TCameraControlBlenderData>::operator=(TArray<TCameraControlBlenderData> const&);
 // FUNCTION: SHH 0x104a0f90 ?Add@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAEHABU?$IInstancePtr@UIScreenShake@@@@@Z
 template int TArray<IInstancePtr<IScreenShake> >::Add(IInstancePtr<IScreenShake> const&);
-// STUB: SHH 0x104a1130 ?Contains@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBE_NABU?$IInstancePtr@UIScreenShake@@@@@Z
+// STUB: SHH 0x104a1130 ?Contains@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBE_NABU?$IInstancePtr@UIScreenShake@@@@@Z // The IInstancePtr array equality path differs.
 template bool TArray<IInstancePtr<IScreenShake> >::Contains(IInstancePtr<IScreenShake> const&)const ;
 // FUNCTION: SHH 0x104a2040 ??0?$TArray@UTCameraControlComponentController@@@@QAE@XZ
 template TArray<TCameraControlComponentController>::TArray();
@@ -3067,7 +3067,7 @@ template void TArray<TCameraControlComponentController>::OnHeapReset();
 template int TArray<TCameraControlComponentController>::Add(TCameraControlComponentController const&);
 // FUNCTION: SHH 0x104a25e0 ?Remove@?$TArray@UTCameraControlComponentController@@@@QAE_NH@Z
 template bool TArray<TCameraControlComponentController>::Remove(int);
-// STUB: SHH 0x104a28a0 ?Add@?$TArray@UTFileName@@@@QAEHABUTFileName@@@Z
+// STUB: SHH 0x104a28a0 ?Add@?$TArray@UTFileName@@@@QAEHABUTFileName@@@Z // The retail TFileName insertion move and unwind path differs.
 template int TArray<TFileName>::Add(TFileName const&);
 // FUNCTION: SHH 0x104a3830 ??$ClearAndDelete@U?$TArray@PAUTCameraControlComponentBase@@@@@@YAXAAU?$TArray@PAUTCameraControlComponentBase@@@@@Z
 template void ClearAndDelete<TArray<TCameraControlComponentBase*> >(TArray<TCameraControlComponentBase*>&);
@@ -3083,7 +3083,7 @@ template void TArray<TPrimaryFocus>::Add(TArray<TPrimaryFocus> const&);
 template void TArray<TCameraControlBlenderData>::Reset();
 // FUNCTION: SHH 0x104a4160 ?Add@?$TArray@UTCameraControlBlenderData@@@@QAEXABU1@@Z
 template void TArray<TCameraControlBlenderData>::Add(TArray<TCameraControlBlenderData> const&);
-// STUB: SHH 0x104a4350 ?Idx@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBEHABU?$IInstancePtr@UIScreenShake@@@@@Z
+// STUB: SHH 0x104a4350 ?Idx@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBEHABU?$IInstancePtr@UIScreenShake@@@@@Z // The IInstancePtr array lookup comparison differs.
 template int TArray<IInstancePtr<IScreenShake> >::Idx(IInstancePtr<IScreenShake> const&)const ;
 // FUNCTION: SHH 0x104a4480 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@AAEXXZ
 template void TArray<IInstancePtr<IScreenShake> >::MoveToNewBuffer();
@@ -3097,7 +3097,7 @@ template void TArray<TCameraControlComponentController>::Expand(int);
 template void TArray<TCameraControlComponentController>::MoveToNewBuffer();
 // FUNCTION: SHH 0x104a5200 ??$Destroy@PAUTCameraControlComponentController@@@opt@@YAXPAUTCameraControlComponentController@@0@Z
 template void opt::Destroy<TCameraControlComponentController*>(TCameraControlComponentController*, TCameraControlComponentController*);
-// STUB: SHH 0x104a5940 ?MoveToNewBuffer@?$TArray@UTFileName@@@@AAEXXZ
+// STUB: SHH 0x104a5940 ?MoveToNewBuffer@?$TArray@UTFileName@@@@AAEXXZ // The retail TFileName element movement path differs.
 template void TArray<TFileName>::MoveToNewBuffer();
 // FUNCTION: SHH 0x104a6bb0 ??$Add@PBUTPrimaryFocus@@@?$TArray@UTPrimaryFocus@@@@QAEXPBUTPrimaryFocus@@0@Z
 template void TArray<TPrimaryFocus>::Add<TPrimaryFocus const*>(TPrimaryFocus const*, TPrimaryFocus const*);
@@ -3111,7 +3111,7 @@ template TArray<TCameraControlComponentController>& TArray<TCameraControlCompone
 template void TArray<TCameraControlComponentController>::SetAllocLength(int);
 // FUNCTION: SHH 0x104a7710 ?Allocate@?$TArray@UTCameraControlComponentController@@@@CAPAUTCameraControlComponentController@@H@Z
 template TCameraControlComponentController* TArray<TCameraControlComponentController>::Allocate(int);
-// STUB: SHH 0x104a7c60 ?SetAllocLength@?$TArray@UTFileName@@@@QAEXH@Z
+// STUB: SHH 0x104a7c60 ?SetAllocLength@?$TArray@UTFileName@@@@QAEXH@Z // The retail TFileName element construction path differs.
 template void TArray<TFileName>::SetAllocLength(int);
 // FUNCTION: SHH 0x104a9360 ??$Move@PAU?$IInstancePtr@UIScreenShake@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIScreenShake@@@@00@Z
 template void opt::Move<IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*>(IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*);
@@ -3166,3 +3166,91 @@ template TTypeInfoPrim TScriptDefTemplate<ICameraControlHelper>::GetTypeInfo();
 // FUNCTION: SHH 0x104aac60 ?CreateDefaultInstance@?$TScriptDefTemplate@UICameraControlHelper@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ICameraControlHelper>::CreateDefaultInstance();
 // FUNCTION: SHH 0x104a3b70 ??_E?$TArray@UTActiveCameraControl@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x1049ecf0 ??_EICameraControlManager@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104a27b0 ??4?$TArray@UTEnemyFocus@@@@QAEAAU0@ABU0@@Z
+template TArray<TEnemyFocus>& TArray<TEnemyFocus>::operator=(TArray<TEnemyFocus> const&);
+// FUNCTION: SHH 0x104a5430 ?Reset@?$TArray@UTEnemyFocus@@@@QAEXXZ
+template void TArray<TEnemyFocus>::Reset();
+// FUNCTION: SHH 0x104a5500 ?Add@?$TArray@UTEnemyFocus@@@@QAEXABU1@@Z
+template void TArray<TEnemyFocus>::Add(TArray<TEnemyFocus> const&);
+// FUNCTION: SHH 0x104a5590 ?Add@?$TArray@UTEnemyFocus@@@@QAEHABUTEnemyFocus@@@Z
+template int TArray<TEnemyFocus>::Add(TEnemyFocus const&);
+// FUNCTION: SHH 0x104a57a0 ?Erase@?$TArray@UTEnemyFocus@@@@QAEXPAUTEnemyFocus@@0@Z
+template void TArray<TEnemyFocus>::Erase(TEnemyFocus*, TEnemyFocus*);
+// FUNCTION: SHH 0x104a7b00 ?Expand@?$TArray@UTEnemyFocus@@@@AAEXH@Z
+template void TArray<TEnemyFocus>::Expand(int);
+// FUNCTION: SHH 0x104a7ba0 ?MoveToNewBuffer@?$TArray@UTEnemyFocus@@@@AAEXXZ
+template void TArray<TEnemyFocus>::MoveToNewBuffer();
+// FUNCTION: SHH 0x104a7c20 ??$Add@PBUTEnemyFocus@@@?$TArray@UTEnemyFocus@@@@QAEXPBUTEnemyFocus@@0@Z
+template void TArray<TEnemyFocus>::Add<TEnemyFocus const*>(TEnemyFocus const*, TEnemyFocus const*);
+// STUB: SHH 0x104a9790 ?SetAllocLength@?$TArray@UTEnemyFocus@@@@QAEXH@Z // The TEnemyFocus allocation cleanup path differs.
+template void TArray<TEnemyFocus>::SetAllocLength(int);
+// FUNCTION: SHH 0x104a98f0 ?Allocate@?$TArray@UTEnemyFocus@@@@CAPAUTEnemyFocus@@H@Z
+template TEnemyFocus* TArray<TEnemyFocus>::Allocate(int);
+// FUNCTION: SHH 0x104aa370 ?CreateInstance@?$TScriptDefTemplate@UICameraControlManager@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ICameraControlManager>::CreateInstance();
+// FUNCTION: SHH 0x104aa4f0 ?GetTypeInfo@?$TScriptDefTemplate@UICameraControlManager@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<ICameraControlManager>::GetTypeInfo();
+// FUNCTION: SHH 0x104aa520 ?CreateDefaultInstance@?$TScriptDefTemplate@UICameraControlManager@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ICameraControlManager>::CreateDefaultInstance();
+// FUNCTION: SHH 0x104a6970 ??0TEnemyFocus@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104aa6c0 ??_G?$TScriptDefTemplate@UICameraControlManager@@@@UAEPAXI@Z
+
+// STUB: SHH 0x104a15a0 ?Insert@?$TArray@UTActiveCameraControl@@@@QAEPAUTActiveCameraControl@@PAU2@ABU2@@Z // The shared TArray declaration lacks the retail insertion signature.
+template TActiveCameraControl* TArray<TActiveCameraControl>::Insert(TActiveCameraControl*, const TActiveCameraControl&);
+// FUNCTION: SHH 0x104a4ab0 ??0TActiveCameraControl@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104a1ed0 ??1?$TStack@PBD@@UAE@XZ
+template TStack<const char*>::~TStack();
+// FUNCTION: SHH 0x104a1f00 ?Pop@?$TStack@PBD@@QAEXXZ
+template void TStack<const char*>::Pop();
+// FUNCTION: SHH 0x104a1fc0 ?Top@?$TStack@PBD@@QBEABQBDXZ
+template const char* const& TStack<const char*>::Top() const;
+// FUNCTION: SHH 0x104a3bf0 ??_G?$TStack@PBD@@UAEPAXI@Z
+
+INSTANCE_IMPLEMENT(ICameraControlTriggerBound, IEntity) // FUNCTION: SHH 0x1049ac50 // FUNCTION: SHH 0x1049ac60 // FUNCTION: SHH 0x1049ac70 // FUNCTION: SHH 0x1049ac80 // FUNCTION: SHH 0x1049ac90
+
+ICameraControlTriggerBound::ICameraControlTriggerBound() // FUNCTION: SHH 0x1049acd0
+{
+	managerFlags |= MANAGERFLAG_UNK40;
+	m_timerGroup = 25;
+	m_pCameraControl = static_cast<ICameraControl*>(0);
+	m_bTriggerOnceOnly = false;
+	m_triggerCount = 0;
+}
+
+ICameraControlTriggerBound::~ICameraControlTriggerBound() // FUNCTION: SHH 0x1049adc0
+{
+}
+
+bool ICameraControlTriggerBound::Init() // FUNCTION: SHH 0x1049ade0
+{
+	m_bound.Init(this, PHYSICS_CLASS_PLAYER, TVector(0.0f, 0.0f, 0.0f));
+	return IEntity::Init();
+}
+
+bool ICameraControlTriggerBound::ValidTouch(IObject* pObject) // FUNCTION: SHH 0x1049ae40
+{
+	if (m_pCameraControl)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+		if (pCharacter == TGO::GetPlayer())
+			return true;
+	}
+	return false;
+}
+
+bool ICameraControlTriggerBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1049b070
+{
+	return IEntity::GetDebugWatchInfo(dList, mode, worldOrigin);
+}
+
+// FUNCTION: SHH 0x1049faf0 ??_GICameraControlTriggerBound@@UAEPAXI@Z
+// FUNCTION: SHH 0x104aae50 ?CreateInstance@?$TScriptDefTemplate@UICameraControlTriggerBound@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x104aafd0 ?GetTypeInfo@?$TScriptDefTemplate@UICameraControlTriggerBound@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x104ab000 ?CreateDefaultInstance@?$TScriptDefTemplate@UICameraControlTriggerBound@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x104ab1a0 ??_E?$TScriptDefTemplate@UICameraControlTriggerBound@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104aaa60 ??_E?$TScriptDefTemplate@UICameraControl@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x104aae00 ??_E?$TScriptDefTemplate@UICameraControlHelper@@@@UAEPAXI@Z
