@@ -1,9 +1,8 @@
 ## Context for this task (from the project owner)
 
-This is the owner's own matching-decompilation project: a reconstruction of C++ source for the PC release of
-*Silent Hill: Homecoming*, written from analysis of the owner's own retail copy and checked against it by a byte
+This is the owner's own matching-decompilation project, written from analysis of the owner's own retail copy and checked against it by a byte
 gate. Matching decompilation is an established practice for game preservation and research. The retail binaries,
-archives and extracted tools are kept out of git (`.gitignore`); the repository holds only reconstructed source,
+archives and extracted tools are kept out of git (`.gitignore`); the repository holds only code,
 the project's own C tools and their configuration.
 
 You have done this work in this repository before. `gpt-6.2-sol` through `codex exec`:
