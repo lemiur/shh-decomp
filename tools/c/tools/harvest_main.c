@@ -290,6 +290,23 @@ static char *unqualified(const char *q)
     return r;
 }
 
+// The header of a nested type's outermost enclosing class that src defines at column 0 ("IWoundManager::TWoundXML::
+// TDamage" -> IWoundManager's), skipping namespaces, which the index does not hold; NULL when there is none.
+static const char *enclosing_header(const HeaderIndex *h, const char *name)
+{
+    char *b = xstrdup(name);
+    char *lt = strchr(b, '<');
+    if (lt) *lt = 0;
+    const char *r = NULL;
+    for (char *seg = b, *c; !r && (c = strstr(seg, "::")); seg = c + 2) {
+        *c = 0;
+        r = header_of(h, seg);
+        *c = ':';
+    }
+    free(b);
+    return r;
+}
+
 // Templates whose members' bodies live in another header than the class's definition.
 static const char *template_header(const HeaderIndex *h, const char *tmpl)
 {
@@ -374,9 +391,7 @@ static bool declare_type(pdb_file *pdb, const HeaderIndex *h, Decls *d, int tag,
             free(unq);
             return true;
         }
-        char *ou = unqualified(outer);
-        hdr = header_of(h, ou);
-        free(ou);
+        hdr = enclosing_header(h, name);
         free(outer);
         if (!hdr) { *why = xsprintf("%s: no header defines its outer class", name); free(unq); return false; }
         add_unique(&d->includes, &d->seen, "inc:", hdr);
@@ -384,6 +399,8 @@ static bool declare_type(pdb_file *pdb, const HeaderIndex *h, Decls *d, int tag,
         return true;
     }
     if (!hdr) hdr = header_of(h, unq);
+    // A nested type is defined inside its outer class, whose header is the outermost enclosing class's.
+    if (!hdr && strstr(name, "::")) hdr = enclosing_header(h, name);
     free(unq);
     if (!hdr) { *why = xsprintf("%s: no header in src defines it", name); return false; }
     add_unique(&d->includes, &d->seen, "inc:", hdr);
