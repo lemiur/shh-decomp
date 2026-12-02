@@ -1,4 +1,8 @@
 #include "StdDynArray.hpp"
+#include "AIXML.h"
+#include "TXMLPropertyFormatter.hpp"
+struct TXMLPropertyFormatter;
+struct TAIXMLAttributeSetStanceData;
 
 struct TAIStateBase;
 
@@ -29,3 +33,32 @@ template void TArray<TAIStateBase*>::Reset();
 template void TArray<TAIStateBase*>::Add(TArray<TAIStateBase*> const&);
 // FUNCTION: SHH 0x10893800 ??4?$TArray@PAUTAIStateBase@@@@QAEAAU0@ABU0@@Z
 template TArray<TAIStateBase*>& TArray<TAIStateBase*>::operator=(TArray<TAIStateBase*> const&);
+
+// FUNCTION: SHH 0x1088c760 ??0?$TArray@UTAIXMLAttributeSetStanceData@@@@QAE@XZ
+template TArray<TAIXMLAttributeSetStanceData>::TArray();
+// FUNCTION: SHH 0x1088df90 ?At@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEAAUTAIXMLAttributeSetStanceData@@H@Z
+template TAIXMLAttributeSetStanceData& TArray<TAIXMLAttributeSetStanceData>::At(int);
+// FUNCTION: SHH 0x10890e20 ?SetLength@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXHABUTAIXMLAttributeSetStanceData@@@Z
+template void TArray<TAIXMLAttributeSetStanceData>::SetLength(int, TAIXMLAttributeSetStanceData const&);
+// FUNCTION: SHH 0x108924e0 ??0?$TArray@UTAIXMLAttributeSetStanceData@@@@QAE@ABU0@@Z
+template TArray<TAIXMLAttributeSetStanceData>::TArray(TArray<TAIXMLAttributeSetStanceData> const&);
+// FUNCTION: SHH 0x108925b0 ?Add@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEHABUTAIXMLAttributeSetStanceData@@@Z
+template int TArray<TAIXMLAttributeSetStanceData>::Add(TAIXMLAttributeSetStanceData const&);
+// FUNCTION: SHH 0x108927f0 ?Erase@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXPAUTAIXMLAttributeSetStanceData@@0@Z
+template void TArray<TAIXMLAttributeSetStanceData>::Erase(TAIXMLAttributeSetStanceData*, TAIXMLAttributeSetStanceData*);
+// FUNCTION: SHH 0x108928f0 ?SetAllocLength@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXH@Z
+template void TArray<TAIXMLAttributeSetStanceData>::SetAllocLength(int);
+// FUNCTION: SHH 0x10892a60 ?Expand@?$TArray@UTAIXMLAttributeSetStanceData@@@@AAEXH@Z
+template void TArray<TAIXMLAttributeSetStanceData>::Expand(int);
+// FUNCTION: SHH 0x108938e0 ??4?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEAAU0@ABU0@@Z
+template TArray<TAIXMLAttributeSetStanceData>& TArray<TAIXMLAttributeSetStanceData>::operator=(TArray<TAIXMLAttributeSetStanceData> const&);
+// FUNCTION: SHH 0x108939c0 ?Add@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXABU1@@Z
+template void TArray<TAIXMLAttributeSetStanceData>::Add(TArray<TAIXMLAttributeSetStanceData> const&);
+// FUNCTION: SHH 0x10893a50 ?Allocate@?$TArray@UTAIXMLAttributeSetStanceData@@@@CAPAUTAIXMLAttributeSetStanceData@@H@Z
+template TAIXMLAttributeSetStanceData* TArray<TAIXMLAttributeSetStanceData>::Allocate(int);
+// FUNCTION: SHH 0x10893aa0 ?MoveToNewBuffer@?$TArray@UTAIXMLAttributeSetStanceData@@@@AAEXXZ
+template void TArray<TAIXMLAttributeSetStanceData>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10893f90 ?Reset@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXXZ
+template void TArray<TAIXMLAttributeSetStanceData>::Reset();
+// FUNCTION: SHH 0x10894050 ??$Add@PBUTAIXMLAttributeSetStanceData@@@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXPBUTAIXMLAttributeSetStanceData@@0@Z
+template void TArray<TAIXMLAttributeSetStanceData>::Add<TAIXMLAttributeSetStanceData const*>(TAIXMLAttributeSetStanceData const*, TAIXMLAttributeSetStanceData const*);
