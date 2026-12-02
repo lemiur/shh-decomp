@@ -1,10 +1,1935 @@
+// IStreamedCinematicManager.cpp -- streamed cinematic playback
+#include "GObjects/IStreamedCinematicManager.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/StdCinematics.h"
 #include "StdSequenceOptimizers.hpp"
+#include "TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyTextStream.hpp"
+#include "CinEventManager.h"
+#include "ICinematicsManager.h"
+#include "InstanceManager.h"
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
-struct TGMMesh;
-struct TFileDependency;
+TArray<IStreamedCinematicManager*> IStreamedCinematicManager::s_dCurrentlyPlaying;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TStreamedCinematicObject::TStreamedCinematicObject() // FUNCTION: SHH 0x107686a0
+	: m_pCharacter(0), m_pObject(0), m_mesh(0), m_pAnimMesh(0), m_idxAnim(-1),
+	  m_startGhosted(false), m_startAnimGhosted(false), m_endGhosted(false), m_renderDisabled(false),
+	  m_loadedFromFile(false), m_setPositionAtStartup(false), m_savedScale(1.0f), m_headerIndex(-1), m_hAnim(0) {}
+TStreamedCinematicObject::~TStreamedCinematicObject() // FUNCTION: SHH 0x10768780
+{}
+
+
+
+
+
+void TCinMeshRenderLink::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x107687e0 // Needs the original XML formatter expansion and property call sequence.
+{
+	formatter.XML_Attr("Name", m_subMeshName);
+}
+
+
+
+
+
+INSTANCE_IMPLEMENT(IStreamedCinematicManager, IEntity) // FUNCTION: SHH 0x10768810 // FUNCTION: SHH 0x10768820 // FUNCTION: SHH 0x10768830 // FUNCTION: SHH 0x10768840 // FUNCTION: SHH 0x10768850
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IStreamedCinematicManager::IStreamedCinematicManager() // FUNCTION: SHH 0x10768890
+	: m_bMuteMusicBus(true), m_bMuteAmbianceBus(true), m_bMuteExplosionsBus(true),
+	  m_bMuteImpactsBus(true), m_bMuteAllOtherBusses(true), m_streamLevelDataWhilePlaying(false),
+	  m_skipStream(false), m_isCinematicLoaded(false), unk230(false),
+	  m_pStreamingCinToSkipIfSkipped(0), m_abortedCinematicByPredecessor(false),
+	  m_LastFOV(0.0f), m_WasGodModeOn(false), m_cineSize(-1), m_iTick(0), m_iTime(0.0f),
+	  m_fracTick(0.0f), m_iTime_LastFrame(0.0f), m_iTime_ThisShot(0.0f), m_iShotIndex(-1),
+	  m_audioTimeElapsedLastFrame(0.0f), m_ghostNonActors(false), m_dynamicLoad(false),
+	  m_dynamicLoadPredecessorWaitTime(0.0f), m_directorToLoadAfter(0), m_retriggerable(true),
+	  m_looping(false), m_rFOV(0.0f), m_played(false), m_playingIndex(0), m_cine_ticks(0),
+	  m_bAutoPlaySoundTrack(true), m_bMuteGameAudio(false), m_resetCameraOnEnd(false),
+	  m_cinematicOrder(0), m_bWaitingForStreams(false), m_fTimeWaitedForStreamedCinematicToLoad(0.0f),
+	  m_WasPaused(false), m_pEventManager(0), m_isPlaying(false), m_cameraControlledCine(false)
+{
+	m_bShouldControlCamera = true;
+	managerFlags |= MANAGERFLAG_UNK8;
+	m_cameraTransform.Identity();
+	m_cameraTransformIsSet = false;
+	m_timerGroup = 18;
+}
+IStreamedCinematicManager::~IStreamedCinematicManager() // FUNCTION: SHH 0x10768bc0
+{
+	StopStreamedCinematic(true, false, true);
+	ClearStreamedCinematic();
+	if (m_pEventManager)
+		delete m_pEventManager;
+	m_dObject.Clear();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int IStreamedCinematicManager::GetAnimSize() // STUB: SHH 0x107691c0 // The reconstructed body still differs from retail in the compiler comparison.
+{
+	return m_assetData->GetAnimSize();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IStreamedCinematicManager::InitInLevel() // FUNCTION: SHH 0x107695d0
+{
+	InitCinematic();
+	if (m_cinematicOrder == 0)
+	{
+		LoadAnims();
+		InitializeObjects();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IStreamedCinematicManager::InitFinal() // FUNCTION: SHH 0x10769930
+{
+	LoadAnims();
+	InitializeObjects();
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IStreamedCinematicManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10769a60
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
+
+
+
+TStreamedCinematicObject* IStreamedCinematicManager::FindObject(const TIDString& meshName) const // FUNCTION: SHH 0x10769a80
+{
+	for (int i = 0; i < m_dObject.Length(); ++i)
+	{
+		const TStreamedCinematicObject& object = m_dObject[i];
+		if (meshName == object.m_name)
+			return const_cast<TStreamedCinematicObject*>(&object);
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IStreamedCinematicManager* IStreamedCinematicManager::IsStreamingCinePlaying() // FUNCTION: SHH 0x1076c1f0
+{
+	for (int i = 0; i < s_dCurrentlyPlaying.Length(); ++i)
+		if (s_dCurrentlyPlaying[i]->ContainsCameraData())
+			return s_dCurrentlyPlaying[i];
+	return 0;
+}
+
+bool IStreamedCinematicManager::IsSubtitleActive() // FUNCTION: SHH 0x1076c260
+{
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IStreamedCinematicManager::ClearStreamedCinematic() // FUNCTION: SHH 0x1076e5b0
+{
+	if (s_dCurrentlyPlaying.Contains(this))
+		s_dCurrentlyPlaying.Remove(s_dCurrentlyPlaying.Idx(this));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IStreamedCinematicManager::SetCameraTransformOffset(const TMatrix4& offset) // FUNCTION: SHH 0x1076f790
+{
+	m_cameraTransform = offset;
+	m_cameraTransformIsSet = true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IStreamedCinematicManager::IsCinematicLoaded() const // FUNCTION: SHH 0x1076fe10
+{
+	return m_isCinematicLoaded;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int IStreamedCinematicManager::GetStreamedCinematicLength() // FUNCTION: SHH 0x107701b0
+{
+	int length = 0;
+	length += m_cine_ticks;
+	return length;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int IStreamedCinematicManager::GetCineSize() // STUB: SHH 0x10770320 // The reconstructed body still differs from retail in the compiler comparison.
+{
+	if (m_cineSize == -1)
+		m_cineSize = m_assetData->GetAnimSize();
+	return m_cineSize;
+}
+void IStreamedCinematicManager::OnStreamsBegin() // FUNCTION: SHH 0x10770360
+{
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Pause(false);
+	m_bWaitingForStreams = false;
+}
+
+
+void IStreamedCinematicManager::OnStreamsStop() // FUNCTION: SHH 0x107703a0
+{
+	m_cineMusic.Stop();
+	TSoundAPI::GetSingleton()->StopDuck();
+}
+
+
+
+
+
+
+
+
+
+TCineMusic::TCineMusic() // FUNCTION: SHH 0x107703d0
+{
+	m_MusicStarted = false;
+	m_fTimeWaitedForMusic = 0.0f;
+	m_fSavedVolumeMusic = 0.0f;
+}
+
+
+
+
+
+
+TCineMusic::~TCineMusic() // FUNCTION: SHH 0x10770410
+{}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCineMusic::Reset() // FUNCTION: SHH 0x107704d0
+{
+	m_fTimeWaitedForMusic = 0.0f;
+}
+
+// STUB: SHH 0x10772b80 ?GetSubMeshName@TCinMeshRenderLink@@QBE?AUTIDString@@XZ // Needs the streaming, asset, or audio state updates and their original calls.
+// FUNCTION: SHH 0x10772bc0 ??1TFXRecord@@QAE@XZ
+// FUNCTION: SHH 0x10774290 ??0TStreamedCinematicObject@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x107755b0 ??4TStreamedCinematicObject@@QAEAAU0@ABU0@@Z
 
 // FUNCTION: SHH 0x107737d0 ?Clear@?$TArray@PAUTGMMesh@@@@QAEXXZ
 template void TArray<TGMMesh*>::Clear();
@@ -32,3 +1957,168 @@ template void TArray<TGMMesh*>::OnHeapReset();
 template TArray<TGMMesh*>::~TArray();
 // FUNCTION: SHH 0x10774490 ??_E?$TArray@UTFileDependency@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10776960 ??_E?$TArray@PAUTGMMesh@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x107731f0 ??0?$TArray@UTStreamedCinematicObject@@@@QAE@XZ
+template TArray<TStreamedCinematicObject>::TArray();
+// FUNCTION: SHH 0x10773270 ??1?$TArray@UTStreamedCinematicObject@@@@UAE@XZ
+template TArray<TStreamedCinematicObject>::~TArray();
+// FUNCTION: SHH 0x10773370 ?Clear@?$TArray@UTStreamedCinematicObject@@@@QAEXXZ
+template void TArray<TStreamedCinematicObject>::Clear();
+// FUNCTION: SHH 0x10773400 ?OnHeapSwitch@?$TArray@UTStreamedCinematicObject@@@@UAEXXZ
+template void TArray<TStreamedCinematicObject>::OnHeapSwitch();
+// FUNCTION: SHH 0x10773440 ?OnHeapReset@?$TArray@UTStreamedCinematicObject@@@@UAEXXZ
+template void TArray<TStreamedCinematicObject>::OnHeapReset();
+// FUNCTION: SHH 0x10773510 ?Add@?$TArray@UTStreamedCinematicObject@@@@QAEHABUTStreamedCinematicObject@@@Z
+template int TArray<TStreamedCinematicObject>::Add(TStreamedCinematicObject const&);
+// FUNCTION: SHH 0x10773760 ?Remove@?$TArray@UTStreamedCinematicObject@@@@QAE_NH@Z
+template bool TArray<TStreamedCinematicObject>::Remove(int);
+// FUNCTION: SHH 0x10773850 ??0?$TArray@UTFXRecord@@@@QAE@XZ
+template TArray<TFXRecord>::TArray();
+// FUNCTION: SHH 0x107738d0 ??1?$TArray@UTFXRecord@@@@UAE@XZ
+template TArray<TFXRecord>::~TArray();
+// FUNCTION: SHH 0x107739d0 ?OnHeapSwitch@?$TArray@UTFXRecord@@@@UAEXXZ
+template void TArray<TFXRecord>::OnHeapSwitch();
+// FUNCTION: SHH 0x10773a10 ?OnHeapReset@?$TArray@UTFXRecord@@@@UAEXXZ
+template void TArray<TFXRecord>::OnHeapReset();
+// FUNCTION: SHH 0x10773ae0 ?Add@?$TArray@UTFXRecord@@@@QAEHABUTFXRecord@@@Z
+template int TArray<TFXRecord>::Add(TFXRecord const&);
+// FUNCTION: SHH 0x10773cd0 ??0?$TArray@UTTextureHintRecord@@@@QAE@XZ
+template TArray<TTextureHintRecord>::TArray();
+// FUNCTION: SHH 0x10773d50 ??1?$TArray@UTTextureHintRecord@@@@UAE@XZ
+template TArray<TTextureHintRecord>::~TArray();
+// FUNCTION: SHH 0x10773e60 ?OnHeapSwitch@?$TArray@UTTextureHintRecord@@@@UAEXXZ
+template void TArray<TTextureHintRecord>::OnHeapSwitch();
+// FUNCTION: SHH 0x10773ea0 ?OnHeapReset@?$TArray@UTTextureHintRecord@@@@UAEXXZ
+template void TArray<TTextureHintRecord>::OnHeapReset();
+// FUNCTION: SHH 0x10774750 ?At@?$TArray@UTStreamedCinematicObject@@@@QAEAAUTStreamedCinematicObject@@H@Z
+template TStreamedCinematicObject& TArray<TStreamedCinematicObject>::At(int);
+// FUNCTION: SHH 0x10774840 ?At@?$TArray@UTStreamedCinematicObject@@@@QBEABUTStreamedCinematicObject@@H@Z
+template TStreamedCinematicObject const& TArray<TStreamedCinematicObject>::At(int)const ;
+// FUNCTION: SHH 0x10774930 ?Erase@?$TArray@UTStreamedCinematicObject@@@@QAEXPAUTStreamedCinematicObject@@0@Z
+template void TArray<TStreamedCinematicObject>::Erase(TStreamedCinematicObject*, TStreamedCinematicObject*);
+// FUNCTION: SHH 0x10774a20 ?Expand@?$TArray@UTStreamedCinematicObject@@@@AAEXH@Z
+template void TArray<TStreamedCinematicObject>::Expand(int);
+// FUNCTION: SHH 0x10774ac0 ?MoveToNewBuffer@?$TArray@UTStreamedCinematicObject@@@@AAEXXZ
+template void TArray<TStreamedCinematicObject>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10774b40 ??$Destroy@PAUTStreamedCinematicObject@@@opt@@YAXPAUTStreamedCinematicObject@@0@Z
+template void opt::Destroy<TStreamedCinematicObject*>(TStreamedCinematicObject*, TStreamedCinematicObject*);
+// FUNCTION: SHH 0x10774c90 ??0?$TArray@UTFXRecord@@@@QAE@ABU0@@Z
+template TArray<TFXRecord>::TArray(TArray<TFXRecord> const&);
+// FUNCTION: SHH 0x10774d60 ?At@?$TArray@UTFXRecord@@@@QAEAAUTFXRecord@@H@Z
+template TFXRecord& TArray<TFXRecord>::At(int);
+// FUNCTION: SHH 0x10774e50 ?Expand@?$TArray@UTFXRecord@@@@AAEXH@Z
+template void TArray<TFXRecord>::Expand(int);
+// FUNCTION: SHH 0x10774ef0 ?MoveToNewBuffer@?$TArray@UTFXRecord@@@@AAEXXZ
+template void TArray<TFXRecord>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10774f70 ??$Destroy@PAUTFXRecord@@@opt@@YAXPAUTFXRecord@@0@Z
+template void opt::Destroy<TFXRecord*>(TFXRecord*, TFXRecord*);
+// FUNCTION: SHH 0x10774fd0 ??0?$TArray@UTTextureHintRecord@@@@QAE@ABU0@@Z
+template TArray<TTextureHintRecord>::TArray(TArray<TTextureHintRecord> const&);
+// FUNCTION: SHH 0x107750a0 ?At@?$TArray@UTTextureHintRecord@@@@QAEAAUTTextureHintRecord@@H@Z
+template TTextureHintRecord& TArray<TTextureHintRecord>::At(int);
+// STUB: SHH 0x10775190 ?At@?$TArray@UTShot@TAnimatedCinematicData@@@@QBEABUTShot@TAnimatedCinematicData@@H@Z // Needs the original asset-access call site to emit the protected record instantiation.
+// STUB: SHH 0x10775280 ?At@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QBEABQAUTCinematicObject@TAnimatedCinematicData@@H@Z // Needs the original asset-access call site to emit the protected record instantiation.
+// FUNCTION: SHH 0x107754c0 ?At@?$TArray@UTCinMeshRenderLink@@@@QBEABUTCinMeshRenderLink@@H@Z
+template TCinMeshRenderLink const& TArray<TCinMeshRenderLink>::At(int)const ;
+// FUNCTION: SHH 0x10775980 ?SetAllocLength@?$TArray@UTStreamedCinematicObject@@@@QAEXH@Z
+template void TArray<TStreamedCinematicObject>::SetAllocLength(int);
+// FUNCTION: SHH 0x10775af0 ?Allocate@?$TArray@UTStreamedCinematicObject@@@@CAPAUTStreamedCinematicObject@@H@Z
+template TStreamedCinematicObject* TArray<TStreamedCinematicObject>::Allocate(int);
+// FUNCTION: SHH 0x10775c00 ??4?$TArray@UTFXRecord@@@@QAEAAU0@ABU0@@Z
+template TArray<TFXRecord>& TArray<TFXRecord>::operator=(TArray<TFXRecord> const&);
+// FUNCTION: SHH 0x10775ce0 ?Add@?$TArray@UTFXRecord@@@@QAEXABU1@@Z
+template void TArray<TFXRecord>::Add(TArray<TFXRecord> const&);
+// FUNCTION: SHH 0x10775d70 ?SetAllocLength@?$TArray@UTFXRecord@@@@QAEXH@Z
+template void TArray<TFXRecord>::SetAllocLength(int);
+// FUNCTION: SHH 0x10775ee0 ?Allocate@?$TArray@UTFXRecord@@@@CAPAUTFXRecord@@H@Z
+template TFXRecord* TArray<TFXRecord>::Allocate(int);
+// FUNCTION: SHH 0x10776000 ??4?$TArray@UTTextureHintRecord@@@@QAEAAU0@ABU0@@Z
+template TArray<TTextureHintRecord>& TArray<TTextureHintRecord>::operator=(TArray<TTextureHintRecord> const&);
+// FUNCTION: SHH 0x107760e0 ?Add@?$TArray@UTTextureHintRecord@@@@QAEXABU1@@Z
+template void TArray<TTextureHintRecord>::Add(TArray<TTextureHintRecord> const&);
+// FUNCTION: SHH 0x10776260 ?Reset@?$TArray@UTFXRecord@@@@QAEXXZ
+template void TArray<TFXRecord>::Reset();
+// FUNCTION: SHH 0x10776320 ?Erase@?$TArray@UTFXRecord@@@@QAEXPAUTFXRecord@@0@Z
+template void TArray<TFXRecord>::Erase(TFXRecord*, TFXRecord*);
+// FUNCTION: SHH 0x10776410 ??$Add@PBUTFXRecord@@@?$TArray@UTFXRecord@@@@QAEXPBUTFXRecord@@0@Z
+template void TArray<TFXRecord>::Add<TFXRecord const*>(TFXRecord const*, TFXRecord const*);
+// FUNCTION: SHH 0x10776450 ?Reset@?$TArray@UTTextureHintRecord@@@@QAEXXZ
+template void TArray<TTextureHintRecord>::Reset();
+// FUNCTION: SHH 0x10776520 ??$Add@PBUTTextureHintRecord@@@?$TArray@UTTextureHintRecord@@@@QAEXPBUTTextureHintRecord@@0@Z
+template void TArray<TTextureHintRecord>::Add<TTextureHintRecord const*>(TTextureHintRecord const*, TTextureHintRecord const*);
+// FUNCTION: SHH 0x10774250 ??_G?$TArray@UTStreamedCinematicObject@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10774410 ??_G?$TArray@UTFXRecord@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10774450 ??_E?$TArray@UTTextureHintRecord@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10772ab0 ?GetTypeInfo@IStreamedCinematicManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10772ae0 ?GetParentTypeInfo@IStreamedCinematicManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10772b10 ?GetTypeName@IStreamedCinematicManager@@UAEPBDXZ
+// FUNCTION: SHH 0x10772b30 ?IsEditorType@IStreamedCinematicManager@@UBE_NXZ
+// FUNCTION: SHH 0x10776a90 ?CreateInstance@?$TScriptDefTemplate@UIStreamedCinematicManager@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10776c10 ?GetTypeInfo@?$TScriptDefTemplate@UIStreamedCinematicManager@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10776c40 ?CreateDefaultInstance@?$TScriptDefTemplate@UIStreamedCinematicManager@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10776de0 ??_E?$TScriptDefTemplate@UIStreamedCinematicManager@@@@UAEPAXI@Z
+// STUB: SHH 0x10772be0 ??1TUnfoundObject@IStreamedCinematicManager@@QAE@XZ // Needs the original member call site to emit the protected record instantiation.
+// FUNCTION: SHH 0x10772d60 ??0?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAE@XZ
+// FUNCTION: SHH 0x10772de0 ??1?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAE@XZ
+// FUNCTION: SHH 0x10772ee0 ?OnHeapSwitch@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEXXZ
+// FUNCTION: SHH 0x10772f20 ?OnHeapReset@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEXXZ
+// STUB: SHH 0x10772ff0 ?Add@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEHABUTUnfoundObject@IStreamedCinematicManager@@@Z // Needs the original member call site to emit the protected record instantiation.
+// FUNCTION: SHH 0x10774210 ??_E?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEPAXI@Z
+// STUB: SHH 0x107744d0 ?At@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEAAUTUnfoundObject@IStreamedCinematicManager@@H@Z // Needs the original member call site to emit the protected record instantiation.
+// STUB: SHH 0x107745c0 ?Expand@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXH@Z // Needs the original member call site to emit the protected record instantiation.
+// STUB: SHH 0x10774660 ?MoveToNewBuffer@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXXZ // Needs the original member call site to emit the protected record instantiation.
+// FUNCTION: SHH 0x107746e0 ??$Destroy@PAUTUnfoundObject@IStreamedCinematicManager@@@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@0@Z
+// STUB: SHH 0x107756e0 ?SetAllocLength@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXH@Z // Needs the original member call site to emit the protected record instantiation.
+// STUB: SHH 0x10775850 ?Allocate@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@CAPAUTUnfoundObject@IStreamedCinematicManager@@H@Z // Needs the original member call site to emit the protected record instantiation.
+// STUB: SHH 0x107758a0 ??$UninitializedCopy@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00@Z // Needs the original member call site to emit the protected record instantiation.
+// STUB: SHH 0x10776170 ?Erase@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXPAUTUnfoundObject@IStreamedCinematicManager@@0@Z // Needs the original member call site to emit the protected record instantiation.
+// STUB: SHH 0x10776560 ??$MoveOpt@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@detail@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00U?$IsPODTag@$0A@@01@@Z // Needs the original member call site to emit the protected record instantiation.
+
+// STUB: SHH 0x10768620 ?ClearDeletableMeshes@IStreamedCinematicManager@@SAXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10768d40 ?Prop_Serialize@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10768f10 ?PreCache@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x107691f0 ?PreCacheStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769300 ?Init@IStreamedCinematicManager@@UAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769600 ?CleanData@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769690 ?LoadAnims@IStreamedCinematicManager@@AAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769750 ?FreeAnims@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769800 ?SetDependencyFlags@IStreamedCinematicManager@@AAEXPAUTResource_Base@@I@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769950 ?InitCinematic@IStreamedCinematicManager@@AAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769af0 ?HideObject@IStreamedCinematicManager@@QAEXABUTIDString@@_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10769b60 ?InitializeObjects@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076a030 ?ReserveMeshInstance@IStreamedCinematicManager@@QAE_NABUTIDString@@_NABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076a360 ?SetMeshInstanceToFinalPosition@IStreamedCinematicManager@@QAE_NABUTIDString@@ABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076a9b0 ?AssignMeshInstance@IStreamedCinematicManager@@QAE_NABUTIDString@@PAUIObject@@_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076aba0 ?LoadMesh@IStreamedCinematicManager@@QAE_NABUTIDString@@PBD11_NABU?$TArray@UTCinMeshRenderLink@@@@2222UTString@@@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x1076b840 ?L_SetOffset@@YAXPAUIFXGroup@@ABUTVector@@1@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076bc60 ?LoadFX@IStreamedCinematicManager@@QAEXABUTIDString@@PAUTFXHandle@@PBDABUTVector@@30@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076c0b0 ?TriggerFX@IStreamedCinematicManager@@QAEXABUTIDString@@PBDW4EParticleEventMsg@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076c170 ?ContainsCameraData@IStreamedCinematicManager@@QAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076c270 ?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076c950 ?QueryObjectTargetMatrix@IStreamedCinematicManager@@QAE?AU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@HHM_NAAUTMatrix4@@@Z // Needs the animation resource and camera path sampling call chain.
+// STUB: SHH 0x1076cc50 ?ElapseCamera@IStreamedCinematicManager@@QAEXHM@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076d350 ?CinObjects_Elapse@IStreamedCinematicManager@@QAEXAAMMM@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076d820 ?Tick@IStreamedCinematicManager@@UAEXABUTGTickParams@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076e510 ?Pre_ElapseDirector@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076e600 ?InitStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076eb30 ?LoadEventManager@IStreamedCinematicManager@@IAEXABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076ec20 ?PreCacheEventManager@IStreamedCinematicManager@@IAEXABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076ed00 ?PlayStreamedCinematic@IStreamedCinematicManager@@QAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076f7c0 ?StopStreamedCinematic@IStreamedCinematicManager@@UAEX_N00@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076fd10 ?Event_CineEnd@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076fe30 ?GetPlayInfo@IStreamedCinematicManager@@QAEXAAUTStreamCinematicStatus@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x107701e0 ?UpdateStreamCheck@IStreamedCinematicManager@@MAEXM@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10770430 ?Init@TCineMusic@@QAEXPAUIStreamedCinematicManager@@PBD_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x107704f0 ?Play@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10770540 ?ReadyToStart@TCineMusic@@QAE_NM@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10770590 ?Stop@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x107705e0 ?StoreVolume@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x10770680 ?RestoreVolume@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x107706c0 ?AdjustElapsed@TCineMusic@@QAEXMAAM0@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// FUNCTION: SHH 0x10772b40 ??_GIStreamedCinematicManager@@UAEPAXI@Z
+// STUB: SHH 0x10772c00 ??C?$TResource@UTAnimatedCinematicData@@@@QAEPAUTAnimatedCinematicData@@XZ // Needs the streaming, asset, or audio state updates and their original calls.
+// FUNCTION: SHH 0x10775b40 ??$UninitializedCopy@PAUTStreamedCinematicObject@@PAU1@@opt@@YAXPAUTStreamedCinematicObject@@00@Z
+// FUNCTION: SHH 0x10775f30 ??$UninitializedCopy@PAUTFXRecord@@PAU1@@opt@@YAXPAUTFXRecord@@00@Z
+// FUNCTION: SHH 0x10776640 ??$MoveOpt@PAUTStreamedCinematicObject@@PAU1@@detail@opt@@YAXPAUTStreamedCinematicObject@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10776700 ??$MoveOpt@PAUTFXRecord@@PAU1@@detail@opt@@YAXPAUTFXRecord@@00U?$IsPODTag@$0A@@01@@Z

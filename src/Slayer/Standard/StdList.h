@@ -5,7 +5,7 @@
 #include "StdTypes.h"
 #include "StdMemory.h"
 #include "StdMem_Track.h"
-
+#include "StdArchive.h"
 template <class T>
 struct TParticlePool
 {
@@ -2043,6 +2043,183 @@ inline void TCircularArray<T>::Copy(const TCircularArray<T>& source)
 	Mem_PopCategory("CircularArray");
 	for (unsigned int i = 0; i < m_size; ++i)
 		m_buffer[i] = source.m_buffer[i];
+}
+
+
+template <class T>
+struct TNodeD_
+{
+	TNodeD_<T>* pNext;
+	TNodeD_<T>* pPrev;
+	T item;
+};
+
+template <class T>
+struct TDList
+{
+	typedef TNodeD_<T> TNode;
+protected:
+	TNode* pHead;
+	TNode* pTail;
+	struct iterator
+	{
+		TNode* pNode;
+
+		iterator() : pNode(0) {}
+		iterator(const iterator& iIterator) : pNode(iIterator.pNode) {}
+		iterator(TNode* _pNode) : pNode(_pNode) {}
+
+		T operator*() const { return pNode->item; }
+		T* operator&() const;
+		iterator operator++() { pNode = pNode->pNext; return *this; }
+		iterator operator--() { pNode = pNode->pPrev; return *this; }
+		int operator==(iterator iIterator) const { return pNode == iIterator.pNode; }
+		int operator!=(iterator iIterator) const { return pNode != iIterator.pNode; }
+	};
+public:
+	TDList() { pHead = pTail = 0; }
+	TDList(const TDList<T>& aList);
+	~TDList() { Clear(); }
+
+	void Clear();
+	void ClearAndDelete();
+	bool IsEmpty() const { return pHead == 0; }
+	const T& GetFirstItem() const { return pHead->item; }
+	const T& GetLastItem() const { return pTail->item; }
+	T ExtractFirstItem();
+	T ExtractLastItem();
+	TNode* GetHead() const;
+	TNode* GetTail() const;
+	TNode* GetNodeOf(const T& item) const
+	{
+		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+		{
+			if (pNode->item == item)
+				return pNode;
+		}
+		return 0;
+	}
+	TNode* GetNodeOfPrev(TNode* pNode) const;
+	TNode* GetNodeOfNext(TNode* pNode) const;
+	TNode* GetNodeOfIndex(int index) const;
+	int GetIndex(const T& item) const;
+	int GetIndex(iterator iIterator) const;
+	bool Contains(const T& item) const;
+	iterator Insert(iterator pos, const T& item);
+	iterator Insert(iterator pos, iterator first, iterator last);
+	iterator Insert(iterator pos, const TDList<T>& list);
+	iterator Insert(const T& item, int pos);
+	iterator Insert(const T& item, const T& pos);
+	iterator Remove(iterator pos);
+	iterator Remove(iterator first, iterator last);
+	iterator Remove(const T& item);
+	iterator Remove(int pos);
+	void PushFront(const T& item);
+	void PushBack(const T& item);
+	void PopFront();
+	void PopBack();
+
+	int Length() const
+	{
+		int count = 0;
+		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+			++count;
+		return count;
+	}
+
+	virtual void Serialize(TArchive& aArchive);
+	TDList<T>& operator=(const TDList<T>& aList);
+	iterator Begin() const { return iterator(pHead); }
+	iterator Last() const { return iterator(pTail); }
+	iterator End() const { return iterator(); }
+	const T& Front() const { return GetFirstItem(); }
+	const T& Back() const { return GetLastItem(); }
+	iterator begin() const { return Begin(); }
+	iterator last() const;
+	iterator end() const { return End(); }
+};
+
+template <class T>
+inline void TDList<T>::Clear()
+{
+	while (pHead)
+	{
+		pTail = pHead;
+		pHead = pHead->pNext;
+		delete pTail;
+	}
+	pHead = pTail = 0;
+}
+
+template <class T>
+inline void TDList<T>::PushBack(const T& item)
+{
+	TNode* pNode = new TNode;
+	pNode->pNext = 0;
+	pNode->pPrev = pTail;
+	pNode->item = item;
+	if (pTail)
+	{
+		pTail->pNext = pNode;
+		pTail = pNode;
+	}
+	else
+		pTail = pHead = pNode;
+}
+
+template <class T>
+inline void TDList<T>::Serialize(TArchive& aArchive)
+{
+	aArchive.LabelBegin("TDList");
+	if (aArchive.IsReading())
+	{
+		Clear();
+		int count;
+		aArchive << count;
+		for (int i = 0; i < count; ++i)
+		{
+			T item;
+			aArchive << item;
+			PushBack(item);
+		}
+	}
+	else
+	{
+		int length = Length();
+		aArchive << length;
+		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+			aArchive << pNode->item;
+	}
+	aArchive.LabelEnd();
+}
+
+
+template <class T>
+inline typename TDList<T>::iterator TDList<T>::Remove(iterator iItem)
+{
+	if (iItem != End())
+	{
+		TNode* pNode = iItem.pNode;
+		TNode* pNext = pNode->pNext;
+		TNode* pPrev = pNode->pPrev;
+		if (pNext)
+			pNext->pPrev = pPrev;
+		if (pPrev)
+			pPrev->pNext = pNext;
+		if (pHead == pNode)
+			pHead = pNext;
+		if (pTail == pNode)
+			pTail = pPrev;
+		delete pNode;
+		iItem.pNode = pNext;
+	}
+	return iItem;
+}
+
+template <class T>
+inline typename TDList<T>::iterator TDList<T>::Remove(const T& item)
+{
+	return Remove(GetNodeOf(item));
 }
 
 #endif

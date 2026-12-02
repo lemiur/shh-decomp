@@ -160,4 +160,63 @@ void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, con
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, class Factory>
+inline void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, int max)
+{
+	int num = 0;
+	for (const TXMLPropNodeLink* pChild = GetCurrentNode()->GetChild(); pChild && num < max; pChild = pChild->GetSibling())
+	{
+		const TXMLPropNodeLink* pOld = m_pCurrent;
+		m_pCurrent = pChild;
+		T* pNew = controller(f, *pChild->GetName());
+		if (pNew)
+		{
+			list.Add(pNew);
+			++num;
+		}
+		m_pCurrent = pOld;
+	}
+}
+
 #endif

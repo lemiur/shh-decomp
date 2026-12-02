@@ -199,4 +199,6 @@ struct TCine_Event : public TCorePropertyHandler, public TRefLinkBase
 	static TArray<TCine_Event*>& GetDefaultCineEventArray();
 };
 
+TArchive& operator<<(TArchive& aArchive, TCine_Event*& pEvent);
+
 #endif

@@ -12,6 +12,7 @@ struct ICharacter : public IEntity /* +0x0 */ {
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("ICharacter", sizeof("ICharacter"), (unsigned char*)"ICharacter"); }
 	bool IsCurrentState(const char* name) const;
 	void Immunity_Clear(unsigned int options);
+	void ExecuteScript(const TIDString& ScriptName, float delayTime, void* pData); // icharacter.cpp:7367
 	void Rumble(const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range); // icharacter.cpp:5024
 	void StopRumble(const char* pName); // icharacter.cpp:5029
 };

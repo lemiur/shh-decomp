@@ -1,8 +1,2269 @@
+// TCinematic.cpp -- cinematic event lists and timeline playback
+#include "TCinematic.h"
 #include "StdDynArray.hpp"
+#include <float.h>
 
-struct T_Keyframe;
-struct TCine_Event;
-struct TCineList;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCineList::~TCineList() // FUNCTION: SHH 0x107a2a30
+{
+	RemoveAllEvents();
+}
+
+void TCineList::InitInLevel() // FUNCTION: SHH 0x107a2a90
+{}
+
+
+void TCineList::RemoveAllEvents() // FUNCTION: SHH 0x107a2aa0
+{
+	for (iterator i = Begin(); i != End(); ++i)
+	{
+
+		TCine_Event* pEvent = *i;
+		TCine_Event::RemoveEvent(pEvent);
+	}
+
+	Clear();
+	m_iLastAccess = iterator();
+}
+
+void TCineList::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x107a2b20
+{
+	for (iterator i = Begin(); i != End(); ++i)
+	{
+		(*i)->UpdateRefLinks(aRefLinkHash, nRefType);
+	}
+}
+
+bool TCineList::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107a2ba0
+{
+	bool bIsRef = false;
+
+	for (iterator i = Begin(); i != End(); ++i)
+	{
+		if ((*i)->IsRef(nRef, nRefType))
+		{
+			bIsRef = true;
+			break;
+		}
+	}
+
+	return bIsRef;
+}
+
+void TCineList::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x107a2c30
+{
+	for (iterator i = Begin(); i != End(); ++i)
+	{
+		(*i)->UpdateRef(nRefOld, nRefNew, nRefType);
+	}
+}
+
+void TCineList::AccumulateRef(TArray<unsigned char *>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107a2cb0
+{
+	for (iterator i = Begin(); i != End(); ++i)
+	{
+		(*i)->AccumulateRef(aRefArray, nRefType);
+	}
+}
+
+void TCineList::SerializeEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2d30
+{
+	TCine_Event::AddEvent(pEvent);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCineList::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2eb0
+{
+	RemoveEvent(pEvent, false);
+	AddEvent(pEvent);
+}
+
+void TCineList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTION: SHH 0x107a2ef0
+{
+	TCine_Event::RemoveEvent(pEvent);
+	m_iLastAccess = Remove(pEvent);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float TCineList::GetFirstEventTime() const // FUNCTION: SHH 0x107a2f30
+{ return !IsEmpty() ? Front()->GetBeginTime() : FLT_MAX; }
+
+
+
+float TCineList::GetLastEventTime() const // FUNCTION: SHH 0x107a2f80
+{ return !IsEmpty() ? Back()->GetEndTime() : 0.0f; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinePositionList::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a4080
+{
+	TCineInterpolatedEventList::AddEvent(pEvent);
+	ResetSpline();
+}
+
+void TCinePositionList::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a40b0
+{
+	TCineList::ApplyEvent(pEvent);
+	ResetSpline();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTION: SHH 0x107a4270
+{
+	TCineList::RemoveEvent(pEvent, bDelete);
+	ResetSpline();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinePositionList::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107a4d10
+{
+	ResetSpline();
+}
+
+void TCinePositionList::EnableSplineReset(bool bEnable) // FUNCTION: SHH 0x107a4d30
+{
+	m_bSplineResetEnabled = bEnable;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCinematic::TCinematic() // STUB: SHH 0x107a5a00 // The inlining decisions for the embedded list constructors and their unwind referents still differ.
+{
+	m_isLocalIdentity = false;
+	m_noScalePresent = false;
+
+	m_firstEventTime = FLT_MAX;
+	m_lastEventTime = 0.0f;
+
+
+	m_pCineEventData = 0;
+	m_nSingleEventCount = 0;
+	m_vPivot.Set(0.0f, 0.0f, 0.0f);
+	m_bLoop = false;
+	m_bInvertRotations = false;
+
+	m_aCineListList.Add(&m_aCinePositionList);
+	m_aCineListList.Add(&m_aCineOrientationList);
+	m_aCineListList.Add(&m_aCineLocalRotationList);
+	m_aCineListList.Add(&m_aCineScaleList);
+	m_aCineListList.Add(&m_aCineFOVList);
+	m_aCineListList.Add(&m_aCineFadeList);
+	m_aCineListList.Add(&m_aCineTimeScaleList);
+	m_aCineListList.Add(&m_aCineAlphaList);
+	m_aCineListList.Add(&m_aCineAnimationTriggerList);
+	m_aCineListList.Add(&m_aCineEventList);
+	m_aCineListList.Add(&m_aCineDiffusePositionList);
+	m_aCineListList.Add(&m_aCineDiffuseRotationList);
+	m_aCineListList.Add(&m_aCineDiffuseScaleList);
+	m_aCineListList.Add(&m_aCineSpecularPositionList);
+	m_aCineListList.Add(&m_aCineSpecularRotationList);
+	m_aCineListList.Add(&m_aCineSpecularScaleList);
+	m_aCineListList.Add(&m_aCineNormalPositionList);
+	m_aCineListList.Add(&m_aCineNormalRotationList);
+	m_aCineListList.Add(&m_aCineNormalScaleList);
+	m_aCineListList.Add(&m_aCineAlphaPositionList);
+	m_aCineListList.Add(&m_aCineAlphaRotationList);
+	m_aCineListList.Add(&m_aCineAlphaScaleList);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinematic::InitInLevel() // FUNCTION: SHH 0x107a7c50
+{
+	m_aCinePositionList.InitInLevel();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TCinematic::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a8460
+{
+	return AddEvent(pEvent, false, true);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TCinematic::GetSingleEventCount() // FUNCTION: SHH 0x107a9470
+{
+	return m_nSingleEventCount;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float TCinematic::GetEventBeginTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a95f0
+{
+	return pEvent->GetBeginTime();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinematic::CacheFirstLastEventTimes() // FUNCTION: SHH 0x107a96a0
+{
+	m_firstEventTime = FindFirstEventTime();
+	m_lastEventTime = FindLastEventTime();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TCinematic::Elapse(float fTime) // FUNCTION: SHH 0x107a9bb0
+{
+	return Elapse(m_pCineEventData->m_fTime + fTime, false);
+}
+
+void TCinematic::PausedTick() // FUNCTION: SHH 0x107a9bf0
+{
+	for (int iList = 0, nLists = m_aCineListList.Length(); iList < nLists; ++iList)
+		m_aCineListList[iList]->PausedTick();
+}
+
+bool TCinematic::SetTime(float fTime) // FUNCTION: SHH 0x107a9c50
+{
+	return Elapse(fTime, true);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float TCinematic::GetArcLength(float Time) // FUNCTION: SHH 0x107aa340
+{
+	return m_aCinePositionList.GetArcLength(Time);
+}
+
+
+TVector TCinematic::GetVelocity(float Time) // FUNCTION: SHH 0x107aa360
+{
+	return m_aCinePositionList.GetVelocity(Time);
+}
+
+
+TVector TCinematic::GetAcceleration(float Time) // FUNCTION: SHH 0x107aa390
+{
+	return m_aCinePositionList.GetAcceleration(Time);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float TCinematic::GetFOV(float fTime) // FUNCTION: SHH 0x107aa8a0
+{
+	return m_aCineFOVList.GetFOV(GetElapseTime(fTime));
+}
+
+float TCinematic::GetTimeScale(float fTime) // FUNCTION: SHH 0x107aa8e0
+{
+	return m_aCineTimeScaleList.GetTimeScale(GetElapseTime(fTime));
+}
+
+TRGBA TCinematic::GetFade(float fTime) // FUNCTION: SHH 0x107aa920
+{
+	return m_aCineFadeList.GetFade(GetElapseTime(fTime));
+}
+
+float TCinematic::GetAlpha(float fTime) // FUNCTION: SHH 0x107aa960
+{
+	return m_aCineAlphaList.GetAlpha(GetElapseTime(fTime));
+}
+
+float TCinematic::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x107aa9a0
+{
+	return m_aCinePositionList.GetTimeFromClosestPosition(pos);
+}
+
+float TCinematic::GetTimeFromClosestPosition(const TVector& pos, float SearchPasses) // FUNCTION: SHH 0x107aa9c0
+{
+	return m_aCinePositionList.GetTimeFromClosestPosition(pos, SearchPasses);
+}
+
+void TCinematic::SetPivot(const TVector& vPivot) // FUNCTION: SHH 0x107aa9f0
+{
+	m_vPivot = vPivot;
+}
+
+// FUNCTION: SHH 0x107ad7f0 ?EnableLooping@TCineList@@UAEX_N@Z
+// FUNCTION: SHH 0x107ad800 ?GetEventCount@TCineList@@UAEHXZ
+// FUNCTION: SHH 0x107ad850 ?Elapse@TCineList@@UAE_NAAUTCineElapse@@@Z
+// FUNCTION: SHH 0x107ad870 ?PausedTick@TCineList@@UAEXXZ
+// FUNCTION: SHH 0x107ad880 ?IsValidType@TCineList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ad8a0 ?GetName@TCineList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ad8c0 ??_GTCineList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ada90 ??0TCineList@@QAE@XZ
+// FUNCTION: SHH 0x107adb00 ?IsValidType@TCineInstantEventList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adb50 ?GetName@TCineInstantEventList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adb70 ?IsValidType@TCineScrollingTextureDiffusePositionList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adb90 ?GetName@TCineScrollingTextureDiffusePositionList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adbb0 ?IsValidType@TCineScrollingTextureDiffuseRotationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adbd0 ?GetName@TCineScrollingTextureDiffuseRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adbf0 ?IsValidType@TCineScrollingTextureDiffuseScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adc10 ?GetName@TCineScrollingTextureDiffuseScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adc30 ?IsValidType@TCineScrollingTextureSpecularPositionList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adc50 ?GetName@TCineScrollingTextureSpecularPositionList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adc70 ?IsValidType@TCineScrollingTextureSpecularRotationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adc90 ?GetName@TCineScrollingTextureSpecularRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adcb0 ?IsValidType@TCineScrollingTextureSpecularScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adcd0 ?GetName@TCineScrollingTextureSpecularScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adcf0 ?IsValidType@TCineScrollingTextureNormalPositionList@@UAE_NH@Z
+// FUNCTION: SHH 0x107add10 ?GetName@TCineScrollingTextureNormalPositionList@@UAEPBDXZ
+// FUNCTION: SHH 0x107add30 ?IsValidType@TCineScrollingTextureNormalRotationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107add50 ?GetName@TCineScrollingTextureNormalRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107add70 ?IsValidType@TCineScrollingTextureNormalScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107add90 ?GetName@TCineScrollingTextureNormalScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107addb0 ?IsValidType@TCineScrollingTextureAlphaPositionList@@UAE_NH@Z
+// FUNCTION: SHH 0x107addd0 ?GetName@TCineScrollingTextureAlphaPositionList@@UAEPBDXZ
+// FUNCTION: SHH 0x107addf0 ?IsValidType@TCineScrollingTextureAlphaRotationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ade10 ?GetName@TCineScrollingTextureAlphaRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ade30 ?IsValidType@TCineScrollingTextureAlphaScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ade50 ?GetName@TCineScrollingTextureAlphaScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ade70 ?IsValidType@TCinePhaseEventList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adec0 ?IsValidType@TCineInterpolatedEventList@@UAE_NH@Z
+// STUB: SHH 0x107adf10 ??0TCinePositionList@@QAE@XZ // Needs the original inline TKBPosSpline constructor and initialization boundary.
+// FUNCTION: SHH 0x107ae040 ?IsValidType@TCinePositionList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae060 ?GetName@TCinePositionList@@UAEPBDXZ
+// STUB: SHH 0x107ae080 ??_GTCinePositionList@@UAEPAXI@Z // Needs the original inline TKBPosSpline destruction boundary.
+// FUNCTION: SHH 0x107ae130 ??1TCineInterpolatedEventList@@UAE@XZ
+// STUB: SHH 0x107ae150 ??1TCinePositionList@@UAE@XZ // Needs the original inline TKBPosSpline destruction boundary.
+// FUNCTION: SHH 0x107ae1e0 ??_GTCineInterpolatedEventList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae220 ?IsValidType@TCineOrientationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae270 ?GetName@TCineOrientationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae290 ??_ETCineOrientationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae2d0 ??1TCineOrientationList@@UAE@XZ
+// FUNCTION: SHH 0x107ae2f0 ?IsValidType@TCineLocalRotationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae310 ?GetName@TCineLocalRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae330 ??_GTCineLocalRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae370 ??1TCineLocalRotationList@@UAE@XZ
+// FUNCTION: SHH 0x107ae390 ?IsValidType@TCineScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae3b0 ?GetName@TCineScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae3d0 ??_GTCineScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae410 ??1TCineScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107ae430 ?IsValidType@TCineFOVList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae450 ?GetName@TCineFOVList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae470 ??_ETCineFOVList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae4b0 ??1TCineFOVList@@UAE@XZ
+// FUNCTION: SHH 0x107ae4d0 ?IsValidType@TCineTimeScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae4f0 ?GetName@TCineTimeScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae510 ??_GTCineTimeScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae550 ??1TCineTimeScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107ae570 ?IsValidType@TCineAlphaList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae590 ?GetName@TCineAlphaList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae5b0 ??_ETCineAlphaList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae5f0 ??1TCineAlphaList@@UAE@XZ
+// FUNCTION: SHH 0x107ae610 ?IsValidType@TCineFadeList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae630 ?GetName@TCineFadeList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae650 ??_GTCineFadeList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae690 ??1TCineFadeList@@UAE@XZ
+// FUNCTION: SHH 0x107ae6b0 ?IsValidType@TCineAnimationTriggerList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae6d0 ?GetName@TCineAnimationTriggerList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae6f0 ??_ETCineAnimationTriggerList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae730 ??1TCineAnimationTriggerList@@UAE@XZ
+// FUNCTION: SHH 0x107ae750 ??_GTCinePhaseEventList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae790 ??0TCineInstantEventList@@QAE@XZ
+// FUNCTION: SHH 0x107ae810 ??1TCineInstantEventList@@UAE@XZ
+// FUNCTION: SHH 0x107ae830 ??_GTCineInstantEventList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae870 ?SetName@TCinematic@@UAEXPBD@Z
+// FUNCTION: SHH 0x107ae8a0 ?GetName@TCinematic@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae8c0 ?GetTime@TCinematic@@UAEMXZ
+// FUNCTION: SHH 0x107ae8e0 ?GetPivot@TCinematic@@UAE?AUTVector@@XZ
+// FUNCTION: SHH 0x107ae930 ?begin@TCinematic@@UAE?AUiterator@1@XZ
+// FUNCTION: SHH 0x107ae9f0 ?UpdateEventList@iterator@TCinematic@@QAEXXZ
+// FUNCTION: SHH 0x107aea50 ?end@TCinematic@@UAE?AUiterator@1@XZ
+// FUNCTION: SHH 0x107aeb00 ?findnext@TCinematic@@UAE?AUiterator@1@M@Z
+// FUNCTION: SHH 0x107aebc0 ??_Giterator@TCinematic@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aec40 ??1TCineScrollingTextureDiffusePositionList@@UAE@XZ
+// FUNCTION: SHH 0x107aec60 ??1TCineScrollingTextureDiffuseRotationList@@UAE@XZ
+// FUNCTION: SHH 0x107aec80 ??1TCineScrollingTextureDiffuseScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107aeca0 ??1TCineScrollingTextureSpecularPositionList@@UAE@XZ
+// FUNCTION: SHH 0x107aecc0 ??1TCineScrollingTextureSpecularRotationList@@UAE@XZ
+// FUNCTION: SHH 0x107aece0 ??1TCineScrollingTextureSpecularScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107aed00 ??1TCineScrollingTextureNormalPositionList@@UAE@XZ
+// FUNCTION: SHH 0x107aed20 ??1TCineScrollingTextureNormalRotationList@@UAE@XZ
+// FUNCTION: SHH 0x107aed40 ??1TCineScrollingTextureNormalScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107aed60 ??1TCineScrollingTextureAlphaPositionList@@UAE@XZ
+// FUNCTION: SHH 0x107aed80 ??1TCineScrollingTextureAlphaRotationList@@UAE@XZ
+// FUNCTION: SHH 0x107aeda0 ??1TCineScrollingTextureAlphaScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107aedc0 ??_GTCineScrollingTextureDiffusePositionList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aee00 ??_ETCineScrollingTextureDiffuseRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aee40 ??_GTCineScrollingTextureDiffuseScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aee80 ??_GTCineScrollingTextureSpecularPositionList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aeec0 ??_ETCineScrollingTextureSpecularRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aef00 ??_ETCineScrollingTextureSpecularScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aef40 ??_ETCineScrollingTextureNormalPositionList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aef80 ??_GTCineScrollingTextureNormalRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aefc0 ??_ETCineScrollingTextureNormalScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107af000 ??_GTCineScrollingTextureAlphaPositionList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107af040 ??_GTCineScrollingTextureAlphaRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107af080 ??_GTCineScrollingTextureAlphaScaleList@@UAEPAXI@Z
+// STUB: SHH 0x107af0c0 ??4TCinePositionList@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// STUB: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// STUB: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// STUB: SHH 0x107af910 ??4?$TDList@PAUTCine_Event@@@@QAEAAU0@ABU0@@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x107afa40 ??1?$TDList@PAUTCine_Event@@@@QAE@XZ
+// FUNCTION: SHH 0x107afa70 ?Clear@?$TDList@PAUTCine_Event@@@@QAEXXZ
+// STUB: SHH 0x107afaf0 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABU1@@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107afb50 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABQAUTCine_Event@@@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x107afc50 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@ABQAUTCine_Event@@@Z
+// FUNCTION: SHH 0x107afcd0 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@@Z
+// STUB: SHH 0x107afdb0 ?Serialize@?$TDList@PAUTCine_Event@@@@UAEXAAUTArchive@@@Z // The template instance still differs in its compiled body or referents.
+// FUNCTION: SHH 0x107b0710 ?PushBack@?$TDList@PAUTCine_Event@@@@QAEXABQAUTCine_Event@@@Z
+
+
 
 // FUNCTION: SHH 0x107afef0 ??0?$TArray@PAUTCine_Event@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x107affc0 ?SetLength@?$TArray@PAUTCine_Event@@@@QAEXHABQAUTCine_Event@@@Z
@@ -48,3 +2309,93 @@ template void TArray<T_Keyframe*>::Add(TArray<T_Keyframe*> const&);
 template void TArray<TCine_Event*>::Add(TArray<TCine_Event*> const&);
 // FUNCTION: SHH 0x107af960 ??4?$TArray@PAUT_Keyframe@@@@QAEAAU0@ABU0@@Z
 template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*> const&);
+
+// STUB: SHH 0x107a2d50 ?AddEvent@TCineList@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a2fd0 ?GetNextEventTime@TCineList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a30e0 ?GetPrevEventTime@TCineList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a31f0 ?GetEventTimeFromIndex@TCineList@@UAEMI@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a32a0 ?UpdateEventList@TCineList@@UAE_NAAU?$TArray@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a33c0 ?FindEvent@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@PAUTCine_Event@@@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a3450 ?GetFirstEvent@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a3560 ?GetLastEvent@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a3670 ?GetFirstEventOfType@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@MH@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a3700 ?GetLastEventOfType@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@MH@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a3790 ?Elapse@TCineInstantEventList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a3ba0 ?Elapse@TCineAnimationTriggerList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a3c00 ?AddEvent@TCineInterpolatedEventList@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a3d40 ?GetInterpolation@TCineInterpolatedEventList@@MAE_NMAAUTEventInterp@1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a3f90 ?InitInLevel@TCinePositionList@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a40e0 ?ResetSpline@TCinePositionList@@QAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a41a0 ?InsertKeyframe@TCinePositionList@@MAEXPAUTCine_Position@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a42a0 ?Transform@TCinePositionList@@UAEXAAUTMatrix4x4@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4350 ?GetArcLength@TCinePositionList@@QAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4460 ?GetVelocity@TCinePositionList@@QAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4640 ?GetAcceleration@TCinePositionList@@QAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4820 ?GetPosition@TCinePositionList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4a00 ?GetDistance@TCinePositionList@@UAEMMMH@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4b10 ?GetSurroundingEvents@TCinePositionList@@UAEXMAAPAUTCine_Position@@0@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4bd0 ?GetTimeFromClosestPosition@TCinePositionList@@QAEMABUTVector@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4c70 ?GetTimeFromClosestPosition@TCinePositionList@@QAEMABUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4d50 ?GetRotation@TCineOrientationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a4fa0 ?GetRotation@TCineLocalRotationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a51f0 ?GetScale@TCineScaleList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a5350 ?Elapse@TCineFOVList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a53e0 ?GetFOV@TCineFOVList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a54d0 ?Elapse@TCineTimeScaleList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a5580 ?GetTimeScale@TCineTimeScaleList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a5620 ?GetAlpha@TCineAlphaList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a56c0 ?Elapse@TCineFadeList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a57b0 ?PausedTick@TCineFadeList@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a5880 ?GetFade@TCineFadeList@@UAE?AUTRGBA@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a64a0 ??0TCinematic@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a6f10 ??1TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// STUB: SHH 0x107a73e0 ??4TCinematic@@UAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// STUB: SHH 0x107a7930 ?Copy@TCinematic@@UAEXABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a7ae0 ?IsStatic@TCinematic@@IAE_NPAUTCineList@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a7c70 ?Serialize@TCinematic@@UAEXAAUTArchive@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8220 ?UpdateRefLinks@TCinematic@@UAEXAAU?$THash@PAE@@I@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8290 ?IsRef@TCinematic@@UAE_NPAEI@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8310 ?UpdateRef@TCinematic@@UAEXPAE0I@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8380 ?AccumulateRef@TCinematic@@UAEXAAU?$TArray@PAE@@I@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a83f0 ?GetEventCount@TCinematic@@UAEHXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8490 ?AddEvent@TCinematic@@UAE_NPAUTCine_Event@@_N1@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a85f0 ?ApplyEvent@TCinematic@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a86c0 ?RemoveEvent@TCinematic@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8770 ?ApplyPosition@TCinematic@@UAEXAAUTCine_Position@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a88d0 ?GetSimilarEvent@TCinematic@@UAEPAUTCine_Event@@PAU2@W4EEventOrder@1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8b60 ?EnableLooping@TCinematic@@UAEX_N@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a8bd0 ?UpdateLargestSingleEventCount@TCinematic@@QAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a9490 ?GetEventLevel@TCinematic@@UAEHPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a9610 ?GetEventEndTime@TCinematic@@UAEMPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a96e0 ?FindFirstEventTime@TCinematic@@UBEMXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a9770 ?FindLastEventTime@TCinematic@@UBEMXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a9830 ?GetNextEventTime@TCinematic@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a98d0 ?GetPrevEventTime@TCinematic@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a99a0 ?UpdateEventList@TCinematic@@UAE_NAAU?$TArray@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x107a9a50 ?IsInterruptable@TCinematic@@UAE_NPAU1@AAM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a9c70 ?Elapse@TCinematic@@IAE_NM_N@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a9e30 ?TriggerEvents@TCinematic@@QAE_NMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107a9f70 ?GetElapseZones@TCinematic@@IAEHMMQAUTElapseZone@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aa220 ?GetElapseTime@TCinematic@@IAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aa2e0 ?Transform@TCinematic@@UAEXAAUTMatrix4x4@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aa3c0 ?GetPosition@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aa450 ?GetRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aa5f0 ?GetLocalRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aa6f0 ?GetScale@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aaa20 ?GetParentMatrix@TCinematic@@IAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aab00 ?Mtx_GetLocal@TCinematic@@UAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107aaba0 ?Mtx_GetKeyframeRelative@TCinematic@@UAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107ab130 ?GetAnimationPivot@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107ab210 ?IsTransformationApplicable@TCinematic@@UAE_NXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107ab2a0 ?GetTranslationUpdateMode@TCinematic@@UAE?AW4CINE_UPDATEMODE@@XZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107ab330 ?GetOrientationUpdateMode@TCinematic@@UAE?AW4CINE_UPDATEMODE@@XZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107ab3c0 ?OnPropChanged@TCinematic@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107ab480 ??6@YAAAUTArchive@@AAU0@AAPAUTCinematic@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107ad900 ??DTMatrix4x4@@QBE?AUTVector@@ABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// FUNCTION: SHH 0x107aec00 ??_ETCinematic@@UAEPAXI@Z
+// STUB: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// STUB: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107af350 ?InsertScale@TMatrix3@@QAEXABUTVector@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// STUB: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z // Needs the original template body or its instantiating caller.

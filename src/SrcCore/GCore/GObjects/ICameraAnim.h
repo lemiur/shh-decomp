@@ -9,32 +9,39 @@
 struct ICharacter;
 namespace HavokAnimationAPI { struct THavokAnimData; }
 
-
 struct TAnimatedCameraPotentialPath
 {
 	TAnimatedCameraPotentialPath(int pri, int pathNdx, float blendInSecs, float blendOutSecs, bool bMoveWhileBlending, TINTERPTYPE interpType);
 private:
-	TAnimatedCameraPotentialPath();
+	friend struct TAnimatedCameraPotentialPathSet;
+	TAnimatedCameraPotentialPath()
+		: m_priority(0), m_pathNdx(0), m_blendInSecs(0.0f), m_blendOutSecs(0.0f), m_bMoveWhileTweening(true)
+	{}
 public:
-	~TAnimatedCameraPotentialPath();
+	~TAnimatedCameraPotentialPath() {}
 	void SetCheckCollision(bool bValue);
-	int m_priority; 
-	int m_pathNdx; 
-	float m_blendInSecs; 
-	float m_blendOutSecs; 
-	bool m_bMoveWhileTweening; 
-	bool m_checkCollision; 
-	int m_origIndexInPotentialPathSet; 
-	TINTERPTYPE m_interpType; 
+
+	int m_priority;
+	int m_pathNdx;
+	float m_blendInSecs;
+	float m_blendOutSecs;
+	bool m_bMoveWhileTweening;
+	bool m_checkCollision;
+	int m_origIndexInPotentialPathSet;
+	TINTERPTYPE m_interpType;
 };
 
 struct TAnimatedCameraPotentialPathSet
 {
-	enum {
+	enum
+{
 		MAX_POTENTIAL_PATHS = 16,
 	};
-	TAnimatedCameraPotentialPathSet(int animCamHandle);
-	~TAnimatedCameraPotentialPathSet();
+	TAnimatedCameraPotentialPathSet(int animCamHandle)
+		: m_obscureCollisionRayLength(0.8f), m_choosingLeastObscuredEnabled(false),
+		  m_relativeToCharacterID(0), m_animCamHandle(animCamHandle), m_numPotentialPaths(0)
+	{}
+	~TAnimatedCameraPotentialPathSet() {}
 	void AddPotentialPath(const TAnimatedCameraPotentialPath& potentialPath);
 	void RemoveAllPotentialPaths();
 	int GetNumPotentialPaths() const;
@@ -48,30 +55,37 @@ struct TAnimatedCameraPotentialPathSet
 	int GetRelativeToCharacterID() const;
 	void SetRelativeToCharacterID(int charID) const;
 protected:
-	float m_obscureCollisionRayLength; 
-	bool m_choosingLeastObscuredEnabled; 
-	int m_relativeToCharacterID; 
-	int m_animCamHandle; 
-	int m_numPotentialPaths; 
-	TAnimatedCameraPotentialPath m_potentialPaths[16]; 
+	float m_obscureCollisionRayLength;
+	bool m_choosingLeastObscuredEnabled;
+	int m_relativeToCharacterID;
+	int m_animCamHandle;
+	int m_numPotentialPaths;
+	TAnimatedCameraPotentialPath m_potentialPaths[MAX_POTENTIAL_PATHS];
+};
+
+struct TCameraPlaying
+{
+	TCameraPlaying();
+	ICharacter* GetCharacterYouAreRelativeTo() const;
+	int m_camAnim;
+	TResource<HavokAnimationAPI::THavokAnimData> m_animationHandle;
+	int m_path;
+	float m_totalDuration;
+	float m_animStartAt;
+	float m_animEndAt;
+	float m_tweenInStartAt;
+	float m_tweenInEndAt;
+	float m_tweenOutStartAt;
+	float m_tweenOutEndAt;
+	TINTERPTYPE m_interpType;
+	float m_elapsedTime;
+	int m_relativeToCharacterID;
+	bool m_isRunning;
 };
 
 struct IAnimCamManager : public IEntity
 {
-	static TTypeInfoPrim GetRTTI();
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef IEntity Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const IAnimCamManager* CheckRTTI();
-	static TScriptDef* GetClassScriptDef();
-	virtual TScriptDef* GetScriptDef();
-	virtual unsigned int GetScriptSize();
-	virtual const char* GetScriptName() const;
-	static IInstance* GetSingleton();
-	virtual bool IsEditorType() const;
+	INSTANCE_DECLARE(IAnimCamManager, IEntity, false)
 	IAnimCamManager();
 	virtual ~IAnimCamManager();
 	virtual bool Init();
@@ -101,23 +115,23 @@ struct IAnimCamManager : public IEntity
 	void SetLooping(bool bLooping);
 protected:
 	static bool m_isCamLockedToCharAnimTimeScale;
-	TAnimatedCameraPotentialPathSet m_lastPathSet; 
-	int m_lastPotentialPathToPlay; 
+	TAnimatedCameraPotentialPathSet m_lastPathSet;
+	int m_lastPotentialPathToPlay;
 	struct TCamAnim
 	{
 		TCamAnim();
-		TCamAnim(const TString& filename);
+		TCamAnim(const TString& filename) : m_filename(filename), m_animHandle(), m_isLoaded(false) {}
 		void PreCache();
 		void Load();
 		bool Unload();
 		TResource<HavokAnimationAPI::THavokAnimData> GetHandle() const;
-		const TString& GetFileName() const;
+		const TString& GetFileName() const { return m_filename; }
 	protected:
-		TString m_filename; 
-		TResource<HavokAnimationAPI::THavokAnimData> m_animHandle; 
-		bool m_isLoaded; 
+		TString m_filename;
+		TResource<HavokAnimationAPI::THavokAnimData> m_animHandle;
+		bool m_isLoaded;
 	};
-	TArray<IAnimCamManager::TCamAnim> m_camAnims; 
+	TArray<IAnimCamManager::TCamAnim> m_camAnims;
 	bool ValidHandle(int hnd);
 };
 
