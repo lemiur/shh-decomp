@@ -86,4 +86,41 @@ template <> void XML_SerializationDelegate<TRGB>(TRGB& rgb, TXMLPropertyFormatte
 template <> void XML_SerializationDelegate<TRGBA>(TRGBA& rgba, TXMLPropertyFormatter& f);
 template <> void XML_SerializationDelegate<TRectangle>(TRectangle& rect, TXMLPropertyFormatter& f);
 
+// txmlserializationdelegates.hpp:421
+struct TBoxBound
+{
+	float m_length;
+	float m_width;
+	float m_height;
+	TBoxBound() : m_length(0.0f), m_width(0.0f), m_height(0.0f) {}
+	void XML_Serialize(TXMLPropertyFormatter& f);
+};
+
+// txmlserializationdelegates.hpp:447
+struct TSphereBound
+{
+	float m_radius;
+	TSphereBound() : m_radius(0.0f) {}
+	void XML_Serialize(TXMLPropertyFormatter& f);
+};
+
+// txmlserializationdelegates.hpp:471
+struct TCylinderBound
+{
+	float m_height;
+	float m_radius;
+	TCylinderBound() : m_height(0.0f), m_radius(0.0f) {}
+	void XML_Serialize(TXMLPropertyFormatter& f);
+};
+
+// txmlserializationdelegates.hpp:498
+struct TBounds
+{
+	TIDString m_idsType;
+	TBoxBound m_box;
+	TSphereBound m_sphere;
+	TCylinderBound m_cylinder;
+	void XML_Serialize(TXMLPropertyFormatter& f);
+};
+
 #endif
