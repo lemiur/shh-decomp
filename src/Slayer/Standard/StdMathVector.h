@@ -2,6 +2,7 @@
 #define STDMATHVECTOR_H
 
 #include "IsPOD.h"
+#include "StdArchive.h"
 
 #include <math.h>
 
@@ -188,6 +189,14 @@ void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);
 
 struct TArchive;
 TArchive& operator<<(TArchive& aArchive, TVector& aVector);
+
+inline TArchive& operator<<(TArchive& aArchive, TVector& aVector) // FUNCTION: SHH 0x100d0c20
+{
+	aArchive << aVector.x;
+	aArchive << aVector.y;
+	aArchive << aVector.z;
+	return aArchive;
+}
 
 // Four-component vector used for script camera facing.
 __declspec(align(16)) struct TVector4

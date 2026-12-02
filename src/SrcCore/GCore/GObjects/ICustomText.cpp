@@ -819,11 +819,11 @@ bool ICustomTextManager::Init() // FUNCTION: SHH 0x10286de0
 
 
 
-// void ICustomTextManager::Prop_Serialize() // STUB: SHH 0x10287400 // The shared TPropertySystem declaration lacks Prop_AddGrpList__.
-
-
-
-
+void ICustomTextManager::Prop_Serialize() // STUB: SHH 0x10287400 // The inlined group registration wrapper leaves a smaller caller frame than retail.
+{
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddGrpList_("MGR_CustomTextPoints", m_customText, 10000, 6, __FILE__, __LINE__);
+}
 
 
 void ICustomTextManager::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10287460
@@ -954,7 +954,7 @@ void ICustomTextManager::CleanupSingleton() // FUNCTION: SHH 0x10287470
 // FUNCTION: SHH 0x1028b730 ??_G?$TArray@UTXMLFontGroup@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1028c8b0 ??_G?$TArray@UTXMLFontTexture@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1028cbb0 ??_G?$TArray@UTXMLCharacter@@@@UAEPAXI@Z
-// STUB: SHH 0x1028da80 ??1?$TProperty_GroupList@UTCustomText@@@@UAE@XZ // The compiler does not emit the separate TProperty_GroupList<TCustomText> destructor entry.
+// FUNCTION: SHH 0x1028da80 ??1?$TProperty_GroupList@UTCustomText@@@@UAE@XZ
 // FUNCTION: SHH 0x1028e620 ??_E?$TProperty_GroupList@UTCustomText@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1028e660 ??4TCustomText@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1028e7b0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCustomText@@@@UTCustomText@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
@@ -1279,3 +1279,5 @@ template void TArray<TXMLFontGroup>::Add<TXMLFontGroup const*>(TXMLFontGroup con
 // FUNCTION: SHH 0x10294640 ??$MoveOpt@PAUTXMLCharacter@@PAU1@@detail@opt@@YAXPAUTXMLCharacter@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10294800 ??$MoveOpt@PAUTXMLFontTexture@@PAU1@@detail@opt@@YAXPAUTXMLFontTexture@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10294910 ??$MoveOpt@PAUTXMLFontGroup@@PAU1@@detail@opt@@YAXPAUTXMLFontGroup@@00U?$IsPODTag@$0A@@01@@Z
+
+// STUB: SHH 0x1028d6a0 ??$Prop_AddGrpList__@UTCustomText@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCustomText@@@@FG0H@Z // The assertion path for TPropertySystem.h has different casing and directory spelling.

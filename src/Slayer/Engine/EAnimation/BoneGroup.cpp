@@ -73,6 +73,45 @@ void TXMLBoneGroup::GetName(TString& name) const // FUNCTION: SHH 0x10fa6510
 	name.Set(m_name.ToCharPtr());
 }
 
+void TXMLBoneGroup::GetBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa6540
+{
+	for (int i = m_bones.Length() - 1; i >= 0; --i)
+	{
+		names.Add(m_bones.At(i).GetName().ToString());
+	}
+}
+
+void TXMLBoneGroup::GetExcludedBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa65e0
+{
+	for (int i = m_excludedBones.Length() - 1; i >= 0; --i)
+	{
+		names.Add(m_excludedBones.At(i).GetName().ToString());
+	}
+}
+
+void TXMLBoneGroup::GetHierarchicalBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa6680
+{
+	for (int i = m_hierarchicalBones.Length() - 1; i >= 0; --i)
+	{
+		names.Add(m_hierarchicalBones.At(i).GetName().ToString());
+	}
+}
+
+void TXMLBoneGroup::GetExcludedHierarchicalBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa6720
+{
+	for (int i = m_excludedHierarchicalBones.Length() - 1; i >= 0; --i)
+	{
+		names.Add(m_excludedHierarchicalBones.At(i).GetName().ToString());
+	}
+}
+
+void TXMLBoneGroup::GetBoneGroupRefNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa67c0
+{
+	for (int i = m_boneGroupRefs.Length() - 1; i >= 0; --i)
+	{
+		names.Add(m_boneGroupRefs.At(i).GetName().ToString());
+	}
+}
 
 TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const char* name) : m_name(name) // FUNCTION: SHH 0x10fa6a70
 {

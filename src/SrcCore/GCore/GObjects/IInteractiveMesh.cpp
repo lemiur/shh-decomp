@@ -12,8 +12,8 @@
 #include "../../GScriptCore/ScriptBind.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "TProperty.h"
-struct TInteractivePlayState;
-struct TInternalLinkedMesh;
+#include "InstanceManager.h"
+#include "IMesh.h"
 struct TInteractiveRequiredItem;
 struct TInteractiveItem;
 struct TInteractiveChunk;
@@ -1417,3 +1417,1949 @@ template void opt::Move<IInstancePtr<IPickup>*, IInstancePtr<IPickup>*>(IInstanc
 
 
 // FUNCTION: SHH 0x103fad20 ??_G?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEPAXI@Z
+
+#include "../../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+
+// FUNCTION: SHH 0x103d95d0 ??0?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAE@XZ // The template body must be checked at this instantiation.
+template TArray<TResource<HavokAnimationAPI::THavokAnimData> >::TArray();
+// FUNCTION: SHH 0x103d9650 ?OnHeapSwitch@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::OnHeapSwitch();
+// FUNCTION: SHH 0x103d9690 ?OnHeapReset@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::OnHeapReset();
+// FUNCTION: SHH 0x103d9770 ?SetLength@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::SetLength(int, TResource<HavokAnimationAPI::THavokAnimData> const&);
+// STUB: SHH 0x103de5d0 ??1?$TArray@UTInteractiveRequirements@@@@UAE@XZ // The template body must be checked at this instantiation.
+template TArray<TInteractiveRequirements>::~TArray();
+// STUB: SHH 0x103de710 ?OnHeapReset@?$TArray@UTInteractiveRequirements@@@@UAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveRequirements>::OnHeapReset();
+// STUB: SHH 0x103de7e0 ??1?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAE@XZ // The template body must be checked at this instantiation.
+template TArray<TInteractiveAttachmentOverrideBound>::~TArray();
+// STUB: SHH 0x103de920 ?OnHeapReset@?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideBound>::OnHeapReset();
+// STUB: SHH 0x103de9f0 ??1?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAE@XZ // The template body must be checked at this instantiation.
+template TArray<TInteractiveAttachmentOverrideFeedback>::~TArray();
+// STUB: SHH 0x103deb30 ?OnHeapReset@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideFeedback>::OnHeapReset();
+// FUNCTION: SHH 0x103dec00 ??1?$TArray@UTLinkedMeshMapEntry@@@@UAE@XZ // The template body must be checked at this instantiation.
+template TArray<TLinkedMeshMapEntry>::~TArray();
+// FUNCTION: SHH 0x103ded40 ?OnHeapReset@?$TArray@UTLinkedMeshMapEntry@@@@UAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TLinkedMeshMapEntry>::OnHeapReset();
+// FUNCTION: SHH 0x103dee10 ?Remove@?$TArray@UTLinkedMeshMapEntry@@@@QAE_NH@Z // The template body must be checked at this instantiation.
+template bool TArray<TLinkedMeshMapEntry>::Remove(int);
+// STUB: SHH 0x103df750 ??1?$TArray@UTInteractiveTriggerList@@@@UAE@XZ // The template body must be checked at this instantiation.
+template TArray<TInteractiveTriggerList>::~TArray();
+// STUB: SHH 0x103df890 ?OnHeapReset@?$TArray@UTInteractiveTriggerList@@@@UAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveTriggerList>::OnHeapReset();
+// FUNCTION: SHH 0x103e57f0 ??1?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAE@XZ // The template body must be checked at this instantiation.
+template TArray<TResource<HavokAnimationAPI::THavokAnimData> >::~TArray();
+// FUNCTION: SHH 0x103e6ae0 ?At@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEAAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@H@Z // The template body must be checked at this instantiation.
+template TResource<HavokAnimationAPI::THavokAnimData>& TArray<TResource<HavokAnimationAPI::THavokAnimData> >::At(int);
+// FUNCTION: SHH 0x103e6bd0 ?Erase@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@0@Z // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Erase(TResource<HavokAnimationAPI::THavokAnimData>*, TResource<HavokAnimationAPI::THavokAnimData>*);
+// FUNCTION: SHH 0x103e6cd0 ?Expand@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@AAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Expand(int);
+// STUB: SHH 0x103e9c50 ?At@?$TArray@UTInteractiveRequirements@@@@QAEAAUTInteractiveRequirements@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveRequirements& TArray<TInteractiveRequirements>::At(int);
+// STUB: SHH 0x103e9d50 ??$Destroy@PAUTInteractiveRequirements@@@opt@@YAXPAUTInteractiveRequirements@@0@Z // The template body must be checked at this instantiation.
+template void opt::Destroy<TInteractiveRequirements*>(TInteractiveRequirements*, TInteractiveRequirements*);
+// STUB: SHH 0x103e9dd0 ?At@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEAAUTInteractiveAttachmentOverrideBound@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveAttachmentOverrideBound& TArray<TInteractiveAttachmentOverrideBound>::At(int);
+// STUB: SHH 0x103e9ed0 ??$Destroy@PAUTInteractiveAttachmentOverrideBound@@@opt@@YAXPAUTInteractiveAttachmentOverrideBound@@0@Z // The template body must be checked at this instantiation.
+template void opt::Destroy<TInteractiveAttachmentOverrideBound*>(TInteractiveAttachmentOverrideBound*, TInteractiveAttachmentOverrideBound*);
+// STUB: SHH 0x103e9f30 ?At@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEAAUTInteractiveAttachmentOverrideFeedback@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveAttachmentOverrideFeedback& TArray<TInteractiveAttachmentOverrideFeedback>::At(int);
+// STUB: SHH 0x103ea030 ??$Destroy@PAUTInteractiveAttachmentOverrideFeedback@@@opt@@YAXPAUTInteractiveAttachmentOverrideFeedback@@0@Z // The template body must be checked at this instantiation.
+template void opt::Destroy<TInteractiveAttachmentOverrideFeedback*>(TInteractiveAttachmentOverrideFeedback*, TInteractiveAttachmentOverrideFeedback*);
+// FUNCTION: SHH 0x103ea0b0 ?At@?$TArray@UTLinkedMeshMapEntry@@@@QAEAAUTLinkedMeshMapEntry@@H@Z // The template body must be checked at this instantiation.
+template TLinkedMeshMapEntry& TArray<TLinkedMeshMapEntry>::At(int);
+// FUNCTION: SHH 0x103ea1a0 ?Erase@?$TArray@UTLinkedMeshMapEntry@@@@QAEXPAUTLinkedMeshMapEntry@@0@Z // The template body must be checked at this instantiation.
+template void TArray<TLinkedMeshMapEntry>::Erase(TLinkedMeshMapEntry*, TLinkedMeshMapEntry*);
+// FUNCTION: SHH 0x103ea290 ??$Destroy@PAUTLinkedMeshMapEntry@@@opt@@YAXPAUTLinkedMeshMapEntry@@0@Z // The template body must be checked at this instantiation.
+template void opt::Destroy<TLinkedMeshMapEntry*>(TLinkedMeshMapEntry*, TLinkedMeshMapEntry*);
+// STUB: SHH 0x103ea870 ?At@?$TArray@UTInteractiveTriggerList@@@@QAEAAUTInteractiveTriggerList@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveTriggerList& TArray<TInteractiveTriggerList>::At(int);
+// STUB: SHH 0x103ea960 ??$Destroy@PAUTInteractiveTriggerList@@@opt@@YAXPAUTInteractiveTriggerList@@0@Z // The template body must be checked at this instantiation.
+template void opt::Destroy<TInteractiveTriggerList*>(TInteractiveTriggerList*, TInteractiveTriggerList*);
+// FUNCTION: SHH 0x103f7770 ?SetValue@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAEXPAXABQAUTLinkedMeshMapEntry@@F@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TLinkedMeshMapEntry>::SetValue(void*, TLinkedMeshMapEntry* const&, short);
+// FUNCTION: SHH 0x103f7870 ?SerializeList@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@MAEXAAUTArchive@@PAX1@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TLinkedMeshMapEntry>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x103f7b00 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z // The template body must be checked at this instantiation.
+template int TPropertyTemplateBase<TProperty_GroupList<TLinkedMeshMapEntry>, TLinkedMeshMapEntry, TProperty_GroupInterface, TLinkedMeshMapEntry*>::AddItem(void* const, void* const);
+// STUB: SHH 0x103f8230 ?SetValue@?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEXPAXABQAUTInteractiveRequirements@@F@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveRequirements>::SetValue(void*, TInteractiveRequirements* const&, short);
+// STUB: SHH 0x103f8360 ?SerializeList@?$TProperty_GroupList@UTInteractiveRequirements@@@@MAEXAAUTArchive@@PAX1@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveRequirements>::SerializeList(TArchive&, void*, void*);
+// STUB: SHH 0x103f8610 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z // The template body must be checked at this instantiation.
+template int TPropertyTemplateBase<TProperty_GroupList<TInteractiveRequirements>, TInteractiveRequirements, TProperty_GroupInterface, TInteractiveRequirements*>::AddItem(void* const, void* const);
+// STUB: SHH 0x103f8d60 ?SetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEXPAXABQAUTInteractiveAttachmentOverrideBound@@F@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveAttachmentOverrideBound>::SetValue(void*, TInteractiveAttachmentOverrideBound* const&, short);
+// STUB: SHH 0x103f8ea0 ?SerializeList@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@MAEXAAUTArchive@@PAX1@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveAttachmentOverrideBound>::SerializeList(TArchive&, void*, void*);
+// STUB: SHH 0x103f9180 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z // The template body must be checked at this instantiation.
+template int TPropertyTemplateBase<TProperty_GroupList<TInteractiveAttachmentOverrideBound>, TInteractiveAttachmentOverrideBound, TProperty_GroupInterface, TInteractiveAttachmentOverrideBound*>::AddItem(void* const, void* const);
+// STUB: SHH 0x103f98e0 ?SetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEXPAXABQAUTInteractiveAttachmentOverrideFeedback@@F@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveAttachmentOverrideFeedback>::SetValue(void*, TInteractiveAttachmentOverrideFeedback* const&, short);
+// STUB: SHH 0x103f9a10 ?SerializeList@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@MAEXAAUTArchive@@PAX1@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveAttachmentOverrideFeedback>::SerializeList(TArchive&, void*, void*);
+// STUB: SHH 0x103f9cc0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z // The template body must be checked at this instantiation.
+template int TPropertyTemplateBase<TProperty_GroupList<TInteractiveAttachmentOverrideFeedback>, TInteractiveAttachmentOverrideFeedback, TProperty_GroupInterface, TInteractiveAttachmentOverrideFeedback*>::AddItem(void* const, void* const);
+// STUB: SHH 0x103fa410 ?SetValue@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEXPAXABQAUTInteractiveTriggerList@@F@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveTriggerList>::SetValue(void*, TInteractiveTriggerList* const&, short);
+// STUB: SHH 0x103fa520 ?SerializeList@?$TProperty_GroupList@UTInteractiveTriggerList@@@@MAEXAAUTArchive@@PAX1@Z // The template body must be checked at this instantiation.
+template void TProperty_GroupList<TInteractiveTriggerList>::SerializeList(TArchive&, void*, void*);
+// STUB: SHH 0x103fa7d0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z // The template body must be checked at this instantiation.
+template int TPropertyTemplateBase<TProperty_GroupList<TInteractiveTriggerList>, TInteractiveTriggerList, TProperty_GroupInterface, TInteractiveTriggerList*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x103fb920 ?SetAllocLength@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::SetAllocLength(int);
+// STUB: SHH 0x103fcb00 ?SetLength@?$TArray@UTInteractiveChunk@@@@QAEXHABUTInteractiveChunk@@@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveChunk>::SetLength(int, TInteractiveChunk const&);
+// STUB: SHH 0x103fd310 ?SetLength@?$TArray@UTInteractiveAttachment@@@@QAEXHABUTInteractiveAttachment@@@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachment>::SetLength(int, TInteractiveAttachment const&);
+// STUB: SHH 0x103fdac0 ?SetLength@?$TArray@UTInteractiveMeshMount@@@@QAEXHABUTInteractiveMeshMount@@@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveMeshMount>::SetLength(int, TInteractiveMeshMount const&);
+// STUB: SHH 0x103fe750 ?SetLength@?$TArray@UTInteractiveRequirements@@@@QAEXHABUTInteractiveRequirements@@@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveRequirements>::SetLength(int, TInteractiveRequirements const&);
+// STUB: SHH 0x103fe8a0 ?Add@?$TArray@UTInteractiveRequirements@@@@QAEHABUTInteractiveRequirements@@@Z // The template body must be checked at this instantiation.
+template int TArray<TInteractiveRequirements>::Add(TInteractiveRequirements const&);
+// STUB: SHH 0x103feb10 ?Remove@?$TArray@UTInteractiveRequirements@@@@QAE_NH@Z // The template body must be checked at this instantiation.
+template bool TArray<TInteractiveRequirements>::Remove(int);
+// STUB: SHH 0x103feb80 ?SetLength@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXHABUTInteractiveAttachmentOverrideBound@@@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideBound>::SetLength(int, TInteractiveAttachmentOverrideBound const&);
+// STUB: SHH 0x103fecd0 ?Add@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEHABUTInteractiveAttachmentOverrideBound@@@Z // The template body must be checked at this instantiation.
+template int TArray<TInteractiveAttachmentOverrideBound>::Add(TInteractiveAttachmentOverrideBound const&);
+// STUB: SHH 0x103fef30 ?Remove@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAE_NH@Z // The template body must be checked at this instantiation.
+template bool TArray<TInteractiveAttachmentOverrideBound>::Remove(int);
+// STUB: SHH 0x103fefa0 ?SetLength@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXHABUTInteractiveAttachmentOverrideFeedback@@@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideFeedback>::SetLength(int, TInteractiveAttachmentOverrideFeedback const&);
+// STUB: SHH 0x103ff0f0 ?Add@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEHABUTInteractiveAttachmentOverrideFeedback@@@Z // The template body must be checked at this instantiation.
+template int TArray<TInteractiveAttachmentOverrideFeedback>::Add(TInteractiveAttachmentOverrideFeedback const&);
+// STUB: SHH 0x103ff360 ?Remove@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAE_NH@Z // The template body must be checked at this instantiation.
+template bool TArray<TInteractiveAttachmentOverrideFeedback>::Remove(int);
+// FUNCTION: SHH 0x103ff3d0 ?SetLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXHABUTLinkedMeshMapEntry@@@Z // The template body must be checked at this instantiation.
+template void TArray<TLinkedMeshMapEntry>::SetLength(int, TLinkedMeshMapEntry const&);
+// FUNCTION: SHH 0x103ff570 ?Add@?$TArray@UTLinkedMeshMapEntry@@@@QAEHABUTLinkedMeshMapEntry@@@Z // The template body must be checked at this instantiation.
+template int TArray<TLinkedMeshMapEntry>::Add(TLinkedMeshMapEntry const&);
+// STUB: SHH 0x103ffc80 ?SetLength@?$TArray@UTInteractiveTriggerList@@@@QAEXHABUTInteractiveTriggerList@@@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveTriggerList>::SetLength(int, TInteractiveTriggerList const&);
+// STUB: SHH 0x103ffdc0 ?Add@?$TArray@UTInteractiveTriggerList@@@@QAEHABUTInteractiveTriggerList@@@Z // The template body must be checked at this instantiation.
+template int TArray<TInteractiveTriggerList>::Add(TInteractiveTriggerList const&);
+// STUB: SHH 0x10400000 ?Remove@?$TArray@UTInteractiveTriggerList@@@@QAE_NH@Z // The template body must be checked at this instantiation.
+template bool TArray<TInteractiveTriggerList>::Remove(int);
+// FUNCTION: SHH 0x10404af0 ??0?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAE@ABU0@@Z // The template body must be checked at this instantiation.
+template TArray<TResource<HavokAnimationAPI::THavokAnimData> >::TArray(TArray<TResource<HavokAnimationAPI::THavokAnimData> > const&);
+// FUNCTION: SHH 0x10404bc0 ?Allocate@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@CAPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@H@Z // The template body must be checked at this instantiation.
+template TResource<HavokAnimationAPI::THavokAnimData>* TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Allocate(int);
+// STUB: SHH 0x1040c6c0 ?Erase@?$TArray@UTInteractiveRequirements@@@@QAEXPAUTInteractiveRequirements@@0@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveRequirements>::Erase(TInteractiveRequirements*, TInteractiveRequirements*);
+// STUB: SHH 0x1040c860 ?MoveToNewBuffer@?$TArray@UTInteractiveRequirements@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveRequirements>::MoveToNewBuffer();
+// STUB: SHH 0x1040c8e0 ?Erase@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXPAUTInteractiveAttachmentOverrideBound@@0@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideBound>::Erase(TInteractiveAttachmentOverrideBound*, TInteractiveAttachmentOverrideBound*);
+// STUB: SHH 0x1040ca80 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachmentOverrideBound@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideBound>::MoveToNewBuffer();
+// STUB: SHH 0x1040cb00 ?Erase@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXPAUTInteractiveAttachmentOverrideFeedback@@0@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideFeedback>::Erase(TInteractiveAttachmentOverrideFeedback*, TInteractiveAttachmentOverrideFeedback*);
+// STUB: SHH 0x1040cca0 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideFeedback>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1040cdc0 ?MoveToNewBuffer@?$TArray@UTLinkedMeshMapEntry@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TLinkedMeshMapEntry>::MoveToNewBuffer();
+// STUB: SHH 0x1040d1f0 ?Erase@?$TArray@UTInteractiveTriggerList@@@@QAEXPAUTInteractiveTriggerList@@0@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveTriggerList>::Erase(TInteractiveTriggerList*, TInteractiveTriggerList*);
+// STUB: SHH 0x1040d380 ?MoveToNewBuffer@?$TArray@UTInteractiveTriggerList@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveTriggerList>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1040fcf0 ??4?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEAAU0@ABU0@@Z // The template body must be checked at this instantiation.
+template TArray<TResource<HavokAnimationAPI::THavokAnimData> >& TArray<TResource<HavokAnimationAPI::THavokAnimData> >::operator=(TArray<TResource<HavokAnimationAPI::THavokAnimData> > const&);
+// FUNCTION: SHH 0x1040fdd0 ?Add@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXABU1@@Z // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Add(TArray<TResource<HavokAnimationAPI::THavokAnimData> > const&);
+// STUB: SHH 0x10410dc0 ?MoveToNewBuffer@?$TArray@UTInteractiveChunk@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveChunk>::MoveToNewBuffer();
+// STUB: SHH 0x10411b50 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachment@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachment>::MoveToNewBuffer();
+// STUB: SHH 0x10412ec0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshMount@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TInteractiveMeshMount>::MoveToNewBuffer();
+// STUB: SHH 0x10413a40 ?SetAllocLength@?$TArray@UTInteractiveRequirements@@@@QAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveRequirements>::SetAllocLength(int);
+// STUB: SHH 0x10413c00 ?Allocate@?$TArray@UTInteractiveRequirements@@@@CAPAUTInteractiveRequirements@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveRequirements* TArray<TInteractiveRequirements>::Allocate(int);
+// STUB: SHH 0x10413d20 ?SetAllocLength@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideBound>::SetAllocLength(int);
+// STUB: SHH 0x10413ee0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideBound@@@@CAPAUTInteractiveAttachmentOverrideBound@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveAttachmentOverrideBound* TArray<TInteractiveAttachmentOverrideBound>::Allocate(int);
+// STUB: SHH 0x10414000 ?SetAllocLength@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveAttachmentOverrideFeedback>::SetAllocLength(int);
+// STUB: SHH 0x104141c0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@CAPAUTInteractiveAttachmentOverrideFeedback@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveAttachmentOverrideFeedback* TArray<TInteractiveAttachmentOverrideFeedback>::Allocate(int);
+// STUB: SHH 0x104142e0 ?SetAllocLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TLinkedMeshMapEntry>::SetAllocLength(int);
+// FUNCTION: SHH 0x10414450 ?Allocate@?$TArray@UTLinkedMeshMapEntry@@@@CAPAUTLinkedMeshMapEntry@@H@Z // The template body must be checked at this instantiation.
+template TLinkedMeshMapEntry* TArray<TLinkedMeshMapEntry>::Allocate(int);
+// STUB: SHH 0x104147d0 ?SetAllocLength@?$TArray@UTInteractiveTriggerList@@@@QAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TInteractiveTriggerList>::SetAllocLength(int);
+// STUB: SHH 0x10414940 ?Allocate@?$TArray@UTInteractiveTriggerList@@@@CAPAUTInteractiveTriggerList@@H@Z // The template body must be checked at this instantiation.
+template TInteractiveTriggerList* TArray<TInteractiveTriggerList>::Allocate(int);
+// STUB: SHH 0x10415230 ?SetAllocLength@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXH@Z // The template body must be checked at this instantiation.
+template void TArray<TMeshAttachmentInfo::TAttachment>::SetAllocLength(int);
+// FUNCTION: SHH 0x104154b0 ?Reset@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Reset();
+// FUNCTION: SHH 0x10415580 ?Add@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z // The template body must be checked at this instantiation.
+template int TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Add(TResource<HavokAnimationAPI::THavokAnimData> const&);
+// FUNCTION: SHH 0x104156d0 ??$Add@PBU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXPBU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@0@Z // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Add<TResource<HavokAnimationAPI::THavokAnimData> const*>(TResource<HavokAnimationAPI::THavokAnimData> const*, TResource<HavokAnimationAPI::THavokAnimData> const*);
+// FUNCTION: SHH 0x10417800 ?MoveToNewBuffer@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@AAEXXZ // The template body must be checked at this instantiation.
+template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::MoveToNewBuffer();
+// FUNCTION: SHH 0x103e57b0 ??_G?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEPAXI@Z // The template body must be checked at this instantiation.
+// FUNCTION: SHH 0x103e5f00 ??_E?$TArray@UTInteractiveRequirements@@@@UAEPAXI@Z // The template body must be checked at this instantiation.
+// STUB: SHH 0x103e5f40 ??_E?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEPAXI@Z // The template body must be checked at this instantiation.
+// FUNCTION: SHH 0x103e5f80 ??_E?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEPAXI@Z // The template body must be checked at this instantiation.
+// FUNCTION: SHH 0x103e5fc0 ??_E?$TArray@UTLinkedMeshMapEntry@@@@UAEPAXI@Z // The template body must be checked at this instantiation.
+// STUB: SHH 0x103e6080 ??_E?$TArray@UTInteractiveTriggerList@@@@UAEPAXI@Z // The template body must be checked at this instantiation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TInteractiveMeshXML::TInteractiveMeshXML() // FUNCTION: SHH 0x10393ec0
+{
+}
+
+void TInteractiveMeshXML::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10393ee0 // The formatter's inline delegate changes the stack frame.
+{
+	f.XML_ElementList("MeshGroup", m_dMeshGroup, INT_MAX);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// GLOBAL: SHH 0x11a96148
+TInteractiveMeshManager* TInteractiveMeshManager::s_pInstance;
+
+
+TInteractiveMeshManager* TInteractiveMeshManager::GetSingleton() // FUNCTION: SHH 0x103946b0
+{
+	if (!s_pInstance)
+		s_pInstance = new TInteractiveMeshManager;
+	return s_pInstance;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TInteractiveMeshManager::IsCharacterDisabled(int CharID) // STUB: SHH 0x10394ca0 // The list iterator must generate the retail traversal.
+{
+
+
+	TSList<int>::iterator it = m_dDisabledCharacters.begin();
+	while (it != m_dDisabledCharacters.end())
+	{
+
+		if (*it == CharID)
+			return true;
+		++it;
+	}
+	return false;
+}
+
+
+
+
+void TInteractiveMeshManager::Cleanup() // FUNCTION: SHH 0x10394740
+{
+	m_dDisabledCharacters.Clear();
+	for (unsigned int i = 0, nGroups = m_XML.m_dMeshGroup.Length(); i < nGroups; ++i)
+	{
+		m_XML.m_dMeshGroup.At(i).Cleanup();
+	}
+}
+
+TLinkedMeshMapEntry::TLinkedMeshMapEntry() : m_pIMesh(0), m_bNeedsTick(true) // FUNCTION: SHH 0x10386880
+{
+}
+
+// FUNCTION: SHH 0x103f4590 ??4TLinkedMeshMapEntry@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103f5780 ??1TLinkedMeshMapEntry@@QAE@XZ
+
+void TLinkedMeshMapEntry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x103868f0
+{
+	if (m_dMountNames.IsEmpty())
+	{
+		m_dMountNames.Add(TIDStringLiteral("Origin"));
+	}
+
+	pScriptDef->Prop_AddDataDrpIDStr("MountName", m_idsMountName, 0, m_dMountNames)->SetHelpText("Select what mount to use for this linked mesh.");
+	pScriptDef->Prop_AddInstPtr("LinkedMesh", m_pIMesh, 0)->SetHelpText("Link this to the mesh you want to link to this mount point.");
+}

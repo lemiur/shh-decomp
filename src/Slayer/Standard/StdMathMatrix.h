@@ -39,6 +39,7 @@ struct TMatrix4 {
 	void ExtractScale(TVector* pDst);
 	void WriteToLog(const char* prefix);
 	bool IsEqualTo(const TMatrix4& other, float threshold);
+	TArchive& Serialize(TArchive& archive);
 	static const TMatrix4 IDENTITY;
 }; // sizeof 0x40
 
@@ -123,5 +124,21 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix
 void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp);
 void Matrix3Construct(TMatrix3& dst, float xRot, float yRot, float zRot);
 void Matrix4Construct(TMatrix4& dst, float xRot, float yRot, float zRot, const TVector& translation);
+
+inline TArchive& TMatrix4::Serialize(TArchive& archive) // FUNCTION: SHH 0x100d0dd0
+{
+	archive.LabelBegin("TMatrix4");
+	archive << rx;
+	archive << ry;
+	archive << rz;
+	archive << rl;
+	archive.LabelEnd();
+	return archive;
+}
+
+inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) // FUNCTION: SHH 0x100d0ed0
+{
+	return matrix.Serialize(archive);
+}
 
 #endif

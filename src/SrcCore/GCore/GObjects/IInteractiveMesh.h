@@ -2,6 +2,7 @@
 #define IINTERACTIVEMESH_H
 
 #include "StdDynArray.h"
+#include "StdList.h"
 #include "../IInstancePtr.hpp"
 #include "StdIDString.hpp"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
@@ -53,13 +54,14 @@ struct TInteractiveTriggerList {
 struct IMesh;
 template <class T> struct TArray;
 struct TLinkedMeshMapEntry {
-	TIDString m_idsMountName; /* +0x000 */
-	IInstancePtr<IMesh> m_pIMesh; /* +0x00C */
-	bool m_bNeedsTick; /* +0x010 */
+	TArray<TIDString> m_dMountNames; /* +0x000 */ // Name inferred from the PC MountName drop list.
+	TIDString m_idsMountName; /* +0x020 */
+	IInstancePtr<IMesh> m_pIMesh; /* +0x02C */
+	bool m_bNeedsTick; /* +0x030 */
 	TLinkedMeshMapEntry(); // iinteractivemesh.cpp:617
 	void Prop_Serialize(TScriptDef* pScriptDef); // iinteractivemesh.cpp:621
 	void SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData *>& dList); // iinteractivemesh.cpp:635
-}; // sizeof 0x14
+}; // sizeof 0x34 on PC
 
 namespace HavokAnimationAPI { struct THavokAnimData; }
 struct TInteractiveLinkedMesh;
@@ -501,6 +503,7 @@ struct TInteractiveMeshGroup : public TCharacterClassRestrictions /* +0x0 */ {
     TArray<TIDString> m_dBindCharacterSequence; /* +0x10C */
     TMeshAttachmentInfo m_proxyAttachments; /* +0x12C */
     TInteractiveMeshGroup(); // iinteractivemesh.cpp:3005
+    void Cleanup();
     void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:3009
     bool Init(IInteractiveMesh* pInteractiveMesh); // iinteractivemesh.cpp:3074
     void PreCache(); // iinteractivemesh.cpp:3057
@@ -699,5 +702,54 @@ struct TInteractiveMeshBound : public TInteractiveFeedback /* +0x10 */ {
     bool LoadHavokObjects(); // iinteractivemesh.cpp:4170
     bool UnloadHavokObjects(); // iinteractivemesh.cpp:4261
 }; // sizeof 0x1F0
+
+struct ICharacter;
+namespace _UI { struct IUIManager; }
+
+struct TInteractiveMeshInfo
+{
+	TArray<TInteractiveMeshEntry> m_dReady; /* +0x000 */
+	TArray<TInteractiveMeshEntry> m_dUsable; /* +0x020 */
+}; // sizeof 0x40
+
+struct TInteractiveMeshXML
+{
+	TArray<TInteractiveMeshGroup> m_dMeshGroup; /* +0x000 */
+	TInteractiveMeshXML(); // iinteractivemesh.cpp:3103
+	void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:3107
+}; // sizeof 0x20
+
+struct TInteractiveMeshManager
+{
+	static TInteractiveMeshManager* s_pInstance;
+	static TInteractiveMeshManager* GetSingleton(); // iinteractivemesh.cpp:3215
+	TInteractiveMeshXML m_XML; /* +0x004 */
+	TSList<int> m_dDisabledCharacters; /* +0x024 */
+	TInteractiveMeshManager(); // iinteractivemesh.cpp:3119
+	_UI::IUIManager* m_pGuiManager; /* +0x02C */
+	TIDString m_idsText; /* +0x030 */
+	int* m_pIndexText; /* +0x03C */
+	virtual void TriggerText(const TIDString& textTag, int* pIndex, float delay, float time); // vtbl slot 0, iinteractivemesh.cpp:3242
+	virtual void UntriggerText(bool bForce); // vtbl slot 1, iinteractivemesh.cpp:3281
+	float m_textTimer; /* +0x040 */
+	float m_delayText; /* +0x044 */
+	void Tick(float elapsed); // iinteractivemesh.cpp:3223
+	void Cleanup();
+	void EnableCharacter(int CharID, bool bEnable); // iinteractivemesh.cpp:3298
+	bool IsCharacterDisabled(int CharID); // iinteractivemesh.cpp:3323
+	void GetCharacterIMSInfo(ICharacter* pCharacter, TInteractiveMeshInfo& info); // iinteractivemesh.cpp:3340
+	TInteractiveMeshXML* GetMeshXML();
+	TInteractiveMeshGroup* GetMeshGroup(const TIDString& meshName); // iinteractivemesh.cpp:3515
+	TInteractiveMeshProfile* GetMeshProfile(const TIDString& meshName); // iinteractivemesh.cpp:3539
+	TInteractiveMeshType* GetMeshType(TInteractiveMeshProfile* pProfile, TInteractiveMeshGroup* pGroup, const TIDString& typeName); // iinteractivemesh.cpp:3563
+	TInteractiveMeshType* GetMeshType(const TIDString& meshName, const TIDString& typeName); // iinteractivemesh.cpp:3579
+	TInteractiveMeshState* GetMeshState(TInteractiveMeshProfile* pProfile, TInteractiveMeshType* pType, const TIDString& stateName); // iinteractivemesh.cpp:3584
+	TInteractiveMeshState* GetMeshState(const TIDString& meshName, const TIDString& typeName, const TIDString& stateName); // iinteractivemesh.cpp:3600
+	TInteractiveAttachment* GetMeshAttachment(TInteractiveMeshProfile* pProfile, TInteractiveMeshState* pState, const TIDString& attachmentName); // iinteractivemesh.cpp:3605
+	TInteractiveAttachment* GetMeshAttachment(const TIDString& meshName, const TIDString& typeName, const TIDString& stateName, const TIDString& attachmentName); // iinteractivemesh.cpp:3627
+	TInteractiveMeshMount* GetMeshMount(TInteractiveMeshProfile* pProfile, TInteractiveMeshGroup* pGroup, const TIDString& mountName); // iinteractivemesh.cpp:3632
+	TInteractiveMeshMount* GetMeshMount(const TIDString& meshName, const TIDString& mountName); // iinteractivemesh.cpp:3648
+	void GenerateScriptBindInfoFile(); // iinteractivemesh.cpp:3698
+}; // sizeof 0x48
 
 #endif

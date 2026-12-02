@@ -24,12 +24,12 @@ struct TTriggerGroup {
 	bool m_bPlayer; /* +0x002 */
 	bool m_bDamage; /* +0x003 */
 	TArray<IInstancePtr<IObject> > m_dSpecificObjects; /* +0x004 */
-	TTriggerGroup(); // itrigger.h:78
+	TTriggerGroup() { m_bCharacters = false; m_bPickups = false; m_bPlayer = true; } // itrigger.h:78
 	void Prop_Serialize(TScriptDef* pScriptDef); // itrigger.cpp:1720
 }; // sizeof 0x24
 
 struct ITrigger : public IEntity /* +0x0 */ {
-	INSTANCE_DECLARE(ITrigger, IEntity, true) // FUNCTION: SHH 0x1035bcf0
+	INSTANCE_DECLARE(ITrigger, IEntity, false) // FUNCTION: SHH 0x1035bcf0
 	TArray<IInstancePtr<IObject> > dTriggerInstance; /* +0x220 */
 	TArray<IInstancePtr<IObject> >* m_pTriggerList; /* +0x240 */
 	bool m_triggerOnlyOnce; /* +0x244 */
@@ -56,7 +56,7 @@ struct ITrigger : public IEntity /* +0x0 */ {
 	virtual bool CanObjectCauseTrigger(IObject* pObject); // vtbl slot 133, itrigger.cpp:520
 	virtual const TTriggerGroup& TriggeredBy() const { return m_triggeredBy; } // FUNCTION: SHH 0x1035bb60
 	virtual bool CanTrigger(bool calledFromNetCode) const; // vtbl slot 135, itrigger.cpp:543
-	void NetTrigger(RPCParameters* rpcParms); // itrigger.cpp:551
+	void __cdecl NetTrigger(RPCParameters* rpcParms); // itrigger.cpp:551
 	virtual void WaitTriggerDelayEnded(); // vtbl slot 136, itrigger.h:129
 	virtual bool SerializeSaveGame(TArchive& aArchive); // override, itrigger.cpp:525
 	static bool L_TriggerSequenceContains(IObject* pFrom, IObject* pCompare); // itrigger.h:133
@@ -103,7 +103,7 @@ struct BoundDescriptor {
 	float m_height; /* +0x064 */
 	float m_width; /* +0x068 */
 	float m_length; /* +0x06C */
-	BoundDescriptor(); // itrigger.h:239
+	BoundDescriptor() : m_physclass(PHYSICS_CLASS_ALL_CHARACTERS_TRIGGER), m_boundShape(0), m_boundType(0), m_matrix(true), m_offset(TVector::ZERO), m_radius(16.0f), m_height(64.0f), m_width(64.0f), m_length(64.0f) {} // FUNCTION: SHH 0x104e79d0
 	void CreateBounds(IObject* pAttachedTo); // itrigger.cpp:791
 }; // sizeof 0x70
 
@@ -145,5 +145,126 @@ struct TCinematicTriggerData {
 	TCinematicTriggerData(); // itrigger.cpp:1735
 	void Prop_Serialize(TScriptDef* pScriptDef); // itrigger.cpp:1745
 }; // sizeof 0x38
+
+struct TSequenceUsageTracker;
+struct TWatchText;
+struct IPickup;
+
+struct TTriggerObjectList
+{
+	void Prop_Serialize(const char* pszName, TScriptDef* pScriptDef);
+	void SendTrigger(IObject* pSource, bool bUntrigger);
+	void GlobalSendTrigger(IObject* pSource, bool bUntrigger, bool bCinematicsTrigger, const TString* pCinematic, bool bRelative);
+	virtual void SlayEd_QueryDrawInfo(IObject* pObject, TArray<TInstRenderData*>& dList);
+	TArray<IInstancePtr<IObject> > m_dObjects;
+};
+
+struct ITriggerMulti : public ITrigger
+{
+	INSTANCE_DECLARE(ITriggerMulti, ITrigger, true)
+	ITriggerMulti() {} // itrigger.h:195
+	virtual ~ITriggerMulti() {} // override, itrigger.h:196
+	virtual void Trigger(); // override, itrigger.cpp:712
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // itrigger.cpp:722
+};
+
+struct ITriggerVisible : public ITrigger
+{
+protected:
+	float m_radius;
+	float m_inViewportTimer;
+	float m_outViewportTimer;
+	float m_maxViewableDistance;
+	int m_numberOfRayCasts;
+	int m_numberOfFramesBetweenRayCasts;
+	bool m_bContinuous;
+	bool m_bUnTriggerOnExit;
+	bool m_bTriggerOnExit;
+	float m_timer;
+	bool m_bInView;
+	bool m_bUseingTimer;
+	int m_numberOfFramesSinceRayCast;
+	virtual const char* GetIconName(); // vtbl slot 153, itrigger.cpp:1448
+	void RenderBoundsDebug(); // itrigger.cpp:1453
+public:
+	INSTANCE_DECLARE(ITriggerVisible, ITrigger, true)
+	ITriggerVisible(); // itrigger.cpp:1245
+	virtual ~ITriggerVisible(); // override, itrigger.cpp:1250
+	virtual void Tick(const TGTickParams& params); // override, itrigger.cpp:1255
+	virtual void Prop_Serialize(); // override, itrigger.cpp:1425
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // itrigger.cpp:1439
+};
+
+struct ITriggerAnimChanger : public ITrigger
+{
+	INSTANCE_DECLARE(ITriggerAnimChanger, ITrigger, true)
+	TString sequenceToSwitchTo;
+	float tweenTime;
+	virtual void TriggerObject(IObject* pObj); // override, itrigger.cpp:1510
+	ITriggerAnimChanger(); // itrigger.cpp:1472
+	virtual ~ITriggerAnimChanger(); // override, itrigger.cpp:1477
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // itrigger.cpp:1480
+	virtual void GatherSequences(TSequenceUsageTracker* pSequences); // override, itrigger.cpp:1487
+	virtual void Prop_Serialize(); // override, itrigger.cpp:1502
+};
+
+struct IFilterCounter : public ITrigger
+{
+	INSTANCE_DECLARE(IFilterCounter, ITrigger, true)
+private:
+	int filterCounter;
+	TArray<int> dListTriggeredBy;
+	bool m_bLogCount;
+	bool m_bNumericMode;
+public:
+	IFilterCounter(); // itrigger.cpp:1541
+	virtual ~IFilterCounter(); // override, itrigger.cpp:1549
+	virtual void Prop_Serialize(); // override, itrigger.cpp:1552
+	virtual void Trigger(); // override, itrigger.cpp:1561
+	virtual void UnTrigger(); // override, itrigger.cpp:1601
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // itrigger.cpp:1631
+	virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // override, itrigger.cpp:1639
+	virtual bool SerializeSaveGame(TArchive& aArchive); // override, itrigger.cpp:1661
+	virtual bool SerializePersistentData(TArchive& aArchive); // override, itrigger.cpp:1671
+};
+
+struct ITriggerMessage : public ITrigger
+{
+	INSTANCE_DECLARE(ITriggerMessage, ITrigger, true)
+	TString m_specialTag;
+	float m_additionalDisplayTime;
+	ITriggerMessage(); // itrigger.cpp:1683
+	virtual void Trigger(); // override, itrigger.cpp:1687
+	virtual void UnTrigger(); // override, itrigger.cpp:1698
+	virtual void Prop_Serialize(); // override, itrigger.cpp:1709
+};
+
+struct ITriggerCinematics : public IEntity
+{
+	INSTANCE_DECLARE(ITriggerCinematics, IEntity, true)
+	ITriggerCinematics(); // itrigger.cpp:1770
+	virtual ~ITriggerCinematics(); // override, itrigger.cpp:1775
+	virtual void Prop_Serialize(); // override, itrigger.cpp:1779
+	virtual void Serialize(TArchive& aArchive); // override, itrigger.cpp:1786
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // itrigger.cpp:1811
+	virtual void Trigger(); // override, itrigger.cpp:1829
+private:
+	void DoTrigger(const TCinematicTriggerData& aData, int nObjectIndex); // itrigger.cpp:1840
+protected:
+	TArray<TCinematicTriggerData> m_dData;
+};
+
+struct IInventoryTrigger : public ITriggerBound
+{
+	INSTANCE_DECLARE(IInventoryTrigger, ITriggerBound, true)
+	IInventoryTrigger(); // itrigger.cpp:1896
+	virtual void Prop_Serialize(); // override, itrigger.cpp:1909
+	virtual bool Init(); // override, itrigger.cpp:1901
+protected:
+	virtual void UnTriggerObject(IObject* pObj); // override, itrigger.cpp:1915
+	virtual void TriggerObject(IObject* pObj); // override, itrigger.cpp:1922
+	IPickup* GetInventoryItem(IObject* pObj); // itrigger.cpp:1930
+	TTypeInfoPrim m_inventoryItem;
+};
 
 #endif

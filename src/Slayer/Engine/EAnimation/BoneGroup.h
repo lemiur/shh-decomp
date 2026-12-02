@@ -14,6 +14,7 @@ struct TXMLIDSRef
 	TXMLIDSRef();
 	TXMLIDSRef(const TXMLIDSRef& other);
 	void XML_Serialize(TXMLPropertyFormatter& f);
+	const TIDString& GetName() const { return m_name; } // Name inferred from the inline accessor in the bone-name readers.
 
 	TIDString m_name;
 };
@@ -36,6 +37,11 @@ struct TXMLBoneGroup
 	virtual const char* XML_GetInstName() const { return "\"BoneGroup\""; } // FUNCTION: SHH 0x10faeb10
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	void GetName(TString& name) const;
+	void GetBoneNames(TArray<TString>& names) const;
+	void GetExcludedBoneNames(TArray<TString>& names) const;
+	void GetHierarchicalBoneNames(TArray<TString>& names) const;
+	void GetExcludedHierarchicalBoneNames(TArray<TString>& names) const;
+	void GetBoneGroupRefNames(TArray<TString>& names) const;
 	const TIDString& GetName() const { return m_name; }
 
 	TArray<TXMLIDSRef> m_bones;

@@ -17,12 +17,31 @@ struct TPropertySerializeTemplate : public TBase
 	typedef TArray<TData> TDataArray;
 
 protected:
-	virtual void SerializeList(TArchive& aArchive, TDataArray& aDataArray);
-	virtual void SerializeList(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault);
-	virtual void SerializeItem(TArchive& aArchive, TData& aData);
-	virtual void SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex);
+	virtual void SerializeList(TArchive& aArchive, TDataArray& aDataArray)
+	{
+		aArchive << aDataArray;
+	}
+
+	virtual void SerializeList(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault)
+	{
+		SerializeList(aArchive, this->GetList(aPropertyDataPtr));
+	}
+
+	virtual void SerializeItem(TArchive& aArchive, TData& aData)
+	{
+		aArchive << aData;
+	}
+
+	virtual void SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex)
+	{
+		SerializeItem(aArchive, this->GetData(aPropertyDataPtr, nArrayIndex));
+	}
+
 	virtual void ConstrainItemData(void*, TData&) = 0;
-	virtual void ConstrainItem(void* aPropertyDataPtr, short nArrayIndex);
+	virtual void ConstrainItem(void* aPropertyDataPtr, short nArrayIndex)
+	{
+		ConstrainItemData(aPropertyDataPtr, this->GetData(aPropertyDataPtr, nArrayIndex));
+	}
 };
 
 template <class TClass, class TData, class TBase, class TValue>
@@ -36,8 +55,25 @@ struct TPropertyValueTemplate : public TBase
 {
 	typedef TBase TParentTemplateBase;
 	typedef TPropertyValueTemplate<TClass, TData, TBase> TParentTemplate;
-	virtual TData GetValue(void* const aPropertyDataPtr, short nArrayIndex) const;
-	virtual void SetValue(void* aPropertyDataPtr, const TData& aValue, short nArrayIndex);
+	virtual TData GetValue(void* const aPropertyDataPtr, short nArrayIndex) const
+	{
+		bool bUninit = true;
+
+		if (aPropertyDataPtr)
+		{
+			if (!this->maxItem || (nArrayIndex >= 0 && nArrayIndex < this->GetListLength(aPropertyDataPtr)))
+			{
+				bUninit = false;
+			}
+		}
+
+		return bUninit ? GetUninitValue() : this->GetData(aPropertyDataPtr, nArrayIndex);
+	}
+
+	virtual void SetValue(void* aPropertyDataPtr, const TData& aValue, short nArrayIndex)
+	{
+		this->GetData(aPropertyDataPtr, nArrayIndex) = aValue;
+	}
 	virtual TData GetUninitValue() const = 0;
 };
 
