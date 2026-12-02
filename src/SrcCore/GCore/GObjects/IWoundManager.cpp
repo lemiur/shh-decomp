@@ -11,6 +11,7 @@
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
+struct TRTTI;
 
 
 
@@ -4621,3 +4622,53 @@ template TArray<TResource<TRndMaterial> >& TArray<TResource<TRndMaterial> >::ope
 // STUB: SHH 0x102e9020 ??$XML_Attr@I@TXMLPropertyFormatter@@QAE_NPBDAAI@Z // XML helper expansion and temporary layout still differ.
 template bool TXMLPropertyFormatter::XML_Attr<unsigned int>(const char*, unsigned int&);
 // STUB: SHH 0x102f0d00 ??$XML_Attr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAI@Z // XML helper expansion and temporary layout still differ.
+
+// FUNCTION: SHH 0x102e5e30 ??0?$TArray@PAUTInstance@IWoundManager@@@@QAE@XZ
+template TArray<IWoundManager::TInstance*>::TArray();
+// FUNCTION: SHH 0x102e5eb0 ??1?$TArray@PAUTInstance@IWoundManager@@@@UAE@XZ
+template TArray<IWoundManager::TInstance*>::~TArray();
+// FUNCTION: SHH 0x102e5fa0 ?OnHeapSwitch@?$TArray@PAUTInstance@IWoundManager@@@@UAEXXZ
+template void TArray<IWoundManager::TInstance*>::OnHeapSwitch();
+// FUNCTION: SHH 0x102e5fe0 ?OnHeapReset@?$TArray@PAUTInstance@IWoundManager@@@@UAEXXZ
+template void TArray<IWoundManager::TInstance*>::OnHeapReset();
+// FUNCTION: SHH 0x102e60a0 ?Add@?$TArray@PAUTInstance@IWoundManager@@@@QAEHABQAUTInstance@IWoundManager@@@Z
+template int TArray<IWoundManager::TInstance*>::Add(IWoundManager::TInstance* const&);
+// FUNCTION: SHH 0x102e6200 ?Remove@?$TArray@PAUTInstance@IWoundManager@@@@QAE_NH@Z
+template bool TArray<IWoundManager::TInstance*>::Remove(int);
+// FUNCTION: SHH 0x102ec1b0 ??$rtti_cast@UTFXInstance@IWoundManager@@@@YAPAUTFXInstance@IWoundManager@@PAUTRTTI@@@Z
+template IWoundManager::TFXInstance* rtti_cast<IWoundManager::TFXInstance>(TRTTI*);
+// FUNCTION: SHH 0x102ec450 ??1?$TArray@PAUTPart@IWoundManager@@@@UAE@XZ
+template TArray<IWoundManager::TPart*>::~TArray();
+// FUNCTION: SHH 0x102ec540 ?OnHeapSwitch@?$TArray@PAUTPart@IWoundManager@@@@UAEXXZ
+template void TArray<IWoundManager::TPart*>::OnHeapSwitch();
+// FUNCTION: SHH 0x102ec580 ?OnHeapReset@?$TArray@PAUTPart@IWoundManager@@@@UAEXXZ
+template void TArray<IWoundManager::TPart*>::OnHeapReset();
+// FUNCTION: SHH 0x102ec640 ?Add@?$TArray@PAUTPart@IWoundManager@@@@QAEHABQAUTPart@IWoundManager@@@Z
+template int TArray<IWoundManager::TPart*>::Add(IWoundManager::TPart* const&);
+// FUNCTION: SHH 0x102eefa0 ?At@?$TArray@PAUTInstance@IWoundManager@@@@QAEAAPAUTInstance@IWoundManager@@H@Z
+template IWoundManager::TInstance*& TArray<IWoundManager::TInstance*>::At(int);
+// FUNCTION: SHH 0x102ef090 ?Erase@?$TArray@PAUTInstance@IWoundManager@@@@QAEXPAPAUTInstance@IWoundManager@@0@Z
+template void TArray<IWoundManager::TInstance*>::Erase(IWoundManager::TInstance**, IWoundManager::TInstance**);
+// FUNCTION: SHH 0x102ef170 ?Expand@?$TArray@PAUTInstance@IWoundManager@@@@AAEXH@Z
+template void TArray<IWoundManager::TInstance*>::Expand(int);
+// FUNCTION: SHH 0x102ef210 ?MoveToNewBuffer@?$TArray@PAUTInstance@IWoundManager@@@@AAEXXZ
+template void TArray<IWoundManager::TInstance*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x102f6e20 ?At@?$TArray@PAUTPart@IWoundManager@@@@QAEAAPAUTPart@IWoundManager@@H@Z
+template IWoundManager::TPart*& TArray<IWoundManager::TPart*>::At(int);
+// FUNCTION: SHH 0x102f6f10 ?Expand@?$TArray@PAUTPart@IWoundManager@@@@AAEXH@Z
+template void TArray<IWoundManager::TPart*>::Expand(int);
+// FUNCTION: SHH 0x102f6fb0 ?MoveToNewBuffer@?$TArray@PAUTPart@IWoundManager@@@@AAEXXZ
+template void TArray<IWoundManager::TPart*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x102f9640 ?SetAllocLength@?$TArray@PAUTInstance@IWoundManager@@@@QAEXH@Z
+template void TArray<IWoundManager::TInstance*>::SetAllocLength(int);
+// FUNCTION: SHH 0x102f97f0 ?Allocate@?$TArray@PAUTInstance@IWoundManager@@@@CAPAPAUTInstance@IWoundManager@@H@Z
+template IWoundManager::TInstance** TArray<IWoundManager::TInstance*>::Allocate(int);
+// FUNCTION: SHH 0x102fa640 ?SetAllocLength@?$TArray@PAUTPart@IWoundManager@@@@QAEXH@Z
+template void TArray<IWoundManager::TPart*>::SetAllocLength(int);
+// FUNCTION: SHH 0x102fa7f0 ?Allocate@?$TArray@PAUTPart@IWoundManager@@@@CAPAPAUTPart@IWoundManager@@H@Z
+template IWoundManager::TPart** TArray<IWoundManager::TPart*>::Allocate(int);
+// FUNCTION: SHH 0x10302780 ?Erase@?$TArray@PAUTPart@IWoundManager@@@@QAEXPAPAUTPart@IWoundManager@@0@Z
+template void TArray<IWoundManager::TPart*>::Erase(IWoundManager::TPart**, IWoundManager::TPart**);
+
+// FUNCTION: SHH 0x102ed290 ??_G?$TArray@PAUTInstance@IWoundManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x102ed3d0 ??_G?$TArray@PAUTPart@IWoundManager@@@@UAEPAXI@Z
