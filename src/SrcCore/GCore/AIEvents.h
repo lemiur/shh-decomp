@@ -25,7 +25,7 @@ protected:
 }; // sizeof 0x48
 
 struct TAIEventDef {
-	TAIEventDef(); // aievents.h:64
+	TAIEventDef() : pTriggerObject(0), szDlgType(0) {} // STUB: SHH 0x105f7aa0
 	IInstancePtr<IObject> pTriggerObject; /* +0x000 */
 	TIDString sScriptName; /* +0x004 */
 	TIDString idsEventName; /* +0x010 */
@@ -54,5 +54,7 @@ protected:
 	TAIEventDef m_dEventDefs[15]; /* +0x008 */
 	TArray<TAIEventHandler> m_dEventHandlerArrays[15]; /* +0x1E8 */
 }; // sizeof 0x3C8
+
+extern const char* s_AIEventNamesCore[];
 
 #endif

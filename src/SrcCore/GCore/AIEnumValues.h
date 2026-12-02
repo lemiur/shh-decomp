@@ -159,6 +159,22 @@ enum EAIStimulusType {
 	STIMTYPE_AlarmSound = 4096,
 }; // sizeof 0x4
 
+enum EAIStance
+{
+	STANCE_INVALID = -1,
+	STANCE_Like = 0,
+	STANCE_Neutral,
+	STANCE_Hate,
+	STANCE_COUNT
+};
+
+enum EAIMovementControllerBehavior
+{
+	CONTROLLERBEHAVIOR_INVALID = -1,
+	CONTROLLERBEHAVIOR_Post = 0,
+	CONTROLLERBEHAVIOR_Bypass
+};
+
 enum EAIStalkMode {
 	STALK_None = 0,
 	STALK_Left = 1,

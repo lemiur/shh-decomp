@@ -13,6 +13,7 @@ struct ICharacter : public IEntity /* +0x0 */ {
 	bool IsCurrentState(const char* name) const;
 	void Immunity_Clear(unsigned int options);
 	void Rumble(const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range); // icharacter.cpp:5024
+	void StopRumble(const char* pName); // icharacter.cpp:5029
 };
 
 struct TXMLPropertyFormatter;

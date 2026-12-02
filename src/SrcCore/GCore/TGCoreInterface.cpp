@@ -2,10 +2,555 @@
 #include "AIXML.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "AIDatabase.h"
-struct TXMLPropertyFormatter;
-struct TAIXMLAttributeSetStanceData;
+#include "AIConditions.h"
+#include "AIEvents.h"
+#include "AITriggers.h"
+#include "GO.h"
+#include "ICharacter.h"
+#include "TWeaponManager.h"
+#include "StdMem_Helper.h"
+#include "StdSimple.h"
+#include "TSystemsManager.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "AIConditionMgr.h"
+#include "TGCoreInterface.h"
 
 struct TAIStateBase;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGCoreInterface::SetGCoreInterface(TGCoreInterface* pGCoreInterface) // FUNCTION: SHH 0x10883040
+{
+	sm_pGCoreInterface = pGCoreInterface;
+}
+
+
+void TGCoreInterface::GlobalPreCache() // FUNCTION: SHH 0x10883050
+{
+	IStandard->base.pIF->pRes->PreCacheGlobalResources();
+}
+
+
+
+
+// GLOBAL: SHH 0x11aa5024
+TGCoreInterface* TGCoreInterface::sm_pGCoreInterface;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGCoreInterface::InstanceInit() // FUNCTION: SHH 0x10883140
+{
+	TWeaponManager::CreateInstance();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGCoreInterface::InitPropertyFiles() // FUNCTION: SHH 0x10883220
+{
+}
+
+
+void TGCoreInterface::DeInitPropertyFiles() // FUNCTION: SHH 0x10883230
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGCoreInterface::SlayEd_Deinit() // FUNCTION: SHH 0x10883280
+{
+	DeInitPropertyFiles();
+}
+
+
+
+
+
+
+void TGCoreInterface::ScriptAllocatorInit(TIF_Standard* pStandard, const TString&) // FUNCTION: SHH 0x10883320
+{
+	StdInterfaceAssign(pStandard->base);
+	TSystemsManager::InitSystemManager(esmtGame);
+}
+
+void TGCoreInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FUNCTION: SHH 0x10883350
+{
+	TSystemsManager::DeinitSystemManager(esmtGame);
+	StdInterfaceAssign(pStandard->base);
+}
+
+
+
+
+
+
+
+
+
+
+void TGCoreInterface::KillDialogText() // FUNCTION: SHH 0x10883510
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TGCoreInterface::ConvertStringToRank(const char*) // FUNCTION: SHH 0x108840f0
+{
+	return -1;
+}
+
+const char* TGCoreInterface::ConvertRankToString(int) // FUNCTION: SHH 0x10884100
+{
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGCoreInterface::UncacheCharacters() // FUNCTION: SHH 0x108842c0
+{
+	bCachedCharacters = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TGPropertyReader* TGCoreInterface::GetPropReader(int readerID) // FUNCTION: SHH 0x108844c0
+{
+	switch (readerID)
+	{
+	case 1:
+		return m_weaponPropertyReader;
+	default:
+		return 0;
+	}
+}
+
+
+void TGCoreInterface::QueryMemoryBudgets(float* pDst, bool forcePS2, bool forceXbox) // FUNCTION: SHH 0x108844f0
+{
+	const float* pBudgets = QueryMemoryBudgets(forcePS2, forceXbox);
+	MemCpy(pDst, pBudgets, 11 * sizeof(float));
+}
+
+
+void TGCoreInterface::PlayGlobalRumble(const char* rumbleName, float duration, float fadeUpTime, float fadeDownTime, bool loop, int rumbleSource, float range) // FUNCTION: SHH 0x10884530
+{
+	TGO::GetPrimaryCharacter()->Rumble(rumbleName, duration, fadeUpTime, fadeDownTime, loop, rumbleSource, range);
+}
+
+void TGCoreInterface::StopGlobalRumble(const char* rumbleName) // FUNCTION: SHH 0x10884580
+{
+	TGO::GetPrimaryCharacter()->StopRumble(rumbleName);
+}
+
+void TGCoreInterface::Query_Players(TArray<IObject*>& players) // FUNCTION: SHH 0x108845a0
+{
+	if (TGO::GetPlayer())
+		players.Add(TGO::GetPlayer());
+}
+
+
+
+
+
+
+TAIConditionMgr* TGCoreInterface::AI_AllocateConditionManager() // FUNCTION: SHH 0x108845d0
+{
+	return new TAIConditionMgr;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIXMLAttributeSetList* TGCoreInterface::AI_AllocateAttributeXmlTemplate() // FUNCTION: SHH 0x10887540
+{
+	return new TAIDatabaseMgr::TAIXMLAttributeSetListCore;
+}
+
+TAIDB_AttributeSetRecord* TGCoreInterface::AI_AllocateAttributeDBRecord() // FUNCTION: SHH 0x108875e0
+{
+	return new TAIDB_AttributeSetRecord;
+}
+
+TAIDB_ConstantsRecord* TGCoreInterface::AI_AllocateConstantsRecord() // FUNCTION: SHH 0x10887660
+{
+	return new TAIDB_ConstantsRecord;
+}
+
+int TGCoreInterface::AI_GetNumberOfActions() // FUNCTION: SHH 0x108876e0
+{
+	return ACTIONTYPE_MAX_CORE;
+}
+
+int TGCoreInterface::AI_GetNumberOfSensors() // FUNCTION: SHH 0x108876f0
+{
+	return SENSORTYPE_MAX_CORE;
+}
+
+int TGCoreInterface::AI_GetNumberOfGoals() // FUNCTION: SHH 0x10887700
+{
+	return GOALTYPE_MAX_CORE;
+}
+
+int TGCoreInterface::AI_GetNumberOfCharacterClasses() // FUNCTION: SHH 0x10887710
+{
+	return CHARCLASS_MAX_CORE;
+}
+
+int TGCoreInterface::AI_GetNumberOfStates() // FUNCTION: SHH 0x10887720
+{
+	return STATE_MAX_CORE;
+}
+
+int TGCoreInterface::AI_GetNumberOfActivities() // FUNCTION: SHH 0x10887730
+{
+	return ACTIVITYTYPE_MAX_CORE;
+}
+
+int TGCoreInterface::AI_GetNumberOfWorldStateProps() // FUNCTION: SHH 0x10887740
+{
+	return 20;
+}
+
+void TGCoreInterface::AI_GetEvents(TArray<TAIEventDef>& dEventDefs) // FUNCTION: SHH 0x10887750
+{
+	dEventDefs.Clear();
+
+	for (unsigned int i = 0; i < 15; ++i)
+	{
+		TAIEventDef eventDef;
+		eventDef.idsEventName = TIDString(s_AIEventNamesCore[i]);
+		dEventDefs.Add(eventDef);
+	}
+
+	dEventDefs.At(0).szDlgType = "FSE";
+}
 
 // FUNCTION: SHH 0x1088c4e0 ?Clear@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEXXZ
 // FUNCTION: SHH 0x1088c5a0 ?Add@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEHABU?$TArray@PAUTAIStateBase@@@@@Z
@@ -92,3 +637,159 @@ template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIDB_ConstantsRec
 template void TArray<TAIDB_ConstantsRecord::TDBInterestPointType>::SetLength(int, TAIDB_ConstantsRecord::TDBInterestPointType const&);
 // FUNCTION: SHH 0x108910c0 ?SetLength@?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAEXHABUTDBAggressionLevel@TAIDB_ConstantsRecord@@@Z
 template void TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>::SetLength(int, TAIDB_ConstantsRecord::TDBAggressionLevel const&);
+
+// FUNCTION: SHH 0x1088d2d0 ??0?$TArray@UTAIDB_AttributeSetRecord@@@@QAE@XZ
+template TArray<TAIDB_AttributeSetRecord>::TArray();
+// FUNCTION: SHH 0x1088d350 ??1?$TArray@UTAIDB_AttributeSetRecord@@@@UAE@XZ
+template TArray<TAIDB_AttributeSetRecord>::~TArray();
+// FUNCTION: SHH 0x1088d450 ?OnHeapSwitch@?$TArray@UTAIDB_AttributeSetRecord@@@@UAEXXZ
+template void TArray<TAIDB_AttributeSetRecord>::OnHeapSwitch();
+// FUNCTION: SHH 0x1088d490 ?OnHeapReset@?$TArray@UTAIDB_AttributeSetRecord@@@@UAEXXZ
+template void TArray<TAIDB_AttributeSetRecord>::OnHeapReset();
+// FUNCTION: SHH 0x1088d7c0 ?Clear@?$TArray@UTAIEventDef@@@@QAEXXZ
+template void TArray<TAIEventDef>::Clear();
+// FUNCTION: SHH 0x1088d850 ?Add@?$TArray@UTAIEventDef@@@@QAEHABUTAIEventDef@@@Z
+template int TArray<TAIEventDef>::Add(TAIEventDef const&);
+// STUB: SHH 0x1088e080 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
+// STUB: SHH 0x1088e260 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
+// STUB: SHH 0x1088e3d0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
+// STUB: SHH 0x1088e5c0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
+// FUNCTION: SHH 0x1088fd40 ?At@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEAAUTAIDB_AttributeSetRecord@@H@Z
+template TAIDB_AttributeSetRecord& TArray<TAIDB_AttributeSetRecord>::At(int);
+// FUNCTION: SHH 0x1088fe40 ??$Destroy@PAUTAIDB_AttributeSetRecord@@@opt@@YAXPAUTAIDB_AttributeSetRecord@@0@Z
+template void opt::Destroy<TAIDB_AttributeSetRecord*>(TAIDB_AttributeSetRecord*, TAIDB_AttributeSetRecord*);
+// FUNCTION: SHH 0x10890270 ?At@?$TArray@UTAIEventDef@@@@QAEAAUTAIEventDef@@H@Z
+template TAIEventDef& TArray<TAIEventDef>::At(int);
+// FUNCTION: SHH 0x10890360 ?Expand@?$TArray@UTAIEventDef@@@@AAEXH@Z
+template void TArray<TAIEventDef>::Expand(int);
+// FUNCTION: SHH 0x10890400 ?MoveToNewBuffer@?$TArray@UTAIEventDef@@@@AAEXXZ
+template void TArray<TAIEventDef>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10890480 ??$Destroy@PAUTAIEventDef@@@opt@@YAXPAUTAIEventDef@@0@Z
+template void opt::Destroy<TAIEventDef*>(TAIEventDef*, TAIEventDef*);
+// FUNCTION: SHH 0x10890530 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TAIDB_AttributeSetRecord>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecord>&, int);
+// FUNCTION: SHH 0x10890700 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIDB_AttributeSetRecord>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecord>&, int);
+// FUNCTION: SHH 0x10890860 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIDB_AttributeSetRecord>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecord>&, int);
+// FUNCTION: SHH 0x10890a30 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
+template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIDB_AttributeSetRecord>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecord>&, int);
+// FUNCTION: SHH 0x10891310 ?SetLength@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEXHABUTAIDB_AttributeSetRecord@@@Z
+template void TArray<TAIDB_AttributeSetRecord>::SetLength(int, TAIDB_AttributeSetRecord const&);
+// FUNCTION: SHH 0x108915c0 ?SetAllocLength@?$TArray@UTAIEventDef@@@@QAEXH@Z
+template void TArray<TAIEventDef>::SetAllocLength(int);
+// FUNCTION: SHH 0x10891730 ?Allocate@?$TArray@UTAIEventDef@@@@CAPAUTAIEventDef@@H@Z
+template TAIEventDef* TArray<TAIEventDef>::Allocate(int);
+// FUNCTION: SHH 0x10892b00 ??0?$TArray@UTMovementControllerEntry@@@@QAE@ABU0@@Z
+template TArray<TMovementControllerEntry>::TArray(TArray<TMovementControllerEntry> const&);
+// FUNCTION: SHH 0x10892bd0 ??0?$TArray@UTEventConfidenceEffect@@@@QAE@ABU0@@Z
+template TArray<TEventConfidenceEffect>::TArray(TArray<TEventConfidenceEffect> const&);
+// FUNCTION: SHH 0x10892e40 ?Add@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEHABUTAIDB_AttributeSetRecord@@@Z
+template int TArray<TAIDB_AttributeSetRecord>::Add(TAIDB_AttributeSetRecord const&);
+// FUNCTION: SHH 0x108930b0 ?Erase@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEXPAUTAIDB_AttributeSetRecord@@0@Z
+template void TArray<TAIDB_AttributeSetRecord>::Erase(TAIDB_AttributeSetRecord*, TAIDB_AttributeSetRecord*);
+// FUNCTION: SHH 0x108931b0 ?SetAllocLength@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEXH@Z
+template void TArray<TAIDB_AttributeSetRecord>::SetAllocLength(int);
+// FUNCTION: SHH 0x10893330 ?Expand@?$TArray@UTAIDB_AttributeSetRecord@@@@AAEXH@Z
+template void TArray<TAIDB_AttributeSetRecord>::Expand(int);
+// FUNCTION: SHH 0x108935b0 ?Erase@?$TArray@UTAIEventDef@@@@QAEXPAUTAIEventDef@@0@Z
+template void TArray<TAIEventDef>::Erase(TAIEventDef*, TAIEventDef*);
+// FUNCTION: SHH 0x10893c00 ?Allocate@?$TArray@UTAIDB_AttributeSetRecord@@@@CAPAUTAIDB_AttributeSetRecord@@H@Z
+template TAIDB_AttributeSetRecord* TArray<TAIDB_AttributeSetRecord>::Allocate(int);
+// FUNCTION: SHH 0x10893c50 ?MoveToNewBuffer@?$TArray@UTAIDB_AttributeSetRecord@@@@AAEXXZ
+template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
+// FUNCTION: SHH 0x1088dc70 ??_E?$TArray@UTAIDB_AttributeSetRecord@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x1088b170 ??1TAIXMLAttributeSetList@@UAE@XZ
+// FUNCTION: SHH 0x1088b190 ?XML_Serialize@TAIXMLAttributeSetList@@UAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1088b1a0 ?GetNumAttribSets@TAIXMLAttributeSetList@@UAEHXZ
+// FUNCTION: SHH 0x1088b1b0 ??_ETAIXMLAttributeSetList@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088b1f0 ??_GTAIXMLAttributeSetListCore@TAIDatabaseMgr@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088b270 ??_E?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088c050 ??0TAIDB_ConstantsRecord@@QAE@XZ
+// STUB: SHH 0x1088c1d0 ?XML_Serialize@TAIDB_ConstantsRecord@@UAEXAAUTXMLPropertyFormatter@@@Z
+// STUB: SHH 0x1088c440 ?XML_Serialize@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1088c490 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEHXZ
+// FUNCTION: SHH 0x1088c4b0 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
+// FUNCTION: SHH 0x10891860 ??0TAIDB_AttributeSetRecord@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10891a80 ??0TAIAttributes_Data@TAIAttributes@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x10893690 ??4TAIDB_AttributeSetRecord@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x108937a0 ??4TAIEventDef@@QAEAAU0@ABU0@@Z
+
+// STUB: SHH 0x10883070 ?Init@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
+// STUB: SHH 0x10883150 ?DeInit@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
+// STUB: SHH 0x10883240 ?SlayEd_Init@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
+// STUB: SHH 0x108832a0 ?CreateCameraManager@TGCoreInterface@@UAEPAUICameraControlManager@@XZ // Needs the camera lane's camera-manager class and singleton helpers.
+// STUB: SHH 0x10883380 ?DisplayDialogText@TGCoreInterface@@UAEXHUTText@localization@@0PAUIObject@@HPBDM@Z // Needs the dialogue engine declarations and retail dispatch.
+// STUB: SHH 0x10883520 ?GetAllBoneGroups@TGCoreInterface@@UAEXPAXAAU?$TArray@UTCBoneAnimTarget@@@@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x10883600 ?CreateLoadingScreen@TGCoreInterface@@UAEPAUILoadingScreenManager@_UI@@XZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
+// STUB: SHH 0x10883680 ?GetRelaunchParameters@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@0ABUTString@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x10884110 ?PrecacheCharacters@TGCoreInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
+// STUB: SHH 0x108842e0 ?SetSequencerMap@TGCoreInterface@@UAE_NPBDH@Z // Needs reconstruction of the retail body and its call sequence.
+// STUB: SHH 0x10884360 ?Nextmap@TGCoreInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
+// STUB: SHH 0x108843f0 ?GetGameModeNames@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@AAU?$TArray@H@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+
+// STUB: SHH 0x10884650 ?AI_AllocateAction@TGCoreInterface@@UAEPAUTAIActionBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+// STUB: SHH 0x10885830 ?AI_AllocateGoal@TGCoreInterface@@UAEPAUTAIGoalBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+// STUB: SHH 0x10886130 ?AI_AllocateSensor@TGCoreInterface@@UAEPAUTAISensorBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+// STUB: SHH 0x10886a30 ?AI_AllocateState@TGCoreInterface@@UAEPAUTAIStateBase@@HUTIDString@@@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+// STUB: SHH 0x10886cc0 ?AI_PreAllocateStates@TGCoreInterface@@UAEXXZ // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+// STUB: SHH 0x108872a0 ?AI_AllocateActivity@TGCoreInterface@@UAEPAUTAIActivity@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+// STUB: SHH 0x10887430 ?AI_AllocateMovementController@TGCoreInterface@@UAEPAUTAIMovementControllerBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+// STUB: SHH 0x10887850 ?CreateNetworkManager@TGCoreInterface@@UAEPAUTNetworkManager@@XZ // Needs reconstruction of the retail body and its call sequence.
+// STUB: SHH 0x108878d0 ?StateNameToBit@TGCoreInterface@@UAEIPBD@Z // Needs the category or state name table and its bit conversion.
+// STUB: SHH 0x10887a30 ?SequenceCategoryToBit@TGCoreInterface@@UAEIPBD@Z // Needs the category or state name table and its bit conversion.
+// STUB: SHH 0x10887e90 ?BitsToSequenceCategoryString@TGCoreInterface@@UAE?AUTString@@U?$TBitField@$0GA@@@@Z // Needs the category or state name table and its bit conversion.
+// STUB: SHH 0x1088ae60 ??1TCBoneAnimTarget@@QAE@XZ // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x1088aeb0 ??_GTAIActionLookAtDisturbance@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088af00 ??_ETAIActionObeyMoveOrder@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088af40 ??_ETAIActionAttackObject@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088af80 ??_GTAIGoalCover@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088afc0 ??_GTAIGoalObeyMoveOrder@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088b000 ?Save@TAISensorTargetWeaponDrawn@@UAEXXZ // Needs the concrete AI class and the inline body or compiler-generated member.
+// STUB: SHH 0x1088b010 ?Load@TAISensorTargetWeaponDrawn@@UAEXXZ // Needs the concrete AI class and the inline body or compiler-generated member.
+// STUB: SHH 0x1088b020 ??_GTAISensorTargetWeaponDrawn@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088b070 ??_ETAISensorMeleeTargetStatus@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088b0b0 ??_ETAISensorInfoBounds@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088b0f0 ??_ETAIActivityOrderlySearch@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// STUB: SHH 0x1088b490 ?XML_Serialize@TAIDB_AttributeSetRecord@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the retail record serializer or its remaining special-member expansion.
+// STUB: SHH 0x1088c8e0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
+// STUB: SHH 0x1088ca40 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
+// STUB: SHH 0x1088cba0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLAttributeSetStanceList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088cd40 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088cea0 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyFormatter@@QAEXPBDAAUTEventConfidenceEffectList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088cff0 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyFormatter@@QAEXPBDAAUTMovementControllerEntryList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088d140 ??$XML_ChildValue@I@TXMLPropertyFormatter@@QAEXPBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088d560 ?SetLength@?$TArray@UTCBoneAnimTarget@@@@QAEXHABUTCBoneAnimTarget@@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x1088d6a0 ??0TCBoneAnimTarget@@QAE@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x1088db00 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
+// STUB: SHH 0x1088e670 ?At@?$TArray@W4EAIStance@@@@QAEAAW4EAIStance@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088f3a0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetStanceList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088f670 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEventConfidenceEffectList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088f910 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMovementControllerEntryList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088fbb0 ??$XML_ChildValue@I@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x1088fec0 ?At@?$TArray@UTCBoneAnimTarget@@@@QAEAAUTCBoneAnimTarget@@H@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x1088ffb0 ?Erase@?$TArray@UTCBoneAnimTarget@@@@QAEXPAUTCBoneAnimTarget@@0@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x108900d0 ??4TCBoneAnimTarget@@QAEAAU0@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x108901d0 ?Expand@?$TArray@UTCBoneAnimTarget@@@@AAEXH@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x10890ac0 ??1TAIXMLAttributeSetStanceData@@QAE@XZ // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// FUNCTION: SHH 0x10890cd0 ??$UninitializedCopy@PAU?$TArray@PAUTAIStateBase@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTAIStateBase@@@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x108911f0 ??$SerializeValue@I@TXMLPropNodeLink@@QAEXABI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x10891460 ?SetAllocLength@?$TArray@UTCBoneAnimTarget@@@@QAEXH@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x10891780 ??$UninitializedCopy@PAUTAIEventDef@@PAU1@@opt@@YAXPAUTAIEventDef@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x108919d0 ??_GTCBoneAnimTarget@@QAEPAXI@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x108923d0 ??$Move@PAU?$TArray@PAUTAIStateBase@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTAIStateBase@@@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x10892ca0 ??0?$TArray@W4EAIStance@@@@QAE@ABU0@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x10892d70 ??0?$TArray@W4EAISensorType@@@@QAE@ABU0@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x108933d0 ?Allocate@?$TArray@UTCBoneAnimTarget@@@@CAPAUTCBoneAnimTarget@@H@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x10893420 ??$UninitializedCopy@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// STUB: SHH 0x108934e0 ??$Move@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x10893b20 ??$UninitializedCopy@PAUTAIXMLAttributeSetStanceData@@PAU1@@opt@@YAXPAUTAIXMLAttributeSetStanceData@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x10893cd0 ??$UninitializedCopy@PAUTAIDB_AttributeSetRecord@@PAU1@@opt@@YAXPAUTAIDB_AttributeSetRecord@@00@Z // Needs the retail record serializer or its remaining special-member expansion.
+// FUNCTION: SHH 0x10893da0 ??$MoveOpt@PAUTAIEventDef@@PAU1@@detail@opt@@YAXPAUTAIEventDef@@00U?$IsPODTag@$0A@@01@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x10894090 ??$MoveOpt@PAUTAIXMLAttributeSetStanceData@@PAU1@@detail@opt@@YAXPAUTAIXMLAttributeSetStanceData@@00U?$IsPODTag@$0A@@01@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x108941a0 ??$MoveOpt@PAUTAIDB_AttributeSetRecord@@PAU1@@detail@opt@@YAXPAUTAIDB_AttributeSetRecord@@00U?$IsPODTag@$0A@@01@@Z // Needs the retail record serializer or its remaining special-member expansion.

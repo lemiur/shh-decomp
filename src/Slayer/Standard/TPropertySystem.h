@@ -116,6 +116,8 @@ public:
 	virtual TProperty* Prop_Controller_Begin_(const char* pFieldName, TControllerInterface<int,void>& field, unsigned short flags, const char* pFile, int line); // vtbl slot 89, tpropertysystem.cpp:1091
 	virtual TProperty* Prop_ControllerList_Begin_(const char* pFieldName, TArray<TControllerInterface<int,void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // vtbl slot 90, tpropertysystem.cpp:1111
 protected:
+		template <class T, class TPropSystem>
+	TProperty* Prop_AddGrpList__(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
 	virtual TProperty* Prop_Group_Init__(void* aPropertyDataPtr, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared); // vtbl slot 91, tpropertysystem.cpp:1062
 	virtual void Prop_Group_Begin__(TProperty* pProperty); // vtbl slot 92, tpropertysystem.cpp:1072
 	virtual void Prop_GroupList_Begin__(TProperty* pProperty); // vtbl slot 93, tpropertysystem.cpp:1077
@@ -145,6 +147,105 @@ inline bool TPropertySystem::IsDefaultTemplateProperty(const TProperty* prop) co
 inline void TPropertySystem::Prop_AddGrpEnd()
 {
 	Prop_Group_End__();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, class TPropSystem>
+inline TProperty* TPropertySystem::Prop_AddGrpList__(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line) {
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+
+	TProperty_GroupList<T> aProperty(pFile, line);
+	TProperty* pProperty = &aProperty;
+
+	if (Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems))
+	{
+		if (field.Length())
+		{
+			Prop_GroupList_Begin__(pProperty);
+			field.At(0).Prop_Serialize(static_cast<TPropSystem*>(this));
+			Prop_Group_End__();
+		}
+		else
+		{
+			field.Add(T());
+			Prop_GroupList_Begin__(pProperty);
+			field.At(0).Prop_Serialize(static_cast<TPropSystem*>(this));
+			Prop_Group_End__();
+			field.Remove(0);
+		}
+	}
+	return pProperty;
 }
 
 #endif

@@ -2,6 +2,7 @@
 #define AIDATABASE_H
 
 #include "AIXML.h"
+#include "AIAttributes.h"
 #include "../GScriptCore/Scripting.h"
 #include "StdHash.h"
 #include "StdMathVector.h"
@@ -9,7 +10,27 @@
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 
 struct TAIObjectBase;
-struct TAIDB_AttributeSetRecord;
+struct TAIDB_AttributeSetRecord : public TXMLCustomFieldContainer
+{
+	TAIDB_AttributeSetRecord() // FUNCTION: SHH 0x1088b2f0
+	{
+		attribSetID = ~0u;
+	}
+	unsigned int attribSetID;
+	TString attribSetName;
+	TAIXMLAttributeSetStanceList stanceList;
+	TAIXMLUseSensorsList useSensorList;
+	TString charClassName;
+	TAIAttributes::TAIAttributes_Data attributeData;
+	virtual void CopyFrom(const TAIDB_AttributeSetRecord& record) // FUNCTION: SHH 0x1088b420
+	{
+		attribSetID = record.attribSetID;
+		attribSetName = record.attribSetName;
+		attributeData = record.attributeData;
+		m_dCustomFields = record.m_dCustomFields;
+	}
+	virtual void XML_Serialize(TXMLPropertyFormatter& f); // aidatabase.h:454
+}; // sizeof 0x2AC
 
 struct TAIDB_ConstantsRecord : public TXMLCustomFieldContainer
 {
@@ -255,7 +276,9 @@ public:
 	TAIDB_ActivityRecord* GetActivityRecord(const char*);
 	TAIDB_ConstantsRecord* GetConstantsRecord();
 	TAIDB_NavMeshFlagsRecord* GetNavMeshFlagsRecord();
-	struct TAIXMLAttributeSetListCore;
+	struct TAIXMLAttributeSetListCore : public TAIXMLAttributeSetListBase<TAIDB_AttributeSetRecord>
+	{
+	};
 
 protected:
 	template <class T>
