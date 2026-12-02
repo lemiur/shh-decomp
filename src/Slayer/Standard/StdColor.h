@@ -57,7 +57,7 @@ struct TRGB {
 	TRGB(float _r, float _g, float _b) { r = _r; g = _g; b = _b; } // stdcolor.h:140
 	TRGB(const TRGBAI&);
 	TRGB(const TRGBA& source); // stdcolor.h:382
-	TRGB(const TRGB& source); // stdcolor.h:137
+	TRGB(const TRGB& source) { r = source.r; g = source.g; b = source.b; } // stdcolor.h:137
 	TRGB() { r = 1.0f; g = 1.0f; b = 1.0f; } // stdcolor.h:136
 	void Set(const TColor& tcColor); // stdcolor.h:150
 	void Set(unsigned int nColor); // stdcolor.h:148
@@ -143,6 +143,8 @@ inline TRGB::TRGB(const TRGBA& source)
 	g = source.g;
 	b = source.b;
 }
+
+TArchive& operator<<(TArchive& aArchive, TRGB& rgb);
 
 // StdColor.cpp
 extern const TRGBA g_colorRed;

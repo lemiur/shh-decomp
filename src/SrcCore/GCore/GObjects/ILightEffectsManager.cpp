@@ -1,14 +1,1387 @@
 #include "StdDynArray.hpp"
-#include "../IInstancePtr.hpp"
-#include "ILightEffectsManager.h"
+#include "ILightEffectsManagerEntity.h"
+#include "InstanceManager.h"
 #include "TProperty.h"
-#include "StdRTTI.h"
-struct TArchive;
-struct TProperty;
-struct TRTTI;
+#include "StdSequenceOptimizers.hpp"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+const unsigned int INVALID_LIGHT_EFFECT_ID = 999999;
 
-struct ILightEffectsManager;
-struct TLightEffectInstance;
+enum ELightEffectState
+{
+    LIGHT_EFFECT_ON, LIGHT_EFFECT_FADE_OUT, LIGHT_EFFECT_OFF, LIGHT_EFFECT_FADE_IN,
+    LIGHT_EFFECT_PULSE_UP, LIGHT_EFFECT_PULSE_DOWN, LIGHT_EFFECT_FADE_OUT_PULSE_UP, LIGHT_EFFECT_FADE_OUT_PULSE_DOWN
+};
+
+TLightEffectTemplate::TLightEffectTemplate() // FUNCTION: SHH 0x107ba420
+	: m_fBoundingSphere(25.0f)
+{
+}
+bool TLightEffectTemplate::Init() // FUNCTION: SHH 0x107ba4a0
+{
+	m_aLightEffect.Init();
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+TLightFanFlare* TLightEffectTemplate::GetLightEffect() // FUNCTION: SHH 0x107ba610
+{
+	return &m_aLightEffect;
+}
+void TLightEffectTemplate::PreCache() // STUB: SHH 0x107ba630 // The temporary filenames and resource-manager calls use different lifetimes and stack slots.
+{
+	m_aLightEffect.PreCache();
+	bool bExists = IStandard->base.pIF->pRes->QueryResourceExists(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL);
+	if (bExists)
+		IStandard->base.pIF->pRes->PreCache(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TLightEffectInstance::Enable(const bool& enable) // FUNCTION: SHH 0x107bab80
+{
+	m_bEnabled = enable;
+	if (m_bEnabled)
+		m_state = LIGHT_EFFECT_ON;
+	else
+		m_state = LIGHT_EFFECT_OFF;
+}
+
+
+
+
+
+
+
+
+void TLightEffectInstance::UnGhost() // FUNCTION: SHH 0x107bac10
+{
+	m_bGhosted = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TLightEffectInstance::ChangeTemplate(const TLightEffectInstance& inst) // FUNCTION: SHH 0x107bb020
+{
+	return ChangeTemplate(inst.m_templateName);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TLightEffectInstance::EnableOffset(const bool& enable) // FUNCTION: SHH 0x107bb7c0
+{
+	m_bUseOffset = enable;
+}
+
+void TLightEffectInstance::GetOffset(TMatrix4& mat) // FUNCTION: SHH 0x107bb7e0
+{
+	mat = m_matOffset;
+}
+
+void TLightEffectInstance::SetOffset(const TMatrix4& mat) // FUNCTION: SHH 0x107bb810
+{
+	m_matOffset = mat;
+	EnableOffset(true);
+}
+
+void TLightEffectInstance::GetColor(TRGB& color) // FUNCTION: SHH 0x107bb850
+{
+	color = m_color;
+}
+
+void TLightEffectInstance::SetColor(const TRGB& color) // FUNCTION: SHH 0x107bb880
+{
+	m_color = color;
+	m_currentColor = color;
+}
+
+void TLightEffectInstance::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bb8d0
+{
+	if (m_state == LIGHT_EFFECT_FADE_IN || m_state == LIGHT_EFFECT_ON)
+		return;
+
+	if (m_state != LIGHT_EFFECT_FADE_OUT)
+	{
+		m_timer = 0.0f;
+		m_time = fadeInTime;
+	}
+	m_state = LIGHT_EFFECT_FADE_IN;
+	m_bEnabled = true;
+}
+
+
+void TLightEffectInstance::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107bb940
+{
+	m_timer = fadeOutTime;
+	m_time = fadeOutTime;
+
+	if (m_state == LIGHT_EFFECT_FADE_OUT || m_state == LIGHT_EFFECT_OFF ||
+	    m_state == LIGHT_EFFECT_FADE_OUT_PULSE_DOWN || m_state == LIGHT_EFFECT_FADE_OUT_PULSE_UP)
+		return;
+
+	if (m_state == LIGHT_EFFECT_PULSE_DOWN)
+		m_state = LIGHT_EFFECT_FADE_OUT_PULSE_DOWN;
+	else if (m_state == LIGHT_EFFECT_PULSE_UP)
+		m_state = LIGHT_EFFECT_FADE_OUT_PULSE_UP;
+	else
+		m_state = LIGHT_EFFECT_FADE_OUT;
+}
+
+
+
+
+
+
+void TLightEffectInstance::Pulse(const float& cycleTime, const float& minAlpha, const float& maxAlpha) // FUNCTION: SHH 0x107bb9e0
+{
+	// BUG: original restarts the pulse even when a pulse is already active.
+	if (m_state != LIGHT_EFFECT_PULSE_UP || m_state != LIGHT_EFFECT_PULSE_DOWN)
+	{
+		m_state = LIGHT_EFFECT_PULSE_UP;
+		m_cycleTimer = 0.0f;
+	}
+
+	m_minAlpha = minAlpha;
+	m_maxAlpha = maxAlpha;
+	m_halfCycleTime = cycleTime * 0.5;
+	m_bEnabled = true;
+}
+
+
+
+
+
+
+
+
+
+
+TLightEffectInfo::TLightEffectInfo() // FUNCTION: SHH 0x107bba70
+	: m_pLightManager(0), m_instanceID(INVALID_LIGHT_EFFECT_ID), m_pObject(0), m_offset(0.0f, 0.0f, 0.0f),
+	  m_offsetRot(0.0f, 0.0f, 0.0f), m_bUseOffset(false)
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TLightEffectInfo::Enable(const bool& enable) // FUNCTION: SHH 0x107bbdc0
+{
+	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->Enable(enable);
+}
+
+
+
+bool TLightEffectInfo::IsEnabled() // FUNCTION: SHH 0x107bbe40
+{
+	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
+		return false;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return false;
+
+	return pInstance->m_bEnabled;
+}
+
+
+
+void TLightEffectInfo::Ghost() // FUNCTION: SHH 0x107bbec0
+{
+	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->Ghost();
+}
+
+
+
+void TLightEffectInfo::UnGhost() // FUNCTION: SHH 0x107bbf40
+{
+	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->UnGhost();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TLightEffectInfo::EnableOffset(const bool& enable) // FUNCTION: SHH 0x107bc4e0
+{
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->EnableOffset(enable);
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TLightEffectInfo::ChangeTemplate(const TLightEffectInstance& inst) // FUNCTION: SHH 0x107bc5c0
+{
+	return ChangeTemplate(inst.m_templateName);
+}
+
+bool TLightEffectInfo::ChangeTemplate(const TString& TemplateName) // FUNCTION: SHH 0x107bc5e0
+{
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return false;
+
+	return pInstance->ChangeTemplate(TemplateName);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TLightEffectInfo::GetOffset(TMatrix4& mat) // FUNCTION: SHH 0x107bc860
+{
+	if (!m_pLightManager)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->GetOffset(mat);
+}
+
+
+void TLightEffectInfo::SetOffset(const TMatrix4& mat) // FUNCTION: SHH 0x107bc8d0
+{
+	if (!m_pLightManager)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->SetOffset(mat);
+}
+
+
+void TLightEffectInfo::SetColor(const TRGB& color) // FUNCTION: SHH 0x107bc940
+{
+	if (!m_pLightManager)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->SetColor(color);
+}
+
+
+void TLightEffectInfo::GetColor(TRGB& color) // FUNCTION: SHH 0x107bc9b0
+{
+	if (!m_pLightManager)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->GetColor(color);
+}
+
+
+void TLightEffectInfo::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bca20
+{
+	if (!m_pLightManager)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->FadeIn(fadeInTime);
+}
+
+
+void TLightEffectInfo::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107bca90
+{
+	if (!m_pLightManager)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->FadeOut(fadeOutTime);
+}
+
+
+void TLightEffectInfo::Pulse(const float& cycleTime, const float& minAlpha, const float& maxAlpha) // FUNCTION: SHH 0x107bcb00
+{
+	if (!m_pLightManager)
+		return;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pInstance)
+		return;
+
+	pInstance->Pulse(cycleTime, minAlpha, maxAlpha);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TLightEffectInstance* TLightEffectInfo::GetManagerInstance() // FUNCTION: SHH 0x107bcc10
+{
+	if (!m_pLightManager)
+		return 0;
+
+	return m_pLightManager->GetInstance(m_instanceID);
+}
+
+TLightEffectTemplate* TLightEffectInfo::GetManagerTemplate() // FUNCTION: SHH 0x107bcc70
+{
+	if (!m_pLightManager)
+		return 0;
+
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (pInstance) return pInstance->m_pTemplate;
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(ILightEffectsManager, IEntity) // FUNCTION: SHH 0x107bcce0 // FUNCTION: SHH 0x107bccf0 // FUNCTION: SHH 0x107bcd00 // FUNCTION: SHH 0x107bcd10 // FUNCTION: SHH 0x107bcd20
+
+
+
+ILightEffectsManager::ILightEffectsManager() // FUNCTION: SHH 0x107bcd60
+	: m_nRenderTemplateIndex(-1), m_nextInstanceID(0)
+{
+	managerFlags |= MANAGERFLAG_UNK8 | 0x2080000;
+	Sleep_Allow(false);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool ILightEffectsManager::Init() // STUB: SHH 0x107bd4e0 // The begin and end iterator stack slots are reversed.
+{
+	for (TLightEffectTemplate* pBegin = m_dLightEffectTemplates.Begin(), *pEnd = m_dLightEffectTemplates.End(); pBegin != pEnd; pBegin++)
+		pBegin->Init();
+
+	return IEntity::Init();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TLightEffectTemplate* ILightEffectsManager::GetTemplate(const char* pszTemplateName) // FUNCTION: SHH 0x107bec20
+{
+	if (!pszTemplateName) return 0;
+
+	unsigned int i = 0;
+	unsigned int nTemplates = m_dLightEffectTemplates.Length();
+	for (; i < nTemplates; i++)
+	{
+		if (!StrICmp(*m_dLightEffectTemplates[i].m_strTemplateName, pszTemplateName))
+			return &m_dLightEffectTemplates.At(i);
+	}
+	return 0;
+}
+TLightEffectInstance* ILightEffectsManager::GetInstance(const unsigned int& instanceID) // STUB: SHH 0x107becb0 // The direct lookup and fallback search have different index temporary slots.
+{
+	if (instanceID == INVALID_LIGHT_EFFECT_ID)
+		return 0;
+
+	if (instanceID < static_cast<unsigned int>(m_dLightEffectInstances.Length()) && m_dLightEffectInstances[instanceID].m_instanceID == instanceID)
+		return &m_dLightEffectInstances[instanceID];
+
+	for (unsigned int i = 0, nInstances = m_dLightEffectInstances.Length(); i < nInstances; i++)
+	{
+		if (m_dLightEffectInstances[i].m_instanceID == instanceID)
+			return &m_dLightEffectInstances.At(i);
+	}
+	return 0;
+}
+
+
+void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // STUB: SHH 0x107beda0 // The loop index and bound occupy different stack slots.
+{
+	if (instanceID == INVALID_LIGHT_EFFECT_ID)
+		return;
+
+	for (unsigned int i = 0, nInstances = m_dLightEffectInstances.Length(); i < nInstances; i++)
+	{
+		if (m_dLightEffectInstances[i].m_instanceID == instanceID)
+		{
+			m_dLightEffectInstances.At(i).m_instanceID = INVALID_LIGHT_EFFECT_ID;
+			m_dLightEffectInstances.At(i).m_bEnabled = false;
+			break;
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ILightEffectsManager::FadeOut(const float& time) // STUB: SHH 0x107bf6f0 // The loop index and bound occupy different stack slots.
+{
+	unsigned int count;
+	unsigned int i = 0;
+	count = m_dLightEffectInstances.Length();
+	for (; i < count; i++)
+		m_dLightEffectInstances.At(i).FadeOut(time);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(ILightEffect, IEntity) // FUNCTION: SHH 0x107bfcb0 // FUNCTION: SHH 0x107bfcc0 // FUNCTION: SHH 0x107bfcd0 // FUNCTION: SHH 0x107bfce0 // FUNCTION: SHH 0x107bfcf0
+
+void ILightEffect::Prop_Serialize() // FUNCTION: SHH 0x107bfd30
+{
+	IEntity::Prop_Serialize();
+	GetScriptDef()->Prop_AddBool("Remove This Instance", m_bSerializeOutLightFX, 0)->SetHelpText("Should this light fx be removed from the world because it doesn\'t move, if this instance is parented it will not be removed");
+}
+
+
+ILightEffect::ILightEffect() // FUNCTION: SHH 0x107bfd80
+{
+	m_bSerializeOutLightFX = true;
+}
+
+void TLensFlareStripped::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107bfdb0
+{
+	pDef->Prop_AddFlt("R", m_color.r, 0, -1e38f, 1e38f);
+	pDef->Prop_AddFlt("G", m_color.g, 0, -1e38f, 1e38f);
+	pDef->Prop_AddFlt("B", m_color.b, 0, -1e38f, 1e38f);
+	pDef->Prop_AddFlt("A", m_color.a, 0, -1e38f, 1e38f);
+	m_flare.Prop_Serialize(pDef);
+}
+
+
+
+// FUNCTION: SHH 0x107c1530
+// FUNCTION: SHH 0x107c1690
+// FUNCTION: SHH 0x107c16d0
+// FUNCTION: SHH 0x107c19b0
+// FUNCTION: SHH 0x107c1af0
+// FUNCTION: SHH 0x107c44b0
+// FUNCTION: SHH 0x107c77f0
 
 // FUNCTION: SHH 0x107c2410 ??0?$TArray@PAUILightEffectsManager@@@@QAE@XZ
 // FUNCTION: SHH 0x107c2490 ??1?$TArray@PAUILightEffectsManager@@@@UAE@XZ
@@ -94,5 +1467,237 @@ template bool TPropertyTemplateBase<TProperty_GroupList<TLightEffectInstance>, T
 template TProperty_GroupList<TLightEffectInstance>* rtti_cast<TProperty_GroupList<TLightEffectInstance> >(TRTTI*);
 // FUNCTION: SHH 0x107c68f0 ??_E?$TProperty_GroupList@UTLightEffectInstance@@@@UAEPAXI@Z
 
+// FUNCTION: SHH 0x107c1b40 ??0?$TArray@UTLightEffectTemplate@@@@QAE@XZ
+template TArray<TLightEffectTemplate>::TArray();
+// FUNCTION: SHH 0x107c1bc0 ??1?$TArray@UTLightEffectTemplate@@@@UAE@XZ
+template TArray<TLightEffectTemplate>::~TArray();
+// FUNCTION: SHH 0x107c1cc0 ?OnHeapSwitch@?$TArray@UTLightEffectTemplate@@@@UAEXXZ
+template void TArray<TLightEffectTemplate>::OnHeapSwitch();
+// FUNCTION: SHH 0x107c1d00 ?OnHeapReset@?$TArray@UTLightEffectTemplate@@@@UAEXXZ
+template void TArray<TLightEffectTemplate>::OnHeapReset();
+// FUNCTION: SHH 0x107c20c0 ??0?$TArray@UTLensFlareStripped@@@@QAE@XZ
+template TArray<TLensFlareStripped>::TArray();
+// FUNCTION: SHH 0x107c2140 ??1?$TArray@UTLensFlareStripped@@@@UAE@XZ
+template TArray<TLensFlareStripped>::~TArray();
+// FUNCTION: SHH 0x107c2240 ?OnHeapSwitch@?$TArray@UTLensFlareStripped@@@@UAEXXZ
+template void TArray<TLensFlareStripped>::OnHeapSwitch();
+// FUNCTION: SHH 0x107c2280 ?OnHeapReset@?$TArray@UTLensFlareStripped@@@@UAEXXZ
+template void TArray<TLensFlareStripped>::OnHeapReset();
+// FUNCTION: SHH 0x107c2680 ??$rtti_cast@UILightEffect@@@@YAPAUILightEffect@@PAUTRTTI@@@Z
+template ILightEffect* rtti_cast<ILightEffect>(TRTTI*);
+// FUNCTION: SHH 0x107c26f0 ??$rtti_cast@UILensFlare@@@@YAPAUILensFlare@@PAUTRTTI@@@Z
+template ILensFlare* rtti_cast<ILensFlare>(TRTTI*);
+// FUNCTION: SHH 0x107c2760 ??_G?$TArray@UTLightEffectTemplate@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107c27e0 ??_G?$TArray@UTLensFlareStripped@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107c2860 ?At@?$TArray@UTLightEffectTemplate@@@@QAEAAUTLightEffectTemplate@@H@Z
+template TLightEffectTemplate& TArray<TLightEffectTemplate>::At(int);
+// FUNCTION: SHH 0x107c2960 ??$Destroy@PAUTLightEffectTemplate@@@opt@@YAXPAUTLightEffectTemplate@@0@Z
+template void opt::Destroy<TLightEffectTemplate*>(TLightEffectTemplate*, TLightEffectTemplate*);
+// FUNCTION: SHH 0x107c2e50 ?At@?$TArray@UTLensFlareStripped@@@@QAEAAUTLensFlareStripped@@H@Z
+template TLensFlareStripped& TArray<TLensFlareStripped>::At(int);
+// FUNCTION: SHH 0x107c2f50 ?Add@?$TArray@UTLensFlareStripped@@@@QAEHABUTLensFlareStripped@@@Z
+template int TArray<TLensFlareStripped>::Add(TLensFlareStripped const&);
+// FUNCTION: SHH 0x107c32a0 ??$Destroy@PAUTLensFlareStripped@@@opt@@YAXPAUTLensFlareStripped@@0@Z
+template void opt::Destroy<TLensFlareStripped*>(TLensFlareStripped*, TLensFlareStripped*);
+// FUNCTION: SHH 0x107c4490 ??1?$TProperty_GroupList@UTLightEffectTemplate@@@@UAE@XZ
+template TProperty_GroupList<TLightEffectTemplate>::~TProperty_GroupList();
+// FUNCTION: SHH 0x107c4560 ??1?$TProperty_GroupList@UTLensFlareStripped@@@@UAE@XZ
+template TProperty_GroupList<TLensFlareStripped>::~TProperty_GroupList();
+// FUNCTION: SHH 0x107c4580 ?GetTypeInfo@?$TProperty_GroupList@UTLightEffectTemplate@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TLightEffectTemplate>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x107c45b0 ?IsTypeOf@?$TProperty_GroupList@UTLightEffectTemplate@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TLightEffectTemplate>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x107c4630 ?GetParentTypeInfo@?$TProperty_GroupList@UTLightEffectTemplate@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TLightEffectTemplate>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x107c4660 ?GetTypeName@?$TProperty_GroupList@UTLightEffectTemplate@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TLightEffectTemplate>::GetTypeName();
+// FUNCTION: SHH 0x107c4680 ?NewProperty@?$TProperty_GroupList@UTLightEffectTemplate@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TLightEffectTemplate>::NewProperty()const ;
+// FUNCTION: SHH 0x107c4760 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTLightEffectTemplate@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TLightEffectTemplate>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x107c4790 ?GetValue@?$TProperty_GroupList@UTLightEffectTemplate@@@@UBEPAUTLightEffectTemplate@@QAXF@Z
+template TLightEffectTemplate* TProperty_GroupList<TLightEffectTemplate>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x107c4830 ?SetValue@?$TProperty_GroupList@UTLightEffectTemplate@@@@UAEXPAXABQAUTLightEffectTemplate@@F@Z
+template void TProperty_GroupList<TLightEffectTemplate>::SetValue(void*, TLightEffectTemplate* const&, short);
+// FUNCTION: SHH 0x107c4970 ?SerializeList@?$TProperty_GroupList@UTLightEffectTemplate@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TLightEffectTemplate>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x107c4b00 ?SerializeItem@?$TProperty_GroupList@UTLightEffectTemplate@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TLightEffectTemplate>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x107c4b60 ?ConstrainItem@?$TProperty_GroupList@UTLightEffectTemplate@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TLightEffectTemplate>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x107c4ba0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::NewProperty()const ;
+// FUNCTION: SHH 0x107c4c50 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x107c4d50 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x107c4d90 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x107c4dd0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x107c4e30 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x107c4eb0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::Constrain(void*, short);
+// FUNCTION: SHH 0x107c4f60 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTLightEffectTemplate@@@@QAX@Z
+template TArray<TLightEffectTemplate>& TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x107c4fc0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTLightEffectTemplate@@QAXF@Z
+template TLightEffectTemplate& TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x107c5080 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TLightEffectTemplate>, TLightEffectTemplate, TProperty_GroupInterface, TLightEffectTemplate*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x107c5c80 ?GetTypeInfo@?$TProperty_GroupList@UTLensFlareStripped@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TLensFlareStripped>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x107c5cb0 ?IsTypeOf@?$TProperty_GroupList@UTLensFlareStripped@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TLensFlareStripped>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x107c5d30 ?GetParentTypeInfo@?$TProperty_GroupList@UTLensFlareStripped@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TLensFlareStripped>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x107c5d60 ?GetTypeName@?$TProperty_GroupList@UTLensFlareStripped@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TLensFlareStripped>::GetTypeName();
+// FUNCTION: SHH 0x107c5d80 ?NewProperty@?$TProperty_GroupList@UTLensFlareStripped@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TLensFlareStripped>::NewProperty()const ;
+// FUNCTION: SHH 0x107c5e60 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTLensFlareStripped@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TLensFlareStripped>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x107c5e90 ?GetValue@?$TProperty_GroupList@UTLensFlareStripped@@@@UBEPAUTLensFlareStripped@@QAXF@Z
+template TLensFlareStripped* TProperty_GroupList<TLensFlareStripped>::GetValue(void* const, short)const ;
+// FUNCTION: SHH 0x107c5f30 ?SetValue@?$TProperty_GroupList@UTLensFlareStripped@@@@UAEXPAXABQAUTLensFlareStripped@@F@Z
+template void TProperty_GroupList<TLensFlareStripped>::SetValue(void*, TLensFlareStripped* const&, short);
+// FUNCTION: SHH 0x107c60a0 ?SerializeList@?$TProperty_GroupList@UTLensFlareStripped@@@@MAEXAAUTArchive@@PAX1@Z
+template void TProperty_GroupList<TLensFlareStripped>::SerializeList(TArchive&, void*, void*);
+// FUNCTION: SHH 0x107c6230 ?SerializeItem@?$TProperty_GroupList@UTLensFlareStripped@@@@MAEXAAUTArchive@@PAX1F@Z
+template void TProperty_GroupList<TLensFlareStripped>::SerializeItem(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x107c6290 ?ConstrainItem@?$TProperty_GroupList@UTLensFlareStripped@@@@MAEXPAXF@Z
+template void TProperty_GroupList<TLensFlareStripped>::ConstrainItem(void*, short);
+// FUNCTION: SHH 0x107c62d0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::NewProperty()const ;
+// FUNCTION: SHH 0x107c6380 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x107c6470 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x107c64b0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x107c64f0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x107c6550 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x107c65d0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::Constrain(void*, short);
+// FUNCTION: SHH 0x107c6680 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTLensFlareStripped@@@@QAX@Z
+template TArray<TLensFlareStripped>& TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::GetList(void* const)const ;
+// FUNCTION: SHH 0x107c66e0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTLensFlareStripped@@QAXF@Z
+template TLensFlareStripped& TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x107c67a0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TProperty_GroupList<TLensFlareStripped>, TLensFlareStripped, TProperty_GroupInterface, TLensFlareStripped*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x107c6820 ??_E?$TProperty_GroupList@UTLightEffectTemplate@@@@UAEPAXI@Z// STUB: SHH 0x107c6c70 ?SetLength@?$TArray@UTLightEffectTemplate@@@@QAEXHABUTLightEffectTemplate@@@Z // The array growth cleanup funclet uses a different stack slot.
+template void TArray<TLightEffectTemplate>::SetLength(int, TLightEffectTemplate const&);
+// FUNCTION: SHH 0x107c6dc0 ?Add@?$TArray@UTLightEffectTemplate@@@@QAEHABUTLightEffectTemplate@@@Z
+template int TArray<TLightEffectTemplate>::Add(TLightEffectTemplate const&);
+// FUNCTION: SHH 0x107c7020 ?Remove@?$TArray@UTLightEffectTemplate@@@@QAE_NH@Z
+template bool TArray<TLightEffectTemplate>::Remove(int);
+// STUB: SHH 0x107c7090 ?SetLength@?$TArray@UTLightEffectInstance@@@@QAEXHABUTLightEffectInstance@@@Z // The array growth cleanup funclet uses a different stack slot.
+template void TArray<TLightEffectInstance>::SetLength(int, TLightEffectInstance const&);
+// STUB: SHH 0x107c72f0 ?MoveToNewBuffer@?$TArray@UTLightEffectInstance@@@@AAEXXZ // The existing reallocation template gives this instance a smaller stack frame.
+template void TArray<TLightEffectInstance>::MoveToNewBuffer();
+// FUNCTION: SHH 0x107c7370 ?SetLength@?$TArray@UTLensFlareStripped@@@@QAEXHABUTLensFlareStripped@@@Z
+template void TArray<TLensFlareStripped>::SetLength(int, TLensFlareStripped const&);
+// FUNCTION: SHH 0x107c7510 ?Remove@?$TArray@UTLensFlareStripped@@@@QAE_NH@Z
+template bool TArray<TLensFlareStripped>::Remove(int);
+// FUNCTION: SHH 0x107c7580 ?Expand@?$TArray@UTLensFlareStripped@@@@AAEXH@Z
+template void TArray<TLensFlareStripped>::Expand(int);
+// FUNCTION: SHH 0x107c7620 ?MoveToNewBuffer@?$TArray@UTLensFlareStripped@@@@AAEXXZ
+template void TArray<TLensFlareStripped>::MoveToNewBuffer();
+// FUNCTION: SHH 0x107c76a0 ??$rtti_cast@U?$TProperty_GroupList@UTLightEffectTemplate@@@@@@YAPAU?$TProperty_GroupList@UTLightEffectTemplate@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TLightEffectTemplate>* rtti_cast<TProperty_GroupList<TLightEffectTemplate> >(TRTTI*);
+// FUNCTION: SHH 0x107c7780 ??$rtti_cast@U?$TProperty_GroupList@UTLensFlareStripped@@@@@@YAPAU?$TProperty_GroupList@UTLensFlareStripped@@@@PAUTRTTI@@@Z
+template TProperty_GroupList<TLensFlareStripped>* rtti_cast<TProperty_GroupList<TLensFlareStripped> >(TRTTI*);
+// FUNCTION: SHH 0x107c7b90 ?Erase@?$TArray@UTLightEffectTemplate@@@@QAEXPAUTLightEffectTemplate@@0@Z
+template void TArray<TLightEffectTemplate>::Erase(TLightEffectTemplate*, TLightEffectTemplate*);
+// FUNCTION: SHH 0x107c7c90 ?Expand@?$TArray@UTLightEffectTemplate@@@@AAEXH@Z
+template void TArray<TLightEffectTemplate>::Expand(int);
+// STUB: SHH 0x107c7d30 ?MoveToNewBuffer@?$TArray@UTLightEffectTemplate@@@@AAEXXZ // The existing reallocation template gives this instance a smaller stack frame.
+template void TArray<TLightEffectTemplate>::MoveToNewBuffer();
 // FUNCTION: SHH 0x107c7db0 ?SetAllocLength@?$TArray@UTLightEffectInstance@@@@QAEXH@Z
 template void TArray<TLightEffectInstance>::SetAllocLength(int);
+// FUNCTION: SHH 0x107c8040 ?Erase@?$TArray@UTLensFlareStripped@@@@QAEXPAUTLensFlareStripped@@0@Z
+template void TArray<TLensFlareStripped>::Erase(TLensFlareStripped*, TLensFlareStripped*);
+// FUNCTION: SHH 0x107c8160 ?SetAllocLength@?$TArray@UTLensFlareStripped@@@@QAEXH@Z
+template void TArray<TLensFlareStripped>::SetAllocLength(int);
+// FUNCTION: SHH 0x107c82e0 ?Allocate@?$TArray@UTLensFlareStripped@@@@CAPAUTLensFlareStripped@@H@Z
+template TLensFlareStripped* TArray<TLensFlareStripped>::Allocate(int);
+// STUB: SHH 0x107c8440 ?SetAllocLength@?$TArray@UTLightEffectTemplate@@@@QAEXH@Z // The allocation and move temporaries use different stack slots.
+template void TArray<TLightEffectTemplate>::SetAllocLength(int);
+// FUNCTION: SHH 0x107c85c0 ?Allocate@?$TArray@UTLightEffectTemplate@@@@CAPAUTLightEffectTemplate@@H@Z
+template TLightEffectTemplate* TArray<TLightEffectTemplate>::Allocate(int);
+// FUNCTION: SHH 0x107c89b0 ?CreateInstance@?$TScriptDefTemplate@UILightEffectsManager@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ILightEffectsManager>::CreateInstance();
+// FUNCTION: SHH 0x107c8b30 ?GetTypeInfo@?$TScriptDefTemplate@UILightEffectsManager@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<ILightEffectsManager>::GetTypeInfo();
+// FUNCTION: SHH 0x107c8b60 ?CreateDefaultInstance@?$TScriptDefTemplate@UILightEffectsManager@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ILightEffectsManager>::CreateDefaultInstance();
+// FUNCTION: SHH 0x107c8d50 ?CreateInstance@?$TScriptDefTemplate@UILightEffect@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ILightEffect>::CreateInstance();
+// FUNCTION: SHH 0x107c8ed0 ?GetTypeInfo@?$TScriptDefTemplate@UILightEffect@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<ILightEffect>::GetTypeInfo();
+// FUNCTION: SHH 0x107c8f00 ?CreateDefaultInstance@?$TScriptDefTemplate@UILightEffect@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
+
+// Remaining functions owned by this object.
+
+// STUB: SHH 0x107ba4c0 ?Prop_Serialize@TLightEffectTemplate@@QAEXPAUTScriptDef@@@Z // The effect template's model and nested effect properties are open.
+// STUB: SHH 0x107ba710 ??0TLightEffectInstance@@QAE@XZ // The light-effect instance's defaults and member construction are open.
+// STUB: SHH 0x107ba930 ??1TLightEffectInstance@@UAE@XZ // The projector, mesh, and flare cleanup order is open.
+// STUB: SHH 0x107baa60 ?Prop_Serialize@TLightEffectInstance@@QAEXPAUTScriptDef@@@Z // The light-effect instance's property serialization is open.
+// STUB: SHH 0x107babd0 ?Ghost@TLightEffectInstance@@QAEXXZ // The real TRndProjectorLight declaration is needed for the inlined renderer operation.
+// STUB: SHH 0x107bac30 ?Init@TLightEffectInstance@@QAE_NXZ // The projector and flare resource creation path is open.
+// STUB: SHH 0x107bafc0 ?Event_Delete@TLightEffectInstance@@QAEXXZ // The effect instance deletion and detachment path is open.
+// STUB: SHH 0x107bb040 ?ChangeTemplate@TLightEffectInstance@@QAE_NABUTString@@@Z // The effect-template replacement and attachment preservation path is open.
+// STUB: SHH 0x107bbb80 ?Prop_Serialize@TLightEffectInfo@@QAEXPAUTScriptDef@@@Z // The instance-pointer and attachment properties are open.
+// STUB: SHH 0x107bbfc0 ?Init@TLightEffectInfo@@QAE_NXZ // The attachment, bone, and manager resolution path is open.
+// STUB: SHH 0x107bc530 ?Event_Delete@TLightEffectInfo@@QAEXXZ // The effect-manager deletion and instance invalidation logic is open.
+// STUB: SHH 0x107bc640 ?GetInstanceWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The effect instance's world-transform lookup is open.
+// STUB: SHH 0x107bc6b0 ?GetParentWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The parent and attachment transform resolution is open.
+// STUB: SHH 0x107bc7e0 ?SetInstanceWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The world transform update and offset handling are open.
+// STUB: SHH 0x107bcb80 ?GetTemplateColor@TLightEffectInfo@@QAEXAAUTRGB@@@Z // The template-color lookup through the fan and flare is open.
+// STUB: SHH 0x107bce20 ?SlayEd_QueryDrawInfo@ILightEffectsManager@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The native editor render-data constructor or caller has not been reconstructed.
+// STUB: SHH 0x107bd320 ?SlayEd_Init@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bd3f0 ?SlayEd_Tick@ILightEffectsManager@@UAEHM@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bd550 ?PreCache@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bd5f0 ?InitInLevel@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bd730 ?Prop_Serialize@ILightEffectsManager@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
+// STUB: SHH 0x107bd880 ?Tick@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bd9b0 ?RenderSetup@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bee50 ?AddInstanceToAttachment@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bf130 ?AddInstanceToBone@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bf430 ?AddInstance@ILightEffectsManager@@UAE_NPAUIObject@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107bf660 ?Ghost@ILightEffectsManager@@UAEXXZ // The complete TRndProjectorLight declaration is needed for the inlined renderer operation.
+// STUB: SHH 0x107bf750 ?SlayEd_BorrowData@ILightEffectsManager@@UAE_NPAUIObject@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+// STUB: SHH 0x107c1770 ?GetTypeInfo@TInstRenderDataLightFan@@UBE?AUTTypeInfoPrim@@XZ // The native editor render-data constructor or caller has not been reconstructed.
+// STUB: SHH 0x107c17a0 ?IsTypeOf@TInstRenderDataLightFan@@UBE_NUTTypeInfoPrim@@@Z // The native editor render-data constructor or caller has not been reconstructed.
+// STUB: SHH 0x107c1820 ?GetParentTypeInfo@TInstRenderDataLightFan@@UBE?AUTTypeInfoPrim@@XZ // The native editor render-data constructor or caller has not been reconstructed.
+// STUB: SHH 0x107c1850 ?GetTypeName@TInstRenderDataLightFan@@UAEPBDXZ // The native editor render-data constructor or caller has not been reconstructed.
+// STUB: SHH 0x107c1870 ??_ETInstRenderDataLightFan@@UAEPAXI@Z // The native editor render-data constructor or caller has not been reconstructed.
+// STUB: SHH 0x107c18b0 ?InterpColor@@YAXAAUTRGB@@ABU1@1ABM@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
+// STUB: SHH 0x107c2350 ??$Prop_AddInstPtr@UILightEffectsManager@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UILightEffectsManager@@@@G@Z // The native property-registration caller has not been reconstructed.
+// STUB: SHH 0x107c3400 ??$Prop_AddGrpList__@UTLightEffectTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectTemplate@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+// STUB: SHH 0x107c37c0 ??$Prop_AddGrpList__@UTLightEffectInstance@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInstance@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+// STUB: SHH 0x107c3b80 ??$Prop_AddGrpList__@UTLensFlareStripped@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLensFlareStripped@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+// STUB: SHH 0x107c3f30 ??0TLightEffectInstance@@QAE@ABU0@@Z // The implicit copy emits differently around member construction and cleanup.
+// FUNCTION: SHH 0x107c4230 ??4TLightEffectInstance@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107c6860 ??4TLightEffectTemplate@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107c6930 ??_G?$TProperty_GroupList@UTLensFlareStripped@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107c6970 ??4TLightFanFlare@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107c69f0 ??4TLightFan@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107c6af0 ??4TLightFanProjector@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107c6bb0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectTemplate@@@@UTLightEffectTemplate@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107c6bf0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectInstance@@@@UTLightEffectInstance@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107c6c30 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLensFlareStripped@@@@UTLensFlareStripped@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107c78a0 ??0TLightFanFlare@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x107c7960 ??0TLightFan@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x107c7ab0 ??0TLightFanProjector@@QAE@ABU0@@Z
+// STUB: SHH 0x107c7f70 ??$UninitializedCopy@PAUTLightEffectInstance@@PAU1@@opt@@YAXPAUTLightEffectInstance@@00@Z // The existing sequence template allocates a different copy frame.
+// FUNCTION: SHH 0x107c8330 ??$UninitializedCopy@PAUTLensFlareStripped@@PAU1@@opt@@YAXPAUTLensFlareStripped@@00@Z
+// STUB: SHH 0x107c8610 ??$UninitializedCopy@PAUTLightEffectTemplate@@PAU1@@opt@@YAXPAUTLightEffectTemplate@@00@Z // The existing sequence template allocates a different copy frame.
+// STUB: SHH 0x107c86e0 ??$Move@PAUTLightEffectInstance@@PAU1@@opt@@YAXPAUTLightEffectInstance@@00@Z // The existing sequence template allocates a different move frame.
+// FUNCTION: SHH 0x107c87c0 ??$MoveOpt@PAUTLensFlareStripped@@PAU1@@detail@opt@@YAXPAUTLensFlareStripped@@00U?$IsPODTag@$0A@@01@@Z
+// STUB: SHH 0x107c88e0 ??$MoveOpt@PAUTLightEffectTemplate@@PAU1@@detail@opt@@YAXPAUTLightEffectTemplate@@00U?$IsPODTag@$0A@@01@@Z // The existing sequence template uses different move temporary slots.
+// FUNCTION: SHH 0x107c8d00 ??_E?$TScriptDefTemplate@UILightEffectsManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107c90a0 ??_G?$TScriptDefTemplate@UILightEffect@@@@UAEPAXI@Z
