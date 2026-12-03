@@ -3,9 +3,9 @@
 #include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
-
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
+#include "GO.h"
 
 
 
@@ -96,7 +96,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_R1_HeadHit) // FUNCTION: SHH 0x10ab8b20
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHit) // FUNCTION: SHH 0x10ab8b50
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHit, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab8c10
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab8c30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("HeadDamage"), TIDStringLiteral("ambilicalUpperBase"));) // FUNCTION: SHH 0x10ab8c30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10ab8d20
@@ -117,7 +117,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_R1_ProjectileHit) // FUNCTION: SHH 0x10ab8df0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_ProjectileHit) // FUNCTION: SHH 0x10ab8e20
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_ProjectileHit, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab8ee0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_ProjectileHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab8f00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_ProjectileHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.iProjHitCtr == 0) { c.rProjHitTimer = TGO::GetTotalElapsedGameTime() + 4.0; } c.iProjHitCtr++;) // FUNCTION: SHH 0x10ab8f00
 
 
 
@@ -142,7 +142,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_R1_HeadHitL) // FUNCTION: SHH 0x10ab9020
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHitL) // FUNCTION: SHH 0x10ab9050
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitL, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab9110
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitL, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab9130 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitL, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("HeadDamageFromLeft"), TIDStringLiteral("ambilicalUpperBase"));) // FUNCTION: SHH 0x10ab9130
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitL, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10ab9220
@@ -163,7 +163,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_R1_HeadHitR) // FUNCTION: SHH 0x10ab92f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHitR) // FUNCTION: SHH 0x10ab9320
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitR, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab93e0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitR, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab9400 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitR, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("HeadDamageFromRight"), TIDStringLiteral("ambilicalUpperBase"));) // FUNCTION: SHH 0x10ab9400
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitR, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10ab94f0
@@ -184,7 +184,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_R1_HeadHitD) // FUNCTION: SHH 0x10ab95c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHitD) // FUNCTION: SHH 0x10ab95f0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitD, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab96b0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitD, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab96d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitD, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("HeadDamage"), TIDStringLiteral("ambilicalUpperBase"));) // FUNCTION: SHH 0x10ab96d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R1_HeadHitD, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10ab97c0
@@ -205,7 +205,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_R3_HeadHit) // FUNCTION: SHH 0x10ab9890
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R3_HeadHit) // FUNCTION: SHH 0x10ab98c0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10ab9ae0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10ab9b00 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("HeadDamage"), TIDStringLiteral("ambilicalUpperBase")); c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10ab9b00
 
 
 
@@ -216,10 +216,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R3_HeadHit) // FUNCTION: SHH 0x10ab98c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TFrameRangeCondition condition(0, 55, -1), ) // FUNCTION: SHH 0x10ab9c60
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TFrameRangeCondition condition(56, 56, 0), ) // STUB: SHH 0x10ab9c80 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TFrameRangeCondition condition(56, 56, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightTopHandEnd"));) // FUNCTION: SHH 0x10ab9c80
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TFrameRangeCondition condition(57, 59, -1), ) // FUNCTION: SHH 0x10ab9d70
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10ab9d90 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TFrameRangeCondition condition(60, 60, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftTopHandEnd"));) // FUNCTION: SHH 0x10ab9d90
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, TFrameRangeCondition condition(61, -1, -1), ) // FUNCTION: SHH 0x10ab9e80
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R3_HeadHit, char_script_Amnion) // FUNCTION: SHH 0x10ab9ea0
@@ -399,7 +399,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_R1_StomachHit) // FUNCTION: SHH 0x10ababd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StomachHit) // FUNCTION: SHH 0x10abac10
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R1_StomachHit, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10abacd0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R1_StomachHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10abacf0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R1_StomachHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.iProjHitCtr == 0) { c.rProjHitTimer = TGO::GetTotalElapsedGameTime() + 4.0; } c.iProjHitCtr++;) // FUNCTION: SHH 0x10abacf0
 
 
 
@@ -486,7 +486,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R3_StomachHit) // FUNCTION: SHH 0x10abb3d0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R3_StomachHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10abb4b0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R3_StomachHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10abb4f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_R3_StomachHit, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.ClearImmunity(0); if (c.Target_DistanceWithin(240.0f, -1)) { c.Blend(sq_idx_Amnion_BF_TwoArmSmash, 0, 10, false); } else { c.bDoBFSmashOnly = true; c.rDoBFSmashOnlyTimer = TGO::GetTotalElapsedGameTime(); c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10abb4f0
 
 
 
@@ -560,7 +560,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmsStuck_Breakout) // FUNCTION: SHH 0x1
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmsStuck_Breakout, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10abbb10
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmsStuck_Breakout, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10abbb50 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmsStuck_Breakout, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rBFImpaleHappenedTimer = TGO::GetTotalElapsedGameTime() + 15.0; c.RemoveBoundFromWorld(c.m_HFBackLDLeg); c.RemoveBoundFromWorld(c.m_HFBackRDLeg); c.ClearImmunity(0);) // FUNCTION: SHH 0x10abbb50
 
 
 
@@ -599,7 +599,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToStun) // FUNCTION: SHH 0x10abbcc0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10abbe40 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rStartStunTime = TGO::GetTotalElapsedGameTime(); c.ClearImmunity(0);) // FUNCTION: SHH 0x10abbe40
 
 
 

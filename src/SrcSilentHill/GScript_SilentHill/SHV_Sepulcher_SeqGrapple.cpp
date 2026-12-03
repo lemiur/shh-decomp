@@ -1,9 +1,9 @@
 // SHV_Sepulcher_SeqGrapple.cpp
 #include "SHV_SepulcherCharacter.h"
 #include "SHV_SequenceCategories.h"
-
-
-
+// flags: /D GCORE_IMPORT
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
+#include "ICameraAnim.h"
 
 
 
@@ -68,7 +68,7 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x10a748
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x10a748e0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74980
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a749a0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_SP_GrappleStruggleLoop_CAM); pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, c.nLastCameraPath, 0.0f, 0.0f, false, ITP_LINEAR)); pathSet.GetPotentialPath(0).SetCheckCollision(false); c.AnimCam_Play(pathSet);) // FUNCTION: SHH 0x10a749a0
 
 
 
@@ -92,7 +92,7 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleFinisher) // FUNCTION: SHH 0x10a74ba0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleFinisher) // FUNCTION: SHH 0x10a74bd0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a74d30
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a74d50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_SP_GrappleFinisher_CAM); pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, c.nLastCameraPath, 0.0f, 0.0f, false, ITP_LINEAR)); pathSet.GetPotentialPath(0).SetCheckCollision(false); c.AnimCam_Play(pathSet);) // FUNCTION: SHH 0x10a74d50
 
 
 
@@ -126,7 +126,7 @@ SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleRelease) // FUNCTION: SHH 0x10a74fd0
 
 SCRIPT_SEQUENCE_EVENTS(seq_GR_Sepul_GrappleRelease) // FUNCTION: SHH 0x10a75000
 	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a750c0
-	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a750e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_SP_GrappleRelease_CAM); pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, c.nLastCameraPath, 0.0f, 0.0f, false, ITP_LINEAR)); pathSet.GetPotentialPath(0).SetCheckCollision(false); c.AnimCam_Play(pathSet);) // FUNCTION: SHH 0x10a750e0
 
 
 

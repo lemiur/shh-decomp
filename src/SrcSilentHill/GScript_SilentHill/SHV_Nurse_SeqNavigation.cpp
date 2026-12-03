@@ -643,7 +643,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_1) // FUNCTION: SHH 0x10a2f650
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_1, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a2f730
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_1, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a2f750 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_1, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.bIdleSelected = false; short sTargetSequence = sq_idx_Nurse_WalkF_1; int iStartFrame = 0; int iBlendFrames = 10; c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);) // FUNCTION: SHH 0x10a2f750
 
 
 
@@ -777,7 +777,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_2) // FUNCTION: SHH 0x10a2fe90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a2ff70
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a2ff90 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sTargetSequence = sq_idx_Nurse_WalkF_1; int iStartFrame = 0; int iBlendFrames = 10; c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);) // STUB: SHH 0x10a2ff90
 
 
 
@@ -809,7 +809,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_3) // FUNCTION: SHH 0x10a300c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a301a0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a301c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sTargetSequence = sq_idx_Nurse_WalkF_1; int iStartFrame = 0; int iBlendFrames = 10; c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);) // STUB: SHH 0x10a301c0
 
 
 
@@ -898,7 +898,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnL)
 
 short sq_idx_Nurse_TurnR_180;
 SCRIPT_SEQUENCE(seq_Nurse_TurnR_180, char_script_Nurse, "Nurse_TurnR_180", sq_idx_Nurse_TurnR_180) // FUNCTION: SHH 0x10a30680
-
+bool bRotating;
 
 SCRIPT_SEQUENCE_INIT(seq_Nurse_TurnR_180) // FUNCTION: SHH 0x10a306d0
 	m_defaultCategory.Set(_sqcat_idle);
@@ -908,7 +908,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_TurnR_180) // FUNCTION: SHH 0x10a306d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_TurnR_180) // FUNCTION: SHH 0x10a30700
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a30860
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a30880 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDisableAllRotation = true; c.Anim_Translate(true, false, true); c.Anim_Translate(true, false, false); bRotating = false;) // FUNCTION: SHH 0x10a30880
 
 
 
@@ -922,16 +922,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_TurnR_180) // FUNCTION: SHH 0x10a30700
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10a30910
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a30930 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TFrameRangeCondition condition(55, 55, 0), bRotating = true;) // FUNCTION: SHH 0x10a30930
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnR_180, char_script_Nurse, TFrameRangeCondition condition(56, -1, -1), ) // FUNCTION: SHH 0x10a30950
-SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnR_180, char_script_Nurse) // STUB: SHH 0x10a30970 // seqgen: tick unexpected prologue
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnR_180, char_script_Nurse) // FUNCTION: SHH 0x10a30970
+	if (bRotating)
+	{
+		TVector vFacing;
+		c.AI_GetFacingToTarget(vFacing);
+		if (!vFacing.IsZero()) { c.Rotate_TowardsFacing(-vFacing, 200.0f, false, false); }
+	}
 
 
 
@@ -947,7 +947,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnR_180)
 
 short sq_idx_Nurse_TurnL_180;
 SCRIPT_SEQUENCE(seq_Nurse_TurnL_180, char_script_Nurse, "Nurse_TurnL_180", sq_idx_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30a90
-
+bool bRotating;
 
 SCRIPT_SEQUENCE_INIT(seq_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30ae0
 	m_defaultCategory.Set(_sqcat_idle);
@@ -957,7 +957,7 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30ae0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30b10
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a30c70
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a30c90 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bDisableAllRotation = true; c.Anim_Translate(true, false, true); c.Anim_Translate(true, false, false); bRotating = false;) // FUNCTION: SHH 0x10a30c90
 
 
 
@@ -971,16 +971,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30b10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10a30d20
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a30d40 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TFrameRangeCondition condition(55, 55, 0), bRotating = true;) // FUNCTION: SHH 0x10a30d40
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_TurnL_180, char_script_Nurse, TFrameRangeCondition condition(56, -1, -1), ) // FUNCTION: SHH 0x10a30d60
-SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnL_180, char_script_Nurse) // STUB: SHH 0x10a30d80 // seqgen: tick unexpected prologue
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnL_180, char_script_Nurse) // FUNCTION: SHH 0x10a30d80
+	if (bRotating)
+	{
+		TVector vFacing;
+		c.AI_GetFacingToTarget(vFacing);
+		if (!vFacing.IsZero()) { c.Rotate_TowardsFacing(-vFacing, 200.0f, false, false); }
+	}
 
 
 

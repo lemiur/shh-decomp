@@ -5,13 +5,17 @@
 #include "IEntity.h"
 #include "../TCameraInterp.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdAssert.h"
 
 struct ICharacter;
 namespace HavokAnimationAPI { struct THavokAnimData; }
 
 struct TAnimatedCameraPotentialPath
 {
-	TAnimatedCameraPotentialPath(int pri, int pathNdx, float blendInSecs, float blendOutSecs, bool bMoveWhileBlending, TINTERPTYPE interpType);
+	TAnimatedCameraPotentialPath(int pri, int pathNdx, float blendInSecs, float blendOutSecs, bool bMoveWhileBlending, TINTERPTYPE interpType)
+		: m_priority(pri), m_pathNdx(pathNdx), m_blendInSecs(blendInSecs), m_blendOutSecs(blendOutSecs),
+		  m_bMoveWhileTweening(bMoveWhileBlending), m_checkCollision(true), m_origIndexInPotentialPathSet(0), m_interpType(interpType)
+	{}
 private:
 	friend struct TAnimatedCameraPotentialPathSet;
 	TAnimatedCameraPotentialPath()
@@ -19,7 +23,7 @@ private:
 	{}
 public:
 	~TAnimatedCameraPotentialPath() {}
-	void SetCheckCollision(bool bValue);
+	void SetCheckCollision(bool bValue) { m_checkCollision = bValue; }
 
 	int m_priority;
 	int m_pathNdx;
@@ -30,6 +34,14 @@ public:
 	int m_origIndexInPotentialPathSet;
 	TINTERPTYPE m_interpType;
 };
+
+#ifndef GCORE_API
+#ifdef GCORE_IMPORT
+#define GCORE_API __declspec(dllimport)
+#else
+#define GCORE_API
+#endif
+#endif
 
 struct TAnimatedCameraPotentialPathSet
 {
@@ -42,7 +54,7 @@ struct TAnimatedCameraPotentialPathSet
 		  m_relativeToCharacterID(0), m_animCamHandle(animCamHandle), m_numPotentialPaths(0)
 	{}
 	~TAnimatedCameraPotentialPathSet() {}
-	void AddPotentialPath(const TAnimatedCameraPotentialPath& potentialPath);
+	GCORE_API void AddPotentialPath(const TAnimatedCameraPotentialPath& potentialPath);
 	void RemoveAllPotentialPaths();
 	int GetNumPotentialPaths() const;
 	void SetChooseLeastObscuredAsLastResort(bool);
@@ -51,7 +63,19 @@ struct TAnimatedCameraPotentialPathSet
 	float GetObscureCollisionRayLength() const;
 	int GetAnimCamHandle() const;
 	const TAnimatedCameraPotentialPath& GetPotentialPathConst(int ndx) const;
-	TAnimatedCameraPotentialPath& GetPotentialPath(int ndx);
+
+
+
+
+
+
+
+
+
+
+
+
+	TAnimatedCameraPotentialPath& GetPotentialPath(int ndx) { ASSERT(ndx >= 0 && ndx < m_numPotentialPaths); return m_potentialPaths[ndx]; }
 	int GetRelativeToCharacterID() const;
 	void SetRelativeToCharacterID(int charID) const;
 protected:

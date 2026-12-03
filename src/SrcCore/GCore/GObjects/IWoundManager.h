@@ -763,6 +763,14 @@ struct IWoundManager : public IEntity
 	virtual void CleanupSingleton();
 };
 
-IWoundManager* GetWoundManager();
+#ifndef GCORE_API
+#ifdef GCORE_IMPORT
+#define GCORE_API __declspec(dllimport)
+#else
+#define GCORE_API
+#endif
+#endif
+
+GCORE_API IWoundManager* GetWoundManager();
 
 #endif

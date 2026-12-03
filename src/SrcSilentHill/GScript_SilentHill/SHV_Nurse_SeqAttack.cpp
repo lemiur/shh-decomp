@@ -333,14 +333,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack) // FUNCTION: SHH 0x10a23e70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack, char_script_Nurse, TFrameRangeCondition condition(21, 50, -1), ) // FUNCTION: SHH 0x10a24280
-SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack, char_script_Nurse) // STUB: SHH 0x10a242a0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack, char_script_Nurse) // FUNCTION: SHH 0x10a242a0
+	c.Melee_OfferPerfectDefense("Dodge_L", 5, 15, 5);
+	if (!c.Target_IsSqCat(48, -1))
+	{
+		TVector vDir;
+		if (!c.AI_GetMovementDirection(vDir)) { c.AI_GetFacingToObjectByID(c.stalkTarget, vDir); }
+		c.Rotate_TowardsFacing(vDir, 800.0f, false, false);
+	}
 
 
 
@@ -393,14 +393,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack2) // FUNCTION: SHH 0x10a243d0
 		c.ClearLabel();
 		c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10a249a0
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack2, char_script_Nurse, TFrameRangeCondition condition(75, -1, -1), ) // FUNCTION: SHH 0x10a249d0
-SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack2, char_script_Nurse) // STUB: SHH 0x10a249f0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack2, char_script_Nurse) // FUNCTION: SHH 0x10a249f0
+	c.Melee_OfferPerfectDefense("Dodge_R", 50, 65, 5);
+	if (!c.Target_IsSqCat(48, -1))
+	{
+		TVector vDir;
+		if (!c.AI_GetMovementDirection(vDir)) { c.AI_GetFacingToObjectByID(c.stalkTarget, vDir); }
+		c.Rotate_TowardsFacing(vDir, 800.0f, false, false);
+	}
 
 
 
@@ -455,14 +455,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack3) // FUNCTION: SHH 0x10a24b20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack3, char_script_Nurse, TFrameRangeCondition condition(21, 50, -1), ) // FUNCTION: SHH 0x10a24f40
-SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack3, char_script_Nurse) // STUB: SHH 0x10a24f60 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack3, char_script_Nurse) // FUNCTION: SHH 0x10a24f60
+	c.Melee_OfferPerfectDefense("Dodge_L", 5, 15, 5);
+	if (!c.Target_IsSqCat(48, -1))
+	{
+		TVector vDir;
+		if (!c.AI_GetMovementDirection(vDir)) { c.AI_GetFacingToObjectByID(c.stalkTarget, vDir); }
+		c.Rotate_TowardsFacing(vDir, 800.0f, false, false);
+	}
 
 
 
@@ -518,14 +518,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack4) // FUNCTION: SHH 0x10a25090
 		c.ClearLabel();
 		c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10a25680
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack4, char_script_Nurse, TFrameRangeCondition condition(75, -1, -1), ) // FUNCTION: SHH 0x10a256b0
-SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack4, char_script_Nurse) // STUB: SHH 0x10a256d0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack4, char_script_Nurse) // FUNCTION: SHH 0x10a256d0
+	c.Melee_OfferPerfectDefense("Dodge_R", 50, 65, 5);
+	if (!c.Target_IsSqCat(48, -1))
+	{
+		TVector vDir;
+		if (!c.AI_GetMovementDirection(vDir)) { c.AI_GetFacingToObjectByID(c.stalkTarget, vDir); }
+		c.Rotate_TowardsFacing(vDir, 800.0f, false, false);
+	}
 
 
 
@@ -580,14 +580,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack5) // FUNCTION: SHH 0x10a25800
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack5, char_script_Nurse, TFrameRangeCondition condition(21, 50, -1), ) // FUNCTION: SHH 0x10a25c20
-SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack5, char_script_Nurse) // STUB: SHH 0x10a25c40 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack5, char_script_Nurse) // FUNCTION: SHH 0x10a25c40
+	c.Melee_OfferPerfectDefense("Dodge_L", 5, 15, 5);
+	if (!c.Target_IsSqCat(48, -1))
+	{
+		TVector vDir;
+		if (!c.AI_GetMovementDirection(vDir)) { c.AI_GetFacingToObjectByID(c.stalkTarget, vDir); }
+		c.Rotate_TowardsFacing(vDir, 800.0f, false, false);
+	}
 
 
 
@@ -637,14 +637,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_Attack6) // FUNCTION: SHH 0x10a25d70
 		c.ClearLabel();
 		c.Inventory_EnableOffensive(false, false);) // FUNCTION: SHH 0x10a26260
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_Attack6, char_script_Nurse, TFrameRangeCondition condition(75, -1, -1), ) // FUNCTION: SHH 0x10a26290
-SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack6, char_script_Nurse) // STUB: SHH 0x10a262b0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack6, char_script_Nurse) // FUNCTION: SHH 0x10a262b0
+	c.Melee_OfferPerfectDefense("Dodge_R", 50, 65, 5);
+	if (!c.Target_IsSqCat(48, -1))
+	{
+		TVector vDir;
+		if (!c.AI_GetMovementDirection(vDir)) { c.AI_GetFacingToObjectByID(c.stalkTarget, vDir); }
+		c.Rotate_TowardsFacing(vDir, 800.0f, false, false);
+	}
 
 
 

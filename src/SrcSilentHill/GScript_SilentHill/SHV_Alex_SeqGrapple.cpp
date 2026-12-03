@@ -1,9 +1,9 @@
 // SHV_Alex_SeqGrapple.cpp
 #include "SHV_AlexCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
-
+// flags: /D GCORE_IMPORT
+#include "GO.h"
+static bool bFlipped;
 short sq_idx_Alex_Finisher_Feral_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Knife_GA, char_script_Alex, "Alex_Finisher_Feral_Knife_GA", sq_idx_Alex_Finisher_Feral_Knife_GA) // FUNCTION: SHH 0x108e8fe0
 
@@ -202,7 +202,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108e
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108ea530
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ea6b0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ea6d0 // seqgen: functor call arguments
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); c.Grapple_Grab(true, false, false); c.AnimCam_RandomPlay(c.GA_ALX_Knife_AHD_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, true); bFlipped = false;) // FUNCTION: SHH 0x108ea6d0
 
 
 
@@ -217,7 +217,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x10
 
 		c.Grapple_Release();) // FUNCTION: SHH 0x108ea770
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TFrameRangeCondition condition(0, 84, -1), ) // FUNCTION: SHH 0x108ea7a0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x108ea7c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TFrameRangeCondition condition(85, 85, 0), if (!bFlipped) { c.Grapple_FlipAttackerAndDefender(); bFlipped = true; }) // FUNCTION: SHH 0x108ea7c0
 
 
 
@@ -625,7 +625,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Pipe_BiPry_Struggle_GA) // FUNCTION: SHH 0x108ed40
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_BiPry_Struggle_GA) // FUNCTION: SHH 0x108ed490
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ed570
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108ed590 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0; c.rScarletPryTime = TGO::GetTotalElapsedGameTime(); c.Target_Trans("BloodBoss_Pipe_BiPry_Struggle_GR", 0, 0, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x108ed590
 
 
 
@@ -637,27 +637,27 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_BiPry_Struggle_GA) // FUNCTION: SHH 0x108ed
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, TFrameRangeCondition condition(121, -1, -1), ) // FUNCTION: SHH 0x108ed630
-SCRIPT_SEQUENCE_TICK(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex) // STUB: SHH 0x108ed650 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex) // FUNCTION: SHH 0x108ed650
+	if (c.Anim_GetTick(0) < 292)
+	{
+		if (c.gbCommand_WasOn(5, 0, 0, 2))
+		{
+			c.iButtonPressCounter++;
+		}
+		float rGameTime = TGO::GetTotalElapsedGameTime();
+		if (rGameTime > c.rScarletPryTime + 1.0f)
+		{
+			if (c.iButtonPressCounter < 6)
+			{
+				c.Blend(sq_idx_Alex_Pipe_BiPry_Fail_GA, 0, 10, false);
+			}
+			else
+			{
+				c.rScarletPryTime = rGameTime;
+				c.iButtonPressCounter = 0;
+			}
+		}
+	}
 
 
 
@@ -749,7 +749,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Pipe_QuadStunStab_GA) // FUNCTION: SHH 0x108ede6
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_QuadStunStab_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108edfe0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Pipe_QuadStunStab_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.TargetHealth_GetPoints(c.stalkTarget) != 0.0f) { c.Inventory_EquipID(c.IV.WeaponToRestore_ID, true, 0, false); } c.IV.WeaponToRestore_ID = 0; c.ResetCamera(1.0f);) // FUNCTION: SHH 0x108edfe0
 
 
 

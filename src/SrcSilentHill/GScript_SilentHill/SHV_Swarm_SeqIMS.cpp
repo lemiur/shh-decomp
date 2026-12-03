@@ -1,8 +1,8 @@
 // SHV_Swarm_SeqIMS.cpp
+// flags: /D GCORE_IMPORT
 #include "SHV_SwarmCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+#include "IWoundManager.h"
 
 
 
@@ -352,7 +352,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Stunned_OnBack_Death) // FUNCTION: SHH 0x109d51
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Rotate_FaceTarget(c.stalkTarget, 100.0f, 0, 0.0f);) // FUNCTION: SHH 0x109d5240
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109d5280 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.GetCurrentState() == 0 || c.GetCurrentState()->GetScore() != 13) { c.SetFriction(200.0f); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SWM_Pistol"), TIDStringLiteral("bind_tail")); c.SwitchState(13, false); }) // STUB: SHH 0x109d5280
 
 
 
@@ -360,21 +360,21 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Stunned_OnBack_Death) // FUNCTION: SHH 0x109d51
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109d5410
-SCRIPT_SEQUENCE_TICK(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm) // STUB: SHH 0x109d5430 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_Stunned_OnBack_Death, char_script_Swarm) // STUB: SHH 0x109d5430
+	if (!c.IsOnGround())
+	{
+		c.Phys_AddVeloc(0.0f, 0.0f, 25.0f);
+	}
+	else if (c.GetCurrentState() == 0 || c.GetCurrentState()->GetScore() != 13)
+	{
+		c.SetFriction(200.0f);
+		GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SWM_Pistol"), TIDStringLiteral("bind_tail"));
+		c.SwitchState(13, false);
+	}
+	float animSpeed = c.Anim_GetSpeed(0) - 0.00625f;
+	if (animSpeed < 0.0f)
+		animSpeed = 0.0f;
+	c.Anim_SetSpeed(animSpeed, 0);
 
 
 

@@ -2,9 +2,9 @@
 #include "SHV_SmogCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
-
-
-
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+#include "StdMathTrig.h"
+#include "StdTime.h"
 
 short sq_idx_Smog_RibAttack;
 SCRIPT_SEQUENCE(seq_Smog_RibAttack, char_script_Smog, "Smog_RibAttack", sq_idx_Smog_RibAttack) // FUNCTION: SHH 0x109dc8c0
@@ -176,28 +176,28 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_BellowAttack) // FUNCTION: SHH 0x109ddaf0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109dde20
-SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack, char_script_Smog) // STUB: SHH 0x109dde40 // seqgen: tick unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack, char_script_Smog) // STUB: SHH 0x109dde40
+	const bool bTargetInAttackArea = c.TargetInFOV(160.0f, 0, false, c.stalkTarget);
+	const bool bTargetIsStunned = c.Target_IsSqCat(_sqcat_stunned, -1);
 
+	c.tTicksSpentInSeq++;
+	if (c.tTicksSpentInSeq > 200 || !bTargetInAttackArea || bTargetIsStunned)
+	{
+		c.Blend(sq_idx_Smog_BellowAttack_Out, 0, 10, false);
+	}
 
+	if ((c.Anim_GetTick(0) % 3) == 0 && bTargetInAttackArea)
+	{
+		c.Projectile(4, TProjectileInfo(TIDString("bind_jaw"), 0.0f, 0.0f, 0.0f), TProjectileInfo(0.0f, 35.0f, 0.0f, 1), 0);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector vToTarget;
+	c.AI_GetFacingToObjectByID(c.Get_PlayerID(), vToTarget);
+	float fDegsToFacing = c.AI_GetAngleToFacing(vToTarget);
+	if (fDegsToFacing > 0.0f)
+		c.Melee_OfferPerfectDefense("DodgeRoll_L", 391, 391, 391);
+	else
+		c.Melee_OfferPerfectDefense("DodgeRoll_R", 391, 391, 391);
 
 
 
@@ -255,19 +255,19 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_BellowAttack_AimBlends) // FUNCTION: SHH 0x109de
 
 		c.rAimDirection = 0.0f;) // FUNCTION: SHH 0x109de720
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_AimBlends, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109de750
-SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack_AimBlends, char_script_Smog) // STUB: SHH 0x109de770 // seqgen: tick unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack_AimBlends, char_script_Smog) // STUB: SHH 0x109de770
+	const float rTargetAngle = MMin(MMax(c.Target_Angle(0), -90.0f), 90.0f);
+	const float rIntendedAimDir = rTargetAngle / 90.0f;
+	const float rAimDelta = MAbs(c.rAimDirection - rIntendedAimDir);
+	float rAimIncrement = (rAimDelta >= 0.05f) ? 0.05f : rAimDelta;
+	rAimIncrement *= (float)(int)(c.GetElapsed() * (float)TTickTime::m_tps);
 
+	c.rAimDirection += (rIntendedAimDir > c.rAimDirection) ? rAimIncrement : -rAimIncrement;
+	c.rAimDirection = MMin(MMax(c.rAimDirection, -1.0f), 1.0f);
 
-
-
-
-
-
-
-
-
-
-
+	c.rPoseParamsInput = c.rAimDirection * -1.0f;
+	c.SetParams2Pose(c.rPoseParamsInput);
+	c.UpdateBlendRatio(7, 1.0f);
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_BellowAttack_AimBlends)
@@ -338,7 +338,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_VomitBlast) // FUNCTION: SHH 0x109ded20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_VomitBlast, char_script_Smog, TFrameRangeCondition condition(11, 42, -1), ) // FUNCTION: SHH 0x109df000
-	SCRIPT_SEQUENCE_EVENT(seq_Smog_VomitBlast, char_script_Smog, TFrameRangeCondition condition(43, 43, 0), ) // STUB: SHH 0x109df020 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Smog_VomitBlast, char_script_Smog, TFrameRangeCondition condition(43, 43, 0), c.FX_SpawnTransient(c.fxSmog_Spew, TIDStringLiteral("IDS_FX_AMN_HF_ACID")); c.FX_AttachBone(c.fxSmog_Spew, TIDStringLiteral("bind_spine2"), false, 0); c.FX_SetOffset(c.fxSmog_Spew, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -45.0f, 1); c.FX_SendEvent(c.fxSmog_Spew, PEM_TRIGGER); c.Projectile(5, TProjectileInfo(TIDString("bind_spine2"), 0.0f, 0.0f, 0.0f), TProjectileInfo(0.0f, 0.0f), 0);) // STUB: SHH 0x109df020
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_VomitBlast, char_script_Smog, TFrameRangeCondition condition(44, 52, -1), ) // FUNCTION: SHH 0x109df2a0

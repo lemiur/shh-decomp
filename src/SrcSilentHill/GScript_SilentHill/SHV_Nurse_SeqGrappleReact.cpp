@@ -1,7 +1,7 @@
 // SHV_Nurse_SeqGrappleReact.cpp
 #include "SHV_NurseCharacter.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -34,11 +34,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Knife_GR) // FUNCTION: SHH 0x10a2
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10a2ad20
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(0, 64, -1), ) // FUNCTION: SHH 0x10a2ad60
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(65, 65, 0), ) // STUB: SHH 0x10a2ad80 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(65, 65, 0), c.PlayDialogLine("DIE", 0, true, true, 0); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckBlood"), TIDStringLiteral("bind_neck"));) // FUNCTION: SHH 0x10a2ad80
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(66, 103, -1), ) // FUNCTION: SHH 0x10a2ae80
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(104, 104, 0), ) // STUB: SHH 0x10a2aea0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(104, 104, 0), c.PlayDialogLine("DIE", 0, true, true, 0); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckFinish"), TIDStringLiteral("bind_neck"));) // FUNCTION: SHH 0x10a2aea0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, TFrameRangeCondition condition(105, 156, -1), ) // FUNCTION: SHH 0x10a2afa0
@@ -82,13 +82,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Pipe_GR) // FUNCTION: SHH 0x10a2b
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(0, 52, -1), ) // FUNCTION: SHH 0x10a2b4a0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(53, 53, 0), ) // STUB: SHH 0x10a2b4c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(53, 53, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckBlood"), TIDStringLiteral("bind_head"));) // FUNCTION: SHH 0x10a2b4c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(54, 59, -1), ) // FUNCTION: SHH 0x10a2b5b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(60, 60, 0), ) // FUNCTION: SHH 0x10a2b5d0
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(61, 165, -1), ) // FUNCTION: SHH 0x10a2b5f0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(166, 166, 0), ) // STUB: SHH 0x10a2b610 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(166, 166, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckFinish"), TIDStringLiteral("bind_neck"));) // FUNCTION: SHH 0x10a2b610
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, TFrameRangeCondition condition(167, 238, -1), ) // FUNCTION: SHH 0x10a2b700
 SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse) // FUNCTION: SHH 0x10a2b720
@@ -125,7 +125,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Nurse_Axe_GR) // FUNCTION: SHH 0x10a2b8
 
 		c.bDoNotSetDeathAnimation = false;) // FUNCTION: SHH 0x10a2ba10
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TFrameRangeCondition condition(0, 72, -1), ) // FUNCTION: SHH 0x10a2ba30
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TFrameRangeCondition condition(73, 73, 0), ) // STUB: SHH 0x10a2ba50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TFrameRangeCondition condition(73, 73, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NurseDecapAxe"), TIDStringLiteral("bind_neck"));) // FUNCTION: SHH 0x10a2ba50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, TFrameRangeCondition condition(74, -1, -1), ) // FUNCTION: SHH 0x10a2bb40
 SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse) // FUNCTION: SHH 0x10a2bb60
@@ -147,7 +147,7 @@ SCRIPT_SEQUENCE_INIT(seq_Saw_HeavyEnder_Nurse_GR) // FUNCTION: SHH 0x10a2bbe0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Nurse_GR) // FUNCTION: SHH 0x10a2bc30
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Nurse_GR, char_script_Nurse, TDummyCondition condition, ) // FUNCTION: SHH 0x10a2bd10
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Nurse_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a2bd30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Nurse_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.AI_GetTargetCharClass() == 1) { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Player_Start"), TIDStringLiteral("bind_spine2")); } else { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Start"), TIDStringLiteral("bind_spine2")); } c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10a2bd30
 
 
 
@@ -157,7 +157,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Nurse_GR) // FUNCTION: SHH 0x10a2bc30
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Nurse_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a2bf10 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Nurse_GR, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_End"), TIDStringLiteral("bind_spine2")); c.Damage_Kill();) // FUNCTION: SHH 0x10a2bf10
 
 
 

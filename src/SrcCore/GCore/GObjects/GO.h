@@ -6,6 +6,7 @@
 #include "../AIEnumValues.h"
 
 template <class T> struct TParticlePool;
+template <class T> struct IInstancePtr;
 struct TFXParticleBasic;
 struct SaveState {
 	bool Game; /* +0x000 */
@@ -109,6 +110,14 @@ struct TGO_Editor;
 struct TTriggerInfo;
 struct TFileName;
 struct TSaxXMLHandlerInterface;
+#ifndef GCORE_API
+#ifdef GCORE_IMPORT
+#define GCORE_API __declspec(dllimport)
+#else
+#define GCORE_API
+#endif
+#endif
+
 struct TGO {
 	static void Init(); // go.cpp:140
 	static void Term(); // go.cpp:195
@@ -123,7 +132,7 @@ struct TGO {
 	static unsigned int GetSceneVersion(); // go.cpp:282
 	static float QueryTargetLOD(); // go.cpp:286
 	static TParticlePool<TFXParticleBasic>* ParticlePool(); // go.h:203
-	static void UIMessage(const TString& message, bool warning, float messageAdjustTime, const TRGBA& color, bool treatAsGameplay); // go.cpp:310
+	static GCORE_API void UIMessage(const TString& message, bool warning, float messageAdjustTime, const TRGBA& color, bool treatAsGameplay); // go.cpp:310
 	static void UIMessage(const char* message, bool warning, float messageAdjustTime, const TRGBA& color, bool treatAsGameplay); // go.cpp:297
 	static void UIAddReaction(const TReactionDesc& desc); // go.cpp:318
 	static TReactionDescDetailed& GetDetailedReaction(); // go.cpp:325
@@ -154,7 +163,7 @@ struct TGO {
 	static bool GameShuttingDown(); // go.cpp:591
 	static bool IsMapUnloading(); // go.cpp:598
 	static void RandSeed(unsigned int seed); // go.cpp:612
-	static float Rand(float max); // go.cpp:619
+	static GCORE_API float Rand(float max); // go.cpp:619
 	static float RandUnit(); // go.cpp:625
 	static int RandInt(int max); // go.cpp:631
 	static TVector RandInRange(const TVector& min, const TVector& max); // go.cpp:652
@@ -169,7 +178,7 @@ struct TGO {
 	static TVector InterpolateNormal(const TVector& normal1, const TVector& normal2, float t); // go.cpp:686
 	static void Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation); // go.cpp:705
 	static float GetElapsedTimeThisFrame(); // go.cpp:721
-	static float GetTotalElapsedGameTime(); // go.cpp:729
+	static GCORE_API float GetTotalElapsedGameTime(); // go.cpp:729
 	static float GetTotalElapsedGameTimeWithPause(); // go.cpp:737
 	static bool InTimeFreezeMode(); // go.cpp:745
 	static void SetTimeFreezeMode(bool bOn); // go.cpp:753
@@ -207,11 +216,11 @@ struct TGO {
 	static void GetBoundBox(IObject* pObject, TBoundBox& box); // go.cpp:1233
 	static IObject* GetCamera(); // go.cpp:1243
 	static ICameraControlManager* GetCameraManager(); // go.cpp:1250
-	static IObject* GetPlayer(); // go.cpp:1258
+	static GCORE_API IObject* GetPlayer(); // go.cpp:1258
 	static ICharacter* GetPrimaryCharacter(); // go.cpp:1274
 	static ICharacter* GetSecondaryCharacter(); // go.cpp:1281
 	static void SetPlayer(ICharacter* player); // go.cpp:1288
-	static IObject* GetObject(int id, bool bIncludeDisabled); // go.cpp:1316
+	static GCORE_API IObject* GetObject(int id, bool bIncludeDisabled); // go.cpp:1316
 	static bool AIDisabled(); // go.cpp:1335
 	static void ToggleAI(); // go.cpp:1341
 	static int GetMaxLights(); // go.cpp:1348

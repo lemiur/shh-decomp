@@ -1,7 +1,7 @@
 // SHV_Swarm_SeqNavigation.cpp
 #include "SHV_SwarmCharacter.h"
 #include "AutoGenCharSeq.h"
-
+#include "StdMathTrig.h"
 
 
 
@@ -94,26 +94,27 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_OmniFlyF) // FUNCTION: SHH 0x109d6fd0
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OmniFlyF, char_script_Swarm, TDummyCondition condition, ) // FUNCTION: SHH 0x109d7070
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OmniFlyF, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), c.fTimeInFlight = 0.0f;) // FUNCTION: SHH 0x109d7090
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_OmniFlyF, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109d70c0
-SCRIPT_SEQUENCE_TICK(seq_Swarm_OmniFlyF, char_script_Swarm) // STUB: SHH 0x109d70e0 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_OmniFlyF, char_script_Swarm) // STUB: SHH 0x109d70e0
+	if (c.fTimeInFlight > 420)
+	{
+		c.Blend(sq_idx_Swarm_Land, 0, 8, false);
+	}
+	else
+	{
+		c.fTimeInFlight++;
+		if (c.rDistanceToGround > 7.0f)
+		{
+			c.Phys_AddVeloc(0.0f, (float)c.giRandom(-10, 1) / 10.0f, 0.0f);
+			if ((true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 0.0f, 90.0f))
+			{
+				c.Phys_AddVeloc(0.0f, 0.0f, MMin(MMax(c.fTimeInFlight.time, 0.0f), 2.75f));
+			}
+		}
+		else
+		{
+			c.Blend(sq_idx_Swarm_Land, 0, 8, false);
+		}
+	}
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_OmniFlyF)

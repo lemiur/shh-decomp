@@ -1,11 +1,11 @@
 // SHV_Alex_SeqIMS.cpp
+// flags: /D GCORE_IMPORT
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "SHV_AlexCharacter.h"
-
-
-
-
-
-
+#include "AutoGenCharSeq.h"
+#include "ICameraAnim.h"
+static bool s_bGurneyEnter = true; static bool s_bGurneyPrompt = true;
+static bool s_bChairEnter = true; static bool s_bChairPrompt = true;
 
 short sq_idx_Gurney_Struggle_Pre_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, "Gurney_Struggle_Pre_Idle", sq_idx_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9300
@@ -43,7 +43,7 @@ SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9510
 
 SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9550
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc9610
-	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc9630 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), if (s_bGurneyEnter) { c.FV.PlayerInputBlocked = true; c.tTimeInIMSTimer = 0; s_bGurneyEnter = false; } if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { TAnimatedCameraPotentialPathSet pathSet(c.CAM_IMS_ALX_Gurney_Struggle_Idle); pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, 0, 0.0f, 0.0f, false, ITP_LINEAR)); pathSet.GetPotentialPath(0).SetCheckCollision(false); c.AnimCam_Play(pathSet); c.AnimCam_SetLooping(true); } c.IMS_SetInterruptionMode(1);) // FUNCTION: SHH 0x10bc9630
 
 
 
@@ -64,11 +64,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9550
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bc97f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), s_bGurneyEnter = true; s_bGurneyPrompt = true; c.bGurneyIdleStartedOnce = true;) // FUNCTION: SHH 0x10bc97f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9820
-SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Idle, char_script_Alex) // STUB: SHH 0x10bc9840 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Idle, char_script_Alex) // STUB: SHH 0x10bc9840 // blocked: PC-only TDynamicParams+0x178 check in StdGlobalParams.h
 
 
 
@@ -97,7 +97,7 @@ SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle) // FUNCTION: SHH 0x10bc99d0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle) // FUNCTION: SHH 0x10bc9a00
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc9ac0
-	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc9ae0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { TAnimatedCameraPotentialPathSet pathSet(c.CAM_IMS_ALX_Gurney_Struggle); pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, 0, 0.0f, 0.0f, false, ITP_LINEAR)); pathSet.GetPotentialPath(0).SetCheckCollision(false); c.AnimCam_Play(pathSet); c.AnimCam_SetLooping(true); }) // FUNCTION: SHH 0x10bc9ae0
 
 
 
@@ -111,7 +111,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle) // FUNCTION: SHH 0x10bc9a00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9c90
-SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle, char_script_Alex) // STUB: SHH 0x10bc9cb0 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle, char_script_Alex) // STUB: SHH 0x10bc9cb0 // blocked: PC-only TDynamicParams+0x178 check in StdGlobalParams.h
 
 
 
@@ -129,7 +129,7 @@ SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9db0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9de0
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bc9ec0
-	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bc9ee0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Success, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Hud_UntriggerStrugglePrompt(); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { TAnimatedCameraPotentialPathSet pathSet(c.CAM_IMS_ALX_Gurney_Struggle_Success); pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, 0, 0.0f, 0.0f, false, ITP_LINEAR)); pathSet.GetPotentialPath(0).SetCheckCollision(false); c.AnimCam_Play(pathSet); c.AnimCam_SetLooping(true); }) // FUNCTION: SHH 0x10bc9ee0
 
 
 
@@ -177,7 +177,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca150
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca1b0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bca270
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bca290 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bca290 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f0..+0x16fc
 
 
 
@@ -196,7 +196,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca1b0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10bca480 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), s_bChairEnter = true; s_bChairPrompt = true;) // FUNCTION: SHH 0x10bca480
 
 
 
@@ -205,7 +205,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca1b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bca4b0
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex) // STUB: SHH 0x10bca4d0 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex) // STUB: SHH 0x10bca4d0 // blocked: PC-only TDynamicParams+0x178 and SHV_AlexCharacter.h +4 offset shift at +0x16f4/+0x16fc
 
 
 
@@ -278,7 +278,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(265, 265, 0), ) // STUB: SHH 0x10bcaa00 // blocked: fxLegBlood is at +0x16fc in PC vs +0x16f8 in SHV_AlexCharacter.h
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(266, -1, -1), ) // FUNCTION: SHH 0x10bcaa30
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex) // STUB: SHH 0x10bcaa50 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex) // STUB: SHH 0x10bcaa50 // blocked: PC-only TDynamicParams+0x178 and SHV_AlexCharacter.h +4 offset shift at +0x16f4/+0x16fc
 
 
 
@@ -384,7 +384,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcaff0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcb030
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcb110
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcb130 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcb130 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f1/+0x16f8
 
 
 
@@ -401,7 +401,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcb030
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10bcb250
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bcb270
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GA, char_script_Alex) // STUB: SHH 0x10bcb290 // seqgen: tick unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GA, char_script_Alex) // STUB: SHH 0x10bcb290 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f8 (sfxTortureChairStanding)
 
 
 
@@ -498,32 +498,32 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_Reverse_GA) // FUNCTION: SHH 0x10bcb5
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10bcb720
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10bcb740
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcb760 // seqgen: tick unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex) // FUNCTION: SHH 0x10bcb760
+	float rSpeed = c.Anim_GetSpeed(0);
 
+	if (!c.gbCommand_WasOn(4, 10, 0, 2))
+		rSpeed -= 0.35f;
+	else if (c.gbCommand_WasOn(4, 0, 0, 2))
+		rSpeed += 0.25f;
 
+	if (rSpeed < 0.0f)
+		rSpeed = 0.0f;
+	if (rSpeed > 1.5f)
+		rSpeed = 1.5f;
 
+	if (rSpeed >= 0.0f)
+		c.Anim_SetSpeed(rSpeed, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (c.Anim_GetSpeed(0) <= 0.2f)
+	{
+		c.Trans(sq_idx_IMS_Alex_Losing_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
+		c.IMS_NotifyTrans(sq_idx_IMS_Alex_Losing_GA);
+	}
+	else if (c.Anim_GetTick(0) == 0)
+	{
+		c.Trans(sq_idx_IMS_Alex_Winning_GA, 0, 0, 0.0f, false);
+		c.IMS_NotifyTrans(sq_idx_IMS_Alex_Winning_GA);
+	}
 
 
 
@@ -580,7 +580,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb990
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(100, 100, 0), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10bcbd40
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x10bcbd60
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GA, char_script_Alex) // STUB: SHH 0x10bcbd80 // seqgen: tick unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GA, char_script_Alex) // STUB: SHH 0x10bcbd80 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f8 (sfxTortureChairStanding)
 
 
 
@@ -659,42 +659,42 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_Reverse_GA) // FUNCTION: SHH 0x10bcc
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10bcc1a0
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcc1c0 // seqgen: tick unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex) // FUNCTION: SHH 0x10bcc1c0
+	float rSpeed = c.Anim_GetSpeed(0);
 
+	if (c.bFirstTimeWinning)
+	{
+		c.Anim_SetSpeed(1.5f, 0);
+	}
+	else
+	{
+		if (!c.gbCommand_WasOn(4, 10, 0, 2))
+			rSpeed += 0.035f;
+		else if (c.gbCommand_WasOn(4, 0, 0, 2))
+			rSpeed -= 0.25f;
 
+		if (rSpeed < 0.0f)
+			rSpeed = 0.0f;
+		if (rSpeed > 1.5f)
+			rSpeed = 1.5f;
 
+		if (rSpeed >= 0.0f)
+			c.Anim_SetSpeed(rSpeed, 0);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (c.Anim_GetSpeed(0) <= 0.3f)
+	{
+		c.iForcedPushBack = 0;
+		c.Trans(sq_idx_IMS_Alex_Winning_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
+		c.IMS_NotifyTrans(sq_idx_IMS_Alex_Winning_GA);
+	}
+	else if (c.Anim_GetTick(0) == 0)
+	{
+		if (c.bFirstTimeWinning)
+			c.iForcedPushBack = 10;
+		c.Trans(sq_idx_IMS_Alex_Losing_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
+		c.IMS_NotifyTrans(sq_idx_IMS_Alex_Losing_GA);
+	}
 
 
 

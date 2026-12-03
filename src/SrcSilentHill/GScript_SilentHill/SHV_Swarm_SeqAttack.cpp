@@ -155,30 +155,29 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Hover) // FUNCTION: SHH 0x109caed0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Hover, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Coll_EnableDefensive(c.m_capsule_Dbind_spine, false);) // FUNCTION: SHH 0x109cb000
 	SCRIPT_SEQUENCE_EVENT(seq_Swarm_Hover, char_script_Swarm, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109cb030
-SCRIPT_SEQUENCE_TICK(seq_Swarm_Hover, char_script_Swarm) // STUB: SHH 0x109cb050 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Swarm_Hover, char_script_Swarm) // FUNCTION: SHH 0x109cb050
+	c.fTimeInFlight++;
+	if (MAbs(c.fHoverX) > 60.0)
+	{
+		c.nHoverDir *= -1;
+	}
+	c.fHoverX += (c.nHoverDir * 6);
+	c.fHoverY += (c.nHoverDir * 6);
+	c.Phys_SetVeloc(c.fHoverX, c.fHoverY, 0.0f);
+	c.Rotate_FaceTarget(c.stalkTarget, 50.0f, 0, 0.0f);
+	if (c.fTimeInFlight > 2.5f && c.nAttachID == -1)
+	{
+		c.nAttachID = c.Swarm_GetNextAvailableAttachment(-1);
+		if (c.nAttachID >= 0)
+		{
+			c.Swarm_ClaimOrUnClaimBone(true, c.nAttachID, 0);
+			c.Blend(sq_idx_Swarm_Grapple_Attach, 0, 4, false);
+		}
+		else
+		{
+			c.Blend(sq_idx_Swarm_Grapple_Failed, 0, 8, false);
+		}
+	}
 
 
 

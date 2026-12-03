@@ -1,9 +1,9 @@
 // SHV_Alex_SeqGrappleReact.cpp
 #include "SHV_AlexCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
+#include "GO.h"
 
 
 short sq_idx_BloodBoss_Quad_CeilingGrab_GR;
@@ -21,7 +21,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_GR) // FUNCTION: SHH 0x108
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 0.05f);) // FUNCTION: SHH 0x108f21c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x108f2200 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.iGrappleTimer = (int)TGO::GetTotalElapsedGameTime(); c.GrowingBound_Enable(false, 0, 0.1f);) // FUNCTION: SHH 0x108f2200
 
 
 
@@ -51,23 +51,22 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Struggle_GR) // FUNCTION: SHH 0x108f23
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x108f24b0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex) // STUB: SHH 0x108f24d0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex) // FUNCTION: SHH 0x108f24d0
+	float t = TGO::GetTotalElapsedGameTime();
+	if (t - c.iGrappleTimer < 2.7f)
+		return;
+	if (c.gbCommand_WasOn(5, 2, 0, 2))
+		c.iButtonPressCounter++;
+	float rSpeed = c.Anim_GetSpeed(0) + 0.03f;
+	if (c.iButtonPressCounter > 0)
+		rSpeed -= 0.15f;
+	if (rSpeed < 0.3f)
+		rSpeed = 0.3f;
+	else if (rSpeed > 1.0f)
+		rSpeed = 1.0f;
+	if (rSpeed >= 0.0f)
+		c.Anim_SetSpeed(rSpeed, 0);
+	c.iButtonPressCounter = 0;
 
 
 
@@ -104,25 +103,24 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ReverseStruggle_GR) // FUNCTION: SHH 0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x108f2810
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex) // STUB: SHH 0x108f2830 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex) // FUNCTION: SHH 0x108f2830
+	if (c.gbCommand_WasOn(5, 0, 0, 2))
+		c.iButtonPressCounter++;
+	float rSpeed = c.Anim_GetSpeed(0) - 0.03f;
+	if (c.iButtonPressCounter > 0)
+	{
+		float rPerc = (float)(c.Sequence_GetTick(0) / c.Sequence_GetLength(0));
+		if (rPerc < 0.4f)
+			rPerc = 0.4f;
+		rSpeed += rPerc * 0.2f;
+	}
+	if (rSpeed < 0.3f)
+		rSpeed = 0.3f;
+	else if (rSpeed > 1.0f)
+		rSpeed = 1.0f;
+	if (rSpeed >= 0.0f)
+		c.Anim_SetSpeed(rSpeed, 0);
+	c.iButtonPressCounter = 0;
 
 
 
@@ -148,17 +146,17 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_StruggleFail_GR) // FUNCTION: SHH 0x108f
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StruggleFail_GR) // FUNCTION: SHH 0x108f2a60
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108f2c70
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x108f2c90 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Decapitate"), TIDStringLiteral("bind_head"));) // FUNCTION: SHH 0x108f2c90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Death_KillCharacter(false);) // FUNCTION: SHH 0x108f2d80
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TFrameRangeCondition condition(0, 50, -1), ) // FUNCTION: SHH 0x108f2da0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TFrameRangeCondition condition(51, 51, 0), ) // STUB: SHH 0x108f2dc0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TFrameRangeCondition condition(51, 51, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckBloodSpurt"), TIDStringLiteral("bind_neck2"));) // FUNCTION: SHH 0x108f2dc0
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TFrameRangeCondition condition(52, 67, -1), ) // FUNCTION: SHH 0x108f2eb0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TFrameRangeCondition condition(68, 68, 0), ) // STUB: SHH 0x108f2ed0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, TFrameRangeCondition condition(68, 68, 0), int iCostumeIndex = c.GetAlexCostumeIndex(); switch (iCostumeIndex) { case 0: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Dismember"), TIDStringLiteral("bind_head")); break; case 1: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("YoungAlex_Dismember"), TIDStringLiteral("bind_head")); break; case 2: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SheriffAlex_Dismember"), TIDStringLiteral("bind_head")); break; case 3: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("TruckerAlex_Dismember"), TIDStringLiteral("bind_head")); break; case 4: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NurseAlex_Dismember"), TIDStringLiteral("bind_head")); break; case 5: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("OrderAlex_Dismember"), TIDStringLiteral("bind_head")); break; case 6: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("PyramidHeadAlex_Dismember"), TIDStringLiteral("bind_head")); break; default: GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Dismember"), TIDStringLiteral("bind_head")); break; }) // FUNCTION: SHH 0x108f2ed0
 
 
 

@@ -1,7 +1,7 @@
 // SHV_Needler_SeqElevator.cpp
 #include "SHV_NeedlerCharacter.h"
+#include "SHV_AlexCharacter.h"
 #include "AutoGenCharSeq.h"
-
 
 
 
@@ -105,31 +105,32 @@ SCRIPT_SEQUENCE_EVENTS(seq_NDL_Elev_Idle) // FUNCTION: SHH 0x10a01ba0
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Elev_Idle, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a01c20
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Elev_Idle, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10a01c40
-SCRIPT_SEQUENCE_TICK(seq_NDL_Elev_Idle, char_script_Needler) // STUB: SHH 0x10a01c60 // seqgen: tick unexpected prologue
+SCRIPT_SEQUENCE_TICK(seq_NDL_Elev_Idle, char_script_Needler) // FUNCTION: SHH 0x10a01c60
+	char_script_Alex* pAlex = (char_script_Alex*)c.GetScriptCharacter(c.Get_PlayerID());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (c.IsMap("m05_hotel") || c.IsMap("needler_elevator"))
+	{
+		if (pAlex)
+		{
+			int brokenFlags = pAlex->elevatorBrokenFlags;
+			if ((c.sCurrentAttachmentPoint == TIDStringLiteral("attachmentPoint1") && (brokenFlags & 2)) ||
+				(c.sCurrentAttachmentPoint == TIDStringLiteral("attachmentPoint3") && (brokenFlags & 1)) ||
+				(c.sCurrentAttachmentPoint == TIDStringLiteral("attachmentPoint2") && (brokenFlags & 4)))
+			{
+				c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2), sq_idx_NDL_Elev_StabL, 0, 10, false, 24);
+				c.AI_Blend(c.gbCommand_WasOn(34, 0, 0, 2), sq_idx_NDL_Elev_StabF, 0, 10, false, 24);
+			}
+			else
+			{
+				c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2), sq_idx_NDL_Elev_Breakthrough_Attempt, 0, 10, false, 24);
+			}
+		}
+	}
+	else
+	{
+		c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2), sq_idx_NDL_Elev_StabL, 0, 10, false, 24);
+		c.AI_Blend(c.gbCommand_WasOn(34, 0, 0, 2), sq_idx_NDL_Elev_StabF, 0, 10, false, 24);
+	}
 
 
 

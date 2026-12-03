@@ -24,11 +24,11 @@ SCRIPT_SEQUENCE_INIT(seq_Elle_Chair_Stand_Idle) // FUNCTION: SHH 0x10913710
 
 SCRIPT_SEQUENCE_EVENTS(seq_Elle_Chair_Stand_Idle) // FUNCTION: SHH 0x10913740
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TDummyCondition condition, ) // FUNCTION: SHH 0x10913820
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10913840 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RenderBound_SetOffset(TVector(0.0f, 30.0f, 0.0f)); c.Inventory_EquipID(c.Weapon_GetID("M04_Stapler"), true, 0, 0);) // FUNCTION: SHH 0x10913840
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109138b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.Inventory_GetPickupID(0) > 0) { c.Inventory_Pack(c.Weapon_GetID("M04_Stapler"), false); } else { c.Inventory_Delete("M04_Stapler"); } c.RenderBound_SetOffset(TVector(0.0f, 0.0f, 0.0f));) // FUNCTION: SHH 0x109138b0
 
 
 
@@ -57,11 +57,11 @@ SCRIPT_SEQUENCE_INIT(seq_Elle_Chair_Stand_Look) // FUNCTION: SHH 0x10913a10
 
 SCRIPT_SEQUENCE_EVENTS(seq_Elle_Chair_Stand_Look) // FUNCTION: SHH 0x10913a40
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TDummyCondition condition, ) // FUNCTION: SHH 0x10913b20
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10913b40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RenderBound_SetOffset(TVector(0.0f, 30.0f, 0.0f)); c.Inventory_EquipID(c.Weapon_GetID("M04_Stapler"), true, 0, 0);) // FUNCTION: SHH 0x10913b40
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10913bb0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_Look, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.Inventory_GetPickupID(0) > 0) { c.Inventory_Pack(c.Weapon_GetID("M04_Stapler"), false); } else { c.Inventory_Delete("M04_Stapler"); } c.RenderBound_SetOffset(TVector(0.0f, 0.0f, 0.0f));) // FUNCTION: SHH 0x10913bb0
 
 
 
@@ -90,11 +90,11 @@ SCRIPT_SEQUENCE_INIT(seq_Elle_Chair_Stand_HeadShake) // FUNCTION: SHH 0x10913d10
 
 SCRIPT_SEQUENCE_EVENTS(seq_Elle_Chair_Stand_HeadShake) // FUNCTION: SHH 0x10913d40
 	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TDummyCondition condition, ) // FUNCTION: SHH 0x10913e20
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10913e40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Enter), c.RenderBound_SetOffset(TVector(0.0f, 30.0f, 0.0f)); c.Inventory_EquipID(c.Weapon_GetID("M04_Stapler"), true, 0, 0);) // FUNCTION: SHH 0x10913e40
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10913eb0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.Inventory_GetPickupID(0) > 0) { c.Inventory_Pack(c.Weapon_GetID("M04_Stapler"), false); } else { c.Inventory_Delete("M04_Stapler"); } c.RenderBound_SetOffset(TVector(0.0f, 0.0f, 0.0f));) // FUNCTION: SHH 0x10913eb0
 
 
 

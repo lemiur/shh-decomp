@@ -25,7 +25,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GR) // FUNCTION: SHH 0x10931860
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109319b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::Exit), int a = 1;) // FUNCTION: SHH 0x109319b0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109319d0
 SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GR, char_script_Judge) // FUNCTION: SHH 0x109319f0
 

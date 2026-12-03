@@ -1,10 +1,10 @@
 // SHV_BloodBoss_SeqGrappleReact.cpp
 #include "SHV_BloodBossCharacter.h"
-
-
-
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
+#include "GO.h"
+#include "ICameraAnim.h"
+#include "AutoGenCharSeq.h"
 
 
 
@@ -26,7 +26,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Into_GR) // FUNCTION: SHH 0x1094
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TFrameRangeCondition condition(0, 45, -1), ) // FUNCTION: SHH 0x1094f660
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x1094f680 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TFrameRangeCondition condition(46, 46, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x800, TIDStringLiteral("FirstBackPipeImpact"), TIDStringLiteral("bind_torsoHeart")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x800, TIDStringLiteral("Bullet"), TIDStringLiteral("bind_torsoHeart"));) // FUNCTION: SHH 0x1094f680
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, TFrameRangeCondition condition(47, 103, -1), ) // FUNCTION: SHH 0x1094f820
@@ -58,10 +58,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Struggle_GR) // FUNCTION: SHH 0x
 
 		c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x1094fbc0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TFrameRangeCondition condition(121, 180, -1), ) // FUNCTION: SHH 0x1094fbf0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TFrameRangeCondition condition(181, 181, 0), ) // STUB: SHH 0x1094fc10 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TFrameRangeCondition condition(181, 181, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x800, TIDStringLiteral("BiBackPryHoldBlood"), TIDStringLiteral("bind_torsoHeart"));) // FUNCTION: SHH 0x1094fc10
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TFrameRangeCondition condition(182, 307, -1), ) // FUNCTION: SHH 0x1094fd00
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TFrameRangeCondition condition(308, 308, 0), ) // STUB: SHH 0x1094fd20 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TFrameRangeCondition condition(308, 308, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x800, TIDStringLiteral("BiBackPipeDamage"), TIDStringLiteral("bind_torsoHeart")); c.PlayLayeredSequence(sq_idx_BloodBoss_HeartBeat_Layer, 26, 0, 0, 0, 0.0f, false);) // FUNCTION: SHH 0x1094fd20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, TFrameRangeCondition condition(309, -1, -1), ) // FUNCTION: SHH 0x1094fe30
@@ -80,7 +80,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Pipe_BiPry_Suc_GR) // FUNCTION: SHH 0x1094fed
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Suc_GR) // FUNCTION: SHH 0x1094ff10
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Suc_GR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094ffd0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Suc_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094fff0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Suc_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bBiStunTwoPast = true; c.iBiStunBackHits = 0; c.bStayStunned = false; c.bBipedCanPry = false; GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("PipeDamage"), TIDStringLiteral("bind_head")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x8000, TIDStringLiteral("PipeDamage"), TIDStringLiteral("bind_hips"));) // FUNCTION: SHH 0x1094fff0
 
 
 
@@ -109,7 +109,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Pipe_BiPry_Fail_GR) // FUNCTION: SHH 0x109502
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Fail_GR) // FUNCTION: SHH 0x109502d0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Fail_GR, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109503b0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Fail_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109503d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_BiPry_Fail_GR, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Health_RestorePoints(35.0f); c.bStayStunned = false; c.bBipedCanPry = false; TAnimatedCameraPotentialPathSet pathSet(c.GA_ALX_Pipe_BiPry_Fail_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet);) // FUNCTION: SHH 0x109503d0
 
 
 
@@ -176,7 +176,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_QuadStunStab_GR) // FUNCTION: SHH 0x10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10950880
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x109508a0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TFrameRangeCondition condition(50, 50, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x800, TIDStringLiteral("QuadHeartStabBlood"), TIDStringLiteral("bind_torsoHeart"));) // FUNCTION: SHH 0x109508a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10950990

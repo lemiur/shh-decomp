@@ -1,7 +1,7 @@
 // SHV_MeatSack_SeqNav.cpp
 #include "SHV_MeatsackCharacter.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_INIT(seq_MeatSack_Death) // FUNCTION: SHH 0x10abf7e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_MeatSack_Death) // FUNCTION: SHH 0x10abf810
 	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Death, char_script_Meatsack, TDummyCondition condition, ) // FUNCTION: SHH 0x10abf8d0
-	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Death, char_script_Meatsack, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10abf8f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Death, char_script_Meatsack, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Died"), TIDStringLiteral("meetbag_joint5"));) // FUNCTION: SHH 0x10abf8f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_MeatSack_Death, char_script_Meatsack, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10abf9e0
 
