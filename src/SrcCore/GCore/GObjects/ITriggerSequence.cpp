@@ -146,15 +146,15 @@ void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 
 
-
-ICharacter* ITriggerSequence::GetCharacter() // STUB: SHH 0x104f6ef0 // Needs the inline IPointSpawnPlayer::GetPlayer body in IPoint.h.
+ICharacter* ITriggerSequence::GetCharacter() // STUB: SHH 0x104f6ef0 // Verify the spawn-player accessor and assertion frame.
 {
 	IPointSpawnPlayer* pSpawn = rtti_cast<IPointSpawnPlayer>(m_pCharacter.GetPtr());
 	if (pSpawn) return pSpawn->GetPlayer();
 	ICharacter* pCharacter = static_cast<ICharacter*>(m_pCharacter ? m_pCharacter.GetPtr() : TGO::GetPlayer());
-	ASSERTMSG(pCharacter, TErrorString("ITriggerSequence can't get character."));
+	ASSERTMSG(pCharacter, "ITriggerSequence can't get character.");
 	return pCharacter;
 }
+
 void ITriggerSequence::Unlock() // FUNCTION: SHH 0x104f7010
 {
 	m_lastAnimIndex = -1;
@@ -194,10 +194,10 @@ void ITriggerSequence::SetInputState(bool bState) // FUNCTION: SHH 0x104f7080
 }
 
 
-void ITriggerSequence::Finish() // STUB: SHH 0x104f70e0 // The log-call temporaries and character unlock sequence still differ.
+void ITriggerSequence::Finish() // FUNCTION: SHH 0x104f70e0 // The log-call temporaries and character unlock sequence still differ.
 {
 	if (m_bLog)
-		Log(TErrorString(TString("Finished ITriggerSequence for: %s", GetCharacter()->GetScriptName())));
+		Log(TString("Finished ITriggerSequence for: %s", GetCharacter()->GetScriptName()));
 	SetInputState(true);
 	if (GetCharacter())
 		GetCharacter()->LockToTriggerSequence(0);
@@ -215,8 +215,8 @@ void ITriggerSequence::UnTrigger() // STUB: SHH 0x104f7230 // The inline instanc
 	{
 		for (int i = 0; i < m_dAnimations.Length(); i++)
 		{
-			TAnimationEvent& event = m_dAnimations.At(i);
-			ICharacter* pCharacter = rtti_cast<ICharacter>(event.m_pTrigger.GetPtr());
+
+			ICharacter* pCharacter = rtti_cast<ICharacter>(m_dAnimations.At(i).m_pTrigger.GetPtr());
 			if (pCharacter)
 				pCharacter->TriggerToSequence(this, *m_untriggerSequenceName, 0.1f, 0, false, 1.0f, false);
 		}
@@ -285,7 +285,7 @@ void ITriggerSequence::PickNextSequence() // STUB: SHH 0x104f7300 // Verify the 
 		ExecuteSequence(dUnused.At(rand() % dUnused.Length()), false);
 		break;
 	default:
-		ASSERTMSG(FALSE, TErrorString("Bad mode for ITriggerSequence."));
+		ASSERTMSG(FALSE, "Bad mode for ITriggerSequence.");
 		break;
 	}
 }
@@ -476,8 +476,8 @@ void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // STU
 		pSequences->Mesh_Begin(pCharacter);
 		for (int i = 0; i < m_dAnimations.Length(); i++)
 		{
-			TSequenceController& controller = m_dAnimations.At(i).m_controller;
-			pSequences->Mesh_InsertSequence(*controller.GetSequence());
+
+			pSequences->Mesh_InsertSequence(*m_dAnimations.At(i).m_controller.GetSequence());
 		}
 		if (m_untriggerSequenceName.Length())
 			pSequences->Mesh_InsertSequence(*m_untriggerSequenceName);

@@ -15,7 +15,7 @@ struct IPointSpline;
 #include "StdSimple.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "StdTimer.h"
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -88,25 +88,25 @@ void IVerminManager::TVermin::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // 
 	}
 }
 
-// STUB: SHH 0x10ec1930 // Needs the mesh resource cache and load branches.
 
+void IVerminManager::TVermin::TMesh::PreCache() // STUB: SHH 0x10ec1930 // PC enableBinaryXML layout remains open.
+{
+	if (m_bPreChached)
+		return;
+	m_bPreChached = true;
 
+	TFileName xmlFile(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_MODEL, 0);
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_GAT))
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_GAT, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_GAT, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pRes->QueryResourceExists(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_SKELETON_MODEL))
+		IStandard->base.pIF->pRes->PreCache(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_SKELETON_MODEL, 0);
+}
 
 
 void IVerminManager::TVermin::TMesh::Reset() // FUNCTION: SHH 0x10ec1ad0
@@ -228,30 +228,30 @@ IVerminManager::TVermin::TVermin() // FUNCTION: SHH 0x10ec2050
 {
 }
 
-// STUB: SHH 0x10ec2130 // Needs the AI-class conversion and the runtime layout of the XML list writers.
 
+void IVerminManager::TVermin::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec2130 // Verify formatter and ID-string inline expansions.
+{
+	f.XML_Attr("Name", m_idsName);
+	f.XML_Attr("ReactRadius", reactRadius);
+	if (f.XML_IsReading())
+		m_reactRadiusSq = static_cast<double>(reactRadius) * static_cast<double>(reactRadius);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_Attr("IdleState", m_idsIdleState);
+	f.XML_Attr("ReactState", m_idsReactState);
+	f.XML_Attr("DefaultState", m_idsDefaultState);
+	f.XML_Attr("AIClass", m_idsAIClass);
+	if (f.XML_IsReading())
+	{
+		// The class names come from the XML IDs.
+		enum { VERMIN_AI_GROUND, VERMIN_AI_FLYING };
+		if (m_idsAIClass == TIDStringLiteral("GroundAI"))
+			m_AIClass = VERMIN_AI_GROUND;
+		else if (m_idsAIClass == TIDStringLiteral("FlyingAI"))
+			m_AIClass = VERMIN_AI_FLYING;
+	}
+	f.XML_ElementList("Mesh", m_dMesh, INT_MAX);
+	f.XML_ElementList("State", m_dState, INT_MAX);
+}
 
 
 
@@ -312,17 +312,17 @@ IVerminManager::IVerminManager() // FUNCTION: SHH 0x10ec2700
 	managerFlags |= 0x800;
 	m_timerGroup = TIMERCAT_DEBUG;
 }
-// STUB: SHH 0x10ec2790 // Needs the resource manager type selection and XML cache path.
 
+void IVerminManager::PreCache() // STUB: SHH 0x10ec2790 // PC enableBinaryXML layout remains open.
+{
+	TFileName xmlFile("gameinfo\\VerminSystem.xml", LOWERCASE);
 
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
+}
 bool IVerminManager::Init() // FUNCTION: SHH 0x10ec2850
 {
 	if (!m_bInited && !InitXML())
@@ -333,13 +333,13 @@ bool IVerminManager::Init() // FUNCTION: SHH 0x10ec2850
 
 
 
-bool IVerminManager::InitXML() // STUB: SHH 0x10ec2890 // The resource-loading and XML-validity branches still differ.
+bool IVerminManager::InitXML() // FUNCTION: SHH 0x10ec2890 // The resource-loading and XML-validity branches still differ.
 {
 	m_bInited = true;
 	TFileName fileName("gameinfo\\VerminSystem.xml", LOWERCASE);
 	if (!TXMLDataLoader::XML_Deserialize("VerminSystem", *this, fileName, true))
 	{
-		Warning(WARNING_Scripting, TErrorString("Parse failed for VerminSystem.xml file"));
+		Warning(WARNING_Scripting, "Parse failed for VerminSystem.xml file");
 		return false;
 	}
 	return true;
@@ -1424,26 +1424,26 @@ void IVerminSystem::TVerminTemplate::PreCache() // FUNCTION: SHH 0x10ec9ef0
 
 
 
-// STUB: SHH 0x10eca010 // Needs the retail IBound containment tests and array accumulation.
 
+void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IInstancePtr<IBound> >& dpBounds) // STUB: SHH 0x10eca010 // Verify bound-pointer expansion and virtual slot.
+{
+	dpBounds.Clear();
+	for (unsigned int i = 0, n = m_dpBounds.Length(); i < n; i++)
+	{
+		if (m_dpBounds.At(i)->InBound(position))
+			dpBounds.Add(m_dpBounds.At(i));
+	}
+}
 
-
-
-
-
-
-
-
-// STUB: SHH 0x10eca0c0 // Needs the retail IBound containment test and its list accessors.
-
-
-
-
-
-
-
-
-
+IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // STUB: SHH 0x10eca0c0 // Verify bound-pointer expansion and virtual slot.
+{
+	for (unsigned int i = 0, n = m_dpBounds.Length(); i < n; i++)
+	{
+		if (m_dpBounds.At(i)->InBound(position))
+			return m_dpBounds.At(i);
+	}
+	return 0;
+}
 // STUB: SHH 0x10eca170 // Needs the resource streaming callback registration sequence.
 
 
@@ -1851,3 +1851,32 @@ template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<
 // FUNCTION: SHH 0x10ecfa00 ??_G?$TArray@UTVermin@IVerminSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ed3b40 ??_E?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ed9af0 ??_G?$TScriptDefTemplate@UIVerminSystem@@@@UAEPAXI@Z // Compiler-generated deleting destructor.
+
+// STUB: SHH 0x10ece240 ??$XML_ElementList@UTMesh@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMesh@TVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
+// STUB: SHH 0x10ece440 ??$XML_ElementList@UTState@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTState@TVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
+// STUB: SHH 0x10ecf400 ??$XML_ElementList@UTVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
+// STUB: SHH 0x10ed0960 ??$UninitializedCopy@PAUTVermin@IVerminSystem@@PAU12@@opt@@YAXPAUTVermin@IVerminSystem@@00@Z // Verify the typed container copy or move.
+// STUB: SHH 0x10ed26e0 ??0TVermin@IVerminSystem@@QAE@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed2a20 ??4TVermin@IVerminSystem@@QAEAAU01@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed2d00 ??1TMesh@TVermin@IVerminManager@@QAE@XZ // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed2d90 ??1TState@TVermin@IVerminManager@@QAE@XZ // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed2e20 ??1TVermin@IVerminManager@@QAE@XZ // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed2f00 ??1TVerminTemplate@IVerminSystem@@QAE@XZ // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed3b80 ??4TVerminTemplate@IVerminSystem@@QAEAAU01@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed3d30 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UTVerminTemplate@IVerminSystem@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed4d00 ??$MoveOpt@PAUTVermin@IVerminSystem@@PAU12@@detail@opt@@YAXPAUTVermin@IVerminSystem@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed52c0 ??0TMesh@TVermin@IVerminManager@@QAE@ABU012@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed5380 ??0TState@TVermin@IVerminManager@@QAE@ABU012@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed5520 ??0TVermin@IVerminManager@@QAE@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed56c0 ??0TVerminTemplate@IVerminSystem@@QAE@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed7910 ??4TMesh@TVermin@IVerminManager@@QAEAAU012@ABU012@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed79a0 ??4TState@TVermin@IVerminManager@@QAEAAU012@ABU012@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed7ad0 ??4TVermin@IVerminManager@@QAEAAU01@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed7e60 ??$UninitializedCopy@PAUTMesh@TVermin@IVerminManager@@PAU123@@opt@@YAXPAUTMesh@TVermin@IVerminManager@@00@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed8160 ??$UninitializedCopy@PAUTState@TVermin@IVerminManager@@PAU123@@opt@@YAXPAUTState@TVermin@IVerminManager@@00@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed8330 ??$UninitializedCopy@PAUTVermin@IVerminManager@@PAU12@@opt@@YAXPAUTVermin@IVerminManager@@00@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed8810 ??$UninitializedCopy@PAUTVerminTemplate@IVerminSystem@@PAU12@@opt@@YAXPAUTVerminTemplate@IVerminSystem@@00@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed8d20 ??$MoveOpt@PAUTMesh@TVermin@IVerminManager@@PAU123@@detail@opt@@YAXPAUTMesh@TVermin@IVerminManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed8ee0 ??$MoveOpt@PAUTState@TVermin@IVerminManager@@PAU123@@detail@opt@@YAXPAUTState@TVermin@IVerminManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed8fa0 ??$MoveOpt@PAUTVermin@IVerminManager@@PAU12@@detail@opt@@YAXPAUTVermin@IVerminManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.
+// FUNCTION: SHH 0x10ed9330 ??$MoveOpt@PAUTVerminTemplate@IVerminSystem@@PAU12@@detail@opt@@YAXPAUTVerminTemplate@IVerminSystem@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.

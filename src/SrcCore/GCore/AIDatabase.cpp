@@ -185,22 +185,61 @@ TAIDatabaseMgr::~TAIDatabaseMgr() // STUB: SHH 0x1062b0a0 // Shared THash destru
 
 }
 
-bool TAIDatabaseMgr::LoadAIData() // STUB: SHH 0x1062b370 // The resource enumeration and database refresh sequence are still open.
+bool TAIDatabaseMgr::LoadAIData() // STUB: SHH 0x1062b370 // The shared PC static-parameter layout still places the binary XML flags at the X360 offsets.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
 
+	bool bDebugLock = IStandard->base.pIF->Res()->IsDebugLockEnabled();
+	if (!bDebugLock)
+		IStandard->base.pIF->Res()->BeginDebugLock();
 
 
 
+	DeleteAllData();
 
+	enum { AI_DATABASE_HASH_DIVISOR = 101 };
+	Mem_PushCategory("AIDatabaseHashes", MEMORYGROUP_PROGRAMMING);
+	if (!m_dActionRecords.GetDivisor())
+	{
+		m_dActionRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dStimulusRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dSensorRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dActionSetRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dGoalRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dGoalSetRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dAttributeSetRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dActivitySetRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+		m_dActivityRecords.SetDivisor(AI_DATABASE_HASH_DIVISOR);
+	}
+	Mem_PopCategory("AIDatabaseHashes");
 
 
 
+	m_nNumActions = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfActions();
+	m_nNumGoals = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfGoals();
+	m_nNumSensors = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfSensors();
+	m_nNumCharClasses = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfCharacterClasses();
+	m_nNumActivities = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfActivities();
 
 
+	if (IStandard->base.pIF->pStaticParams && (IStandard->base.pIF->pStaticParams->genBinaryXML || IStandard->base.pIF->pStaticParams->forceGenBinaryXML))
+	{
+		IStandard->base.pIF->Res()->ForEachResourceOfType_DirAndNameOnly(RESOURCETYPE_XML, ResourceCallback, this);
+	}
+	else if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		IStandard->base.pIF->Res()->ForEachResourceOfType_DirAndNameOnly(RESOURCETYPE_BINARY_XML, ResourceCallback, this);
+		if (!m_bResourceCallbackCalled)
+			IStandard->base.pIF->Res()->ForEachResourceOfType_DirAndNameOnly(RESOURCETYPE_XML, ResourceCallback, this);
+	}
+	else
+	{
+		IStandard->base.pIF->Res()->ForEachResourceOfType_DirAndNameOnly(RESOURCETYPE_XML, ResourceCallback, this);
+	}
 
+	if (!bDebugLock)
+		IStandard->base.pIF->Res()->EndDebugLock();
 
+	SendRefreshNotifications();
 
 
 
@@ -215,55 +254,16 @@ bool TAIDatabaseMgr::LoadAIData() // STUB: SHH 0x1062b370 // The resource enumer
 
 
 
+	// Retail repeats the sensor check for the action sets, goals and goal sets.
+	if (!m_dActionRecords.Length() || !m_dStimulusRecords.Length() || !m_dSensorRecords.Length() ||
+		!m_dSensorRecords.Length() || !m_dSensorRecords.Length() || !m_dSensorRecords.Length() ||
+		!m_dAttributeSetRecords.Length() || !m_dActivityRecords.Length() || !m_dActivitySetRecords.Length() ||
+		!m_pConstantsRecord || !m_pNavMeshFlagsRecord)
+		return false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 bool TAIDatabaseMgr::DeleteAllData() // FUNCTION: SHH 0x1062b7c0
@@ -482,10 +482,18 @@ bool TAIDatabaseMgr::DeleteAllAttributeSetData() // STUB: SHH 0x1062c1b0 // Need
 }
 
 
-bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x1062c2a0 // Needs the typed XML record conversion and TAITools name mapping.
+bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x1062c2a0 // Verify the loader frame, assertions and hash calls.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TAIXMLActivitySetList activitySetList;
+	bool bSuccess = DeserializeRecords(filename, "ai\\activitysets", "ActivitySetList", activitySetList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+	if (bSuccess)
+	{
+		for (int i = 0; i < activitySetList.dActivitySets.Length(); i++)
+		{
+			TAIXMLActivitySet& xmlData = activitySetList.dActivitySets.At(i);
+			TAIDB_ActivitySetRecord* pExisting = GetActivitySetRecord(*xmlData.setName);
 
 
 
@@ -494,30 +502,22 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x10
 
 
 
+			ASSERTMSG(!pExisting, TErrorString(TString("TAIDatabaseMgr::LoadActivitySetData(): The activity set \"%s\" already exists.", *xmlData.setName)));
 
+			TAIDB_ActivitySetRecord* pNewRec = new TAIDB_ActivitySetRecord(xmlData);
+			ASSERTMSG(pNewRec, "AI: The activity set record could not be allocated.");
 
+			pNewRec->activitySetID = TAITools::GetStringHash(*pNewRec->activitySetName);
+			TAIDB_ActivitySetRecord* pOldRec;
+			if (!m_dActivitySetRecords.Find(pOldRec, pNewRec->activitySetID))
+				m_dActivitySetRecords.Insert(pNewRec->activitySetID, pNewRec);
+			else
+				delete pNewRec;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	return bSuccess;
 
 
 
@@ -533,10 +533,19 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x10
 }
 
 
-bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062c5c0 // Needs the typed XML record conversion and TAITools name mapping.
+bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062c5c0 // Verify the loader frame, assertions and hash calls.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TAIXMLActionSetList actionSetList;
+	bool bSuccess = DeserializeRecords(filename, "ai\\actionsets", "ActionSetList", actionSetList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+	if (bSuccess)
+	{
+		for (int i = 0; i < actionSetList.dActionSets.Length(); i++)
+		{
+			TAIXMLActionSet& xmlData = actionSetList.dActionSets.At(i);
+			unsigned int actionSetID = TAITools::GetStringHash(*xmlData.setName);
+			TAIDB_ActionSetRecord* pExisting = GetActionSetRecord(actionSetID);
 
 
 
@@ -547,31 +556,22 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062
 
 
 
+			ASSERTMSG(!pExisting, TErrorString(TString("TAIDatabaseMgr::LoadActionSetData(): The action set \"%s\" already exists.", *xmlData.setName)));
 
+			TAIDB_ActionSetRecord* pNewRec = new TAIDB_ActionSetRecord(xmlData);
+			ASSERTMSG(pNewRec, "AI: The action set record could not be allocated.");
 
+			pNewRec->actionSetID = actionSetID;
+			TAIDB_ActionSetRecord* pOldRec;
+			if (!m_dActionSetRecords.Find(pOldRec, pNewRec->actionSetID))
+				m_dActionSetRecords.Insert(pNewRec->actionSetID, pNewRec);
+			else
+				delete pNewRec;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	return bSuccess;
 
 
 
@@ -586,37 +586,37 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062
 
 }
 
-bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // STUB: SHH 0x1062c8f0 // Needs the typed XML record conversion and TAITools name mapping.
+bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // STUB: SHH 0x1062c8f0 // Verify the loader frame, assertions and hash calls.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TAIXMLGoalSetList goalSetList;
+	bool bSuccess = DeserializeRecords(filename, "ai\\goalsets", "GoalSetList", goalSetList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+	if (bSuccess)
+	{
+		for (int i = 0; i < goalSetList.dGoalSets.Length(); i++)
+		{
+			TAIXMLGoalSet& xmlData = goalSetList.dGoalSets.At(i);
 
 
 
 
 
 
+			TAIDB_GoalSetRecord* pNewRec = new TAIDB_GoalSetRecord(xmlData);
+			ASSERTMSG(pNewRec, "AI: The goal set record could not be allocated.");
 
+			pNewRec->goalSetID = TAITools::GetStringHash(*pNewRec->goalSetName);
+			TAIDB_GoalSetRecord* pOldRec;
+			if (!m_dGoalSetRecords.Find(pOldRec, pNewRec->goalSetID))
+				m_dGoalSetRecords.Insert(pNewRec->goalSetID, pNewRec);
+			else
+				delete pNewRec;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	return bSuccess;
 
 
 
@@ -675,36 +675,36 @@ bool TAIDatabaseMgr::LoadActivityData(const char* filename) // STUB: SHH 0x1062c
 	return bSuccess;
 }
 
-bool TAIDatabaseMgr::LoadGoalData(const char* filename) // STUB: SHH 0x1062cdc0 // Needs the record conversion constructor and TAITools enum mapping.
+bool TAIDatabaseMgr::LoadGoalData(const char* filename) // STUB: SHH 0x1062cdc0 // Verify the loader frame, assertions and hash calls.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TAIXMLGoalList goalList;
+	bool bSuccess = DeserializeRecords(filename, "ai\\goals", "GoalList", goalList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+	if (bSuccess)
+	{
+		for (int i = 0; i < goalList.dGoals.Length(); i++)
+		{
+			TAIXMLGoal& xmlData = goalList.dGoals.At(i);
 
 
 
 
 
 
+			TAIDB_GoalRecord* pNewRec = new TAIDB_GoalRecord(xmlData);
+			ASSERTMSG(pNewRec, "AI: The goal record could not be allocated.");
 
+			TAIDB_GoalRecord* pOldRec;
+			if (!m_dGoalRecords.Find(pOldRec, pNewRec->eGoalType))
+				m_dGoalRecords.Insert(pNewRec->eGoalType, pNewRec);
+			else
+				delete pNewRec;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	return bSuccess;
 
 
 
@@ -732,36 +732,36 @@ bool TAIDatabaseMgr::LoadConstantsData(const char* filename) // FUNCTION: SHH 0x
 	return bSuccess;
 }
 
-bool TAIDatabaseMgr::LoadActionData(const char* filename) // STUB: SHH 0x1062d160 // Needs the record conversion constructor and TAITools enum mapping.
+bool TAIDatabaseMgr::LoadActionData(const char* filename) // STUB: SHH 0x1062d160 // Verify the loader frame, assertions and hash calls.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TAIXMLActionList actionList;
+	bool bSuccess = DeserializeRecords(filename, "ai\\actions", "ActionList", actionList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+	if (bSuccess)
+	{
+		for (int i = 0; i < actionList.dActions.Length(); i++)
+		{
+			TAIXMLAction& xmlData = actionList.dActions.At(i);
 
 
 
 
 
 
+			TAIDB_ActionRecord* pNewRec = new TAIDB_ActionRecord(xmlData);
+			ASSERTMSG(pNewRec, "AI: The action record could not be allocated.");
 
+			TAIDB_ActionRecord* pOldRec;
+			if (!m_dActionRecords.Find(pOldRec, pNewRec->eActionType))
+				m_dActionRecords.Insert(pNewRec->eActionType, pNewRec);
+			else
+				delete pNewRec;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	return bSuccess;
 
 
 
@@ -833,36 +833,36 @@ bool TAIDatabaseMgr::LoadAttributeSetData(const char* filename) // STUB: SHH 0x1
 
 }
 
-bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // STUB: SHH 0x1062d6a0 // Needs the record conversion constructor and TAITools enum mapping.
+bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // STUB: SHH 0x1062d6a0 // Verify the loader frame, assertions and hash calls.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TAIXMLStimulusList stimulusList;
+	bool bSuccess = DeserializeRecords(filename, "ai\\stimuli", "StimulusList", stimulusList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+	if (bSuccess)
+	{
+		for (int i = 0; i < stimulusList.dStimuli.Length(); i++)
+		{
+			TAIXMLStimulusType& xmlData = stimulusList.dStimuli.At(i);
 
 
 
 
 
 
+			TAIDB_StimulusRecord* pNewRec = new TAIDB_StimulusRecord(xmlData);
+			ASSERTMSG(pNewRec, "AI: The stimulus record could not be allocated.");
 
+			TAIDB_StimulusRecord* pOldRec;
+			if (!m_dStimulusRecords.Find(pOldRec, pNewRec->eStimulusType))
+				m_dStimulusRecords.Insert(pNewRec->eStimulusType, pNewRec);
+			else
+				delete pNewRec;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	return bSuccess;
 
 
 
@@ -874,36 +874,36 @@ bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // STUB: SHH 0x1062d
 
 }
 
-bool TAIDatabaseMgr::LoadSensorData(const char* filename) // STUB: SHH 0x1062d8c0 // Needs the record conversion constructor and TAITools enum mapping.
+bool TAIDatabaseMgr::LoadSensorData(const char* filename) // STUB: SHH 0x1062d8c0 // Verify the loader frame, assertions and hash calls.
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TAIXMLSensorList sensorList;
+	bool bSuccess = DeserializeRecords(filename, "ai\\sensors", "SensorList", sensorList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+	if (bSuccess)
+	{
+		for (int i = 0; i < sensorList.dSensors.Length(); i++)
+		{
+			TAIXMLSensor& xmlData = sensorList.dSensors.At(i);
 
 
 
 
 
 
+			TAIDB_SensorRecord* pNewRec = new TAIDB_SensorRecord(xmlData);
+			ASSERTMSG(pNewRec, "AI: The sensor record could not be allocated.");
 
+			TAIDB_SensorRecord* pOldRec;
+			if (!m_dSensorRecords.Find(pOldRec, pNewRec->eSensorType))
+				m_dSensorRecords.Insert(pNewRec->eSensorType, pNewRec);
+			else
+				delete pNewRec;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	return bSuccess;
 
 
 
@@ -1149,31 +1149,31 @@ TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(unsigned int att
 	return 0;
 }
 
-TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(const char* attribSetName) // STUB: SHH 0x1062e760 // Needs the canonical TAITools::GetStringHash declaration.
+TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(const char* attribSetName) // FUNCTION: SHH 0x1062e760
 {
-	// Requires the original hash lookup or name conversion.
-	return 0;
+	return GetAttributeSetRecord(TAITools::GetStringHash(attribSetName));
+
 
 }
 
-TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(const char* actionSetName) // STUB: SHH 0x1062e790 // Needs the canonical TAITools::GetStringHash declaration.
+TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(const char* actionSetName) // FUNCTION: SHH 0x1062e790
 {
-	// Requires the original hash lookup or name conversion.
-	return 0;
+	return GetActionSetRecord(TAITools::GetStringHash(actionSetName));
+
 
 }
 
-TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(const char* goalSetName) // STUB: SHH 0x1062e7c0 // Needs the canonical TAITools::GetStringHash declaration.
+TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(const char* goalSetName) // FUNCTION: SHH 0x1062e7c0
 {
-	// Requires the original hash lookup or name conversion.
-	return 0;
+	return GetGoalSetRecord(TAITools::GetStringHash(goalSetName));
+
 
 }
 
-TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(const char* activitySetName) // STUB: SHH 0x1062e7f0 // Needs the canonical TAITools::GetStringHash declaration.
+TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(const char* activitySetName) // FUNCTION: SHH 0x1062e7f0
 {
-	// Requires the original hash lookup or name conversion.
-	return 0;
+	return GetActivitySetRecord(TAITools::GetStringHash(activitySetName));
+
 
 }
 
@@ -2097,14 +2097,14 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // STUB: SHH 0x10630230 ??1TAIDB_AttributeSetRecord@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
 // FUNCTION: SHH 0x10630390 ??1TAIXMLUseSensorsList@@QAE@XZ
 // STUB: SHH 0x106303b0 ??1TAIXMLAttributeSetStanceList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
-// STUB: SHH 0x10630510 ??1TAIXMLActivitySetList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
-// STUB: SHH 0x10630630 ??1TAIXMLActionSetList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
-// STUB: SHH 0x10630750 ??1TAIXMLGoalSetList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
+// FUNCTION: SHH 0x10630510 ??1TAIXMLActivitySetList@@QAE@XZ
+// FUNCTION: SHH 0x10630630 ??1TAIXMLActionSetList@@QAE@XZ
+// FUNCTION: SHH 0x10630750 ??1TAIXMLGoalSetList@@QAE@XZ
 // FUNCTION: SHH 0x106307e0 ??1TAIXMLActivityList@@QAE@XZ
-// STUB: SHH 0x10630b50 ??1TAIXMLGoalList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
-// STUB: SHH 0x10630d80 ??1TAIXMLActionList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
-// STUB: SHH 0x10630f80 ??1TAIXMLStimulusList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
-// STUB: SHH 0x10631140 ??1TAIXMLSensorList@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
+// FUNCTION: SHH 0x10630b50 ??1TAIXMLGoalList@@QAE@XZ
+// FUNCTION: SHH 0x10630d80 ??1TAIXMLActionList@@QAE@XZ
+// FUNCTION: SHH 0x10630f80 ??1TAIXMLStimulusList@@QAE@XZ
+// FUNCTION: SHH 0x10631140 ??1TAIXMLSensorList@@QAE@XZ
 // STUB: SHH 0x10631280 ??1TXMLNavmeshEdgePropGroup@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
 // FUNCTION: SHH 0x106312a0 ??1TXMLNavmeshFacePropFlag@@QAE@XZ
 // FUNCTION: SHH 0x106312c0 ??1TXMLNavmeshEdgePropFlag@@QAE@XZ

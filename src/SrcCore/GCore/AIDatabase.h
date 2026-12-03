@@ -3,6 +3,7 @@
 
 #include "AIXML.h"
 #include "AIAttributes.h"
+#include "AITools.h"
 #include "../GScriptCore/Scripting.h"
 #include "StdHash.h"
 #include "StdMathVector.h"
@@ -295,9 +296,126 @@ inline void TAIDB_ConstantsRecord::TDBAggressionLevel::XML_Serialize(TXMLPropert
 	f.XML_Attr("Name", aggressionLevelName);
 }
 
-inline TAIDB_ActivitySetRecord::TAIDB_ActivitySetRecord(TAIXMLActivitySet& data) // STUB: SHH 0x106303d0 // This inline conversion constructor is emitted by the activity-set loader.
+inline TAIDB_ActivitySetRecord::TAIDB_ActivitySetRecord(TAIXMLActivitySet& data) // FUNCTION: SHH 0x106303d0
 {
 	InitFromXmlData(data);
+}
+
+inline TAIDB_ActionRecord::TAIDB_ActionRecord(TAIXMLAction& data) // FUNCTION: SHH 0x10630b70 // Verify the string-to-enum call arguments and frame.
+{
+	eActionType = TAITools::ActionNameToEnum(*data.typeName);
+	eActionClass = TAITools::ActionNameToEnum(*data.className);
+	eHintType = TAITools::HintTypeNameToEnum(*data.hintTypeName);
+	fActionCost = data.fActionCost;
+	fActionPrecedence = data.fActionPrecedence;
+	bInterruptible = data.bInterruptible;
+	fActionProbability = data.fActionProbability;
+	eAwareness = TAITools::AwarenessNameToEnum(*data.awarenessName);
+	fUpdateRate = data.fUpdateRate;
+	bHeadTrackTarget = data.bHeadTrackTarget;
+	bFaceTarget = data.bFaceTarget;
+	minAggression = data.minAggressionLevel;
+	maxAggression = data.maxAggressionLevel;
+	bRequired = data.bRequired;
+	m_dCustomFields = data.m_dCustomFields;
+}
+
+inline TAIDB_StimulusRecord::TAIDB_StimulusRecord(TAIXMLStimulusType& data) // FUNCTION: SHH 0x10630da0 // Verify the string-to-enum call arguments and frame.
+{
+	eStimulusType = TAITools::StimulusNameToEnum(*data.stimulusName);
+	eSenseType = TAITools::SenseTypeToEnum(*data.senseType);
+	fDuration = data.fDuration;
+	fDistance = data.fDistance;
+	fVerticalRadius = data.fVerticalRadius;
+	nAlarmLevel = data.nAlarmLevel;
+	v2ReactionDelay.x = data.reactionDelayVec.x;
+	v2ReactionDelay.y = data.reactionDelayVec.y;
+	fStimulationIncreaseRateAlert = data.fStimulationIncreaseRateAlert;
+	fStimulationIncreaseRateSuspicious = data.fStimulationIncreaseRateSuspicious;
+	fStimulationIncreaseRateUnalert = data.fStimulationIncreaseRateUnalert;
+	fStimulationDecreaseRateAlert = data.fStimulationDecreaseRateAlert;
+	fStimulationDecreaseRateSuspicious = data.fStimulationDecreaseRateSuspicious;
+	fStimulationDecreaseRateUnalert = data.fStimulationDecreaseRateUnalert;
+	nFalseStimulationLimit = data.nFalseStimulationLimit;
+	bRequireSourceIsNotSelf = data.bRequireSourceIsNotSelf;
+	bRequireSourceIsSelf = data.bRequireSourceIsSelf;
+	m_dCustomFields = data.m_dCustomFields;
+}
+
+inline TAIDB_SensorRecord::TAIDB_SensorRecord(TAIXMLSensor& data) // STUB: SHH 0x10630fa0 // Verify the stimulus-list loop and constructor frame.
+{
+	eSensorType = TAITools::SensorTypeNameToEnum(*data.sensorType);
+	eSensorClass = TAITools::SensorTypeNameToEnum(*data.sensorClass);
+	eHintType = TAITools::HintTypeNameToEnum(*data.hintType);
+	infoBoundType = data.infoBoundType;
+	fSensorUpdateRate = data.fSensorUpdateRate;
+	m_dCustomFields = data.m_dCustomFields;
+	dwStimulusTypes = 0;
+	for (int i = 0; i < data.stimulusList.dStimuli.Length(); i++)
+	{
+		EAIStimulusType eStimulus = TAITools::StimulusNameToEnum(*data.stimulusList.dStimuli.At(i).stimulusTypeName);
+		if (eStimulus != STIMTYPE_INVALID)
+			dwStimulusTypes |= eStimulus;
+	}
+}
+
+inline TAIDB_GoalRecord::TAIDB_GoalRecord(TAIXMLGoal& data) // STUB: SHH 0x10630800 // Verify the sensor-list loop and constructor frame.
+{
+	eGoalType = TAITools::GoalTypeNameToEnum(*data.goalTypeName);
+	eGoalClass = TAITools::GoalTypeNameToEnum(*data.goalClassName);
+	eHintType = TAITools::HintTypeNameToEnum(*data.hintTypeName);
+	fIntrinsicRelevance = data.fIntrinsicRelevance;
+	bReEvalOnSatisfaction = data.bReEvalOnSatisfaction;
+	fRecalcRateMin = data.fRecalcRateMin;
+	fRecalcRateMax = data.fRecalcRateMax;
+	fActivateChance = data.fActivateChance;
+	fInterruptPriority = data.fInterruptPriority;
+	fFrequency = data.fFrequency;
+	eMinAwareness = TAITools::AwarenessNameToEnum(*data.minAwarenessName);
+	eMaxAwareness = TAITools::AwarenessNameToEnum(*data.maxAwarenessName);
+	bRequired = data.bRequired;
+	minAggression = data.minAggressionLevel;
+	maxAggression = data.maxAggressionLevel;
+	m_dCustomFields = data.m_dCustomFields;
+	for (int i = 0; i < data.sensorList.dSensors.Length(); i++)
+	{
+		EAISensorType eSensor = TAITools::SensorTypeNameToEnum(*data.sensorList.dSensors.At(i).sensorName);
+		if (eSensor != SENSORTYPE_INVALID)
+			dSensorTypes.Add(eSensor);
+	}
+}
+
+inline TAIDB_ActionSetRecord::TAIDB_ActionSetRecord(TAIXMLActionSet& data) // STUB: SHH 0x10630530 // Verify the record constructor emitted by the action-set loader.
+{
+	actionSetName = data.setName;
+	for (int i = 0; i < data.actionList.dActionList.Length(); i++)
+	{
+		EAIActionType eAction = TAITools::ActionNameToEnum(*data.actionList.dActionList.At(i).actionType);
+		if (eAction != ACTIONTYPE_INVALID)
+			dActions.Add(eAction);
+	}
+}
+
+inline TAIDB_GoalSetRecord::TAIDB_GoalSetRecord(TAIXMLGoalSet& data) // STUB: SHH 0x10630650 // Verify the record constructor emitted by the goal-set loader.
+{
+	goalSetName = data.setName;
+	for (int i = 0; i < data.goalList.dGoalList.Length(); i++)
+	{
+		EAIGoalType eGoal = TAITools::GoalTypeNameToEnum(*data.goalList.dGoalList.At(i).goalName);
+		if (eGoal != GOALTYPE_INVALID)
+			dGoalTypes.Add(eGoal);
+	}
+}
+
+inline void TAIDB_ActivitySetRecord::InitFromXmlData(TAIXMLActivitySet& data) // STUB: SHH 0x10630460 // Verify the activity-list loop and conversion temporaries.
+{
+	activitySetName = data.setName;
+	for (int i = 0; i < data.activityList.dActivities.Length(); i++)
+	{
+		EAIActivityType eActivity = TAITools::ActivityNameToEnum(*data.activityList.dActivities.At(i).activityName);
+		if (eActivity != ACTIVITYTYPE_INVALID)
+			dActivities.Add(eActivity);
+	}
 }
 
 inline void TAIDB_ActivityRecord::InitFromXmlData(TAIXMLActivity& data) // FUNCTION: SHH 0x10630770

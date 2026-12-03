@@ -19,13 +19,13 @@
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
 #include "gameexec.h"
 #include "GameMapManager.h"
-
+#include "NetworkManager.h"
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
-
+#include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -156,13 +156,13 @@ void TGCoreInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FUNCTION
 	TSystemsManager::DeinitSystemManager(esmtGame);
 	StdInterfaceAssign(pStandard->base);
 }
-
-
-
-
-
-
-
+void TGCoreInterface::DisplayDialogText(int, localization::TText speaker, localization::TText text, IObject*, int, const char*, float) // FUNCTION: SHH 0x10883380 // Verify text and color temporary lifetimes.
+{
+	if (!IStandard->base.pIF->pDynamicParams->showNoText)
+	{
+		TGO::UIMessage(speaker.ASCIIString() + TString(" - ") + text.ASCIIString(), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), true);
+	}
+}
 
 
 
@@ -564,10 +564,10 @@ void TGCoreInterface::AI_GetEvents(TArray<TAIEventDef>& dEventDefs) // FUNCTION:
 
 
 
-
-
-
-
+TNetworkManager* TGCoreInterface::CreateNetworkManager() // FUNCTION: SHH 0x10887850
+{
+	return new TNetworkManager;
+}
 
 
 
@@ -596,6 +596,124 @@ unsigned int TGCoreInterface::StateNameToBit(const char* StateName) // FUNCTION:
 
 	return 0;
 }
+
+
+
+
+
+
+
+
+
+
+unsigned int TGCoreInterface::SequenceCategoryToBit(const char* pCategoryName) // FUNCTION: SHH 0x10887a30
+{
+	if (!StrICmp(pCategoryName, "fullycommitted")) return _sqcat_fullycommitted;
+	if (!StrICmp(pCategoryName, "attack")) return _sqcat_attack;
+	if (!StrICmp(pCategoryName, "grab")) return _sqcat_grab;
+	if (!StrICmp(pCategoryName, "grabreact")) return _sqcat_grabreact;
+	if (!StrICmp(pCategoryName, "reaction")) return _sqcat_reaction;
+	if (!StrICmp(pCategoryName, "block")) return _sqcat_block;
+	if (!StrICmp(pCategoryName, "counter")) return _sqcat_counter;
+	if (!StrICmp(pCategoryName, "dodge")) return _sqcat_dodge;
+	if (!StrICmp(pCategoryName, "stunned")) return _sqcat_stunned;
+	if (!StrICmp(pCategoryName, "falling")) return _sqcat_falling;
+	if (!StrICmp(pCategoryName, "stalk")) return _sqcat_stalk;
+	if (!StrICmp(pCategoryName, "optional")) return _sqcat_optional;
+	if (!StrICmp(pCategoryName, "inair")) return _sqcat_inair;
+	if (!StrICmp(pCategoryName, "suspended")) return _sqcat_suspended;
+	if (!StrICmp(pCategoryName, "looped")) return _sqcat_looped;
+	if (!StrICmp(pCategoryName, "idle")) return _sqcat_idle;
+	if (!StrICmp(pCategoryName, "interaction")) return _sqcat_interaction;
+	if (!StrICmp(pCategoryName, "knockdown")) return _sqcat_knockdown;
+	if (!StrICmp(pCategoryName, "knockedfacedown")) return _sqcat_knockedfacedown;
+	if (!StrICmp(pCategoryName, "wallsplat")) return _sqcat_wallsplat;
+	if (!StrICmp(pCategoryName, "onehit")) return _sqcat_onehit;
+	if (!StrICmp(pCategoryName, "nolayer")) return _sqcat_nolayer;
+	if (!StrICmp(pCategoryName, "locked")) return _sqcat_locked;
+	if (!StrICmp(pCategoryName, "doNotSetFriction")) return _sqcat_doNotSetFriction;
+	if (!StrICmp(pCategoryName, "AND")) return _sqcat_AND;
+	if (!StrICmp(pCategoryName, "low")) return _sqcat_low;
+	if (!StrICmp(pCategoryName, "ceiling")) return _sqcat_ceiling;
+	if (!StrICmp(pCategoryName, "smoothinterp")) return _sqcat_smoothinterp;
+	if (!StrICmp(pCategoryName, "cinematic")) return _sqcat_cinematic;
+	if (!StrICmp(pCategoryName, "idletrans")) return _sqcat_idletrans;
+	if (!StrICmp(pCategoryName, "headmove")) return _sqcat_headmove;
+	if (!StrICmp(pCategoryName, "notmoving")) return _sqcat_notmoving;
+	if (!StrICmp(pCategoryName, "run")) return _sqcat_run;
+	if (!StrICmp(pCategoryName, "walk")) return _sqcat_walk;
+	if (!StrICmp(pCategoryName, "ignoreguard")) return _sqcat_ignoreguard;
+	if (!StrICmp(pCategoryName, "jump")) return _sqcat_jump;
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TString TGCoreInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUNCTION: SHH 0x10887e90
+{
+	TString str;
+
+	if (cats.IsSet(_sqcat_fullycommitted)) str.Append(TString("%s%s", str.Length() ? ", " : "", "fullycommitted"));
+	if (cats.IsSet(_sqcat_reaction)) str.Append(TString("%s%s", str.Length() ? ", " : "", "reaction"));
+	if (cats.IsSet(_sqcat_reactionHitsOtherChars)) str.Append(TString("%s%s", str.Length() ? ", " : "", "reactionHitsOtherChars"));
+	if (cats.IsSet(_sqcat_block)) str.Append(TString("%s%s", str.Length() ? ", " : "", "block"));
+	if (cats.IsSet(_sqcat_falling)) str.Append(TString("%s%s", str.Length() ? ", " : "", "falling"));
+	if (cats.IsSet(_sqcat_stalk)) str.Append(TString("%s%s", str.Length() ? ", " : "", "stalk"));
+	if (cats.IsSet(_sqcat_attack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "attack"));
+	if (cats.IsSet(_sqcat_optional)) str.Append(TString("%s%s", str.Length() ? ", " : "", "optional"));
+	if (cats.IsSet(_sqcat_inair)) str.Append(TString("%s%s", str.Length() ? ", " : "", "inair"));
+	if (cats.IsSet(_sqcat_suspended)) str.Append(TString("%s%s", str.Length() ? ", " : "", "suspended"));
+	if (cats.IsSet(_sqcat_looped)) str.Append(TString("%s%s", str.Length() ? ", " : "", "looped"));
+	if (cats.IsSet(_sqcat_idle)) str.Append(TString("%s%s", str.Length() ? ", " : "", "idle"));
+	if (cats.IsSet(_sqcat_interaction)) str.Append(TString("%s%s", str.Length() ? ", " : "", "interaction"));
+	if (cats.IsSet(_sqcat_knockdown)) str.Append(TString("%s%s", str.Length() ? ", " : "", "knockdown"));
+	if (cats.IsSet(_sqcat_grab)) str.Append(TString("%s%s", str.Length() ? ", " : "", "grab"));
+	if (cats.IsSet(_sqcat_grabreact)) str.Append(TString("%s%s", str.Length() ? ", " : "", "grabreact"));
+	if (cats.IsSet(_sqcat_knockedfacedown)) str.Append(TString("%s%s", str.Length() ? ", " : "", "knockedfacedown"));
+	if (cats.IsSet(_sqcat_wallsplat)) str.Append(TString("%s%s", str.Length() ? ", " : "", "wallsplat"));
+	if (cats.IsSet(_sqcat_counter)) str.Append(TString("%s%s", str.Length() ? ", " : "", "counter"));
+	if (cats.IsSet(_sqcat_onehit)) str.Append(TString("%s%s", str.Length() ? ", " : "", "onehit"));
+	if (cats.IsSet(_sqcat_smoothinterp)) str.Append(TString("%s%s", str.Length() ? ", " : "", "smoothinterp"));
+	if (cats.IsSet(_sqcat_cinematic)) str.Append(TString("%s%s", str.Length() ? ", " : "", "cinematic"));
+	if (cats.IsSet(_sqcat_idletrans)) str.Append(TString("%s%s", str.Length() ? ", " : "", "idletrans"));
+	if (cats.IsSet(_sqcat_nolayer)) str.Append(TString("%s%s", str.Length() ? ", " : "", "nolayer"));
+	if (cats.IsSet(_sqcat_headmove)) str.Append(TString("%s%s", str.Length() ? ", " : "", "headmove"));
+	if (cats.IsSet(_sqcat_locked)) str.Append(TString("%s%s", str.Length() ? ", " : "", "locked"));
+	if (cats.IsSet(_sqcat_notmoving)) str.Append(TString("%s%s", str.Length() ? ", " : "", "notmoving"));
+	if (cats.IsSet(_sqcat_run)) str.Append(TString("%s%s", str.Length() ? ", " : "", "run"));
+	if (cats.IsSet(_sqcat_walk)) str.Append(TString("%s%s", str.Length() ? ", " : "", "walk"));
+	if (cats.IsSet(_sqcat_ignoreguard)) str.Append(TString("%s%s", str.Length() ? ", " : "", "ignoreguard"));
+	if (cats.IsSet(_sqcat_doNotSetFriction)) str.Append(TString("%s%s", str.Length() ? ", " : "", "doNotSetFriction"));
+	if (cats.IsSet(_sqcat_aiunreachable)) str.Append(TString("%s%s", str.Length() ? ", " : "", "aiunreachable"));
+	if (cats.IsSet(_sqcat_allowInventoryLayers)) str.Append(TString("%s%s", str.Length() ? ", " : "", "allowInventoryLayers"));
+	if (cats.IsSet(_sqcat_jump)) str.Append(TString("%s%s", str.Length() ? ", " : "", "jump"));
+	if (cats.IsSet(_sqcat_allowIK)) str.Append(TString("%s%s", str.Length() ? ", " : "", "allowIK"));
+	if (cats.IsSet(_sqcat_AND)) str.Append(TString("%s%s", str.Length() ? ", " : "", "AND"));
+	if (cats.IsSet(_sqcat_dodge)) str.Append(TString("%s%s", str.Length() ? ", " : "", "dodge"));
+	if (cats.IsSet(_sqcat_stunned)) str.Append(TString("%s%s", str.Length() ? ", " : "", "stunned"));
+	if (cats.IsSet(_sqcat_nonReactive)) str.Append(TString("%s%s", str.Length() ? ", " : "", "nonReactive"));
+	if (cats.IsSet(_sqcat_low)) str.Append(TString("%s%s", str.Length() ? ", " : "", "low"));
+	if (cats.IsSet(_sqcat_ceiling)) str.Append(TString("%s%s", str.Length() ? ", " : "", "ceiling"));
+	return str;
+}
+
+
+
 // FUNCTION: SHH 0x1088c4e0 ?Clear@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEXXZ
 // FUNCTION: SHH 0x1088c5a0 ?Add@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEHABU?$TArray@PAUTAIStateBase@@@@@Z
 // FUNCTION: SHH 0x1088dcb0 ?At@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEAAU?$TArray@PAUTAIStateBase@@@@H@Z
@@ -768,7 +886,7 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // STUB: SHH 0x10883150 ?DeInit@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
 // STUB: SHH 0x10883240 ?SlayEd_Init@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
 // STUB: SHH 0x108832a0 ?CreateCameraManager@TGCoreInterface@@UAEPAUICameraControlManager@@XZ // Needs the camera lane's camera-manager class and singleton helpers.
-// STUB: SHH 0x10883380 ?DisplayDialogText@TGCoreInterface@@UAEXHUTText@localization@@0PAUIObject@@HPBDM@Z // Needs the dialogue engine declarations and retail dispatch.
+
 // STUB: SHH 0x10883600 ?CreateLoadingScreen@TGCoreInterface@@UAEPAUILoadingScreenManager@_UI@@XZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
 // STUB: SHH 0x10883680 ?GetRelaunchParameters@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@0ABUTString@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x10884110 ?PrecacheCharacters@TGCoreInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
@@ -782,10 +900,10 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // STUB: SHH 0x10886cc0 ?AI_PreAllocateStates@TGCoreInterface@@UAEXXZ // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x108872a0 ?AI_AllocateActivity@TGCoreInterface@@UAEPAUTAIActivity@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x10887430 ?AI_AllocateMovementController@TGCoreInterface@@UAEPAUTAIMovementControllerBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10887850 ?CreateNetworkManager@TGCoreInterface@@UAEPAUTNetworkManager@@XZ // Needs reconstruction of the retail body and its call sequence.
 
-// STUB: SHH 0x10887a30 ?SequenceCategoryToBit@TGCoreInterface@@UAEIPBD@Z // Needs the category or state name table and its bit conversion.
-// STUB: SHH 0x10887e90 ?BitsToSequenceCategoryString@TGCoreInterface@@UAE?AUTString@@U?$TBitField@$0GA@@@@Z // Needs the category or state name table and its bit conversion.
+
+
+
 // FUNCTION: SHH 0x1088ae60 ??1TCBoneAnimTarget@@QAE@XZ // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // STUB: SHH 0x1088aeb0 ??_GTAIActionLookAtDisturbance@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x1088af00 ??_ETAIActionObeyMoveOrder@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.

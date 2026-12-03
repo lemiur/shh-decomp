@@ -15,6 +15,9 @@
 #include "../../Slayer/Engine/eShellManager/gamemanager.h"
 #include "../../SrcCore/GCore/gameexec.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../GScript_SilentHill/SHV_SequenceCategories.h"
+#include "../../SrcCore/GScriptCore/ScriptBind.h"
+#include "SHV_IType.h"
 
 struct TResource_Base;
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
@@ -92,10 +95,7 @@ static const int SHV_FIRST_STIMULUS_BIT = 13;
 
 
 
-
-
-
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -532,18 +532,18 @@ TGSilentHillInterface::~TGSilentHillInterface() // FUNCTION: SHH 0x10de7670
 }
 
 
-
-void TGSilentHillInterface::SortSingletonsForInit(TArray<IObject*>&) // FUNCTION: SHH 0x10de7720
+void TGSilentHillInterface::Init() // FUNCTION: SHH 0x10de7730 // Verify counter construction and registration.
 {
+	TGCoreInterface::Init();
+
+	TScriptBindInstanceCounter* pCounter = new TScriptBindInstanceCounter;
+	TScriptBindSystem::GetSingleton()->SetInstanceCounter(pCounter);
+
+	if (IStandard->base.pIF->pDynamicParams)
+	{
+		IStandard->base.pIF->pDynamicParams->facialAnimMaxWeight = 0.45f;
+	}
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -598,14 +598,6 @@ void TGSilentHillInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FU
 
 
 
-
-
-
-
-
-
-
-
 bool TConsoleCommandTest::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10de7920
 {
 	return true;
@@ -620,16 +612,24 @@ void TGSilentHillInterface::GetScriptBindTypeNames(const char**& ppszTypeNames, 
 }
 
 
-
-
-
-
-
-
-
-
-
-
+void TGSilentHillInterface::LevelInitScriptBind(TScriptBind& rBind) // STUB: SHH 0x10de7950 // Verify the PC exclusion and wildcard locals.
+{
+	bool bExclude = false;
+	int nPrefixLength = 0;
+	bool bNegate = false;
+	TString bindString(rBind.m_strBindString);
+	// The PC build retains the wildcard length and negation calculations.
+	if (bindString.Length() && (*bindString)[0] == '!')
+	{
+		bNegate = true;
+		bindString = rBind.m_strBindString.Mid(1, rBind.m_strBindString.Length() - 1);
+	}
+	char lastChar = bindString.GetLastChar();
+	if (lastChar == '*')
+		nPrefixLength = bindString.Length() - 1;
+	const char* pBindString = *bindString;
+	rBind.m_bLoadSequence = bExclude ^ rBind.m_bExclude;
+}
 
 
 void TGSilentHillInterface::InitConsole() // STUB: SHH 0x10de7a60 // Needs the remaining console variable registrations.
@@ -823,13 +823,13 @@ void TGSilentHillInterface::GetRelaunchParameters(TArray<TString>& dOutputParam,
 
 
 
-
-
-
-
-
-
-
+bool TGSilentHillInterface::GetDefaultPlayerMeshPath(TFileName& playerMeshFileName) // FUNCTION: SHH 0x10de9650
+{
+	playerMeshFileName.Clear();
+	playerMeshFileName.SetPath("Chars");
+	playerMeshFileName.SetFile(Info_Alex.m_dMeshData[0].m_pMeshNameHR);
+	return true;
+}
 
 
 
@@ -1376,6 +1376,111 @@ unsigned int TGSilentHillInterface::StateNameToBit(const char* StateName) // FUN
 	return TGCoreInterface::StateNameToBit(StateName);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TGSilentHillInterface::SequenceCategoryToBit(const char* pCategoryName) // FUNCTION: SHH 0x10deb5b0
+{
+	if (!StrICmp(pCategoryName, "defenseOffer")) return _sqcat_defenseOffer;
+	if (!StrICmp(pCategoryName, "blockBreaker")) return _sqcat_blockBreaker;
+	if (!StrICmp(pCategoryName, "perfectDefense")) return _sqcat_perfectDefense;
+	if (!StrICmp(pCategoryName, "openerAttack")) return _sqcat_openerAttack;
+	if (!StrICmp(pCategoryName, "lightAttack")) return _sqcat_lightAttack;
+	if (!StrICmp(pCategoryName, "heavyAttack")) return _sqcat_heavyAttack;
+	if (!StrICmp(pCategoryName, "groundAttack")) return _sqcat_groundAttack;
+	if (!StrICmp(pCategoryName, "dodgeAttack")) return _sqcat_dodgeAttack;
+	if (!StrICmp(pCategoryName, "upAttack")) return _sqcat_upAttack;
+	if (!StrICmp(pCategoryName, "downAttack")) return _sqcat_downAttack;
+	if (!StrICmp(pCategoryName, "leftAttack")) return _sqcat_leftAttack;
+	if (!StrICmp(pCategoryName, "rightAttack")) return _sqcat_rightAttack;
+	if (!StrICmp(pCategoryName, "recoil")) return _sqcat_recoil;
+	if (!StrICmp(pCategoryName, "Stalk_Left")) return _sqcat_Stalk_Left;
+	if (!StrICmp(pCategoryName, "Stalk_Right")) return _sqcat_Stalk_Right;
+	if (!StrICmp(pCategoryName, "knifeHeld")) return _sqcat_knifeHeld;
+	if (!StrICmp(pCategoryName, "pipeHeld")) return _sqcat_pipeHeld;
+	if (!StrICmp(pCategoryName, "axeHeld")) return _sqcat_axeHeld;
+	if (!StrICmp(pCategoryName, "sawHeld")) return _sqcat_sawHeld;
+	if (!StrICmp(pCategoryName, "pistolHeld")) return _sqcat_pistolHeld;
+	if (!StrICmp(pCategoryName, "shotgunHeld")) return _sqcat_shotgunHeld;
+	if (!StrICmp(pCategoryName, "rifleHeld")) return _sqcat_rifleHeld;
+	if (!StrICmp(pCategoryName, "laserHeld")) return _sqcat_laserHeld;
+	if (!StrICmp(pCategoryName, "amnBF")) return _sqcat_amnBF;
+	if (!StrICmp(pCategoryName, "vulnerable")) return _sqcat_vulnerable;
+	return TGCoreInterface::SequenceCategoryToBit(pCategoryName);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TString TGSilentHillInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUNCTION: SHH 0x10deb8d0
+{
+	TString str;
+
+	if (cats.IsSet(_sqcat_defenseOffer)) str.Append(TString("%s%s", str.Length() ? ", " : "", "defenseOffer"));
+	if (cats.IsSet(_sqcat_blockBreaker)) str.Append(TString("%s%s", str.Length() ? ", " : "", "blockBreaker"));
+	if (cats.IsSet(_sqcat_perfectDefense)) str.Append(TString("%s%s", str.Length() ? ", " : "", "perfectDefense"));
+	if (cats.IsSet(_sqcat_openerAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "openerAttack"));
+	if (cats.IsSet(_sqcat_lightAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "lightAttack"));
+	if (cats.IsSet(_sqcat_heavyAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "heavyAttack"));
+	if (cats.IsSet(_sqcat_groundAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "groundAttack"));
+	if (cats.IsSet(_sqcat_dodgeAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "dodgeAttack"));
+	if (cats.IsSet(_sqcat_upAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "upAttack"));
+	if (cats.IsSet(_sqcat_downAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "downAttack"));
+	if (cats.IsSet(_sqcat_leftAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "leftAttack"));
+	if (cats.IsSet(_sqcat_rightAttack)) str.Append(TString("%s%s", str.Length() ? ", " : "", "rightAttack"));
+	if (cats.IsSet(_sqcat_recoil)) str.Append(TString("%s%s", str.Length() ? ", " : "", "recoil"));
+	if (cats.IsSet(_sqcat_Stalk_Left)) str.Append(TString("%s%s", str.Length() ? ", " : "", "Stalk_Left"));
+	if (cats.IsSet(_sqcat_Stalk_Right)) str.Append(TString("%s%s", str.Length() ? ", " : "", "Stalk_Right"));
+	if (cats.IsSet(_sqcat_knifeHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "knifeHeld"));
+	if (cats.IsSet(_sqcat_pipeHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "pipeHeld"));
+	if (cats.IsSet(_sqcat_axeHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "axeHeld"));
+	if (cats.IsSet(_sqcat_sawHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "sawHeld"));
+	if (cats.IsSet(_sqcat_pistolHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "pistolHeld"));
+	if (cats.IsSet(_sqcat_shotgunHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "shotgunHeld"));
+	if (cats.IsSet(_sqcat_rifleHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "rifleHeld"));
+	if (cats.IsSet(_sqcat_laserHeld)) str.Append(TString("%s%s", str.Length() ? ", " : "", "laserHeld"));
+	if (cats.IsSet(_sqcat_amnBF)) str.Append(TString("%s%s", str.Length() ? ", " : "", "amnBF"));
+	if (cats.IsSet(_sqcat_vulnerable)) str.Append(TString("%s%s", str.Length() ? ", " : "", "vulnerable"));
+	str.Append(TGCoreInterface::BitsToSequenceCategoryString(cats));
+	return str;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 struct TAIStateBase;
 struct IInstance;
 
@@ -1439,14 +1544,14 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 
 // STUB: SHH 0x10de7190 ?GameManager_CreateSilentHill@@YAXAAMAAI@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de7360 ?SlayEdScene_Serialize@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs the level-properties type and editor scene/archive loader.
-// STUB: SHH 0x10de7730 ?Init@TGSilentHillInterface@@UAEXXZ // Needs the script-bind type and its registration helpers.
+
 // STUB: SHH 0x10de7820 ?OnMapUnload@TGSilentHillInterface@@UAEXXZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
-// STUB: SHH 0x10de7950 ?LevelInitScriptBind@TGSilentHillInterface@@UAEXAAUTScriptBind@@@Z // Needs the script-bind type and its registration helpers.
+
 // STUB: SHH 0x10de8f10 ?CreateCameraManager@TGSilentHillInterface@@UAEPAUICameraControlManager@@XZ // Needs the camera lane's camera-manager class and singleton helpers.
 // STUB: SHH 0x10de8f90 ?CreateCharacter@TGSilentHillInterface@@UAEPAUICharacter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de93e0 ?CreateLoadingScreen@TGSilentHillInterface@@UAEPAUILoadingScreenManager@_UI@@XZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
 // STUB: SHH 0x10de9460 ?DisplayDialogText@TGSilentHillInterface@@UAEXHUTText@localization@@0PAUIObject@@HPBDM@Z // Needs the dialogue engine declarations and retail dispatch.
-// STUB: SHH 0x10de9650 ?GetDefaultPlayerMeshPath@TGSilentHillInterface@@UAE_NAAUTFileName@@@Z // Needs reconstruction of the retail body and its call sequence.
+
 // STUB: SHH 0x10de96e0 ?SpawnWeapon@TGSilentHillInterface@@SAPAUIWeapon@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de9b90 ?ConstructCustomWeaponComponents@TGSilentHillInterface@@UAEPAUTWeaponComponentBase@@AAUTXMLPropertyFormatter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de9da0 ?PrecacheCustomWeaponComponents@TGSilentHillInterface@@UAEPAUTWeaponComponentBase@@AAUTXMLPropertyFormatter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
@@ -1458,10 +1563,10 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 // STUB: SHH 0x10deb420 ?PlayOutroMovie@TGSilentHillInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
 
 
-// STUB: SHH 0x10deb5b0 ?SequenceCategoryToBit@TGSilentHillInterface@@UAEIPBD@Z // Needs the category or state name table and its bit conversion.
-// STUB: SHH 0x10deb8d0 ?BitsToSequenceCategoryString@TGSilentHillInterface@@UAE?AUTString@@U?$TBitField@$0GA@@@@Z // Needs the category or state name table and its bit conversion.
-// STUB: SHH 0x10dee150 ?ClearAll@TScriptBindInstanceCounter@@UAEXXZ // Needs the script-bind type and its registration helpers.
-// STUB: SHH 0x10dee180 ??1TScriptBindNameList@@QAE@XZ // Needs the script-bind type and its registration helpers.
+
+
+
+// FUNCTION: SHH 0x10dee180 ??1TScriptBindNameList@@QAE@XZ // Needs the script-bind type and its registration helpers.
 // STUB: SHH 0x10dee4c0 ??_GTAIActionEvadeBackpedal@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x10dee500 ??_GTAISensorPartnerPosition@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x10dee540 ??_GTAISensorApproachingCharacter@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.

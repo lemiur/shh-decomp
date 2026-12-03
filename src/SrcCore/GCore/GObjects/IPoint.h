@@ -40,6 +40,11 @@ public:
 	bool m_bSnapToGround; /* +0x268 */
 }; // sizeof 0x270 (X360: 0x260)
 
+inline ICharacter* IPointSpawnPlayer::GetPlayer() const
+{
+	return m_pPlayer.GetPtr();
+}
+
 struct IPointWarp : public IPoint
 {
 	INSTANCE_DECLARE(IPointWarp, IPoint, true) // ipoint.h:35
