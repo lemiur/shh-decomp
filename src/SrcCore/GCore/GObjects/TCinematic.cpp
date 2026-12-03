@@ -1,8 +1,8 @@
 // TCinematic.cpp -- cinematic event lists and timeline playback
 #include "TCinematic.h"
 #include "StdDynArray.hpp"
+#include "StdMathHomogeneousMatrix.h"
 #include <float.h>
-
 
 
 
@@ -1348,13 +1348,13 @@ void TCinematic::InitInLevel() // FUNCTION: SHH 0x107a7c50
 
 
 
-
-
-
-
-
-
-
+void TCinematic::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x107a8310
+{
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		m_aCineListList[i]->UpdateRef(nRefOld, nRefNew, nRefType);
+	}
+}
 
 
 
@@ -2018,11 +2018,11 @@ bool TCinematic::SetTime(float fTime) // FUNCTION: SHH 0x107a9c50
 
 
 
-
-
-
-
-
+void TCinematic::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107aa2e0
+{
+	m_vPivot = tm * m_vPivot;
+	m_aCinePositionList.Transform(tm);
+}
 
 
 float TCinematic::GetArcLength(float Time) // FUNCTION: SHH 0x107aa340
@@ -2355,7 +2355,6 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107a7c70 ?Serialize@TCinematic@@UAEXAAUTArchive@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a8220 ?UpdateRefLinks@TCinematic@@UAEXAAU?$THash@PAE@@I@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a8290 ?IsRef@TCinematic@@UAE_NPAEI@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a8310 ?UpdateRef@TCinematic@@UAEXPAE0I@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a8380 ?AccumulateRef@TCinematic@@UAEXAAU?$TArray@PAE@@I@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x107a83f0 ?GetEventCount@TCinematic@@UAEHXZ // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a8490 ?AddEvent@TCinematic@@UAE_NPAUTCine_Event@@_N1@Z // Needs the original event traversal, interpolation, or timeline state updates.
@@ -2377,7 +2376,6 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107a9e30 ?TriggerEvents@TCinematic@@QAE_NMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a9f70 ?GetElapseZones@TCinematic@@IAEHMMQAUTElapseZone@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aa220 ?GetElapseTime@TCinematic@@IAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107aa2e0 ?Transform@TCinematic@@UAEXAAUTMatrix4x4@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aa3c0 ?GetPosition@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aa450 ?GetRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aa5f0 ?GetLocalRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.

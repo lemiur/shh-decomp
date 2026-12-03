@@ -6,6 +6,7 @@
 #include "../../Slayer/Standard/StdDynArray.h"
 #include "../../Slayer/Standard/StdMathMatrix.h"
 #include "../../Slayer/Standard/StdString.h"
+#include "../../Slayer/Standard/StdMathTrig.h"
 #include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 
 namespace HavokAnimationAPI { struct THavokAnimData; }
@@ -22,8 +23,8 @@ struct TMeshAttachmentInfo;
 
 struct TAnimPlayStateEntry {
 	int AdvanceTime(float elapsed, bool looping); // gmmesh.cpp:82
-	float Length(); // gmmesh.h:36
-	bool IsPlayingBackwards(); // gmmesh.h:37
+	float Length() { return MAbs(m_endTime - m_startTime); }
+	bool IsPlayingBackwards() { return m_endTime < m_startTime; }
 	float m_time; /* +0x000 */
 	float m_speed; /* +0x004 */
 	float m_startTime; /* +0x008 */
@@ -35,6 +36,9 @@ struct TAnimPlayStateEntry {
 }; // sizeof 0x1C
 
 struct TGMMesh : public TRTTI /* +0x0 */ {
+	// FUNCTION: SHH 0x10c09e90
+	// FUNCTION: SHH 0x10c09ec0
+	// FUNCTION: SHH 0x10c09ef0
 	RTTI_DECLARE_NO_ID(TGMMesh, TRTTI)
 	TResource<TRndModel> m_pModel; /* +0x004 */
 	TArray<TGMAttachment *> m_dAttachment; /* +0x008 */
@@ -46,8 +50,8 @@ struct TGMMesh : public TRTTI /* +0x0 */ {
 	virtual void Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset); // vtbl slot 5, gmmesh.cpp:481
 	virtual void Render_Debug(); // vtbl slot 6, gmmesh.cpp:759
 	const TArray<TMeshCapsuleInfo::TCapsule const *>& GetMeshCapsules() const { return m_meshCapsules; }
-	virtual THavokRagdollManager* GetRagdollMgr() { return 0; }
-	virtual void* GetSkelInst() const { return 0; }
+	virtual THavokRagdollManager* GetRagdollMgr() { return 0; } // FUNCTION: SHH 0x10c09f10
+	virtual void* GetSkelInst() const { return 0; } // FUNCTION: SHH 0x10c09f20
 	virtual void GetLocalBounds(unsigned short mesh, TBoundBox& bbLocal); // vtbl slot 9, gmmesh.cpp:562
 	virtual bool Load(const TGMMeshSpec& spec); // vtbl slot 10, gmmesh.cpp:186
 	void SlayEd_Load(const TGMMeshSpec& spec); // gmmesh.cpp:321
@@ -99,6 +103,6 @@ private:
 	TArray<TResource<TMeshCapsuleInfo> > m_meshCapsuleInfoList; /* +0x09C */
 	TArray<TMeshCapsuleInfo::TCapsule const *> m_meshCapsules; /* +0x0BC */
 	TArray<TMeshConstraintInfo::TBaseConstraint const *> m_meshConstraints; /* +0x0DC */
-}; // sizeof 0x100
+}; // sizeof 0xFC
 
 #endif

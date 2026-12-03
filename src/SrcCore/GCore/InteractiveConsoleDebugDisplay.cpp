@@ -14,18 +14,18 @@ template <class T> struct IInstancePtr;
 #include "GObjects/GO.h"
 bool TI_C_D_D_Base::sm_fieldUpdated;
 
-
-
-
-
-
-
-
-
-
-
-
-
+// The default controller key identifiers used by the console display.
+namespace
+{
+	enum
+	{
+		STANDARD_CONTROLLER_TOGGLE = 5,
+		STANDARD_CONTROLLER_LEFT = 38,
+		STANDARD_CONTROLLER_RIGHT = 39,
+		STANDARD_CONTROLLER_UP = 40,
+		STANDARD_CONTROLLER_DOWN = 41
+	};
+}
 
 
 
@@ -1979,11 +1979,11 @@ void TI_C_D_D_ElementEdit::SetStandard(TI_C_D_D_ElementEdit* group, bool bUseCon
 
 
 
-
-
-
-
-
+void TI_C_D_D_ElementEdit::SetStandardControllerInput(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022aad0
+{
+	group->AddUpCommand(STANDARD_CONTROLLER_UP);
+	group->AddDownCommand(STANDARD_CONTROLLER_DOWN);
+}
 
 void TI_C_D_D_ElementEdit::SetStandardKeyboardInput(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022aaf0
 {
@@ -2005,16 +2005,16 @@ void TI_C_D_D_ElementEdit::SetStandardKeyboardInput(TI_C_D_D_ElementEdit* group)
 
 
 
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementEdit::EnableEdit(bool enable) // FUNCTION: SHH 0x1022abf0
+{
+	m_upCommands.SetEnabled(enable);
+	m_downCommands.SetEnabled(enable);
+	m_startEditCommands.SetEnabled(enable);
+	m_endEditCommands.SetEnabled(enable);
+	m_cancelEditCommands.SetEnabled(enable);
+	m_inputScrollRightCommands.SetEnabled(enable);
+	m_inputScrollLeftCommands.SetEnabled(enable);
+}
 
 
 
@@ -2388,13 +2388,13 @@ void TI_C_D_D_ElementGroup::SetStandard(TI_C_D_D_ElementGroup* group, bool bUseC
 
 
 
-
-
-
-
-
-
-
+void TI_C_D_D_ElementGroup::SetStandardControllerInput(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c2f0
+{
+	group->AddUpCommand(STANDARD_CONTROLLER_UP);
+	group->AddDownCommand(STANDARD_CONTROLLER_DOWN);
+	group->AddExpandCommand(STANDARD_CONTROLLER_RIGHT);
+	group->AddCollapseCommand(STANDARD_CONTROLLER_LEFT);
+}
 
 void TI_C_D_D_ElementGroup::SetStandardKeyboardInput(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c330
 {
@@ -2525,19 +2525,19 @@ void TI_C_D_D_ElementGroup::SortElements(int (*pComparisionFunction)(TI_C_D_D_El
 	m_dpElements.Sort(pComparisionFunction);
 }
 
+int TI_C_D_D_ElementGroup::SortElementsByTextField(TI_C_D_D_Element* const* e1, TI_C_D_D_Element* const* e2) // FUNCTION: SHH 0x1022c9d0
+{
+	return StrICmp(*(*e1)->GetText(), *(*e2)->GetText());
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+bool TI_C_D_D_ElementGroup::FilterElementsByTextField(TI_C_D_D_Element* pElement, const TString& partialString) // FUNCTION: SHH 0x1022ca10
+{
+	if (pElement->GetText().Length() >= partialString.Length())
+	{
+		return pElement->GetText().FindNext(partialString, 0, false) >= 0;
+	}
+	return false;
+}
 
 
 
@@ -2579,10 +2579,10 @@ void TI_C_D_D_ElementToggle::SetStandardKeyboardInput(TI_C_D_D_ElementToggle* to
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
 
-
-
-
-
+void TI_C_D_D_ElementToggle::SetStandardControllerInput(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022ccd0
+{
+	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
+}
 
 
 
@@ -2703,12 +2703,12 @@ void TI_C_D_D_ElementToggleFlags::SetStandardKeyboardInput(TI_C_D_D_ElementToggl
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
 
-
-
-
-
-
-
+void TI_C_D_D_ElementToggleFlags::SetStandardControllerInput(TI_C_D_D_ElementToggleFlags* toggle) // FUNCTION: SHH 0x1022d3c0
+{
+	toggle->AddDownCommand(STANDARD_CONTROLLER_DOWN);
+	toggle->AddUpCommand(STANDARD_CONTROLLER_UP);
+	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
+}
 
 
 
@@ -2833,12 +2833,12 @@ void TI_C_D_D_ElementToggleFlagsByte::SetStandardKeyboardInput(TI_C_D_D_ElementT
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
 
-
-
-
-
-
-
+void TI_C_D_D_ElementToggleFlagsByte::SetStandardControllerInput(TI_C_D_D_ElementToggleFlagsByte* toggle) // FUNCTION: SHH 0x1022db10
+{
+	toggle->AddDownCommand(STANDARD_CONTROLLER_DOWN);
+	toggle->AddUpCommand(STANDARD_CONTROLLER_UP);
+	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
+}
 
 
 
@@ -2959,12 +2959,12 @@ void TI_C_D_D_ElementToggleEnum::SetStandardKeyboardInput(TI_C_D_D_ElementToggle
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
 
-
-
-
-
-
-
+void TI_C_D_D_ElementToggleEnum::SetStandardControllerInput(TI_C_D_D_ElementToggleEnum* toggle) // FUNCTION: SHH 0x1022e2b0
+{
+	toggle->AddDownCommand(STANDARD_CONTROLLER_DOWN);
+	toggle->AddUpCommand(STANDARD_CONTROLLER_UP);
+	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
+}
 
 
 
@@ -3580,10 +3580,8 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 // STUB: SHH 0x1022a8d0 ?DeleteAllFields@TI_C_D_D_ElementEdit@@QAEXXZ // Needs the retail cleanup order and ownership behavior.
 
 // STUB: SHH 0x1022a990 ?SetStandardPrefixAndColor@TI_C_D_D_ElementEdit@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
-// STUB: SHH 0x1022aad0 ?SetStandardControllerInput@TI_C_D_D_ElementEdit@@SAXPAU1@@Z // Needs the PC command and input-routing behavior.
 
 // STUB: SHH 0x1022ab70 ?UpdateIndent@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x1022abf0 ?EnableEdit@TI_C_D_D_ElementEdit@@QAEX_N@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1022ac60 ?SetMasterDisplay@TI_C_D_D_ElementEdit@@UAEXPAUTInteractiveConsoleDebugDisplay@@@Z // Needs reconstruction of the retail body and its call sites.
 
 
@@ -3595,7 +3593,6 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 // STUB: SHH 0x1022c120 ?Tick@TI_C_D_D_ElementGroup@@UAEXXZ // Needs the retail frame update and state changes.
 
 // STUB: SHH 0x1022c1c0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementGroup@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
-// STUB: SHH 0x1022c2f0 ?SetStandardControllerInput@TI_C_D_D_ElementGroup@@SAXPAU1@@Z // Needs the PC command and input-routing behavior.
 
 // STUB: SHH 0x1022c370 ?UpdateIndent@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022c4e0 ?SetMasterDisplay@TI_C_D_D_ElementGroup@@UAEXPAUTInteractiveConsoleDebugDisplay@@@Z // Needs reconstruction of the retail body and its call sites.
@@ -3606,32 +3603,26 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 // STUB: SHH 0x1022c740 ?CopyThis@TI_C_D_D_ElementGroup@@MAEXPAUTI_C_D_D_Base@@@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1022c8e0 ?GetFocusElement@TI_C_D_D_ElementGroup@@UAEPAUTI_C_D_D_Element@@XZ // Needs reconstruction of the retail body and its call sites.
 
-// STUB: SHH 0x1022c9d0 ?SortElementsByTextField@TI_C_D_D_ElementGroup@@SAHPBQAUTI_C_D_D_Element@@0@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1022ca10 ?FilterElementsByTextField@TI_C_D_D_ElementGroup@@SA_NPAUTI_C_D_D_Element@@ABUTString@@@Z // Needs reconstruction of the retail body and its call sites.
 
 // STUB: SHH 0x1022cae0 ?Tick@TI_C_D_D_ElementToggle@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022ccd0 ?SetStandardControllerInput@TI_C_D_D_ElementToggle@@SAXPAU1@@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x1022ccf0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggle@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
 
 
 
 // STUB: SHH 0x1022ced0 ?Tick@TI_C_D_D_ElementToggleFlags@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022d3c0 ?SetStandardControllerInput@TI_C_D_D_ElementToggleFlags@@SAXPAU1@@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x1022d3f0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggleFlags@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
 
 
 
 // STUB: SHH 0x1022d610 ?Tick@TI_C_D_D_ElementToggleFlagsByte@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022db10 ?SetStandardControllerInput@TI_C_D_D_ElementToggleFlagsByte@@SAXPAU1@@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x1022db40 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggleFlagsByte@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
 
 
 // STUB: SHH 0x1022ddf0 ?Tick@TI_C_D_D_ElementToggleEnum@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022e2b0 ?SetStandardControllerInput@TI_C_D_D_ElementToggleEnum@@SAXPAU1@@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x1022e2e0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggleEnum@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
 
 

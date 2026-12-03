@@ -1518,7 +1518,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // STUB: SHH 0x10ff72e0 // The original particle attribute-copy path is incomplete. ??0TFXModAttribute@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10ff8a90 ??_E?$TArray@PAUTRndParticleGeom@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff8ad0 ??_G?$TArray@PAUTFXInstance@@@@UAEPAXI@Z
-// STUB: SHH 0x10ff8b10 // The owning call site for the vector-deleting destructor is unrecovered. ??_E?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10ff8b10 ??_G?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff9850 ??_E?$THashString@F$0GF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff9b80 ??_E?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@UAEPAXI@Z
 
@@ -1545,29 +1545,44 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // FUNCTION: SHH 0x10ff82d0 ?Add@?$TArray@PAUTFXInstance@@@@QAEHABQAUTFXInstance@@@Z
 // FUNCTION: SHH 0x10ff8430 ?Remove@?$TArray@PAUTFXInstance@@@@QAE_NH@Z
 // STUB: SHH 0x10ff84a0 // The original particle instance cast and its calling path are unrecovered. ??$rtti_cast@UTFXParticleInstance@@@@YAPAUTFXParticleInstance@@PAUTRTTI@@@Z
-// STUB: SHH 0x10ff8510 // The owning call site for the destructor and heap-reset path is unrecovered. ??1?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAE@XZ
-// STUB: SHH 0x10ff8600 // The owning call site for the heap callback and its array state changes is unrecovered. ?OnHeapSwitch@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEXXZ
-// STUB: SHH 0x10ff8640 // The owning call site for the heap callback and its array state changes is unrecovered. ?OnHeapReset@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEXXZ
-// STUB: SHH 0x10ff8700 // The owning call site for the element insertion and growth path is unrecovered. ?Add@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEHABQAUTEntryGroup@TParticleGroupAssetTrack@@@Z
-// STUB: SHH 0x10ff8860 // The owning call site for the sort overload is unrecovered. ?Sort@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXP6AHPBQAUTEntryGroup@TParticleGroupAssetTrack@@0@Z@Z
-// STUB: SHH 0x10ff8890 // The owning call site for the owning pointer-array cleanup is unrecovered. ??$ClearAndDelete@U?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@@YAXAAU?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@Z
-// STUB: SHH 0x10ff89b0 // The owning call site for the owning pointer-array cleanup is unrecovered. ??$ClearAndDelete@U?$TArray@PAUTString@@@@@@YAXAAU?$TArray@PAUTString@@@@@Z
+// FUNCTION: SHH 0x10ff8510 ??1?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAE@XZ
+template TArray<TParticleGroupAssetTrack::TEntryGroup*>::~TArray();
+// FUNCTION: SHH 0x10ff8600 ?OnHeapSwitch@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEXXZ
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::OnHeapSwitch();
+// FUNCTION: SHH 0x10ff8640 ?OnHeapReset@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEXXZ
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::OnHeapReset();
+// FUNCTION: SHH 0x10ff8700 ?Add@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEHABQAUTEntryGroup@TParticleGroupAssetTrack@@@Z
+template int TArray<TParticleGroupAssetTrack::TEntryGroup*>::Add(TParticleGroupAssetTrack::TEntryGroup* const&);
+// FUNCTION: SHH 0x10ff8860 ?Sort@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXP6AHPBQAUTEntryGroup@TParticleGroupAssetTrack@@0@Z@Z
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Sort(int (*)(TParticleGroupAssetTrack::TEntryGroup* const*, TParticleGroupAssetTrack::TEntryGroup* const*));
+// FUNCTION: SHH 0x10ff8890 ??$ClearAndDelete@U?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@@YAXAAU?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@Z
+template void ClearAndDelete<TArray<TParticleGroupAssetTrack::TEntryGroup*> >(TArray<TParticleGroupAssetTrack::TEntryGroup*>&);
+// FUNCTION: SHH 0x10ff89b0 ??$ClearAndDelete@U?$TArray@PAUTString@@@@@@YAXAAU?$TArray@PAUTString@@@@@Z
+template void ClearAndDelete<TArray<TString*> >(TArray<TString*>&);
 // FUNCTION: SHH 0x10ff8b50 ?Erase@?$TArray@PAUTRndParticleGeom@@@@QAEXPAPAUTRndParticleGeom@@0@Z
 // FUNCTION: SHH 0x10ff8c30 ?Allocate@?$TArray@PAUTRndParticleGeom@@@@CAPAPAUTRndParticleGeom@@H@Z
 // FUNCTION: SHH 0x10ff8c80 ?At@?$TArray@PAUTFXInstance@@@@QAEAAPAUTFXInstance@@H@Z
 // FUNCTION: SHH 0x10ff8d70 ?Erase@?$TArray@PAUTFXInstance@@@@QAEXPAPAUTFXInstance@@0@Z
 // FUNCTION: SHH 0x10ff8e50 ?Expand@?$TArray@PAUTFXInstance@@@@AAEXH@Z
 // FUNCTION: SHH 0x10ff8ef0 ?MoveToNewBuffer@?$TArray@PAUTFXInstance@@@@AAEXXZ
-// STUB: SHH 0x10ff8fa0 // The owning call site for the element cleanup path is unrecovered. ?Clear@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXXZ
-// STUB: SHH 0x10ff9020 // The owning call site for the bounds-checked element access is unrecovered. ?At@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEAAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z
-// STUB: SHH 0x10ff9110 // The owning call site for the sort overload is unrecovered. ?Sort@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXHHP6AHPBQAUTEntryGroup@TParticleGroupAssetTrack@@0@Z@Z
-// STUB: SHH 0x10ff9220 // The owning call site for the buffer growth path is unrecovered. ?Expand@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXH@Z
-// STUB: SHH 0x10ff92c0 // The owning call site for the buffer move and element copy path is unrecovered. ?MoveToNewBuffer@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXXZ
+// FUNCTION: SHH 0x10ff8fa0 ?Clear@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXXZ
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Clear();
+// FUNCTION: SHH 0x10ff9020 ?At@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEAAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z
+template TParticleGroupAssetTrack::TEntryGroup*& TArray<TParticleGroupAssetTrack::TEntryGroup*>::At(int);
+// FUNCTION: SHH 0x10ff9110 ?Sort@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXHHP6AHPBQAUTEntryGroup@TParticleGroupAssetTrack@@0@Z@Z
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Sort(int, int, int (*)(TParticleGroupAssetTrack::TEntryGroup* const*, TParticleGroupAssetTrack::TEntryGroup* const*));
+// FUNCTION: SHH 0x10ff9220 ?Expand@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXH@Z
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Expand(int);
+// FUNCTION: SHH 0x10ff92c0 ?MoveToNewBuffer@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXXZ
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10ff9370 ?SetAllocLength@?$TArray@PAUTFXInstance@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ff9520 ?Allocate@?$TArray@PAUTFXInstance@@@@CAPAPAUTFXInstance@@H@Z
-// STUB: SHH 0x10ff9570 // The owning call site for the capacity-change path is unrecovered. ?SetAllocLength@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXH@Z
-// STUB: SHH 0x10ff9720 // The owning call site for the element allocation path is unrecovered. ?Allocate@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@CAPAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z
-// STUB: SHH 0x10ff9770 // The owning call site for the element removal path is unrecovered. ?Erase@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXPAPAUTEntryGroup@TParticleGroupAssetTrack@@0@Z
+// FUNCTION: SHH 0x10ff9570 ?SetAllocLength@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXH@Z
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::SetAllocLength(int);
+// FUNCTION: SHH 0x10ff9720 ?Allocate@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@CAPAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z
+template TParticleGroupAssetTrack::TEntryGroup** TArray<TParticleGroupAssetTrack::TEntryGroup*>::Allocate(int);
+// FUNCTION: SHH 0x10ff9770 ?Erase@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXPAPAUTEntryGroup@TParticleGroupAssetTrack@@0@Z
+template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Erase(TParticleGroupAssetTrack::TEntryGroup**, TParticleGroupAssetTrack::TEntryGroup**);
 // FUNCTION: SHH 0x10ff9890 ??1?$THashString@F$0GF@@@UAE@XZ
 // FUNCTION: SHH 0x10ff9950 ?Clear@?$THashString@F$0GF@@@QAEXXZ
 // FUNCTION: SHH 0x10ff9aa0 ??1?$THashAllocator@F@@QAE@XZ

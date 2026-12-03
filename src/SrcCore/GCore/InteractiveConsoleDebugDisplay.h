@@ -71,7 +71,7 @@ public:
 	void RemoveCommand(const unsigned char&);
 	void RemoveCommand(const int);
 	void Reset();
-	void SetEnabled(bool enabled);
+	void SetEnabled(bool enabled) { m_bEnabled = enabled; }
 	bool Enabled() const;
 	void SetAndCommands(bool bAndCommand);
 	bool GetAndCommands() const;

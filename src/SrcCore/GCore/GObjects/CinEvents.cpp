@@ -8,9 +8,9 @@
 #undef GetObject
 #include "GO.h"
 #include "StdAssert.h"
-
-
-
+#include "IFXHandleManager.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+#include "XMLSpecialFXManager.h"
 
 
 
@@ -262,6 +262,21 @@ TCinEvent_LinkInstance::TCinEvent_LinkInstance() : m_endGhosted(false), m_setPos
 
 
 
+void TCinEvent_LoadFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ab30
+{
+	if (!m_fxID.IsEmpty())
+	{
+		IFXHandleManager::PreCacheEffect(m_fxID);
+	}
+}
+
+void TCinEvent_LoadFX::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ab80
+{
+	if (!m_fxID.IsEmpty())
+	{
+		IFXHandleManager::PreCacheEffect(m_fxID);
+	}
+}
 
 
 
@@ -275,30 +290,15 @@ TCinEvent_LinkInstance::TCinEvent_LinkInstance() : m_endGhosted(false), m_setPos
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_LoadFX::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074acb0
+{
+	if (m_autoUntrigger && m_pFX)
+	{
+		m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
+		IFXHandleManager::ReleaseHandle(m_pFX, false);
+		m_pFX = 0;
+	}
+}
 
 
 
@@ -1093,11 +1093,11 @@ TCinEvent_SetFacialMood::TCinEvent_SetFacialMood() // FUNCTION: SHH 0x1074dac0
 
 
 
-
-
-
-
-
+void TCinEvent_TriggerDepthOfField::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074de00
+{
+	enum { CINEMATIC_DOF_CHANNEL = 6 };
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SHVDOFHackFunction(m_Near, m_FocusPoint, m_Far, m_Power, m_bEnable, m_rampTime, CINEMATIC_DOF_CHANNEL);
+}
 
 
 
@@ -1336,10 +1336,7 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x1074a590 ?Event_StartPlaying@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074a7b0 ?Event_StopPlaying@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074aa70 ?XML_Serialize@TCinEvent_LinkInstance@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
-// STUB: SHH 0x1074ab30 ?Init@TCinEvent_LoadFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074ab80 ?PreCache@TCinEvent_LoadFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074abd0 ?Event_StartPlaying@TCinEvent_LoadFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074acb0 ?Event_StopPlaying@TCinEvent_LoadFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074ad10 ?XML_Serialize@TCinEvent_LoadFX@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
 // STUB: SHH 0x1074ae10 ?Init@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074aef0 ?Event_StartPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
@@ -1372,7 +1369,6 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x1074db40 ?XML_Serialize@TCinEvent_SetFacialMood@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
 // STUB: SHH 0x1074db90 ?Event_Trigger@TCinEvent_SetFacialMood@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074dd60 ?XML_Serialize@TCinEvent_TriggerDepthOfField@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
-// STUB: SHH 0x1074de00 ?Event_Trigger@TCinEvent_TriggerDepthOfField@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074de60 ?Init@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074e140 ?Event_Trigger@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074e9d0 ?XML_Serialize@TCinEvent_PlayFootStep@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.

@@ -1,3 +1,560 @@
+#include "IProjectileManager.h"
+#include "InstanceManager.h"
+#include "../../GScriptCore/ProjectileMacro.h"
+#include "StdDynArray.hpp"
+#include "StdMemory.h"
+#include "StdTimer.h"
+#include "StdSimple.h"
+#include "../../GScriptCore/ScriptAPIDefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(TProjectileManager, IObject) // FUNCTION: SHH 0x104bb4b0 // FUNCTION: SHH 0x104bb4c0 // FUNCTION: SHH 0x104bb4d0 // FUNCTION: SHH 0x104bb4e0 // FUNCTION: SHH 0x104bb4f0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
+	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0),
+	  m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
+{
+	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8 | MANAGERFLAG_UNK40;
+	m_timerGroup = TIMERCAT_AI;
+	m_bCanSleep = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TProjectileManager::PreCache(unsigned int ulTemplate) // FUNCTION: SHH 0x104bb8f0
+{
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TProjectileManager* TProjectileManager::GetInstance() // FUNCTION: SHH 0x104bb900
+{
+	return static_cast<TProjectileManager*>(GetSingleton());
+}
+
+bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
+{
+	Mem_PushCategory("Projectile Manager", MEMORYGROUP_PROGRAMMING);
+	PopulateDeadPool(20);
+	LoadTemplates();
+	Mem_PopCategory("Projectile Manager");
+
+	return IObject::Init();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TProjectileManager::LoadTemplates() // FUNCTION: SHH 0x104bc370
+{
+	if (m_dpTemplates.Length() == 0)
+	{
+		LoadProjectileXML();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileName) // FUNCTION: SHH 0x104bd650
+{
+	for (int i = 0; i < m_dpTemplates.Length(); ++i)
+	{
+		if (StrCmp(*m_dpTemplates[i]->m_strName, ProjectileName) == 0)
+			return m_dpTemplates[i];
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TProjectileManager::GetTemplateId(TString& name) // FUNCTION: SHH 0x104bd7a0
+{
+	if (name.IsEmpty())
+		return static_cast<unsigned int>(-1);
+
+	for (int i = 0; i < m_dpTemplates.Length(); ++i)
+	{
+		if (StrCmp(*m_dpTemplates[i]->m_strName, *name) == 0)
+			return i;
+	}
+
+	return static_cast<unsigned int>(-1);
+}
+
+
+
+
+
+
+
 #include "StdDynArray.hpp"
 
 struct TWeaponProjectile;
@@ -78,3 +635,20 @@ template void TArray<TProjectileTemplate*>::Add(TArray<TProjectileTemplate*> con
 template TArray<TWeaponProjectile*>& TArray<TWeaponProjectile*>::operator=(TArray<TWeaponProjectile*> const&);
 // FUNCTION: SHH 0x104c1950 ??4?$TArray@PAUTProjectileTemplate@@@@QAEAAU0@ABU0@@Z
 template TArray<TProjectileTemplate*>& TArray<TProjectileTemplate*>::operator=(TArray<TProjectileTemplate*> const&);
+
+void TProjectileManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x104bb740
+{
+	CleanupSingleton();
+}
+
+// FUNCTION: SHH 0x104be250 ??_ETProjectileManager@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104bed20 ??$ClearAndDelete@U?$TArray@PAUTProjectileTemplate@@@@@@YAXAAU?$TArray@PAUTProjectileTemplate@@@@@Z
+template void ClearAndDelete<TArray<TProjectileTemplate*> >(TArray<TProjectileTemplate*>&);
+// FUNCTION: SHH 0x104c2b20 ?CreateInstance@?$TScriptDefTemplate@UTProjectileManager@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<TProjectileManager>::CreateInstance();
+// FUNCTION: SHH 0x104c2ca0 ?GetTypeInfo@?$TScriptDefTemplate@UTProjectileManager@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<TProjectileManager>::GetTypeInfo();
+// FUNCTION: SHH 0x104c2cd0 ?CreateDefaultInstance@?$TScriptDefTemplate@UTProjectileManager@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<TProjectileManager>::CreateDefaultInstance();
+// FUNCTION: SHH 0x104c2e70 ??_G?$TScriptDefTemplate@UTProjectileManager@@@@UAEPAXI@Z

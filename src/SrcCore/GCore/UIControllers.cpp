@@ -13,10 +13,10 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "GObjects/DialogueEngine.h"
+#include "GObjects/XMLSpecialFXManager.h"
 
 using namespace _UI;
-
-
 _UI::TUIController::TUIController(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107e9460
 	: m_pScreen(pScreen), m_pParent(pParent)
 {
@@ -41,46 +41,46 @@ void _UI::TUIController::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH
 	aOptionsList.Opt_AddIDStringArray("AdditionalTriggerItems", m_dAdditionalTriggerItemList, 0);
 }
 
-void _UI::TUIController::PreCache() // STUB: SHH 0x107e9640
+void _UI::TUIController::PreCache() // FUNCTION: SHH 0x107e9640
 {
-	for (int i = 0, count = m_dChildren.Length(); i < count; ++i)
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->PreCache();
 	}
 }
 
-void _UI::TUIController::Init() // STUB: SHH 0x107e96a0
+void _UI::TUIController::Init() // FUNCTION: SHH 0x107e96a0
 {
-	for (int i = 0, count = m_dChildren.Length(); i < count; ++i)
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->Init();
 	}
 }
 
-void _UI::TUIController::InitInLevel() // STUB: SHH 0x107e9700
+void _UI::TUIController::InitInLevel() // FUNCTION: SHH 0x107e9700
 {
-	for (int i = 0, count = m_dChildren.Length(); i < count; ++i)
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->InitInLevel();
 	}
 }
 
-void _UI::TUIController::Tick(float elapsed) // STUB: SHH 0x107e9760
+void _UI::TUIController::Tick(float elapsed) // FUNCTION: SHH 0x107e9760
 {
-	for (int i = 0, count = m_dChildren.Length(); i < count; ++i)
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->Tick(elapsed);
 	}
 }
 
-_UI::TUIElement* _UI::TUIController::Find(const TIDString& name) // STUB: SHH 0x107e97d0
+_UI::TUIElement* _UI::TUIController::Find(const TIDString& name) // FUNCTION: SHH 0x107e97d0
 {
 	TUIElement* pElement = TUIElement::Find(name);
 	if (pElement)
 	{
 		return pElement;
 	}
-	for (int i = 0, count = m_dChildren.Length(); i < count; ++i)
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		pElement = m_dChildren[i]->Find(name);
 		if (pElement)
@@ -93,12 +93,12 @@ _UI::TUIElement* _UI::TUIController::Find(const TIDString& name) // STUB: SHH 0x
 
 void _UI::TUIController::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x107e9860
 {
-	for (int i = 0, count = m_dChildren.Length(); i < count; ++i)
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->Trigger(this);
 	}
 	
-	for (int i = 0, count = m_dAdditionalTriggerItemList.Length(); i < count; ++i)
+	for (int i = 0, nAdditionalItems = m_dAdditionalTriggerItemList.Length(); i < nAdditionalItems; ++i)
 	{
 		GetScreen()->GetScreenList()->TriggerController(m_dAdditionalTriggerItemList[i], this);
 	}
@@ -115,12 +115,12 @@ void _UI::TUIController::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x107e98
 
 void _UI::TUIController::Untrigger() // STUB: SHH 0x107e9920
 {
-	for (int i = 0, count = m_dChildren.Length(); i < count; ++i)
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->Untrigger();
 	}
 	
-	for (int i = 0, count = m_dAdditionalTriggerItemList.Length(); i < count; ++i)
+	for (int i = 0, nAdditionalItems = m_dAdditionalTriggerItemList.Length(); i < nAdditionalItems; ++i)
 	{
 		GetScreen()->GetScreenList()->UntriggerController(m_dAdditionalTriggerItemList[i], this);
 	}
@@ -1442,10 +1442,10 @@ void _UI::TUIControllerDialogue::Trigger(_UI::TUIElement* pCaller) // FUNCTION: 
 
 
 
-// STUB: SHH 0x107eda00 ?PlayDialogueAsUnmanaged@TUIControllerDialogue@_UI@@IAEXXZ // Retail body still needs reconstruction.
-
-
-
+void _UI::TUIControllerDialogue::PlayDialogueAsUnmanaged() // FUNCTION: SHH 0x107eda00
+{
+	TGO::Interface_DialogueEngine()->PlayDialogAsUnmanagedSound(*m_recordingID);
+}
 
 
 
@@ -2239,17 +2239,17 @@ void _UI::TUIControllerVisualEffectTrigger::GetOptions(TOptionsList& aOptionsLis
 	TUIController::GetOptions(aOptionsList);
 }
 
-// STUB: SHH 0x107efe80 ?Trigger@TUIControllerVisualEffectTrigger@_UI@@UAEXPAUTUIElement@2@@Z // Retail body still needs reconstruction.
+void _UI::TUIControllerVisualEffectTrigger::Trigger(TUIElement* pCaller) // FUNCTION: SHH 0x107efe80
+{
+	TUIController::Trigger(pCaller);
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect(*m_effectTypeName, *m_effectName, m_channel);
+}
 
-
-
-
-
-// STUB: SHH 0x107efed0 ?Untrigger@TUIControllerVisualEffectTrigger@_UI@@UAEXXZ // Retail body still needs reconstruction.
-
-
-
-
+void _UI::TUIControllerVisualEffectTrigger::Untrigger() // FUNCTION: SHH 0x107efed0
+{
+	TUIController::Untrigger();
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(m_channel);
+}
 
 
 
@@ -2837,7 +2837,7 @@ template void TArray<_UI::TUIInputTrigger*>::Erase(_UI::TUIInputTrigger**, _UI::
 
 // STUB: SHH 0x107f8e20 ??C?$TResource@UTRndMovieFile@@@@QAEPAUTRndMovieFile@@XZ // Template body or instantiation still needed.
 // STUB: SHH 0x107f9760 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyFormatter@@QAEXABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
-// STUB: SHH 0x107f9e40 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
+// FUNCTION: SHH 0x107f9e40 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // STUB: SHH 0x107f9f30 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // STUB: SHH 0x107fa050 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // STUB: SHH 0x107fa250 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.

@@ -1,3 +1,760 @@
+#include "GMMesh.h"
+#include "GMMeshSpec.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGMMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10c06530
+{
+}
+
+
+
+int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // STUB: SHH 0x10c06540 // Loop-boundary arithmetic and branch code generation still differ from retail.
+{
+	int numLoops = 0;
+
+	float length = Length();
+	if (length <= 0.0)
+	{
+		m_time = m_startTime;
+		return 0;
+	}
+
+	float minTime = m_startTime;
+	float maxTime = m_endTime;
+
+	if (IsPlayingBackwards())
+	{
+		minTime = m_endTime;
+		maxTime = m_startTime;
+	}
+
+	m_time += elapsed;
+
+	if (looping)
+	{
+		while (m_time < minTime)
+		{
+			m_time += length;
+			--numLoops;
+		}
+
+		while (m_time > maxTime)
+		{
+			m_time -= length;
+			++numLoops;
+		}
+	}
+	else
+	{
+		m_time = MClamp(m_time, minTime, maxTime);
+	}
+
+	return numLoops;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TGMMesh::TGMMesh() // FUNCTION: SHH 0x10c06830
+	: m_StopCulling(false), m_validBoneanimState(false)
+{
+	m_pAttachmentInfo = 0;
+	m_initialized = false;
+	m_scaleCache = 1.0f;
+	m_pModel = 0;
+	m_baseMesh = 0;
+	m_simplePlayState.m_entry.m_animation = 0;
+	m_simplePlayState.m_entry.m_weight = 0.0f;
+}
+TGMMesh::~TGMMesh() // FUNCTION: SHH 0x10c069b0
+{
+	Unload();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGMMesh::SlayEd_Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07220
+{
+	if (LoadPhysics(spec))
+	{
+		InitPhysics();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGMMesh::InitPhysics() // FUNCTION: SHH 0x10c07840
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const TIDString& TGMMesh::GetNameID() const // STUB: SHH 0x10c08580 // The retail TResource dereference still needs recovery.
+{
+	return m_pModel->GetNameID();
+}
+
+const char* TGMMesh::GetName() const // STUB: SHH 0x10c085b0 // The retail TResource dereference still needs recovery.
+{
+	return m_pModel->GetName();
+}
+
+bool TGMMesh::AddToDefaultWorldRenderList(unsigned int addPerFrame) // STUB: SHH 0x10c085e0 // The retail TResource dereference still needs recovery.
+{
+	return m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), addPerFrame);
+}
+
+bool TGMMesh::RemoveFromDefaultWorldRenderList() // STUB: SHH 0x10c08620 // The retail TResource dereference still needs recovery.
+{
+	return m_pModel->RemoveFromAllRenderLists();
+}
+
+
+void TGMMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float tweenLength, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10c08650
+{
+	SetupPlayStateEntry(m_simplePlayState.m_entry, anim, 1.0f, offsetTicks, startTime, endTime, speed);
+	m_simplePlayState.m_entry.m_additive = false;
+	m_simplePlayState.m_bLooping = looping;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TGMMesh::GetNumAnimations() const // FUNCTION: SHH 0x10c08f40
+{
+	if (m_simplePlayState.m_entry.m_weight <= 0.0)
+		return 0;
+
+	return 1;
+}
+
+TResource<HavokAnimationAPI::THavokAnimData> TGMMesh::GetAnimation(int index) const // FUNCTION: SHH 0x10c08f70
+{
+	if (index < 0 || index >= GetNumAnimations())
+		return TResource<HavokAnimationAPI::THavokAnimData>();
+
+	return m_simplePlayState.m_entry.m_animation;
+}
+
+float TGMMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10c08fc0
+{
+	if (index < 0 || index >= GetNumAnimations())
+		return 0.0f;
+
+	return m_simplePlayState.m_entry.m_time;
+}
+
+void TGMMesh::MatrixDelta(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to) // FUNCTION: SHH 0x10c08ff0
+{
+	TMatrix4 inverse;
+	Matrix4Inverse(&inverse, &from);
+
+
+
+
+
+
+	Matrix4Mul(&dst, &to, &inverse);
+}
+
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "StdHashString.h"
@@ -61,3 +818,25 @@ template TResource<TMeshCapsuleInfo>* TArray<TResource<TMeshCapsuleInfo> >::Allo
 template void TArray<TResource<TMeshCapsuleInfo> >::Erase(TResource<TMeshCapsuleInfo>*, TResource<TMeshCapsuleInfo>*);
 template THashString<TResource<TMeshCapsuleInfo>, 37>::~THashString();
 template THashAllocator<TResource<TMeshCapsuleInfo> >::~THashAllocator();
+
+// FUNCTION: SHH 0x10c0b250 ??0?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAE@XZ
+template TArray<TGMMesh::TAccumulatedMatrixData>::TArray();
+// FUNCTION: SHH 0x10c0b2d0 ??1?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAE@XZ
+template TArray<TGMMesh::TAccumulatedMatrixData>::~TArray();
+// FUNCTION: SHH 0x10c0b3e0 ?OnHeapSwitch@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAEXXZ
+template void TArray<TGMMesh::TAccumulatedMatrixData>::OnHeapSwitch();
+// FUNCTION: SHH 0x10c0b420 ?OnHeapReset@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAEXXZ
+template void TArray<TGMMesh::TAccumulatedMatrixData>::OnHeapReset();
+// FUNCTION: SHH 0x10c0b980 ??0?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@QAE@XZ
+template TArray<TMeshConstraintInfo::TBaseConstraint const*>::TArray();
+// FUNCTION: SHH 0x10c0ba00 ??1?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAE@XZ
+template TArray<TMeshConstraintInfo::TBaseConstraint const*>::~TArray();
+// FUNCTION: SHH 0x10c0baf0 ?OnHeapSwitch@?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAEXXZ
+template void TArray<TMeshConstraintInfo::TBaseConstraint const*>::OnHeapSwitch();
+// FUNCTION: SHH 0x10c0bb30 ?OnHeapReset@?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAEXXZ
+template void TArray<TMeshConstraintInfo::TBaseConstraint const*>::OnHeapReset();
+// FUNCTION: SHH 0x10c0bf00 ?At@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEAAUTAccumulatedMatrixData@TGMMesh@@H@Z
+template TGMMesh::TAccumulatedMatrixData& TArray<TGMMesh::TAccumulatedMatrixData>::At(int);
+// FUNCTION: SHH 0x10c0bd50 ??_E?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c0bdd0 ??_E?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c09f30 ??_ETGMMesh@@UAEPAXI@Z

@@ -1,7 +1,11 @@
 #ifndef IFXHANDLEMANAGER_H
 #define IFXHANDLEMANAGER_H
 
+#include "IEntity.h"
 #include "StdString.h"
+#include "StdIDString.hpp"
+#include "StdDynArray.h"
+#include "StdHash.h"
 
 struct TFXEvent;
 struct TVector;
@@ -30,6 +34,10 @@ struct TFXHandle {
 	void ForceTick(); // ifxhandlemanager.cpp:343
 	const char* m_ownerTypeName; /* +0x000 */
 private:
+	friend struct IFXHandleManager;
+	friend struct TFXHandlePool;
+	friend struct TObjectVerificationList;
+
 	TFXHandle(); // ifxhandlemanager.cpp:236
 	~TFXHandle(); // ifxhandlemanager.cpp:244
 	bool Init(const TIDString& fxID, const char* groupFile, IObject* pOwner, bool persistent); // ifxhandlemanager.cpp:251
@@ -53,13 +61,108 @@ inline unsigned int TFXHandle::GetID() const
 	return m_id;
 }
 
-struct IFXHandleManager
+struct TFXIDStringTable
 {
-	static TFXHandle* SpawnHandle(const TIDString& fxId, IObject* pOwner);
-	static TFXHandle* SpawnTransientEffect(const TIDString& fxId);
+	TFXIDStringTable();
+	const char* GetGroupFilePath(const TIDString& fxID) const;
+	const TArray<TIDString>& GetIDList() const { return m_fxIDList; }
+	void Reset();
+
+private:
+	int m_stringTableID;
+	TArray<TIDString> m_fxIDList;
+};
+
+struct TFXHandlePool
+{
+	enum { MaxHandles = 700 };
+
+	TFXHandlePool()
+		: m_numFree(0)
+	{
+		Reset();
+	}
+
+	~TFXHandlePool() {} // FUNCTION: SHH 0x1072d500
+	TFXHandle* Alloc();
+	void Free(TFXHandle*& p);
+	void Reset();
+
+private:
+	TFXHandle m_pool[MaxHandles];
+	TFXHandle* m_freeList[MaxHandles];
+	int m_numFree;
+};
+
+struct TObjectVerificationList;
+
+struct TObjectVerificationNode
+{
+	TObjectVerificationNode(int id);
+	void Validate();
+	bool Validated() const;
+
+private:
+	friend struct TObjectVerificationList;
+
+	bool m_validated;
+	int m_objectID;
+	int m_refCount;
+	TObjectVerificationNode* m_pPrev;
+	TObjectVerificationNode* m_pNext;
+};
+
+struct TObjectVerificationList
+{
+	TObjectVerificationList();
+	~TObjectVerificationList();
+	void OnMapUnload();
+	void Validate();
+	void LinkHandle(TFXHandle* pHandle);
+	void UnlinkHandle(TFXHandle* pHandle);
+	TObjectVerificationNode* Find(int id);
+	void Add(TObjectVerificationNode* pNode);
+	void Remove(TObjectVerificationNode* pNode);
+
+	TObjectVerificationNode* m_pList;
+};
+
+struct IFXHandleManager : public IEntity
+{
+	INSTANCE_DECLARE(IFXHandleManager, IEntity, false) // FUNCTION: SHH 0x1072d530 // FUNCTION: SHH 0x1072d560 // FUNCTION: SHH 0x1072d5f0 // FUNCTION: SHH 0x1072d620 // FUNCTION: SHH 0x1072d640
+	IFXHandleManager();
+	virtual ~IFXHandleManager();
+	virtual bool Init();
+	virtual void Tick(const TGTickParams& params);
+	static TFXHandle* SpawnHandle(const TIDString& fxID, IObject* pOwner);
+	static TFXHandle* SpawnHandle(IFXGroup* pGroup, IObject* pOwner);
+	static TFXHandle* SpawnHandleByFile(const char* groupFile, IObject* pOwner);
+	static void ReleaseHandle(TFXHandle*& pFX, bool forceRelease);
+	static void ReleaseOwnedHandles(int ownerId);
 	static TFXHandle* GetHandle(unsigned int id);
-	static void ReleaseHandle(TFXHandle*& pHandle, bool bImmediate);
-	static bool PreCacheEffect(const TIDString& fxID); // ifxhandlemanager.cpp:691
+	static TFXHandle* SpawnTransientEffect(const TIDString& fxID);
+	static TFXHandle* SpawnTransientEffectByFile(const char* groupFile);
+	static bool PreCacheEffect(const TIDString& fxID);
+	static bool PreCacheEffectByFile(const char* groupFile);
+	static const TFXIDStringTable* GetStringTable();
+	static void LoadStringTable();
+	virtual void Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags);
+	const TArray<TFXHandle*>& GetActiveFX() const { return m_activeFX; }
+
+private:
+	TFXHandle* SpawnHandleImpl(const TIDString& fxID, const char* groupName, IObject* pOwner);
+	TFXHandle* SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner);
+	void ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease);
+	void ReleaseOwnedHandlesImpl(int ownerId);
+	TFXHandle* SpawnTransientEffectImpl(const TIDString& fxID, const char* groupName);
+	TFXHandle* AllocateHandle();
+	void FreeHandle(TFXHandle* pHandle);
+
+	TFXHandlePool m_fxHandlePool;
+	TArray<TFXHandle*> m_activeFX;
+	THash<TFXHandle*> m_activeFXTable;
+	TObjectVerificationList* m_pVerificationList;
+	static TFXIDStringTable* m_pIDTable;
 };
 
 #endif
