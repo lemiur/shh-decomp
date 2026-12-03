@@ -6,6 +6,7 @@
 #include "../../../Standard/StdSimple.h"
 
 enum { MAX_INPUT_FRAMES = 60 };
+enum { MAX_NUM_KEYS = 256 };
 
 typedef unsigned char INPUT_DEVICE;
 enum
@@ -64,6 +65,13 @@ struct __declspec(align(16)) TInputData
 	void ClearController();
 	static unsigned char MapFloat(float f);
 	float GetControllerButtonValue(int index) const;
+	bool IsKeyDown(const unsigned char keyID) const
+	{
+		unsigned short byteIndex = keyID >> 3;
+		unsigned short bitIndex = keyID & 7;
+		return (KEYBOARD.m_rgcKeys[byteIndex] & (1 << bitIndex)) != 0;
+	}
+	void SetKeyState(const unsigned char keyID, const bool onOff);
 	void JoyLX(float value) { CONTROLLER.m_rJoyLX = MapFloat(value); }
 	void JoyLY(float value) { CONTROLLER.m_rJoyLY = MapFloat(value); }
 	void JoyRX(float value) { CONTROLLER.m_rJoyRX = MapFloat(value); }
@@ -175,36 +183,28 @@ inline bool TInputDevice::IsEnabled() // FUNCTION: SHH 0x10f45110
 	return m_lpInput != 0;
 }
 
+inline void TInputData::Clear()
+{
+	MemSet(this, 0, sizeof(*this));
+}
+
+inline void TObjectState::Update(bool fOn)
+{
+	if (fOn)
+	{
+		++m_lOn;
+		m_lOff = 0;
+		m_rValue = 1.0f;
+	}
+	else
+	{
+		m_lOn = 0;
+		++m_lOff;
+		m_rValue = 0.0f;
+	}
+}
+
 TIF_Input* Input_ConstructInterface();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -334,6 +334,87 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 
 	static const float half = 255.0f / 2;
 	return static_cast<unsigned char>(f * half + half);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // STUB: SHH 0x10f4c3b0 // Verify the inline key-state assertion's ownership and include path.
+{
+	unsigned short byteIndex = keyID >> 3;
+	unsigned short bitIndex = keyID & 7;
+	// The original diagnostic contains this spelling.
+	ASSERTMSG(byteIndex<MAX_NUM_KEYS/8 && byteIndex>=0, TString("Controller buttong access, index out of range!"));
+	if (onOff)
+		KEYBOARD.m_rgcKeys[byteIndex] |= 1 << bitIndex;
+	else
+		KEYBOARD.m_rgcKeys[byteIndex] &= ~(1 << bitIndex);
 }
 
 #endif

@@ -79,7 +79,7 @@ TTextTable::TTextTable() // FUNCTION: SHH 0x10ef2360
 {
 }
 
-TTextTable::~TTextTable() // STUB: SHH 0x10ef23b0 // The generated unwind funclet and destructor frame differ.
+TTextTable::~TTextTable() // FUNCTION: SHH 0x10ef23b0
 {
 }
 
@@ -846,7 +846,7 @@ template char* TArray<char>::Allocate(int);
 // FUNCTION: SHH 0x10ef56e0 ?OnHeapSwitch@?$TArray@UTRecord@TTextTable@localization@@@@UAEXXZ
 // FUNCTION: SHH 0x10ef5720 ?OnHeapReset@?$TArray@UTRecord@TTextTable@localization@@@@UAEXXZ
 // STUB: SHH 0x10ef57f0 ?Add@?$TArray@UTRecord@TTextTable@localization@@@@QAEHABUTRecord@TTextTable@localization@@@Z // The shared container specialization lacks a reconstructed emitting caller.
-// STUB: SHH 0x10ef59d0 ?SetAllocLength@?$TArray@UTRecord@TTextTable@localization@@@@QAEXH@Z // The shared container specialization lacks a reconstructed emitting caller.
+// FUNCTION: SHH 0x10ef59d0 ?SetAllocLength@?$TArray@UTRecord@TTextTable@localization@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ef5bb0 ??0?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@QAE@XZ
 // FUNCTION: SHH 0x10ef5c30 ??1?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@UAE@XZ
 // FUNCTION: SHH 0x10ef5d20 ?OnHeapSwitch@?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@UAEXXZ
@@ -875,12 +875,12 @@ template char* TArray<char>::Allocate(int);
 // STUB: SHH 0x10ef6d20 ??_G?$TArray@D@@UAEPAXI@Z // The shared container or sequence-helper expansion differs in this specialization.
 // STUB: SHH 0x10ef6d60 ?At@?$TArray@UTRecord@TTextTable@localization@@@@QAEAAUTRecord@TTextTable@localization@@H@Z // The shared container specialization lacks a reconstructed emitting caller.
 // FUNCTION: SHH 0x10ef6e50 ?At@?$TArray@UTRecord@TTextTable@localization@@@@QBEABUTRecord@TTextTable@localization@@H@Z
-// STUB: SHH 0x10ef6f40 ?Erase@?$TArray@UTRecord@TTextTable@localization@@@@QAEXPAUTRecord@TTextTable@localization@@0@Z // The shared container specialization lacks a reconstructed emitting caller.
-// STUB: SHH 0x10ef7040 ?Expand@?$TArray@UTRecord@TTextTable@localization@@@@AAEXH@Z // The shared container specialization lacks a reconstructed emitting caller.
-// STUB: SHH 0x10ef70e0 ?Allocate@?$TArray@UTRecord@TTextTable@localization@@@@CAPAUTRecord@TTextTable@localization@@H@Z // The shared container specialization lacks a reconstructed emitting caller.
+// FUNCTION: SHH 0x10ef6f40 ?Erase@?$TArray@UTRecord@TTextTable@localization@@@@QAEXPAUTRecord@TTextTable@localization@@0@Z
+// FUNCTION: SHH 0x10ef7040 ?Expand@?$TArray@UTRecord@TTextTable@localization@@@@AAEXH@Z
+// FUNCTION: SHH 0x10ef70e0 ?Allocate@?$TArray@UTRecord@TTextTable@localization@@@@CAPAUTRecord@TTextTable@localization@@H@Z
 // STUB: SHH 0x10ef7130 ?MoveToNewBuffer@?$TArray@UTRecord@TTextTable@localization@@@@AAEXXZ // The shared container specialization lacks a reconstructed emitting caller.
 // FUNCTION: SHH 0x10ef7220 ??$Destroy@PAUTRecord@TTextTable@localization@@@opt@@YAXPAUTRecord@TTextTable@localization@@0@Z
-// STUB: SHH 0x10ef7280 ??$Move@PAUTRecord@TTextTable@localization@@PAU123@@opt@@YAXPAUTRecord@TTextTable@localization@@00@Z // The shared container specialization lacks a reconstructed emitting caller.
+// FUNCTION: SHH 0x10ef7280 ??$Move@PAUTRecord@TTextTable@localization@@PAU123@@opt@@YAXPAUTRecord@TTextTable@localization@@00@Z
 // FUNCTION: SHH 0x10ef7340 ?At@?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@QAEAAPAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@H@Z
 // FUNCTION: SHH 0x10ef7430 ?At@?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@QBEABQAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@H@Z
 // FUNCTION: SHH 0x10ef7520 ?Expand@?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@AAEXH@Z
@@ -939,3 +939,6 @@ template char* TArray<char>::Allocate(int);
 // FUNCTION: SHH 0x10efb370 ??$_Push_heap@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@HU1234@@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@HHU1234@@Z
 // STUB: SHH 0x10efb510 ??$_Pop_heap_0@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@U1234@@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@00@Z // The standard-library sort or lookup instantiation expands differently.
 // FUNCTION: SHH 0x10efb650 ??$_Copy_backward_opt@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@@std@@YAPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+
+template TArray<unsigned char>::TArray(int);
+template void TArray<localization::TTextTable::TRecord>::Expand(int);

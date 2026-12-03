@@ -60,6 +60,43 @@ struct TCheatDisplayEntry
 	virtual void EndDisplay(); // vtbl slot 4, controllercheatdisplay.cpp:377
 }; // sizeof 0x10
 
+enum CAMERA_DEBUG_MODES
+{
+	CAMERA_DEBUG_MODE_NORMAL = 0,
+	CAMERA_DEBUG_MODE_SLAYED = 1,
+	CAMERA_DEBUG_MODE_OBJECT_CAM = 2,
+	CAMERA_DEBUG_MODE_MAX = 3
+};
+
+struct TCameraCheatDisplay : public TCheatDisplayEntry
+{
+protected:
+	CAMERA_DEBUG_MODES m_eDebugMode;
+	unsigned int m_flags;
+	bool m_bDrawCameraMenu;
+	TI_C_D_D_ElementGroup* m_pCameraMenu;
+	bool m_bPauseGame;
+	bool m_bIncrementLightComplexity;
+	TI_C_D_D_ElementEdit* m_pInitEdit;
+	int m_cameraObjectIndex;
+
+	struct TCameraCheatDisplayEditElement : public TI_C_D_D_ElementEdit
+	{
+		RTTI_DECLARE_NO_ID(TCameraCheatDisplayEditElement, TI_C_D_D_ElementEdit) // FUNCTION: SHH 0x1011c350 // FUNCTION: SHH 0x1011c380 // FUNCTION: SHH 0x1011c5a0 // FUNCTION: SHH 0x1011c5d0
+		TCameraCheatDisplayEditElement(TInteractiveConsoleDebugDisplay* pMaster);
+		virtual void Tick();
+	protected:
+		TI_C_D_D_CommandList m_valueTickUpCommands;
+		TI_C_D_D_CommandList m_valueTickDownCommands;
+	};
+
+public:
+	TCameraCheatDisplay();
+	virtual ~TCameraCheatDisplay();
+	virtual bool Init();
+	virtual void Tick();
+};
+
 struct TPhysicsCheatDisplay : public TCheatDisplayEntry
 {
 	TPhysicsCheatDisplay(); // controllercheatdisplay.cpp:587

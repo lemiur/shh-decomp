@@ -7,6 +7,8 @@
 #include "../../eShellManager/gamemanager.h"
 #include "../../../StdGlobal/StdGlobalShell.h"
 #include "StdSimple.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include <stdio.h>
 
 struct TShellImplementation : public TShellInterface
 {
@@ -234,6 +236,33 @@ int TShellImplementation::QueryBaseMemory() // FUNCTION: SHH 0x1118c6b0
 	return 0;
 }
 
+bool TShellImplementation::PasteToClipboard(const TString& text) // FUNCTION: SHH 0x1118c720 // Verify the optimized clipboard cleanup path.
+{
+	HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT | GMEM_DDESHARE, text.Length() + 1);
+	if (hMem)
+	{
+		char* pText = static_cast<char*>(GlobalLock(hMem));
+		if (pText)
+		{
+			StrCpy(pText, text.GetBufPtr());
+			GlobalUnlock(hMem);
+			if (OpenClipboard(0))
+			{
+				if (EmptyClipboard())
+				{
+					SetClipboardData(CF_TEXT, hMem);
+					hMem = 0;
+				}
+				CloseClipboard();
+			}
+		}
+		// BUG: The original frees the handle only after clearing it.
+		if (!hMem)
+			GlobalFree(hMem);
+	}
+	return true;
+}
+
 bool TShellImplementation::GetMemory(int& allocated, int& available) // FUNCTION: SHH 0x1118c7c0
 {
 	return false;
@@ -267,3 +296,19 @@ template TResource<TRndTexture>::TResource(TResource_Base* pData);
 
 // FUNCTION: SHH 0x1118d890 ??0?$TResource@UTRndMaterial@@@@QAE@PAUTResource_Base@@@Z
 template TResource<TRndMaterial>::TResource(TResource_Base* pData);
+
+void TShellImplementation::Message(const TString& name) // FUNCTION: SHH 0x1118cf10
+{
+	MessageBoxA(0, name.GetBufPtr(), "Message", MB_OK);
+}
+
+void CrashLog_GetString(char* pBuffer) // STUB: SHH 0x1118c600 // The recovered body still needs a completed retail byte comparison.
+{
+	if (!IStandard->base.pIF->context.m_pCrashData)
+		StrCpy(pBuffer, "[no game crash info]\n");
+	else
+	{
+		const TEInterface* pInterface = IStandard->base.pIF;
+		sprintf(pBuffer, "[%d, %s, 0x%08X]\r\n", pInterface->context.m_crashArea, pInterface->context.m_pCrashData, pInterface->context.m_crashId);
+	}
+}

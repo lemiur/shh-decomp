@@ -4,11 +4,15 @@
 #include "StdDynArray.h"
 #include "StdString.h"
 
-struct TXMLPropertyFormatter;
+#include "TXMLPropertyFormatter.h"
 
 struct TGlobalCue
 {
-	TGlobalCue() {} // gameinfomanager.h:39
+	TGlobalCue() // FUNCTION: SHH 0x108387b0
+	{
+		mCue = "";
+		mPath = "";
+	}
 	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.cpp:7
 	TString mCue; /* +0x000 */
 	TString mPath; /* +0x004 */
@@ -16,17 +20,21 @@ struct TGlobalCue
 
 struct TGlobalAudioInfo
 {
-	virtual const char* XML_GetInstName() const; // vtbl slot 0, gameinfomanager.h:13
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x108372a0
+	static const char* XML_GetName() { return "StdAudio"; }
 	TString GlobalHierarchyXML; /* +0x004 */
 	TString GlobalConfigSAC; /* +0x008 */
-	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.h:18
+	void XML_Serialize(TXMLPropertyFormatter& propFormatter)
+	{
+		propFormatter.XML_Attr("GlobalHierarchyXML", GlobalHierarchyXML);
+		propFormatter.XML_Attr("GlobalConfig", GlobalConfigSAC);
+	}
 }; // sizeof 0xC
 
 struct TGlobalAudioCues
 {
-	virtual const char* XML_GetInstName() const; // vtbl slot 0, gameinfomanager.h:55
-	static const char* XML_GetName();
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x108372c0
+	static const char* XML_GetName() { return "GlobalCues"; }
 	TArray<TGlobalCue> m_GlobalSounds; /* +0x004 */
 	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.cpp:13
 	TString GetCue(const TString& Cue); // gameinfomanager.h:61
@@ -34,9 +42,13 @@ struct TGlobalAudioCues
 
 struct TGameInfoManager
 {
-	virtual const char* XML_GetInstName() const; // vtbl slot 0, gameinfomanager.h:76
-	static const char* XML_GetName();
-	static TGameInfoManager* GetSingleton(); // gameinfomanager.h:80
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x108372e0
+	static const char* XML_GetName() { return "GameInfoData"; }
+	static TGameInfoManager* GetSingleton()
+	{
+		static TGameInfoManager sgManager;
+		return &sgManager;
+	}
 	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.cpp:60
 	TGlobalAudioInfo Audio; /* +0x004 */
 	TGlobalAudioCues GlobalAudioCues; /* +0x010 */

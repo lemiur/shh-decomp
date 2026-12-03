@@ -1,6 +1,431 @@
-#include "StdDynArray.hpp"
 #include "IRumbleRecorder.h"
-struct TRecordedRumble;
+#include "InstanceManager.h"
+#include "GOTypes.h"
+#include "StdFileName.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IRumbleRecorder, IEntity) // FUNCTION: SHH 0x1037a740 // FUNCTION: SHH 0x1037a750 // FUNCTION: SHH 0x1037a760 // FUNCTION: SHH 0x1037a770 // FUNCTION: SHH 0x1037a780
+
+IRumbleRecorder::IRumbleRecorder() // FUNCTION: SHH 0x1037a7c0
+{
+	managerFlags |= MANAGERFLAG_SINGLETON;
+	m_bLogOut = false;
+}
+
+void IRumbleRecorder::PreCache() // STUB: SHH 0x1037a860 // The recovered body still needs a completed retail byte comparison.
+{
+
+	IStandard->base.pIF->Res()->PreCache(TFileName(TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), LOWERCASE), RESOURCETYPE_PINTEXT, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IRumbleRecorder::Quit() // FUNCTION: SHH 0x1037b180
+{
+	m_state = RR_None;
+}
+
+void IRumbleRecorder::Event_Delete() // FUNCTION: SHH 0x1037b1a0
+{
+	if (m_bLogOut)
+		LogData();
+	IObject::Event_Delete();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IRumbleRecorder::SetResolution(float resolution) // FUNCTION: SHH 0x1037b6d0
+{
+	m_recordResolution = resolution;
+	if (m_recordResolution > 20.0)
+		m_recordResolution = 20.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IRumbleRecorder::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1037bb80
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IRumbleRecorder::StartRecording(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1037be20
+{
+	m_state = RR_Record;
+	m_stream = stream;
+	m_recordData.m_sampleResolution = m_recordResolution;
+	m_recordData.m_name = pName;
+	GetData(pName, m_recordData);
+}
+
+bool IRumbleRecorder::GetData(const char* pName, TRecordedRumble& data) // FUNCTION: SHH 0x1037be80
+{
+	for (int i = 0; i < m_dRecordedRumble.Length(); ++i)
+	{
+		if (StrICmp(m_dRecordedRumble[i].m_name.GetBufPtr(), pName) == 0)
+		{
+			data = m_dRecordedRumble[i];
+			return true;
+		}
+	}
+	return false;
+}
+
+void IRumbleRecorder::StopRecording() // FUNCTION: SHH 0x1037bf10
+{
+	m_state = RR_None;
+}
+
+void IRumbleRecorder::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037bf30
+{
+	if (m_state == RR_Record || m_state == RR_Recording)
+		Record(params.elapsed);
+
+	IObject::Tick(params);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRecordedRumble::TRecordedRumble() // FUNCTION: SHH 0x1037c520
+{
+	m_sampleResolution = 10.0f;
+	Clear();
+}
+
+void TRecordedRumble::Clear() // FUNCTION: SHH 0x1037c5b0
+{
+	m_left.Clear();
+	m_right.Clear();
+
+}
+
+
+#include "StdDynArray.hpp"
+
+// FUNCTION: SHH 0x1037cf10 ??_EIRumbleRecorder@@UAEPAXI@Z
+// FUNCTION: SHH 0x1037cf50 ??1TRecordedRumble@@QAE@XZ
+// FUNCTION: SHH 0x1037cfd0 ??1IRumbleRecorder@@UAE@XZ
+// FUNCTION: SHH 0x1037d0a0 ??4TRecordedRumble@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1037d910 ??0TRecordedRumble@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x1037e030 ??_GTRecordedRumble@@QAEPAXI@Z
+// FUNCTION: SHH 0x1037e610 ??_E?$TScriptDefTemplate@UIRumbleRecorder@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1037d340 ?Remove@?$TArray@E@@QAE_NH@Z
 // FUNCTION: SHH 0x1037d9c0 ??0?$TArray@E@@QAE@ABU0@@Z
@@ -36,3 +461,10 @@ template void TArray<TRecordedRumble>::Erase(TRecordedRumble*, TRecordedRumble*)
 template void TArray<unsigned char>::Add(TArray<unsigned char> const&);
 // FUNCTION: SHH 0x1037d270 ??4?$TArray@E@@QAEAAU0@ABU0@@Z
 template TArray<unsigned char>& TArray<unsigned char>::operator=(TArray<unsigned char> const&);
+
+// FUNCTION: SHH 0x1037e2c0 ?CreateInstance@?$TScriptDefTemplate@UIRumbleRecorder@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IRumbleRecorder>::CreateInstance();
+// FUNCTION: SHH 0x1037e440 ?GetTypeInfo@?$TScriptDefTemplate@UIRumbleRecorder@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<IRumbleRecorder>::GetTypeInfo();
+// FUNCTION: SHH 0x1037e470 ?CreateDefaultInstance@?$TScriptDefTemplate@UIRumbleRecorder@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<IRumbleRecorder>::CreateDefaultInstance();

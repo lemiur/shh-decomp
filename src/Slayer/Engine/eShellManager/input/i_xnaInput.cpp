@@ -1,5 +1,5 @@
 #include "input.h"
-#include "xbox/i_xinput.h"
+#include "Windows/i_dinput.h"
 #include "../../../Standard/StdMem_Track.h"
 #include <math.h>
 

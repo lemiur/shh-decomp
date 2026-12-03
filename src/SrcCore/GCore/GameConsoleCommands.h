@@ -63,4 +63,22 @@ struct TConsoleCommandReloadPackage : public TConsoleCommand
 	virtual bool Execute(const TArray<TString>& params); // override, gameconsolecommands.cpp:2533
 };
 
+struct TConsoleCommandStartFunctionProfiler : public TConsoleCommand
+{
+	virtual const char* GetDescription() const;
+	virtual bool Execute(const TArray<TString>& args);
+};
+
+struct TConsoleCommandReloadCameras : public TConsoleCommand
+{
+	virtual const char* GetDescription() const;
+	virtual bool Execute(const TArray<TString>& dArgs);
+};
+
+struct TConsoleCommandVariableOutput : public TConsoleCommand
+{
+	virtual const char* GetDescription() const;
+	virtual bool Execute(const TArray<TString>& dParams);
+};
+
 #endif

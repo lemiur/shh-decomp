@@ -1,16 +1,16 @@
 #include "ControllerCheatDisplay.h"
 #include "StdDynArray.hpp"
+#include "gameexec.h"
+#include "Manager_Time.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "GameInfoManager.h"
+#include "StdMem_Track.h"
 
 
 
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x11a72878
+TControllerCheatDisplay* TControllerCheatDisplay::ms_pInstance;
 
 
 
@@ -95,42 +95,42 @@ TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
 
 
 
+bool TControllerCheatDisplay::Init() // STUB: SHH 0x10118810 // The recovered body still needs a completed retail byte comparison.
+{
+	if (!TInteractiveConsoleDebugDisplay::Init())
+		return false;
+
+
+	TGameInfoManager* pGameInfoManager = TGameInfoManager::GetSingleton();
+	m_displayCommand.AddCommand(static_cast<unsigned char>(pGameInfoManager->m_CHEATWINDOW_Start1));
+	m_displayCommand.AddCommand(static_cast<unsigned char>(pGameInfoManager->m_CHEATWINDOW_Start2));
+	m_displayCommand.AddCommand(static_cast<unsigned char>(pGameInfoManager->m_CHEATWINDOW_Start3));
+	m_displayCommand.AddCommand(static_cast<unsigned char>(pGameInfoManager->m_CHEATWINDOW_Start4));
 
 
 
+	AddCheat(new TCameraCheatDisplay);
+	AddCheat(new TPhysicsCheatDisplay);
+	AddCheat(new TKillAllCheatDisplay);
+	AddCheat(new TKillAllButNearestCheatDisplay);
+	AddCheat(new TKillNearestCheatDisplay);
+	AddCheat(new TGodModeCheatDisplay);
+	AddCheat(new TPauseCheatDisplay);
 
 
+	return true;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TControllerCheatDisplay* TControllerCheatDisplay::Instance() // FUNCTION: SHH 0x10118b10
+{
+	if (!ms_pInstance)
+	{
+		ms_pInstance = new TControllerCheatDisplay;
+		ms_pInstance->Init();
+	}
+	return ms_pInstance;
+}
 
 
 
@@ -530,34 +530,34 @@ TCheatDisplayEntry::~TCheatDisplayEntry() // FUNCTION: SHH 0x10119810
 
 
 
+TCameraCheatDisplay::~TCameraCheatDisplay() // FUNCTION: SHH 0x1011aa60
+{
+	m_pCameraMenu->DeleteAllElements();
+	delete m_pCameraMenu;
+}
 
+TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElement(TInteractiveConsoleDebugDisplay* pMaster) // STUB: SHH 0x1011aaf0 // The recovered body still needs a completed retail byte comparison.
+	: TI_C_D_D_ElementEdit(pMaster), m_valueTickUpCommands(pMaster), m_valueTickDownCommands(pMaster)
+{
+	m_bDrawParent = false;
+	m_valueTickDownCommands.AddCommand(5);
+	m_valueTickUpCommands.AddCommand(4);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCameraCheatDisplay::TCameraCheatDisplayEditElement::Tick() // STUB: SHH 0x1011ac00 // The recovered body still needs a completed retail byte comparison.
+{
+	TI_C_D_D_ElementEdit::Tick();
+	if (m_valueTickDownCommands.On(false) && m_bFocus)
+	{
+		SetInputHasBeenUsed(true);
+		ValueTickDownFocusElement();
+	}
+	else if (m_valueTickUpCommands.On(false) && m_bFocus)
+	{
+		SetInputHasBeenUsed(true);
+		ValueTickUpFocusElement();
+	}
+}
 
 
 
@@ -626,23 +626,32 @@ TGodModeCheatDisplay::TGodModeCheatDisplay() // FUNCTION: SHH 0x1011af20
 	m_name.Set("God Mode");
 }
 
+bool TGodModeCheatDisplay::Init() // FUNCTION: SHH 0x1011af80
+{
+	IStandard->base.pIF->pDynamicParams->godMode = true;
+	return true;
+}
 
-
-
-
-
-
-
-
-
-
+void TGodModeCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011afa0
+{
+	IStandard->base.pIF->pDynamicParams->godMode = false;
+}
 
 TPauseCheatDisplay::TPauseCheatDisplay() // FUNCTION: SHH 0x1011afc0
 {
 	m_name.Set("Pause Game");
 }
 
-#include "InteractiveConsoleDebugDisplay.h"
+bool TPauseCheatDisplay::Init() // FUNCTION: SHH 0x1011b020
+{
+	gGame->m_pManagerTime->SetFrozen(true);
+	return true;
+}
+
+void TPauseCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011b040
+{
+	gGame->m_pManagerTime->SetFrozen(false);
+}
 #include "StdRTTI.h"
 struct TRTTI;
 
@@ -732,3 +741,13 @@ template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::Erase
 // FUNCTION: SHH 0x1011c8a0 ??_ETKillAllButNearestCheatDisplay@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011c8e0 ??_ETGodModeCheatDisplay@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011c920 ??_ETPauseCheatDisplay@@UAEPAXI@Z
+#include "ICameraControl.h"
+// FUNCTION: SHH 0x1011d2c0 ??$rtti_cast@UICameraControlManager@@@@YAPAUICameraControlManager@@PAUTRTTI@@@Z
+template ICameraControlManager* rtti_cast<ICameraControlManager>(TRTTI*);
+
+// FUNCTION: SHH 0x1011bee0 ?GetSingleton@TGameInfoManager@@SAPAU1@XZ
+// FUNCTION: SHH 0x1011bf70 ??1TGameInfoManager@@QAE@XZ
+// FUNCTION: SHH 0x1011c020 ??1TGlobalAudioInfo@@QAE@XZ
+// FUNCTION: SHH 0x1011c090 ??1TGlobalAudioCues@@QAE@XZ
+// FUNCTION: SHH 0x1011c230 ??_ETCameraCheatDisplay@@UAEPAXI@Z
+// FUNCTION: SHH 0x1011c5f0 ??_GTCameraCheatDisplayEditElement@TCameraCheatDisplay@@UAEPAXI@Z

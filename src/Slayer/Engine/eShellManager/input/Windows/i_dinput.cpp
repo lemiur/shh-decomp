@@ -1,9 +1,796 @@
-#include "StdDynArray.hpp"
+// include: c:\slayer\PC\Slayer\standard
+#include "i_dinput.h"
+#include <circularqueue.h>
+#include <mmsystem.h>
+#include <limits.h>
+#include "../../../../Standard/StdMem_Track.h"
 
-struct TInputDevice;
+namespace
+{
+	const int MOUSE_AXES = 3;
+	const int MOUSE_BUTTONS = 4;
+	const LONG CONTROLLER_AXIS_RANGE = 1000;
+	const unsigned char BUTTON_PRESSED = 0x80;
+	const unsigned int DEBUG_KEY_FIRST_DELAY = 25;
+	const unsigned int DEBUG_KEY_REPEAT_DELAY = 2;
+
+	// GLOBAL: SHH 0x11df47c8
+	HWND s_hWnd;
+	// GLOBAL: SHH 0x11df47cc
+	UINT s_uTimer;
+	// GLOBAL: SHH 0x11df47d0
+	IDirectInput8A* s_lpdi;
+	// GLOBAL: SHH 0x11df47d8
+	TCircularQueue<unsigned char, MAX_INPUT_FRAMES> s_debugKeyQueue;
+	// GLOBAL: SHH 0x11df4824
+	unsigned char s_lastDebugKey;
+	// GLOBAL: SHH 0x11df4828
+	unsigned int s_debugKeyDelay;
+	// GLOBAL: SHH 0x11df482c
+	unsigned int s_keyHoldFrames[MAX_NUM_KEYS];
+	// GLOBAL: SHH 0x11df4c2c
+	unsigned int s_nDebugKeys;
+	// GLOBAL: SHH 0x11df4c30
+	unsigned char s_debugKeys[MAX_INPUT_FRAMES];
+}
+
+// STUB: SHH 0x10f48cf0 ?L_RemapControllers@@YAXPAUTIF_Input_Implement@@@Z // Recover the controller GUID remapping loop and array mutations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void CALLBACK InputTimerProc(UINT uTimer, UINT, DWORD_PTR dwUser, DWORD_PTR, DWORD_PTR) // FUNCTION: SHH 0x10f48f90 // Verify the timer and window referents.
+{
+	if (uTimer != s_uTimer || IsIconic(s_hWnd))
+		return;
+	TIF_Input_Implement* lpInput = reinterpret_cast<TIF_Input_Implement*>(dwUser);
+	// The retail callback validates the input pointer without polling.
+	ASSERT(lpInput);
+}
+
+
+
+
+
+
+
+
+
+
+BOOL CALLBACK CreateControllers(const DIDEVICEINSTANCEA* lpddi, void* lpv) // FUNCTION: SHH 0x10f48ff0 // Verify the controller enumeration callback's assertion referent.
+{
+	TIF_Input_Implement* lpInput = static_cast<TIF_Input_Implement*>(lpv);
+	ASSERT(lpInput);
+	return lpInput->CreateController(lpddi);
+}
+
+
+
+BOOL CALLBACK EnumAxesCallback(const DIDEVICEOBJECTINSTANCEA* lpddoi, void* lpv) // FUNCTION: SHH 0x10f49040 // Verify the axis callback's assertion referent.
+{
+	TInputDeviceController* lpidc = static_cast<TInputDeviceController*>(lpv);
+	ASSERT(lpidc);
+	return lpidc->EnumAxes(lpddoi);
+}
+
+BOOL CALLBACK EnumEffectsCallback(const DIEFFECTINFOA*, void* lpv) // FUNCTION: SHH 0x10f49090 // Verify the effect callback's assertion referent.
+{
+	IDirectInputDevice8A* device = static_cast<IDirectInputDevice8A*>(lpv);
+	ASSERT(device);
+	return DIENUM_STOP;
+}
+
+
+
+
+BOOL CALLBACK EnumEffectsCallback(const DIDEVICEOBJECTINSTANCEA* lpddoi, void* lpv) // FUNCTION: SHH 0x10f490e0 // Verify the effect-object callback's assertion referent.
+{
+	TInputDeviceController* lpidc = static_cast<TInputDeviceController*>(lpv);
+	ASSERT(lpidc);
+	// The original effect-object callback delegates to the axis enumerator.
+	return lpidc->EnumAxes(lpddoi);
+}
+
+TIF_Input* Input_ConstructInterface() // FUNCTION: SHH 0x10f49130 // Verify the engine allocator expansion.
+{
+	return new TIF_Input_Implement;
+}
+
+TIF_Input_Implement::TIF_Input_Implement() // FUNCTION: SHH 0x10f491b0 // Verify the XInput manager member offset.
+{
+	m_nControllers = 0;
+}
+
+TIF_Input_Implement::~TIF_Input_Implement() // FUNCTION: SHH 0x10f49220 // Verify the unit-local DirectInput and timer referents.
+{
+	if (s_uTimer)
+		timeKillEvent(s_uTimer);
+	s_uTimer = 0;
+	if (s_lpdi)
+	{
+		s_lpdi->Release();
+		s_lpdi = 0;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // STUB: SHH 0x10f492d0 // Verify the allocator and DirectInput referents for the enumeration callback.
+{
+	if (m_nControllers < XUSER_MAX_COUNT)
+	{
+		IDirectInputDevice8A* lpdid;
+		HRESULT hr = s_lpdi->CreateDevice(lpddi->guidInstance, &lpdid, 0);
+		if (hr != DI_OK || !lpdid)
+			return true;
+
+		hr = lpdid->SetDataFormat(&c_dfDIJoystick);
+		if (hr != DI_OK)
+		{
+			lpdid->Release();
+			return true;
+		}
+
+		hr = lpdid->SetCooperativeLevel(s_hWnd, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
+		if (hr != DI_OK)
+		{
+			lpdid->Release();
+			return true;
+		}
+
+		TInputDeviceController* lpDevice = new TInputDeviceController(static_cast<unsigned char>(m_nControllers), this, lpdid);
+		ASSERT(lpDevice);
+		lpDevice->m_guidInstance = lpddi->guidInstance;
+		++m_nControllers;
+		lpDevice->m_caps.dwSize = sizeof(lpDevice->m_caps);
+		lpDevice->m_lpdid->GetCapabilities(&lpDevice->m_caps);
+		m_rgdlpDevices[INPUT_DEVICE_CONTROLLER].Add(lpDevice);
+		return true;
+	}
+	return false;
+}
+
+// STUB: SHH 0x10f494e0 ?InitKeyboard@TIF_Input_Implement@@IAE_NXZ // Recover error paths and cooperative-level setup.
+// STUB: SHH 0x10f497c0 ?InitMouse@TIF_Input_Implement@@IAE_NXZ // Recover error paths and cooperative-level setup.
+// STUB: SHH 0x10f49aa0 ?InitControllers@TIF_Input_Implement@@IAE_NXZ // Recover enumeration and device initialization.
+// STUB: SHH 0x10f49c90 ?Init@TIF_Input_Implement@@UAE_NPAX@Z // Recover the warning paths and polling timer setup.
+void TIF_Input_Implement::UpdateDebugKeys() // FUNCTION: SHH 0x10f49ed0 // Verify the debug queue and its inlined reset.
+{
+	s_nDebugKeys = s_debugKeyQueue.GetItemCount();
+	for (unsigned int i = 0; i < s_nDebugKeys; ++i)
+		s_debugKeys[i] = s_debugKeyQueue[i];
+	s_debugKeyQueue.Clear(false);
+}
+
+// STUB: SHH 0x10f49f60 ?Update@TIF_Input_Implement@@UAEXH@Z // Recover the engine parameter guard for XInput device changes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TIF_Input_Implement::GetDebugKeys(unsigned char** lplpcKeys) // FUNCTION: SHH 0x10f49fe0 // Verify the debug buffer and count referents.
+{
+	ASSERT(lplpcKeys);
+	if (s_nDebugKeys)
+		*lplpcKeys = s_debugKeys;
+	else
+		*lplpcKeys = 0;
+	return s_nDebugKeys;
+}
+
+// STUB: SHH 0x10f4a040 ?SetMotorSpeed@TIF_Input_Implement@@UAE_NEEMM@Z // Recover the XInput controller vibration interface.
+
+TInputDevice_DI::TInputDevice_DI(INPUT_DEVICE device, unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4a1d0 // Verify the DirectInput device layout and base constructor.
+	: TInputDevice(device, bDevID, lpInput), m_lpdid(lpdid)
+{
+}
+
+TInputDevice_DI::~TInputDevice_DI() // FUNCTION: SHH 0x10f4a210 // Verify the COM calls and unwind state.
+{
+	if (m_lpdid)
+	{
+		m_lpdid->Unacquire();
+		m_lpdid->Release();
+	}
+	m_lpdid = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TInputDevice_DI::Poll() // FUNCTION: SHH 0x10f4a2b0 // Verify the poll assertion at the documented PC source line.
+{
+	ASSERT(m_lpdid);
+	HRESULT hr = m_lpdid->Poll();
+	if (hr != DI_OK && hr != DI_NOEFFECT)
+	{
+		m_lpdid->Acquire();
+		hr = m_lpdid->Poll();
+		if (hr != DI_OK && hr != DI_NOEFFECT)
+			return false;
+	}
+	return true;
+}
+
+TInputDeviceKeyboard::TInputDeviceKeyboard(unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4a370 // Verify the default object-state construction.
+	: TInputDevice_DI(INPUT_DEVICE_KEYBOARD, bDevID, lpInput, lpdid)
+{
+	m_dStates.SetLength(MAX_NUM_KEYS, TObjectState());
+}
+
+void TInputDeviceKeyboard::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a400 // Verify the inline array access and key update.
+{
+	for (int i = 0; i < m_dStates.Length(); ++i)
+	{
+		m_dStates[i].Update(lpFrame->m_rgdEvents[m_device][m_bDevID].IsKeyDown(static_cast<unsigned char>(i)));
+	}
+}
+
+TObjectState* TInputDeviceKeyboard::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f4a520 // Verify the array accessor expansion.
+{
+	if (object >= INPUT_OBJECT_COUNT)
+		return 0;
+	if (ulIdentifier >= MAX_NUM_KEYS)
+		return 0;
+	return &m_dStates[ulIdentifier];
+}
+
+bool TInputDeviceKeyboard::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4a560 // Verify the inline key test and loop frame.
+{
+	for (int i = 0; i < MAX_NUM_KEYS; ++i)
+	{
+		if (data.IsKeyDown(static_cast<unsigned char>(i)) && i != DIK_CAPITAL)
+			return false;
+	}
+	return true;
+}
+
+bool TInputDeviceKeyboard::Poll() // STUB: SHH 0x10f4a5e0 // Verify the event and debug-key queue referents.
+{
+	if (!TInputDevice_DI::Poll())
+		return false;
+	if (m_lEvents >= MAX_INPUT_FRAMES)
+		return true;
+
+	unsigned char state[MAX_NUM_KEYS];
+	m_lpdid->GetDeviceState(sizeof(state), state);
+	TInputData* lpData = &m_rgEvents[m_lEvents++];
+	lpData->Clear();
+	if (GetKeyState(VK_CAPITAL) & 1)
+		state[DIK_CAPITAL] = BUTTON_PRESSED;
+	else
+		state[DIK_CAPITAL] = 0;
+
+	for (int i = 0; i < MAX_NUM_KEYS; ++i)
+	{
+		// The original shifts the masked state before converting it to bool.
+		lpData->SetKeyState(static_cast<unsigned char>(i), (state[i] & BUTTON_PRESSED) >> 4);
+	}
+
+	unsigned int holdFrames = UINT_MAX;
+	unsigned char key;
+	for (int i = 0; i < MAX_NUM_KEYS; ++i)
+	{
+		if (state[i] & BUTTON_PRESSED)
+		{
+			++s_keyHoldFrames[i];
+			if (i == DIK_LSHIFT || i == DIK_RSHIFT || i == DIK_LCONTROL || i == DIK_RCONTROL)
+				continue;
+			if (holdFrames > s_keyHoldFrames[i])
+			{
+				holdFrames = s_keyHoldFrames[i];
+				key = static_cast<unsigned char>(i);
+			}
+		}
+		else
+			s_keyHoldFrames[i] = 0;
+	}
+
+	if (s_debugKeyDelay > 0)
+		--s_debugKeyDelay;
+	if (holdFrames == UINT_MAX)
+		return true;
+	if (holdFrames == 1 || (key == s_lastDebugKey && s_debugKeyDelay == 0))
+	{
+		s_lastDebugKey = key;
+		s_debugKeyQueue.Add(key);
+		s_debugKeyDelay = holdFrames == 1 ? DEBUG_KEY_FIRST_DELAY : DEBUG_KEY_REPEAT_DELAY;
+	}
+	return true;
+}
+
+TInputDeviceMouse::TInputDeviceMouse(unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4a870 // Verify the default object-state construction.
+	: TInputDevice_DI(INPUT_DEVICE_MOUSE, bDevID, lpInput, lpdid)
+{
+	m_dStates.SetLength(MOUSE_AXES + MOUSE_BUTTONS, TObjectState());
+}
+
+// STUB: SHH 0x10f4a900 ?UpdateState@TInputDeviceMouse@@UAEXPAUTInputFrame@@@Z // Recover axis accumulation and button state updates.
+
+TObjectState* TInputDeviceMouse::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f4ab40 // Verify the array accessor expansion.
+{
+	if (object >= INPUT_OBJECT_COUNT)
+		return 0;
+	if (object == INPUT_OBJECT_AXIS)
+	{
+		if (ulIdentifier > MOUSE_AXES - 1)
+			return 0;
+		return &m_dStates[ulIdentifier];
+	}
+	// BUG: The original also accepts the button index one past the end.
+	if (ulIdentifier > MOUSE_BUTTONS)
+		return 0;
+	return &m_dStates[ulIdentifier + MOUSE_AXES];
+}
+
+bool TInputDeviceMouse::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4abb0 // Verify the boolean return branch.
+{
+	if (data.MOUSE.ulButtons)
+		return false;
+	return true;
+}
+
+bool TInputDeviceMouse::Poll() // STUB: SHH 0x10f4abd0 // Verify event initialization and button assembly.
+{
+	DIMOUSESTATE state;
+	MemSet(&state, 0, sizeof(state));
+	if (!TInputDevice_DI::Poll())
+		return false;
+	if (m_lEvents >= MAX_INPUT_FRAMES)
+		return true;
+
+	TInputData* lpData = &m_rgEvents[m_lEvents++];
+	lpData->Clear();
+	m_lpdid->GetDeviceState(sizeof(state), &state);
+	lpData->MOUSE.lAxisX = state.lX;
+	lpData->MOUSE.lAxisY = state.lY;
+	lpData->MOUSE.lAxisZ = state.lZ;
+	lpData->MOUSE.ulButtons = 0;
+	for (int i = 0; i < MOUSE_BUTTONS; ++i)
+	{
+		if (state.rgbButtons[i] & BUTTON_PRESSED)
+			lpData->MOUSE.ulButtons |= 1 << i;
+	}
+	return true;
+}
+
+TInputDeviceController::TInputDeviceController(unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4ace0 // Verify the zone setters and default object-state construction.
+	: TInputDevice_DI(INPUT_DEVICE_CONTROLLER, bDevID, lpInput, lpdid)
+{
+	SetDeadZone(0.1f);
+	SetSaturationZone(0.85f);
+	m_dStates.SetLength(CONTROLLER_AXES + CONTROLLER_BUTTONS, TObjectState());
+}
+
+bool TInputDeviceController::EnumAxes(const DIDEVICEOBJECTINSTANCEA* lpddoi) // FUNCTION: SHH 0x10f4ada0 // Verify the DirectInput property frames.
+{
+	DIPROPRANGE range;
+	range.diph.dwSize = sizeof(range);
+	range.diph.dwHeaderSize = sizeof(range.diph);
+	range.diph.dwHow = DIPH_BYID;
+	range.diph.dwObj = lpddoi->dwType;
+	range.lMin = -CONTROLLER_AXIS_RANGE;
+	range.lMax = CONTROLLER_AXIS_RANGE;
+	if (FAILED(m_lpdid->SetProperty(DIPROP_RANGE, &range.diph)))
+		return false;
+
+	DIPROPDWORD deadZone;
+	deadZone.diph.dwSize = sizeof(deadZone);
+	deadZone.diph.dwHeaderSize = sizeof(deadZone.diph);
+	deadZone.diph.dwHow = DIPH_BYID;
+	deadZone.diph.dwObj = lpddoi->dwType;
+	deadZone.dwData = CONTROLLER_AXIS_RANGE;
+	if (FAILED(m_lpdid->SetProperty(DIPROP_DEADZONE, &deadZone.diph)))
+		return false;
+	return true;
+}
+
+// STUB: SHH 0x10f4ae60 ?UpdateState@TInputDeviceController@@UAEXPAUTInputFrame@@@Z // Recover axis-to-event mapping and button state updates.
+
+TObjectState* TInputDeviceController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f4b2d0 // Verify the array accessor expansion.
+{
+	if (object >= INPUT_OBJECT_COUNT)
+		return 0;
+	if (object == INPUT_OBJECT_AXIS)
+	{
+		if (ulIdentifier >= CONTROLLER_AXES)
+			return 0;
+		return &m_dStates[ulIdentifier];
+	}
+	if (ulIdentifier >= CONTROLLER_BUTTONS)
+		return 0;
+	return &m_dStates[ulIdentifier + CONTROLLER_AXES];
+}
+
+bool TInputDeviceController::CanUnblock(TInputData& data) // STUB: SHH 0x10f4b340 // Verify the controller-button loop frame.
+{
+	for (int i = 0; i < CONTROLLER_BUTTONS; ++i)
+	{
+		if (data.GetControllerButtonValue(i) > 0.0f)
+			return false;
+	}
+	return true;
+}
+
+// STUB: SHH 0x10f4b390 ?Poll@TInputDeviceController@@UAE_NXZ // Recover joystick state scaling and event creation.
+// STUB: SHH 0x10f4c1b0 _IsEqualGUID // Recover the controller remapping caller that emits the SDK helper.
+// FUNCTION: SHH 0x10f4c2f0 ??_GTIF_Input_Implement@@UAEPAXI@Z // Verify the generated deleting destructor.
+// FUNCTION: SHH 0x10f4c330 ??_ETInputDevice_DI@@UAEPAXI@Z // Verify the generated deleting destructor.
+// FUNCTION: SHH 0x10f4c370 ??_GTInputDeviceKeyboard@@UAEPAXI@Z // Verify the generated deleting destructor.
+// FUNCTION: SHH 0x10f4c550 ??_GTInputDeviceMouse@@UAEPAXI@Z // Verify the generated deleting destructor.
+// FUNCTION: SHH 0x10f4c590 ??_ETInputDeviceController@@UAEPAXI@Z // Verify the generated deleting destructor.
 
 // FUNCTION: SHH 0x10f4c720 ?Add@?$TArray@PAUTInputDevice@@@@QAEHABQAUTInputDevice@@@Z
 // FUNCTION: SHH 0x10f4c880 ?MoveToNewBuffer@?$TArray@PAUTInputDevice@@@@AAEXXZ
 
 template int TArray<TInputDevice*>::Add(TInputDevice* const&);
 template void TArray<TInputDevice*>::MoveToNewBuffer();
+
+template TCircularQueue<unsigned char, 60>::TCircularQueue();
+template void TCircularQueue<unsigned char, 60>::Add(const unsigned char&);
+template unsigned char& TCircularQueue<unsigned char, 60>::operator[](int);

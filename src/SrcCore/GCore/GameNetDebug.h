@@ -2,6 +2,7 @@
 #define GAMENETDEBUG_H
 
 #include "StdList.h"
+#include "StdDynArray.h"
 
 struct TGameNetDebugServer;
 namespace net_tools { struct TSocket; }
@@ -45,5 +46,49 @@ protected:
 	int m_nDataBufferPos; /* +0x1034 */
 	char m_aDataBuffer[16384]; /* +0x1038 */
 }; // sizeof 0x5038
+
+struct TString;
+struct TMatrix4;
+struct TResource_Base;
+namespace net_tools { struct TTCPListener; }
+struct TRndSector;
+struct TGameNetDebugServer
+{
+	bool Init(int nPort); // gamenetdebug.cpp:382
+	void Update(float fElapsed); // gamenetdebug.cpp:424
+	static void OnRendererComplete();
+	static void Shutdown(); // gamenetdebug.cpp:410
+	static TGameNetDebugServer* GetInstance(); // gamenetdebug.h:112
+	void HandleRendererComplete(); // gamenetdebug.cpp:1001
+	void KillAllClients(); // gamenetdebug.cpp:530
+protected:
+	TGameNetDebugServer(); // gamenetdebug.cpp:362
+	~TGameNetDebugServer(); // gamenetdebug.cpp:367
+	void CheckForNewClients(); // gamenetdebug.cpp:481
+	void UpdateAttachedClients(); // gamenetdebug.cpp:499
+	void SendHeartbeat(); // gamenetdebug.cpp:451
+	void KillClient(TGameNetDebugAttachedClient* pClient); // gamenetdebug.cpp:548
+	bool IsKillCommand(TString& cmd) const; // gamenetdebug.cpp:628
+	void ProcessClientCommands(TGameNetDebugAttachedClient* pClient); // gamenetdebug.cpp:586
+	bool ProcessInternalCommand(TGameNetDebugAttachedClient* pClient, const TString& cmd); // gamenetdebug.cpp:649
+	void UnpackMatrix(const TString& s1, const TString& s2, const TString& s3, const TString& s4, const TString& s5, const TString& s6, TMatrix4& m); // gamenetdebug.cpp:976
+	void ReloadAsset(const TString& assetName); // gamenetdebug.cpp:1221
+	void ReloadResource(TResource_Base* pRes, const TString& sResName); // gamenetdebug.cpp:1366
+	void ReloadParticleOwners(TResource_Base* pResBase, const TString& sResName); // gamenetdebug.cpp:1399
+	void PrepareForAssetReload(const TString& assetName); // gamenetdebug.cpp:1080
+	TResource_Base* GetAssetResource(const TString& assetName); // gamenetdebug.cpp:1162
+	int GetAssetType(const TString& assetName); // gamenetdebug.cpp:1186
+	bool AssetRequiresPreparation(const TString& assetName); // gamenetdebug.cpp:1057
+	void HandleResourceLoadComplete(TResource_Base* pRes); // gamenetdebug.cpp:1126
+	TArray<TString> m_dAssetNamesForDeferredReload; /* +0x000 */
+	TArray<TString> m_dAssetNamesForPrepare; /* +0x020 */
+	float m_fTimeSinceHeartbeat; /* +0x040 */
+	net_tools::TTCPListener* m_pClientListener; /* +0x044 */
+	TSList<TGameNetDebugAttachedClient *> m_dAttachedClients; /* +0x048 */
+	int m_nNextClientID; /* +0x050 */
+	int m_nWaitFrames; /* +0x054 */
+	TRndSector* m_pReloadingSector; /* +0x058 */
+	static TGameNetDebugServer* s_pInstance;
+}; // sizeof 0x5C
 
 #endif

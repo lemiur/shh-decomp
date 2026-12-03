@@ -4,11 +4,11 @@
 #include "StdSimple.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
-
-
-
-
+#include "ICameraControl.h"
+#include "VariableSystem.h"
+#include "StdDynArray.hpp"
+#include "IMapTrigger.h"
+#include "gameexec.h"
 
 
 
@@ -2252,13 +2252,13 @@ bool TConsoleCommandAnimState::Execute(const TArray<TString>& dArguments) // FUN
 
 }
 
-
-
-
-
-
-
-
+bool TConsoleCommandStartFunctionProfiler::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10153580
+{
+	// The usage string remains in the PC build with the profiler disabled.
+	const char* pUsage = "funcprofile [num frames]";
+	IStandard->base.pIF->lpConsole->printf("Function profiler is currently disabled.");
+	return true;
+}
 
 
 
@@ -2321,12 +2321,12 @@ bool TConsoleCommandFastCAP::Execute(const TArray<TString>& args) // FUNCTION: S
 
 
 
-
-
-
-
-
-
+bool TConsoleCommandReloadCameras::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10153710 // The recovered body still needs a completed retail byte comparison.
+{
+	ICameraControlManager* pManager = TGO::GetCameraManager();
+	pManager->ReloadDefaultCameras();
+	return true;
+}
 // TConsoleCommandReloadAI::Execute
 bool TConsoleCommandReloadAI::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10153740
 {
@@ -2363,14 +2363,14 @@ bool TConsoleCommandReloadAI::Execute(const TArray<TString>&) // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
+bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // STUB: SHH 0x101538c0 // The recovered body still needs a completed retail byte comparison.
+{
+	if (dParams.Length() <= 1)
+		TVariableSystem::GetInstance()->SaveVariableDefinitions(0);
+	else
+		TVariableSystem::GetInstance()->SaveVariableDefinitions(dParams[1].GetBufPtr());
+	return true;
+}
 
 
 
@@ -2635,3 +2635,15 @@ template void TArray<IPointWarp::TWarpData>::OnHeapReset();
 // FUNCTION: SHH 0x10159e20 ??_G?$TArray@UTWarpData@IPointWarp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1015a470 ?At@?$TArray@UTWarpData@IPointWarp@@@@QAEAAUTWarpData@IPointWarp@@H@Z
 template IPointWarp::TWarpData& TArray<IPointWarp::TWarpData>::At(int);
+
+#include "IDynamicMesh.h"
+#include "StdRTTI.h"
+#include "CharScriptImplement.h"
+#include "StdDynArray.hpp"
+
+struct TRTTI;
+
+// FUNCTION: SHH 0x10159680 ??$rtti_cast@UIDynamicMesh@@@@YAPAUIDynamicMesh@@PAUTRTTI@@@Z
+template IDynamicMesh* rtti_cast<IDynamicMesh>(TRTTI*);
+// FUNCTION: SHH 0x1015a210 ?At@?$TArray@PAUHPGroup@TCharScript_LocalHealth@@@@QAEAAPAUHPGroup@TCharScript_LocalHealth@@H@Z
+template TCharScript_LocalHealth::HPGroup*& TArray<TCharScript_LocalHealth::HPGroup*>::At(int);
