@@ -5,7 +5,7 @@
 
 struct char_script_AxeHead : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_AxeHead, char_script_Nightmare) // FUNCTION: SHH 0x10992ff0 // FUNCTION: SHH 0x109930a0 // FUNCTION: SHH 0x109930d0
+	SCRIPT_RTTI_DECLARE(char_script_AxeHead, char_script_Nightmare) // FUNCTION: SHH 0x10992ff0 // STUB: SHH 0x10993020 // FUNCTION: SHH 0x109930a0 // FUNCTION: SHH 0x109930d0
 	typedef char_script_Nightmare parent;
 	char_script_AxeHead(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10992f20
 	virtual const char* GetScriptName() const { return "AxeHead"; } // FUNCTION: SHH 0x109930f0
@@ -41,7 +41,31 @@ names.Add("AxeHead"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.
 	int iSoundVar;
 	int iGetHealth;
 	float rBrainDistToEnemy;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10993190
+	{
+		parent::InitLocals();
+		tTauntTimer = 0x7fffffff;
+		tConsecTimeSpentReacting = 0;
+		tBufferForRecentReaction = 0;
+		rCylinderRadius = 1.5f;
+		rCylinderHeight = 1.2f;
+		sfxSlurp = 0;
+		sfxBreathLong = 0;
+		sIdle = sq_idx_AxeHead_Idle;
+		sOmni_Walk = sq_idx_AxeHead_Omni_Walk;
+		sOmni_Run = sq_idx_AxeHead_Omni_Run;
+		sTurnL = sq_idx_AxeHead_TurnL;
+		sTurnR = sq_idx_AxeHead_TurnR;
+		sOmni_Stalk = sq_idx_AxeHead_Omni_Stalk;
+		sTurnL_Stalk = sq_idx_AxeHead_TurnL_Stalk;
+		sTurnR_Stalk = sq_idx_AxeHead_TurnR_Stalk;
+		sDeath = sq_idx_AxeHead_Death_FallBackward;
+		sStun = sq_idx_AxeHead_Stunned;
+		iChargeTimer = 0;
+		iOnGroundTimer = 0;
+		iSoundVar = 0;
+		rBrainDistToEnemy = 1.0e38f;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dbind_righthand;
 	int m_capsule_Dbind_rightarm;

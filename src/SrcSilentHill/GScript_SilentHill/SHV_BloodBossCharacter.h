@@ -12,7 +12,7 @@ struct TVector;
 struct GSound;
 struct char_script_BloodBoss : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_BloodBoss, char_script_Nightmare) // FUNCTION: SHH 0x10943100 // FUNCTION: SHH 0x109431b0 // FUNCTION: SHH 0x109431e0
+	SCRIPT_RTTI_DECLARE(char_script_BloodBoss, char_script_Nightmare) // FUNCTION: SHH 0x10943100 // STUB: SHH 0x10943130 // FUNCTION: SHH 0x109431b0 // FUNCTION: SHH 0x109431e0
 	typedef char_script_Nightmare parent;
 	char_script_BloodBoss(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
 	virtual const char* GetScriptName() const { return "BloodBoss"; } // FUNCTION: SHH 0x10943200
@@ -105,7 +105,61 @@ names.Add("BloodBoss"); names.Add("Nightmare"); names.Add("BaseCharacter"); name
 	int GA_BB_StruggleSuc_CAM;
 	bool bFirstTickHappened;
 	bool bCamResetAlready;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x109432a0
+	{
+		parent::InitLocals();
+		bIsBiped = true;
+		rMaxHealth = 1000.0f;
+		rQuadHealthStart = (float)(rMaxHealth / 2.0);
+		rStartStunTime = 0.0f;
+		bStunDone = false;
+		bStayStunned = false;
+		rHealthBiStunOne = (float)(rMaxHealth - ((rMaxHealth - rQuadHealthStart) / 2.0));
+		rHealthBiStunTwo = rQuadHealthStart;
+		bBiStunTwoPast = false;
+		bBiStunOnePast = false;
+		bBiEnteredStunOne = false;
+		iBiStunBackHits = 0;
+		iBiArmBrokeCtrStunEnter = 0;
+		iBiLULegHits = 0;
+		iBiRULegHits = 0;
+		iBiLLLegHits = 0;
+		iBiRLLegHits = 0;
+		iBiLUArmHits = 0;
+		iBiRUArmHits = 0;
+		iBiLLArmHits = 0;
+		iBiRLArmHits = 0;
+		for (int i = 0; i < 9; i++)
+			BiBodyPartsBroken[i] = false;
+		rChestFDmgCtr = 0.0f;
+		bChestFBroke = false;
+		rHealthQuadStunOne = (float)(rQuadHealthStart - 100.0);
+		rHealthQuadStunTwo = (float)(rHealthQuadStunOne - 100.0);
+		bQuadStunTwoPast = false;
+		bQuadStunOnePast = false;
+		rQuadFinalStunHealth = (float)(rHealthQuadStunTwo - 100.0);
+		rStartStalkTime = 0.0f;
+		bBBDoingTurn = false;
+		bOnCeiling = false;
+		bClimbWall = false;
+		rWallCimbTimer = 0.0f;
+		rUseHintStartTimer = 0.0f;
+		bForceTaunt = false;
+		iQuadHopAttack = 0;
+		rOverheadAtkStart = 0.0f;
+		rBloodDripFXLastSpawn = 0.0f;
+		rBloodDripFXNextSpawnTime = 0.0f;
+		bFirstTickHappened = false;
+		bCamResetAlready = false;
+		rCylinderRadius = 3.7f;
+		rCylinderHeight = 2.0f;
+		sIdle = sq_idx_BloodBoss_Bi_Idle;
+		sOmni_Walk = sq_idx_BloodBoss_Bi_WalkF;
+		sIdle_ToStalk = sq_idx_BloodBoss_Bi_IdleToWalk_L;
+		sTurnL = sq_idx_BloodBoss_Bi_TurnL90;
+		sTurnR = sq_idx_BloodBoss_Bi_TurnR90;
+		sDeath = sq_idx_BloodBoss_Bi_Taunt;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dbind_spine1;
 	int m_capsule_Dbind_hips;

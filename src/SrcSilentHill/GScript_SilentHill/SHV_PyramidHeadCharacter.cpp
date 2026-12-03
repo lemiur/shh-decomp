@@ -1,31 +1,32 @@
 #include "SHV_PyramidHeadCharacter.h"
-#include "../../SrcCore/GScriptCore/Scripting.h"
-
+#include "SHV_BaseState_Interaction.h"
+#include "SHV_PyrHeadState_Idle.h"
+#include "SHV_PyrHeadState_Nav.h"
+#include "SHV_PyrHeadState_Stalk.h"
+#include "SHV_NightmareState_Death.h"
+#include "../../Slayer/Standard/StdDynArray.hpp"
 // FUNCTION: SHH 0x10a60f20 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_PyramidHead@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_PyramidHead>::Construct();
-
-
-
-// macro expansion (lines 9-20): char_script_PyramidHead::SetupClassInfo, char_script_PyramidHead::InitClassInfo // STUB: SHH 0x10a5f0d0 // STUB: SHH 0x10a5f150
-
-
-
-
-
-
-
+static scripting::TScriptCharacterDefImpl<char_script_PyramidHead> tmp_cs_PyramidHead_("PyramidHead"); bool char_script_PyramidHead::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_PyramidHead) // FUNCTION: SHH 0x10a5f0d0 // FUNCTION: SHH 0x10a5f150
+	m_classInfo->m_attackTable.Add("a_PyramidHead");
+	m_classInfo->m_reactionTable.Add("r_PyramidHead");
+	m_classInfo->m_bodyTable = "b_PyramidHead";
+	m_classInfo->m_soundTable = "s_PyramidHead";
+	m_classInfo->m_charType1 = "Nightmare";
+	m_classInfo->m_charType2 = "PyramidHead";
+	m_classInfo->m_categories.Add("PyramidHead");
 
 
 
 
-void char_script_PyramidHead::AddStates() // STUB: SHH 0x10a5f200
+}
+void char_script_PyramidHead::AddStates() // FUNCTION: SHH 0x10a5f200
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
+	TScriptState_interaction<char_script_PyramidHead>* new_state_interaction = new TScriptState_interaction<char_script_PyramidHead>(this); AddState(new_state_interaction);
+	TScriptState_pyramidhead_idle<char_script_PyramidHead>* new_state_pyramidhead_idle = new TScriptState_pyramidhead_idle<char_script_PyramidHead>(this); AddState(new_state_pyramidhead_idle);
+	TScriptState_pyramidhead_navigation<char_script_PyramidHead>* new_state_pyramidhead_navigation = new TScriptState_pyramidhead_navigation<char_script_PyramidHead>(this); AddState(new_state_pyramidhead_navigation);
+	TScriptState_pyramidhead_stalk<char_script_PyramidHead>* new_state_pyramidhead_stalk = new TScriptState_pyramidhead_stalk<char_script_PyramidHead>(this); AddState(new_state_pyramidhead_stalk);
+	TScriptState_nightmare_death<char_script_PyramidHead>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_PyramidHead>(this); AddState(new_state_nightmare_death);
 }
 void char_script_PyramidHead::InitCollision() // STUB: SHH 0x10a5f500
 {
@@ -67,28 +68,11 @@ void char_script_PyramidHead::PreCache() // STUB: SHH 0x10a5f680
 }
 void char_script_PyramidHead::InitScript() // STUB: SHH 0x10a5f6b0
 {
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
+	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
+	c.SoundCache("pyramidhead", -1);
+	c.Health_InitialSetup(100000.0f, 100000.0f);
+	c.Health_SetCritical(10.0f);
+	c.iWatchSeparator = 5;
 }
 void char_script_PyramidHead::InitInLevel() // FUNCTION: SHH 0x10a5f720
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead); }
@@ -105,15 +89,12 @@ void char_script_PyramidHead::TickScript(float elapsed) // FUNCTION: SHH 0x10a5f
 bool char_script_PyramidHead::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10a5f7b0
 { SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
-void char_script_PyramidHead::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x10a5f800
+void char_script_PyramidHead::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a5f800
 {
-
-	// statement
-
-	// statement
-
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
+	parent::ExecuteCommonMoves(elapsed);
+	c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2), sq_idx_PH_Smash, 0, 10, false, 24);
+	c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2), sq_idx_PH_Slice_Left, 0, 10, false, 24);
 }
 bool char_script_PyramidHead::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10a5f880
 {
@@ -135,18 +116,14 @@ void char_script_PyramidHead::HandleWoundDamageType(bool& bHandled, EAICharClass
 
 
 
-void char_script_PyramidHead::TickStateManager(float elapsed) // STUB: SHH 0x10a5f980
+void char_script_PyramidHead::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a5f980
 {
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
+	c.UpdateVariables(elapsed);
+	parent::TickStateManager(elapsed);
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 
@@ -175,41 +152,63 @@ void char_script_PyramidHead::ExecuteFirstScriptTick(float elapsed) // FUNCTION:
 
 
 
-void char_script_PyramidHead::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10a5fa60
+void char_script_PyramidHead::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10a5fa60
 {
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f) {}
 }
 
 
-// Compiler-generated in this object:
-// STUB: SHH 0x10a60da0 ??_G?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEPAXI@Z
-// STUB: SHH 0x10a60de0 ??_E?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEPAXI@Z
-// STUB: SHH 0x10a60e20 ??_G?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEPAXI@Z
-// STUB: SHH 0x10a60e60 ??_E?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEPAXI@Z
-// STUB: SHH 0x10a60ea0 ??_E?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEPAXI@Z
-// STUB: SHH 0x10a60ee0 ??_G?$TScriptStateImpl@Uchar_script_PyramidHead@@@scripting@@UAEPAXI@Z
-// STUB: SHH 0x10a61260 ??_Gchar_script_PyramidHead@@UAEPAXI@Z
+// Header-owned and compiler-generated in this object:
+// FUNCTION: SHH 0x10a5fd10 ?Init@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a5fd30 ?Enter@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a5fda0 ?Exit@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a5fe00 ?SetAnim@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a5fe20 ?ScoreControl@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAE_NXZ
+// FUNCTION: SHH 0x10a5fe40 ?ExecuteNavigation@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a5fec0 ?ExecuteMoves@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a5fee0 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a5ff60 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_PyramidHead@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10a5ff90 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_PyramidHead@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10a60010 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_PyramidHead@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10a60040 ?GetTypeName@?$TScriptStateImpl@Uchar_script_PyramidHead@@@scripting@@UAEPBDXZ
+// FUNCTION: SHH 0x10a60060 ?Init@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60080 ?Enter@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a600c0 ?Exit@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a600e0 ?SetAnim@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60120 ?ScoreControl@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAE_NXZ
+// FUNCTION: SHH 0x10a60140 ?ExecuteNavigation@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a602b0 ?ExecuteMoves@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a602d0 ?DuringCommitted@?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a602f0 ?Init@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60310 ?Enter@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60350 ?Exit@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60390 ?SetAnim@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a603f0 ?ScoreControl@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAE_NXZ
+// FUNCTION: SHH 0x10a607c0 ?ExecuteNavigation@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60940 ?ExecuteMoves@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60960 ?DuringCommitted@?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60980 ?Init@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a609a0 ?Enter@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a609e0 ?Exit@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60a20 ?SetAnim@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60a40 ?ScoreControl@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAE_NXZ
+// FUNCTION: SHH 0x10a60b50 ?ExecuteNavigation@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60b90 ?ExecuteMoves@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60bb0 ?DuringCommitted@?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60bf0 ?Init@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60c10 ?Enter@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60c40 ?Exit@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60c70 ?SetAnim@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEXXZ
+// FUNCTION: SHH 0x10a60ca0 ?ScoreControl@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAE_NXZ
+// FUNCTION: SHH 0x10a60d20 ?ExecuteNavigation@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60d40 ?ExecuteMoves@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60d70 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a60da0 ??_G?$TScriptState_interaction@Uchar_script_PyramidHead@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10a60de0 ??_E?$TScriptState_pyramidhead_idle@Uchar_script_PyramidHead@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10a60e20 ??_G?$TScriptState_pyramidhead_navigation@Uchar_script_PyramidHead@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10a60e60 ??_E?$TScriptState_pyramidhead_stalk@Uchar_script_PyramidHead@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10a60ea0 ??_E?$TScriptState_nightmare_death@Uchar_script_PyramidHead@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10a60ee0 ??_G?$TScriptStateImpl@Uchar_script_PyramidHead@@@scripting@@UAEPAXI@Z
+// FUNCTION: SHH 0x10a61260 ??_Gchar_script_PyramidHead@@UAEPAXI@Z

@@ -1,32 +1,33 @@
 #include "SHV_SwarmCharacter.h"
-#include "../../SrcCore/GScriptCore/Scripting.h"
-
+#include "SHV_BaseState_Interaction.h"
+#include "SHV_SwarmState_Idle.h"
+#include "SHV_SwarmState_Nav.h"
+#include "SHV_SwarmState_Fly.h"
+#include "SHV_SwarmState_Fall.h"
+#include "SHV_SwarmState_Death.h"
+#include "../../Slayer/Standard/StdDynArray.hpp"
 // FUNCTION: SHH 0x109c9cb0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Swarm@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Swarm>::Construct();
+static scripting::TScriptCharacterDefImpl<char_script_Swarm> tmp_cs_Swarm_("Swarm"); bool char_script_Swarm::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Swarm) // FUNCTION: SHH 0x109c48b0 // FUNCTION: SHH 0x109c4930
+	m_classInfo->m_attackTable.Add("a_Swarm");
+	m_classInfo->m_reactionTable.Add("r_human");
+	m_classInfo->m_bodyTable = "b_swarm";
+	m_classInfo->m_soundTable = "s_Swarm";
+	m_classInfo->m_charType1 = "Nightmare";
+	m_classInfo->m_charType2 = "Swarm";
+	m_classInfo->m_categories.Add("Swarm");
 
 
 
-// macro expansion (lines 9-20): char_script_Swarm::SetupClassInfo, char_script_Swarm::InitClassInfo // STUB: SHH 0x109c48b0 // STUB: SHH 0x109c4930
-
-
-
-
-
-
-
-
-
-
-
-void char_script_Swarm::AddStates() // STUB: SHH 0x109c49e0
+}
+void char_script_Swarm::AddStates() // FUNCTION: SHH 0x109c49e0
 {
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	TScriptState_interaction<char_script_Swarm>* new_state_interaction = new TScriptState_interaction<char_script_Swarm>(this); AddState(new_state_interaction);
+	TScriptState_swarm_idle<char_script_Swarm>* new_state_swarm_idle = new TScriptState_swarm_idle<char_script_Swarm>(this); AddState(new_state_swarm_idle);
+	TScriptState_swarm_nav<char_script_Swarm>* new_state_swarm_nav = new TScriptState_swarm_nav<char_script_Swarm>(this); AddState(new_state_swarm_nav);
+	TScriptState_swarm_fly<char_script_Swarm>* new_state_swarm_fly = new TScriptState_swarm_fly<char_script_Swarm>(this); AddState(new_state_swarm_fly);
+	TScriptState_swarm_fall<char_script_Swarm>* new_state_swarm_fall = new TScriptState_swarm_fall<char_script_Swarm>(this); AddState(new_state_swarm_fall);
+	TScriptState_swarm_death<char_script_Swarm>* new_state_swarm_death = new TScriptState_swarm_death<char_script_Swarm>(this); AddState(new_state_swarm_death);
 
 }
 void char_script_Swarm::InitCollision() // STUB: SHH 0x109c4d80
@@ -348,9 +349,9 @@ void char_script_Swarm::DetermineWoundDamageType(bool& bHandled, EAICharClass& a
 	// statement
 
 }
-void char_script_Swarm::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x109c7d00
-{
-}
+void char_script_Swarm::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109c7d00
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); if (!bHandled)
+	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
 
 
 
@@ -430,8 +431,9 @@ void char_script_Swarm::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x
 
 }
 
-void char_script_Swarm::Bounds_Update() // STUB: SHH 0x109c7ee0
+void char_script_Swarm::Bounds_Update() // FUNCTION: SHH 0x109c7ee0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
 
 
 
@@ -442,12 +444,11 @@ void char_script_Swarm::Bounds_Update() // STUB: SHH 0x109c7ee0
 
 void char_script_Swarm::Swarm_Death_UpdateState() // STUB: SHH 0x109c7f00
 {
-
-
-	// statement
-	// statement
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	Coll_EnableAllOffensive(false);
+	Coll_EnableAllDefensive(false);
+	Phys_SetCharacterCollision(false);
+	EnableNormalGravity(true);
 
 
 
@@ -457,13 +458,66 @@ void char_script_Swarm::Swarm_Death_UpdateState() // STUB: SHH 0x109c7f00
 
 }
 
+// Header-owned state methods in this object:
+// FUNCTION: SHH 0x109c8ce0 ?Init@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c8d00 ?Enter@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c8d70 ?Exit@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c8dd0 ?SetAnim@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c8df0 ?ScoreControl@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAE_NXZ
+// FUNCTION: SHH 0x109c8e10 ?ExecuteNavigation@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c8e90 ?ExecuteMoves@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c8eb0 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c8f30 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Swarm@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x109c8f60 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Swarm@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x109c8fe0 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Swarm@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x109c9010 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Swarm@@@scripting@@UAEPBDXZ
+// FUNCTION: SHH 0x109c9030 ?Init@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9050 ?Enter@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9090 ?Exit@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c90b0 ?SetAnim@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c90f0 ?ScoreControl@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAE_NXZ
+// FUNCTION: SHH 0x109c9110 ?ExecuteNavigation@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9160 ?ExecuteMoves@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9180 ?DuringCommitted@?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c91a0 ?Init@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c91c0 ?Enter@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9200 ?Exit@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9240 ?SetAnim@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9280 ?ScoreControl@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAE_NXZ
+// FUNCTION: SHH 0x109c92f0 ?ExecuteNavigation@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9330 ?ExecuteMoves@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9350 ?DuringCommitted@?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9370 ?Init@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c93d0 ?Enter@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9410 ?Exit@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9450 ?SetAnim@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9490 ?ScoreControl@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAE_NXZ
+// FUNCTION: SHH 0x109c9590 ?ExecuteNavigation@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c95d0 ?ExecuteMoves@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c95f0 ?DuringCommitted@?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9610 ?Init@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9630 ?Enter@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9660 ?Exit@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c9690 ?SetAnim@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c96e0 ?ScoreControl@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAE_NXZ
+// FUNCTION: SHH 0x109c9760 ?ExecuteNavigation@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9790 ?ExecuteMoves@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c97b0 ?DuringCommitted@?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c98a0 ?Init@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c98c0 ?Enter@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c99b0 ?Exit@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXXZ
+// FUNCTION: SHH 0x109c99e0 ?SetAnim@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXXZ
+// STUB: SHH 0x109c9a10 ?ScoreControl@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAE_NXZ
+// FUNCTION: SHH 0x109c9a70 ?ExecuteNavigation@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9a90 ?ExecuteMoves@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXM@Z
+// FUNCTION: SHH 0x109c9ac0 ?DuringCommitted@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXM@Z
 
 // Compiler-generated in this object:
-// STUB: SHH 0x109c9af0 ??_E?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEPAXI@Z
-// STUB: SHH 0x109c9b30 ??_E?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEPAXI@Z
-// STUB: SHH 0x109c9b70 ??_G?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEPAXI@Z
-// STUB: SHH 0x109c9bb0 ??_G?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEPAXI@Z
-// STUB: SHH 0x109c9bf0 ??_E?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEPAXI@Z
-// STUB: SHH 0x109c9c30 ??_E?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEPAXI@Z
-// STUB: SHH 0x109c9c70 ??_E?$TScriptStateImpl@Uchar_script_Swarm@@@scripting@@UAEPAXI@Z
-// STUB: SHH 0x109ca0c0 ??_Echar_script_Swarm@@UAEPAXI@Z
+// FUNCTION: SHH 0x109c9af0 ??_E?$TScriptState_interaction@Uchar_script_Swarm@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109c9b30 ??_E?$TScriptState_swarm_idle@Uchar_script_Swarm@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109c9b70 ??_G?$TScriptState_swarm_nav@Uchar_script_Swarm@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109c9bb0 ??_G?$TScriptState_swarm_fly@Uchar_script_Swarm@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109c9bf0 ??_E?$TScriptState_swarm_fall@Uchar_script_Swarm@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109c9c30 ??_E?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109c9c70 ??_E?$TScriptStateImpl@Uchar_script_Swarm@@@scripting@@UAEPAXI@Z
+// FUNCTION: SHH 0x109ca0c0 ??_Echar_script_Swarm@@UAEPAXI@Z

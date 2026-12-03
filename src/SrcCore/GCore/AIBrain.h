@@ -131,6 +131,7 @@ struct TAIBrain
 	EAISeqStatus Get_SequenceStatus() const { return m_eSeqStatus; }
 	void Set_SequenceStatus(EAISeqStatus eSeqStatus) { m_eSeqStatus = eSeqStatus; }
 	const TVector& Get_DestPos() const { return m_vDest; }
+	const TVector& Get_MoveDir() const { return m_vMoveDir; }
 	EAINavStatus Get_NavStatus() const { return m_eNavStatus; }
 	void Set_NavStatus(EAINavStatus eNavStatus) { m_eNavStatus = eNavStatus; }
 	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; }
@@ -141,6 +142,7 @@ struct TAIBrain
 	void Set_HintUsageInfo(THintUsageResponse& info) { m_hintUsageInfo = info; }
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
+	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
 
 	struct TDebugLine
 	{

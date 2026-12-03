@@ -11,18 +11,14 @@ struct TIDString;
 struct TVector;
 struct char_script_Asphyxia : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Asphyxia", sizeof("char_script_Asphyxia"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_Nightmare Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_Asphyxia* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_Asphyxia, char_script_Nightmare) // STUB: SHH 0x10a7c8d0 // STUB: SHH 0x10a7c900 // STUB: SHH 0x10a7c980 // STUB: SHH 0x10a7c9b0
 	typedef char_script_Nightmare parent;
 	char_script_Asphyxia(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Asphyxia"; } // STUB: SHH 0x10a7c9d0
+	virtual void GetHierarchyNames(TArray<char const *>& names) // STUB: SHH 0x10a7c9f0
+	{
+		names.Add("Asphyxia"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();
@@ -59,7 +55,26 @@ struct char_script_Asphyxia : public char_script_Nightmare
 	unsigned int fxAsphScreamEvent;
 	int m_WBoundHandle;
 	int TailCapsuleHandle;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10a7ca70
+	{
+		parent::InitLocals();
+		fTurnOffset = 0.0f;
+		iSuperArmorValue = 1000;
+		iSuccessfulDodges = 0;
+		iFaceHits = 0;
+		iTotalFaceHits = 0;
+		bTaunt = false;
+		bStageMelee = true;
+		bStageScream = false;
+		bScreamHit = false;
+		bUppercutHit = false;
+		bShootProjectile = true;
+		hitsWhileInStun = 0;
+		hitsToTail = 0;
+		iAttackDelay = 0;
+		TailCapsuleHandle = 0;
+		sDeath = sq_idx_Asph_Stunned_Loop;
+	}
 	virtual void InitCollision();
 	int m_capsule_DleftUpLeg;
 	int m_capsule_DleftLeg;

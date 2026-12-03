@@ -46,12 +46,12 @@ struct TScriptState_nightmare_stalk : public scripting::TScriptStateImpl<T>
 	{
 		T& c = *this->m_character;
 		{
-			const bool bPlayer = c.Player_Controlled();
-			const bool bCommand = c.giCommand_On(7, 0) > 0;
-			const bool bSiamOverride = (c.AI_GetCharClass() == CHARCLASS_Siam)
+			const bool bIsPlayer = c.Player_Controlled();
+			const bool bTryStalk = c.giCommand_On(7, 0) > 0;
+			const bool bPreventSiamAIStalk = (c.AI_GetCharClass() == CHARCLASS_Siam)
 				&& (MAbs(c.Target_Angle(0)) > 60.0f || c.bNMareInTurnSeq || c.Target_DistanceBeyond(175.0f, c.stalkTarget));
-			const bool bAI = (bCommand && !c.stalkTargetIsFar && c.stalkTarget != 0 && c.eAINavMode != SCRIPTNAV_CombatRush && !bSiamOverride);
-			return bPlayer ? bCommand : bAI;
+			const bool bAICanStalk = (bTryStalk && !c.stalkTargetIsFar && c.stalkTarget != 0 && c.eAINavMode != SCRIPTNAV_CombatRush && !bPreventSiamAIStalk);
+			return bIsPlayer ? bTryStalk : bAICanStalk;
 		}
 	}
 

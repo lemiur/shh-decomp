@@ -462,14 +462,7 @@ namespace scripting
 {
 struct TScriptState : public TRTTI
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TScriptState", sizeof("TScriptState"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef TRTTI Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const scripting::TScriptState* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(TScriptState, TRTTI)
 	TScriptState(const char* name, unsigned int stateId, int score)
 		: m_name(name), m_score(score), m_StateId(stateId)
 	{

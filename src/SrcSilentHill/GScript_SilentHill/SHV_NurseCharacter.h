@@ -11,7 +11,7 @@ struct TIDString;
 struct TVector;
 struct char_script_Nurse : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Nurse, char_script_Nightmare) // FUNCTION: SHH 0x10a21390 // FUNCTION: SHH 0x10a21440 // FUNCTION: SHH 0x10a21470
+	SCRIPT_RTTI_DECLARE(char_script_Nurse, char_script_Nightmare) // FUNCTION: SHH 0x10a21390 // STUB: SHH 0x10a213c0 // FUNCTION: SHH 0x10a21440 // FUNCTION: SHH 0x10a21470
 	typedef char_script_Nightmare parent;
 	char_script_Nurse(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10a212f0
 	virtual const char* GetScriptName() const { return "Nurse"; } // FUNCTION: SHH 0x10a21490
@@ -70,7 +70,50 @@ names.Add("Nurse"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Ad
 	int NurseCombatBound;
 	int nurseGrowingR4BoundSet;
 	int iBerserkerWalkHit;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10a21530
+	{
+		parent::InitLocals();
+		rCylinderRadius = 1.5f;
+		rCylinderHeight = 1.2f;
+		Walk_Anim_Speed_Min = 1.0f;
+		Walk_Anim_Speed_Max = 1.3f;
+		Turn_AnimSpeed_Min = 0.8f;
+		Turn_AnimSpeed_Max = 1.2f;
+		sOmni_Walk = sq_idx_Nurse_Omni_Walk;
+		sOmni_Run = sq_idx_Nurse_Omni_Run;
+		sTurnL = sq_idx_Nurse_TurnL;
+		sTurnR = sq_idx_Nurse_TurnR;
+		sOmni_Stalk = sq_idx_Nurse_Omni_Stalk;
+		sDeath = sq_idx_Nurse_Death;
+		iChargeTimer = 0;
+		iOnGroundTimer = 0;
+		iSoundVar = 0;
+		tBoundDelayTimer = 0;
+		tAnimSpeedTimer = 0;
+		rBrainDistToEnemy = 1e+38f;
+		rTargetLastHeardTime = 0.0f;
+		rTwitchTimer = 0.0f;
+		bIdleInLight = false;
+		bCooldown = false;
+		bCooldownPose = false;
+		bDisturbanceReached = false;
+		bPoseSelected = false;
+		bPose1 = false;
+		bPose2 = false;
+		bPose3 = false;
+		bPose4 = false;
+		bPose5 = false;
+		bStartupPose = true;
+		bRightLegHit = false;
+		bLeftLegHit = false;
+		bIdleSelected = false;
+		bNurseM13 = false;
+		ePreviousAlertness = 0;
+		bodyBound = 0;
+		NurseCombatBound = -1;
+		nurseGrowingR4BoundSet = -1;
+		iBerserkerWalkHit = 0;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dbind_hips;
 	int m_capsule_Dbind_leftupleg;

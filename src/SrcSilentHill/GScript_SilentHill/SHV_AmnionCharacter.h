@@ -10,18 +10,14 @@ struct TAIBrain;
 struct TIDString;
 struct char_script_Amnion : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Amnion", sizeof("char_script_Amnion"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_Nightmare Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_Amnion* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_Amnion, char_script_Nightmare) // STUB: SHH 0x10a8def0 // STUB: SHH 0x10a8df20 // STUB: SHH 0x10a8dfa0 // STUB: SHH 0x10a8dfd0
 	typedef char_script_Nightmare parent;
 	char_script_Amnion(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Amnion"; } // STUB: SHH 0x10a8dff0
+	virtual void GetHierarchyNames(TArray<char const *>& names) // STUB: SHH 0x10a8e010
+	{
+		names.Add("Amnion"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();
@@ -92,7 +88,51 @@ struct char_script_Amnion : public char_script_Nightmare
 	unsigned int fxAmnHFAcid;
 	unsigned int fxAmnMouthDrool;
 	int GA_AMN_BFThrow_CAM;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10a8e090
+	{
+		parent::InitLocals();
+		bAmnIsHF = true;
+		rHFHealthStart = 510.0f;
+		rBFHealthStart = 350.0f;
+		rHealthDeltaBigR = (float)((rHFHealthStart - rBFHealthStart) / 3.0);
+		rHealthDoBigReaction = rHFHealthStart - rHealthDeltaBigR;
+		bDoHFImpale = false;
+		bDoBFImpale = false;
+		bHFImpaleHit = false;
+		bBFImpaleHit = false;
+		iHFArmorBrokenCtr = 0;
+		iBFArmorBrokenCtr = 0;
+		bAmnDoingTurn = false;
+		rTurnAmount = 0.0f;
+		rMult = 0.0f;
+		rStartStunTime = 0.0f;
+		rBFStuckMinHealth = 0.0f;
+		bAmnNearDeath = false;
+		bAmnMouthDroolOn = false;
+		rAcidDripFXNextSpawnTime = 0.0f;
+		rAcidDripFXLastSpawn = 0.0f;
+		bProjImmune = false;
+		rProjHitTimer = 0.0f;
+		iProjHitCtr = 0;
+		bAllowAcidProjectile = false;
+		rAcidSpitTimer = 0.0f;
+		bFirstAcidProjFired = false;
+		rBFImpaleHappenedTimer = 0.0f;
+		rBFThrowHappenedTimer = 0.0f;
+		rAttackTimer = 0.0f;
+		bFirstTickHappened = false;
+		bDoBFSmashOnly = false;
+		rDoBFSmashOnlyTimer = 0.0f;
+		sIdle = sq_idx_Amnion_HF_Idle;
+		sIdle_ToStalkB = sq_idx_Amnion_HF_IdleToWalkB;
+		sIdle_ToStalk = sq_idx_Amnion_HF_IdleToWalkF;
+		sOmni_NavB = sq_idx_Amnion_HF_WalkB;
+		sOmni_NavF = sq_idx_Amnion_HF_WalkF;
+		sTurnL = sq_idx_Amnion_HF_TurnL90;
+		sTurnR = sq_idx_Amnion_HF_TurnR90;
+		sDeath = sq_idx_Amnion_BF_Taunt;
+		iSuperArmorValue = 1500;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dhead;
 	int m_capsule_DupperChair;

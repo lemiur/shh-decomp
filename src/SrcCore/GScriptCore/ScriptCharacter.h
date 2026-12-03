@@ -699,6 +699,9 @@ public:
 	void AI_Log(const TString& str);
 	TAIBrain& AI_GetBrain();
 	int AI_GetTargetCharClass();
+	bool AI_IsDisabled();
+	int AI_GetDestinationHint();
+	int AI_GetCurrentActionID(int nOffset);
 	bool AI_GetFacingDirWorld(TVector& dir, float* pfTurnAngleDeg);
 	bool AI_GetMovementDirection(TVector& dir);
 	void AI_GetFacingToObjectByID(int id, TVector& facing);
@@ -709,8 +712,6 @@ public:
 	bool IsCameraLocked();
 	bool IsLDCamera();
 	bool ProcessUse(bool bInput, int& iResult, int& iItemID, float& rDist, bool bOnlyCheck, float rMaxDist, bool bIgnoreLOS);
-	float Phys_GetGravityScale();
-	bool Phys_EnableEnvironCollisions(bool enabled);
 };
 } // namespace scripting
 

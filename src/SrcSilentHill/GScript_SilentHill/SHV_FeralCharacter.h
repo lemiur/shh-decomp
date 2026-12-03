@@ -11,7 +11,7 @@ struct TIDString;
 struct GSound;
 struct char_script_Feral : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Feral, char_script_Nightmare) // FUNCTION: SHH 0x10963090 // FUNCTION: SHH 0x10963140 // FUNCTION: SHH 0x10963170
+	SCRIPT_RTTI_DECLARE(char_script_Feral, char_script_Nightmare) // FUNCTION: SHH 0x10963090 // STUB: SHH 0x109630c0 // FUNCTION: SHH 0x10963140 // FUNCTION: SHH 0x10963170
 	typedef char_script_Nightmare parent;
 	char_script_Feral(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10962fc0
 	virtual const char* GetScriptName() const { return "Feral"; } // FUNCTION: SHH 0x10963190
@@ -71,7 +71,63 @@ names.Add("Feral"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Ad
 	GSound* sfxFeralSprint;
 	GSound* sfxFeralRun;
 	GSound* sfxFeralWalk;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10963230
+	{
+		parent::InitLocals();
+		combatBound = -1;
+		combatBoundStalk = -1;
+		combatBoundGrapple = -1;
+		worldBound = -1;
+		nFinisherCameraPath = 0;
+		iStalkQuadrant = 0;
+		tQuadrantTimer = 0;
+		rCylinderRadius = 3.0f;
+		rCylinderHeight = 1.5f;
+		iSoundVar = 0;
+		iRandomGrapple = 0;
+		tHeadShakeTimer = 0;
+		bHeadShakeOn = false;
+		fxFeralDrool = 0;
+		sDeath = sq_idx_Feral_DefaultDeath;
+		Walk_Anim_Start_Frame = 0;
+		Walk_Anim_Speed_Min = 1.0f;
+		Walk_Anim_Speed_Max = 1.0f;
+		Walk_Accel_Inc = 0.05f;
+		Walk_Decel_Inc = 0.01f;
+		Run_Anim_Start_Frame = 12;
+		Run_Anim_Speed_Min = 1.0f;
+		Run_Anim_Speed_Max = 1.0f;
+		Run_Accel_Inc = 0.025f;
+		Run_Decel_Inc = 0.01f;
+		Stalk_Anim_Start_Frame = 0;
+		Stalk_Anim_Speed_Min = 1.0f;
+		Stalk_Anim_Speed_Max = 1.0f;
+		Stalk_Accel_Inc = 0.05f;
+		Stalk_Decel_Inc = 0.05f;
+		Turn_AnimSpeed_Min = 1.0f;
+		Turn_AnimSpeed_Max = 1.5f;
+		TurnStartFrame = 0;
+		TurnBlendFrames = 10;
+		iFXPinataCounter = -1;
+		bRetreating = false;
+		bWasRetreating = false;
+		bStalkLeft = false;
+		bStalkRight = false;
+		tBoundUpdateTimer = 10;
+		bSideStalking = false;
+		vCharBound_TopPoint = TVector(0.0f, 0.0f, 0.0f);
+		vCharBound_BottomPoint = TVector(0.0f, 0.0f, 0.0f);
+		vCombatBound_TopPoint = TVector(0.0f, 0.0f, 0.0f);
+		vCombatBound_BottomPoint = TVector(0.0f, 0.0f, 0.0f);
+		rDistanceToTarget = 1e+38f;
+		bInTransition = false;
+		bInTurn = false;
+		bCylinderScaled = false;
+		bInGotoStalk = false;
+		sfxFeralSprint = 0;
+		sfxFeralRun = 0;
+		sfxFeralWalk = 0;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dhips;
 	int m_capsule_DLeftUpLeg;

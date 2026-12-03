@@ -1,8 +1,33 @@
 #include "SHV_BloodBossCharacter.h"
+#include "SHV_BaseState_Interaction.h"
+#include "SHV_BloodBossState_Idle.h"
+#include "SHV_BloodBossState_Nav.h"
+#include "SHV_BloodBossState_Stalk.h"
+#include "SHV_BloodBossState_Stun.h"
+#include "SHV_NightmareState_Death.h"
+#include "../../Slayer/Standard/StdDynArray.hpp"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 
 // FUNCTION: SHH 0x10942d40 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_BloodBoss@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_BloodBoss>::Construct();
+static scripting::TScriptCharacterDefImpl<char_script_BloodBoss> tmp_cs_BloodBoss_("BloodBoss");
+bool char_script_BloodBoss::m_unDeadStripped;
+
+
+
+
+
+
+
+SCRIPT_CHARACTER_CLASS_INFO(char_script_BloodBoss) // FUNCTION: SHH 0x1093a8a0 // FUNCTION: SHH 0x1093a920
+	m_classInfo->m_attackTable.Add("a_BloodBoss");
+	m_classInfo->m_reactionTable.Add("r_BloodBoss");
+	m_classInfo->m_bodyTable = "b_BloodBoss";
+	m_classInfo->m_soundTable = "s_BloodBoss";
+	m_classInfo->m_charType1 = "Nightmare";
+	m_classInfo->m_charType2 = "BloodBoss";
+	m_classInfo->m_categories.Add("BloodBoss");
+	RegisterBoneGroup(7, "fullBody");
+	RegisterBoneGroup(26, "heart");
 
 
 
@@ -11,41 +36,16 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 
 
 
-
-
-
-
-
-
-
-// macro expansion (lines 21-39): char_script_BloodBoss::SetupClassInfo, char_script_BloodBoss::InitClassInfo // STUB: SHH 0x1093a8a0 // STUB: SHH 0x1093a920
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void char_script_BloodBoss::AddStates() // STUB: SHH 0x1093a9f0
+}
+void char_script_BloodBoss::AddStates() // FUNCTION: SHH 0x1093a9f0
 {
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	TScriptState_interaction<char_script_BloodBoss>* new_state_interaction = new TScriptState_interaction<char_script_BloodBoss>(this); AddState(new_state_interaction);
+	TScriptState_bloodboss_idle<char_script_BloodBoss>* new_state_bloodboss_idle = new TScriptState_bloodboss_idle<char_script_BloodBoss>(this); AddState(new_state_bloodboss_idle);
+	TScriptState_bloodboss_nav<char_script_BloodBoss>* new_state_bloodboss_nav = new TScriptState_bloodboss_nav<char_script_BloodBoss>(this); AddState(new_state_bloodboss_nav);
+	TScriptState_bloodboss_stalk<char_script_BloodBoss>* new_state_bloodboss_stalk = new TScriptState_bloodboss_stalk<char_script_BloodBoss>(this); AddState(new_state_bloodboss_stalk);
+	TScriptState_bloodboss_stun<char_script_BloodBoss>* new_state_bloodboss_stun = new TScriptState_bloodboss_stun<char_script_BloodBoss>(this); AddState(new_state_bloodboss_stun);
+	TScriptState_nightmare_death<char_script_BloodBoss>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_BloodBoss>(this); AddState(new_state_nightmare_death);
 
 }
 void char_script_BloodBoss::InitCollision() // STUB: SHH 0x1093ad60
@@ -1344,13 +1344,74 @@ void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // STUB: SH
 }
 
 
+// Header-owned state and base methods in this object:
+// FUNCTION: SHH 0x109415f0 ?Init@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941610 ?Enter@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941680 ?Exit@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x109416e0 ?SetAnim@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941700 ?ScoreControl@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAE_NXZ
+// FUNCTION: SHH 0x10941720 ?ExecuteNavigation@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x109417a0 ?ExecuteMoves@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x109417c0 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10941840 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_BloodBoss@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10941870 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_BloodBoss@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x109418f0 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_BloodBoss@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10941920 ?GetTypeName@?$TScriptStateImpl@Uchar_script_BloodBoss@@@scripting@@UAEPBDXZ
+// FUNCTION: SHH 0x10941940 ?Init@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941960 ?Enter@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941990 ?Exit@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x109419b0 ?SetAnim@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941a20 ?ScoreControl@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAE_NXZ
+// FUNCTION: SHH 0x10941a40 ?ExecuteNavigation@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10941af0 ?ExecuteMoves@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10941b10 ?DuringCommitted@?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10941b30 ?Init@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941b50 ?Enter@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941b70 ?Exit@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
+// STUB: SHH 0x10941b90 ?SetAnim@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
+// STUB: SHH 0x10941c70 ?ScoreControl@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAE_NXZ
+// FUNCTION: SHH 0x10941e90 ?ExecuteNavigation@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x109420b0 ?ExecuteMoves@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x109420d0 ?DuringCommitted@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x109420f0 ?Init@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942110 ?Enter@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942150 ?Exit@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942190 ?SetAnim@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x109421d0 ?ScoreControl@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAE_NXZ
+// FUNCTION: SHH 0x109422d0 ?ExecuteNavigation@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942300 ?ExecuteMoves@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942320 ?DuringCommitted@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942360 ?Init@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
+// STUB: SHH 0x10942380 ?Enter@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942510 ?Exit@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x109425d0 ?SetAnim@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942690 ?ScoreControl@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAE_NXZ
+// FUNCTION: SHH 0x109426e0 ?ExecuteNavigation@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942700 ?ExecuteMoves@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXM@Z
+// STUB: SHH 0x10942720 ?DuringCommitted@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x109429d0 ?Init@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x109429f0 ?Enter@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942a20 ?Exit@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942a50 ?SetAnim@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942a80 ?ScoreControl@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAE_NXZ
+// FUNCTION: SHH 0x10942b00 ?ExecuteNavigation@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942b20 ?ExecuteMoves@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942b50 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942e00 ?GetTypeInfo@char_script_Nightmare@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10942e30 ?IsTypeOf@char_script_Nightmare@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10942eb0 ?GetParentTypeInfo@char_script_Nightmare@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10942ee0 ?GetTypeName@char_script_Nightmare@@UAEPBDXZ
+// FUNCTION: SHH 0x10942f00 ?GetScriptName@char_script_Nightmare@@UBEPBDXZ
+// FUNCTION: SHH 0x10942f20 ?GetHierarchyNames@char_script_Nightmare@@UAEXAAU?$TArray@PBD@@@Z
+// FUNCTION: SHH 0x10942f80 ?InitLocals@char_script_Nightmare@@UAEXXZ
+
 // Compiler-generated in this object:
-// STUB: SHH 0x10942b80 ??_E?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEPAXI@Z
-// STUB: SHH 0x10942bc0 ??_E?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEPAXI@Z
-// STUB: SHH 0x10942c00 ??_E?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEPAXI@Z
-// STUB: SHH 0x10942c40 ??_E?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEPAXI@Z
-// STUB: SHH 0x10942c80 ??_G?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEPAXI@Z
-// STUB: SHH 0x10942cc0 ??_G?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEPAXI@Z
-// STUB: SHH 0x10942d00 ??_E?$TScriptStateImpl@Uchar_script_BloodBoss@@@scripting@@UAEPAXI@Z
-// STUB: SHH 0x10943080 ??_Echar_script_Nightmare@@UAEPAXI@Z
-// STUB: SHH 0x109436f0 ??_Gchar_script_BloodBoss@@UAEPAXI@Z
+// FUNCTION: SHH 0x10942b80 ??_E?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10942bc0 ??_E?$TScriptState_bloodboss_idle@Uchar_script_BloodBoss@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10942c00 ??_E?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10942c40 ??_E?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10942c80 ??_G?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10942cc0 ??_G?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10942d00 ??_E?$TScriptStateImpl@Uchar_script_BloodBoss@@@scripting@@UAEPAXI@Z
+// FUNCTION: SHH 0x10943080 ??_Echar_script_Nightmare@@UAEPAXI@Z
+// FUNCTION: SHH 0x109436f0 ??_Gchar_script_BloodBoss@@UAEPAXI@Z

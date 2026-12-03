@@ -11,7 +11,7 @@ struct TIDString;
 struct TVector;
 struct char_script_PyramidHead : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_PyramidHead, char_script_Nightmare) // FUNCTION: SHH 0x10a60fe0 // FUNCTION: SHH 0x10a61090 // FUNCTION: SHH 0x10a610c0
+	SCRIPT_RTTI_DECLARE(char_script_PyramidHead, char_script_Nightmare) // FUNCTION: SHH 0x10a60fe0 // STUB: SHH 0x10a61010 // FUNCTION: SHH 0x10a61090 // FUNCTION: SHH 0x10a610c0
 	typedef char_script_Nightmare parent;
 	char_script_PyramidHead(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
 	virtual const char* GetScriptName() const { return "PyramidHead"; } // FUNCTION: SHH 0x10a610e0
@@ -36,7 +36,19 @@ names.Add("PyramidHead"); names.Add("Nightmare"); names.Add("BaseCharacter"); na
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void AddStates();
 	bool bPyramidHeadJog;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10a61180
+	{
+		parent::InitLocals();
+		sIdle = sq_idx_PH_Idle;
+		sTurnL = sq_idx_PH_TurnL;
+		sTurnR = sq_idx_PH_TurnR;
+		Walk_Anim_Speed_Min = 1.2f;
+		Walk_Anim_Speed_Max = 1.2f;
+		Run_Anim_Speed_Min = 1.2f;
+		Run_Anim_Speed_Max = 1.2f;
+		Walk_Stick_Max = 0.8f;
+		bPyramidHeadJog = false;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dbind_rightUpLeg;
 	int m_capsule_Dbind_rightLeg;

@@ -26,6 +26,7 @@ __declspec(align(16)) struct TVector {
 	TVector(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; } // emitted out of line at 0x1007c4e0
 	bool operator==(const TVector& other) const { return x == other.x && y == other.y && z == other.z; }
 	bool operator!=(const TVector& other) const { return !(x == other.x && y == other.y && z == other.z); }
+	bool IsZero() const { return x == 0.0 && y == 0.0 && z == 0.0; }
 	void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007b9a0
 	TVector operator+(const TVector& pSrc) const; // stdmathvector_x360.hpp:109
 	static const TVector UNITY;

@@ -2098,11 +2098,11 @@ void char_script_Alex::Melee_OfferDefenses() // STUB: SHH 0x108ca090
 // STUB: SHH 0x108cf280 ??_E?$TScriptState_precision@Uchar_script_Alex@@@@UAEPAXI@Z
 // STUB: SHH 0x108cf2c0 ??_E?$TScriptState_investigation@Uchar_script_Alex@@@@UAEPAXI@Z
 // STUB: SHH 0x108cf300 ??_E?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UAEPAXI@Z
-// STUB: SHH 0x108d2540 ??_Echar_script_BaseCharacter@@UAEPAXI@Z
-// STUB: SHH 0x108d25c0 ??1char_script_BaseCharacter@@UAE@XZ
-// STUB: SHH 0x108d3ec0 ??_Echar_script_Human@@UAEPAXI@Z
-// STUB: SHH 0x108d3f60 ??1char_script_Human@@UAE@XZ
-// STUB: SHH 0x108d4920 ??_Echar_script_Alex@@UAEPAXI@Z
+// FUNCTION: SHH 0x108d2540 ??_Echar_script_BaseCharacter@@UAEPAXI@Z
+// FUNCTION: SHH 0x108d25c0 ??1char_script_BaseCharacter@@UAE@XZ
+// FUNCTION: SHH 0x108d3ec0 ??_Echar_script_Human@@UAEPAXI@Z
+// FUNCTION: SHH 0x108d3f60 ??1char_script_Human@@UAE@XZ
+// FUNCTION: SHH 0x108d4920 ??_Echar_script_Alex@@UAEPAXI@Z
 // STUB: SHH 0x108d4960 ??1char_script_Alex@@UAE@XZ
 
 // STUB: SHH 0x108cfa70 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Alex@@@scripting@@UAEPAUTScriptCharacter@2@XZ

@@ -243,6 +243,8 @@ private:
 	int m_numFacialAnimReps;
 	TArray<TAnimationRep> m_dAnimation;
 };
+
+void Skel_RegisterCallback(void* pSkelInst, TAnimationCallback* pCallback);
 }
 
 

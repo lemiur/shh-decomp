@@ -12,18 +12,14 @@ struct TVector;
 struct GSound;
 struct char_script_Sepulcher : public char_script_Nightmare
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Sepulcher", sizeof("char_script_Sepulcher"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_Nightmare Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_Sepulcher* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_Sepulcher, char_script_Nightmare) // STUB: SHH 0x10a69e20 // STUB: SHH 0x10a69e50 // STUB: SHH 0x10a69ed0 // STUB: SHH 0x10a69f00
 	typedef char_script_Nightmare parent;
 	char_script_Sepulcher(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10a69d50
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Sepulcher"; } // STUB: SHH 0x10a69f20
+	virtual void GetHierarchyNames(TArray<char const *>& names) // STUB: SHH 0x10a69f40
+	{
+		names.Add("Sepulcher"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();
@@ -69,7 +65,34 @@ struct char_script_Sepulcher : public char_script_Nightmare
 	int GA_SP_GrappleStruggleLoop_CAM;
 	int GA_SP_GrappleFinisher_CAM;
 	int GA_SP_GrappleRelease_CAM;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10a69fc0
+	{
+		parent::InitLocals();
+		tAttackTimer = 0;
+		tMeatSackHitTimer = 0;
+		tCollapseTimer = 0;
+		bIsSuspended = true;
+		nNumSacksLeft = 4;
+		bHitWithPunch = false;
+		bHitWhileArmStuck = false;
+		bCameraMessageSent = false;
+		bIsFinishable = false;
+		nHitsWhileStunned = 0;
+		headBound = 0;
+		tailBound = 0;
+		lUpperArmBound = 0;
+		rArmBound = 0;
+		lArmBound = 0;
+		fxSepulDustFall = 0;
+		sfxSepulVocal01 = 0;
+		sfxSepulVocal06 = 0;
+		sfxSepulVocal16 = 0;
+		sfxSepulVocal18 = 0;
+		sfxSepulVocal20 = 0;
+		sfxSepulStunLoop = 0;
+		sfxSepulStunTail = 0;
+		sfxSepulcherGlass = 0;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dbind_neck;
 	int m_capsule_Dbind_thigh;

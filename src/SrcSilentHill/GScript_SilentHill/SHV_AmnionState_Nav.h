@@ -12,7 +12,7 @@ struct TScriptState_amnion_nav : public scripting::TScriptStateImpl<T>
 	};
 
 	TScriptState_amnion_nav(T* owner)
-		: scripting::TScriptStateImpl<T>(owner, "amnion_nav", 0x10000000, score)
+		: scripting::TScriptStateImpl<T>(owner, "amnion_nav", 4, score)
 	{
 	}
 

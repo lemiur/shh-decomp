@@ -38,7 +38,7 @@ struct TScriptState_nightmare_navigation : public scripting::TScriptStateImpl<T>
 	virtual void SetAnim()
 	{
 		T& c = *this->m_character;
-		if (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Max)
+		if (!(c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max))
 			c.Blend(c.sOmni_Walk, c.Walk_Anim_Start_Frame, 15, false);
 		else
 			c.Blend(c.sOmni_Run, c.Run_Anim_Start_Frame, 15, false);
@@ -47,7 +47,7 @@ struct TScriptState_nightmare_navigation : public scripting::TScriptStateImpl<T>
 	virtual bool ScoreControl()
 	{
 		T& c = *this->m_character;
-		if (c.GetCurrentState() == this)
+		if (this == c.GetCurrentState())
 		{
 			if (c.nav_State == WALKING)
 			{
@@ -56,10 +56,7 @@ struct TScriptState_nightmare_navigation : public scripting::TScriptStateImpl<T>
 			}
 			return (c.rLastNavX != 0.0f || c.rLastNavZ != 0.0f);
 		}
-		else
-		{
-			return (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
-		}
+		return (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
 	}
 
 	virtual void ExecuteNavigation(float elapsed)
@@ -67,14 +64,14 @@ struct TScriptState_nightmare_navigation : public scripting::TScriptStateImpl<T>
 		T& c = *this->m_character;
 		{
 			c.Nav_UpdateFootsteps();
-			bool bRun = (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+			const bool bRunning = (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
 				? (MathMax(c.rLastNavX, c.rLastNavZ) >= c.Run_Stick_Min)
 				: (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max);
-			short seq = bRun ? c.sOmni_Run : c.sOmni_Walk;
-			int startFrame = bRun ? c.Run_Anim_Start_Frame : c.Walk_Anim_Start_Frame;
-			if (!c.IsCurSequence(seq))
-				c.Blend(seq, startFrame, 15, false);
-			c.nav_State = bRun ? RUNNING : WALKING;
+			short sTargetSequence = bRunning ? c.sOmni_Run : c.sOmni_Walk;
+			int iStartFrame = bRunning ? c.Run_Anim_Start_Frame : c.Walk_Anim_Start_Frame;
+			if (!c.IsCurSequence(sTargetSequence))
+				c.Blend(sTargetSequence, iStartFrame, 15, false);
+			c.nav_State = bRunning ? RUNNING : WALKING;
 			c.Nav_UpdateStickControl();
 		}
 	}
