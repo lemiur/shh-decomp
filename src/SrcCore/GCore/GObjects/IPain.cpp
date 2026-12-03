@@ -1,0 +1,137 @@
+#include "IPain.h"
+#include "InstanceManager.h"
+#include "StdDynArray.hpp"
+#include "ICharacter.h"
+#include "GO.h"
+
+// macro expansion (lines 28-28): IPain::GetClassScriptDef, IPain::GetScriptDef, IPain::GetScriptSize, IPain::GetScriptName, IPain::GetSingleton
+INSTANCE_IMPLEMENT(IPain, IEntity) // FUNCTION: SHH 0x104d4ca0 // FUNCTION: SHH 0x104d4cb0 // FUNCTION: SHH 0x104d4cc0 // FUNCTION: SHH 0x104d4cd0 // FUNCTION: SHH 0x104d4ce0
+
+IPain::IPain() // STUB: SHH 0x104d4d20
+{
+}
+
+IPain::~IPain() // FUNCTION: SHH 0x104d4f20
+{
+}
+
+bool IPain::Init() // STUB: SHH 0x104d4fa0
+{
+	return false;
+}
+
+bool IPain::InitModifyNetworkOn() // FUNCTION: SHH 0x104d50d0
+{
+	return m_enabled && !Ghosted();
+}
+
+void IPain::InitInLevel() // STUB: SHH 0x104d5120 // blocked: physics::TObjectInterface::EnableAllCollision (no declaration on main)
+{
+}
+
+void IPain::Prop_Serialize() // STUB: SHH 0x104d5160
+{
+}
+
+bool IPain::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x104d5530
+{
+	dList.Add(TEnvironmentalAttackProperty::GetEnvAttackTypeName(m_aAttackType.m_nType));
+	return true;
+}
+
+void IPain::Tick(const TGTickParams& params) // STUB: SHH 0x104d55a0
+{
+}
+
+void IPain::Trigger() // STUB: SHH 0x104d5e80
+{
+}
+
+void IPain::UnTrigger() // STUB: SHH 0x104d5f60
+{
+}
+
+void IPain::SetState(bool bState) // STUB: SHH 0x104d5ff0 // blocked: physics::TObjectInterface::EnableAllCollision (no declaration on main)
+{
+}
+
+void IPain::Ghost() // STUB: SHH 0x104d6040 // blocked: physics::TObjectInterface::EnableAllCollision (no declaration on main)
+{
+}
+
+void IPain::UnGhost() // FUNCTION: SHH 0x104d6070
+{
+	IObject::UnGhost();
+	SetState(m_enabled);
+}
+
+void IPain::Event_Delete() // FUNCTION: SHH 0x104d60a0
+{
+	IObject::Event_Delete();
+}
+
+void IPain::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x104d60c0
+{
+}
+
+void IPain::Event_UnTouch(const TEventParams_UnTouch& params) // STUB: SHH 0x104d6300
+{
+}
+
+void IPain::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104d63b0
+{
+}
+
+bool IPain::Affects(IObject* pObject) // STUB: SHH 0x104d66c0 // frame: the PC locals differ (retail sub esp,0x20)
+{
+	for (int i = 0; i < m_dpAllowedCharacters.Length(); i++)
+	{
+		if (m_dpAllowedCharacters.At(i).GetPtr() == pObject)
+			return false;
+	}
+	if (pObject == TGO::GetPlayer())
+		return m_affectsPlayer;
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+	if (pCharacter)
+		return m_affectsEnemies;
+	return m_affectsEnemies;
+}
+
+float IPain::Multisample(IObject* pObject, int handle) // STUB: SHH 0x104d6770
+{
+	return 0.0f;
+}
+
+// FUNCTION: SHH 0x104d6fb0 ??_EIPain@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104d7bc0 ?CreateInstance@?$TScriptDefTemplate@UIPain@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x104d7d40 ?GetTypeInfo@?$TScriptDefTemplate@UIPain@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x104d7d70 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPain@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x104d7f10 ??_G?$TScriptDefTemplate@UIPain@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104d6ff0 ??0?$TArray@UTTrackObject@IPain@@@@QAE@XZ
+// FUNCTION: SHH 0x104d7070 ??1?$TArray@UTTrackObject@IPain@@@@UAE@XZ
+// FUNCTION: SHH 0x104d7180 ?OnHeapSwitch@?$TArray@UTTrackObject@IPain@@@@UAEXXZ
+// FUNCTION: SHH 0x104d71c0 ?OnHeapReset@?$TArray@UTTrackObject@IPain@@@@UAEXXZ
+// FUNCTION: SHH 0x104d72a0 ?Add@?$TArray@UTTrackObject@IPain@@@@QAEHABUTTrackObject@IPain@@@Z
+// FUNCTION: SHH 0x104d7420 ?Remove@?$TArray@UTTrackObject@IPain@@@@QAE_NH@Z
+// FUNCTION: SHH 0x104d7550 ??_E?$TArray@UTTrackObject@IPain@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x104d7590 ?At@?$TArray@UTTrackObject@IPain@@@@QAEAAUTTrackObject@IPain@@H@Z
+// FUNCTION: SHH 0x104d7680 ?Erase@?$TArray@UTTrackObject@IPain@@@@QAEXPAUTTrackObject@IPain@@0@Z
+// FUNCTION: SHH 0x104d7790 ?Expand@?$TArray@UTTrackObject@IPain@@@@AAEXH@Z
+// FUNCTION: SHH 0x104d7830 ?MoveToNewBuffer@?$TArray@UTTrackObject@IPain@@@@AAEXXZ
+// FUNCTION: SHH 0x104d7920 ?SetAllocLength@?$TArray@UTTrackObject@IPain@@@@QAEXH@Z
+// FUNCTION: SHH 0x104d7b70 ?Allocate@?$TArray@UTTrackObject@IPain@@@@CAPAUTTrackObject@IPain@@H@Z
+
+template TArray<IPain::TTrackObject>::TArray();
+template TArray<IPain::TTrackObject>::~TArray();
+template void TArray<IPain::TTrackObject>::OnHeapSwitch();
+template void TArray<IPain::TTrackObject>::OnHeapReset();
+template int TArray<IPain::TTrackObject>::Add(IPain::TTrackObject const&);
+template bool TArray<IPain::TTrackObject>::Remove(int);
+template IPain::TTrackObject& TArray<IPain::TTrackObject>::At(int);
+template void TArray<IPain::TTrackObject>::Erase(IPain::TTrackObject*, IPain::TTrackObject*);
+template void TArray<IPain::TTrackObject>::Expand(int);
+template void TArray<IPain::TTrackObject>::MoveToNewBuffer();
+template void TArray<IPain::TTrackObject>::SetAllocLength(int);
+template IPain::TTrackObject* TArray<IPain::TTrackObject>::Allocate(int);

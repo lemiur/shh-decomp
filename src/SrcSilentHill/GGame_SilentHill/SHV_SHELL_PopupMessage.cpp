@@ -1,3 +1,4 @@
+#include "SHV_SHELL_PopupMessage.h"
 #include "StdDynArray.hpp"
 
 struct TPopupMessageData;
@@ -34,3 +35,55 @@ template void TArray<TPopupMessageData*>::Expand(int);
 template void TArray<TPopupMessageData*>::MoveToNewBuffer();
 template void TArray<TPopupMessageData*>::SetAllocLength(int);
 template TPopupMessageData** TArray<TPopupMessageData*>::Allocate(int);
+
+_UI::TUIPopupMessageScript::TUIPopupMessageScript(_UI::TUIScriptInterface* pScriptInterface) // FUNCTION: SHH 0x10db5880
+	: TUIScript(pScriptInterface), m_pCurrentMessageData(0), m_cooldownBetweenMessages(0.0f)
+{
+}
+
+_UI::TUIPopupMessageScript::~TUIPopupMessageScript() // FUNCTION: SHH 0x10db5900
+{
+}
+
+_UI::TUIControllerPopupMessageTrigger::TUIControllerPopupMessageTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // STUB: SHH 0x10db7820
+	: TUIController(pParent, pScreen)
+{
+}
+
+_UI::TUIControllerPopupMessageTrigger::~TUIControllerPopupMessageTrigger() // FUNCTION: SHH 0x10db78d0
+{
+}
+
+void _UI::TUIControllerPopupMessageTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10db7950
+{
+}
+
+void _UI::TUIControllerPopupMessageTrigger::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x10db7a00
+{
+}
+
+const char* _UI::TUIControllerPopupMessageTrigger::XML_GetInstName() const // FUNCTION: SHH 0x10db8690
+{
+	return "PopupMessageTrigger";
+}
+
+// FUNCTION: SHH 0x10db87b0 ??_ETUIControllerPopupMessageTrigger@_UI@@UAEPAXI@Z
+
+
+bool _UI::TUIPopupMessageScript::IsActive() const // FUNCTION: SHH 0x10db5960
+{
+	if (GetCurrentPopupMessage())
+		return true;
+	return m_dPopupMessageDataList.Length() > 0;
+}
+
+void _UI::TUIPopupMessageScript::ClearOutAllPopups() // FUNCTION: SHH 0x10db6830
+{
+	ClearAndDelete(m_dPopupMessageDataList);
+	EndCurrentPopupMessage(true);
+}
+
+void _UI::TUIPopupMessageScript::OnMapUnload() // FUNCTION: SHH 0x10db6860
+{
+	ClearOutAllPopups();
+}

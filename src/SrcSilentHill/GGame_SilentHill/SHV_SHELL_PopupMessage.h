@@ -2,6 +2,12 @@
 #define SHV_SHELL_POPUPMESSAGE_H
 
 #include "SHV_UIScript.h"
+#include "SHV_SHELL_GameScript.h"
+#include "../../SrcCore/GCore/UIControllers.h"
+struct TTypeInfoPrim;
+struct TXMLPropertyFormatter;
+namespace _UI { struct TUIScreen; }
+namespace _UI { struct TUIElement; }
 
 namespace _UI { struct TUIController; }
 namespace _UI { struct TUIScriptInterface; }
@@ -18,8 +24,9 @@ struct TUIPopupMessageScript : public TUIScript
 	TUIPopupMessageScript(TUIScriptInterface* pMasterScript);
 	virtual ~TUIPopupMessageScript();
 	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIPopupMessageScript, TUIScript)
+	RTTI_DECLARE(TUIPopupMessageScript, TUIScript) // FUNCTION: SHH 0x10db8550 // FUNCTION: SHH 0x10db8580 // FUNCTION: SHH 0x10db8600 // FUNCTION: SHH 0x10db8630
 	virtual void Tick(float elapsed);
+	virtual void OnMapUnload();
 	void ForceRender();
 	void QueueMessage(const TPopupMessageData& popupData, bool bForceAsCurrent);
 	void RemoveMessage(TIDString);
@@ -55,6 +62,24 @@ private:
 	TPopupMessageData* m_pCurrentMessageData;
 	float m_cooldownBetweenMessages;
 };
+
+struct TUIControllerPopupMessageTrigger : public _UI::TUIController /* +0x0 */ {
+	TUIControllerPopupMessageTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen); // shv_shell_popupmessage.cpp:497
+	// [compiler-generated] TUIControllerPopupMessageTrigger(const _UI::TUIControllerPopupMessageTrigger&);
+	virtual ~TUIControllerPopupMessageTrigger(); // override, shv_shell_popupmessage.cpp:502
+	static const char* XML_GetName(); // shv_shell_popupmessage.h:80
+	virtual const char* XML_GetInstName() const; // override, shv_shell_popupmessage.h:80
+	RTTI_DECLARE(TUIControllerPopupMessageTrigger, _UI::TUIController) // FUNCTION: SHH 0x10db86b0 // FUNCTION: SHH 0x10db86e0 // FUNCTION: SHH 0x10db8760 // FUNCTION: SHH 0x10db8790
+	virtual void XML_Serialize(TXMLPropertyFormatter& f); // override, shv_shell_popupmessage.cpp:507
+	virtual void Trigger(_UI::TUIElement* pCaller); // override, shv_shell_popupmessage.cpp:518
+private:
+	TIDString m_messageTextTag; /* +0x058 */
+	TIDString m_triggerOnConfirmed; /* +0x064 */
+	TIDString m_triggerOnDenied; /* +0x070 */
+	EPopupState m_eStartState; /* +0x07C */
+	EPopupType m_ePopupType; /* +0x080 */
+	float m_activeTime; /* +0x084 */
+}; // sizeof 0x88
 
 }
 

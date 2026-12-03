@@ -62,7 +62,7 @@ struct TUIInventoryWheelScript : public TUISilentHillScript
 	TUIInventoryWheelScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIInventoryWheelScript();
 	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIInventoryWheelScript, TUISilentHillScript)
+	RTTI_DECLARE(TUIInventoryWheelScript, TUISilentHillScript) // FUNCTION: SHH 0x10dbfed0 // FUNCTION: SHH 0x10dbff00 // FUNCTION: SHH 0x10dbff80 // FUNCTION: SHH 0x10dbffb0
 	virtual void InitInLevel();
 	virtual void Tick(float elapsed);
 	virtual void CleanupLevelData();
