@@ -32,6 +32,13 @@ inline bool TXMLPropertyTextStreamReader::XML_Attr(TXMLPropertyFormatter& f, con
 }
 
 template <class T>
+inline bool TXMLPropertyTextStreamWriter::XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data)
+{
+	GetCurrentNode()->SerializeAttribute(attrName, data);
+	return true;
+}
+
+template <class T>
 inline bool TXMLPropertyTextStreamReader::XML_EnumAttr(TXMLPropertyFormatter& f, const char* attrName, T& data, const char* const* enumList)
 {
 	ValidateName(attrName);

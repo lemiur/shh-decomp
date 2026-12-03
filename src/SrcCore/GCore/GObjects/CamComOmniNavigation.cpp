@@ -1725,7 +1725,7 @@ float TCosAccel::GetValue() // FUNCTION: SHH 0x10831270
 
 bool TCosAccel::TweenIn(float elapsed) // STUB: SHH 0x108312c0 // Verify the min helper and floating-point temporaries.
 {
-	t = MMin(1.0f, t + durRecip * elapsed);
+	t = MMin(1.0f, t + elapsed * durRecip);
 	return t == 1.0;
 }
 

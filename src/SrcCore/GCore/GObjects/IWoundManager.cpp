@@ -189,7 +189,16 @@ IWoundManager::TWoundXML::TWorldDecal::TWorldDecal() : m_numDecals(1), m_spreadA
 {}
 
 
-// STUB: SHH 0x102bee10 ?XML_Serialize@TWorldDecal@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
+void IWoundManager::TWoundXML::TWorldDecal::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102bee10
+{
+	TBase::XML_Serialize(f);
+	f.XML_Attr("DecalTemplateName", m_idsDecalTemplateName);
+	f.XML_Attr("NumDecals", m_numDecals);
+	f.XML_Attr("SpreadAngle", m_spreadAngle);
+	f.XML_Attr("RayLength", m_rayLength);
+	if (f.XML_IsReading() && m_numDecals < 1)
+		m_numDecals = 1;
+}
 
 
 
@@ -3796,7 +3805,20 @@ bool IWoundManager::Reload() // FUNCTION: SHH 0x102d4480
 
 
 
-// STUB: SHH 0x102d4bd0 ?KillAll@IWoundManager@@UAEXH@Z // The retail body remains to reconstruct.
+void IWoundManager::KillAll(int CharID) // STUB: SHH 0x102d4bd0 // Open. The loop and the three instance lookups agree. Retail keeps a larger frame with separate temporaries for each lookup.
+{
+	for (int i = m_dpInstance.Length() - 1; i >= 0; i--)
+	{
+		if (m_dpInstance.At(i))
+		{
+			if (CharID == -1 || m_dpInstance.At(i)->m_charID == CharID)
+			{
+				TInstance* pInstance = m_dpInstance.At(i);
+				pInstance->Kill();
+			}
+		}
+	}
+}
 
 
 

@@ -528,7 +528,7 @@ TDialogueTreeData::~TDialogueTreeData() // FUNCTION: SHH 0x10d41350
 	ClearAndDelete(m_dVariableListenerList);
 }
 
-void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d41480 // The XML attribute and instance-list call sequence is present. The stack frame still differs.
+void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d41480
 {
 	f.XML_Attr("FirstTopic", m_firstTopic);
 	f.XML_Attr("FirstConversation", m_firstConversation);
@@ -1440,7 +1440,7 @@ TDialogueTreeTrigger::TDialogueTreeTrigger() // FUNCTION: SHH 0x10d44630
 }
 
 
-void TDialogueTreeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44690 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44690
 {
 	f.XML_Attr("Name", m_triggerName);
 }
@@ -1453,7 +1453,7 @@ TDialogueTreeTriggerStartConversation::TDialogueTreeTriggerStartConversation() /
 }
 
 
-void TDialogueTreeTriggerStartConversation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44720 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerStartConversation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44720
 {
 	f.XML_Attr("TargetConversation", m_targetConversationName);
 }
@@ -1471,7 +1471,7 @@ TDialogueTreeTriggerChangeTopic::TDialogueTreeTriggerChangeTopic() // FUNCTION: 
 }
 
 
-void TDialogueTreeTriggerChangeTopic::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44800 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerChangeTopic::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44800
 {
 	f.XML_Attr("TargetTopic", m_targetTopicName);
 }
@@ -1489,7 +1489,7 @@ TDialogueTreeTriggerGhostResponse::TDialogueTreeTriggerGhostResponse() // FUNCTI
 }
 
 
-void TDialogueTreeTriggerGhostResponse::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d448f0 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerGhostResponse::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d448f0
 {
 	f.XML_Attr("TargetTopic", m_targetTopicName);
 	f.XML_Attr("TargetResponse", m_targetResponseName);
@@ -1508,7 +1508,7 @@ TDialogueTreeTriggerUnghostResponse::TDialogueTreeTriggerUnghostResponse() // FU
 }
 
 
-void TDialogueTreeTriggerUnghostResponse::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44a20 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerUnghostResponse::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44a20
 {
 	f.XML_Attr("TargetTopic", m_targetTopicName);
 	f.XML_Attr("TargetResponse", m_targetResponseName);
@@ -1541,7 +1541,7 @@ TDialogueTreeTriggerGameObject::TDialogueTreeTriggerGameObject() // FUNCTION: SH
 }
 
 
-void TDialogueTreeTriggerGameObject::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44bb0 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerGameObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44bb0
 {
 	f.XML_Attr("GameObjectName", m_gameObjectName);
 }
@@ -1607,7 +1607,7 @@ TDialogueTreeTriggerChangeFirstConversation::TDialogueTreeTriggerChangeFirstConv
 }
 
 
-void TDialogueTreeTriggerChangeFirstConversation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44e20 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerChangeFirstConversation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44e20
 {
 	f.XML_Attr("NewFirstConversation", m_newFirstConversation);
 }
@@ -1625,7 +1625,7 @@ TDialogueTreeTriggerChangeFirstTopic::TDialogueTreeTriggerChangeFirstTopic() // 
 }
 
 
-void TDialogueTreeTriggerChangeFirstTopic::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d44f40 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerChangeFirstTopic::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44f40
 {
 	f.XML_Attr("NewFirstTopic", m_newFirstTopic);
 }
@@ -1643,7 +1643,7 @@ TDialogueTreeTriggerChangeRefusal::TDialogueTreeTriggerChangeRefusal() // FUNCTI
 }
 
 
-void TDialogueTreeTriggerChangeRefusal::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d450a0 // The retail XML attribute inline path leaves initialized temporaries that the current formatter does not emit.
+void TDialogueTreeTriggerChangeRefusal::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d450a0
 {
 	f.XML_Attr("NewRefusalDialogueType", m_newRefusalDialogueType);
 	f.XML_Attr("NewRefusalDialogueTag", m_newRefusalDialogueTag);

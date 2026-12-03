@@ -65,7 +65,7 @@ void TCamComCombatSHV::TSHVCamComCombatWaypoint::SetTargetOffsetDistance() // FU
 	direction.Normalize();
 	m_targetOffset = m_offset + direction * 150.0f;
 }
-void TCamComCombatSHV::TSHVCamComCombatPathPoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0d280 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComCombatSHV::TSHVCamComCombatPathPoint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0d280
 {
 	f.XML_Attr("WaypointName", m_waypointName);
 	f.XML_Attr("LoacationInRange", m_locationInRange);
@@ -228,7 +228,7 @@ int TCamComCombatSHV::TSHVCamComCombatPath::GetStartPointIndexByTValue(float t) 
 	return -1;
 }
 
-void TCamComCombatSHV::TSHVCamComPathSetEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0e150 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComCombatSHV::TSHVCamComPathSetEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0e150
 {
 	f.XML_Attr("StartDistance", m_startDistanceToTarget);
 	f.XML_Attr("PathName", m_pathName);

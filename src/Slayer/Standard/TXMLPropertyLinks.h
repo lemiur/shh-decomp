@@ -116,14 +116,14 @@ inline const TString& TXMLPropNodeLink::GetName() const
 }
 
 template <class T>
-void TXMLPropNodeLink::SerializeAttribute(const char* attrName, const T& data)
+inline void TXMLPropNodeLink::SerializeAttribute(const char* attrName, const T& data)
 {
 	TString value;
 	XML_SerializationDelegate(value, data);
 	if (!value.IsEmpty())
 	{
 		TXMLPropAttrLink* pAttr = new TXMLPropAttrLink(attrName, value);
-		AddAttr(pAttr);
+		m_attrList.Add(pAttr);
 	}
 }
 

@@ -34,14 +34,14 @@ inline bool TXMLPropertyFormatter::XML_Attr(const char* name, T& value)
 	case FORMAT_TextRead:
 		return m_textReader.XML_Attr(*this, name, value);
 	case FORMAT_TextWrite:
-		m_textWriter.GetCurrentNode()->SerializeAttribute(name, value);
-		return true;
+		return m_textWriter.XML_Attr(*this, name, value);
 	case FORMAT_BinaryRead:
-		*m_binaryReader.m_archive << value;
-		return true;
+		return m_binaryReader.XML_Attr(*this, name, value);
 	case FORMAT_BinaryWrite:
-		*m_binaryWriter.m_archive << value;
-		return true;
+		return m_binaryWriter.XML_Attr(*this, name, value);
+
+
+
 	default:
 
 
