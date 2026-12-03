@@ -1,0 +1,2575 @@
+#include "ICharacter.h"
+#include "ICharacterPhysics.h"
+#include "GO.h"
+#include "GPhysicsInterface.h"
+#include "HavokCharacterPhysics.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "StdAssert.h"
+#include "StdMem_Track.h"
+#include "StdRTTI.h"
+// include: c:\slayer\PC\SrcCore\GHavokPhysics
+#include "CharScriptImplement.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ResetScriptFlags(unsigned int& flags) // FUNCTION: SHH 0x10566990
+{
+	flags &= ~0x2;
+	flags &= ~0x80;
+}
+
+
+void ICharacter::UpdateDistanceToGround() // FUNCTION: SHH 0x105669c0
+{
+	TVector Movement(0.0f, 0.0f, 0.0f);
+	Movement_Drop(Movement);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool ICharacter::Movement_Drop(TVector& Movement) // STUB: SHH 0x10566a10
+{
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void ICharacter::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTION: SHH 0x10566fa0
+{
+	IObject::Event_LoseParent(params);
+	if (pScriptData)
+	{
+		pScriptData->flags &= ~0x1;
+		pScriptData->flags &= ~0x400;
+	}
+
+
+}
+
+void ICharacter::SnapFriction() // FUNCTION: SHH 0x10567000
+{
+	m_bFrictionSnap = true;
+}
+
+void ICharacter::SetFriction(float friction) // FUNCTION: SHH 0x10567020
+{
+	m_friction = friction;
+	m_bFrictionSnap = false;
+}
+
+bool ICharacter::VerticalIntersection(ICharacter* pCharacter, TVector& horizontalDelta) // FUNCTION: SHH 0x10567050
+{
+
+
+
+	ASSERT(pCharacter);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	return false;
+
+}
+
+
+
+
+
+
+
+
+
+void ICharacter::Event_ProxyObjectInteraction(const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output) // FUNCTION: SHH 0x10567090
+{
+}
+
+void ICharacter::EnablePhysicsDebugMode(bool enable) // FUNCTION: SHH 0x105670a0
+{
+	if (m_debugInputMode == enable)
+		return;
+	m_debugInputMode = enable;
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		if (enable)
+			pPlayer->m_worldCollisionRep->Disable();
+		else
+			pPlayer->m_worldCollisionRep->Enable();
+	}
+
+
+
+
+}
+
+void ICharacter::Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // STUB: SHH 0x10567130
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::Event_PreProxyPhysics(float elapsed, TVector& desiredVelocity, TVector& deltaVelocity) // STUB: SHH 0x10567570
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::Event_PostProxyPhysics(float elapsed, TVector& pos) // FUNCTION: SHH 0x105676e0
+{
+}
+
+
+void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x105676f0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x10569190
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::HandleBumpWorld(const TEventParams_Bump& params, TEventOutput_Bump& output, bool bHitWall) // STUB: SHH 0x105694d0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+TVector ICharacter::Phys_GetGroundPosition(const TVector& p) // FUNCTION: SHH 0x105697c0
+{
+	return p;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool ICharacter::Phys_GetAABB(TBoundBox& bound) const // FUNCTION: SHH 0x10569800
+{
+	return physics::helpers::GetCharacterAABB(bound, this);
+}
+
+
+void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // STUB: SHH 0x10569820
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void ICharacter::Event_PostPhysics(TEventParams_PostPhysics& physics) // FUNCTION: SHH 0x10569e00
+{
+	if (m_pPhysicsControl)
+		m_pPhysicsControl->Event_PostPhysics(physics);
+	pScriptData->physical.onBrushLastFrame = TGO::Hier_GetParent(this) != 0;
+
+
+
+
+
+
+
+}
+
+
+int ICharacter::CreateBoundToAttachmentCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x10569e60
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundSphereSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundSphereSetupData(0, m, radius, true, idsAttachmentName, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundSphereSetupData(1, m, radius, true, idsAttachmentName, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToBoneCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x1056a250
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundSphereSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundSphereSetupData(0, m, radius, false, idsBoneName, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundSphereSetupData(1, m, radius, false, idsBoneName, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToOffsetCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TVector& offset) // FUNCTION: SHH 0x1056a640
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundSphereSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundSphereSetupData(0, radius, m, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundSphereSetupData(1, radius, m, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // STUB: SHH 0x1056a840
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCylinderSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCylinderSetupData(true, idsAttachmentName, 0, radius, m, endPoint1, endPoint2, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCylinderSetupData(true, idsAttachmentName, 1, radius, m, endPoint1, endPoint2, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // STUB: SHH 0x1056aaf0
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCylinderSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCylinderSetupData(false, idsBoneName, 0, radius, m, endPoint1, endPoint2, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCylinderSetupData(false, idsBoneName, 1, radius, m, endPoint1, endPoint2, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToOffsetCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // STUB: SHH 0x1056ada0
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCylinderSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCylinderSetupData(0, radius, m, endPoint1, endPoint2, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCylinderSetupData(1, radius, m, endPoint1, endPoint2, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateCharacterProxyBoundCylinderByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset) // FUNCTION: SHH 0x1056af90
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCylinderSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCylinderSetupData(0, m, radius, true, idsAttachment1Name, idsAttachment2Name, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCylinderSetupData(1, m, radius, true, idsAttachment1Name, idsAttachment2Name, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateCharacterProxyBoundCylinderByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset) // FUNCTION: SHH 0x1056b240
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCylinderSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCylinderSetupData(0, m, radius, false, idsBone1Name, idsBone2Name, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCylinderSetupData(1, m, radius, false, idsBone1Name, idsBone2Name, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // STUB: SHH 0x1056b4f0
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCapsuleSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCapsuleSetupData(true, idsAttachmentName, 0, radius, m, endPoint1, endPoint2, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCapsuleSetupData(true, idsAttachmentName, 1, radius, m, endPoint1, endPoint2, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // STUB: SHH 0x1056b7a0
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCapsuleSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCapsuleSetupData(false, idsBoneName, 0, radius, m, endPoint1, endPoint2, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCapsuleSetupData(false, idsBoneName, 1, radius, m, endPoint1, endPoint2, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateBoundToOffsetCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // STUB: SHH 0x1056ba50
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCapsuleSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCapsuleSetupData(0, radius, m, endPoint1, endPoint2, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCapsuleSetupData(1, radius, m, endPoint1, endPoint2, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateCharacterProxyBoundCapsuleByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset) // FUNCTION: SHH 0x1056bc40
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCapsuleSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCapsuleSetupData(0, m, radius, true, idsAttachment1Name, idsAttachment2Name, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCapsuleSetupData(1, m, radius, true, idsAttachment1Name, idsAttachment2Name, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+
+}
+
+int ICharacter::CreateCharacterProxyBoundCapsuleByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset) // FUNCTION: SHH 0x1056bef0
+{
+	if (!m_worldCollisionRep)
+		return -1;
+	TMatrix4 m(true);
+	m.rl = offset;
+	physics::TBoundCapsuleSetupData* pSetupData;
+	if (bCharacterBound)
+		pSetupData = new physics::TBoundCapsuleSetupData(0, m, radius, false, idsBone1Name, idsBone2Name, this, m_characterBoundsFilter, true);
+	else
+		pSetupData = new physics::TBoundCapsuleSetupData(1, m, radius, false, idsBone1Name, idsBone2Name, this, m_combatBoundFilter, true);
+	pSetupData->Init();
+	return m_worldCollisionRep->AddBoundShape(pSetupData);
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::AddBoundToWorld(int boundHandle) // FUNCTION: SHH 0x1056c1a0
+{
+	if (!m_worldCollisionRep)
+		return;
+	m_worldCollisionRep->AddBoundShapeToPhantom(boundHandle);
+	UpdatePrimaryBoundDimensions();
+
+
+
+}
+
+void ICharacter::RemoveBoundFromWorld(int boundHandle) // FUNCTION: SHH 0x1056c1e0
+{
+	if (!BoundExists(boundHandle))
+		return;
+	m_worldCollisionRep->RemoveBoundShapeFromPhantom(boundHandle);
+	UpdatePrimaryBoundDimensions();
+
+
+
+}
+
+void ICharacter::SetBoundIsUpdating(int boundHandle, bool bUpdating) // FUNCTION: SHH 0x1056c220
+{
+	if (!BoundExists(boundHandle))
+		return;
+	m_worldCollisionRep->SetBoundUpdating(boundHandle, bUpdating);
+
+
+
+}
+
+void ICharacter::DestroyBound(int boundHandle) // FUNCTION: SHH 0x1056c270
+{
+	if (!BoundExists(boundHandle))
+		return;
+	m_worldCollisionRep->RemoveBoundShape(boundHandle);
+
+
+
+}
+
+bool ICharacter::BoundUpdating(int boundHandle) const // FUNCTION: SHH 0x1056c2c0
+{
+	if (!m_worldCollisionRep)
+		return false;
+	return m_worldCollisionRep->BoundUpdating(boundHandle);
+
+
+}
+
+
+bool ICharacter::BoundInWorld(int boundHandle) const // FUNCTION: SHH 0x1056c300
+{
+	if (!BoundExists(boundHandle))
+		return false;
+	return m_worldCollisionRep->BoundShapeInPhantom(boundHandle);
+
+
+
+}
+
+bool ICharacter::BoundExists(int boundHandle) const // FUNCTION: SHH 0x1056c350
+{
+	if (!m_worldCollisionRep)
+		return false;
+	return m_worldCollisionRep->BoundShapeExists(boundHandle);
+
+
+}
+
+
+EBoundType ICharacter::GetBoundType(int boundHandle) const // FUNCTION: SHH 0x1056c390
+{
+	if (!BoundExists(boundHandle))
+		return BOUND_TYPE_INVALID;
+	return m_worldCollisionRep->GetBoundType(boundHandle);
+
+
+
+}
+
+float ICharacter::GetBoundRadius(int boundHandle) const // FUNCTION: SHH 0x1056c3e0
+{
+	if (!BoundExists(boundHandle))
+		return 0.0f;
+	return m_worldCollisionRep->GetBoundRadius(boundHandle);
+
+
+
+}
+
+float ICharacter::GetBoundHeight(int boundHandle) const // STUB: SHH 0x1056c420
+{
+	if (!BoundExists(boundHandle))
+		return 0.0f;
+	TVector ep1;
+	m_worldCollisionRep->GetBoundEndPoint1(boundHandle, ep1);
+	TVector ep2;
+	m_worldCollisionRep->GetBoundEndPoint2(boundHandle, ep2);
+	if (GetBoundType(boundHandle) == BOUND_TYPE_CAPSULE)
+		return (ep2 - ep1).Length() + GetBoundRadius(boundHandle) * 2.0;
+	return (ep2 - ep1).Length();
+
+
+
+
+
+
+}
+
+TVector ICharacter::GetBoundEndPoint1(int boundHandle) const // FUNCTION: SHH 0x1056c4f0
+{
+	if (!BoundExists(boundHandle))
+		return TVector::ZERO;
+	TVector ep1;
+	m_worldCollisionRep->GetBoundEndPoint1(boundHandle, ep1);
+	return ep1;
+
+
+
+}
+
+TVector ICharacter::GetBoundEndPoint2(int boundHandle) const // FUNCTION: SHH 0x1056c590
+{
+	if (!BoundExists(boundHandle))
+		return TVector::ZERO;
+	TVector ep2;
+	m_worldCollisionRep->GetBoundEndPoint2(boundHandle, ep2);
+	return ep2;
+
+
+
+}
+
+int ICharacter::GetNumberOfBoundsInWorld() const // FUNCTION: SHH 0x1056c630
+{
+	if (!m_worldCollisionRep)
+		return 0;
+	return m_worldCollisionRep->NumberOfBoundShapes();
+
+
+
+}
+
+bool ICharacter::CharacterHasCombatBounds() const // FUNCTION: SHH 0x1056c670
+{
+	if (m_worldCollisionRep)
+		return m_worldCollisionRep->GroupIDExists(1);
+	return false;
+
+}
+
+
+void ICharacter::SetCombatBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c6b0
+{
+	if (enable)
+	{
+		m_combatBoundFilter = PHYSICS_CLASS_COMBATBOUND;
+		if (m_worldCollisionRep)
+			m_worldCollisionRep->ChangeGroupFilterInfo(1, m_combatBoundFilter);
+	}
+	else
+	{
+		m_combatBoundFilter = PHYSICS_CLASS_DEAD_CHARACTER;
+		if (m_worldCollisionRep)
+			m_worldCollisionRep->ChangeGroupFilterInfo(1, m_combatBoundFilter);
+	}
+
+
+
+}
+
+
+
+
+void ICharacter::SetCharacterBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c760
+{
+	if (enable)
+	{
+		m_characterBoundsFilter = PHYSICS_CLASS_AI;
+		if (!IsAIControlled())
+			m_characterBoundsFilter = PHYSICS_CLASS_PLAYER;
+		m_objectBoundsFilter = PHYSICS_CLASS_DYNAMICBOUND;
+	}
+	else
+	{
+		m_characterBoundsFilter = PHYSICS_CLASS_DISABLED_CHARACTER;
+		m_objectBoundsFilter = PHYSICS_CLASS_NONE;
+	}
+	if (m_worldCollisionRep)
+	{
+		m_worldCollisionRep->ChangeGroupFilterInfo(0, m_characterBoundsFilter);
+		m_worldCollisionRep->ChangeFilterInfo(m_objectBoundsHandle, m_objectBoundsFilter);
+	}
+
+
+}
+
+void ICharacter::SetDynamicBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c840
+{
+	if (enable)
+		m_objectBoundsFilter = PHYSICS_CLASS_DYNAMICBOUND;
+	else
+		m_objectBoundsFilter = PHYSICS_CLASS_NONE;
+	if (m_worldCollisionRep)
+		m_worldCollisionRep->ChangeFilterInfo(m_objectBoundsHandle, m_objectBoundsFilter);
+
+
+
+
+
+}
+
+
+
+void ICharacter::UpdateBoundOffset(int boundHandle, const TVector& offset) // FUNCTION: SHH 0x1056c8c0
+{
+	if (m_worldCollisionRep)
+	{
+		TMatrix4 m(true);
+		m.rl = offset;
+		m_worldCollisionRep->UpdateBoundOffset(boundHandle, m);
+	}
+}
+
+
+void ICharacter::OffsetCharacterProxy(const TVector& offset, float timeToOffset) // FUNCTION: SHH 0x1056c940
+{
+	if (m_worldCollisionRep)
+		m_worldCollisionRep->OffsetProxy(offset, timeToOffset);
+
+
+}
+
+
+void ICharacter::OverridePrimaryBoundRadius(float radius) // FUNCTION: SHH 0x1056c9b0
+{
+	m_bOverridePrimaryBoundRadius = true;
+	m_fPrimaryBoundRadius = radius;
+}
+
+void ICharacter::RemoveCharacterBoundFromWorld() // FUNCTION: SHH 0x1056c9e0
+{
+	if (m_bUsingSecondaryCharacterHandle && BoundInWorld(m_characterBoundSecondaryHandle))
+		RemoveBoundFromWorld(m_characterBoundSecondaryHandle);
+	else if (BoundInWorld(m_characterBoundHandle))
+		RemoveBoundFromWorld(m_characterBoundHandle);
+
+
+
+
+}
+
+void ICharacter::RemoveCombatBoundFromWorld() // FUNCTION: SHH 0x1056ca60
+{
+	if (m_bUsingSecondaryCombatHandle && BoundInWorld(m_combatBoundSecondaryHandle))
+		RemoveBoundFromWorld(m_combatBoundSecondaryHandle);
+	else if (BoundExists(m_combatBoundHandle))
+		RemoveBoundFromWorld(m_combatBoundHandle);
+
+
+
+
+}
+
+void ICharacter::AddCharacterBoundToWorld() // FUNCTION: SHH 0x1056cae0
+{
+	if (m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_characterBoundSecondaryHandle))
+		AddBoundToWorld(m_characterBoundSecondaryHandle);
+	else if (!BoundInWorld(m_characterBoundHandle))
+		AddBoundToWorld(m_characterBoundHandle);
+
+
+
+
+}
+
+void ICharacter::AddCombatBoundToWorld() // FUNCTION: SHH 0x1056cb60
+{
+	if (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle))
+		AddBoundToWorld(m_combatBoundSecondaryHandle);
+	else if (!BoundInWorld(m_combatBoundHandle))
+		AddBoundToWorld(m_combatBoundHandle);
+
+
+
+
+}
+float ICharacter::GetCombatBoundRadius() const // FUNCTION: SHH 0x1056cbe0 // Verify the primary and secondary handle branches against retail.
+{
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return m_characterPhantomRadius;
+
+	if (m_bUsingSecondaryCombatHandle)
+		return m_worldCollisionRep->GetBoundRadius(m_combatBoundSecondaryHandle);
+	else if (BoundExists(m_characterBoundHandle))
+		return m_worldCollisionRep->GetBoundRadius(m_combatBoundHandle);
+
+	return m_characterPhantomRadius;
+
+
+
+}
+
+float ICharacter::GetCombatBoundHeight() const // STUB: SHH 0x1056ccd0 // Recover the out-of-line vector subtraction and length calls.
+{
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) || (!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) || m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return m_primaryBoundHeight;
+
+	TVector ep1;
+	TVector ep2;
+	if (m_bUsingSecondaryCombatHandle)
+	{
+		m_worldCollisionRep->GetBoundEndPoint1(m_combatBoundSecondaryHandle, ep1);
+		m_worldCollisionRep->GetBoundEndPoint2(m_combatBoundSecondaryHandle, ep2);
+	}
+	else
+	{
+		m_worldCollisionRep->GetBoundEndPoint1(m_combatBoundHandle, ep1);
+		m_worldCollisionRep->GetBoundEndPoint2(m_combatBoundHandle, ep2);
+	}
+	return (ep2 - ep1).Length();
+
+}
+
+const TVector ICharacter::GetCombatBoundEndPoint1() const // FUNCTION: SHH 0x1056ce20 // Verify the return buffer copy and the zero-vector fallback.
+{
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return TVector(0.0f, 0.0f, 0.0f);
+
+	TVector ep1;
+	if (m_bUsingSecondaryCombatHandle)
+		m_worldCollisionRep->GetBoundEndPoint1(m_combatBoundSecondaryHandle, ep1);
+	else
+		m_worldCollisionRep->GetBoundEndPoint1(m_combatBoundHandle, ep1);
+	return ep1;
+
+
+
+
+}
+
+const TVector ICharacter::GetCombatBoundEndPoint2() const // FUNCTION: SHH 0x1056cf60 // Verify the return buffer copy and the zero-vector fallback.
+{
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return TVector(0.0f, 0.0f, 0.0f);
+
+	TVector ep2;
+	if (m_bUsingSecondaryCombatHandle)
+		m_worldCollisionRep->GetBoundEndPoint2(m_combatBoundSecondaryHandle, ep2);
+	else
+		m_worldCollisionRep->GetBoundEndPoint2(m_combatBoundHandle, ep2);
+	return ep2;
+
+
+
+
+
+}
+
+bool ICharacter::CombatBoundExists() // FUNCTION: SHH 0x1056d0a0
+{
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) || (!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) || m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return false;
+	return m_worldCollisionRep->GroupIDExists(1);
+
+
+
+}
+
+float ICharacter::GetPrimaryBoundRadius() const // FUNCTION: SHH 0x1056d140
+{
+	return m_fPrimaryBoundRadius;
+}
+
+float ICharacter::GetPrimaryBoundHeight() const // FUNCTION: SHH 0x1056d160
+{
+	return m_fPrimaryBoundHeight;
+}
+
+void ICharacter::UpdatePrimaryBoundDimensions() // STUB: SHH 0x1056d180
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+const TVector ICharacter::GetPrimaryBoundEndPoint1() const // FUNCTION: SHH 0x1056d3f0
+{
+	if (m_bUsingSecondaryCharacterHandle && BoundInWorld(m_characterBoundSecondaryHandle))
+		return GetBoundEndPoint1(m_characterBoundSecondaryHandle);
+	else if (BoundInWorld(m_characterBoundHandle))
+		return GetBoundEndPoint1(m_characterBoundHandle);
+	return TVector::ZERO;
+
+
+
+
+}
+
+const TVector ICharacter::GetPrimaryBoundEndPoint2() const // FUNCTION: SHH 0x1056d4b0
+{
+	if (m_bUsingSecondaryCharacterHandle && BoundInWorld(m_characterBoundSecondaryHandle))
+		return GetBoundEndPoint2(m_characterBoundSecondaryHandle);
+	else if (BoundInWorld(m_characterBoundHandle))
+		return GetBoundEndPoint2(m_characterBoundHandle);
+	return TVector::ZERO;
+
+
+
+
+}
+
+void ICharacter::InitCharacterAndCombatBounds() // STUB: SHH 0x1056d570
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::SetCombatBoundRadius(float radius) // STUB: SHH 0x1056e010
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::SetCombatBound(const TVector& ep1, const TVector& ep2, float radius) // STUB: SHH 0x1056e2f0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::SetCombatBound(float height, float radius, bool useOldRadius) // STUB: SHH 0x1056e4d0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // STUB: SHH 0x1056e7e0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::ResetCombatBound() // STUB: SHH 0x1056eb80
+{
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::SetPrimaryBoundRadius(float radius) // STUB: SHH 0x1056ec50
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::SetPrimaryBound(const TVector& ep1, const TVector& ep2, float radius) // STUB: SHH 0x1056ef10
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::SetPrimaryBound(float height, float radius, bool useOldRadius) // STUB: SHH 0x1056f0d0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::ResetPrimaryBound() // STUB: SHH 0x1056f3d0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::PrimaryBound_Scale(float scaleRadius, float scaleHeight) // STUB: SHH 0x1056f490
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+TVector ICharacter::GameAdjustQueuedMotion(const TVector& incoming, float elapsed) // FUNCTION: SHH 0x1056f810
+{
+	return incoming;
+}
+
+void ICharacter::ResetPhysics(const TGTickParams& params) // STUB: SHH 0x1056f850
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+void ICharacter::TickPhysics(const TGTickParams& params) // STUB: SHH 0x1056fca0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::Phys_RemoveController() // FUNCTION: SHH 0x10570540
+{
+	if (m_pPhysicsControl)
+	{
+		if (!m_AllowPhysicsControllerToDelete)
+		{
+			m_DeletePhysicsController = true;
+			return;
+		}
+		m_PrevPhysicsControl = m_pPhysicsControl->GetType();
+		if (m_pPhysicsControl->Removed())
+		{
+			TCommitCharacterPhysics* pTemp = m_pPhysicsControl;
+			m_pPhysicsControl = 0;
+			delete pTemp;
+		}
+		m_pPhysicsControl = 0;
+		m_DeletePhysicsController = false;
+	}
+	m_physicsControlDone = false;
+
+
+
+
+
+
+
+
+
+
+}
+
+bool ICharacter::Phys_SetEnvironCollisions(bool enabled) // FUNCTION: SHH 0x10570630
+{
+	if (!m_worldCollisionRep)
+		return false;
+	SetCharacterBoundsEnabled(enabled);
+	physics::TCharacterProxyProps props = m_worldCollisionRep->GetProps();
+	props.m_myClass = m_characterBoundsFilter;
+	m_enabledEnvironCollisions = enabled;
+	m_worldCollisionRep->UpdateProps(props);
+	return true;
+
+
+
+
+
+
+
+
+}
+bool ICharacter::Phys_GetEnvironCollisions() // FUNCTION: SHH 0x105706b0
+{
+	return m_enabledEnvironCollisions;
+}
+
+
+bool ICharacter::Phys_SetCharacterCollisions(bool enabled) // FUNCTION: SHH 0x105706d0
+{
+	if (!m_worldCollisionRep)
+		return false;
+	if (CharacterHasCombatBounds())
+	{
+		SetCombatBoundsEnabled(enabled);
+	}
+	else
+	{
+		physics::TCharacterProxyProps props = m_worldCollisionRep->GetProps();
+		if (enabled)
+			props.m_myClass = m_characterBoundsFilter;
+		else
+			props.m_myClass = PHYSICS_CLASS_RAGDOLL;
+		m_worldCollisionRep->UpdateProps(props);
+	}
+	SetDynamicBoundsEnabled(enabled);
+	m_enabledCharacterCollisions = enabled;
+	return true;
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool ICharacter::Phys_TurnOffAllCollisions() // FUNCTION: SHH 0x10570790
+{
+	if (!m_worldCollisionRep)
+		return false;
+	m_enabledCharacterCollisions = false;
+	SetCombatBoundsEnabled(false);
+	SetCharacterBoundsEnabled(false);
+	physics::TCharacterProxyProps props = m_worldCollisionRep->GetProps();
+	props.m_myClass = PHYSICS_CLASS_NONE;
+	m_worldCollisionRep->UpdateProps(props);
+	return true;
+
+
+
+
+
+
+
+
+}
+
+bool ICharacter::Phys_RestoreCollisions() // FUNCTION: SHH 0x10570810
+{
+	if (!m_worldCollisionRep)
+		return false;
+	m_enabledCharacterCollisions = true;
+	SetCombatBoundsEnabled(true);
+	SetCharacterBoundsEnabled(true);
+	physics::TCharacterProxyProps props = m_worldCollisionRep->GetProps();
+	props.m_myClass = m_characterBoundsFilter;
+	m_worldCollisionRep->UpdateProps(props);
+	return true;
+
+
+
+
+
+
+
+
+
+}
+
+bool ICharacter::Phys_GetCharacterCollisions() // FUNCTION: SHH 0x105708a0
+{
+	return m_enabledCharacterCollisions;
+}
+
+bool ICharacter::Phys_SetDeathCollision(bool enabled) // FUNCTION: SHH 0x105708c0
+{
+	if (enabled)
+	{
+		Phys_SetCharacterCollisions(false);
+		SetCombatBoundsEnabled(false);
+	}
+	else
+	{
+		Phys_SetCharacterCollisions(true);
+		SetCombatBoundsEnabled(true);
+	}
+	return true;
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void ICharacter::Phys_SetTranslationEnabled(bool bEnable) // FUNCTION: SHH 0x10570910
+{
+	if (m_worldCollisionRep)
+		m_worldCollisionRep->SetTranslationEnabled(bEnable);
+
+
+}
+
+void ICharacter::SetRigidBodiesKeyframed(bool Keyframed) // STUB: SHH 0x10570950 // The loop and calls agree. Check the array reference and count stack slots.
+{
+	if (m_physicsRep)
+	{
+		const TArray<physics::TRigidBody*>& bodies = m_physicsRep->GetRigidBodies();
+		int numBodies = bodies.Length();
+		for (int i = 0; i < numBodies; ++i)
+		{
+			if (Keyframed)
+				bodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
+			else
+				bodies[i]->SetMotionType(physics::TRigidBodyProps::Dynamic);
+		}
+	}
+}
+
+
+// Compiler-generated in this object:
+// STUB: SHH 0x10573200 ??0TEventParams_Bump@@QAE@ABU0@@Z
+// STUB: SHH 0x10573310 ??4hkpSurfaceConstraintInfo@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10573520 ??_GTBoundShapeSetupData@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x105736d0 ??_ETBoundSphereSetupData@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10573a10 ??1TBoundSphereSetupData@physics@@UAE@XZ
+// FUNCTION: SHH 0x10573ba0 ??_ETBoundCapsuleCylinderSetupData@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10573be0 ??1TBoundCapsuleCylinderSetupData@physics@@UAE@XZ
+// FUNCTION: SHH 0x10573d90 ??_ETBoundCylinderSetupData@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x105743f0 ??_GTBoundCapsuleSetupData@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10575410 ??0TEntityProps@physics@@QAE@ABU01@@Z
+// STUB: SHH 0x105754e0 ??$rtti_cast@UICollisionPrimitive@@@@YAPAUICollisionPrimitive@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10575550 ?At@?$TArray@UTBoundTransform@physics@@@@QAEAAUTBoundTransform@physics@@H@Z

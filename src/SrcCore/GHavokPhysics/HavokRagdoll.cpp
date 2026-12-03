@@ -1,0 +1,578 @@
+#include "HavokRagdoll.h"
+#include "HavokRigidBodyApi.h"
+#include "../GCore/GObjects/IObject.h"
+#include "../GMesh/GMMesh.h"
+#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "StdMathVector.h"
+#include "StdMemory.h"
+#include "StdAssert.h"
+
+
+
+static const float INCH_TO_METER = 0.0254f;
+static const float METER_TO_INCH = 39.37007874f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+physics::TRagdoll::TRagdoll(hkaRagdollInstance* hvkRagdoll) // STUB: SHH 0x10f96c20
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+physics::TRagdoll::~TRagdoll() // FUNCTION: SHH 0x10f96d70
+{
+	if (m_RagdollInstance)
+	{
+		if (m_RagdollInstance->getWorld())
+			m_RagdollInstance->removeFromWorld();
+		delete m_RagdollInstance;
+	}
+	m_RagdollInstance = 0;
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int physics::TRagdoll::GetNumRigidBodies() // FUNCTION: SHH 0x10f96e50
+{
+	return m_RagdollInstance->getNumBones();
+}
+
+void physics::TRagdoll::GetReferencePoseInLocalSpace(hkLocalBuffer<hkQsTransform>& pose) // FUNCTION: SHH 0x10f96e70
+{
+	MemCpy(pose.begin(), m_RagdollInstance->m_skeleton->m_referencePose, m_RagdollInstance->m_skeleton->m_numBones * sizeof(hkQsTransform));
+}
+
+
+void physics::TRagdoll::GetAnimationPoseInLocalSpace(hkLocalBuffer<hkQsTransform>& pose) // FUNCTION: SHH 0x10f96eb0
+{
+	hkaPose* pPose = m_hvkSkel->GetCurrentPose();
+	const hkaSkeleton* pSkel = pPose->getSkeleton();
+	MemCpy(pose.begin(), pPose->getPoseLocalSpace().begin(), pSkel->m_numBones * sizeof(hkQsTransform));
+	ConvertPoseToMeters(pose, pPose->getSkeleton()->m_numBones);
+}
+
+void physics::TRagdoll::GetReferencePose(hkLocalBuffer<hkQsTransform>& localPose, hkLocalBuffer<hkQsTransform>& modelPose) // FUNCTION: SHH 0x10f96f30
+{
+	GetReferencePoseInLocalSpace(localPose);
+	hkaSkeletonUtils::transformLocalPoseToModelPose(m_RagdollInstance->m_skeleton->m_numBones, m_RagdollInstance->m_skeleton->m_parentIndices, localPose.begin(), modelPose.begin());
+}
+
+void physics::TRagdoll::GetAnimationPose(hkLocalBuffer<hkQsTransform>& localPose, hkLocalBuffer<hkQsTransform>& modelPose) // FUNCTION: SHH 0x10f96f90
+{
+	hkaPose* pPose = m_hvkSkel->GetCurrentPose();
+	GetAnimationPoseInLocalSpace(localPose);
+	hkaSkeletonUtils::transformLocalPoseToModelPose(pPose->getSkeleton()->m_numBones, pPose->getSkeleton()->m_parentIndices, localPose.begin(), modelPose.begin());
+}
+
+void physics::TRagdoll::ConvertPoseToMeters(hkLocalBuffer<hkQsTransform>& pose, unsigned int numBones) // FUNCTION: SHH 0x10f97000 // Verify the three inch-to-meter constant relocations.
+{
+
+	for (unsigned int i = 0; i < numBones; ++i)
+	{
+		pose.begin()[i].m_translation(0) *= INCH_TO_METER;
+		pose.begin()[i].m_translation(1) *= INCH_TO_METER;
+		pose.begin()[i].m_translation(2) *= INCH_TO_METER;
+	}
+}
+
+void physics::TRagdoll::ConvertPoseToInches(hkLocalBuffer<hkQsTransform>& pose, unsigned int numBones) // FUNCTION: SHH 0x10f970f0 // Verify the three meter-to-inch constant relocations.
+{
+
+	for (unsigned int i = 0; i < numBones; ++i)
+	{
+		pose.begin()[i].m_translation(0) *= METER_TO_INCH;
+		pose.begin()[i].m_translation(1) *= METER_TO_INCH;
+		pose.begin()[i].m_translation(2) *= METER_TO_INCH;
+	}
+}
+
+int physics::TRagdoll::GetNumAnimBones() // FUNCTION: SHH 0x10f971e0
+{
+	return m_hvkSkel->GetCurrentPose()->getSkeleton()->m_numBones;
+
+
+
+}
+
+int physics::TRagdoll::GetNumRagdollBones() // FUNCTION: SHH 0x10f97210
+{
+	return m_RagdollInstance->m_skeleton->m_numBones;
+}
+
+void physics::TRagdoll::GetRagdollPoseInLocalSpace(hkLocalBuffer<hkQsTransform>& pose) // FUNCTION: SHH 0x10f97230
+{
+
+}
+
+physics::TRagdoll::TGlobalMotorSettings::TGlobalMotorSettings() // FUNCTION: SHH 0x10f97240
+{
+	m_maxForce = 40.0f;
+	m_tau = 0.8f;
+	m_proportionalRecoveryVelocity = 2.0f;
+	m_constantRecoveryVelocity = 1.0f;
+}
+
+void physics::TRagdoll::SetKeyframedBonesFromAnim(float elapsed, const TMatrix4& modelToWorld) // STUB: SHH 0x10f97290
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorld) // STUB: SHH 0x10f97730
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void physics::TRagdoll::SetupRagdoll() // STUB: SHH 0x10f97c50
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void physics::TRagdoll::SetRagdollPosition(TMatrix4& worldTM) // STUB: SHH 0x10f98940
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void physics::TRagdoll::Tick(float elapsed, const TMatrix4& modelToWorld) // STUB: SHH 0x10f98b20
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void physics::TRagdoll::StartRagdoll(float elapsed) // STUB: SHH 0x10f990d0
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void physics::TRagdoll::SetOwner(IObject* pOwner) // FUNCTION: SHH 0x10f99180
+{
+	m_Owner = pOwner;
+	m_RagdollMgr = 0;
+	if (m_Owner && m_Owner->Mesh())
+		m_RagdollMgr = m_Owner->Mesh()->GetRagdollMgr();
+
+
+
+}
+
+void physics::TRagdoll::InitSkel() // FUNCTION: SHH 0x10f99200
+{
+	if (m_Owner && m_Owner->Mesh())
+		m_hvkSkel = (HavokAnimationAPI::THavokSkeletonInst*)m_Owner->Mesh()->GetSkelInst();
+
+
+}
+
+int physics::TRagdoll::GetRagdollBoneByName(const TIDString& name) // FUNCTION: SHH 0x10f99260
+{
+	for (unsigned int i = 0; i < (unsigned int)m_RagdollInstance->m_skeleton->m_numBones; ++i)
+	{
+		if (TIDString(m_RagdollInstance->m_skeleton->m_bones[i]->m_name) == name)
+			return i;
+	}
+	return -1;
+}
+
+const char* physics::TRagdoll::GetRagdollBoneName(int index) // FUNCTION: SHH 0x10f99350 // Open. Verify the assertion file and static relocations.
+{
+	ASSERT(index > 0 && index < m_RagdollInstance->m_skeleton->m_numBones);
+	return m_RagdollInstance->m_skeleton->m_bones[index]->m_name;
+}
+
+const TIDString& physics::TRagdoll::GetOwnerInstanceName() const // FUNCTION: SHH 0x10f993c0
+{
+	return m_Owner->m_instanceName;
+}
+
+TVector physics::TRagdoll::GetPositionOfRagdollBone(int bone) // STUB: SHH 0x10f993e0 // Verify the inline transform accessor and assertion relocation.
+{
+	ASSERT(bone >= 0 && bone < m_RagdollInstance->m_skeleton->m_numBones);
+	const hkTransform& transform = m_RagdollInstance->m_rigidBodies[bone]->getTransform();
+	return ToSlayerVector(transform.getTranslation());
+}
+
+void physics::TRagdoll::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld) // STUB: SHH 0x10f99470
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool physics::TRagdoll::UnfreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10f99630
+{
+	hkpRigidBody* rb = GetRidigBodyByBoneName(boneName);
+	if (rb)
+		rb->setMotionType(hkpMotion::MOTION_STABILIZED_BOX_INERTIA, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+	return false;
+
+
+}
+
+bool physics::TRagdoll::FreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10f99670
+{
+	hkpRigidBody* rb = GetRidigBodyByBoneName(boneName);
+	if (rb)
+		rb->setMotionType(hkpMotion::MOTION_FIXED, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+	return false;
+
+
+}
+
+hkpRigidBody* physics::TRagdoll::GetRidigBodyByBoneName(const TIDString& boneName) // FUNCTION: SHH 0x10f996b0
+{
+	for (int i = 0; i < m_RagdollInstance->m_skeleton->m_numBones; ++i)
+	{
+		if (boneName == TIDString(m_RagdollInstance->m_skeleton->m_bones[i]->m_name))
+			return m_RagdollInstance->getRigidBodyOfBone(i);
+	}
+	return 0;
+}
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10f9a2c0 ??_GTRagdoll@physics@@UAEPAXI@Z

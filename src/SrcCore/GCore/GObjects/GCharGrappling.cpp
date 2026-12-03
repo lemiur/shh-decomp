@@ -1,5 +1,797 @@
-#include "StdDynArray.hpp"
+#include "GCharGrappling.h"
+#include "CharScriptImplement.h"
+#include "GameCharState.h"
+#include "ICharacter.h"
+#include "GO.h"
+#include "StdMem_Track.h"
+#include "TargetFinder.h"
+#include "TargetHoming.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "StdTime.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TGrappleManager::TGrappleManager(ICharacter* self) // FUNCTION: SHH 0x106e5780
+	: m_enabled(false), m_driver(false), m_timeUngrappled(0.0f), m_self(self), m_bFirstTick(true), m_bKeepAtSameHeights(true), m_bDontAllowAttakerMovement(false), m_bShouldHeadAnimateOnRelease(true), m_bSetMinimumY(false), m_minimumY(0.0f)
+{
+	m_physics = new TCommit_GrappleFollow(self);
+}
+
+TGrappleManager::~TGrappleManager() // FUNCTION: SHH 0x106e5880
+{
+	ReleaseAll();
+	delete m_physics;
+}
+
+void TGrappleManager::Reset() // FUNCTION: SHH 0x106e5900
+{
+
+
+	m_enabled = false; m_driver = false;
+	m_timeUngrappled = 0.0f; m_bFirstTick = true;
+}
+
+void TGrappleManager::Tick() // FUNCTION: SHH 0x106e5930 // Check the health-test local and restored partner lookup against retail.
+{
+	if (!IsGrappling())
+		return;
+
+
+
+
+	if (IsFollower())
+	{
+
+
+		m_timeUngrappled = 0.0f;
+
+		if (!m_self->m_pPhysicsControl || m_self->m_pPhysicsControl->GetType() != GCOMMIT_GRAPPLEDEFEND)
+		{
+			m_self->Phys_RemoveController();
+			m_self->m_pPhysicsControl = m_physics;
+		}
+	}
+	else
+		m_timeUngrappled += TTickTime::m_tickTime;
+
+	if (InGrappleSequence())
+	{
+
+
+		if (!TGO::Cine_IsCutsceneRunning())
+		{
+			for (int i = m_partners.Length() - 1; i >= 0; --i)
+			{
+				ICharacter* pPartner = GetPartner(i);
+				if (pPartner)
+				{
+					if (!pPartner->pScriptData->m_grappleManager->InGrappleSequence() || !pPartner->pScriptData->m_grappleManager->IsPartner(m_self->GetID()))
+					{
+						Break();
+						break;
+					}
+				}
+				else
+					ReleasePartner(m_partners[i]);
+			}
+		}
+
+
+		bool bDead = false;
+		if (m_self->Health_Get() <= 0.0f)
+			bDead = true;
+		if (!bDead)
+		{
+			for (int i = m_partners.Length() - 1; i >= 0; --i)
+			{
+				ICharacter* pPartner = GetPartner(i);
+				if (pPartner->Health_Get() <= 0.0f)
+				{
+					bDead = true;
+					break;
+				}
+			}
+		}
+
+		if (bDead)
+			Break();
+	}
+	else if (!m_bFirstTick)
+		Break();
+
+
+	m_bFirstTick = false;
+
+
+}
+
+void TGrappleManager::GrabTarget(bool bKeepAtSameHeights, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // FUNCTION: SHH 0x106e5ba0
+{
+	if (!m_self || !m_self->pScriptData || !m_self->pScriptData->m_pTargetFinder)
+		return;
+	int targetId = m_self->pScriptData->m_pTargetFinder->GetTarget();
+	Grab(targetId, bKeepAtSameHeights, bDontAllowAttakerMovement, bSetMinimumY, bSetMaximumXZ);
+}
+
+void TGrappleManager::FlipAttackerAndDefender() // FUNCTION: SHH 0x106e5c20 // Check the assertion and script-category relocations with match.exe.
+{
+	ASSERT(m_partners.Length() == 1);
+	ASSERT(IsDriver());
+
+	if (m_partners.Length() != 1)
+		return;
+
+
+	ICharacter* pDriver = GetPartner(0);
+
+
+	if (IsFollower())
+		m_self->Phys_RemoveController();
+
+	if (m_self->pState)
+	{
+		m_self->pState->RemoveCatOverrideFromCur(0x10);
+		m_self->pState->RemoveCatOverrideFromCur(0x0f);
+	}
+
+	while (m_partners.Length())
+	{
+		m_partners.RemoveItem(m_partners.Front());
+		if (m_partners.IsEmpty() && m_self->pState)
+		{
+			m_self->pState->RemoveCatOverrideFromCur(0x10);
+			m_self->pState->RemoveCatOverrideFromCur(0x0f);
+		}
+	}
+
+
+
+
+	m_enabled = false;
+	m_driver = false;
+
+
+
+
+	pDriver->pState->AddCatOverrideToCur(0x0f);
+	m_self->pState->AddCatOverrideToCur(0x10);
+
+	pDriver->pScriptData->m_grappleManager->Grab(m_self->GetID(), m_bKeepAtSameHeights, m_bDontAllowAttakerMovement, m_bSetMinimumY, false);
+
+	TCommit_GrappleFollow* pGrappleFollow = rtti_cast<TCommit_GrappleFollow>(m_self->m_pPhysicsControl);
+
+	ASSERT(pGrappleFollow);
+}
+
+void TGrappleManager::Grab(int targetId, bool bKeepAtSameHeights, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // STUB: SHH 0x106e5f10
+{
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+}
+
+void TGrappleManager::Grabbed(ICharacter* attacker, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // STUB: SHH 0x106e6650
+{
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+}
+
+void TGrappleManager::Release() // FUNCTION: SHH 0x106e6800
+{
+
+
+	if (IsDriver())
+	{
+		for (int i = 0; i < m_partners.Length(); ++i)
+		{
+			ICharacter* pPartner = rtti_cast<ICharacter>(TGO::GetObject(m_partners[i], false));
+			if (pPartner)
+				pPartner->pScriptData->m_grappleManager->ReleaseAll();
+		}
+		ReleaseAll();
+	}
+	else if (IsFollower())
+	{
+		ICharacter* pDriver = rtti_cast<ICharacter>(TGO::GetObject(m_partners[0], false));
+		if (pDriver)
+			pDriver->pScriptData->m_grappleManager->ReleasePartner(m_self->GetID());
+		ReleaseAll();
+	}
+}
+
+void TGrappleManager::Break() // FUNCTION: SHH 0x106e6960
+{
+	if (IsDriver())
+	{
+		for (int i = 0; i < m_partners.Length(); ++i)
+		{
+			ICharacter* pPartner = rtti_cast<ICharacter>(TGO::GetObject(m_partners[i], false));
+			if (pPartner)
+				pPartner->pScriptData->m_grappleManager->OnGrappleBroken();
+		}
+		Release();
+		OnGrappleBroken();
+	}
+	else
+	{
+		ICharacter* pPartner = GetPartner(0);
+		if (pPartner)
+			pPartner->pScriptData->m_grappleManager->Break();
+		OnGrappleBroken();
+	}
+}
+
+void TGrappleManager::ReleaseAll() // FUNCTION: SHH 0x106e6a50
+{
+	if (!IsGrappling())
+		return;
+	if (IsFollower())
+	{
+		m_self->m_pMesh->StopPositioningUsingAHO();
+		m_self->Phys_RemoveController();
+	}
+	if (m_self->pState)
+	{
+		m_self->pState->RemoveCatOverrideFromCur(0x10);
+		m_self->pState->RemoveCatOverrideFromCur(0x0f);
+	}
+	while (m_partners.Length())
+	{
+		ReleasePartner(m_partners.Front());
+	}
+	m_enabled = false;
+	if (m_self->Health_Get() > 0.0f && m_self->m_deathCountdown <= 0.0)
+	{
+		m_self->Phys_SetCharacterCollisions(true);
+	}
+
+
+
+}
+
+void TGrappleManager::ReleasePartner(int partnerId) // FUNCTION: SHH 0x106e6b90
+{
+	if (!IsGrappling())
+		return;
+	m_partners.RemoveItem(partnerId);
+	if (m_partners.IsEmpty())
+	{
+		if (m_self->pState)
+		{
+			m_self->pState->RemoveCatOverrideFromCur(0x10);
+			m_self->pState->RemoveCatOverrideFromCur(0x0f);
+		}
+		m_enabled = false;
+		if (m_self->Health_Get() > 0.0f && m_self->m_deathCountdown <= 0.0)
+		{
+			m_self->Phys_SetCharacterCollisions(true);
+		}
+		m_driver = false;
+	}
+
+
+
+
+
+
+}
+
+void TGrappleManager::OnReaction(const TReactionExt& reaction) // FUNCTION: SHH 0x106e6c90
+{
+	if (IsGrappling())
+		Break();
+}
+
+
+void TGrappleManager::OnGrappleBroken() // FUNCTION: SHH 0x106e6cc0
+{
+	m_self->ExecuteScript(TIDStringLiteral("GrappleLost"), 0.0f, 0);
+	m_self->ExecuteScript(TIDStringLiteral("CallReturnFromCommittedState"), 0.0f, 0);
+}
+
+ICharacter* TGrappleManager::GetPartner(int index) // FUNCTION: SHH 0x106e6d80
+{
+	if (!IsGrappling()) { return 0; }
+
+
+	return rtti_cast<ICharacter>(TGO::GetObject(m_partners[index], false));
+}
+
+ICharacter* TGrappleManager::GetDriver() // FUNCTION: SHH 0x106e6dd0
+{
+	for (int i = 0; i < m_partners.Length(); ++i)
+	{
+		ICharacter* pThisGuy = rtti_cast<ICharacter>(TGO::GetObject(m_partners[i], false));
+
+
+		ASSERT(pThisGuy);
+		if (pThisGuy->pScriptData->m_grappleManager->IsDriver())
+			return pThisGuy;
+	}
+
+	ASSERT(FALSE);
+	return 0;
+}
+
+bool TGrappleManager::InGrappleSequence() const // FUNCTION: SHH 0x106e6ee0
+{
+	if (m_self->pState->IsCurCategory(0x0f, 0x10))
+		return true;
+	scripting::TSequence* nextSeq = m_self->pState->NextSequence();
+	if (nextSeq && m_self->pState->IsCategory(nextSeq, 0x0f, 0x10))
+		return true;
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+TCommit_GrappleFollow::TCommit_GrappleFollow(ICharacter* owner) : TCommitCharacterPhysics(owner), m_bKeepAtSameHeights(true), m_bDontAllowAttakerMovement(false), m_bSetMinimumY(false), m_minimumY(0.0f), m_bDisableForThisFrameOnly(false), m_driver(0), m_grappleBone(-1), m_bShouldHeadAnimateOnRelease(true) // FUNCTION: SHH 0x106e6fe0
+{
+	if (pCharacter->pScriptData)
+	{
+		pCharacter->pScriptData->m_pTargetHomer->UnlockTarget();
+
+
+
+	}
+}
+
+TCommit_GrappleFollow::~TCommit_GrappleFollow() // FUNCTION: SHH 0x106e70b0
+{
+
+
+}
+
+bool TCommit_GrappleFollow::Tick(float elapsed) // FUNCTION: SHH 0x106e70e0
+{
+	pCharacter->SetVelocityZero();
+	return true;
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCommit_GrappleFollow::FindGrappleBone() // FUNCTION: SHH 0x106e7140
+{
+	m_grappleBone = TAnimationAPI::Skel_GetBoneIndex(GetDriver()->m_pMesh->GetSkelInst(), TIDStringLiteral("Attachment_Grapple"));
+
+
+
+
+
+
+
+
+
+	ASSERTMSG(m_grappleBone != -1, TErrorString("Couldn't find Attachment_Grapple bone in skeleton of character %s", GetDriver()->GetName()));
+}
+
+float TCommit_GrappleFollow::CalcDefenderDeltaY(float origDelta) const // FUNCTION: SHH 0x106e7250
+{
+	if (m_bKeepAtSameHeights)
+	{
+		return 0.0f;
+	}
+	return origDelta;
+}
+
+void TCommit_GrappleFollow::SetDriver(ICharacter* driver) // FUNCTION: SHH 0x106e7270
+{
+	m_driver = driver->GetID();
+}
+
+void TCommit_GrappleFollow::Event_PostPhysics(TEventParams_PostPhysics& params) // STUB: SHH 0x106e72a0
+{
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+	// statement
+}
+
+ICharacter* TCommit_GrappleFollow::GetDriver() const // FUNCTION: SHH 0x106e8740
+{
+	return rtti_cast<ICharacter>(TGO::GetObject(m_driver, false));
+}
+
+
+void TCommit_GrappleFollow::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x106e8770
+{
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x106e9ba0 ??_GTCommitCharacterPhysics@@UAEPAXI@Z
+// FUNCTION: SHH 0x106e9d60 ??_ETCommit_GrappleFollow@@MAEPAXI@Z
+
+// FUNCTION: SHH 0x106e9da0 ??$rtti_cast@UTCommit_GrappleFollow@@@@YAPAUTCommit_GrappleFollow@@PAUTRTTI@@@Z
+template TCommit_GrappleFollow* rtti_cast<TCommit_GrappleFollow>(TRTTI*);
 
 // FUNCTION: SHH 0x106e9e10 ?Idx@?$TArray@H@@QBEHABH@Z
-
-template int TArray<int>::Idx(int const&)const ;
+template int TArray<int>::Idx(const int&) const;

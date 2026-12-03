@@ -1,10 +1,762 @@
+#include "ICharacterCapsules.h"
+#include "InstanceManager.h"
 #include "StdDynArray.hpp"
+#include "StdMemory.h"
+#include "StdTime.h"
 #include "../../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "../../GScriptCore/ScriptCharacter.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "StdTimer.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "ICharacter.h"
+#include "GameCharState.h"
 
-namespace physics { struct TRigidBody; }
-struct TRegisterCapsule;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRegisterCapsule::TRegisterCapsule() // FUNCTION: SHH 0x1055eca0
+	: index(-1), valid(false), boneIndex(-1), enabledOffensive(false), enabledDefensive(false), pCreatedFrom(0), m_scriptDef(0)
+{
+}
+
+INSTANCE_IMPLEMENT(ICharacterCapsules, IObject) // FUNCTION: SHH 0x1055ecf0 // FUNCTION: SHH 0x1055ed00 // FUNCTION: SHH 0x1055ed10 // FUNCTION: SHH 0x1055ed20 // FUNCTION: SHH 0x1055ed30
+ICharacterCapsules::ICharacterCapsules() : m_offensiveEnabled(0), m_defensiveEnabled(0), m_homingEnabled(0) // FUNCTION: SHH 0x1055ed70
+{
+	managerFlags |= MANAGERFLAG_UNK8 | MANAGERFLAG_UNK40;
+	m_canDeleteIfStatic = true;
+	managerSortOrder = 2;
+	m_timerGroup = 2;
+	m_enableGravity = false;
+	Sleep_Allow(false);
+}
+
+ICharacterCapsules::~ICharacterCapsules() // FUNCTION: SHH 0x1055ee90
+{
+
+
+
+
+
+
+
+}
+
+
+
+bool ICharacterCapsules::Init() // STUB: SHH 0x1055ef70
+{
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacterCapsules::Ghost() // FUNCTION: SHH 0x1055ff80
+{
+	Parent::Ghost();
+
+	for (int i = 0, iEnd = m_defensiveCapsules.Length(); i < iEnd; i++)
+	{
+		physics::TRigidBody* body = m_defensiveCapsules.At(i);
+		if (body)
+			body->Disable();
+	}
+}
+
+
+void ICharacterCapsules::UnGhost() // FUNCTION: SHH 0x1055fff0
+{
+	Parent::UnGhost();
+
+
+
+	TGTickParams params;
+	params.elapsed = TTickTime::m_tickTime;
+	UpdateCapsules(params, false);
+
+	for (int i = 0, iEnd = m_defensiveCapsules.Length(); i < iEnd; i++)
+	{
+		physics::TRigidBody* body = m_defensiveCapsules.At(i);
+		if (body)
+			body->Enable();
+	}
+}
+
+
+void ICharacterCapsules::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10560090
+{
+	if (m_pOwner->IsHordeManaged()) return;
+	if (m_pOwner->m_sleepData.Asleep()) return;
+	if (m_pOwner->m_bTickDisabledViaCinematics) return;
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ICharacterCapsules");
+	UpdateCapsules(params, true);
+
+	TMatrix4 world;
+	m_pOwner->Mtx_GetCapsuleMatrix(world);
+	Mtx_SetWorld(world, false);
+
+	TDebugDrawOptions drawOptions;
+
+	Render_Debug(drawOptions);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+
+
+void ICharacterCapsules::UpdateCapsules(const TGTickParams& params, bool bUpdateOffensive) // STUB: SHH 0x10560190
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacterCapsules::UpdateOffensive(const TGTickParams& params) // STUB: SHH 0x105604c0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x105608f0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacterCapsules::Event_HitDefensiveCapsule(TRegisterCapsule* attacker, const TEventParams_Bump& params) // STUB: SHH 0x10560d80
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacterCapsules::Cap_DefenseStatus(int index, bool enabled) // FUNCTION: SHH 0x105616e0
+{
+	Mem_PushCategory("ICharacterCapsules::Cap_DefenseStatus", MEMORYGROUP_PROGRAMMING);
+
+	TCapsuleDef& def = m_defensiveCapsuleDefs.At(index);
+
+	if (def.m_enabled != enabled)
+		m_defensiveEnabled += enabled ? 1 : -1;
+	def.m_enabled = enabled;
+
+
+	physics::TRigidBody* body = m_defensiveCapsules.At(index);
+	if (body)
+	{
+		body->SetWorldTransform(def.m_transform);
+		if (enabled)
+			body->Enable();
+		else
+			body->Disable();
+	}
+
+	Mem_PopCategory("ICharacterCapsules::Cap_DefenseStatus");
+}
+
+void ICharacterCapsules::Cap_OffenseStatus(int index, bool enabled) // FUNCTION: SHH 0x105617b0
+{
+	if (m_offensiveCapsuleDefs[index].m_enabled != enabled)
+		m_offensiveEnabled += enabled ? 1 : -1;
+	m_offensiveCapsuleDefs.At(index).m_enabled = enabled;
+	m_offensiveCapsules.At(index).m_enabled = enabled;
+}
+
+void ICharacterCapsules::Cap_DefenseStatusAll(bool enabled) // FUNCTION: SHH 0x10561840
+{
+	for (int i = 0; i < m_defensiveCapsules.Length(); i++)
+		Cap_DefenseStatus(i, enabled);
+}
+
+void ICharacterCapsules::Cap_OffenseStatusAll(bool enabled) // FUNCTION: SHH 0x10561890
+{
+	for (int i = 0; i < m_offensiveCapsules.Length(); i++)
+		Cap_OffenseStatus(i, enabled);
+}
+
+void ICharacterCapsules::Cap_SetPermanent(TRegisterCapsule* capsule, bool enabled) // FUNCTION: SHH 0x105618e0
+{
+
+}
+
+void ICharacterCapsules::Cap_EnablePermanent(TRegisterCapsule* capsule) // FUNCTION: SHH 0x105618f0
+{
+
+}
+
+void ICharacterCapsules::Cap_DisablePermanent(TRegisterCapsule* capsule) // FUNCTION: SHH 0x10561900
+{
+
+}
+
+TRegisterCapsule* ICharacterCapsules::GetRegisterCapsule(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x10561910 // Open. Confirm the property reference and cast with match.exe.
+{
+	const physics::TRigidBody* body = rtti_cast<const physics::TRigidBody>(rep);
+	if (body)
+	{
+		const physics::TRigidBodyProps& props = body->GetProps();
+		return static_cast<TRegisterCapsule*>(props.m_userData);
+	}
+	return 0;
+}
+void ICharacterCapsules::Cap_HomingState(int index, bool enabled) // FUNCTION: SHH 0x10561950
+{
+	if (m_dList[index].m_bhomingTarget != enabled)
+	{
+		m_homingEnabled += enabled ? 1 : -1;
+		m_dList.At(index).m_bhomingTarget = enabled;
+
+		int found = -1;
+		for (int i = 0; i < m_homingCapsules.Length(); i++)
+		{
+			if (m_homingCapsules[i] == &m_dList[index])
+			{
+				found = index;
+				break;
+			}
+		}
+
+		if (found != -1)
+		{
+			if (enabled)
+				m_homingCapsules.Add(&m_dList.At(found));
+			else
+				m_homingCapsules.Remove(found);
+		}
+	}
+}
+
+int ICharacterCapsules::GetHomingCapsule(const TVector& v, const TAITrans& trans) const // STUB: SHH 0x10561a80 // Retail calls the vector subtraction and length-squared helpers out of line.
+{
+	if (m_homingCapsules.Length() == 0)
+		return -1;
+	if (m_homingCapsules.Length() == 1)
+		return m_homingCapsules[0]->index;
+
+	float bestDistanceSquared = 1.0e38f;
+	int bestIndex = -1;
+	float minRangeSquared = trans.minRange * trans.minRange;
+	float maxRangeSquared = trans.maxRange * trans.maxRange;
+
+	for (int i = 0; i < m_homingCapsules.Length(); ++i)
+	{
+		const TRegisterCapsule* capsule = m_homingCapsules[i];
+		TVector delta = GetCapsuleCenter(capsule->index) - v;
+		float distanceSquared = delta.LengthSquared();
+		float height = Mtx_GetWorld().rl.y - v.y;
+		delta.y = 0.0f;
+		float horizontalDistanceSquared = delta.LengthSquared();
+		if (distanceSquared < bestDistanceSquared && horizontalDistanceSquared > minRangeSquared && horizontalDistanceSquared < maxRangeSquared
+			&& height > trans.minVertRange && height < trans.maxVertRange)
+		{
+			bestIndex = i; // The multi-capsule search returns the list position.
+			bestDistanceSquared = distanceSquared;
+		}
+	}
+	return bestIndex;
+}
+int ICharacterCapsules::GetCapsuleIndex(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x10561c70
+{
+	void* userData = rep->GetUserData();
+
+
+	if (userData)
+	{
+		TRegisterCapsule* reg = (TRegisterCapsule*)userData;
+		return reg->index;
+	}
+	return -1;
+}
+
+int ICharacterCapsules::GetCapsuleIndex(short BoneIndex) // FUNCTION: SHH 0x10561cb0
+{
+	for (unsigned int i = 0, iEnd = m_dList.Length(); i < iEnd; i++)
+	{
+		if (m_dList[i].boneIndex == BoneIndex)
+			return i;
+	}
+	return -1;
+}
+
+physics::TRigidBody* ICharacterCapsules::GetCapsuleRigidBody(int capsuleIndex) // FUNCTION: SHH 0x10561d20
+{
+	if (capsuleIndex > -1 && capsuleIndex < m_defensiveCapsules.Length())
+		return m_defensiveCapsules.At(capsuleIndex);
+	return 0;
+}
+
+TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0x10561d70
+{
+	const TCapsuleDef& cap = m_defensiveCapsuleDefs.At(index);
+
+	TVector ep1 = cap.m_transform * cap.m_endPoint1;
+	TVector ep2 = cap.m_transform * cap.m_endPoint2;
+	return (ep1 + ep2) * 0.5f;
+}
+
+
+// Template instances and compiler-generated functions in this object:
+// FUNCTION: SHH 0x10562bc0 ??_EICharacterCapsules@@UAEPAXI@Z
+// FUNCTION: SHH 0x10562cf0 ??0?$TArray@UTRegisterCapsule@@@@QAE@XZ
+// FUNCTION: SHH 0x10562d70 ??1?$TArray@UTRegisterCapsule@@@@UAE@XZ
+// FUNCTION: SHH 0x10562e80 ?OnHeapSwitch@?$TArray@UTRegisterCapsule@@@@UAEXXZ
+// FUNCTION: SHH 0x10562ec0 ?OnHeapReset@?$TArray@UTRegisterCapsule@@@@UAEXXZ
+// FUNCTION: SHH 0x10562fa0 ?SetLength@?$TArray@UTRegisterCapsule@@@@QAEXHABUTRegisterCapsule@@@Z
+// FUNCTION: SHH 0x105630b0 ??0?$TArray@UTCapsuleDef@@@@QAE@XZ
+// FUNCTION: SHH 0x10563130 ??1?$TArray@UTCapsuleDef@@@@UAE@XZ
+// FUNCTION: SHH 0x10563240 ?OnHeapSwitch@?$TArray@UTCapsuleDef@@@@UAEXXZ
+// FUNCTION: SHH 0x10563280 ?OnHeapReset@?$TArray@UTCapsuleDef@@@@UAEXXZ
+// STUB: SHH 0x10563360 ?SetLength@?$TArray@UTCapsuleDef@@@@QAEXHABUTCapsuleDef@@@Z
+// FUNCTION: SHH 0x105634f0 ??0?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAE@XZ
+// FUNCTION: SHH 0x10563570 ??1?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@UAE@XZ
+// FUNCTION: SHH 0x10563680 ?OnHeapSwitch@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@UAEXXZ
+// FUNCTION: SHH 0x105636c0 ?OnHeapReset@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@UAEXXZ
+// FUNCTION: SHH 0x105637a0 ?Add@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEHABUTOffensiveCapsuleState@ICharacterCapsules@@@Z
 // FUNCTION: SHH 0x10563990 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@XZ
 // FUNCTION: SHH 0x10563a10 ??0?$TArray@PAUTRegisterCapsule@@@@QAE@XZ
 // FUNCTION: SHH 0x10563a90 ??1?$TArray@PAUTRegisterCapsule@@@@UAE@XZ
@@ -17,8 +769,24 @@ struct TRegisterCapsule;
 // FUNCTION: SHH 0x10563fc0 ?OnHeapSwitch@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@UAEXXZ
 // FUNCTION: SHH 0x10564000 ?OnHeapReset@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@UAEXXZ
 // FUNCTION: SHH 0x105640c0 ?Add@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@QAEHABQBUTCapsule@TMeshCapsuleInfo@@@Z
+// FUNCTION: SHH 0x10564220 ??$rtti_cast@$$CBUTRigidBody@physics@@@@YAPBUTRigidBody@physics@@PBUTRTTI@@@Z
+// FUNCTION: SHH 0x10564290 ??_E?$TArray@UTRegisterCapsule@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x105642d0 ??_E?$TArray@UTCapsuleDef@@@@UAEPAXI@Z
+// STUB: SHH 0x10564310 ??0TCapsuleDef@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10564610 ??_G?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10564650 ??0TOffensiveCapsuleState@ICharacterCapsules@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10564730 ??_G?$TArray@PAUTRegisterCapsule@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10564770 ??_G?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105647b0 ?At@?$TArray@UTCollisionDef@scripting@@@@QBEABUTCollisionDef@scripting@@H@Z
+// FUNCTION: SHH 0x105648a0 ?Erase@?$TArray@UTRegisterCapsule@@@@QAEXPAUTRegisterCapsule@@0@Z
+// FUNCTION: SHH 0x105649a0 ?Expand@?$TArray@UTRegisterCapsule@@@@AAEXH@Z
+// FUNCTION: SHH 0x10564a40 ?At@?$TArray@UTCapsuleDef@@@@QAEAAUTCapsuleDef@@H@Z
+// FUNCTION: SHH 0x10564b40 ?Erase@?$TArray@UTCapsuleDef@@@@QAEXPAUTCapsuleDef@@0@Z
+// FUNCTION: SHH 0x10564c60 ?Expand@?$TArray@UTCapsuleDef@@@@AAEXH@Z
+// FUNCTION: SHH 0x10564d00 ?At@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEAAUTOffensiveCapsuleState@ICharacterCapsules@@H@Z
+// STUB: SHH 0x10564df0 ?SetAllocLength@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEXH@Z
+// FUNCTION: SHH 0x10564f50 ?Expand@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@AAEXH@Z
+// FUNCTION: SHH 0x10564ff0 ?MoveToNewBuffer@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@AAEXXZ
 // FUNCTION: SHH 0x10565070 ?At@?$TArray@PAUTRegisterCapsule@@@@QAEAAPAUTRegisterCapsule@@H@Z
 // FUNCTION: SHH 0x10565160 ?At@?$TArray@PAUTRegisterCapsule@@@@QBEABQAUTRegisterCapsule@@H@Z
 // FUNCTION: SHH 0x10565250 ?Erase@?$TArray@PAUTRegisterCapsule@@@@QAEXPAPAUTRegisterCapsule@@0@Z
@@ -29,36 +797,39 @@ struct TRegisterCapsule;
 // FUNCTION: SHH 0x10565660 ?SetAllocLength@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@QAEXH@Z
 // FUNCTION: SHH 0x10565810 ?Expand@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@AAEXH@Z
 // FUNCTION: SHH 0x105658b0 ?MoveToNewBuffer@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@AAEXXZ
+// FUNCTION: SHH 0x10565960 ?SetAllocLength@?$TArray@UTRegisterCapsule@@@@QAEXH@Z
+// STUB: SHH 0x10565b90 ?SetAllocLength@?$TArray@UTCapsuleDef@@@@QAEXH@Z
+// FUNCTION: SHH 0x10565d40 ?Erase@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEXPAUTOffensiveCapsuleState@ICharacterCapsules@@0@Z
+// FUNCTION: SHH 0x10565e50 ?Allocate@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@CAPAUTOffensiveCapsuleState@ICharacterCapsules@@H@Z
+// FUNCTION: SHH 0x10565ea0 ??$UninitializedCopy@PAUTOffensiveCapsuleState@ICharacterCapsules@@PAU12@@opt@@YAXPAUTOffensiveCapsuleState@ICharacterCapsules@@00@Z
+// FUNCTION: SHH 0x10565f60 ??$Move@PAUTOffensiveCapsuleState@ICharacterCapsules@@PAU12@@opt@@YAXPAUTOffensiveCapsuleState@ICharacterCapsules@@00@Z
 // FUNCTION: SHH 0x10566020 ?SetAllocLength@?$TArray@PAUTRegisterCapsule@@@@QAEXH@Z
 // FUNCTION: SHH 0x105661d0 ?Allocate@?$TArray@PAUTRegisterCapsule@@@@CAPAPAUTRegisterCapsule@@H@Z
 // FUNCTION: SHH 0x10566220 ?Erase@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@QAEXPAPBUTCapsule@TMeshCapsuleInfo@@0@Z
 // FUNCTION: SHH 0x10566300 ?Allocate@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@CAPAPBUTCapsule@TMeshCapsuleInfo@@H@Z
+// FUNCTION: SHH 0x10566350 ?Allocate@?$TArray@UTRegisterCapsule@@@@CAPAUTRegisterCapsule@@H@Z
+// FUNCTION: SHH 0x105663a0 ?Allocate@?$TArray@UTCapsuleDef@@@@CAPAUTCapsuleDef@@H@Z
+// STUB: SHH 0x105663f0 ??$UninitializedCopy@PAUTCapsuleDef@@PAU1@@opt@@YAXPAUTCapsuleDef@@00@Z
+// STUB: SHH 0x105664f0 ??$Move@PAUTCapsuleDef@@PAU1@@opt@@YAXPAUTCapsuleDef@@00@Z
+// FUNCTION: SHH 0x105665f0 ?CreateInstance@?$TScriptDefTemplate@UICharacterCapsules@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10566770 ?GetTypeInfo@?$TScriptDefTemplate@UICharacterCapsules@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x105667a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharacterCapsules@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10566940 ??_G?$TScriptDefTemplate@UICharacterCapsules@@@@UAEPAXI@Z
 
-template TArray<physics::TRigidBody*>::TArray();
-template TArray<TRegisterCapsule*>::TArray();
-template TArray<TRegisterCapsule*>::~TArray();
-template void TArray<TRegisterCapsule*>::OnHeapSwitch();
-template void TArray<TRegisterCapsule*>::OnHeapReset();
-template int TArray<TRegisterCapsule*>::Add(TRegisterCapsule* const&);
-template bool TArray<TRegisterCapsule*>::Remove(int);
+template void TArray<TRegisterCapsule>::SetLength(int, TRegisterCapsule const&);
+template void TArray<TCapsuleDef>::SetLength(int, TCapsuleDef const&);
+template int TArray<ICharacterCapsules::TOffensiveCapsuleState>::Add(ICharacterCapsules::TOffensiveCapsuleState const&);
 template TArray<TMeshCapsuleInfo::TCapsule const*>::~TArray();
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::Clear();
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::OnHeapSwitch();
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::OnHeapReset();
 template int TArray<TMeshCapsuleInfo::TCapsule const*>::Add(TMeshCapsuleInfo::TCapsule const* const&);
 template scripting::TCollisionDef const& TArray<scripting::TCollisionDef>::At(int)const ;
-template TRegisterCapsule*& TArray<TRegisterCapsule*>::At(int);
 template TRegisterCapsule* const& TArray<TRegisterCapsule*>::At(int)const ;
-template void TArray<TRegisterCapsule*>::Erase(TRegisterCapsule**, TRegisterCapsule**);
-template void TArray<TRegisterCapsule*>::Expand(int);
-template void TArray<TRegisterCapsule*>::MoveToNewBuffer();
 template TMeshCapsuleInfo::TCapsule const*& TArray<TMeshCapsuleInfo::TCapsule const*>::At(int);
 template TMeshCapsuleInfo::TCapsule const* const& TArray<TMeshCapsuleInfo::TCapsule const*>::At(int)const ;
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::SetAllocLength(int);
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::Expand(int);
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::MoveToNewBuffer();
-template void TArray<TRegisterCapsule*>::SetAllocLength(int);
-template TRegisterCapsule** TArray<TRegisterCapsule*>::Allocate(int);
 template void TArray<TMeshCapsuleInfo::TCapsule const*>::Erase(TMeshCapsuleInfo::TCapsule const**, TMeshCapsuleInfo::TCapsule const**);
 template TMeshCapsuleInfo::TCapsule const** TArray<TMeshCapsuleInfo::TCapsule const*>::Allocate(int);
-// FUNCTION: SHH 0x10564770 ??_G?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@UAEPAXI@Z

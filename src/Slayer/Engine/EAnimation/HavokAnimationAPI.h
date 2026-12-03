@@ -161,7 +161,7 @@ struct THavokSkeletonInst
 	const hkQsTransform& GetBonePoseModelSpace(int) const;
 	hkQsTransform& AccessBonePoseLocalSpace(int);
 	hkQsTransform& AccessBonePoseModelSpace(int, int);
-	hkaPose* GetCurrentPose();
+	hkaPose* GetCurrentPose() { return m_pHKPose; }
 	hkaAnimatedSkeleton* GetAnimatedSkeleton();
 	void SetBonePoseLocalSpace(int, const hkQsTransform&);
 	void SetBonePoseModelSpace(int, const hkQsTransform&, int);

@@ -15,6 +15,12 @@ enum hkpStepResult
 	HK_STEP_RESULT_MEMORY_FAILURE_DURING_TOI_SOLVE
 };
 
+enum hkpUpdateCollectionFilterMode
+{
+	HK_UPDATE_COLLECTION_FILTER_IGNORE_SHAPE_COLLECTIONS = 0,
+	HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS = 1
+};
+
 // Methods used by the engine's world wrapper.
 class hkpWorld
 {
@@ -26,6 +32,7 @@ public:
 	hkpConstraintInstance* addConstraint(hkpConstraintInstance* constraint);
 	hkBool removeConstraint(hkpConstraintInstance* constraint);
 	hkpStepResult stepDeltaTime(float elapsed);
+	void updateCollisionFilterOnPhantom(hkpPhantom* phantom, hkpUpdateCollectionFilterMode updateCollectionFilter);
 };
 
 #endif

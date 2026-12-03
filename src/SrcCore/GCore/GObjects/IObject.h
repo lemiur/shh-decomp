@@ -177,7 +177,7 @@ public:
 	void SetVelocity(const TVector& incoming); // iobject.cpp:2462
 	void AddVelocity(const TVector& incoming); // iobject.h:322
 	void NormalizeVelocity(float);
-	void SetVelocityZero(); // iobject.h:324
+	void SetVelocityZero() { SetVelocity(TVector(0.0f, 0.0f, 0.0f)); } // iobject.h:324
 	void SetVelocityX(float);
 	void SetVelocityY(float);
 	void SetVelocityZ(float);
@@ -342,7 +342,7 @@ public:
 	virtual bool IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes); // override, iobject.cpp:970
 	virtual void UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes); // override, iobject.cpp:985
 	virtual void AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsigned int nUpdateTypes); // override, iobject.cpp:1013
-	physics::TObjectInterface* GetPhysics() const; // iobject.h:545
+	physics::TObjectInterface* GetPhysics() const { return m_physicsRep; } // iobject.h:545
 	void ObjLog(const TString& string); // iobject.cpp:2576
 	void ObjWarning(TWarningCategory category, const TString& string); // iobject.cpp:2590
 	void ObjBug(const TString&, bool);

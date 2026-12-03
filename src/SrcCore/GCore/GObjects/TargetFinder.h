@@ -19,6 +19,15 @@ enum ETargetType
 	GTARGETTYPE_BREAKABLE = 8,
 };
 
+template <class T> struct IInstancePtr;
+
+#include "GO.h"
+#include "StdDynArray.h"
+
+struct ICharacter;
+struct IObject;
+struct TGTargeterTransform;
+
 struct TGTargetProspect
 {
 	int id;

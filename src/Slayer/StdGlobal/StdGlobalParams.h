@@ -221,7 +221,7 @@ struct TDebugDrawOptions {
 	bool drawAimBones; /* +0x018 */
 	bool drawNetworking; /* +0x019 */
 	bool dummyAlwaysLast; /* +0x01A */
-	TDebugDrawOptions(); // stdglobalparams.h:55
+	TDebugDrawOptions() { Defaults(); } // stdglobalparams.h:55
 	void Defaults(); // stdglobalparams.cpp:308
 }; // sizeof 0x1C
 

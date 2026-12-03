@@ -95,6 +95,36 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 	virtual ~TInstRenderDataLink(); // override, tinstrenderdata.h:556
 }; // sizeof 0xC0
 
+struct TInstRenderDataSphere : public TInstRenderData /* +0x0 */ {
+	RTTI_DECLARE(TInstRenderDataSphere, TInstRenderData)
+	TVector center; /* +0x040 */
+	float radius; /* +0x050 */
+	TInstRenderDataSphere(const TVector& _center, float _radius)
+		: TInstRenderData(RENDER_DEFAULT), center(_center), radius(_radius)
+	{
+	}
+	TInstRenderDataSphere(const TVector& _center, float _radius, const TRGB& color)
+		: TInstRenderData(RENDER_DEFAULT), center(_center), radius(_radius)
+	{
+		m_bUseOverrideColor = true;
+		m_rgbColor = color;
+	}
+	virtual ~TInstRenderDataSphere() {}
+}; // sizeof 0x60
+
+struct TInstRenderDataLine : public TInstRenderData /* +0x0 */ {
+	RTTI_DECLARE(TInstRenderDataLine, TInstRenderData) // FUNCTION: SHH 0x1030c2e0 // FUNCTION: SHH 0x1030c310 // FUNCTION: SHH 0x1030c390 // FUNCTION: SHH 0x1030c3c0
+	TVector v1; /* +0x040 */
+	TVector v2; /* +0x050 */
+	TInstRenderDataLine(const TVector& _v1, const TVector& _v2)
+		: TInstRenderData(RENDER_DEFAULT)
+	{
+		v1 = _v1;
+		v2 = _v2;
+	}
+	virtual ~TInstRenderDataLine() {}
+}; // sizeof 0x60
+
 inline TInstRenderDataSprite::~TInstRenderDataSprite() {}
 
 struct TInstRenderDataBox : public TInstRenderData

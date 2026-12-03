@@ -56,48 +56,6 @@ enum PHYSICS_CLASS {
 
 namespace physics
 {
-struct TObjectInterface;
-
-struct TCollisionRep : public TRTTI
-{
-	RTTI_DECLARE(TCollisionRep, TRTTI)
-
-	virtual void Enable() = 0;
-	virtual void Disable() = 0;
-	virtual bool IsEnabled() const { return m_enabled; }
-	void SetEnabled(bool enable) { m_enabled = enable; }
-	int GetID() const { return m_id; }
-	IObject* GetOwner() { return m_owner; }
-	const IObject* GetOwner() const { return m_owner; }
-	virtual unsigned int GetPhysClass() const = 0;
-	virtual void* GetUserData() const = 0;
-
-	bool m_enableCollisionEvents;
-	const TBaseProperty* m_pSurfaceMaterial;
-
-protected:
-	TCollisionRep(IObject* owner);
-	virtual ~TCollisionRep();
-
-	IObject* m_owner;
-	int m_id;
-	bool m_enabled;
-	TObjectInterface* m_physics;
-};
-
-namespace tests
-{
-struct TWorldTraceOutput
-{
-	TWorldTraceOutput() : m_hitObject(0), m_rep(0), m_pRidigBody(0) {}
-
-	TCollision m_details;
-	IObject* m_hitObject;
-	TCollisionRep* m_rep;
-	hkpRigidBody* m_pRidigBody;
-};
-}
-
 struct TRigidBodyData {
 	TRigidBodyData(); // gphysicsdata.h:110
 	void Prop_Serialize(TScriptDef* scriptDef); // gphysicsdata.cpp:15
@@ -164,6 +122,33 @@ struct TPhantomProps : public TEntityProps
 
 	bool m_generateTouchEvents;
 };
+
+struct TRigidBodyProps : public TEntityProps /* +0x0 */ {
+	enum TMotionType {
+		Dynamic = 0,
+		Keyframed = 1,
+		Fixed = 2,
+		Projectile = 3,
+	}; // sizeof 0x4
+	bool IsKeyframed() const { return m_motionType == Keyframed; } // gphysicsdata.h:135
+	TRigidBodyProps(PHYSICS_CLASS myClass = PHYSICS_CLASS_ALL); // gphysicsdata.h:137
+	bool m_overrideData; /* +0x040 */
+	TRigidBodyData m_data; /* +0x050 */
+	TMotionType m_motionType; /* +0x080 */
+	const TBaseProperty* m_pSurfaceMaterial; /* +0x084 */
+}; // sizeof 0x90
+
+struct TShapeProps {
+	TShapeProps() { m_myPhysicsClass = 0; } // gphysicsdata.h:179
+	unsigned int m_myPhysicsClass; /* +0x000 */
+}; // sizeof 0x4
+
+struct TSphereProps {
+	TSphereProps(float radius) : m_radius(radius) {} // gphysicsdata.h:186
+	float GetRadius() const { return m_radius; } // gphysicsdata.h:187
+private:
+	float m_radius; /* +0x000 */
+}; // sizeof 0x4
 
 struct TPhysicsManager;
 

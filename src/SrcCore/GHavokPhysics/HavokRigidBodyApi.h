@@ -1,0 +1,279 @@
+#ifndef HAVOKRIGIDBODYAPI_H
+#define HAVOKRIGIDBODYAPI_H
+
+#include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
+#include "StdMathMatrix.h"
+#include "StdMathVector.h"
+
+struct TMatrix4;
+struct TVector;
+struct TRotation;
+class hkpWorld;
+
+class hkQuaternion;
+
+class hkRotation : public hkMatrix3
+{
+public:
+	void set(const hkQuaternion& qi);
+	void setAxisAngle(const hkVector4& axis, float angle);
+	hkBool isOrthonormal(float epsilon) const;
+	void renormalize();
+};
+
+__declspec(align(16)) class hkTransform
+{
+public:
+	hkTransform() {}
+	const hkVector4& getTranslation() const { return m_translation; }
+
+private:
+	hkRotation m_rotation;
+	hkVector4 m_translation;
+};
+
+class hkColor
+{
+public:
+	static int rgbFromChars(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
+};
+
+class hkpEntity;
+
+class hkpEntityActivationListener
+{
+public:
+	virtual ~hkpEntityActivationListener() {}
+	virtual void entityDeactivatedCallback(hkpEntity* entity) = 0;
+	virtual void entityActivatedCallback(hkpEntity* entity) = 0;
+};
+
+enum hkpEntityActivation
+{
+	HK_ENTITY_ACTIVATION_DO_NOT_ACTIVATE = 0,
+	HK_ENTITY_ACTIVATION_DO_ACTIVATE = 1
+};
+
+enum hkpUpdateCollisionFilterOnEntityMode
+{
+	HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK = 0,
+	HK_UPDATE_FILTER_ON_ENTITY_DISABLE_ENTITY_ENTITY_COLLISIONS_ONLY = 1
+};
+
+class hkpGroupFilter
+{
+public:
+	static inline int getLayerFromFilterInfo(unsigned int filterInfo)
+	{
+		return filterInfo & 0x1f;
+	}
+};
+
+class hkpCollidable
+{
+public:
+	unsigned char m_pad[0x1C];
+	unsigned int m_collisionFilterInfo; /* +0x1C (entity +0x2C) */
+};
+
+class hkpWorldObject : public hkReferencedObject
+{
+public:
+	hkpWorld* m_world; /* +0x008 */
+	unsigned long m_userData; /* +0x00C */
+	hkpCollidable m_collidable; /* +0x010 */
+	unsigned char m_padWorldObj[0x40]; /* +0x030..+0x06F */
+	const char* m_name; /* +0x070 */
+	unsigned char m_padWorldObj2[0x0C]; /* +0x074..+0x07F */
+
+	hkpWorld* getWorld() const { return m_world; }
+	unsigned long getUserData() const { return m_userData; }
+	hkpCollidable* getCollidableRw() { return &m_collidable; }
+	const hkpCollidable* getCollidable() const { return &m_collidable; }
+	const char* getName() const { return m_name; }
+	void removeReference();
+};
+
+class hkpMotion : public hkReferencedObject
+{
+public:
+	enum MotionType
+	{
+		MOTION_INVALID = 0,
+		MOTION_DYNAMIC = 1,
+		MOTION_SPHERE_INERTIA = 2,
+		MOTION_STABILIZED_SPHERE_INERTIA = 3,
+		MOTION_BOX_INERTIA = 4,
+		MOTION_STABILIZED_BOX_INERTIA = 5,
+		MOTION_KEYFRAMED = 6,
+		MOTION_FIXED = 7,
+		MOTION_THIN_BOX_INERTIA = 8,
+		MOTION_CHARACTER = 9,
+		MOTION_MAX_ID = 10
+	};
+
+	unsigned char m_type; /* +0x008 */
+	unsigned char m_padMotion0[0x07]; /* +0x009..+0x00F */
+	hkTransform m_transform; /* +0x010 */
+	unsigned char m_padMotion1[0x80]; /* +0x050..+0x0CF */
+	hkVector4 m_linearVelocity; /* +0x0D0 */
+	hkVector4 m_angularVelocity; /* +0x0E0 */
+	unsigned char m_padMotion2[0x30]; /* +0x0F0..+0x11F */
+
+	MotionType getType() const { return (MotionType)m_type; }
+	float getMass() const;
+	const hkTransform& getTransform() const { return m_transform; }
+	const hkVector4& getLinearVelocity() const { return m_linearVelocity; }
+	const hkVector4& getAngularVelocity() const { return m_angularVelocity; }
+
+	// hkpMotion virtual table slots 3..23 (0x0C..0x5C):
+	virtual void m_vt03() {}
+	virtual void m_vt04() {}
+	virtual void m_vt05() {}
+	virtual void m_vt06() {}
+	virtual void m_vt07() {}
+	virtual void m_vt08() {}
+	virtual void m_vt09() {}
+	virtual void m_vt10() {}
+	virtual void m_vt11() {}
+	virtual void m_vt12() {}
+	virtual void m_vt13() {}
+	virtual void m_vt14() {}
+	virtual void m_vt15() {}
+	virtual void setLinearVelocity(const hkVector4& newVel); // slot 16 (+0x40)
+	virtual void setAngularVelocity(const hkVector4& newVel); // slot 17 (+0x44)
+	virtual void applyLinearImpulse(const hkVector4& imp); // slot 18 (+0x48)
+	virtual void applyPointImpulse(const hkVector4& imp, const hkVector4& p); // slot 19 (+0x4C)
+	virtual void applyAngularImpulse(const hkVector4& imp); // slot 20 (+0x50)
+	virtual void applyForce(const float deltaTime, const hkVector4& force); // slot 22 (+0x58)
+	virtual void applyForce(const float deltaTime, const hkVector4& force, const hkVector4& p); // slot 21 (+0x54)
+	virtual void applyTorque(const float deltaTime, const hkVector4& torque); // slot 23 (+0x5C)
+};
+
+class hkpEntity : public hkpWorldObject
+{
+public:
+	unsigned char m_padEntity[0x50]; /* +0x080..+0x0CF */
+	hkpMotion m_motion; /* +0x0D0 */
+	unsigned char m_padEntity2[0x10]; /* +0x1F0..+0x1FF */
+
+	hkpMotion& getMotion() { return m_motion; }
+	hkBool isFixed() const { return m_motion.getType() == hkpMotion::MOTION_FIXED; }
+	hkBool isFixedOrKeyframed() const;
+	hkBool isActive() const;
+	void activate();
+	void deactivate();
+};
+
+class hkpRigidBody : public hkpEntity
+{
+public:
+	float getMass() const { return m_motion.getMass(); }
+	const hkTransform& getTransform() const { return m_motion.getTransform(); }
+	const hkVector4& getPosition() const { return getTransform().getTranslation(); }
+	void setTransform(const hkTransform& transform);
+	const hkVector4& getLinearVelocity() const { return m_motion.getLinearVelocity(); }
+	const hkVector4& getAngularVelocity() const { return m_motion.getAngularVelocity(); }
+	inline void setLinearVelocity(const hkVector4& newVel) { activate(); getMotion().setLinearVelocity(newVel); }
+	inline void setAngularVelocity(const hkVector4& newVel) { activate(); getMotion().setAngularVelocity(newVel); }
+	inline void applyLinearImpulse(const hkVector4& imp) { activate(); getMotion().applyLinearImpulse(imp); }
+	inline void applyPointImpulse(const hkVector4& imp, const hkVector4& p) { activate(); getMotion().applyPointImpulse(imp, p); }
+	inline void applyAngularImpulse(const hkVector4& imp) { activate(); getMotion().applyAngularImpulse(imp); }
+	inline void applyForce(const float deltaTime, const hkVector4& force) { activate(); getMotion().applyForce(deltaTime, force); }
+	inline void applyForce(const float deltaTime, const hkVector4& force, const hkVector4& p) { activate(); getMotion().applyForce(deltaTime, force, p); }
+	inline void applyTorque(const float deltaTime, const hkVector4& torque) { activate(); getMotion().applyTorque(deltaTime, torque); }
+	hkpMotion::MotionType getMotionType() const { return m_motion.getType(); }
+	void setMotionType(hkpMotion::MotionType newState, hkpEntityActivation preferredActivationState, hkpUpdateCollisionFilterOnEntityMode collisionFilterUpdateMode);
+	unsigned int getCollisionFilterInfo() const { return getCollidable()->m_collisionFilterInfo; }
+};
+
+class hkaBone
+{
+public:
+	const char* m_name; /* +0x000 */
+	int m_lockTranslation; /* +0x004 */
+};
+
+__declspec(align(16)) class hkQsTransform
+{
+public:
+	hkVector4 m_translation; /* +0x000 */
+	hkVector4 m_rotation; /* +0x010 */
+	hkVector4 m_scale; /* +0x020 */
+};
+
+template <class T>
+class hkLocalBuffer
+{
+public:
+	T* m_storage;
+	int m_size;
+	T* begin() { return m_storage; }
+	const T* begin() const { return m_storage; }
+};
+
+class hkaSkeletonUtils
+{
+public:
+	static void transformLocalPoseToModelPose(int numBones, const short* parentIndices, const hkQsTransform* poseLocal, hkQsTransform* poseModelOut);
+};
+
+class hkaSkeleton
+{
+public:
+	const char* m_name; /* +0x000 */
+	short* m_parentIndices; /* +0x004 */
+	int m_numParentIndices; /* +0x008 */
+	hkaBone** m_bones; /* +0x00C */
+	int m_numBones; /* +0x010 */
+	hkQsTransform* m_referencePose; /* +0x014 */
+	int m_numReferencePose; /* +0x018 */
+};
+
+class hkaPose
+{
+public:
+	const hkaSkeleton* m_skeleton; /* +0x000 */
+	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
+	const hkArray<hkQsTransform>& getPoseLocalSpace() const;
+};
+
+class hkaRagdollInstance : public hkReferencedObject
+{
+public:
+	hkArray<hkpRigidBody*> m_rigidBodies; /* +0x008 */
+	hkArray<void*> m_constraints; /* +0x014 */
+	hkArray<int> m_boneToRigidBodyMap; /* +0x020 */
+	const hkaSkeleton* m_skeleton; /* +0x02C */
+
+	int getNumBones() const { return m_skeleton->m_numBones; }
+	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
+	const hkArray<hkpRigidBody*>& getRigidBodyArray() const { return m_rigidBodies; }
+	hkpRigidBody* getRigidBodyOfBone(int boneIndex) const
+	{
+		int rbIdx = m_boneToRigidBodyMap[boneIndex];
+		return rbIdx < 0 ? 0 : m_rigidBodies[rbIdx];
+	}
+	hkpWorld* getWorld() const
+	{
+		hkpRigidBody* rb = m_rigidBodies[0];
+		if (rb)
+			return rb->getWorld();
+		else
+			return 0;
+	}
+	hkResult removeFromWorld() const;
+};
+
+namespace physics
+{
+void SetAllocationMark(int mark);
+void ClearAllocationMark();
+TMatrix4 ToSlayerTransform(const hkTransform& tm);
+hkTransform ToHavokTransform(const TMatrix4& tm);
+TVector ToSlayerVector(const hkVector4& v);
+hkVector4 ToHavokVector(const TVector& v);
+hkVector4 ToHavokVector(const TRotation& rot);
+}
+
+#endif

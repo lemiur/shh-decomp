@@ -73,7 +73,7 @@ struct TGTickParams {
 	bool fixedTick; /* +0x004 */
 	bool lastFixedTickInFrame; /* +0x005 */
 	float interpolateElapsed; /* +0x008 */
-	TGTickParams(); // gotypes.h:519
+	TGTickParams() { interpolateElapsed = 0.0f; elapsed = 0.0f; lastFixedTickInFrame = false; } // gotypes.h:519
 }; // sizeof 0xC
 
 struct IObject;

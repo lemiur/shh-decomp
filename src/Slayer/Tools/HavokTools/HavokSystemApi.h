@@ -251,9 +251,14 @@ class hkPointerMap
 template <class T>
 class hkArray
 {
+public:
 	T* m_data;
 	int m_size;
 	int m_capacityAndFlags;
+	T* begin() { return m_data; }
+	const T* begin() const { return m_data; }
+	T& operator[](int i) { return m_data[i]; }
+	const T& operator[](int i) const { return m_data[i]; }
 };
 
 class hkDefaultError : public hkError
@@ -328,7 +333,17 @@ public:
 class hkVector4
 {
 public:
+	hkVector4() {}
+	hkVector4(float a, float b, float c, float d)
+	{
+		m_quad.m128_f32[0] = a;
+		m_quad.m128_f32[1] = b;
+		m_quad.m128_f32[2] = c;
+		m_quad.m128_f32[3] = d;
+	}
+	float& operator()(int i) { return m_quad.m128_f32[i]; }
 	__m128 m_quad;
+	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); }
 };
 
 class hkMatrix3
@@ -346,6 +361,7 @@ class hkDebugDisplay : public hkSingleton<hkDebugDisplay>
 {
 public:
 	void displayArrow(const hkVector4& pos, const hkVector4& dir, int color, int id);
+	void setGeometryColor(int color, unsigned long id, int tag = 0);
 };
 
 class hkString

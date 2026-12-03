@@ -3,7 +3,7 @@
 
 struct TSleepMode {
 	TSleepMode(); // objectsleepmode.h:29
-	bool Asleep(); // objectsleepmode.h:30
+	bool Asleep() { return asleep; } // objectsleepmode.h:30
 	short inSector; /* +0x000 */
 	bool neverSleep; /* +0x002 */
 private:

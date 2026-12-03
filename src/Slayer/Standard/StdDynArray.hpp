@@ -303,11 +303,11 @@ inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // FUNCTION: SHH 0x1009db
 
 
 
-
-
-
-
-
+template <class T>
+inline T& TArray<T>::Front()
+{
+	return *Begin();
+}
 template <class T>
 inline T& TArray<T>::Back()
 {
@@ -651,6 +651,7 @@ bool TArray<T>::Remove(int index)
 
 	return true;
 }
+
 
 
 

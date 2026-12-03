@@ -90,15 +90,15 @@ struct TCharState
 	TBitField<96> CategoryWithOverrides(const scripting::TSequence* pSeqToExamine) const;
 	bool IsCategory(const scripting::TSequence* pSeqToExamine, const TBitField<96>& inCats) const;
 	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int cat) const;
-	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int seq, unsigned int seq2) const;
+	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int seq, unsigned int seq2) const { return IsCategory(pSeqToExamine, seq) || IsCategory(pSeqToExamine, seq2); } // gamecharstate.h:157
 	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int seq, unsigned int seq2, unsigned int seq3) const;
 	bool IsCategory(const scripting::TSequence*, unsigned int, unsigned int, unsigned int, unsigned int) const;
 	bool IsCategory(const scripting::TSequence*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) const;
 	void RemoveAllCatOverridesFromCur();
 	void AddCatOverrideToCur(TBitField<96>);
-	void AddCatOverrideToCur(unsigned int cat);
+	void AddCatOverrideToCur(unsigned int cat) { AddCatOverrideToSeq(pCurrentSequence, cat); } // gamecharstate.h:165
 	void RemoveCatOverrideFromCur(TBitField<96>);
-	void RemoveCatOverrideFromCur(unsigned int cat);
+	void RemoveCatOverrideFromCur(unsigned int cat) { RemoveCatOverrideFromSeq(pCurrentSequence, cat); } // gamecharstate.h:166
 	bool IsLooping(scripting::TSequence* seq) const;
 	void AddCatOverrideToSeq(scripting::TSequence* seq, TBitField<96>);
 	void AddCatOverrideToSeq(scripting::TSequence* seq, unsigned int cat);
