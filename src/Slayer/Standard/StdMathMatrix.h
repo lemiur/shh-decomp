@@ -28,11 +28,18 @@ struct TMatrix4 {
 	const TMatrix3* Get_Matrix3() const { return reinterpret_cast<const TMatrix3*>(this); }
 	TMatrix3* Get_Matrix3() { return reinterpret_cast<TMatrix3*>(this); }
 	TMatrix4 operator*(const TMatrix4& mat) const;
+	TMatrix4& operator*=(const TMatrix4& p);
 	TVector operator*(const TVector& vec) const;
 	bool operator==(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:126
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
 	TVector& GetTranslation() { return rl; }
 	const TVector& GetTranslation() const { return rl; }
+	void SetTranslation(const TVector& v)
+	{
+		rl.x = v.x;
+		rl.y = v.y;
+		rl.z = v.z;
+	}
 	void Identity(); void Normalize();
 	void Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4);
 	void Set(const TMatrix4& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; rl = pMat.rl; }
@@ -52,6 +59,13 @@ inline TMatrix4 TMatrix4::operator*(const TMatrix4& mat) const
 	TMatrix4 result;
 	Matrix4Mul(&result, this, &mat);
 	return result;
+}
+
+inline TMatrix4& TMatrix4::operator*=(const TMatrix4& p)
+{
+	TMatrix4 tmp(*this);
+	Matrix4Mul(this, &tmp, &p);
+	return *this;
 }
 
 inline TVector TMatrix4::operator*(const TVector& vec) const

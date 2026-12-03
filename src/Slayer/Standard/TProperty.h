@@ -151,7 +151,7 @@ protected:
 
 template <class TTrait, class TData>
 inline TControllerInterface<TTrait, TData>::TControllerInterface()
-	: m_nTrait(-1), m_pData(0)
+	: m_nTrait(static_cast<TTrait>(-1)), m_pData(0)
 {
 }
 

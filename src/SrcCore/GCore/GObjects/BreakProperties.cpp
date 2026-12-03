@@ -1,13 +1,370 @@
+#include "BreakProperties.h"
 #include "ChunkMeshTemplate.h"
-#include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
-#include "TProperty.h"
-#include "StdRTTI.h"
+#include "IObject.h"
+using namespace ChunkSystem;
+#include "InstanceManager.h"
+#include "StdSimple.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
-namespace ChunkSystem { struct TChunkMeshTemplate; }
-struct TArchive;
-struct TProperty;
-struct TRTTI;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TBreakChunkTrait::TBreakChunkTrait() // FUNCTION: SHH 0x104fc820
+	: m_distributeInVolume(false) {}
+
+
+TBreakChunkTrait::~TBreakChunkTrait() // FUNCTION: SHH 0x104fc8b0
+{
+	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		m_meshTemplates[i].Cleanup();
+	}
+}
+
+
+void TBreakChunkTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104fc970 // Verify property group formatting and the mesh list instantiation.
+{	pScriptDef->Prop_AddGrpList_("Mesh Templates", m_meshTemplates, 8, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddGrp_("Physics", m_physicsProps, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddBool("Distribute Throughout Volume", m_distributeInVolume, 2);
+}
+
+
+void TBreakChunkTrait::AddMeshTemplate(const TString& chunkFile) // FUNCTION: SHH 0x104fca50 // Verify mesh-spec assignment and temporary destruction.
+{	TChunkMeshTemplate toAdd;
+	TGMMeshSpec spec;
+	spec.m_file.Set(chunkFile);
+	toAdd.SetMeshSpec(spec);
+	m_meshTemplates.Add(toAdd);
+}
+
+
+void TBreakChunkTrait::PreCache() // STUB: SHH 0x104fcb20 // Verify the resource-manager accessor and filename temporary.
+{
+
+	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		m_meshTemplates[i].PreCache();
+		IStandard->base.pIF->Res()->PreCache(TFileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+	}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TBreakChunkTrait::Cleanup() // FUNCTION: SHH 0x104fcc80
+{
+	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		m_meshTemplates[i].Cleanup();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TBreakChunkTrait::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104fce80
+{
+}
+
+TMultiStageBreakChunkTrait::TMultiStageBreakChunkTrait() // FUNCTION: SHH 0x104fce90
+	: m_applyOutwardVelocity(false), m_impactVelocityScalar(1.0f), m_startingChunkHealth(50.0f) {}
+
+
+TMultiStageBreakChunkTrait::~TMultiStageBreakChunkTrait() // FUNCTION: SHH 0x104fcf50
+{
+}
+
+
+void TMultiStageBreakChunkTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104fcff0 // Verify property group formatting and the mesh list instantiation.
+{	pScriptDef->Prop_AddBool("Apply Outward Velocity?", m_applyOutwardVelocity, 0);
+	pScriptDef->Prop_AddFlt("Impact Velocity Scalar", m_impactVelocityScalar, 0, 0.0f, 1e38f);
+	pScriptDef->Prop_AddFlt("Chunk Health", m_startingChunkHealth, 0, 0.0f, 1e38f);
+	pScriptDef->Prop_AddGrpList_("Mesh Templates", m_meshTemplates, 8, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddGrp_("Physics", m_physicsProps, 0, __FILE__, __LINE__);
+}
+
+
+void TMultiStageBreakChunkTrait::PreCache() // STUB: SHH 0x104fd130 // Verify the resource-manager accessor and filename temporary.
+{
+
+	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		m_meshTemplates[i].PreCache();
+		IStandard->base.pIF->Res()->PreCache(TFileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+	}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TMultiStageBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fd470
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float TMultiStageBreakChunkTrait::GetTotalHealthPercent() const // STUB: SHH 0x104fd910 // Verify the health-array iterator and floating-point evaluation.
+{
+	float fFullHealth = static_cast<float>(m_chunks.Length()) * m_startingChunkHealth;
+	float fCurrentHealth = 0.0f;
+
+
+	for (const float* it = m_chunkHealths.Begin(); it != m_chunkHealths.End(); ++it)
+	{
+		fCurrentHealth += *it;
+	}
+
+	return (fCurrentHealth / fFullHealth) * 100.0;
+}
+
+
+
+TBreakController::TBreakController() // FUNCTION: SHH 0x104fd9c0
+	: m_broken(false), m_triggerDamage(0.0f), m_damageThreshold(0.0f)
+{ SetTrait(TBreakTrait::TYPE_None); }
+
+
+TBreakController::~TBreakController() // FUNCTION: SHH 0x104fda40
+{
+	Cleanup();
+	SetTrait(static_cast<TBreakTrait::TType>(-1));
+}
+
+void TBreakController::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x104fda90 // Verify the controller alternatives and property limits.
+{	pScriptDef->Prop_Controller_Begin_("Break Type?", reinterpret_cast<TControllerInterface<int, void>&>(*this), 0, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_AddNull("None");
+
+	TBreakChunkTrait tBreakChunkTrait;
+	pScriptDef->Prop_Controller_Add_("Chunks", tBreakChunkTrait, __FILE__, __LINE__);
+
+	TMultiStageBreakChunkTrait tMultiStageBreakChunkTrait;
+	pScriptDef->Prop_Controller_Add_("MultiStage Mesh", tMultiStageBreakChunkTrait, __FILE__, __LINE__);
+
+	pScriptDef->Prop_Controller_End();
+	pScriptDef->Prop_AddFlt("Trigger Damage", m_triggerDamage, 0, 0.0f, 1e38f);
+	pScriptDef->Prop_AddFlt("Damage Threshold", m_damageThreshold, 0, 0.0f, 1e38f);
+}
+
+
+void TBreakController::PreCache() // FUNCTION: SHH 0x104fdc00
+{
+	if (GetData()) { GetData()->PreCache(); }
+}
+
+
+void TBreakController::Cleanup() // FUNCTION: SHH 0x104fdc40
+{
+	if (GetData()) { GetData()->Cleanup(); }
+}
+
+
+bool TBreakController::Init(IObject* pParent) // FUNCTION: SHH 0x104fdc80 // Verify the controller accessor and conditional result.
+{
+	if (GetData()) return GetData()->Init(pParent);
+	return false;
+}
+
+
+
+bool TBreakController::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fdcd0
+{
+	TBreakTrait* pTrait = GetData(); if (pTrait && !m_broken)
+	{
+		pTrait->Break(damage);
+		m_broken = true;
+		return true;
+	}
+
+	return false;
+}
+
+void TBreakController::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104fdd20
+{
+	TBreakTrait* pTrait = GetData();
+	if (pTrait && !m_broken) { pTrait->TakeDamage(damage); }
+}
+
+
+
+
+TGDamage TBreakController::CreateBreakDamage(IObject* parent, IObject* instigator) const // STUB: SHH 0x104fdd60 // Verify damage construction and the hidden return buffer.
+{
+	TGDamage damage;
+	damage.pObject = parent;
+	damage.damage = m_triggerDamage;
+	damage.pObjectAttacker = instigator;
+	damage.vImpactPoint = parent->Mtx_GetWorld().GetTranslation();
+	damage.vImpactVelocity.Zero();
+	return damage;
+}
+
+void TBreakController::SetTrait(TBreakTrait::TType trait) // STUB: SHH 0x104fde00 // Verify the two trait switches and typed deletion.
+{
+	switch (m_nTrait)
+	{
+	case TBreakTrait::TYPE_None: m_pData = 0; break;
+	case TBreakTrait::TYPE_Chunk: delete static_cast<TBreakChunkTrait*>(GetData()); m_pData = 0; break;
+	case TBreakTrait::TYPE_MultiStageChunk: delete static_cast<TMultiStageBreakChunkTrait*>(GetData()); m_pData = 0; break;
+	default: m_pData = 0; break;
+	}
+	m_nTrait = trait;
+	switch (m_nTrait)
+	{
+	case TBreakTrait::TYPE_None: m_pData = 0; break;
+	case TBreakTrait::TYPE_Chunk: m_pData = TBreakChunkTrait::Constructor(); break;
+	case TBreakTrait::TYPE_MultiStageChunk: m_pData = TMultiStageBreakChunkTrait::Constructor(); break;
+	default: m_pData = 0; break;
+	}
+}
+
+
+void TBreakController::SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x104fdf20
+{
+	TBreakTrait* pTrait = GetData();
+	if (pTrait) { pTrait->SlayEd_QueryDrawInfo(mesh, renderList); }
+}
+
+// FUNCTION: SHH 0x104fe6f0 ??_ETBreakTrait@ChunkSystem@@UAEPAXI@Z
+// FUNCTION: SHH 0x104fe850 ??_GTBreakChunkTrait@ChunkSystem@@UAEPAXI@Z
+// FUNCTION: SHH 0x104fe890 ??1TSharedPhysicsProperties@ChunkSystem@@QAE@XZ
+// FUNCTION: SHH 0x104fe9c0 ??_ETMultiStageBreakChunkTrait@ChunkSystem@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x104fecc0 ??0?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAE@XZ
 template TArray<ChunkSystem::TChunkMeshTemplate>::TArray();
@@ -81,3 +438,31 @@ template void TArray<ChunkSystem::TChunkMeshTemplate>::MoveToNewBuffer();
 template void TArray<ChunkSystem::TChunkMeshTemplate>::SetLength(int, ChunkSystem::TChunkMeshTemplate const&);
 
 // FUNCTION: SHH 0x10500330 ??_G?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104fecb0 ??1?$TControllerInterface@W4TType@TBreakTrait@ChunkSystem@@U23@@@QAE@XZ
+template TControllerInterface<ChunkSystem::TBreakTrait::TType, ChunkSystem::TBreakTrait>::~TControllerInterface();
+// STUB: SHH 0x104fef50 ?Add@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEHABUTChunkMeshTemplate@ChunkSystem@@@Z // Verify the shared template with this element type.
+template int TArray<ChunkSystem::TChunkMeshTemplate>::Add(ChunkSystem::TChunkMeshTemplate const&);
+// STUB: SHH 0x104ff4c0 ??$Prop_AddGrpList__@UTChunkMeshTemplate@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@FG0H@Z // Verify the chunk mesh group-list instantiation.
+// STUB: SHH 0x10500190 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAX@Z // Verify the shared template with this element type.
+template TArray<ChunkSystem::TChunkMeshTemplate>& TPropertyTemplateBase<TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>, ChunkSystem::TChunkMeshTemplate, TProperty_GroupInterface, ChunkSystem::TChunkMeshTemplate*>::GetList(void* const)const ;
+// STUB: SHH 0x105001f0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTChunkMeshTemplate@ChunkSystem@@QAXF@Z // Verify the shared template with this element type.
+template ChunkSystem::TChunkMeshTemplate& TPropertyTemplateBase<TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>, ChunkSystem::TChunkMeshTemplate, TProperty_GroupInterface, ChunkSystem::TChunkMeshTemplate*>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x10500370 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z // Verify the group-list deleting destructor.
+// FUNCTION: SHH 0x10500810 ??$Prop_Controller_Add__@UTBreakChunkTrait@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTBreakChunkTrait@ChunkSystem@@P6APAXXZP6AXPAX@Z0H@Z // Verify the chunk controller instantiation.
+// FUNCTION: SHH 0x10500910 ??$Prop_Controller_Add__@UTMultiStageBreakChunkTrait@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTMultiStageBreakChunkTrait@ChunkSystem@@P6APAXXZP6AXPAX@Z0H@Z // Verify the multi-stage controller instantiation.
+// STUB: SHH 0x10500a80 ?Erase@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEXPAUTChunkMeshTemplate@ChunkSystem@@0@Z // Verify the shared template with this element type.
+template void TArray<ChunkSystem::TChunkMeshTemplate>::Erase(ChunkSystem::TChunkMeshTemplate*, ChunkSystem::TChunkMeshTemplate*);
+
+// FUNCTION: SHH 0x104feaf0 ?Constructor@?$TControllerItemInterface@UTBreakChunkTrait@ChunkSystem@@@@SAPAUTBreakChunkTrait@ChunkSystem@@XZ
+template ChunkSystem::TBreakChunkTrait* TControllerItemInterface<ChunkSystem::TBreakChunkTrait>::Constructor();
+// FUNCTION: SHH 0x104feb80 ?Destructor@?$TControllerItemInterface@UTBreakChunkTrait@ChunkSystem@@@@SAXPAX@Z
+template void TControllerItemInterface<ChunkSystem::TBreakChunkTrait>::Destructor(void*);
+// FUNCTION: SHH 0x104febd0 ?Constructor@?$TControllerItemInterface@UTMultiStageBreakChunkTrait@ChunkSystem@@@@SAPAUTMultiStageBreakChunkTrait@ChunkSystem@@XZ
+template ChunkSystem::TMultiStageBreakChunkTrait* TControllerItemInterface<ChunkSystem::TMultiStageBreakChunkTrait>::Constructor();
+// FUNCTION: SHH 0x104fec60 ?Destructor@?$TControllerItemInterface@UTMultiStageBreakChunkTrait@ChunkSystem@@@@SAXPAX@Z
+template void TControllerItemInterface<ChunkSystem::TMultiStageBreakChunkTrait>::Destructor(void*);
+// FUNCTION: SHH 0x104ff200 ?PropConstructor@?$TControllerItemInterface@UTBreakChunkTrait@ChunkSystem@@@@SAPAXXZ
+template void* TControllerItemInterface<ChunkSystem::TBreakChunkTrait>::PropConstructor();
+// FUNCTION: SHH 0x104ff220 ?PropConstructor@?$TControllerItemInterface@UTMultiStageBreakChunkTrait@ChunkSystem@@@@SAPAXXZ
+template void* TControllerItemInterface<ChunkSystem::TMultiStageBreakChunkTrait>::PropConstructor();

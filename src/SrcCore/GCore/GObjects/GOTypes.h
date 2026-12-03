@@ -6,6 +6,7 @@
 #include "../../../Slayer/Standard/StdColor.h"
 #include "../../../Slayer/Standard/StdIDString.hpp"
 #include "../../../Slayer/Standard/StdMathVector.h"
+#include "../IInstancePtr.hpp"
 #include "GPhysicsData.h"
 // The home of TPropertyGroupInterface is not recorded; it is kept with its first user here.
 struct TPropertySystem;
@@ -20,7 +21,31 @@ enum CINESTATE {
 	CINESTATE_DIRECTOR_PLAYING = 3,
 }; // sizeof 0x4
 
-struct TGDamage;
+struct IObject;
+namespace physics { struct TCollisionRep; }
+
+struct TGDamage
+{
+	TGDamage()
+	{
+		pObject = 0;
+		pObjectAttacker = 0;
+		damage = 0.0f;
+		vImpactPoint.Zero();
+		vImpactVelocity.Zero();
+		nDamageType = 0;
+		m_physicsRep = 0;
+	}
+
+	IObject* pObject;
+	IObject* pObjectAttacker;
+	physics::TCollisionRep* m_physicsRep;
+	float damage;
+	TVector vImpactPoint;
+	TVector vImpactVelocity;
+	unsigned int nDamageType;
+};
+
 struct TPropertySystem;
 struct TGHealth : public TPropertyGroupInterface /* +0x0 */ {
 	float current; /* +0x004 */
@@ -218,6 +243,40 @@ struct TCollisionBound
 	void SetOwner(IObject* pObject) { m_pOwner = pObject; }
 	bool ContainsWorldPoint(const TVector& v) const;
 	bool ContainsPoint(const TVector& v) const;
+};
+
+namespace CollisionClass
+{
+	// Descriptive names for the groups exposed by the collision property.
+	enum
+	{
+		SCENE = 1,
+		STATIC_OBJECTS = 2,
+		MOVING_BRUSHES = 4,
+		CHARACTERS = 8,
+		PICKUPS = 0x10,
+		OFFENSIVE_CAPSULES = 0x20,
+		DEFENSIVE_CAPSULES = 0x40
+	};
+
+	void Prop_Serialize(TScriptDef* pScriptDef, unsigned int& flags);
+}
+
+struct TIgnoreList
+{
+	enum { MaxItemsDefault = 16 };
+
+	TIgnoreList(int maxItems);
+	TIgnoreList(const TArray<TTypeInfoPrim>& runtimeIDList, int maxItems);
+	void Prop_Serialize(TScriptDef* scriptDef);
+	bool Ignores(IObject* obj) const;
+	int Length() const;
+	void AddIgnoreClass(const TTypeInfoPrim& typeInfo);
+private:
+	int m_maxItems;
+	TArray<TTypeInfoPrim> m_runtimeIDList;
+	TArray<TTypeInfoPrim> m_ignoreClasses;
+	TArray<IInstancePtr<IObject> > m_ignoreInstances;
 };
 
 #endif

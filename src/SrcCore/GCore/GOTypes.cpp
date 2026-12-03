@@ -1,11 +1,498 @@
-#include "StdRTTI.h"
-#include "StdDynArray.hpp"
-#include "IInstancePtr.hpp"
+#include "GOTypes.h"
+#include "GO.h"
 #include "IObject.h"
+#include "TInstRenderData.h"
+#include "StdDynArray.hpp"
 
-struct TInstRenderData;
+#include "InstanceManager.h"
 struct TInstHandleData;
-struct TTypeInfoPrim;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGHealth::Damage(const TGDamage& aGDamage) // FUNCTION: SHH 0x1021dfe0
+{
+	if (TGO::MPDedicatedClient())
+		return;
+	current -= aGDamage.damage;
+}
+
+void TGHealth::Damage(float rDamage) // FUNCTION: SHH 0x1021e020
+{
+	if (TGO::MPDedicatedClient())
+		return;
+	current -= rDamage;
+}
+
+
+void TGHealth::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1021e060
+{ pPropertySystem->Prop_AddFlt("Hit Points", current, 0, 0.0f, 100000.0f); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TColorString::TColorString() // FUNCTION: SHH 0x1021e0a0
+{
+	m_color = g_colorWhite;
+}
+
+TColorString::TColorString(const char* s) // FUNCTION: SHH 0x1021e0e0
+{
+	m_color = g_colorWhite;
+	m_string.Set(s);
+}
+
+TColorString::TColorString(const TString& s) // FUNCTION: SHH 0x1021e170
+{
+	m_color = g_colorWhite;
+	m_string = s;
+}
+
+TColorString::TColorString(const TRGBA color, const TString& s) // FUNCTION: SHH 0x1021e1f0
+{
+	m_color = color;
+	m_string = s;
+}
+
+TColorString::TColorString(const TRGBA color, const char* s) // FUNCTION: SHH 0x1021e270
+{
+	m_color = color;
+	m_string.Set(s);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
+{
+	m_radius = 16.0f;
+	m_height = 64.0f;
+	m_width = 64.0f;
+	m_length = 64.0f;
+	m_type = CB_NONE;
+	m_pOwner = 0;
+	m_nMyClass = PHYSICS_CLASS_NONE;
+	m_handle = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1021e790 // Verify the bounds list and SlayEd property type.
+{	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddFlt("Height", m_height, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddFlt("Width", m_width, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddFlt("Length", m_length, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+
+
+
+	const char* pDescBounds[] = { "None", "Cylinder", "Sphere", "Box", 0 };
+
+
+
+
+
+
+	pScriptDef->Prop_AddDrp("Bound Type", reinterpret_cast<unsigned int&>(m_type), 0, pDescBounds, sizeof(pDescBounds) / sizeof(pDescBounds[0]) - 1)->SetHelpText("Determines what geometry to use as the trigger area.")->nSlayEdPropType = 2;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // FUNCTION: SHH 0x1021edb0 // Verify the transformed-vector copy.
+{	if (m_pOwner)
+	{
+		TMatrix4 inverse;
+		Matrix4Inverse(&inverse, &m_pOwner->Mtx_GetWorld());
+		return ContainsPoint(inverse * v);
+	}
+	return false;
+}
+
+
+
+
+bool TCollisionBound::ContainsPoint(const TVector& v) const // STUB: SHH 0x1021ee40 // Verify float evaluation and comparison order.
+{	switch (m_type)
+	{
+	case CB_CYLINDER:
+		return v.y >= 0 && v.y <= m_height && v.x * v.x + v.z * v.z <= m_radius * m_radius;
+	case CB_SPHERE:
+		return v.LengthSquared() <= m_radius * m_radius;
+	case CB_BOX:
+	{
+
+		float halfX = m_length * 0.5f;
+		float halfZ = m_width * 0.5f;
+
+		return v.y >= 0 && v.y <= m_height && v.x >= -halfX && v.x <= halfX && v.z >= -halfZ && v.z <= halfZ;
+	}
+	}
+	return false;
+}
+
+
+
+void TCollisionBound::Resize(float units) // FUNCTION: SHH 0x1021f020 // Verify the switch and floating-point evaluation.
+{	switch (m_type)
+	{
+	case CB_CYLINDER:
+	case CB_SPHERE:
+		m_radius += units;
+		break;
+	case CB_BOX:
+		m_length += units * 0.5f;
+		m_width += units * 0.5f;
+		break;
+	}
+	Update();
+}
+
+
+
+
+void CollisionClass::Prop_Serialize(TScriptDef* pScriptDef, unsigned int& flags) // FUNCTION: SHH 0x1021f0c0 // Verify the flag setters and property help text.
+{	pScriptDef->Prop_AddFlg_Begin_("Collision Flags", flags, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddFlgBit("Scene", flags, 0, SCENE)->SetHelpText("Static scene geometry");
+	pScriptDef->Prop_AddFlgBit("Static Objects and Brushes", flags, 0, STATIC_OBJECTS)->SetHelpText("Static objects and brush persistents in the world");
+	pScriptDef->Prop_AddFlgBit("Moving Brushes", flags, 0, MOVING_BRUSHES)->SetHelpText("Moving brushes");
+	pScriptDef->Prop_AddFlgBit("Characters", flags, 0, CHARACTERS)->SetHelpText("Character bounding cylinders");
+	pScriptDef->Prop_AddFlgBit("Pickups", flags, 0, PICKUPS);
+	pScriptDef->Prop_AddFlgBit("Offensive Capsules", flags, 0, OFFENSIVE_CAPSULES)->SetHelpText("Offensive character capsules");
+	pScriptDef->Prop_AddFlgBit("Defensive Capsules", flags, 0, DEFENSIVE_CAPSULES)->SetHelpText("Defensive character capsules");
+	pScriptDef->Prop_AddFlg_End();
+}
+
+
+
+
+TIgnoreList::TIgnoreList(int maxItems) // FUNCTION: SHH 0x1021f210
+	: m_maxItems(maxItems) {}
+
+
+TIgnoreList::TIgnoreList(const TArray<TTypeInfoPrim>& runtimeIDList, int maxItems) // FUNCTION: SHH 0x1021f280
+	: m_maxItems(maxItems), m_runtimeIDList(runtimeIDList) {}
+
+void TIgnoreList::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION: SHH 0x1021f2f0 // Verify the list overload and max-item conversion.
+{	scriptDef->Prop_AddClassList("Ignore Classes", m_ignoreClasses, m_maxItems, 0, m_runtimeIDList);
+	scriptDef->Prop_AddInstPtrList("Ignore Instances", m_ignoreInstances, m_maxItems, 0, m_runtimeIDList);
+}
+
+
+bool TIgnoreList::Ignores(IObject* obj) const // STUB: SHH 0x1021f370 // Verify the instance pointer conversion and type comparison.
+{
+	for (int i = 0; i < m_ignoreInstances.Length(); ++i)
+		if (obj == static_cast<IObject*>(m_ignoreInstances[i])) return true;
+
+	for (int i = 0; i < m_ignoreClasses.Length(); ++i)
+		if (m_ignoreClasses[i] == obj->GetTypeInfo()) return true;
+	return false;
+}
+
+
+
+int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
+{
+	return m_ignoreInstances.Length() + m_ignoreClasses.Length();
+}
 
 // FUNCTION: SHH 0x10221f10 ??0?$TArray@UTTypeInfoPrim@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10221fe0 ??0?$TArray@PAUTInstRenderData@@@@QAE@XZ
@@ -52,3 +539,10 @@ template TInstHandleData** TArray<TInstHandleData*>::Allocate(int);
 template void TArray<TInstHandleData*>::Erase(TInstHandleData**, TInstHandleData**);
 // FUNCTION: SHH 0x10222ab0 ?Add@?$TArray@UTTypeInfoPrim@@@@QAEXABU1@@Z
 template void TArray<TTypeInfoPrim>::Add(TArray<TTypeInfoPrim> const&);
+
+// FUNCTION: SHH 0x10222620 ??$rtti_cast@UTInstRenderDataCylinder@@@@YAPAUTInstRenderDataCylinder@@PAUTRTTI@@@Z
+template TInstRenderDataCylinder* rtti_cast<TInstRenderDataCylinder>(TRTTI*);
+// FUNCTION: SHH 0x10222700 ??$rtti_cast@UTInstRenderDataSphere@@@@YAPAUTInstRenderDataSphere@@PAUTRTTI@@@Z
+template TInstRenderDataSphere* rtti_cast<TInstRenderDataSphere>(TRTTI*);
+// FUNCTION: SHH 0x10222770 ??$rtti_cast@UTInstRenderDataBox@@@@YAPAUTInstRenderDataBox@@PAUTRTTI@@@Z
+template TInstRenderDataBox* rtti_cast<TInstRenderDataBox>(TRTTI*);

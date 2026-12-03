@@ -7,6 +7,7 @@
 #include "StdIDString.hpp"
 #include "StdMathMatrix.h"
 #include "StdString.h"
+#include "StdMathTrig.h"
 #include "TColorModel.h"
 
 template <class TClass, class TData, class TBase>
@@ -897,5 +898,295 @@ struct TProperty_EngineResource : public TProperty_ResourceString
 protected:
 	virtual void RemapResource(TString& strData);
 };
+
+struct TProperty_Image : public TProperty_EngineResource
+{
+	static TTypeInfoPrim GetRTTI();
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	typedef TProperty_EngineResource Parent;
+	virtual bool IsTypeOf(TTypeInfoPrim) const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	static const char* GetRTTIName();
+	virtual const char* GetTypeName();
+	static const TProperty_Image* CheckRTTI();
+	TProperty_Image();
+	virtual ~TProperty_Image();
+	virtual TProperty* NewProperty() const;
+	virtual const char* GetPropTypeName() const;
+	virtual unsigned int GetPropType() const;
+};
+
+struct TProperty_Material : public TProperty_EngineResource
+{
+	static TTypeInfoPrim GetRTTI();
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	typedef TProperty_EngineResource Parent;
+	virtual bool IsTypeOf(TTypeInfoPrim) const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	static const char* GetRTTIName();
+	virtual const char* GetTypeName();
+	static const TProperty_Material* CheckRTTI();
+	TProperty_Material();
+	virtual ~TProperty_Material();
+	virtual TProperty* NewProperty() const;
+	virtual const char* GetPropTypeName() const;
+	virtual unsigned int GetPropType() const;
+};
+
+enum EPropType
+{
+	eptBool = 0,
+	eptInteger,
+	eptShortInteger,
+	eptFloat,
+	eptString,
+	eptDropList,
+	eptGroup,
+	eptFlagBit,
+	eptFlags,
+	eptController,
+	eptColor,
+	eptTransform,
+	eptResource,
+	eptResourceString,
+	eptData,
+	eptDataPtr,
+	eptColorModel,
+	eptFilterGroup,
+	eptImage,
+	eptMaterial,
+	eptVector,
+	eptTotal
+};
+
+// This family uses name-based RTTI with no separate type ID.
+#define PROPERTY_TEMPLATE_RTTI(Class) \
+	inline TTypeInfoPrim Class::GetRTTI() { return TTypeInfoPrim(#Class, sizeof(#Class), 0); } \
+	inline TTypeInfoPrim Class::GetTypeInfo() const { return GetRTTI(); } \
+	inline bool Class::IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
+	inline TTypeInfoPrim Class::GetParentTypeInfo() const { return Parent::GetRTTI(); } \
+	inline const char* Class::GetRTTIName() { return #Class; } \
+	inline const char* Class::GetTypeName() { return GetRTTIName(); }
+
+PROPERTY_TEMPLATE_RTTI(TProperty_Bool)
+PROPERTY_TEMPLATE_RTTI(TProperty_Integer)
+PROPERTY_TEMPLATE_RTTI(TProperty_ShortInteger)
+PROPERTY_TEMPLATE_RTTI(TProperty_Float)
+PROPERTY_TEMPLATE_RTTI(TProperty_Color)
+PROPERTY_TEMPLATE_RTTI(TProperty_ColorModel)
+PROPERTY_TEMPLATE_RTTI(TProperty_String)
+PROPERTY_TEMPLATE_RTTI(TProperty_LongString)
+PROPERTY_TEMPLATE_RTTI(TProperty_IDString)
+PROPERTY_TEMPLATE_RTTI(TProperty_LongIDString)
+PROPERTY_TEMPLATE_RTTI(TProperty_Transform)
+PROPERTY_TEMPLATE_RTTI(TProperty_Vector)
+
+PROPERTY_TEMPLATE_RTTI(TProperty_DropList)
+PROPERTY_TEMPLATE_RTTI(TProperty_StringDropList)
+PROPERTY_TEMPLATE_RTTI(TProperty_DropIDList)
+PROPERTY_TEMPLATE_RTTI(TProperty_StringDropIDList)
+PROPERTY_TEMPLATE_RTTI(TProperty_DynamicDropIDStrList)
+PROPERTY_TEMPLATE_RTTI(TProperty_DataDropIDStrList)
+PROPERTY_TEMPLATE_RTTI(TProperty_DynamicDropList)
+PROPERTY_TEMPLATE_RTTI(TProperty_DataDropList)
+PROPERTY_TEMPLATE_RTTI(TProperty_Resource)
+PROPERTY_TEMPLATE_RTTI(TProperty_ResourceString)
+PROPERTY_TEMPLATE_RTTI(TProperty_EngineResource)
+PROPERTY_TEMPLATE_RTTI(TProperty_Image)
+
+PROPERTY_TEMPLATE_RTTI(TProperty_Material)
+PROPERTY_TEMPLATE_RTTI(TProperty_FlagBit)
+PROPERTY_TEMPLATE_RTTI(TProperty_Flags)
+PROPERTY_TEMPLATE_RTTI(TProperty_Group)
+PROPERTY_TEMPLATE_RTTI(TProperty_Controller)
+
+#undef PROPERTY_TEMPLATE_RTTI
+
+inline TProperty_Bool::TProperty_Bool() {}
+inline TProperty_Bool::~TProperty_Bool() {}
+inline unsigned int TProperty_Bool::GetPropType() const { return eptBool; }
+inline const char* TProperty_Bool::GetPropTypeName() const { return "Boolean"; }
+inline bool TProperty_Bool::GetUninitValue() const { return false; }
+
+inline TProperty_Integer::TProperty_Integer() {}
+inline TProperty_Integer::~TProperty_Integer() {}
+inline unsigned int TProperty_Integer::GetPropType() const { return eptInteger; }
+inline const char* TProperty_Integer::GetPropTypeName() const { return "Integer"; }
+inline int TProperty_Integer::GetUninitValue() const { return MClamp(0, nMin, nMax); }
+
+inline TProperty_ShortInteger::TProperty_ShortInteger() {}
+inline TProperty_ShortInteger::~TProperty_ShortInteger() {}
+inline unsigned int TProperty_ShortInteger::GetPropType() const { return eptShortInteger; }
+inline const char* TProperty_ShortInteger::GetPropTypeName() const { return "Short Integer"; }
+inline short TProperty_ShortInteger::GetUninitValue() const { return MClamp(0, nMin, nMax); }
+
+inline TProperty_Float::TProperty_Float() {}
+inline TProperty_Float::~TProperty_Float() {}
+inline unsigned int TProperty_Float::GetPropType() const { return eptFloat; }
+inline const char* TProperty_Float::GetPropTypeName() const { return "Real"; }
+inline float TProperty_Float::GetUninitValue() const { return MClamp(0.0f, fMin, fMax); }
+
+inline TProperty_Color::TProperty_Color() {}
+inline TProperty_Color::~TProperty_Color() {}
+inline unsigned int TProperty_Color::GetPropType() const { return eptColor; }
+inline const char* TProperty_Color::GetPropTypeName() const { return "Color"; }
+inline TRGB TProperty_Color::GetUninitValue() const { return TRGB(0.0f, 0.0f, 0.0f); }
+
+inline TProperty_ColorModel::TProperty_ColorModel() {}
+inline TProperty_ColorModel::~TProperty_ColorModel() {}
+inline unsigned int TProperty_ColorModel::GetPropType() const { return eptColorModel; }
+inline const char* TProperty_ColorModel::GetPropTypeName() const { return "ColorModel"; }
+inline TColorModel TProperty_ColorModel::GetUninitValue() const { return TColorModel(); }
+
+inline TProperty_String::~TProperty_String() {}
+inline unsigned int TProperty_String::GetPropType() const { return eptString; }
+inline const char* TProperty_String::GetPropTypeName() const { return "String"; }
+inline TString TProperty_String::GetUninitValue() const { return TString(""); }
+
+inline TProperty_LongString::~TProperty_LongString() {}
+inline unsigned int TProperty_LongString::GetPropType() const { return eptString; }
+inline const char* TProperty_LongString::GetPropTypeName() const { return "String"; }
+inline TString TProperty_LongString::GetUninitValue() const { return TString(""); }
+
+inline TProperty_IDString::~TProperty_IDString() {}
+inline unsigned int TProperty_IDString::GetPropType() const { return eptString; }
+inline const char* TProperty_IDString::GetPropTypeName() const { return "String"; }
+inline TIDString TProperty_IDString::GetUninitValue() const { return TIDString(""); }
+
+inline TProperty_LongIDString::~TProperty_LongIDString() {}
+inline unsigned int TProperty_LongIDString::GetPropType() const { return eptString; }
+inline const char* TProperty_LongIDString::GetPropTypeName() const { return "String"; }
+inline TIDString TProperty_LongIDString::GetUninitValue() const { return TIDString(""); }
+
+inline TProperty_Transform::TProperty_Transform() {}
+inline TProperty_Transform::~TProperty_Transform() {}
+inline unsigned int TProperty_Transform::GetPropType() const { return eptTransform; }
+inline const char* TProperty_Transform::GetPropTypeName() const { return "Transform"; }
+inline TMatrix4 TProperty_Transform::GetUninitValue() const { return TMatrix4(true); }
+
+inline TProperty_Vector::TProperty_Vector() {}
+inline TProperty_Vector::~TProperty_Vector() {}
+inline unsigned int TProperty_Vector::GetPropType() const { return eptVector; }
+inline const char* TProperty_Vector::GetPropTypeName() const { return "Vector"; }
+inline TVector TProperty_Vector::GetUninitValue() const { return TVector(0.0f, 0.0f, 0.0f); }
+
+inline TProperty_DropList::TProperty_DropList() {}
+inline TProperty_DropList::~TProperty_DropList() {}
+inline unsigned int TProperty_DropList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_DropList::GetPropTypeName() const { return "Drop List"; }
+inline int TProperty_DropList::GetUninitValue() const { return 0; }
+
+inline TProperty_StringDropList::TProperty_StringDropList() {}
+inline TProperty_StringDropList::~TProperty_StringDropList() {}
+inline unsigned int TProperty_StringDropList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_StringDropList::GetPropTypeName() const { return "Drop List"; }
+inline TString TProperty_StringDropList::GetUninitValue() const { return TString(dChoose[0]); }
+
+inline TProperty_DropIDList::TProperty_DropIDList() {}
+inline TProperty_DropIDList::~TProperty_DropIDList() {}
+inline unsigned int TProperty_DropIDList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_DropIDList::GetPropTypeName() const { return "Drop List"; }
+inline int TProperty_DropIDList::GetUninitValue() const { return 0; }
+
+inline TProperty_StringDropIDList::TProperty_StringDropIDList() {}
+inline TProperty_StringDropIDList::~TProperty_StringDropIDList() {}
+inline unsigned int TProperty_StringDropIDList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_StringDropIDList::GetPropTypeName() const { return "Drop List"; }
+inline TIDString TProperty_StringDropIDList::GetUninitValue() const { return dChoose[0]; }
+
+inline TProperty_DynamicDropIDStrList::TProperty_DynamicDropIDStrList() {}
+inline TProperty_DynamicDropIDStrList::~TProperty_DynamicDropIDStrList() {}
+inline unsigned int TProperty_DynamicDropIDStrList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_DynamicDropIDStrList::GetPropTypeName() const { return "Drop List"; }
+inline TIDString TProperty_DynamicDropIDStrList::GetUninitValue() const { return (*m_pDropIDStrArray)[0]; }
+
+inline TProperty_DataDropIDStrList::TProperty_DataDropIDStrList() { m_nIDStrArrayOffset = -1; }
+inline TProperty_DataDropIDStrList::~TProperty_DataDropIDStrList() {}
+inline unsigned int TProperty_DataDropIDStrList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_DataDropIDStrList::GetPropTypeName() const { return "Drop List"; }
+inline TIDString TProperty_DataDropIDStrList::GetUninitValue() const { return TIDString(""); }
+
+inline TProperty_DynamicDropList::TProperty_DynamicDropList() {}
+inline TProperty_DynamicDropList::~TProperty_DynamicDropList() {}
+inline unsigned int TProperty_DynamicDropList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_DynamicDropList::GetPropTypeName() const { return "Drop List"; }
+inline TString TProperty_DynamicDropList::GetUninitValue() const { return TString((*m_pDropStringArray)[0]); }
+
+inline TProperty_DataDropList::TProperty_DataDropList() { m_nStringArrayOffset = -1; }
+inline TProperty_DataDropList::~TProperty_DataDropList() {}
+inline unsigned int TProperty_DataDropList::GetPropType() const { return eptDropList; }
+inline const char* TProperty_DataDropList::GetPropTypeName() const { return "Drop List"; }
+inline TString TProperty_DataDropList::GetUninitValue() const { return TString(""); }
+
+inline TProperty_Resource::TProperty_Resource() : pszPath(0), pszInitialFolder(0), pszExt(0) {}
+inline TProperty_Resource::~TProperty_Resource() {}
+inline const char* TProperty_Resource::GetPropTypeName() const { return "Resource"; }
+inline unsigned int TProperty_Resource::GetPropType() const { return eptResource; }
+
+inline unsigned int TProperty_ResourceString::GetPropType() const { return eptResourceString; }
+inline TString TProperty_ResourceString::GetUninitValue() const { return TString(""); }
+inline void TProperty_ResourceString::RemapResource(TString&) {}
+
+inline TProperty_Image::TProperty_Image() { pszExt = ".syt"; }
+inline TProperty_Image::~TProperty_Image() {}
+inline TProperty* TProperty_Image::NewProperty() const { return new TProperty_Image; }
+inline const char* TProperty_Image::GetPropTypeName() const { return "Image"; }
+inline unsigned int TProperty_Image::GetPropType() const { return eptImage; }
+
+inline TProperty_Material::TProperty_Material() { pszExt = ".mat"; }
+inline TProperty_Material::~TProperty_Material() {}
+inline TProperty* TProperty_Material::NewProperty() const { return new TProperty_Material; }
+inline const char* TProperty_Material::GetPropTypeName() const { return "Material"; }
+inline unsigned int TProperty_Material::GetPropType() const { return eptMaterial; }
+
+inline TProperty_FlagBit::~TProperty_FlagBit() {}
+inline unsigned int TProperty_FlagBit::GetPropType() const { return eptFlagBit; }
+inline const char* TProperty_FlagBit::GetPropTypeName() const { return "Bit"; }
+
+inline TProperty_Flags::TProperty_Flags()
+{
+	m_bDestroyChildren = false;
+}
+
+inline TProperty_Flags::TProperty_Flags(const char* _file, int _line)
+{
+	pCreatedFile = _file;
+	nCreatedLine = _line;
+	m_bDestroyChildren = false;
+}
+
+inline TProperty_Flags::~TProperty_Flags()
+{
+	if (m_bDestroyChildren)
+		UnregisterPropertyArray(reinterpret_cast<TArray<TProperty*>&>(dBitList));
+}
+
+inline unsigned int TProperty_Flags::GetPropType() const { return eptFlags; }
+inline const char* TProperty_Flags::GetPropTypeName() const { return "Flags"; }
+inline TArray<TProperty_FlagBit*>* TProperty_Flags::GetBits() { return &dBitList; }
+inline unsigned int TProperty_Flags::GetUninitValue() const { return 0; }
+
+inline TProperty_Group::~TProperty_Group() {}
+
+inline TProperty_Controller::TProperty_Controller()
+{
+	m_bDestroyChildren = false;
+}
+
+inline TProperty_Controller::TProperty_Controller(const char* _file, int _line)
+{
+	pCreatedFile = _file;
+	nCreatedLine = _line;
+	m_bDestroyChildren = false;
+}
+
+inline TProperty_Controller::~TProperty_Controller()
+{
+	if (m_bDestroyChildren)
+		UnregisterPropertyArray(reinterpret_cast<TArray<TProperty*>&>(dChild));
+}
+
+inline unsigned int TProperty_Controller::GetPropType() const { return eptController; }
+inline const char* TProperty_Controller::GetPropTypeName() const { return "Controller"; }
 
 #endif

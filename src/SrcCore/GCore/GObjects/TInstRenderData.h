@@ -97,4 +97,47 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 
 inline TInstRenderDataSprite::~TInstRenderDataSprite() {}
 
+struct TInstRenderDataBox : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataBox, TInstRenderData)
+	TVector vSize;
+	bool originaAtBase;
+
+	TInstRenderDataBox(const TVector&, const TVector&, bool);
+	TInstRenderDataBox(const TVector& _vSize, bool _useBaseOrigin, const TVector& _vOffset)
+		: TInstRenderData(RENDER_DEFAULT)
+	{
+		vSize = _vSize;
+		originaAtBase = _useBaseOrigin;
+		m_offset = _vOffset;
+	}
+	virtual ~TInstRenderDataBox() {}
+};
+
+struct TInstRenderDataSphere : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataSphere, TInstRenderData)
+	TVector center;
+	float radius;
+
+	TInstRenderDataSphere(const TVector& _center, float _radius)
+		: TInstRenderData(RENDER_DEFAULT), center(_center), radius(_radius)
+	{
+	}
+	TInstRenderDataSphere(const TVector& _center, float _radius, const TRGB& color);
+	virtual ~TInstRenderDataSphere() {}
+};
+
+struct TInstRenderDataCylinder : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataCylinder, TInstRenderData)
+	TVector v1;
+	TVector v2;
+	float radius;
+	int nRadialSection;
+
+	TInstRenderDataCylinder(const TVector& _v1, const TVector& _v2, float _radius, int _nRadialSection, bool _allowNonVertical);
+	virtual ~TInstRenderDataCylinder() {}
+};
+
 #endif

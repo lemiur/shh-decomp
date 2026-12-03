@@ -4,6 +4,7 @@
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
 #include "TProperty.h"
+#include "ChunkMeshTemplate.h"
 
 struct TScriptDef;
 struct TInstRenderData;
@@ -11,51 +12,100 @@ struct TGDamage;
 struct IObject;
 struct IMesh;
 
-namespace ChunkSystem {
+namespace ChunkSystem
+{
 
-struct TBreakTrait : public TRTTI /* +0x0 */ {
-	RTTI_DECLARE(TBreakTrait, TRTTI)
-	TBreakTrait(); // breakproperties.h:35
-	virtual ~TBreakTrait(); // override, breakproperties.h:36
-	virtual void PreCache(); // vtbl slot 5, breakproperties.h:37
-	virtual bool Init(IObject* pParent); // vtbl slot 6, breakproperties.h:38
-	virtual void SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData *>& renderList); // vtbl slot 7, breakproperties.h:39
-	virtual void Break(const TGDamage& damage); // vtbl slot 8, breakproperties.h:40
-	virtual void TakeDamage(const TGDamage& damage); // vtbl slot 9, breakproperties.h:41
-	virtual bool Breakable() const; // vtbl slot 10, breakproperties.h:42
-	virtual void Cleanup(); // vtbl slot 11, breakproperties.h:43
-	enum TType {
+struct TBreakTrait : public TRTTI
+{
+	RTTI_DECLARE(TBreakTrait, TRTTI) // FUNCTION: SHH 0x104fe520 // FUNCTION: SHH 0x104fe550 // FUNCTION: SHH 0x104fe5f0 // FUNCTION: SHH 0x104fe620 // Verify the base trait RTTI family.
+	TBreakTrait() : m_pParent(0) {}
+	virtual ~TBreakTrait() {} // FUNCTION: SHH 0x104fe640 // Verify the base destructor.
+	virtual void PreCache() {} // FUNCTION: SHH 0x104fe670 // Verify the default callback.
+	virtual bool Init(IObject* pParent) { m_pParent = pParent; return true; } // FUNCTION: SHH 0x104fe680 // Verify the parent assignment and success return.
+	virtual void SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList) {} // FUNCTION: SHH 0x104fe6a0 // Verify the default draw callback.
+	virtual void Break(const TGDamage& damage) {} // FUNCTION: SHH 0x104fe6b0 // Verify the default break callback.
+	virtual void TakeDamage(const TGDamage& damage) {} // FUNCTION: SHH 0x104fe6c0 // Verify the default damage callback.
+	virtual bool Breakable() const { return false; } // FUNCTION: SHH 0x104fe6d0 // Verify the default breakability.
+	virtual void Cleanup() {} // FUNCTION: SHH 0x104fe6e0 // Verify the default cleanup callback.
+	enum TType
+	{
 		TYPE_None = 0,
 		TYPE_Chunk = 1,
 		TYPE_MultiStageChunk = 2,
 		TYPE_Glass = 3,
-		TYPE_Count = 4,
-	}; // sizeof 0x4
+		TYPE_Count = 4
+	};
 protected:
-	IObject* m_pParent; /* +0x004 */
-}; // sizeof 0x8
+	IObject* m_pParent;
+};
 
-struct TBreakController : public TControllerInterface<enum ChunkSystem::TBreakTrait::TType, ChunkSystem::TBreakTrait> /* +0x0 */ {
-	TBreakController(); // breakproperties.cpp:259
-	~TBreakController(); // breakproperties.cpp:264
-	void Prop_Serialize(TScriptDef* pScriptDef); // breakproperties.cpp:270
-	void PreCache(); // breakproperties.cpp:286
-	bool Init(IObject* pParent); // breakproperties.cpp:298
-	void SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData *>& renderList); // breakproperties.cpp:352
-	bool Break(const TGDamage& damage); // breakproperties.cpp:305
-	void TakeDamage(const TGDamage& damage); // breakproperties.cpp:317
-	bool Breakable() const; // breakproperties.h:118
-	void SetTrait(ChunkSystem::TBreakTrait::TType trait); // breakproperties.cpp:337
-	TGDamage CreateBreakDamage(IObject* parent, IObject* instigator) const; // breakproperties.cpp:326
-	float GetDamageThreshold() const; // breakproperties.h:121
-	void Cleanup(); // breakproperties.cpp:292
-	void SetTriggerDamage(float);
-	bool m_broken; /* +0x008 */
+struct TBreakChunkTrait : public TBreakTrait, public TControllerItemInterface<TBreakChunkTrait>
+{
+	RTTI_DECLARE(TBreakChunkTrait, TBreakTrait) // FUNCTION: SHH 0x104fe740 // FUNCTION: SHH 0x104fe770 // FUNCTION: SHH 0x104fe7f0 // FUNCTION: SHH 0x104fe820 // Verify the chunk trait RTTI family.
+	TBreakChunkTrait();
+	virtual ~TBreakChunkTrait();
+	virtual void Prop_Serialize(TScriptDef* pScriptDef);
+	virtual void PreCache();
+	virtual bool Init(IObject* pParent);
+	virtual void Break(const TGDamage& damage);
+	virtual bool Breakable() const { return true; } // FUNCTION: SHH 0x104fe840 // Verify breakability.
+	virtual void TakeDamage(const TGDamage& damage);
+	TSharedPhysicsProperties& GetPhysicsProps();
+	TArray<TChunkMeshTemplate>& GetMeshTemplates();
+	void AddMeshTemplate(const TString& chunkFile);
+	virtual void Cleanup();
 private:
-	float m_triggerDamage; /* +0x00C */
-	float m_damageThreshold; /* +0x010 */
-}; // sizeof 0x14
+	bool m_distributeInVolume;
+	TSharedPhysicsProperties m_physicsProps;
+	TArray<TChunkMeshTemplate> m_meshTemplates;
+};
 
-} // namespace ChunkSystem
+struct TMultiStageBreakChunkTrait : public TBreakTrait, public TControllerItemInterface<TMultiStageBreakChunkTrait>
+{
+	RTTI_DECLARE(TMultiStageBreakChunkTrait, TBreakTrait) // FUNCTION: SHH 0x104fe8b0 // FUNCTION: SHH 0x104fe8e0 // FUNCTION: SHH 0x104fe960 // FUNCTION: SHH 0x104fe990 // Verify the multi-stage trait RTTI family.
+	TMultiStageBreakChunkTrait();
+	virtual ~TMultiStageBreakChunkTrait();
+	virtual void Prop_Serialize(TScriptDef* pScriptDef);
+	virtual void PreCache();
+	virtual bool Init(IObject* pParent);
+	virtual void SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList);
+	virtual void Break(const TGDamage& damage);
+	virtual void TakeDamage(const TGDamage& damage);
+	virtual bool Breakable() const { return true; } // FUNCTION: SHH 0x104fe9b0 // Verify breakability.
+	float GetTotalHealthPercent() const;
+	TSharedPhysicsProperties& GetPhysicsProps();
+private:
+	bool m_applyOutwardVelocity;
+	float m_impactVelocityScalar;
+	float m_startingChunkHealth;
+	TSharedPhysicsProperties m_physicsProps;
+	TArray<TChunkMeshTemplate> m_meshTemplates;
+	TArray<TChunk*> m_chunks;
+	TArray<float> m_chunkHealths;
+};
+
+struct TBreakController : public TControllerInterface<TBreakTrait::TType, TBreakTrait>
+{
+	TBreakController();
+	~TBreakController();
+	void Prop_Serialize(TScriptDef* pScriptDef);
+	void PreCache();
+	bool Init(IObject* pParent);
+	void SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList);
+	bool Break(const TGDamage& damage);
+	void TakeDamage(const TGDamage& damage);
+	bool Breakable() const;
+	void SetTrait(TBreakTrait::TType trait);
+	TGDamage CreateBreakDamage(IObject* parent, IObject* instigator) const;
+	float GetDamageThreshold() const;
+	void Cleanup();
+	void SetTriggerDamage(float);
+	bool m_broken;
+private:
+	float m_triggerDamage;
+	float m_damageThreshold;
+};
+
+}
 
 #endif

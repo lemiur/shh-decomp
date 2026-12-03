@@ -21,12 +21,12 @@ struct TChunkMeshTemplate
 	void SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const; // chunkmeshtemplate.cpp:176
 	void SetupChunk(ChunkSystem::TChunk* chunk, int meshIndex, IObject* source) const; // chunkmeshtemplate.cpp:181
 	void SetSegment(int iSegment); // chunkmeshtemplate.h:62
-	void SetMeshSpec(const TGMMeshSpec& meshSpec); // chunkmeshtemplate.h:63
+	void SetMeshSpec(const TGMMeshSpec& meshSpec) { m_meshSpec = meshSpec; } // chunkmeshtemplate.h:63
 	void SetChunkMultiple(float);
 	void Cleanup(); // chunkmeshtemplate.cpp:90
 	ChunkSystem::TChunkSetupProperties& GetChunkProps(); // chunkmeshtemplate.h:67
 	int GetNumMeshes() const; // chunkmeshtemplate.h:68
-	TGMMeshSpec& GetMeshSpec(); // chunkmeshtemplate.h:69
+	TGMMeshSpec& GetMeshSpec() { return m_meshSpec; } // chunkmeshtemplate.h:69
 	bool m_overrideMeshTemplate;
 	void XML_Serialize(TXMLPropertyFormatter& f); // chunkmeshtemplate.cpp:205
 	int m_iSegment;

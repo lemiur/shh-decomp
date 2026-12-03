@@ -176,4 +176,46 @@ struct TRotSplineInfo
 	TRotSegment* segments;
 };
 
+inline TSpline::TSpline() // FUNCTION: SHH 0x1032a990 // Verify array construction and unwind states.
+{
+	looped = false;
+}
+
+inline void TSpline::RemoveAll() // FUNCTION: SHH 0x1032aa30 // Verify the frame arrays and deletion order.
+{
+	ClearAndDelete(enterFrames);
+	ClearAndDelete(exitFrames);
+	ClearAndDelete(userFrames);
+}
+
+inline TSpline::~TSpline() // FUNCTION: SHH 0x1032ab00 // Verify inlined frame deletion and member destruction.
+{
+	RemoveAll();
+}
+
+inline void TSpline::Loop(bool makeLooped) // FUNCTION: SHH 0x1032aa80 // Verify the loop flag assignment.
+{
+	looped = makeLooped;
+}
+
+inline bool TSpline::IsLooped() const // FUNCTION: SHH 0x1032aaa0 // Verify the loop flag access.
+{
+	return looped;
+}
+
+inline TKBPosSpline::TKBPosSpline() : posSplineInfo(0)
+{
+}
+
+inline TKBPosSpline::~TKBPosSpline() // FUNCTION: SHH 0x1032abe0 // Verify spline termination and base destruction.
+{
+	Terminate();
+}
+
+inline void TKBPosSpline::Loop(bool makeLooped) // FUNCTION: SHH 0x1032ac50 // Verify the expanded base setter and initialization call.
+{
+	TSpline::Loop(makeLooped);
+	Initialize();
+}
+
 #endif
