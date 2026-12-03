@@ -10,8 +10,8 @@ struct TXMLPropertyFormatter;
 struct TRndMaterial;
 struct TString;
 struct TDecalSurfaceParams {
-	static const char* XML_GetName(); // gamedecalmanager.h:72
-	const char* XML_GetInstName() const; // gamedecalmanager.h:72
+	static const char* XML_GetName() { return "Surface"; } // gamedecalmanager.h:72
+	const char* XML_GetInstName() const { return XML_GetName(); } // gamedecalmanager.h:72
 	TDecalSurfaceParams(); // gamedecalmanager.cpp:37
 	TDecalSurfaceParams(const TDecalSurfaceParams& DecalSurfaceParams); // gamedecalmanager.cpp:50
 	~TDecalSurfaceParams(); // gamedecalmanager.cpp:55
@@ -61,19 +61,20 @@ protected:
 }; // sizeof 0x80
 
 struct TDecalTemplate {
+	friend struct TDecalSurfaceParamsController;
 	// vfptr /* +0x000 */, 4-slot vtable
 	TDecalTemplate(); // gamedecalmanager.cpp:122
 	virtual ~TDecalTemplate(); // vtbl slot 0, gamedecalmanager.cpp:126
-	static const char* XML_GetName(); // gamedecalmanager.h:104
-	const char* XML_GetInstName() const; // gamedecalmanager.h:104
+	static const char* XML_GetName() { return "GenericDecalTemplate"; } // gamedecalmanager.h:104
+	const char* XML_GetInstName() const { return XML_GetName(); } // gamedecalmanager.h:104
 	void PreCache(); // gamedecalmanager.cpp:159
 	void XML_Serialize(TXMLPropertyFormatter& f); // gamedecalmanager.cpp:170
 	bool Init(); // gamedecalmanager.cpp:190
-	virtual TIDString GetTemplateName() const; // vtbl slot 1, gamedecalmanager.h:111
-	virtual void SetTemplateName(TIDString); // vtbl slot 2, gamedecalmanager.h:112
+	virtual TIDString GetTemplateName() const { return m_templateName; }
+	virtual void SetTemplateName(TIDString name) { m_templateName = name; }
 	virtual bool SetupDecal(TDecal& theDecal, int sequenceNumber, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, const TVector& ownerFacing); // vtbl slot 3, gamedecalmanager.cpp:291
 	const TDecalSurfaceParams* GetDecalSurfaceParamsBasedOnMaterial(unsigned int surfaceMaterialId); // gamedecalmanager.cpp:176
-	const TDecalSurfaceParams* GetDefaultSurfaceParams() const;
+	const TDecalSurfaceParams* GetDefaultSurfaceParams() const { return &m_DefaultSurfaceParams; }
 protected:
 	TDecalSurfaceParams m_DefaultSurfaceParams; /* +0x004 */
 	TArray<TDecalSurfaceParams *> m_SurfaceParams; /* +0x074 */

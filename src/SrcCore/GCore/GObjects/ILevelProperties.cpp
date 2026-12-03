@@ -5,10 +5,632 @@
 #include "ILevelProperties.h"
 #include "StdMemory.h"
 #include "InstanceManager.h"
-
+#include "StdMem_Track.h"
 struct TString;
 struct TXMLSpecialFX;
 struct TXMLEffectsGroup;
+#include "StdArchive.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "XMLSpecialFXManager.h"
+#include "TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyTextStream.hpp"
+#include "TXMLPropertyBinaryStream.hpp"
+#include "XMLDataLoader.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "GO.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// GLOBAL: SHH 0x11a95610
+ILevelProperties* ILevelProperties::s_globalInstance;
+
+
+
+inline TLevelPropertiesPersistent::TLevelPropertiesPersistent()
+{
+
+}
+
+inline TLevelPropertiesPersistent::~TLevelPropertiesPersistent()
+{
+}
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(ILevelProperties, IInstance) // FUNCTION: SHH 0x1035c2b0 // FUNCTION: SHH 0x1035c2c0 // FUNCTION: SHH 0x1035c2d0 // FUNCTION: SHH 0x1035c2e0 // FUNCTION: SHH 0x1035c2f0
+
+
+
+
+ILevelProperties::ILevelProperties() : clipDepth(16000.0f), m_defaultSpawnPointID(-1), m_sequentialExportID(0) // FUNCTION: SHH 0x1035c330
+{
+	m_pXactInfoReader = 0;
+	managerFlags |= MANAGERFLAG_UNK8 | 0x800;
+
+	m_postCinematic_Audio = 0;
+	m_postCinematic_DelayTime = 0.0f;
+	m_blendScreen.Set(0.0f, 1.0f, 1.0f, 1.0f);
+
+	m_allowCharFade = true;
+	m_noActionLevel = false;
+
+	m_pReactionTable = 0;
+	m_pProjectileTable = 0;
+	m_pWeaponTable = 0;
+
+
+	m_sceneAmbientColor.Set(0.0f, 0.0f, 0.0f);
+
+	m_staticMeshAmbientColor.Set(0.0f, 0.0f, 0.0f);
+	m_playerAmbientColor.Set(0.0f, 0.0f, 0.0f);
+	m_dynamicMeshAmbientColor.Set(0.0f, 0.0f, 0.0f);
+	m_characterAmbientColor.Set(0.1f, 0.1f, 0.1f);
+
+	m_iSegmentPlayer = 0;
+	m_segmentToLoad = 3;
+	m_pForcedStreamGroup = (IStreamGroup*)0;
+	m_EnableBloom = false;
+	m_EnableWeather = false;
+	m_HavokBroadPhaseSize = 118000.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1035ca10
+{
+
+	if (!aArchive.IsReading())
+	{
+		++m_sequentialExportID;
+	}
+	IInstance::SerializeProperties(aArchive);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ILevelProperties::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1035db90
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (m_blendScreen.a != 0.0)
+		TRnd2DPrim::FullScreenRectangle(TColor(m_blendScreen), true, 0.0f, false, TRndScene::GetDefaultUI2DListID());
+}
+void ILevelProperties::UpdatePlayerSegment() // FUNCTION: SHH 0x1035dbf0
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	if (pPlayer)
+	{
+		// The PC build retains the segment lookup with the sector unavailable.
+		int iSector = -1;
+		if (iSector >= 0 && iSector < m_dSectorToStreamGroupList.Length())
+		{
+			int iSegment = m_dSectorToStreamGroupList[iSector];
+			if (iSegment != -1)
+				m_iSegmentPlayer = iSegment;
+		}
+	}
+}
+void ILevelProperties::Segment_SkipDebugDelay() // FUNCTION: SHH 0x1035dc60
+{
+
+
+
+
+
+
+
+
+
+
+
+
+}
+void ILevelProperties::QueryStreamInfo(TArray<TString>& dString, TArray<bool>& dActive) // FUNCTION: SHH 0x1035dc70
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRGBA ILevelProperties::QueryBufferClearColor(const TRGB* fogColor) // FUNCTION: SHH 0x1035dc80
+{
+	if (!fogColor)
+		return TRGBA(1.0f, 0.0f, 0.0f, 0.0f);
+
+	return TRGBA(1.0f, (float)((double)fogColor->r * fogColor->r), (float)((double)fogColor->g * fogColor->g), (float)((double)fogColor->b * fogColor->b));
+}
+
+
+TArray<TString>& ILevelProperties::GetXMLEffectsList() // FUNCTION: SHH 0x1035dd70
+{
+	return TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList;
+}
+
+void ParseXMLFile(TString filename, TArray<TString>& effects) // STUB: SHH 0x1035cb90 // The PC static-parameter layout and the XML data-loader instantiation still need verification.
+{
+	TFileName file(filename, LOWERCASE);
+	TFileName filePath;
+	if (!(IStandard->base.pIF->pStaticParams &&
+		IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, filePath)) &&
+		!IStandard->base.pIF->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_XML, filePath))
+		return;
+
+	TXMLEffectsGroupManager groups;
+	TXMLDataLoader::XML_Deserialize("SpecialFX", groups, filePath, true);
+	for (int i = groups.m_effectsGroup.Length() - 1; i >= 0; --i)
+	{
+		if (groups.m_effectsGroup[i]->m_name == TString(TTriggerableEffectsList::XML_GetName()))
+		{
+			for (int j = groups.m_effectsGroup[i]->m_effects.Length() - 1; j >= 0; --j)
+			{
+				const char* pTypeName = TXMLSpecialFXManager::GetEffectGroupNameByType(groups.m_effectsGroup[i]->m_effects[j]->GetType());
+				if (pTypeName)
+				{
+					TString effectName("%s:%s", pTypeName, *groups.m_effectsGroup[i]->m_effects[j]->m_name);
+					effects.AddUnique(effectName);
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: SHH 0x1035eb60 ?Contains@?$TArray@UTString@@@@QBE_NABUTString@@@Z
 // FUNCTION: SHH 0x1035ec00 ??0?$TArray@U?$IInstancePtr@UIStreamGroup@@@@@@QAE@XZ
@@ -84,521 +706,30 @@ template TXMLSpecialFX** TArray<TXMLSpecialFX*>::Allocate(int);
 template void TArray<TXMLEffectsGroup*>::SetAllocLength(int);
 template TXMLEffectsGroup** TArray<TXMLEffectsGroup*>::Allocate(int);
 template void TArray<TXMLEffectsGroup*>::Add<TXMLEffectsGroup* const*>(TXMLEffectsGroup* const*, TXMLEffectsGroup* const*);
-INSTANCE_IMPLEMENT(ILevelProperties, IInstance) // FUNCTION: SHH 0x1035c2b0 // FUNCTION: SHH 0x1035c2c0 // STUB: SHH 0x1035c2d0 // FUNCTION: SHH 0x1035c2e0 // FUNCTION: SHH 0x1035c2f0
 template void TArray<TXMLSpecialFX*>::Erase(TXMLSpecialFX**, TXMLSpecialFX**);
 // FUNCTION: SHH 0x10361920 ?Add@?$TArray@PAUTXMLEffectsGroup@@@@QAEXABU1@@Z
 template void TArray<TXMLEffectsGroup*>::Add(TArray<TXMLEffectsGroup*> const&);
 // FUNCTION: SHH 0x103611a0 ??4?$TArray@PAUTXMLEffectsGroup@@@@QAEAAU0@ABU0@@Z
 template TArray<TXMLEffectsGroup*>& TArray<TXMLEffectsGroup*>::operator=(TArray<TXMLEffectsGroup*> const&);
 
-// STUB: SHH 0x10371ed0 ?Init@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
+// FUNCTION: SHH 0x10371ed0 ?Init@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
 template bool TPersistentData<TLevelPropertiesPersistent>::Init();
-// STUB: SHH 0x10371fb0 ?Deinit@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
+// FUNCTION: SHH 0x10371fb0 ?Deinit@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
 template bool TPersistentData<TLevelPropertiesPersistent>::Deinit();
 // FUNCTION: SHH 0x10372040 ?CreateInstance@?$TScriptDefTemplate@UILevelProperties@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ILevelProperties>::CreateInstance();
 // FUNCTION: SHH 0x103721c0 ?GetTypeInfo@?$TScriptDefTemplate@UILevelProperties@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ILevelProperties>::GetTypeInfo();
-// STUB: SHH 0x103721f0 ?CreateDefaultInstance@?$TScriptDefTemplate@UILevelProperties@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x103721f0 ?CreateDefaultInstance@?$TScriptDefTemplate@UILevelProperties@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ILevelProperties>::CreateDefaultInstance();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ILevelProperties::Segment_SkipDebugDelay() // FUNCTION: SHH 0x1035dc60
-{
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TArray<TString>& ILevelProperties::GetXMLEffectsList() // FUNCTION: SHH 0x1035dd70
-{
-	return TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList;
-}
+// FUNCTION: SHH 0x10372390
+// FUNCTION: SHH 0x1035e910
+
+// STUB: SHH 0x10361d40
+template void TXMLPropertyFormatter::XML_ElementInstanceList(const TXMLEffectsGroupList&, TArray<TXMLEffectsGroup*>&, int);
+// STUB: SHH 0x10361ea0
+template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter&, const TXMLEffectsGroupList&, TArray<TXMLEffectsGroup*>&, int);
+// STUB: SHH 0x10362300
+template void TXMLPropertyFormatter::XML_ElementInstanceList(const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);
+// FUNCTION: SHH 0x10362460
+template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter&, const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);

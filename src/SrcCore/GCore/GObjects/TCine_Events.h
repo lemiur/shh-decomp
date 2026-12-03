@@ -420,7 +420,7 @@ struct TCine_AnimationTrigger : public TPropertyDef<TCine_AnimationTrigger, TCin
 	bool UpdatePreview(IEntity* pOwner, float fBeginTime, float fEndTime); // tcine_events.cpp:1362
 
 
-	virtual float GetEndTime() const; // override, tcine_events.h:423
+	virtual float GetEndTime() const { return GetAnimationTime() + m_fTime; } // FUNCTION: SHH 0x10785030
 	TString m_strAnimationName; /* +0x020 */
 	float m_fTweenSecs; /* +0x024 */
 	int m_nSkipFrames; /* +0x028 */
@@ -568,7 +568,7 @@ struct TCine_TimeScale : public TPropertyDef<TCine_TimeScale, TCine_Interp>, pub
 
 
 	TCine_TimeScale() : m_fTimeScale(1.0f) {}
-	TCine_TimeScale(const TCine_TimeScale& aCineTimeScale) : TPropertyDef<TCine_TimeScale, TCine_Interp>(aCineTimeScale), m_fTimeScale(aCineTimeScale.m_fTimeScale) {}
+	TCine_TimeScale(const TCine_TimeScale& aCineTimeScale) : TPropertyDef<TCine_TimeScale, TCine_Interp>(aCineTimeScale) { m_fTimeScale = aCineTimeScale.m_fTimeScale; }
 
 	virtual TCine_Event* Duplicate() { return new TCine_TimeScale(*this); } // STUB: SHH 0x10786eb0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:1833
@@ -601,7 +601,7 @@ struct TCine_Alpha : public TPropertyDef<TCine_Alpha, TCine_Interp>, public TCin
 
 
 	TCine_Alpha() : m_fAlpha(1.0f) {}
-	TCine_Alpha(const TCine_Alpha& aCineAlpha) : TPropertyDef<TCine_Alpha, TCine_Interp>(aCineAlpha), m_fAlpha(aCineAlpha.m_fAlpha) {}
+	TCine_Alpha(const TCine_Alpha& aCineAlpha) : TPropertyDef<TCine_Alpha, TCine_Interp>(aCineAlpha) { m_fAlpha = aCineAlpha.m_fAlpha; }
 
 	virtual TCine_Event* Duplicate() { return new TCine_Alpha(*this); } // STUB: SHH 0x10787780 // Blocked: Constructor inlining and stack-storage shape differ from retail.
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:1868

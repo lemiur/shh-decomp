@@ -69,4 +69,9 @@ private:
 	XMLSpecialFXType m_type; /* +0x010 */
 }; // sizeof 0x14
 
+inline XMLSpecialFXType TXMLSpecialFX::GetType() const
+{
+	return m_type;
+}
+
 #endif

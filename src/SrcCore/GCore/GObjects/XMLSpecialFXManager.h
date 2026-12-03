@@ -2,35 +2,100 @@
 #define XMLSPECIALFXMANAGER_H
 
 #include "StdString.h"
-#include "StdDynArray.h"
+#include "StdDynArray.hpp"
 #include "IObject.h"
 #include "XMLSpecialFXObjects.h"
 #include "xmlspecialfx_depthoffieldfx.hpp"
+#include "TXMLPropertyFormatter.h"
+#include "StdMem_Track.h"
+#include <limits.h>
 
 struct TXMLPropertyFormatter;
 struct TXMLSpecialFX;
 struct TDbgXmlPropertyReader;
 struct TGTickParams;
 
-struct TXMLEffectsGroup {
-	// vfptr /* +0x000 */, 2-slot vtable
-	virtual const char* XML_GetInstName() const; // vtbl slot 0, xmlspecialfxmanager.h:96
-	static const char* XML_GetName();
-	TXMLEffectsGroup(); // xmlspecialfxmanager.h:98
-	~TXMLEffectsGroup(); // xmlspecialfxmanager.h:103
-	void XML_Serialize(TXMLPropertyFormatter& f); // xmlspecialfxmanager.h:110
+struct TXMLSpecialFXGroupList
+{
+	TXMLSpecialFX* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+
+struct TXMLEffectsGroup
+{
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1035eb40
+	static const char* XML_GetName() { return "EffectsGroup"; }
+
+	TXMLEffectsGroup() {} // FUNCTION: SHH 0x10362140
+
+	~TXMLEffectsGroup() // FUNCTION: SHH 0x1035ea40
+	{
+		for (int i = 0; i < m_effects.Length(); ++i)
+			delete m_effects.At(i);
+		m_effects.Clear();
+	}
+
+	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103621b0
+	{
+		f.XML_Attr("Name", m_name);
+		f.XML_ElementInstanceList(TXMLSpecialFXGroupList(), m_effects, INT_MAX);
+	}
+
 	TString m_name; /* +0x004 */
 	TArray<TXMLSpecialFX *> m_effects; /* +0x008 */
 	virtual bool IsGlobal() = 0; // vtbl slot 1
 }; // sizeof 0x28
 
-struct TXMLEffectsGroupManager {
-	TXMLEffectsGroupManager() // STUB: SHH 0x1081acc0
+struct TGlobalEffectsList : public TXMLEffectsGroup
+{
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10362220
+	static const char* XML_GetName() { return "Global"; }
+	virtual bool IsGlobal() { return true; } // FUNCTION: SHH 0x10362240
+};
+
+struct TTriggerableEffectsList : public TXMLEffectsGroup
+{
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10362250
+	static const char* XML_GetName() { return "Triggerable"; }
+	virtual bool IsGlobal() { return false; } // FUNCTION: SHH 0x10362270
+};
+
+struct TXMLEffectsGroupList
+{
+	TXMLEffectsGroup* operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x10361f90
+	{
+		if (StrICmp(name, TGlobalEffectsList::XML_GetName()) == 0)
+		{
+			TXMLEffectsGroup* pGroup = new TGlobalEffectsList;
+			pGroup->XML_Serialize(f);
+			return pGroup;
+		}
+		if (StrICmp(name, TTriggerableEffectsList::XML_GetName()) == 0)
+		{
+			TXMLEffectsGroup* pGroup = new TTriggerableEffectsList;
+			pGroup->XML_Serialize(f);
+			return pGroup;
+		}
+		return 0;
+	}
+};
+
+struct TXMLEffectsGroupManager
+{
+	TXMLEffectsGroupManager() // FUNCTION: SHH 0x1081acc0
 	{
 		m_effectsGroup.Clear();
 	}
-	~TXMLEffectsGroupManager(); // xmlspecialfxmanager.h:150
-	void XML_Serialize(TXMLPropertyFormatter& f); // xmlspecialfxmanager.h:157
+	~TXMLEffectsGroupManager() // STUB: SHH 0x1035e950
+	{
+		for (int i = 0; i < m_effectsGroup.Length(); ++i)
+			delete m_effectsGroup.At(i);
+		m_effectsGroup.Clear();
+	}
+
+	void XML_Serialize(TXMLPropertyFormatter& f)
+	{
+		f.XML_ElementInstanceList(TXMLEffectsGroupList(), m_effectsGroup, INT_MAX);
+	}
 	TArray<TXMLEffectsGroup *> m_effectsGroup; /* +0x000 */
 }; // sizeof 0x20
 
@@ -50,10 +115,11 @@ struct TXMLSpecialFXManager : public IObject /* +0x0 */ {
 	bool ResetTriggerableEffect(const char* effectTypeName, bool firstTime); // xmlspecialfxmanager.cpp:337
 	void ClearEffectChannel(int channel); // xmlspecialfxmanager.cpp:402
 	virtual bool Init(); // override, xmlspecialfxmanager.cpp:369
+	static const char* GetEffectGroupNameByType(int type);
 	virtual void ReInitEffects(); // vtbl slot 129, xmlspecialfxmanager.cpp:376
 	virtual void Tick(const TGTickParams& params); // override, xmlspecialfxmanager.cpp:397
 	virtual void CleanupSingleton(); // override, xmlspecialfxmanager.cpp:220
-	TDepthOfFieldFX m_SHVHack; /* +0x210 */
+	TDepthOfFieldFX m_SHVHack; /* +0x220 */
 	void SHVDOFHackFunction(float Near, float FocusPoint, float Far, float Power, bool bEnabled, float rampTime, int channel); // xmlspecialfxmanager.cpp:575
 	void SerializeConsoleDbgInfo(TDbgXmlPropertyReader& f); // xmlspecialfxmanager.cpp:434
 	bool SetEditorEffect(bool triggerable, const char* groupName, const char* effectName); // xmlspecialfxmanager.cpp:439
@@ -62,7 +128,7 @@ struct TXMLSpecialFXManager : public IObject /* +0x0 */ {
 private:
 	bool MergeEffectSubGroups(const char* pGroupName, TXMLEffectsGroupManager& targetGroup, const TXMLEffectsGroupManager& sourceGroup); // xmlspecialfxmanager.cpp:84
 	void GetEffectInGroup(TXMLEffectsGroup* pGroup, const char* groupName, const char* effectName, TArray<int>& indices); // xmlspecialfxmanager.cpp:407
-	TXMLEffectsGroupManager m_effectsGroupMgr; /* +0x234 */
-}; // sizeof 0x260
+	TXMLEffectsGroupManager m_effectsGroupMgr; /* +0x244 */
+}; // sizeof 0x270 (X360: 0x260)
 
 #endif

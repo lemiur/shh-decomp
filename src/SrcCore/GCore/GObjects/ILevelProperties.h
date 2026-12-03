@@ -11,6 +11,7 @@ struct TTypeInfoPrim;
 struct TScriptDef;
 struct IStreamGroup;
 struct GSound;
+struct TXactInfoReader;
 struct TReactionTable;
 struct TGTickParams;
 struct TArchive;
@@ -22,13 +23,14 @@ struct TLevelPropertiesPersistent {
 }; // sizeof 0x20
 
 struct ILevelProperties : public IInstance /* +0x0 */ {
-	INSTANCE_DECLARE(ILevelProperties, IInstance, true) // STUB: SHH 0x1035e800 // STUB: SHH 0x1035e830 // STUB: SHH 0x1035e8b0 // STUB: SHH 0x1035e8e0 // STUB: SHH 0x1035e900
+	INSTANCE_DECLARE(ILevelProperties, IInstance, true) // FUNCTION: SHH 0x1035e800 // FUNCTION: SHH 0x1035e830 // FUNCTION: SHH 0x1035e8b0 // FUNCTION: SHH 0x1035e8e0 // FUNCTION: SHH 0x1035e900
 	typedef IInstance Parent;
 	ILevelProperties(); // ilevelproperties.cpp:93
 	virtual ~ILevelProperties(); // override, ilevelproperties.cpp:123
 	virtual void Prop_Serialize(); // override, ilevelproperties.cpp:339
 	virtual void PreCache(); // override, ilevelproperties.cpp:134
 	virtual bool Init(); // override, ilevelproperties.cpp:152
+	virtual void SlayEd_Init(); // PC override
 	virtual void InitLevelLoaded(); // override, ilevelproperties.cpp:318
 	virtual void Tick(const TGTickParams& params); // vtbl slot 43, ilevelproperties.cpp:372
 	static TArray<TString>& GetXMLEffectsList(); // ilevelproperties.cpp:602
@@ -41,39 +43,41 @@ struct ILevelProperties : public IInstance /* +0x0 */ {
 	virtual void SerializeProperties(TArchive& aArchive); // override, ilevelproperties.cpp:143
 	static ILevelProperties* GetGlobalInstance(); // ilevelproperties.h:104
 	static void SetGlobalInstance(ILevelProperties* p); // ilevelproperties.h:105
-	TString m_strMYSFile; /* +0x024 */
-	TString dialogueFile; /* +0x028 */
-	TString m_xmlSpecialFXFile; /* +0x02C */
-	TString m_soundLevelDependencyFile; /* +0x030 */
-	TString m_soundLevelConfigFile; /* +0x034 */
-	TRGB m_sceneAmbientColor; /* +0x038 */
-	TRGB m_characterAmbientColor; /* +0x044 */
-	TRGB m_playerAmbientColor; /* +0x050 */
-	TRGB m_staticMeshAmbientColor; /* +0x05C */
-	TRGB m_dynamicMeshAmbientColor; /* +0x068 */
-	TRGBA m_blendScreen; /* +0x074 */
-	bool m_allowCharFade; /* +0x084 */
-	bool m_noActionLevel; /* +0x085 */
-	bool m_EnableBloom; /* +0x086 */
-	bool m_EnableWeather; /* +0x087 */
-	bool m_depthOfField; /* +0x088 */
-	float m_HavokBroadPhaseSize; /* +0x08C */
-	float clipDepth; /* +0x090 */
-	int m_defaultSpawnPointID; /* +0x094 */
-	TArray<IInstancePtr<IStreamGroup> > m_dStreamGroup; /* +0x098 */
-	TArray<short> m_dSectorToStreamGroupList; /* +0x0B8 */
-	IInstancePtr<IStreamGroup> m_pForcedStreamGroup; /* +0x0D8 */
-	unsigned int m_segmentToLoad; /* +0x0DC */
-	int m_iSegmentPlayer; /* +0x0E0 */
-	TArray<TString> m_dStreamError; /* +0x0E4 */
-	float m_postCinematic_DelayTime; /* +0x104 */
-	GSound* m_postCinematic_Audio; /* +0x108 */
-	int m_sequentialExportID; /* +0x10C */
-	TReactionTable* m_pReactionTable; /* +0x110 */
-	TReactionTable* m_pProjectileTable; /* +0x114 */
-	TReactionTable* m_pWeaponTable; /* +0x118 */
+	TString m_strMYSFile; /* +0x034 */
+	TString dialogueFile; /* +0x038 */
+	TString m_xmlSpecialFXFile; /* +0x03C */
+	TString m_soundLevelDependencyFile; /* +0x040 */
+	TString m_soundLevelConfigFile; /* +0x044 */
+	TString unk48; /* +0x048, PC only */
+	TXactInfoReader* m_pXactInfoReader; /* +0x04C, PC only */
+	TRGB m_sceneAmbientColor; /* +0x050 */
+	TRGB m_characterAmbientColor; /* +0x05C */
+	TRGB m_playerAmbientColor; /* +0x068 */
+	TRGB m_staticMeshAmbientColor; /* +0x074 */
+	TRGB m_dynamicMeshAmbientColor; /* +0x080 */
+	TRGBA m_blendScreen; /* +0x08C */
+	bool m_allowCharFade; /* +0x09C */
+	bool m_noActionLevel; /* +0x09D */
+	bool m_EnableBloom; /* +0x09E */
+	bool m_EnableWeather; /* +0x09F */
+	bool m_depthOfField; /* +0x0A0 */
+	float m_HavokBroadPhaseSize; /* +0x0A4 */
+	float clipDepth; /* +0x0A8 */
+	int m_defaultSpawnPointID; /* +0x0AC */
+	TArray<IInstancePtr<IStreamGroup> > m_dStreamGroup; /* +0x0B0 */
+	TArray<short> m_dSectorToStreamGroupList; /* +0x0D0 */
+	IInstancePtr<IStreamGroup> m_pForcedStreamGroup; /* +0x0F0 */
+	unsigned int m_segmentToLoad; /* +0x0F4 */
+	int m_iSegmentPlayer; /* +0x0F8 */
+	TArray<TString> m_dStreamError; /* +0x0FC */
+	float m_postCinematic_DelayTime; /* +0x11C */
+	GSound* m_postCinematic_Audio; /* +0x120 */
+	int m_sequentialExportID; /* +0x124 */
+	TReactionTable* m_pReactionTable; /* +0x128 */
+	TReactionTable* m_pProjectileTable; /* +0x12C */
+	TReactionTable* m_pWeaponTable; /* +0x130 */
 protected:
 	static ILevelProperties* s_globalInstance;
-}; // sizeof 0x11C
+}; // sizeof 0x134 (X360: 0x11C)
 
 #endif

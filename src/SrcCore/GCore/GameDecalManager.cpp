@@ -9,15 +9,15 @@
 #include "InstanceManager.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-
-
-
-
-
-
-
-
-
+#include "TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyTextStream.hpp"
+#include "TXMLPropertyBinaryStream.hpp"
+#include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "IFXHandleManager.h"
+#include "StdMem_Track.h"
+#include <limits.h>
+#include "XMLDataLoader.h"
 
 
 
@@ -53,65 +53,65 @@ TDecalSurfaceParams::TDecalSurfaceParams(const TDecalSurfaceParams& DecalSurface
 
 TDecalSurfaceParams::~TDecalSurfaceParams() // STUB: SHH 0x101ac5b0
 {
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	for (TResource<TRndMaterial>* pMaterial = m_materials.Begin(); pMaterial != m_materials.End(); ++pMaterial)
+	{
+		if (pMaterial->IsPtrValid() && IStandard->base.pIF->pRes)
+			IStandard->base.pIF->Res()->Unlock(pMaterial->GetResourceBase(), false, false);
+	}
+	m_materials.Clear();
 }
+
+
+
 
 void TDecalSurfaceParams::Precache() // STUB: SHH 0x101ac6d0
 {
-	// statement
+	for (TString* pFilename = m_materialFilenames.Begin(); pFilename != m_materialFilenames.End(); ++pFilename)
+	{
+		pFilename->Path_GetFullName();
+		TFileName materialPath(*pFilename, LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(materialPath, RESOURCETYPE_MATERIAL, 0);
+	}
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
+	if (!m_impactParticleFXId.IsEmpty())
+		IFXHandleManager::PreCacheEffect(m_impactParticleFXId);
 }
-
 void TDecalSurfaceParams::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101ac7c0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	f.XML_Attr("type", m_type);
+	f.XML_Attr("LeaveNoDecal", m_bLeaveNoDecal);
+	f.XML_ChildValue("minWidth", m_minWidth);
+	f.XML_ChildValue("minHeight", m_minHeight);
+	f.XML_ChildValue("maxWidth", m_maxWidth);
+	f.XML_ChildValue("maxHeight", m_maxHeight);
+	f.XML_ChildValue("widthMustEqualHeight", m_bWidthMustEqualHeight);
+	f.XML_ChildValue("randomRotation", m_bRandomRotation);
+	f.XML_ChildValue("ImpactParticleFXID", m_impactParticleFXId);
+	f.XML_ChildValueList("Material", m_materialFilenames);
 	// statement
 }
-
-bool TDecalSurfaceParams::Init() // STUB: SHH 0x101ac8a0
+bool TDecalSurfaceParams::Init() // FUNCTION: SHH 0x101ac8a0
 {
-	// statement
-	// statement
+	if (m_materialFilenames.Length())
+		m_materials.Clear();
 
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	return false;
+	for (TString* pFilename = m_materialFilenames.Begin(); pFilename != m_materialFilenames.End(); ++pFilename)
+	{
+		pFilename->Path_GetFullName();
+		TResource<TRndMaterial> material = TRndMaterial::CreateFromAsset(**pFilename);
+		if (!material.IsPtrValid())
+			Warning(WARNING_EnvironmentalArt, TString("Couldn't load decal material %s", **pFilename));
+		else
+			m_materials.Add(material);
+	}
+	return true;
 }
+
+
+
+
+
+
 
 
 
@@ -124,81 +124,81 @@ TDecalTemplate::TDecalTemplate() // FUNCTION: SHH 0x101aca30
 
 TDecalTemplate::~TDecalTemplate() // STUB: SHH 0x101acaa0
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-
+	for (unsigned int i = 0, nParams = m_SurfaceParams.Length(); i < nParams; ++i)
+	{
+		TDecalSurfaceParams* pParams = m_SurfaceParams.At(i);
+		if (pParams && pParams != &m_DefaultSurfaceParams)
+			delete pParams;
+	}
 }
 
 
 
-
+inline TDecalSurfaceParamsController::TDecalSurfaceParamsController(TDecalTemplate* pDecalTemplate) : m_pDecalTemplate(pDecalTemplate) {}
 TDecalSurfaceParams* TDecalSurfaceParamsController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101b60a0
 {
-	// statement
+	if (StrICmp(name, TDecalSurfaceParams::XML_GetName()) == 0)
+	{
+		TDecalSurfaceParams* pParams = new TDecalSurfaceParams(*m_pDecalTemplate->GetDefaultSurfaceParams());
+		pParams->XML_Serialize(f);
+		return pParams;
+	}
 
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
+	if (StrICmp(name, "Defaults") == 0)
+	{
+		m_pDecalTemplate->m_DefaultSurfaceParams.XML_Serialize(f);
+		return &m_pDecalTemplate->m_DefaultSurfaceParams;
+	}
 
 
 	return 0;
 }
-
 
 
 void TDecalTemplate::PreCache() // STUB: SHH 0x101acbb0
 {
-	// statement
+	m_DefaultSurfaceParams.Precache();
 
-	// statement
+	for (unsigned int i = 0, nParams = m_SurfaceParams.Length(); i < nParams; ++i)
+	{
+		if (m_SurfaceParams[i])
+			m_SurfaceParams[i]->Precache();
 
-	// statement
-	// statement
-
+	}
 }
-
 void TDecalTemplate::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101acc30
 {
-	// statement
-	// statement
+	f.XML_Attr("name", m_templateName);
+	f.XML_ElementInstanceList(TDecalSurfaceParamsController(this), m_SurfaceParams, INT_MAX);
 }
 
-const TDecalSurfaceParams* TDecalTemplate::GetDecalSurfaceParamsBasedOnMaterial(unsigned int surfaceMaterialId) // STUB: SHH 0x101acc90
+const TDecalSurfaceParams* TDecalTemplate::GetDecalSurfaceParamsBasedOnMaterial(unsigned int surfaceMaterialId) // FUNCTION: SHH 0x101acc90
 {
-	// statement
+	const TBaseProperty* pProperty = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(surfaceMaterialId);
 
-	// statement
+	for (TDecalSurfaceParams** pParams = m_SurfaceParams.Begin(); pParams != m_SurfaceParams.End(); ++pParams)
+	{
+		if ((*pParams)->m_type == pProperty->m_name)
 
-	// statement
+			return *pParams;
 
-	// statement
+	}
 
-
-	return 0;
+	return &m_DefaultSurfaceParams;
 }
-
 bool TDecalTemplate::Init() // STUB: SHH 0x101acd20
 {
 	m_DefaultSurfaceParams.Init();
 
-	for (unsigned int i = 0, count = m_SurfaceParams.Length(); i < count; i++)
+	for (unsigned int i = 0, nParams = m_SurfaceParams.Length(); i < nParams; i++)
 	{
-		if (m_SurfaceParams.At(i))
-			m_SurfaceParams.At(i)->Init();
+		if (m_SurfaceParams[i])
+			m_SurfaceParams[i]->Init();
+
 	}
 
 	return true;
 }
-
 
 
 
@@ -589,13 +589,13 @@ void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNum
 
 INSTANCE_IMPLEMENT(IGameDecalManager, IEntity) // FUNCTION: SHH 0x101af060 // FUNCTION: SHH 0x101af070 // FUNCTION: SHH 0x101af080 // FUNCTION: SHH 0x101af090 // FUNCTION: SHH 0x101af0a0
 
-IGameDecalManager::IGameDecalManager() // STUB: SHH 0x101af0e0
+IGameDecalManager::IGameDecalManager() // FUNCTION: SHH 0x101af0e0
 {
+	managerFlags |= MANAGERFLAG_UNK8 | 0x800;
+	managerFlags |= MANAGERFLAG_SINGLETON;
 
 
-
-
-	// statement
+	managerSortOrder = 6;
 }
 
 IGameDecalManager::~IGameDecalManager() // FUNCTION: SHH 0x101af180
@@ -672,53 +672,53 @@ bool IGameDecalManager::Init() // STUB: SHH 0x101af460
 	return false;
 }
 
-bool IGameDecalManager::LoadXML() // STUB: SHH 0x101af630
+bool IGameDecalManager::LoadXML() // FUNCTION: SHH 0x101af630
 {
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
+	ClearAndDelete(m_Templates);
+	m_Decals.Clear();
 
 
-	return false;
+	TString path("%s/%s", "GameInfo", "GameDecals.xml");
+	TFileName XMLFile(path, LOWERCASE);
+
+	if (!TXMLDataLoader::XML_Deserialize("GameDecalDefinitions", *this, XMLFile, true))
+	{
+		Warning(WARNING_Scripting, TString("Parse failed for decal XML file %s", *path));
+		return false;
+	}
+
+	return true;
+
 }
 
 
 
-
-TDecalTemplate* TDecalController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101b70f0
+inline TDecalController::TDecalController(IGameDecalManager* pManager) : m_pManager(pManager) {}
+TDecalTemplate* TDecalController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x101b70f0
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
+	if (StrICmp(name, TDecalTemplate::XML_GetName()) == 0)
+	{
+		TDecalTemplate* pTemplate = new TDecalTemplate;
+		pTemplate->XML_Serialize(f);
+		return pTemplate;
+	}
 
 	return 0;
 }
 
 
-
 void IGameDecalManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101af7c0
 {
-	// statement
+	f.XML_ElementInstanceList(TDecalController(this), m_Templates, INT_MAX);
 }
 
-void IGameDecalManager::RemoveDecalsFromObject(IObject* pObject) // STUB: SHH 0x101af810
+void IGameDecalManager::RemoveDecalsFromObject(IObject* pObject) // FUNCTION: SHH 0x101af810
 {
 	for (unsigned int i = 0; i < m_Decals.Length(); i++)
 	{
-		TDecal& decal = m_Decals.At(i);
+		if (pObject == m_Decals[i].pOwner)
+			DestroyDecal((unsigned int)&m_Decals[i]);
 
-		if (pObject == decal.pOwner) DestroyDecal((unsigned int)&m_Decals.At(i));
 	}
 
 }
@@ -825,26 +825,28 @@ void IGameDecalManager::CleanupSingleton() // STUB: SHH 0x101affb0
 
 // STUB: SHH 0x101b7f10 (no PDB evidence: ??4IInstance@@QAEAAU0@ABU0@@Z)
 
-// STUB: SHH 0x101b88e0 (no PDB evidence: ??$DeserializeAttribute@UTIDString@@@TXMLPropNodeLink@@QBE_NPBDAAUTIDString@@@Z)
+// FUNCTION: SHH 0x101b88e0 (no PDB evidence: ??$DeserializeAttribute@UTIDString@@@TXMLPropNodeLink@@QBE_NPBDAAUTIDString@@@Z)
 
 // STUB: SHH 0x101b8980 (no PDB evidence: ??$SerializeAttribute@UTIDString@@@TXMLPropNodeLink@@QAEXPBDABUTIDString@@@Z)
 
-// STUB: SHH 0x101b8b40 (no PDB evidence: ??1TXMLPropDataLink@@QAE@XZ)
+// FUNCTION: SHH 0x101b8b40 (no PDB evidence: ??1TXMLPropDataLink@@QAE@XZ)
 
-// STUB: SHH 0x101b9620 (no PDB evidence: ??4?$TArray@UTDecal@@@@QAEAAU0@ABU0@@Z)
+// FUNCTION: SHH 0x101b9620 (no PDB evidence: ??4?$TArray@UTDecal@@@@QAEAAU0@ABU0@@Z)
 
-// STUB: SHH 0x101bb9b0 (no PDB evidence: ?Reset@?$TArray@UTDecal@@@@QAEXXZ)
+// FUNCTION: SHH 0x101bb9b0 (no PDB evidence: ?Reset@?$TArray@UTDecal@@@@QAEXXZ)
 
-// STUB: SHH 0x101bbaa0 (no PDB evidence: ?Add@?$TArray@UTDecal@@@@QAEXABU1@@Z)
+// FUNCTION: SHH 0x101bbaa0 (no PDB evidence: ?Add@?$TArray@UTDecal@@@@QAEXABU1@@Z)
 
-// STUB: SHH 0x101bbb30 (no PDB evidence: ?Add@?$TArray@UTDecal@@@@QAEHABUTDecal@@@Z)
+// FUNCTION: SHH 0x101bbb30 (no PDB evidence: ?Add@?$TArray@UTDecal@@@@QAEHABUTDecal@@@Z)
 
-// STUB: SHH 0x101bc940 (no PDB evidence: ?MoveToNewBuffer@?$TArray@UTDecal@@@@AAEXXZ)
+// FUNCTION: SHH 0x101bc940 (no PDB evidence: ?MoveToNewBuffer@?$TArray@UTDecal@@@@AAEXXZ)
 
-// STUB: SHH 0x101bc9c0 (no PDB evidence: ??$Add@PBUTDecal@@@?$TArray@UTDecal@@@@QAEXPBUTDecal@@0@Z)
+// FUNCTION: SHH 0x101bc9c0 (no PDB evidence: ??$Add@PBUTDecal@@@?$TArray@UTDecal@@@@QAEXPBUTDecal@@0@Z)
 
 
 // Compiler-generated in this object:
+// FUNCTION: SHH 0x101b1080
+// FUNCTION: SHH 0x101b10d0
 // FUNCTION: SHH 0x101b1140 ??_ETDecalTemplate@@UAEPAXI@Z
 // FUNCTION: SHH 0x101b1180 ??_GTDecal@@UAEPAXI@Z
 // FUNCTION: SHH 0x101b18e0 ??_EIGameDecalManager@@UAEPAXI@Z
@@ -1054,6 +1056,24 @@ template void TArray<TDecal>::Expand(int);
 template TDecal* TArray<TDecal>::Allocate(int);
 // STUB: SHH 0x101bcfd0 ?SetAllocLength@?$TArray@UTLightEffectInfo@@@@QAEXH@Z
 template void TArray<TLightEffectInfo>::SetAllocLength(int);
+
+// FUNCTION: SHH 0x101b46a0
+template TArray<TVector>::TArray(const TArray<TVector>&);
+// FUNCTION: SHH 0x101b4770
+template void TArray<TVector>::Add(const TArray<TVector>&);
+// STUB: SHH 0x101b7fa0
+template TArray<TVector>& TArray<TVector>::operator=(const TArray<TVector>&);
+// FUNCTION: SHH 0x101b8080
+template void TArray<TVector>::Add<const TVector*>(const TVector*, const TVector*);
+// STUB: SHH 0x101ba3f0
+template void TArray<TVector>::Reset();
+
+template TArray<TDecal>& TArray<TDecal>::operator=(const TArray<TDecal>&);
+template void TArray<TDecal>::Reset();
+template void TArray<TDecal>::Add(const TArray<TDecal>&);
+template int TArray<TDecal>::Add(const TDecal&);
+template void TArray<TDecal>::MoveToNewBuffer();
+template void TArray<TDecal>::Add<const TDecal*>(const TDecal*, const TDecal*);
 // FUNCTION: SHH 0x101bd3f0 ?CreateInstance@?$TScriptDefTemplate@UIGameDecalManager@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateInstance();
 // FUNCTION: SHH 0x101bd570 ?GetTypeInfo@?$TScriptDefTemplate@UIGameDecalManager@@@@UAE?AUTTypeInfoPrim@@XZ

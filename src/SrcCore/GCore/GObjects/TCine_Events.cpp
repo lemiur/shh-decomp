@@ -84,17 +84,17 @@
 
 
 
+TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80
+{
+	m_nNextID = 1;
+	m_fMul = 1.0f;
 
-
-
-
-
-
-
-
-
-
-
+	for (TFactoryDef<TCine_Event>* pFactory = static_cast<TFactoryDef<TCine_Event>*>(TCine_Event::GetFactoryBase()->m_pRoot); pFactory; pFactory = pFactory->m_pNext)
+	{
+		TCine_Event* pEvent = pFactory->CreateFactoryItem();
+		m_aDefaultCineEventArray.Add(pEvent);
+	}
+}
 
 
 TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
@@ -300,6 +300,10 @@ TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
 
 
 
+TArray<TCine_Event*>& TCine_Event::GetDefaultCineEventArray() // FUNCTION: SHH 0x107772a0
+{
+	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aDefaultCineEventArray;
+}
 
 
 
@@ -328,66 +332,62 @@ TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
 
 
 
+void TCine_Event::Init() // STUB: SHH 0x10777310
+{
+	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
+	if (TPersistentData<TCine_EventPersistent>::Init())
+	{
+		TArray<TCine_Event*>& events = GetDefaultCineEventArray();
+		for (int i = 0, count = events.Length(); i < count; ++i)
+		{
+			TCine_Event* pEvent = events.At(i);
+			pEvent->UpdateProperties(static_cast<TPropertyHandler*>(pEvent->Prop_GetPropertyDataPtrDefault()));
+		}
+	}
+}
 
 
 
 
+void TCine_Event::Deinit() // STUB: SHH 0x107773a0
+{
+	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__);
+	TPersistentData<TCine_EventPersistent>::Deinit();
+}
+void TCine_Event::ReleaseEventMap() // FUNCTION: SHH 0x107773d0
+{
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Clear();
+}
 
+void TCine_Event::AddEvent(TCine_Event* pEvent) // STUB: SHH 0x10777410
+{
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Replace(pEvent->m_nID, pEvent);
+}
 
+void TCine_Event::RemoveEvent(TCine_Event* pEvent) // STUB: SHH 0x10777460
+{
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Remove(pEvent->m_nID);
+}
 
+TCine_Event* TCine_Event::FindEvent(int nID) // STUB: SHH 0x107774b0
+{
+	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Find(nID);
+}
 
+void TCine_Event::SetAdjustTickMul(float fMul) // FUNCTION: SHH 0x10777500
+{
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_fMul = fMul;
+}
 
+float TCine_Event::GetAdjustTickMul() // FUNCTION: SHH 0x10777540
+{
+	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_fMul;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float TCine_Event::GetTickTime() // FUNCTION: SHH 0x10777570
+{
+	return GetAdjustTickMul() * (1.0f / 60.0f);
+}
 
 
 
@@ -2184,7 +2184,7 @@ template void TArray<TCine_Event*>::SetAllocLength(int);
 template TCine_Event** TArray<TCine_Event*>::Allocate(int);
 template void TArray<TCine_Event*>::Erase(TCine_Event**, TCine_Event**);
 
-// STUB: SHH 0x1079cd50 ?SetLength@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEXHABU?$IInstancePtr@UIObject@@@@@Z // The current fill loop emits an unwind frame and a copy-constructor call absent in retail.
+// FUNCTION: SHH 0x1079cd50 ?SetLength@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEXHABU?$IInstancePtr@UIObject@@@@@Z
 template void TArray<IInstancePtr<IObject> >::SetLength(int, IInstancePtr<IObject> const&);
 // FUNCTION: SHH 0x1079d0d0 ??0?$THash@PAUTCine_Event@@@@QAE@I@Z
 template THash<TCine_Event*>::THash(unsigned int);
@@ -3360,3 +3360,36 @@ template TFactoryDef<TCine_Event>::~TFactoryDef();
 template TCoreProperty_Object* TCorePropertyHandler::Prop_AddInstPtr<IObject>(const char*, IInstancePtr<IObject>&, unsigned short);
 template TCoreProperty_Object* TCorePropertyHandler::Prop_AddInstPtr<IEnabler>(const char*, IInstancePtr<IEnabler>&, unsigned short);
 template TCoreProperty_Object* TCorePropertyHandler::Prop_AddInstPtrList<IObject>(const char*, TArray<IInstancePtr<IObject> >&, short, unsigned short);
+
+void TCine_AnimationTrigger::OnPropChanged(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a700
+{
+	UpdateAnimationArray(pCinematic);
+}
+
+void TCine_SequenceSwitch::OnPropChanged(TCinematic* pCinematic) // FUNCTION: SHH 0x1077c9f0
+{
+	UpdateSequenceArray(pCinematic);
+}
+
+// FUNCTION: SHH 0x1079eee0 ?Serialize@TCine_ScrollingTextureScale@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079ef00 ?Serialize@TCine_Fade@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079ef50 ?Serialize@TCine_LookAt@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079ef90 ?Serialize@TCine_Event@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079efb0 ?Serialize@TCine_ScrollingTexturePosition@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079efc0 ?Serialize@TCine_SequenceSwitch@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f000 ?Serialize@TCine_FOV@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f0d0 ?Serialize@TCine_LocalRotation@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f170 ?Serialize@TCine_ScrollingTextureRotation@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f1a0 ?Serialize@TCine_Dialog@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f200 ?Serialize@TCine_Interp@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f260 ?Serialize@TCine_Alpha@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f2d0 ?Serialize@TCine_AnimationTrigger@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f300 ?Serialize@TCine_Rotation@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f330 ?Serialize@TCine_Position@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f350 ?Serialize@TCine_FacialTrigger@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f360 ?Serialize@TCine_Trigger@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f380 ?Serialize@TCine_TimeScale@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f3d0 ?Serialize@TCine_Scale@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f440 ?Serialize@TCine_Ghost@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f470 ?Serialize@TCine_FacialTriggerExt@@WBE@AEXAAUTArchive@@@Z
+// FUNCTION: SHH 0x1079f500 ?Serialize@TCine_SequenceTrigger@@WBE@AEXAAUTArchive@@@Z
