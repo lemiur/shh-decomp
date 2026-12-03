@@ -7,7 +7,7 @@
 #include "StdCollision.h"
 #include "StdMathBound.h"
 #include "../IInstancePtr.hpp"
-
+#include "CameraTools.h"
 struct TTypeInfoPrim;
 struct ICameraControl;
 struct TCamData;
@@ -265,7 +265,7 @@ struct TFullscreenEffect {
 struct TCameraControlBlender {
     TCameraControlBlender() { m_bActive = false; m_bCacheActive = false; m_from = 0; m_to = 0; } // cameracontrolcomponents.h:266 // FUNCTION: SHH 0x1049eb00
 
-    bool IsActive(); // cameracontrolcomponents.h:268
+    bool IsActive() { return m_bActive; } // cameracontrolcomponents.h:268
     void Tick(float elapsed); // cameracontrolcomponents.cpp:2167
     void Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current); // cameracontrolcomponents.cpp:2180
     void GetData(TCamData& data); // cameracontrolcomponents.cpp:2197
@@ -510,36 +510,36 @@ struct TCamComConstrainRotation : public TCameraControlComponentBase /* +0x0 */,
 
 
 
+struct TCamComConstrainFOV : public TCameraControlComponentBase, public TControllerItemInterface<TCamComConstrainFOV>
+{
+    RTTI_DECLARE(TCamComConstrainFOV, TCameraControlComponentBase) // FUNCTION: SHH 0x10480580 // FUNCTION: SHH 0x104805b0 // FUNCTION: SHH 0x10480630 // FUNCTION: SHH 0x10480660
+    CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainFOV") // FUNCTION: SHH 0x10480680
+    TCamComConstrainFOV();
+    virtual ~TCamComConstrainFOV();
+    virtual void Prop_Serialize(TScriptDef* pScriptDef);
+    virtual void Init(ICameraControl* pOwner);
+    virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner);
+    virtual void XML_Serialize(TXMLPropertyFormatter& formatter);
 
 
 
 
 
 
+    virtual int GetComponentId() const { return 6; } // FUNCTION: SHH 0x104806a0
+    virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime);
+    virtual void GetDebugStrings(TArray<TColorString>& dStrings);
 
 
+    void SetNewFOVLimits(float newMin, float newMax) { m_min.SetNewTarget(newMin); m_max.SetNewTarget(newMax); }
+    virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    float m_MinFOV;
+    float m_MaxFOV;
+    float m_SmoothTime;
+    TSmoother<float> m_min;
+    TSmoother<float> m_max;
+};
 
 
 

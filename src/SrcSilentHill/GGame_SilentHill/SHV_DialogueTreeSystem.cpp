@@ -8,7 +8,7 @@
 #include <limits.h>
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
-
+#include "ICameraControl.h"
 
 
 
@@ -181,13 +181,13 @@ void TDialogueTreeVariableListener::Stimulate() // FUNCTION: SHH 0x10d3fe40
 
 
 
-void TDialogueTreeVariableListener::SendTriggers() // STUB: SHH 0x10d40000 // The loop bounds and array access still use different stack slots.
+void TDialogueTreeVariableListener::SendTriggers() // FUNCTION: SHH 0x10d40000
 {
-	for (int i = 0, nTriggers = m_dTriggerList.Length(); i < nTriggers; ++i)
-		m_dTriggerList[i]->Trigger();
+	for (int iTrigger = 0, triggerCount = m_dTriggerList.Length(); iTrigger < triggerCount; ++iTrigger)
+	{
+		m_dTriggerList[iTrigger]->Trigger();
+	}
 }
-
-
 
 
 
@@ -219,16 +219,16 @@ void TDialogueTreeResponse::SerializePersistentData(TArchive& archive) // FUNCTI
 	archive << m_bGhosted;
 }
 
-void TDialogueTreeResponse::Select() // STUB: SHH 0x10d40250 // The emitted instructions still differ from retail.
+void TDialogueTreeResponse::Select() // FUNCTION: SHH 0x10d40250
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_AnimateResponse(GetButton());
+	for (int iTrigger = 0, triggerCount = m_dTriggerList.Length(); iTrigger < triggerCount; ++iTrigger)
 
-	for (int i = 0, nTriggers = m_dTriggerList.Length(); i < nTriggers; ++i)
+
 	{
-		m_dTriggerList[i]->Trigger();
+		m_dTriggerList[iTrigger]->Trigger();
 	}
 }
-
 int TDialogueTreeResponse::GetButton() const // FUNCTION: SHH 0x10d402d0
 {
 	switch (m_eCommand)
@@ -289,7 +289,7 @@ void TDialogueTreeConversation::SerializePersistentData(TArchive& archive) // FU
 
 
 
-void TDialogueTreeConversation::End() // STUB: SHH 0x10d40620 // The emitted instructions still differ from retail.
+void TDialogueTreeConversation::End() // FUNCTION: SHH 0x10d40620
 {
 	if (IsPlaying())
 		return;
@@ -298,12 +298,12 @@ void TDialogueTreeConversation::End() // STUB: SHH 0x10d40620 // The emitted ins
 
 	TGO::Interface_DialogueEngine()->SetDialogueTreeActive(false);
 
-
-	for (int i = 0, nTriggers = m_dTriggerList.Length(); i < nTriggers; ++i)
+	for (int iTrigger = 0, triggerCount = m_dTriggerList.Length(); iTrigger < triggerCount; ++iTrigger)
 	{
-		m_dTriggerList[i]->Trigger();
+		m_dTriggerList[iTrigger]->Trigger();
 	}
 }
+
 
 void TDialogueTreeConversation::Abort() // FUNCTION: SHH 0x10d406a0
 {
@@ -740,6 +740,11 @@ bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 
 
 
+void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41cb0
+{
+	TDialogueTreeTopic* pTopic = GetTopic(name);
+	SetActiveTopic(pTopic);
+}
 
 
 
@@ -768,25 +773,20 @@ bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 
 
 
+void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // STUB: SHH 0x10d41ef0 // The PC assertion is at line 804. The X360 line layout places it at 778.
+{
+	ASSERT(pConversation);
+	m_pActiveConversation = pConversation;
+	m_pActiveConversation->Play();
+
+	if (m_pActiveTopic)
+	{
+		m_pActiveTopic = 0;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_minimumConversationCountdown = 0.5f;
+}
 
 bool TDialogueTreeData::ScanTreeInput() // FUNCTION: SHH 0x10d41f70
 {
@@ -859,18 +859,18 @@ IDialogueTree::~IDialogueTree() // FUNCTION: SHH 0x10d424b0
 	UnloadDialogueTree();
 }
 
+void IDialogueTree::Object_Remove() // FUNCTION: SHH 0x10d42530
+{
+	if (IDialogueTreeManager::Instance()->GetActiveTree() == this)
+	{
 
+		m_pTriggerOnCloseTree = static_cast<IEntity*>(0);
 
+		UnTrigger();
+	}
 
-
-
-
-
-
-
-
-
-
+	IObject::Object_Remove();
+}
 void IDialogueTree::Prop_Serialize() // FUNCTION: SHH 0x10d425b0
 {
 	Parent::Prop_Serialize();
@@ -969,18 +969,18 @@ void IDialogueTree::UnTrigger() // STUB: SHH 0x10d42e10 // The head-tracking and
 
 
 
+void IDialogueTree::UnloadDialogueTree() // FUNCTION: SHH 0x10d43040
+{
+	if (IDialogueTreeManager::GetSingleton() &&
+		this == static_cast<IDialogueTreeManager*>(IDialogueTreeManager::GetSingleton())->GetActiveTree())
+	{
+		static_cast<IDialogueTreeManager*>(IDialogueTreeManager::GetSingleton())->SetActiveTree(0);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
+	delete m_pTree;
+	m_pTree = 0;
+}
 
 
 
@@ -1084,15 +1084,15 @@ void IDialogueTreePoint::Prop_Serialize() // FUNCTION: SHH 0x10d43640
 
 
 
+bool SimulateScriptInput() // FUNCTION: SHH 0x10d436b0
+{
+	enum { COMMAND_ROLL = 34, FIRST_PERSON_COMPONENT_ID = 37 };
+	if (TGO::GetButton(static_cast<unsigned char>(COMMAND_ROLL), static_cast<unsigned char>(INPUT_STREAM_INVALID), true)
+		&& !TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(FIRST_PERSON_COMPONENT_ID))
+		return true;
 
-
-
-
-
-
-
-
-
+	return false;
+}
 
 INSTANCE_IMPLEMENT(IDialogueTreeManager, IEntity) // FUNCTION: SHH 0x10d436f0 // FUNCTION: SHH 0x10d43700 // FUNCTION: SHH 0x10d43710 // FUNCTION: SHH 0x10d43720 // FUNCTION: SHH 0x10d43730
 // GLOBAL: SHH 0x11de9460
@@ -1953,3 +1953,19 @@ template IInstance* TScriptDefTemplate<IDialogueTreeManager>::CreateDefaultInsta
 
 // Compiler-generated functions
 // FUNCTION: SHH 0x10d51e20 ??$Move@PAUTDialogueTreeUIData@@PAU1@@opt@@YAXPAUTDialogueTreeUIData@@00@Z
+
+
+// FUNCTION: SHH 0x10d4a4b0 ??$Prop_AddInstPtr@UIEntity@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIEntity@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<IEntity>(const char*, IInstancePtr<IEntity>&, unsigned short);
+
+// Template instances and compiler-generated functions emitted by the recovered code.
+// STUB: SHH 0x10d495b0 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10d49860 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10d4a090 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10d4a1f0 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10d4a350 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10d4c910 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
+// FUNCTION: SHH 0x10d4ce50 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
+// FUNCTION: SHH 0x10d4d6c0 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
+// FUNCTION: SHH 0x10d4dd40 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
+// FUNCTION: SHH 0x10d4e260 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z

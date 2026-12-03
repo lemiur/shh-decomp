@@ -446,7 +446,7 @@ struct ICameraControl : public IEntity /* +0x0 */ {
     virtual void ControlledUnTrigger(ICameraControlTriggerBound* pCameraControlTriggerBound); // vtbl slot 135, icameracontrol.cpp:2518
     virtual bool CheckForPresetSwitch(); // vtbl slot 136, icameracontrol.cpp:2634
     virtual void GetCameraData(TControlInput& input); // vtbl slot 137, icameracontrol.cpp:2737
-    const TCamData& GetCameraData() const; // icameracontrol.h:473
+    const TCamData& GetCameraData() const { return m_camData; } // icameracontrol.h:473
     virtual void Event_PostBlendCamera(const TCamData& camData); // vtbl slot 138, icameracontrol.cpp:2814
     virtual void Event_BlendFinal(bool BlendingIn); // vtbl slot 139, icameracontrol.cpp:2827
     virtual void AddDefaultPrimaryFocus(); // vtbl slot 140, icameracontrol.cpp:2614
@@ -602,7 +602,7 @@ struct ICameraControlManager : public IEntity {
 	TRndCamera* GetRenderCamera(); // icameracontrol.h:337
 	void AddScreenShake(IScreenShake* pShake); // icameracontrol.cpp:1214
 	void RemoveScreenShake(IScreenShake* pShake); // icameracontrol.cpp:1226
-	bool IsCameraLocked() const; // icameracontrol.h:342
+	bool IsCameraLocked() const { return m_IsCameraLocked; } // icameracontrol.h:342
 	void SetCameraLocked(bool value); // icameracontrol.cpp:1131
 	bool IsCameraInputLocked() const; // icameracontrol.h:345
 	void SetCameraInputLocked(bool value); // icameracontrol.h:346

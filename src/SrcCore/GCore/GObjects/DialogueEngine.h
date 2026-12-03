@@ -143,19 +143,19 @@ struct TEventDirection
 	int m_value;
 
 
-	TEventDirection();
+	TEventDirection() {}
 	bool operator==(const TEventDirection&) const;
 	TString Desc(); // dialoguedirection.cpp:572
 	void Activate(TString& tag, TDialogueEngine& engine) const; // dialoguedirection.cpp:388
 }; // sizeof 0x8
 
 
-
-
-
-
-
-
+inline TArchive& operator<<(TArchive& aArchive, TEventDirection& ED)
+{
+	aArchive << ED.m_event;
+	aArchive << ED.m_value;
+	return aArchive;
+}
 
 
 
@@ -173,18 +173,18 @@ struct TSoundDirection
 	float m_volume;
 	float m_range;
 	bool m_bCentered;
-	TSoundDirection();
+	TSoundDirection() {}
 	bool operator==(const TSoundDirection&) const;
 	TString Desc(); // dialoguedirection.cpp:579
 	void Activate(TString& tag, TDialogueEngine& engine) const; // dialoguedirection.cpp:361
 }; // sizeof 0xC
-
-
-
-
-
-
-
+inline TArchive& operator<<(TArchive& aArchive, TSoundDirection& SD) // FUNCTION: SHH 0x10135790
+{
+	aArchive << SD.m_volume;
+	aArchive << SD.m_range;
+	aArchive << SD.m_bCentered;
+	return aArchive;
+}
 
 
 
@@ -212,25 +212,25 @@ struct TCameraDirection
 	TVector TiltPanRoll;
 
 
-	TCameraDirection();
+	TCameraDirection() : Flags(0) {}
 	bool operator==(const TCameraDirection&) const;
 	TString Desc(); // dialoguedirection.cpp:586
 	void Activate(TString& tag, TDialogueEngine& engine) const; // dialoguedirection.cpp:352
 }; // sizeof 0x60
+inline TArchive& operator<<(TArchive& aArchive, TCameraDirection& CD) // FUNCTION: SHH 0x10134f00
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	aArchive << CD.Flags;
+	aArchive << CD.Pos;
+	aArchive << CD.Rot;
+	aArchive << CD.FOV;
+	aArchive << CD.Distance;
+	aArchive << CD.Height;
+	aArchive << CD.Zoom;
+	aArchive << CD.Dolly;
+	aArchive << CD.TiltPanRoll;
+	return aArchive;
+}
 
 
 
@@ -255,18 +255,18 @@ struct TMorphDirection
 	float m_tweenIn;
 	float m_tweenOut;
 	float m_weight;
-	TMorphDirection();
+	TMorphDirection() : m_frame(0), m_tweenIn(0.5f), m_tweenOut(0.5f), m_weight(0.0f) {}
 	bool operator==(const TMorphDirection&) const;
 }; // sizeof 0x10
 
-
-
-
-
-
-
-
-
+inline TArchive& operator<<(TArchive& aArchive, TMorphDirection& MD) // FUNCTION: SHH 0x10135440
+{
+	aArchive << MD.m_frame;
+	aArchive << MD.m_tweenIn;
+	aArchive << MD.m_tweenOut;
+	aArchive << MD.m_weight;
+	return aArchive;
+}
 
 
 
@@ -289,26 +289,26 @@ struct TAnimationDirection
 	float m_headTrackTime;
 	TString m_headTrackTag;
 	TMorphDirection m_morphs[4];
-	TAnimationDirection();
+	TAnimationDirection() {} // FUNCTION: SHH 0x10135250
 	bool operator==(const TAnimationDirection&) const;
 	TString Desc(); // dialoguedirection.cpp:593
 	void Activate(TString& tag, TDialogueEngine& engine, float duration) const; // dialoguedirection.cpp:233
 }; // sizeof 0x60
+inline TArchive& operator<<(TArchive& aArchive, TAnimationDirection& AD) // FUNCTION: SHH 0x10135330
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	aArchive << AD.m_animName;
+	aArchive << AD.m_expression;
+	aArchive << AD.m_action;
+	aArchive << AD.m_priority;
+	aArchive << AD.m_tweenIn;
+	aArchive << AD.m_tweenOut;
+	aArchive << AD.m_headTrackTime;
+	aArchive << AD.m_headTrackTag;
+	for (int i = 0; i < 4; ++i)
+		aArchive << AD.m_morphs[i];
+	return aArchive;
+}
 
 
 
@@ -343,14 +343,14 @@ struct TDialogueDirection
 
 
 
-
-
-
-
-
-
-
-
+inline TArchive& operator<<(TArchive& aArchive, TDialogueDirection& DD) // STUB: SHH 0x101337c0 // The retail emitter is still open.
+{
+	aArchive << DD.m_cameraDirections;
+	aArchive << DD.m_animationDirections;
+	aArchive << DD.m_eventDirections;
+	aArchive << DD.m_soundDirections;
+	return aArchive;
+}
 
 
 enum DDType

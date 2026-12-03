@@ -1,7 +1,7 @@
 #include "StdDynArray.hpp"
 #include "StdFileName.h"
 #include "../IInstancePtr.hpp"
-
+#include "CamComAnimatedCamera.h"
 #include "ICameraControl.h"
 #include "InstanceManager.h"
 #include "CameraControlComponents.h"
@@ -1453,17 +1453,17 @@ float ICameraControlManager::GetFOV() // FUNCTION: SHH 0x104931e0
 
 
 
+void ICameraControlManager::ApplyBlending() // FUNCTION: SHH 0x10493f80
+{
 
+	ICameraControl* pCamera = GetPrimaryCamera();
+	m_camData = pCamera->GetCameraData();
 
-
-
-
-
-
-
-
-
-
+	if (m_blender.IsActive())
+	{
+		m_blender.GetData(m_camData);
+	}
+}
 
 
 
@@ -1539,20 +1539,20 @@ ICameraControl* ICameraControlManager::GetPrimaryCamera() // FUNCTION: SHH 0x104
 
 
 
+int ICameraControlManager::FindCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x10494280
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int index = -1;
+	for (int i = 0, nCameras = m_dActiveCameras.Length(); i < nCameras; ++i)
+	{
+		if (m_dActiveCameras[i].m_camera == pCamera)
+		{
+			index = i;
+			break;
+		}
+	}
+	return index;
+}
 
 
 
@@ -1985,13 +1985,19 @@ void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTIO
 
 
 
+void ICameraControlManager::UnTriggerDefaultCamera(const char* queryName) // FUNCTION: SHH 0x104957a0
+{
 
 
 
 
 
+	mPendingUnTrigger = true;
+	mPendingUnTriggerName = const_cast<char*>(queryName);
+	mPendingUnTriggerCamera = FindDefaultCamera(queryName);
 
 
+}
 
 
 
@@ -2028,6 +2034,11 @@ void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTIO
 
 
 
+bool ICameraControlManager::IsDefaultCameraActive(const char* queryName) // FUNCTION: SHH 0x10495980
+{
+	ICameraControl* pCamera = FindDefaultCamera(queryName);
+	return pCamera && pCamera->m_bTriggered;
+}
 
 
 
@@ -2156,8 +2167,25 @@ void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTIO
 
 
 
+void ICameraControlManager::SortCameras() // FUNCTION: SHH 0x10497500
+{
+	struct TInline
+	{
+		static int SortCameras(TActiveCameraControl* pCamera1, TActiveCameraControl* pCamera2) // FUNCTION: SHH 0x10497550
+		{
+			return pCamera1->m_camera->m_priority > pCamera2->m_camera->m_priority;
+		}
+	};
 
+	ICameraControl* pOldPrimary = GetPrimaryCamera();
 
+	if (m_dActiveCameras.Length())
+	{
+		typedef int (*TCompare)(const TActiveCameraControl*, const TActiveCameraControl*);
+		m_dActiveCameras.Sort(reinterpret_cast<TCompare>(TInline::SortCameras));
+	}
+	SetBlending(pOldPrimary);
+}
 
 
 
@@ -2165,40 +2193,12 @@ void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::InitCombatEffectCamera() // FUNCTION: SHH 0x10497580
+{
+	ICameraControl* pCamera = FindDefaultCamera("combateffect");
+	if (pCamera)
+		pCamera->m_priority = CAM_PRIO_SPECIAL;
+}
 
 
 
@@ -2437,13 +2437,13 @@ void ICameraControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10498af
 
 
 
-
-
-
-
-
-
-
+int ICameraControl::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x10498b30
+{
+	int flags = 0;
+	if (CheckForPresetSwitch())
+		flags |= 2;
+	return IInstance::SlayEd_Tick(elapsed) | flags;
+}
 bool ICameraControl::ValidTouch(IObject* pObject) // FUNCTION: SHH 0x10498b80
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
@@ -2451,33 +2451,33 @@ bool ICameraControl::ValidTouch(IObject* pObject) // FUNCTION: SHH 0x10498b80
 }
 
 
+void ICameraControl::Trigger() // FUNCTION: SHH 0x10498bb0
+{
+	if (!m_bTriggered)
+	{
 
 
 
+		bool bAdded = TGO::GetCameraManager()->AddCamera(this);
+		if (bAdded)
+		{
+			TriggerComponents();
+
+			m_bFirstTime = true;
+			m_bTriggered = true;
+			m_elapsed = 0.0f;
+		}
+	}
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControl::TriggerComponents() // FUNCTION: SHH 0x10498c20
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		m_dComponentList[i].GetData()->Trigger();
+	}
+}
 
 
 
@@ -2496,13 +2496,13 @@ void ICameraControl::UnTrigger() // FUNCTION: SHH 0x10498c90
 
 
 
-
-
-
-
-
-
-
+void ICameraControl::UnTriggerComponents() // FUNCTION: SHH 0x10498ce0
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		m_dComponentList[i].GetData()->UnTrigger();
+	}
+}
 
 
 
@@ -2621,11 +2621,11 @@ void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraCont
 
 
 
-
-
-
-
-
+void ICameraControl::AddDefaultPositioning(int type) // FUNCTION: SHH 0x104991b0
+{
+	TCamComPositioning* pPositioning = rtti_cast<TCamComPositioning>(AddComponent(2));
+	pPositioning->m_type = type;
+}
 
 
 
@@ -2901,6 +2901,13 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
+void ICameraControl::RenderCameraDebug() // FUNCTION: SHH 0x1049a5c0
+{
+
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+		m_dComponentList[i].GetData()->RenderCameraDebug();
+
+}
 
 
 
@@ -2931,27 +2938,20 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
+const char* ICameraControl::GetName() // FUNCTION: SHH 0x1049a790
+{
+
+	if (m_name.IsEmpty())
+	{
+		return m_instanceName.ToCharPtr();
+	}
+	else
+	{
+		return m_name.GetBufPtr();
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3254,3 +3254,113 @@ bool ICameraControlTriggerBound::GetDebugWatchInfo(TArray<TWatchText>& dList, un
 
 // FUNCTION: SHH 0x104aaa60 ??_E?$TScriptDefTemplate@UICameraControl@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104aae00 ??_E?$TScriptDefTemplate@UICameraControlHelper@@@@UAEPAXI@Z
+
+
+// FUNCTION: SHH 0x1049fb30 ?Constructor@?$TControllerItemInterface@UTCamComPrimaryFocusList@@@@SAPAUTCamComPrimaryFocusList@@XZ
+template TCamComPrimaryFocusList* TControllerItemInterface<TCamComPrimaryFocusList>::Constructor();
+// FUNCTION: SHH 0x1049fbc0 ?Destructor@?$TControllerItemInterface@UTCamComPrimaryFocusList@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComPrimaryFocusList>::Destructor(void*);
+// FUNCTION: SHH 0x1049fc10 ?Constructor@?$TControllerItemInterface@UTCamComPositioning@@@@SAPAUTCamComPositioning@@XZ
+template TCamComPositioning* TControllerItemInterface<TCamComPositioning>::Constructor();
+// FUNCTION: SHH 0x1049fca0 ?Destructor@?$TControllerItemInterface@UTCamComPositioning@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComPositioning>::Destructor(void*);
+// FUNCTION: SHH 0x1049fcf0 ?Constructor@?$TControllerItemInterface@UTCamComConstrainDistance@@@@SAPAUTCamComConstrainDistance@@XZ
+template TCamComConstrainDistance* TControllerItemInterface<TCamComConstrainDistance>::Constructor();
+// FUNCTION: SHH 0x1049fd80 ?Destructor@?$TControllerItemInterface@UTCamComConstrainDistance@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComConstrainDistance>::Destructor(void*);
+// FUNCTION: SHH 0x1049fdd0 ?Constructor@?$TControllerItemInterface@UTCamComConstrainPosition@@@@SAPAUTCamComConstrainPosition@@XZ
+template TCamComConstrainPosition* TControllerItemInterface<TCamComConstrainPosition>::Constructor();
+// FUNCTION: SHH 0x1049fe60 ?Destructor@?$TControllerItemInterface@UTCamComConstrainPosition@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComConstrainPosition>::Destructor(void*);
+// FUNCTION: SHH 0x1049feb0 ?Constructor@?$TControllerItemInterface@UTCamComConstrainRotation@@@@SAPAUTCamComConstrainRotation@@XZ
+template TCamComConstrainRotation* TControllerItemInterface<TCamComConstrainRotation>::Constructor();
+// FUNCTION: SHH 0x1049ff40 ?Destructor@?$TControllerItemInterface@UTCamComConstrainRotation@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComConstrainRotation>::Destructor(void*);
+// FUNCTION: SHH 0x1049ff90 ?Constructor@?$TControllerItemInterface@UTCamComConstrainFOV@@@@SAPAUTCamComConstrainFOV@@XZ
+template TCamComConstrainFOV* TControllerItemInterface<TCamComConstrainFOV>::Constructor();
+// FUNCTION: SHH 0x104a0020 ?Destructor@?$TControllerItemInterface@UTCamComConstrainFOV@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComConstrainFOV>::Destructor(void*);
+// FUNCTION: SHH 0x104a0070 ?Constructor@?$TControllerItemInterface@UTCamComControlOrientation@@@@SAPAUTCamComControlOrientation@@XZ
+template TCamComControlOrientation* TControllerItemInterface<TCamComControlOrientation>::Constructor();
+// FUNCTION: SHH 0x104a0100 ?Destructor@?$TControllerItemInterface@UTCamComControlOrientation@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComControlOrientation>::Destructor(void*);
+// FUNCTION: SHH 0x104a0150 ?Constructor@?$TControllerItemInterface@UTCamComControlPivot@@@@SAPAUTCamComControlPivot@@XZ
+template TCamComControlPivot* TControllerItemInterface<TCamComControlPivot>::Constructor();
+// FUNCTION: SHH 0x104a01e0 ?Destructor@?$TControllerItemInterface@UTCamComControlPivot@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComControlPivot>::Destructor(void*);
+// FUNCTION: SHH 0x104a0230 ?Constructor@?$TControllerItemInterface@UTCamComCollideGeometry@@@@SAPAUTCamComCollideGeometry@@XZ
+template TCamComCollideGeometry* TControllerItemInterface<TCamComCollideGeometry>::Constructor();
+// FUNCTION: SHH 0x104a02c0 ?Destructor@?$TControllerItemInterface@UTCamComCollideGeometry@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComCollideGeometry>::Destructor(void*);
+// FUNCTION: SHH 0x104a0310 ?Constructor@?$TControllerItemInterface@UTCamComSmoothing@@@@SAPAUTCamComSmoothing@@XZ
+template TCamComSmoothing* TControllerItemInterface<TCamComSmoothing>::Constructor();
+// FUNCTION: SHH 0x104a03a0 ?Destructor@?$TControllerItemInterface@UTCamComSmoothing@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComSmoothing>::Destructor(void*);
+// FUNCTION: SHH 0x104a03f0 ?Constructor@?$TControllerItemInterface@UTCamComFraming@@@@SAPAUTCamComFraming@@XZ
+template TCamComFraming* TControllerItemInterface<TCamComFraming>::Constructor();
+// FUNCTION: SHH 0x104a0480 ?Destructor@?$TControllerItemInterface@UTCamComFraming@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComFraming>::Destructor(void*);
+// FUNCTION: SHH 0x104a04d0 ?Constructor@?$TControllerItemInterface@UTCamComBlending@@@@SAPAUTCamComBlending@@XZ
+template TCamComBlending* TControllerItemInterface<TCamComBlending>::Constructor();
+// FUNCTION: SHH 0x104a0560 ?Destructor@?$TControllerItemInterface@UTCamComBlending@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComBlending>::Destructor(void*);
+// FUNCTION: SHH 0x104a05b0 ?Constructor@?$TControllerItemInterface@UTCamComLookAhead@@@@SAPAUTCamComLookAhead@@XZ
+template TCamComLookAhead* TControllerItemInterface<TCamComLookAhead>::Constructor();
+// FUNCTION: SHH 0x104a0640 ?Destructor@?$TControllerItemInterface@UTCamComLookAhead@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComLookAhead>::Destructor(void*);
+// FUNCTION: SHH 0x104a0690 ?Constructor@?$TControllerItemInterface@UTCamComFirstPerson@@@@SAPAUTCamComFirstPerson@@XZ
+template TCamComFirstPerson* TControllerItemInterface<TCamComFirstPerson>::Constructor();
+// FUNCTION: SHH 0x104a0720 ?Destructor@?$TControllerItemInterface@UTCamComFirstPerson@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComFirstPerson>::Destructor(void*);
+// FUNCTION: SHH 0x104a0770 ?Constructor@?$TControllerItemInterface@UTCamComAnimatedCamera@@@@SAPAUTCamComAnimatedCamera@@XZ
+template TCamComAnimatedCamera* TControllerItemInterface<TCamComAnimatedCamera>::Constructor();
+// FUNCTION: SHH 0x104a0800 ?Destructor@?$TControllerItemInterface@UTCamComAnimatedCamera@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComAnimatedCamera>::Destructor(void*);
+// FUNCTION: SHH 0x104a0850 ?Constructor@?$TControllerItemInterface@UTCamComOmniNavigation@@@@SAPAUTCamComOmniNavigation@@XZ
+template TCamComOmniNavigation* TControllerItemInterface<TCamComOmniNavigation>::Constructor();
+// FUNCTION: SHH 0x104a08e0 ?Destructor@?$TControllerItemInterface@UTCamComOmniNavigation@@@@SAXPAX@Z
+template void TControllerItemInterface<TCamComOmniNavigation>::Destructor(void*);
+// FUNCTION: SHH 0x104a3d20 ?PropConstructor@?$TControllerItemInterface@UTCamComPrimaryFocusList@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComPrimaryFocusList>::PropConstructor();
+// FUNCTION: SHH 0x104a3d40 ?PropConstructor@?$TControllerItemInterface@UTCamComPositioning@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComPositioning>::PropConstructor();
+// FUNCTION: SHH 0x104a3d60 ?PropConstructor@?$TControllerItemInterface@UTCamComConstrainDistance@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComConstrainDistance>::PropConstructor();
+// FUNCTION: SHH 0x104a3d80 ?PropConstructor@?$TControllerItemInterface@UTCamComConstrainPosition@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComConstrainPosition>::PropConstructor();
+// FUNCTION: SHH 0x104a3da0 ?PropConstructor@?$TControllerItemInterface@UTCamComConstrainRotation@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComConstrainRotation>::PropConstructor();
+// FUNCTION: SHH 0x104a3dc0 ?PropConstructor@?$TControllerItemInterface@UTCamComConstrainFOV@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComConstrainFOV>::PropConstructor();
+// FUNCTION: SHH 0x104a3de0 ?PropConstructor@?$TControllerItemInterface@UTCamComControlOrientation@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComControlOrientation>::PropConstructor();
+// FUNCTION: SHH 0x104a3e00 ?PropConstructor@?$TControllerItemInterface@UTCamComControlPivot@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComControlPivot>::PropConstructor();
+// FUNCTION: SHH 0x104a3e20 ?PropConstructor@?$TControllerItemInterface@UTCamComCollideGeometry@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComCollideGeometry>::PropConstructor();
+// FUNCTION: SHH 0x104a3e40 ?PropConstructor@?$TControllerItemInterface@UTCamComSmoothing@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComSmoothing>::PropConstructor();
+// FUNCTION: SHH 0x104a3e60 ?PropConstructor@?$TControllerItemInterface@UTCamComFraming@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComFraming>::PropConstructor();
+// FUNCTION: SHH 0x104a3e80 ?PropConstructor@?$TControllerItemInterface@UTCamComBlending@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComBlending>::PropConstructor();
+// FUNCTION: SHH 0x104a3ea0 ?PropConstructor@?$TControllerItemInterface@UTCamComLookAhead@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComLookAhead>::PropConstructor();
+// FUNCTION: SHH 0x104a3ec0 ?PropConstructor@?$TControllerItemInterface@UTCamComFirstPerson@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComFirstPerson>::PropConstructor();
+// FUNCTION: SHH 0x104a3ee0 ?PropConstructor@?$TControllerItemInterface@UTCamComAnimatedCamera@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComAnimatedCamera>::PropConstructor();
+// FUNCTION: SHH 0x104a3f00 ?PropConstructor@?$TControllerItemInterface@UTCamComOmniNavigation@@@@SAPAXXZ
+template void* TControllerItemInterface<TCamComOmniNavigation>::PropConstructor();
+
+// Template instances and compiler-generated functions emitted by the recovered code.
+// FUNCTION: SHH 0x1049ed30 ??1TCameraControlBlender@@QAE@XZ
+// FUNCTION: SHH 0x1049ed50 ??1TFullscreenEffect@@QAE@XZ
+// FUNCTION: SHH 0x104a3c80 ??0TCameraPFFR@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104a7120 ??$UninitializedCopy@PAUTActiveCameraControl@@PAU1@@opt@@YAXPAUTActiveCameraControl@@00@Z
+// FUNCTION: SHH 0x104a7760 ??$UninitializedCopy@PAUTCameraControlComponentController@@PAU1@@opt@@YAXPAUTCameraControlComponentController@@00@Z
+// FUNCTION: SHH 0x104a9400 ??$Move@PAUTActiveCameraControl@@PAU1@@opt@@YAXPAUTActiveCameraControl@@00@Z
+// FUNCTION: SHH 0x104a9940 ??$UninitializedCopy@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z
+// STUB: SHH 0x104a9b30 ??$Move@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104a9e70 ??$MoveOpt@PAUTCameraControlComponentController@@PAU1@@detail@opt@@YAXPAUTCameraControlComponentController@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x104a9f70 ??$Move@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z

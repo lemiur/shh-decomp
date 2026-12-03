@@ -33,7 +33,7 @@ struct TCollision {
 // parameter names: 1 of 1 methods have a body in the PDB
 // needs: TVectorP (by value)
 struct TSphere {
-    TSphere(); // stdcollision.h:78
+    TSphere() : radius(0.0f), center(0.0f, 0.0f, 0.0f) {} // stdcollision.h:78
     // [compiler-generated] TSphere(const TSphere&);
     float radius; /* +0x000 */
     TVectorP center; /* +0x004 */

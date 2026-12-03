@@ -65,8 +65,8 @@ template IInstancePtr<ICameraControl>::~IInstancePtr();
 
 
 
-
-
+#include "InstanceManager.h"
+#include "StdMathTrig.h"
 
 
 
@@ -209,6 +209,10 @@ TCamComPrimaryFocusList::~TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471f80
 
 
 
+void TCamComPrimaryFocusList::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104720d0 // The XML list template must reproduce the retained reader temporaries.
+{
+	formatter.XML_ElementList("FocusList", m_dFocusList, m_dFocusList.Length());
+}
 
 
 
@@ -260,14 +264,10 @@ TCamComPrimaryFocusList::~TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471f80
 
 
 
-
-
-
-
-
-
-
-
+TObjectPoint* TCamComPrimaryFocusList::GetPrimaryFocusPoint() // FUNCTION: SHH 0x10472600
+{
+	return m_dFocusList.Length() > 0 ? &m_dFocusList[0].m_point : 0;
+}
 
 
 
@@ -511,13 +511,13 @@ TCamComConstrainDistance::~TCamComConstrainDistance() // FUNCTION: SHH 0x1047380
 
 
 
+void TCamComConstrainDistance::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104738d0 // Verify the float attribute template's frame.
+{
 
 
-
-
-
-
-
+	formatter.XML_Attr("MinimumDistance", m_min);
+	formatter.XML_Attr("MaximumDistance", m_max);
+}
 
 
 
@@ -659,8 +659,14 @@ TCamComConstrainRotation::~TCamComConstrainRotation() // FUNCTION: SHH 0x1047419
 
 
 
+void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10474410 // Verify the float and bool attribute templates.
+{
 
 
+	formatter.XML_Attr("MaximumPitch", m_maxPitch);
+	formatter.XML_Attr("MaximumYaw", m_maxYaw);
+	formatter.XML_Attr("KeepPositionFixed", m_bKeepPositionFixed);
+}
 
 
 
@@ -728,10 +734,28 @@ TCamComConstrainRotation::~TCamComConstrainRotation() // FUNCTION: SHH 0x1047419
 
 
 
+TCamComConstrainFOV::TCamComConstrainFOV() // FUNCTION: SHH 0x104749c0
+    : m_MinFOV(5.0f), m_MaxFOV(170.0f), m_SmoothTime(0.0f)
+{
+    m_min.Reset(45.0f);
+    m_max.Reset(45.0f);
+    m_min.SetSmoothTime(m_SmoothTime);
+    m_max.SetSmoothTime(m_SmoothTime);
+}
 
+TCamComConstrainFOV::~TCamComConstrainFOV() // FUNCTION: SHH 0x10474b30
+{
+}
 
 
+void TCamComConstrainFOV::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10474b50
+{
+    pScriptDef->Prop_AddFlt("Minimum FOV", m_MinFOV, 0, 5.0f, 170.0f)->SetHelpText("The minimum FOV");
+    pScriptDef->Prop_AddFlt("Maximum FOV", m_MaxFOV, 0, 5.0f, 170.0f)->SetHelpText("The maximum FOV");
+    pScriptDef->Prop_AddFlt("SmoothTime", m_SmoothTime, 0, -1.0e38f, 1.0e38f)->SetHelpText("The smooth time");
 
+    Parent::Prop_Serialize(pScriptDef);
+}
 
 
 
@@ -744,67 +768,43 @@ TCamComConstrainRotation::~TCamComConstrainRotation() // FUNCTION: SHH 0x1047419
 
 
 
+void TCamComConstrainFOV::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10474c40
+{
+    formatter.XML_Attr("MinimumFOV", m_MinFOV);
+    formatter.XML_Attr("MaximumFOV", m_MaxFOV);
+    formatter.XML_Attr("SmoothTime", m_SmoothTime);
+}
 
 
 
 
 
+void TCamComConstrainFOV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10474c90
+{
+    Parent::Init(pOwner);
 
+    m_min.Reset(m_MinFOV);
+    m_max.Reset(m_MaxFOV);
+    m_min.SetSmoothTime(m_SmoothTime);
+    m_max.SetSmoothTime(m_SmoothTime);
+}
 
 
 
 
+void TCamComConstrainFOV::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10474d40 // Verify the clamp's evaluation order and the smoother expansion.
+{
+    modified.m_fov = MClamp(modified.m_fov, m_min.GetAndUpdate(modified.m_elapsed), m_max.GetAndUpdate(modified.m_elapsed));
+}
 
 
+void TCamComConstrainFOV::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10474e20
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    dStrings.Add(TColorString(g_colorCyan, "    << CONSTRAIN FOV >>"));
+    TString TempString("      Min:%.2f  Max:%.2f", m_min.GetCur(), m_max.GetCur());
+    dStrings.Add(TColorString(TempString));
+}
 
 
 
@@ -858,12 +858,12 @@ TCamComControlOrientation::~TCamComControlOrientation() // FUNCTION: SHH 0x10475
 
 
 
+void TCamComControlOrientation::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104750e0 // Verify the yaw and pitch attribute calls.
+{
 
-
-
-
-
-
+	formatter.XML_Attr("YawRate", m_yawRate);
+	formatter.XML_Attr("PitchRate", m_pitchRate);
+}
 
 
 
@@ -1188,13 +1188,13 @@ void TCamComSmoothing::Reset(TCamData& camData, float resetTime) // FUNCTION: SH
 
 
 
+void TCamComSmoothing::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10476cb0 // Verify the float attribute template's frame.
+{
 
-
-
-
-
-
-
+	formatter.XML_Attr("FocusSmoothing", m_focusSmoothing);
+	formatter.XML_Attr("PositionSmoothing", m_positionSmoothing);
+	formatter.XML_Attr("FOVSmoothing", m_fovSmoothing);
+}
 
 
 
@@ -1271,13 +1271,13 @@ TCamComFraming::~TCamComFraming() // FUNCTION: SHH 0x10477140
 
 
 
+void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10477360 // Verify the float attribute template's frame.
+{
 
-
-
-
-
-
-
+	formatter.XML_Attr("DistanceVsFOV", m_distVsFov);
+	formatter.XML_Attr("DefaultFOV", m_defaultFov);
+	formatter.XML_Attr("FrameSize", m_frameSize);
+}
 
 
 
@@ -1376,14 +1376,14 @@ TCamComBlending::~TCamComBlending() // FUNCTION: SHH 0x10477a00
 
 
 
+void TCamComBlending::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10477ae0 // The XML list template must reproduce the retained reader temporaries.
+{
+	enum { MAX_CAMERA_BLENDERS = 6 };
 
+	m_dBlenderList.SetAllocLength(MAX_CAMERA_BLENDERS);
 
-
-
-
-
-
-
+	formatter.XML_ElementList("BlenderList", m_dBlenderList, MAX_CAMERA_BLENDERS);
+}
 
 
 void TCamComBlending::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10477b30
@@ -2208,13 +2208,13 @@ void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
 
 
 
-
-
-
-
-
-
-
+inline TCameraControlBlenderData::TCameraControlBlenderData() // FUNCTION: SHH 0x10483f90
+{
+    m_dir = BLEND_INANDOUT;
+    m_specificCamera = static_cast<ICameraControl*>(0);
+    m_bScoreBoost = false;
+    m_specificCameraName.Empty();
+}
 
 
 
@@ -2625,9 +2625,9 @@ template void TArray<TCameraControlBlenderData>::Erase(TCameraControlBlenderData
 template TCameraControlBlenderData* TArray<TCameraControlBlenderData>::Allocate(int);
 // FUNCTION: SHH 0x10483040 ??$Destroy@PAUTCameraControlBlenderData@@@opt@@YAXPAUTCameraControlBlenderData@@0@Z
 template void opt::Destroy<TCameraControlBlenderData*>(TCameraControlBlenderData*, TCameraControlBlenderData*);
-// STUB: SHH 0x104840f0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z // The blender record construction in the text reader differs.
+// FUNCTION: SHH 0x104840f0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<TCameraControlBlenderData>(TXMLPropertyFormatter&, char const*, TArray<TCameraControlBlenderData>&, int);
-// STUB: SHH 0x104842b0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z // The blender record construction in the binary reader differs.
+// FUNCTION: SHH 0x104842b0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TCameraControlBlenderData>(TXMLPropertyFormatter&, char const*, TArray<TCameraControlBlenderData>&, int);
 // FUNCTION: SHH 0x10484400 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TCameraControlBlenderData>(TXMLPropertyFormatter&, char const*, TArray<TCameraControlBlenderData>&, int);
@@ -2647,9 +2647,9 @@ template TProperty* TProperty_GroupList<TCameraControlBlenderData>::NewProperty(
 template void* TProperty_GroupList<TCameraControlBlenderData>::GetPropertyDataPtrForItem(void* const, short)const ;
 // FUNCTION: SHH 0x104860c0 ?GetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBEPAUTCameraControlBlenderData@@QAXF@Z
 template TCameraControlBlenderData* TProperty_GroupList<TCameraControlBlenderData>::GetValue(void* const, short)const ;
-// STUB: SHH 0x10486160 ?SetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEXPAXABQAUTCameraControlBlenderData@@F@Z // The property default value uses a different blender record constructor path.
+// FUNCTION: SHH 0x10486160 ?SetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEXPAXABQAUTCameraControlBlenderData@@F@Z
 template void TProperty_GroupList<TCameraControlBlenderData>::SetValue(void*, TCameraControlBlenderData* const&, short);
-// STUB: SHH 0x10486270 ?SerializeList@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1@Z // The property list uses a different blender record constructor path.
+// FUNCTION: SHH 0x10486270 ?SerializeList@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1@Z
 template void TProperty_GroupList<TCameraControlBlenderData>::SerializeList(TArchive&, void*, void*);
 // FUNCTION: SHH 0x104863d0 ?SerializeItem@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1F@Z
 template void TProperty_GroupList<TCameraControlBlenderData>::SerializeItem(TArchive&, void*, void*, short);
@@ -2657,7 +2657,7 @@ template void TProperty_GroupList<TCameraControlBlenderData>::SerializeItem(TArc
 template void TProperty_GroupList<TCameraControlBlenderData>::ConstrainItem(void*, short);
 // FUNCTION: SHH 0x10486470 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
 template TProperty* TPropertyTemplateBase<TProperty_GroupList<TCameraControlBlenderData>, TCameraControlBlenderData, TProperty_GroupInterface, TCameraControlBlenderData*>::NewProperty()const ;
-// STUB: SHH 0x10486520 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z // The property insertion uses a different blender record constructor path.
+// FUNCTION: SHH 0x10486520 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
 template int TPropertyTemplateBase<TProperty_GroupList<TCameraControlBlenderData>, TCameraControlBlenderData, TProperty_GroupInterface, TCameraControlBlenderData*>::AddItem(void* const, void* const);
 // FUNCTION: SHH 0x10486610 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
 template void TPropertyTemplateBase<TProperty_GroupList<TCameraControlBlenderData>, TCameraControlBlenderData, TProperty_GroupInterface, TCameraControlBlenderData*>::RemoveItem(void* const, short);
@@ -2717,3 +2717,34 @@ void TCamComConstrainRotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
     }
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
+
+
+void TCamComConstrainFOV::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474c20
+{
+    Parent::SlayEd_QueryDrawInfo(dList, pOwner);
+}
+
+// FUNCTION: SHH 0x104806c0 ??_ETCamComConstrainFOV@@UAEPAXI@Z // Emitted by the component vtable.
+
+// FUNCTION: SHH 0x104820b0 ??$Prop_AddInstPtr@UICameraControlHelper@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICameraControlHelper@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControlHelper>(const char*, IInstancePtr<ICameraControlHelper>&, unsigned short);
+// FUNCTION: SHH 0x104827a0 ??$Prop_AddInstPtr@UICameraControl@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICameraControl@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControl>(const char*, IInstancePtr<ICameraControl>&, unsigned short);
+
+// Template instances and compiler-generated functions emitted by the recovered code.
+// STUB: SHH 0x10481eb0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTPrimaryFocus@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x104821e0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x104823e0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryFocus@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10483130 ??$UninitializedCopy@PAUTCameraControlBlenderData@@PAU1@@opt@@YAXPAUTCameraControlBlenderData@@00@Z
+// STUB: SHH 0x104845d0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPrimaryFocus@@11@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10485050 ??4TCameraControlBlenderData@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10485160 ??1TCameraControlBlenderData@@QAE@XZ
+// FUNCTION: SHH 0x104851e0 ??4TObjectPoint@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104856c0 ??4TPrimaryFocus@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10486a40 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10487210 ??$MoveOpt@PAUTCameraControlBlenderData@@PAU1@@detail@opt@@YAXPAUTCameraControlBlenderData@@00U?$IsPODTag@$0A@@01@@Z
+// STUB: SHH 0x10487400 ??0TPrimaryFocus@@QAE@ABU0@@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104874a0 ??0TCameraControlBlenderData@@QAE@ABU0@@Z
+// STUB: SHH 0x104875c0 ??0TObjectPoint@@QAE@ABU0@@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10487b20 ??$UninitializedCopy@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10487be0 ??$Move@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z // The emitted function needs a retail comparison.

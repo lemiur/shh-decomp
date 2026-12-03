@@ -53,7 +53,7 @@ struct THavokSkeletonData
 	bool IsMapped() const;
 	int GetNumBones() const { return m_numBones; }
 	unsigned short GetMappedId(int) const;
-	const TString& GetModelName() const;
+	const TString& GetModelName() const { return m_skeletonName; }
 	const hkaSkeleton* GetHKSkeleton() const;
 	const TMatrix4& GetBindPoseInverseTM(int) const;
 	const char* GetBoneName(int) const;
@@ -109,7 +109,7 @@ struct THavokSkeletonInst
 	THavokSkeletonInst();
 	THavokSkeletonInst(TResource<HavokAnimationAPI::THavokSkeletonData>&);
 	~THavokSkeletonInst();
-	const TString& GetModelName() const;
+	const TString& GetModelName() const { return m_pSkeletonData->GetModelName(); }
 	bool IsSkeletonMapped() const;
 	int GetNumBones() const { return m_pSkeletonData->GetNumBones(); }
 	void SetModelToWorldTM(const TMatrix4& transform) { m_modelToWorldTM = transform; }
@@ -185,7 +185,7 @@ struct THavokAnimData
 {
 	THavokAnimData(TArchive&, int);
 	~THavokAnimData();
-	const char* GetAnimationName() const;
+	const char* GetAnimationName() const { return m_AnimationName.GetBufPtr(); }
 	const hkaSkeletalAnimation* GetHKAnimation(unsigned char) const;
 	const hkaAnimationBinding* GetHKAnimationBinding(unsigned char) const;
 	int GetNumAnimations() const;

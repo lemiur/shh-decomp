@@ -7,19 +7,19 @@
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
 #include "StdIDString.hpp"
-
+#include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedure_TextureHint.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
 #include "StdSequenceOptimizers.hpp"
 struct TXMLPropertyFormatter;
 struct TRTTI;
-
-
-
-
-
-
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "StdMem_Track.h"
+#include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "IFXHandleManager.h"
+#include "../../../Slayer/Engine/eGraphics/material/RndDynamicTexture.h"
 
 
 
@@ -60,23 +60,23 @@ struct TRTTI;
 IWoundManager::TWoundXML::TBase::TBase() : m_bInited(false), m_bDontUpdateRelative(false), m_startVelocity(0.0f), m_acceleration(0.0f), m_overrideDistanceFromCapsuleCenter(-1.0f), m_overrideDirection(0.0f, 0.0f, 0.0f), m_offset(true), m_bConstantOverrideDirection(false), m_relativeTo(TIDStringLiteral("Character")) // FUNCTION: SHH 0x102be4b0
 {}
 
+void IWoundManager::TWoundXML::TBase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102be5e0 // Verify the formatter templates and recover the vector zero helper.
+{
+	f.XML_Attr("Name", m_idsName);
+	f.XML_Attr("RelativeTo", m_relativeTo);
+	f.XML_Attr("InitialOrientation", m_initalOrientation);
+	f.XML_Attr("OverrideDistanceFromCapsuleCenter", m_overrideDistanceFromCapsuleCenter);
+	f.XML_Element("OverrideDirection", m_overrideDirection, 0, "id");
+	if (f.XML_IsReading() &&
+		!(m_overrideDirection.x == 0.0 && m_overrideDirection.y == 0.0 && m_overrideDirection.z == 0.0))
+		m_overrideDirection.Normalize();
 
-// STUB: SHH 0x102be5e0 ?XML_Serialize@TBase@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_Element("Offset", m_offset, 0, "id");
+	f.XML_Attr("ConstantOverrideDirection", m_bConstantOverrideDirection);
+	f.XML_Attr("DontUpdateRelative", m_bDontUpdateRelative);
+	f.XML_Attr("StartVelocity", m_startVelocity);
+	f.XML_Attr("Acceleration", m_acceleration);
+}
 bool IWoundManager::TWoundXML::TBase::Init() // FUNCTION: SHH 0x102be770
 {
 	m_bInited = true;
@@ -582,14 +582,14 @@ void IWoundManager::TWoundXML::TFX::XML_Serialize(TXMLPropertyFormatter& f) // S
 	f.XML_Attr("NumRespawn", m_numRespawn);
 }
 
-// STUB: SHH 0x102c0f90 ?PreCache@TFX@TWoundXML@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
+void IWoundManager::TWoundXML::TFX::PreCache() // FUNCTION: SHH 0x102c0f90
+{
+	TBase::PreCache();
+	if (!m_idsParticleFX.IsEmpty())
+	{
+		IFXHandleManager::PreCacheEffect(m_idsParticleFX);
+	}
+}
 
 
 
@@ -1030,24 +1030,24 @@ IWoundManager::TWoundXML::TMeshPart::TMeshPart() // FUNCTION: SHH 0x102c3600
 {}
 
 
-// STUB: SHH 0x102c3650 ?XML_Serialize@TMeshPart@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-void IWoundManager::TWoundXML::TMeshPart::PreCache() // STUB: SHH 0x102c3780 // The array loop and element-access temporaries still differ.
+void IWoundManager::TWoundXML::TMeshPart::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c3650 // Verify the XML frame and the default mesh name's unwind state.
 {
-	for (unsigned int i = 0, nDamage = m_dDamage.Length(); i < nDamage; ++i)
+	f.XML_Attr("MeshName", m_idsMeshName);
+	if (f.XML_IsReading() && m_idsMeshName.IsEmpty())
+		m_idsMeshName = TIDStringLiteral("Any");
+
+	f.XML_ElementList("Damage", m_dDamage, INT_MAX);
+}
+void IWoundManager::TWoundXML::TMeshPart::PreCache() // FUNCTION: SHH 0x102c3780
+{
+	for (unsigned int i = 0, damageCount = m_dDamage.Length(); i < damageCount; ++i)
 		m_dDamage.At(i).PreCache();
 }
 
-bool IWoundManager::TWoundXML::TMeshPart::Init() // STUB: SHH 0x102c37d0 // The array loop and element-access temporaries still differ.
+bool IWoundManager::TWoundXML::TMeshPart::Init() // FUNCTION: SHH 0x102c37d0
 {
 	bool bResult = true;
-	for (unsigned int i = 0, nDamage = m_dDamage.Length(); i < nDamage; ++i)
+	for (unsigned int i = 0, damageCount = m_dDamage.Length(); i < damageCount; ++i)
 	{
 		if (!m_dDamage[i].Init())
 			bResult = false;
@@ -1063,7 +1063,7 @@ IWoundManager::TWoundXML::TDamagablePart::TDamagablePart() : m_hitLocation(0) //
 {}
 
 
-// STUB: SHH 0x102c38a0 ?XML_Serialize@TDamagablePart@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
+// STUB: SHH 0x102c38a0 ?XML_Serialize@TDamagablePart@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // THitLocations::NameToFlag is needed to accumulate the XML hit locations.
 
 
 
@@ -1103,15 +1103,15 @@ IWoundManager::TWoundXML::TCharacter::TRenderTarget::TRenderTarget() // FUNCTION
 {}
 
 
-// STUB: SHH 0x102c3a90 ?XML_Serialize@TRenderTarget@TCharacter@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void IWoundManager::TWoundXML::TCharacter::TRenderTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c3a90 // Verify the mesh-name list, format attribute, and texture format lookup.
+{
+	f.XML_ChildValueList("MeshName", m_dMeshName);
+	f.XML_Attr("Format", format);
+	if (f.XML_IsReading())
+	{
+		m_renderTargetFormat = TRndDynamicTexture::GetFormatFromString(format.GetBufPtr());
+	}
+}
 
 
 
@@ -2692,16 +2692,16 @@ IWoundManager::TSoundInstance::TSoundInstance() : m_pSound(0), m_soundHandle(0),
 
 
 
-// STUB: SHH 0x102ce7e0 ?Kill@TSoundInstance@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
+void IWoundManager::TSoundInstance::Kill() // FUNCTION: SHH 0x102ce7e0
+{
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
+	if (pSoundAPI->IsValidSoundHandle(m_soundHandle))
+	{
+		pSoundAPI->StopSound(m_soundHandle, 0);
+	}
+	m_soundHandle = 0;
+	TInstance::Kill();
+}
 
 
 
@@ -3205,55 +3205,55 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 IWoundManager::TCharacterDecalInstance::TCharacterDecalInstance() : m_pCharacterDecal(0), m_matProjection(true), m_timer(10.0f) // FUNCTION: SHH 0x102d2500
 {}
 
+TRndMaterialType FilterMaterial(TRndMeshStatic* pRndMesh, TRndMaterialType materialType) // STUB: SHH 0x102d2590 // Verify the material validity check and warning's unwind layout.
+{
+	for (int i = 0; i < pRndMesh->GetNumGeometries(); ++i)
+	{
+		TResource<TRndMaterial> material = pRndMesh->GetMaterial(i);
+		if (material.IsPtrValid())
+		{
+			TRndMaterialType type = material->GetType();
+			if (type == RND_MATERIAL_LERPMASKSKIN || type == RND_MATERIAL_LERPMASKNORMALMAP)
+			{
+				if (materialType == RND_MATERIAL_NONE)
+					materialType = type;
+				if (type != materialType)
+					Warning(WARNING_CharacterArt, "A character was found that has both Lerp Mask Skin and Lerp Mask Normal Map materials on it. Please remove one of the types");
+			}
+		}
+	}
+	return materialType;
+}
 
-// STUB: SHH 0x102d2590 ?FilterMaterial@@YA?AW4TRndMaterialType@@PAUTRndMeshStatic@@W41@@Z // The retail body remains to reconstruct.
+TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRndMesh, TRndModel* model) // STUB: SHH 0x102d26c0 // Verify the allocation and switch temporaries.
+{
+	TResource<TRndMaterial> noMaterial;
+	TRndMaterialType materialType = RND_MATERIAL_NONE;
 
+	if (pRndMesh)
+		materialType = FilterMaterial(pRndMesh, materialType);
+	else if (model)
+	{
+		for (int i = 0; i < model->GetNumMeshes(); ++i)
+		{
+			TRndMeshStatic* mesh = model->GetMesh(i);
+			if (mesh)
+				materialType = FilterMaterial(mesh, materialType);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndTextureProcedure_TextureHint* procedure;
+	switch (materialType)
+	{
+	case RND_MATERIAL_LERPMASKNORMALMAP:
+		procedure = new TRndTextureProcedure_TextureHint(noMaterial, 6);
+		break;
+	default:
+		procedure = new TRndTextureProcedure_TextureHint(noMaterial, 8);
+		break;
+	}
+	return procedure;
+}
 
 
 
@@ -5395,3 +5395,71 @@ template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::MoveToNewBuffer
 template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::MoveToNewBuffer();
 // STUB: SHH 0x10305fc0 ?MoveToNewBuffer@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
+
+// Template instances and compiler-generated functions emitted by the recovered code.
+// FUNCTION: SHH 0x102dfc10 ??1TXMLChunk@ChunkSystem@@QAE@XZ
+// FUNCTION: SHH 0x102dfd40 ??1TChunkMeshTemplate@ChunkSystem@@QAE@XZ
+// FUNCTION: SHH 0x102dfe10 ??1TChunkSetupProperties@ChunkSystem@@QAE@XZ
+// FUNCTION: SHH 0x102dfe90 ??1TChunkEffectProperties@ChunkSystem@@QAE@XZ
+// STUB: SHH 0x102e2a80 ??$XML_Element@UTVector@@@TXMLPropertyFormatter@@QAEXPBDAAUTVector@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102e73f0 ??$XML_Element@UTMatrix4@@@TXMLPropertyFormatter@@QAEXPBDAAUTMatrix4@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102e8ee0 ??$XML_Element@UTXMLChunk@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLChunk@ChunkSystem@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102e91a0 ??$XML_Element@UTRectangle@@@TXMLPropertyFormatter@@QAEXPBDAAUTRectangle@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102e9360 ??$XML_Element@UTDamageLocation@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTDamageLocation@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102e94a0 ??$XML_ElementList@UTDamage@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDamage@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102e98a0 ??$XML_ElementList@UTDamagablePart@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102e9aa0 ??$XML_ElementList@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102eacd0 ??$XML_ElementList@UTWorldDecal@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102eaed0 ??$XML_ElementList@UTSound@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSound@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102eb0d0 ??$XML_ElementList@UTFX@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFX@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102eb2d0 ??$XML_ElementList@UTSeverConstraint@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102eb4d0 ??$XML_ElementList@UTChunk@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTChunk@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102eb6d0 ??$XML_ElementList@UTBillboard@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102eb8d0 ??$XML_ElementList@UTCharacterDecal@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102ebad0 ??$XML_ElementList@UTSpawnGroup@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102ebcd0 ??$XML_ElementList@UTKillGroup@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102ebed0 ??$XML_ElementList@UTCharacter@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102ed450 ??$XML_Element@UTVector@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTVector@@11@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102f07c0 ??$XML_Element@UTMatrix4@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMatrix4@@11@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102f0a60 ??$XML_Element@UTXMLChunk@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLChunk@ChunkSystem@@11@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102f0db0 ??$GetIntValue@I@@YAXAAIABUTString@@@Z
+// STUB: SHH 0x102f0e40 ??$XML_Element@UTRectangle@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRectangle@@11@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102f10e0 ??$XML_Element@UTDamageLocation@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDamageLocation@TWoundXML@IWoundManager@@11@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x102fa010 ??$SerializeAttribute@I@TXMLPropNodeLink@@QAEXPBDABI@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102fbfe0 ??0TChunkMeshTemplate@ChunkSystem@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x102fc1d0 ??0TChunkSetupProperties@ChunkSystem@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x10303930 ??4TChunkMeshTemplate@ChunkSystem@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x103039f0 ??4TSharedPhysicsProperties@ChunkSystem@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x10303a60 ??4TChunkSetupProperties@ChunkSystem@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x10303fc0 ??$UninitializedCopy@PAUTDamage@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTDamage@TWoundXML@IWoundManager@@00@Z
+// FUNCTION: SHH 0x103042d0 ??$UninitializedCopy@PAUTMeshPart@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTMeshPart@TWoundXML@IWoundManager@@00@Z
+// FUNCTION: SHH 0x10304640 ??$Move@PAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@PAU1234@@opt@@YAXPAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@00@Z
+// FUNCTION: SHH 0x10304990 ??$Move@PAUTDamagablePart@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTDamagablePart@TWoundXML@IWoundManager@@00@Z
+// STUB: SHH 0x10304b70 ??$UninitializedCopy@PAUTWorldDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTWorldDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10304c40 ??$Move@PAUTWorldDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTWorldDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10304e30 ??$UninitializedCopy@PAUTSound@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSound@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10304f00 ??$Move@PAUTSound@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSound@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305130 ??$Move@PAUTFX@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTFX@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x103052c0 ??$UninitializedCopy@PAUTSeverConstraint@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSeverConstraint@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305390 ??$Move@PAUTSeverConstraint@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSeverConstraint@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305580 ??$UninitializedCopy@PAUTChunk@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTChunk@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305650 ??$Move@PAUTChunk@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTChunk@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305840 ??$UninitializedCopy@PAUTBillboard@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTBillboard@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305910 ??$Move@PAUTBillboard@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTBillboard@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305b00 ??$UninitializedCopy@PAUTCharacterDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacterDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305bd0 ??$Move@PAUTCharacterDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacterDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305dc0 ??$UninitializedCopy@PAUTSpawnGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSpawnGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10305e90 ??$Move@PAUTSpawnGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSpawnGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10306080 ??$UninitializedCopy@PAUTKillGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTKillGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// STUB: SHH 0x10306150 ??$Move@PAUTKillGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTKillGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10306340 ??$UninitializedCopy@PAUTCharacter@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacter@TWoundXML@IWoundManager@@00@Z
+// FUNCTION: SHH 0x10306400 ??$Move@PAUTCharacter@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacter@TWoundXML@IWoundManager@@00@Z
+// FUNCTION: SHH 0x10306600 ??$Move@PAUTWoundRenderTarget@IWoundManager@@PAU12@@opt@@YAXPAUTWoundRenderTarget@IWoundManager@@00@Z
+// STUB: SHH 0x10306ae0 ??$MoveOpt@PAUTDamage@TWoundXML@IWoundManager@@PAU123@@detail@opt@@YAXPAUTDamage@TWoundXML@IWoundManager@@00U?$IsPODTag@$0A@@01@@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10306cb0 ??$MoveOpt@PAUTMeshPart@TWoundXML@IWoundManager@@PAU123@@detail@opt@@YAXPAUTMeshPart@TWoundXML@IWoundManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x103070b0 ??$MoveOpt@PAUTPart@IWoundManager@@PAU12@@detail@opt@@YAXPAUTPart@IWoundManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10307170 ??$placement_new@UTPart@IWoundManager@@U12@@@YAPAUTPart@IWoundManager@@PAXABU01@@Z
+// FUNCTION: SHH 0x10307240 ??$placement_new@UTWoundRenderTarget@IWoundManager@@U12@@@YAPAUTWoundRenderTarget@IWoundManager@@PAXABU01@@Z
+// FUNCTION: SHH 0x10307300 ??$placement_new@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@U1234@@@YAPAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@PAXABU0123@@Z
+// FUNCTION: SHH 0x103073b0 ??$placement_new@UTDamagablePart@TWoundXML@IWoundManager@@U123@@@YAPAUTDamagablePart@TWoundXML@IWoundManager@@PAXABU012@@Z
+// STUB: SHH 0x10307460 ??$placement_new@UTFX@TWoundXML@IWoundManager@@U123@@@YAPAUTFX@TWoundXML@IWoundManager@@PAXABU012@@Z // The emitted function needs a retail comparison.

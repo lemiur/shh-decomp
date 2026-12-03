@@ -223,7 +223,7 @@ void HavokAnimationAPI::THavokSkeletonInst::RegisterCallback(TAnimationAPI::TAni
 // FUNCTION: SHH 0x10fce790 ??$MoveOpt@PAUTAnimCameraInfo@@PAU1@@detail@opt@@YAXPAUTAnimCameraInfo@@00U?$IsPODTag@$0A@@01@@Z
 
 
-void HavokAnimationAPI::THavokSkeletonInst::UnregisterCallback(TAnimationAPI::TAnimationCallback* callback) // STUB: SHH 0x10fc5090 // Open. Retail stores the successor in a local for a non-head callback. The two traversal locals still occupy different slots.
+void HavokAnimationAPI::THavokSkeletonInst::UnregisterCallback(TAnimationAPI::TAnimationCallback* callback) // FUNCTION: SHH 0x10fc5090
 {
 	if (m_pAnimationCallbackHead == callback)
 	{
@@ -231,22 +231,22 @@ void HavokAnimationAPI::THavokSkeletonInst::UnregisterCallback(TAnimationAPI::TA
 	}
 	else
 	{
-		TAnimationAPI::TAnimationCallback* scan = m_pAnimationCallbackHead;
-		TAnimationAPI::TAnimationCallback* previous = m_pAnimationCallbackHead;
-		while (scan)
+		TAnimationAPI::TAnimationCallback* previous;
+		TAnimationAPI::TAnimationCallback* current = m_pAnimationCallbackHead;
+		previous = m_pAnimationCallbackHead;
+		while (current)
 		{
-			if (scan == callback)
+			if (current == callback)
 			{
-				// BUG: the original only updates the local pointer, leaving the callback linked.
-				previous = scan->m_pNext; // RULE-EXCEPTION: R17, the original stores the successor in the local pointer.
+				// BUG: only the local pointer is updated, leaving the callback linked.
+				previous = current->m_pNext; // RULE-EXCEPTION: R17, the original stores the successor in the local pointer.
 				break;
 			}
-			previous = scan;
-			scan = scan->m_pNext;
+			previous = current;
+			current = current->m_pNext;
 		}
 	}
 }
-
 
 HavokAnimationAPI::THavokTrackMask::THavokTrackMask(int numTracks, unsigned char weight) // FUNCTION: SHH 0x10fc1d90
 {
@@ -849,227 +849,24 @@ HavokAnimationAPI::THavokTrackMask::~THavokTrackMask() // FUNCTION: SHH 0x10fc1e
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TAnimationAPI::Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd850 // Open. The handle assertion and lookup calls agree. The result of the inline AHO data test still uses different temporaries.
+namespace TAnimationAPI
 {
-	ASSERT(animHandle.IsPtrValid());
-	return animHandle->HasAHOData();
+
+void* Skel_DefineBoneGroup(void* hAnim, const TArray<TIDString>& boneNames, float weight) // FUNCTION: SHH 0x10fbce20
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
+	ASSERT(hInst != NULL);
+	return hInst->CreateTrackMask(boneNames, weight);
+}
+
+
+
+void* Skel_DefineBoneGroup(void* hAnim, const TArray<TIDString>& boneNames, const TArray<float>& weights, float) // FUNCTION: SHH 0x10fbce70
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
+	ASSERT(hInst != NULL);
+	return hInst->CreateTrackMask(boneNames, weights);
+}
 }
 
 
@@ -1078,6 +875,209 @@ bool TAnimationAPI::Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData>
 
 
 
+
+
+
+
+
+
+
+void* TAnimationAPI::Skel_DefineBoneGroup(void* hAnim, const int* boneIndices, const float* weights) // FUNCTION: SHH 0x10fbcf70 // Verify the retail assertion and track-mask call.
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
+
+	ASSERT(hInst != NULL);
+	return hInst->CreateTrackMask(boneIndices, weights);
+}
+
+
+
+
+void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, const float* weights) // FUNCTION: SHH 0x10fbcfc0 // Verify the retail assertion and track-mask call.
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
+
+	ASSERT(hInst != NULL);
+	hInst->UpdateTrackMask(hBoneGroup, weights);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace TAnimationAPI
+{
+const char* Anim_GetName(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd610 // Verify the asserted handle and inline animation name.
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->GetAnimationName();
+}
+
+float Anim_GetLength(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd680 // Verify the asserted handle and length call.
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->GetAnimationLength();
+}
+
+int Anim_GetNumTracks(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd6f0 // Verify the asserted handle and track-count call.
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->GetAnimationTrackCount();
+}
+
+
+
+
+
+
+
+const char* Anim_GetTrackName(TResource<HavokAnimationAPI::THavokAnimData> animHandle, int trackIndex) // STUB: SHH 0x10fbd7e0 // Verify the asserted handle and bone-name call.
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->GetBoneName(trackIndex);
+}
+}
+bool TAnimationAPI::Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd850 // Open. The handle assertion and lookup calls agree. The result of the inline AHO data test still uses different temporaries.
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->HasAHOData();
+}
+namespace TAnimationAPI {
+void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHandle, TMatrix4& transform) // STUB: SHH 0x10fbd8d0 // Verify the asserted handle and transform call.
+{
+	ASSERT(animHandle.IsPtrValid());
+	animHandle->GetAHOTransformTM(transform);
+}
+}
 
 bool TAnimationAPI::Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd940 // Open. The handle assertion and lookup calls agree. The result of the inline facial-data test still uses different temporaries.
 {
@@ -1476,4 +1476,11 @@ void TAnimationAPI::ReleaseBoneGroup(void* hBoneGroup) // FUNCTION: SHH 0x10fbd4
 	}
 	// The original clears its local copy of the handle.
 	hBoneGroup = 0;
+}
+
+
+TString TAnimationAPI::Skel_GetSkelName(void* hAnim) // STUB: SHH 0x10fbccc0 // Verify the const resource lookup and the return object's construction.
+{
+	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
+	return instance->GetModelName();
 }
