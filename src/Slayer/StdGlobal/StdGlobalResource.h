@@ -206,7 +206,7 @@ struct TResourceManager
 	void DisableResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:972
 	void DisableResource(TResource_Base* pResource); // stdglobalresource.cpp:981
 	void DisableResource(void* pData); // stdglobalresource.cpp:988
-	bool IsPreCaching(); // stdglobalresource.h:170
+	bool IsPreCaching() { return m_isPrecaching; } // stdglobalresource.h:170
 	bool IsPackMode(); // stdglobalresource.cpp:1751
 	void PrintResources(); // stdglobalresource.cpp:3292
 	void LogStreamGroups(TString); // stdglobalresource.cpp:5280
@@ -343,7 +343,7 @@ public:
 	void RegisterGameTitleMemoryBudget(float* pBudget); // stdglobalresource.cpp:4219
 	void BeginDebugLock(); // stdglobalresource.cpp:4144
 	void EndDebugLock(); // stdglobalresource.cpp:4151
-	bool IsDebugLockEnabled() const; // stdglobalresource.h:389
+	bool IsDebugLockEnabled() const { return m_debugLock; } // stdglobalresource.h:389
 	void Push_DepartmentWarningCategory(TWarningCategory category); // stdglobalresource.cpp:4158
 	void Pop_DepartmentWarningCategory(); // stdglobalresource.cpp:4165
 	TWarningCategory GetCurrentDeparthmentWarningCategory(TWarningCategory defaultCat); // stdglobalresource.cpp:4171

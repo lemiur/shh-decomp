@@ -2,7 +2,12 @@
 #include "ICharacter.h"
 #include "CharScriptImplement.h"
 #include "ICharacterCapsules.h"
+#include "StdAssert.h"
+#include "GO.h"
+#include "StdTime.h"
+#include "GameCharState.h"
 
+static const double DEGREES_TO_RADIANS = 0.017453292f;
 
 
 
@@ -44,54 +49,49 @@
 
 
 
+const TVector& scripting::TScriptCharacter::GetCharacterPosition(int iOptionalID) // FUNCTION: SHH 0x105c9f00 // Pending comparison with the retail body.
+{
 
 
+	ICharacter* pCharacter = m_owner;
+	if (iOptionalID != -1)
+	{
+		ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(iOptionalID, false));
+		if (pTarget)
+		{
+			pCharacter = pTarget;
+		}
+	}
+	return pCharacter->Mtx_GetPosition();
+}
+TMatrix4 scripting::TScriptCharacter::GetCharacterMatrix(int iOptionalID) // STUB: SHH 0x105c9f50 // Retail uses a larger frame around the same matrix copy and character lookup.
+{
 
 
+	ICharacter* pCharacter = m_owner;
+	if (iOptionalID != -1)
+	{
+		pCharacter = rtti_cast<ICharacter>(TGO::GetObject(iOptionalID, false));
+	}
+	return pCharacter->Mtx_GetWorld();
+}
+// FUNCTION: SHH 0x105c9fa0 // Verify the aligned matrix locals and degree conversion.
+void scripting::TScriptCharacter::GetOffsetLocalPos(TVector& vDestination, const TMatrix4& matOrigin, float rOffsetAngle, const TVector& vOffsetPos)
+{
 
-// STUB: SHH 0x105c9f00 ?GetCharacterPosition@TScriptCharacter@scripting@@QAEABUTVector@@H@Z // Retail body remains to be reconstructed.
 
 
+	TMatrix4 matRotated;
 
+	Matrix4Construct(matRotated, 0.0f, rOffsetAngle * DEGREES_TO_RADIANS, 0.0f, TVector(0.0f, 0.0f, 0.0f));
 
+	TMatrix4 matRotatedOrigin;
+	Matrix4Mul(&matRotatedOrigin, &matRotated, &matOrigin);
 
 
 
-
-
-
-
-
-
-
-// STUB: SHH 0x105c9f50 ?GetCharacterMatrix@TScriptCharacter@scripting@@QAE?AUTMatrix4@@H@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c9fa0 ?GetOffsetLocalPos@TScriptCharacter@scripting@@QAEXAAUTVector@@ABUTMatrix4@@MABU3@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Matrix4Transform(&vDestination, &matRotatedOrigin, &vOffsetPos);
+}
 // STUB: SHH 0x105ca050 ?ConvertStickInputToCamRel@TScriptCharacter@scripting@@QAEXAAM0@Z // Retail body remains to be reconstructed.
 
 
@@ -135,11 +135,11 @@
 
 
 
-// STUB: SHH 0x105ca360 ?Phys_SetCharacterCollision@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
+void scripting::TScriptCharacter::Phys_SetCharacterCollision(bool bState) // FUNCTION: SHH 0x105ca360 // Pending comparison with the retail body.
+{
+	m_owner->Phys_SetCharacterCollisions(bState);
+	m_owner->m_bIgnoreCharacterCollisions = !bState;
+}
 
 void scripting::TScriptCharacter::Phys_SetWorldCollision(bool bState, bool bPositionInValidSpace) // FUNCTION: SHH 0x105ca3a0
 {
@@ -190,46 +190,46 @@ void scripting::TScriptCharacter::Phys_EnableDeathCollision(bool enabled) // FUN
 
 
 
-// STUB: SHH 0x105ca4d0 ?Phys_EnableMomentumDistance@TScriptCharacter@scripting@@QAEX_N0HMM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Phys_EnableMomentumDistance(bool horiz, bool vert, int ticks, float power, float scale) // FUNCTION: SHH 0x105ca4d0 // Pending comparison with the retail body.
+{
+	m_owner->ApplyMomentumDistance(horiz, vert, TTickTime::TicksToTime(ticks), power, scale);
 
 
-
-
-
+}
 
 void scripting::TScriptCharacter::Phys_DisableMomentum() // FUNCTION: SHH 0x105ca530
 {
 	m_owner->Momentum_Clear();
 }
 
-// STUB: SHH 0x105ca550 ?Phys_ScaleMyGravity@TScriptCharacter@scripting@@QAEMM@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::Phys_ScaleMyGravity(float scale) // STUB: SHH 0x105ca550 // Requires the inline IObject::SetVelocityZero body.
+{
 
 
+	float oldScale = m_owner->m_scaleGravity;
 
+	if (m_owner->BlockVelocityChanges())
+		return oldScale;
 
+	m_owner->m_scaleGravity = scale;
+	m_owner->m_cineSaveInfo.fScaleGravity = m_owner->m_scaleGravity;
 
+	if (scale == 0.0)
+		m_owner->SetVelocityZero();
 
+	return oldScale;
+}
 
+float scripting::TScriptCharacter::Phys_GetGravityScale() // FUNCTION: SHH 0x105ca630 // Pending comparison with the retail body.
+{
+	return m_owner->m_scaleGravity;
+}
 
+bool scripting::TScriptCharacter::Phys_EnableEnvironCollisions(bool enabled) // FUNCTION: SHH 0x105ca650 // Pending comparison with the retail body.
+{
+	return m_owner->Phys_SetEnvironCollisions(enabled);
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105ca630 ?Phys_GetGravityScale@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x105ca650 ?Phys_EnableEnvironCollisions@TScriptCharacter@scripting@@QAE_N_N@Z // Retail body remains to be reconstructed.
-
-
-
-
+}
 
 
 bool scripting::TScriptCharacter::Phys_TurnOffAllCollisions() // FUNCTION: SHH 0x105ca670
@@ -246,7 +246,7 @@ bool scripting::TScriptCharacter::Phys_RestoreCollisions() // FUNCTION: SHH 0x10
 
 
 
-// STUB: SHH 0x105ca6b0 ?Phys_GetVelocity@TScriptCharacter@scripting@@QAEABUTVector@@XZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x105ca6b0 ?Phys_GetVelocity@TScriptCharacter@scripting@@QAEABUTVector@@XZ // Requires the original inline IObject::GetVelocity in IObject.h.
 
 
 
@@ -426,55 +426,55 @@ void scripting::TScriptCharacter::Coll_EnableAllOffensive(bool enabled) // FUNCT
 
 
 
-// STUB: SHH 0x105cb1b0 ?Coll_ReEnableOffensive@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Coll_ReEnableOffensive() // FUNCTION: SHH 0x105cb1b0 // Pending comparison with the retail body.
+{
+	m_scriptData->pState->SeqCollision_ClearDisable();
+
+
+}
+
+int scripting::TScriptCharacter::Coll_GetCollisionsThisSequence(int characterID) // FUNCTION: SHH 0x105cb1e0 // Pending comparison with the retail body.
+{
+	if (characterID <= 0)
+		return m_owner->m_hitsGivenThisSequence;
+	else
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(characterID, false));
+		if (pCharacter)
+			return pCharacter->m_hitsGivenThisSequence;
+	}
+	return 0;
 
 
 
 
 
-
-// STUB: SHH 0x105cb1e0 ?Coll_GetCollisionsThisSequence@TScriptCharacter@scripting@@QAEHH@Z // Retail body remains to be reconstructed.
-
+}
 
 
+void scripting::TScriptCharacter::SetFriction(float friction) // FUNCTION: SHH 0x105cb240 // Pending comparison with the retail body.
+{
+	m_owner->SetFriction(friction);
+
+}
 
 
+void scripting::TScriptCharacter::SnapFriction() // FUNCTION: SHH 0x105cb270 // Pending comparison with the retail body.
+{
+	m_owner->SnapFriction();
+
+}
 
 
+void scripting::TScriptCharacter::SetLinearDamping(float damping) // FUNCTION: SHH 0x105cb2a0 // Pending comparison with the retail body.
+{
+	m_owner->SetLinearDamping(damping);
+}
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cb240 ?SetFriction@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cb270 ?SnapFriction@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cb2a0 ?SetLinearDamping@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x105cb2d0 ?GetLinearDamping@TScriptCharacter@scripting@@QBEMXZ // Retail body remains to be reconstructed.
-
-
-
+float scripting::TScriptCharacter::GetLinearDamping() const // FUNCTION: SHH 0x105cb2d0 // Awaiting comparison of the virtual dispatch.
+{
+	return m_owner->GetLinearDamping();
+}
 
 // STUB: SHH 0x105cb300 ?Projectile_PreCache@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
 
@@ -523,296 +523,296 @@ void scripting::TScriptCharacter::Coll_EnableAllOffensive(bool enabled) // FUNCT
 
 
 
-// STUB: SHH 0x105cb4f0 ?OverrideCharacterBoundRadius@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::OverrideCharacterBoundRadius(float radius) // FUNCTION: SHH 0x105cb4f0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->OverridePrimaryBoundRadius(radius);
+}
 
+int scripting::TScriptCharacter::CreateBoundToAttachmentCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x105cb580 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToAttachmentCharacterProxyBoundSphere(bCharacterBound, radius, idsAttachmentName, offset);
+}
 
+int scripting::TScriptCharacter::CreateBoundToBoneCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x105cb610 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToBoneCharacterProxyBoundSphere(bCharacterBound, radius, idsBoneName, offset);
+}
 
-// STUB: SHH 0x105cb580 ?CreateBoundToAttachmentCharacterProxyBoundSphere@TScriptCharacter@scripting@@QAEH_NMABUTIDString@@ABUTVector@@@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::CreateBoundToOffsetCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TVector& offset) // FUNCTION: SHH 0x105cb6a0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToOffsetCharacterProxyBoundSphere(bCharacterBound, radius, offset);
+}
 
+int scripting::TScriptCharacter::CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x105cb730 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToAttachmentCharacterProxyBoundCylinder(bCharacterBound, radius, endPoint1, endPoint2, idsAttachmentName, offset);
+}
 
+int scripting::TScriptCharacter::CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x105cb7d0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToBoneCharacterProxyBoundCylinder(bCharacterBound, radius, endPoint1, endPoint2, idsBoneName, offset);
+}
 
-// STUB: SHH 0x105cb610 ?CreateBoundToBoneCharacterProxyBoundSphere@TScriptCharacter@scripting@@QAEH_NMABUTIDString@@ABUTVector@@@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::CreateBoundToOffsetCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // FUNCTION: SHH 0x105cb870 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToOffsetCharacterProxyBoundCylinder(bCharacterBound, radius, endPoint1, endPoint2, offset);
+}
 
+int scripting::TScriptCharacter::CreateCharacterProxyBoundCylinderByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset) // FUNCTION: SHH 0x105cb910 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateCharacterProxyBoundCylinderByAttachment(bCharacterBound, radius, idsAttachment1Name, idsAttachment2Name, offset);
+}
 
+int scripting::TScriptCharacter::CreateCharacterProxyBoundCylinderByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset) // FUNCTION: SHH 0x105cb9b0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateCharacterProxyBoundCylinderByBone(bCharacterBound, radius, idsBone1Name, idsBone2Name, offset);
+}
 
-// STUB: SHH 0x105cb6a0 ?CreateBoundToOffsetCharacterProxyBoundSphere@TScriptCharacter@scripting@@QAEH_NMABUTVector@@@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x105cba50 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToAttachmentCharacterProxyBoundCapsule(bCharacterBound, radius, endPoint1, endPoint2, idsAttachmentName, offset);
+}
 
+int scripting::TScriptCharacter::CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x105cbaf0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToBoneCharacterProxyBoundCapsule(bCharacterBound, radius, endPoint1, endPoint2, idsBoneName, offset);
+}
 
+int scripting::TScriptCharacter::CreateBoundToOffsetCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // FUNCTION: SHH 0x105cbb90 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateBoundToOffsetCharacterProxyBoundCapsule(bCharacterBound, radius, endPoint1, endPoint2, offset);
+}
 
-// STUB: SHH 0x105cb730 ?CreateBoundToAttachmentCharacterProxyBoundCylinder@TScriptCharacter@scripting@@QAEH_NMABUTVector@@1ABUTIDString@@1@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::CreateCharacterProxyBoundCapsuleByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset) // FUNCTION: SHH 0x105cbc30 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateCharacterProxyBoundCapsuleByAttachment(bCharacterBound, radius, idsAttachment1Name, idsAttachment2Name, offset);
+}
 
+int scripting::TScriptCharacter::CreateCharacterProxyBoundCapsuleByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset) // FUNCTION: SHH 0x105cbcd0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CreateCharacterProxyBoundCapsuleByBone(bCharacterBound, radius, idsBone1Name, idsBone2Name, offset);
+}
 
+void scripting::TScriptCharacter::AddBoundToWorld(int boundHandle) // FUNCTION: SHH 0x105cbd70 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	if (!m_owner->BoundInWorld(boundHandle))
+	{
+		m_owner->AddBoundToWorld(boundHandle);
+	}
+}
 
-// STUB: SHH 0x105cb7d0 ?CreateBoundToBoneCharacterProxyBoundCylinder@TScriptCharacter@scripting@@QAEH_NMABUTVector@@1ABUTIDString@@1@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::RemoveBoundFromWorld(int boundHandle) // FUNCTION: SHH 0x105cbe10 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	if (m_owner->BoundInWorld(boundHandle))
+	{
+		m_owner->RemoveBoundFromWorld(boundHandle);
+	}
+}
 
+void scripting::TScriptCharacter::SetBoundIsUpdating(int boundHandle, bool bUpdating) // FUNCTION: SHH 0x105cbeb0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetBoundIsUpdating(boundHandle, bUpdating);
+}
 
+void scripting::TScriptCharacter::DestroyBound(int boundHandle) // FUNCTION: SHH 0x105cbf40 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->DestroyBound(boundHandle);
+}
 
-// STUB: SHH 0x105cb870 ?CreateBoundToOffsetCharacterProxyBoundCylinder@TScriptCharacter@scripting@@QAEH_NMABUTVector@@11@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::BoundUpdating(int boundHandle) const // FUNCTION: SHH 0x105cbfc0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->BoundUpdating(boundHandle);
+}
 
+bool scripting::TScriptCharacter::BoundInWorld(int boundHandle) const // FUNCTION: SHH 0x105cc040 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->BoundInWorld(boundHandle);
+}
 
+bool scripting::TScriptCharacter::BoundExists(int boundHandle) const // FUNCTION: SHH 0x105cc0c0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->BoundExists(boundHandle);
+}
 
-// STUB: SHH 0x105cb910 ?CreateCharacterProxyBoundCylinderByAttachment@TScriptCharacter@scripting@@QAEH_NMABUTIDString@@1ABUTVector@@@Z // Retail body remains to be reconstructed.
+EBoundType scripting::TScriptCharacter::GetBoundType(int boundHandle) const // FUNCTION: SHH 0x105cc140 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetBoundType(boundHandle);
+}
 
+float scripting::TScriptCharacter::GetBoundRadius(int boundHandle) const // FUNCTION: SHH 0x105cc1c0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetBoundRadius(boundHandle);
+}
 
+float scripting::TScriptCharacter::GetBoundHeight(int boundHandle) const // FUNCTION: SHH 0x105cc240 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetBoundHeight(boundHandle);
+}
 
-// STUB: SHH 0x105cb9b0 ?CreateCharacterProxyBoundCylinderByBone@TScriptCharacter@scripting@@QAEH_NMABUTIDString@@1ABUTVector@@@Z // Retail body remains to be reconstructed.
+TVector scripting::TScriptCharacter::GetBoundEndPoint1(int boundHandle) const // FUNCTION: SHH 0x105cc2c0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetBoundEndPoint1(boundHandle);
+}
 
+TVector scripting::TScriptCharacter::GetBoundEndPoint2(int boundHandle) const // FUNCTION: SHH 0x105cc350 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetBoundEndPoint2(boundHandle);
+}
+bool scripting::TScriptCharacter::CharacterHasCombatBounds() const // FUNCTION: SHH 0x105cc3e0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->CharacterHasCombatBounds();
+}
 
+int scripting::TScriptCharacter::GetNumberOfBoundsInWorld() const // FUNCTION: SHH 0x105cc460 // Pending comparison with the retail body.
+{
 
-// STUB: SHH 0x105cba50 ?CreateBoundToAttachmentCharacterProxyBoundCapsule@TScriptCharacter@scripting@@QAEH_NMABUTVector@@1ABUTIDString@@1@Z // Retail body remains to be reconstructed.
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetNumberOfBoundsInWorld();
+}
 
+void scripting::TScriptCharacter::SetCombatBoundsEnabled(bool enable) // FUNCTION: SHH 0x105cc4e0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetCombatBoundsEnabled(enable);
+}
 
+void scripting::TScriptCharacter::SetCharacterBoundsEnabled(bool enable) // FUNCTION: SHH 0x105cc560 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetCharacterBoundsEnabled(enable);
+}
 
+void scripting::TScriptCharacter::OffsetCharacterProxy(const TVector& offset, float timeToOffset) // FUNCTION: SHH 0x105cc5e0 // Pending comparison with the retail body.
+{
 
-// STUB: SHH 0x105cbaf0 ?CreateBoundToBoneCharacterProxyBoundCapsule@TScriptCharacter@scripting@@QAEH_NMABUTVector@@1ABUTIDString@@1@Z // Retail body remains to be reconstructed.
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->OffsetCharacterProxy(offset, timeToOffset);
+}
 
+void scripting::TScriptCharacter::UpdateBoundOffset(int boundHandle, const TVector& offset) // FUNCTION: SHH 0x105cc670 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->UpdateBoundOffset(boundHandle, offset);
+}
 
 
+void scripting::TScriptCharacter::RemoveCharacterBoundFromWorld() // FUNCTION: SHH 0x105cc700 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->RemoveCharacterBoundFromWorld();
+}
+void scripting::TScriptCharacter::RemoveCombatBoundFromWorld() // FUNCTION: SHH 0x105cc780 // Pending comparison with the retail body.
+{
 
-// STUB: SHH 0x105cbb90 ?CreateBoundToOffsetCharacterProxyBoundCapsule@TScriptCharacter@scripting@@QAEH_NMABUTVector@@11@Z // Retail body remains to be reconstructed.
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->RemoveCombatBoundFromWorld();
+}
+void scripting::TScriptCharacter::AddCharacterBoundToWorld() // FUNCTION: SHH 0x105cc800 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->AddCharacterBoundToWorld();
+}
+void scripting::TScriptCharacter::AddCombatBoundToWorld() // FUNCTION: SHH 0x105cc880 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->AddCombatBoundToWorld();
+}
+void scripting::TScriptCharacter::CharacterBound_Scale(float scaleRadius, float scaleHeight) // FUNCTION: SHH 0x105cc900 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->PrimaryBound_Scale(scaleRadius, scaleHeight);
+}
 
+void scripting::TScriptCharacter::CharacterBound_SetParams(float Radius, float Height, bool bCharIsUpsideDown) // FUNCTION: SHH 0x105cc9a0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetPrimaryBound(Height, Radius, false);
+	if (bCharIsUpsideDown)
+		RenderBound_SetUpsideDown();
+	else
+		RenderBound_Reset();
 
-// STUB: SHH 0x105cbc30 ?CreateCharacterProxyBoundCapsuleByAttachment@TScriptCharacter@scripting@@QAEH_NMABUTIDString@@1ABUTVector@@@Z // Retail body remains to be reconstructed.
+}
 
+void scripting::TScriptCharacter::CharacterBound_SetParams(const TVector& ep1, const TVector& ep2, float Radius, bool bCharIsUpsideDown) // FUNCTION: SHH 0x105cca50 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetPrimaryBound(ep1, ep2, Radius);
+	if (bCharIsUpsideDown)
+		RenderBound_SetUpsideDown();
+	else
+		RenderBound_Reset();
 
+}
 
+void scripting::TScriptCharacter::RenderBound_SetUpsideDown() // FUNCTION: SHH 0x105ccb00 // Pending comparison with the retail body.
+{
+	RenderBound_SetOffset(-TVector::UNITY * m_owner->GetPrimaryBoundHeight());
 
-
-// STUB: SHH 0x105cbcd0 ?CreateCharacterProxyBoundCapsuleByBone@TScriptCharacter@scripting@@QAEH_NMABUTIDString@@1ABUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cbd70 ?AddBoundToWorld@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cbe10 ?RemoveBoundFromWorld@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cbeb0 ?SetBoundIsUpdating@TScriptCharacter@scripting@@QAEXH_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cbf40 ?DestroyBound@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cbfc0 ?BoundUpdating@TScriptCharacter@scripting@@QBE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc040 ?BoundInWorld@TScriptCharacter@scripting@@QBE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc0c0 ?BoundExists@TScriptCharacter@scripting@@QBE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc140 ?GetBoundType@TScriptCharacter@scripting@@QBE?AW4EBoundType@@H@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc1c0 ?GetBoundRadius@TScriptCharacter@scripting@@QBEMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc240 ?GetBoundHeight@TScriptCharacter@scripting@@QBEMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc2c0 ?GetBoundEndPoint1@TScriptCharacter@scripting@@QBE?AUTVector@@H@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc350 ?GetBoundEndPoint2@TScriptCharacter@scripting@@QBE?AUTVector@@H@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105cc3e0 ?CharacterHasCombatBounds@TScriptCharacter@scripting@@QBE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc460 ?GetNumberOfBoundsInWorld@TScriptCharacter@scripting@@QBEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc4e0 ?SetCombatBoundsEnabled@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc560 ?SetCharacterBoundsEnabled@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc5e0 ?OffsetCharacterProxy@TScriptCharacter@scripting@@QAEXABUTVector@@M@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc670 ?UpdateBoundOffset@TScriptCharacter@scripting@@QAEXHABUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x105cc700 ?RemoveCharacterBoundFromWorld@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105cc780 ?RemoveCombatBoundFromWorld@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105cc800 ?AddCharacterBoundToWorld@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105cc880 ?AddCombatBoundToWorld@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105cc900 ?CharacterBound_Scale@TScriptCharacter@scripting@@QAEXMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cc9a0 ?CharacterBound_SetParams@TScriptCharacter@scripting@@QAEXMM_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cca50 ?CharacterBound_SetParams@TScriptCharacter@scripting@@QAEXABUTVector@@0M_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105ccb00 ?RenderBound_SetUpsideDown@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
+}
 
 void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba0
 {
@@ -820,63 +820,134 @@ void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba
 }
 
 
-// STUB: SHH 0x105ccbc0 ?RenderBound_SetOffset@TScriptCharacter@scripting@@QAEXABUTVector@@@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::RenderBound_SetOffset(const TVector& vOffset) // FUNCTION: SHH 0x105ccbc0 // Pending comparison with the retail body.
+{
+	m_owner->Render_SetBoundOffset(vOffset);
 
+}
 
+void scripting::TScriptCharacter::CharacterBound_ResetParams() // FUNCTION: SHH 0x105ccc00 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->ResetPrimaryBound();
+	RenderBound_Reset();
+}
 
+void scripting::TScriptCharacter::CharacterBound_SetRadius(float Radius) // FUNCTION: SHH 0x105ccc90 // Pending comparison with the retail body.
+{
 
-// STUB: SHH 0x105ccc00 ?CharacterBound_ResetParams@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetPrimaryBoundRadius(Radius);
+}
 
+TVector scripting::TScriptCharacter::CharacterBound_GetEndPoint1() // FUNCTION: SHH 0x105ccd20 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetPrimaryBoundEndPoint1();
+}
 
+TVector scripting::TScriptCharacter::CharacterBound_GetEndPoint2() // FUNCTION: SHH 0x105ccdb0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetPrimaryBoundEndPoint2();
+}
 
+float scripting::TScriptCharacter::CharacterBound_GetHeight() // FUNCTION: SHH 0x105cce40 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetPrimaryBoundHeight();
+}
 
-// STUB: SHH 0x105ccc90 ?CharacterBound_SetRadius@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::CharacterBound_GetRadius() // FUNCTION: SHH 0x105ccec0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetPrimaryBoundRadius();
+}
 
+void scripting::TScriptCharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // FUNCTION: SHH 0x105ccf50 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->CombatBound_Scale(scaleRadius, scaleHeight);
+}
 
+void scripting::TScriptCharacter::CombatBound_SetParams(float Radius, float Height) // FUNCTION: SHH 0x105ccff0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetCombatBound(Height, Radius, false);
 
-// STUB: SHH 0x105ccd20 ?CharacterBound_GetEndPoint1@TScriptCharacter@scripting@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
+}
 
+void scripting::TScriptCharacter::CombatBound_SetParams(const TVector& ep1, const TVector& ep2, float Radius) // FUNCTION: SHH 0x105cd080 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetCombatBound(ep1, ep2, Radius);
+}
 
+void scripting::TScriptCharacter::CombatBound_SetRadius(float Radius) // FUNCTION: SHH 0x105cd110 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetCombatBoundRadius(Radius);
+}
 
+void scripting::TScriptCharacter::CombatBound_ResetParams() // FUNCTION: SHH 0x105cd1a0 // Pending comparison with the retail body.
+{
 
-// STUB: SHH 0x105ccdb0 ?CharacterBound_GetEndPoint2@TScriptCharacter@scripting@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->ResetCombatBound();
+}
 
+TVector scripting::TScriptCharacter::CombatBound_GetEndPoint1() // FUNCTION: SHH 0x105cd220 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetCombatBoundEndPoint1();
+}
 
+TVector scripting::TScriptCharacter::CombatBound_GetEndPoint2() // FUNCTION: SHH 0x105cd2b0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetCombatBoundEndPoint2();
+}
 
+float scripting::TScriptCharacter::CombatBound_GetHeight() // FUNCTION: SHH 0x105cd340 // Pending comparison with the retail body.
+{
 
-// STUB: SHH 0x105cce40 ?CharacterBound_GetHeight@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetCombatBoundHeight();
+}
 
+float scripting::TScriptCharacter::CombatBound_GetRadius() // FUNCTION: SHH 0x105cd3c0 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	return m_owner->GetCombatBoundRadius();
+}
 
 
 
 
-// STUB: SHH 0x105ccec0 ?CharacterBound_GetRadius@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105ccf50 ?CombatBound_Scale@TScriptCharacter@scripting@@QAEXMM@Z // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105ccff0 ?CombatBound_SetParams@TScriptCharacter@scripting@@QAEXMM@Z // Retail body remains to be reconstructed.
 
 
 
@@ -884,49 +955,42 @@ void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba
 
 
 
-// STUB: SHH 0x105cd080 ?CombatBound_SetParams@TScriptCharacter@scripting@@QAEXABUTVector@@0M@Z // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105cd110 ?CombatBound_SetRadius@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105cd1a0 ?CombatBound_ResetParams@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105cd220 ?CombatBound_GetEndPoint1@TScriptCharacter@scripting@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105cd2b0 ?CombatBound_GetEndPoint2@TScriptCharacter@scripting@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105cd340 ?CombatBound_GetHeight@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
 
 
 
 
 
 
-// STUB: SHH 0x105cd3c0 ?CombatBound_GetRadius@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
 
 
 
@@ -1074,86 +1138,22 @@ void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba
 
 
 
+void scripting::TScriptCharacter::CombatBound_SetEnabled(bool enable) // FUNCTION: SHH 0x105cd440 // Pending comparison with the retail body.
+{
 
+	ASSERT(m_owner->IsTypeOf(ICharacter::GetRTTI()));
+	m_owner->SetCombatBoundsEnabled(enable);
+}
 
+void scripting::TScriptCharacter::SetStickToGround(bool enabled) // FUNCTION: SHH 0x105cd4c0 // Pending comparison with the retail body.
+{
 
 
+	ASSERT(m_owner);
+	m_owner->Phys_SetStickToGround(enabled);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cd440 ?CombatBound_SetEnabled@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105cd4c0 ?SetStickToGround@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1200,17 +1200,17 @@ void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba
 
 
 
-// STUB: SHH 0x105cda80 ?DistToGround@TScriptCharacter@scripting@@QAEM_NPAH@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::DistToGround(bool bTraceDebug, int* pOptionalID) // FUNCTION: SHH 0x105cda80 // Pending comparison with the retail body.
+{
 
 
-
-
-
-
-
-
-
-
+	ICharacter* pCharacter = pOptionalID ? rtti_cast<ICharacter>(TGO::GetObject(*pOptionalID, false)) : m_owner;
+	if (!pCharacter)
+	{
+		return 1.0e38f;
+	}
+	return pCharacter->m_DistanceToGround;
+}
 
 // STUB: SHH 0x105cdae0 ?DistToGroundOffset@TScriptCharacter@scripting@@QAEMMMMM_NPAH@Z // Retail body remains to be reconstructed.
 
@@ -1229,11 +1229,11 @@ void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba
 
 
 
-// STUB: SHH 0x105cdbf0 ?IsOnGround@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
+bool scripting::TScriptCharacter::IsOnGround() // FUNCTION: SHH 0x105cdbf0 // Pending comparison with the retail body.
+{
+	enum { NAV_ON_GROUND = 0x01 };
+	return (m_owner->pScriptData->flags & NAV_ON_GROUND) != 0;
+}
 // STUB: SHH 0x105cdc20 ?IsSupported@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
 
 
@@ -1347,7 +1347,11 @@ void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba
 
 
 
-// STUB: SHH 0x105ce620 ?PhysRagdoll_BoneGroupStart@TScriptCharacter@scripting@@QAEXHHH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::PhysRagdoll_BoneGroupStart(int bonegroup, int ragdollTicks, int drivetoanimTicks) // STUB: SHH 0x105ce620 // Pending comparison with the retail body.
+{
+
+	ASSERTMSG(FALSE, "Function Deprecated talk to Neal");
+}
 
 
 
@@ -1370,16 +1374,12 @@ void scripting::TScriptCharacter::RenderBound_Reset() // FUNCTION: SHH 0x105ccba
 
 
 
+void scripting::TScriptCharacter::PhysRagdoll_BoneGroupStop(int bonegroup, int drivetoanimTicks) // STUB: SHH 0x105ce6c0 // Pending comparison with the retail body.
+{
 
 
-
-
-// STUB: SHH 0x105ce6c0 ?PhysRagdoll_BoneGroupStop@TScriptCharacter@scripting@@QAEXHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
+	ASSERTMSG(FALSE, "Function Deprecated talk to Neal");
+}
 
 
 
@@ -1404,14 +1404,14 @@ int scripting::TScriptCharacter::GrowingBound_Create(float innerRadius, float ou
 	return m_owner->CreateGrowingBoundSet(innerRadius, outerRadius, innerHeight, outerHeight, numBounds, YOffset);
 }
 
-// STUB: SHH 0x105ce7e0 ?GrowingBound_IsActive@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::GrowingBound_IsActive(int boundSet) // FUNCTION: SHH 0x105ce7e0 // Pending comparison with the retail body.
+{
+	bool bActive = m_owner->IsGrowingBoundActive();
+	if (boundSet < 0)
+		return bActive;
+	else
+		return bActive && m_owner->m_growingBoundSet == boundSet;
+}
 
 bool scripting::TScriptCharacter::GrowingBound_Enable(bool bEnable, int boundSet, float growSpeed) // FUNCTION: SHH 0x105ce840
 {

@@ -8,7 +8,10 @@ struct TTickTime
 
 	static void Set(float time);
 	static void SetTPS(int ticksPerSecond);
-	static float TicksToTime(int ticks);
+	static float TicksToTime(int ticks)
+	{
+		return static_cast<float>(ticks) / static_cast<double>(static_cast<float>(m_tps));
+	}
 	static int TimeToTicks(float time)
 	{
 		float ticks = time * static_cast<float>(m_tps) + 0.5;

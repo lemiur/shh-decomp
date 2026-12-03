@@ -39,7 +39,22 @@ struct TAITrans
 	short openLevel;
 
 	TAITrans();
-	TAITrans(scripting::TSequence* pSequence, bool pass, int tween, int skip, float bias, float tweenanimspeed);
+	TAITrans(scripting::TSequence* pSequence, bool pass, int tween, int skip, float bias, float tweenanimspeed)
+	{
+		power = 0;
+		bValidRange = false;
+		states = 0;
+		this->pSequence = pSequence;
+		this->pass = pass;
+		this->tween = static_cast<short>(tween);
+		this->skip = static_cast<short>(skip);
+		minRange = 0.0f;
+		maxRange = 1.0e38f;
+		minVertRange = -1.0e38f;
+		maxVertRange = 1.0e38f;
+		selectionBias = bias;
+		tweenAnimSpeed = tweenanimspeed;
+	}
 };
 
 struct TAICounterRule
@@ -90,7 +105,7 @@ struct TCharState
 	void RemoveCatOverrideFromSeq(scripting::TSequence* seq, TBitField<96>);
 	void RemoveCatOverrideFromSeq(scripting::TSequence* seq, unsigned int cat);
 	void RemoveAllCatOverridesFrom(scripting::TSequence* seq);
-	scripting::TSequence* NextSequence();
+	scripting::TSequence* NextSequence() { return pTransitioningTo ? pTransitioningTo : pCurrentSequence; }
 	scripting::TSequence* GetCurrentSequence();
 	scripting::TSequence* GetOldSequence();
 	void SetCurrentSequence(scripting::TSequence* pSeq);
@@ -113,7 +128,7 @@ struct TCharState
 	void SearchTransOptions();
 	unsigned int GetCurrentStateId() const;
 	void SeqCollision_MarkForDisable(IObject* pObject);
-	void SeqCollision_ClearDisable();
+	void SeqCollision_ClearDisable() { m_dNoHitList.Clear(); }
 	bool SeqCollision_CanHit(IObject* pObject);
 	void PushRunMode(unsigned int runMode);
 	void PopRunMode();

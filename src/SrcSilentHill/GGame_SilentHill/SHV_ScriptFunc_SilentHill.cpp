@@ -5,27 +5,27 @@
 #include "SHV_CamComGrapple.h"
 #include "StdRTTI.h"
 #include "SHV_CamComAlignedMelee.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include "CharScriptImplement.h"
+#include "TargetFinder.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "ICharacter.h"
+struct TSortProspectsStalkStateSHV
+{
+	TSortProspectsStalkStateSHV(ICharacter* pMe) : pMe(pMe) {}
+	float Score(TGTargetProspect& pTarg);
+	bool operator()(TGTargetProspect& target1, TGTargetProspect& target2)
+	{
+		return target1.score < target2.score;
+	}
 
+	ICharacter* pMe;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "SHV_DialogueTreeSystem.h"
+#include "SHV_SHELL_OnScreenText.h"
 
 
 
@@ -162,14 +162,14 @@
 
 
 
-// STUB: SHH 0x10dd9d30 ?GetScriptCharacter@char_script_BaseCharacter@@QAEPAUTScriptCharacter@scripting@@H@Z // Retail body remains to be reconstructed.
+scripting::TScriptCharacter* char_script_BaseCharacter::GetScriptCharacter(int id) // FUNCTION: SHH 0x10dd9d30 // Pending comparison with the retail body.
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(id, false));
+	if (pCharacter)
+		return pCharacter->m_script;
+	return 0;
 
-
-
-
-
-
-
+}
 
 
 // STUB: SHH 0x10dd9d70 ?List_GetNearCharacters@char_script_BaseCharacter@@QAEXAAU?$TArray@PAUTScriptCharacter@scripting@@@@M@Z // Template emission or compiler-generated body remains to be verified.
@@ -182,25 +182,25 @@
 
 
 
-// STUB: SHH 0x10dd9e80 ?EnableNormalGravity@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::EnableNormalGravity(bool bStickToGravity) // FUNCTION: SHH 0x10dd9e80 // Pending comparison with the retail body.
+{
+	const float gravityScale = Phys_GetGravityScale();
+	if (gravityScale <= 0.0)
+	{
+		Phys_ScaleMyGravity(1.0f);
+	}
+}
 
 
 
-
-
-
-
-
-
-
-// STUB: SHH 0x10dd9ec0 ?EnableInvertedGravity@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+void char_script_BaseCharacter::EnableInvertedGravity(bool bStickToGravity) // FUNCTION: SHH 0x10dd9ec0 // Pending comparison with the retail body.
+{
+	const float gravityScale = Phys_GetGravityScale();
+	if (gravityScale >= 0.0)
+	{
+		Phys_ScaleMyGravity(-1.0f);
+	}
+}
 
 
 
@@ -320,16 +320,16 @@
 
 
 
-// STUB: SHH 0x10dda5d0 ?Inventory_ViewPickup@char_script_BaseCharacter@@QAE_NH_N@Z // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Inventory_ViewPickup(int entityID, bool bPauseGame) // FUNCTION: SHH 0x10dda5d0 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Inspection_Activate(entityID, bPauseGame);
+	return true;
+}
 
-
-
-
-
-// STUB: SHH 0x10dda600 ?Inventory_IsViewingPickup@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool char_script_BaseCharacter::Inventory_IsViewingPickup() // FUNCTION: SHH 0x10dda600 // Pending comparison with the retail body.
+{
+	return static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Inspection_IsActive();
+}
 
 // STUB: SHH 0x10dda620 ?Inventory_Load@char_script_BaseCharacter@@QAEXPBD@Z // Retail body remains to be reconstructed.
 
@@ -864,27 +864,27 @@ bool char_script_BaseCharacter::IsFirstFrame() // FUNCTION: SHH 0x10ddb1c0
 
 
 
-// STUB: SHH 0x10ddc290 ?GetHomingTarget@char_script_BaseCharacter@@QAEHXZ // Retail body remains to be reconstructed.
+int char_script_BaseCharacter::GetHomingTarget() // FUNCTION: SHH 0x10ddc290 // Verify the homing target lookup and health check.
+{
+	int idTarget = m_owner->pScriptData->m_pTargetHomer->GetHomingTarget();
+
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(idTarget, false));
+
+	if (pTarget)
+	{
+		if (pTarget->m_health.current <= 0.0)
+			return 0;
+	}
 
 
+	return idTarget;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddc300 ?GetCurrentDifficulty@char_script_BaseCharacter@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
+int char_script_BaseCharacter::GetCurrentDifficulty() // FUNCTION: SHH 0x10ddc300 // Pending comparison with the retail body.
+{
+	return IStandard->base.pIF->pDynamicParams->nDifficultyLevel;
+}
 
 // STUB: SHH 0x10ddc320 ?SetMotionBlurNudge@char_script_BaseCharacter@@QAEXMMMH@Z // Retail body remains to be reconstructed.
 
@@ -960,20 +960,20 @@ int char_script_BaseCharacter::Get_PlayerID() // FUNCTION: SHH 0x10ddc810
 
 
 
-// STUB: SHH 0x10ddc840 ?Dialogue_IsActive@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Dialogue_IsActive() // FUNCTION: SHH 0x10ddc840 // Verify the inlined manager accessor.
+{
+	IDialogueTreeManager* pManager = IDialogueTreeManager::Instance();
+
+	if (pManager)
+		return pManager->IsDialogueTreeActive();
+	return false;
+}
 
 
+void char_script_BaseCharacter::Dialogue_Interrupt(int interruptID) // FUNCTION: SHH 0x10ddc870 // Pending comparison with the retail body.
+{
 
-
-
-
-
-
-
-// STUB: SHH 0x10ddc870 ?Dialogue_Interrupt@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
+}
 
 
 
@@ -1249,14 +1249,14 @@ int char_script_BaseCharacter::Get_PlayerID() // FUNCTION: SHH 0x10ddc810
 
 
 
-// STUB: SHH 0x10ddded0 ?IsTargetingReticleEnabled@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::IsTargetingReticleEnabled() // FUNCTION: SHH 0x10ddded0 // Pending comparison with the retail body.
+{
+	return static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Reticule_IsActive();
 
 
 
 
-
-
-
+}
 
 
 
@@ -1299,25 +1299,25 @@ void char_script_BaseCharacter::AddWeaponRise(float rise, float decayTime) // FU
 
 
 
-// STUB: SHH 0x10dddf00 ?SetReticuleColor@char_script_BaseCharacter@@QAEXABUTRGBA@@@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::SetReticuleColor(const TRGBA& color) // FUNCTION: SHH 0x10dddf00 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Reticule_SetColor(color);
 
 
 
 
 
+}
 
+void char_script_BaseCharacter::Reticule_Enable() // FUNCTION: SHH 0x10dddf30 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Reticule_Enable();
+}
 
-
-
-// STUB: SHH 0x10dddf30 ?Reticule_Enable@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10dddf50 ?Reticule_Disable@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
+void char_script_BaseCharacter::Reticule_Disable() // FUNCTION: SHH 0x10dddf50 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Reticule_Disable();
+}
 
 
 // STUB: SHH 0x10dddf70 ?GetTargetLocUnderFlashlight@char_script_BaseCharacter@@QAE_NPAUTVector@@@Z // Retail body remains to be reconstructed.
@@ -1395,12 +1395,12 @@ void char_script_BaseCharacter::AddWeaponRise(float rise, float decayTime) // FU
 
 
 
-// STUB: SHH 0x10dde220 ?SetWeaponTarget@char_script_BaseCharacter@@QAEXABUTVector@@@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::SetWeaponTarget(const TVector& target) // FUNCTION: SHH 0x10dde220 // Pending comparison with the retail body.
+{
+	ICharacter* pCharacter = m_owner;
+	pCharacter->m_weaponTarget = target;
 
-
-
-
-
+}
 
 
 // STUB: SHH 0x10dde260 ?TwoHandWeaponIK_Enable@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
@@ -1925,45 +1925,45 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10ddfc60 ?Hud_TriggerStrugglePrompt@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Hud_TriggerStrugglePrompt(int buttonType) // FUNCTION: SHH 0x10ddfc60 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->StrugglePrompt_Activate(buttonType);
+}
 
+void char_script_BaseCharacter::Hud_UntriggerStrugglePrompt() // FUNCTION: SHH 0x10ddfc90 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->StrugglePrompt_Deactivate();
+}
 
+void char_script_BaseCharacter::Hud_TriggerTextMessage(TIDString textTag, float timeToDisplay) // FUNCTION: SHH 0x10ddfcb0 // Verify the queued message arguments and string lifetimes.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(textTag, TIDStringLiteral("White"), timeToDisplay, TML_Bottom, _UI::Justify_Center_Left_Aligned, false);
+}
 
+void char_script_BaseCharacter::Hud_UntriggerTextMessage(TIDString message) // FUNCTION: SHH 0x10ddfd70 // Verify parameter copy and destruction.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(message);
+}
 
-// STUB: SHH 0x10ddfc90 ?Hud_UntriggerStrugglePrompt@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Hud_TriggerDeathScreen() // FUNCTION: SHH 0x10ddfde0 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Death_TriggerScreen();
+}
 
+void char_script_BaseCharacter::Hud_UntriggerDeathScreen() // FUNCTION: SHH 0x10ddfe00 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Death_UnTriggerScreen();
+}
 
+void char_script_BaseCharacter::Hud_DisableCombatWheel(bool bDisable) // FUNCTION: SHH 0x10ddfe20 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_DisableWheel(bDisable);
+}
 
-
-// STUB: SHH 0x10ddfcb0 ?Hud_TriggerTextMessage@char_script_BaseCharacter@@QAEXUTIDString@@M@Z // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10ddfd70 ?Hud_UntriggerTextMessage@char_script_BaseCharacter@@QAEXUTIDString@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10ddfde0 ?Hud_TriggerDeathScreen@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10ddfe00 ?Hud_UntriggerDeathScreen@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10ddfe20 ?Hud_DisableCombatWheel@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10ddfe50 ?Hud_DisableInventoryWheel@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
+void char_script_BaseCharacter::Hud_DisableInventoryWheel(bool bDisable) // FUNCTION: SHH 0x10ddfe50 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_DisableWheel(bDisable);
+}
 
 // STUB: SHH 0x10ddfe80 ?Hud_IncreaseMaxHealth@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
 
@@ -2004,15 +2004,15 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10de0120 ?Hud_ActivateHealthBar@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Hud_ActivateHealthBar(float time) // FUNCTION: SHH 0x10de0120 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HealthBar_Activate(time);
+}
 
-
-
-
-// STUB: SHH 0x10de0150 ?Hud_DeactivateHealthBar@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
+void char_script_BaseCharacter::Hud_DeactivateHealthBar() // FUNCTION: SHH 0x10de0150 // Pending comparison with the retail body.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HealthBar_Deactivate();
+}
 
 void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x10de0170
 {
@@ -2034,27 +2034,27 @@ void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10de0230 ?Hud_IsStrugglePromptActive@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Hud_IsStrugglePromptActive() // FUNCTION: SHH 0x10de0230 // Pending comparison with the retail body.
+{
+	return static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->StrugglePrompt_IsActive();
+}
 
+bool char_script_BaseCharacter::Hud_IsCombatWheelActive() // FUNCTION: SHH 0x10de0250 // Pending comparison with the retail body.
+{
+	return static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_IsActive();
+}
 
+bool char_script_BaseCharacter::Hud_IsCombatWheelDisabled() // FUNCTION: SHH 0x10de0270 // Pending comparison with the retail body.
+{
+	return static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_IsDisabled();
+}
 
+bool char_script_BaseCharacter::Hud_IsPrecisionCameraVerticallyInverted() // FUNCTION: SHH 0x10de0290 // Awaiting comparison of the global parameter lookup.
+{
+	return IStandard->base.pIF->pDynamicParams->cameraInvertFirstVert;
+}
 
-// STUB: SHH 0x10de0250 ?Hud_IsCombatWheelActive@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10de0270 ?Hud_IsCombatWheelDisabled@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10de0290 ?Hud_IsPrecisionCameraVerticallyInverted@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10de02b0 ?Hud_IsPlayerInTextMessage@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de02b0 ?Hud_IsPlayerInTextMessage@char_script_BaseCharacter@@QAE_NXZ // Requires the inline ISilentHillTextMessageBound::GetCurrentBound accessor.
 
 
 
@@ -3115,7 +3115,7 @@ void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10de4fd0 ??$_Insertion_sort@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de4fd0 ??$_Insertion_sort@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 
 
 
@@ -3140,7 +3140,7 @@ void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10de5480 ??$_Med3@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de5480 ??$_Med3@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 
 
 
@@ -3152,7 +3152,7 @@ void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10de5200 ??$_Median@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de5200 ??$_Median@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 
 
 
@@ -3169,7 +3169,7 @@ void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10de4570 ??$_Unguarded_partition@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YA?AU?$pair@PAUTGTargetProspect@@PAU1@@0@PAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de4570 ??$_Unguarded_partition@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YA?AU?$pair@PAUTGTargetProspect@@PAU1@@0@PAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 
 
 
@@ -3228,7 +3228,7 @@ void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10de43e0 ??$_Sort@PAUTGTargetProspect@@HUTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0HUTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de43e0 ??$_Sort@PAUTGTargetProspect@@HUTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0HUTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 
 struct TRTTI;
 
@@ -3248,10 +3248,20 @@ template TCamComGrapple* rtti_cast<TCamComGrapple>(TRTTI*);
 template TCamComAlignedMelee* rtti_cast<TCamComAlignedMelee>(TRTTI*);
 
 
-// STUB: SHH 0x10de0180 ?Hud_DeactivateFlashlightBar@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x10de0190 ?Hud_UpdateFlashlightPercentage@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-// STUB: SHH 0x10de01a0 ?Hud_SetLoadingScreenTip@char_script_BaseCharacter@@QAEXPBD@Z // Retail body remains to be reconstructed.
-// STUB: SHH 0x10de0210 ?Hud_TurnOffAmmoCountInstantly@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Hud_DeactivateFlashlightBar() // FUNCTION: SHH 0x10de0180 // Pending comparison with the retail body.
+{
+}
+void char_script_BaseCharacter::Hud_UpdateFlashlightPercentage(float percent) // FUNCTION: SHH 0x10de0190 // Pending comparison with the retail body.
+{
+}
+void char_script_BaseCharacter::Hud_SetLoadingScreenTip(const char* loadingScreenTip) // FUNCTION: SHH 0x10de01a0 // Pending comparison with the retail body.
+{
+	IStandard->base.pIF->pStaticParams->strLoadingScreenTip = TString(loadingScreenTip);
+}
+void char_script_BaseCharacter::Hud_TurnOffAmmoCountInstantly() // FUNCTION: SHH 0x10de0210 // Verify the PC-only HUD wrapper.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->AmmoCount_TurnOffInstantly();
+}
 // STUB: SHH 0x10de04a0 ?Swarm_StopFlying@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
 // STUB: SHH 0x10de04d0 ?Swarm_RegisterAttachment@char_script_BaseCharacter@@QAEXPBDMF0@Z // Retail body remains to be reconstructed.
 // STUB: SHH 0x10de0510 ?Swarm_AllAttachmentsRegistered@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
@@ -3267,9 +3277,11 @@ template TCamComAlignedMelee* rtti_cast<TCamComAlignedMelee>(TRTTI*);
 // STUB: SHH 0x10de3b60 ??$rtti_cast@UTWeaponComponentAmmo@@@@YAPAUTWeaponComponentAmmo@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
 // STUB: SHH 0x10de3cb0 ??$rtti_cast@UIBloodBoss@@@@YAPAUIBloodBoss@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
 // STUB: SHH 0x10de3d20 ??$rtti_cast@UIAmnion@@@@YAPAUIAmnion@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3d90 ?At@?$TArray@UTRule_WeaponLayerRule@TCharScript_Navigation@@@@QAEAAUTRule_WeaponLayerRule@TCharScript_Navigation@@H@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3fd0 ??$SortProspects@UTSortProspectsStalkStateSHV@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de4ed0 ??$make_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de5340 ??$_Sort_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de56f0 ??$_Adjust_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de5890 ??$_Push_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de3d90 ?At@?$TArray@UTRule_WeaponLayerRule@TCharScript_Navigation@@@@QAEAAUTRule_WeaponLayerRule@TCharScript_Navigation@@H@Z // Verify the weapon-layer array instance.
+template TCharScript_Navigation::TRule_WeaponLayerRule& TArray<TCharScript_Navigation::TRule_WeaponLayerRule>::At(int);
+// STUB: SHH 0x10de3fd0 ??$SortProspects@UTSortProspectsStalkStateSHV@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalkStateSHV@@@Z // Verify the comparator and VC8 sort expansion.
+template void TTargetFinder::SortProspects<TSortProspectsStalkStateSHV>(TArray<TGTargetProspect>&, TSortProspectsStalkStateSHV&);
+// FUNCTION: SHH 0x10de4ed0 ??$make_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de5340 ??$_Sort_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de56f0 ??$_Adjust_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x10de5890 ??$_Push_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.

@@ -1,0 +1,78 @@
+#ifndef TUTILITYMATRIX_H
+#define TUTILITYMATRIX_H
+
+#include "IInstancePtr.hpp"
+#include "../../Slayer/Standard/StdMathMatrix.h"
+
+enum ENUM_MATRIX_MODE
+{
+	WORLD_MTX = 0,
+	CHAR_REL_MTX = 1,
+	CHAR_REL_WITH_CAM_PITCH_MTX = 2,
+	CHAR_JOINT_REL_MTX = 3,
+	OBJ_REL_MTX = 4,
+	CAM_REL_WITH_CHAR_HEADING_MTX = 5,
+	MATRIX_REL_MTX = 6,
+};
+
+enum ENUM_CAMERA_PITCH_COMPONENT
+{
+	GET_PITCH_WITH_CAM_Z_VECTOR = 0,
+	GET_PITCH_WITH_CAM_Y_VECTOR = 1,
+};
+
+struct IObject;
+struct ICharacter;
+struct TUtilityMatrix
+{
+	TUtilityMatrix();
+	~TUtilityMatrix();
+	void SetObject(const IObject* pNewObj);
+	void SetCharacter(const ICharacter* pNewChar);
+	void SetObjectAndCharacter(const IObject* pNewObj, const ICharacter* pNewChar);
+	void SetCharacterAndJoint(const ICharacter* pNewChar, const int nJointID);
+	IObject* GetObject() const;
+	ICharacter* GetCharacter() const;
+	int GetJoint() const;
+	ENUM_MATRIX_MODE GetMode() const;
+	bool IsUsingCharacter() const;
+	bool IsUsingObject() const;
+	bool IsUsingWorldMtx() const;
+	void SetCurrentRelMtx(TMatrix4& wldMtx);
+	TMatrix4 GetCurrentRelMtx() const;
+	void StoreAsCharacterJointRelative(const TMatrix4& charJointRelMtx, const ICharacter* pChar, const int nJointID);
+	void StoreAsCharacterRelative(const TMatrix4& charRelMtx, const ICharacter* pChar);
+	void StoreAsCharacterRelativeWithCamPitch(const TMatrix4& camcharRelMtx, const ICharacter* pChar, const IObject* pCam);
+	void StoreAsObjectRelative(const TMatrix4& objRelMtx, const IObject* pObj);
+	void StoreAsMatrixRelative(const TMatrix4& roolRelMtx, const TUtilityMatrix* pRootMtx);
+	void StoreAsWorldRelative(const TMatrix4& wldMtx);
+	void ConvertToMode(const ENUM_MATRIX_MODE, const ICharacter*, const int, const IObject*, const TUtilityMatrix*);
+	void ConvertToObjectRelative(const IObject* pNewObj);
+	void ConvertToCharacterRelative(const ICharacter* pNewChar);
+	void ConvertToCharacterRelativeWithCamPitch(const ICharacter* pNewChar, const IObject* pNewCam);
+	void ConvertToCharacterJointRelative(const ICharacter* pNewChar, const int nJointID);
+	void ConvertToMatrixRelative(const TUtilityMatrix* pNewRootMtx);
+	void ConvertToWorldRelative();
+	void RestoreToLastMode();
+	void Tick();
+	TMatrix4 Mtx_GetWorld() const;
+	TMatrix4 GetCharMtx() const;
+	TMatrix4 GetCharMtxWithCamPitch() const;
+	TMatrix4 GetCharJointMtx() const;
+	TMatrix4 GetObjMtx() const;
+	TMatrix4 GetRootMtx() const;
+	void Copy(const TUtilityMatrix& src);
+private:
+	TMatrix4 m_mtx;
+	ENUM_MATRIX_MODE m_eMode;
+	ENUM_MATRIX_MODE m_eLastMode;
+	IInstancePtr<IObject> m_pObj;
+	IInstancePtr<ICharacter> m_pChar;
+	TUtilityMatrix* m_pRootMtx;
+	int m_nJointID;
+	ENUM_CAMERA_PITCH_COMPONENT m_ePitchComponent;
+	void StoreRelative(const TMatrix4& rootMtx, const TMatrix4& wldMtx);
+};
+
+#endif
+

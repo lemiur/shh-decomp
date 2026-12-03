@@ -1205,7 +1205,7 @@ public:
 
 
 
-	void Phys_SetStickToGround(bool enable); // icharacter.h:1209
+	void Phys_SetStickToGround(bool enable) { m_bStrickToGround = enable; } // icharacter.h:1209
 	bool Phys_GetStickToGround(); // icharacter.h:1210
 	void Phys_AddAdditionalVelocity(const TVector&);
 	void Phys_SetAdditionalVelocity(const TVector&);
@@ -1239,7 +1239,7 @@ public:
 
 
 	const TVector& Render_GetBoundOffset(); // icharacter.h:1242
-	void Render_SetBoundOffset(const TVector& vOffset); // icharacter.h:1243
+	void Render_SetBoundOffset(const TVector& vOffset) { m_vRndBoundOffset = vOffset; } // icharacter.h:1243
 	virtual TVector Render_GetOffset(); // vtbl slot 181, icharacterrender.cpp:101
 	virtual TVector Render_GetPosition(); // vtbl slot 182, icharacterrender.cpp:114
 	virtual void Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies); // override, icharacterrender.cpp:747
@@ -1436,7 +1436,7 @@ public:
 	bool GetUnlimitedAmmo(); // icharacter.h:1437
 	void SetUnlimitedAmmo(bool unlimited); // icharacter.h:1438
 
-	void SetAnimTranslationOnlyScalingFactor(float factor); // icharacter.h:1440
+	void SetAnimTranslationOnlyScalingFactor(float factor) { m_animTranslationOnlyScalingFactor = factor; } // icharacter.h:1440
 	float GetAnimTranslationOnlyScalingFactor() const;
 	void HandleCharacterBumping(float deltaTime); // icharactertick.cpp:834
 	bool Blocking(); // icharacter.cpp:6464

@@ -83,7 +83,7 @@ struct TScriptCharacterInfo
 	unsigned int m_refCount;
 	struct TBoneGroup
 	{
-		TBoneGroup(int _slot, const char* _boneGroupName);
+		TBoneGroup(int _slot, const char* _boneGroupName) : slot(_slot), boneGroupName(_boneGroupName) {}
 		int slot;
 		const char* boneGroupName;
 	};
@@ -362,7 +362,7 @@ struct TSequence
 	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;
 	const TTypeInfoPrim& GetOwnerType() const;
-	short GetSeqIndex() const;
+	short GetSeqIndex() const { return m_seqIndex; }
 	void SetAnim(TResource<HavokAnimationAPI::THavokAnimData>);
 	void SetupStyle();
 	scripting::TStyle* GetStyleData();

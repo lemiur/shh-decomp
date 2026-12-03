@@ -184,6 +184,7 @@ public:
 	void Flashlight_LockoutCinematicOverride(bool bLockout);
 	bool Flashlight_IsOn();
 	void Flashlight_Snap();
+	void Flashlight_Log(char* message);
 	void InvestigationCamera_SetFOV(float fov, float filterRatio);
 	void Inventory_Restore();
 	void InventoryItem_Restore(const TString& sWeaponName);

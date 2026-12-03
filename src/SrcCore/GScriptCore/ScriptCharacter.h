@@ -4,6 +4,7 @@
 #include "Scripting.h"
 #include "../GCore/AIEnumValues.h"
 #include "../GCore/TCameraInterp.h"
+#include "../GCore/GObjects/GPhysicsData.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXEventMapper.h"
 #include "../../Slayer/Standard/StdRTTI.h"
 #include "../../Slayer/Standard/StdIDString.hpp"
@@ -75,7 +76,7 @@ struct TSequenceMapping
 	TSequenceMapping();
 	TSequenceMapping(const char* name, scripting::TSequence* seq, int baseIndex);
 	bool IsValid() const;
-	TIDString GetName() const;
+	TIDString GetName() const { return m_name; } // STUB: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
 	void SetSequence(scripting::TSequence* seq);
 	int GetBaseIndex() const;
@@ -269,7 +270,12 @@ public:
 	bool Target_CurSequence_IsCategory(unsigned int category, int slot, int optionalID);
 	bool Target_CurSequence_IsCategories(const TBitField<96>& categories, int slot, int optionalID);
 	void CurSequence_SetCategories(const TBitField<96>& categories, bool bAdd, int slot);
+	void Target_CurSequence_SetCategory(unsigned int category, bool bAdd, int optionalID, int slot);
+	void Target_CurSequence_SetCategories(const TBitField<96>& categories, bool bAdd, int optionalID, int slot);
 	ICharacter* L_Target();
+	short L_GetClosestHomingBone(ICharacter* pChar, ICharacter* pEnemy, float& closestDistHoriz, float& closestDeltaY);
+	int GetNearestHomingBone(int target);
+	bool StopHoming();
 	bool DoCategoryCheck(ICharacter* target, const TBitField<96>& categories, int slot);
 	TSequence* GetSeqPtrAtSlot(int slot) const { return slot < 0 ? 0 : m_sequences[slot]; }
 	bool CurSequence_IsCategory(unsigned int category, int slot);
@@ -376,6 +382,69 @@ public:
 	bool AI_FriendlyInWayOfTarget(int targetID, float fAngleThreshold);
 	int GetID();
 	bool BoundInWorld(int boundHandle) const;
+	float Phys_GetGravityScale();
+	bool Phys_EnableEnvironCollisions(bool enabled);
+	void SetLinearDamping(float damping);
+	float GetLinearDamping() const;
+	void OverrideCharacterBoundRadius(float radius);
+	int CreateBoundToAttachmentCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsAttachmentName, const TVector& offset);
+	int CreateBoundToBoneCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsBoneName, const TVector& offset);
+	int CreateBoundToOffsetCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TVector& offset);
+	int CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset);
+	int CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset);
+	int CreateBoundToOffsetCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset);
+	int CreateCharacterProxyBoundCylinderByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset);
+	int CreateCharacterProxyBoundCylinderByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset);
+	int CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset);
+	int CreateBoundToOffsetCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset);
+	int CreateCharacterProxyBoundCapsuleByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset);
+	int CreateCharacterProxyBoundCapsuleByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset);
+	void SetBoundIsUpdating(int boundHandle, bool bUpdating);
+	void DestroyBound(int boundHandle);
+	bool BoundUpdating(int boundHandle) const;
+	bool BoundExists(int boundHandle) const;
+	EBoundType GetBoundType(int boundHandle) const;
+	float GetBoundRadius(int boundHandle) const;
+	float GetBoundHeight(int boundHandle) const;
+	TVector GetBoundEndPoint1(int boundHandle) const;
+	TVector GetBoundEndPoint2(int boundHandle) const;
+	bool CharacterHasCombatBounds() const;
+	int GetNumberOfBoundsInWorld() const;
+	void SetCombatBoundsEnabled(bool enable);
+	void SetCharacterBoundsEnabled(bool enable);
+	void OffsetCharacterProxy(const TVector& offset, float timeToOffset);
+	void UpdateBoundOffset(int boundHandle, const TVector& offset);
+	void RemoveCharacterBoundFromWorld();
+	void AddCharacterBoundToWorld();
+	void CharacterBound_Scale(float scaleRadius, float scaleHeight);
+	void RenderBound_SetUpsideDown();
+	void CharacterBound_SetRadius(float Radius);
+	TVector CharacterBound_GetEndPoint1();
+	TVector CharacterBound_GetEndPoint2();
+	void CombatBound_SetRadius(float Radius);
+	void CombatBound_ResetParams();
+	TVector CombatBound_GetEndPoint1();
+	TVector CombatBound_GetEndPoint2();
+	bool GrowingBound_IsActive(int boundSet);
+	void AI_ClearCurrentTransList();
+	int Target_GetID();
+	void UpdateCharacters();
+	int GetCharacterTarget(bool indexNext);
+	int GetTargetLeft(int excludeTarget);
+	int GetTargetRight(int excludeTarget);
+	void ForceTransParameters(int forceTween, int forceSkip, float forceAnimSpeed);
+	int Target_GetLastReactionPowerLevel(int optionalID);
+	bool Target_IsInCameraFrustum(int target);
+	const TVector& GetCharacterPosition(int iOptionalID);
+	TMatrix4 GetCharacterMatrix(int iOptionalID);
+	void GetOffsetLocalPos(TVector& vDestination, const TMatrix4& matOrigin, float rOffsetAngle, const TVector& vOffsetPos);
+	int Coll_GetCollisionsThisSequence(int characterID);
+	float DistToGround(bool bTraceDebug, int* pOptionalID);
+	void Target_ExecuteScript(const TIDString& script, int delayTicks);
+	void ExecuteScript(const TIDString& ScriptName, int delayTicks);
+	void SetLastReactionPowerLevel(int powerlevel);
+	bool Target_CurState(const char* name);
+	void LayerRule(int layerID, const char* pAnimName, int boneGroup, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory);
 	void Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength);
 	void Coll_EnableDefensive(int capIndex, bool enabled);
 	void Inventory_PlayAnimation(const char* anim, int pickupID, float fTweenTime, int skipTicks, bool loop, float speed);
@@ -408,7 +477,14 @@ public:
 	void RemoveCombatBoundFromWorld();
 	void ResetCamera(float resetTime);
 	void SetStickToGround(bool enabled);
+	void PhysRagdoll_BoneGroupStart(int bonegroup, int ragdollTicks, int drivetoanimTicks);
+	void PhysRagdoll_BoneGroupStop(int bonegroup, int drivetoanimTicks);
 	void SetupNPoseBlendRatios(float x, float y);
+	void Setup5AnimRatio(float x, float y);
+	void Setup4AnimBlend(float movex, float movey, float& lastx, float& lasty, float innerRadius, float elapsed, float smoothness);
+	float Test5AnimBlend(const TVector& targetLoc, float xRange, float yRange, const TVector& sourceloc, float xBias, float* xResult, float* yResult);
+	float Test5AnimBlendLookDir(const TVector& lookDir, float xRange, float yRange, float xBias, float* xResult, float* yResult);
+	void SetAnimTranslationOnlyScalingFactor(float factor);
 	void Stun_Change(float amount);
 	void UpdateBlendRatio(int slot, float weight);
 	TScriptState* GetState(int index) const { return m_states.At(index); }
@@ -418,6 +494,9 @@ public:
 private:
 public:
 	void RegisterBoneGroup(int slot, const char* boneGroup);
+	bool AI_Trans(bool inputCondition, short seqIndex, int tween, int skip);
+	bool AI_Trans(bool inputCondition, short seqIndex, int tween, int skip, int target, float bias);
+	bool AI_Trans(bool inputCondition, short seqIndex, int tween, int skip, int targetable, const TIDString& pPreferredTargetBone, float bias, float tweenAnimSpeed, bool testStraightPath);
 private:
 public:
 	bool Health_Critical();
@@ -547,6 +626,8 @@ public:
 	GSound* SoundCache(const char* name, int optionalID);
 	ICharacter* GetOwner() const { return m_owner; }
 	scripting::TSequence* NextSequence_Get();
+	bool CurSequence_MatchOverrideClass(short index);
+	bool NextSequence_MatchOverrideClass(short index);
 	bool Target_Dead(int id);
 	int GetLastReactionPowerLevel();
 	void GetPositionOfTarget(int id, TVector* vec);
