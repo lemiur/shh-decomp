@@ -20,6 +20,7 @@ namespace startup
 
 extern int g_RelaunchGame;
 bool Editor_GetMapName(TString& name);
+void ShellGetDirectory(char* lpszDir, unsigned int ulDirType);
 void ShellAddPanicCondition(const TString& string);
 void ShellRelaunch(const TString& parameters);
 

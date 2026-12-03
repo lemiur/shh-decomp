@@ -206,20 +206,20 @@ inline void TObjectState::Update(bool fOn)
 
 TIF_Input* Input_ConstructInterface();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TObjectState::Update(float rValue)
+{
+	if (rValue != 0.0)
+	{
+		++m_lOn;
+		m_lOff = 0;
+	}
+	else
+	{
+		m_lOn = 0;
+		++m_lOff;
+	}
+	m_rValue = rValue;
+}
 
 
 
@@ -367,6 +367,13 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 
 
 
+inline float TInputData::GetControllerButtonValue(int index) const
+{
+	enum { INPUT_BUTTON_COUNT = CONTROLLER_BUTTONS };
+	ASSERTMSG(index<INPUT_BUTTON_COUNT && index>=0, TString("Controller buttong access, index out of range!"));
+	const float scale = 1.0f / 255.0f;
+	return CONTROLLER.m_rgrButtons[index] * scale;
+}
 
 
 
@@ -398,14 +405,7 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 
 
 
-
-
-
-
-
-
-
-inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // STUB: SHH 0x10f4c3b0 // Verify the inline key-state assertion's ownership and include path.
+inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // FUNCTION: SHH 0x10f4c3b0
 {
 	unsigned short byteIndex = keyID >> 3;
 	unsigned short bitIndex = keyID & 7;

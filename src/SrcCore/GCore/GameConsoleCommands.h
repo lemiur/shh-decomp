@@ -75,6 +75,12 @@ struct TConsoleCommandReloadCameras : public TConsoleCommand
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 
+struct TConsoleCommandNetSimulator : public TConsoleCommand
+{
+	virtual const char* GetDescription() const;
+	virtual bool Execute(const TArray<TString>& args);
+};
+
 struct TConsoleCommandVariableOutput : public TConsoleCommand
 {
 	virtual const char* GetDescription() const;

@@ -2,6 +2,8 @@
 #include "WinMain.h"
 #include "../ShellInclude.h"
 #include <float.h>
+#include <direct.h>
+#include <string.h>
 #include "../../../StdGlobal/StdGlobalResource.h"
 #include "StdContainerManager.h"
 #include "../../eShellManager/gamemanager.h"
@@ -277,6 +279,32 @@ int g_RelaunchGame; // GLOBAL: SHH 0x11eb1b2c
 void ShellRelaunch(const TString& parameters) // FUNCTION: SHH 0x1118ce80
 {
 	g_RelaunchGame = 1;
+}
+
+void ShellGetDirectory(char* lpszDir, unsigned int ulDirType) // FUNCTION: SHH 0x1118d400
+{
+	// Directory selectors inferred from the two PC paths.
+	enum
+	{
+		SHELL_DIR_CURRENT = 1,
+		SHELL_DIR_MODULE = 2
+	};
+
+	switch (ulDirType)
+	{
+	case SHELL_DIR_CURRENT:
+		_getcwd(lpszDir, 256);
+		strcat(lpszDir, "\\");
+		break;
+
+	case SHELL_DIR_MODULE:
+		strcpy(lpszDir, __argv[0]);
+		char* pSlash = lpszDir + strlen(lpszDir) - 1;
+		while (*pSlash != '\\')
+			--pSlash;
+		pSlash[1] = '\0';
+		break;
+	}
 }
 
 void ShellAddPanicCondition(const TString& string) // FUNCTION: SHH 0x1118d4b0

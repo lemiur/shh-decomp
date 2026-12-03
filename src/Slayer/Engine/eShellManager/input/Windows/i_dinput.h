@@ -31,6 +31,7 @@ struct TInputDevice_DI : public TInputDevice
 protected:
 	DIDEVCAPS m_caps;
 	IDirectInputDevice8A* m_lpdid;
+	GUID m_guidInstance;
 
 	friend struct TIF_Input_Implement;
 
@@ -62,11 +63,6 @@ public:
 
 struct TInputDeviceController : public TInputDevice_DI
 {
-protected:
-	GUID m_guidInstance;
-
-	friend struct TIF_Input_Implement;
-
 public:
 	TInputDeviceController(unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid);
 	bool EnumAxes(const DIDEVICEOBJECTINSTANCEA* lpddoi);

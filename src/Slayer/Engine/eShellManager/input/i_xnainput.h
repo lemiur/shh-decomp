@@ -32,6 +32,7 @@ public:
 	virtual bool CanUnblock(TInputData& data);
 
 	friend struct TXNAControllerManager;
+	friend struct TIF_Input_Implement;
 };
 
 struct TXNAControllerManager

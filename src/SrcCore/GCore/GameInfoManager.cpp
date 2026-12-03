@@ -139,6 +139,9 @@ template void TArray<TGlobalCue>::MoveToNewBuffer();
 // FUNCTION: SHH 0x1083adb0 ??$Add@PBUTGlobalCue@@@?$TArray@UTGlobalCue@@@@QAEXPBUTGlobalCue@@0@Z
 template void TArray<TGlobalCue>::Add<TGlobalCue const*>(TGlobalCue const*, TGlobalCue const*);
 
+// FUNCTION: SHH 0x1083adf0 ??$UninitializedCopy@PAUTGlobalCue@@PAU1@@opt@@YAXPAUTGlobalCue@@00@Z
+template void opt::UninitializedCopy<TGlobalCue*, TGlobalCue*>(TGlobalCue*, TGlobalCue*, TGlobalCue*);
+
 // STUB: SHH 0x10837380 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTGlobalCue@@@@H@Z // The explicit instance still needs a completed retail byte comparison.
 template void TXMLPropertyFormatter::XML_ElementList<TGlobalCue>(const char*, TArray<TGlobalCue>&, int);
 // STUB: SHH 0x10838320 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioInfo@@00@Z // The explicit instance still needs a completed retail byte comparison.

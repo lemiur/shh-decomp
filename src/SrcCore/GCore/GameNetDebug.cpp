@@ -530,10 +530,14 @@ void TGameNetDebugServer::Update(float fElapsed) // FUNCTION: SHH 0x10206cd0
 
 
 
-void TGameNetDebugServer::KillAllClients() // STUB: SHH 0x10206f70 // The recovered body still needs a completed retail byte comparison.
+void TGameNetDebugServer::KillAllClients() // FUNCTION: SHH 0x10206f70
 {
-	while (m_dAttachedClients.begin() != m_dAttachedClients.end())
-		KillClient(*m_dAttachedClients.begin());
+	TNodeS_<TGameNetDebugAttachedClient*>* pNode = m_dAttachedClients.GetHead();
+	while (pNode)
+	{
+		KillClient(pNode->item);
+		pNode = m_dAttachedClients.GetHead();
+	}
 }
 
 
@@ -1003,6 +1007,206 @@ void TGameNetDebugServer::KillAllClients() // STUB: SHH 0x10206f70 // The recove
 
 void TGameNetDebugServer::HandleRendererComplete() // FUNCTION: SHH 0x102085b0
 {
+}
+
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TGameNetDebugServer::AssetRequiresPreparation(const TString& assetName) // FUNCTION: SHH 0x102085c0
+{
+	TResource_Base* pRes = GetAssetResource(assetName);
+	if (!pRes)
+		return false;
+
+	if (pRes->GetType() == RESOURCETYPE_MODEL)
+		return true;
+
+
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TResource_Base* TGameNetDebugServer::GetAssetResource(const TString& assetName) // FUNCTION: SHH 0x102088d0
+{
+	int assetType = GetAssetType(assetName);
+	if (assetType == -1)
+		return 0;
+
+	TString sResName(assetName);
+	TString sExt(sResName);
+	sExt.Path_GetExt();
+	sResName.Path_StripExt();
+
+	TResource_Base* pAsset = IStandard->base.pIF->pRes->FindResource(TIDString(sResName), assetType);
+
+	return pAsset;
+}
+
+
+
+
+
+
+
+
+
+int TGameNetDebugServer::GetAssetType(const TString& assetName) // FUNCTION: SHH 0x102089c0
+{
+	int type = -1;
+	if (StrIStr(assetName.GetBufPtr(), "syt"))
+	{
+		type = RESOURCETYPE_TEXTURE;
+	}
+	else if (StrIStr(assetName.GetBufPtr(), ".mat"))
+	{
+		type = RESOURCETYPE_MATERIAL;
+	}
+	else if (StrIStr(assetName.GetBufPtr(), ".mdl"))
+	{
+		type = RESOURCETYPE_MODEL;
+	}
+	else if (StrIStr(assetName.GetBufPtr(), ".ptm"))
+	{
+		type = RESOURCETYPE_PARTICLE_TEMPLATE;
+	}
+	else if (StrIStr(assetName.GetBufPtr(), ".pgp"))
+	{
+		type = RESOURCETYPE_PARTICLE_GROUP;
+	}
+
+	return type;
 }
 
 #include "IInstancePtr.hpp"

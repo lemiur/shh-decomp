@@ -456,9 +456,9 @@ void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c41c
 
 
 
-void StdAudioItem::DumpToDebug() // STUB: SHH 0x10c41f60 // Recover the complete type-name table and debug call stack frame.
+void StdAudioItem::DumpToDebug() // FUNCTION: SHH 0x10c41f60
 {
-	STDAUDIO_DEBUG(TString("id %d, name %s, type %s", m_Id, m_Name != "" ? *m_Name : "None", s_ItemTypeNames[m_Type]).GetBufPtr());
+	STDAUDIO_DEBUG(*TString("id %d, name %s, type %s", m_Id, m_Name != "" ? *m_Name : "None", s_ItemTypeNames[m_Type]));
 }
 
 // FUNCTION: SHH 0x10c42530 ??_GStdAudioItem@StdAudio@@UAEPAXI@Z

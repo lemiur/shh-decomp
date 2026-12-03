@@ -19,27 +19,27 @@ struct TTextTable
 	static void Destroy(TTextTable* t);
 	void Append(TArchive& a, int length, const TFileName& fn);
 	TText operator[](const TIDString& id) const;
-
 private:
 	TTextTable();
 	TTextTable(const TTextTable&);
 	~TTextTable();
 	TTextTable& operator=(const TTextTable&);
-
 	struct TRecord
 	{
 		TIDString id;
 		int text;
 		int lineNum;
-
 		TRecord(const TIDString& theID, int theText, int num) : id(theID), text(theText), lineNum(num) {}
-		friend bool operator<(const TRecord& x, const TRecord& y) { return x.id.ToUlong() < y.id.ToUlong(); }
+		friend bool operator<(const TRecord& x, const TRecord& y)
+		{
+			if (x.id == y.id)
+				return x.lineNum < y.lineNum;
+			return x.id < y.id;
+		}
 	};
-
 	TArray<TRecord> m_Text;
 	TArray<unsigned short> m_Data;
 };
-
 namespace
 {
 void ParseLine(const unsigned short* const lineBegin, const unsigned short* const end, const unsigned short*& lineEnd, const unsigned short*& nextLineBegin) // FUNCTION: SHH 0x10ef1fa0
@@ -152,7 +152,7 @@ private:
 
 			TEntry(const TIDString& k) : key(k), idx(0) {}
 			TEntry(const TIDString& k, int i) : key(k), idx(i) {}
-			friend bool operator<(const TEntry& l, const TEntry& r) { return l.key.ToUlong() < r.key.ToUlong(); }
+			friend bool operator<(const TEntry& l, const TEntry& r) { return l.key < r.key; }
 		};
 
 		static const char* m_NotFound();
@@ -910,14 +910,13 @@ template char* TArray<char>::Allocate(int);
 // STUB: SHH 0x10ef89d0 ?SetAllocLength@?$TArray@D@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
 // FUNCTION: SHH 0x10ef8b70 ?Allocate@?$TArray@D@@CAPADH@Z
 // STUB: SHH 0x10ef8bc0 ??$_Sort@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@H@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@0H@Z // The standard-library sort or lookup instantiation expands differently.
-// STUB: SHH 0x10ef8d10 ??$_Lower_bound@PBUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@U1234@H@std@@YAPBUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PBU1234@0ABU1234@PAH@Z // The standard-library sort or lookup instantiation expands differently.
-// STUB: SHH 0x10ef8dd0 ??M@YA_NABUTIDString@@0@Z // The inline copy still needs its original emitting caller.
+// FUNCTION: SHH 0x10ef8d10 ??$_Lower_bound@PBUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@U1234@H@std@@YAPBUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PBU1234@0ABU1234@PAH@Z
 // STUB: SHH 0x10ef8e80 ??$_Unguarded_partition@PAUTRecord@TTextTable@localization@@@std@@YA?AU?$pair@PAUTRecord@TTextTable@localization@@PAU123@@0@PAUTRecord@TTextTable@localization@@0@Z // The original sort or lookup caller must emit this standard-library instantiation.
 // STUB: SHH 0x10ef9760 ??4TRecord@TTextTable@localization@@QAEAAU012@ABU012@@Z // The inline copy still needs its original emitting caller.
 // STUB: SHH 0x10ef97b0 ??$make_heap@PAUTRecord@TTextTable@localization@@@std@@YAXPAUTRecord@TTextTable@localization@@0@Z // The original sort or lookup caller must emit this standard-library instantiation.
 // FUNCTION: SHH 0x10ef9910 ?Erase@?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@QAEXPAPAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@0@Z
 // FUNCTION: SHH 0x10ef99f0 ?Erase@?$TArray@PAUTTextTable@localization@@@@QAEXPAPAUTTextTable@localization@@0@Z
-// STUB: SHH 0x10ef9ad0 ??$_Unguarded_partition@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@std@@YA?AU?$pair@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@@0@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@0@Z // The standard-library sort or lookup instantiation expands differently.
+// FUNCTION: SHH 0x10ef9ad0 ??$_Unguarded_partition@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@std@@YA?AU?$pair@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@@0@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@0@Z
 // STUB: SHH 0x10ef9f10 ??$make_heap@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@0@Z // The standard-library sort or lookup instantiation expands differently.
 // STUB: SHH 0x10efa050 ??$_Median@PAUTRecord@TTextTable@localization@@@std@@YAXPAUTRecord@TTextTable@localization@@00@Z // The original sort or lookup caller must emit this standard-library instantiation.
 // STUB: SHH 0x10efa170 ??$_Sort_heap@PAUTRecord@TTextTable@localization@@@std@@YAXPAUTRecord@TTextTable@localization@@0@Z // The original sort or lookup caller must emit this standard-library instantiation.

@@ -9,7 +9,7 @@
 #include "StdDynArray.hpp"
 #include "IMapTrigger.h"
 #include "gameexec.h"
-
+#include "../../Slayer/Engine/ENet/networkimplement.h"
 
 
 
@@ -2321,10 +2321,10 @@ bool TConsoleCommandFastCAP::Execute(const TArray<TString>& args) // FUNCTION: S
 
 
 
-bool TConsoleCommandReloadCameras::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10153710 // The recovered body still needs a completed retail byte comparison.
+bool TConsoleCommandReloadCameras::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10153710
 {
-	ICameraControlManager* pManager = TGO::GetCameraManager();
-	pManager->ReloadDefaultCameras();
+	TGO::GetCameraManager()->ReloadDefaultCameras();
+
 	return true;
 }
 // TConsoleCommandReloadAI::Execute
@@ -2333,27 +2333,27 @@ bool TConsoleCommandReloadAI::Execute(const TArray<TString>&) // FUNCTION: SHH 0
 	return TAIDatabaseMgr::GetInstance()->LoadAIData();
 }
 
+bool TConsoleCommandNetSimulator::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10153760
+{
+	if (TNetwork::IsNetworkSimulatorActive())
+	{
+		TNetwork::ApplyNetworkSimulator(0, 0, 0);
+		IStandard->base.pIF->lpConsole->printf("Stopping network simulator.");
+	}
+	else
+	{
+		enum
+		{
+			MAX_PACKETS_ON_WIRE = 100,
+			MIN_EXTRA_PING = 300,
+			EXTRA_PING_VARIANCE = 300
+		};
+		TNetwork::ApplyNetworkSimulator(MAX_PACKETS_ON_WIRE, MIN_EXTRA_PING, EXTRA_PING_VARIANCE);
+		IStandard->base.pIF->lpConsole->printf("Starting network simulator on outgoing data.");
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 

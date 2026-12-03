@@ -677,34 +677,34 @@ void StdAudioConfiguration::CreateGlobalItems() // STUB: SHH 0x10c23210 // Recov
 
 
 
-void StdAudioConfiguration::ConnectDialogToReverb() // STUB: SHH 0x10c23420 // Recover dialog and reverb patch lookup and connection.
+void StdAudioConfiguration::ConnectDialogToReverb() // STUB: SHH 0x10c23420 // Verify the two inline LockTurn expansions and recover the diagnostic source line.
 {
-	// Needs dialogue and reverb plug selection.
+	StdAudioContext* pContext = StdAudioContext::GetDefaultContext();
+
+	if (!pContext || IsError(pContext))
+		return;
+
+	int dialogGainId = 0;
+	int reverbId = 0;
+	StdAudioGain* pDialogGain = 0;
+	StdAudioReverbFree* pReverb = 0;
+
+	dialogGainId = pContext->Find(StdAudioString("Dialog Gain"));
+	pDialogGain = pContext->LockTurn<StdAudioGain>(dialogGainId);
+	if (!IsError(pDialogGain))
+		pDialogGain->Unlock();
+
+	reverbId = pContext->Find(StdAudioString("Global Reverb"));
+	pReverb = pContext->LockTurn<StdAudioReverbFree>(reverbId);
+	if (!IsError(pReverb))
+		pReverb->Unlock();
+
+	if (!IsError(pReverb) && !IsError(pDialogGain))
+	{
+		if (IsError(pDialogGain->AttachTo(pReverb->m_Id)))
+			STDAUDIO_DEBUG("Cannot attach dialog gain to global reverb");
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

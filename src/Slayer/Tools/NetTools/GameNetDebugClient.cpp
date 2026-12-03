@@ -1,15 +1,24 @@
-// flags: /GS /Ob0 /GR /arch:SSE
+// flags: /GS /Ob0 /GR /arch:SSE /Oy-
 #include <windows.h>
 #include "GameNetDebugClient.h"
 #include "NetHelpers.h"
 #include "NetSocket.hpp"
 #include "NetStream.hpp"
 #include "../../Standard/StdSimple.h"
+#include "../../Standard/StdMathTransform.h"
+
 #include "../../StdOS/PC/StdThreading_PCXbox.h"
 
 using namespace net_tools;
 
-TGameNetDebugClient::TGameNetDebugClient() // STUB: SHH 0x111b5af0 // The recovered body still needs a completed retail byte comparison.
+namespace
+{
+	const double HEARTBEAT_TIMEOUT = 7.0;
+	const double SEND_TIMEOUT = 3.0;
+	const float CAMERA_OFFSET = 80.0f;
+}
+
+TGameNetDebugClient::TGameNetDebugClient() // STUB: SHH 0x111b5af0 // Retail initializes float members with x87 and the unit flags emit SSE stores.
 	: unk0(0), m_nConsoleAddr(0), m_bConnected(false), m_pClient(0), m_pBinaryClient(0), m_nBufferPos(0),
 	  m_fElapsed(0.0f), m_fLastConnectionAttempt(0.0f), m_fTimeSinceHeartbeat(0.0f), m_pConnectionThread(0),
 	  unk430(false), m_bCanSendData(false), m_pConnectionEvent(0), m_bExitConnectionThread(false),
@@ -36,6 +45,38 @@ TGameNetDebugClient::~TGameNetDebugClient() // FUNCTION: SHH 0x111b5c70 // The r
 void TGameNetDebugClient::SetConsoleAddr(int nAddr) // FUNCTION: SHH 0x111b5d40
 {
 	m_nConsoleAddr = nAddr;
+}
+
+void TGameNetDebugClient::Update(float fElapsed) // STUB: SHH 0x111b5fa0 // Retail uses x87 timer comparisons and the unit flags emit SSE.
+{
+	if (unk430)
+		return;
+	if (fElapsed > 1.0)
+		fElapsed = 1.0f;
+
+	if (m_nConsoleAddr && unk0 != m_nConsoleAddr)
+	{
+		if (IsConnected() && unk0 && !unk430)
+			CloseConnection();
+		unk0 = m_nConsoleAddr;
+		m_fLastConnectionAttempt = 0.0f;
+	}
+
+	CheckConnection();
+	if (IsConnected())
+	{
+		m_fTimeSinceHeartbeat += fElapsed;
+		if (m_fTimeSinceHeartbeat > HEARTBEAT_TIMEOUT)
+			CloseConnection();
+		else if (m_fTimeSinceHeartbeat > SEND_TIMEOUT)
+			m_bCanSendData = false;
+		else
+			m_bCanSendData = true;
+
+		CheckForIncomingData();
+	}
+	else
+		m_fElapsed += fElapsed;
 }
 
 void TGameNetDebugClient::Disconnect() // FUNCTION: SHH 0x111b60d0
@@ -111,6 +152,29 @@ void TGameNetDebugClient::Read(void* pData, unsigned int nLength) // FUNCTION: S
 {
 	if (IsStreamValid())
 		m_pClient->GetStream()->Read(pData, nLength);
+}
+
+void TGameNetDebugClient::SendCommand_ObjectTransform(int instanceId, const TMatrix4& transform) // FUNCTION: SHH 0x111b7050
+{
+	TRotation rotation(*transform.Get_Matrix3());
+	TVector axis(rotation.axis.x, rotation.axis.y, rotation.axis.z);
+	axis.Normalize();
+	axis *= rotation.angle;
+	const TVector& position = transform.rl;
+	SendCommandText(TString("moveobject %d %f,%f,%f,%f,%f,%f", instanceId,
+		axis.x, axis.y, axis.z, position.x, position.y, position.z));
+}
+
+void TGameNetDebugClient::SendCommand_CameraTransform(const TMatrix4& transform) // FUNCTION: SHH 0x111b7170
+{
+	TRotation rotation(*transform.Get_Matrix3());
+	TVector axis(rotation.axis.x, rotation.axis.y, rotation.axis.z);
+	axis.Normalize();
+	axis *= rotation.angle;
+	TVector position(transform.rl);
+	position -= transform.rz * CAMERA_OFFSET;
+	SendCommandText(TString("movecamera %f,%f,%f,%f,%f,%f",
+		axis.x, axis.y, axis.z, position.x, position.y, position.z));
 }
 
 void TGameNetDebugClient::SendCommand_DeleteInstance(int instanceId) // FUNCTION: SHH 0x111b72b0
