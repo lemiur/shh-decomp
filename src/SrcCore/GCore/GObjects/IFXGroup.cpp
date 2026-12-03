@@ -1,6 +1,17 @@
-#include "StdDynArray.hpp"
-
-struct TMatrix4;
+// include: c:\slayer\pc\slayer\stdglobal
+#include <StdGlobalResource.h>
+#include "IFXGroup.h"
+#include "InstanceManager.h"
+#include "../TGCoreInterface.h"
+#include "GO.h"
+#include "GWatchState.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include <StdDynArray.hpp>
+#include "../../../Slayer/Engine/eGraphics/particles/FXGroupTemplate.h"
+#include "../../../Slayer/Engine/eGraphics/particles/FXParticleInstance.h"
+#include "../../../Slayer/Engine/eGraphics/particles/FXMeshTemplate.h"
+#include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
+#include "StdAssert.h"
 
 // FUNCTION: SHH 0x107b9230 ??0?$TArray@PAUTMatrix4@@@@QAE@XZ
 // FUNCTION: SHH 0x107b92b0 ??1?$TArray@PAUTMatrix4@@@@UAE@XZ
@@ -22,3 +33,829 @@ template void TArray<TMatrix4*>::Erase(TMatrix4**, TMatrix4**);
 template void TArray<TMatrix4*>::Expand(int);
 template void TArray<TMatrix4*>::SetAllocLength(int);
 template TMatrix4** TArray<TMatrix4*>::Allocate(int);
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IFXGroup, IGroupEntity) // FUNCTION: SHH 0x107b4780 // FUNCTION: SHH 0x107b4790 // FUNCTION: SHH 0x107b47a0 // FUNCTION: SHH 0x107b47b0 // FUNCTION: SHH 0x107b47c0
+
+IFXGroup::IFXGroup() // FUNCTION: SHH 0x107b4800
+	: m_nBoneIndex(-1),
+	  m_pMesh(0),
+	  m_aAttachmentType(EPT_Default),
+	  m_attachmentObjectId(0),
+	  m_bPlaced(false),
+	  m_pAttachmentSafetyMesh(0)
+{
+	managerFlags |= 0x80088;
+	m_timerGroup = 1;
+	Ghost();
+	Reset();
+}
+
+IFXGroup::~IFXGroup() // FUNCTION: SHH 0x107b4900
+{
+}
+
+void IFXGroup::Reset() // FUNCTION: SHH 0x107b4980
+{
+	m_GroupInstance.Reset();
+	m_tmRotation.Identity();
+	m_vOffsetPos.Set(0.0f, 0.0f, 0.0f);
+}
+
+void IFXGroup::PreCache() // FUNCTION: SHH 0x107b49f0
+{
+	m_GroupInstance.PreCache();
+}
+
+bool IFXGroup::Init() // STUB: SHH 0x107b4a10 // The group lock, sleep flag and UI transform await byte verification.
+{
+	if (!IObject::Init())
+		return false;
+
+	bool bSleep = true;
+	TParticleSynthInterface* pParticleSynth = TParticleSynthInterface::GetInterface();
+	TResource<TFXGroupTemplate> groupTemplate = pParticleSynth->Group_Lock(*m_GroupInstance.GetGroupName());
+	SetGroupTemplate(groupTemplate);
+
+	if (m_GroupInstance.Init(TGCoreInterface::GetGCoreInterface()->GetParticleCollisionDistanceScale(), bSleep))
+	{
+		SetSleeper(bSleep);
+		if (m_GroupInstance.GetGroupTemplate()->UseUIList() && !TGO::RunningEditor())
+		{
+			TMatrix4 oldMat(Mtx_GetWorld());
+			oldMat.rl = TVector(0.0f, 0.0f, 10.0f);
+			IObject::Mtx_SetWorld(oldMat, true);
+		}
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+void IFXGroup::KillParticles() // FUNCTION: SHH 0x107b4b80
+{
+	m_GroupInstance.KillParticles();
+}
+
+void IFXGroup::PreTick(float fElapsed, int nCount) // FUNCTION: SHH 0x107b4ba0
+{
+	m_GroupInstance.PreTick(fElapsed, nCount, Mtx_GetWorld(), m_tmLastPosition.rl - Mtx_GetWorld().rl, m_vMovementNorm, IsPositionDirty());
+}
+
+void IFXGroup::Ghost() // FUNCTION: SHH 0x107b4c20
+{
+	if (!Ghosted())
+	{
+		IObject::Ghost();
+		Instance_Release();
+	}
+}
+
+void IFXGroup::UnGhost() // FUNCTION: SHH 0x107b4c60
+{
+	if (Ghosted())
+	{
+		IObject::UnGhost();
+		Instance_Restore();
+	}
+}
+
+void IFXGroup::Event_Sleep() // FUNCTION: SHH 0x107b4ca0
+{
+	Instance_Release();
+}
+
+void IFXGroup::Event_Wake() // FUNCTION: SHH 0x107b4cc0
+{
+	Instance_Restore();
+}
+
+void IFXGroup::Instance_Release() // FUNCTION: SHH 0x107b4ce0
+{
+	m_GroupInstance.Instance_Release();
+}
+
+void IFXGroup::Instance_Restore() // FUNCTION: SHH 0x107b4d00
+{
+	m_GroupInstance.Instance_Restore();
+	UpdateGroupPosition();
+	UpdateLastPosition();
+}
+
+void IFXGroup::SetSleeper(bool bCanSleep) // FUNCTION: SHH 0x107b4d40
+{
+	m_sleepData.neverSleep = !bCanSleep;
+}
+
+void IFXGroup::RenderIndices(TFXParticleBasic* pList) // STUB: SHH 0x107b4d70 // Particle index generation and its buffer inputs are incomplete.
+{
+	// TODO: reconstruct body
+}
+
+void IFXGroup::SetMatrixSeries(TMatrix4* pMatrixList, int numMatrices) // FUNCTION: SHH 0x107b4f10
+{
+	m_GroupInstance.SetMatrixSeries(pMatrixList, numMatrices);
+}
+
+void IFXGroup::RenderSetup(const TGTickParams& params) // STUB: SHH 0x107b4f40 // The engine render options used by the particle group are unresolved.
+{
+	// TODO: reconstruct body
+}
+
+bool IFXGroup::SetupMatrixSeries() // FUNCTION: SHH 0x107b4fd0
+{
+	return m_GroupInstance.SetupMatrixSeries();
+}
+
+void IFXGroup::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x107b4ff0
+{
+	if (m_GroupInstance.GetGroupTemplate().IsPtrValid())
+	{
+		if (!m_GroupInstance.GetGroupTemplate()->UseUIList() || (m_GroupInstance.GetGroupTemplate()->UseUIList() && TGO::RunningEditor()))
+		{
+			IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
+		}
+	}
+	else
+	{
+		IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
+	}
+}
+
+bool IFXGroup::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x107b50b0
+{
+	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
+
+	TWatchText text;
+	text.color = TColor(255, 255, 255, 0);
+	text.string = TString((char*)"Group Name '%s'", *m_GroupInstance.GetGroupName());
+	dList.Add(text);
+	return true;
+}
+
+void IFXGroup::Render_UpdateAttachmentBoundSphere() // STUB: SHH 0x107b5180 // Attachment-specific bound sphere construction is incomplete.
+{
+	// TODO: reconstruct body
+}
+
+void IFXGroup::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x107b5410
+{
+	if (m_GroupInstance.IsSphereEnabled())
+	{
+		TRnd3DPrim::Sphere(Mtx_GetWorld(), 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 5, 5, true, false, -1);
+	}
+}
+
+void IFXGroup::SlayEd_Init() // STUB: SHH 0x107b5490 // The editor resource lookup awaits byte verification.
+{
+	TParticleSynthInterface* pParticleSynth = TParticleSynthInterface::GetInterface();
+	if (pParticleSynth && !m_GroupInstance.GetGroupName().IsEmpty())
+	{
+		SetGroupTemplate(pParticleSynth->Group_Lock(*m_GroupInstance.GetGroupName()));
+	}
+}
+
+int IFXGroup::SlayEd_Tick(float fElapsed) // STUB: SHH 0x107b5520 // Editor transform and inactivity handling are incomplete.
+{
+	// TODO: reconstruct body
+	return 0;
+}
+
+void IFXGroup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x107b5630 // The editor render-data construction is incomplete.
+{
+	// TODO: reconstruct body
+}
+
+void IFXGroup::SlayEd_Trigger() // FUNCTION: SHH 0x107b5ce0
+{
+	m_GroupInstance.SendEvent(TFXEvent(PEM_TRIGGER));
+}
+
+void IFXGroup::Prop_Serialize() // FUNCTION: SHH 0x107b5d10
+{
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddRes("Group Filename", "ParticleSynth", "ParticleSynth", ".pgp", m_GroupInstance.GetGroupNameRef(), 2)->nSlayEdPropType = 3;
+}
+
+void IFXGroup::Tick(const TGTickParams& params) // STUB: SHH 0x107b5d70 // The group tick and sleep transitions are incomplete.
+{
+	// TODO: reconstruct body
+}
+
+IFXGroup* IFXGroup::Alloc(const char* pszFilename, const TIDString& pID) // STUB: SHH 0x107b5f80 // Factory allocation and initialization are incomplete.
+{
+	// TODO: reconstruct body
+	return 0;
+}
+
+void IFXGroup::UnLock() // FUNCTION: SHH 0x107b60b0
+{
+	m_GroupInstance.UnLock();
+}
+
+bool IFXGroup::PreCache(const char* pszFilename, const TIDString& pszKey) // FUNCTION: SHH 0x107b60d0
+{
+	return TFXGroupInstance::PreCache(pszFilename, pszKey);
+}
+
+void IFXGroup::Validate() // FUNCTION: SHH 0x107b60f0
+{
+}
+
+void IFXGroup::SendEvent(const TFXEvent& aEvent) // FUNCTION: SHH 0x107b6100
+{
+	bool bCreate = (aEvent.m_msg == PEM_CREATION);
+	m_GroupInstance.SendEvent(aEvent);
+	bool bActive = IsActive();
+	if (bActive || bCreate)
+	{
+		if (Ghosted())
+		{
+			UnGhost();
+		}
+	}
+	else
+	{
+		if (!Ghosted())
+		{
+			Ghost();
+		}
+	}
+}
+
+bool IFXGroup::IsFinished() // FUNCTION: SHH 0x107b61a0
+{
+	return m_GroupInstance.IsFinished();
+}
+
+bool IFXGroup::IsActive() // FUNCTION: SHH 0x107b61c0
+{
+	return m_GroupInstance.IsActive(true);
+}
+
+void IFXGroup::UpdatePosition(const TVector& pos) // FUNCTION: SHH 0x107b61e0
+{
+	TMatrix4 mat(Mtx_GetWorld());
+
+	mat.rl = pos;
+
+	Mtx_SetWorld(mat, true);
+
+	m_bPositionDirty = true;
+	if (!m_bPlaced)
+	{
+		UpdateLastPosition();
+		m_bPlaced = true;
+	}
+}
+
+void IFXGroup::UpdatePosition(const TMatrix4& mat) // FUNCTION: SHH 0x107b6280
+{
+	Mtx_SetWorld(mat, true);
+
+	m_bPositionDirty = true;
+	if (!m_bPlaced)
+	{
+		UpdateLastPosition();
+		m_bPlaced = true;
+	}
+}
+
+void IFXGroup::UpdateGroupPosition_Mesh(IObject* pAttachedTo, bool bIsEPTMeshOrigin) // STUB: SHH 0x107b62e0 // Mesh attachment transform composition is incomplete.
+{
+	// TODO: reconstruct body
+}
+
+void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // STUB: SHH 0x107b64c0 // Bone attachment transform composition is incomplete.
+{
+	// TODO: reconstruct body
+}
+
+void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // STUB: SHH 0x107b6780 // Attachment point transform composition is incomplete.
+{
+	// TODO: reconstruct body
+}
+
+void IFXGroup::UpdateGroupPosition_Chunks() // FUNCTION: SHH 0x107b6900
+{
+	if (m_dEmissionArray.IsEmpty())
+	{
+		SendEvent(TFXEvent(PEM_FINISH));
+	}
+}
+
+void IFXGroup::UpdateGroupPosition() // FUNCTION: SHH 0x107b6950 // Attachment dispatch awaits verification with the cached mesh reset on a valid parent.
+{
+	IObject* pAttachedTo = TGO::GetObject(m_nObjectID, false);
+	if (!pAttachedTo)
+	{
+		return;
+	}
+
+	m_pMesh = 0;
+	switch (m_aAttachmentType)
+	{
+	case EPT_Mesh:
+		UpdateGroupPosition_Mesh(pAttachedTo, false);
+		break;
+	case EPT_MeshOrigin:
+		UpdateGroupPosition_Mesh(pAttachedTo, true);
+		break;
+	case EPT_Bone:
+		UpdateGroupPosition_Bone(pAttachedTo);
+		break;
+	case EPT_AttachmentPoint:
+		UpdateGroupPosition_Attachment(pAttachedTo);
+		break;
+	case EPT_Chunks:
+		UpdateGroupPosition_Chunks();
+		break;
+	}
+}
+
+void IFXGroup::SetAbsPosition(const TVector& pos) // FUNCTION: SHH 0x107b6a10
+{
+	UpdatePosition(pos);
+}
+
+void IFXGroup::SetAbsPosition(const TMatrix4& pos) // FUNCTION: SHH 0x107b6a30
+{
+	UpdatePosition(pos);
+}
+
+bool IFXGroup::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // FUNCTION: SHH 0x107b6a50
+{
+	return m_GroupInstance.SetGroupTemplate(pGroup);
+}
+
+bool IFXGroup::RemoveInstance(int nIdx) // FUNCTION: SHH 0x107b6a70
+{
+	return m_GroupInstance.RemoveInstance(nIdx);
+}
+
+void IFXGroup::UpdateOffsets() // FUNCTION: SHH 0x107b6a90
+{
+	m_GroupInstance.UpdateOffsets();
+}
+
+TFXInstance* IFXGroup::GetInstance(int nIdx) // FUNCTION: SHH 0x107b6ab0
+{
+	return m_GroupInstance.GetInstance(nIdx);
+}
+
+void IFXGroup::SetProgrammableModulator(int nModIndex, float fValue) // FUNCTION: SHH 0x107b6ad0
+{
+	m_GroupInstance.SetProgrammableModulator(nModIndex, fValue);
+}
+
+void IFXGroup::SetTemplateScale(TFXEventMapper* pEventMapper, float fValue) // FUNCTION: SHH 0x107b6b00
+{
+	m_GroupInstance.SetTemplateScale(pEventMapper, fValue);
+}
+
+void IFXGroup::Scale(float fScale) // FUNCTION: SHH 0x107b6b30
+{
+	m_GroupInstance.Scale(fScale);
+}
+
+void IFXGroup::Attach_MeshToInstances(TGMMesh* pMeshInstance) // FUNCTION: SHH 0x107b6b60
+{
+	for (int i = 0, iMax = m_GroupInstance.GetInstanceCount(); i < iMax; ++i)
+	{
+		TFXInstance* pInstance = m_GroupInstance.GetInstance(i);
+		if (pInstance && pInstance->GetType() == FXPARTICLE)
+		{
+			static_cast<TFXParticleInstance*>(pInstance)->SetMesh();
+		}
+	}
+}
+
+void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pMesh, bool bSetAttachmentType) // STUB: SHH 0x107b6be0 // Mesh attachment initialization and lookup are incomplete.
+{
+	// TODO: reconstruct body
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation) // STUB: SHH 0x107b6d70 // The bone-index assertion and attachment assignments await byte verification.
+{
+	ASSERTMSG(nBoneIndex!=-1, TString("IFXGroup::AttachBone: bad bone index %d", nBoneIndex));
+	m_nObjectID = nObjectID;
+	m_aAttachmentType = EPT_Bone;
+	m_nBoneIndex = nBoneIndex;
+	m_bBoneOrientation = bBoneOrientation;
+}
+
+TGMAttachment* IFXGroup::Attachment() const // STUB: SHH 0x107b6e80 // The file-static cache written after mesh validation is unresolved.
+{
+	// TODO: reconstruct body
+	return 0;
+}
+
+void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentName) // STUB: SHH 0x107b6f10 // Attachment-point lookup and assertion source position are unresolved.
+{
+	// TODO: reconstruct body
+}
+
+bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // STUB: SHH 0x107b70a0 // Chunk emission bindings and the instance update loop are incomplete.
+{
+	// TODO: reconstruct body
+	return false;
+}
+
+bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, const char* pszBindingName, const TGObjectBind& aBinding) // STUB: SHH 0x107b7290 // Strip and binding resolution are incomplete.
+{
+	// TODO: reconstruct body
+	return false;
+}
+
+void IFXGroup::SetOffset(const TVector& vOffPos, const TVector& vOffRot) // STUB: SHH 0x107b7450 // The axis-angle construction and matrix product are incomplete.
+{
+	// TODO: reconstruct body
+}
+
+void IFXGroup::SetOffset(const TMatrix4& tmOffset) // FUNCTION: SHH 0x107b76f0
+{
+	m_tmRotation = tmOffset;
+	m_vOffsetPos = tmOffset.rl;
+	m_tmRotation.rl.Set(0.0f, 0.0f, 0.0f);
+}
+
+const TString IFXGroup::toString() // STUB: SHH 0x107b7780 // The full mapper and attachment diagnostic formatter is incomplete.
+{
+	// TODO: reconstruct body
+	return TString();
+}
+
+void IFXGroup::OnResourceReloaded() // FUNCTION: SHH 0x107b7e60
+{
+	KillParticles();
+	bool bSleep = false;
+	m_GroupInstance.Clear();
+	m_GroupInstance.Init(TGCoreInterface::GetGCoreInterface()->GetParticleCollisionDistanceScale(), bSleep);
+}
+
+// Compiler-generated and template instances in this object:
+// FUNCTION: SHH 0x107b8d20 ??_EIFXGroup@@UAEPAXI@Z
+// FUNCTION: SHH 0x107b8f70 ??C?$TResource@UTFXTemplate@@@@QAEPAUTFXTemplate@@XZ
+// FUNCTION: SHH 0x107b90d0 ??C?$TResource@UTFXMeshTemplate@@@@QAEPAUTFXMeshTemplate@@XZ
+// FUNCTION: SHH 0x107b9960 ?CreateInstance@?$TScriptDefTemplate@UIFXGroup@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x107b9ae0 ?GetTypeInfo@?$TScriptDefTemplate@UIFXGroup@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x107b9b10 ?CreateDefaultInstance@?$TScriptDefTemplate@UIFXGroup@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x107b9cb0 ??_E?$TScriptDefTemplate@UIFXGroup@@@@UAEPAXI@Z
+
+template TFXTemplate* TResource<TFXTemplate>::operator->();
+template TFXMeshTemplate* TResource<TFXMeshTemplate>::operator->();

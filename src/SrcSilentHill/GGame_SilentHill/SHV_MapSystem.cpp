@@ -2,13 +2,21 @@
 #include "SHV_MapSystem.h"
 #include "StdArchive.h"
 #include "StdFileName.h"
+#include "StdMathTrig.h"
+#include "StdMathTransform.h"
 #include "XMLDataLoader.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "GO.h"
+#include "IStreamGroup.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
-
-struct IMapCorner;
-struct IMapPositionOffset;
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../SrcCore/GMesh/GMMeshSpec.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint.h"
+#include "TInstRenderData.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 // FUNCTION: SHH 0x10d7a7f0 ??1?$IInstancePtr@UIMapCorner@@@@QAE@XZ
 template IInstancePtr<IMapCorner>::~IInstancePtr();
@@ -18,6 +26,20 @@ template IInstancePtr<IMapPositionOffset>::~IInstancePtr();
 const char* g_MapStates[2] = { "Locked", "Unlocked" }; // GLOBAL: SHH 0x118f8bbc
 
 const char* g_MapNotationTypes[10] = { "MapNotation_OpenDoor", "MapNotation_LockedDoor", "MapNotation_DeadDoor", "MapNotation_Barrier", "MapNotation_Impassible", "MapNotation_ActionRequired", "MapNotation_IncompleteObjective", "MapNotation_CompleteObjective", "MapNotation_SavePoint", "MapNotation_Custom" }; // GLOBAL: SHH 0x118f8b64
+
+const char* g_MapNotationFileNames[10] = // GLOBAL: SHH 0x118f8b90
+{
+	"map_green_arrow",
+	"map_key",
+	"map_red_x",
+	"map_dash_line",
+	"map_red_x",
+	"map_red_check",
+	"map_red_circle",
+	"map_red_circle_complete",
+	"map_cult_symbol",
+	"invalid"
+};
 
 TSilentHillMapDatabase* ISilentHillMapManager::m_pDatabase; // GLOBAL: SHH 0x11dea8ec
 
@@ -76,8 +98,14 @@ TMapNotation::TMapNotation() : m_xRotation(90.0f), m_yRotation(0.0f), m_zRotatio
 
 
 
-TMapNotationText::TMapNotationText(const TIDString& notationTextTag) : m_notationTextTag(notationTextTag) // STUB: SHH 0x10d75560
+void TMapNotation::SetScale(float scale) // FUNCTION: SHH 0x10d75540 // Out-of-line PC setter awaits byte verification.
 {
+	m_scale = scale;
+}
+
+TMapNotationText::TMapNotationText(const TIDString& notationTextTag) // FUNCTION: SHH 0x10d75560
+{
+	m_notationTextTag = notationTextTag;
 }
 
 
@@ -101,35 +129,20 @@ void TMapNotationText::Render(float alphaValue) // STUB: SHH 0x10d755d0 // not r
 
 
 
-TMapNotationMesh::TMapNotationMesh(const TString& meshFileName) : m_pMesh(0), m_meshFileName(meshFileName) // STUB: SHH 0x10d757c0 // not reconstructed: mesh constructor body not yet read
+TMapNotationMesh::TMapNotationMesh(const TString& meshFileName) : m_pMesh(0) // FUNCTION: SHH 0x10d757c0 // Filename assignment awaits byte verification.
 {
+	m_meshFileName = meshFileName;
 }
 
 
-TMapNotationMesh::~TMapNotationMesh() // STUB: SHH 0x10d75840 // not reconstructed: TGMMesh release path not yet read
+TMapNotationMesh::~TMapNotationMesh() // STUB: SHH 0x10d75840 // The model hint removal and deleting destructor await byte verification.
 {
-}
-
-
-
-
-
-
-
-void TMapNotationMesh::PreCache() // STUB: SHH 0x10d75910 // not reconstructed: TGMMesh load path not yet read
-{
-}
-
-
-
-
-
-
-
-
-
-void TMapNotationMesh::Init() // STUB: SHH 0x10d75a40 // not reconstructed: TGMMesh init path not yet read
-{
+	if (m_pMesh)
+	{
+		m_pMesh->m_pModel->RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, RND_VISUALHINT_NUMTYPES);
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
 }
 
 
@@ -138,24 +151,15 @@ void TMapNotationMesh::Init() // STUB: SHH 0x10d75a40 // not reconstructed: TGMM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TMapNotationMesh::Tick(float elapsed) // STUB: SHH 0x10d75d70 // not reconstructed: mesh tick path not yet read
+void TMapNotationMesh::PreCache() // STUB: SHH 0x10d75910 // The shared TStaticParams layout places enableBinaryXML at the Xbox 360 offset.
 {
+	IStandard->base.pIF->pRes->PreCache(TFileName(m_meshFileName, LOWERCASE), RESOURCETYPE_MODEL, 0);
+	TFileName attachmentXMLFile(m_meshFileName, LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML
+		&& IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_BINARY_GAT))
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_BINARY_GAT, 0);
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
 }
 
 
@@ -166,15 +170,91 @@ void TMapNotationMesh::Tick(float elapsed) // STUB: SHH 0x10d75d70 // not recons
 
 
 
-
-
-
-
-
-
-
-void TMapNotationMesh::Render(float alphaValue) // STUB: SHH 0x10d75f80 // not reconstructed: mesh render path not yet read
+void TMapNotationMesh::Init() // STUB: SHH 0x10d75a40 // TGMMesh allocation size and the local bounds calculation await byte verification.
 {
+	TGMMeshSpec meshSpec;
+	meshSpec.m_file.Set(m_meshFileName);
+	m_pMesh = new TGMMesh;
+	if (!m_pMesh->Load(meshSpec))
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+		return;
+	}
+
+	if (m_pMesh->m_pModel.IsPtrValid())
+	{
+		TBoundBox bb;
+		if (m_pMesh->m_pModel->GetNumMeshes() > 0)
+		{
+			m_pMesh->GetLocalBounds(0, bb);
+			m_center = bb.GetCenter() * m_scale;
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TMapNotationMesh::Tick(float elapsed) // STUB: SHH 0x10d75d70 // The axis rotations and mesh transform await byte verification.
+{
+	if (!m_pMesh)
+		return;
+
+	const float DEGREES_TO_RADIANS = 3.1415927f / 180.0f;
+	TMatrix4 meshWorld;
+	meshWorld.Identity();
+	meshWorld.rl.Set(m_center);
+	ApplyRotationToMatrix(meshWorld, TVector(1.0f, 0.0f, 0.0f), m_xRotation * DEGREES_TO_RADIANS);
+	ApplyRotationToMatrix(meshWorld, TVector(0.0f, 1.0f, 0.0f), m_yRotation * DEGREES_TO_RADIANS);
+	ApplyRotationToMatrix(meshWorld, TVector(0.0f, 0.0f, 1.0f), m_zRotation * DEGREES_TO_RADIANS);
+	meshWorld.rl = m_renderPosition - meshWorld.rl;
+	m_pMesh->Update_Base(meshWorld, elapsed, m_scale, TVector::ZERO);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TMapNotationMesh::Render(float alphaValue) // STUB: SHH 0x10d75f80 // The UI render-list accessor and alpha comparison await byte verification.
+{
+	if (!m_pMesh)
+		return;
+
+	if (alphaValue < 0.75f)
+		return;
+
+	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultUI3DListID(), 1);
 }
 
 
@@ -205,15 +285,15 @@ IMapPositionOffset::IMapPositionOffset() // FUNCTION: SHH 0x10d76100
 }
 
 
-void IMapPositionOffset::Prop_Serialize() // STUB: SHH 0x10d76120 // not reconstructed: property block not yet read
+void IMapPositionOffset::Prop_Serialize() // FUNCTION: SHH 0x10d76120
 {
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddFlt("XOffset", m_offset.x, 0, -1e38f, 1e38f);
+	GetClassScriptDef()->Prop_AddFlt("YOffset", m_offset.y, 0, -1e38f, 1e38f);
 }
-
-
-
-
-void IMapPositionOffset::Trigger() // STUB: SHH 0x10d761b0 // not reconstructed: current-map offset handoff not yet read
+void IMapPositionOffset::Trigger() // FUNCTION: SHH 0x10d761b0
 {
+	ICurrentMap::GetCurrentMap()->SetCurrentOffset(this);
 }
 
 
@@ -231,64 +311,40 @@ INSTANCE_IMPLEMENT(IMapNotation, IEntity) // FUNCTION: SHH 0x10d76230 // FUNCTIO
 
 
 
-IMapNotation::IMapNotation() : m_pMapNotation(0), m_notationScale(1.0f), m_eNotationType(MapNotation_OpenDoor), m_bGhostAtStartup(false) // STUB: SHH 0x10d762b0
+IMapNotation::IMapNotation() : m_pMapNotation(0), m_notationScale(1.0f), m_eNotationType(MapNotation_OpenDoor), m_bGhostAtStartup(true) // FUNCTION: SHH 0x10d762b0
 {
+	m_dontAssignToStreamGroup = true;
 }
-
-
-IMapNotation::~IMapNotation() // STUB: SHH 0x10d76360 // not reconstructed: notation teardown not yet read
+IMapNotation::~IMapNotation() // FUNCTION: SHH 0x10d76360
 {
+	delete m_pMapNotation;
+	m_pMapNotation = 0;
 }
-
-
-
-void IMapNotation::Object_Remove() // STUB: SHH 0x10d76410 // not reconstructed: notation teardown not yet read
+void IMapNotation::Object_Remove() // FUNCTION: SHH 0x10d76410
 {
-}
-
-
-
-
-
-void IMapNotation::Serialize(TArchive& aArchive) // STUB: SHH 0x10d76470 // not reconstructed: archive body not yet read
-{
+	IObject::Object_Remove();
+	delete m_pMapNotation;
+	m_pMapNotation = 0;
 }
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-bool IMapNotation::SerializePersistentData(TArchive& aArchive) // STUB: SHH 0x10d765e0 // not reconstructed: placeholder return
+void IMapNotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10d76470 // Notation construction and setter call await byte verification.
 {
-	return false;
-}
-
-
-
-
-
-void IMapNotation::PreCache() // STUB: SHH 0x10d76620 // not reconstructed: notation load not yet read
-{
-}
-
-
-
-
-
-bool IMapNotation::Init() // STUB: SHH 0x10d76690 // not reconstructed: placeholder return
-{
-	return false;
+	IObject::Serialize(aArchive);
+	if (m_notationTextTag.IsEmpty())
+	{
+		TString fileName;
+		GetNotationFileName(fileName);
+		m_pMapNotation = new TMapNotationMesh(fileName);
+		m_pMapNotation->SetScale(m_notationScale);
+	}
+	else
+	{
+		m_pMapNotation = new TMapNotationText(m_notationTextTag);
+	}
 }
 
 
@@ -302,8 +358,46 @@ bool IMapNotation::Init() // STUB: SHH 0x10d76690 // not reconstructed: placehol
 
 
 
-void IMapNotation::Prop_Serialize() // STUB: SHH 0x10d76740 // not reconstructed: notation property block not yet read
+
+
+
+
+bool IMapNotation::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d765e0
 {
+	IObject::SerializePersistentData(aArchive);
+	aArchive << m_bGhostAtStartup;
+	return true;
+}
+
+void IMapNotation::PreCache() // FUNCTION: SHH 0x10d76620
+{
+	m_tieToStreamGroup = 0;
+	if (m_pMapNotation)
+	{
+		m_pMapNotation->PreCache();
+	}
+}
+
+
+
+
+
+bool IMapNotation::Init() // FUNCTION: SHH 0x10d76690 // Base initialization and notation callbacks await byte verification.
+{
+	m_tieToStreamGroup = static_cast<IStreamGroup*>(0);
+	if (!IObject::Init())
+	{
+		return false;
+	}
+	if (m_pMapNotation)
+	{
+		m_pMapNotation->Init();
+	}
+	if (m_bGhostAtStartup)
+	{
+		Ghost();
+	}
+	return true;
 }
 
 
@@ -311,29 +405,58 @@ void IMapNotation::Prop_Serialize() // STUB: SHH 0x10d76740 // not reconstructed
 
 
 
-void IMapNotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d76830 // not reconstructed: TInstRenderData draw info not yet read
+
+
+
+
+
+
+void IMapNotation::Prop_Serialize() // FUNCTION: SHH 0x10d76740 // Notation property declarations await byte verification.
 {
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddDrp("Notation Type", reinterpret_cast<unsigned int&>(m_eNotationType), 0, g_MapNotationTypes, 10);
+	GetClassScriptDef()->Prop_AddFlt("Notation Scale", m_notationScale, 0, 0.0f, 1e38f);
+	GetClassScriptDef()->Prop_AddStr("Custom Notation Name", m_customNotationFileName, 0)->SetHelpText("The file name of the custom model.");
+	GetClassScriptDef()->Prop_AddIDStr("Notation Text", m_notationTextTag, 0)->SetHelpText("The ID of the text in the strings file.");
 }
 
 
 
-void IMapNotation::GetNotationFileName(TString& fileName) // STUB: SHH 0x10d76920 // not reconstructed: file name table not yet read
+
+
+
+void IMapNotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d76830 // The direction marker constructor and render-data vtable await byte verification.
 {
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+}
+
+
+
+void IMapNotation::GetNotationFileName(TString& fileName) // FUNCTION: SHH 0x10d76920 // Notation name table relocations await byte verification.
+{
+	if (m_eNotationType == MapNotation_Custom)
+	{
+		fileName = m_customNotationFileName;
+	}
+	else
+	{
+		fileName = g_MapNotationFileNames[m_eNotationType];
+	}
 }
 
 
 
 
 
-void IMapNotation::Trigger() // STUB: SHH 0x10d76970 // not reconstructed: trigger body not yet read
-{
-}
-
-
-
-void IMapNotation::UnTrigger() // STUB: SHH 0x10d769a0
+void IMapNotation::Trigger() // FUNCTION: SHH 0x10d76970
 {
 	UnGhost();
+	m_bGhostAtStartup = false;
+}
+void IMapNotation::UnTrigger() // FUNCTION: SHH 0x10d769a0
+{
+	Ghost();
 }
 
 void IMapNotation::UnGhost() // FUNCTION: SHH 0x10d769c0
@@ -350,13 +473,16 @@ INSTANCE_IMPLEMENT(ICurrentMap, IEntity) // FUNCTION: SHH 0x10d769e0 // FUNCTION
 
 
 
-ICurrentMap::ICurrentMap() // STUB: SHH 0x10d76a60 // not reconstructed: constructor body not yet read
+ICurrentMap::ICurrentMap() : m_pMapNotationMesh(0), m_pUpperLeftCorner(0), m_pLowerRightCorner(0), m_pPositionOffset(0), m_bSetAsCurrentMapAtStartup(false) // FUNCTION: SHH 0x10d76a60 // Member initializers await byte verification.
 {
+
 }
 
 
-void ICurrentMap::Serialize(TArchive& aArchive) // STUB: SHH 0x10d76b30 // not reconstructed: archive body not yet read
+void ICurrentMap::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10d76b30 // Player-arrow allocation and cleanup await byte verification.
 {
+	IObject::Serialize(aArchive);
+	m_pMapNotationMesh = new TMapNotationMesh("map_blue_arrow");
 }
 
 
@@ -410,8 +536,18 @@ bool ICurrentMap::Init() // STUB: SHH 0x10d76c30 // not reconstructed: init body
 
 
 
-void ICurrentMap::Object_Remove() // STUB: SHH 0x10d76ec0 // not reconstructed: teardown body not yet read
+void ICurrentMap::Object_Remove() // FUNCTION: SHH 0x10d76ec0 // Notation mesh deletion and current-map reset await byte verification.
 {
+	IObject::Object_Remove();
+	if (m_pMapNotationMesh)
+	{
+		delete m_pMapNotationMesh;
+		m_pMapNotationMesh = 0;
+	}
+	if (m_spCurrentMap == this)
+	{
+		m_spCurrentMap = 0;
+	}
 }
 
 
@@ -482,55 +618,36 @@ void ICurrentMap::StartStreaming() // STUB: SHH 0x10d77000 // not reconstructed:
 
 
 
-float ICurrentMap::GetMapWidth() const // STUB: SHH 0x10d770e0 // not reconstructed: corner math not yet read (placeholder return)
+float ICurrentMap::GetMapWidth() const // FUNCTION: SHH 0x10d770e0 // Corner vector copies and absolute width await byte verification.
 {
-	return 0.0f;
+	TVector upperLeft = m_pUpperLeftCorner->Mtx_GetPosition();
+	TVector lowerRight = m_pLowerRightCorner->Mtx_GetPosition();
+	return MathAbs(upperLeft.x - lowerRight.x);
 }
 
 
 
-float ICurrentMap::GetMapHeight() const // STUB: SHH 0x10d771f0 // not reconstructed: corner math not yet read (placeholder return)
+float ICurrentMap::GetMapHeight() const // FUNCTION: SHH 0x10d771f0 // Corner vector copies and absolute height await byte verification.
 {
-	return 0.0f;
+	TVector upperLeft = m_pUpperLeftCorner->Mtx_GetPosition();
+	TVector lowerRight = m_pLowerRightCorner->Mtx_GetPosition();
+	return MathAbs(upperLeft.z - lowerRight.z);
 }
 
 
 
-void ICurrentMap::GetObjectRatio(IInstancePtr<IObject> pObject, TVector2& ratio) const // STUB: SHH 0x10d77300 // not reconstructed: ratio math not yet read
+void ICurrentMap::GetObjectRatio(IInstancePtr<IObject> pObject, TVector2& ratio) const // STUB: SHH 0x10d77300 // The vector temporaries and inlined absolute values await byte verification.
 {
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ICurrentMap::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& position, float& rotation) const // STUB: SHH 0x10d77500 // not reconstructed: rotation math not yet read
-{
-}
-
-
-
-
-
-
-
-
-
-
-
-
-void ICurrentMap::GetOffset(TVector& offset) const // STUB: SHH 0x10d776d0 // not reconstructed: offset body not yet read
-{
+	TVector worldPosition(pObject->Mtx_GetPosition());
+	TVector worldOffset;
+	GetOffset(worldOffset);
+	TVector offsetPosition = worldPosition + worldOffset;
+	float mapWidth = GetMapWidth();
+	float mapHeight = GetMapHeight();
+	float x = MathAbs(m_pUpperLeftCorner->Mtx_GetPosition().x - offsetPosition.x);
+	float z = MathAbs(m_pUpperLeftCorner->Mtx_GetPosition().z - offsetPosition.z);
+	ratio.x = x / mapWidth;
+	ratio.y = z / mapHeight;
 }
 
 
@@ -541,8 +658,53 @@ void ICurrentMap::GetOffset(TVector& offset) const // STUB: SHH 0x10d776d0 // no
 
 
 
-void ICurrentMap::Prop_Serialize() // STUB: SHH 0x10d77760 // not reconstructed: property block not yet read
+
+
+
+
+
+
+void ICurrentMap::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) const // STUB: SHH 0x10d77500 // The inline dot product, cosine clamp and angle conversion await byte verification.
 {
+	const float PI = 3.1415927f;
+	TVector orientation(pObject->Mtx_GetWorld().rz);
+	orientation.Normalize();
+	rotation = (float)acos(MClamp((initialOrientation ^ orientation) / (orientation.Length() * initialOrientation.Length()), -1.0f, 1.0f));
+	if (orientation.x > 0.0f)
+		rotation = 2.0f * PI - rotation;
+	rotation *= 180.0f / PI;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void ICurrentMap::GetOffset(TVector& offset) const // FUNCTION: SHH 0x10d776d0
+{
+	if (m_pPositionOffset)
+	{
+		m_pPositionOffset->GetOffset(offset);
+	}
+	else
+	{
+		offset.Zero();
+	}
+}
+void ICurrentMap::Prop_Serialize() // FUNCTION: SHH 0x10d77760 // Corner and linked-notation template calls await byte verification.
+{
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddInstPtr("UpperLeftCorner", m_pUpperLeftCorner, 0)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddInstPtr("LowerRightCorner", m_pLowerRightCorner, 0)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddInstPtrList("Linked Notations", m_dLinkedNotations, 128, 0)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddIDStr("CurrentMapName", m_mapName, 0)->SetHelpText("The name of the current map");
+	GetClassScriptDef()->Prop_AddBool("SetAsCurrentMapAtStartup", m_bSetAsCurrentMapAtStartup, 0);
 }
 
 
@@ -593,8 +755,24 @@ ISilentHillMapEntryTrigger::ISilentHillMapEntryTrigger() : m_eMapState(MapState_
 }
 
 
-void ISilentHillMapEntryTrigger::Prop_Serialize() // STUB: SHH 0x10d77e10 // not reconstructed: state property block not yet read
+void ISilentHillMapEntryTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d77e10 // Editor drop-down properties await byte verification.
 {
+	IObject::Prop_Serialize();
+	if (TGO::RunningEditor())
+	{
+		TArray<TIDString> dMapNameList;
+		ISilentHillMapManager::SlayEd_GetMapNameList(dMapNameList);
+		if (dMapNameList.Length() == 0)
+		{
+			dMapNameList.Add(TIDStringLiteral("None"));
+		}
+		GetClassScriptDef()->Prop_AddDrpIDStr("Entry", m_mapName, 0, dMapNameList);
+	}
+	else
+	{
+		GetClassScriptDef()->Prop_AddIDStr("Entry", m_mapName, 0);
+	}
+	GetClassScriptDef()->Prop_AddDrp("New State", reinterpret_cast<unsigned int&>(m_eMapState), 0, g_MapStates, MapState_Count);
 }
 
 
@@ -613,10 +791,10 @@ void ISilentHillMapEntryTrigger::Prop_Serialize() // STUB: SHH 0x10d77e10 // not
 
 
 
-void ISilentHillMapEntryTrigger::Trigger() // STUB: SHH 0x10d77f50 // not reconstructed: trigger body not yet read
+void ISilentHillMapEntryTrigger::Trigger() // FUNCTION: SHH 0x10d77f50
 {
+	static_cast<ISilentHillMapManager*>(ISilentHillMapManager::GetSingleton())->GetDatabase()->SetMapState(m_mapName, m_eMapState);
 }
-
 
 
 
@@ -634,7 +812,7 @@ TSilentHillMap::~TSilentHillMap() // FUNCTION: SHH 0x10d78000
 }
 
 
-void TSilentHillMap::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d78020
+void TSilentHillMap::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d78020 // Retail calls the out-of-line XML_Attr instances.
 {
 	f.XML_Attr("Name", m_entryName);
 	f.XML_Attr("NormalMapDepth", m_normalMapDepth);
@@ -670,13 +848,13 @@ TSilentHillMapDatabase::TSilentHillMapDatabase() // FUNCTION: SHH 0x10d780d0
 }
 
 
-TSilentHillMapDatabase::~TSilentHillMapDatabase() // STUB: SHH 0x10d78100 // not reconstructed: teardown body not yet read
+TSilentHillMapDatabase::~TSilentHillMapDatabase() // FUNCTION: SHH 0x10d78100
 {
+	for (int i = 0; i < m_dEntries.Length(); i++)
+	{
+		m_dEntries[i].Destroy();
+	}
 }
-
-
-
-
 
 void TSilentHillMapDatabase::SetMapState(TIDString entryName, EMapState eState) // FUNCTION: SHH 0x10d78190
 {
@@ -689,25 +867,24 @@ void TSilentHillMapDatabase::SetMapState(TIDString entryName, EMapState eState) 
 	}
 }
 
-EMapState TSilentHillMapDatabase::GetMapState(TIDString entryName) const // STUB: SHH 0x10d782d0 // not reconstructed: lookup body not yet read (placeholder return)
+EMapState TSilentHillMapDatabase::GetMapState(TIDString entryName) const // FUNCTION: SHH 0x10d782d0
 {
+	for (int i = 0; i < m_dEntries.Length(); i++)
+	{
+		if (m_dEntries[i].GetMapName() == entryName)
+		{
+			return m_dEntries[i].GetMapState();
+		}
+	}
 	return MapState_Locked;
 }
-
-
-
-
-
-
-
-
 
 void TSilentHillMapDatabase::GetMapList(TArray<TSilentHillMap>& dMapList) // FUNCTION: SHH 0x10d78420
 {
 	dMapList = m_dEntries;
 }
 
-void TSilentHillMapDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d78440
+void TSilentHillMapDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d78440 // Retail calls an out-of-line XML_ElementList instance.
 {
 	f.XML_ElementList<TSilentHillMap>("Map", m_dEntries, 0x7fffffff);
 }
@@ -774,8 +951,16 @@ ISilentHillMapManager::ISilentHillMapManager() // FUNCTION: SHH 0x10d786f0
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
 
-void ISilentHillMapManager::PreCache() // STUB: SHH 0x10d78730 // not reconstructed: TResourceManager and IStandard members behind TEInterface (same blocker as the objective and journal managers)
+void ISilentHillMapManager::PreCache() // STUB: SHH 0x10d78730 // The shared TStaticParams layout places enableBinaryXML at the Xbox 360 offset.
 {
+	TFileName xmlFile("MapDatabase.xml", LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML
+		&& IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
+	LoadXMLFile();
+	m_pDatabase->PreCache();
 }
 
 
@@ -879,6 +1064,9 @@ void ISilentHillTriggerMapScreen::Trigger() // STUB: SHH 0x10d78c00 // not recon
 // FUNCTION: SHH 0x10d7a420 ??_GISilentHillMapEntryTrigger@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d7a650 ??_GISilentHillMapManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d7a7b0 ??_GISilentHillTriggerMapScreen@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d7ab80 ??$Prop_AddInstPtr@UIMapCorner@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMapCorner@@@@G@Z // Property-template byte verification is queued.
+template TProperty* TScriptDef::Prop_AddInstPtr<IMapCorner>(const char*, IInstancePtr<IMapCorner>&, unsigned short);
+
 // FUNCTION: SHH 0x10d7bc00 ??_G?$TArray@UTSilentHillMap@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d7d210 ??4TSilentHillMap@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10d7e5c0 ??_G?$TScriptDefTemplate@UIMapCorner@@@@UAEPAXI@Z

@@ -1,7 +1,11 @@
 #ifndef STDGLOBALSESSIONSTORAGE_H
 #define STDGLOBALSESSIONSTORAGE_H
 
-struct TArchive;
+#include "../Standard/StdAssert.h"
+#include "../Standard/StdArchive.h"
+#include "../Standard/StdMemory.h"
+#include "../Standard/StdMem_Track.h"
+#include "../Standard/StdSimple.h"
 template<class T> struct TArray;
 
 namespace Sessions
@@ -50,22 +54,27 @@ enum TUserSetting
 	NUM_SETTINGS
 };
 
-
-
-
-
-
-
-
-
-
+enum
+{
+	MAX_FILE_NAME_LENGTH = 128,
+	MAX_DISPLAY_NAME_LENGTH = 128
+};
 
 
 
 struct TSessionDateTime
 {
-	TSessionDateTime();
-	bool Serialize(TArchive& archive);
+	TSessionDateTime() : year(0), month(0), day(0), hour(0), minute(0), second(0) {}
+	bool Serialize(TArchive& archive) // FUNCTION: SHH 0x10ee6140
+	{
+		archive << year;
+		archive << month;
+		archive << day;
+		archive << hour;
+		archive << minute;
+		archive << second;
+		return archive.errorMessage == 0;
+	}
 
 	unsigned short year;
 	unsigned char month;
@@ -75,32 +84,23 @@ struct TSessionDateTime
 	unsigned char second;
 };
 
+struct TSessionPreview
+{
+	TSessionPreview();
+	TSessionPreview(const char* fileName, const unsigned short* displayName, int displayNameLength, int deviceId, TSessionDateTime& dateTime, const unsigned char* headerData);
+	TSessionPreview(const char* fileName, const char* displayName, int deviceId, TSessionDateTime& dateTime, const unsigned char* headerData);
+	const unsigned short* GetDisplayName() const { return m_displayName; }
+	const char* GetFileName() const { return m_fileName; }
+	const unsigned char* GetHeaderData() const { return m_headerData; }
+	void GetDateTime(TSessionDateTime& dateTime) const { dateTime = m_dateTime; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+private:
+	unsigned short m_displayName[128];
+	char m_fileName[128];
+	unsigned char m_headerData[1024];
+	TSessionDateTime m_dateTime;
+	int m_deviceId;
+};
 
 
 
@@ -171,8 +171,26 @@ struct TSaveGameHeader
 
 struct TSaveGameData
 {
-	TSaveGameData(const char* fileName, const unsigned short* displayName, int displayNameLength, unsigned int dataSize);
-	~TSaveGameData();
+	TSaveGameData(const char* fileName, const unsigned short* displayName, int displayNameLength, unsigned int dataSize) // FUNCTION: SHH 0x10ee6200
+		: m_dataSize(dataSize)
+	{
+
+
+		ASSERTMSG(StrLen(fileName) <= MAX_FILE_NAME_LENGTH, TString("Attempting to create a file name too long in lenght"));
+		StrCpy(m_fileName, fileName);
+
+		ASSERTMSG(displayNameLength <= MAX_DISPLAY_NAME_LENGTH, TString("Attempting to create a display name too long in length."));
+		MemCpy(m_displayName, displayName, displayNameLength * sizeof(unsigned short));
+
+		m_gameData = new unsigned char[dataSize];
+		MemSet(m_gameData, 0, dataSize);
+
+		m_crcHash = GetHash(m_gameData, m_dataSize);
+	}
+	~TSaveGameData() // FUNCTION: SHH 0x10ee64c0
+	{
+		delete[] m_gameData;
+	}
 	const char* GetFileName() const { return m_fileName; }
 	const unsigned short* GetDisplayName() const { return m_displayName; }
 	const unsigned char* GetData() const { return m_gameData; }
@@ -212,24 +230,6 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 struct TLoadSaveInterface
 {
 	TLoadSaveInterface();
@@ -238,7 +238,7 @@ struct TLoadSaveInterface
 	virtual void Init();
 	virtual void Tick();
 	virtual void OnUserSignedIn(int userId) {} // FUNCTION: SHH 0x10c18140
-	virtual void OnUserSignedOut(int userId);
+	virtual void OnUserSignedOut(int userId) {} // FUNCTION: SHH 0x10c14310
 	bool IsUserSignedIn(int userId);
 	bool IsDeviceConnected(int deviceId);
 
@@ -280,7 +280,7 @@ protected:
 
 struct TSessionStorageManager
 {
-	TSessionStorageManager(TLoadSaveInterface* pInterface);
+	TSessionStorageManager(TLoadSaveInterface* pInterface) : m_pInterface(pInterface) {}
 	virtual void Init() = 0;
 	virtual void Tick() = 0;
 	virtual void GetPreviews(int, int) = 0;
@@ -289,21 +289,23 @@ struct TSessionStorageManager
 	virtual void DeleteGame(const char*, int, int) = 0;
 	virtual bool IsDeviceConnected(int) = 0;
 	virtual bool IsUserSignedIn(int) = 0;
-	virtual void OnUserSignedOut(int userId);
+	virtual void OnUserSignedOut(int userId) {} // FUNCTION: SHH 0x10c14310
 	virtual void SetActiveUser(int) = 0;
 	virtual void RegisterAchievement(unsigned int) = 0;
 	virtual void RichPresence(unsigned int, unsigned int, bool) = 0;
 	virtual TSessionReturnCode GetDeviceFreeSpace(int, int&) = 0;
-	virtual TSessionReturnCode GetDeviceName(int, unsigned short*, int) = 0;
+	virtual TSessionReturnCode GetDeviceName(int, unsigned short* const, int) = 0;
 	virtual TSessionReturnCode SelectDevice(int, unsigned int, bool) = 0;
 	virtual TSessionReturnCode SignInCurrentUser() = 0;
 	virtual void GetCurrentDateAndTime(TSessionDateTime&) = 0;
-	virtual int GetUserSetting(int userId, TUserSetting settingIndex);
+	virtual int GetUserSetting(int userId, TUserSetting settingIndex) { return 0; } // FUNCTION: SHH 0x10c14320
 	TLoadSaveInterface* GetInterface() const;
 
 protected:
 	TLoadSaveInterface* m_pInterface;
 };
+
+TSessionStorageManager* CreateSessionStorageManager(TLoadSaveInterface* pInterface);
 }
 
 #endif

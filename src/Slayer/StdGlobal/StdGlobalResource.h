@@ -8,6 +8,7 @@
 #include "../Standard/StdHash.h"
 #include "../Standard/StdCriticalSection.h"
 #include "../Standard/StdSimple.h"
+#include "../Standard/StdAssert.h"
 
 enum RESOURCETYPE {
 	RESOURCETYPE_RENDERSCENE = 0,
@@ -57,7 +58,6 @@ enum RESOURCETYPE {
 	RESOURCETYPE_BINARY_FOOTSTEP_RULES = 44,
 	RESOURCETYPE_COUNT = 45,
 }; // sizeof 0x4 // sizeof 0x4
-
 
 
 
@@ -615,20 +615,20 @@ public:
 	T& operator*(); // stdglobalresource.h:560
 
 	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562
-
-
 	void InvalidateMemory(); // stdglobalresource.h:565
-
-
 	void SetPtr(T* pData); // stdglobalresource.h:568
-
-
-
-
-
-
-
-
+	T* operator->() { // stdglobalresource.h:534
+		if (!IsPtrValid()) {
+			if (m_pResBase) {
+				ASSERTMSG(0, TErrorString("Resource '%s' of type %d has invalid ptr.", m_pResBase->m_filename.ToCharPtr(), m_pResBase->m_type));
+			}
+			else
+			{
+				ASSERT(m_pResBase);
+			}
+		}
+		return static_cast<T*>(m_pResBase->m_pData);
+	}
 
 	bool Allocate(T* data, RESOURCETYPE resourceType); // stdglobalresource.h:578
 

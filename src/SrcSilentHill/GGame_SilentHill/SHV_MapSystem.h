@@ -44,7 +44,7 @@ struct TMapNotation {
 	virtual void Render(float) = 0;
 	void SetRenderPosition(const TVector& renderPosition);
 	void SetRotation(float rotation);
-	void SetScale(float scale) { m_scale = scale; } // STUB: SHH 0x10d75540
+	void SetScale(float scale);
 protected:
 	TVector m_renderPosition; /* +0x010 */
 	float m_xRotation; /* +0x020 */
@@ -130,7 +130,7 @@ struct ICurrentMap : public IEntity /* +0x0 */ {
 	void ClearCurrentOffset();
 	float GetMapWidth() const;
 	float GetMapHeight() const;
-	TIDString GetMapName() const { return m_mapName; } // STUB: SHH 0x10d7a2b0
+	TIDString GetMapName() const { return m_mapName; } // STUB: SHH 0x10d7a2b0 // The inline getter needs a reconstructed streaming caller that emits it.
 	TMapNotationMesh* GetPlayerArrow() const { return m_pMapNotationMesh; }
 	IMapCorner* GetUpperLeftCorner() const { return m_pUpperLeftCorner; }
 	IMapCorner* GetLowerRightCorner() const { return m_pLowerRightCorner; }

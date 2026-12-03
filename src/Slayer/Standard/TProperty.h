@@ -139,7 +139,7 @@ struct TControllerInterface {
 	typedef TControllerInterface<int, void> TControllerTrait;
 	TControllerInterface(); // tproperty.h:105
 	~TControllerInterface(); // tproperty.h:106
-	TControllerInterface<int, void>* GetController();
+	TControllerInterface<int, void>* GetController() { return reinterpret_cast<TControllerInterface<int, void>*>(this); }
 	TTrait GetTrait();
 	TTrait GetTrait() const; // tproperty.h:111
 	TData* GetData();

@@ -153,5 +153,6 @@ struct TRotator {
 }; // sizeof 0xC
 
 TArchive& operator<<(TArchive& aArchive, TTransform& tt);
+void ApplyRotationToMatrix(TMatrix4& applyTo, const TVector& vAxis, float fAlpha);
 
 #endif

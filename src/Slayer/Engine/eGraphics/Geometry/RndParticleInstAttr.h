@@ -18,4 +18,16 @@ struct TRndParticleInstanceAttributes
 	TRndParticleInstanceAttributes();
 };
 
+inline TRndParticleInstanceAttributes::TRndParticleInstanceAttributes() // FUNCTION: SHH 0x107400b0
+	: m_skyAmbientColor(0.0f, 0.0f, 0.0f),
+	  m_floorAmbientColor(0.0f, 0.0f, 0.0f),
+	  m_overallAmbientColor(0.0f, 0.0f, 0.0f),
+	  m_bOverrideLocalSunlight(false),
+	  m_localLightDirection(-0.57735f, -0.57735f, -0.57735f),
+	  m_localLightColor(0.0f, 0.0f, 0.0f),
+	  m_sortingGroup(26),
+	  m_sortBias(0.0f)
+{
+}
+
 #endif

@@ -218,7 +218,6 @@ private:
 
 
 
-
 template <class T> inline
 TProperty* TScriptDef::Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags) // FUNCTION: SHH 0x102b83d0 // FUNCTION: SHH 0x102b0ca0 // FUNCTION: SHH 0x1084bff0
 {

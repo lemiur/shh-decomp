@@ -105,4 +105,6 @@ protected:
 	void _ConvertSeparators_and_Lowercase(char* buffer); // stdfilename.cpp:172
 }; // sizeof 0x3E
 
+bool Dir_Create(const TFileName& fileName);
+
 #endif

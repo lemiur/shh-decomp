@@ -82,4 +82,9 @@ public:
 	void GetOptionsList(TOptionsList&);
 };
 
+inline bool TFXGroupTemplate::UseUIList()
+{
+	return m_bUseUIList;
+}
+
 #endif
