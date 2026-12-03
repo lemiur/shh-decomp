@@ -99,7 +99,7 @@ template <class T> inline void DisplayObjectBase<T>::PushNewState(const TXMLSpec
 
 
 template <class T>
-inline bool DisplayObjectBase<T>::Tick(float elapsedTime) // STUB: SHH 0x1080a270 // STUB: SHH 0x1080a3c0 // The base tick still needs the exact display-state interpolation order.
+inline bool DisplayObjectBase<T>::Tick(float elapsedTime) // FUNCTION: SHH 0x1080a270 // FUNCTION: SHH 0x1080a3c0
 {
 	if (m_CurrentlyInterpolating)
 	{
@@ -122,10 +122,12 @@ inline bool DisplayObjectBase<T>::Tick(float elapsedTime) // STUB: SHH 0x1080a27
 		}
 		else
 		{
-			m_CurrentlyInterpolating &= m_CurrentState.Interpolate(pTarget, &m_InterpolationSourceState, CalculateNormalizedInterpolant());
+			bool bContinueInterpolation = m_CurrentState.Interpolate(pTarget, &m_InterpolationSourceState, CalculateNormalizedInterpolant());
+			m_CurrentlyInterpolating &= bContinueInterpolation;
 		}
 		UpdateEffect();
 	}
+
 	return true;
 }
 
@@ -174,10 +176,8 @@ inline bool DisplayObjectBase<T>::Tick(float elapsedTime) // STUB: SHH 0x1080a27
 
 
 
-
-
 template <class T>
-inline int DisplayObjectBase<T>::GetHightestEnabledChannel() // FUNCTION: SHH 0x1080a510 // FUNCTION: SHH 0x1080a760 // STUB: SHH 0x1080a9a0 // FUNCTION: SHH 0x1080abe0 // FUNCTION: SHH 0x1080adc0 // Compile and assertion path verification pending.
+inline int DisplayObjectBase<T>::GetHightestEnabledChannel() // FUNCTION: SHH 0x1080a510 // FUNCTION: SHH 0x1080a760 // FUNCTION: SHH 0x1080a9a0 // FUNCTION: SHH 0x1080abe0 // FUNCTION: SHH 0x1080adc0
 {
 	if (!m_ChannelEnabled)
 		return XMLSpecialFXConstants::DISABLED_CHANNEL;

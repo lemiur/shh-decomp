@@ -123,6 +123,7 @@ void Resource_UnloadAnim(void* pData);
 HavokAnimationAPI::THavokAnimData* GetAnimation(TArchive& archive, int bytes, int, int);
 void ReleaseAnimation(HavokAnimationAPI::THavokAnimData* pAnim);
 bool FacialAnimation_IsValid();
+TFacialAnimation* FacialAnimation_Init();
 TFacialAnimation* FacialAnimation_Get();
 void ReleaseSkeletonInstance(void* hAnim);
 TIDString Skel_GetBoneName(void* hAnim, int boneIndex);

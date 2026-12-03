@@ -12,6 +12,66 @@ struct TArchiveReadFile;
 struct TFileDependency;
 struct TFileName;
 
+enum TRndEulerRotOrder
+{
+	RND_EULER_ROT_XYZ = 0,
+	RND_EULER_ROT_YZX = 1,
+	RND_EULER_ROT_ZXY = 2,
+	RND_EULER_ROT_XZY = 3,
+	RND_EULER_ROT_YXZ = 4,
+	RND_EULER_ROT_ZYX = 5,
+	RND_EULER_ROT_NUMCASES = 6
+};
+
+struct TRndBoneData
+{
+	unsigned short m_numBones;
+	char** m_pBoneNames;
+	TRndEulerRotOrder* m_pBoneEulerRotOrders;
+	// The PC archive loader allocates a single matrix buffer.
+	TMatrix4* m_pBoneMatrices[1];
+	unsigned int m_numBoneGroups;
+	unsigned char* m_pBoneGroupIndexCounts;
+	unsigned int** m_pBoneGroupIndices;
+
+	void SetMatrix(unsigned int, TMatrix4&);
+};
+
+enum TRndPSDDriverBoneOperation
+{
+	RND_PSD_DRIVER_ROTATE_X = 0,
+	RND_PSD_DRIVER_ROTATE_Y = 1,
+	RND_PSD_DRIVER_ROTATE_Z = 2,
+	RND_PSD_DRIVER_SCALE_X = 3,
+	RND_PSD_DRIVER_SCALE_Y = 4,
+	RND_PSD_DRIVER_SCALE_Z = 5,
+	RND_PSD_DRIVER_TRANSLATE_X = 6,
+	RND_PSD_DRIVER_TRANSLATE_Y = 7,
+	RND_PSD_DRIVER_TRANSLATE_Z = 8
+};
+
+struct TRndPSDDriverBoneEntry
+{
+	unsigned int m_numTableEntries;
+	float* m_pTableEntries;
+	float m_minAngle;
+	float m_maxAngle;
+	float m_ooStep;
+	unsigned int m_driverBoneID;
+	unsigned int m_blendShapeID;
+	TRndPSDDriverBoneOperation m_axis;
+};
+
+struct TRndPSDData
+{
+	unsigned int m_numDriverBoneEntries;
+	TRndPSDDriverBoneEntry* m_pDriverBoneEntries;
+	// The PC pose data holds one driver-angle buffer.
+	float* m_pDriverBoneAngles[1];
+
+	void SetPSDDriverBoneAngle(unsigned int, const float);
+};
+
 struct TRndModel : public TRndDynamicRenderable
 {
 	friend struct TParticleSynthSlayerInterface;

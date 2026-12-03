@@ -182,4 +182,14 @@ inline void TRndWeatherParticleFog::Enable(bool enable)
 	}
 }
 
+inline void TRndWeatherParticleFog::SetTexture(TResource<TRndTexture>& newTexture)
+{
+	m_theEffect.m_pTexture = newTexture;
+}
+
+inline void TRndWeatherParticleFog::ApplyParams(const TParams& params)
+{
+	m_theEffect.ApplyParams(params);
+}
+
 #endif

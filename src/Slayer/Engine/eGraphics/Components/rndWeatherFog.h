@@ -67,4 +67,14 @@ inline bool TRndWeatherFog::GetEnabled() const
 	return m_Enabled;
 }
 
+
+inline void TRndWeatherFog::SetEnabled(bool enabled)
+{
+	m_Enabled = enabled;
+}
+
+inline void TRndWeatherFog::ReplaceSettings(const TRndWeatherFog::Settings& newSettings)
+{
+	m_CurrentSettings = newSettings;
+}
 #endif

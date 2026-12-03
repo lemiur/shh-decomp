@@ -1886,10 +1886,31 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 }
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // The PC bone data layout and skinning matrix helpers remain open.
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // The vector copy between the transform and weighted accumulation still needs byte verification.
 {
 
 
+	ASSERT(pBoneData != NULL);
+	ASSERT(pSkinningWeights != NULL);
+	ASSERT(pSkinningIndices != NULL);
+	ASSERT(pSrcPos != NULL);
+	ASSERT(pOutPos != NULL);
+
+
+	*pOutPos = TVector(0.0f, 0.0f, 0.0f);
+	const TMatrix4* pBoneMatrices = pBoneData->m_pBoneMatrices[0];
+
+
+	for (unsigned int i = 0; i < numInfluences; ++i)
+	{
+		// R36: The PC code computes the mapped index but takes the matrix by influence index.
+		unsigned int boneIndex = 0;
+		if (pBoneIndices)
+			boneIndex = pBoneIndices[pSkinningIndices[i]];
+		else
+			boneIndex = pSkinningIndices[i];
+
+		float weight = pSkinningWeights[i];
 
 
 
@@ -1899,30 +1920,9 @@ void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBo
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		*pOutPos += (pBoneMatrices[i] * *pSrcPos) * weight;
+	}
 }
-
 
 
 
@@ -2580,14 +2580,17 @@ template TMatrix4* array_pool_new<TMatrix4>(unsigned int);
 template float* array_pool_new<float>(unsigned int);
 // FUNCTION: SHH 0x11059e40 ??$array_pool_new@PAD@@YAPAPADI@Z
 template char** array_pool_new<char*>(unsigned int);
-// STUB: SHH 0x11059ea0 ??$pool_new@UTRndBoneData@@@@YAPAUTRndBoneData@@XZ // The typed bone data and its pool constructor remain open.
-// STUB: SHH 0x11059ee0 ??$array_pool_new@W4TRndEulerRotOrder@@@@YAPAW4TRndEulerRotOrder@@I@Z // The bone rotation-order array needs its typed pool instance.
+// FUNCTION: SHH 0x11059ea0 ??$pool_new@UTRndBoneData@@@@YAPAUTRndBoneData@@XZ
+template TRndBoneData* pool_new<TRndBoneData>();
+// FUNCTION: SHH 0x11059ee0 ??$array_pool_new@W4TRndEulerRotOrder@@@@YAPAW4TRndEulerRotOrder@@I@Z
+template TRndEulerRotOrder* array_pool_new<TRndEulerRotOrder>(unsigned int);
 // FUNCTION: SHH 0x11059f40 ??$array_pool_new@PAI@@YAPAPAII@Z
 template unsigned int** array_pool_new<unsigned int*>(unsigned int);
 // FUNCTION: SHH 0x11059fa0 ??$array_pool_new@I@@YAPAII@Z
 template unsigned int* array_pool_new<unsigned int>(unsigned int);
 // STUB: SHH 0x1105a000 ??$pool_new@UTRndBlendShapeData@@@@YAPAUTRndBlendShapeData@@XZ // The blend-shape pool allocation still has a differing operand.
 template TRndBlendShapeData* pool_new<TRndBlendShapeData>();
-// STUB: SHH 0x1105a040 ??$pool_new@UTRndPSDData@@@@YAPAUTRndPSDData@@XZ // The PSD record and its pool constructor remain open.
+// FUNCTION: SHH 0x1105a040 ??$pool_new@UTRndPSDData@@@@YAPAUTRndPSDData@@XZ
+template TRndPSDData* pool_new<TRndPSDData>();
 // FUNCTION: SHH 0x1105a080 ??$array_pool_new@UTRndCapsule@@@@YAPAUTRndCapsule@@I@Z
 template TRndCapsule* array_pool_new<TRndCapsule>(unsigned int);

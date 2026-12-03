@@ -4,8 +4,8 @@
 #include "StdList.h"
 #include "StdTimer.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndParticleGeom.h"
-
-#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
+#include "StdDynArray.hpp"
 #include "StdFileName.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 void TGlow::PreCache() // STUB: SHH 0x10738370 // The texture filename local occupies a different stack slot.
@@ -16,19 +16,19 @@ void TGlow::PreCache() // STUB: SHH 0x10738370 // The texture filename local occ
 		IStandard->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_TEXTURE, 0);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGlow::Init() // FUNCTION: SHH 0x10738420
+{
+	m_fFadeDistanceSq = m_fFadeDistance * m_fFadeDistance;
+	if (!m_strTexture.IsEmpty()) {
+		m_hndTexture = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_strTexture, true);
+		if (!m_hndTexture.IsPtrValid())
+		{
+			Warning(WARNING_FXArt, TString("Failed to load glow texture: %s", *m_strTexture));
+			return false;
+		}
+	}
+	return true;
+}
 void TGlow::InitParticle(TFXParticleBasic* pGlow) // FUNCTION: SHH 0x107385d0
 {
 	ASSERT(pGlow);
@@ -92,26 +92,26 @@ void TGlow::SetPosition(const TVector& vPosition) // FUNCTION: SHH 0x107389d0
 	m_vPosition = vPosition;
 }
 
+void TGlow::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10738a00
+{
+	TArray<const char*> dLensTextures;
+	TParticleSynthInterface::GetInterface()->GetLensFlareTextures(dLensTextures);
+	if (dLensTextures.IsEmpty())
+		dLensTextures.Add("None");
 
+	pScriptDef->Prop_AddDrpStr("Texture", m_strTexture, 0, dLensTextures)->SetHelpText("Texture to use for Glows")->nSlayEdPropType = 3;
 
+	TLens_GlowElement::Prop_Serialize(pScriptDef);
 
+	pScriptDef->Prop_AddFlt("Fade Distance", m_fFadeDistance, 0, 0.0f, 1.0e38f)
+		->SetHelpText("Distance from the camera to begin fading in the glow. The closer you get past the distance point the brighter the glow gets.");
+	pScriptDef->Prop_AddFlt("Pull Distance", m_fPullDistance, 0, 0.0f, 1.0e38f)
+		->SetHelpText("Distance to pull glow towards camera in inches from the position of the light.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pScriptDef->Prop_AddFlt("CopiedWorldPositionX", m_vPosition.x, 6, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("CopiedWorldPositionY", m_vPosition.y, 6, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("CopiedWorldPositionZ", m_vPosition.z, 6, -1.0e38f, 1.0e38f);
+}
 
 
 INSTANCE_IMPLEMENT(ILensGlow, IEntity) // FUNCTION: SHH 0x10738be0 // FUNCTION: SHH 0x10738bf0 // FUNCTION: SHH 0x10738c00 // FUNCTION: SHH 0x10738c10 // FUNCTION: SHH 0x10738c20
@@ -294,17 +294,17 @@ void ILensGlow::SlayEd_Init() // FUNCTION: SHH 0x10738fd0 // The retail editor h
 
 
 
+TVector ILensGlow::GetInterpolatedPosition(int nIdx, int nCount, float fDistance, const TMatrix4& tmObject) // FUNCTION: SHH 0x10739df0
+{
+	ASSERT(nCount > 0);
 
-
-
-
-
-
-
-
-
-
-
+	TVector vPosition;
+	if (nCount == 1)
+		vPosition = tmObject.GetTranslation();
+	else
+		vPosition = tmObject * TVector(0.0f, 0.0f, fDistance * (static_cast<float>(nIdx) / static_cast<float>(nCount - 1)));
+	return vPosition;
+}
 
 
 

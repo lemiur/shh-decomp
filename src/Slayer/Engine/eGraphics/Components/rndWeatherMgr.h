@@ -75,6 +75,8 @@ public:
 	void SetSnowTextures(TResource<TRndTexture> texture);
 	void SetRainTextures(TResource<TRndTexture> diffuse, TResource<TRndTexture> normal, TResource<TRndTexture> splash);
 	TRndWeatherFog& GetFogManager() { return m_fog[0]; }
+	TRndWeatherParticleFog& GetParticleFogManager() { return m_particleFog; }
+	void EnableParticleFog(bool enable) { m_particleFog.Enable(enable); }
 	void SetFogTexture(const char* textureRootName);
 	void Enable(unsigned int type, bool enable, bool fog_on, bool force);
 	static float RandInRange(float min, float max);

@@ -3,7 +3,7 @@
 #include "HavokAnimationAPI.h"
 #include "StdHashString.h"
 #include <stdio.h>
-
+#include "SceneFacialAnimation.h"
 namespace TAnimationAPI
 {
 TAnimationRep::~TAnimationRep() // FUNCTION: SHH 0x10fcfd40
@@ -76,7 +76,76 @@ void L_EliminateDuplicates(const TArray<const char*>& dSource, TArray<const char
 		}
 	}
 }
+}
 
+struct TBoneAnimPackageRef;
+
+// PC-only package cache records. Recovered member names describe their uses.
+struct TBoneAnimRef
+{
+	TBoneAnimPackageRef* m_pPackage;
+	unsigned int unk04;
+
+	TBoneAnimRef() : m_pPackage(0), unk04(0) {}
+};
+
+struct TBoneAnimPackageRef
+{
+	THashString<TBoneAnimRef, 101> m_hAnimations;
+	bool m_bObsolete;
+	TString m_name;
+	TString m_path;
+
+	TBoneAnimPackageRef(THashAllocator<TBoneAnimRef>* pAllocator)
+		: m_hAnimations(false, pAllocator)
+	{
+	}
+};
+
+// GLOBAL: SHH 0x11dfc704
+THashAllocator<TBoneAnimRef>* m_pNodes;
+// GLOBAL: SHH 0x11dfc70c
+THashString<TBoneAnimPackageRef*, 37>* h_Packages;
+// GLOBAL: SHH 0x11dfc730
+TArray<TBoneAnimPackageRef*> m_dPackages;
+
+
+namespace TAnimationAPI
+{
+void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* pAnimName, void*) // STUB: SHH 0x10fd0140 // The package-cache insertion frame and constructor temporaries still differ.
+{
+	if (!pDirectory)
+	{
+		return;
+	}
+	TBoneAnimRef* pRef;
+	TBoneAnimPackageRef* pPackage = h_Packages->Find(pPackageName);
+	if (!pPackage)
+	{
+		pPackage = new TBoneAnimPackageRef(m_pNodes);
+		pPackage->m_name.SetSimple(pPackageName);
+		pPackage->m_bObsolete = !StrICmp(*pPackage->m_name, "obsolete");
+		if (StrICmp(pDirectory, "animation"))
+		{
+			pPackage->m_path.Set("animation\\%s\\%s\\", pDirectory, pPackageName);
+		}
+		else
+		{
+			pPackage->m_path.Set("animation\\%s\\", pPackageName);
+		}
+		m_dPackages.Add(pPackage);
+		h_Packages->Insert(*pPackage->m_name, pPackage);
+	}
+
+	if (!pPackage->m_hAnimations.Find(pRef, pAnimName))
+	{
+		TBoneAnimRef ref;
+		ref.m_pPackage = pPackage;
+		pPackage->m_hAnimations.Insert(pAnimName, ref);
+	}
+}
+
+// STUB: SHH 0x10fd02f0 // The HavokAnimationAPI::Init declaration belongs to the animation lane.
 void* Resource_LoadAnim(TArchive& archive, int bytes, const TFileName&, void*) // FUNCTION: SHH 0x10fd03a0
 {
 	HavokAnimationAPI::THavokAnimData* pAnim = GetAnimation(archive, bytes, 0, 0);
@@ -275,75 +344,6 @@ void Resource_UnloadAnim(void* pData) // FUNCTION: SHH 0x10fd0620
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void Skel_ProcessCallbacks(void* hAnim, float elapsed) // FUNCTION: SHH 0x10fd07b0
 {
 	HavokAnimationAPI::THavokSkeletonInst* pInst = static_cast<HavokAnimationAPI::THavokSkeletonInst*>(hAnim);
@@ -381,6 +381,11 @@ bool FacialAnimation_IsValid() // FUNCTION: SHH 0x10fd08a0
 	return true;
 }
 
+TFacialAnimation* FacialAnimation_Init() // FUNCTION: SHH 0x10fd08b0
+{
+	return new TFacialAnimation;
+}
+
 TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 {
 	return 0;
@@ -391,8 +396,33 @@ TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 
 
 
-struct TBoneAnimPackageRef;
-struct TBoneAnimRef;
+// FUNCTION: SHH 0x10fd0c40 ??0TBoneAnimPackageRef@@QAE@PAU?$THashAllocator@UTBoneAnimRef@@@@@Z
+// FUNCTION: SHH 0x10fd0d20 ??1?$THashString@UTBoneAnimRef@@$0GF@@@UAE@XZ
+// FUNCTION: SHH 0x10fd0de0 ?Find@?$THashString@UTBoneAnimRef@@$0GF@@@QBE_NAAPAUTBoneAnimRef@@PBD@Z
+// STUB: SHH 0x10fd0ea0 ?Insert@?$THashString@UTBoneAnimRef@@$0GF@@@QAEXPBDUTBoneAnimRef@@@Z // The existing shared hash insertion uses a different default node initialization.
+// FUNCTION: SHH 0x10fd1080 ?Find@?$THashString@PAUTBoneAnimPackageRef@@$0CF@@@QBEPAUTBoneAnimPackageRef@@PBD@Z
+// STUB: SHH 0x10fd1140 ?Insert@?$THashString@PAUTBoneAnimPackageRef@@$0CF@@@QAEXPBDPAUTBoneAnimPackageRef@@@Z // The existing shared hash insertion uses a different default node initialization.
+// FUNCTION: SHH 0x10fd1300 ??_E?$THashString@UTBoneAnimRef@@$0GF@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fd1340 ?HashKey@?$THashString@UTBoneAnimRef@@$0GF@@@QBEIPBD@Z
+// FUNCTION: SHH 0x10fd1410 ?Clear@?$THashString@UTBoneAnimRef@@$0GF@@@QAEXXZ
+// FUNCTION: SHH 0x10fd1560 ?HashKey@?$THashString@PAUTBoneAnimPackageRef@@$0CF@@@QBEIPBD@Z
+// FUNCTION: SHH 0x10fd1630 ??1?$THashAllocator@UTBoneAnimRef@@@@QAE@XZ
+// STUB: SHH 0x10fd1690 ?Allocate@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@XZ // The shared allocator uses a different counter and free-list update sequence.
+// STUB: SHH 0x10fd1750 ?Allocate@?$THashAllocator@PAUTBoneAnimPackageRef@@@@QAEPAU?$THashNode@PAUTBoneAnimPackageRef@@@@XZ // The shared allocator uses a different counter and free-list update sequence.
+// FUNCTION: SHH 0x10fd1810 ?Free@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@PAU2@@Z
+
+template THashString<TBoneAnimRef, 101>::~THashString();
+template bool THashString<TBoneAnimRef, 101>::Find(TBoneAnimRef*&, const char*) const;
+template void THashString<TBoneAnimRef, 101>::Insert(const char*, TBoneAnimRef);
+template TBoneAnimPackageRef* THashString<TBoneAnimPackageRef*, 37>::Find(const char*) const;
+template void THashString<TBoneAnimPackageRef*, 37>::Insert(const char*, TBoneAnimPackageRef*);
+template unsigned int THashString<TBoneAnimRef, 101>::HashKey(const char*) const;
+template void THashString<TBoneAnimRef, 101>::Clear();
+template unsigned int THashString<TBoneAnimPackageRef*, 37>::HashKey(const char*) const;
+template THashAllocator<TBoneAnimRef>::~THashAllocator();
+template THashNode<TBoneAnimRef>* THashAllocator<TBoneAnimRef>::Allocate();
+template THashNode<TBoneAnimPackageRef*>* THashAllocator<TBoneAnimPackageRef*>::Allocate();
+template THashNode<TBoneAnimRef>* THashAllocator<TBoneAnimRef>::Free(THashNode<TBoneAnimRef>*);
 
 // FUNCTION: SHH 0x10fd1890 ?Clear@?$TArray@PAUTBoneAnimPackageRef@@@@QAEXXZ
 // FUNCTION: SHH 0x10fd1910 ?Add@?$TArray@PAUTBoneAnimPackageRef@@@@QAEHABQAUTBoneAnimPackageRef@@@Z
