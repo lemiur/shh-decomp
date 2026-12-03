@@ -3,32 +3,32 @@
 
 #include "StdString.h"
 #include "TProperty.h"
+#include "IEntity.h"
 
 struct TScriptDef;
-struct TSequenceControllerItem;
+struct TArchive;
+struct ICharacter;
+struct TSequenceUsageTracker;
+namespace scripting { struct TSequence; }
 
 
 
+struct TSequenceControllerItem : public TRTTI, public TControllerItemInterface<TSequenceControllerItem>
+{
+	RTTI_DECLARE(TSequenceControllerItem, TRTTI) // FUNCTION: SHH 0x104f9f30 // FUNCTION: SHH 0x104f9f60 // FUNCTION: SHH 0x104fa000 // FUNCTION: SHH 0x104fa030
 
+	TString m_CharacterName;
+	TString m_sequenceName;
+	TString m_LimitToSeq;
 
+	TSequenceControllerItem(const TString& name);
+	TSequenceControllerItem(const TString& name, const TString& limitToSeq);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TSequenceControllerItem() {} // FUNCTION: SHH 0x104fa540
+	virtual ~TSequenceControllerItem() {} // FUNCTION: SHH 0x104f9ea0
+	void Prop_Serialize(TScriptDef* pScriptDef);
+	void Update();
+};
 
 
 struct TSequenceController : public TControllerInterface<unsigned int, TSequenceControllerItem>
@@ -45,6 +45,80 @@ struct TSequenceController : public TControllerInterface<unsigned int, TSequence
 	TString m_stringName;
 	TString m_LimitToSpecificCharacter;
 	TString m_LimitToSpecificAnimations;
+};
+
+struct TAnimationEvent
+{
+	TAnimationEvent();
+	void Prop_Serialize(TScriptDef* pScriptDef);
+
+	TSequenceController m_controller;
+	float m_delay;
+	int m_loopCount;
+	float m_speedScale;
+	float m_tweenTime;
+	IInstancePtr<IObject> m_pTrigger;
+};
+
+
+
+
+
+
+
+
+
+
+struct ITriggerSequence : public IEntity
+{
+	INSTANCE_DECLARE(ITriggerSequence, IEntity, true) // FUNCTION: SHH 0x104f9ca0 // FUNCTION: SHH 0x104f9cd0 // FUNCTION: SHH 0x104f9d60 // FUNCTION: SHH 0x104f9d90 // FUNCTION: SHH 0x104f9db0
+	static void SortCharList(TArray<const char*>& dList);
+	ITriggerSequence();
+	virtual ~ITriggerSequence();
+	virtual bool Init();
+	virtual void Trigger();
+	virtual void UnTrigger();
+	virtual void Unlock();
+	virtual void SerializeProperties(TArchive& aArchive);
+	virtual void Prop_Serialize();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
+	virtual void InformLeavingSequence(const scripting::TSequence* pSequence);
+	virtual void InformLoopedSequence(const scripting::TSequence* pSequence);
+	virtual void Tick(const TGTickParams& params);
+	virtual void GatherSequences(TSequenceUsageTracker* pSequences);
+
+private:
+	void Lock();
+	void SequenceCompleted();
+	void SetInputState(bool bState);
+	void ResetCycle();
+	ICharacter* GetCharacter();
+	void Finish();
+	void PickNextSequence();
+	void ExecuteSequence(int index, bool bRepeat);
+
+	bool m_bWaitingOnSequence;
+	TArray<TAnimationEvent> m_dAnimations;
+	TString m_untriggerSequenceName;
+	unsigned int m_mode;
+	int m_taskTick;
+	int m_loop;
+	int m_loopCount;
+	int m_animLoopCount;
+	float m_delay;
+	bool m_bActive;
+	int m_animCount;
+	int m_lastAnimIndex;
+	TArray<int> m_dExecutedSequences;
+	bool m_blockedInput;
+	IInstancePtr<IObject> m_pTrigger;
+	bool m_bLog;
+	IInstancePtr<IObject> m_pLaunchTarget;
+	bool m_bAutoWieldWeapon;
+	TTypeInfoPrim m_weaponClass;
+	bool m_bStopAnimsIfEnemy;
+	bool m_bTriggerWhenDead;
+	IInstancePtr<IObject> m_pCharacter;
 };
 
 #endif

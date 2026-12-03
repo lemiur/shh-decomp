@@ -3,6 +3,8 @@
 
 #include "../../Standard/StdDynArray.h"
 #include "../../Standard/StdString.h"
+#include "../../Standard/StdIDString.hpp"
+#include "../../Standard/StdMem_Track.h"
 #include "../../StdGlobal/StdGlobalResource.h"
 
 struct TIDString;
@@ -26,6 +28,45 @@ struct TCBoneAnimTarget
 	TCBoneAnimTarget& operator=(const TCBoneAnimTarget& other);
 	~TCBoneAnimTarget();
 };
+
+inline TCBoneAnimTarget::TCBoneAnimTarget()
+{
+	m_nBones = 0;
+	m_bones = 0;
+	m_bUseRootRel = true;
+}
+
+inline TCBoneAnimTarget::~TCBoneAnimTarget()
+{
+	if (m_bones)
+	{
+		delete[] m_bones;
+		m_bones = 0;
+	}
+}
+
+inline TCBoneAnimTarget::TCBoneAnimTarget(const TCBoneAnimTarget& other)
+{
+	m_bUseRootRel = other.m_bUseRootRel;
+	m_name = other.m_name;
+	m_nBones = other.m_nBones;
+	m_bones = new int[m_nBones];
+	for (int i = 0; i < m_nBones; i++)
+		m_bones[i] = other.m_bones[i];
+}
+
+inline TCBoneAnimTarget& TCBoneAnimTarget::operator=(const TCBoneAnimTarget& other)
+{
+	m_bUseRootRel = other.m_bUseRootRel;
+	m_name = other.m_name;
+	m_nBones = other.m_nBones;
+	if (m_bones)
+		delete[] m_bones;
+	m_bones = new int[m_nBones];
+	for (int i = 0; i < m_nBones; i++)
+		m_bones[i] = other.m_bones[i];
+	return *this;
+}
 
 struct TBoneDebugInfo
 {

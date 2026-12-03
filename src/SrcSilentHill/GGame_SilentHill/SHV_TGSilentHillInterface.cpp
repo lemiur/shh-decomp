@@ -8,7 +8,17 @@
 #include "SHV_TSilentHillOptions.h"
 #include "GO.h"
 #include "ICharacter.h"
+#include "SHV_DialogueTreeSystem.h"
+#include "StdFileName.h"
+#include <stdio.h>
+#include "SHV_SilentHillConsoleCommands.h"
+#include "../../Slayer/Engine/eShellManager/gamemanager.h"
+#include "../../SrcCore/GCore/gameexec.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+
 struct TResource_Base;
+void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
+void* SlayEdScene_Serialize(TArchive& archive, int resourceType, const TFileName& name, void* data);
 // GLOBAL: SHH 0x11debd84
 TGSilentHillInterface g_GSilentHillInterface;
 
@@ -20,53 +30,49 @@ const char* g_envAttackNames[8] =
 
 static const char* sg_ScriptBindTypeNames[] = { "Level", "Character", "IMS", "Weapon" };
 
+// GLOBAL: SHH 0x118f9cf0
+static const char* s_shvCharClassNames[] =
+{
+	"Default", "Alex", "Elle", "Sheriff", "Doctor", "Curtis", "Joshua", "Adam",
+	"Mayor", "Judge", "Lillian", "Order", "Feral", "AxeHead", "Lurker", "Swarm",
+	"Smog", "Needler", "Nurse", "Siam", "PyramidHead", "Sepulcher", "Meatsack",
+	"BloodBoss", "Asphyxia", "Amnion", 0
+};
 
+// GLOBAL: SHH 0x118faee0
+static const char* s_shvActionNames[] =
+{
+	"DestroyBreakables", "Follow", "DodgeStrafe", "EvadeBackpedal",
+	"GotoEnemyVisiblePosition", "RushPosition", "GotoRetreatPosition", "NeedlerCeilingJump", 0
+};
 
+// GLOBAL: SHH 0x118faed0
+static const char* s_shvGoalNames[] = { "DestroyBreakable", "Follow", "DodgeGunfire", 0 };
 
+// GLOBAL: SHH 0x118faf04
+static const char* s_shvSensorNames[] =
+{
+	"Breakables", "PartnerPosition", "NurseHearDisturbance", "NurseSeeCharacter",
+	"ApproachingCharacter", "EnemyVisiblePosition", "SafeFirePosition", "Lights",
+	"NeedlerFleshSack", "PartnerIsInCombat", "NeedlerRetreatPosition", 0
+};
 
+// GLOBAL: SHH 0x118faec8
+static const char* s_shvStimTypeNames[] = { "MeleeImpactSound", 0 };
 
+// GLOBAL: SHH 0x118faf34
+static const char* s_shvMovementControllerNames[] = { "FormationScript", "Melee", 0 };
 
+enum
+{
+	ACTIONTYPE_MAX_SHV = ACTIONTYPE_MAX_CORE + sizeof(s_shvActionNames) / sizeof(s_shvActionNames[0]) - 1,
+	GOALTYPE_MAX_SHV = GOALTYPE_MAX_CORE + sizeof(s_shvGoalNames) / sizeof(s_shvGoalNames[0]) - 1,
+	SENSORTYPE_MAX_SHV = SENSORTYPE_MAX_CORE + sizeof(s_shvSensorNames) / sizeof(s_shvSensorNames[0]) - 1,
+	CHARCLASS_MAX_SHV = CHARCLASS_MAX_CORE + sizeof(s_shvCharClassNames) / sizeof(s_shvCharClassNames[0]) - 1,
+	MOVEMENTCONTROLLER_MAX_SHV = MOVEMENTCONTROLLER_MAX_CORE + sizeof(s_shvMovementControllerNames) / sizeof(s_shvMovementControllerNames[0]) - 1
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static const int SHV_FIRST_STIMULUS_BIT = 13;
 
 
 
@@ -390,12 +396,6 @@ void ResourcePostLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7180
 
 
 
-
-
-
-
-
-
 void GameManager_CompleteSilentHillLoad(float&, unsigned int&) {} // FUNCTION: SHH 0x10de7300
 
 
@@ -403,6 +403,16 @@ void GameManager_CompleteSilentHillLoad(float&, unsigned int&) {} // FUNCTION: S
 void GameManager_TermSilentHill(float&, unsigned int&) // FUNCTION: SHH 0x10de7310
 {
 	TGCoreInterface::CoreInterfaceDestroy();
+}
+
+
+void GameManager_TickSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7320 // Awaits comparison against the retail callback.
+{
+	if (gGame)
+	{
+		if (!gGame->ExecFrame(elapse, true))
+			flags |= GAME_MANAGEMENT_RELOAD;
+	}
 }
 
 
@@ -482,18 +492,17 @@ void GameManager_TermSilentHill(float&, unsigned int&) // FUNCTION: SHH 0x10de73
 
 
 
+bool TGameManager::SetupGameSpecificModules() // FUNCTION: SHH 0x10de7580 // Awaits comparison of the loader callbacks and asset registration.
+{
+	m_loaders.Modify("GAME", GameManager_CreateSilentHill);
+	m_loaders.Modify("COMPLETELOAD", GameManager_CompleteSilentHillLoad);
+	m_unLoaders.Modify("GAME", GameManager_TermSilentHill);
+	m_tickers.Modify("GAME", GameManager_TickSilentHill);
 
+	TResourceManager::RegisterAssetType(RESOURCETYPE_SLAYEDSCENE, false, SlayEdScene_Serialize, 0, 0, 0, 0, 0);
 
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -521,7 +530,6 @@ TGSilentHillInterface::~TGSilentHillInterface() // FUNCTION: SHH 0x10de7670
 	if (m_pSilentHillOptions)
 		delete m_pSilentHillOptions;
 }
-
 
 
 
@@ -624,15 +632,7 @@ void TGSilentHillInterface::GetScriptBindTypeNames(const char**& ppszTypeNames, 
 
 
 
-
-
-
-
-
-
-
-
-void TGSilentHillInterface::InitConsole() // STUB: SHH 0x10de7a60
+void TGSilentHillInterface::InitConsole() // STUB: SHH 0x10de7a60 // Needs the remaining console variable registrations.
 {
 	m_pSilentHillOptions = new TSilentHillOptions;
 
@@ -644,28 +644,15 @@ void TGSilentHillInterface::InitConsole() // STUB: SHH 0x10de7a60
 	pCmd->m_pOldCmd = static_cast<TConsoleCommandSpawn*>(IStandard->base.pIF->lpConsole->Commands().Get("spawn"));
 	IStandard->base.pIF->lpConsole->Commands().AddCommand("spawn", pCmd, true, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("Havok_Snapshot", new TConsoleCommandPhysicsSnapshot);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("CreateMapScreenshots", new TConsoleCommandCreateMapScreenshots);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("emo", new TConsoleCommandEmo);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("resetdialoguetrees", new TConsoleCommandResetDialogueTrees);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("setMomKilled", new TConsoleCommandSetMomKilled);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("setDadForgiven", new TConsoleCommandSetDadForgiven);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("setWheelerSaved", new TConsoleCommandSetWheelerSaved);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("showEndingVars", new TConsoleCommandShowEndingVars);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("loadCinIndex", new TConsoleCommandLoadCinematic);
 
 
 
@@ -731,6 +718,19 @@ void TGSilentHillInterface::InitConsole() // STUB: SHH 0x10de7a60
 
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -926,58 +926,58 @@ IWeapon* TGSilentHillInterface::SpawnWeapon(const TArray<TString>& dArgs) // FUN
 
 
 
+void TGSilentHillInterface::GetGameModeNames(TArray<TString>& modeNames, TArray<int>& modeFlags) // FUNCTION: SHH 0x10de9e80
+{
+	modeNames.Add("Shell");
+	modeFlags.Add(1);
+	modeNames.Add("Game");
+	modeFlags.Add(2);
+	modeNames.Add("All");
+	modeFlags.Add(3);
+}
 
 
 
 
+char* TGSilentHillInterface::GetVersionNumber() // FUNCTION: SHH 0x10de9f80
+{
+	static char versionStr[16];
+	static bool bCached = false;
+	int i = 0;
+	if (!bCached)
+	{
+		char verFileName[128];
 
+		StrCpy(verFileName, TFileName::GetRoot());
+		StrCat(verFileName, "version.txt");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (FILE* pFile = fopen(verFileName, "r"))
+		{
+			while (true)
+			{
+				char c = fgetc(pFile);
+				if (feof(pFile)) break;
+				if (c == '"')
+				{
+					while (true)
+					{
+						char ch = fgetc(pFile);
+						if (feof(pFile)) break;
+						if (ch == '"') break;
+						versionStr[i] = ch;
+						i++;
+						if (i >= static_cast<int>(sizeof(versionStr)) - 1) break;
+					}
+					break;
+				}
+			}
+			fclose(pFile);
+		}
+		versionStr[i] = 0;
+		bCached = true;
+	}
+	return versionStr;
+}
 
 
 
@@ -1090,101 +1090,101 @@ const float* TGSilentHillInterface::S_GetEp3Budgets(bool, bool) // FUNCTION: SHH
 
 
 
+EAIActionType TGSilentHillInterface::AI_ActionStringToEnum(const char* actionName) // FUNCTION: SHH 0x10dead60
+{
+	for (int i = ACTIONTYPE_MAX_CORE; i < ACTIONTYPE_MAX_SHV; i++)
+	{
+		if (!StrICmp(actionName, s_shvActionNames[i - ACTIONTYPE_MAX_CORE]))
+			return static_cast<EAIActionType>(i);
+	}
+	return ACTIONTYPE_INVALID;
+}
 
 
 
 
 
 
+const char* TGSilentHillInterface::AI_ActionEnumToString(int eAction) // FUNCTION: SHH 0x10deadb0
+{
+	if (eAction >= ACTIONTYPE_MAX_CORE && eAction < ACTIONTYPE_MAX_SHV)
+		return s_shvActionNames[eAction - ACTIONTYPE_MAX_CORE];
+	return "";
+}
 
 
 
 
 
 
+EAISensorType TGSilentHillInterface::AI_SensorStringToEnum(const char* sensorName) // FUNCTION: SHH 0x10deade0
+{
+	for (unsigned short i = SENSORTYPE_MAX_CORE; i < SENSORTYPE_MAX_SHV; i++)
+	{
+		if (!StrICmp(sensorName, s_shvSensorNames[i - SENSORTYPE_MAX_CORE]))
+			return static_cast<EAISensorType>(i);
+	}
+	return SENSORTYPE_INVALID;
+}
 
 
 
 
+const char* TGSilentHillInterface::AI_SensorEnumToString(int eSensor) // FUNCTION: SHH 0x10deae40
+{
+	if (eSensor >= SENSORTYPE_MAX_CORE && eSensor < SENSORTYPE_MAX_SHV)
+		return s_shvSensorNames[eSensor - SENSORTYPE_MAX_CORE];
+	return "";
+}
 
 
 
 
+EAIGoalType TGSilentHillInterface::AI_GoalStringToEnum(const char* goalName) // FUNCTION: SHH 0x10deae70
+{
+	for (unsigned short i = GOALTYPE_MAX_CORE; i < GOALTYPE_MAX_SHV; i++)
+	{
+		if (!StrICmp(goalName, s_shvGoalNames[i - GOALTYPE_MAX_CORE]))
+			return static_cast<EAIGoalType>(i);
+	}
+	return GOALTYPE_INVALID;
+}
 
 
 
 
+const char* TGSilentHillInterface::AI_GoalEnumToString(int eGoal) // FUNCTION: SHH 0x10deaed0
+{
+	if (eGoal >= GOALTYPE_MAX_CORE && eGoal < GOALTYPE_MAX_SHV)
+		return s_shvGoalNames[eGoal - GOALTYPE_MAX_CORE];
+	return "";
+}
 
 
 
 
+EAIStimulusType TGSilentHillInterface::AI_StimulusStringToEnum(const char* string) // FUNCTION: SHH 0x10deaf00
+{
+	for (int i = 0; s_shvStimTypeNames[i]; i++)
+	{
+		if (!StrICmp(s_shvStimTypeNames[i], string))
+			return static_cast<EAIStimulusType>(1u << (i + SHV_FIRST_STIMULUS_BIT));
+	}
+	return STIMTYPE_INVALID;
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const char* TGSilentHillInterface::AI_StimulusEnumToString(int eStimType) // FUNCTION: SHH 0x10deaf60
+{
+	for (int i = 0; s_shvStimTypeNames[i]; i++)
+	{
+		if ((1 << (i + SHV_FIRST_STIMULUS_BIT)) == eStimType)
+			return s_shvStimTypeNames[i];
+	}
+	return "";
+}
 
 
 
@@ -1268,18 +1268,48 @@ int TGSilentHillInterface::AI_GetNumberOfCharacterClasses() // FUNCTION: SHH 0x1
 {
 	return 26;
 }
+EAICharClass TGSilentHillInterface::AI_CharacterClassStringToEnum(const char* characterClassName) // FUNCTION: SHH 0x10deb320
+{
+	for (unsigned int i = CHARCLASS_MAX_CORE; i < CHARCLASS_MAX_SHV; i++)
+	{
+		if (!StrICmp(s_shvCharClassNames[i], characterClassName))
+			return static_cast<EAICharClass>(i);
+	}
+	return CHARCLASS_INVALID;
+}
 
 
 
 
+const char* TGSilentHillInterface::AI_CharacterClassEnumToString(int eCharClass) // FUNCTION: SHH 0x10deb370
+{
+	if (eCharClass < CHARCLASS_MAX_CORE || eCharClass >= CHARCLASS_MAX_SHV)
+		return "";
+	return s_shvCharClassNames[eCharClass];
+}
 
 
 
 
+EAIMovementController TGSilentHillInterface::AI_MovementControllerStringToEnum(const char* movementControllerName) // FUNCTION: SHH 0x10deb3a0
+{
+	for (unsigned int i = MOVEMENTCONTROLLER_MAX_CORE; i < MOVEMENTCONTROLLER_MAX_SHV; i++)
+	{
+		if (!StrICmp(s_shvMovementControllerNames[i - MOVEMENTCONTROLLER_MAX_CORE], movementControllerName))
+			return static_cast<EAIMovementController>(i);
+	}
+	return MOVEMENTCONTROLLER_INVALID;
+}
 
 
 
 
+const char* TGSilentHillInterface::AI_MovementControllerEnumToString(int eController) // FUNCTION: SHH 0x10deb3f0
+{
+	if (eController < MOVEMENTCONTROLLER_MAX_CORE || eController >= MOVEMENTCONTROLLER_MAX_SHV)
+		return "";
+	return s_shvMovementControllerNames[eController - MOVEMENTCONTROLLER_MAX_CORE];
+}
 
 
 
@@ -1299,40 +1329,10 @@ int TGSilentHillInterface::AI_GetNumberOfCharacterClasses() // FUNCTION: SHH 0x1
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGSilentHillInterface::DialogTreeActive() // FUNCTION: SHH 0x10deb4b0
+{
+	return IDialogueTreeManager::Instance()->IsDialogueTreeActive();
+}
 
 
 
@@ -1438,9 +1438,7 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10dee990 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
 
 // STUB: SHH 0x10de7190 ?GameManager_CreateSilentHill@@YAXAAMAAI@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10de7320 ?GameManager_TickSilentHill@@YAXAAMAAI@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de7360 ?SlayEdScene_Serialize@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs the level-properties type and editor scene/archive loader.
-// STUB: SHH 0x10de7580 ?SetupGameSpecificModules@TGameManager@@SA_NXZ // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de7730 ?Init@TGSilentHillInterface@@UAEXXZ // Needs the script-bind type and its registration helpers.
 // STUB: SHH 0x10de7820 ?OnMapUnload@TGSilentHillInterface@@UAEXXZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
 // STUB: SHH 0x10de7950 ?LevelInitScriptBind@TGSilentHillInterface@@UAEXAAUTScriptBind@@@Z // Needs the script-bind type and its registration helpers.
@@ -1452,41 +1450,18 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 // STUB: SHH 0x10de96e0 ?SpawnWeapon@TGSilentHillInterface@@SAPAUIWeapon@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de9b90 ?ConstructCustomWeaponComponents@TGSilentHillInterface@@UAEPAUTWeaponComponentBase@@AAUTXMLPropertyFormatter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de9da0 ?PrecacheCustomWeaponComponents@TGSilentHillInterface@@UAEPAUTWeaponComponentBase@@AAUTXMLPropertyFormatter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10de9e80 ?GetGameModeNames@TGSilentHillInterface@@UAEXAAU?$TArray@UTString@@@@AAU?$TArray@H@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x10de9f80 ?GetVersionNumber@TGSilentHillInterface@@UAEPADXZ // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10dea110 ?AI_AllocateAction@TGSilentHillInterface@@UAEPAUTAIActionBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x10dea500 ?AI_AllocateGoal@TGSilentHillInterface@@UAEPAUTAIGoalBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x10dea680 ?AI_AllocateSensor@TGSilentHillInterface@@UAEPAUTAISensorBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x10deac00 ?AI_PreAllocateStates@TGSilentHillInterface@@UAEXXZ // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10dead60 ?AI_ActionStringToEnum@TGSilentHillInterface@@UAE?AW4EAIActionType@@PBD@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deadb0 ?AI_ActionEnumToString@TGSilentHillInterface@@UAEPBDH@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deade0 ?AI_SensorStringToEnum@TGSilentHillInterface@@UAE?AW4EAISensorType@@PBD@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deae40 ?AI_SensorEnumToString@TGSilentHillInterface@@UAEPBDH@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deae70 ?AI_GoalStringToEnum@TGSilentHillInterface@@UAE?AW4EAIGoalType@@PBD@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deaed0 ?AI_GoalEnumToString@TGSilentHillInterface@@UAEPBDH@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deaf00 ?AI_StimulusStringToEnum@TGSilentHillInterface@@UAE?AW4EAIStimulusType@@PBD@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deaf60 ?AI_StimulusEnumToString@TGSilentHillInterface@@UAEPBDH@Z // Needs the SHV enum extensions and the retail name table.
 // STUB: SHH 0x10deb1b0 ?AI_AllocateMovementController@TGSilentHillInterface@@UAEPAUTAIMovementControllerBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10deb320 ?AI_CharacterClassStringToEnum@TGSilentHillInterface@@UAE?AW4EAICharClass@@PBD@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deb370 ?AI_CharacterClassEnumToString@TGSilentHillInterface@@UAEPBDH@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deb3a0 ?AI_MovementControllerStringToEnum@TGSilentHillInterface@@UAE?AW4EAIMovementController@@PBD@Z // Needs the SHV enum extensions and the retail name table.
-// STUB: SHH 0x10deb3f0 ?AI_MovementControllerEnumToString@TGSilentHillInterface@@UAEPBDH@Z // Needs the SHV enum extensions and the retail name table.
 // STUB: SHH 0x10deb420 ?PlayOutroMovie@TGSilentHillInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10deb4b0 ?DialogTreeActive@TGSilentHillInterface@@UAE_NXZ // Needs the dialogue engine declarations and retail dispatch.
+
 
 // STUB: SHH 0x10deb5b0 ?SequenceCategoryToBit@TGSilentHillInterface@@UAEIPBD@Z // Needs the category or state name table and its bit conversion.
 // STUB: SHH 0x10deb8d0 ?BitsToSequenceCategoryString@TGSilentHillInterface@@UAE?AUTString@@U?$TBitField@$0GA@@@@Z // Needs the category or state name table and its bit conversion.
 // STUB: SHH 0x10dee150 ?ClearAll@TScriptBindInstanceCounter@@UAEXXZ // Needs the script-bind type and its registration helpers.
 // STUB: SHH 0x10dee180 ??1TScriptBindNameList@@QAE@XZ // Needs the script-bind type and its registration helpers.
-// STUB: SHH 0x10dee3a0 ?GetDescription@TConsoleCommandPhysicsSnapshot@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee3c0 ?GetDescription@TConsoleCommandEmo@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee3e0 ?GetDescription@TConsoleCommandResetDialogueTrees@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee400 ?GetDescription@TConsoleCommandCreateMapScreenshots@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee420 ?GetDescription@TConsoleCommandSetMomKilled@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee440 ?GetDescription@TConsoleCommandSetDadForgiven@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee460 ?GetDescription@TConsoleCommandSetWheelerSaved@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee480 ?GetDescription@TConsoleCommandShowEndingVars@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dee4a0 ?GetDescription@TConsoleCommandLoadCinematic@@UBEPBDXZ // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10dee4c0 ??_GTAIActionEvadeBackpedal@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x10dee500 ??_GTAISensorPartnerPosition@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x10dee540 ??_GTAISensorApproachingCharacter@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.

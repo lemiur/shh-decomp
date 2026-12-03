@@ -4,6 +4,15 @@
 #include "gamelink.h"
 #include "../../StdGlobal/EGInterface.h"
 
+enum
+{
+	GAME_MANAGEMENT_EXIT = 1,
+	GAME_MANAGEMENT_INACTIVE = 2,
+	GAME_MANAGEMENT_PAUSED = 4,
+	GAME_MANAGEMENT_FIRSTFRAME = 8,
+	GAME_MANAGEMENT_RELOAD = 32
+};
+
 struct TConstantContainer;
 struct TFileName;
 

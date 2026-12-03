@@ -10,7 +10,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "StdMem_Helper.h"
 // GLOBAL: SHH 0x11a9d670
 bool TAIDatabaseMgr::m_bResourceCallbackCalled = false;
 
@@ -60,96 +60,96 @@ TArray<TAIObjectBase*> TAIDatabaseMgr::s_dNotifyOnRefresh;
 
 
 
-void TAIDatabaseMgr::ResourceCallback(const char* pRootDir, const char* pDirectory, const char* pName, void* pAppData) // STUB: SHH 0x1062a700 // The resource callback dispatch and reload handling are still open.
+void TAIDatabaseMgr::ResourceCallback(const char* pRootDir, const char* pDirectory, const char* pName, void* pAppData) // FUNCTION: SHH 0x1062a700
 {
-	// Requires the original XML loading and resource callbacks.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bResourceCallbackCalled = true;
+
+
+
+
+
+	TAIDatabaseMgr* pDBMgr = static_cast<TAIDatabaseMgr*>(pAppData);
+	if (!pRootDir || !pDirectory || !pName)
+		return;
+
+
+	if (!StrICmp(pRootDir, "ai\\constants"))
+	{
+		if (!pDBMgr->LoadConstantsData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: Failed to load constants from \"%s\".", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\sensors"))
+	{
+		if (!pDBMgr->LoadSensorData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The sensor record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\actionsets"))
+	{
+		if (!pDBMgr->LoadActionSetData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The action set record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\goalsets"))
+	{
+		if (!pDBMgr->LoadGoalSetData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The goal set record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\actions"))
+	{
+		if (!pDBMgr->LoadActionData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The action record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\goals"))
+	{
+		if (!pDBMgr->LoadGoalData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The goal record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\stimuli"))
+	{
+		if (!pDBMgr->LoadStimulusData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The stimulus record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\attributes"))
+	{
+		if (!pDBMgr->LoadAttributeSetData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The attribute set record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\activities"))
+	{
+		if (!pDBMgr->LoadActivityData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The activity record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (!StrICmp(pRootDir, "ai\\activitysets"))
+	{
+		if (!pDBMgr->LoadActivitySetData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The activity set record \"%s\" could not be loaded.", pName));
+		}
+	}
+	else if (StrIStr(pName, "NavProps"))
+	{
+		if (!pDBMgr->LoadNavMeshFlagData(pName))
+		{
+			ASSERTMSG(0, TErrorString("AIDB: The nav mesh flag record \"%s\" could not be loaded.", pName));
+		}
+	}
 }
 
 
@@ -1265,6 +1265,7 @@ bool TAIDatabaseMgr::DeserializeRecords(const char* szFilename, const char* szDi
 	return true;
 }
 
+// FUNCTION: SHH 0x10630ac0 ??0TXMLCustomFieldContainer@@QAE@XZ // Verify the implicit custom-field container constructor.
 // FUNCTION: SHH 0x10631350 ??Eiterator@?$THash@PAUTAIDB_ActivitySetRecord@@@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x106313c0 ??Eiterator@?$THash@PAUTAIDB_ActivityRecord@@@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x10631430 ??Eiterator@?$THash@PAUTAIDB_ActionRecord@@@@QAE?AU01@H@Z
@@ -2173,6 +2174,7 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // STUB: SHH 0x1063b7e0 ?AllocNode@?$THash@PAUTAIDB_GoalSetRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
 // STUB: SHH 0x1063b8f0 ?FindItem@?$THash@PAUTAIDB_AttributeSetRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
 // FUNCTION: SHH 0x1063ba30 ?FreeNode@?$THash@PAUTAIDB_AttributeSetRecord@@@@IAEXPAUTHashNode@1@@Z
+// STUB: SHH 0x1063b9b0 ?AllocNode@?$THash@PAUTAIDB_AttributeSetRecord@@@@IAEPAUTHashNode@1@XZ // Verify the attribute-set hash node allocator.
 // STUB: SHH 0x1063bac0 ?FindItem@?$THash@PAUTAIDB_ActivitySetRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
 // STUB: SHH 0x1063bb80 ?AllocNode@?$THash@PAUTAIDB_ActivitySetRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
 // STUB: SHH 0x1063bc90 ?FindItem@?$THash@PAUTAIDB_ActivityRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
@@ -2193,6 +2195,10 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x1065ba50 ??$UninitializedCopy@PAUTAIXMLActivitySetEntry@@PAU1@@opt@@YAXPAUTAIXMLActivitySetEntry@@00@Z
 // FUNCTION: SHH 0x1065bd70 ??$UninitializedCopy@PAUTAIXMLActivitySet@@PAU1@@opt@@YAXPAUTAIXMLActivitySet@@00@Z
 // FUNCTION: SHH 0x1065c000 ??$UninitializedCopy@PAUTAIXMLActivity@@PAU1@@opt@@YAXPAUTAIXMLActivity@@00@Z
+// FUNCTION: SHH 0x1065c2e0 ??$UninitializedCopy@PAUTDBInterestPointType@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBInterestPointType@TAIDB_ConstantsRecord@@00@Z // Verify the interest-point record copy.
+// FUNCTION: SHH 0x1065c380 ??$Move@PAUTDBInterestPointType@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBInterestPointType@TAIDB_ConstantsRecord@@00@Z // Verify the interest-point record move.
+// FUNCTION: SHH 0x1065c670 ??$UninitializedCopy@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record copy.
+// FUNCTION: SHH 0x1065c710 ??$Move@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record move.
 // STUB: SHH 0x1065cd80 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActivitySetActivityList@@00@Z // The generic XML template or its record serializer expands differently.
 // STUB: SHH 0x1065cf20 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
 // STUB: SHH 0x1065d600 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetActivityList@@11@Z // The generic XML template or its record serializer expands differently.

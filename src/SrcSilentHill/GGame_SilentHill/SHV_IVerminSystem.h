@@ -21,7 +21,7 @@ namespace HavokAnimationAPI { struct THavokAnimData; }
 
 
 struct IVerminManager : public IEntity /* +0x0 */ {
-	INSTANCE_DECLARE(IVerminManager, IEntity, true) // shv_iverminsystem.h:24
+	INSTANCE_DECLARE(IVerminManager, IEntity, false) // FUNCTION: SHH 0x10ecc880 // FUNCTION: SHH 0x10ecc8b0 // FUNCTION: SHH 0x10ecc940 // FUNCTION: SHH 0x10ecc970 // FUNCTION: SHH 0x10ecc990
 	struct TVermin {
 		struct TMesh {
 			TIDString m_idsName; /* +0x000 */
@@ -126,7 +126,7 @@ struct IBound;
 
 
 struct IVerminSystem : public IEntity /* +0x0 */ {
-	INSTANCE_DECLARE(IVerminSystem, IEntity, true) // shv_iverminsystem.h:130
+	INSTANCE_DECLARE(IVerminSystem, IEntity, true) // FUNCTION: SHH 0x10ecca30 // FUNCTION: SHH 0x10ecca60 // FUNCTION: SHH 0x10eccaf0 // FUNCTION: SHH 0x10eccb20 // FUNCTION: SHH 0x10eccb40
 	struct TVerminTemplate {
 		TArray<TIDString> unk000; /* +0x000 */
 		TArray<IInstancePtr<IPointSpline> > m_dpSplines; /* +0x020 */
@@ -204,6 +204,11 @@ struct IVerminSystem : public IEntity /* +0x0 */ {
 	IVerminSystem(); // shv_iverminsystem.cpp:1133
 	// [compiler-generated] IVerminSystem(const IVerminSystem&);
 	virtual ~IVerminSystem(); // override, shv_iverminsystem.cpp:1141
+	// PC editor overrides.
+	virtual void SlayEd_Init();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
+	virtual const char* SlayEd_QueryDrawSpriteID();
+	virtual int SlayEd_Tick(float fElapsed);
 	virtual void Prop_Serialize(); // override, shv_iverminsystem.cpp:1195
 	virtual void PreCache(); // override, shv_iverminsystem.cpp:1202
 	virtual void InitInLevel(); // override, shv_iverminsystem.cpp:1213

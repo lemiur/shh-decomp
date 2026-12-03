@@ -15,15 +15,15 @@
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "AIConditionMgr.h"
 #include "TGCoreInterface.h"
+#include "../GMesh/GMBoneGroup.h"
+#include "../../Slayer/StdGlobal/StdMapSequencer.h"
+#include "gameexec.h"
+#include "GameMapManager.h"
 
-struct TAIStateBase;
-
-
-
-
-
-
-
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -171,14 +171,15 @@ void TGCoreInterface::KillDialogText() // FUNCTION: SHH 0x10883510
 }
 
 
-
-
-
-
-
-
-
-
+void TGCoreInterface::GetAllBoneGroups(void* model, TArray<TCBoneAnimTarget>& dGroups) // FUNCTION: SHH 0x10883520 // Verify the inline bone-target lifetime and factory calls.
+{
+	if (model)
+	{
+		dGroups.SetLength(CBG_MAX, TCBoneAnimTarget());
+		for (int i = 0; i < CBG_MAX; i++)
+			TGMBoneGroupFactory::GetBoneGroup(model, static_cast<TCBoneGroup>(i), dGroups.At(i));
+	}
+}
 
 
 
@@ -327,22 +328,22 @@ void TGCoreInterface::UncacheCharacters() // FUNCTION: SHH 0x108842c0
 {
 	bCachedCharacters = false;
 }
+bool TGCoreInterface::SetSequencerMap(const char* pMap, int spawnIndex) // FUNCTION: SHH 0x108842e0
+{
+	return IEngine()->pMapSequencer->SetCurrentMap(pMap, spawnIndex);
+}
+void TGCoreInterface::Nextmap() // FUNCTION: SHH 0x10884360
+{
+	gGame->m_pManager_Map->Queue_MapChange("", false, true, "", false);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGCoreInterface::GetGameModeNames(TArray<TString>& dModeNames, TArray<int>& dModeFlags) // FUNCTION: SHH 0x108843f0
+{
+	dModeNames.Add(TString(static_cast<const char*>("Shell")));
+	dModeFlags.Add(1);
+	dModeNames.Add(TString(static_cast<const char*>("Action")));
+	dModeFlags.Add(2);
+}
 
 
 
@@ -552,6 +553,49 @@ void TGCoreInterface::AI_GetEvents(TArray<TAIEventDef>& dEventDefs) // FUNCTION:
 	dEventDefs.At(0).szDlgType = "FSE";
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TGCoreInterface::StateNameToBit(const char* StateName) // FUNCTION: SHH 0x108878d0
+{
+	if (!StrICmp(StateName, "ALL")) return ~0u;
+	if (!StrICmp(StateName, "IDLE")) return 1u << 0;
+	if (!StrICmp(StateName, "FALL")) return 1u << 1;
+	if (!StrICmp(StateName, "WALK")) return 1u << 2;
+	if (!StrICmp(StateName, "RUN")) return 1u << 3;
+	if (!StrICmp(StateName, "STALK")) return 1u << 4;
+	if (!StrICmp(StateName, "WALL_HUGGING")) return 1u << 5;
+	if (!StrICmp(StateName, "SWIMMING")) return 1u << 6;
+	if (!StrICmp(StateName, "SLIDING")) return 1u << 7;
+	if (!StrICmp(StateName, "STUN")) return 1u << 8;
+
+	if (!StrICmp(StateName, "OTHER")) return 1u << 28;
+
+
+
+
+	return 0;
+}
 // FUNCTION: SHH 0x1088c4e0 ?Clear@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEXXZ
 // FUNCTION: SHH 0x1088c5a0 ?Add@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEHABU?$TArray@PAUTAIStateBase@@@@@Z
 // FUNCTION: SHH 0x1088dcb0 ?At@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEAAU?$TArray@PAUTAIStateBase@@@@H@Z
@@ -725,13 +769,11 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // STUB: SHH 0x10883240 ?SlayEd_Init@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
 // STUB: SHH 0x108832a0 ?CreateCameraManager@TGCoreInterface@@UAEPAUICameraControlManager@@XZ // Needs the camera lane's camera-manager class and singleton helpers.
 // STUB: SHH 0x10883380 ?DisplayDialogText@TGCoreInterface@@UAEXHUTText@localization@@0PAUIObject@@HPBDM@Z // Needs the dialogue engine declarations and retail dispatch.
-// STUB: SHH 0x10883520 ?GetAllBoneGroups@TGCoreInterface@@UAEXPAXAAU?$TArray@UTCBoneAnimTarget@@@@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // STUB: SHH 0x10883600 ?CreateLoadingScreen@TGCoreInterface@@UAEPAUILoadingScreenManager@_UI@@XZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
 // STUB: SHH 0x10883680 ?GetRelaunchParameters@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@0ABUTString@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x10884110 ?PrecacheCharacters@TGCoreInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x108842e0 ?SetSequencerMap@TGCoreInterface@@UAE_NPBDH@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10884360 ?Nextmap@TGCoreInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x108843f0 ?GetGameModeNames@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@AAU?$TArray@H@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+
+
 
 // STUB: SHH 0x10884650 ?AI_AllocateAction@TGCoreInterface@@UAEPAUTAIActionBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x10885830 ?AI_AllocateGoal@TGCoreInterface@@UAEPAUTAIGoalBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
@@ -741,10 +783,10 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // STUB: SHH 0x108872a0 ?AI_AllocateActivity@TGCoreInterface@@UAEPAUTAIActivity@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x10887430 ?AI_AllocateMovementController@TGCoreInterface@@UAEPAUTAIMovementControllerBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
 // STUB: SHH 0x10887850 ?CreateNetworkManager@TGCoreInterface@@UAEPAUTNetworkManager@@XZ // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x108878d0 ?StateNameToBit@TGCoreInterface@@UAEIPBD@Z // Needs the category or state name table and its bit conversion.
+
 // STUB: SHH 0x10887a30 ?SequenceCategoryToBit@TGCoreInterface@@UAEIPBD@Z // Needs the category or state name table and its bit conversion.
 // STUB: SHH 0x10887e90 ?BitsToSequenceCategoryString@TGCoreInterface@@UAE?AUTString@@U?$TBitField@$0GA@@@@Z // Needs the category or state name table and its bit conversion.
-// STUB: SHH 0x1088ae60 ??1TCBoneAnimTarget@@QAE@XZ // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x1088ae60 ??1TCBoneAnimTarget@@QAE@XZ // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // STUB: SHH 0x1088aeb0 ??_GTAIActionLookAtDisturbance@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x1088af00 ??_ETAIActionObeyMoveOrder@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x1088af40 ??_ETAIActionAttackObject@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
@@ -764,30 +806,38 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // STUB: SHH 0x1088cea0 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyFormatter@@QAEXPBDAAUTEventConfidenceEffectList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088cff0 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyFormatter@@QAEXPBDAAUTMovementControllerEntryList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088d140 ??$XML_ChildValue@I@TXMLPropertyFormatter@@QAEXPBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088d560 ?SetLength@?$TArray@UTCBoneAnimTarget@@@@QAEXHABUTCBoneAnimTarget@@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x1088d6a0 ??0TCBoneAnimTarget@@QAE@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x1088d560 ?SetLength@?$TArray@UTCBoneAnimTarget@@@@QAEXHABUTCBoneAnimTarget@@@Z
+template void TArray<TCBoneAnimTarget>::SetLength(int, const TCBoneAnimTarget&);
+// FUNCTION: SHH 0x1088d6a0 ??0TCBoneAnimTarget@@QAE@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // STUB: SHH 0x1088db00 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
 // STUB: SHH 0x1088e670 ?At@?$TArray@W4EAIStance@@@@QAEAAW4EAIStance@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088f3a0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetStanceList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088f670 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEventConfidenceEffectList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088f910 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMovementControllerEntryList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088fbb0 ??$XML_ChildValue@I@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088fec0 ?At@?$TArray@UTCBoneAnimTarget@@@@QAEAAUTCBoneAnimTarget@@H@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x1088ffb0 ?Erase@?$TArray@UTCBoneAnimTarget@@@@QAEXPAUTCBoneAnimTarget@@0@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x108900d0 ??4TCBoneAnimTarget@@QAEAAU0@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x108901d0 ?Expand@?$TArray@UTCBoneAnimTarget@@@@AAEXH@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x1088fec0 ?At@?$TArray@UTCBoneAnimTarget@@@@QAEAAUTCBoneAnimTarget@@H@Z
+template TCBoneAnimTarget& TArray<TCBoneAnimTarget>::At(int);
+// FUNCTION: SHH 0x1088ffb0 ?Erase@?$TArray@UTCBoneAnimTarget@@@@QAEXPAUTCBoneAnimTarget@@0@Z
+template void TArray<TCBoneAnimTarget>::Erase(TCBoneAnimTarget*, TCBoneAnimTarget*);
+// FUNCTION: SHH 0x108900d0 ??4TCBoneAnimTarget@@QAEAAU0@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x108901d0 ?Expand@?$TArray@UTCBoneAnimTarget@@@@AAEXH@Z
+template void TArray<TCBoneAnimTarget>::Expand(int);
 // FUNCTION: SHH 0x10890ac0 ??1TAIXMLAttributeSetStanceData@@QAE@XZ // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // FUNCTION: SHH 0x10890cd0 ??$UninitializedCopy@PAU?$TArray@PAUTAIStateBase@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTAIStateBase@@@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x108911f0 ??$SerializeValue@I@TXMLPropNodeLink@@QAEXABI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x10891460 ?SetAllocLength@?$TArray@UTCBoneAnimTarget@@@@QAEXH@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x10891460 ?SetAllocLength@?$TArray@UTCBoneAnimTarget@@@@QAEXH@Z
+template void TArray<TCBoneAnimTarget>::SetAllocLength(int);
 // FUNCTION: SHH 0x10891780 ??$UninitializedCopy@PAUTAIEventDef@@PAU1@@opt@@YAXPAUTAIEventDef@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x108919d0 ??_GTCBoneAnimTarget@@QAEPAXI@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x108919d0 ??_GTCBoneAnimTarget@@QAEPAXI@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // FUNCTION: SHH 0x108923d0 ??$Move@PAU?$TArray@PAUTAIStateBase@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTAIStateBase@@@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10892ca0 ??0?$TArray@W4EAIStance@@@@QAE@ABU0@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10892d70 ??0?$TArray@W4EAISensorType@@@@QAE@ABU0@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x108933d0 ?Allocate@?$TArray@UTCBoneAnimTarget@@@@CAPAUTCBoneAnimTarget@@H@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x10893420 ??$UninitializedCopy@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x108934e0 ??$Move@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
+// FUNCTION: SHH 0x108933d0 ?Allocate@?$TArray@UTCBoneAnimTarget@@@@CAPAUTCBoneAnimTarget@@H@Z
+template TCBoneAnimTarget* TArray<TCBoneAnimTarget>::Allocate(int);
+// FUNCTION: SHH 0x10893420 ??$UninitializedCopy@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z
+template void opt::UninitializedCopy<TCBoneAnimTarget*, TCBoneAnimTarget*>(TCBoneAnimTarget*, TCBoneAnimTarget*, TCBoneAnimTarget*);
+// FUNCTION: SHH 0x108934e0 ??$Move@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z
+template void opt::Move<TCBoneAnimTarget*, TCBoneAnimTarget*>(TCBoneAnimTarget*, TCBoneAnimTarget*, TCBoneAnimTarget*);
 // FUNCTION: SHH 0x10893b20 ??$UninitializedCopy@PAUTAIXMLAttributeSetStanceData@@PAU1@@opt@@YAXPAUTAIXMLAttributeSetStanceData@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10893cd0 ??$UninitializedCopy@PAUTAIDB_AttributeSetRecord@@PAU1@@opt@@YAXPAUTAIDB_AttributeSetRecord@@00@Z // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10893da0 ??$MoveOpt@PAUTAIEventDef@@PAU1@@detail@opt@@YAXPAUTAIEventDef@@00U?$IsPODTag@$0A@@01@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.

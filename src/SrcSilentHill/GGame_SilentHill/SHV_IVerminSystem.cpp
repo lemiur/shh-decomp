@@ -1,6 +1,7 @@
-#include "SHV_IVerminSystem.h"
-// include: c:slayerPCSrcCoreGCoreGObjects
 #include "StdDynArray.hpp"
+#include <TPropertySystem.h>
+#include "SHV_IVerminSystem.h"
+#include "StdFileName.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
@@ -9,10 +10,1510 @@
 #include "InstanceManager.h"
 struct TSplineCR;
 struct IPointSpline;
-struct IBound;
+#include "SHV_IBound.h"
+#include "XMLDataLoader.h"
+#include "StdSimple.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "StdTimer.h"
 
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
+
+static inline TResourceManager* IResource()
+{
+	return IEngine()->pRes;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IVerminManager::TVermin::TMesh::TMesh() // FUNCTION: SHH 0x10ec1830
+: m_bPreChached(false), m_bInited(false)
+{
+}
+void IVerminManager::TVermin::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec18a0 // The XML attribute calls leave a larger inliner frame.
+{
+
+
+
+
+	f.XML_Attr("Name", m_idsName);
+	f.XML_Attr("MeshFile", meshfile);
+	if (f.XML_IsReading())
+	{
+		TFileName verminfile(*meshfile, LOWERCASE);
+		m_meshSpec.m_file = verminfile;
+	}
+}
+
+// STUB: SHH 0x10ec1930 // Needs the mesh resource cache and load branches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVerminManager::TVermin::TMesh::Reset() // FUNCTION: SHH 0x10ec1ad0
+{
+	m_bPreChached = false;
+}
+
+bool IVerminManager::TVermin::TMesh::Init() // FUNCTION: SHH 0x10ec1af0
+{
+
+	if (m_bInited)
+		return true;
+	m_bInited = true;
+
+	bool bResult = true;
+
+	return bResult;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IVerminManager::TVermin::TState::TState() // FUNCTION: SHH 0x10ec1b20
+: m_animationLength(0.0f), m_speed(0.0f), m_repeat(0.0f), m_reset(0.0f), m_pathMultiplier(1.0f), m_animationMultiplier(1.0f), m_animationDistanceSq(1.0e19f), m_time(0.0f), m_frames(0), m_bInited(false), m_bPreCached(false), animationDistance(0.0f)
+{
+}
+
+void IVerminManager::TVermin::TState::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec1c50 // The XML reads and time calculation leave different temporary slots.
+{
+	f.XML_Attr("Name", m_idsName);
+	f.XML_Attr("MeshName", m_idsMeshName);
+	f.XML_Attr("AnimationName", m_idsAnimationName);
+	f.XML_Attr("Speed", m_speed);
+	f.XML_Attr("Repeat", m_repeat);
+	f.XML_Attr("Reset", m_reset);
+	f.XML_Attr("PathMultiplier", m_pathMultiplier);
+	f.XML_Attr("AnimationMultiplier", m_animationMultiplier);
+	f.XML_Attr("AnimationDistance", animationDistance);
+	if (f.XML_IsReading())
+	{
+		m_animationDistanceSq = animationDistance * animationDistance;
+	}
+	f.XML_Attr("Frames", m_frames);
+	f.XML_ChildValueList("NextState", m_dNextState);
+	if (f.XML_IsReading())
+		m_time = (m_frames * (1.0f / 60.0f) + m_reset) * m_repeat - m_reset;
+}
+
+
+
+
+
+void IVerminManager::TVermin::TState::PreCache() // FUNCTION: SHH 0x10ec1de0
+{
+	m_bPreCached = true;
+
+	if (!m_idsAnimationName.IsEmpty())
+		IResource()->PreCache(m_idsAnimationName, RESOURCETYPE_SKELETON_ANIM, 0);
+}
+
+void IVerminManager::TVermin::TState::Reset() // FUNCTION: SHH 0x10ec1e50
+{
+	m_bPreCached = false;
+	m_bInited = false;
+}
+
+// STUB: SHH 0x10ec1e70 // Needs the Havok animation duration and distance accessors.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IVerminManager::TVermin::TVermin() // FUNCTION: SHH 0x10ec2050
+: m_idleState(0), m_reactState(0), m_AIClass(0), m_reactRadiusSq(0.0f), reactRadius(0.0f)
+{
+}
+
+// STUB: SHH 0x10ec2130 // Needs the AI-class conversion and the runtime layout of the XML list writers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVerminManager::TVermin::Reset() // STUB: SHH 0x10ec23d0 // Awaiting a byte comparison for the loop locals.
+{
+	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+		m_dMesh.At(i).Reset();
+
+	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+		m_dState.At(i).Reset();
+}
+
+void IVerminManager::TVermin::PreCache() // STUB: SHH 0x10ec2470 // Awaiting a byte comparison for the loop locals.
+{
+	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+		m_dMesh.At(i).PreCache();
+
+	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+		m_dState.At(i).PreCache();
+}
+
+
+bool IVerminManager::TVermin::Init() // STUB: SHH 0x10ec2510 // Awaiting a byte comparison for the state-name branches.
+{
+	bool bInited = true;
+
+	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+	{
+		if (!m_dMesh.At(i).Init())
+			bInited = false;
+	}
+
+	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+	{
+		if (!m_dState.At(i).Init())
+			bInited = false;
+		else if (m_dState.At(i).m_idsName == m_idsIdleState)
+			m_idleState = i;
+		else if (m_dState.At(i).m_idsName == m_idsReactState)
+			m_reactState = i;
+
+		if (m_dState.At(i).m_idsName == m_idsDefaultState)
+			m_defaultState = i;
+	}
+
+	return bInited;
+}
+
+
+
+INSTANCE_IMPLEMENT(IVerminManager, IEntity) // FUNCTION: SHH 0x10ec2680 // FUNCTION: SHH 0x10ec2690 // FUNCTION: SHH 0x10ec26a0 // FUNCTION: SHH 0x10ec26b0 // FUNCTION: SHH 0x10ec26c0
+
+
+IVerminManager::IVerminManager() // FUNCTION: SHH 0x10ec2700
+: m_bInited(false)
+{
+	managerFlags |= MANAGERFLAG_SINGLETON;
+	managerFlags |= 0x800;
+	m_timerGroup = TIMERCAT_DEBUG;
+}
+// STUB: SHH 0x10ec2790 // Needs the resource manager type selection and XML cache path.
+
+
+
+
+
+
+
+
+
+
+bool IVerminManager::Init() // FUNCTION: SHH 0x10ec2850
+{
+	if (!m_bInited && !InitXML())
+		return false;
+	return Parent::Init();
+}
+
+
+
+
+bool IVerminManager::InitXML() // STUB: SHH 0x10ec2890 // The resource-loading and XML-validity branches still differ.
+{
+	m_bInited = true;
+	TFileName fileName("gameinfo\\VerminSystem.xml", LOWERCASE);
+	if (!TXMLDataLoader::XML_Deserialize("VerminSystem", *this, fileName, true))
+	{
+		Warning(WARNING_Scripting, TErrorString("Parse failed for VerminSystem.xml file"));
+		return false;
+	}
+	return true;
+}
+
+
+void IVerminManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec2970 // The XML element-list call leaves a different inliner frame.
+{
+	f.XML_ElementList("Vermin", m_dVermin, INT_MAX);
+}
+
+
+
+IVerminManager::TVermin* IVerminManager::FindVermin(TIDString idsName) // STUB: SHH 0x10ec29b0 // Awaiting a byte comparison for the loop locals.
+{
+	for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+	{
+		TVermin& vermin = m_dVermin.At(i);
+		if (vermin.m_idsName == idsName)
+			return &vermin;
+	}
+	return 0;
+}
+
+
+IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TVermin* pVermin, TIDString idsName) // STUB: SHH 0x10ec2ae0 // Awaiting a byte comparison for the loop locals.
+{
+	if (!pVermin)
+		return 0;
+
+	if (!m_bInited && !InitXML())
+		return 0;
+
+	for (unsigned int i = 0, n = pVermin->m_dMesh.Length(); i < n; i++)
+	{
+		TVermin::TMesh& item = pVermin->m_dMesh.At(i);
+		if (item.m_idsName == idsName)
+			return &item;
+	}
+	return 0;
+}
+
+
+
+IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TIDString idsVerminName, TIDString idsMeshName) // STUB: SHH 0x10ec2c70 // Awaiting a byte comparison for the nested loop locals.
+{
+	if (!m_bInited)
+		if (!InitXML())
+			return 0;
+	for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+	{
+		TVermin& vermin = m_dVermin.At(i);
+		if (vermin.m_idsName == idsVerminName)
+		{
+			for (unsigned int j = 0, n = vermin.m_dMesh.Length(); j < n; j++)
+			{
+				TVermin::TMesh& mesh = vermin.m_dMesh.At(j);
+				if (mesh.m_idsName == idsMeshName)
+					return &mesh;
+			}
+		}
+	}
+
+	return 0;
+}
+
+
+IVerminManager::TVermin::TState* IVerminManager::FindState(TVermin* pVermin, TIDString idsName) // STUB: SHH 0x10ec2ec0 // Awaiting a byte comparison for the loop locals.
+{
+	if (!pVermin)
+		return 0;
+
+	if (!m_bInited && !InitXML())
+		return 0;
+
+	for (unsigned int i = 0, n = pVermin->m_dState.Length(); i < n; i++)
+	{
+		TVermin::TState& item = pVermin->m_dState.At(i);
+		if (item.m_idsName == idsName)
+			return &item;
+	}
+	return 0;
+}
+
+
+
+IVerminManager::TVermin::TState* IVerminManager::FindState(TIDString idsVerminName, TIDString idsStateName) // STUB: SHH 0x10ec3050 // Awaiting a byte comparison for the nested loop locals.
+{
+	if (!m_bInited)
+		if (!InitXML())
+			return 0;
+	for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+	{
+		TVermin& vermin = m_dVermin.At(i);
+		if (vermin.m_idsName == idsVerminName)
+		{
+			for (unsigned int j = 0, n = vermin.m_dState.Length(); j < n; j++)
+			{
+				TVermin::TState& state = vermin.m_dState.At(j);
+				if (state.m_idsName == idsStateName)
+					return &state;
+			}
+		}
+	}
+
+	return 0;
+}
+
+TArray<IVerminManager::TVermin>& IVerminManager::GetVermin() // FUNCTION: SHH 0x10ec32a0
+{
+	if (!m_bInited)
+		InitXML();
+	return m_dVermin;
+}
+
+
+
+void IVerminManager::PreCacheVerminTemplate(TIDString idsName) // FUNCTION: SHH 0x10ec32d0
+{
+	TVermin* pVermin = FindVermin(idsName);
+	if (pVermin)
+		pVermin->PreCache();
+}
+
+bool IVerminManager::InitVerminTemplate(TIDString idsName) // FUNCTION: SHH 0x10ec3350
+{
+	TVermin* pVermin = FindVermin(idsName);
+	if (pVermin)
+		return pVermin->Init();
+	return false;
+}
+
+void IVerminManager::CleanupSingleton() // FUNCTION: SHH 0x10ec33f0
+{
+}
+
+
+void IVerminManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10ec3400 // Awaiting a byte comparison for the loop locals.
+{
+	if (eEvent == MAPEVENT_Unload)
+	{
+
+		for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+			m_dVermin.At(i).Reset();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLState(0), m_pTemplate(0), m_pPathSpline(0), m_pNextBound(0), m_pathTimer(0.0f), m_pMesh(0), m_matWorld(true), m_boundRadius(0.0f), m_realScale(1.0f), m_realInverseScale(1.0f), m_scale(1.0f), m_animTimer(0.0f), m_speed(1.0f), m_state(0), m_rand(0.0f), m_timer(0.0f), m_bReact(false), m_bStayInStateUntilReact(false), m_bSkip(false) // FUNCTION: SHH 0x10ec3460
+{
+}
+
+// STUB: SHH 0x10ec3640 // Needs the mesh and allocated spline cleanup calls.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10ec37f0 // Needs the PC spline, mesh and spawn-point setup.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10ec4b60 // Needs the Havok animation transitions and runtime state selection.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10ec4da0 // Needs the PC animation, movement, path and trigger state branches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10ec7a20 // Needs the spline-routing and bound intersection helpers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVerminSystem::TVermin::FlyingReact() // FUNCTION: SHH 0x10ec82e0
+{
+}
+
+// STUB: SHH 0x10ec82f0 // Needs the mesh resource restore on stream load.
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IVerminSystem, IEntity) // FUNCTION: SHH 0x10ec8340 // FUNCTION: SHH 0x10ec8350 // FUNCTION: SHH 0x10ec8360 // FUNCTION: SHH 0x10ec8370 // FUNCTION: SHH 0x10ec8380
+
+
+IVerminSystem::IVerminSystem() // FUNCTION: SHH 0x10ec83c0
+: m_bDone(false)
+{
+	managerFlags |= 0x80000;
+	managerFlags &= ~MANAGERFLAG_UNK8;
+	m_timerGroup = TIMERCAT_DEBUG;
+}
+
+IVerminSystem::~IVerminSystem() // FUNCTION: SHH 0x10ec8480
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVerminSystem::Prop_Serialize() // FUNCTION: SHH 0x10ec8820
+{
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddGrpList_("Vermin Templates", m_dVerminTemplate, 16, 0, __FILE__, __LINE__)->SetHelpText("The type of vermin this system controls")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddInstPtrList("ReactTo", m_dpReactTo, 64, 0)->SetHelpText("Link to any IObject that the vermin should react to.")->nSlayEdPropType = 2;
+}
+
+void IVerminSystem::PreCache() // STUB: SHH 0x10ec88d0 // Awaiting a byte comparison for the loop locals.
+{
+	IStandard->base.pIF->pRes->BeginStreamGroup(-1);
+
+
+	for (unsigned int i = 0, n = m_dVerminTemplate.Length(); i < n; i++)
+		m_dVerminTemplate.At(i).PreCache();
+
+	IStandard->base.pIF->pRes->EndStreamGroup();
+}
+
+// STUB: SHH 0x10ec8950 // Needs the spline and bound initialization and the runtime vermin spawn loop.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10ec8cd0 // Needs the per-vermin timer and completion branches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10ec8f70 // Needs the reactivation logic and tick flag updates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVerminSystem::UnTrigger() // FUNCTION: SHH 0x10ec9070
+{
+	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+IVerminSystem::TVerminTemplate::TVerminTemplate() // FUNCTION: SHH 0x10ec9090
+: m_splineBehavior(2), m_splineStart(0), m_bStayAtSpawnPointUntilReact(false), m_numVermin(1), m_spawnTime(0.0f), m_minScale(1.0f), m_maxScale(1.0f), m_minSpeed(1.0f), m_maxSpeed(1.0f)
+{
+}
+// STUB: SHH 0x10ec91e0 // Needs the spline property tables and matching group-list registration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVerminSystem::TVerminTemplate::PreCache() // FUNCTION: SHH 0x10ec9ef0
+{
+	static_cast<IVerminManager*>(IVerminManager::GetSingleton())->PreCacheVerminTemplate(m_idsVerminName);
+}
+
+// STUB: SHH 0x10ec9f30 // Needs the retail spline references and vermin template initialization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10eca010 // Needs the retail IBound containment tests and array accumulation.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10eca0c0 // Needs the retail IBound containment test and its list accessors.
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10eca170 // Needs the resource streaming callback registration sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10eca3a0 // Needs the resource streaming callback and active mesh traversal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVerminSystem::SlayEd_Init() // FUNCTION: SHH 0x10ec8500
+{
+}
+
+const char* IVerminSystem::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ec8700
+{
+	return "verminsystem";
+}
+
+// FUNCTION: SHH 0x10ecc9a0 ??_EIVerminManager@@UAEPAXI@Z // Compiler-generated deleting destructor.
+// FUNCTION: SHH 0x10eccb50 ??_EIVerminSystem@@UAEPAXI@Z // Compiler-generated deleting destructor.
+
+// Retail template instances.
 // FUNCTION: SHH 0x10eccb90 ?Reset@?$TArray@PAUTSplineCR@@@@QAEXXZ
 template void TArray<TSplineCR*>::Reset();
+
 // FUNCTION: SHH 0x10ed3d70 ??0?$TArray@PAUTSplineCR@@@@QAE@ABU0@@Z
 template TArray<TSplineCR*>::TArray(TArray<TSplineCR*> const&);
 // FUNCTION: SHH 0x10ed7be0 ??$Add@PBQAUTSplineCR@@@?$TArray@PAUTSplineCR@@@@QAEXPBQAUTSplineCR@@0@Z
@@ -127,11 +1628,11 @@ template void TArray<IVerminManager::TVermin>::OnHeapSwitch();
 template void TArray<IVerminManager::TVermin>::OnHeapReset();
 // FUNCTION: SHH 0x10ecdba0 ??0?$TArray@UTVerminTemplate@IVerminSystem@@@@QAE@XZ
 template TArray<IVerminSystem::TVerminTemplate>::TArray();
-// STUB: SHH 0x10ecdc20 ??1?$TArray@UTVerminTemplate@IVerminSystem@@@@UAE@XZ
+// FUNCTION: SHH 0x10ecdc20 ??1?$TArray@UTVerminTemplate@IVerminSystem@@@@UAE@XZ
 template TArray<IVerminSystem::TVerminTemplate>::~TArray();
 // FUNCTION: SHH 0x10ecdd20 ?OnHeapSwitch@?$TArray@UTVerminTemplate@IVerminSystem@@@@UAEXXZ
 template void TArray<IVerminSystem::TVerminTemplate>::OnHeapSwitch();
-// STUB: SHH 0x10ecdd60 ?OnHeapReset@?$TArray@UTVerminTemplate@IVerminSystem@@@@UAEXXZ
+// FUNCTION: SHH 0x10ecdd60 ?OnHeapReset@?$TArray@UTVerminTemplate@IVerminSystem@@@@UAEXXZ
 template void TArray<IVerminSystem::TVerminTemplate>::OnHeapReset();
 // FUNCTION: SHH 0x10ecde30 ??0?$TArray@UTVermin@IVerminSystem@@@@QAE@XZ
 template TArray<IVerminSystem::TVermin>::TArray();
@@ -157,9 +1658,9 @@ template void opt::Destroy<IVerminManager::TVermin::TState*>(IVerminManager::TVe
 template IVerminManager::TVermin& TArray<IVerminManager::TVermin>::At(int);
 // FUNCTION: SHH 0x10ecfde0 ??$Destroy@PAUTVermin@IVerminManager@@@opt@@YAXPAUTVermin@IVerminManager@@0@Z
 template void opt::Destroy<IVerminManager::TVermin*>(IVerminManager::TVermin*, IVerminManager::TVermin*);
-// STUB: SHH 0x10ed02d0 ?At@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEAAUTVerminTemplate@IVerminSystem@@H@Z
+// FUNCTION: SHH 0x10ed02d0 ?At@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEAAUTVerminTemplate@IVerminSystem@@H@Z
 template IVerminSystem::TVerminTemplate& TArray<IVerminSystem::TVerminTemplate>::At(int);
-// STUB: SHH 0x10ed03d0 ??$Destroy@PAUTVerminTemplate@IVerminSystem@@@opt@@YAXPAUTVerminTemplate@IVerminSystem@@0@Z
+// FUNCTION: SHH 0x10ed03d0 ??$Destroy@PAUTVerminTemplate@IVerminSystem@@@opt@@YAXPAUTVerminTemplate@IVerminSystem@@0@Z
 template void opt::Destroy<IVerminSystem::TVerminTemplate*>(IVerminSystem::TVerminTemplate*, IVerminSystem::TVerminTemplate*);
 // FUNCTION: SHH 0x10ed0450 ?At@?$TArray@UTVermin@IVerminSystem@@@@QAEAAUTVermin@IVerminSystem@@H@Z
 template IVerminSystem::TVermin& TArray<IVerminSystem::TVermin>::At(int);
@@ -205,9 +1706,11 @@ template TProperty* TProperty_GroupList<IVerminSystem::TVerminTemplate>::NewProp
 template void* TProperty_GroupList<IVerminSystem::TVerminTemplate>::GetPropertyDataPtrForItem(void* const, short)const ;
 // FUNCTION: SHH 0x10ed3220 ?GetValue@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UBEPAUTVerminTemplate@IVerminSystem@@QAXF@Z
 template IVerminSystem::TVerminTemplate* TProperty_GroupList<IVerminSystem::TVerminTemplate>::GetValue(void* const, short)const ;
-// STUB: SHH 0x10ed32c0 ?SetValue@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UAEXPAXABQAUTVerminTemplate@IVerminSystem@@F@Z
+// STUB: SHH 0x10ed23c0 ??$Prop_AddGrpList__@UTVerminTemplate@IVerminSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTVerminTemplate@IVerminSystem@@@@FG0H@Z // Needs the retail TPropertySystem.h assertion path.
+template TProperty* TPropertySystem::Prop_AddGrpList__<IVerminSystem::TVerminTemplate, TScriptDef>(const char*, TArray<IVerminSystem::TVerminTemplate>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x10ed32c0 ?SetValue@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UAEXPAXABQAUTVerminTemplate@IVerminSystem@@F@Z
 template void TProperty_GroupList<IVerminSystem::TVerminTemplate>::SetValue(void*, IVerminSystem::TVerminTemplate* const&, short);
-// STUB: SHH 0x10ed33f0 ?SerializeList@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x10ed33f0 ?SerializeList@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@MAEXAAUTArchive@@PAX1@Z
 template void TProperty_GroupList<IVerminSystem::TVerminTemplate>::SerializeList(TArchive&, void*, void*);
 // FUNCTION: SHH 0x10ed3550 ?SerializeItem@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@MAEXAAUTArchive@@PAX1F@Z
 template void TProperty_GroupList<IVerminSystem::TVerminTemplate>::SerializeItem(TArchive&, void*, void*, short);
@@ -215,7 +1718,7 @@ template void TProperty_GroupList<IVerminSystem::TVerminTemplate>::SerializeItem
 template void TProperty_GroupList<IVerminSystem::TVerminTemplate>::ConstrainItem(void*, short);
 // FUNCTION: SHH 0x10ed35f0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UTVerminTemplate@IVerminSystem@@UTProperty_GroupInterface@@PAU23@@@UBEPAUTProperty@@XZ
 template TProperty* TPropertyTemplateBase<TProperty_GroupList<IVerminSystem::TVerminTemplate>, IVerminSystem::TVerminTemplate, TProperty_GroupInterface, IVerminSystem::TVerminTemplate*>::NewProperty()const ;
-// STUB: SHH 0x10ed36a0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UTVerminTemplate@IVerminSystem@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x10ed36a0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UTVerminTemplate@IVerminSystem@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z
 template int TPropertyTemplateBase<TProperty_GroupList<IVerminSystem::TVerminTemplate>, IVerminSystem::TVerminTemplate, TProperty_GroupInterface, IVerminSystem::TVerminTemplate*>::AddItem(void* const, void* const);
 // FUNCTION: SHH 0x10ed3790 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UTVerminTemplate@IVerminSystem@@UTProperty_GroupInterface@@PAU23@@@UAEXQAXF@Z
 template void TPropertyTemplateBase<TProperty_GroupList<IVerminSystem::TVerminTemplate>, IVerminSystem::TVerminTemplate, TProperty_GroupInterface, IVerminSystem::TVerminTemplate*>::RemoveItem(void* const, short);
@@ -241,11 +1744,11 @@ template void TArray<IVerminManager::TVermin::TState>::SetLength(int, IVerminMan
 template TArray<IVerminManager::TVermin>& TArray<IVerminManager::TVermin>::operator=(TArray<IVerminManager::TVermin> const&);
 // FUNCTION: SHH 0x10ed4280 ?SetLength@?$TArray@UTVermin@IVerminManager@@@@QAEXHABUTVermin@IVerminManager@@@Z
 template void TArray<IVerminManager::TVermin>::SetLength(int, IVerminManager::TVermin const&);
-// STUB: SHH 0x10ed47b0 ?SetLength@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEXHABUTVerminTemplate@IVerminSystem@@@Z
+// FUNCTION: SHH 0x10ed47b0 ?SetLength@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEXHABUTVerminTemplate@IVerminSystem@@@Z
 template void TArray<IVerminSystem::TVerminTemplate>::SetLength(int, IVerminSystem::TVerminTemplate const&);
-// STUB: SHH 0x10ed4900 ?Add@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEHABUTVerminTemplate@IVerminSystem@@@Z
+// FUNCTION: SHH 0x10ed4900 ?Add@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEHABUTVerminTemplate@IVerminSystem@@@Z
 template int TArray<IVerminSystem::TVerminTemplate>::Add(IVerminSystem::TVerminTemplate const&);
-// STUB: SHH 0x10ed4b70 ?Remove@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAE_NH@Z
+// FUNCTION: SHH 0x10ed4b70 ?Remove@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAE_NH@Z
 template bool TArray<IVerminSystem::TVerminTemplate>::Remove(int);
 // FUNCTION: SHH 0x10ed4be0 ?Expand@?$TArray@UTVermin@IVerminSystem@@@@AAEXH@Z
 template void TArray<IVerminSystem::TVermin>::Expand(int);
@@ -285,11 +1788,11 @@ template void TArray<IVerminManager::TVermin>::Erase(IVerminManager::TVermin*, I
 template void TArray<IVerminManager::TVermin>::SetAllocLength(int);
 // FUNCTION: SHH 0x10ed6c40 ?Expand@?$TArray@UTVermin@IVerminManager@@@@AAEXH@Z
 template void TArray<IVerminManager::TVermin>::Expand(int);
-// STUB: SHH 0x10ed74f0 ?Erase@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEXPAUTVerminTemplate@IVerminSystem@@0@Z
+// FUNCTION: SHH 0x10ed74f0 ?Erase@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEXPAUTVerminTemplate@IVerminSystem@@0@Z
 template void TArray<IVerminSystem::TVerminTemplate>::Erase(IVerminSystem::TVerminTemplate*, IVerminSystem::TVerminTemplate*);
 // FUNCTION: SHH 0x10ed75f0 ?Expand@?$TArray@UTVerminTemplate@IVerminSystem@@@@AAEXH@Z
 template void TArray<IVerminSystem::TVerminTemplate>::Expand(int);
-// STUB: SHH 0x10ed7690 ?MoveToNewBuffer@?$TArray@UTVerminTemplate@IVerminSystem@@@@AAEXXZ
+// FUNCTION: SHH 0x10ed7690 ?MoveToNewBuffer@?$TArray@UTVerminTemplate@IVerminSystem@@@@AAEXXZ
 template void TArray<IVerminSystem::TVerminTemplate>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10ed7c20 ??4?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEAAU0@ABU0@@Z
 template TArray<IVerminManager::TVermin::TMesh>& TArray<IVerminManager::TVermin::TMesh>::operator=(TArray<IVerminManager::TVermin::TMesh> const&);
@@ -313,9 +1816,9 @@ template IVerminManager::TVermin* TArray<IVerminManager::TVermin>::Allocate(int)
 template void TArray<IVerminManager::TVermin>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10ed82f0 ??$Add@PBUTVermin@IVerminManager@@@?$TArray@UTVermin@IVerminManager@@@@QAEXPBUTVermin@IVerminManager@@0@Z
 template void TArray<IVerminManager::TVermin>::Add<IVerminManager::TVermin const*>(IVerminManager::TVermin const*, IVerminManager::TVermin const*);
-// STUB: SHH 0x10ed8600 ?SetAllocLength@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEXH@Z
+// FUNCTION: SHH 0x10ed8600 ?SetAllocLength@?$TArray@UTVerminTemplate@IVerminSystem@@@@QAEXH@Z
 template void TArray<IVerminSystem::TVerminTemplate>::SetAllocLength(int);
-// STUB: SHH 0x10ed87c0 ?Allocate@?$TArray@UTVerminTemplate@IVerminSystem@@@@CAPAUTVerminTemplate@IVerminSystem@@H@Z
+// FUNCTION: SHH 0x10ed87c0 ?Allocate@?$TArray@UTVerminTemplate@IVerminSystem@@@@CAPAUTVerminTemplate@IVerminSystem@@H@Z
 template IVerminSystem::TVerminTemplate* TArray<IVerminSystem::TVerminTemplate>::Allocate(int);
 // FUNCTION: SHH 0x10ed8c20 ?Reset@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEXXZ
 template void TArray<IVerminManager::TVermin::TMesh>::Reset();
@@ -331,15 +1834,20 @@ template IInstance* TScriptDefTemplate<IVerminManager>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IVerminManager>::GetTypeInfo();
 // STUB: SHH 0x10ed95b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminManager>::CreateDefaultInstance();
+// FUNCTION: SHH 0x10ed9750 ??_E?$TScriptDefTemplate@UIVerminManager@@@@UAEPAXI@Z // Compiler-generated deleting destructor.
 // STUB: SHH 0x10ed97a0 ?CreateInstance@?$TScriptDefTemplate@UIVerminSystem@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminSystem>::CreateInstance();
 // FUNCTION: SHH 0x10ed9920 ?GetTypeInfo@?$TScriptDefTemplate@UIVerminSystem@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<IVerminSystem>::GetTypeInfo();
 // STUB: SHH 0x10ed9950 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminSystem@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminSystem>::CreateDefaultInstance();
+// STUB: SHH 0x10ecf600 ??$Prop_AddInstPtrList@UIPointSpline@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@FG@Z // Needs the PC IPointSpline declaration with its RTTI accessor.
+// FUNCTION: SHH 0x10ecf6c0 ??$Prop_AddInstPtrList@UIBound@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIBound@@@@@@FG@Z // Verify the bound property instance.
+template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<IInstancePtr<IBound> >&, short, unsigned short);
 // FUNCTION: SHH 0x10ecf780 ??_G?$TArray@UTMesh@TVermin@IVerminManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ecf7c0 ??_G?$TArray@UTState@TVermin@IVerminManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ecf900 ??_G?$TArray@UTVermin@IVerminManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ecf9c0 ??_G?$TArray@UTVerminTemplate@IVerminSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ecfa00 ??_G?$TArray@UTVermin@IVerminSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ed3b40 ??_E?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10ed9af0 ??_G?$TScriptDefTemplate@UIVerminSystem@@@@UAEPAXI@Z // Compiler-generated deleting destructor.
