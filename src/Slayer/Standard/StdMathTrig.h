@@ -49,6 +49,12 @@ inline T MathMax(T a, U b)
 
 inline float MAbs(float value) { return value < 0.0f ? -value : value; }
 inline double MAbs(double value) { return value < 0.0 ? -value : value; }
+inline int MAbs(const int value)
+{
+	int neg = -value;
+	int mask = -static_cast<int>((value & 0x80000000) >> 31);
+	return (neg & mask) | (~mask & value);
+}
 inline float MSqrt(float value) { return sqrtf(value); }
 inline float MSin(float radAngle) { return sinf(radAngle); }
 inline float MCos(float radAngle) { return cosf(radAngle); }

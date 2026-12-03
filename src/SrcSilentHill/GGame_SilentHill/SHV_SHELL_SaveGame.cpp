@@ -1,9 +1,135 @@
 #include "SHV_SHELL_SaveGame.h"
 #include "../../SrcCore/GCore/UIControllers.h"
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../Slayer/StdOS/StdGlobalSessionStorage.h"
 
 namespace
 {
 	const float POPUP_MESSAGE_DURATION = 3.5f;
+	const float ATTRACT_MODE_COUNTDOWN = 30.0f;
+	const float TIME_UNTIL_CAN_END_ATTRACT = 2.0f;
+}
+
+void GetTextTagNameFromLevelName(TIDString& textTag, const TString& levelName) // FUNCTION: SHH 0x10dc1920
+{
+	if (StrICmp(levelName.GetBufPtr(), "M01_Nightmare") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_ONE");
+	else if (StrICmp(levelName.GetBufPtr(), "M02_SGTown1") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TWO");
+	else if (StrICmp(levelName.GetBufPtr(), "M03_Alex1") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_THREE");
+	else if (StrICmp(levelName.GetBufPtr(), "M04_SGTown2") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOUR");
+	else if (StrICmp(levelName.GetBufPtr(), "M05_Hotel") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FIVE");
+	else if (StrICmp(levelName.GetBufPtr(), "M06_SGTown3") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_SIX");
+	else if (StrICmp(levelName.GetBufPtr(), "M06_SGTown3b") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_SIX_B");
+	else if (StrICmp(levelName.GetBufPtr(), "M07_Descent") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_SEVEN");
+	else if (StrICmp(levelName.GetBufPtr(), "M08_SGTown4") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_EIGHT");
+	else if (StrICmp(levelName.GetBufPtr(), "M08B_SGTown4") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_EIGHT_B");
+	else if (StrICmp(levelName.GetBufPtr(), "M09_Alex2") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_NINE");
+	else if (StrICmp(levelName.GetBufPtr(), "M10A_SHTown1") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TEN");
+	else if (StrICmp(levelName.GetBufPtr(), "M10B_SHTown2") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TEN");
+	else if (StrICmp(levelName.GetBufPtr(), "M11_Prison") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_ELEVEN");
+	else if (StrICmp(levelName.GetBufPtr(), "M12_SHTown3") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TWELVE");
+	else if (StrICmp(levelName.GetBufPtr(), "M13_Church") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_THIRTEEN");
+	else if (StrICmp(levelName.GetBufPtr(), "M14_Lair") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN");
+	else if (StrICmp(levelName.GetBufPtr(), "m15_010_010") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN");
+	else if (StrICmp(levelName.GetBufPtr(), "m15_020") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN");
+	else if (StrICmp(levelName.GetBufPtr(), "m15_030_010") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN");
+	else if (StrICmp(levelName.GetBufPtr(), "m15_040") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN");
+	else if (StrICmp(levelName.GetBufPtr(), "m15_045_010") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN");
+	else if (StrICmp(levelName.GetBufPtr(), "m15_060") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN");
+	else if (levelName.IsEmpty())
+		textTag = TIDStringLiteral("IDS_SHELL_EMPTY_MISSION");
+	else
+		textTag = TIDStringLiteral("IDS_SHELL_UNKNOWN_MISSION");
+}
+
+void GetDescTagNameFromLevelName(TIDString& textTag, const TString& levelName) // FUNCTION: SHH 0x10dc2490
+{
+	if (StrICmp(levelName.GetBufPtr(), "M01_Nightmare") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_ONE_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M02_SGTown1") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TWO_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M03_Alex1") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_THREE_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M04_SGTown2") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOUR_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M05_Hotel") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FIVE_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M06_SGTown3") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_SIX_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M06_SGTown3b") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_SIX_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M07_Descent") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_SEVEN_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M08_SGTown4") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_EIGHT_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M08B_SGTown4") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_EIGHT_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M09_Alex2") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_NINE_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M10A_SHTown1") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TEN_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M10B_SHTown2") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TEN_B_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M11_Prison") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_ELEVEN_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M12_SHTown3") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_TWELVE_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M13_Church") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_THIRTEEN_DESC");
+	else if (StrICmp(levelName.GetBufPtr(), "M14_Lair") == 0)
+		textTag = TIDStringLiteral("IDS_SHELL_MISSION_FOURTEEN_DESC");
+	else if (levelName.IsEmpty())
+		textTag = TIDStringLiteral("IDS_SHELL_EMPTY_MISSION");
+	else
+		textTag = TIDStringLiteral("IDS_SHELL_UNKNOWN_MISSION_DESC");
+}
+
+void ConvertDateTimeToString(const Sessions::TSessionDateTime& dateTime, TString& dateTimeString) // FUNCTION: SHH 0x10dc2d40
+{
+	if (dateTime.year == 0)
+		return;
+
+	const char* pszAMPM;
+	if (dateTime.hour < 12)
+		pszAMPM = "a.m.";
+	else
+		pszAMPM = "p.m.";
+
+	unsigned char hour;
+	if (dateTime.hour == 0)
+		hour = 12;
+	else if (dateTime.hour > 12)
+		hour = dateTime.hour - 12;
+	else
+		hour = dateTime.hour;
+
+	if (dateTime.minute < 10)
+		dateTimeString = TString("%d/%d/%d  %d:0%d %s", dateTime.month, dateTime.day, dateTime.year, hour, dateTime.minute, pszAMPM);
+	else
+		dateTimeString = TString("%d/%d/%d  %d:%d %s", dateTime.month, dateTime.day, dateTime.year, hour, dateTime.minute, pszAMPM);
 }
 
 
@@ -466,6 +592,19 @@ void _UI::TUISaveGameScript::OnDeviceSelected() // FUNCTION: SHH 0x10dc33b0
 
 
 
+
+void _UI::TUISaveGameScript::OnContinueWithoutSaving() // FUNCTION: SHH 0x10dc46f0
+{
+	if (m_bSelectedNewGame)
+	{
+		GetScriptInterface()->GetManager()->GetScreenList()->ChangeCurrentScreen(TIDStringLiteral("DifficultyScreen"));
+		ClearSaveGameState();
+	}
+	else
+	{
+		ForceExitSaveGameScreen();
+	}
+}
 
 void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 {
@@ -1150,6 +1289,62 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+void _UI::TUISaveGameScript::GetSaveGameScreenItemList(TArray<TUITextScreenItem*>& dSaveGameScreenItemList) // FUNCTION: SHH 0x10dc8940
+{
+	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("SaveSlotList"));
+	if (pList)
+	{
+		TArray<TUIScreenItem*> dChildren;
+		pList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUITextScreenItem* pTextItem = rtti_cast<TUITextScreenItem>(dChildren[i]);
+			if (pTextItem)
+				dSaveGameScreenItemList.Add(pTextItem);
+		}
+	}
+}
+
+void _UI::TUISaveGameScript::GetDateAndTimeScreenItemList(TArray<TUINonLocalizedTextScreenItem*>& dDateAndTimeScreenItemList) // FUNCTION: SHH 0x10dc8a80
+{
+	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("DateAndTimeList"));
+	if (pList)
+	{
+		TArray<TUIScreenItem*> dChildren;
+		pList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUINonLocalizedTextScreenItem* pTextItem = rtti_cast<TUINonLocalizedTextScreenItem>(dChildren[i]);
+			if (pTextItem)
+				dDateAndTimeScreenItemList.Add(pTextItem);
+		}
+	}
+}
+
+void _UI::TUISaveGameScript::ActivateSaveGameList() // FUNCTION: SHH 0x10dc8ea0
+{
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetController("ActivateSaveSlotList"));
+	if (pController)
+		pController->Trigger(0);
+}
+
+void _UI::TUISaveGameScript::ForceExitSaveGameScreen() // FUNCTION: SHH 0x10dc91f0
+{
+	if (GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SaveGameScreen")))
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetController(TIDStringLiteral("LeaveSaveGameScreen")));
+		if (pController)
+			pController->Trigger(0);
+	}
+	else
+	{
+		if (!IsShellVersion())
+			TGO::ResumeFreezeState();
+		ParseScriptMessage(TIDStringLiteral("LeaveSaveGameScreen"));
+	}
+	ClearSaveGameState();
+}
+
 _UI::TUIStartScreenScript::TUIStartScreenScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dcac10
 	: TUISilentHillScript(pMasterScript), m_bDisabled(false), m_bAttractActive(false)
 {
@@ -1157,6 +1352,60 @@ _UI::TUIStartScreenScript::TUIStartScreenScript(TUISilentHillScriptInterface* pM
 
 _UI::TUIStartScreenScript::~TUIStartScreenScript() // FUNCTION: SHH 0x10dcac90
 {
+}
+
+void _UI::TUIStartScreenScript::Init() // FUNCTION: SHH 0x10dcad10
+{
+	m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
+
+	TArray<int> dCheatCode;
+	dCheatCode.Add(40);
+	dCheatCode.Add(40);
+	dCheatCode.Add(41);
+	dCheatCode.Add(41);
+	dCheatCode.Add(38);
+	dCheatCode.Add(39);
+	dCheatCode.Add(38);
+	dCheatCode.Add(39);
+
+	for (int i = 0; i < 4; ++i)
+		m_cheatCodeChecker[i].Init(i, dCheatCode);
+}
+
+bool _UI::TUIStartScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10dcae50
+{
+	if (scriptMessage == TIDStringLiteral("ResetSplashScreen"))
+	{
+		m_bDisabled = false;
+		return true;
+	}
+	else if (scriptMessage == TIDStringLiteral("EndAttractMode"))
+	{
+		m_bAttractActive = false;
+		m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
+		return true;
+	}
+	return true;
+}
+
+void _UI::TUIStartScreenScript::StartAttractMode() // FUNCTION: SHH 0x10dcb030
+{
+	m_bAttractActive = true;
+	m_timeUntilCanEndAttract = TIME_UNTIL_CAN_END_ATTRACT;
+
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SplashScreen"))->GetController("StartAttractMode"));
+	if (pController)
+		pController->Trigger(0);
+}
+
+void _UI::TUIStartScreenScript::EndAttractMode() // FUNCTION: SHH 0x10dcb100
+{
+	m_bAttractActive = false;
+	m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
+
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SplashScreen"))->GetController("EndAttractMode"));
+	if (pController)
+		pController->Trigger(0);
 }
 
 #include "StdDynArray.hpp"

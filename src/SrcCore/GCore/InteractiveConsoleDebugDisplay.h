@@ -30,7 +30,7 @@ public:
 	virtual ~TI_C_D_D_Base(); // override
 	TInteractiveConsoleDebugDisplay* GetMasterDisplay() const { return m_pMaster; }
 	virtual void SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster); // vtbl slot 5
-	void AddToGroup();
+	void AddToGroup() { m_bAllreadyAddedToGroup = true; }
 	static bool sm_fieldUpdated;
 protected:
 	void SetGoToNextElement(bool bGoToNextElement) const;
@@ -122,19 +122,19 @@ public:
 	virtual void Tick(); // vtbl slot 9
 	void SetFocus(bool bFocus) { m_bFocus = bFocus && m_bCanHaveFocus; }
 	bool GetFocus() const;
-	void SetIndent(int indent);
+	void SetIndent(int indent) { m_indent = indent; UpdateIndent(); }
 	int GetIndent() const;
 	void SetText(const char* text);
 	void SetText(const TString& text) { m_text = text; }
 	const TString& GetText() const { return m_text; }
-	void SetColor(const TColor& color);
+	void SetColor(const TColor& color) { m_color = color; }
 	const TColor& GetColor() const;
 	virtual void SetFocusPrefix(const TString& focusPrefix); // vtbl slot 10
 	const TString& GetFocusPrefix() const;
 	bool GetDrawFocusPrefix() const;
 	void SetDrawFocusPrefix(bool bDrawFocusPrefix);
 	bool GetCanHaveFocus() const;
-	void SetCanHaveFocus(bool bCanHaveFocus);
+	void SetCanHaveFocus(bool bCanHaveFocus) { m_bCanHaveFocus = bCanHaveFocus; }
 	bool GetDrawThis() const;
 	void SetDrawThis(bool bDrawThis);
 	virtual int GetNumberOfLines() const; // vtbl slot 11
@@ -175,6 +175,8 @@ protected:
 
 struct TInteractiveConsoleDebugDisplay : public TConsoleDebugDisplay
 {
+	friend struct TI_C_D_D_Base;
+	friend struct TI_C_D_D_Element;
 	struct TI_C_D_D_ErrorMessage
 	{
 		int m_numberOfTicks; /* +0x000 */
@@ -228,7 +230,7 @@ public:
 	virtual void Reset(); // vtbl slot 13
 	void SetLockInput(bool bLockInput);
 	bool GetLockInput() const;
-	int GetMaxNumberOfLines() const;
+	int GetMaxNumberOfLines() const { return m_maxNumberOfLines; }
 	void SetMaxNumberOfLines(int maxNumberOfLines);
 	int GetMaxCharactersPerLine() const;
 	void SetMaxCharactersPerLine(int maxCharactersPerLine);
@@ -255,18 +257,18 @@ public:
 	bool GetDynamicResize();
 protected:
 	bool DrawLine(const TString& text, const int indent, const TColor& color, bool bDrawSameLine);
-	void StartDisplayAll();
-	void DrawSameLine();
-	void EndDrawSameLine();
+	void StartDisplayAll() { m_startScroll = m_dLines.Length(); }
+	void DrawSameLine() { m_bDrawSameLine = true; }
+	void EndDrawSameLine() { m_bDrawSameLine = false; }
 	virtual bool Init(); // vtbl slot 15
 	virtual void SetInputHasBeenUsed(const bool bInputUsed); // vtbl slot 16
 	virtual bool HasInputBeenUsed() const; // vtbl slot 17
-	void SetIgnoreInput(const bool bIgnoreInput);
+	void SetIgnoreInput(const bool bIgnoreInput) { m_bIgnoreInput = bIgnoreInput; m_bInputUsed = bIgnoreInput; }
 	bool GetIgnoreInput() const;
 	void SetGoToNextElement(bool bGoToNextElement);
-	bool GoToNextElement() const;
+	bool GoToNextElement() const { return m_bGoToNextElement; }
 	void SetGoToPreviousElement(bool bGoToPreviousElement);
-	bool GoToPreviousElement() const;
+	bool GoToPreviousElement() const { return m_bGoToPreviousElement; }
 	TI_C_D_D_Element* GetFocusElement() const;
 	virtual void DrawDebugInfoResizeThis(const TRectangle& rectangle, const TVector2& textExtent); // vtbl slot 18
 	virtual void DrawDebugInfoResetParams(); // vtbl slot 19
@@ -355,14 +357,14 @@ public:
 	void DeleteField(TI_C_D_D_Field* field);
 	void DeleteAllFields();
 	int GetNumberOfFields();
-	void SetSpacing(int spacing);
+	void SetSpacing(int spacing) { m_spacing = spacing; }
 	int GetSpacing() const;
 	const TColor& GetEditColor() const;
-	void SetEditColor(const TColor& editColor);
+	void SetEditColor(const TColor& editColor) { m_editColor = editColor; }
 	const TString& GetEditPrefix() const;
-	void SetEditPrefix(const TString& editPrefix);
+	void SetEditPrefix(const TString& editPrefix) { m_editPrefix = editPrefix; UpdateIndent(); }
 	virtual void SetIndent(int indent); // vtbl slot 14
-	void SetCursor(const TString& cursor);
+	void SetCursor(const TString& cursor) { m_cursor = cursor; }
 	const TString& GetCursor() const;
 	void EnableEdit(bool enable);
 	bool EditEnabled() const;
@@ -418,16 +420,16 @@ public:
 	void SetElementIndent(int elementIndent);
 	int GetElementIndent() const;
 	const TString& GetCollapsedPrefix() const;
-	void SetCollapsedPrefix(const TString& collapsedPrefix);
+	void SetCollapsedPrefix(const TString& collapsedPrefix) { m_collapsedPrefix = collapsedPrefix; UpdateIndent(); }
 	const TString& GetExpandedPrefix() const;
-	void SetExpandedPrefix(const TString& expandedPrefix);
+	void SetExpandedPrefix(const TString& expandedPrefix) { m_expandedPrefix = expandedPrefix; UpdateIndent(); }
 	bool IsCollabsable() const;
 	void SetCollapsable(const bool collapsable);
 	bool IsCollapsed() const;
 	void SetCollapsed(bool collapse);
 	void SetColorForAllElement(const TColor& color);
 	void SetFocusPrefixForAll(const TString& focusPrefix);
-	void SetUseFocusPrefixForAll(bool bUseFocusPrefixForAll);
+	void SetUseFocusPrefixForAll(bool bUseFocusPrefixForAll) { m_bUseFocusPrefixForAll = bUseFocusPrefixForAll; }
 	bool GetUseFocusPrefixForAll() const;
 	void AddUpCommand(const unsigned char& upCommand);
 	void AddUpCommand(const int upCommand);
@@ -527,9 +529,9 @@ public:
 	void RemoveDownCommand(const unsigned char&);
 	void RemoveDownCommand(const int);
 	int GetEnumIndent() const;
-	void SetEnumIndent(int flagIndent);
+	void SetEnumIndent(int flagIndent) { m_enumIndent = flagIndent; }
 	const TColor& GetSelectedColor();
-	void SetSelectedColor(const TColor& color);
+	void SetSelectedColor(const TColor& color) { m_selectedColor = color; }
 	static void SetStandardKeyboardInput(TI_C_D_D_ElementToggleEnum* toggle);
 	static void SetStandardControllerInput(TI_C_D_D_ElementToggleEnum* toggle);
 	static void SetStandardPrefixAndColor(TI_C_D_D_ElementToggleEnum* toggle);
@@ -570,7 +572,7 @@ public:
 	int GetNumberOfFlags() const;
 	void RemoveFlag(const TString&);
 	int GetFlagIndent() const;
-	void SetFlagIndent(int flagIndent);
+	void SetFlagIndent(int flagIndent) { m_flagIndent = flagIndent; }
 	void SetMutuallyExclusive(bool bMutuallyExclusive);
 	bool GetMutuallyExclusive() const;
 	void SetDisplayFieldValue(bool);
@@ -615,7 +617,7 @@ public:
 	int GetNumberOfFlags() const;
 	void RemoveFlag(const TString&);
 	int GetFlagIndent() const;
-	void SetFlagIndent(int flagIndent);
+	void SetFlagIndent(int flagIndent) { m_flagIndent = flagIndent; }
 	void SetMutuallyExclusive(bool);
 	bool GetMutuallyExclusive() const;
 	void SetDisplayFieldValue(bool);

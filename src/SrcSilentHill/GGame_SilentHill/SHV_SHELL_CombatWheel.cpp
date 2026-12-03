@@ -5,16 +5,15 @@
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "../../SrcCore/GCore/UIControllers.h"
 #include "StdSimple.h"
+#include "GO.h"
+#include "CommandManager.h"
+#include "StdMathTrig.h"
 
-
-
-
-
-
-
-
-
-
+namespace
+{
+	const unsigned char COMBATWHEEL_COMMAND_RELOAD = 10;
+	const int COMBATWHEEL_NUM_NODES = 8;
+}
 
 
 
@@ -113,66 +112,65 @@ void _UI::TCombatWheelNode::SetupUpgrade(const TIDString& screenItemName, const 
 
 
 
+void _UI::TCombatWheelNode::TurnOn() // FUNCTION: SHH 0x10d85880
+{
+	if (IsUpgraded())
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_upgradedTurnOnControllerName));
+		if (pController)
+		{
+			pController->Trigger(0);
+		}
+	}
+	else
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOnControllerName));
+		if (pController)
+		{
+			pController->Trigger(0);
+		}
+	}
+}
 
+void _UI::TCombatWheelNode::TurnOff() // FUNCTION: SHH 0x10d859e0
+{
+	if (IsUpgraded())
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_upgradedTurnOffControllerName));
+		if (pController)
+		{
+			pController->Trigger(0);
+		}
+	}
+	else
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOffControllerName));
+		if (pController)
+		{
+			pController->Trigger(0);
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TCombatWheelNode::Select() // FUNCTION: SHH 0x10d85b40
+{
+	if (IsUpgraded())
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_upgradedSelectControllerName));
+		if (pController)
+		{
+			pController->Trigger(0);
+		}
+	}
+	else
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_selectControllerName));
+		if (pController)
+		{
+			pController->Trigger(0);
+		}
+	}
+}
 
 
 
@@ -742,100 +740,35 @@ void _UI::TUICombatWheelScript::OnMapUnload() // FUNCTION: SHH 0x10d87210
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-int _UI::TUICombatWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SHH 0x10d88a30
+int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // STUB: SHH 0x10d88190
 {
-	int count = 0;
+	if (m_dNodeList[index].IsAvailable())
+		return index;
 
-	for (int i = 0; i < static_cast<int>(sizeof(m_dNodeList) / sizeof(m_dNodeList[0])); ++i)
+	int minDist = COMBATWHEEL_NUM_NODES;
+	int closestIndex = -1;
+
+	for (int i = 0; i < COMBATWHEEL_NUM_NODES; ++i)
 	{
-		if (m_dNodeList[i].IsAvailable())
-			++count;
+		if (!m_dNodeList[i].IsAvailable())
+			continue;
+
+		int dist1 = MAbs(index - i);
+		int dist2 = MAbs(index - i - COMBATWHEEL_NUM_NODES);
+
+		if (dist1 < minDist)
+		{
+			minDist = dist1;
+			closestIndex = i;
+		}
+		if (dist2 < minDist)
+		{
+			minDist = dist2;
+			closestIndex = i;
+		}
 	}
 
-	return count;
+	return closestIndex;
 }
 
 
@@ -876,50 +809,112 @@ int _UI::TUICombatWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SHH 0
 
 
 
+int _UI::TUICombatWheelScript::GetIndexOfWeapon(IInstancePtr<IWeapon> pWeapon) const // STUB: SHH 0x10d88930
+{
+	if (!pWeapon.GetPtr())
+		return -1;
+
+	for (int i = 0; i < COMBATWHEEL_NUM_NODES; ++i)
+	{
+		if (m_dNodeList[i].GetWeapon().GetPtr() == pWeapon.GetPtr())
+			return i;
+	}
+
+	return -1;
+}
+
+int _UI::TUICombatWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SHH 0x10d88a30
+{
+	int count = 0;
+
+	for (int i = 0; i < static_cast<int>(sizeof(m_dNodeList) / sizeof(m_dNodeList[0])); ++i)
+	{
+		if (m_dNodeList[i].IsAvailable())
+			++count;
+	}
+
+	return count;
+}
 
 
+void _UI::TUICombatWheelScript::TurnOnWheel(bool bLockOn) // FUNCTION: SHH 0x10d88a90
+{
+	if (IsWheelActive())
+		return;
 
+	if (!ShouldWheelTick())
+		return;
 
+	m_bWheelActive = true;
+	m_bLockedOn = bLockOn;
+	m_currentSelectedIndex = -1;
 
+	ClearNodeList();
+	PopulateNodeList();
+	UpdateCurrentItemTitle();
+	UpdateFlashlight();
+	UpdateRadio();
 
+	GetSilentHillScriptInterface()->HealthBar_Activate(0.5f);
+	GetSilentHillScriptInterface()->GetManager()->SetInputEnabled(false);
+	TGO::OverrideFreezeState(true, false, true, false);
 
+	TUIController* pTurnOnController = GetWheelTurnOnController();
+	if (pTurnOnController)
+		pTurnOnController->Trigger(0);
+}
 
+void _UI::TUICombatWheelScript::TurnOffWheel(bool bEquipSelectedItem) // FUNCTION: SHH 0x10d88b80
+{
+	ClearInspectionMode();
 
+	m_bWheelActive = false;
+	m_timeUntilNextDpadPress = 0.5f;
+	m_bLockedOn = false;
+	m_wheelButtonHeldElapsed = 0.0f;
 
+	unsigned char inputStream = static_cast<unsigned char>(GetSilentHillScriptInterface()->GetPlayerInputStream());
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, COMBATWHEEL_COMMAND_RELOAD, true);
 
+	GetSilentHillScriptInterface()->GetManager()->SetInputEnabled(true);
+	TGO::ResumeFreezeState();
 
+	TurnOffController(m_currentSelectedIndex);
 
+	TUIController* pTurnOffController = GetWheelTurnOffController();
+	if (pTurnOffController)
+		pTurnOffController->Trigger(0);
 
+	if (bEquipSelectedItem)
+	{
+		SendEquipMessageToScript(m_currentSelectedIndex, bEquipSelectedItem);
+		AnimateSelectedWeapon(m_currentSelectedIndex);
+	}
+}
 
+void _UI::TUICombatWheelScript::TurnOnController(int nodeIndex) // FUNCTION: SHH 0x10d88c80
+{
+	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
+		return;
 
+	m_dNodeList[nodeIndex].TurnOn();
+}
 
+void _UI::TUICombatWheelScript::TurnOffController(int nodeIndex) // FUNCTION: SHH 0x10d88cd0
+{
+	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
+		return;
 
+	m_dNodeList[nodeIndex].TurnOff();
+}
 
+void _UI::TUICombatWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCTION: SHH 0x10d88d20
+{
+	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_dNodeList[nodeIndex].Select();
+}
 
 
 
@@ -1111,3 +1106,4 @@ template void TArray<TBlurJitter>::OnHeapReset();
 template _UI::TUINonLocalizedTextScreenItem* rtti_cast<_UI::TUINonLocalizedTextScreenItem>(TRTTI*);
 // FUNCTION: SHH 0x10d8c1a0 ??_GTUICombatWheelScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d8c1e0 ??1TCombatWheelNode@_UI@@QAE@XZ
+// FUNCTION: SHH 0x10d8c010 ??_ETUISilentHillScript@_UI@@UAEPAXI@Z

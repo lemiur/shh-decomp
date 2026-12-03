@@ -15,6 +15,13 @@ struct TGTickParams;
 struct TIDString;
 struct IObject;
 struct TObjectVerificationNode;
+enum
+{
+	FX_STATE_UNINIT = 0,
+	FX_STATE_ACTIVE = 1,
+	FX_STATE_FREE = 2,
+};
+
 struct TFXHandle {
 	void ProcEvent(const TFXEvent& event); // ifxhandlemanager.cpp:389
 	void UpdatePosition(const TVector& pos); // ifxhandlemanager.cpp:399
@@ -22,11 +29,11 @@ struct TFXHandle {
 	void SetPosition(const TVector& pos); // ifxhandlemanager.cpp:395
 	void SetPosition(const TMatrix4& pos); // ifxhandlemanager.cpp:397
 	void SetGhosted(bool ghosted); // ifxhandlemanager.cpp:375
-	void SetPersistent(bool persistent); // ifxhandlemanager.h:44
+	void SetPersistent(bool persistent) { m_persistent = persistent; } // ifxhandlemanager.h:44
 	void SetProgrammableModulator(int programIdx, float val); // ifxhandlemanager.cpp:403
-	bool IsActive() const; // ifxhandlemanager.h:47
+	bool IsActive() const { return m_active; } // ifxhandlemanager.h:47
 	bool IsGhosted() const;
-	IFXGroup* GetFXGroup() const; // ifxhandlemanager.h:49
+	IFXGroup* GetFXGroup() const { return m_pFXGroup; } // ifxhandlemanager.h:49
 	unsigned int GetID() const; // ifxhandlemanager.h:50
 	bool IsEffectActive() const; // ifxhandlemanager.cpp:406
 	void Validate(); // ifxhandlemanager.cpp:362
@@ -84,7 +91,14 @@ struct TFXHandlePool
 	}
 
 	~TFXHandlePool() {} // FUNCTION: SHH 0x1072d500
-	TFXHandle* Alloc();
+	TFXHandle* Alloc()
+	{
+		if (m_numFree <= 0)
+			return 0;
+		TFXHandle* p = m_freeList[--m_numFree];
+		p->m_state = FX_STATE_ACTIVE;
+		return p;
+	}
 	void Free(TFXHandle*& p);
 	void Reset();
 
@@ -98,9 +112,9 @@ struct TObjectVerificationList;
 
 struct TObjectVerificationNode
 {
-	TObjectVerificationNode(int id);
+	TObjectVerificationNode(int id) : m_validated(false), m_objectID(id), m_refCount(1), m_pPrev(0), m_pNext(0) {}
 	void Validate();
-	bool Validated() const;
+	bool Validated() const { return m_validated; }
 
 private:
 	friend struct TObjectVerificationList;
@@ -114,18 +128,31 @@ private:
 
 struct TObjectVerificationList
 {
-	TObjectVerificationList();
+	TObjectVerificationList() : m_pList(0) {}
 	~TObjectVerificationList();
 	void OnMapUnload();
-	void Validate();
+	void Validate() { for (TObjectVerificationNode* pNode = m_pList; pNode; pNode = pNode->m_pNext) pNode->Validate(); }
 	void LinkHandle(TFXHandle* pHandle);
-	void UnlinkHandle(TFXHandle* pHandle);
-	TObjectVerificationNode* Find(int id);
-	void Add(TObjectVerificationNode* pNode);
+	void UnlinkHandle(TFXHandle* pHandle) { TObjectVerificationNode* pNode = pHandle->m_pVerificationNode; if (pNode) { --pNode->m_refCount; if (pNode->m_refCount == 0) Remove(pNode); } }
+	TObjectVerificationNode* Find(int id) { for (TObjectVerificationNode* pNode = m_pList; pNode; pNode = pNode->m_pNext) { if (pNode->m_objectID == id) return pNode; } return 0; }
+	void Add(TObjectVerificationNode* pNode) { if (m_pList) m_pList->m_pPrev = pNode; pNode->m_pNext = m_pList; m_pList = pNode; }
 	void Remove(TObjectVerificationNode* pNode);
 
 	TObjectVerificationNode* m_pList;
 };
+
+
+
+
+inline void TFXHandlePool::Free(TFXHandle*& p) // FUNCTION: SHH 0x1072d6f0
+{
+	ASSERT(p);
+	ASSERT(m_numFree < MaxHandles);
+	ASSERT(p->m_state == FX_STATE_ACTIVE);
+	p->m_state = FX_STATE_FREE;
+	m_freeList[m_numFree++] = p;
+	p = 0;
+}
 
 struct IFXHandleManager : public IEntity
 {

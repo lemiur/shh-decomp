@@ -1,5 +1,12 @@
+// include: c:\slayer\pc\slayer\stdglobal
+#include <StdGlobalResource.h>
+#include <EGInterface.h>
 #include "GMMesh.h"
 #include "GMMeshSpec.h"
+#include "GMAttachment.h"
+#include "StdDynArray.hpp"
+#include "StdMem_Track.h"
+#include "StdTime.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
@@ -71,6 +78,19 @@
 
 
 
+
+void TGMMesh::FreeLevelData() // FUNCTION: SHH 0x10c06440
+{
+	for (int i = m_dAttachment.Length() - 1; i >= 0; --i)
+	{
+		TGMAttachment* pAtt = m_dAttachment[i];
+		if (!Mem_DataIsInGlobalHeap(pAtt))
+		{
+			delete pAtt;
+			m_dAttachment.Remove(i);
+		}
+	}
+}
 
 void TGMMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10c06530
 {
@@ -164,6 +184,25 @@ int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // STUB: SHH 0
 
 
 
+
+void TGMMeshSpec::GetResourceLockName(TFileName& name) const // STUB: SHH 0x10c06740
+{
+	name.Clear();
+	const char* pPath = m_file.GetPath();
+	if (m_useMapDir)
+	{
+		if (StrNICmp(pPath, "Levels", StrLen("Levels")) != 0)
+			name.SetPath("Levels");
+	}
+	else
+	{
+		if (StrNICmp(pPath, "Meshes", StrLen("Meshes")) != 0)
+			name.SetPath("Meshes");
+	}
+	name.ChildPath(m_file.GetPath());
+	name.SetFileOnly(m_file);
+	name.SetExt(IStandard->base.pIF->pRes->QueryResourceTypeExtension(RESOURCETYPE_MODEL));
+}
 
 TGMMesh::TGMMesh() // FUNCTION: SHH 0x10c06830
 	: m_StopCulling(false), m_validBoneanimState(false)
@@ -564,22 +603,33 @@ void TGMMesh::InitPhysics() // FUNCTION: SHH 0x10c07840
 
 
 
-const TIDString& TGMMesh::GetNameID() const // STUB: SHH 0x10c08580 // The retail TResource dereference still needs recovery.
+TVector TGMMesh::GetMeshOrigin() // FUNCTION: SHH 0x10c07c40
+{
+	return m_pModel->GetWorldTransform().GetTranslation();
+}
+
+void TGMMesh::GetLocalBounds(unsigned short mesh, TBoundBox& bbLocal) // STUB: SHH 0x10c08500
+{
+	if (m_pModel->GetNumMeshes() > 0)
+		m_pModel->GetMesh(mesh)->GetTemplate()->GetBoundBox(bbLocal);
+}
+
+const TIDString& TGMMesh::GetNameID() const // FUNCTION: SHH 0x10c08580 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->GetNameID();
 }
 
-const char* TGMMesh::GetName() const // STUB: SHH 0x10c085b0 // The retail TResource dereference still needs recovery.
+const char* TGMMesh::GetName() const // FUNCTION: SHH 0x10c085b0 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->GetName();
 }
 
-bool TGMMesh::AddToDefaultWorldRenderList(unsigned int addPerFrame) // STUB: SHH 0x10c085e0 // The retail TResource dereference still needs recovery.
+bool TGMMesh::AddToDefaultWorldRenderList(unsigned int addPerFrame) // FUNCTION: SHH 0x10c085e0 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), addPerFrame);
 }
 
-bool TGMMesh::RemoveFromDefaultWorldRenderList() // STUB: SHH 0x10c08620 // The retail TResource dereference still needs recovery.
+bool TGMMesh::RemoveFromDefaultWorldRenderList() // FUNCTION: SHH 0x10c08620 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->RemoveFromAllRenderLists();
 }
@@ -718,6 +768,19 @@ void TGMMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavokAnim
 
 
 
+void TGMMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, float tweenWeight, float elapsed) // STUB: SHH 0x10c08dd0
+{
+	float length = m_simplePlayState.m_entry.Length();
+	float curTime = m_simplePlayState.m_entry.m_time;
+	elapsed = ticks * TTickTime::m_tickTime - curTime;
+	if (elapsed > length * 0.5)
+		elapsed -= length;
+	else if (elapsed < length * -0.5)
+		elapsed += length;
+	if (MAbs(elapsed) > 0.001f)
+		UpdatePlayStateEntry(m_simplePlayState.m_entry, elapsed, m_simplePlayState.m_bLooping, 1.0f);
+}
+
 int TGMMesh::GetNumAnimations() const // FUNCTION: SHH 0x10c08f40
 {
 	if (m_simplePlayState.m_entry.m_weight <= 0.0)
@@ -840,3 +903,8 @@ template TGMMesh::TAccumulatedMatrixData& TArray<TGMMesh::TAccumulatedMatrixData
 // FUNCTION: SHH 0x10c0bd50 ??_E?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c0bdd0 ??_E?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c09f30 ??_ETGMMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c0a120 ??C?$TResource@UTRndModel@@@@QBEPBUTRndModel@@XZ
+// FUNCTION: SHH 0x10c0a1d0 ??C?$TResource@UTMeshAttachmentInfo@@@@QAEPAUTMeshAttachmentInfo@@XZ
+// FUNCTION: SHH 0x10c0a650 ??C?$TResource@UTMeshCapsuleInfo@@@@QAEPAUTMeshCapsuleInfo@@XZ
+template TMeshAttachmentInfo* TResource<TMeshAttachmentInfo>::operator->();
+template TMeshCapsuleInfo* TResource<TMeshCapsuleInfo>::operator->();

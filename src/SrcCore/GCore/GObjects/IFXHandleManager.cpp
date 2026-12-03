@@ -1,8 +1,10 @@
-#include "IFXHandleManager.h"
+#include <IFXHandleManager.h>
+#include "GO.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "StdMem_Track.h"
 #include "StdTimer.h"
 // GLOBAL: SHH 0x11aa0470
@@ -71,15 +73,13 @@ TFXIDStringTable* IFXHandleManager::m_pIDTable;
 
 
 
-
-
-
-
-
-
-
-
-
+void TObjectVerificationNode::Validate() // FUNCTION: SHH 0x1072d690
+{
+	m_validated = false;
+	IObject* pObj = TGO::GetObject(m_objectID, false);
+	if (pObj)
+		m_validated = !pObj->WaitingForDeletion();
+}
 
 void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 {
@@ -145,24 +145,24 @@ void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 
 
 
+void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // STUB: SHH 0x1072d820
+{
+	if (!pHandle->m_ownerID)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TObjectVerificationNode* pNode = Find(pHandle->m_ownerID);
+	if (pNode)
+	{
+		pHandle->m_pVerificationNode = pNode;
+		++pNode->m_refCount;
+	}
+	else
+	{
+		TObjectVerificationNode* pNewNode = new TObjectVerificationNode(pHandle->m_ownerID);
+		pHandle->m_pVerificationNode = pNewNode;
+		Add(pNewNode);
+	}
+}
 
 void TObjectVerificationList::Remove(TObjectVerificationNode* pNode) // FUNCTION: SHH 0x1072d980
 {
@@ -206,8 +206,8 @@ TFXIDStringTable::TFXIDStringTable() // STUB: SHH 0x1072ade0 // The string-table
 	else
 	{
 		IStandard->base.pIF->pStringTable->GetNameIDList(m_fxIDList, m_stringTableID);
-		TIDString empty;
-		m_fxIDList.Add(empty);
+		TIDString none;
+		m_fxIDList.Add(none);
 		m_fxIDList.Sort(L_CmpStr);
 	}
 }
@@ -439,39 +439,36 @@ IFXHandleManager::~IFXHandleManager() // FUNCTION: SHH 0x1072bb00
 	delete m_pIDTable;
 }
 
+bool IFXHandleManager::Init() // FUNCTION: SHH 0x1072bc10
+{
+	if (!IEntity::Init())
+		return false;
 
+	if (m_activeFX.Length() > 0)
+		m_activeFX.Clear();
 
+	LoadStringTable();
+	if (!m_pVerificationList)
+		m_pVerificationList = new TObjectVerificationList;
 
+	return true;
+}
 
+void IFXHandleManager::Tick(const TGTickParams& params) // STUB: SHH 0x1072bcb0
+{
+	m_pVerificationList->Validate();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = m_activeFX.Length() - 1; i >= 0; --i)
+	{
+		TFXHandle* pHandle = m_activeFX[i];
+		pHandle->Tick(params);
+		if (!pHandle->IsActive())
+		{
+			FreeHandle(pHandle);
+			m_activeFX.Remove(i);
+		}
+	}
+}
 
 
 
@@ -540,6 +537,61 @@ void IFXHandleManager::ReleaseHandle(TFXHandle*& pFX, bool forceRelease) // FUNC
 void IFXHandleManager::ReleaseOwnedHandles(int ownerId) // FUNCTION: SHH 0x1072bf60
 {
 	static_cast<IFXHandleManager*>(GetSingleton())->ReleaseOwnedHandlesImpl(ownerId);
+}
+
+
+
+
+
+
+
+TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // STUB: SHH 0x1072bf80
+{
+	TFXHandle* handle = static_cast<IFXHandleManager*>(GetSingleton())->m_activeFXTable.Find(id);
+	if (handle)
+		ASSERTMSG(handle->GetFXGroup(), TString("Handle does not have an FX group associated with it! Tell Dave. (%s)", handle->m_ownerTypeName, handle->GetID()));
+	return handle;
+}
+
+TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* groupName, IObject* pOwner) // STUB: SHH 0x1072c210
+{
+	if (!groupName || !StrLen(groupName))
+		return 0;
+
+	TFXHandle* pHandle = AllocateHandle();
+	if (pHandle)
+	{
+		if (!pHandle->Init(fxID, groupName, pOwner, true))
+		{
+			Warning(WARNING_FXArt, TString("Init failed on TFXHandle id='%s' file='%s'", fxID.ToCharPtr(), groupName));
+			m_fxHandlePool.Free(pHandle);
+			return 0;
+		}
+		m_activeFX.Add(pHandle);
+		m_pVerificationList->LinkHandle(pHandle);
+		return pHandle;
+	}
+	return 0;
+}
+
+void IFXHandleManager::ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease) // STUB: SHH 0x1072c4d0
+{
+	if (!pFX)
+		return;
+
+	TFXEvent stopEvent(PEM_FINISH);
+	pFX->ProcEvent(stopEvent);
+
+	if (forceRelease || TGO::GameShuttingDown())
+	{
+		FreeHandle(pFX);
+		m_activeFX.Remove(m_activeFX.Idx(pFX));
+	}
+	else
+	{
+		pFX->SetPersistent(false);
+	}
+	pFX = 0;
 }
 
 
@@ -653,6 +705,32 @@ void IFXHandleManager::ReleaseOwnedHandlesImpl(int ownerId) // FUNCTION: SHH 0x1
 			FreeHandle(pHandle);
 			m_activeFX.Remove(i);
 		}
+	}
+}
+
+TFXHandle* IFXHandleManager::AllocateHandle() // STUB: SHH 0x1072c5f0
+{
+	TFXHandle* pHandle = m_fxHandlePool.Alloc();
+	if (!pHandle)
+	{
+		Abort(TErrorString("Could not allocate TFXHandle, pool size reached max of %d items.", TFXHandlePool::MaxHandles));
+		return 0;
+	}
+
+	static unsigned int fxHandle = 0;
+	pHandle->m_id = ++fxHandle;
+	m_activeFXTable.Insert(pHandle->m_id, pHandle);
+	return pHandle;
+}
+
+void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // STUB: SHH 0x1072c710
+{
+	if (pHandle->m_state == FX_STATE_ACTIVE)
+	{
+		m_activeFXTable.Remove(pHandle->m_id);
+		m_pVerificationList->UnlinkHandle(pHandle);
+		pHandle->Release();
+		m_fxHandlePool.Free(pHandle);
 	}
 }
 

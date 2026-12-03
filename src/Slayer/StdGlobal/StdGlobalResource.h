@@ -525,6 +525,35 @@ public:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 template <class T>
 struct TResource
 {
@@ -557,20 +586,20 @@ public:
 
 
 
-	T* operator->(); // stdglobalresource.h:534
-
-
-
-
-
-
-
-
-
-
-
-
-
+	T* operator->() // stdglobalresource.h:534
+	{
+		if (!IsPtrValid())
+		{
+			if (m_pResBase) {
+				ASSERTMSG(0, TErrorString("Resource '%s' of type %d has invalid ptr.", m_pResBase->m_filename.ToCharPtr(), m_pResBase->m_type));
+			}
+			else
+			{
+				ASSERT(m_pResBase);
+			}
+		}
+		return static_cast<T*>(m_pResBase->m_pData);
+	}
 
 
 
@@ -579,10 +608,10 @@ public:
 	bool operator!=(const TResource<T>& other) const; // stdglobalresource.h:553
 
 	T* GetPtr(); // stdglobalresource.h:555
-	const T* GetPtr() const; // stdglobalresource.h:556
+	const T* GetPtr() const { return IsPtrValid() ? static_cast<const T*>(m_pResBase->m_pData) : 0; } // stdglobalresource.h:556
 	T* GetNonConstPtr() const;
 
-	const T* operator->() const; // stdglobalresource.h:559
+	const T* operator->() const { const T* pData = GetPtr(); ASSERT(pData); return pData; } // stdglobalresource.h:559
 	T& operator*(); // stdglobalresource.h:560
 
 	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562

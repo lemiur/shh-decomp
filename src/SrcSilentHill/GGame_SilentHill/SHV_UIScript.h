@@ -17,8 +17,12 @@ struct TUISilentHillScriptInterface;
 struct TUISilentHillScript : public TUIScript
 {
 	TUISilentHillScript(TUISilentHillScriptInterface* pScriptInterface);
+	// FUNCTION: SHH 0x10d8bf10
+	// FUNCTION: SHH 0x10d8bf40
+	// FUNCTION: SHH 0x10d8bfc0
+	// FUNCTION: SHH 0x10d8bff0
 	RTTI_DECLARE(TUISilentHillScript, TUIScript)
-	virtual ~TUISilentHillScript() {}
+	virtual ~TUISilentHillScript() {} // FUNCTION: SHH 0x10d8bee0
 	TUISilentHillScriptInterface* GetSilentHillScriptInterface() const;
 };
 

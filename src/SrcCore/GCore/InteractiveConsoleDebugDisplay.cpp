@@ -1,11 +1,13 @@
+// include: c:\slayer\pc\srccore\gcore
 #include "StdDynArray.hpp"
 #include "InteractiveConsoleDebugDisplay.h"
 #include "StdRTTI.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "StdSequenceOptimizers.hpp"
-#include "InteractiveConsoleDebugDisplay.hpp"
+#include <InteractiveConsoleDebugDisplay.hpp>
 #include "StdAssert.h"
 #include "StdIDString.hpp"
+#include "StdMathTrig.h"
 #include <limits.h>
 #include <dinput.h>
 #include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
@@ -26,8 +28,6 @@ namespace
 		STANDARD_CONTROLLER_DOWN = 41
 	};
 }
-
-
 
 
 
@@ -2016,19 +2016,18 @@ void TI_C_D_D_ElementEdit::EnableEdit(bool enable) // FUNCTION: SHH 0x1022abf0
 	m_inputScrollLeftCommands.SetEnabled(enable);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementEdit::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022ac60
+{
+	ASSERT(!m_bEditing);
+	m_pMaster = pMaster;
+	m_upCommands.SetMasterDisplay(pMaster);
+	m_downCommands.SetMasterDisplay(pMaster);
+	m_startEditCommands.SetMasterDisplay(pMaster);
+	m_endEditCommands.SetMasterDisplay(pMaster);
+	m_cancelEditCommands.SetMasterDisplay(pMaster);
+	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
+		m_dUserFields[i]->SetMasterDisplay(pMaster);
+}
 
 
 int TI_C_D_D_ElementEdit::GetNumberOfLines() const // FUNCTION: SHH 0x1022ad80
@@ -2871,7 +2870,8 @@ void TI_C_D_D_ElementToggleFlagsByte::SetMasterDisplay(TInteractiveConsoleDebugD
 
 TI_C_D_D_ElementToggleEnum::TI_C_D_D_ElementToggleEnum(TInteractiveConsoleDebugDisplay* pMaster, const TString& toggleGroupName, unsigned int& flags, const char** enumNames, unsigned int enumBase)
 	: TI_C_D_D_Element(pMaster), m_toggleCommand(pMaster), m_upCommand(pMaster), m_downCommand(pMaster),
-	  m_enum(flags), m_enumBase(enumBase), m_enumNames(enumNames), m_focus(0), m_enumIndent(0), m_selectedColor(255, 255, 255, 255) // FUNCTION: SHH 0x1022dc70
+	  m_enum(flags), m_enumBase(enumBase), m_enumNames(enumNames), m_focus(0),
+	  m_enumIndent(0), m_selectedColor(255, 255, 255, 255) // FUNCTION: SHH 0x1022dc70
 {
 	ASSERT(m_enumNames);
 	m_bCanHaveFocus = true;
@@ -3562,27 +3562,85 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 // STUB: SHH 0x102259d0 ?GetInput@TI_C_D_D_KeyboardInput@@QAE_NAAUTString@@H_N@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x10225dc0 ?ExcludeKey@TI_C_D_D_KeyboardInput@@QAEXD@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10226110 ?Tick@TI_C_D_D_Element@@UAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x102262d0 ?UpdateIndent@TI_C_D_D_Element@@MAEXXZ // Needs the retail frame update and state changes.
+void TI_C_D_D_Element::UpdateIndent() // STUB: SHH 0x102262d0
+{
+	if (m_bDrawFocusPrefix)
+		m_indent = MathMax(m_indent, m_focusPrefix.Length());
+}
 
-// STUB: SHH 0x10226380 ?SetStandardPrefixAndColor@TI_C_D_D_Element@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
+void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // STUB: SHH 0x10226380
+{
+	group->SetFocusPrefix("->");
+	group->SetCanHaveFocus(true);
+	group->SetColor(TColor(255, 255, 255, 255));
+}
 
 
 // STUB: SHH 0x10226630 ?RemoveTrailingZeros@TI_C_D_D_Field@@SAXAAUTString@@@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10228380 ?SetField@TI_C_D_D_FieldUnit@@UAEXABUTString@@@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x102284d0 ?ValueTickUp@TI_C_D_D_FieldUnit@@UAEXXZ // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x10228580 ?ValueTickDown@TI_C_D_D_FieldUnit@@UAEXXZ // Needs reconstruction of the retail body and its call sites.
+void TI_C_D_D_FieldUnit::ValueTickUp() // STUB: SHH 0x102284d0
+{
+	m_field += m_valueTick;
+	m_field = MClamp(m_field, 0.0f, 1.0f);
+}
+void TI_C_D_D_FieldUnit::ValueTickDown() // STUB: SHH 0x10228580
+{
+	m_field -= m_valueTick;
+	m_field = MClamp(m_field, 0.0f, 1.0f);
+}
 // STUB: SHH 0x10228ef0 ??0TI_C_D_D_ElementEdit@@QAE@AAU0@@Z // Needs the original member initializers and construction order.
 // STUB: SHH 0x10229220 ?TickDoInput@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x10229d70 ?TickDrawFields@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022a740 ?DeleteField@TI_C_D_D_ElementEdit@@QAEXABUTString@@@Z // Needs the retail cleanup order and ownership behavior.
-// STUB: SHH 0x1022a830 ?DeleteField@TI_C_D_D_ElementEdit@@QAEXPAUTI_C_D_D_Field@@@Z // Needs the retail cleanup order and ownership behavior.
-// STUB: SHH 0x1022a8d0 ?DeleteAllFields@TI_C_D_D_ElementEdit@@QAEXXZ // Needs the retail cleanup order and ownership behavior.
+void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // STUB: SHH 0x1022a740
+{
+	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
+	{
+		if (m_dUserFields[i]->GetFieldName() == fieldName)
+		{
+			delete m_dUserFields.At(i);
+			m_dUserFields.Remove(i);
+			break;
+		}
+	}
+}
+void TI_C_D_D_ElementEdit::DeleteField(TI_C_D_D_Field* field) // STUB: SHH 0x1022a830
+{
+	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
+	{
+		if (m_dUserFields[i] == field)
+		{
+			delete m_dUserFields.At(i);
+			m_dUserFields.Remove(i);
+			break;
+		}
+	}
+}
+void TI_C_D_D_ElementEdit::DeleteAllFields() // FUNCTION: SHH 0x1022a8d0
+{
+	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
+	{
+		delete m_dUserFields.At(i);
+	}
+	m_dUserFields.Clear();
+}
 
-// STUB: SHH 0x1022a990 ?SetStandardPrefixAndColor@TI_C_D_D_ElementEdit@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
+void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group) // STUB: SHH 0x1022a990
+{
+	group->SetColor(TColor(255, 255, 255, 255));
+	group->SetEditColor(TColor(255, 255, 0, 0));
+	group->SetEditPrefix("~");
+	group->SetFocusPrefix("->");
+	group->SetSpacing(5);
+	group->SetIndent(5);
+	group->SetCursor("_");
+}
 
-// STUB: SHH 0x1022ab70 ?UpdateIndent@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x1022ac60 ?SetMasterDisplay@TI_C_D_D_ElementEdit@@UAEXPAUTInteractiveConsoleDebugDisplay@@@Z // Needs reconstruction of the retail body and its call sites.
+void TI_C_D_D_ElementEdit::UpdateIndent() // STUB: SHH 0x1022ab70
+{
+	m_indent = MathMax(m_focusPrefix.Length(), m_indent);
+	m_indent = MathMax(m_editPrefix.Length(), m_indent);
+}
 
 
 // STUB: SHH 0x1022ade0 ?CopyThis@TI_C_D_D_ElementEdit@@MAEXPAUTI_C_D_D_Base@@@Z // Needs reconstruction of the retail body and its call sites.
@@ -3592,38 +3650,114 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 // STUB: SHH 0x1022bf60 ?TickDoFilter@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022c120 ?Tick@TI_C_D_D_ElementGroup@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022c1c0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementGroup@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
+void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // STUB: SHH 0x1022c1c0
+{
+	group->SetUseFocusPrefixForAll(true);
+	group->SetFocusPrefix("->");
+	group->SetColor(TColor(255, 255, 255, 255));
+	group->SetExpandedPrefix("-");
+	group->SetCollapsedPrefix("+");
+	group->SetElementIndent(5);
+}
 
-// STUB: SHH 0x1022c370 ?UpdateIndent@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x1022c4e0 ?SetMasterDisplay@TI_C_D_D_ElementGroup@@UAEXPAUTInteractiveConsoleDebugDisplay@@@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1022c5d0 ?SetColorForAllElement@TI_C_D_D_ElementGroup@@QAEXABUTColor@@@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1022c670 ?SetFocusPrefixForAll@TI_C_D_D_ElementGroup@@QAEXABUTString@@@Z // Needs reconstruction of the retail body and its call sites.
+void TI_C_D_D_ElementGroup::UpdateIndent() // STUB: SHH 0x1022c370
+{
+	if (m_bCollapsable)
+	{
+		m_indent = MathMax(m_focusPrefix.Length() + m_expandedPrefix.Length(), m_indent);
+		m_indent = MathMax(m_focusPrefix.Length() + m_collapsedPrefix.Length(), m_indent);
+	}
+	else
+	{
+		TI_C_D_D_Element::UpdateIndent();
+	}
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+	{
+		m_dpElements[i]->SetIndent(m_indent + m_elementIndent);
+		if (m_bUseFocusPrefixForAll)
+			m_dpElements[i]->SetFocusPrefix(m_focusPrefix);
+	}
+}
+void TI_C_D_D_ElementGroup::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022c4e0
+{
+	m_pMaster = pMaster;
+	m_upCommands.SetMasterDisplay(pMaster);
+	m_downCommands.SetMasterDisplay(pMaster);
+	m_expandCommands.SetMasterDisplay(pMaster);
+	m_collapseCommands.SetMasterDisplay(pMaster);
+	m_keyboard.SetMasterDisplay(pMaster);
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+		m_dpElements[i]->SetMasterDisplay(pMaster);
+}
+void TI_C_D_D_ElementGroup::SetColorForAllElement(const TColor& color) // FUNCTION: SHH 0x1022c5d0
+{
+	SetColor(color);
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+	{
+		TI_C_D_D_ElementGroup* pGroup = rtti_cast<TI_C_D_D_ElementGroup>(m_dpElements[i]);
+		if (pGroup)
+			pGroup->SetColorForAllElement(color);
+		else
+			m_dpElements[i]->SetColor(color);
+	}
+}
+void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // FUNCTION: SHH 0x1022c670
+{
+	SetFocusPrefix(focusPrefix);
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+		m_dpElements[i]->SetFocusPrefix(focusPrefix);
+}
 
 
 // STUB: SHH 0x1022c740 ?CopyThis@TI_C_D_D_ElementGroup@@MAEXPAUTI_C_D_D_Base@@@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1022c8e0 ?GetFocusElement@TI_C_D_D_ElementGroup@@UAEPAUTI_C_D_D_Element@@XZ // Needs reconstruction of the retail body and its call sites.
+TI_C_D_D_Element* TI_C_D_D_ElementGroup::GetFocusElement() // STUB: SHH 0x1022c8e0
+{
+	if (m_dpElements.Length() > 0 && ((m_bCollapsable && !m_bCollapsed) || !m_bCollapsable))
+		return m_dpElements.At(m_focus);
+	return 0;
+}
 
 
 // STUB: SHH 0x1022cae0 ?Tick@TI_C_D_D_ElementToggle@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022ccf0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggle@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
+void TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(TI_C_D_D_ElementToggle* toggle) // STUB: SHH 0x1022ccf0
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetFocusPrefix("->");
+}
 
 
 
 // STUB: SHH 0x1022ced0 ?Tick@TI_C_D_D_ElementToggleFlags@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022d3f0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggleFlags@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
+void TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlags* toggle) // STUB: SHH 0x1022d3f0
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetFlagIndent(5);
+	toggle->SetFocusPrefix("->");
+}
 
 
 
 // STUB: SHH 0x1022d610 ?Tick@TI_C_D_D_ElementToggleFlagsByte@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022db40 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggleFlagsByte@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
+void TI_C_D_D_ElementToggleFlagsByte::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlagsByte* toggle) // STUB: SHH 0x1022db40
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetFlagIndent(5);
+	toggle->SetFocusPrefix("->");
+}
 
 
 // STUB: SHH 0x1022ddf0 ?Tick@TI_C_D_D_ElementToggleEnum@@UAEXXZ // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1022e2e0 ?SetStandardPrefixAndColor@TI_C_D_D_ElementToggleEnum@@SAXPAU1@@Z // Needs the retail color and focus-prefix assignments.
+void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleEnum* toggle) // STUB: SHH 0x1022e2e0
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetEnumIndent(5);
+	toggle->SetFocusPrefix("->");
+	toggle->SetSelectedColor(TColor(255, 255, 255, 0));
+}
 
 
 // STUB: SHH 0x1022e510 ?Show@TInteractiveConsoleDebugDisplay@@UAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.

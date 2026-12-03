@@ -223,7 +223,7 @@ public:
 	// Name inferred from ClearSceneManagementFlags.
 	const TRndSMData& GetSceneManagementFlags() const { return m_smFlags; }
 	void GetBoundSphere(TBoundSphere& bound) const;
-	void GetBoundBox(TBoundBox& bound) const;
+	void GetBoundBox(TBoundBox& bound) const { bound = m_boundBox[0]; }
 	void SetBoundSphere(const TBoundSphere& bound);
 	void SetBoundBox(const TBoundBox& bound);
 };
@@ -270,8 +270,8 @@ public:
 	TRndDynamicRenderable();
 	void SetWorldTransform(const TMatrix4& matrix, const TVector& scale);
 	void SetUpMatrix() const;
-	TMatrix4& GetWorldTransform();
-	const TMatrix4& GetWorldTransform() const;
+	TMatrix4& GetWorldTransform() { return m_worldTransform[0]; }
+	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; }
 };
 
 // The pass is stored as one bit in the renderable's sort flags.

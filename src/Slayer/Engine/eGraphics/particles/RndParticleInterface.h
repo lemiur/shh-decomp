@@ -75,7 +75,7 @@ inline bool TParticleSynthInterface::Template_Exists(const char*) // FUNCTION: S
 	return false;
 }
 
-inline const char* TParticleSynthInterface::GetTypeName(TFXType anFXType) // STUB: SHH 0x10ff7060 // The original caller that emits the inline particle type lookup is unrecovered.
+inline const char* TParticleSynthInterface::GetTypeName(TFXType anFXType) // FUNCTION: SHH 0x10ff7060 // The original caller that emits the inline particle type lookup is unrecovered.
 {
 	switch (anFXType)
 	{

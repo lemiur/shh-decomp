@@ -81,7 +81,7 @@ TFXGroupInstance::~TFXGroupInstance() // FUNCTION: SHH 0x10fee6a0
 
 void TFXGroupInstance::Clear() // STUB: SHH 0x10fee750 // The instance-array access and clearing call sequence still differs.
 {
-	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
 	{
 		if (m_dInstanceArray[i])
 		{
@@ -176,9 +176,9 @@ void TFXGroupInstance::PreCache() // STUB: SHH 0x10fee900 // The temporary filen
 
 void TFXGroupInstance::KillParticles() // STUB: SHH 0x10feecc0 // The resource guard and instance traversal use different inlined array state.
 {
-	if (m_paGroup.IsPtrValid() && m_bHasLivingParticles)
+	if (GetGroupTemplate().IsPtrValid() && m_bHasLivingParticles)
 	{
-		for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+		for (int i = 0, n = GetInstanceCount(); i < n; ++i)
 		{
 			if (m_dInstanceArray[i])
 				m_dInstanceArray[i]->FreeDependents();
@@ -257,11 +257,11 @@ void TFXGroupInstance::Instance_Release() // STUB: SHH 0x10feee70 // The instanc
 }
 void TFXGroupInstance::Instance_Restore() // STUB: SHH 0x10feef80 // The mapper resource guard and array access frame still differ.
 {
-	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
 	{
 		if (!m_dInstanceArray[i] && IsInstanceState(i))
 		{
-			TFXEventMapper* pEventMap = m_paGroup->GetEventMapper(i);
+			TFXEventMapper* pEventMap = GetGroupTemplate()->GetEventMapper(i);
 			if (pEventMap && pEventMap->m_pTemplate.IsPtrValid())
 			{
 				m_dInstanceArray[i] = TFXEffectsInstanceManager::AllocDynamicInstance(pEventMap->m_pTemplate);
@@ -496,7 +496,7 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 	m_Age += fElapsed;
 	for (int i = 0; i < MOD_PROGRAM_COUNT; ++i)
 		TFXModulatorManager::SetProgrammableModulator(i, m_fProgramMod[i]);
-	for (int j = 0, n = m_dInstanceArray.Length(); j < n; ++j)
+	for (int j = 0, n = GetInstanceCount(); j < n; ++j)
 	{
 		if (m_dInstanceArray[j])
 		{
@@ -621,7 +621,7 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 
 void TFXGroupInstance::SendEvent_Finish() // STUB: SHH 0x10ff08a0 // The repeated instance-array accessor expansion still differs.
 {
-	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
 	{
 		if (m_dInstanceArray[i])
 			m_dInstanceArray[i]->Finish(0.0f);
@@ -776,9 +776,9 @@ void TFXGroupInstance::SendEvent_Reset() // STUB: SHH 0x10ff0920 // The aligned 
 bool TFXGroupInstance::IsFinished() // STUB: SHH 0x10ff1120 // The resource guard and array iteration frame still differ.
 {
 	bool bFinished = true;
-	if (!m_paGroup.IsPtrValid())
+	if (!GetGroupTemplate().IsPtrValid())
 		return bFinished;
-	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
 	{
 		if (m_dInstanceArray[i])
 			bFinished = m_dInstanceArray[i]->IsFinished();
@@ -858,10 +858,10 @@ bool TFXGroupInstance::IsFinished() // STUB: SHH 0x10ff1120 // The resource guar
 
 
 
-bool TFXGroupInstance::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // STUB: SHH 0x10ff14a0 // The group handle's inlined validity check has a different receiver frame.
+bool TFXGroupInstance::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // FUNCTION: SHH 0x10ff14a0 // The group handle's inlined validity check has a different receiver frame.
 {
 	m_paGroup = pGroup;
-	if (!m_paGroup.IsPtrValid())
+	if (!GetGroupTemplate().IsPtrValid())
 		return false;
 	m_paGroup->BindMappersToParents();
 	return CacheTemplatesAndInstantiateInstances();
@@ -1390,19 +1390,19 @@ void TParticleGroupAssetTrack::AddTemplate(const char* pName) // STUB: SHH 0x10f
 		return;
 
 	ASSERTMSG(s_Processing, TString("Attempting to add a processed template, but no loading is tracked!"));
-	if (s_nTemplate < sizeof(s_dTemplate) / sizeof(s_dTemplate[0]))
+	if (s_nTemplate < static_cast<int>(sizeof(s_dTemplate) / sizeof(s_dTemplate[0])))
 	{
 		short idx;
 		if (!s_hLookupTemplate.Find(idx, pName))
 		{
-			TString* pTemplate = new TString(pName);
-			idx = static_cast<short>(s_dTemplateName.Add(pTemplate));
+			idx = static_cast<short>(s_dTemplateName.Add(new TString(pName)));
 			s_hLookupTemplate.Insert(pName, idx);
 		}
 		s_dTemplate[s_nTemplate] = idx;
 		++s_nTemplate;
 	}
 }
+
 
 void TParticleGroupAssetTrack::End() // STUB: SHH 0x10ff42e0 // The ID conversion, asset record initialization and hash insertion still differ.
 {
