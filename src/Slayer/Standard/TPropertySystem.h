@@ -115,9 +115,12 @@ public:
 	virtual TProperty* Prop_AddFlgList_Begin_(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // vtbl slot 88, tpropertysystem.cpp:994
 	virtual TProperty* Prop_Controller_Begin_(const char* pFieldName, TControllerInterface<int,void>& field, unsigned short flags, const char* pFile, int line); // vtbl slot 89, tpropertysystem.cpp:1091
 	virtual TProperty* Prop_ControllerList_Begin_(const char* pFieldName, TArray<TControllerInterface<int,void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // vtbl slot 90, tpropertysystem.cpp:1111
+	template <class T> TProperty* Prop_AddData(const char* pFieldName, T& field, unsigned short flags);
 protected:
 		template <class T, class TPropSystem>
 	TProperty* Prop_AddGrpList__(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
+	template <class T, class TPropSystem>
+	TProperty* Prop_Controller_Add__(const char* pszDesc, T& field, void* (*aConstructor)(), void (*aDestructor)(void*), const char* pFile, int line);
 	virtual TProperty* Prop_Group_Init__(void* aPropertyDataPtr, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared); // vtbl slot 91, tpropertysystem.cpp:1062
 	virtual void Prop_Group_Begin__(TProperty* pProperty); // vtbl slot 92, tpropertysystem.cpp:1072
 	virtual void Prop_GroupList_Begin__(TProperty* pProperty); // vtbl slot 93, tpropertysystem.cpp:1077
@@ -165,20 +168,17 @@ inline void TPropertySystem::Prop_AddGrpEnd()
 
 
 
+template <class T>
+TProperty* TPropertySystem::Prop_AddData(const char* pFieldName, T& field, unsigned short flags)
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
+	TProperty_Data<T> aProperty;
+	TProperty* pProperty = &aProperty;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
 
 
 
@@ -245,6 +245,34 @@ inline TProperty* TPropertySystem::Prop_AddGrpList__(const char* pFieldName, TAr
 			field.Remove(0);
 		}
 	}
+	return pProperty;
+}
+
+template <class T, class TPropSystem>
+TProperty* TPropertySystem::Prop_Controller_Add__(const char* pszDesc, T& field, void* (*aConstructor)(), void (*aDestructor)(void*), const char* pFile, int line)
+{
+	TProperty* pProperty = 0;
+
+	if (m_bIgnoreControllerAdds)
+	{
+		pProperty = Prop_Controller_Add_NextRef__();
+	}
+	else
+	{
+		bool bShared = true;
+		TControllerItemData aControllerItemData;
+		aControllerItemData.pszDesc = pszDesc;
+		aControllerItemData.aControllerHandler = TControllerHandler(aConstructor, aDestructor);
+
+		pProperty = Prop_Controller_Add_Init__(&field, aControllerItemData, pFile, line, bShared);
+
+		if (!bShared)
+		{
+			field.Prop_Serialize(static_cast<TPropSystem*>(this));
+			Prop_Controller_Add_End__();
+		}
+	}
+
 	return pProperty;
 }
 

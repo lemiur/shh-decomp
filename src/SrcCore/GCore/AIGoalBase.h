@@ -20,21 +20,21 @@ struct TAIGoalBase : public TAIObjectBase /* +0x0 */
 	virtual void InitGoal(TAI* pAI, EAIGoalType eGoalType, TAIDB_GoalRecord* pRecord);
 	virtual void TermGoal();
 	virtual void CalculateGoalRelevance() = 0;
-	virtual void HandleBuildPlanFailure();
+	virtual void HandleBuildPlanFailure() { m_fGoalRelevance = 0.0f; }
 	bool GetReEvalOnSatisfaction() const;
-	float GetGoalRelevance() const;
+	float GetGoalRelevance() const { return m_fGoalRelevance; }
 	void ClearGoalRelevance() { m_fGoalRelevance = 0.0f; }
-	virtual float GetNextRecalcTime();
+	virtual float GetNextRecalcTime() { return (float)m_fNextRecalcTime; }
 	virtual void SetNextRecalcTime();
 	float GetActivateChance() const;
 	float GetInterruptPriority() const;
 	virtual void ActivateGoal();
 	virtual void DeactivateGoal();
 	virtual bool UpdateGoal();
-	virtual void SetWSSatisfaction(TAIWorldState&);
-	virtual bool IsWSSatisfied(TAIWorldState&);
-	virtual void UpdateTaskStatus();
-	virtual bool ReplanRequired();
+	virtual void SetWSSatisfaction(TAIWorldState& __formal) {} // FUNCTION: SHH 0x10686330
+	virtual bool IsWSSatisfied(TAIWorldState& __formal) { return false; } // FUNCTION: SHH 0x10686340
+	virtual void UpdateTaskStatus() {}
+	virtual bool ReplanRequired() { return false; } // FUNCTION: SHH 0x10686360
 	virtual bool IsPlanValid();
 	bool BuildPlan();
 	void SetAIPlan(TAIPlan* pPlan);
@@ -42,10 +42,10 @@ struct TAIGoalBase : public TAIObjectBase /* +0x0 */
 	void ClearPlan();
 	bool IsPlanInterruptible();
 	TAIActionBase* GetCurrentAction();
-	bool IsPermanentGoal();
+	bool IsPermanentGoal() { return m_pGoalRecord != 0; }
 	bool IsAwarenessValid();
 	bool IsAggressionValid();
-	EAIGoalType GetGoalType() const;
+	EAIGoalType GetGoalType() const { return m_eGoalType; }
 	virtual void DebugText(TArray<TString>& text, TAI* pAI) const;
 	virtual void NotifyDatabaseRefreshed();
 	virtual void OnMapUnload();

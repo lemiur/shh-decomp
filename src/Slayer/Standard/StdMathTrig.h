@@ -41,6 +41,12 @@ inline float MClamp(const float value, const float min, const float max)
 	return MMin(MMax(v, min), max);
 }
 
+template <class T, class U>
+inline T MathMax(T a, U b)
+{
+	return a > b ? a : (T)b;
+}
+
 inline float MAbs(float value) { return value < 0.0f ? -value : value; }
 inline double MAbs(double value) { return value < 0.0 ? -value : value; }
 inline float MSqrt(float value) { return sqrtf(value); }

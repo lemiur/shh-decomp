@@ -1,0 +1,102 @@
+#ifndef STDBITFIELD_H
+#define STDBITFIELD_H
+
+#include "StdAssert.h"
+#include "../../SrcCore/GScriptCore/Scripting.h"
+
+#define GET_ARRAY_INDEX (bit >> 5)
+#define GET_NUMBER_OF_ARRAY_ELEMENTS (sizeof(m_BitArray) / sizeof(m_BitArray[0]))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <int N>
+bool TBitField<N>::IsSet(unsigned int bit) const
+{
+	ASSERT(GET_ARRAY_INDEX < GET_NUMBER_OF_ARRAY_ELEMENTS);
+	return (m_BitArray[GET_ARRAY_INDEX] & (1 << (bit & 31))) != 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <int N>
+void TBitField<N>::Set(unsigned int bit)
+{
+	ASSERT(GET_ARRAY_INDEX < GET_NUMBER_OF_ARRAY_ELEMENTS);
+	m_BitArray[GET_ARRAY_INDEX] |= (1 << (bit & 31));
+}
+
+#undef GET_ARRAY_INDEX
+#undef GET_NUMBER_OF_ARRAY_ELEMENTS
+
+#endif

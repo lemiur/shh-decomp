@@ -101,9 +101,18 @@ struct IAIHint : public IEntity /* +0x0 */ {
 	virtual void TriggerCharacter(ICharacter* pCharacter); // vtbl slot 143, iaihint.cpp:984
 	virtual void UnTriggerCharacter(ICharacter* pCharacter); // vtbl slot 144, iaihint.cpp:1025
 	virtual bool ValidForCharacter(ICharacter* pCharacter); // vtbl slot 145, iaihint.cpp:599
+	bool IsCombatHint();
+	EAIHintType GetHintType() const { return m_eHintType; }
 	virtual void SerializeProperties(TArchive& aArchive); // override, iaihint.cpp:711
 	virtual void Prop_Serialize(); // override, iaihint.cpp:716
 	virtual void Script_Setup(); // override, iaihint.cpp:780
+protected:
+	TArray<TAIHintDependency> m_dDependencies; /* +0x220 */
+	TArray<TAIConditionProps> m_dConditions; /* +0x240 */
+	bool m_bAlignToGround; /* +0x260 */
+	bool m_bEnabled; /* +0x261 */
+	EAIHintType m_eHintType; /* +0x264 */
+public:
 	struct TLiveObjectData {
 		TLiveObjectData() : m_pLiveObject(0), m_fMinHealth(1.0f) {} // iaihint.h:356
 		IInstancePtr<IMesh> m_pLiveObject; /* +0x000 */

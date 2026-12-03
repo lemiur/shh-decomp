@@ -13,14 +13,6 @@
 #include "../../Slayer/Standard/StdString.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
-enum EAIScriptEvent
-{
-	SE_ActionStart = 0,
-	SE_ActionEnd = 1,
-	SE_ActionTick = 2,
-	SE_ActionInterrupted = 3,
-};
-
 template <class T> struct TArray;
 struct TScrCollision;
 struct TScrScript;

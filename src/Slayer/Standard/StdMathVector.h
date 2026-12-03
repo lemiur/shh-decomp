@@ -258,6 +258,7 @@ struct TVector2
 	TVector2 operator/(float pDiv) const;
 	float LengthSquared() const { return x * x + y * y; }
 	TVector2 operator+(const TVector2& source) const;
+	TVector2 operator-(const TVector2& source) const;
 	TVector2 operator*(float pMul) const;
 	TVector2& operator*=(float pMul);
 	TVector2& operator/=(float pDiv);
@@ -267,6 +268,11 @@ struct TVector2
 inline TVector2 TVector2::operator+(const TVector2& source) const
 {
 	return TVector2(x + source.x, y + source.y);
+}
+
+inline TVector2 TVector2::operator-(const TVector2& source) const
+{
+	return TVector2(x - source.x, y - source.y);
 }
 
 inline TVector2 TVector2::operator*(float pMul) const

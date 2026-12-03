@@ -3,14 +3,33 @@
 
 struct TAI;
 template <class T> struct TArray;
+template <class K, class V> struct TMap;
 struct TString;
+struct TAIDebugMsg;
+
 struct TAIObjectBase
 {
-	TAIObjectBase();
-	virtual ~TAIObjectBase();
-	virtual void NotifyDatabaseRefreshed();
-	virtual void RenderDebug(TAI* pAI) const;
-	virtual void DebugText(TArray<TString>& text, TAI* pAI) const;
+	TAIObjectBase() {}
+	virtual ~TAIObjectBase() {}
+	virtual void NotifyDatabaseRefreshed() {} // FUNCTION: SHH 0x105d8260
+	virtual void RenderDebug(TAI* pAI) const {} // FUNCTION: SHH 0x105d8270
+	virtual void DebugText(TArray<TString>& text, TAI* pAI) const {} // FUNCTION: SHH 0x105d8280
 }; // sizeof 0x4
+
+struct TAIDebugMgr
+{
+	static unsigned int m_nDebugLevelFlags;
+	static unsigned int m_nRenderDebugFlags;
+	static void RegisterDebugRenderObject(TAIObjectBase* pObject);
+	static void RegisterDebugTextObject(TAIObjectBase* pObject);
+	static void UnregisterDebugRenderObject(TAIObjectBase* pObject);
+	static void UnregisterDebugTextObject(TAIObjectBase* pObject);
+	static void AddMessage(unsigned int debugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum);
+	static void AddMessage(unsigned int debugLevel, TAI* pAI, char* category, char* pMsg, char* fileName, int lineNum);
+};
+
+#define AI_DEBUG_MSG(level, pAI, cat, msg) \
+	if ((TAIDebugMgr::m_nDebugLevelFlags & (level)) > 0) \
+		TAIDebugMgr::AddMessage((level), (pAI), (cat), (msg), __FILE__, __LINE__)
 
 #endif

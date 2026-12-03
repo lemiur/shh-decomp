@@ -142,7 +142,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	virtual void Prop_AddFlg_End(); // override, instancemanager.cpp:1599
 	virtual TProperty* Prop_AddFlg_Begin_(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line); // override, instancemanager.cpp:1557
 	virtual TProperty* Prop_AddFlgList_Begin_(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // override, instancemanager.cpp:1578
-	template <class T> TProperty* Prop_AddGrpList_(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line) { return Prop_AddGrpList__<T, TScriptDef>(pFieldName, field, nMaxItems, flags, pFile, line); }
+	template <class T> TProperty* Prop_AddGrpList_(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line) { return Prop_AddGrpList__<T, TScriptDef>(pFieldName, field, nMaxItems, flags, pFile, line); } template <class T> TProperty* Prop_Controller_Add_(const char* pszDesc, T& field, const char* pFile, int line) { return Prop_Controller_Add__<T, TScriptDef>(pszDesc, field, TControllerItemInterface<T>::PropConstructor, TControllerItemInterface<T>::Destructor, pFile, line); }
 	template <class T> TProperty* Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags);
 	template <class T> TProperty* Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags);
 	static int GetPropertyCount(); // instancemanager.cpp:923

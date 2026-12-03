@@ -260,4 +260,44 @@ enum EAIHintDependencyType {
 	HINTDEP_Interact = 3,
 }; // sizeof 0x4
 
+enum EAIPathType
+{
+	PATHTYPE_INVALID = -1,
+	PATHTYPE_Standard = 0,
+	PATHTYPE_PenalizeUnsafe = 1,
+	PATHTYPE_DenyUnsafe = 2,
+	PATHTYPE_Straight = 3,
+	PATHTYPE_Count = 4,
+}; // sizeof 0x4
+
+enum EAICoverFlag {
+	COVERFLAG_INVALID = 0,
+	COVERFLAG_Left = 1,
+	COVERFLAG_Right = 2,
+	COVERFLAG_Over = 4,
+	COVERFLAG_MoveLeft = 8,
+	COVERFLAG_MoveRight = 16,
+	COVERFLAG_NoWallhug = 32,
+	COVERFLAG_Standing = 64,
+	COVERFLAG_AutoDetermineFlags = 128,
+	COVERFLAG_ALL = -1,
+}; // sizeof 0x4
+
+enum EAIMoveUrgency
+{
+	MOVEURGENCY_Stopped = 0,
+	MOVEURGENCY_None = 1,
+	MOVEURGENCY_FastWalk = 2,
+	MOVEURGENCY_Jog = 3,
+	MOVEURGENCY_Run = 4,
+};
+
+enum EAIScriptEvent
+{
+	SE_ActionStart = 0,
+	SE_ActionEnd = 1,
+	SE_ActionTick = 2,
+	SE_ActionInterrupted = 3,
+};
+
 #endif

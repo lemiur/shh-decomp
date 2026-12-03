@@ -137,9 +137,9 @@ struct TAIAttributes
 	void Set_DefaultAggressionLevel(TIDString&);
 	float Get_DefaultConfidence(); // aiattributes.h:226
 	void Set_DefaultConfidence(float);
-	float Get_SightRadius(); // aiattributes.h:233
+	float Get_SightRadius() { return m_Data.m_fSightRadius; } // aiattributes.h:233
 	void Set_SightRadius(float fSightRadius); // aiattributes.h:234
-	float Get_HearingRadius(); // aiattributes.h:236
+	float Get_HearingRadius() { return m_Data.m_fHearingRadius; } // aiattributes.h:236
 	void Set_HearingRadius(float fRadius); // aiattributes.h:237
 	float Get_SenseUpdateRate(); // aiattributes.h:239
 	void Set_SenseUpdateRate(float);

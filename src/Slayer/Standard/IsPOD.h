@@ -33,6 +33,7 @@ namespace opt
 	template <> struct IsPOD<unsigned char> : public detail::IsPODTrue {};
 	template <> struct IsPOD<bool> : public detail::IsPODTrue {};
 	template <> struct IsPOD<short> : public detail::IsPODTrue {};
+	template <> struct IsPOD<unsigned short> : public detail::IsPODTrue {};
 	template <> struct IsPOD<int> : public detail::IsPODTrue {};
 	template <> struct IsPOD<unsigned int> : public detail::IsPODTrue {};
 	template <> struct IsPOD<float> : public detail::IsPODTrue {};

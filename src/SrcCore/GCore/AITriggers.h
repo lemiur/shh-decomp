@@ -15,7 +15,7 @@ struct IAIHint;
 
 struct TAITriggerBase : public TControllerInterface<unsigned int,TAITriggerBase> /* +0x4 */ {
 	// vfptr /* +0x000 */, 4-slot vtable
-	TAITriggerBase() { m_eType = AITRIGGER_INVALID; m_nTrait = 0; m_bTriggerOnce = false; m_bTriggered = false; } // aitriggers.h:38
+	TAITriggerBase() { m_eType = AITRIGGER_INVALID; m_nTrait = 0; m_bTriggerOnce = false; m_bTriggered = false; } // aitriggers.h:38 // FUNCTION: SHH 0x106237d0
 	virtual ~TAITriggerBase(); // vtbl slot 0, aitriggers.cpp:33
 	virtual void UpdateProperties(); // vtbl slot 1, aitriggers.cpp:53
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 2, aitriggers.cpp:41
@@ -28,7 +28,7 @@ struct TAITriggerBase : public TControllerInterface<unsigned int,TAITriggerBase>
 // The subclasses from the PDB. TAITrigger_UpdateVariable is not declared yet: it needs
 // TUpdateVariable (variableoperations.h, which is not in src).
 struct TAITrigger_Standard : public TAITriggerBase /* +0x0 */, public TControllerItemInterface<TAITrigger_Standard> /* +0x14 */ {
-	TAITrigger_Standard(); // aitriggers.h:54
+	TAITrigger_Standard() { m_eType = AITRIGGER_Standard; } // aitriggers.h:54 // FUNCTION: SHH 0x10623840
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, aitriggers.cpp:73
 	virtual bool Execute(TAI* pAI); // override, aitriggers.cpp:79
 	TArray<IInstancePtr<IObject> > m_dTriggerObjects; /* +0x014 */
@@ -36,7 +36,7 @@ struct TAITrigger_Standard : public TAITriggerBase /* +0x0 */, public TControlle
 }; // sizeof 0x54
 
 struct TAITrigger_Ghosting : public TAITriggerBase /* +0x0 */, public TControllerItemInterface<TAITrigger_Ghosting> /* +0x14 */ {
-	TAITrigger_Ghosting(); // aitriggers.h:70
+	TAITrigger_Ghosting() { m_eType = AITRIGGER_Ghosting; } // aitriggers.h:70 // FUNCTION: SHH 0x10623a40
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, aitriggers.cpp:99
 	virtual bool Execute(TAI* pAI); // override, aitriggers.cpp:105
 	TArray<IInstancePtr<IObject> > m_dGhostObjects; /* +0x014 */
@@ -51,14 +51,14 @@ struct TAITrigger_Command : public TAITriggerBase /* +0x0 */, public TController
 }; // sizeof 0x14
 
 struct TAITrigger_Confidence : public TAITriggerBase /* +0x0 */, public TControllerItemInterface<TAITrigger_Confidence> /* +0x14 */ {
-	TAITrigger_Confidence(); // aitriggers.h:117
+	TAITrigger_Confidence() { m_eType = AITRIGGER_Confidence; } // aitriggers.h:117 // FUNCTION: SHH 0x10623c40
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, aitriggers.cpp:164
 	virtual bool Execute(TAI* pAI); // override, aitriggers.cpp:169
 	TEventConfidenceEffect m_effect; /* +0x014 */
 }; // sizeof 0x30
 
 struct TAITrigger_HintList : public TAITriggerBase /* +0x0 */, public TControllerItemInterface<TAITrigger_HintList> /* +0x14 */ {
-	TAITrigger_HintList(); // aitriggers.h:133
+	TAITrigger_HintList() : m_eListMode(FurthestFromEnemy), m_bClearKnowledgeOfEnemy(false) { m_eType = AITRIGGER_HintList; } // aitriggers.h:133 // FUNCTION: SHH 0x10623de0
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, aitriggers.cpp:179
 	virtual bool Execute(TAI* pAI); // override, aitriggers.cpp:188
 	enum EListMode {
@@ -74,7 +74,7 @@ struct TAITrigger_HintList : public TAITriggerBase /* +0x0 */, public TControlle
 }; // sizeof 0x3C
 
 struct TAITrigger_Script : public TAITriggerBase /* +0x0 */, public TControllerItemInterface<TAITrigger_Script> /* +0x14 */ {
-	TAITrigger_Script(); // aitriggers.h:158
+	TAITrigger_Script() {} // aitriggers.h:158 // FUNCTION: SHH 0x106251f0
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, aitriggers.cpp:283
 	virtual bool Execute(TAI* pAI); // override, aitriggers.cpp:288
 	TString m_functionName; /* +0x014 */

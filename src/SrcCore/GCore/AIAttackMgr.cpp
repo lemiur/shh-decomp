@@ -1,4 +1,10 @@
 #include "StdDynArray.hpp"
+#include "StdMap.h"
+
+// FUNCTION: SHH 0x105ed4a0 ?Get@?$TMap@FM@@QBE_NABFAAM@Z
+template bool TMap<short, float>::Get(short const&, float&) const;
+// FUNCTION: SHH 0x105ed540 ?Set@?$TMap@FM@@QAEXABFABM@Z
+template void TMap<short, float>::Set(short const&, float const&);
 
 struct TAITrans;
 struct TAIBranch;

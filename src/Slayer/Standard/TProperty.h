@@ -193,33 +193,33 @@ struct TRefLinkBase
 	virtual void UpdateRef(unsigned char*, unsigned char*, unsigned int nRefType);
 	virtual void AccumulateRef(TArray<unsigned char *>&, unsigned int nRefType);
 
-
-
 };
+#include "StdSimple.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+enum EPropType {
+	eptBool = 0,
+	eptInteger = 1,
+	eptShortInteger = 2,
+	eptFloat = 3,
+	eptString = 4,
+	eptDropList = 5,
+	eptGroup = 6,
+	eptFlagBit = 7,
+	eptFlags = 8,
+	eptController = 9,
+	eptColor = 10,
+	eptTransform = 11,
+	eptResource = 12,
+	eptResourceString = 13,
+	eptData = 14,
+	eptDataPtr = 15,
+	eptColorModel = 16,
+	eptFilterGroup = 17,
+	eptImage = 18,
+	eptMaterial = 19,
+	eptVector = 20,
+	eptTotal = 21,
+};
 
 
 
@@ -464,5 +464,94 @@ struct TControllerItemInterface
 	static void* PropConstructor() { return Constructor(); }
 	static T* Constructor() { return new T; }
 	static void Destructor(void* pItem) { delete static_cast<T*>(pItem); }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TProperty_DataInterface : public TProperty {
+	RTTI_DECLARE_NO_ID(TProperty_DataInterface, TProperty)
+};
+
+
+
+
+template <class T>
+struct TProperty_Data : public TProperty_DataInterface {
+	RTTI_DECLARE_NO_ID(TProperty_Data, TProperty_DataInterface)
+
+
+	TProperty_Data() {}
+	virtual ~TProperty_Data() {}
+
+	virtual TProperty* NewProperty() const { return new TProperty_Data<T>; }
+
+	virtual unsigned int GetPropType() const { return eptData; }
+	virtual const char* GetPropTypeName() const { return "Data"; }
+
+	virtual void SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) { Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s because it is a Generic Data", pszDesc))); }
+	virtual TString GetString(void* const aPropertyDataPtr, short nArrayIndex) const { return "{ Data! }"; }
+
+
+	virtual int GetListLength(void* const aPropertyDataPtr) const { ASSERTMSG(false, TString("TProperty_Data - not a list!")); return 0; }
+
+protected:
+	virtual T& GetValue(void* const aPropertyDataPtr, short nArrayIndex) const { ASSERTMSG(!maxItem, TString("TProperty_Data - not a list!")); return *static_cast<T*>(GetPropertyDataPtr(aPropertyDataPtr)); }
+
+	virtual void Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) { aArchive.SizePush(); GetValue(aPropertyDataPtr, -1).Serialize(aArchive); aArchive.SizePop(); }
+
+
+
+
+	virtual void Constrain(void* aPropertyDataPtr, short nArrayIndex) {}
+	virtual void UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) { GetValue(aPropertyDataPtr, -1).UpdateRefLinks(aRefLinkHash, nRefType); }
+	virtual bool IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType) { return GetValue(aPropertyDataPtr, -1).IsRef(nRef, nRefType); }
+	virtual void UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) { GetValue(aPropertyDataPtr, -1).UpdateRef(nRefOld, nRefNew, nRefType); }
+	virtual void AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) { GetValue(aPropertyDataPtr, -1).AccumulateRef(aRefArray, nRefType); }
 };
 #endif

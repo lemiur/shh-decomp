@@ -19,6 +19,7 @@ struct TMatrix4;
 #define MANAGERFLAG_UNK8 0x8
 #define MANAGERFLAG_UNK40 0x40
 #define MANAGERFLAG_UNK80 0x80
+#define MANAGERFLAG_UNK100 0x100
 #define MANAGERFLAG_SINGLETON 0x8000
 
 // The members one line of each instance class declares (iinstance.h:62 for IInstance): its RTTI, its

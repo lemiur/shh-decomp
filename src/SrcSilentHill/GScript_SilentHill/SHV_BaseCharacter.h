@@ -25,15 +25,6 @@ enum EAIScriptNavMode
 	SCRIPTNAV_CombatRush = 3,
 };
 
-enum EAIMoveUrgency
-{
-	MOVEURGENCY_Stopped = 0,
-	MOVEURGENCY_None = 1,
-	MOVEURGENCY_FastWalk = 2,
-	MOVEURGENCY_Jog = 3,
-	MOVEURGENCY_Run = 4,
-};
-
 struct TTypeInfoPrim;
 namespace scripting { struct TScriptCharacterDef; }
 template <class T> struct TArray;
