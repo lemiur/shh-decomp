@@ -1,8 +1,625 @@
+#include "TCinematics.h"
+#include "TCinematic.h"
+#include "IObject.h"
 #include "StdDynArray.hpp"
 #include "TCine_Events.h"
 #include "TPropertyDef.h"
 
-struct TCinematic;
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCinematics::~TCinematics() // FUNCTION: SHH 0x107b0ed0
+{
+	ClearAndDelete(m_aCinematicList);
+}
+
+void TCinematics::Init(IObject* pObject) // FUNCTION: SHH 0x107b0f50
+{
+	if (m_aCineEventData.m_pObject != pObject)
+	{
+		m_aCineEventData.m_pObject = pObject;
+		Mtx_SetInitial(pObject->Mtx_GetWorld());
+	}
+}
+
+
+
+
+
+void TCinematics::InitInLevel() // FUNCTION: SHH 0x107b0f90 // The revised index and bound need comparison in the original unit.
+{
+	for (int i = 0, nCinematics = m_aCinematicList.Length(); i < nCinematics; ++i)
+	{
+		m_aCinematicList[i]->InitInLevel();
+	}
+
+	TCine_Event::ReleaseEventMap();
+}
+
+
+void TCinematics::SetInitialParentPosition(const TVector& vPosition) // FUNCTION: SHH 0x107b1000 // The original-unit byte and referent check is pending.
+{
+	m_aCineEventData.m_fLastParentTime = -FLT_MAX;
+	m_aCineEventData.m_tmLastParent.Identity();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinematics::SetCurrentCinematic(int nIndex) // FUNCTION: SHH 0x107b1260
+{
+	m_nCurrentCinematic = nIndex;
+}
+
+TCinematicList& TCinematics::GetCinematicList() // FUNCTION: SHH 0x107b1280
+{
+	return m_aCinematicList;
+}
+
+
+
+
+
+
+void TCinematics::Mtx_SetInitial(const TMatrix4& tmInitial) // STUB: SHH 0x107b12d0 // Retail retains a larger frame around the matrix assignment.
+{
+	m_aCineEventData.m_tmInitial = tmInitial;
+	m_aCineEventData.m_tmInitial.Normalize();
+}
+
+const TMatrix4& TCinematics::Mtx_GetInitial() const // FUNCTION: SHH 0x107b1300
+{
+	return m_aCineEventData.m_tmInitial;
+}
+
+TMatrix4 TCinematics::Mtx_GetLocal(float fTime) // FUNCTION: SHH 0x107b1320
+{
+	return GetCurrentCinematic()->Mtx_GetLocal(fTime);
+}
+
+TMatrix4 TCinematics::Mtx_GetKeyframeRelative(float fTime) // FUNCTION: SHH 0x107b1360
+{
+	return GetCurrentCinematic()->Mtx_GetKeyframeRelative(fTime);
+}
+
+void TCinematics::Mtx_GetPosition(float Time, TVector& Position) // FUNCTION: SHH 0x107b13a0
+{
+	if (IsCurrentCinematicValid())
+	{
+		const TMatrix4& tmInitial = Mtx_GetInitial();
+		Mtx_GetRelativePosition(Time, Position);
+		Position += tmInitial.rl;
+	}
+}
+
+
+
+void TCinematics::Mtx_GetRelativePosition(float Time, TVector& Position) // FUNCTION: SHH 0x107b13f0 // Verify the life of the first cinematic pointer and the returned vector temporary.
+{
+	if (IsCurrentCinematicValid())
+	{
+		TCinematic* pCinematic = GetCurrentCinematic(); // NOTE: The original fetches the pointer again for the virtual call.
+
+		Position = GetCurrentCinematic()->GetPosition(Time);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IObject* TCinematics::GetOwner() // FUNCTION: SHH 0x107b1d90
+{
+	return m_aCineEventData.m_pObject;
+}
+
+bool TCinematics::IsCurrentCinematicValid() const // FUNCTION: SHH 0x107b1db0
+{
+	return IsCinematicValid(m_nCurrentCinematic);
+}
+
+TCinematic* TCinematics::GetCurrentCinematic() // FUNCTION: SHH 0x107b1dd0
+{
+	return m_aCinematicList[m_nCurrentCinematic];
+}
+
+const TCinematic* TCinematics::GetCurrentCinematic() const // FUNCTION: SHH 0x107b1e00
+{
+	return m_aCinematicList[m_nCurrentCinematic];
+}
+
+int TCinematics::GetCurrentCinematicIndex() const // FUNCTION: SHH 0x107b1e30
+{
+	return m_nCurrentCinematic;
+}
+
+bool TCinematics::IsCinematicValid(int nIndex) const // FUNCTION: SHH 0x107b1e50
+{
+	return nIndex >= 0 && nIndex < m_aCinematicList.Length();
+}
+
+TCinematic* TCinematics::GetCinematic(int nIndex) // FUNCTION: SHH 0x107b1e90
+{
+	return m_aCinematicList[nIndex];
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TVector TCinematics::GetPivot() // FUNCTION: SHH 0x107b1f80
+{
+	return GetCurrentCinematic()->GetPivot();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinematics::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107b2120
+{
+	GetCurrentCinematic()->EnableLooping(bEnable);
+}
+
+
+
+
+
+
+bool TCinematics::IsTransformationApplicable() // FUNCTION: SHH 0x107b2180
+{
+	return GetCurrentCinematic()->IsTransformationApplicable();
+}
+
+void TCinematics::SetTimeScale(float fTimeScale) // FUNCTION: SHH 0x107b21b0
+{
+	m_aCineEventData.m_fTimeScale = fTimeScale;
+}
+
+float TCinematics::GetTimeScale() const // FUNCTION: SHH 0x107b21d0
+{
+	return m_aCineEventData.m_fTimeScale;
+}
+
+bool TCinematics::Elapse(float fTime) // FUNCTION: SHH 0x107b21f0
+{
+	return GetCurrentCinematic()->Elapse(fTime * m_aCineEventData.m_fTimeScale);
+}
+
+void TCinematics::PausedTick() // FUNCTION: SHH 0x107b2240
+{
+	GetCurrentCinematic()->PausedTick();
+}
+
+bool TCinematics::SetTime(float fTime) // FUNCTION: SHH 0x107b2270
+{
+	return GetCurrentCinematic()->SetTime(fTime);
+}
+
+float TCinematics::GetTime() const // FUNCTION: SHH 0x107b22b0
+{
+	return m_aCineEventData.m_fTime;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TCinematics::GetSingleEventCount() // FUNCTION: SHH 0x107b2370
+{
+	return GetCurrentCinematic()->GetSingleEventCount();
+}
+
+TAnimPreviewData& TCinematics::GetAnimPreviewData() // FUNCTION: SHH 0x107b23a0
+{
+	return m_aAnimPreviewData;
+}
+
+void TCinematics::GetEvents(float fTimeBegin, float fTimeEnd, TArray<TCine_Event*>& aEventPtrList, int nType) // STUB: SHH 0x107b23c0 // The TCinematic iterator comparison needs its original inline body.
+{
+	aEventPtrList.Clear();
+
+	if (IsCurrentCinematicValid())
+	{
+		TCinematic* pCinematic = GetCurrentCinematic();
+
+		for (TCinematic::iterator iEventPtrList = pCinematic->begin(); iEventPtrList != pCinematic->end(); ++iEventPtrList)
+		{
+			if (nType == 0 || (*iEventPtrList.Begin())->GetEventType() == nType)
+			{
+				if (iEventPtrList.fTime >= fTimeBegin)
+				{
+					if (iEventPtrList.fTime <= fTimeEnd)
+					{
+						aEventPtrList.Add(iEventPtrList);
+					}
+					else
+					{
+						break;
+					}
+				}
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCinematics::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x107b29b0
+{
+	for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
+	{
+		m_aCinematicList[i]->UpdateRefLinks(aRefLinkHash, nRefType);
+	}
+}
+
+bool TCinematics::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107b2a20
+{
+	bool bIsRef = false;
+	for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
+	{
+		if (m_aCinematicList[i]->IsRef(nRef, nRefType))
+		{
+			bIsRef = true;
+			break;
+		}
+	}
+	return bIsRef;
+}
+
+
+
+void TCinematics::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x107b2aa0
+{
+	for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
+	{
+		m_aCinematicList[i]->UpdateRef(nRefOld, nRefNew, nRefType);
+	}
+}
+
+void TCinematics::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107b2b10
+{
+	for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
+	{
+		m_aCinematicList[i]->AccumulateRef(aRefArray, nRefType);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x107b3ce0 ?Add@?$TArray@PAUTCinematic@@@@QAEHABQAUTCinematic@@@Z
 // FUNCTION: SHH 0x107b4020 ?Clear@?$TArray@PAUTCinematic@@@@QAEXXZ
@@ -28,3 +645,9 @@ template TCinematic** TArray<TCinematic*>::Allocate(int);
 template TPropertyDef<TCine_Rotation, TCine_Orientation>::~TPropertyDef();
 // FUNCTION: SHH 0x107b3c50 ??1?$TPropertyDef@UTCine_LocalRotation@@UTCine_Orientation@@@@UAE@XZ
 template TPropertyDef<TCine_LocalRotation, TCine_Orientation>::~TPropertyDef();
+
+// FUNCTION: SHH 0x107b3e40 ??$ClearAndDelete@UTCinematicList@@@@YAXAAUTCinematicList@@@Z
+template void ClearAndDelete<TCinematicList>(TCinematicList&);
+
+// STUB: SHH 0x107b44c0 ??$WriteArrayHeader@PAUTCinematic@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUTCinematic@@@@@Z // Verify the array header's assert path and line.
+template void detail::WriteArrayHeader<TCinematic*>(TArchive&, const TArray<TCinematic*>&);

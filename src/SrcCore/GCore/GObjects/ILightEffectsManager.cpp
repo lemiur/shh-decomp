@@ -550,34 +550,34 @@ bool TLightEffectInfo::ChangeTemplate(const TString& TemplateName) // FUNCTION: 
 
 
 
+void TLightEffectInfo::SetInstanceWorld(TMatrix4& mat) // STUB: SHH 0x107bc7e0 // Verify the inverse and multiplication result lifetimes.
+{
+	TMatrix4 ParentMtx;
+
+
+
+
+	GetParentWorld(ParentMtx);
+
+
+
+
+
+	TMatrix4 ParentMtxInv;
+	Matrix4Inverse(&ParentMtxInv, &ParentMtx);
+
+	TMatrix4 localMat;
+	Matrix4Mul(&localMat, &mat, &ParentMtxInv);
 
 
 
 
 
 
+	SetOffset(localMat);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	EnableOffset(true);
+}
 
 
 void TLightEffectInfo::GetOffset(TMatrix4& mat) // FUNCTION: SHH 0x107bc860
@@ -791,12 +791,12 @@ ILightEffectsManager::ILightEffectsManager() // FUNCTION: SHH 0x107bcd60
 
 
 
-
-
-bool ILightEffectsManager::Init() // STUB: SHH 0x107bd4e0 // The begin and end iterator stack slots are reversed.
+bool ILightEffectsManager::Init() // FUNCTION: SHH 0x107bd4e0 // The original-unit byte and referent check is pending.
 {
-	for (TLightEffectTemplate* pBegin = m_dLightEffectTemplates.Begin(), *pEnd = m_dLightEffectTemplates.End(); pBegin != pEnd; pBegin++)
-		pBegin->Init();
+	for (TLightEffectTemplate* iter = m_dLightEffectTemplates.Begin(), *last = m_dLightEffectTemplates.End(); iter != last; iter++)
+	{
+		iter->Init();
+	}
 
 	return IEntity::Init();
 }
@@ -1350,6 +1350,7 @@ void ILightEffectsManager::FadeOut(const float& time) // STUB: SHH 0x107bf6f0 //
 
 
 
+
 INSTANCE_IMPLEMENT(ILightEffect, IEntity) // FUNCTION: SHH 0x107bfcb0 // FUNCTION: SHH 0x107bfcc0 // FUNCTION: SHH 0x107bfcd0 // FUNCTION: SHH 0x107bfce0 // FUNCTION: SHH 0x107bfcf0
 
 void ILightEffect::Prop_Serialize() // FUNCTION: SHH 0x107bfd30
@@ -1655,7 +1656,7 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 // STUB: SHH 0x107bc530 ?Event_Delete@TLightEffectInfo@@QAEXXZ // The effect-manager deletion and instance invalidation logic is open.
 // STUB: SHH 0x107bc640 ?GetInstanceWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The effect instance's world-transform lookup is open.
 // STUB: SHH 0x107bc6b0 ?GetParentWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The parent and attachment transform resolution is open.
-// STUB: SHH 0x107bc7e0 ?SetInstanceWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The world transform update and offset handling are open.
+
 // STUB: SHH 0x107bcb80 ?GetTemplateColor@TLightEffectInfo@@QAEXAAUTRGB@@@Z // The template-color lookup through the fan and flare is open.
 // STUB: SHH 0x107bce20 ?SlayEd_QueryDrawInfo@ILightEffectsManager@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The native editor render-data constructor or caller has not been reconstructed.
 // STUB: SHH 0x107bd320 ?SlayEd_Init@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.

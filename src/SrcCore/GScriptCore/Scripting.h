@@ -3,6 +3,8 @@
 
 #include "../../Slayer/Standard/StdDynArray.h"
 #include "../../Slayer/Standard/StdRTTI.h"
+#include "../../Slayer/Standard/StdTime.h"
+#include <stdlib.h>
 #include "../../Slayer/Standard/StdMem_Helper.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
@@ -252,7 +254,7 @@ struct TFrameRangeCondition
 	float GetSeqStart() const;
 	float GetSeqEnd() const;
 	void SetMiniTween(bool t);
-	bool IsMiniTween() const;
+	bool IsMiniTween() const { return m_miniTween; }
 	void SetLinker(bool t);
 	bool IsLinker() const;
 	void SetupBounds();
@@ -270,6 +272,20 @@ struct TFrameRangeCondition
 	bool m_miniTween;
 	bool m_linker;
 };
+
+inline void TFrameRangeCondition::SetupBounds() // STUB: SHH 0x111a99d0 // Retail expands the integer absolute value with a sign mask.
+{
+	m_animStart = TTickTime::TicksToTime(m_animStartFrame);
+	m_animEnd = TTickTime::TicksToTime(m_animEndFrame);
+	if (m_durationFrame <= 0)
+		m_durationFrame = abs(m_animEndFrame - m_animStartFrame);
+
+	m_duration = TTickTime::TicksToTime(m_durationFrame);
+	if (m_duration > 0.0)
+		m_animSpeed = (m_animEnd - m_animStart) / m_duration;
+	else
+		m_animSpeed = 0.0f;
+}
 } // namespace scripting
 
 namespace scripting
@@ -297,8 +313,12 @@ template <class T>
 struct TSequenceEvent
 {
 	typedef void (*TCode)(TSequence*, TScriptCharacter*);
-	TSequenceEvent(T condition, TCode exec);
-	void Execute(TSequence* s, TScriptCharacter* c) const;
+	TSequenceEvent(T condition, TCode exec) : m_condition(condition), m_exec(exec) {}
+	void Execute(TSequence* s, TScriptCharacter* c) const
+	{
+		if (m_exec)
+			m_exec(s, c);
+	}
 
 	T m_condition;
 	TCode m_exec;
@@ -340,9 +360,9 @@ struct TSequence
 {
 	// vfptr, 5-slot vtable
 	TSequence(short& seqIndex, const TTypeInfoPrim& ownerType);
-	virtual void Init();
+	virtual void Init() {} // FUNCTION: SHH 0x111a98d0
 	void Cleanup(bool Force);
-	virtual void InitEvents();
+	virtual void InitEvents() {} // FUNCTION: SHH 0x111a98e0
 	virtual void InitFrameList();
 	void InitDefaultEvents();
 	virtual void Tick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
@@ -353,13 +373,13 @@ struct TSequence
 	const TIDString GetIdsName() const;
 	const char* GetAnimName() const { return m_animName; }
 	const TBitField<96>& GetDefaultSequenceCategory() const;
-	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const;
+	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const { return m_animRef; }
 	float GetDefaultSpeed() const;
 	int GetMinAnimFrame() const;
 	int GetMaxAnimFrame() const;
 	int GetFirstAnimFrame() const;
 	int GetLastAnimFrame() const;
-	float GetAnimDuration() const;
+	float GetAnimDuration() const { return m_animDuration; }
 	int GetAnimTicks() const;
 	float GetSequenceDuration() const;
 	int GetSequenceTicks() const { return m_sequenceTicks; }
@@ -388,8 +408,8 @@ struct TSequence
 	int GetLengthModEnd();
 	void SetLengthModMin(int m);
 	int GetLengthModMin();
-	static scripting::TSequence* GetSequenceList();
-	scripting::TSequence* GetNext();
+	static scripting::TSequence* GetSequenceList() { return m_sequenceList; }
+	scripting::TSequence* GetNext() { return m_next; }
 	int GetBoneGroup();
 	int GetSlot();
 	void SetSlot(int slot);
@@ -455,6 +475,23 @@ protected:
 	void AddEvent(int& curSeqFrame, scripting::TFrameRangeCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
 	void AddEvent(int& curSeqFrame, scripting::TDummyCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
 };
+
+struct TSequenceTable
+{
+	static void Init();
+	static TSequence* GetSequence(short index);
+	static TSequence** GetSequences();
+	static int GetNumSequences();
+	static void Cleanup();
+
+private:
+	static bool m_initted;
+	static int m_numSequences;
+	static TSequence** m_table;
+};
+
+void OnMapUnload();
+
 } // namespace scripting
 
 struct TTypeInfoPrim;

@@ -77,7 +77,7 @@ struct TProperty_GroupInterface : public TProperty
 	TArray<TProperty*> dChild;
 	bool m_bDestroyChildren;
 
-	TProperty_GroupInterface();
+	TProperty_GroupInterface() { pCreatedFile = 0; nCreatedLine = 0; m_bDestroyChildren = false; } // STUB: SHH 0x100f51e0 // The original-unit byte and referent check is pending.
 	TProperty_GroupInterface(const char* _file, int _line);
 	virtual ~TProperty_GroupInterface() { if (m_bDestroyChildren) ClearAndDelete(dChild); }
 	virtual void SetConstraints(const TArray<TProperty*>& aPropertyArray);

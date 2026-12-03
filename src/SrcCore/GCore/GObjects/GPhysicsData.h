@@ -4,9 +4,11 @@
 #include "../../../Slayer/Standard/StdString.h"
 #include "../../../Slayer/Standard/StdMathVector.h"
 #include "../../../Slayer/Standard/StdCollision.h"
+#include "../../../Slayer/Standard/StdRTTI.h"
 
 class hkpRigidBody;
 struct IObject;
+struct TBaseProperty;
 struct TScriptDef;
 
 enum EBoundType {
@@ -52,7 +54,34 @@ enum PHYSICS_CLASS {
 
 namespace physics
 {
-struct TCollisionRep;
+struct TObjectInterface;
+
+struct TCollisionRep : public TRTTI
+{
+	RTTI_DECLARE(TCollisionRep, TRTTI)
+
+	virtual void Enable() = 0;
+	virtual void Disable() = 0;
+	virtual bool IsEnabled() const { return m_enabled; }
+	void SetEnabled(bool enable) { m_enabled = enable; }
+	int GetID() const { return m_id; }
+	IObject* GetOwner() { return m_owner; }
+	const IObject* GetOwner() const { return m_owner; }
+	virtual unsigned int GetPhysClass() const = 0;
+	virtual void* GetUserData() const = 0;
+
+	bool m_enableCollisionEvents;
+	const TBaseProperty* m_pSurfaceMaterial;
+
+protected:
+	TCollisionRep(IObject* owner);
+	virtual ~TCollisionRep();
+
+	IObject* m_owner;
+	int m_id;
+	bool m_enabled;
+	TObjectInterface* m_physics;
+};
 
 namespace tests
 {

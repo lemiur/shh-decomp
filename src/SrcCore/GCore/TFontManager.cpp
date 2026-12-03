@@ -1,8 +1,585 @@
 #include "StdDynArray.hpp"
 #include "TFontManager.h"
+#include "TXMLPropertyFormatter.hpp"
+#include "StdMem_Track.h"
+#include "StdString.h"
 
-struct TFontCharacter;
-struct TFont;
+struct TFontCharacterSerializer
+{
+	TFontCharacterSerializer();
+	TFontCharacter* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+
+
+void TFontRenderParams::Initialize() // FUNCTION: SHH 0x107e2190
+{
+	startColor = TColor(255, 255, 255, 255);
+	renderColor = TColor(255, 255, 255, 255);
+	heightScale = 1.0f;
+	widthScale = 1.0f;
+	pUnicodeString = 0;
+	renderFlags = 0x0e;
+
+	fontName = TIDStringLiteral("stdfont.xml");
+}
+
+
+
+TFontRenderParams::TFontRenderParams(const TVector& position) // FUNCTION: SHH 0x107e2270
+{
+	Initialize();
+
+	vector = position;
+	renderList = TRndScene::GetDefaultUI2DListID();
+	coordinateSystem = RND2DCOORD_VIRTUAL;
+}
+
+TFontRenderParams::TFontRenderParams(const TMatrix4& position) // FUNCTION: SHH 0x107e2300
+{
+	Initialize();
+
+	matrix = position;
+	renderList = TRndScene::GetDefaultWorldListID();
+	coordinateSystem = RND3DCOORD;
+}
+
+
+
+
+TFontCharacter::TFontCharacter() // FUNCTION: SHH 0x107e2380
+{
+	m_character = 0;
+}
+
+void TFontCharacter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107e23d0 // The XML attribute calls need the retail formatter's inline expansion.
+{
+	f.XML_Attr("Character", m_character);
+	f.XML_Attr("LeftCord", m_Cords.leftCord);
+	f.XML_Attr("RightCord", m_Cords.rightCord);
+	f.XML_Attr("BottomCord", m_Cords.bottomCord);
+	f.XML_Attr("TopCord", m_Cords.topCord);
+}
+
+void TFontCharacter::CreateUVs(float textureWidth, float textureHeight) // FUNCTION: SHH 0x107e2450
+{
+
+
+
+
+	m_hashIndex = m_character % 256;
+
+	m_width = m_Cords.rightCord - m_Cords.leftCord;
+	m_height = m_Cords.bottomCord - m_Cords.topCord;
+	m_minU = static_cast<float>(m_Cords.leftCord) / textureWidth;
+	m_maxU = static_cast<float>(m_Cords.rightCord) / textureWidth;
+	m_minV = static_cast<float>(m_Cords.topCord) / textureHeight;
+	m_maxV = static_cast<float>(m_Cords.bottomCord) / textureHeight;
+}
+
+
+TFontCharacterSerializer::TFontCharacterSerializer() // FUNCTION: SHH 0x107e2540
+{
+}
+
+TFontCharacter* TFontCharacterSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107e2550
+{
+	if (StrICmp(name, TFontCharacter::XML_GetName()) == 0)
+	{
+		TFontCharacter* pCharacter = new TFontCharacter;
+		pCharacter->XML_Serialize(f);
+		return pCharacter;
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TFont::~TFont() // FUNCTION: SHH 0x107e27e0 // Verify resource unlock and the destructor's exception cleanup.
+{
+	if (m_pFontTexture)
+		IStandard->base.pIF->pRes->Unlock(m_pFontTexture);
+
+	ClearAndDelete(m_dCharacterList);
+}
+void TFont::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107e2890 // Verify the formatter calls and the factory temporary.
+{
+	f.XML_Attr("CellHeight", m_charCellHeight);
+	f.XML_Attr("CellWidth", m_charCellWidth);
+	f.XML_Attr("ImageHeight", m_textureHeight);
+	f.XML_Attr("ImageWidth", m_textureWidth);
+	f.XML_Attr("Kerning", m_kerning);
+	f.XML_Attr("SpaceWidth", m_spaceWidth);
+
+	f.XML_ElementInstanceList(TFontCharacterSerializer(), m_dCharacterList, INT_MAX);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TFontCharacter* TFont::FindCharacter(unsigned short character) const // FUNCTION: SHH 0x107e2e70 // Verify bucket lookup and uppercase fallback codegen.
+{
+	int hashIndex = character % static_cast<int>(sizeof(m_dCharacterListHashTable) / sizeof(m_dCharacterListHashTable[0]));
+
+	for (int i = 0, n = m_dCharacterListHashTable[hashIndex].Length(); i < n; ++i)
+	{
+		if (character == m_dCharacterListHashTable[hashIndex][i]->GetCharacter())
+			return m_dCharacterListHashTable[hashIndex][i];
+	}
+
+	if (character >= 'a' && character <= 'z')
+	{
+		return FindCharacter(character - ('a' - 'A'));
+	}
+
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TFont::GetRenderFlags() const // FUNCTION: SHH 0x107e3060 // The original-unit byte and referent check is pending.
+{
+	unsigned int renderFlags = 0x0f;
+	return renderFlags;
+}
+
+int TFont::GetStringLength(const unsigned short* pString, bool bIncludeSpaces, bool bIncludeSpecialFormatting) const // FUNCTION: SHH 0x107e3080 // Verify the character count loop's branch layout.
+{
+	int length = 0;
+	for (const unsigned short* nextchar = pString; *nextchar; ++nextchar)
+	{
+		if (!bIncludeSpaces && !FindCharacter(*nextchar))
+		{
+			continue;
+		}
+
+		if (!bIncludeSpecialFormatting && ClearSpecialFormatting(nextchar))
+			continue;
+
+		++length;
+	}
+
+	return length;
+}
+
+bool TFont::ClearSpecialFormatting(const unsigned short*& nextChar) const // FUNCTION: SHH 0x107e3100 // Verify the formatting scan and inline character accessor.
+{
+	if (*nextChar != '<')
+		return false;
+
+	for (; *nextChar; ++nextChar)
+	{
+		TFontCharacter* pCharacter = FindCharacter(*nextChar);
+		if (!pCharacter)
+			continue;
+
+
+
+		if (pCharacter->GetCharacter() == '>')
+			break;
+	}
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TFontManager::TFontManager() // FUNCTION: SHH 0x107e39f0
+{
+	LoadFont("stdfont.xml");
+}
+
+
+
+TFontManager::~TFontManager() // FUNCTION: SHH 0x107e3a40
+{
+	ClearAndDelete(m_dFontList);
+}
+
+void TFontManager::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3a90 // Verify the warning temporary's unwind.
+{
+	TFont* pFont = GetFontByName(params.fontName);
+
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+	}
+	else
+	{
+		pFont->RenderString(params);
+	}
+}
+float TFontManager::GetStringWidth(TIDString fontName, const unsigned short* pString) const // STUB: SHH 0x107e3b90 // Verify the warning temporaries and the font-name parameter cleanup.
+{
+	TFont* pFont = GetFontByName(fontName);
+
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+		return 0.0f;
+	}
+
+	return pFont->GetStringWidth(pString, 1.0f);
+}
+
+float TFontManager::GetStringHeight(TIDString fontName) const // STUB: SHH 0x107e3cc0 // Verify the warning temporaries and the font-name parameter cleanup.
+{
+	TFont* pFont = GetFontByName(fontName);
+
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+		return 0.0f;
+	}
+
+	return pFont->GetCellHeight();
+}
+
+void TFontManager::AddFont(TFont* pFont) // STUB: SHH 0x107e3df0 // Verify the warning temporary's unwind.
+{
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+	}
+	else
+	{
+		pFont->IncrementLoadCount();
+
+		m_dFontList.Add(pFont);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TFont* TFontManager::GetFontByName(TIDString fontName) const // STUB: SHH 0x107e43e0 // The name comparison and search-string lifetimes still produce a smaller frame.
+{
+	const int nFonts = m_dFontList.Length();
+	TString searchName; // NOTE: The original constructs a string before the search.
+	for (int i = 0; i < nFonts; ++i)
+	{
+		const TIDString searchName = m_dFontList.At(i)->GetFontName();
+
+		if (searchName == fontName)
+		{
+			return m_dFontList.At(i);
+		}
+	}
+	return 0;
+}
+
+
+
+
+
 
 // FUNCTION: SHH 0x107e5080 ??0?$TArray@PAUTFontCharacter@@@@QAE@XZ
 // FUNCTION: SHH 0x107e5100 ??1?$TArray@PAUTFontCharacter@@@@UAE@XZ
@@ -75,3 +652,6 @@ template void ClearAndDelete<TArray<TFont*> >(TArray<TFont*>&);
 template void TArray<TFontCharacter*>::Add(TArray<TFontCharacter*> const&);
 // FUNCTION: SHH 0x107e8190 ??4?$TArray@PAUTFontCharacter@@@@QAEAAU0@ABU0@@Z
 template TArray<TFontCharacter*>& TArray<TFontCharacter*>::operator=(TArray<TFontCharacter*> const&);
+
+// FUNCTION: SHH 0x107e5900 ??$ClearAndDelete@U?$TArray@PAUTFontCharacter@@@@@@YAXAAU?$TArray@PAUTFontCharacter@@@@@Z
+template void ClearAndDelete<TArray<TFontCharacter*> >(TArray<TFontCharacter*>&);

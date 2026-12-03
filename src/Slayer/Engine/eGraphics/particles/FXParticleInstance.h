@@ -125,7 +125,7 @@ public:
 	void DefaultInstance();
 	void FreeParticles();
 	void ResetAge();
-	TParticlePage* GetParticleList() const;
+	TParticlePage* GetParticleList() const { return m_pPageList; }
 	TParticlePage* GetNormalList() const;
 	void GetDimensions(TVector& center, float& radius);
 	IFXGroup* GetIFXGroup();

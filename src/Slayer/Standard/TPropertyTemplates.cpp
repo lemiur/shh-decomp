@@ -13,23 +13,23 @@
 
 void TProperty_Bool::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100eac30
 {
-	bool bValue = StrICmp(*strValue, "true") == 0 || StrICmp(*strValue, "on") == 0 || StrICmp(*strValue, "1") == 0;
+	bool bValue = (EqualsI(*strValue, "true") || EqualsI(*strValue, "on") || EqualsI(*strValue, "1")) ? true : false;
 	SetValue(aPropertyDataPtr, bValue, nArrayIndex);
 	Constrain(aPropertyDataPtr, nArrayIndex);
 }
-TString TProperty_Bool::GetString(void* const pCurrent, short nArrayIndex) const // STUB: SHH 0x100ead00
+TString TProperty_Bool::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100ead00
 {
 	TString str;
-	if (!GetValue(pCurrent, nArrayIndex))
+	switch (GetValue(pCurrent, nArrayIndex))
 	{
-		str = "false";
+	case false: str = "false"; break;
+	case true: str = "true"; break;
 	}
-	else
-	{
-		str = "true";
-	}
+
 	return str;
 }
+
+
 
 
 
@@ -569,30 +569,30 @@ void TProperty_DropList::SetString(const TString& strValue, void* const aPropert
 
 
 
-// STUB: SHH 0x100ed3e0 ?SerializeList@TProperty_DropList@@MAEXAAUTArchive@@AAU?$TArray@H@@@Z
+void TProperty_DropList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // STUB: SHH 0x100ed3e0 // Verify the growth loop and virtual item serialization.
+
+{
 
 
+	int nCount = aDataArray.Length();
 
+	aArchive << nCount;
 
+	if (aArchive.IsReading())
+	{
+		int nOriginalCount = aDataArray.Length();
 
+		aDataArray.SetLength(nCount, 0);
 
+		for (int i = nOriginalCount; i < nCount; ++i)
+			aDataArray[i] = -1;
+	}
 
+	for (int i = 0; i < nCount; ++i)
 
+		SerializeItem(aArchive, aDataArray[i]);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 // STUB: SHH 0x100ed4c0 ?SerializeItem@TProperty_DropList@@MAEXAAUTArchive@@AAH@Z
 
 
@@ -781,30 +781,30 @@ void TProperty_DropIDList::SetString(const TString& strValue, void* const aPrope
 
 
 
-// STUB: SHH 0x100ee030 ?SerializeList@TProperty_DropIDList@@MAEXAAUTArchive@@AAU?$TArray@H@@@Z
+void TProperty_DropIDList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // STUB: SHH 0x100ee030 // Verify the growth loop and virtual item serialization.
+
+{
 
 
+	int nCount = aDataArray.Length();
 
+	aArchive << nCount;
 
+	if (aArchive.IsReading())
+	{
+		int nOriginalCount = aDataArray.Length();
 
+		aDataArray.SetLength(nCount, 0);
 
+		for (int i = nOriginalCount; i < nCount; ++i)
+			aDataArray[i] = -1;
+	}
 
+	for (int i = 0; i < nCount; ++i)
 
+		SerializeItem(aArchive, aDataArray[i]);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 // STUB: SHH 0x100ee110 ?SerializeItem@TProperty_DropIDList@@MAEXAAUTArchive@@AAH@Z
 
 
@@ -1577,10 +1577,10 @@ unsigned int& TProperty_FlagBit::GetData(void* const aPropertyDataPtr) const // 
 	return *static_cast<unsigned int*>(GetPropertyDataPtr(aPropertyDataPtr));
 }
 
-bool TProperty_FlagBit::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // STUB: SHH 0x100f0db0
+bool TProperty_FlagBit::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // STUB: SHH 0x100f0db0 // The RTTI-cast receiver and comparison result still reserve a smaller frame.
 {
-	TProperty_FlagBit* pFlag = rtti_cast<TProperty_FlagBit>(pProperty2);
-	return GetValue(aPropertyDataPtr, nArrayIndex) == pFlag->GetValue(aPropertyDataPtr2, nArrayIndex);
+	return GetValue(aPropertyDataPtr, nArrayIndex) == rtti_cast<TProperty_FlagBit>(pProperty2)->GetValue(aPropertyDataPtr2, nArrayIndex);
+
 }
 void TProperty_FlagBit::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100f0e10
 {
@@ -2152,7 +2152,6 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // FUNCTION: SHH 0x100f52b0 ??_E?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100f52f0 ??_E?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100f5330 ??_E?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@UAEPAXI@Z
-// STUB: SHH 0x100f51e0 ??0TProperty_GroupInterface@@QAE@XZ
 // FUNCTION: SHH 0x100f5370 ??4?$TArray@PBD@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x100f5450 ?Idx@?$TArray@PBD@@QBEHABQBD@Z
 // FUNCTION: SHH 0x100f54b0 ?Idx@?$TArray@UTIDString@@@@QBEHABUTIDString@@@Z

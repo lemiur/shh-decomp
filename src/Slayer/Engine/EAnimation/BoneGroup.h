@@ -118,6 +118,7 @@ protected:
 	virtual void ResolveReference(const TBoneGroupInstance* group);
 	void CreateTCBoneAnimTarget();
 	bool IsExcluded(const TIDString& name) const;
+	bool IsExcluded(const TIDString& name, const TArray<TIDString>& exclusions) const;
 public:
 	TBoneGroupInstance& operator=(const TBoneGroupInstance& other);
 	int GetBoneIndex(const TIDString& name) const;
@@ -158,9 +159,11 @@ struct TBoneGroupManager
 	const int GetBoneGroupSkeletonDataHandle(const TIDString& name) const;
 	const int GetBoneGroupInstanceHandle(const TIDString& name, const HavokAnimationAPI::THavokSkeletonData* skeleton) const;
 	const int RegisterBoneGroupInstance(const TIDString& name, HavokAnimationAPI::THavokSkeletonData* skeleton, const TString& skeletonName);
+	void GetAttachedBoneGroupInstances(HavokAnimationAPI::THavokSkeletonData* skeleton, TArray<int>& indices);
 	void HandleSkeletonDestruction(HavokAnimationAPI::THavokSkeletonData* skeleton);
 	TXMLBoneGroupSkeletonData& GetBoneGroupSkeletonData(int index);
 	TBoneGroupInstance* GetBoneGroupInstance(const int& index);
+	TBoneGroupInstance* GetBoneGroupInstance(const TIDString& name, TArray<int>& indices);
 
 protected:
 	TBoneGroupManager();

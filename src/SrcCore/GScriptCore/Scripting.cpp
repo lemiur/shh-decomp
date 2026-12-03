@@ -1,5 +1,1528 @@
 #include "Scripting.h"
 #include "StdDynArray.hpp"
+#include "StdMathTrig.h"
+#include "Style.h"
+#include "../GMesh/GMMesh.h"
+#include <algorithm>
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+namespace scripting
+{
+TSequence* TSequence::m_sequenceList;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TSequenceTable::Cleanup() // FUNCTION: SHH 0x111a53d0
+{
+	for (TSequence* seq = TSequence::GetSequenceList(); seq; seq = seq->GetNext())
+	{
+		seq->Cleanup(false);
+	}
+}
+
+
+
+
+
+void TAnimFrameManager::UpdatePrevFrame() // FUNCTION: SHH 0x111a5400
+{
+	m_prevFrame = static_cast<int>(m_currentFrame);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAnimFrameManager::UpdateTime(float time) // FUNCTION: SHH 0x111a6200
+{
+	m_currentTime = time;
+	m_currentFrame = m_currentTime * static_cast<float>(TTickTime::m_tps);
+	UpdatePrevFrame();
+}
+
+
+void TAnimFrameManager::CloneExecutionState(const TAnimFrameManager& fm) // FUNCTION: SHH 0x111a6250
+{
+	m_currentTime = fm.m_currentTime;
+	m_currentFrame = fm.m_currentFrame;
+	m_prevFrame = fm.m_prevFrame;
+	m_tween = fm.m_tween;
+	m_tweenLength = fm.m_tweenLength;
+	m_tweenOut = fm.m_tweenOut;
+	m_tweenOutLength = fm.m_tweenOutLength;
+	m_tweenAnimSpeed = fm.m_tweenAnimSpeed;
+	m_speed = fm.m_speed;
+}
+
+
+
+
+
+
+int TSequence::GetEventBlockAtTime(float seqTime) const // STUB: SHH 0x111a62d0 // Verify iterator and frame-range branch codegen.
+{
+	int i = 0;
+	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
+	{
+		if (seqTime >= e->m_condition.m_seqStart && seqTime <= e->m_condition.m_seqEnd)
+		{
+			return i;
+		}
+	}
+
+	return -1;
+}
+
+int TSequence::GetEventBlockAtFrame(int seqFrame) const // STUB: SHH 0x111a6360 // Verify iterator and frame-range branch codegen.
+{
+	int i = 0;
+	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
+	{
+		if (seqFrame >= e->m_condition.m_seqStartFrame && seqFrame <= e->m_condition.m_seqEndFrame)
+		{
+			return i;
+		}
+	}
+
+	return -1;
+}
+
+float TSequence::GetRemappedAnimationTime(float seqTime) const // STUB: SHH 0x111a63e0 // Verify the frame-range accessor expansions.
+{
+
+	int eventBlock = GetEventBlockAtTime(seqTime);
+
+	if (eventBlock == -1)
+		return -1.0f;
+
+
+	if (m_frameEvents[eventBlock].m_condition.IsMiniTween())
+	{
+		return m_frameEvents[eventBlock].m_condition.m_animEnd;
+	}
+
+
+	float timeElapsed = seqTime - m_frameEvents[eventBlock].m_condition.m_seqStart;
+	return m_frameEvents[eventBlock].m_condition.m_animStart + m_frameEvents[eventBlock].m_condition.m_animSpeed * timeElapsed;
+
+}
+
+
+float TSequence::GetRemappedAnimationFrame(float seqFrame) const // STUB: SHH 0x111a64c0 // Verify the frame-range accessor expansions.
+{
+
+
+	int eventBlock = GetEventBlockAtFrame(static_cast<int>(seqFrame));
+
+	if (eventBlock == -1)
+		return -1.0f;
+
+
+	if (m_frameEvents[eventBlock].m_condition.IsMiniTween())
+	{
+		return m_frameEvents[eventBlock].m_condition.m_animEndFrame;
+	}
+
+
+	float frameElapsed = seqFrame - m_frameEvents[eventBlock].m_condition.m_seqStartFrame;
+	return m_frameEvents[eventBlock].m_condition.m_animStartFrame + m_frameEvents[eventBlock].m_condition.m_animSpeed * frameElapsed;
+
+}
+
+
+float TSequence::GetMiniTweenWeight(float seqFrame) const // FUNCTION: SHH 0x111a65b0 // Verify the frame accessor expansions and floating-point temporaries.
+{
+
+	int eventBlock = GetEventBlockAtFrame(static_cast<int>(seqFrame));
+
+	if (eventBlock == -1)
+		return -1.0f;
+
+
+	if (m_frameEvents[eventBlock].m_condition.IsMiniTween())
+	{
+		float elapsed = seqFrame - m_frameEvents[eventBlock].m_condition.m_seqStartFrame;
+		return elapsed / m_frameEvents[eventBlock].m_condition.m_durationFrame;
+	}
+
+	return -1.0f;
+
+}
+
+
+
+
+TSequence::TSequence(short& seqIndex, const TTypeInfoPrim& ownerType) // FUNCTION: SHH 0x111a6670
+	: m_bExcluded(false), m_pPoseViewMap(0), m_bGeneratePoseMap(false), m_pPoseViewSightBoneName(0),
+	m_name(0), m_animName(0), m_speed(1.0f), m_startFrame(0), m_endFrame(-1), m_boneGroup(0),
+	m_minFrame(-1), m_maxFrame(0), m_style(0), m_styleData(0), m_eventsInitialized(false),
+	m_animDuration(0.0f), m_seqIndex(seqIndex), m_ownerType(ownerType), m_nextJumpDur(1),
+	m_lengthModBegin(-999), m_lengthModEnd(-999), m_lengthModMin(-999), m_slot(0)
+{
+	m_stylePoseCounts[0] = 2;
+	m_stylePoseCounts[1] = 2;
+	m_stylePoseCounts[2] = 2;
+	m_stylePoseCounts[3] = 2;
+
+	m_next = m_sequenceList;
+	m_sequenceList = this;
+}
+
+void TSequence::Trans(TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed) // STUB: SHH 0x111a6880 // Verify the transition parameters and timing helper expansion.
+{
+	ASSERT(m_frameEvents.Length() > 0);
+
+	int endFrame = m_sequenceTicks;
+	float duration = TTickTime::TicksToTime(endFrame);
+
+	frameManager.Enter(endFrame, duration, TTickTime::TicksToTime(tweenTicks), defaultTweenOutLength, skipTicks, tweenAnimSpeed, m_defaultCategory.IsSet(_sqcat_looped), m_speed);
+}
+template <class T> struct TSortEvents {
+	bool operator()(const T& a, const T& b) const { return a.m_condition.m_animStartFrame < b.m_condition.m_animStartFrame; }
+};
+void TSequence::SortEvents() { // STUB: SHH 0x111a6970 // Verify the VC8 sort and frame-range comparator.
+	std::sort(m_frameEvents.Begin(), m_frameEvents.End(), TSortEvents<TSequenceEvent<TFrameRangeCondition> >());
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TSequence::InitDefaultEvents() // FUNCTION: SHH 0x111a6be0 // Verify the default frame range construction and argument copy.
+{
+	if (m_frameEvents.Length() == 0)
+	{
+		int currentframe = 0;
+		TFrameRangeCondition cond(0, -1, -1);
+
+		AddEvent(currentframe, cond, 0);
+	}
+}
+
+
+
+void TSequence::Cleanup(bool Force) // FUNCTION: SHH 0x111a6c50 // Verify the style teardown against the retail heap guard.
+{
+	m_eventsInitialized = false;
+	if (!Mem_DataIsInGlobalHeap(m_styleData))
+	{
+		if (Force)
+			m_styleData->FreeAnimations(Force);
+		delete m_styleData;
+		m_styleData = 0;
+	}
+}
+
+void TSequence::InitFrameList() // FUNCTION: SHH 0x111a6ce0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a7710 // Verify the forward and backward range branches.
+{
+	int i = 0;
+	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
+	{
+		if (e->m_condition.m_animStartFrame <= e->m_condition.m_animEndFrame)
+		{
+			if (animFrame >= e->m_condition.m_animStartFrame && animFrame <= e->m_condition.m_animEndFrame)
+			{
+				return i;
+			}
+		}
+		else
+		{
+			if (animFrame <= e->m_condition.m_animStartFrame && animFrame >= e->m_condition.m_animEndFrame)
+			{
+				return i;
+			}
+		}
+	}
+
+	return -1;
+}
+
+
+
+int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a77c0 // Verify the forward and backward range branches.
+{
+	int i = 0;
+	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
+	{
+		if (e->m_condition.m_animStart <= e->m_condition.m_animEnd)
+		{
+			if (animTime >= e->m_condition.m_animStart && animTime <= e->m_condition.m_animEnd)
+			{
+				return i;
+			}
+		}
+		else
+		{
+			if (animTime <= e->m_condition.m_animStart && animTime >= e->m_condition.m_animEnd)
+			{
+				return i;
+			}
+		}
+	}
+
+	return -1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TSequence::OnEvent(TScriptCharacter* c, TAnimEventCondition::Type e) // STUB: SHH 0x111a7d90 // Verify the event dispatch loop and expanded callback.
+{
+	for (int i = 0, count = m_animEvents.Length(); i < count; ++i)
+		if (m_animEvents[i].m_condition.m_event == e)
+			m_animEvents[i].Execute(this, c);
+}
+
+void TSequence::InternalTick(TScriptCharacter* c, float elapsed) // FUNCTION: SHH 0x111a7e20
+{
+}
+
+
+void TSequence::SetAnim(TResource<HavokAnimationAPI::THavokAnimData> anim) // STUB: SHH 0x111a7e30 // The tick-rate and duration conversions use different instruction order.
+{
+
+	m_animRef = anim;
+	m_animDuration = TAnimationAPI::Anim_GetLength(anim);
+
+	m_startFrame = 0;
+	m_endFrame = static_cast<int>(m_animDuration * static_cast<float>(TTickTime::m_tps));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TSequence::GetAnimTranslationDelta(TVector& translation) const // FUNCTION: SHH 0x111a82b0 // Verify the aligned matrix temporary and animation range.
+{
+	TMatrix4 delta;
+
+	TGMMesh::AnimMatrixDelta(delta, 0.0f, GetAnimDuration(), GetAnim(), false);
+
+	translation = delta.rl;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TSequence::AddEvent(int& curSeqFrame, TAnimEventCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8510 // Verify the inline event construction and array insertion referent.
+{
+	m_animEvents.Add(TSequenceEvent<TAnimEventCondition>(condition, code));
+}
+
+
+void TSequence::AddEvent(int& curSeqFrame, TJumpCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8540 // The original-unit byte and referent check is pending.
+{
+
+
+	m_nextJumpDur = condition.m_length;
+
+}
+
+
+void TSequence::AddEvent(int& curSeqFrame, TLengthModCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8560 // The original-unit byte and referent check is pending.
+{
+
+	if (condition.m_minLength <= 0)
+	{
+		const int endFrame = curSeqFrame;
+		m_lengthModEnd = endFrame;
+	}
+	else
+	{
+		m_lengthModBegin = -998;
+		m_lengthModMin = condition.m_minLength;
+	}
+}
+
+void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // STUB: SHH 0x111a85b0 // The compiled bounds and linker-event helpers still have different expansions.
+{
+
+
+
+
+
+	if (condition.m_animStartFrame < 0)
+		condition.m_animStartFrame = m_endFrame + condition.m_animStartFrame + 1;
+	if (condition.m_animEndFrame < 0)
+		condition.m_animEndFrame = m_endFrame + condition.m_animEndFrame + 1;
+
+	condition.SetupBounds();
+
+	if (m_minFrame < 0)
+		m_minFrame = condition.m_animStartFrame;
+
+	m_minFrame = MMin(m_minFrame, condition.m_animStartFrame);
+	m_minFrame = MMin(m_minFrame, condition.m_animEndFrame);
+	m_maxFrame = MMax(m_maxFrame, condition.m_animStartFrame);
+	m_maxFrame = MMax(m_maxFrame, condition.m_animEndFrame);
+
+
+
+
+
+
+	if (m_frameEvents.Length() > 0)
+	{
+
+		TFrameRangeCondition tempCond(m_frameEvents[m_frameEvents.Length() - 1].m_condition.m_animEndFrame,
+			condition.m_animStartFrame, m_nextJumpDur);
+
+
+		tempCond.m_seqStartFrame = curSeqFrame;
+
+
+		tempCond.m_seqEndFrame = curSeqFrame + m_nextJumpDur;
+		tempCond.m_seqStart = TTickTime::TicksToTime(tempCond.m_seqStartFrame);
+		tempCond.m_seqEnd = TTickTime::TicksToTime(tempCond.m_seqEndFrame);
+		tempCond.SetupBounds();
+
+
+		tempCond.m_miniTween = abs(tempCond.m_animStartFrame - tempCond.m_animEndFrame) > 1;
+		tempCond.m_linker = true;
+		m_frameEvents.Add(TSequenceEvent<TFrameRangeCondition>(tempCond, 0));
+
+
+
+		curSeqFrame += m_nextJumpDur;
+		if (m_lengthModBegin == -998)
+			m_lengthModBegin = tempCond.m_seqEndFrame;
+	}
+
+
+
+
+
+	condition.m_seqStartFrame = curSeqFrame;
+	condition.m_seqEndFrame = condition.m_seqStartFrame + condition.m_durationFrame;
+	condition.m_seqStart = TTickTime::TicksToTime(condition.m_seqStartFrame);
+	condition.m_seqEnd = TTickTime::TicksToTime(condition.m_seqEndFrame);
+	m_frameEvents.Add(TSequenceEvent<TFrameRangeCondition>(condition, code));
+	curSeqFrame += condition.m_durationFrame;
+	m_sequenceTicks = curSeqFrame;
+
+
+
+
+
+
+
+
+
+	ASSERT(m_sequenceTicks <= 10000.0f && m_sequenceTicks >= 0.0f);
+
+	m_nextJumpDur = 1;
+
+}
+
+
+void TSequence::AddEvent(int& curSeqFrame, TDummyCondition, void (*)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8a50
+{
+}
+
+
+
+void OnMapUnload() // FUNCTION: SHH 0x111a8a60
+{
+	TSequenceTable::Cleanup();
+}
+
+}
+
+
 
 // FUNCTION: SHH 0x111a9b30 ??0?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@QAE@XZ
 // FUNCTION: SHH 0x111a9bb0 ?Add@?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@QAEHABU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@Z
@@ -38,3 +1561,12 @@ template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >
 template scripting::TSequenceEvent<scripting::TAnimEventCondition>* TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::Allocate(int);
 template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::Erase(scripting::TSequenceEvent<scripting::TFrameRangeCondition>*, scripting::TSequenceEvent<scripting::TFrameRangeCondition>*);
 template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::Erase(scripting::TSequenceEvent<scripting::TAnimEventCondition>*, scripting::TSequenceEvent<scripting::TAnimEventCondition>*);
+
+// STUB: SHH 0x111aac10 ??$_Sort@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// STUB: SHH 0x111aafb0 ??$_Unguarded_partition@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YA?AU?$pair@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@PAU12@@0@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@3@@Z // Verify the VC8 sort instantiation against retail.
+// STUB: SHH 0x111ab4d0 ??$make_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// STUB: SHH 0x111ab5a0 ??$_Insertion_sort@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// STUB: SHH 0x111ab7c0 ??$_Median@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// STUB: SHH 0x111abeb0 ??$_Sort_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// STUB: SHH 0x111abfc0 ??$_Adjust_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HHU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// STUB: SHH 0x111ac160 ??$_Rotate@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00PAH0@Z // Verify the VC8 sort instantiation against retail.

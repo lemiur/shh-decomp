@@ -155,6 +155,7 @@ int Skel_GetBoneCount(void* hAnim);
 int Skel_GetBoneParent(void* hAnim, int boneIndex);
 const TMatrix4* Skel_GetWorldMatrices(void* hAnim);
 int Anim_GetCameraInfoNodes(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const TAnimCameraInfo** nodes);
+float Anim_GetLength(TResource<HavokAnimationAPI::THavokAnimData> animHandle);
 bool Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle);
 bool Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle);
 void Skel_GetBoneTransformInWorldSpace(void* hAnim, int boneIndex, TMatrix4& transform);

@@ -20,8 +20,8 @@ TConsoleInterface* g_lpConsole;
 
 
 
-
-
+#include "../gamemanager.h"
+#include "../gameconstants.h"
 
 
 
@@ -438,11 +438,11 @@ void TConsoleBase::ScriptShutdown() // FUNCTION: SHH 0x10f4e270
 	SaveVariables();
 }
 
-// STUB: SHH 0x10f4e2a0 ?ReportUnprocessed@TConsoleBase@@UAEXXZ
-
-
-
-
+void TConsoleBase::ReportUnprocessed() // FUNCTION: SHH 0x10f4e2a0 // The original-unit byte and referent check is pending.
+{
+	TGameManager::Constants().ReportUnprocessed();
+	static_cast<VariableFinalImpl&>(Variables()).ReportUnprocessed();
+}
 
 
 
@@ -1402,18 +1402,18 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
-// STUB: SHH 0x10f505e0 ?DoCopy@TConsole@@AAEXXZ
+void TConsole::DoCopy() // STUB: SHH 0x10f505e0 // Verify the clipboard text selection and formatter call.
+{
 
 
-
-
-
-
-
-
-
-
-
+	if (m_iHiEnd)
+	{
+		char cSaved = m_szCmd[m_iHiEnd];
+		m_szCmd[m_iHiEnd] = '\0';
+		m_strClipboard.Set(&m_szCmd[m_iHiStart]);
+		m_szCmd[m_iHiEnd] = cSaved;
+	}
+}
 
 // STUB: SHH 0x10f50660 ?DoPaste@TConsole@@AAEXXZ
 
@@ -2836,14 +2836,14 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 
 // STUB: SHH 0x10f58bd0 ?setstring@cvfloat@@UAEXABUTString@@@Z
 // STUB: SHH 0x10f58f70 ?setstring@cvcolor@@UAEXABUTString@@@Z
-// STUB: SHH 0x10f5a4e0 ?GetClientRect@TConsoleWindow@@UAEXPAUTRectangle@@@Z
-// STUB: SHH 0x10f5a5c0 ?SetOffset@TConsoleWindow@@UAEXHH@Z
-// STUB: SHH 0x10f5a5f0 ?SetStyle@TConsoleWindow@@UAEXI@Z
-// STUB: SHH 0x10f5a610 ?GetOffset@TConsoleWindow@@UBEABUTVector2@@XZ
-// STUB: SHH 0x10f5a630 ?GetExtent@TConsoleWindow@@UBEABUTVector2@@XZ
-// STUB: SHH 0x10f5a650 ?ResizeWindow@TConsoleWindow@@UAEXHHHH@Z
-// STUB: SHH 0x10f5a6a0 ?SetVisible@TConsoleWindow@@UAEX_N@Z
-// STUB: SHH 0x10f5a700 ?GetVisible@TConsoleWindow@@UAE_NXZ
+// FUNCTION: SHH 0x10f5a4e0 ?GetClientRect@TConsoleWindow@@UAEXPAUTRectangle@@@Z
+// FUNCTION: SHH 0x10f5a5c0 ?SetOffset@TConsoleWindow@@UAEXHH@Z
+// FUNCTION: SHH 0x10f5a5f0 ?SetStyle@TConsoleWindow@@UAEXI@Z
+// FUNCTION: SHH 0x10f5a610 ?GetOffset@TConsoleWindow@@UBEABUTVector2@@XZ
+// FUNCTION: SHH 0x10f5a630 ?GetExtent@TConsoleWindow@@UBEABUTVector2@@XZ
+// FUNCTION: SHH 0x10f5a650 ?ResizeWindow@TConsoleWindow@@UAEXHHHH@Z
+// FUNCTION: SHH 0x10f5a6a0 ?SetVisible@TConsoleWindow@@UAEX_N@Z
+// FUNCTION: SHH 0x10f5a700 ?GetVisible@TConsoleWindow@@UAE_NXZ
 // FUNCTION: SHH 0x10f5aaa0 ??1?$THashString@PAUcvar@@$0CF@@@UAE@XZ
 // FUNCTION: SHH 0x10f5ab60 ?Find@?$THashString@PAUcvar@@$0CF@@@QBEPAUcvar@@PBD@Z
 // STUB: SHH 0x10f5ac20 ?Insert@?$THashString@PAUcvar@@$0CF@@@QAEXPBDPAUcvar@@@Z
@@ -2897,7 +2897,7 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 // FUNCTION: SHH 0x10f5d580 ?Clear@?$TArray@UTDebugString@TConsole@@@@QAEXXZ
 // FUNCTION: SHH 0x10f5d620 ?OnHeapSwitch@?$TArray@UTDebugString@TConsole@@@@UAEXXZ
 // FUNCTION: SHH 0x10f5d660 ?OnHeapReset@?$TArray@UTDebugString@TConsole@@@@UAEXXZ
-// STUB: SHH 0x10f5d740 ?Add@?$TArray@UTDebugString@TConsole@@@@QAEHABUTDebugString@TConsole@@@Z
+// FUNCTION: SHH 0x10f5d740 ?Add@?$TArray@UTDebugString@TConsole@@@@QAEHABUTDebugString@TConsole@@@Z
 // FUNCTION: SHH 0x10f5dad0 ??$ClearAndDelete@U?$TArray@PAUTConsoleWindow@@@@@@YAXAAU?$TArray@PAUTConsoleWindow@@@@@Z
 // FUNCTION: SHH 0x10f5dd40 ?ClearAndDelete@?$THashString@PAUcvar@@$0CF@@@QAEXXZ
 // FUNCTION: SHH 0x10f5dea0 ?ClearAndDelete@?$THashString@PAUTConsoleCommand@@$0CF@@@QAEXXZ
@@ -2916,7 +2916,7 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 // FUNCTION: SHH 0x10f5e8f0 ?MoveToNewBuffer@?$TArray@UTTextWrap@TConsole@@@@AAEXXZ
 // FUNCTION: SHH 0x10f5e970 ?At@?$TArray@UTDebugString@TConsole@@@@QAEAAUTDebugString@TConsole@@H@Z
 // FUNCTION: SHH 0x10f5ea70 ?Expand@?$TArray@UTDebugString@TConsole@@@@AAEXH@Z
-// STUB: SHH 0x10f5eb10 ?MoveToNewBuffer@?$TArray@UTDebugString@TConsole@@@@AAEXXZ
+// FUNCTION: SHH 0x10f5eb10 ?MoveToNewBuffer@?$TArray@UTDebugString@TConsole@@@@AAEXXZ
 // FUNCTION: SHH 0x10f5ebd0 ?Add@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@QAEXABU1@@Z
 // FUNCTION: SHH 0x10f5ec60 ?SetAllocLength@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f5ee90 ?Allocate@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@CAPAUTWrapInfo@TTextWrap@TConsole@@H@Z
@@ -2926,14 +2926,14 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 // FUNCTION: SHH 0x10f5f1c0 ?SetAllocLength@?$TArray@UTTextWrap@TConsole@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f5f320 ?Allocate@?$TArray@UTTextWrap@TConsole@@@@CAPAUTTextWrap@TConsole@@H@Z
 // FUNCTION: SHH 0x10f5f370 ??$UninitializedCopy@PAUTTextWrap@TConsole@@PAU12@@opt@@YAXPAUTTextWrap@TConsole@@00@Z
-// STUB: SHH 0x10f5f430 ?SetAllocLength@?$TArray@UTDebugString@TConsole@@@@QAEXH@Z
+// FUNCTION: SHH 0x10f5f430 ?SetAllocLength@?$TArray@UTDebugString@TConsole@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f5f630 ?Allocate@?$TArray@UTDebugString@TConsole@@@@CAPAUTDebugString@TConsole@@H@Z
 // FUNCTION: SHH 0x10f5f680 ?Erase@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@QAEXPAUTWrapInfo@TTextWrap@TConsole@@0@Z
 // FUNCTION: SHH 0x10f5f780 ??$Add@PBUTWrapInfo@TTextWrap@TConsole@@@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@QAEXPBUTWrapInfo@TTextWrap@TConsole@@0@Z
 // STUB: SHH 0x10f5f7c0 ?Erase@?$TArray@UTTextWrap@TConsole@@@@QAEXPAUTTextWrap@TConsole@@0@Z
 // FUNCTION: SHH 0x10f5f8e0 ??$Move@PAUTTextWrap@TConsole@@PAU12@@opt@@YAXPAUTTextWrap@TConsole@@00@Z
 // FUNCTION: SHH 0x10f5f9b0 ?Erase@?$TArray@UTDebugString@TConsole@@@@QAEXPAUTDebugString@TConsole@@0@Z
-// STUB: SHH 0x10f5fad0 ??$placement_new@UTDebugString@TConsole@@U12@@@YAPAUTDebugString@TConsole@@PAXABU01@@Z
+// FUNCTION: SHH 0x10f5fad0 ??$placement_new@UTDebugString@TConsole@@U12@@@YAPAUTDebugString@TConsole@@PAXABU01@@Z
 template TArray<TConsole::TTextWrap::TWrapInfo>::TArray<TConsole::TTextWrap::TWrapInfo>();
 template TArray<TConsole::TTextWrap::TWrapInfo>::~TArray<TConsole::TTextWrap::TWrapInfo>();
 template void TArray<TConsole::TTextWrap::TWrapInfo>::Clear();

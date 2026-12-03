@@ -4,13 +4,534 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "TCine_Events.h"
-struct TArchive;
-struct TProperty;
-struct TRTTI;
+#include "InstanceManager.h"
+#include "GO.h"
 
-struct TRndMeshStatic;
-struct TCinematic;
-struct TUVScrollMesh;
+
+INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUNCTION: SHH 0x102b8840 // FUNCTION: SHH 0x102b8850 // FUNCTION: SHH 0x102b8860 // FUNCTION: SHH 0x102b8870
+
+
+
+
+
+
+
+
+
+
+
+
+IUVScrollControl::IUVScrollControl() // FUNCTION: SHH 0x102b88b0
+{
+	m_Timer = 0.0f;
+}
+
+
+
+
+IUVScrollControl::~IUVScrollControl() // FUNCTION: SHH 0x102b8920
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const char* IUVScrollControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102b8d20
+{
+	return "uvscroll";
+}
+
+
+
+
+void IUVScrollControl::Prop_Serialize() // STUB: SHH 0x102b8d30 // The group-list property helper still needs the retail expansion.
+{
+	IEntity::Prop_Serialize();
+
+	GetScriptDef()->Prop_AddGrpList_("Meshes", m_dUVScrollMesh, 256, 0, __FILE__, __LINE__);
+}
+
+
+
+
+
+bool IUVScrollControl::Init() // FUNCTION: SHH 0x102b8da0
+{
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IUVScrollControl::Trigger() // FUNCTION: SHH 0x102b98b0
+{
+	StartScroll();
+}
+
+
+
+
+
+void IUVScrollControl::UnTrigger() // FUNCTION: SHH 0x102b98d0
+{
+	EndScroll();
+}
+
+
+
+
+
+bool IUVScrollControl::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x102b98f0 // The original-unit byte and referent check is pending.
+{
+	switch (nType)
+	{
+	case 30001:
+	case 30002:
+	case 30003:
+	case 30004:
+	case 30005:
+	case 30006:
+	case 30007:
+	case 30008:
+	case 30009:
+	case 30010:
+	case 30011:
+	case 30012:
+		return true;
+	}
+
+
+
+	return IObject::Cine_IsEventTypeSupported(nType);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IUVScrollControl::EndScroll() // FUNCTION: SHH 0x102b9a50 // The revised loop needs comparison in the original unit.
+{
+	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+
+	for (int i = 0, nMeshes = m_dUVScrollMesh.Length(); i < nMeshes; ++i)
+	{
+		TUVScrollMesh& uvScrollMesh = m_dUVScrollMesh.At(i);
+		uvScrollMesh.m_IsScrolling = false;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TUVScrollMesh::TUVScrollMesh() : m_CenterPoint(0.5f, 0.5f) // STUB: SHH 0x102ba380 // The member construction leaves different exception cleanup and temporary storage.
+{
+	m_IsScrolling = false;
+	if (TGO::RunningEditor())
+	{
+		m_dMeshNameList.Add(TString("None"));
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x102bb310 ??0?$TArray@PAUTRndMeshStatic@@@@QAE@XZ
 // FUNCTION: SHH 0x102bb390 ??1?$TArray@PAUTRndMeshStatic@@@@UAE@XZ
@@ -124,8 +645,24 @@ template TArray<TUVScrollMesh>& TPropertyTemplateBase<TProperty_GroupList<TUVScr
 template TUVScrollMesh& TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::GetData(void* const, short)const ;
 // FUNCTION: SHH 0x102bcd30 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
 template bool TPropertyTemplateBase<TProperty_GroupList<TUVScrollMesh>, TUVScrollMesh, TProperty_GroupInterface, TUVScrollMesh*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x102bcdb0 ??_G?$TProperty_GroupList@UTUVScrollMesh@@@@UAEPAXI@Z // The original-unit byte and referent check is pending.
+// FUNCTION: SHH 0x102bcea0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTUVScrollMesh@@@@UTUVScrollMesh@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z // The original-unit byte and referent check is pending.
 // FUNCTION: SHH 0x102bd580 ??$rtti_cast@U?$TProperty_GroupList@UTUVScrollMesh@@@@@@YAPAU?$TProperty_GroupList@UTUVScrollMesh@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TUVScrollMesh>* rtti_cast<TProperty_GroupList<TUVScrollMesh> >(TRTTI*);
 
 // FUNCTION: SHH 0x102bb910 ??$rtti_cast@UTCine_Interp@@@@YAPAUTCine_Interp@@PAUTRTTI@@@Z
 template TCine_Interp* rtti_cast<TCine_Interp>(TRTTI*);
+
+// FUNCTION: SHH 0x102bae60 ??_EIUVScrollControl@@UAEPAXI@Z
+// FUNCTION: SHH 0x102be110 ?CreateInstance@?$TScriptDefTemplate@UIUVScrollControl@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x102be290 ?GetTypeInfo@?$TScriptDefTemplate@UIUVScrollControl@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x102be2c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIUVScrollControl@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x102be460 ??_G?$TScriptDefTemplate@UIUVScrollControl@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x102bc1f0 ??1TUVScrollMesh@@QAE@XZ // Verify the generated record destructor.
+// FUNCTION: SHH 0x102bcdf0 ??4TUVScrollMesh@@QAEAAU0@ABU0@@Z // Verify the generated record assignment.
+// FUNCTION: SHH 0x102bd5f0 ??0TUVScrollMesh@@QAE@ABU0@@Z // Verify the generated record copy constructor.
+// FUNCTION: SHH 0x102bdf90 ??$UninitializedCopy@PAUTUVScrollMesh@@PAU1@@opt@@YAXPAUTUVScrollMesh@@00@Z // Verify the copy constructor referent.
+template void opt::UninitializedCopy<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMesh*, TUVScrollMesh*, TUVScrollMesh*);
+// FUNCTION: SHH 0x102be050 ??$MoveOpt@PAUTUVScrollMesh@@PAU1@@detail@opt@@YAXPAUTUVScrollMesh@@00U?$IsPODTag@$0A@@01@@Z // Verify the record copy and destructor referents.
+template void opt::detail::MoveOpt<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMesh*, TUVScrollMesh*, TUVScrollMesh*, opt::detail::IsPODTag<false>);

@@ -24,7 +24,7 @@ struct TAnimatedCinematicData
 	TString GetShotName(int index);
 	float GetShotStartTime(int index) const;
 	float GetShotEndTime(int index) const;
-	bool ContainsCameraData() const;
+	bool ContainsCameraData() const { return m_pCamera != 0; }
 	bool ValidCameraShot(int shot) const;
 	bool ValidObjectShot(int objectIndex, int shotIndex) const;
 	TResource<HavokAnimationAPI::THavokAnimData>& GetCameraAnim(int shot) const;

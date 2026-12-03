@@ -738,6 +738,43 @@ const int TBoneGroupManager::GetBoneGroupInstanceHandle(const TIDString& name, c
 	return -1;
 }
 
+void TBoneGroupManager::GetAttachedBoneGroupInstances(HavokAnimationAPI::THavokSkeletonData* skeleton, TArray<int>& indices) // FUNCTION: SHH 0x10fab650 // Verify the array and skeleton accessor temporaries.
+{
+	indices.Clear();
+	for (int i = m_dInstances.Length() - 1; i >= 0; --i)
+	{
+		if (m_dInstances[i]->GetSkeleton() == skeleton)
+			indices.Add(i);
+	}
+}
+
+void TBoneGroupManager::InsertNewEntries(TBoneGroupXmlList& groups, int index) // FUNCTION: SHH 0x10fab6d0 // Verify the record and file-name array accessor temporaries.
+{
+	for (int i = groups.m_dBoneGroups.Length() - 1; i >= 0; --i)
+	{
+		m_dBoneGroupSkeletonData.At(index).AddBoneGroup(groups.m_dBoneGroups[i]);
+	}
+	for (int i = groups.m_dFiles.Length() - 1; i >= 0; --i)
+	{
+		m_dBoneGroupSkeletonData.At(index).AddFileName(groups.m_dFiles[i].m_name);
+	}
+}
+
+void TBoneGroupManager::HandleSkeletonDestruction(HavokAnimationAPI::THavokSkeletonData*) // FUNCTION: SHH 0x10fabe30 // Verify the level-heap guard and deleting-destructor dispatch.
+{
+	// The PC build clears all level-heap instances when a skeleton is destroyed.
+	for (int i = m_dInstances.Length() - 1; i >= 0; --i)
+	{
+		TBoneGroupInstance* pInstance = m_dInstances.At(i);
+		if (pInstance && !Mem_DataIsInGlobalHeap(pInstance))
+		{
+			pInstance->CleanupLevelData();
+			delete pInstance;
+			m_dInstances.Remove(i);
+		}
+	}
+}
+
 void TBoneGroupInstance::RemoveReferences() // FUNCTION: SHH 0x10fa8db0
 {
 	for (int i = m_dReferences.Length() - 1; i >= 0; --i)
@@ -763,6 +800,16 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 	}
 }
 
+bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDString>& exclusions) const // STUB: SHH 0x10faef80 // Verify the array accessor and fallback call.
+{
+	for (int i = exclusions.Length() - 1; i >= 0; --i)
+	{
+		if (name == exclusions[i])
+			return true;
+	}
+	return IsExcluded(name);
+}
+
 bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SHH 0x10faf010
 {
 	for (int i = m_dExcludedBones.Length() - 1; i >= 0; --i)
@@ -773,4 +820,16 @@ bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SH
 		}
 	}
 	return false;
+}
+
+TBoneGroupInstance* TBoneGroupManager::GetBoneGroupInstance(const TIDString& name, TArray<int>& indices) // STUB: SHH 0x10fab1e0 // The reverse lookup still needs verification of its inline accessor frame.
+{
+	for (int i = indices.Length() - 1; i >= 0; --i)
+	{
+		if (GetBoneGroupInstance(indices[i])->GetName() == name)
+		{
+			return GetBoneGroupInstance(indices[i]);
+		}
+	}
+	return 0;
 }

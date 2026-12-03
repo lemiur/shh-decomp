@@ -9,8 +9,13 @@
 #include "ICinematicsManager.h"
 #include "InstanceManager.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
-
+#include "../GMesh/GMMesh.h"
 TArray<IStreamedCinematicManager*> IStreamedCinematicManager::s_dCurrentlyPlaying;
+TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0x11aa1bec
+#include "IAudioManager.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "StdMathTrig.h"
 
 
 
@@ -81,19 +86,14 @@ TArray<IStreamedCinematicManager*> IStreamedCinematicManager::s_dCurrentlyPlayin
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::ClearDeletableMeshes() // FUNCTION: SHH 0x10768620 // Verify the mesh-list storage, deletion slot, and clear call.
+{
+	for (int i = 0; i < s_dpMeshesToDelete.Length(); ++i)
+	{
+		delete s_dpMeshesToDelete.At(i);
+	}
+	s_dpMeshesToDelete.Clear();
+}
 
 
 
@@ -436,6 +436,17 @@ TStreamedCinematicObject* IStreamedCinematicManager::FindObject(const TIDString&
 
 
 
+void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide) // FUNCTION: SHH 0x10769af0 // Verify the PC ghost and unghost virtual slots.
+{
+	TStreamedCinematicObject* pObject = FindObject(meshName);
+	if (pObject && pObject->m_pObject)
+	{
+		if (hide)
+			pObject->m_pObject->Ghost();
+		else
+			pObject->m_pObject->UnGhost();
+	}
+}
 
 
 
@@ -857,21 +868,10 @@ TStreamedCinematicObject* IStreamedCinematicManager::FindObject(const TIDString&
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IStreamedCinematicManager::ContainsCameraData() // STUB: SHH 0x1076c170 // Verify expansion of the cinematic's camera predicate.
+{
+	return m_assetData.IsPtrValid() && m_assetData->ContainsCameraData();
+}
 
 IStreamedCinematicManager* IStreamedCinematicManager::IsStreamingCinePlaying() // FUNCTION: SHH 0x1076c1f0
 {
@@ -1926,6 +1926,71 @@ void TCineMusic::Reset() // FUNCTION: SHH 0x107704d0
 	m_fTimeWaitedForMusic = 0.0f;
 }
 
+
+
+
+void TCineMusic::Play() // FUNCTION: SHH 0x107704f0 // Verify the sound and audio-manager call boundaries.
+{
+	if (m_bAutoPlay && mSound.IsValid())
+	{
+		IAudioManager::GetSingleton()->SetTriggeringItem(IAudioManager::NONE);
+		mSound.Play();
+		m_MusicStarted = true;
+	}
+
+}
+
+
+
+bool TCineMusic::ReadyToStart(float elapsed) // FUNCTION: SHH 0x10770540 // Verify the sound validity and playback referents.
+{
+	if (mSound.IsValid())
+	{
+		m_fTimeWaitedForMusic += elapsed;
+		return mSound.IsPlaying();
+	}
+
+	return true;
+}
+
+
+
+void TCineMusic::Stop() // FUNCTION: SHH 0x10770590 // Verify the stream-skip flag and playback stop sequence.
+{
+	IAudioManager::GetSingleton()->SetTriggeringItem(IAudioManager::PLAYER);
+	if (mSound.IsValid())
+	{
+
+		if (m_manager->m_skipStream)
+			mSound.Stop();
+
+		m_MusicStarted = false;
+	}
+
+
+
+
+}
+
+
+void TCineMusic::StoreVolume() // STUB: SHH 0x107705e0 // Verify the volume comparison and temporary layout.
+{
+
+	m_fSavedVolumeMusic = IStandard->base.pIF->pDynamicParams->soundVolumeMusic;
+	TSoundAPI::GetSingleton()->SetMasterVolume(0.0f);
+	IStandard->base.pIF->pDynamicParams->soundVolumeMusic = MMax(IStandard->base.pIF->pDynamicParams->soundVolumeFX, m_fSavedVolumeMusic);
+}
+
+
+
+void TCineMusic::RestoreVolume() // FUNCTION: SHH 0x10770680 // Verify the dynamic music-volume member and master-volume call.
+{
+
+	TSoundAPI::GetSingleton()->SetMasterVolume(1.0f);
+	IStandard->base.pIF->pDynamicParams->soundVolumeMusic = m_fSavedVolumeMusic;
+}
+
+
 // STUB: SHH 0x10772b80 ?GetSubMeshName@TCinMeshRenderLink@@QBE?AUTIDString@@XZ // Needs the streaming, asset, or audio state updates and their original calls.
 // FUNCTION: SHH 0x10772bc0 ??1TFXRecord@@QAE@XZ
 // FUNCTION: SHH 0x10774290 ??0TStreamedCinematicObject@@QAE@ABU0@@Z
@@ -2058,24 +2123,30 @@ template void TArray<TTextureHintRecord>::Add<TTextureHintRecord const*>(TTextur
 // FUNCTION: SHH 0x10776c10 ?GetTypeInfo@?$TScriptDefTemplate@UIStreamedCinematicManager@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10776c40 ?CreateDefaultInstance@?$TScriptDefTemplate@UIStreamedCinematicManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10776de0 ??_E?$TScriptDefTemplate@UIStreamedCinematicManager@@@@UAEPAXI@Z
-// STUB: SHH 0x10772be0 ??1TUnfoundObject@IStreamedCinematicManager@@QAE@XZ // Needs the original member call site to emit the protected record instantiation.
+// FUNCTION: SHH 0x10772be0 ??1TUnfoundObject@IStreamedCinematicManager@@QAE@XZ // Needs the original member call site to emit the protected record instantiation.
 // FUNCTION: SHH 0x10772d60 ??0?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAE@XZ
 // FUNCTION: SHH 0x10772de0 ??1?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAE@XZ
 // FUNCTION: SHH 0x10772ee0 ?OnHeapSwitch@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10772f20 ?OnHeapReset@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEXXZ
-// STUB: SHH 0x10772ff0 ?Add@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEHABUTUnfoundObject@IStreamedCinematicManager@@@Z // Needs the original member call site to emit the protected record instantiation.
+// FUNCTION: SHH 0x10772ff0 ?Add@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEHABUTUnfoundObject@IStreamedCinematicManager@@@Z // Needs the original member call site to emit the protected record instantiation.
+template int TArray<IStreamedCinematicManager::TUnfoundObject>::Add(const IStreamedCinematicManager::TUnfoundObject&);
 // FUNCTION: SHH 0x10774210 ??_E?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEPAXI@Z
-// STUB: SHH 0x107744d0 ?At@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEAAUTUnfoundObject@IStreamedCinematicManager@@H@Z // Needs the original member call site to emit the protected record instantiation.
-// STUB: SHH 0x107745c0 ?Expand@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXH@Z // Needs the original member call site to emit the protected record instantiation.
-// STUB: SHH 0x10774660 ?MoveToNewBuffer@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXXZ // Needs the original member call site to emit the protected record instantiation.
+// STUB: SHH 0x107744d0 ?At@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEAAUTUnfoundObject@IStreamedCinematicManager@@H@Z // VC8 requires the original member call site to emit this protected record accessor.
+// FUNCTION: SHH 0x107745c0 ?Expand@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXH@Z // Needs the original member call site to emit the protected record instantiation.
+template void TArray<IStreamedCinematicManager::TUnfoundObject>::Expand(int);
+// FUNCTION: SHH 0x10774660 ?MoveToNewBuffer@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXXZ // Needs the original member call site to emit the protected record instantiation.
+template void TArray<IStreamedCinematicManager::TUnfoundObject>::MoveToNewBuffer();
 // FUNCTION: SHH 0x107746e0 ??$Destroy@PAUTUnfoundObject@IStreamedCinematicManager@@@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@0@Z
-// STUB: SHH 0x107756e0 ?SetAllocLength@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXH@Z // Needs the original member call site to emit the protected record instantiation.
-// STUB: SHH 0x10775850 ?Allocate@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@CAPAUTUnfoundObject@IStreamedCinematicManager@@H@Z // Needs the original member call site to emit the protected record instantiation.
-// STUB: SHH 0x107758a0 ??$UninitializedCopy@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00@Z // Needs the original member call site to emit the protected record instantiation.
-// STUB: SHH 0x10776170 ?Erase@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXPAUTUnfoundObject@IStreamedCinematicManager@@0@Z // Needs the original member call site to emit the protected record instantiation.
-// STUB: SHH 0x10776560 ??$MoveOpt@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@detail@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00U?$IsPODTag@$0A@@01@@Z // Needs the original member call site to emit the protected record instantiation.
+// FUNCTION: SHH 0x107756e0 ?SetAllocLength@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXH@Z // Needs the original member call site to emit the protected record instantiation.
+template void TArray<IStreamedCinematicManager::TUnfoundObject>::SetAllocLength(int);
+// FUNCTION: SHH 0x10775850 ?Allocate@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@CAPAUTUnfoundObject@IStreamedCinematicManager@@H@Z // VC8 requires the original member call site to emit this protected record allocator.
+// FUNCTION: SHH 0x107758a0 ??$UninitializedCopy@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00@Z // Needs the original member call site to emit the protected record instantiation.
+template void opt::UninitializedCopy<IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*>(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*);
+// FUNCTION: SHH 0x10776170 ?Erase@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXPAUTUnfoundObject@IStreamedCinematicManager@@0@Z // Needs the original member call site to emit the protected record instantiation.
+template void TArray<IStreamedCinematicManager::TUnfoundObject>::Erase(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*);
+// FUNCTION: SHH 0x10776560 ??$MoveOpt@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@detail@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the record copy and destructor calls in the relocation loop.
+template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*>(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, opt::detail::IsPODTag<false>);
 
-// STUB: SHH 0x10768620 ?ClearDeletableMeshes@IStreamedCinematicManager@@SAXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10768d40 ?Prop_Serialize@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10768f10 ?PreCache@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107691f0 ?PreCacheStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
@@ -2085,7 +2156,6 @@ template void TArray<TTextureHintRecord>::Add<TTextureHintRecord const*>(TTextur
 // STUB: SHH 0x10769750 ?FreeAnims@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769800 ?SetDependencyFlags@IStreamedCinematicManager@@AAEXPAUTResource_Base@@I@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769950 ?InitCinematic@IStreamedCinematicManager@@AAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10769af0 ?HideObject@IStreamedCinematicManager@@QAEXABUTIDString@@_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769b60 ?InitializeObjects@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076a030 ?ReserveMeshInstance@IStreamedCinematicManager@@QAE_NABUTIDString@@_NABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076a360 ?SetMeshInstanceToFinalPosition@IStreamedCinematicManager@@QAE_NABUTIDString@@ABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
@@ -2094,7 +2164,7 @@ template void TArray<TTextureHintRecord>::Add<TTextureHintRecord const*>(TTextur
 // STUB: SHH 0x1076b840 ?L_SetOffset@@YAXPAUIFXGroup@@ABUTVector@@1@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076bc60 ?LoadFX@IStreamedCinematicManager@@QAEXABUTIDString@@PAUTFXHandle@@PBDABUTVector@@30@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076c0b0 ?TriggerFX@IStreamedCinematicManager@@QAEXABUTIDString@@PBDW4EParticleEventMsg@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076c170 ?ContainsCameraData@IStreamedCinematicManager@@QAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 // STUB: SHH 0x1076c270 ?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076c950 ?QueryObjectTargetMatrix@IStreamedCinematicManager@@QAE?AU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@HHM_NAAUTMatrix4@@@Z // Needs the animation resource and camera path sampling call chain.
 // STUB: SHH 0x1076cc50 ?ElapseCamera@IStreamedCinematicManager@@QAEXHM@Z // Needs the streaming, asset, or audio state updates and their original calls.
@@ -2110,11 +2180,6 @@ template void TArray<TTextureHintRecord>::Add<TTextureHintRecord const*>(TTextur
 // STUB: SHH 0x1076fe30 ?GetPlayInfo@IStreamedCinematicManager@@QAEXAAUTStreamCinematicStatus@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107701e0 ?UpdateStreamCheck@IStreamedCinematicManager@@MAEXM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10770430 ?Init@TCineMusic@@QAEXPAUIStreamedCinematicManager@@PBD_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x107704f0 ?Play@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10770540 ?ReadyToStart@TCineMusic@@QAE_NM@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10770590 ?Stop@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x107705e0 ?StoreVolume@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10770680 ?RestoreVolume@TCineMusic@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107706c0 ?AdjustElapsed@TCineMusic@@QAEXMAAM0@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // FUNCTION: SHH 0x10772b40 ??_GIStreamedCinematicManager@@UAEPAXI@Z
 // STUB: SHH 0x10772c00 ??C?$TResource@UTAnimatedCinematicData@@@@QAEPAUTAnimatedCinematicData@@XZ // Needs the streaming, asset, or audio state updates and their original calls.

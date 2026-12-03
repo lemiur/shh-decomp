@@ -51,6 +51,7 @@ public:
 	static void AddConstants();
 	static void LoadConstants();
 	static void ParseConstantParams(const TArray<TString>& dArg);
+	static TConstantContainer& Constants() { return m_constants; }
 
 	static float GetElapsed() { return m_timeElapsed; }
 	static float GetPrevInputElapsed() { return m_timePrevElapsedInput; }
