@@ -30,26 +30,20 @@ struct TUITextLine;
 struct TUISimpleRenderParameters;
 struct TUIControllerStreamGroup;
 
-enum UIJustification
-{
-	Justify_Left = 0,
-	Justify_Right = 1,
-	Justify_Center = 2,
-	Justify_Center_Left_Aligned = 3
-};
+enum { UI_TEXT_LINE_MAX_LENGTH = 256 };
 
 struct TUITextLine
 {
 	TUITextLine(const unsigned short* pSrc, unsigned short index, int count);
-	unsigned short lineInfo[256];
+	unsigned short lineInfo[UI_TEXT_LINE_MAX_LENGTH];
 };
 
 struct TUIScreenItem : public TUIElement
 {
 	TUIScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
 	virtual ~TUIScreenItem();
-	UI_XML_DECLARE("ScreenItem")
-	RTTI_DECLARE(TUIScreenItem, TUIElement)
+	UI_XML_DECLARE("ScreenItem") // FUNCTION: SHH 0x108047a0
+	RTTI_DECLARE(TUIScreenItem, TUIElement) // FUNCTION: SHH 0x108047c0 // FUNCTION: SHH 0x108047f0 // FUNCTION: SHH 0x10804870 // FUNCTION: SHH 0x108048a0
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void PreCache();
@@ -121,8 +115,8 @@ struct TUITextScreenItem : public TUIScreenItem
 
 
 
-	UI_XML_DECLARE("Text")
-	RTTI_DECLARE(TUITextScreenItem, TUIScreenItem)
+	UI_XML_DECLARE("Text") // FUNCTION: SHH 0x10804900
+	RTTI_DECLARE(TUITextScreenItem, TUIScreenItem) // FUNCTION: SHH 0x10804920 // FUNCTION: SHH 0x10804950 // FUNCTION: SHH 0x108049d0 // FUNCTION: SHH 0x10804a00
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void Init();
@@ -131,7 +125,7 @@ struct TUITextScreenItem : public TUIScreenItem
 	virtual void Clone(TUITextScreenItem* pScreenItem);
 	virtual void SetText(TIDString);
 
-	virtual void SetText(const unsigned short* pText);
+	virtual void SetText(const unsigned short* pText) { m_pText = pText; } // FUNCTION: SHH 0x10804a20
 	virtual void ClearText();
 	virtual int GetWidth() const;
 
@@ -142,8 +136,8 @@ struct TUITextScreenItem : public TUIScreenItem
 	void SetVerticalJustification(UIJustification eJustification);
 	TIDString GetFontName() const;
 
-	TIDString GetColorName() const;
-	TIDString GetTextTag() const;
+	TIDString GetColorName() const { return m_colorName; } // STUB: SHH 0x10804b10 // No current caller emits the out-of-line accessor.
+	TIDString GetTextTag() const { return m_textTag; } // STUB: SHH 0x10804b80 // No current caller emits the out-of-line accessor.
 
 	const unsigned short* GetText() const;
 	void GetColor(TColor& color) const;
@@ -210,8 +204,8 @@ struct TUIWordWrappedTextScreenItem : public TUITextScreenItem
 
 
 
-	UI_XML_DECLARE("WordWrappedText")
-	RTTI_DECLARE(TUIWordWrappedTextScreenItem, TUITextScreenItem)
+	UI_XML_DECLARE("WordWrappedText") // FUNCTION: SHH 0x10804dd0
+	RTTI_DECLARE(TUIWordWrappedTextScreenItem, TUITextScreenItem) // FUNCTION: SHH 0x10804df0 // FUNCTION: SHH 0x10804e20 // FUNCTION: SHH 0x10804ea0 // FUNCTION: SHH 0x10804ed0
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void Init();
@@ -240,9 +234,9 @@ protected:
 
 
 
-	virtual bool OnSpaceEvent();
+	virtual bool OnSpaceEvent() { return false; } // FUNCTION: SHH 0x10804ef0
 	virtual bool OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound);
-	virtual bool OnLineEndEvent();
+	virtual bool OnLineEndEvent() { return false; } // FUNCTION: SHH 0x10804f00
 private:
 	int m_maxWidth;
 	int m_maxLines;
@@ -254,8 +248,8 @@ private:
 struct TUINonLocalizedTextScreenItem : public TUITextScreenItem
 {
 	TUINonLocalizedTextScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
-	UI_XML_DECLARE("NonLocalizedText")
-	RTTI_DECLARE(TUINonLocalizedTextScreenItem, TUITextScreenItem)
+	UI_XML_DECLARE("NonLocalizedText") // FUNCTION: SHH 0x10804c10
+	RTTI_DECLARE(TUINonLocalizedTextScreenItem, TUITextScreenItem) // FUNCTION: SHH 0x10804c30 // FUNCTION: SHH 0x10804c60 // FUNCTION: SHH 0x10804ce0 // FUNCTION: SHH 0x10804d10
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void Init();
@@ -289,17 +283,17 @@ struct TUIStreamingScreenItem : public TUIScreenItem
 	virtual ~TUIStreamingScreenItem();
 
 
-	RTTI_DECLARE(TUIStreamingScreenItem, TUIScreenItem)
+	RTTI_DECLARE(TUIStreamingScreenItem, TUIScreenItem) // FUNCTION: SHH 0x10804f50 // FUNCTION: SHH 0x10804f80 // FUNCTION: SHH 0x10805000 // FUNCTION: SHH 0x10805030
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void PreCache();
 	virtual void Init();
 
-	virtual void OnStreamGroupLoaded();
-	virtual void OnStreamGroupUnloaded();
+	virtual void OnStreamGroupLoaded() {} // FUNCTION: SHH 0x10805050
+	virtual void OnStreamGroupUnloaded() {} // FUNCTION: SHH 0x10805060
 	bool IsLoaded() const;
 
-	bool IsStreamed() const;
+	bool IsStreamed() const { return m_pStreamGroup != 0; }
 	TUIControllerStreamGroup* GetStreamGroup() const;
 protected:
 	void SetupStreamGroup();
@@ -316,8 +310,8 @@ struct TUITextureScreenItem : public TUIStreamingScreenItem
 
 
 
-	UI_XML_DECLARE("Texture")
-	RTTI_DECLARE(TUITextureScreenItem, TUIStreamingScreenItem)
+	UI_XML_DECLARE("Texture") // FUNCTION: SHH 0x108050b0
+	RTTI_DECLARE(TUITextureScreenItem, TUIStreamingScreenItem) // FUNCTION: SHH 0x108050d0 // FUNCTION: SHH 0x10805100 // FUNCTION: SHH 0x10805180 // FUNCTION: SHH 0x108051b0
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void PreCache();
@@ -336,8 +330,8 @@ struct TUITextureScreenItem : public TUIStreamingScreenItem
 
 
 
-	virtual int GetRenderWidth() const;
-	virtual int GetRenderHeight() const;
+	virtual int GetRenderWidth() const { return GetBaseWidth(); } // FUNCTION: SHH 0x108051d0
+	virtual int GetRenderHeight() const { return GetBaseHeight(); } // FUNCTION: SHH 0x108051f0
 	virtual unsigned int GetRenderFlags() const;
 	virtual unsigned int GetFinalBlendType() const;
 	virtual TResource<TRndTexture> GetTexture() const;
@@ -348,6 +342,8 @@ private:
 	TString m_pcTextureFileName;
 	TString m_xboxTextureFileName;
 	TString m_ps3TextureFileName;
+	bool m_bHideIfUsingMouse;
+	bool m_bHideIfNotUsingMouse;
 };
 
 struct TUIHeavyTextureScreenItem : public TUITextureScreenItem
@@ -362,8 +358,8 @@ struct TUIHeavyTextureScreenItem : public TUITextureScreenItem
 
 
 
-	UI_XML_DECLARE("HeavyTexture")
-	RTTI_DECLARE(TUIHeavyTextureScreenItem, TUITextureScreenItem)
+	UI_XML_DECLARE("HeavyTexture") // FUNCTION: SHH 0x10805490
+	RTTI_DECLARE(TUIHeavyTextureScreenItem, TUITextureScreenItem) // FUNCTION: SHH 0x108054b0 // FUNCTION: SHH 0x108054e0 // FUNCTION: SHH 0x10805560 // FUNCTION: SHH 0x10805590
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void GetRenderParams(TUISimpleRenderParameters& params) const;

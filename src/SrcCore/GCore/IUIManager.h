@@ -4,10 +4,17 @@
 #include "StdRTTI.h"
 #include "StdIDString.hpp"
 #include "StdDynArray.h"
+#include "StdColor.h"
+#include "StdMathMatrix.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "GObjects/IEntity.h"
 
 struct TOptionsList;
 struct TXMLPropertyFormatter;
+struct TRndCamera;
+struct TRndTexture;
+struct TThread;
+struct TSynchronizationEvent;
 
 // The paired XML name accessors share one PDB line. The macro name is reconstructed.
 #define UI_XML_DECLARE(Name) \
@@ -29,6 +36,58 @@ struct TUIScreenItem;
 struct TUIScreenList;
 struct TUITextColor;
 struct TUIFont;
+
+enum UIJustification
+{
+	Justify_Left = 0,
+	Justify_Right = 1,
+	Justify_Center = 2,
+	Justify_Center_Left_Aligned = 3
+};
+
+struct TUITextureVertex
+{
+	TColor color;
+	TVector position;
+	float U;
+	float V;
+};
+
+struct TUISimpleRenderParameters
+{
+	void Create(TResource<TRndTexture>, unsigned int, unsigned int, TVector&, float, float, float, bool);
+	void JustifyVertically(UIJustification eJustification);
+	void JustifyHorizontally(UIJustification eJustification);
+	void Rotate(int degrees);
+	void InvertVertically();
+	void InvertHorizontally();
+	void AdjustRenderPosition(const TVector& renderPosition);
+	float GetLeftMostPoint();
+	float GetRightMostPoint();
+	float GetTopMostPoint();
+	float GetBottomMostPoint();
+	float GetWidth();
+	float GetHeight();
+	float GetCenterX();
+	float GetCenterY();
+
+	TUITextureVertex VertexList[4];
+	TResource<TRndTexture> Texture;
+	TRndTexture* TextureOverride;
+	unsigned int FinalBlendType;
+	unsigned int RenderFlags;
+	bool Post3D;
+};
+
+struct TUIAdvancedRenderParameters
+{
+	TUITextureVertex VertexList[4];
+	TMatrix4 Matrix;
+	TRndTexture* Texture;
+	unsigned int RenderFlags;
+	unsigned int CoordinateSystem;
+	unsigned int RenderList;
+};
 
 struct TUIElement : public TRTTI
 {
@@ -288,8 +347,8 @@ struct TUIElement : public TRTTI
 
 
 
-	UI_XML_DECLARE("Element")
-	RTTI_DECLARE(TUIElement, TRTTI)
+	UI_XML_DECLARE("Element") // FUNCTION: SHH 0x107d56c0
+	RTTI_DECLARE(TUIElement, TRTTI) // FUNCTION: SHH 0x107d56e0 // FUNCTION: SHH 0x107d5710 // FUNCTION: SHH 0x107d57b0 // FUNCTION: SHH 0x107d57e0
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 
@@ -298,6 +357,31 @@ struct TUIElement : public TRTTI
 	virtual TUIElement* Find(const TIDString& name);
 private:
 	TIDString m_name;
+};
+
+struct TUITextColor : public TUIElement
+{
+	TUITextColor();
+	virtual ~TUITextColor();
+	UI_XML_DECLARE("TextColor") // FUNCTION: SHH 0x107d5840
+	RTTI_DECLARE(TUITextColor, TUIElement) // FUNCTION: SHH 0x107d5860 // FUNCTION: SHH 0x107d5890 // FUNCTION: SHH 0x107d5910 // FUNCTION: SHH 0x107d5940
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	void GetColor(TColor& color) const { color = m_color; }
+private:
+	TColor m_color;
+};
+
+struct TUIFont : public TUIElement
+{
+	TUIFont();
+	UI_XML_DECLARE("Font") // FUNCTION: SHH 0x107d59a0
+	RTTI_DECLARE(TUIFont, TUIElement) // FUNCTION: SHH 0x107d59c0 // FUNCTION: SHH 0x107d59f0 // FUNCTION: SHH 0x107d5a70 // FUNCTION: SHH 0x107d5aa0
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void GetOptions(TOptionsList& aOptionsList);
+	const char* GetFontName() const { return *m_fontName; }
+private:
+	TString m_fontName;
 };
 
 struct TUIScreen : public TUIElement
@@ -355,8 +439,8 @@ struct TUIScreen : public TUIElement
 
 
 
-	UI_XML_DECLARE("Screen")
-	RTTI_DECLARE(TUIScreen, TUIElement)
+	UI_XML_DECLARE("Screen") // FUNCTION: SHH 0x107d5b40
+	RTTI_DECLARE(TUIScreen, TUIElement) // FUNCTION: SHH 0x107d5b60 // FUNCTION: SHH 0x107d5b90 // FUNCTION: SHH 0x107d5c10 // FUNCTION: SHH 0x107d5c40
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	void PreCache();
@@ -432,7 +516,7 @@ struct TUIScreenList
 
 
 
-	UI_XML_DECLARE("ScreenList")
+	UI_XML_DECLARE("ScreenList") // FUNCTION: SHH 0x107d5cf0
 	void XML_Serialize(TXMLPropertyFormatter& f);
 	void GetOptions(TOptionsList&);
 	void InitializeFonts();
@@ -552,16 +636,21 @@ enum UIEventType
 	UIEvent_Count = 10
 };
 
+struct TUICamera
+{
+	TUICamera();
+	virtual ~TUICamera();
+	void Tick(float elapsed);
+	void ProjectScreenToWorld(TVector& outPoint, const TVector2& inPoint, bool clipNearDepth, float depth);
+	bool ProjectWorldToScreen(TVector2& outPoint, const TVector& inPoint);
+private:
+	TRndCamera* m_pCamera;
+};
+
 struct IUIManager : public IEntity
 {
-	static IUIManager* Instance();
-	RTTI_DECLARE(IUIManager, IEntity)
-	static TScriptDef* GetClassScriptDef();
-	virtual TScriptDef* GetScriptDef();
-	virtual unsigned int GetScriptSize();
-	virtual const char* GetScriptName() const;
-	static IInstance* GetSingleton();
-	virtual bool IsEditorType() const;
+	static IUIManager* Instance() { return m_spInstance; }
+	INSTANCE_DECLARE(IUIManager, IEntity, false) // FUNCTION: SHH 0x107d5d90 // FUNCTION: SHH 0x107d5dc0 // FUNCTION: SHH 0x107d5e50 // FUNCTION: SHH 0x107d5e80 // FUNCTION: SHH 0x107d5ea0
 	IUIManager();
 	virtual ~IUIManager();
 	virtual void PreCache();
@@ -585,7 +674,7 @@ struct IUIManager : public IEntity
 	void SetInputEnabled(bool bEnabled);
 	bool IsManagerEnabled() const;
 	bool IsInputEnabled() const;
-	virtual bool IsShell() const { return false; }
+	virtual bool IsShell() const { return false; } // FUNCTION: SHH 0x107d5eb0
 	virtual int GetUIStreamingBucketSize() const;
 	int GetUIStreamingBucketIndex() const;
 	int GetUIDefaultStreamGroupIndex() const;
@@ -594,10 +683,10 @@ struct IUIManager : public IEntity
 	void CreateUIStreamingBucket();
 	void CreateUIDefaultStreamGroup();
 	void CreateUICamera();
-	virtual void TriggerTip(TIDString, float, bool, unsigned char);
-	virtual bool UntriggerTip(TIDString);
-	virtual void TriggerText(TIDString);
-	virtual void UntriggerText(TIDString);
+	virtual void TriggerTip(TIDString, float, bool, unsigned char) {} // FUNCTION: SHH 0x107d5ec0
+	virtual bool UntriggerTip(TIDString) { return false; } // FUNCTION: SHH 0x107d5ee0
+	virtual void TriggerText(TIDString) {} // FUNCTION: SHH 0x107d5f10
+	virtual void UntriggerText(TIDString) {} // FUNCTION: SHH 0x107d5f30
 	UILanguage GetUILanguage() const;
 	UIPlatform GetUIPlatform() const;
 	UIAspectRatio GetUIAspectRatio() const;
@@ -609,6 +698,8 @@ struct IUIManager : public IEntity
 	virtual int Get3DRenderList();
 	void RenderTexture(TUISimpleRenderParameters& params);
 	void RenderTexture(TUIAdvancedRenderParameters& params);
+	void EnableCursor();
+	void DisableCursor();
 	virtual void Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags);
 	void AddTriggerDebugLine(TUIController*);
 	void AddErrorDebugLine(const char*);
@@ -644,7 +735,7 @@ protected:
 
 
 
-	virtual TUIScriptInterface* CreateScriptInterface();
+	virtual TUIScriptInterface* CreateScriptInterface() { return 0; } // FUNCTION: SHH 0x107d5f50
 	void SetScriptInterface(TUIScriptInterface* pScript);
 	void SetXMLFileName(const TString& fileName);
 	void PreCacheXMLFile();
@@ -661,6 +752,37 @@ protected:
 	bool m_bXmlFileDirty;
 	bool m_bFirstInit;
 	static IUIManager* m_spInstance;
+};
+
+struct ILoadingScreenManager : public IUIManager
+{
+	static void LoadingScreen_Start();
+	static void LoadingScreen_Stop();
+	static bool LoadingScreen_IsGameLoading() { return m_bGameIsLoading; }
+	static bool LoadingScreen_ShutdownRequested() { return m_bShutdownThread; }
+	static void LoadingScreen_Shutdown();
+	INSTANCE_DECLARE(ILoadingScreenManager, IUIManager, false) // FUNCTION: SHH 0x107d6100 // FUNCTION: SHH 0x107d6130 // FUNCTION: SHH 0x107d61d0 // FUNCTION: SHH 0x107d6200 // FUNCTION: SHH 0x107d6220
+	ILoadingScreenManager();
+	virtual ~ILoadingScreenManager();
+	virtual void LoadingScreen_Tick(float elapsed);
+	virtual void LoadingScreen_Render();
+	virtual void LoadingScreen_Disable();
+	virtual void LoadingScreen_Destroy();
+	virtual int Get2DRenderList(bool bPost3D);
+	virtual void CleanupSingleton();
+protected:
+	virtual bool LoadingScreen_Init();
+private:
+	static volatile bool m_bGameIsLoading; // volatile: X360 PDB
+	static volatile bool m_bShutdownThread; // volatile: X360 PDB
+	static ILoadingScreenManager* m_spInstance;
+	TThread* m_pThread;
+	bool m_bInitialized;
+public:
+	static volatile bool m_bLoadingScreenActive; // volatile: X360 PDB
+	static TSynchronizationEvent* s_pLoadingThreadSync;
+	static TSynchronizationEvent* s_pLoadingThreadSignal;
+	static volatile bool m_bWtf; // volatile: X360 PDB
 };
 
 extern const char* UI_LANGUAGES[];

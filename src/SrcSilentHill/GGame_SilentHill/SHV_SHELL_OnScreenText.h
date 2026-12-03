@@ -74,7 +74,7 @@ struct TResponseData
 	bool m_bActive;
 	int m_eCommand;
 };
-inline TSubtitleData::TSubtitleData() // STUB: SHH 0x10da7fe0 // The inline constructor needs the subtitle queue caller to emit it.
+inline TSubtitleData::TSubtitleData() // FUNCTION: SHH 0x10da7fe0
 	: timeToDisplay(0.0f), elapsedDisplay(0.0f), soundHandle(0)
 {
 }
@@ -108,13 +108,14 @@ inline TSubtitleData::TSubtitleData() // STUB: SHH 0x10da7fe0 // The inline cons
 
 
 
-inline TTextMessageData::TTextMessageData() // STUB: SHH 0x10da8250 // The inline constructor needs the text-message queue caller to emit it.
+inline TTextMessageData::TTextMessageData() // FUNCTION: SHH 0x10da8250
 	: timeToDisplay(0.0f), elapsedDisplay(0.0f), eLocation(TML_Middle)
 {
 }
 
 struct TUIAmmoCountData
 {
+	TUIAmmoCountData() : weaponName(0) {} // FUNCTION: SHH 0x10da85f0
 	const char* weaponName;
 	TIDString screenItemName;
 };
@@ -123,8 +124,8 @@ struct TUISubtitleScript : public TUISilentHillScript
 {
 	TUISubtitleScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUISubtitleScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUISubtitleScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("SubtitleScript"); } // FUNCTION: SHH 0x10da7e60
+	RTTI_DECLARE(TUISubtitleScript, TUISilentHillScript) // FUNCTION: SHH 0x10da7ea0 // FUNCTION: SHH 0x10da7ed0 // FUNCTION: SHH 0x10da7f50 // FUNCTION: SHH 0x10da7f80
 	virtual void Tick(float elapsed);
 	void QueueSubtitle(localization::TText, localization::TText, int, float);
 	bool IsSubtitleActive() const;
@@ -154,8 +155,8 @@ struct TUITextMessageScript : public TUISilentHillScript
 {
 	TUITextMessageScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUITextMessageScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUITextMessageScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("TextMessageScript"); } // FUNCTION: SHH 0x10da80d0
+	RTTI_DECLARE(TUITextMessageScript, TUISilentHillScript) // FUNCTION: SHH 0x10da8110 // FUNCTION: SHH 0x10da8140 // FUNCTION: SHH 0x10da81c0 // FUNCTION: SHH 0x10da81f0
 	virtual void Tick(float elapsed);
 	virtual void CleanupLevelData();
 	void QueueTextMessage(TIDString, TIDString, float, TextMessageLocation, UIJustification, bool);
@@ -185,8 +186,8 @@ struct TUIStrugglePromptScript : public TUISilentHillScript
 {
 	TUIStrugglePromptScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIStrugglePromptScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIStrugglePromptScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("StrugglePromptScript"); } // FUNCTION: SHH 0x10da82f0
+	RTTI_DECLARE(TUIStrugglePromptScript, TUISilentHillScript) // FUNCTION: SHH 0x10da8330 // FUNCTION: SHH 0x10da8360 // FUNCTION: SHH 0x10da83e0 // FUNCTION: SHH 0x10da8410
 	void ActivateStrugglePrompt(int eCommand);
 	void DeactivateStrugglePrompt();
 	bool IsStrugglePromptActive() const { return m_bActive; }
@@ -204,8 +205,8 @@ struct TUIDialogueTreeScript : public TUISilentHillScript
 {
 	TUIDialogueTreeScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIDialogueTreeScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIDialogueTreeScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("DialogueTreeScript"); } // FUNCTION: SHH 0x10da8470
+	RTTI_DECLARE(TUIDialogueTreeScript, TUISilentHillScript) // FUNCTION: SHH 0x10da84b0 // FUNCTION: SHH 0x10da84e0 // FUNCTION: SHH 0x10da8560 // FUNCTION: SHH 0x10da8590
 	virtual void Init();
 	virtual void OnMapUnload();
 	void Activate();
@@ -224,8 +225,8 @@ struct TUIInspectionScript : public TUISilentHillScript
 {
 	TUIInspectionScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIInspectionScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIInspectionScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("InspectionScript"); } // FUNCTION: SHH 0x10da87c0
+	RTTI_DECLARE(TUIInspectionScript, TUISilentHillScript) // FUNCTION: SHH 0x10da8800 // FUNCTION: SHH 0x10da8830 // FUNCTION: SHH 0x10da88b0 // FUNCTION: SHH 0x10da88e0
 	virtual void Tick(float elapsed);
 	virtual void OnMapUnload();
 	void Activate(int entityID, bool bPauseGame);
@@ -245,8 +246,8 @@ struct TUISelectionAnimationScript : public TUIScript
 {
 	TUISelectionAnimationScript(TUIScriptInterface* pMasterScript);
 	virtual ~TUISelectionAnimationScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUISelectionAnimationScript, TUIScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("SelectionAnimationScript"); } // FUNCTION: SHH 0x10da8990
+	RTTI_DECLARE(TUISelectionAnimationScript, TUIScript) // FUNCTION: SHH 0x10da89d0 // FUNCTION: SHH 0x10da8a00 // FUNCTION: SHH 0x10da8a80 // FUNCTION: SHH 0x10da8ab0
 	virtual void Init();
 	virtual bool Call(TIDString);
 	virtual void Tick(float elapsed);
@@ -278,8 +279,8 @@ struct TUIAmmoCountScript : public TUISilentHillScript
 	TUIAmmoCountScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIAmmoCountScript();
 	void TurnOffInstantly();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIAmmoCountScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("AmmoCountScript"); } // FUNCTION: SHH 0x10da8620
+	RTTI_DECLARE(TUIAmmoCountScript, TUISilentHillScript) // FUNCTION: SHH 0x10da8660 // FUNCTION: SHH 0x10da8690 // FUNCTION: SHH 0x10da8710 // FUNCTION: SHH 0x10da8740
 	virtual void Init();
 	virtual void Tick(float elapsed);
 	void ActivateAmmoCount();
@@ -307,12 +308,46 @@ private:
 	int m_lastKnownWeaponID;
 };
 
+struct TUISelectionHighlightScript : public TUISilentHillScript
+{
+	TUISelectionHighlightScript(TUISilentHillScriptInterface* pMasterScript);
+	virtual ~TUISelectionHighlightScript();
+	virtual TIDString GetScriptName() { return TIDStringLiteral("SelectionHighlightScript"); } // FUNCTION: SHH 0x10da8b10
+	RTTI_DECLARE(TUISelectionHighlightScript, TUISilentHillScript) // FUNCTION: SHH 0x10da8b50 // FUNCTION: SHH 0x10da8b80 // FUNCTION: SHH 0x10da8c00 // FUNCTION: SHH 0x10da8c30
+	virtual void Init();
+	virtual bool Call(TIDString);
+	void Activate(TIDString);
+	void Deactivate();
+	bool IsActive() const;
+protected:
+	TUITextScreenItem* GetCurrentScreenItem() const;
+	void SetTargetScreenItem(TUIController* pController);
+private:
+	TUIScreenItem* m_pCurrentScreenItem;
+	TUIController* m_pSelectionHighlightOn;
+	TUIController* m_pSelectionHighlightOff;
+};
+
+struct TUIBurnInTextScript : public TUISilentHillScript
+{
+	TUIBurnInTextScript(TUISilentHillScriptInterface* pMasterScript);
+	virtual ~TUIBurnInTextScript();
+	virtual TIDString GetScriptName() { return TIDStringLiteral("BurnInTextScript"); } // FUNCTION: SHH 0x10da8c90
+	RTTI_DECLARE(TUIBurnInTextScript, TUISilentHillScript) // FUNCTION: SHH 0x10da8cd0 // FUNCTION: SHH 0x10da8d00 // FUNCTION: SHH 0x10da8d80 // FUNCTION: SHH 0x10da8db0
+	virtual void Init();
+	virtual bool Call(TIDString);
+	void Activate(TIDString);
+private:
+	TUIScreenItem* m_pBurnInText_Container;
+	TUIController* m_pBurnInText_AlphaTimer;
+};
+
 struct TUIHelpButtonScript : public TUIScript
 {
 	TUIHelpButtonScript(TUIScriptInterface* pMasterScript);
 	virtual ~TUIHelpButtonScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIHelpButtonScript, TUIScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("HelpButtonScript"); } // FUNCTION: SHH 0x10da8e10
+	RTTI_DECLARE(TUIHelpButtonScript, TUIScript) // FUNCTION: SHH 0x10da8e50 // FUNCTION: SHH 0x10da8e80 // FUNCTION: SHH 0x10da8f00 // FUNCTION: SHH 0x10da8f30
 	virtual void OnMapUnload();
 	void Activate(TArray<TUIHelpButtonData>& dButtonList);
 	void Deactivate(int numberOfButtons);

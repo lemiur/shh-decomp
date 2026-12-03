@@ -181,6 +181,18 @@ struct IObject;
 struct TVector;
 struct TScriptDef;
 
+// The PDB records the touch event layout without a declaration path.
+struct TEventParams_Touch
+{
+	IObject* m_pObject;
+	int m_handle;
+	int m_subIndex;
+	int m_otherHandle;
+	int m_otherSubIndex;
+	const physics::TCollisionRep* m_rep;
+	const physics::TCollisionRep* m_otherRep;
+};
+
 struct TCollisionBound
 {
 	float m_radius;

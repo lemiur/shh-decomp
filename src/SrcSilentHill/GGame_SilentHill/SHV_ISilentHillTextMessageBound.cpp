@@ -946,12 +946,12 @@ ISHTextMessageBoundManager::ISHTextMessageBoundManager() // FUNCTION: SHH 0x10d5
 
 
 
-bool ISHTextMessageBoundManager::Init() // STUB: SHH 0x10d5d840 // Loop index and bound count use swapped stack slots.
+bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 {
 	if (!IEntity::Init())
 		return false;
 
-	for (int i = 0, n = m_dBounds.Length(); i < n; ++i)
+	for (int i = 0, nBounds = m_dBounds.Length(); i < nBounds; ++i)
 	{
 		m_dBounds.At(i).Init();
 	}
@@ -2078,3 +2078,29 @@ template IInstance* TScriptDefTemplate<ISHTextMessageBoundManager>::CreateInstan
 template TTypeInfoPrim TScriptDefTemplate<ISHTextMessageBoundManager>::GetTypeInfo();
 // STUB: SHH 0x10d6adc0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISHTextMessageBoundManager@@@@MAEPAUIInstance@@XZ // The PC InstanceManager template path and assertion call site differ.
 template IInstance* TScriptDefTemplate<ISHTextMessageBoundManager>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x10d61970 ??1TTextMessageBoundSector@@QAE@XZ
+// FUNCTION: SHH 0x10d61990 ??1TTextMessageBoundHull@@QAE@XZ
+// FUNCTION: SHH 0x10d619b0 ??1TTextMessageBound@@QAE@XZ
+// FUNCTION: SHH 0x10d63000 ??1TTextMessageBoundData@@QAE@XZ
+// FUNCTION: SHH 0x10d67f30 ??4TTextMessageBoundData@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10d68020 ??4TTextMessageBound@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10d682f0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundData@@@@UTTextMessageBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d68330 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundSector@@@@UTTextMessageBoundSector@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d68370 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBound@@@@UTTextMessageBound@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d683b0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTTextMessageBoundHull@@@@UTTextMessageBoundHull@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d69b20 ??$Move@PAUTTextMessageBoundData@@PAU1@@opt@@YAXPAUTTextMessageBoundData@@00@Z
+// FUNCTION: SHH 0x10d69de0 ??$UninitializedCopy@PAUTTextMessageBoundHull@@PAU1@@opt@@YAXPAUTTextMessageBoundHull@@00@Z
+// FUNCTION: SHH 0x10d69f70 ??$UninitializedCopy@PAUTTextMessageBoundSector@@PAU1@@opt@@YAXPAUTTextMessageBoundSector@@00@Z
+// FUNCTION: SHH 0x10d6a4c0 ??$Move@PAUTUIHelpButtonData@@PAU1@@opt@@YAXPAUTUIHelpButtonData@@00@Z
+// FUNCTION: SHH 0x10d6a5c0 ??$MoveOpt@PAUTTextMessageBoundHull@@PAU1@@detail@opt@@YAXPAUTTextMessageBoundHull@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10d6a690 ??$MoveOpt@PAUTTextMessageBoundSector@@PAU1@@detail@opt@@YAXPAUTTextMessageBoundSector@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10d6a760 ??$MoveOpt@PAUTTextMessageBound@@PAU1@@detail@opt@@YAXPAUTTextMessageBound@@00U?$IsPODTag@$0A@@01@@Z
+// STUB: SHH 0x10d63f60 ??$Prop_AddGrpList__@UTTextMessageBoundData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundData@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundData, TScriptDef>(const char*, TArray<TTextMessageBoundData>&, short, unsigned short, const char*, int);
+// STUB: SHH 0x10d64490 ??$Prop_AddGrpList__@UTTextMessageBoundSector@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundSector@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundSector, TScriptDef>(const char*, TArray<TTextMessageBoundSector>&, short, unsigned short, const char*, int);
+// STUB: SHH 0x10d647b0 ??$Prop_AddGrpList__@UTTextMessageBound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBound@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBound, TScriptDef>(const char*, TArray<TTextMessageBound>&, short, unsigned short, const char*, int);
+// STUB: SHH 0x10d64bb0 ??$Prop_AddGrpList__@UTTextMessageBoundHull@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundHull@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundHull, TScriptDef>(const char*, TArray<TTextMessageBoundHull>&, short, unsigned short, const char*, int);

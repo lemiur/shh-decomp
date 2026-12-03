@@ -2,6 +2,8 @@
 #define IINTERACTIVEMESH_H
 
 #include "StdDynArray.h"
+#include "IMesh.h"
+#include "../../GScriptCore/ScriptCharacter.h"
 #include "StdList.h"
 #include "../IInstancePtr.hpp"
 #include "StdIDString.hpp"
@@ -21,6 +23,8 @@ template <class T> struct IInstancePtr;
 struct IPickup;
 struct TScriptDef;
 struct IInteractiveMesh;
+struct IInteractiveMeshTrigger;
+struct TAI;
 struct TInstRenderData;
 struct TXMLPropertyFormatter;
 struct TInteractiveItem {
@@ -38,18 +42,20 @@ struct IObject;
 template <class T> struct TArray;
 struct TArchive;
 struct TInteractiveTriggerList {
-	IInstancePtr<IObject> m_pObject; /* +0x000 */
-	bool m_bUntrigger; /* +0x004 */
-	bool m_bOnce; /* +0x005 */
-	float m_percentage; /* +0x008 */
-	TIDString m_idsStateName; /* +0x00C */
-	TIDString m_idsAttachmentName; /* +0x018 */
-	bool m_bTriggered; /* +0x024 */
+	TArray<TIDString> m_dStateNames; /* +0x000 */
+	TArray<TIDString> m_dAttachmentNames; /* +0x020 */
+	IInstancePtr<IObject> m_pObject; /* +0x040 */
+	bool m_bUntrigger; /* +0x044 */
+	bool m_bOnce; /* +0x045 */
+	float m_percentage; /* +0x048 */
+	TIDString m_idsStateName; /* +0x04C */
+	TIDString m_idsAttachmentName; /* +0x058 */
+	bool m_bTriggered; /* +0x064 */
 	TInteractiveTriggerList(); // iinteractivemesh.cpp:4562
 	void Prop_Serialize(TScriptDef* pScriptDef); // iinteractivemesh.cpp:4568
 	void SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData *>& dList); // iinteractivemesh.cpp:4590
 	bool SerializePersistentData(TArchive& aArchive); // iinteractivemesh.cpp:4650
-}; // sizeof 0x28
+}; // sizeof 0x68 (X360: 0x28)
 
 struct IMesh;
 template <class T> struct TArray;
@@ -87,6 +93,8 @@ struct TInternalLinkedMesh {
 }; // sizeof 0xAC
 
 struct TIDString;
+void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>& dCharacterClassNames);
+
 struct TProfiled {
 	TArray<TIDString> m_dProfileName; /* +0x000 */
 	void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:148
@@ -205,6 +213,7 @@ struct TInteractionFailedSequence : public TProfiled /* +0x0 */, public TCharact
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:760
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:718
     void ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad); // iinteractivemesh.cpp:860
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:881
 }; // sizeof 0x200
 
@@ -296,6 +305,7 @@ struct TInteractiveScriptOverride : public TProfiled /* +0x0 */, public TCharact
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:1097
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:1031
     void ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad); // iinteractivemesh.cpp:1221
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:1266
 }; // sizeof 0x218
 
@@ -309,6 +319,7 @@ struct TInteractiveScriptBind : public TProfiled /* +0x0 */ {
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2612
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2576
     void ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad); // iinteractivemesh.cpp:2654
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:2690
 }; // sizeof 0x44
 
@@ -334,6 +345,7 @@ struct TInteractiveMeshType : public TProfiled /* +0x0 */, public TCharacterClas
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2788
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2763
     void ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad); // iinteractivemesh.cpp:2841
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:2862
 }; // sizeof 0x1A0
 
@@ -374,6 +386,7 @@ struct TInteractiveMeshState : public TProfiled /* +0x0 */, public TCharacterCla
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2373
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2337
     void ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad); // iinteractivemesh.cpp:2440
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:2459
 }; // sizeof 0x1C4
 
@@ -417,6 +430,7 @@ struct TInteractiveLinkedMesh : public TProfiled /* +0x0 */ {
     void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:445
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:542
     TInternalLinkedMesh ToInternalLinkedMesh(IMesh* pIMesh); // iinteractivemesh.cpp:464
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:591
 }; // sizeof 0xD8
 
@@ -454,6 +468,7 @@ struct TInteractiveChangeState : public TProfiled /* +0x0 */ {
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:1372
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:1329
     void ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad); // iinteractivemesh.cpp:1358
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:1451
 }; // sizeof 0x15C
 
@@ -520,6 +535,7 @@ struct TInteractiveMeshAnimation : public TProfiled /* +0x0 */ {
     void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:2506
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2530
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2514
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:2554
 }; // sizeof 0x64
 
@@ -539,64 +555,71 @@ struct TInteractiveFX : public TProfiled /* +0x0 */ {
 }; // sizeof 0x48
 
 struct TInteractiveRequirements {
-    TIDString m_idsStateName; /* +0x000 */
-    TIDString m_idsAttachmentName; /* +0x00C */
-    TInteractiveRequiredItem m_heldItem; /* +0x018 */
-    TArray<TInteractiveRequiredItem> m_requiredInventoryItems; /* +0x0A0 */
-    bool m_bAutoEquipNeededItem; /* +0x0C0 */
-    bool m_bEquipLastHeldItem; /* +0x0C1 */
-    bool m_bPackHeldItem; /* +0x0C2 */
-    bool m_bOnlyGiveToPlayer; /* +0x0C3 */
-    bool m_bOnlyGiveOnce; /* +0x0C4 */
-    TArray<TInteractiveItem> m_dSucessItem; /* +0x0C8 */
-    TArray<TInteractiveItem> m_dFailedItem; /* +0x0E8 */
+    TArray<TIDString> m_dStateNames; /* +0x000 */
+    TArray<TIDString> m_dAttachmentNames; /* +0x020 */
+    TIDString m_idsStateName; /* +0x040 */
+    TIDString m_idsAttachmentName; /* +0x04C */
+    TInteractiveRequiredItem m_heldItem; /* +0x058 */
+    TArray<TInteractiveRequiredItem> m_requiredInventoryItems; /* +0x0E0 */
+    bool m_bAutoEquipNeededItem; /* +0x100 */
+    bool m_bEquipLastHeldItem; /* +0x101 */
+    bool m_bPackHeldItem; /* +0x102 */
+    bool m_bOnlyGiveToPlayer; /* +0x103 */
+    bool m_bOnlyGiveOnce; /* +0x104 */
+    TArray<TInteractiveItem> m_dSucessItem; /* +0x108 */
+    TArray<TInteractiveItem> m_dFailedItem; /* +0x128 */
     TInteractiveRequirements(); // iinteractivemesh.cpp:4440
     void Prop_Serialize(TScriptDef* pScriptDef); // iinteractivemesh.cpp:4444
     void SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData *>& dList); // iinteractivemesh.cpp:4471
     void XML_Serialize(TXMLPropertyFormatter& f); // iinteractivemesh.cpp:4537
-}; // sizeof 0x108
+}; // sizeof 0x148 (X360: 0x108)
 
 struct TInteractiveAttachmentOverrideFeedback : public TInteractiveFeedback /* +0x0 */ {
     typedef TInteractiveFeedback Parent;
-    TIDString m_idsStateName; /* +0x140 */
-    TIDString m_idsAttachmentName; /* +0x14C */
-    bool m_bOnTouchText; /* +0x158 */
-    bool m_bOnTouchHasRequirementText; /* +0x159 */
-    bool m_bOnTouchNotEquipedText; /* +0x15A */
-    bool m_bOnTouchMissingRequirementText; /* +0x15B */
-    bool m_bOnSuccessText; /* +0x15C */
-    bool m_bOnFailedText; /* +0x15D */
-    bool m_bOnFailedNotEquipedText; /* +0x15E */
-    bool m_bOnFailedMissingRequirementText; /* +0x15F */
+    TArray<TIDString> m_dStateNames; /* +0x140 */
+    TArray<TIDString> m_dAttachmentNames; /* +0x160 */
+    TIDString m_idsStateName; /* +0x180 */
+    TIDString m_idsAttachmentName; /* +0x18C */
+    bool m_bOnTouchText; /* +0x198 */
+    bool m_bOnTouchHasRequirementText; /* +0x199 */
+    bool m_bOnTouchNotEquipedText; /* +0x19A */
+    bool m_bOnTouchMissingRequirementText; /* +0x19B */
+    bool m_bOnSuccessText; /* +0x19C */
+    bool m_bOnFailedText; /* +0x19D */
+    bool m_bOnFailedNotEquipedText; /* +0x19E */
+    bool m_bOnFailedMissingRequirementText; /* +0x19F */
     TInteractiveAttachmentOverrideFeedback(); // iinteractivemesh.cpp:1627
     void Prop_Serialize(TScriptDef* pScriptDef); // iinteractivemesh.cpp:1631
     void SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData *>& dList); // iinteractivemesh.cpp:1676
-}; // sizeof 0x160
+}; // sizeof 0x1A0 (X360: 0x160)
 
 struct TInteractiveAttachmentOverrideBound {
-    TIDString m_idsStateName; /* +0x000 */
-    TIDString m_idsAttachmentName; /* +0x00C */
-    bool m_bCanPlayerUse; /* +0x018 */
-    bool m_bCanNPCUse; /* +0x019 */
-    bool m_bAutomaticInteraction; /* +0x01A */
-    bool m_bAlignment; /* +0x01B */
-    TIDString m_idsAlignmentMode; /* +0x01C */
-    bool m_bRadius; /* +0x028 */
-    float m_radius; /* +0x02C */
-    bool m_bWidth; /* +0x030 */
-    float m_width; /* +0x034 */
-    bool m_bLength; /* +0x038 */
-    float m_length; /* +0x03C */
-    bool m_bHeight; /* +0x040 */
-    float m_height; /* +0x044 */
-    bool m_bOffset; /* +0x048 */
-    TVector m_offset; /* +0x050 */ // check alignment
-    bool m_bDynamicBound; /* +0x060 */
-    bool m_bEnableDynamicBound; /* +0x061 */
+    TArray<TIDString> m_dStateNames; /* +0x000 */
+    TArray<TIDString> m_dAttachmentNames; /* +0x020 */
+    TArray<TIDString> m_dAlignmentModes; /* +0x040 */
+    TIDString m_idsStateName; /* +0x060 */
+    TIDString m_idsAttachmentName; /* +0x06C */
+    bool m_bCanPlayerUse; /* +0x078 */
+    bool m_bCanNPCUse; /* +0x079 */
+    bool m_bAutomaticInteraction; /* +0x07A */
+    bool m_bAlignment; /* +0x07B */
+    TIDString m_idsAlignmentMode; /* +0x07C */
+    bool m_bRadius; /* +0x088 */
+    float m_radius; /* +0x08C */
+    bool m_bWidth; /* +0x090 */
+    float m_width; /* +0x094 */
+    bool m_bLength; /* +0x098 */
+    float m_length; /* +0x09C */
+    bool m_bHeight; /* +0x0A0 */
+    float m_height; /* +0x0A4 */
+    bool m_bOffset; /* +0x0A8 */
+    TVector m_offset; /* +0x0B0 */ // check alignment
+    bool m_bDynamicBound; /* +0x0C0 */
+    bool m_bEnableDynamicBound; /* +0x0C1 */
     TInteractiveAttachmentOverrideBound(); // iinteractivemesh.cpp:1480
     void Prop_Serialize(TScriptDef* pScriptDef); // iinteractivemesh.cpp:1494
     void SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData *>& dList); // iinteractivemesh.cpp:1537
-}; // sizeof 0x70
+}; // sizeof 0xD0 (X360: 0x70)
 
 struct TInteractiveMeshBound;
 struct TInteractiveStateBounds {
@@ -672,6 +695,7 @@ struct TInteractiveAttachment : public TInteractiveFeedback /* +0x0 */, public T
     bool Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:2049
     void PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad); // iinteractivemesh.cpp:1977
     void ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad); // iinteractivemesh.cpp:2181
+    void Cleanup();
     void ClearFlags(); // iinteractivemesh.cpp:2232
 }; // sizeof 0x400
 
@@ -751,5 +775,262 @@ struct TInteractiveMeshManager
 	TInteractiveMeshMount* GetMeshMount(const TIDString& meshName, const TIDString& mountName); // iinteractivemesh.cpp:3648
 	void GenerateScriptBindInfoFile(); // iinteractivemesh.cpp:3698
 }; // sizeof 0x48
+
+enum IMS_STATE {
+    IMS_STATE_INACTIVE = 0,
+    IMS_STATE_ACTIVE = 1,
+    IMS_STATE_INTERACTING = 2,
+    IMS_STATE_INTERRUPTING = 3,
+    IMS_STATE_ATTEMPT_FAILED = 4,
+    IMS_STATE_ATTEMPT_SUCCESS = 5,
+    IMS_STATE_ATTEMPT_INTERRUPTED = 6,
+    IMS_STATE_CHANGESTATE = 7,
+    IMS_STATE_CHANGESTATE_SUCESSS = 8,
+    IMS_STATE_AUTOMATIC_START = 9,
+    IMS_STATE_INTERRUPTION_CHANGESTATE = 10,
+    IMS_STATE_NUM = 11,
+};
+
+struct IInteractiveMesh : public IMesh
+{
+	INSTANCE_DECLARE(IInteractiveMesh, IMesh, true)
+
+	// Editor fields used by the retail PC property lists. Their names describe their use.
+	TArray<TIDString> m_dTypeNames; /* +0x390 */
+	TArray<TIDString> m_dStateNames; /* +0x3B0 */
+	TArray<TIDString> m_dAttachmentNames; /* +0x3D0 */
+	TArray<TIDString> m_dAvailableProfileNames; /* +0x3F0 */
+	bool m_bShowProxy; /* +0x410 */
+	TMatrix4 m_lastWorld; /* +0x420 */
+	TIDString m_idsType; /* +0x460 */
+	TIDString m_idsState; /* +0x46C */
+	float m_timeSinceLastUsed; /* +0x478 */
+	bool m_bShouldAlwaysTick; /* +0x47C */
+	int m_numTimesCanBeUsed; /* +0x480 */
+	bool m_bCanPlayerUse; /* +0x484 */
+	bool m_bCanNPCUse; /* +0x485 */
+	TArray<TInteractiveRequirements *> m_dpRequirements; /* +0x488 */
+	bool m_bCheckXMLRequirements; /* +0x4A8 */
+	bool m_bHasRequirements; /* +0x4A9 */
+	bool m_bShouldAttempt; /* +0x4AA */
+	bool m_bHasRequiredItems; /* +0x4AB */
+	bool m_bHasHeldRequirement; /* +0x4AC */
+	int m_lastHeldItemID; /* +0x4B0 */
+	int m_heldItemID; /* +0x4B4 */
+	TInteractiveMeshGroup* m_pGroup; /* +0x4B8 */
+	TInteractiveMeshProfile* m_pProfile; /* +0x4BC */
+	TInteractiveMeshType* m_pType; /* +0x4C0 */
+	TInteractiveMeshState* m_pState; /* +0x4C4 */
+	TArray<TInteractivePlayState> m_dMeshStateSoundState; /* +0x4C8 */
+	TArray<TInteractivePlayState> m_dAttachmentSoundState; /* +0x4E8 */
+	TArray<TInteractivePlayState> m_dChangeStateSoundState; /* +0x508 */
+	TArray<TInteractivePlayState> m_dMeshStateFXState; /* +0x528 */
+	TArray<TInteractivePlayState> m_dAttachmentFXState; /* +0x548 */
+	TArray<TInteractivePlayState> m_dChangeStateFXState; /* +0x568 */
+	TArray<TInteractivePlayState> m_dMeshStateChunkState; /* +0x588 */
+	TArray<TInteractivePlayState> m_dAttachmentChunkState; /* +0x5A8 */
+	TArray<TInteractivePlayState> m_dChangeStateChunkState; /* +0x5C8 */
+	TInteractiveMeshBound* m_pInteractiveMeshBound; /* +0x5E8 */
+	TInteractiveAttachment* m_pInteractiveAttachment; /* +0x5EC */
+	TInteractiveScriptOverride* m_pScriptOverride; /* +0x5F0 */
+	TInteractiveChangeState* m_pChangeState; /* +0x5F4 */
+	bool m_bHasAnim; /* +0x5F8 */
+	TArray<TInteractiveStateBounds> m_dStateBounds; /* +0x5FC */
+	TArray<TInteractiveRequirements> m_dRequirements; /* +0x61C */
+	TArray<TInteractiveAttachmentOverrideBound> m_dAttachmentOverrideBound; /* +0x63C */
+	TArray<TInteractiveAttachmentOverrideFeedback> m_dAttachmentOverrideFeedback; /* +0x65C */
+	TArray<TIDString> m_dProfileName; /* +0x67C */
+	TArray<TLinkedMeshMapEntry> m_dLinkedMeshMap; /* +0x69C */
+	TArray<TInternalLinkedMesh> m_dInternalLinkedMesh; /* +0x6BC */
+	TArray<TArray<TInteractivePlayState> > m_ddLinkedMeshSoundState; /* +0x6DC */
+	TArray<TArray<TInteractivePlayState> > m_ddLinkedMeshFXState; /* +0x6FC */
+	TArray<TArray<TInteractivePlayState> > m_ddLinkedMeshChunkState; /* +0x71C */
+	bool m_bForceAllTypeAssetLoad; /* +0x73C */
+	bool m_bHasBeenUsed; /* +0x73D */
+	bool m_bIsInSequence; /* +0x73E */
+	int m_imsState; /* +0x740 */
+	int m_imsStateOnDeactivate; /* +0x744 */
+	TGMAttachment* m_pMeshAttachment; /* +0x748 */
+	int m_characterID; /* +0x74C */
+	scripting::TSequence* m_pSequence; /* +0x750 */
+	TMatrix4 m_targetMatrix; /* +0x760 */
+	TIDString m_automaticStartAttachment; /* +0x7A0 */
+	bool m_bTriggerMeshOnly; /* +0x7AC */
+	bool m_bSyncToCharacter; /* +0x7AD */
+	bool m_bLoopIfNotSynced; /* +0x7AE */
+	bool m_bPlayBackward; /* +0x7AF */
+	float m_objectAnimLength; /* +0x7B0 */
+	float m_objectAnimTime; /* +0x7B4 */
+	float m_characterAnimTime; /* +0x7B8 */
+	float m_tweenTicks; /* +0x7BC */
+	float m_animationTween; /* +0x7C0 */
+	float m_animationSpeed; /* +0x7C4 */
+	int m_interruptionMode; /* +0x7C8 */
+	bool m_bHasBeenInterrupted; /* +0x7CC */
+	enum { MAX_UV_CHANNELS = 8 };
+	TVector2 m_UVS[MAX_UV_CHANNELS]; /* +0x7D0 */
+	TVector2 m_UVRates[MAX_UV_CHANNELS]; /* +0x810 */
+	IInstancePtr<IInteractiveMeshTrigger> m_pNextIMS; /* +0x850 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnStartState; /* +0x854 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnEndState; /* +0x874 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnStart; /* +0x894 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnSucessfulStart; /* +0x8B4 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnFailedStart; /* +0x8D4 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnFinish; /* +0x8F4 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnSucessfulFinish; /* +0x914 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnFailedFinish; /* +0x934 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnInterruption; /* +0x954 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnInterruptionFinish; /* +0x974 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnObjectPercentage; /* +0x994 */
+	TArray<TInteractiveTriggerList> m_dTriggerOnCharacterPercentage; /* +0x9B4 */
+	bool m_bSuspendAllTriggers; /* +0x9D4 */
+	IInteractiveMesh(); // iinteractivemesh.cpp:4711
+	virtual ~IInteractiveMesh(); // override, iinteractivemesh.cpp:4723
+	virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // override, iinteractivemesh.cpp:11672
+	virtual void SlayEd_Init(); // iinteractivemesh.cpp:5466
+	virtual void PreCache(); // override, iinteractivemesh.cpp:4759
+	virtual bool Init(); // override, iinteractivemesh.cpp:4784
+	virtual void InitInLevel(); // override, iinteractivemesh.cpp:4884
+	virtual void InitBounds(); // override, iinteractivemesh.cpp:4727
+	virtual void Tick(const TGTickParams& params); // override, iinteractivemesh.cpp:8733
+	virtual void RenderSetup(const TGTickParams& params); // override, iinteractivemesh.cpp:8803
+	virtual void Prop_Serialize(); // override, iinteractivemesh.cpp:6318
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // iinteractivemesh.cpp:6099
+	virtual const char* SlayEd_QueryDrawSpriteID(); // iinteractivemesh.cpp:6198
+	virtual int SlayEd_Tick(float fElapsed); // iinteractivemesh.cpp:6203
+	virtual void Trigger(); // override, iinteractivemesh.cpp:6217
+	virtual void Ghost(); // override, iinteractivemesh.cpp:6248
+	virtual void UnGhost(); // override, iinteractivemesh.cpp:6255
+	virtual void Event_Touch(const TEventParams_Touch& params); // override, iinteractivemesh.cpp:4752
+	static void StreamGroupLoadCallback(int groupIndex, void* pData); // iinteractivemesh.cpp:4147
+	virtual void Serialize(TArchive& aArchive); // override, iinteractivemesh.cpp:12319
+	void ScriptBind(TScriptBindInstanceCounter* pBind); // iinteractivemesh.cpp:12282
+	void TickState(float elapsed); // iinteractivemesh.cpp:9473
+	void ResetMesh(); // iinteractivemesh.cpp:5780
+	bool SetState(const TIDString& stateName, bool bSendTriggers, bool bSurpressSoundsFXChunks); // iinteractivemesh.cpp:5966
+	void ResetState(); // iinteractivemesh.cpp:6378
+	bool ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& bAlign, float& HorizontalDist, float& Angle, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle); // iinteractivemesh.cpp:6388
+	void NotifyCharacterTrans(const char* SequenceName); // iinteractivemesh.cpp:9567
+	void Finish(); // iinteractivemesh.cpp:9580
+	void Activate(); // iinteractivemesh.cpp:6290
+	void Deactivate(); // iinteractivemesh.cpp:6304
+	bool LoadHavokObjects(); // iinteractivemesh.cpp:6262
+	bool UnloadHavokObjects(); // iinteractivemesh.cpp:6276
+	void CreateSlayEdBounds(); // iinteractivemesh.cpp:5482
+	void CreateBounds(); // iinteractivemesh.cpp:5575
+	void CalculateAlignmentMatrix(TIDString& AlignmentMode); // iinteractivemesh.cpp:7759
+	void CheckChangeStates(float elapsed); // iinteractivemesh.cpp:7898
+	void ChangeState(float elapsed); // iinteractivemesh.cpp:8568
+	void FinishChangeState(); // iinteractivemesh.cpp:8640
+	void InterruptionChangeState(float elapsed); // iinteractivemesh.cpp:8265
+	void Active(float elapsed); // iinteractivemesh.cpp:8686
+	bool StartInteraction(int CharacterID, int boundRepId, int StateIndex, int BoundIndex, bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks); // iinteractivemesh.cpp:7400
+	bool AutomaticStartInteraction(bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks); // iinteractivemesh.cpp:7187
+	bool IsRequirementsSatisfied(); // iinteractivemesh.cpp:6696
+	void HandleRequirements(); // iinteractivemesh.cpp:11056
+	void HandleSuccessRequirements(); // iinteractivemesh.cpp:11067
+	void HandleFailedRequirements(); // iinteractivemesh.cpp:11304
+	void Interaction(float elapsed); // iinteractivemesh.cpp:10446
+	void Interruption(float elapsed); // iinteractivemesh.cpp:10844
+	void FinishFailed(); // iinteractivemesh.cpp:11177
+	void FinishSuccess(); // iinteractivemesh.cpp:10941
+	void FinishInterrupted(); // iinteractivemesh.cpp:11415
+	bool OffsetMatrixFromMount(TInteractiveMeshMount* pMeshMount, TMatrix4& mountTM); // iinteractivemesh.cpp:5313
+	bool GetMount(const TIDString& MountName, TMatrix4& mat); // iinteractivemesh.cpp:5327
+	void SnapLinkedMeshes(bool bJustContinous); // iinteractivemesh.cpp:5408
+	void ActivatePhysics(bool bEnable); // iinteractivemesh.cpp:5430
+	bool TickLinkedMeshes(float elapsed); // iinteractivemesh.cpp:7806
+	void SetInterruptionMode(int mode); // iinteractivemesh.cpp:9562
+	void Interrupt(); // iinteractivemesh.cpp:9536
+	void Interrupt(int mode); // iinteractivemesh.cpp:9530
+	int GetIMSState();
+	void SetScrollingUVRate(float xRate, float yRate, int channel); // iinteractivemesh.cpp:4875
+	void SetScrollingUV(float x, float y, int channel); // iinteractivemesh.cpp:4866
+	void StopAllScrollingUVs(); // iinteractivemesh.cpp:4848
+	void ResetAllUVs(); // iinteractivemesh.cpp:4857
+	void CheckMeshStateSounds(); // iinteractivemesh.cpp:9599
+	void CheckAttachmentSounds(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:9786
+	void CheckLinkedMeshSounds(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:9730
+	void CheckChangeStateSounds(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:9659
+	void StopStateSounds(); // iinteractivemesh.cpp:9585
+	void StopAttachmentSounds(); // iinteractivemesh.cpp:9652
+	void StopLinkedMeshSounds(); // iinteractivemesh.cpp:9712
+	void StopChangeStateSounds(); // iinteractivemesh.cpp:9592
+	void StopAllSounds(); // iinteractivemesh.cpp:9722
+	void CheckMeshStateFX(); // iinteractivemesh.cpp:9868
+	void CheckAttachmentFX(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:10054
+	void CheckLinkedMeshFX(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:9988
+	void CheckChangeStateFX(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:9915
+	void StopStateFX(); // iinteractivemesh.cpp:9848
+	void StopAttachmentFX(); // iinteractivemesh.cpp:9905
+	void StopLinkedMeshFX(); // iinteractivemesh.cpp:9963
+	void StopChangeStateFX(); // iinteractivemesh.cpp:9858
+	void StopAllFX(); // iinteractivemesh.cpp:9976
+	void SetupChunk(TInteractivePlayState& ChunkState); // iinteractivemesh.cpp:10150
+	void CheckMeshStateChunks(); // iinteractivemesh.cpp:10208
+	void CheckAttachmentChunks(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:10354
+	void CheckLinkedMeshChunks(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:10313
+	void CheckChangeStateChunks(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:10247
+	void StopStateChunks(); // iinteractivemesh.cpp:10124
+	void StopAttachmentChunks(); // iinteractivemesh.cpp:10234
+	void StopLinkedMeshChunks(); // iinteractivemesh.cpp:10285
+	void StopChangeStateChunks(); // iinteractivemesh.cpp:10137
+	void StopAllChunks(); // iinteractivemesh.cpp:10301
+	void CheckAttachmentModifyMesh(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:10413
+	void CheckLinkedMeshModifyMesh(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:9777
+	void CheckChangeStateModifyMesh(float BeginingFrame, float Endframe); // iinteractivemesh.cpp:9701
+	void UnsetTriggerList(TArray<TInteractiveTriggerList>& dList); // iinteractivemesh.cpp:7154
+	void ResetTriggerList(TArray<TInteractiveTriggerList>& dList); // iinteractivemesh.cpp:7160
+	void ActivateTriggerList(TArray<TInteractiveTriggerList>& dList, float percentage); // iinteractivemesh.cpp:7166
+	const TInteractiveMeshNPCSettings& GetNPCSettings() const; // iinteractivemesh.cpp:11852
+	void UpdateNavmeshState(bool bFirstInit); // iinteractivemesh.cpp:11857
+	void DisableStateBounds(); // iinteractivemesh.cpp:5874
+	bool EnableCurrentStateBounds(); // iinteractivemesh.cpp:5887
+	int GetStateBoundIndex(const TIDString& stateName); // iinteractivemesh.cpp:5902
+	void SyncLinkedMeshes(float elapsed); // iinteractivemesh.cpp:8088
+	void SetAnimation(TResource<HavokAnimationAPI::THavokAnimData>, bool, int, int, int, float, float, bool, bool); // iinteractivemesh.cpp:5912
+	void SetAnimation(TIDString, bool, int, int, int, float, float, bool, bool); // iinteractivemesh.cpp:5950
+	void SetInteraction(ICharacter* pCharacter, TIDString& CharacterSequence, float tween, float skip, float animationTime, float animationSpeed, float animationTween, TResource<HavokAnimationAPI::THavokAnimData>, bool, int, int, int, bool, bool, TArray<TInteractiveSound>&, TArray<TInteractiveFX>&, TArray<TInteractiveChunk>&, TArray<TInteractiveLinkedMesh>&, bool, bool, bool); // iinteractivemesh.cpp:7230
+	void SetNullInteraction(ICharacter* pCharacter); // iinteractivemesh.cpp:7380
+	bool IsProfile(TIDString); // iinteractivemesh.cpp:5670
+	bool IsProfile(TArray<TIDString>& dProfileName); // iinteractivemesh.cpp:5680
+	bool CanNPCCurrentlyUseIMS(TAI* pAI); // iinteractivemesh.cpp:5695
+	virtual bool SerializePersistentData(TArchive& aArchive); // override, iinteractivemesh.cpp:5727
+	static bool IsPlayerInInteractiveMesh(); // iinteractivemesh.cpp:5770
+}; // sizeof 0x9E0 (X360: 0x900)
+
+struct IInteractiveMeshTrigger : public IEntity
+{
+	INSTANCE_DECLARE(IInteractiveMeshTrigger, IEntity, true)
+
+	// Editor fields used by the retail PC property lists. Their names describe their use.
+	TArray<TIDString> m_dTypeNames; /* +0x220 */
+	TArray<TIDString> m_dStateNames; /* +0x240 */
+	TArray<TIDString> m_dAttachmentNames; /* +0x260 */
+	IInstancePtr<IInteractiveMesh> m_pIMS; /* +0x280 */
+	bool m_bActivateObject; /* +0x284 */
+	bool m_bDeactivateObject; /* +0x285 */
+	bool m_bActivatePhysics; /* +0x286 */
+	bool m_bDeactivatePhysics; /* +0x287 */
+	bool m_bAllowPlayerUse; /* +0x288 */
+	bool m_bDisallowPlayerUse; /* +0x289 */
+	bool m_bAllowNPCUse; /* +0x28A */
+	bool m_bDisallowNPCUse; /* +0x28B */
+	bool m_bInterrupt; /* +0x28C */
+	bool m_bTriggerMeshOnly; /* +0x28D */
+	TIDString m_idsChangeType; /* +0x290 */
+	TIDString m_idsChangeState; /* +0x29C */
+	IInstancePtr<ICharacter> m_pChar; /* +0x2A8 */
+	TIDString m_idsAttachmentName; /* +0x2AC */
+	IInteractiveMeshTrigger(); // iinteractivemesh.cpp:11968
+	virtual void Trigger(); // override, iinteractivemesh.cpp:12205
+	virtual void ScriptBind(); // iinteractivemesh.cpp:12330
+	virtual void Prop_Serialize(); // override, iinteractivemesh.cpp:11974
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // iinteractivemesh.cpp:12021
+	virtual const char* SlayEd_QueryDrawSpriteID(); // iinteractivemesh.cpp:12138
+	virtual void PreCache(); // override, iinteractivemesh.cpp:12143
+	virtual bool Init(); // override, iinteractivemesh.cpp:12164
+	virtual void InitInLevel(); // override, iinteractivemesh.cpp:12171
+}; // sizeof 0x2C0 (X360: 0x250)
 
 #endif

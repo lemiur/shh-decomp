@@ -1896,6 +1896,7 @@ public:
 		int operator!=(iterator other) const { return pNode != other.pNode; }
 	};
 
+	TNode* GetHead() const { return pHead; }
 	iterator begin() const { return iterator(pHead); }
 	iterator end() const { return iterator(); }
 	bool Contains(const T& item) const { return GetNodeOf(item) != 0; }

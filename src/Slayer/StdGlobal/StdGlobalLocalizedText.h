@@ -36,7 +36,7 @@ namespace localization
 
 	struct TTextModified : public TText
 	{
-		TTextModified();
+		TTextModified() {}
 		TTextModified(const TText& copy);
 
 	private:

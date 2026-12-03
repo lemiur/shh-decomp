@@ -7,12 +7,2206 @@
 namespace _UI { struct TUIInputTrigger; }
 namespace _UI { struct TUIControllerInputListener; }
 struct TRTTI;
-
+#include "TXMLPropertyFormatter.hpp"
 namespace _UI { struct TUIController; }
 namespace _UI { struct TUIScreenItem; }
 namespace _UI { struct TUIScreen; }
 namespace _UI { struct TUITextColor; }
 namespace _UI { struct TUIFont; }
+#include "TOptionsList.h"
+#include "UIScript.h"
+#include <algorithm>
+#include <limits.h>
+#include "../../Slayer/StdOS/PC/StdThreading_PCXbox.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "MouseCursor.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float _UI::TUISimpleRenderParameters::GetLeftMostPoint() // FUNCTION: SHH 0x107cb790
+{
+	float fLeft = static_cast<float>(INT_MAX);
+
+	for (int i = 0; i < 4; ++i)
+	{
+		if (VertexList[i].position.x < fLeft)
+			fLeft = VertexList[i].position.x;
+	}
+
+	return fLeft;
+}
+
+float _UI::TUISimpleRenderParameters::GetRightMostPoint() // FUNCTION: SHH 0x107cb800
+{
+	float fRight = 0.0f;
+
+	for (int i = 0; i < 4; ++i)
+	{
+		if (VertexList[i].position.x > fRight)
+			fRight = VertexList[i].position.x;
+	}
+
+	return fRight;
+}
+
+float _UI::TUISimpleRenderParameters::GetTopMostPoint() // FUNCTION: SHH 0x107cb870
+{
+	float fTop = static_cast<float>(INT_MAX);
+
+	for (int i = 0; i < 4; ++i)
+	{
+		if (VertexList[i].position.y < fTop)
+			fTop = VertexList[i].position.y;
+	}
+
+	return fTop;
+}
+
+float _UI::TUISimpleRenderParameters::GetBottomMostPoint() // FUNCTION: SHH 0x107cb8e0
+{
+	float fBottom = 0.0f;
+
+	for (int i = 0; i < 4; ++i)
+	{
+		if (VertexList[i].position.y > fBottom)
+			fBottom = VertexList[i].position.y;
+	}
+
+	return fBottom;
+}
+
+float _UI::TUISimpleRenderParameters::GetWidth() // FUNCTION: SHH 0x107cb950
+{
+	return MAbs(GetLeftMostPoint() - GetRightMostPoint());
+}
+float _UI::TUISimpleRenderParameters::GetHeight() // FUNCTION: SHH 0x107cb9b0
+{
+	return MAbs(GetTopMostPoint() - GetBottomMostPoint());
+}
+float _UI::TUISimpleRenderParameters::GetCenterX() // FUNCTION: SHH 0x107cba10
+{
+	return (GetLeftMostPoint() + GetRightMostPoint()) / 2.0f;
+}
+
+float _UI::TUISimpleRenderParameters::GetCenterY() // FUNCTION: SHH 0x107cba40
+{
+	return (GetTopMostPoint() + GetBottomMostPoint()) / 2.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUISimpleRenderParameters::InvertHorizontally() // FUNCTION: SHH 0x107cc010
+{
+	std::swap(VertexList[0].position.x, VertexList[2].position.x);
+	std::swap(VertexList[1].position.x, VertexList[3].position.x);
+}
+
+void _UI::TUISimpleRenderParameters::InvertVertically() // FUNCTION: SHH 0x107cc090
+{
+	std::swap(VertexList[0].position.y, VertexList[1].position.y);
+	std::swap(VertexList[2].position.y, VertexList[3].position.y);
+}
+
+void _UI::TUISimpleRenderParameters::AdjustRenderPosition(const TVector& renderPosition) // FUNCTION: SHH 0x107cc110
+{
+	for (int i = 0; i < 4; ++i)
+	{
+		VertexList[i].position.x += renderPosition.x;
+		VertexList[i].position.y += renderPosition.y;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIControllerSerializer::TUIControllerSerializer(TUIController* pParent, TUIScreen* pScreen, IUIManager* pManager) // FUNCTION: SHH 0x107cc2e0
+	: m_pParent(pParent), m_pScreen(pScreen), m_pManager(pManager)
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIScreenItemSerializer::TUIScreenItemSerializer(TUIScreenItem* pParent, TUIScreen* pScreen, IUIManager* pManager) // FUNCTION: SHH 0x107cc350
+	: m_pParent(pParent), m_pScreen(pScreen), m_pManager(pManager)
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIInputTriggerSerializer::TUIInputTriggerSerializer(TUIScreen* pScreen, IUIManager* pManager) // FUNCTION: SHH 0x107cc430
+	: m_pScreen(pScreen), m_pManager(pManager)
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIElement::TUIElement() // FUNCTION: SHH 0x107cc4f0
+{
+}
+
+
+_UI::TUIElement::~TUIElement() // FUNCTION: SHH 0x107cc550
+{
+}
+
+
+_UI::TUIElement* _UI::TUIElement::Find(const TIDString& name) // FUNCTION: SHH 0x107cc5b0
+{
+	if (name == GetName())
+		return this;
+	return 0;
+}
+
+
+
+
+void _UI::TUIElement::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cc660 // The formatter call agrees but its inline expansion reserves a different stack frame.
+{
+	f.XML_Attr("Name", m_name);
+}
+
+void _UI::TUIElement::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107cc690
+{
+	aOptionsList.Opt_AddIDString("Name", m_name, 0);
+}
+
+
+
+
+_UI::TUITextColor::TUITextColor() // FUNCTION: SHH 0x107cc6d0
+{
+	m_color = TColor::White();
+}
+
+_UI::TUITextColor::~TUITextColor() // FUNCTION: SHH 0x107cc710
+{
+}
+
+void _UI::TUITextColor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cc730 // The formatter calls agree but their inline expansion reserves different stack slots.
+{
+	TUIElement::XML_Serialize(f);
+	f.XML_Attr("Red", m_color.r);
+	f.XML_Attr("Blue", m_color.b);
+	f.XML_Attr("Green", m_color.g);
+	f.XML_Attr("Alpha", m_color.a);
+}
+
+void _UI::TUITextColor::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107cc7a0
+{
+	TUIElement::GetOptions(aOptionsList);
+	aOptionsList.Opt_AddColor("TextColor", m_color, 0);
+}
+
+
+
+
+_UI::TUIFont::TUIFont() // FUNCTION: SHH 0x107cc7f0
+{
+}
+
+
+void _UI::TUIFont::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cc850 // The formatter call agrees but its inline expansion reserves a different stack frame.
+{
+	TUIElement::XML_Serialize(f);
+	f.XML_Attr("FileName", m_fontName);
+}
+
+void _UI::TUIFont::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107cc890
+{
+	TUIElement::GetOptions(aOptionsList);
+	aOptionsList.Opt_AddString("FontName", m_fontName, 0);
+}
+
+
+
+
+_UI::TUIScreen::TUIScreen(TUIScreenList* pScreenList) // FUNCTION: SHH 0x107cc8e0
+	: m_pScreenList(pScreenList)
+{
+}
+
+_UI::TUIScreen::~TUIScreen() // FUNCTION: SHH 0x107cc970
+{
+	ClearAndDelete(m_dControllers);
+	ClearAndDelete(m_dScreenItems);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIScreen::PreCache() // FUNCTION: SHH 0x107ccb50
+{
+	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
+	{
+		m_dControllers[i]->PreCache();
+	}
+
+	for (int i = 0, nItems = m_dScreenItems.Length(); i < nItems; ++i)
+	{
+		m_dScreenItems[i]->PreCache();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIScreen::Init() // FUNCTION: SHH 0x107ccda0
+{
+	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
+	{
+		m_dControllers[i]->Init();
+	}
+
+	for (int i = 0, nItems = m_dScreenItems.Length(); i < nItems; ++i)
+	{
+		m_dScreenItems[i]->Init();
+	}
+}
+
+void _UI::TUIScreen::InitInLevel() // FUNCTION: SHH 0x107cce50
+{
+	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
+	{
+		m_dControllers[i]->InitInLevel();
+	}
+
+	for (int i = 0, nItems = m_dScreenItems.Length(); i < nItems; ++i)
+	{
+		m_dScreenItems[i]->InitInLevel();
+	}
+}
+
+void _UI::TUIScreen::Tick(float elapsed) // FUNCTION: SHH 0x107ccf00
+{
+	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
+	{
+		m_dControllers[i]->Tick(elapsed);
+	}
+
+	for (int i = 0, nItems = m_dScreenItems.Length(); i < nItems; ++i)
+	{
+		m_dScreenItems[i]->Tick(elapsed);
+	}
+}
+
+void _UI::TUIScreen::Render() // FUNCTION: SHH 0x107ccfc0
+{
+	for (int i = 0, nItems = m_dScreenItems.Length(); i < nItems; ++i)
+	{
+		m_dScreenItems[i]->Render();
+		m_dScreenItems[i]->RenderChildren();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIController* _UI::TUIScreen::GetController(const TIDString& name) const // FUNCTION: SHH 0x107cd140
+{
+	return rtti_cast<TUIController>(GetElement(name));
+}
+
+_UI::TUIController* _UI::TUIScreen::GetController(const char* name) const // FUNCTION: SHH 0x107cd170
+{
+	return GetController(TIDStringLiteral(name));
+}
+
+_UI::TUIScreenItem* _UI::TUIScreen::GetScreenItem(const TIDString& name) const // FUNCTION: SHH 0x107cd1e0
+{
+	return rtti_cast<TUIScreenItem>(GetElement(name));
+}
+
+_UI::TUIScreenItem* _UI::TUIScreen::GetScreenItem(const char* name) const // FUNCTION: SHH 0x107cd210
+{
+	return GetScreenItem(TIDStringLiteral(name));
+}
+
+_UI::IUIManager* _UI::TUIScreen::GetManager() const // FUNCTION: SHH 0x107cd280
+{
+	return m_pScreenList->GetManager();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIScreenList::TUIScreenList(IUIManager* pManager) // FUNCTION: SHH 0x107cd770
+	: m_pManager(0), m_pCurrentScreen(0), m_pForegroundScreen(0), m_pBackgroundScreen(0), m_bForegroundScreenEnabled(true), m_bBackgroundScreenEnabled(true)
+{
+	m_pManager = pManager;
+}
+_UI::TUIScreenList::~TUIScreenList() // FUNCTION: SHH 0x107cd880
+{
+	ClearAndDelete(m_dScreenList);
+	ClearAndDelete(m_dTextColors);
+	ClearAndDelete(m_dFonts);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIScreenList::Init() // FUNCTION: SHH 0x107cdfd0
+{
+	InitializeFonts();
+
+	LoadScreens();
+
+	for (int i = 0; i < m_dScreenList.Length(); ++i)
+	{
+		m_dScreenList[i]->Init();
+	}
+
+	m_pForegroundScreen = GetScreen(m_foregroundScreen);
+	m_pBackgroundScreen = GetScreen(m_backgroundScreen);
+}
+
+void _UI::TUIScreenList::InitInLevel() // FUNCTION: SHH 0x107ce070
+{
+	int nScreens = m_dScreenList.Length();
+
+	for (int i = 0; i < nScreens; ++i)
+	{
+		m_dScreenList[i]->InitInLevel();
+	}
+
+	ChangeCurrentScreen(GetScreen(m_firstScreen));
+}
+
+void _UI::TUIScreenList::Reset() // FUNCTION: SHH 0x107ce0e0
+{
+	if (m_pCurrentScreen) {
+		m_pCurrentScreen->OnLeaveScreen();
+		m_pCurrentScreen = 0;
+	}
+}
+
+
+
+
+
+void _UI::TUIScreenList::Tick(float elapsed) // FUNCTION: SHH 0x107ce120
+{
+	if (m_bBackgroundScreenEnabled && m_pBackgroundScreen)
+		m_pBackgroundScreen->Tick(elapsed);
+
+	if (m_pCurrentScreen)
+		m_pCurrentScreen->Tick(elapsed);
+
+	if (m_bForegroundScreenEnabled && m_pForegroundScreen)
+		m_pForegroundScreen->Tick(elapsed);
+}
+
+void _UI::TUIScreenList::Render() // FUNCTION: SHH 0x107ce1b0
+{
+	if (m_bBackgroundScreenEnabled && m_pBackgroundScreen)
+		m_pBackgroundScreen->Render();
+
+	m_pCurrentScreen->Render();
+
+	if (m_bForegroundScreenEnabled && m_pForegroundScreen)
+		m_pForegroundScreen->Render();
+}
+
+void _UI::TUIScreenList::ChangeCurrentScreen(TIDString screenName) // FUNCTION: SHH 0x107ce220
+{
+	TUIScreen* pScreen = GetScreen(screenName);
+	ChangeCurrentScreen(pScreen);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace _UI
+{
+enum { UI_MANAGER_SORT_ORDER = 23 };
+INSTANCE_IMPLEMENT(IUIManager, IEntity) // FUNCTION: SHH 0x107ceb40 // FUNCTION: SHH 0x107ceb50 // FUNCTION: SHH 0x107ceb60 // FUNCTION: SHH 0x107ceb70 // FUNCTION: SHH 0x107ceb80
+IUIManager* IUIManager::m_spInstance = 0;
+}
+
+
+
+_UI::IUIManager::IUIManager() // STUB: SHH 0x107cebc0 // The inherited managerSortOrder member is one byte earlier than retail.
+	: m_pScreenList(0), m_pScriptInterface(0), m_pUICamera(0), m_bManagerEnabled(true), m_bXmlFileDirty(false), m_bFirstInit(true)
+{
+	managerFlags |= MANAGERFLAG_UNK8;
+	managerSortOrder = UI_MANAGER_SORT_ORDER;
+}
+
+
+
+
+
+
+
+
+
+
+_UI::IUIManager::~IUIManager() // FUNCTION: SHH 0x107ceca0
+{
+	delete m_pScreenList;
+	delete m_pScriptInterface;
+	delete m_pUICamera;
+
+	m_pScreenList = 0;
+	m_pScriptInterface = 0;
+	m_pUICamera = 0;
+}
+void _UI::IUIManager::SetXMLFileName(const TString& fileName) // FUNCTION: SHH 0x107cede0
+{
+	if (StrICmp(fileName.GetBufPtr(), m_xmlFileName.GetBufPtr()) != 0)
+	{
+		m_bXmlFileDirty = true;
+		m_xmlFileName = fileName;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int _UI::IUIManager::GetUIStreamingBucketSize() const // FUNCTION: SHH 0x107cefd0
+{
+	return 2;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::IUIManager::SetInputEnabled(bool bEnabled) // FUNCTION: SHH 0x107cf2b0
+{
+	TUIControllerInputListener::DisableInput(!bEnabled);
+}
+
+
+
+
+void _UI::IUIManager::PreCache() // FUNCTION: SHH 0x107cf300
+{
+	CreateUIStreamingBucket();
+
+	PreCacheXMLFile();
+
+	ParseXMLFile();
+
+	if (m_pScreenList)
+		m_pScreenList->PreCache();
+
+	HandleEvent(UIEvent_Precache);
+}
+
+bool _UI::IUIManager::Init() // FUNCTION: SHH 0x107cf350
+{
+	if (!IObject::Init())
+		return false;
+
+	m_spInstance = this;
+
+	CreateUIStreamingBucket();
+
+	CreateUICamera();
+
+	ParseXMLFile();
+
+	m_pScreenList->Init();
+
+	HandleEvent(UIEvent_Init);
+
+	return true;
+}
+
+void _UI::IUIManager::InitInLevel() // FUNCTION: SHH 0x107cf3c0
+{
+	IObject::InitInLevel();
+
+	m_pScreenList->InitInLevel();
+
+	HandleEvent(UIEvent_InitInLevel);
+
+	DisableCursor();
+	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->ResetPosition();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::IUIManager::HandleEvent(UIEventType eEventType) // FUNCTION: SHH 0x107cf550
+{
+	if (m_pScriptInterface)
+		m_pScriptInterface->ReceiveEvent(eEventType);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIScreenItem* _UI::IUIManager::GetScreenItem(TIDString name) const // FUNCTION: SHH 0x107cf840
+{
+	return m_pScreenList->GetScreenItem(name);
+}
+
+
+
+
+
+
+_UI::TUIController* _UI::IUIManager::GetController(TIDString name) const // FUNCTION: SHH 0x107cf930
+{
+	return m_pScreenList->GetController(name);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::UIAspectRatio _UI::IUIManager::GetUIAspectRatio() const // FUNCTION: SHH 0x107cfd90
+{
+	return UIAspectRatio_16_9;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int _UI::IUIManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d22d0
+{
+	if (bPost3D)
+		return TRndScene::GetDefaultUI2DPost3DListID();
+	else
+		return TRndScene::GetDefaultUI2DListID();
+}
+
+int _UI::IUIManager::Get3DRenderList() // FUNCTION: SHH 0x107d2300
+{
+	return TRndScene::GetDefaultUI3DListID();
+}
+
+
+void _UI::IUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x107d2320
+{
+	switch (eEvent)
+	{
+	case MAPEVENT_PreStart:
+		Init();
+		break;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace _UI
+{
+INSTANCE_IMPLEMENT(ILoadingScreenManager, IUIManager) // FUNCTION: SHH 0x107d2c50 // FUNCTION: SHH 0x107d2c60 // FUNCTION: SHH 0x107d2c70 // FUNCTION: SHH 0x107d2c80 // FUNCTION: SHH 0x107d2c90
+}
+volatile bool _UI::ILoadingScreenManager::m_bGameIsLoading = false; // volatile: X360 PDB
+volatile bool _UI::ILoadingScreenManager::m_bShutdownThread = false; // volatile: X360 PDB
+volatile bool _UI::ILoadingScreenManager::m_bLoadingScreenActive = false; // volatile: X360 PDB
+volatile bool _UI::ILoadingScreenManager::m_bWtf = false; // volatile: X360 PDB
+_UI::ILoadingScreenManager* _UI::ILoadingScreenManager::m_spInstance = 0;
+TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSignal = 0;
+TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSync = 0;
+
+
+_UI::ILoadingScreenManager::ILoadingScreenManager() // STUB: SHH 0x107d2cd0 // The inherited managerSortOrder member is one byte earlier than retail.
+	: m_pThread(0), m_bInitialized(false)
+{
+	managerSortOrder = UI_MANAGER_SORT_ORDER;
+}
+_UI::ILoadingScreenManager::~ILoadingScreenManager() // FUNCTION: SHH 0x107d2d10
+{
+	delete s_pLoadingThreadSignal;
+	s_pLoadingThreadSignal = 0;
+	delete s_pLoadingThreadSync;
+	s_pLoadingThreadSync = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::ILoadingScreenManager::LoadingScreen_Stop() // FUNCTION: SHH 0x107d2f70
+{
+	if (m_spInstance)
+		m_spInstance->LoadingScreen_Disable();
+}
+
+
+
+void _UI::ILoadingScreenManager::LoadingScreen_Shutdown() // FUNCTION: SHH 0x107d2fa0
+{
+	if (m_spInstance)
+		m_spInstance->LoadingScreen_Destroy();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::ILoadingScreenManager::LoadingScreen_Tick(float elapsed) // FUNCTION: SHH 0x107d3230
+{
+	if (!LoadingScreen_IsGameLoading())
+		return;
+
+	m_pScreenList->Tick(elapsed);
+	HandleEvent(UIEvent_Tick);
+}
+
+
 
 // FUNCTION: SHH 0x107d6270 ??0?$TArray@PAUTUIController@_UI@@@@QAE@XZ
 // FUNCTION: SHH 0x107d62f0 ??1?$TArray@PAUTUIController@_UI@@@@UAE@XZ
@@ -214,3 +2408,30 @@ template IInstance* TScriptDefTemplate<_UI::IUIManager>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<_UI::IUIManager>::GetTypeInfo();
 // FUNCTION: SHH 0x107e0be0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIUIManager@_UI@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<_UI::IUIManager>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x107d5800 ??_ETUIElement@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d5960 ??_GTUITextColor@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d5ac0 ??_ETUIFont@_UI@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x107d7150 ??$rtti_cast@UTUITextColor@_UI@@@@YAPAUTUITextColor@_UI@@PAUTRTTI@@@Z
+template _UI::TUITextColor* rtti_cast<_UI::TUITextColor>(TRTTI*);
+// FUNCTION: SHH 0x107d71c0 ??$rtti_cast@UTUIFont@_UI@@@@YAPAUTUIFont@_UI@@PAUTRTTI@@@Z
+template _UI::TUIFont* rtti_cast<_UI::TUIFont>(TRTTI*);
+// FUNCTION: SHH 0x107d78f0 ??$ClearAndDelete@U?$TArray@PAUTUITextColor@_UI@@@@@@YAXAAU?$TArray@PAUTUITextColor@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TUITextColor*> >(TArray<_UI::TUITextColor*>&);
+// FUNCTION: SHH 0x107d79b0 ??$ClearAndDelete@U?$TArray@PAUTUIFont@_UI@@@@@@YAXAAU?$TArray@PAUTUIFont@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TUIFont*> >(TArray<_UI::TUIFont*>&);
+
+// FUNCTION: SHH 0x107d5c60 ??_ETUIScreen@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d5d10 ??_GTUIScreenList@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107d5f60 ??_GIUIManager@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107e0d80 ??_G?$TScriptDefTemplate@UIUIManager@_UI@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x107d6230 ??_EILoadingScreenManager@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107e1120 ??_G?$TScriptDefTemplate@UILoadingScreenManager@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x107e0dd0 ?CreateInstance@?$TScriptDefTemplate@UILoadingScreenManager@_UI@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<_UI::ILoadingScreenManager>::CreateInstance();
+// FUNCTION: SHH 0x107e0f50 ?GetTypeInfo@?$TScriptDefTemplate@UILoadingScreenManager@_UI@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<_UI::ILoadingScreenManager>::GetTypeInfo();
+// FUNCTION: SHH 0x107e0f80 ?CreateDefaultInstance@?$TScriptDefTemplate@UILoadingScreenManager@_UI@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<_UI::ILoadingScreenManager>::CreateDefaultInstance();

@@ -1,5 +1,7 @@
 #include "SHV_SHELL_Options.h"
 #include "SHV_SHELL_GameScript.h"
+#include "../../SrcCore/GCore/IUIManager.h"
+#include "../../Slayer/Engine/eGraphics/platform_specific/dx9/RndDriver_DX9.hpp"
 
 namespace _UI
 {
@@ -40,3 +42,367 @@ unsigned char ConvertOptionCommandToGameCommand(EOptionsScreenCommandType eType)
 }
 
 }
+_UI::TUIOptionToggleScript::TUIOptionToggleScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dab7c0
+	: TUISilentHillScript(pMasterScript)
+{
+}
+
+_UI::TUIOptionToggleScript::~TUIOptionToggleScript() // FUNCTION: SHH 0x10dab7f0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIOptionSliderScript::~TUIOptionSliderScript() // FUNCTION: SHH 0x10dac300
+{
+}
+
+
+void _UI::TUIOptionSliderScript::Init() // FUNCTION: SHH 0x10dac330
+{
+}
+
+_UI::TUIOptionSliderScript::TUIOptionSliderScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dac290
+	: TUISilentHillScript(pMasterScript)
+{
+	for (int i = 0; i < Slider_Count; ++i)
+	{
+		m_dOptionSliderList[i] = 0;
+		m_dSliderLeftArrowList[i] = 0;
+		m_dSliderRightArrowList[i] = 0;
+	}
+}
+
+_UI::TUIVideoScript::TUIVideoScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dae8e0
+	: TUISilentHillScript(pMasterScript), m_bSettingsChanged(false)
+{
+}
+
+_UI::TUIVideoScript::~TUIVideoScript() // FUNCTION: SHH 0x10dae950
+{
+}
+
+void _UI::TUIVideoScript::Init() // FUNCTION: SHH 0x10dae9c0
+{
+	if (gpD3D)
+	{
+		const unsigned int nAdapterModes = gpD3D->GetAdapterModeCount(D3DADAPTER_DEFAULT, D3DFMT_X8R8G8B8);
+		unsigned int i, j;
+		for (i = 0; i < nAdapterModes; ++i)
+		{
+			D3DDISPLAYMODE mode;
+			gpD3D->EnumAdapterModes(D3DADAPTER_DEFAULT, D3DFMT_X8R8G8B8, i, &mode);
+			if (mode.Width < 640)
+				continue;
+
+			const unsigned int nModes = m_screenModes.Length();
+			for (j = 0; j < nModes; ++j)
+			{
+				TScreenMode& screenMode = m_screenModes[j];
+				if (mode.Width == screenMode.m_width && mode.Height == screenMode.m_height)
+				{
+					screenMode.m_refreshRates.Add(mode.RefreshRate);
+					break;
+				}
+			}
+			if (j == nModes)
+			{
+				TScreenMode screenMode;
+				screenMode.m_width = mode.Width;
+				screenMode.m_height = mode.Height;
+				screenMode.m_refreshRates.Add(mode.RefreshRate);
+				m_screenModes.Add(screenMode);
+			}
+		}
+	}
+	ResetToCurrentValues();
+}
+
+bool _UI::TUIVideoScript::Call(TIDString message) // FUNCTION: SHH 0x10daeb20
+{
+	ParseScriptMessage(message);
+	return true;
+}
+
+void _UI::TUIVideoScript::Tick(float elapsed) // FUNCTION: SHH 0x10daeb90
+{
+}
+
+void _UI::TUIVideoScript::SetToPreviousRefresh(unsigned int refreshRate) // FUNCTION: SHH 0x10daf910
+{
+	TScreenMode& mode = m_screenModes[m_resolutionIndex];
+	m_refreshIndex = 0;
+	for (int i = 0; i < mode.m_refreshRates.Length(); ++i)
+	{
+		if (mode.m_refreshRates[i] == refreshRate)
+		{
+			m_refreshIndex = i;
+			break;
+		}
+	}
+}
+
+_UI::TUICursorScript::TUICursorScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dafcf0
+	: TUISilentHillScript(pMasterScript)
+{
+}
+
+_UI::TUICursorScript::~TUICursorScript() // FUNCTION: SHH 0x10dafd20
+{
+}
+
+void _UI::TUICursorScript::Init() // FUNCTION: SHH 0x10dafd50
+{
+}
+
+bool _UI::TUICursorScript::Call(TIDString message) // FUNCTION: SHH 0x10dafd60
+{
+	ParseScriptMessage(message);
+	return true;
+}
+
+void _UI::TUICursorScript::Tick(float elapsed) // FUNCTION: SHH 0x10dafdd0
+{
+}
+
+_UI::TUIControlsScript::TUIControlsScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10daff70
+	: TUISilentHillScript(pMasterScript)
+{
+}
+
+_UI::TUIControlsScript::~TUIControlsScript() // FUNCTION: SHH 0x10daffa0
+{
+}
+
+void _UI::TUIControlsScript::Init() // FUNCTION: SHH 0x10daffd0
+{
+	m_bPolling = false;
+}
+
+bool _UI::TUIControlsScript::Call(TIDString message) // FUNCTION: SHH 0x10dafff0
+{
+	ParseScriptMessage(message);
+	return true;
+}
+
+_UI::TUIStartScript::TUIStartScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10db2420
+	: TUISilentHillScript(pMasterScript)
+{
+}
+
+_UI::TUIStartScript::~TUIStartScript() // FUNCTION: SHH 0x10db2450
+{
+}
+
+bool _UI::TUIStartScript::Call(TIDString message) // FUNCTION: SHH 0x10db2480
+{
+	ParseScriptMessage(message);
+	return true;
+}
+
+void _UI::TUIStartScript::Tick(float elapsed) // FUNCTION: SHH 0x10db24f0
+{
+}
+
+void _UI::TUIControlsScript::StartPolling(unsigned char command) // FUNCTION: SHH 0x10db21d0
+{
+	if (!m_bPolling)
+	{
+		m_bPolling = true;
+		m_polledCommand = command;
+		m_pollDelay = 0.5f;
+		IUIManager::Instance()->DisableCursor();
+		UpdateText();
+	}
+}
+
+void _UI::TUIControlsScript::StopPolling() // FUNCTION: SHH 0x10db2220
+{
+	if (m_bPolling)
+	{
+		IUIManager::Instance()->EnableCursor();
+		m_bPolling = false;
+		UpdateText();
+	}
+}
+
+// FUNCTION: SHH 0x10db4c60 ??0?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAE@XZ
+template TArray<_UI::TUIVideoScript::TScreenMode>::TArray();
+// FUNCTION: SHH 0x10db4ce0 ??1?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAE@XZ
+template TArray<_UI::TUIVideoScript::TScreenMode>::~TArray();
+// FUNCTION: SHH 0x10db4de0 ?OnHeapSwitch@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAEXXZ
+template void TArray<_UI::TUIVideoScript::TScreenMode>::OnHeapSwitch();
+// FUNCTION: SHH 0x10db4e20 ?OnHeapReset@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAEXXZ
+template void TArray<_UI::TUIVideoScript::TScreenMode>::OnHeapReset();
+// FUNCTION: SHH 0x10db4f30 ?At@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEAAUTScreenMode@TUIVideoScript@_UI@@H@Z
+template _UI::TUIVideoScript::TScreenMode& TArray<_UI::TUIVideoScript::TScreenMode>::At(int);
+// FUNCTION: SHH 0x10db5020 ?Add@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEHABUTScreenMode@TUIVideoScript@_UI@@@Z
+template int TArray<_UI::TUIVideoScript::TScreenMode>::Add(_UI::TUIVideoScript::TScreenMode const&);
+// FUNCTION: SHH 0x10db5240 ??$Destroy@PAUTScreenMode@TUIVideoScript@_UI@@@opt@@YAXPAUTScreenMode@TUIVideoScript@_UI@@0@Z
+template void opt::Destroy<_UI::TUIVideoScript::TScreenMode*>(_UI::TUIVideoScript::TScreenMode*, _UI::TUIVideoScript::TScreenMode*);
+// FUNCTION: SHH 0x10db52b0 ?Expand@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@AAEXH@Z
+template void TArray<_UI::TUIVideoScript::TScreenMode>::Expand(int);
+// FUNCTION: SHH 0x10db5350 ?MoveToNewBuffer@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@AAEXXZ
+template void TArray<_UI::TUIVideoScript::TScreenMode>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10db53d0 ?SetAllocLength@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEXH@Z
+template void TArray<_UI::TUIVideoScript::TScreenMode>::SetAllocLength(int);
+// FUNCTION: SHH 0x10db5540 ?Allocate@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@CAPAUTScreenMode@TUIVideoScript@_UI@@H@Z
+template _UI::TUIVideoScript::TScreenMode* TArray<_UI::TUIVideoScript::TScreenMode>::Allocate(int);
+// FUNCTION: SHH 0x10db5680 ?Erase@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEXPAUTScreenMode@TUIVideoScript@_UI@@0@Z
+template void TArray<_UI::TUIVideoScript::TScreenMode>::Erase(_UI::TUIVideoScript::TScreenMode*, _UI::TUIVideoScript::TScreenMode*);
+// FUNCTION: SHH 0x10db4ef0 ??_G?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db42d0 ??_GTUIOptionToggleScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db4600 ??_GTUIOptionSliderScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db4780 ??_GTUIVideoScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db4920 ??_GTUICursorScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db4aa0 ??_ETUIControlsScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db4c20 ??_ETUIStartScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db47c0 ??1TScreenMode@TUIVideoScript@_UI@@QAE@XZ
+
+// FUNCTION: SHH 0x10db5590 ??$UninitializedCopy@PAUTScreenMode@TUIVideoScript@_UI@@PAU123@@opt@@YAXPAUTScreenMode@TUIVideoScript@_UI@@00@Z
+// FUNCTION: SHH 0x10db5790 ??$MoveOpt@PAUTScreenMode@TUIVideoScript@_UI@@PAU123@@detail@opt@@YAXPAUTScreenMode@TUIVideoScript@_UI@@00U?$IsPODTag@$0A@@01@@Z

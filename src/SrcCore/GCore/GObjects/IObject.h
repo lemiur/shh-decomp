@@ -191,7 +191,7 @@ public:
 	virtual void UnGhost(); // vtbl slot 48, iobject.cpp:1233
 	virtual void Event_Sleep(); // vtbl slot 49, iobject.h:337
 	virtual void Event_Wake(); // vtbl slot 50, iobject.h:338
-	bool Ghosted() const; // iobject.h:339
+	bool Ghosted() const { return m_ghosted; } // iobject.h:339
 	unsigned char Disabled() const { return m_disabled; } // iobject.h:340
 	bool WaitingForDeletion(); // iobject.h:341
 	bool PlayingCinematic() const { return m_fPlayingCinematic; } // iobject.h:342
