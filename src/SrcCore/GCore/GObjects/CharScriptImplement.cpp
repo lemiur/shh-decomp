@@ -8,6 +8,7 @@ struct TDodgeTable;
 struct TAIBranch;
 struct TCapsuleRef;
 #include "ICharacter.h"
+#include "ICharacterCapsules.h"
 
 
 
@@ -42,6 +43,12 @@ struct TCapsuleRef;
 
 
 
+TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TIDString& name) // FUNCTION: SHH 0x10588930
+{
+	m_pCapsule = Find(pCharacter, name);
+	if (m_pCapsule)
+		m_index = m_pCapsule->index;
+}
 
 
 
@@ -50,19 +57,12 @@ struct TCapsuleRef;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+TCapsuleRef::TCapsuleRef(TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x105889e0
+{
+	m_pCapsule = pCapsule;
+	if (m_pCapsule)
+		m_index = m_pCapsule->index;
+}
 TRegisterCapsule* TCapsuleRef::Find(ICharacter* pCharacter, const TIDString& name) // FUNCTION: SHH 0x10588a10
 {
 	return pCharacter->FindCapsule(name);
@@ -285,12 +285,13 @@ void TCharScript_LocalHealth::HPGroup::ResetToInitalState() // FUNCTION: SHH 0x1
 
 
 
-float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // STUB: SHH 0x10589830
+float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNCTION: SHH 0x10589830
 {
 	HPGroup* pGroup = FindGroup(pGroupName);
 	if (pGroup)
 		return pGroup->m_HitPoints;
-	return 0.0f;
+	else
+		return 0.0f;
 }
 
 
@@ -407,15 +408,15 @@ float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // STUB
 
 
 
-
-
-
-
-
-
-
-
-
+TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDString& pGroupName) // STUB: SHH 0x10589cf0
+{
+	for (int i = 0; i < m_dHPGroups.Length(); ++i)
+	{
+		if (m_dHPGroups.At(i)->m_GroupName == pGroupName)
+			return m_dHPGroups.At(i);
+	}
+	return 0;
+}
 
 
 
@@ -623,7 +624,15 @@ bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: 
 
 
 
+bool TCharScript_Render::EnableMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter) // FUNCTION: SHH 0x1058ad40
+{
+	return SetMaterialGroupState(pGroupName, pCharacter, true);
+}
 
+bool TCharScript_Render::DisableMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter) // FUNCTION: SHH 0x1058ad60
+{
+	return SetMaterialGroupState(pGroupName, pCharacter, false);
+}
 
 
 
@@ -661,6 +670,11 @@ bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: 
 
 
 
+bool TCharScript_Render::AddBoneToGroup(const TCapsuleRef& capsule) // FUNCTION: SHH 0x1058b030
+{
+	m_pCurrent->m_dBones.Add(capsule);
+	return true;
+}
 
 
 
@@ -681,25 +695,12 @@ bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharScriptData::PostAITick(float elapsed) // FUNCTION: SHH 0x1058b0d0
+{
+	if (elapsed <= 0.0)
+		return;
+	nav.Tick(elapsed, pCharacter);
+}
 
 
 

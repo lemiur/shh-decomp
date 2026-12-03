@@ -30,8 +30,8 @@ struct TCharacterBoneInfo;
 #include "StdAssert.h"
 // GLOBAL: SHH 0x11a9c928
 ICharacterParams ICharacter::m_characterParams;
-
-
+#include "ICharacterCapsules.h"
+#include "CommandManager.h"
 
 
 
@@ -2332,7 +2332,19 @@ bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 
 
 
+bool ICharacter::SetChestBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c140
+{
+	if (m_chestBoneIndex == -1)
+		GetBoneIndex(bonename, m_chestBoneIndex);
+	return m_chestBoneIndex != -1;
+}
 
+bool ICharacter::SetTargetingBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c190
+{
+	if (m_idTargetingBone == -1)
+		GetBoneIndex(bonename, m_idTargetingBone);
+	return m_idTargetingBone != -1;
+}
 
 
 
@@ -3123,24 +3135,12 @@ bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
+{
+	if (pCapsules)
+		TGO::Object_Delete(pCapsules);
+	pCapsules = 0;
+}
 
 
 
@@ -3197,10 +3197,44 @@ void ICharacter::DynamicSpawnSetIndex(int index) // FUNCTION: SHH 0x1051fbe0
 }
 
 
+void ICharacter::SetPlayerHealth(void* lpvData) // FUNCTION: SHH 0x1051fbf0
+{
+	ICharacter* pChar;
+	int value = *(int*)lpvData;
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_health.current = (float)value;
+}
 
+void ICharacter::SetPlayerMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc20
+{
+	ICharacter* pChar;
+	int value = *(int*)lpvData;
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_health.current = (float)value;
+	pChar->m_health.max = pChar->m_health.current;
+}
+void ICharacter::SetTargetHealth(void* lpvData) // FUNCTION: SHH 0x1051fc60
+{
+	ICharacter* pChar;
+	int value = *(int*)lpvData;
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+		pChar->m_health.current = (float)value;
 
+}
 
 
+void ICharacter::SetTargetMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc90
+{
+	ICharacter* pChar;
+	int value = *(int*)lpvData;
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+	{
+		pChar->m_health.current = (float)value;
+		pChar->m_health.max = pChar->m_health.current;
+	}
+}
 
 
 
@@ -3258,45 +3292,11 @@ void ICharacter::DynamicSpawnSetIndex(int index) // FUNCTION: SHH 0x1051fbe0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
+{
+	inputId = id;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->BindToStream(this, id);
+}
 
 
 
@@ -8717,3 +8717,11 @@ TGCharConditionChecker::~TGCharConditionChecker()
 // FUNCTION: SHH 0x1053ac40 ??_GTGReactionConditionChecker@@UAEPAXI@Z
 // FUNCTION: SHH 0x1053b3d0 ??1TGCharConditionChecker@@UAE@XZ
 // STUB: SHH 0x1053b400 ??_ETGCharConditionChecker@@UAEPAXI@Z
+
+
+int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
+{
+	IInstance::SlayEd_Tick(fElapsed);
+	m_animPreview.Tick(fElapsed);
+	return 0;
+}

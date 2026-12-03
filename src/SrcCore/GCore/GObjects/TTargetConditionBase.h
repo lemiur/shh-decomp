@@ -6,8 +6,18 @@
 struct ICharacter;
 struct IObject;
 
+// The root of the target-condition family: its IsTypeOf compares only its own type, and it has no parent type.
+#define RTTI_DECLARE_ROOT_NO_ID(Class) \
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim(#Class, sizeof(#Class), 0); } \
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } \
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo; } \
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return TTypeInfoPrim(); } \
+	static const char* GetRTTIName() { return #Class; } \
+	virtual const char* GetTypeName() { return GetRTTIName(); } \
+	static const Class* CheckRTTI();
+
 struct TTargetConditionBase : public TRTTI {
-	RTTI_DECLARE(TTargetConditionBase, TRTTI)
+	RTTI_DECLARE_ROOT_NO_ID(TTargetConditionBase)
 	enum EUPDATE_WHEN {
 		UPDATE_WHEN_TESTED = 0,
 		UPDATE_ALWAYS = 1,
@@ -24,7 +34,7 @@ private:
 };
 
 struct TTC_BlockAllTargeting : public TTargetConditionBase {
-	RTTI_DECLARE(TTC_BlockAllTargeting, TTargetConditionBase)
+	RTTI_DECLARE_NO_ID(TTC_BlockAllTargeting, TTargetConditionBase)
 	TTC_BlockAllTargeting(); // ttargetconditionbase.h:58
 	virtual void Reset(); // override, ttargetconditionbase.h:60
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.h:61
@@ -37,7 +47,7 @@ private:
 };
 
 struct TTC_CheckPlayerHealth : public TTargetConditionBase {
-	RTTI_DECLARE(TTC_CheckPlayerHealth, TTargetConditionBase)
+	RTTI_DECLARE_NO_ID(TTC_CheckPlayerHealth, TTargetConditionBase)
 	TTC_CheckPlayerHealth(); // ttargetconditionbase.h:80
 	virtual void Reset(); // override, ttargetconditionbase.h:82
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:42
@@ -47,7 +57,7 @@ private:
 };
 
 struct TTC_AnimStateDisabler : public TTargetConditionBase {
-	RTTI_DECLARE(TTC_AnimStateDisabler, TTargetConditionBase)
+	RTTI_DECLARE_NO_ID(TTC_AnimStateDisabler, TTargetConditionBase)
 	TTC_AnimStateDisabler(); // ttargetconditionbase.h:116
 	virtual void Reset(); // override, ttargetconditionbase.cpp:78
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:83
@@ -57,7 +67,7 @@ private:
 };
 
 struct TTC_DialogDirectorControl : public TTargetConditionBase {
-	RTTI_DECLARE(TTC_DialogDirectorControl, TTargetConditionBase)
+	RTTI_DECLARE_NO_ID(TTC_DialogDirectorControl, TTargetConditionBase)
 	TTC_DialogDirectorControl(); // ttargetconditionbase.h:137
 	virtual void Reset(); // override, ttargetconditionbase.cpp:110
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:115
@@ -79,7 +89,7 @@ private:
 };
 
 struct TTC_DialogTalkerListener : public TTargetConditionBase {
-	RTTI_DECLARE(TTC_DialogTalkerListener, TTargetConditionBase)
+	RTTI_DECLARE_NO_ID(TTC_DialogTalkerListener, TTargetConditionBase)
 	TTC_DialogTalkerListener(); // ttargetconditionbase.h:174
 	virtual void Reset(); // override, ttargetconditionbase.cpp:237
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.cpp:248
@@ -114,7 +124,7 @@ private:
 };
 
 struct TTC_NothingToLookAt : public TTargetConditionBase {
-	RTTI_DECLARE(TTC_NothingToLookAt, TTargetConditionBase)
+	RTTI_DECLARE_NO_ID(TTC_NothingToLookAt, TTargetConditionBase)
 	TTC_NothingToLookAt(); // ttargetconditionbase.h:242
 	virtual void Reset(); // override, ttargetconditionbase.h:244
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.h:245

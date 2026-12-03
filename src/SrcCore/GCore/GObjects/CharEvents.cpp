@@ -8,8 +8,8 @@
 #include "ICharacter.h"
 #include "../../GScriptCore/ScriptCharacter.h"
 #include <limits.h>
-
-// Flag names describe the XML attributes that set them.
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+#include "../../../Slayer/Standard/StdTime.h"
 enum { TICK_EVENT_ENTER = 1, TICK_EVENT_EXIT = 2, TICK_EVENT_ALWAYS = 4 };
 
 
@@ -563,16 +563,16 @@ void TCharEvent_StopFootstep::XML_Serialize(TXMLPropertyFormatter& f) // STUB: S
 
 
 
-void TCharEvent_TriggerFX::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10724960
+void TCharEvent_TriggerFX::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724960
 {
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
+	if (m_event == 1)
+		return;
+	TFXHandle* pHandle = pParent->GetFX(*m_refID);
+	if (pHandle)
+		pHandle->ProcEvent(TFXEvent((EParticleEventMsg)m_event));
 }
+
+
 
 
 
@@ -603,11 +603,11 @@ void TCharEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 
 void TCharEvent_ExecuteScript::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10724a90
 {
-	// statement
-	// statement
+	if (!m_script.IsEmpty()) {
+		float fTime = (float)m_delayTicks / (float)TTickTime::m_tps;
+		pParent->GetCharacter()->ExecuteScript(m_script, fTime, 0);
+	}
 }
-
-
 
 void TCharEvent_ExecuteScript::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724b20
 {

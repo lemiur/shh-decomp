@@ -396,22 +396,22 @@ void TCharEventManager::ExitSequence(int slot) // FUNCTION: SHH 0x10716300
 	m_pCurrentAnimEvent[slot] = 0;
 	m_pCurrentSeqEvent[slot] = 0;
 }
-void TCharEventManager::ExecuteFrame(int frame, const int slot) // STUB: SHH 0x10716380
+void TCharEventManager::ExecuteFrame(int frame, const int slot) // FUNCTION: SHH 0x10716380
 {
-	if (frame == m_lastTick[slot])
-		return;
-
-
-	if (m_pCurrentSeqEvent[slot])
-		m_pCurrentSeqEvent[slot]->FrameTick(frame, this);
-
-
-	if (m_pCurrentAnimEvent[slot])
-		m_pCurrentAnimEvent[slot]->FrameTick(frame, this);
-
-
-	m_lastTick[slot] = frame;
+	if (frame != m_lastTick[slot])
+	{
+		if (m_pCurrentSeqEvent[slot])
+			m_pCurrentSeqEvent[slot]->FrameTick(frame, this);
+		if (m_pCurrentAnimEvent[slot])
+			m_pCurrentAnimEvent[slot]->FrameTick(frame, this);
+		m_lastTick[slot] = frame;
+	}
 }
+
+
+
+
+
 
 
 
@@ -520,16 +520,16 @@ TFXHandle* TCharEventManager::GetFX(const char* refID) const // FUNCTION: SHH 0x
 
 
 
-void TCharEventManager::AddEventToEventTree(TCharEventNode* pNode) // STUB: SHH 0x10716850
+void TCharEventManager::AddEventToEventTree(TCharEventNode* pNode) // FUNCTION: SHH 0x10716850
 {
-	if (m_pEventTree)
-	{
-		m_pEventTree->AddEvent(pNode);
-		TCharEvent_Sequence* pSeq = rtti_cast<TCharEvent_Sequence>(pNode);
-		if (pSeq)
-			pSeq->SetParent(m_pEventTree);
-	}
+	if (!m_pEventTree)
+		return;
+	m_pEventTree->AddEvent(pNode);
+	TCharEvent_Sequence* pSeq = rtti_cast<TCharEvent_Sequence>(pNode);
+	if (pSeq)
+		pSeq->m_pParent = m_pEventTree;
 }
+
 
 
 
