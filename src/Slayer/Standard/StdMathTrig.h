@@ -64,4 +64,11 @@ inline T MathAbs(const T t1)
 	return t1 < 0 ? -t1 : t1;
 }
 
+template <class T, class U>
+inline T MathMax(const T t1, const U u2)
+{
+	if (t1 > u2) return t1;
+	else return (T)u2;
+}
+
 #endif

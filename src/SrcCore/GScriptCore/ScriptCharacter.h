@@ -686,6 +686,13 @@ public:
 	void AI_GetFacingToObjectByID(int id, TVector& facing);
 	void AI_GetAngleToTarget(float& angleDegs);
 	bool AI_CanMoveInDirectionCharRel(const TVector& vDirCharRel, float fDist);
+	bool SlotIsTweening(int slot);
+	bool SlotIsTweeningOut(int slot);
+	bool IsCameraLocked();
+	bool IsLDCamera();
+	bool ProcessUse(bool bInput, int& iResult, int& iItemID, float& rDist, bool bOnlyCheck, float rMaxDist, bool bIgnoreLOS);
+	float Phys_GetGravityScale();
+	bool Phys_EnableEnvironCollisions(bool enabled);
 };
 } // namespace scripting
 

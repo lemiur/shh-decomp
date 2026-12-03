@@ -502,4 +502,13 @@ extern short sq_idx_Smog_WalkF4;
 extern short sq_idx_Smog_WalkF5;
 extern short sq_idx_Smog_WalkF6;
 
+extern short sq_idx_Nightmare_Idle;
+extern short sq_idx_Nightmare_Omni_Walk;
+extern short sq_idx_Nightmare_Omni_Run;
+extern short sq_idx_Nightmare_TurnL;
+extern short sq_idx_Nightmare_TurnR;
+extern short sq_idx_Nightmare_Omni_Stalk;
+extern short sq_idx_Nightmare_TurnL_Stalk;
+extern short sq_idx_Nightmare_TurnR_Stalk;
+
 #endif

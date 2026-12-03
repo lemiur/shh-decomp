@@ -4,6 +4,9 @@
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptTimer.h"
 
+#define STICK_IS_ACTIVE(c, bLeftStick) \
+	((bLeftStick) ? ((c).replicatedControls.ctrlSpeed >= (c).Walk_Stick_Min) : ((c).replicatedControls.ctrlCameraSpeed > 0.1f))
+
 enum NAV_ANIM_STATE
 {
 	NO_ANIM_STATE = 0,

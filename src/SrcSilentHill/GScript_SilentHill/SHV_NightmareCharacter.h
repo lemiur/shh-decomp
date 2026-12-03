@@ -2,6 +2,7 @@
 #define SHV_NIGHTMARECHARACTER_H
 
 #include "SHV_BaseCharacter.h"
+#include "AutoGenCharSeq.h"
 
 struct TTypeInfoPrim;
 namespace scripting { struct TScriptCharacterDef; }
@@ -11,18 +12,14 @@ struct TIDString;
 struct TVector;
 struct char_script_Nightmare : public char_script_BaseCharacter
 {
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Nightmare", sizeof("char_script_Nightmare"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	typedef char_script_BaseCharacter Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
-	static const char_script_Nightmare* CheckRTTI();
+	SCRIPT_RTTI_DECLARE(char_script_Nightmare, char_script_BaseCharacter) // STUB: SHH 0x10942e00 // STUB: SHH 0x10942e30 // STUB: SHH 0x10942eb0 // STUB: SHH 0x10942ee0
 	typedef char_script_BaseCharacter parent;
 	char_script_Nightmare(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Nightmare"; } // STUB: SHH 0x10942f00
+	virtual void GetHierarchyNames(TArray<char const *>& names) // STUB: SHH 0x10942f20
+	{
+		names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();
@@ -41,7 +38,22 @@ struct char_script_Nightmare : public char_script_BaseCharacter
 	bool bIsUsingGoto;
 	bool bNMareInTurnSeq;
 	float fTargetTint;
-	virtual void InitLocals();
+	virtual void InitLocals() // STUB: SHH 0x10942f80
+	{
+		parent::InitLocals();
+		bIsUsingGoto = false;
+		bNMareInTurnSeq = false;
+		fTargetTint = 1.0f;
+		bCharacterIsNightmare = true;
+		sIdle = sq_idx_Nightmare_Idle;
+		sOmni_Walk = sq_idx_Nightmare_Omni_Walk;
+		sOmni_Run = sq_idx_Nightmare_Omni_Run;
+		sTurnL = sq_idx_Nightmare_TurnL;
+		sTurnR = sq_idx_Nightmare_TurnR;
+		sOmni_Stalk = sq_idx_Nightmare_Omni_Stalk;
+		sTurnL_Stalk = sq_idx_Nightmare_TurnL_Stalk;
+		sTurnR_Stalk = sq_idx_Nightmare_TurnR_Stalk;
+	}
 	virtual void TickStateManager(float elapsed);
 	virtual void UpdateVariables(float elapsed);
 	virtual void ExecuteConditionalScripts(float elapsed);
