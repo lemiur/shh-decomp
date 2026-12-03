@@ -22,8 +22,8 @@ protected:
 	int m_BoundType;
 public:
 	IBound();
-	void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList);
-	const char* SlayEd_QueryDrawSpriteID();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList);
+	virtual const char* SlayEd_QueryDrawSpriteID();
 	virtual void Prop_Serialize();
 	virtual bool Init();
 	bool CreateCollision();
@@ -51,6 +51,27 @@ public:
 	TVector GetRight();
 	TVector GetFront();
 	TVector GetBack();
+};
+
+struct ISpecialTriggerBound : public IEntity
+{
+	INSTANCE_DECLARE(ISpecialTriggerBound, IEntity, true)
+protected:
+	bool m_bTriggered;
+	float m_BoundRadius;
+	float m_BoundWidth;
+	float m_BoundDepth;
+	float m_BoundHeight;
+	int m_BoundType;
+	TArray<IInstancePtr<IObject> > m_dObjects;
+public:
+	ISpecialTriggerBound();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList);
+	virtual const char* SlayEd_QueryDrawSpriteID();
+	virtual void Prop_Serialize();
+	virtual bool Init();
+	virtual void Tick(const TGTickParams& params);
+	virtual void Event_Touch(const TEventParams_Touch& params);
 };
 
 #endif

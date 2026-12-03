@@ -1,6 +1,11 @@
 #include "SHV_ITip.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "TXMLPropertyFormatter.h"
 #include "StdDynArray.hpp"
+#include "StdMem_Track.h"
 
 namespace _UI { struct TTipIcon; }
 namespace _UI { struct TImbeddedTipIcon; }
@@ -61,6 +66,21 @@ template void TArray<_UI::TTipIcon*>::Erase(_UI::TTipIcon**, _UI::TTipIcon**);
 // FUNCTION: SHH 0x10d6de50 ??_G?$TArray@PAUTTipIcon@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6de90 ??_E?$TArray@PAUTImbeddedTipIcon@_UI@@@@UAEPAXI@Z
 
+_UI::TTipIconSerializer::TTipIconSerializer() // FUNCTION: SHH 0x10d6b360 // Open. Original-path byte verification is pending.
+{
+}
+
+_UI::TTipIcon* _UI::TTipIconSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d6b370 // Open. Original-path allocator and exception-handler relocation verification is pending.
+{
+	if (StrICmp(name, TTipIcon::XML_GetName()) == 0)
+	{
+		TTipIcon* pIcon = new TTipIcon;
+		pIcon->XML_Serialize(f);
+		return pIcon;
+	}
+	return 0;
+}
+
 _UI::TTipIcon::TTipIcon() // FUNCTION: SHH 0x10d6b410
 {
 	m_numberOfSpaces = 0;
@@ -70,6 +90,9 @@ _UI::TTipIcon::TTipIcon() // FUNCTION: SHH 0x10d6b410
 
 _UI::TTipIcon::~TTipIcon() // STUB: SHH 0x10d6b470
 {
+	if (m_pIconTexture.IsPtrValid())
+		IStandard->base.pIF->Res()->Unlock(m_pIconTexture.GetResourceBase(), false, false);
+	m_pIconTexture = TResource<TRndTexture>();
 }
 
 void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6b530
@@ -79,3 +102,56 @@ void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6b
 	f.XML_Attr("IconYOffset", m_yOffset);
 	f.XML_Attr("NumberOfSpaces", m_numberOfSpaces);
 }
+
+void _UI::TTipIcon::Init() // STUB: SHH 0x10d6b590 // Open. The file-name temporary and resource lock call still differ in the compiler output.
+{
+	m_pIconTexture.m_pResBase = IStandard->base.pIF->Res()->GetResource(
+		TFileName(m_IconFileName, LOWERCASE), RESOURCETYPE_TEXTURE);
+	IStandard->base.pIF->Res()->Lock(m_pIconTexture.GetResourceBase(), 0);
+}
+
+void _UI::TTipIcon::PreCache() // STUB: SHH 0x10d6b650
+{
+	IStandard->base.pIF->Res()->PreCache(TFileName(m_IconFileName, LOWERCASE), RESOURCETYPE_TEXTURE, 0);
+}
+
+INSTANCE_IMPLEMENT(ITip, IEntity) // FUNCTION: SHH 0x10d6afb0 // FUNCTION: SHH 0x10d6afc0 // FUNCTION: SHH 0x10d6afd0 // FUNCTION: SHH 0x10d6afe0 // FUNCTION: SHH 0x10d6aff0
+
+ITip::ITip() // FUNCTION: SHH 0x10d6b030
+{
+	m_time = 10.0f;
+	m_bFreezesGame = false;
+	m_bDisabledDuringCinematics = true;
+	m_cancelCommand = 0;
+}
+
+const char* ITip::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10d6b0c0
+{
+	return "tip";
+}
+
+void ITip::Trigger() // FUNCTION: SHH 0x10d6b260
+{
+	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_text, TIDStringLiteral("White"), m_time, 1, 3, false);
+}
+
+void ITip::UnTrigger() // FUNCTION: SHH 0x10d6b320
+{
+	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_text);
+}
+
+// FUNCTION: SHH 0x10d6d040 ?GetTypeInfo@ITip@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10d6d070 ?IsTypeOf@ITip@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10d6d100 ?GetParentTypeInfo@ITip@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10d6d130 ?GetTypeName@ITip@@UAEPBDXZ
+// FUNCTION: SHH 0x10d6d150 ?IsEditorType@ITip@@UBE_NXZ
+// FUNCTION: SHH 0x10d6d160 ??_GITip@@UAEPAXI@Z
+// STUB: SHH 0x10d6f180 ?CreateInstance@?$TScriptDefTemplate@UITip@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d6f300 ?GetTypeInfo@?$TScriptDefTemplate@UITip@@@@UAE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10d6f330 ?CreateDefaultInstance@?$TScriptDefTemplate@UITip@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d6f4d0 ??_E?$TScriptDefTemplate@UITip@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10d6db70 ??$ClearAndDelete@U?$TArray@PAUTImbeddedTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTImbeddedTipIcon@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TImbeddedTipIcon*> >(TArray<_UI::TImbeddedTipIcon*>&);
+// FUNCTION: SHH 0x10d6dc10 ??$ClearAndDelete@U?$TArray@PAUTTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTTipIcon@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TTipIcon*> >(TArray<_UI::TTipIcon*>&);

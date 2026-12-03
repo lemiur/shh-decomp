@@ -1,4 +1,7 @@
+#include <limits.h>
 #include "SHV_IXboxPresence.h"
+#include "InstanceManager.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
@@ -93,3 +96,230 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillRP_Locati
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
 // FUNCTION: SHH 0x10e485e0 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
+
+TSilentHillRichPresenceDatabase ISilentHillRichPresence::m_Database;
+TArray<const char*> ISilentHillRichPresence::m_dRichPresenceList;
+TArray<const char*> ISilentHillRichPresence::m_dLocationList;
+
+INSTANCE_IMPLEMENT(ISilentHillRichPresence, IEntity) // FUNCTION: SHH 0x10e44270 // FUNCTION: SHH 0x10e44280 // FUNCTION: SHH 0x10e44290 // FUNCTION: SHH 0x10e442a0 // FUNCTION: SHH 0x10e442b0
+
+ISilentHillRichPresence::ISilentHillRichPresence() // FUNCTION: SHH 0x10e442f0
+{
+	m_RichPresenceId = 1;
+	m_LocationId = 0;
+	m_EnemyId = 0;
+	m_bNightmare = false;
+}
+
+ISilentHillRichPresence::~ISilentHillRichPresence() // FUNCTION: SHH 0x10e44340
+{
+	CleanupSingleton();
+}
+
+bool ISilentHillRichPresence::Init() // FUNCTION: SHH 0x10e44480
+{
+	if (!Parent::Init())
+		return false;
+	LoadIfNeeded();
+	return true;
+}
+
+void ISilentHillRichPresence::Prop_Serialize() // FUNCTION: SHH 0x10e444b0
+{
+	IObject::Prop_Serialize();
+	if (TGO::RunningEditor())
+	{
+		SlayEd_GetNameList(m_dRichPresenceList);
+		if (m_dRichPresenceList.Length() == 0)
+			m_dRichPresenceList.Add("(None)");
+	}
+	GetClassScriptDef()->Prop_AddDrp("RichPresence", m_RichPresenceId, 0, m_dRichPresenceList);
+	if (TGO::RunningEditor())
+	{
+		SlayEd_GetLocationList(m_dLocationList);
+		if (m_dLocationList.Length() == 0)
+			m_dLocationList.Add("(None)");
+	}
+	GetClassScriptDef()->Prop_AddDrp("Location", m_LocationId, 0, m_dLocationList);
+	GetClassScriptDef()->Prop_AddBool("Nightmare", m_bNightmare, 0);
+}
+
+void ISilentHillRichPresence::LoadIfNeeded() // FUNCTION: SHH 0x10e44700
+{
+	if (!m_Database.HasLocations())
+		LoadXMLFile();
+}
+
+bool ISilentHillRichPresence::VerifyPresence(unsigned int nPresenceId) // FUNCTION: SHH 0x10e44730
+{
+	if (!m_Database.HasLocations())
+		LoadXMLFile();
+	if (m_Database.HasLocations())
+		return m_Database.VerifyPresence(nPresenceId);
+	return false;
+}
+
+bool ISilentHillRichPresence::VerifyLocation(unsigned int nLocationId) // FUNCTION: SHH 0x10e44790
+{
+	if (!m_Database.HasLocations())
+		LoadXMLFile();
+	if (m_Database.HasLocations())
+		return m_Database.VerifyLocation(nLocationId);
+	return false;
+}
+
+void ISilentHillRichPresence::CleanupSingleton() // FUNCTION: SHH 0x10e447f0
+{
+}
+
+void ISilentHillRichPresence::SlayEd_GetNameList(TArray<const char*>& aList) // FUNCTION: SHH 0x10e44950
+{
+	if (!m_Database.HasLocations())
+		LoadXMLFile();
+	if (m_Database.HasLocations())
+	{
+		m_Database.SlayEd_GetNameList(aList);
+	}
+	else
+	{
+		aList.Add("ERROR!");
+		aList.Add("You");
+		aList.Add("dont");
+		aList.Add("have");
+		aList.Add("the");
+		aList.Add("RichPresence");
+		aList.Add("XML");
+		aList.Add("file");
+	}
+}
+
+void ISilentHillRichPresence::SlayEd_GetLocationList(TArray<const char*>& aList) // FUNCTION: SHH 0x10e44a40
+{
+	if (!m_Database.HasLocations())
+		LoadXMLFile();
+	if (m_Database.HasLocations())
+	{
+		m_Database.SlayEd_GetLocationList(aList);
+	}
+	else
+	{
+		aList.Add("ERROR!");
+		aList.Add("You");
+		aList.Add("dont");
+		aList.Add("have");
+		aList.Add("the");
+		aList.Add("RichPresence");
+		aList.Add("XML");
+		aList.Add("file");
+	}
+}
+
+void ISilentHillRichPresence::Trigger() // FUNCTION: SHH 0x10e44c50
+{
+	Parent::Trigger();
+	if (m_Database.HasLocations())
+		m_Database.Set(m_RichPresenceId, m_LocationId, m_bNightmare);
+}
+
+TSilentHillRP_Mode::TSilentHillRP_Mode() : m_Name("") // FUNCTION: SHH 0x10e44cb0
+{
+	m_Id = 0;
+}
+
+void TSilentHillRP_Mode::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e44cf0
+{
+	f.XML_Attr("Name", m_Name);
+	f.XML_Attr("ID", m_Id);
+}
+
+TSilentHillRP_LocationEntry::TSilentHillRP_LocationEntry() : m_Name("") // FUNCTION: SHH 0x10e44d70
+{
+	m_Id = 0;
+}
+
+void TSilentHillRP_LocationEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e44db0
+{
+	f.XML_Attr("Name", m_Name);
+	f.XML_Attr("ID", m_Id);
+}
+
+TSilentHillRichPresenceDatabase::TSilentHillRichPresenceDatabase() // FUNCTION: SHH 0x10e44e70
+{
+	m_dLocation.Clear();
+	m_dMode.Clear();
+}
+
+void TSilentHillRichPresenceDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e44ef0
+{
+	f.XML_ElementList("Presence", m_dMode, INT_MAX);
+	f.XML_ElementList("Location", m_dLocation, INT_MAX);
+}
+
+bool TSilentHillRichPresenceDatabase::VerifyPresence(unsigned int modeId) // FUNCTION: SHH 0x10e44f50
+{
+	for (unsigned int i = 0; i < (unsigned int)m_dMode.Length(); ++i)
+	{
+		if (m_dMode[i].GetId() == modeId)
+			return true;
+	}
+	return false;
+}
+
+bool TSilentHillRichPresenceDatabase::VerifyLocation(unsigned int locationId) // FUNCTION: SHH 0x10e44fb0
+{
+	for (unsigned int i = 0; i < (unsigned int)m_dLocation.Length(); ++i)
+	{
+		if (m_dLocation[i].GetId() == locationId)
+			return true;
+	}
+	return false;
+}
+
+void TSilentHillRichPresenceDatabase::Set(unsigned int modeId, unsigned int locationId, bool bNightmare) // FUNCTION: SHH 0x10e45010
+{
+	unsigned int i = 0;
+	for (i = 0; i < (unsigned int)m_dMode.Length(); ++i)
+	{
+		if (m_dMode[i].GetId() == modeId)
+		{
+			if (modeId > 0)
+			{
+				for (unsigned int j = 0; j < (unsigned int)m_dLocation.Length(); ++j)
+				{
+					if (m_dLocation[j].GetId() == locationId)
+					{
+						if (modeId == 2)
+							bNightmare = true;
+						else
+							bNightmare = false;
+						m_dLocation[j].Set(bNightmare);
+						break;
+					}
+				}
+			}
+			else
+			{
+				m_dMode[i].Set();
+				break;
+			}
+		}
+	}
+}
+
+void TSilentHillRichPresenceDatabase::SlayEd_GetNameList(TArray<const char*>& dEntryNameList) // FUNCTION: SHH 0x10e45110
+{
+	dEntryNameList.Clear();
+	for (int i = 0; i < m_dMode.Length(); ++i)
+		dEntryNameList.Add(m_dMode[i].GetName());
+}
+
+// FUNCTION: SHH 0x10e45740 ?GetTypeInfo@ISilentHillRichPresence@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e45770 ?IsTypeOf@ISilentHillRichPresence@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e45800 ?GetParentTypeInfo@ISilentHillRichPresence@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e45830 ?GetTypeName@ISilentHillRichPresence@@UAEPBDXZ
+// FUNCTION: SHH 0x10e45850 ?IsEditorType@ISilentHillRichPresence@@UBE_NXZ
+// FUNCTION: SHH 0x10e45860 ??_GISilentHillRichPresence@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e4a930 ?CreateInstance@?$TScriptDefTemplate@UISilentHillRichPresence@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e4aab0 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillRichPresence@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e4aae0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillRichPresence@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e4ac80 ??_G?$TScriptDefTemplate@UISilentHillRichPresence@@@@UAEPAXI@Z

@@ -5,6 +5,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../SrcCore/GCore/GSound.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
 
 struct TGMMesh;
 
@@ -20,7 +21,11 @@ struct TXMLKeypadButton
 	GSound m_sound;
 
 	TXMLKeypadButton() : m_soundName(""), m_buttonValue(-1), m_pMesh(0) {}
-	inline ~TXMLKeypadButton(); // STUB body requires the canonical TGMMesh declaration for virtual deletion.
+	~TXMLKeypadButton()
+	{
+		if (m_pMesh)
+			delete m_pMesh;
+	}
 	void XML_Serialize(TXMLPropertyFormatter& f);
 	bool ValidateData();
 	void PreCacheDataFromXML();
@@ -118,7 +123,7 @@ protected:
 	void UnpressButton();
 	float GetTextHeight();
 	float GetTextWidth();
-	TXMLKeypadPuzzleControllerData* GetPuzzleControllerData();
+	TXMLKeypadPuzzleControllerData* GetPuzzleControllerData() { return (TXMLKeypadPuzzleControllerData*)m_pXMLData; }
 	void HightlightButtons();
 };
 

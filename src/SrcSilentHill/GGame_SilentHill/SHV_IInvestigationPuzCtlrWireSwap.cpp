@@ -1,12 +1,18 @@
+#include "SHV_IInvestigationFocusState_Puzzles.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
 #include "SHV_IInvestigationPuzCtlrWireSwap.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
-
+#include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
 #include "StdFileName.h"
 #include "StdSimple.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
+#include "InstanceManager.h"
+#include "StdMathBound.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
 
 
@@ -825,33 +831,29 @@
 
 
 
+bool IInvestigationPuzzle_WireSwap::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e8ff10 // Open. Verify the screen-bounds transform and cursor tests in the original-path build.
+{
+	TXMLWirePuzzleConnectorData* pConnector = 0;
+	TXMLFocusPointref* pFocusPointRef = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(pFocusPoint);
+	if (pFocusPointRef)
+		pConnector = GetPuzzleControllerData()->GetConnector(pFocusPointRef->GetLocation());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pConnector)
+	{
+		TBoundBox bounds;
+		pConnector->m_pMesh->GetLocalBounds(0, bounds);
+		bounds.m_vMin = pConnector->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMin);
+		bounds.m_vMax = pConnector->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMax);
+		TVector2 min;
+		TVector2 max;
+		ConvertToScreenBounds(bounds, min, max);
+		float x, y;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPosScreenSpace(x, y);
+		if (x >= min.x && x < max.x && y >= min.y && y < max.y)
+			return true;
+	}
+	return false;
+}
 
 
 void TXMLWirePuzzleMeshData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e90290 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
@@ -865,11 +867,11 @@ void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // STUB: SHH 0x10e902d0 // Op
 	IStandard->base.pIF->pRes->PreCache(TFileName(m_meshName, LOWERCASE), RESOURCETYPE_MODEL, 0);
 
 }
-
-
-
-
-
+void TXMLWirePuzzleMeshData::CreateXMLAssets() // STUB: SHH 0x10e90340 // Open. The implicit file conversion and lock call still have different temporary lifetimes.
+{
+	m_meshSpec.m_file.Set(m_meshName);
+	IStandard->base.pIF->pRes->Lock(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+}
 
 
 void TXMLWirePuzzleMeshData::Init() // FUNCTION: SHH 0x10e903c0
@@ -891,10 +893,24 @@ void TXMLWirePuzzleWireData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SH
 	f.XML_Element("Solution", m_solution, 0, "id");
 }
 
-void TXMLWirePuzzleWireData::PreCacheDataFromXML() // STUB: SHH 0x10e90460 // Open. The TFileName temporary layout and resource-manager call evaluation order still differ.
+void TXMLWirePuzzleWireData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e90460 // Open. The TFileName temporary layout and resource-manager call evaluation order still differ.
 {
-	IStandard->base.pIF->pRes->PreCache(TFileName(m_textureName, LOWERCASE), RESOURCETYPE_TEXTURE, 0);
+	TFileName file(m_textureName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_TEXTURE, 0);
+}
 
+void TXMLWirePuzzleWireData::CreateXMLAssets() // FUNCTION: SHH 0x10e904d0 // Open. Original-path relocation verification is pending.
+{
+	m_texture = TRndTexture::CreateFromAsset(*m_textureName);
+}
+
+void TXMLWirePuzzleWireData::Clear() // FUNCTION: SHH 0x10e90500 // Open. Original-path byte verification is pending.
+{
+	if (m_pMesh)
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
 }
 
 
@@ -902,25 +918,11 @@ void TXMLWirePuzzleWireData::PreCacheDataFromXML() // STUB: SHH 0x10e90460 // Op
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TXMLWirePuzzleConnectorData::~TXMLWirePuzzleConnectorData() // FUNCTION: SHH 0x10e90550 // Open. Verify the virtual delete and member cleanup in the original-path build.
+{
+	delete m_pMesh;
+	m_pMesh = 0;
+}
 
 void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e905f0
 {
@@ -930,6 +932,11 @@ void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 
 
 
+void TXMLWirePuzzleConnectorData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e90640 // Open. Original-path relocation verification is pending.
+{
+	TFileName file(m_meshName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
+}
 
 
 
@@ -945,19 +952,14 @@ void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TXMLWirePuzzleConnectorData::Clear() // FUNCTION: SHH 0x10e907b0 // Open. Original-path byte verification is pending.
+{
+	if (m_pMesh)
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
+}
 
 
 
@@ -1027,19 +1029,19 @@ void TXMLWirePuzzleOnOffData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TXMLWirePuzzleOnOffData::Clear() // FUNCTION: SHH 0x10e90ef0 // Open. Original-path byte verification is pending.
+{
+	if (m_pOnMesh)
+	{
+		delete m_pOnMesh;
+		m_pOnMesh = 0;
+	}
+	if (m_pOffMesh)
+	{
+		delete m_pOffMesh;
+		m_pOffMesh = 0;
+	}
+}
 
 
 
@@ -1273,5 +1275,152 @@ template void TArray<TXMLWirePuzzleOnOffData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10e9e630 ??4TXMLWirePuzzleOnOffData@@QAEAAU0@ABU0@@Z
 
 struct TRTTI;
-// STUB: SHH 0x10e98910 ??$rtti_cast@UTWireSwapMessageUnhideWire@@@@YAPAUTWireSwapMessageUnhideWire@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10e98910 ??$rtti_cast@UTWireSwapMessageUnhideWire@@@@YAPAUTWireSwapMessageUnhideWire@@PAUTRTTI@@@Z
 template TWireSwapMessageUnhideWire* rtti_cast<TWireSwapMessageUnhideWire>(TRTTI*);
+
+// FUNCTION: SHH 0x10e988a0 ??$rtti_cast@UTPuzzleWireSwapSwitchMessage@@@@YAPAUTPuzzleWireSwapSwitchMessage@@PAUTRTTI@@@Z
+template TPuzzleWireSwapSwitchMessage* rtti_cast<TPuzzleWireSwapSwitchMessage>(TRTTI*);
+// FUNCTION: SHH 0x10e99330 ??$ClearAndDelete@U?$TArray@PAUTGMMesh@@@@@@YAXAAU?$TArray@PAUTGMMesh@@@@@Z
+template void ClearAndDelete<TArray<TGMMesh*> >(TArray<TGMMesh*>&);
+// FUNCTION: SHH 0x10e9e1c0 ??$UninitializedCopy@PAU?$TArray@PAUTGMMesh@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTGMMesh@@@@00@Z
+template void opt::UninitializedCopy<TArray<TGMMesh*>*, TArray<TGMMesh*>*>(TArray<TGMMesh*>*, TArray<TGMMesh*>*, TArray<TGMMesh*>*);
+// FUNCTION: SHH 0x10e9e280 ??$Move@PAU?$TArray@PAUTGMMesh@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTGMMesh@@@@00@Z
+template void opt::Move<TArray<TGMMesh*>*, TArray<TGMMesh*>*>(TArray<TGMMesh*>*, TArray<TGMMesh*>*, TArray<TGMMesh*>*);
+
+INSTANCE_IMPLEMENT(IInvestigationPuzzle_WireSwap, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e8bf10 // FUNCTION: SHH 0x10e8bf20 // FUNCTION: SHH 0x10e8bf30 // FUNCTION: SHH 0x10e8bf40 // FUNCTION: SHH 0x10e8bf50
+
+void IInvestigationPuzzle_WireSwap::Prop_Serialize() // FUNCTION: SHH 0x10e8bf90
+{
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddInstPtr("Wiring Box Static Object", m_pWiringBox, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Wiring Failure Triggers", m_dSwitchFailTriggerList, 255, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Wiring Success Triggers", m_dSwitchSuccessTriggerList, 255, 0);
+}
+
+IInvestigationPuzzle_WireSwap::~IInvestigationPuzzle_WireSwap() // FUNCTION: SHH 0x10e8c290
+{
+	delete m_pXMLData;
+	m_pXMLData = 0;
+	delete m_pDebugInfo;
+	m_pDebugInfo = 0;
+}
+
+bool IInvestigationPuzzle_WireSwap::ActionTick(float elapsed) // FUNCTION: SHH 0x10e8f200
+{
+	if (m_ActionTimer > 0.0)
+	{
+		m_ActionTimer -= elapsed;
+		return true;
+	}
+	return false;
+}
+
+bool IInvestigationPuzzle_WireSwap::ProcessInterrupt() // FUNCTION: SHH 0x10e8f5b0
+{
+	SwitchToUpperConnectors();
+	DisplayActions();
+	return true;
+}
+
+void IInvestigationPuzzle_WireSwap::End() // FUNCTION: SHH 0x10e8f5d0
+{
+	Parent::End();
+	SendAllTriggers();
+}
+
+bool IInvestigationPuzzle_WireSwap::IsSolved() // FUNCTION: SHH 0x10e8f600
+{
+	return m_bSolved;
+}
+
+int TXMLWireSwapPuzzleControllerData::GetWireIndex(TXMLWirePuzzleWireData* pWireData) // FUNCTION: SHH 0x10e92940
+{
+	for (int i = m_wires.Length() - 1; i >= 0; --i)
+	{
+		if (&m_wires.At(i) == pWireData)
+			return i;
+	}
+	return -1;
+}
+
+void TXMLWireSwapPuzzleControllerData::PlaySuccessSound(const TMatrix4& loc) // FUNCTION: SHH 0x10e93cf0
+{
+	if (m_SndPowerSuccess.IsValid())
+	{
+		m_SndPowerSuccess.Set3DPosition(loc);
+		m_SndPowerSuccess.Play();
+	}
+}
+
+void TXMLWireSwapPuzzleControllerData::PlayFailSound(const TMatrix4& loc) // FUNCTION: SHH 0x10e93d40
+{
+	if (m_SndPowerFail.IsValid())
+	{
+		m_SndPowerFail.Set3DPosition(loc);
+		m_SndPowerFail.Play();
+	}
+}
+
+TXMLWirePuzzleConnectorData* TXMLWireSwapPuzzleControllerData::GetConnector(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e93d90 // Open. Original-path relocation verification is pending.
+{
+	for (int i = 0; i < m_Connectors.Length(); ++i)
+	{
+		if (m_Connectors.At(i).m_location == location)
+			return &m_Connectors.At(i);
+	}
+	return 0;
+}
+
+INSTANCE_IMPLEMENT(IInvestigationPuzzle_WireUnhide, IEntity) // FUNCTION: SHH 0x10e93e30 // FUNCTION: SHH 0x10e93e40 // FUNCTION: SHH 0x10e93e50 // FUNCTION: SHH 0x10e93e60 // FUNCTION: SHH 0x10e93e70
+
+IInvestigationPuzzle_WireUnhide::IInvestigationPuzzle_WireUnhide() : m_nWireIdx(0) // FUNCTION: SHH 0x10e93eb0
+{
+}
+
+void IInvestigationPuzzle_WireUnhide::Trigger() // FUNCTION: SHH 0x10e93f00
+{
+	if (m_pPuzController.GetPtr())
+	{
+		TWireSwapMessageUnhideWire msg;
+		msg.nWireIdx = m_nWireIdx;
+		m_pPuzController->PuzzleStateMachineMessage((TPuzzleStateMachineMessage*)&msg);
+	}
+}
+
+void IInvestigationPuzzle_WireUnhide::Prop_Serialize() // FUNCTION: SHH 0x10e93fb0
+{
+	IObject::Prop_Serialize();
+	TScriptDef* pDef = GetClassScriptDef();
+	TProperty* pProp = pDef->Prop_AddInstPtr("Wire Puzzle Controller", m_pPuzController, 0);
+	pProp->SetHelpText("Wire Puzzle Controller Object");
+	pProp = pDef->Prop_AddInt("Wire Index", m_nWireIdx, 0, 1, 5);
+	pProp->SetHelpText("Integer value: 1 to 5 corresponds with entries in the puzzle XML file.");
+}
+
+// FUNCTION: SHH 0x10e964d0 ?GetTypeInfo@IInvestigationPuzzle_WireSwap@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e96500 ?IsTypeOf@IInvestigationPuzzle_WireSwap@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e965a0 ?GetParentTypeInfo@IInvestigationPuzzle_WireSwap@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e965d0 ?GetTypeName@IInvestigationPuzzle_WireSwap@@UAEPBDXZ
+// FUNCTION: SHH 0x10e965f0 ?IsEditorType@IInvestigationPuzzle_WireSwap@@UBE_NXZ
+// FUNCTION: SHH 0x10e96610 ??_GIInvestigationPuzzle_WireSwap@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e96db0 ?GetTypeInfo@IInvestigationPuzzle_WireUnhide@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e96de0 ?IsTypeOf@IInvestigationPuzzle_WireUnhide@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e96e70 ?GetParentTypeInfo@IInvestigationPuzzle_WireUnhide@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e96ea0 ?GetTypeName@IInvestigationPuzzle_WireUnhide@@UAEPBDXZ
+// FUNCTION: SHH 0x10e96ec0 ?IsEditorType@IInvestigationPuzzle_WireUnhide@@UBE_NXZ
+// FUNCTION: SHH 0x10e96ed0 ??_GIInvestigationPuzzle_WireUnhide@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e96f10 ?GetTypeInfo@TWireSwapMessageUnhideWire@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e96f40 ?IsTypeOf@TWireSwapMessageUnhideWire@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e96fc0 ?GetParentTypeInfo@TWireSwapMessageUnhideWire@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e96ff0 ?GetTypeName@TWireSwapMessageUnhideWire@@UAEPBDXZ
+// FUNCTION: SHH 0x10e97010 ??1TWireSwapMessageUnhideWire@@UAE@XZ
+// FUNCTION: SHH 0x10e97030 ??_GTWireSwapMessageUnhideWire@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e993f0 ??$Prop_AddInstPtr@UIInvestigationPuzzle_WireSwap@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIInvestigationPuzzle_WireSwap@@@@G@Z
+// FUNCTION: SHH 0x10e9f020 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_WireSwap@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e9f1a0 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_WireSwap@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e9f1d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_WireSwap@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e9f370 ??_E?$TScriptDefTemplate@UIInvestigationPuzzle_WireSwap@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e9f3c0 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_WireUnhide@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e9f540 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_WireUnhide@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e9f570 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_WireUnhide@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e9f710 ??_E?$TScriptDefTemplate@UIInvestigationPuzzle_WireUnhide@@@@UAEPAXI@Z

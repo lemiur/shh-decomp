@@ -1,5 +1,9 @@
 #include "SHV_ISilentHillCheckpoint.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
 #include "InstanceManager.h"
+#include "StdArchive.h"
+#include "StdIDString.hpp"
 
 
 
@@ -53,7 +57,13 @@ ISilentHillCheckpoint::ISilentHillCheckpoint() // FUNCTION: SHH 0x10e32620
 	managerFlags |= MANAGERFLAG_UNK40;
 }
 
-// body not recovered: ISilentHillCheckpoint::Init (needs IPointSpawnPlayer::Init)
+bool ISilentHillCheckpoint::Init() // FUNCTION: SHH 0x10e326b0
+{
+	if (!Parent::Init())
+		return false;
+	CreateBound();
+	return true;
+}
 
 void ISilentHillCheckpoint::CreateBound() // STUB: SHH 0x10e326e0
 {
@@ -62,16 +72,13 @@ void ISilentHillCheckpoint::CreateBound() // STUB: SHH 0x10e326e0
 	// statement
 }
 
-void ISilentHillCheckpoint::Trigger() // STUB: SHH 0x10e328f0
+void ISilentHillCheckpoint::Trigger() // FUNCTION: SHH 0x10e328f0
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
-
-	// statement
-
-
-	// statement
-
-	// statement
+	Parent::Trigger();
+	if (m_bTriggered && m_bTriggerOnlyOnce)
+		return;
+	m_bTriggered = true;
+	SaveCheckpoint();
 }
 
 void ISilentHillCheckpoint::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x10e32940
@@ -99,7 +106,12 @@ void ISilentHillCheckpoint::Event_Touch(const TEventParams_Touch& params) // STU
 	// statement
 }
 
-// body not recovered: ISilentHillCheckpoint::SerializePersistentData
+bool ISilentHillCheckpoint::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e329d0
+{
+	IObject::SerializePersistentData(aArchive);
+	aArchive << m_bTriggered;
+	return aArchive.errorMessage == 0;
+}
 
 void ISilentHillCheckpoint::SendMessageToUserInterface() // FUNCTION: SHH 0x10e32a10
 {
@@ -123,20 +135,21 @@ void ISilentHillCheckpoint::SaveCheckpoint() // STUB: SHH 0x10e32a20
 	// statement
 }
 
-void ISilentHillCheckpoint::SpawnPlayer(ICharacter* pPlayer) // STUB: SHH 0x10e32b00
+void ISilentHillCheckpoint::SpawnPlayer(ICharacter* pPlayer) // FUNCTION: SHH 0x10e32b00
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	m_bSpawningPlayer = true;
+	Parent::SpawnPlayer(pPlayer);
 }
 
 
-void ISilentHillCheckpoint::Prop_Serialize() // STUB: SHH 0x10e32b30
+void ISilentHillCheckpoint::Prop_Serialize() // FUNCTION: SHH 0x10e32b30
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddBool("Silent", m_bSilent, 0)->SetHelpText("If true, the checkpoint will not display a message when triggered.");
+	GetClassScriptDef()->Prop_AddBool("Trigger Checkpoint Only Once", m_bTriggerOnlyOnce, 0)->SetHelpText("If true, the checkpoint will only trigger once.");
+	GetClassScriptDef()->Prop_AddBool("Ignore Bound", m_bIgnoreBound, 0)->SetHelpText("If true, the bound properties of this will be ignored, and it will need to be triggered manually to activate.");
+	GetClassScriptDef()->Prop_AddFlt("Radius", m_radius, 0, 0.0f, 256.0f)->SetHelpText("The radius of the bound.");
+	GetClassScriptDef()->Prop_AddFlt("Height", m_height, 0, 0.0f, 256.0f)->SetHelpText("The height of the bound.");
 }
 
 void ISilentHillCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e32c60
@@ -149,7 +162,10 @@ void ISilentHillCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 	// statement
 }
 
-// body not recovered: ISilentHillCheckpoint::SlayEd_QueryDrawSpriteID
+const char* ISilentHillCheckpoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e32e10
+{
+	return "checkpoint";
+}
 
 
 
@@ -157,21 +173,20 @@ void ISilentHillCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 INSTANCE_IMPLEMENT(ISilentHillSavePoint, ISilentHillCheckpoint) // FUNCTION: SHH 0x10e32e20 // FUNCTION: SHH 0x10e32e30 // FUNCTION: SHH 0x10e32e40 // FUNCTION: SHH 0x10e32e50 // FUNCTION: SHH 0x10e32e60
 
 
-ISilentHillSavePoint::ISilentHillSavePoint() // STUB: SHH 0x10e32ea0
+ISilentHillSavePoint::ISilentHillSavePoint() : m_pTriggerWhenPlayerSaves(0) // FUNCTION: SHH 0x10e32ea0
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
 }
 
-void ISilentHillSavePoint::Prop_Serialize() // STUB: SHH 0x10e32ee0
+void ISilentHillSavePoint::Prop_Serialize() // FUNCTION: SHH 0x10e32ee0
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	Parent::Prop_Serialize();
 
+	TScriptDef* pDef = GetClassScriptDef();
+	TProperty* pProperty = 0;
 
-
-
-	// statement
-	// statement
-
+	pProperty = pDef->Prop_AddInstPtr("Trigger When Player Saves", m_pTriggerWhenPlayerSaves, 0);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The object to trigger when the player uses this save point.");
 }
 
 void ISilentHillSavePoint::Tick(const TGTickParams& params) // STUB: SHH 0x10e32f40
@@ -259,44 +274,51 @@ void ISilentHillSavePoint::Event_UnTouch(const TEventParams_UnTouch& params) // 
 	// statement
 }
 
-void ISilentHillSavePoint::Activate() // STUB: SHH 0x10e331a0
+void ISilentHillSavePoint::Activate() // FUNCTION: SHH 0x10e331a0
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(TIDStringLiteral("IDS_SHELL_SAVE_PROMPT"), TIDStringLiteral("White"), -1.0f, 1, 3, false);
 
-	// statement
+	SetManagerFlags(managerFlags | 8);
 }
 
-void ISilentHillSavePoint::Deactivate() // STUB: SHH 0x10e33290
+void ISilentHillSavePoint::Deactivate() // FUNCTION: SHH 0x10e33290
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(TIDStringLiteral("IDS_SHELL_SAVE_PROMPT"));
 
-	// statement
+	SetManagerFlags(managerFlags & ~8);
 }
 
-// body not recovered: ISilentHillSavePoint::IsActive
-
-void ISilentHillSavePoint::LaunchSaveScreen() // STUB: SHH 0x10e33370
+bool ISilentHillSavePoint::IsActive() // FUNCTION: SHH 0x10e33330
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	// Original quirk (R36): uses logical && instead of bitwise &
+	return (managerFlags && 8);
 }
 
-// body not recovered: ISilentHillSavePoint::SlayEd_QueryDrawSpriteID
+void ISilentHillSavePoint::LaunchSaveScreen() // FUNCTION: SHH 0x10e33370
+{
+	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_StartLoadGame();
+}
+
+const char* ISilentHillSavePoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e33390
+{
+	return "save_point";
+}
 
 
 
 
 INSTANCE_IMPLEMENT(ISilentHillGameOver, IEntity) // FUNCTION: SHH 0x10e333a0 // FUNCTION: SHH 0x10e333b0 // FUNCTION: SHH 0x10e333c0 // FUNCTION: SHH 0x10e333d0 // FUNCTION: SHH 0x10e333e0
 
-void ISilentHillGameOver::Trigger() // STUB: SHH 0x10e33420
+void ISilentHillGameOver::Trigger() // FUNCTION: SHH 0x10e33420
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
-	// statement
+	Parent::Trigger();
+	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Death_TriggerScreen();
 }
 
-void ISilentHillGameOver::Prop_Serialize() // STUB: SHH 0x10e33450
+void ISilentHillGameOver::Prop_Serialize() // FUNCTION: SHH 0x10e33450
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
-	// statement
+	IObject::Prop_Serialize();
+	GetScriptDef()->Prop_AddIDStr("Game Over Message", m_textTag, 0)->SetHelpText("The tag from the strings file to send to the game over screen.");
 }
 
 const char* ISilentHillGameOver::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e334b0
@@ -331,3 +353,19 @@ template IInstance* TScriptDefTemplate<ISilentHillGameOver>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillGameOver>::GetTypeInfo();
 // FUNCTION: SHH 0x10e34560 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillGameOver@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillGameOver>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x10e33890 ?GetTypeInfo@ISilentHillCheckpoint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e338c0 ?IsTypeOf@ISilentHillCheckpoint@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e33960 ?GetParentTypeInfo@ISilentHillCheckpoint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e33990 ?GetTypeName@ISilentHillCheckpoint@@UAEPBDXZ
+// FUNCTION: SHH 0x10e339b0 ?IsEditorType@ISilentHillCheckpoint@@UBE_NXZ
+// FUNCTION: SHH 0x10e33a80 ?GetTypeInfo@ISilentHillSavePoint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e33ab0 ?IsTypeOf@ISilentHillSavePoint@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e33b50 ?GetParentTypeInfo@ISilentHillSavePoint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e33b80 ?GetTypeName@ISilentHillSavePoint@@UAEPBDXZ
+// FUNCTION: SHH 0x10e33ba0 ?IsEditorType@ISilentHillSavePoint@@UBE_NXZ
+// FUNCTION: SHH 0x10e34730 ?GetTypeInfo@ISilentHillGameOver@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e34760 ?IsTypeOf@ISilentHillGameOver@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e347f0 ?GetParentTypeInfo@ISilentHillGameOver@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e34820 ?GetTypeName@ISilentHillGameOver@@UAEPBDXZ
+// FUNCTION: SHH 0x10e34840 ?IsEditorType@ISilentHillGameOver@@UBE_NXZ

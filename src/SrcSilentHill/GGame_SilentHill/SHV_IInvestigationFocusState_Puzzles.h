@@ -111,23 +111,61 @@ public:
 };
 
 struct TPuzzleStateMachineMessage : public TRTTI /* +0x0 */ {
-	RTTI_DECLARE(TPuzzleStateMachineMessage, TRTTI) // shv_iinvestigationfocusstate_puzzles.h:20
+	RTTI_DECLARE_NO_ID(TPuzzleStateMachineMessage, TRTTI) // shv_iinvestigationfocusstate_puzzles.h:20
 }; // sizeof 0x4
 
+struct TPuzzleDigitLockStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleDigitLockStateMachineMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:75
+	int m_id; /* +0x004 */
+	bool m_bSolved; /* +0x008 */
+}; // sizeof 0xC
+
+struct TPuzzleDigitLockStateMachineMessageRequestID : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleDigitLockStateMachineMessageRequestID, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:82
+	int m_id; /* +0x004 */
+	bool m_bSolved; /* +0x008 */
+}; // sizeof 0xC
+
+struct TPuzzleKeypadStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleKeypadStateMachineMessage, TPuzzleStateMachineMessage)
+	TString m_value; /* +0x004 */
+}; // sizeof 0x8
+
+struct TPuzzleWireSwapActionMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleWireSwapActionMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:165
+	TPuzzleWireSwapActionMessage() : m_bStartActionDelay(false) {} // shv_iinvestigationfocusstate_puzzles.h:166
+	TXML2DGridLocation m_location; /* +0x004 */
+	bool m_bStartActionDelay; /* +0x00C */
+}; // sizeof 0x10
+
+struct TPuzzleWireSwapSwitchMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleWireSwapSwitchMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:173
+	TPuzzleWireSwapSwitchMessage() : m_bStartActionDelay(false) {} // shv_iinvestigationfocusstate_puzzles.h
+	bool m_bStartActionDelay; /* +0x004 */
+}; // sizeof 0x8
+
+struct TPuzzleWireSwapActionDelayOverMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleWireSwapActionDelayOverMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:180
+}; // sizeof 0x4
+
+struct TPuzzleWireSwapHighlightMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleWireSwapHighlightMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:185
+	TXML2DGridLocation m_location; /* +0x004 */
+}; // sizeof 0xC
+
 struct TPuzzleBlockSliderStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
-	RTTI_DECLARE(TPuzzleBlockSliderStateMachineMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:237
+	RTTI_DECLARE_NO_ID(TPuzzleBlockSliderStateMachineMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:237
 	TXML2DGridLocation m_from; /* +0x004 */
 	TXML2DGridLocation m_to; /* +0x00C */
 }; // sizeof 0x14
 
-struct TPuzzleBlockSliderInteruptStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
-	RTTI_DECLARE(TPuzzleBlockSliderInteruptStateMachineMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:250
-}; // sizeof 0x4
+struct TPuzzleBlockSliderHighlightStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleBlockSliderHighlightStateMachineMessage, TPuzzleStateMachineMessage)
+	TXML2DGridLocation m_location; /* +0x004 */
+}; // sizeof 0xC
 
-struct TPuzzleWireSwapSwitchMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
-	RTTI_DECLARE(TPuzzleWireSwapSwitchMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:173
-	TPuzzleWireSwapSwitchMessage(); // shv_iinvestigationfocusstate_puzzles.h
-	bool m_bStartActionDelay; /* +0x004 */
-}; // sizeof 0x8
+struct TPuzzleBlockSliderInteruptStateMachineMessage : public TPuzzleStateMachineMessage /* +0x0 */ {
+	RTTI_DECLARE_NO_ID(TPuzzleBlockSliderInteruptStateMachineMessage, TPuzzleStateMachineMessage) // shv_iinvestigationfocusstate_puzzles.h:250
+}; // sizeof 0x4
 
 #endif

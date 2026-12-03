@@ -1,4 +1,6 @@
+#include "SHV_IInvestigationFocusState_Puzzles.h"
 #include "StdRTTI.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
 #include "SHV_IInvestigationPuzCtlrBlockSlider.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -6,10 +8,10 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
-
-
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include <limits.h>
+#include "StdSimple.h"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_BlockSlider, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e767d0 // FUNCTION: SHH 0x10e767e0 // FUNCTION: SHH 0x10e767f0 // FUNCTION: SHH 0x10e76800 // FUNCTION: SHH 0x10e76810
-
 
 
 
@@ -566,10 +568,10 @@ TXMLBlockSliderPiece::~TXMLBlockSliderPiece() // FUNCTION: SHH 0x10e793e0
 
 
 
-void TXMLBlockSliderPiece::PreCacheDataFromXML() // STUB: SHH 0x10e79660 // Open. The TFileName temporary layout and resource-manager call evaluation order still differ.
+void TXMLBlockSliderPiece::PreCacheDataFromXML() // FUNCTION: SHH 0x10e79660 // Open. The TFileName temporary layout and resource-manager call evaluation order still differ.
 {
-	IStandard->base.pIF->pRes->PreCache(TFileName(m_meshName, LOWERCASE), RESOURCETYPE_MODEL, 0);
-
+	TFileName file(m_meshName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
 }
 
 
@@ -645,26 +647,26 @@ bool TXMLBlockSliderPiece::ValidateXMLData() // FUNCTION: SHH 0x10e79b20
 
 
 
+// GLOBAL: SHH 0x118fc82c
+static const char* g_pBlockSliderPieceOrientationStrings[] =
+{
+	"Forward",
+	"Right",
+	"Backward",
+	"Left",
+	0
+};
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(const char* orientation) // FUNCTION: SHH 0x10e79cf0 // Open. The original-path check must resolve the file-local orientation string table.
+{
+	for (int i = 0; g_pBlockSliderPieceOrientationStrings[i]; ++i)
+	{
+		if (StrICmp(g_pBlockSliderPieceOrientationStrings[i], orientation) == 0)
+			return static_cast<EBlockSliderPieceOrientation>(i);
+	}
+	return INVALID_ORIENTATION;
+}
 
 
 
@@ -723,6 +725,16 @@ bool TXMLBlockSliderPiece::IsSolved() // FUNCTION: SHH 0x10e79fb0
 	if (m_solution.IsValidLocation())
 		return m_location == m_solution;
 	return true;
+}
+
+
+void TXMLBlockSliderPiece::Clear() // FUNCTION: SHH 0x10e7a030 // Open. Original-path byte verification is pending.
+{
+	if (m_pMesh)
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
 }
 
 // FUNCTION: SHH 0x10e7d230 ??0?$TArray@UTXMLFocusPointref@@@@QAE@XZ
@@ -804,9 +816,9 @@ template void TArray<TMXLFocusPointBlock>::Add<TMXLFocusPointBlock const*>(TMXLF
 // FUNCTION: SHH 0x10e7e750 ??_G?$TArray@UTXMLBlockSliderPiece@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10e7ce70 ??0TXMLFocusPointGrid@@QAE@XZ
-// STUB: SHH 0x10e7cf50 ??1TXMLPuzzleControllerData@@UAE@XZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-// STUB: SHH 0x10e7cfd0 ?Init@TXMLPuzzleControllerData@@UAE_NXZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-// STUB: SHH 0x10e7cfe0 ??_ETXMLPuzzleControllerData@@UAEPAXI@Z // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+// FUNCTION: SHH 0x10e7cf50 ??1TXMLPuzzleControllerData@@UAE@XZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+// FUNCTION: SHH 0x10e7cfd0 ?Init@TXMLPuzzleControllerData@@UAE_NXZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+// FUNCTION: SHH 0x10e7cfe0 ??_ETXMLPuzzleControllerData@@UAEPAXI@Z // Open. The block-slider controller-data constructor is needed to emit the retail copy.
 // FUNCTION: SHH 0x10e7efc0 ??0TXMLBlockSliderPiece@@QAE@XZ
 // STUB: SHH 0x10e7f8f0 ??0TXMLBlockSliderPiece@@QAE@ABU0@@Z // Open. The current body emits different instructions or relocation targets.
 // FUNCTION: SHH 0x10e7fb20 ??0TXMLFocusPointGrid@@QAE@ABU0@@Z
@@ -845,3 +857,114 @@ template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapReset
 // STUB: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
 
 struct TRTTI;
+
+// FUNCTION: SHH 0x10e7e070 ??$rtti_cast@UTPuzzleBlockSliderStateMachineMessage@@@@YAPAUTPuzzleBlockSliderStateMachineMessage@@PAUTRTTI@@@Z
+template TPuzzleBlockSliderStateMachineMessage* rtti_cast<TPuzzleBlockSliderStateMachineMessage>(TRTTI*);
+// FUNCTION: SHH 0x10e7e0e0 ??$rtti_cast@UTPuzzleBlockSliderInteruptStateMachineMessage@@@@YAPAUTPuzzleBlockSliderInteruptStateMachineMessage@@PAUTRTTI@@@Z
+template TPuzzleBlockSliderInteruptStateMachineMessage* rtti_cast<TPuzzleBlockSliderInteruptStateMachineMessage>(TRTTI*);
+
+bool IInvestigationPuzzle_BlockSlider::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e76d30
+{
+	switch (input)
+	{
+	case INPUT_RSTICK_UP:
+	case INPUT_RSTICK_DN:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+		return true;
+	}
+	return false;
+}
+
+bool IInvestigationPuzzle_BlockSlider::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e76d60
+{
+	switch (input)
+	{
+	case INPUT_RSTICK_UP:
+	case INPUT_RSTICK_DN:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+		m_LastInput = input;
+		return true;
+	}
+	return false;
+}
+
+bool IInvestigationPuzzle_BlockSlider::TestForSolution() // FUNCTION: SHH 0x10e77be0
+{
+	return GetPuzzleControllerData()->TestForSolution();
+}
+
+void IInvestigationPuzzle_BlockSlider::End() // FUNCTION: SHH 0x10e77c10
+{
+	Parent::End();
+	SendAllTriggers();
+}
+
+void IInvestigationPuzzle_BlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e77f70
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	TGO::RunningEngine();
+}
+
+IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPiece(0), m_nDisplayState(0) // STUB: SHH 0x10e78ec0
+{
+	m_pXMLData = new TXMLBlockSliderPuzzleControllerData();
+	m_puzzleXMLDirectory.Set("CoffinPuzzle");
+	GetPuzzleControllerData()->SetFocusPointType(TYPE_PUZZLE_BLOCK_SLIDER);
+	m_pDebugInfo = new TBlockSliderDebugInfo(this);
+}
+
+void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e7a3e0
+{
+	TXMLPuzzleControllerData::XML_Serialize(f);
+	f.XML_Attr("MovementTime", m_movementTime);
+	f.XML_ElementList("Piece", m_dPuzzlePieces, INT_MAX);
+	f.XML_Element("HighlightColor", m_highlightColor, 0, "id");
+	f.XML_Attr("MovementSound", m_movementSound);
+	f.XML_Attr("BlockedSound", m_blockedSound);
+}
+
+void TXMLBlockSliderPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e7a4a0
+{
+	if (TGO::RunningEngine())
+	{
+		for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+		{
+			m_dPuzzlePieces.At(i).PreCacheDataFromXML();
+		}
+	}
+}
+
+TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::GetPiece(const TXML2DGridLocation& location) // STUB: SHH 0x10e7a9d0
+{
+	for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+	{
+		if (m_dPuzzlePieces.At(i).ThisPieceOccupiesThisPosition(location))
+			return &m_dPuzzlePieces.At(i);
+	}
+	return 0;
+}
+
+bool TXMLBlockSliderPuzzleControllerData::TestForSolution() // STUB: SHH 0x10e7aa50
+{
+	for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+	{
+		if (!m_dPuzzlePieces.At(i).IsSolved())
+			return false;
+	}
+	return true;
+}
+
+void TXMLBlockSliderPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e7ae90
+{
+	TXMLPuzzleControllerData::Clear();
+	for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+	{
+		m_dPuzzlePieces.At(i).Clear();
+	}
+	m_dPuzzlePieces.Clear();
+}
+
+// FUNCTION: SHH 0x10e7d080 ??_ETXMLBlockSliderPuzzleControllerData@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e7d0c0 ??1TXMLBlockSliderPuzzleControllerData@@UAE@XZ

@@ -2,6 +2,8 @@
 #define SHV_IINVESTIGATIONPUZCTLRBLOCKSLIDER_H
 
 #include "SHV_IInvestigationPuzzleController.h"
+#include "SHV_TBlurJitter.h"
+#include "../../SrcCore/GCore/GSound.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
 
 enum EBlockSliderPieceOrientation
@@ -49,7 +51,49 @@ struct TXMLBlockSliderPiece
 	void Clear();
 };
 
-struct TXMLBlockSliderPuzzleControllerData;
+struct TXMLBlockSliderPuzzleControllerData : public TXMLPuzzleControllerData
+{
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void PreCacheDataFromXML();
+	virtual void CreateXMLAssets();
+	virtual bool ValidatePuzzleData();
+	TXMLBlockSliderPiece* CanMovePiece(const TXML2DGridLocation& from, const TXML2DGridLocation& to);
+	TXMLBlockSliderPiece* GetPiece(const TXML2DGridLocation& location);
+	bool TestForSolution();
+	void ActivateFocusPoints(TXMLBlockSliderPiece* pPiece);
+	void DeactivateFocusPoints(TXMLBlockSliderPiece* pPiece);
+	void TickPieceHighlight(float elapsed, const TXML2DGridLocation& location);
+	TXMLBlockSliderPuzzleControllerData() : m_highlightColor(1.0f, 1.0f, 1.0f, 1.0f) // FUNCTION: SHH 0x10e7cc80
+	{
+		m_lastPosition.SetInvalidLocation();
+		m_lastHighlightLocation.SetInvalidLocation();
+	}
+	virtual void Clear();
+private:
+	TBlurJitter m_PieceBlurJitter;
+	TXML2DGridLocation m_lastHighlightLocation;
+	TArray<TXMLBlockSliderPiece> m_dPuzzlePieces;
+	float m_movementTime;
+	TString m_movementSound;
+	TString m_blockedSound;
+	GSound m_SndMove;
+	GSound m_SndBlocked;
+	TXML2DGridLocation m_lastPosition;
+	TRGBA m_highlightColor;
+protected:
+	void DisplayPieceDescription(const TXML2DGridLocation& location);
+	void RemovePieceDescription();
+};
+
+struct IInvestigationPuzzle_BlockSlider;
+
+struct TBlockSliderDebugInfo : public TXMLPuzzleControllerDebugInfo
+{
+	TBlockSliderDebugInfo(IInvestigationPuzzle_BlockSlider* pController) : m_pPuzzleController(pController) {}
+	IInvestigationPuzzle_BlockSlider* m_pPuzzleController;
+	virtual void DrawDebugInfo();
+	TXML2DGridLocation m_highlightLocation;
+};
 
 struct IInvestigationPuzzle_BlockSlider : public IInvestigationPuzzleController
 {
@@ -74,7 +118,7 @@ struct IInvestigationPuzzle_BlockSlider : public IInvestigationPuzzleController
 protected:
 	void HighlightPiece(const TGTickParams& params);
 	void DisplayActions();
-	TXMLBlockSliderPuzzleControllerData* GetPuzzleControllerData();
+	TXMLBlockSliderPuzzleControllerData* GetPuzzleControllerData() { return (TXMLBlockSliderPuzzleControllerData*)m_pXMLData; }
 	void MovePiece(TXMLBlockSliderPiece* pPiece, const TXML2DGridLocation& to);
 	void ProcessPieceMovement(float elapsed);
 	TXMLBlockSliderPiece* pMovingPiece;
@@ -85,7 +129,7 @@ protected:
 };
 
 struct TBlockSliderMessageDoneMoving : public TPuzzleControllerMessage /* +0x0 */ {
-	RTTI_DECLARE(TBlockSliderMessageDoneMoving, TPuzzleControllerMessage) // shv_iinvestigationpuzctlrblockslider.h:14
+	RTTI_DECLARE_NO_ID(TBlockSliderMessageDoneMoving, TPuzzleControllerMessage) // shv_iinvestigationpuzctlrblockslider.h:14
 }; // sizeof 0x4
 
 #endif

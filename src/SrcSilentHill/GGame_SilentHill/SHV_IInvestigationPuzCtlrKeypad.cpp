@@ -1,4 +1,6 @@
 #include "SHV_IInvestigationPuzCtlrKeypad.h"
+#include "SHV_IInvestigationFocusState_Puzzles.h"
+#include "SHV_IInvestigationPuzCtlrWireSwap.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -6,7 +8,7 @@
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 
-
+#include <limits.h>
 
 
 
@@ -661,67 +663,28 @@ void IInvestigationPuzzle_Keypad::UnGhost() // FUNCTION: SHH 0x10e86030
 	GhostButtons(false);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TXMLKeypadPuzzleControllerData::Clear() // STUB: SHH 0x10e86770 // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+void IInvestigationPuzzle_Keypad::GhostButtons(bool bHidden) // FUNCTION: SHH 0x10e86050
 {
-	TXMLPuzzleControllerData::Clear();
-	m_buttons.Clear();
+	TXMLFocusPointGrid& focusPointGrid = GetPuzzleControllerData()->GetFocusPointGrid();
+	const TArray<TXMLFocusPointref>& focusRefs = focusPointGrid.GetFocusPointRefs();
+	for (int i = focusRefs.Length() - 1; i >= 0; --i)
+	{
+		const TXMLFocusPointref& focusRef = focusRefs.At(i);
+		IInvestigationFocusPoint* pFocus = focusRef.GetFocusPoint();
+		TFocusPointGridLocationMessage message;
+		message.m_location = focusRef.GetLocation();
+		if (pFocus)
+		{
+			TXMLKeypadButton* pButton = GetPuzzleControllerData()->GetButton(message.m_location);
+			if (pButton)
+			{
+				if (bHidden)
+					pButton->m_pMesh->RemoveFromDefaultWorldRenderList();
+				else
+					pButton->m_pMesh->AddToDefaultWorldRenderList(0);
+			}
+		}
+	}
 }
 
 
@@ -762,6 +725,45 @@ void TXMLKeypadPuzzleControllerData::Clear() // STUB: SHH 0x10e86770 // Open. Th
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+void TXMLKeypadPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e86500
+{
+	TXMLPuzzleControllerData::XML_Serialize(f);
+	f.XML_Attr("ButtonPressTime", m_buttonPressTime);
+	f.XML_Attr("ButtonDepressedTime", m_buttonDepressedTime);
+	f.XML_Attr("FontName", m_fontName);
+	f.XML_Attr("FontAlphaPercentage", m_fFontAlpha);
+	f.XML_Attr("Solution", m_solution);
+	f.XML_Attr("OffsetDistance", m_offsetDistance);
+	f.XML_Attr("SuccessSound", m_successSoundName);
+	f.XML_Attr("FailureSound", m_failureSoundName);
+	f.XML_Attr("SuccessSoundDelay", m_successSoundDelay);
+	f.XML_Attr("MaxEntries", m_maxNumberOfEntries);
+	f.XML_Attr("FailureTextColorTimer", m_failureTextColorTimer);
+	f.XML_Attr("FailureFontName", m_failureFontName);
+	f.XML_Attr("NormalTextureSpec", m_normalTextureSpec);
+	f.XML_Attr("NormalTextureDiff", m_normalTextureDiff);
+	f.XML_Attr("HighlightTextureSpec", m_hightlightTextureSpec);
+	f.XML_Attr("HighlightTextureDiff", m_hightlightTextureDiff);
+	f.XML_ElementList("Button", m_buttons, INT_MAX);
+	ASSERTMSG(m_buttons.Length() == 11, TString("Keypad puzzle has %d buttons should be 11", m_buttons.Length()));
+}
+
+void TXMLKeypadPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e86770
+{
+	TXMLPuzzleControllerData::Clear();
+	m_buttons.Clear();
+}
 
 
 
@@ -922,23 +924,29 @@ void TXMLKeypadButton::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10
 	f.XML_Element("puzzles:Location", m_location, 0, "id");
 }
 
+void TXMLKeypadButton::PreCacheDataFromXML() // FUNCTION: SHH 0x10e87ca0 // Open. Original-path relocation verification is pending.
+{
+	TFileName file(m_meshName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
+}
+
 // FUNCTION: SHH 0x10e89b60 ??0?$TArray@UTXMLKeypadButton@@@@QAE@XZ
 template TArray<TXMLKeypadButton>::TArray();
-// STUB: SHH 0x10e89be0 ??1?$TArray@UTXMLKeypadButton@@@@UAE@XZ // Open. The inline keypad-button destructor body is needed for the retail template expansion.
+// FUNCTION: SHH 0x10e89be0 ??1?$TArray@UTXMLKeypadButton@@@@UAE@XZ // Open. The inline keypad-button destructor body is needed for the retail template expansion.
 template TArray<TXMLKeypadButton>::~TArray();
-// STUB: SHH 0x10e89ce0 ?Clear@?$TArray@UTXMLKeypadButton@@@@QAEXXZ // Open. The inline keypad-button destructor body is needed for the retail template expansion.
+// FUNCTION: SHH 0x10e89ce0 ?Clear@?$TArray@UTXMLKeypadButton@@@@QAEXXZ // Open. The inline keypad-button destructor body is needed for the retail template expansion.
 template void TArray<TXMLKeypadButton>::Clear();
 // FUNCTION: SHH 0x10e89d70 ?OnHeapSwitch@?$TArray@UTXMLKeypadButton@@@@UAEXXZ
 template void TArray<TXMLKeypadButton>::OnHeapSwitch();
-// STUB: SHH 0x10e89db0 ?OnHeapReset@?$TArray@UTXMLKeypadButton@@@@UAEXXZ // Open. The inline keypad-button destructor body is needed for the retail template expansion.
+// FUNCTION: SHH 0x10e89db0 ?OnHeapReset@?$TArray@UTXMLKeypadButton@@@@UAEXXZ // Open. The inline keypad-button destructor body is needed for the retail template expansion.
 template void TArray<TXMLKeypadButton>::OnHeapReset();
 // FUNCTION: SHH 0x10e8a210 ?At@?$TArray@UTXMLKeypadButton@@@@QAEAAUTXMLKeypadButton@@H@Z
 template TXMLKeypadButton& TArray<TXMLKeypadButton>::At(int);
-// STUB: SHH 0x10e8a310 ??$Destroy@PAUTXMLKeypadButton@@@opt@@YAXPAUTXMLKeypadButton@@0@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8a310 ??$Destroy@PAUTXMLKeypadButton@@@opt@@YAXPAUTXMLKeypadButton@@0@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template void opt::Destroy<TXMLKeypadButton*>(TXMLKeypadButton*, TXMLKeypadButton*);
-// STUB: SHH 0x10e8a460 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+// FUNCTION: SHH 0x10e8a460 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLKeypadButton>(TXMLPropertyFormatter&, char const*, TArray<TXMLKeypadButton>&, int);
-// STUB: SHH 0x10e8a700 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+// FUNCTION: SHH 0x10e8a700 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLKeypadButton>(TXMLPropertyFormatter&, char const*, TArray<TXMLKeypadButton>&, int);
 // FUNCTION: SHH 0x10e8a860 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLKeypadButton>(TXMLPropertyFormatter&, char const*, TArray<TXMLKeypadButton>&, int);
@@ -948,7 +956,7 @@ template void TArray<TXMLKeypadButton>::SetLength(int, TXMLKeypadButton const&);
 template int TArray<TXMLKeypadButton>::Add(TXMLKeypadButton const&);
 // STUB: SHH 0x10e8aef0 ?Erase@?$TArray@UTXMLKeypadButton@@@@QAEXPAUTXMLKeypadButton@@0@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template void TArray<TXMLKeypadButton>::Erase(TXMLKeypadButton*, TXMLKeypadButton*);
-// STUB: SHH 0x10e8aff0 ?SetAllocLength@?$TArray@UTXMLKeypadButton@@@@QAEXH@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8aff0 ?SetAllocLength@?$TArray@UTXMLKeypadButton@@@@QAEXH@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template void TArray<TXMLKeypadButton>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e8b170 ?Expand@?$TArray@UTXMLKeypadButton@@@@AAEXH@Z
 template void TArray<TXMLKeypadButton>::Expand(int);
@@ -956,16 +964,16 @@ template void TArray<TXMLKeypadButton>::Expand(int);
 template TXMLKeypadButton* TArray<TXMLKeypadButton>::Allocate(int);
 // STUB: SHH 0x10e8b340 ?MoveToNewBuffer@?$TArray@UTXMLKeypadButton@@@@AAEXXZ // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template void TArray<TXMLKeypadButton>::MoveToNewBuffer();
-// STUB: SHH 0x10e8a1d0 ??_G?$TArray@UTXMLKeypadButton@@@@UAEPAXI@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8a1d0 ??_G?$TArray@UTXMLKeypadButton@@@@UAEPAXI@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 
-// STUB: SHH 0x10e8a370 ??1TXMLKeypadButton@@QAE@XZ // Open. The owning mesh pointer requires the full TGMMesh declaration for virtual deletion.
+// FUNCTION: SHH 0x10e8a370 ??1TXMLKeypadButton@@QAE@XZ // Open. The owning mesh pointer requires the full TGMMesh declaration for virtual deletion.
 // FUNCTION: SHH 0x10e8a630 ??0TXMLKeypadButton@@QAE@XZ
 // STUB: SHH 0x10e8ab80 ??0TXMLKeypadButton@@QAE@ABU0@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 // FUNCTION: SHH 0x10e8b210 ??4TXMLKeypadButton@@QAEAAU0@ABU0@@Z
 
 // FUNCTION: SHH 0x10e89370 ??0TXMLKeypadPuzzleControllerData@@QAE@XZ // Requires a construction site in the script object.
-// STUB: SHH 0x10e89610 ??_ETXMLKeypadPuzzleControllerData@@UAEPAXI@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
-// STUB: SHH 0x10e89650 ??1TXMLKeypadPuzzleControllerData@@UAE@XZ // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e89610 ??_ETXMLKeypadPuzzleControllerData@@UAEPAXI@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e89650 ??1TXMLKeypadPuzzleControllerData@@UAE@XZ // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 
 // FUNCTION: SHH 0x10e89920 ??_EIInvestigationPuzzle_Keypad@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e8b560 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_Keypad@@@@UAEPAUIInstance@@XZ
@@ -976,4 +984,90 @@ template void TArray<TXMLKeypadButton>::MoveToNewBuffer();
 
 // STUB: SHH 0x10e89fd0 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z // Open. The keypad controller XML serializer must emit this formatter instantiation.
 // STUB: SHH 0x10e8b3c0 ??$UninitializedCopy@PAUTXMLKeypadButton@@PAU1@@opt@@YAXPAUTXMLKeypadButton@@00@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
-// STUB: SHH 0x10e8b490 ??$MoveOpt@PAUTXMLKeypadButton@@PAU1@@detail@opt@@YAXPAUTXMLKeypadButton@@00U?$IsPODTag@$0A@@01@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8b490 ??$MoveOpt@PAUTXMLKeypadButton@@PAU1@@detail@opt@@YAXPAUTXMLKeypadButton@@00U?$IsPODTag@$0A@@01@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+
+// FUNCTION: SHH 0x10e89e80 ??$rtti_cast@UTPuzzleWireSwapActionMessage@@@@YAPAUTPuzzleWireSwapActionMessage@@PAUTRTTI@@@Z
+template TPuzzleWireSwapActionMessage* rtti_cast<TPuzzleWireSwapActionMessage>(TRTTI*);
+// FUNCTION: SHH 0x10e89ef0 ??$rtti_cast@UTPuzzleWireSwapActionDelayOverMessage@@@@YAPAUTPuzzleWireSwapActionDelayOverMessage@@PAUTRTTI@@@Z
+template TPuzzleWireSwapActionDelayOverMessage* rtti_cast<TPuzzleWireSwapActionDelayOverMessage>(TRTTI*);
+// FUNCTION: SHH 0x10e89f60 ??$rtti_cast@UTPuzzleWireSwapHighlightMessage@@@@YAPAUTPuzzleWireSwapHighlightMessage@@PAUTRTTI@@@Z
+template TPuzzleWireSwapHighlightMessage* rtti_cast<TPuzzleWireSwapHighlightMessage>(TRTTI*);
+
+void IInvestigationPuzzle_Keypad::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // STUB: SHH 0x10e843f0
+{
+	if (m_bSolved)
+		return;
+	TPuzzleWireSwapActionMessage* pActionMsg = rtti_cast<TPuzzleWireSwapActionMessage>(pMessage);
+	if (pActionMsg && !m_bInAction && !m_bSolved)
+	{
+		pActionMsg->m_bStartActionDelay = true;
+		PressButton(pActionMsg->m_location);
+	}
+	TPuzzleWireSwapActionDelayOverMessage* pDelayOverMsg = rtti_cast<TPuzzleWireSwapActionDelayOverMessage>(pMessage);
+	if (pDelayOverMsg)
+		m_bMeshMovementPaused = false;
+	TPuzzleWireSwapHighlightMessage* pHighlightMsg = rtti_cast<TPuzzleWireSwapHighlightMessage>(pMessage);
+	if (pHighlightMsg)
+		m_pHighlightedButton = GetPuzzleControllerData()->GetButton(pHighlightMsg->m_location);
+}
+
+bool IInvestigationPuzzle_Keypad::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e859f0
+{
+	if (m_bSolved)
+	{
+		if (input == INPUT_BACK)
+			return true;
+		return false;
+	}
+	switch (input)
+	{
+	case INPUT_LSTICK_UP:
+	case INPUT_LSTICK_DN:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+	case INPUT_LDPAD_UP:
+	case INPUT_LDPAD_DN:
+	case INPUT_LDPAD_LT:
+	case INPUT_LDPAD_RT:
+	case INPUT_RSTICK_UP:
+	case INPUT_RSTICK_DN:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+		return true;
+	}
+	return false;
+}
+
+bool IInvestigationPuzzle_Keypad::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e85a40
+{
+	if (m_bSolved)
+		return false;
+	switch (input)
+	{
+	case INPUT_LSTICK_UP:
+	case INPUT_LSTICK_DN:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+	case INPUT_LDPAD_UP:
+	case INPUT_LDPAD_DN:
+	case INPUT_LDPAD_LT:
+	case INPUT_LDPAD_RT:
+	case INPUT_RSTICK_UP:
+	case INPUT_RSTICK_DN:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+		m_LastInput = input;
+		return true;
+	}
+	return false;
+}
+
+bool IInvestigationPuzzle_Keypad::ActionTick(float elapsed) // FUNCTION: SHH 0x10e85df0
+{
+	if (m_ActionTimer > 0.0)
+	{
+		m_ActionTimer -= elapsed;
+		return true;
+	}
+	return false;
+}

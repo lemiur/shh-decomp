@@ -4,6 +4,7 @@
 #include "StdMathVector.h"
 #include "StdMathMatrix.h"
 #include "StdDynArray.hpp"
+#include "../../SrcCore/GCore/GObjects/IPoint.h"
 
 struct TScriptDef;
 struct TArchive;
@@ -65,14 +66,14 @@ struct TControlPoint {
 	void SetSeventhEighthDistance(float x) { m_seventhEighthDistance = x; } // shv_ipointspline.h:126
 	void SetEighthEighthDistance(float x) { m_eighthEighthDistance = x; } // shv_ipointspline.h:127
 	float DistanceToNextPoint() { return m_distanceToNextPoint; } // shv_ipointspline.h:129
-	float FirstEighthDistance(); // shv_ipointspline.h:130
-	float SecondEighthDistance(); // shv_ipointspline.h:131
-	float ThirdEighthDistance(); // shv_ipointspline.h:132
-	float FourthEighthDistance(); // shv_ipointspline.h:133
-	float FifthEighthDistance(); // shv_ipointspline.h:134
-	float SixthEighthDistance(); // shv_ipointspline.h:135
-	float SeventhEighthDistance(); // shv_ipointspline.h:136
-	float EighthEighthDistance(); // shv_ipointspline.h:137
+	float FirstEighthDistance() { return m_firstEighthDistance; } // shv_ipointspline.h:130
+	float SecondEighthDistance() { return m_secondEighthDistance; } // shv_ipointspline.h:131
+	float ThirdEighthDistance() { return m_thirdEighthDistance; } // shv_ipointspline.h:132
+	float FourthEighthDistance() { return m_fourthEighthDistance; } // shv_ipointspline.h:133
+	float FifthEighthDistance() { return m_fifthEighthDistance; } // shv_ipointspline.h:134
+	float SixthEighthDistance() { return m_sixthEighthDistance; } // shv_ipointspline.h:135
+	float SeventhEighthDistance() { return m_seventhEighthDistance; } // shv_ipointspline.h:136
+	float EighthEighthDistance() { return m_eighthEighthDistance; } // shv_ipointspline.h:137
 	// The sums of consecutive eighths, from the front (the first eighth on) or from the back (the eighth
 	// before the last on): the addends in the order the original summed them (shv_ipointspline.h:139-181).
 	float FrontFirstOneEighthsDistance(); // shv_ipointspline.h:139
@@ -241,6 +242,55 @@ struct TStrippedIPointSpline {
 	bool m_bNextPointIsNewSpline; /* +0x04C */
 	void Prop_Serialize(TScriptDef* pScriptDef); // shv_ipointspline.cpp:687
 }; // sizeof 0x50
+
+struct IPointSpline : public IPoint /* +0x0 */ {
+	INSTANCE_DECLARE(IPointSpline, IPoint, true)
+	IPointSpline();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList);
+	virtual const char* SlayEd_QueryDrawSpriteID();
+	void SlayEd_DrawSpline(TArray<TInstRenderData *>& dList);
+	virtual void Prop_Serialize();
+	virtual bool Init();
+	virtual int SlayEd_Tick(float elapsed);
+	virtual bool SlayEd_CanBeManaged() { return true; } // FUNCTION: SHH 0x10eba790
+	bool m_bLinear; /* +0x230 */
+	bool unk231; /* +0x231 */
+	TMatrix4 unk240; /* +0x240 */
+	float m_deviationUp; /* +0x280 */
+	float m_deviationDown; /* +0x284 */
+	float m_deviationRight; /* +0x288 */
+	float m_deviationLeft; /* +0x28C */
+	IInstancePtr<IPointSpline> m_pNextPoint; /* +0x290 */
+	bool m_bNextPointIsNewSpline; /* +0x294 */
+	bool m_bForceDraw; /* +0x295 */
+	float m_renderIncrement; /* +0x298 */
+}; // sizeof 0x2A0
+
+struct ISplineManager : public IObject /* +0x0 */ {
+	static ISplineManager* s_pSplineManager;
+	static ISplineManager* GetSplineManager() { return s_pSplineManager; } // shv_ipointspline.h:354
+	INSTANCE_DECLARE(ISplineManager, IObject, true)
+	TArray<TStrippedIPointSpline> m_dSlayEdControlPoints; /* +0x220 */
+	TArray<TSplineCR *> m_dpSplines; /* +0x240 */
+	int m_nextID; /* +0x260 */
+	ISplineManager(); // shv_ipointspline.cpp:327
+	virtual ~ISplineManager(); // override, shv_ipointspline.cpp:338
+	virtual bool SlayEd_BorrowData(IObject* pObj);
+	virtual void Prop_Serialize(); // override, shv_ipointspline.cpp:385
+	virtual bool Init(); // override, shv_ipointspline.cpp:391
+	void GatherStartPoints();
+	virtual void Event_Delete(); // override, shv_ipointspline.cpp:514
+	TSplineCR* GetSpline(int objectID); // shv_ipointspline.cpp:538
+	int AddSpline(TSplineCR* pSpline); // shv_ipointspline.cpp:549
+	TSplineCR* CreateSpline(TArray<TVector>& dControlPoints, const TVector& up, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown); // shv_ipointspline.cpp:564
+	TSplineCR* CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown); // shv_ipointspline.cpp:583
+	TSplineCR* CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, TArray<bool>& dbLinear, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown); // shv_ipointspline.cpp:601
+	TSplineCR* CreateRandomSpline(TSplineCR* pSpline); // shv_ipointspline.cpp:631
+	TSplineCR* CreateRandomSpline(int id); // shv_ipointspline.cpp:619
+	void ReleaseSpline(TSplineCR* pSpline); // shv_ipointspline.cpp:655
+	void ReleaseSpline(int id); // shv_ipointspline.cpp:643
+	virtual void Tick(const TGTickParams& params); // override, shv_ipointspline.cpp:523
+}; // sizeof 0x270
 
 #endif
 

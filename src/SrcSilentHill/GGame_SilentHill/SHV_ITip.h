@@ -2,15 +2,33 @@
 #define SHV_ITIP_H
 
 #include "StdString.h"
+#include "StdIDString.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../SrcCore/GCore/GObjects/IEntity.h"
 
 struct TXMLPropertyFormatter;
 struct TRndTexture;
 
+struct ITip : public IEntity /* +0x0 */ {
+	INSTANCE_DECLARE(ITip, IEntity, true)
+	ITip(); // shv_itip.cpp:50
+	virtual bool Init(); // override, shv_itip.cpp:70
+	virtual void Trigger(); // override, shv_itip.cpp:81
+	virtual void UnTrigger(); // override, shv_itip.cpp:87
+	virtual void Prop_Serialize(); // override, shv_itip.cpp:60
+	virtual const char* SlayEd_QueryDrawSpriteID(); // shv_itip.cpp:55
+protected:
+	TIDString m_text; /* +0x220 */
+	float m_time; /* +0x22C */
+	bool m_bFreezesGame; /* +0x230 */
+	bool m_bDisabledDuringCinematics; /* +0x231 */
+	int m_cancelCommand; /* +0x234 */
+}; // sizeof 0x240
+
 namespace _UI {
 
 struct TTipIcon {
-	static const char* XML_GetName(); // shv_itip.h:50
+	static const char* XML_GetName() { return "TipIcon"; } // shv_itip.h:50
 	virtual const char* XML_GetInstName() const { return "TipIcon"; } // FUNCTION: SHH 0x10d6d1e0 // vtbl slot 0, shv_itip.h:50
 	TTipIcon(); // shv_itip.cpp:111
 	~TTipIcon(); // shv_itip.cpp:116
@@ -25,12 +43,24 @@ struct TTipIcon {
 }; // sizeof 0x18
 
 struct TImbeddedTipIcon {
-	TImbeddedTipIcon(int xCoord, int yCoord, int lineNum, TResource<TRndTexture>); // shv_itip.h:67
+	TImbeddedTipIcon(int xCoord, int yCoord, int lineNum, TResource<TRndTexture> pText) // shv_itip.h:67
+	{
+		xCoordinate = xCoord;
+		yCoordinate = yCoord;
+		lineNumber = lineNum;
+		pTexture = pText;
+	}
 	int xCoordinate; /* +0x000 */
 	int yCoordinate; /* +0x004 */
 	int lineNumber; /* +0x008 */
 	TResource<TRndTexture> pTexture; /* +0x00C */
 }; // sizeof 0x10
+
+struct TTipIconSerializer
+{
+	TTipIconSerializer();
+	TTipIcon* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
 
 } // namespace _UI
 

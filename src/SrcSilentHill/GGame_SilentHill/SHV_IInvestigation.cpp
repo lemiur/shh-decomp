@@ -1,7 +1,12 @@
 #include "SHV_IInvestigation.h"
+#include "SHV_IInvestigationPuzzleController.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+struct ICharacter;
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "StdIDString.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
 #include "StdRTTI.h"
@@ -155,3 +160,553 @@ void TInvestigationAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUN
 	m_controller.Prop_SerializeSequenceController(pScriptDef, "Animation", "m_controller");
 	pScriptDef->Prop_AddFlt("Tween", m_TweenValue, 0, -1e38f, 1e38f);
 }
+
+
+TSList<IInvestigation*> IInvestigation::s_m_dActiveInvestigations;
+
+INSTANCE_IMPLEMENT(IInvestigation, ITriggerBound) // FUNCTION: SHH 0x10e51ce0 // FUNCTION: SHH 0x10e51cf0 // FUNCTION: SHH 0x10e51d00 // FUNCTION: SHH 0x10e51d10 // FUNCTION: SHH 0x10e51d20
+
+IInvestigation* IInvestigation::GetActiveInvestigation() // STUB: SHH 0x10e51d60
+{
+	TSList<IInvestigation*>::iterator it = s_m_dActiveInvestigations.begin();
+	if (!it.pNode)
+		return 0;
+	return *it;
+}
+
+void IInvestigation::SetActiveInvestigation(IInvestigation* pInvestigation) // FUNCTION: SHH 0x10e51d80
+{
+	if (!s_m_dActiveInvestigations.Contains(pInvestigation))
+		s_m_dActiveInvestigations.PushBack(pInvestigation);
+}
+
+void IInvestigation::RemoveActiveInvestigation(IInvestigation* pInvestigation) // STUB: SHH 0x10e51de0
+{
+	s_m_dActiveInvestigations.Remove(pInvestigation);
+}
+
+IInvestigation::IInvestigation() // FUNCTION: SHH 0x10e51e00
+	: m_eState(INVESTIGATION_STATE_OFF)
+	, m_bInterrupted(false)
+	, m_highlightedAction(IInvestigationFocusPoint::TYPE_NONE)
+	, m_lastHighlightedAction(IInvestigationFocusPoint::TYPE_NONE)
+	, m_pActiveFocusPoint(0)
+	, m_pLastFP(0)
+	, m_input(INPUT_NONE)
+	, m_idsInvitationMsg(TIDStringLiteral("IDS_INVESTIGATION_INVITE"))
+	, m_fFocusAngleCOS(0.0f)
+	, m_bPrevFlashlightState(false)
+	, m_bFlashlightStateSaved(false)
+	, m_fSelectionLockoutTimer(0.0f)
+	, m_FocusPointSelectionMode(FP_SELECTION_MODE_LOOK)
+	, m_bFixedCameraView(true)
+	, m_CurrentIndex(0)
+	, m_bTransSeq(false)
+	, m_bPlayerPositioned(false)
+	, m_bAllowStand(true)
+	, m_bAllowCrouch(false)
+	, m_bAllowKneel(false)
+	, m_fFocusAngle(12.0f)
+	, m_nLightBrightness(0)
+	, m_nAcceptanceAngle(60)
+	, m_PuzzleController(0)
+	, m_nCountDown(0)
+	, m_pItemQueuedForFP(0)
+	, m_pRigMesh(0)
+{
+	m_RiggingMeshSpec.m_file.SetPath("");
+	m_dPointsOfFocus.Clear();
+	m_dSurpriseTriggerList.Clear();
+	m_dExitTriggerList.Clear();
+	m_triggerOnlyOnce = false;
+	m_NoTriggerWhenOccupied = false;
+	m_untriggerUponExit = true;
+	m_timerGroup = 0x10;
+}
+
+IInvestigation::~IInvestigation() // FUNCTION: SHH 0x10e520a0
+{
+	RemoveActiveInvestigation(this);
+	delete m_pRigMesh;
+	m_pRigMesh = 0;
+}
+
+void IInvestigation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e52e60
+{
+	IObject::Serialize(aArchive);
+}
+
+void IInvestigation::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10e52e80
+{
+	for (int i = 0; i < m_dSequences.Length(); ++i)
+		m_dSequences.At(i).m_controller.Serialize();
+	IObject::SerializeProperties(aArchive);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IInvestigation::Prop_Serialize() // FUNCTION: SHH 0x10e52ee0
+{
+	ITriggerBound::Prop_Serialize();
+	TScriptDef* pDef = GetClassScriptDef();
+	TProperty* pProp;
+	pProp = pDef->Prop_AddInstPtrList("Focus Points", m_dPointsOfFocus, 100, 0);
+	pProp->SetHelpText("List of focus points involved in this Investigation Area.");
+	pProp->nSlayEdPropType = 2;
+	pProp = pDef->Prop_AddFlt("Focus Angle", m_fFocusAngle, 0, -1e38f, 1e38f);
+	pProp->SetHelpText("Make this angle smaller to require the camera to face the focus points more before the action is availbable.");
+	pProp = pDef->Prop_AddInstPtrList("Trigger Surpise", m_dSurpriseTriggerList, 256, 0);
+	pProp->SetHelpText("List of objects to trigger for a surprise.  Sent just as investigation is entered.");
+	pProp = pDef->Prop_AddInstPtrList("Exit Triggers", m_dExitTriggerList, 256, 0);
+	pProp->SetHelpText("List of object to trigger when this investigation is exited");
+	pProp = pDef->Prop_AddBool("Stand", m_bAllowStand, 0);
+	pProp->SetHelpText("Is Alex allowed to stand during this investigation.");
+	pProp = pDef->Prop_AddBool("Crouch", m_bAllowCrouch, 0);
+	pProp->SetHelpText("Is Alex allowed to crouch during this investigation.");
+	pProp = pDef->Prop_AddBool("Kneel", m_bAllowKneel, 0);
+	pProp->SetHelpText("Is Alex allowed to kneel during this investigation.");
+	pProp = pDef->Prop_AddInt("Flashlight Brightness", m_nLightBrightness, 0, 0, 100);
+	pProp->SetHelpText("Integer value: 0 means the flashlight is off.  100 means fully on flashlight.");
+	pProp = pDef->Prop_AddInt("Acceptance Angle", m_nAcceptanceAngle, 0, 0, 180);
+	pProp->SetHelpText("The character must be in the investigation bound and facing less that this integer angle before investigation will be offered.  0 to 180, angle is both right and left from investigation facing.  180 means any direction is acceptable. greater than 90 is facing away.");
+	pProp = pDef->Prop_AddIDStr("TID Normal Invitation", m_idsInvitationMsg, 0);
+	pProp->SetHelpText("TIDString tag for invitation to enter this investigation.");
+	pProp = pDef->Prop_AddMesh("Setup Rig", m_RiggingMeshSpec.m_file.GetPath(), m_RiggingMeshSpec, 0);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("Alignment Rigging for setup");
+	pProp = pDef->Prop_AddGrpList_("Animations", m_dSequences, 256, 0, __FILE__, __LINE__);
+	pProp->SetHelpText("Add each animation sequences that you want to use for this investigation");
+	pProp = pDef->Prop_AddInstPtr("Puzzle Controller", m_PuzzleController, 0);
+	pProp->SetHelpText("Puzzle Controller if there are any focus points that are for a puzzle.");
+	pProp->nSlayEdPropType = 2;
+	m_triggerOnlyOnce = false;
+	m_NoTriggerWhenOccupied = false;
+	m_untriggerUponExit = true;
+}
+
+
+void IInvestigation::Ghost() // FUNCTION: SHH 0x10e54900
+{
+	IObject::Ghost();
+}
+
+void IInvestigation::ActivateTick() // FUNCTION: SHH 0x10e549e0
+{
+	SetManagerFlags(managerFlags | 8);
+}
+
+void IInvestigation::DeactivateTick() // FUNCTION: SHH 0x10e54a00
+{
+	SetManagerFlags(managerFlags & ~8);
+}
+
+void IInvestigation::SetNewActiveFP(IInvestigationFocusPoint* pNewFP) // FUNCTION: SHH 0x10e55750
+{
+	m_pLastFP = m_pActiveFocusPoint;
+	if (!m_pActiveFocusPoint)
+		m_highlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+	m_pActiveFocusPoint = pNewFP;
+}
+
+bool IInvestigation::UpdateActiveFPAction() // FUNCTION: SHH 0x10e557a0
+{
+	IInvestigationFocusPoint::TIPActionEnum eSavedLastAction = m_lastHighlightedAction;
+	m_lastHighlightedAction = m_highlightedAction;
+	if (m_pActiveFocusPoint)
+		m_highlightedAction = m_pActiveFocusPoint->GetAction();
+	return m_highlightedAction != eSavedLastAction;
+}
+
+void IInvestigation::PlayerInput_SetLStickInputFromDirection(E_DIRECTION dir) // STUB: SHH 0x10e55c20
+{
+	if (m_nCountDown)
+		return;
+	switch (dir)
+	{
+	case UP:
+		m_input = INPUT_LSTICK_UP;
+		break;
+	case DOWN:
+		m_input = INPUT_LSTICK_DN;
+		break;
+	case LEFT:
+		m_input = INPUT_LSTICK_LT;
+		break;
+	case RIGHT:
+		m_input = INPUT_LSTICK_RT;
+		break;
+	}
+}
+
+void IInvestigation::PlayerInput_SetRStickInputFromDirection(E_DIRECTION dir) // STUB: SHH 0x10e55cb0
+{
+	if (m_nCountDown)
+		return;
+	switch (dir)
+	{
+	case UP:
+		m_input = INPUT_RSTICK_UP;
+		break;
+	case DOWN:
+		m_input = INPUT_RSTICK_DN;
+		break;
+	case LEFT:
+		m_input = INPUT_RSTICK_LT;
+		break;
+	case RIGHT:
+		m_input = INPUT_RSTICK_RT;
+		break;
+	}
+}
+
+void IInvestigation::PlayerInput_LDPadInputFromDirection(E_DIRECTION dir) // STUB: SHH 0x10e55d40
+{
+	if (m_nCountDown)
+		return;
+	switch (dir)
+	{
+	case UP:
+		m_input = INPUT_LDPAD_UP;
+		break;
+	case DOWN:
+		m_input = INPUT_LDPAD_DN;
+		break;
+	case LEFT:
+		m_input = INPUT_LDPAD_LT;
+		break;
+	case RIGHT:
+		m_input = INPUT_LDPAD_RT;
+		break;
+	}
+}
+
+void IInvestigation::PlayerInput_RStick(E_DIRECTION dir) // STUB: SHH 0x10e55f20
+{
+	if (m_nCountDown)
+		return;
+	if (m_fSelectionLockoutTimer > 0.0 || dir == NONE)
+		return;
+	PlayerInput_SetRStickInputFromDirection(dir);
+}
+
+void IInvestigation::WakeAllFocusPoints() // FUNCTION: SHH 0x10e57fd0
+{
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+	{
+		IInvestigationFocusPoint* pFP = m_dPointsOfFocus.At(i).GetPtr();
+		pFP->WakeUp();
+	}
+}
+
+void IInvestigation::SleepAllFocusPoints() // FUNCTION: SHH 0x10e58040
+{
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+	{
+		IInvestigationFocusPoint* pFP = m_dPointsOfFocus.At(i).GetPtr();
+		pFP->Sleep();
+	}
+}
+
+void IInvestigation::DisableAllFocusPoints() // FUNCTION: SHH 0x10e580b0
+{
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+	{
+		IInvestigationFocusPoint* pFP = m_dPointsOfFocus.At(i).GetPtr();
+		pFP->Deactivate();
+	}
+}
+
+IInvestigationFocusPoint::TIPActionEnum IInvestigation::GetActiveFocusPointAction() // STUB: SHH 0x10e58120
+{
+	if (GetActiveFocusPoint())
+		return GetActiveFocusPoint()->GetAction();
+	return IInvestigationFocusPoint::TYPE_NONE;
+}
+
+void IInvestigation::SendSurpriseTriggers() // FUNCTION: SHH 0x10e582c0
+{
+	for (int i = 0; i < m_dSurpriseTriggerList.Length(); ++i)
+	{
+		if (m_dSurpriseTriggerList.At(i).GetPtr() == this)
+			Trigger();
+		else
+			SendTrigger(m_dSurpriseTriggerList.At(i).GetPtr(), false);
+	}
+}
+
+void IInvestigation::SendExitTriggers() // FUNCTION: SHH 0x10e58370
+{
+	for (int i = 0; i < m_dExitTriggerList.Length(); ++i)
+	{
+		if (m_dExitTriggerList.At(i).GetPtr() == this)
+			Trigger();
+		else
+			SendTrigger(m_dExitTriggerList.At(i).GetPtr(), false);
+	}
+}
+
+void IInvestigation::HideInactiveInvitations() // FUNCTION: SHH 0x10e58420
+{
+}
+
+void IInvestigation::HideAllInvitations() // FUNCTION: SHH 0x10e58430
+{
+}
+
+void IInvestigation::RemoveInvitation() // FUNCTION: SHH 0x10e58500
+{
+	m_InvitationMgr.Pop();
+}
+
+unsigned int IInvestigation::NumActiveFocusPoints() // FUNCTION: SHH 0x10e58760
+{
+	unsigned int nCount = 0;
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+	{
+		IInvestigationFocusPoint* pFP = m_dPointsOfFocus.At(i).GetPtr();
+		if (pFP->IsActive())
+			++nCount;
+	}
+	return nCount;
+}
+
+bool IInvestigation::PerformAction() // FUNCTION: SHH 0x10e58a00
+{
+	if (GetActiveFocusPoint() && !GetActiveFocusPoint()->IsPerformingAction())
+	{
+		GetActiveFocusPoint()->PerformAction();
+		return true;
+	}
+	return false;
+}
+
+bool IInvestigation::CheckForExternalActions() // FUNCTION: SHH 0x10e58a60
+{
+	if (GetActiveFocusPoint())
+		return GetActiveFocusPoint()->CheckForExternalActions();
+	return false;
+}
+
+bool IInvestigation::CheckForInterruption() // FUNCTION: SHH 0x10e58aa0
+{
+	// Original quirk: assignment instead of comparison.
+	if (m_input = INPUT_INTERRUPT)
+		return true;
+	return false;
+}
+
+int IInvestigation::GetSequenceTweenTicks(int index) // STUB: SHH 0x10e58c50
+{
+	// Original quirk: unused local pChar kept under /Od.
+	ICharacter* pChar = (ICharacter*)TGO::GetPlayer();
+	if (m_dSequences.Length() == 0 || index >= m_dSequences.Length())
+		return 0;
+	return (int)m_dSequences.At(index).m_TweenValue;
+}
+
+void IInvestigation::SetSequenceTweenTicks(int index, int tween) // FUNCTION: SHH 0x10e58cb0
+{
+	// Original quirk: unused local pChar kept under /Od.
+	ICharacter* pChar = (ICharacter*)TGO::GetPlayer();
+	if (m_dSequences.Length() == 0)
+		return;
+	m_dSequences.At(index).m_TweenValue = (float)tween;
+}
+
+void IInvestigation::SetPerformAction(bool bPerformAction) // FUNCTION: SHH 0x10e58d10
+{
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+	{
+		m_dPointsOfFocus.At(i).GetPtr()->SetPerformAction(bPerformAction);
+	}
+}
+
+void IInvestigation::SetActionDelay(float actionDelay) // FUNCTION: SHH 0x10e593a0
+{
+	if (GetActiveFocusPoint())
+		GetActiveFocusPoint()->SetActionDelay(actionDelay);
+}
+
+void IInvestigation::SetExitDelay(float exitDelay) // FUNCTION: SHH 0x10e593e0
+{
+	if (GetActiveFocusPoint())
+		GetActiveFocusPoint()->SetExitDelay(exitDelay);
+}
+
+// FUNCTION: SHH 0x10e5bb90 ?GetTypeInfo@IInvestigation@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e5bbc0 ?IsTypeOf@IInvestigation@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e5bc60 ?GetParentTypeInfo@IInvestigation@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e5bc90 ?GetTypeName@IInvestigation@@UAEPBDXZ
+// FUNCTION: SHH 0x10e5bcb0 ?IsEditorType@IInvestigation@@UBE_NXZ
+// FUNCTION: SHH 0x10e5bcf0 ??_GIInvestigation@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e5f170 ?CreateInstance@?$TScriptDefTemplate@UIInvestigation@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e5f2f0 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigation@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e5f320 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigation@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e5f4c0 ??_G?$TScriptDefTemplate@UIInvestigation@@@@UAEPAXI@Z
+
+// STUB: SHH 0x10e5c0b0 ?Remove@?$TSList@PAUIInvestigation@@@@QAE?AUiterator@1@ABQAUIInvestigation@@@Z
+template TSList<IInvestigation*>::iterator TSList<IInvestigation*>::Remove(IInvestigation* const&);
+// FUNCTION: SHH 0x10e5c130 ?PushBack@?$TSList@PAUIInvestigation@@@@QAEXABQAUIInvestigation@@@Z
+template void TSList<IInvestigation*>::PushBack(IInvestigation* const&);
+// STUB: SHH 0x10e5cca0 ?Remove@?$TSList@PAUIInvestigation@@@@QAE?AUiterator@1@U21@@Z
+template TSList<IInvestigation*>::iterator TSList<IInvestigation*>::Remove(TSList<IInvestigation*>::iterator);
+// FUNCTION: SHH 0x10e5f510 ?Clear@?$TSList@PAUIInvestigation@@@@QAEXXZ
+template void TSList<IInvestigation*>::Clear();
+// FUNCTION: SHH 0x10e5c460 ??$Prop_AddInstPtrList@UIInvestigationFocusPoint@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@FG@Z
+// FUNCTION: SHH 0x10e5c520 ??$Prop_AddInstPtr@UIInvestigationPuzzleController@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIInvestigationPuzzleController@@@@G@Z
+// STUB: SHH 0x10e5cf00 ??$Prop_AddGrpList__@UTInvestigationAnimationEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInvestigationAnimationEvent@@@@FG0H@Z
+// FUNCTION: SHH 0x10e5e000 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInvestigationAnimationEvent@@@@UTInvestigationAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e5f030 ??$Move@PAUTInvestigationAnimationEvent@@PAU1@@opt@@YAXPAUTInvestigationAnimationEvent@@00@Z
+// FUNCTION: SHH 0x10e5f0c0 ??$placement_new@UTInvestigationAnimationEvent@@U1@@@YAPAUTInvestigationAnimationEvent@@PAXABU0@@Z

@@ -1,13 +1,21 @@
+#include <limits.h>
 #include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "IMovieTrigger.h"
+#include "GObjects/InstanceManager.h"
+#include "GObjects/IMesh.h"
+#include "GObjects/GO.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "TProperty.h"
 #include "StdRTTI.h"
 struct TArchive;
 struct TProperty;
 struct TRTTI;
 struct TMovieMesh;
+
+// GLOBAL: SHH 0x11a95aac
+TArray<TString> s_MovieNames;
 
 // FUNCTION: SHH 0x10378050 ??0?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAE@XZ
 // FUNCTION: SHH 0x103780d0 ??1?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAE@XZ
@@ -101,3 +109,673 @@ template bool TPropertyTemplateBase<TProperty_GroupList<TMovieMesh>, TMovieMesh,
 // FUNCTION: SHH 0x10379d10 ??$rtti_cast@U?$TProperty_GroupList@UTMovieMesh@@@@@@YAPAU?$TProperty_GroupList@UTMovieMesh@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TMovieMesh>* rtti_cast<TProperty_GroupList<TMovieMesh> >(TRTTI*);
 // FUNCTION: SHH 0x10379800 ??_E?$TProperty_GroupList@UTMovieMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10378600 ??_E?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEPAXI@Z
+
+INSTANCE_IMPLEMENT(IMovieTrigger, ITrigger) // FUNCTION: SHH 0x10373910 // FUNCTION: SHH 0x10373920 // FUNCTION: SHH 0x10373930 // FUNCTION: SHH 0x10373940 // FUNCTION: SHH 0x10373950
+
+TMovieMesh::TMovieMesh() // STUB: SHH 0x10373990
+{
+	m_textureIndex = 0;
+	if (TGO::RunningEditor())
+		m_dMeshNameList.Add(TString("None"));
+}
+
+void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373c70
+{
+	TProperty* pProperty = NULL;
+	pProperty = pScriptDef->Prop_AddInstPtr("Mesh", m_pMesh, 0);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("Mesh to use for material blending.");
+	pProperty = pScriptDef->Prop_AddComp("Scene Mesh", m_SceneMeshName, 0, esctModel);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The names of the meshes in the scene file.");
+	pProperty = pScriptDef->Prop_AddInt("Texture Index", m_textureIndex, 0, 0, 9);
+	pProperty->SetHelpText("The index of the texture to replace with the movie.");
+	if (TGO::RunningEditor())
+	{
+		pProperty = pScriptDef->Prop_AddDataDrpStrList("Mesh Names", m_dSubMeshList, 256, 0, m_dMeshNameList);
+	}
+	else
+	{
+		pScriptDef->Prop_AddStrList("Mesh Names", m_dSubMeshList, 256, 0);
+	}
+}
+
+IMovieTrigger::IMovieTrigger() // STUB: SHH 0x10374340
+	: m_pMovieInterface(0)
+	, m_pTriggerWhenFinished(0)
+	, m_firstFrame(1)
+	, m_lastFrame(-1)
+	, m_bKeepMovieInMemory(false)
+	, m_bLooping(true)
+	, m_bFullScreen(false)
+	, m_bPlayBehindUI(true)
+	, m_bSceneStateChanged(false)
+	, m_bAllowSkipMovie(false)
+{
+	managerFlags |= 0x400;
+	m_pMovieTexture = TResource<TRndTexture>();
+	m_pMovieTexture.Allocate(0, RESOURCETYPE_TEXTURE);
+	m_endFadeInTime = 0.5f;
+	m_endFadeOutTime = 0.5f;
+	m_bFadeOnEnd = false;
+	m_startFadeInTime = 0.5f;
+	m_startFadeOutTime = 0.5f;
+	m_bFadeOnStart = false;
+	m_bIsFadingOnStart = false;
+	m_startFadeColor = TRGB(TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f)));
+	m_endFadeColor = TRGB(TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f)));
+	m_stoppedOnce = false;
+	m_numHoldFadeInTicks = 1;
+	m_numHoldFadeOutTicks = 1;
+	m_fadingInTicks = -1;
+	m_bIsFadingOnEnd = false;
+}
+
+void IMovieTrigger::PreCache() // FUNCTION: SHH 0x10374680
+{
+}
+
+void IMovieTrigger::Object_Remove() // STUB: SHH 0x103747b0
+{
+	IObject::Object_Remove();
+	if (IsMoviePlaying())
+		StopMovie();
+	if (IsMovieLoaded())
+		UnloadMovie();
+	m_pMovieTexture.Free(true);
+}
+
+void IMovieTrigger::UnloadMovie() // FUNCTION: SHH 0x10375a20
+{
+	if (IsMovieLoaded())
+	{
+		TRndPlaybackInterface::Free(m_pMovieInterface);
+		m_pMovieInterface = 0;
+	}
+}
+
+bool IMovieTrigger::IsMovieLoaded() const // FUNCTION: SHH 0x10375a60
+{
+	return m_pMovieInterface != 0;
+}
+
+void IMovieTrigger::PauseMovie() // FUNCTION: SHH 0x10375d50
+{
+	if (IsMovieLoaded())
+		m_pMovieInterface->Pause();
+}
+
+void IMovieTrigger::ResumeMovie() // FUNCTION: SHH 0x10375d90
+{
+	if (IsMovieLoaded())
+		m_pMovieInterface->Play();
+}
+
+bool IMovieTrigger::IsMoviePlaying() const // FUNCTION: SHH 0x10375dd0
+{
+	if (m_pMovieInterface)
+		return m_pMovieInterface->IsPlaying();
+	return false;
+}
+
+bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
+{
+	if (!IsMovieLoaded())
+		return true;
+	if (m_bLooping == true)
+		return false;
+	if (m_lastFrame == (int)m_pMovieInterface->GetCurrentFrameNumber())
+		return true;
+	if (m_pMovieInterface->GetNumFrames() == m_pMovieInterface->GetCurrentFrameNumber())
+		return true;
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IMovieTrigger::Prop_Serialize() // STUB: SHH 0x10376220
+{
+	ITrigger::Prop_Serialize();
+	TScriptDef* pDef = GetClassScriptDef();
+	TProperty* pProperty = NULL;
+	if (s_MovieNames.IsEmpty())
+		s_MovieNames.Add(TString("None"));
+	pProperty = pDef->Prop_AddDynDrpStr("Movie", m_movieName, 0, s_MovieNames);
+	pProperty->SetHelpText("The file name of the movie from the Movies folder.");
+	pProperty = pDef->Prop_AddInt("First Frame", m_firstFrame, 0, INT_MIN, INT_MAX);
+	pProperty->SetHelpText("The number of the first frame of the movie to play.");
+	pProperty = pDef->Prop_AddInt("Last Frame", m_lastFrame, 0, INT_MIN, INT_MAX);
+	pProperty->SetHelpText("The number of the last frame of the movie to play.");
+	pProperty = pDef->Prop_AddBool("Looping", m_bLooping, 0);
+	pProperty->SetHelpText("Should this movie loop until Untriggered.");
+	pProperty = pDef->Prop_AddBool("Keep in Memory", m_bKeepMovieInMemory, 0);
+	pProperty->SetHelpText("If set to true, this movie will be loaded at startup and kept active in memory the whole level.  This should be used for small resolution, repeatedly played movies to avoid a hiccup in the frame rate.  Avoid using it on large resolution movies.  The length of the movie does not matter.");
+	pProperty = pDef->Prop_AddBool("Full Screen", m_bFullScreen, 0);
+	pProperty->SetHelpText("Should this movie play Full Screen.");
+	pProperty = pDef->Prop_AddBool("Play Behind UI", m_bPlayBehindUI, 0);
+	pProperty->SetHelpText("Should this movie play behind the User Interface.");
+	pProperty = pDef->Prop_AddBool("Allow Skip Movie", m_bAllowSkipMovie, 0);
+	pProperty->SetHelpText("Is the player allowed to skip the movie.");
+	pProperty = pDef->Prop_AddInstPtr("Trigger When Finished", m_pTriggerWhenFinished, 0);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The object to trigger when the movie finishes.");
+	pProperty = pDef->Prop_AddGrpList_("Linked Meshes", m_dMovieMeshList, 256, 0, __FILE__, __LINE__);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("List of linked Meshes.");
+	pProperty = pDef->Prop_AddBool("Fade On Start", m_bFadeOnStart, 0)->SetHelpText("Set to true if you want to fade out of the game and back into this movie");
+	pProperty = pDef->Prop_AddClr("Start Fade Color", m_startFadeColor, 0)->SetHelpText("On Trigger, the color to fade to while the game is running");
+	pProperty = pDef->Prop_AddFlt("Start Fade In Time", m_startFadeInTime, 0, -1e38f, 1e38f)->SetHelpText("On Trigger, the time it takes to reach the solid color");
+	pProperty = pDef->Prop_AddInt("Hold Fade In Ticks", m_numHoldFadeInTicks, 0, 0, INT_MAX)->SetHelpText("On Trigger, the number of frames to hold the solid color");
+	pProperty = pDef->Prop_AddFlt("Start Fade Out Time", m_startFadeOutTime, 0, -1e38f, 1e38f)->SetHelpText("On Trigger, once the solid color is done being held, the time it takes to fade into the movie");
+	pProperty = pDef->Prop_AddBool("Fade On End", m_bFadeOnEnd, 0)->SetHelpText("Set to true if you want to fade out from the movie back into the game");
+	pProperty = pDef->Prop_AddClr("End Fade Color", m_endFadeColor, 0)->SetHelpText("The color to fade to while the movie is ending");
+	pProperty = pDef->Prop_AddFlt("End Fade In Time", m_endFadeInTime, 0, -1e38f, 1e38f)->SetHelpText("The time it takes to reach the solid color while the movie is ending");
+	pProperty = pDef->Prop_AddInt("Hold Fade Out Ticks", m_numHoldFadeOutTicks, 0, 0, INT_MAX)->SetHelpText("The number of frames to hold the solid color before fading back into the game (We use this to hide ugly frames that are needed to get the player and world back in order before we see the game again)");
+	pProperty = pDef->Prop_AddFlt("End Fade Out Time", m_endFadeOutTime, 0, -1e38f, 1e38f)->SetHelpText("Once the solid color is done being held, the time it takes to fade back into the game");
+}
+
+const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac0
+{
+	return "movieplayer";
+}
+
+// STUB: SHH 0x10377740 ?WaitTriggerDelayEnded@ITrigger@@UAEXXZ
+// FUNCTION: SHH 0x10377750 ?GetTypeInfo@IMovieTrigger@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10377780 ?IsTypeOf@IMovieTrigger@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10377820 ?GetParentTypeInfo@IMovieTrigger@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10377850 ?GetTypeName@IMovieTrigger@@UAEPBDXZ
+// FUNCTION: SHH 0x10377870 ?IsEditorType@IMovieTrigger@@UBE_NXZ
+// FUNCTION: SHH 0x10377880 ??_GIMovieTrigger@@UAEPAXI@Z
+// FUNCTION: SHH 0x103778c0 ??1IMovieTrigger@@UAE@XZ
+// FUNCTION: SHH 0x1037a3a0 ?CreateInstance@?$TScriptDefTemplate@UIMovieTrigger@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x1037a520 ?GetTypeInfo@?$TScriptDefTemplate@UIMovieTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1037a550 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMovieTrigger@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x1037a6f0 ??_E?$TScriptDefTemplate@UIMovieTrigger@@@@UAEPAXI@Z
+// STUB: SHH 0x10378930 ??$Prop_AddGrpList__@UTMovieMesh@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMovieMesh@@@@FG0H@Z
+// FUNCTION: SHH 0x10378c70 ??1TMovieMesh@@QAE@XZ
+// FUNCTION: SHH 0x10379840 ??4TMovieMesh@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103798d0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10379d80 ??0TMovieMesh@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x1037a220 ??$UninitializedCopy@PAUTMovieMesh@@PAU1@@opt@@YAXPAUTMovieMesh@@00@Z
+// FUNCTION: SHH 0x1037a2e0 ??$MoveOpt@PAUTMovieMesh@@PAU1@@detail@opt@@YAXPAUTMovieMesh@@00U?$IsPODTag@$0A@@01@@Z

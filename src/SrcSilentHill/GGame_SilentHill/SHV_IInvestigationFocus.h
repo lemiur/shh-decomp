@@ -47,7 +47,7 @@ struct IInvestigationFocusPoint : public IEntity
 	virtual void DisplayInvitation();
 	virtual void RemoveInvitation();
 	virtual void RemoveAllMessages();
-	IInvestigationFocusPoint::TIPActionEnum GetAction();
+	IInvestigationFocusPoint::TIPActionEnum GetAction() { return m_eAction; }
 	void ConvertToAction(IInvestigationFocusPoint::TIPActionEnum eNewAction, bool bSetForTransitionBack);
 	void SetAction(IInvestigationFocusPoint::TIPActionEnum action);
 	void HandleTakePlaceSerialize();
@@ -68,12 +68,12 @@ struct IInvestigationFocusPoint : public IEntity
 	void SetExitDelay(float exitDelay);
 	void PlayerInput(TInvestigationInputEnum input);
 	void SystemInput_Interrupt();
-	void SetPerformAction(bool bPerformAction);
+	void SetPerformAction(bool bPerformAction) { m_pStateMachine->SetPerformAction(bPerformAction); }
 	bool IsPreformingAction();
 	void HighlightFocusPoint();
 	bool IsThisInputConsumed(TInvestigationInputEnum input);
 	bool DoesThisInputActivateThisFocusPoint();
-	IInvestigation* GetInvestigationObject();
+	IInvestigation* GetInvestigationObject() { return m_pInvestigationObject.GetPtr(); }
 	void SwitchedStates();
 	TInvestigationInputEnum GetInput() const;
 protected:
@@ -100,4 +100,5 @@ protected:
 	void SendActionTriggers();
 };
 
+#define SHV_IINVESTIGATIONFOCUS_DEFINED
 #endif

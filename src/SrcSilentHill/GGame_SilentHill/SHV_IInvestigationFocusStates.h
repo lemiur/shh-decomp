@@ -3,6 +3,7 @@
 
 #include "SHV_IInvestigation.h"
 #include "SHV_IInvestigationFocusPointGrid.h"
+#include "SHV_TBlurJitter.h"
 #include "StdIDString.hpp"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 
@@ -41,7 +42,7 @@ struct IInvestigationFocusState
 	virtual void Remove_InvitationTID();
 	virtual void Remove_AllMessageTIDs();
 	virtual void Highlight() {} // FUNCTION: SHH 0x10e616c0
-	void SetPerformAction(bool bPerformAction);
+	void SetPerformAction(bool bPerformAction) { m_bPerformAction = bPerformAction; }
 	virtual void PuzzleControllerMessage(TPuzzleControllerMessage* pMessage);
 	void ReplicateTriggerList(TArray<IInstancePtr<IObject> >& dSrcTriggerList);
 	virtual bool IsThisInputConsumed(TInvestigationInputEnum) { return false; } // FUNCTION: SHH 0x10e616d0
@@ -52,10 +53,10 @@ struct IInvestigationFocusState
 	void StartActionDelay() { m_fDelayTimer = m_fActionDelay; m_bDelayPaused = false; }
 	void ProcessActionDelay(float elapsed);
 	void SetActionDelayPaused(bool);
-	bool ActionDelayOver();
+	bool ActionDelayOver() { return m_fDelayTimer <= 0.0; }
 	bool ActionDelayPaused();
 	bool InActionDelay();
-	const TXML2DGridLocation& GetLocation();
+	const TXML2DGridLocation& GetLocation() { return m_location; }
 
 	IInvestigationFocusPoint* m_pFP;
 	IInstancePtr<IObject> m_pObject;
