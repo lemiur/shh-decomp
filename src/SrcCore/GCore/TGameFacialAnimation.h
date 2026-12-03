@@ -81,13 +81,13 @@ struct TGameFacialAnimation
 	void UpdateHeadTrackLookAtLocation(TVector& vLookAtPosition);
 	void EnableHeadTracking();
 	void DisableHeadTracking();
-	void NoMoreTargets();
+	void NoMoreTargets() { m_bHasTarget = false; }
 	bool IsHeadTrackEnabled();
 	bool& GetHeadTrackEnabled();
 	void HeadTrackOn();
 	void HeadTrackOff();
 	void HeadTrackingTempDisable(float seconds);
-	bool& GetHeadTrackOn();
+	bool& GetHeadTrackOn() { return m_bHeadTrackingOn; }
 	void SetFaceForwareIfBeyondMaxAngle(bool);
 	void SetHeadTrackBlocked(bool bBlocked);
 	bool IsHeadTrackBlocked();

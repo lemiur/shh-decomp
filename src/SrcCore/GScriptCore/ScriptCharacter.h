@@ -160,29 +160,29 @@ namespace scripting
 struct TScriptCharacter : public TRTTI
 {
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TScriptCharacter", sizeof("TScriptCharacter"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } // FUNCTION: SHH 0x1119d5d0
 	typedef TRTTI Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); }
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	virtual const char* GetTypeName();
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } // FUNCTION: SHH 0x1119d600
+	virtual const char* GetTypeName() { return "TScriptCharacter"; } // FUNCTION: SHH 0x1119d630
 	virtual void InitLevelSpecific();
 	virtual void OnMapUnload();
 	virtual void InitInLevel();
 	virtual void Tick(float elapsed);
-	virtual void PreCache();
+	virtual void PreCache() {} // FUNCTION: SHH 0x1119d650
 	virtual void PreCacheLevelSpecific();
-	virtual void StartFX();
-	virtual void StopFX();
-	virtual const char* GetScriptName() const;
+	virtual void StartFX() {} // FUNCTION: SHH 0x1119d660
+	virtual void StopFX() {} // FUNCTION: SHH 0x1119d670
+	virtual const char* GetScriptName() const { return "base"; } // FUNCTION: SHH 0x1119d680
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void SetState(int nextState, bool setAnim);
 	virtual void SwitchState(int score, bool setAnim);
-	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData);
+	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) { return false; } // FUNCTION: SHH 0x1119d6d0
 	enum
 	{
 		MaxSequences = 33,
 	};
-	virtual bool IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun);
+	virtual bool IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) { return true; } // FUNCTION: SHH 0x1119d6f0
 	static bool s_transed[33];
 	scripting::TPendingTransForGrappleReactor m_pendingTransForGrappleReactor;
 	TCharScriptData* m_scriptData;
@@ -194,7 +194,7 @@ protected:
 	virtual void InitStickyCapsules();
 	virtual void TickScript(float elapsed);
 	virtual void AddState(scripting::TScriptState* state);
-	virtual void AddStates();
+	virtual void AddStates() {} // FUNCTION: SHH 0x1119d710
 	TScriptCharacter(scripting::TScriptCharacterDef* scriptDef);
 	scripting::TScriptCharacterInfo* m_classInfo;
 	int m_currentState;
@@ -205,15 +205,24 @@ protected:
 	bool m_classInfoInitialized;
 	bool m_bEditorTick;
 public:
-	virtual void SetupClassInfo();
-	virtual void InitClassInfo();
+	virtual void SetupClassInfo() {} // FUNCTION: SHH 0x1119d720
+	virtual void InitClassInfo() {} // FUNCTION: SHH 0x1119d730
 	virtual void InitScript();
 	virtual void HandleAction(EAIActionType eAction, EAIScriptEvent eEvent, float fTimeInAction, float fElapsedFrame, TAIBrain& Brain, bool bInterrupted);
 	virtual bool CheckActionPreconditions(EAIActionType eAction, TAIBrain& Brain);
 	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void PreCacheAnimations();
+	void Cleanup();
+	void OverrideSequence(short original, short override);
+	void OverrideSequence(short original, short override, short& overrideVar);
+	short GetSeqIndex(scripting::TSequence* seqPtr) const;
+	scripting::TSequence* FindSequence(const char* seqName) const;
+	int FindSequenceIndex(const char* seqName) const;
 private:
+	bool LoadAnimations();
+	bool LoadScriptBoundAnimations();
+	void SortStates();
 	void SetOrUnsetCatOverride(bool bAdd, int id, const TBitField<96>& categories, int slot);
 	struct TSecondaryAnim
 	{

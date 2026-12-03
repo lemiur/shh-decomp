@@ -15,7 +15,7 @@ struct TTargetSelector {
 	void InsertBeforeLastCondition(TTargetConditionBase* pCondition); // ttargetselector.cpp:40
 	void RunConditions(ICharacter* pChar, float elapsed); // ttargetselector.cpp:57
 	IObject* GetTarget(); // ttargetselector.cpp:89
-	bool IsCurrentCondition(TTargetConditionBase* pCondition); // ttargetselector.h:22
+	bool IsCurrentCondition(TTargetConditionBase* pCondition) { return m_lastValidCondition == pCondition; } // ttargetselector.h:22
 	void RenderDebug(int nDebugLine); // ttargetselector.cpp:95
 	TTargetConditionBase* GetConditionOfType(TTypeInfoPrim); // ttargetselector.cpp:121
 	TTargetConditionBase* GetConditionWithName(const char* name); // ttargetselector.cpp:136

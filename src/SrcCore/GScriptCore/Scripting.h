@@ -351,7 +351,7 @@ struct TSequence
 	void OnEvent(scripting::TScriptCharacter* c, scripting::TAnimEventCondition::Type e);
 	const char* GetName() const { return m_name; }
 	const TIDString GetIdsName() const;
-	const char* GetAnimName() const;
+	const char* GetAnimName() const { return m_animName; }
 	const TBitField<96>& GetDefaultSequenceCategory() const;
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const;
 	float GetDefaultSpeed() const;

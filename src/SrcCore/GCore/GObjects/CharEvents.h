@@ -23,13 +23,13 @@ struct TCharEventPool
 struct TCharEvent_TickEvent : public TCharEventNode
 {
 	RTTI_DECLARE_NO_ID(TCharEvent_TickEvent, TCharEventNode) // FUNCTION: SHH 0x10725fe0 ?GetTypeInfo@TCharEvent_TickEvent@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10726010 ?IsTypeOf@TCharEvent_TickEvent@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x10726090 ?GetParentTypeInfo@TCharEvent_TickEvent@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x107260c0 ?GetTypeName@TCharEvent_TickEvent@@UAEPBDXZ
-	TCharEvent_TickEvent() {} // STUB: members not initialised yet; the constructor emits the vtable here
+	TCharEvent_TickEvent() : m_tick(0), m_flags(0) {}
 	virtual void Event_Trigger(TCharEventManager*) = 0;
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
-	unsigned short GetTick() const;
-	unsigned char GetFlags() const;
+	unsigned short GetTick() const { return m_tick; }
+	unsigned char GetFlags() const { return m_flags; }
 private:
-	void SetTick(unsigned short tick);
+	void SetTick(unsigned short tick) { m_tick = tick; }
 	unsigned short m_tick;
 	unsigned char m_flags;
 };
@@ -39,7 +39,7 @@ struct TCharEvent_AINotifySound : public TCharEvent_TickEvent, public TCharEvent
 	RTTI_DECLARE_NO_ID(TCharEvent_AINotifySound, TCharEvent_TickEvent) // FUNCTION: SHH 0x107284a0 ?GetTypeInfo@TCharEvent_AINotifySound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x107284d0 ?IsTypeOf@TCharEvent_AINotifySound@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x10728550 ?GetParentTypeInfo@TCharEvent_AINotifySound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728580 ?GetTypeName@TCharEvent_AINotifySound@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_AINotifySound"; } // FUNCTION: SHH 0x107285a0 ?XML_GetInstName@TCharEvent_AINotifySound@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_AINotifySound() {} // STUB: members not initialised yet; the constructor emits the vtable here
+	TCharEvent_AINotifySound() : m_eStimType(0), m_fVolume(0.0f), m_fNextTriggerTime(0.0f), m_fInterval(0.0f) {} // FUNCTION: SHH 0x10728390
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	struct TXMLMoveCondition
@@ -63,9 +63,9 @@ private:
 struct TCharEvent_LoadSound : public TCharEventNode, public TCharEventPool<TCharEvent_LoadSound>
 {
 	RTTI_DECLARE_NO_ID(TCharEvent_LoadSound, TCharEventNode)
-	virtual const char* XML_GetInstName() const;
+	virtual const char* XML_GetInstName() const { return "CharEvent_LoadSound"; } // FUNCTION: SHH 0x1071e200
 	static const char* XML_GetName();
-	TCharEvent_LoadSound();
+	TCharEvent_LoadSound() : m_pSound(0) {}
 	virtual void Init(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual bool InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay);
@@ -101,7 +101,8 @@ public:
 	void InGameSequenceEditorRequestReSort();
 	void SetUpdated();
 private:
-	void SetParent(TCharEventTree* pParent);
+	friend struct TCharEventManager;
+	void SetParent(TCharEventTree* pParent) { m_pParent = pParent; }
 	TCharEventTree* m_pParent;
 };
 
@@ -129,7 +130,7 @@ struct TCharEvent_TriggerFX : public TCharEvent_TickEvent, public TCharEventPool
 	RTTI_DECLARE_NO_ID(TCharEvent_TriggerFX, TCharEvent_TickEvent) // FUNCTION: SHH 0x10728bd0 ?GetTypeInfo@TCharEvent_TriggerFX@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728c00 ?IsTypeOf@TCharEvent_TriggerFX@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x10728c80 ?GetParentTypeInfo@TCharEvent_TriggerFX@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728cb0 ?GetTypeName@TCharEvent_TriggerFX@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_TriggerFX"; } // FUNCTION: SHH 0x10728cd0 ?XML_GetInstName@TCharEvent_TriggerFX@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_TriggerFX() {} // STUB: members not initialised yet; the constructor emits the vtable here
+	TCharEvent_TriggerFX() : m_event(1) {} // FUNCTION: SHH 0x10728b10
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	TString eventName;
@@ -143,7 +144,7 @@ struct TCharEvent_StopSound : public TCharEvent_TickEvent, public TCharEventPool
 	RTTI_DECLARE_NO_ID(TCharEvent_StopSound, TCharEvent_TickEvent) // FUNCTION: SHH 0x10728730 ?GetTypeInfo@TCharEvent_StopSound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728760 ?IsTypeOf@TCharEvent_StopSound@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x107287e0 ?GetParentTypeInfo@TCharEvent_StopSound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728810 ?GetTypeName@TCharEvent_StopSound@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_StopSound"; } // FUNCTION: SHH 0x10728830 ?XML_GetInstName@TCharEvent_StopSound@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_StopSound() {} // STUB: members not initialised yet; the constructor emits the vtable here
+	TCharEvent_StopSound() {} // STUB: SHH 0x10728690
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 private:
@@ -155,7 +156,7 @@ struct TCharEvent_StopFootstep : public TCharEvent_TickEvent, public TCharEventP
 	RTTI_DECLARE_NO_ID(TCharEvent_StopFootstep, TCharEvent_TickEvent) // FUNCTION: SHH 0x10728970 ?GetTypeInfo@TCharEvent_StopFootstep@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x107289a0 ?IsTypeOf@TCharEvent_StopFootstep@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x10728a20 ?GetParentTypeInfo@TCharEvent_StopFootstep@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728a50 ?GetTypeName@TCharEvent_StopFootstep@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_StopFootstep"; } // FUNCTION: SHH 0x10728a70 ?XML_GetInstName@TCharEvent_StopFootstep@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_StopFootstep() {} // STUB: members not initialised yet; the constructor emits the vtable here
+	TCharEvent_StopFootstep() {} // FUNCTION: SHH 0x107288d0
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 private:
@@ -179,7 +180,7 @@ struct TCharEvent_PlaySound : public TCharEvent_TickEvent, public TCharEventPool
 	RTTI_DECLARE_NO_ID(TCharEvent_PlaySound, TCharEvent_TickEvent) // FUNCTION: SHH 0x107281f0 ?GetTypeInfo@TCharEvent_PlaySound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728220 ?IsTypeOf@TCharEvent_PlaySound@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x107282a0 ?GetParentTypeInfo@TCharEvent_PlaySound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x107282d0 ?GetTypeName@TCharEvent_PlaySound@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_PlaySound"; } // FUNCTION: SHH 0x107282f0 ?XML_GetInstName@TCharEvent_PlaySound@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_PlaySound() {} // STUB: members not initialised yet; the constructor emits the vtable here
+	TCharEvent_PlaySound() : m_volume(100.0f), m_pitchVariation(0.0f), m_loopCount(1), m_range(1000.0f) {} // FUNCTION: SHH 0x10728100
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 private:
@@ -264,9 +265,9 @@ private:
 struct TCharEvent_LoadFX : public TCharEventNode, public TCharEventPool<TCharEvent_LoadFX>
 {
 	RTTI_DECLARE_NO_ID(TCharEvent_LoadFX, TCharEventNode)
-	virtual const char* XML_GetInstName() const;
+	virtual const char* XML_GetInstName() const { return "CharEvent_LoadFX"; } // FUNCTION: SHH 0x1071e4e0
 	static const char* XML_GetName();
-	TCharEvent_LoadFX();
+	TCharEvent_LoadFX() : m_offset(0.0f, 0.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f) {} // FUNCTION: SHH 0x1071e2a0
 	virtual void PreCache();
 	virtual void Init(TCharEventManager* pParent);
 	virtual void InitInLevel(TCharEventManager* pParent);

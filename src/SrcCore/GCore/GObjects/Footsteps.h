@@ -25,8 +25,8 @@ struct TFootstepManager
 	static void* ResourceBinarySerialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pAppData);
 	static void ResourceFree(void* pData);
 	static void PreCache();
-	void EnableHACK();
-	void DisableHACK();
+	void EnableHACK() { m_bEnabledHACK = true; }
+	void DisableHACK() { m_bEnabledHACK = false; }
 	struct TFootstepEffect
 	{
 		TFootstepEffect();

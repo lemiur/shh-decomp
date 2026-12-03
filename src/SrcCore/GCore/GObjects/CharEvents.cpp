@@ -4,13 +4,13 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "../GSound.h"
 #include <string.h>
+#include "IFXHandleManager.h"
+#include "ICharacter.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include <limits.h>
 
-
-
-
-
-
-
+// Flag names describe the XML attributes that set them.
+enum { TICK_EVENT_ENTER = 1, TICK_EVENT_EXIT = 2, TICK_EVENT_ALWAYS = 4 };
 
 
 
@@ -73,7 +73,7 @@ void TCharEvent_LoadSound::Init(TCharEventManager* pParent) // STUB: SHH 0x10723
 
 void TCharEvent_LoadSound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10723280
 {
-
+	f.XML_Attr("CueName", m_soundCueName);
 }
 
 
@@ -92,21 +92,21 @@ void TCharEvent_LoadSound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 
 
 
-void TCharEvent_LoadFX::PreCache() // STUB: SHH 0x10723360
+void TCharEvent_LoadFX::PreCache() // FUNCTION: SHH 0x10723360
 {
+	IFXHandleManager::PreCacheEffect(m_fxID);
 }
 
 
 
-
-void TCharEvent_LoadFX::Init(TCharEventManager* pParent) // STUB: SHH 0x10723380
+void TCharEvent_LoadFX::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723380
 {
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	if (!m_refID.IsEmpty() && !m_fxID.IsEmpty())
+	{
+		TFXHandle* pHandle = IFXHandleManager::SpawnHandle(m_fxID, pParent->GetCharacter());
+		if (pHandle)
+			pParent->AddFX(*m_refID, pHandle);
+	}
 
 
 }
@@ -139,13 +139,12 @@ void TCharEvent_LoadFX::InitInLevel(TCharEventManager* pParent) // STUB: SHH 0x1
 
 void TCharEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10723610
 {
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	f.XML_Attr("ID", m_fxID);
+	f.XML_Attr("RefID", m_refID);
+	f.XML_Attr("AttachmentName", m_attachmentName);
+	f.XML_Attr("BoneName", m_boneName);
+	f.XML_Element("vector3", m_offset, "offset", "id");
+	f.XML_Element("vector3", m_rotation, "rotation", "id");
 }
 
 
@@ -158,6 +157,12 @@ void TCharEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1
 
 
 
+inline int TCharEvent_Sequence::TickSort(TCharEvent_TickEvent* const* p1, TCharEvent_TickEvent* const* p2) // FUNCTION: SHH 0x10725f60
+{
+	if ((*p1)->GetTick() < (*p2)->GetTick()) return -1;
+	if ((*p1)->GetTick() > (*p2)->GetTick()) return 1;
+	return 0;
+}
 
 
 
@@ -166,45 +171,40 @@ void TCharEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1
 
 
 
-
-
-
-
-
-TCharEvent_Sequence::TCharEvent_Sequence() // STUB: SHH 0x107236b0
+TCharEvent_Sequence::TCharEvent_Sequence() : m_isAnim(false), m_pParent(0) // FUNCTION: SHH 0x107236b0
 {
 }
 
 
 
-TCharEvent_Sequence::~TCharEvent_Sequence() // STUB: SHH 0x10723740
+TCharEvent_Sequence::~TCharEvent_Sequence() // FUNCTION: SHH 0x10723740
 {
-	// statement
-	// statement
-	// statement
+	for (int i = 0; i < m_events.Length(); ++i)
+		delete m_events[i];
+	m_events.Clear();
 }
 
 
 
-void TCharEvent_Sequence::Init(TCharEventManager* pParent) // STUB: SHH 0x10723820
+void TCharEvent_Sequence::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723820
 {
 
-	// statement
-	// statement
-	// statement
+	if (m_isAnim)
+		pParent->AddAnimLink(*m_seqName, this);
+	else
+		pParent->AddSequenceLink(*m_seqName, this);
+	for (int i = 0; i < m_events.Length(); ++i)
+		m_events[i]->Init(pParent);
 
-	// statement
-	// statement
-
-	// statement
+	m_events.Sort(TickSort);
 }
 
 
 
-void TCharEvent_Sequence::InitInLevel(TCharEventManager* pParent) // STUB: SHH 0x107238d0
+void TCharEvent_Sequence::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x107238d0
 {
-	// statement
-	// statement
+	for (int i = 0; i < m_events.Length(); ++i)
+		m_events[i]->InitInLevel(pParent);
 }
 
 
@@ -244,20 +244,20 @@ void TCharEvent_Sequence::FrameTick(int tick, TCharEventManager* pParent) // STU
 
 
 
-void TCharEvent_Sequence::OnEnter(TCharEventManager* pParent) // STUB: SHH 0x10723a70
+void TCharEvent_Sequence::OnEnter(TCharEventManager* pParent) // FUNCTION: SHH 0x10723a70
 {
-	// statement
-	// statement
-	// statement
+	for (int i = 0; i < m_events.Length(); ++i)
+		if (m_events[i]->GetFlags() & TICK_EVENT_ENTER)
+			m_events[i]->Event_Trigger(pParent);
 }
 
 
 
-void TCharEvent_Sequence::OnExit(TCharEventManager* pParent) // STUB: SHH 0x10723b00
+void TCharEvent_Sequence::OnExit(TCharEventManager* pParent) // FUNCTION: SHH 0x10723b00
 {
-	// statement
-	// statement
-	// statement
+	for (int i = 0; i < m_events.Length(); ++i)
+		if (m_events[i]->GetFlags() & TICK_EVENT_EXIT)
+			m_events[i]->Event_Trigger(pParent);
 }
 
 
@@ -281,28 +281,28 @@ TCharEvent_TickEvent* TCharTickEventController::operator()(TXMLPropertyFormatter
 
 
 
-void TCharEvent_Sequence::InGameSequenceEditorDeleteEvent(TCharEvent_TickEvent* pOldEvent) // STUB: SHH 0x10723b90
+void TCharEvent_Sequence::InGameSequenceEditorDeleteEvent(TCharEvent_TickEvent* pOldEvent) // FUNCTION: SHH 0x10723b90
 {
-	// statement
+	if (m_events.RemoveItem(pOldEvent))
+	{
 
 
-
-	// statement
-
-	// statement
-	// statement
+		delete pOldEvent;
+	}
+	InGameSequenceEditorRequestReSort();
+	m_pParent->SetUpdated();
 }
 
-void TCharEvent_Sequence::InGameSequenceEditorRequestReSort() // STUB: SHH 0x10723c10
+void TCharEvent_Sequence::InGameSequenceEditorRequestReSort() // FUNCTION: SHH 0x10723c10
 {
-	// statement
+	m_events.Sort(TickSort);
 }
 
-void TCharEvent_Sequence::InGameSequenceEditorAddEvent(TCharEvent_TickEvent* pNewEvent) // STUB: SHH 0x10723c30
+void TCharEvent_Sequence::InGameSequenceEditorAddEvent(TCharEvent_TickEvent* pNewEvent) // FUNCTION: SHH 0x10723c30
 {
-	// statement
-	// statement
-	// statement
+	m_events.Add(pNewEvent);
+	InGameSequenceEditorRequestReSort();
+	m_pParent->SetUpdated();
 }
 
 
@@ -310,9 +310,9 @@ void TCharEvent_Sequence::InGameSequenceEditorAddEvent(TCharEvent_TickEvent* pNe
 void TCharEvent_Sequence::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10723c70
 {
 
-	// statement
-	// statement
-
+	f.XML_Attr("Name", m_seqName);
+	f.XML_Attr("IsAnim", m_isAnim);
+	f.XML_ElementInstanceList(TCharTickEventController(), m_events, INT_MAX);
 	// statement
 }
 
@@ -326,18 +326,18 @@ void TCharEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+	bool enter = (m_flags & TICK_EVENT_ENTER) > 0;
+	bool exit = (m_flags & TICK_EVENT_EXIT) > 0;
+	bool always = (m_flags & TICK_EVENT_ALWAYS) > 0;
+	f.XML_Attr("Frame", reinterpret_cast<short&>(m_tick));
+	f.XML_Attr("Enter", enter);
+	f.XML_Attr("Exit", exit);
+	f.XML_Attr("Always", always);
+	m_flags = enter ? m_flags | TICK_EVENT_ENTER : m_flags & ~TICK_EVENT_ENTER;
+	m_flags = exit ? m_flags | TICK_EVENT_EXIT : m_flags & ~TICK_EVENT_EXIT;
+	m_flags = always ? m_flags | TICK_EVENT_ALWAYS : m_flags & ~TICK_EVENT_ALWAYS;
 
-	// statement
-	// statement
-	// statement
 }
-
-
-
 
 
 void TCharEvent_PlaySound::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10723e00
@@ -474,25 +474,25 @@ void TCharEvent_AINotifySound::TXMLMoveCondition::XML_Serialize(TXMLPropertyForm
 
 
 
-void TCharEvent_StopSound::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10724410
+void TCharEvent_StopSound::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724410
 {
-	// statement
-	// statement
+	GSound* pSound = pParent->GetSound(*m_refID);
+	if (pSound)
+		pSound->Stop();
 }
-
 
 
 void TCharEvent_StopSound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724450
 {
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("RefID", m_refID);
 }
 
 
 
 
 
-TCharEvent_Footstep::TCharEvent_Footstep() // STUB: SHH 0x10724490
+TCharEvent_Footstep::TCharEvent_Footstep() : m_volume(100.0f), m_range(500.0f) // FUNCTION: SHH 0x10724490
 {
 }
 
@@ -546,18 +546,18 @@ void TCharEvent_Footstep::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0
 
 
 
-void TCharEvent_StopFootstep::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x107248b0
+void TCharEvent_StopFootstep::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x107248b0
 {
-	// statement
-	// statement
+	if (!m_loopID.IsEmpty())
+		pParent->GetCharacter()->StopLoopingFootstep(*m_loopID);
 }
 
 
 
 void TCharEvent_StopFootstep::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724920
 {
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("LoopID", m_loopID);
 }
 
 
@@ -620,7 +620,7 @@ void TCharEvent_ExecuteScript::XML_Serialize(TXMLPropertyFormatter& f) // STUB: 
 
 
 
-TCharEvent_ItemCollision::TCharEvent_ItemCollision() // STUB: SHH 0x10724b70
+TCharEvent_ItemCollision::TCharEvent_ItemCollision() : m_swing(true), m_toggle(false), m_enable(true), m_scale(false), m_allowSelfDamage(false), m_scaleRadius(1.0f), m_scaleLength(1.0f) // FUNCTION: SHH 0x10724b70
 {
 }
 
@@ -673,7 +673,7 @@ void TCharEvent_ItemCollision::XML_Serialize(TXMLPropertyFormatter& f) // STUB: 
 
 
 
-TCharEvent_ChangeVelocity::TCharEvent_ChangeVelocity() // STUB: SHH 0x10724dd0
+TCharEvent_ChangeVelocity::TCharEvent_ChangeVelocity() : m_add(true), m_localSpace(true), m_magnitude(0.0f), m_dir(0.0f, 1.0f, 0.0f) // FUNCTION: SHH 0x10724dd0
 {
 }
 
@@ -717,47 +717,47 @@ void TCharEvent_ChangeVelocity::XML_Serialize(TXMLPropertyFormatter& f) // STUB:
 
 
 
-void TCharEvent_ChangeHealth::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10725120
+void TCharEvent_ChangeHealth::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10725120
 {
+	pParent->GetCharacter()->Health_Change(m_delta, false, 0);
 }
-
 
 
 
 void TCharEvent_ChangeHealth::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10725160
 {
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("Delta", m_delta);
 }
 
 
 
 
 
-TCharEvent_SetAnimSpeed::TCharEvent_SetAnimSpeed() // STUB: SHH 0x107251a0
+TCharEvent_SetAnimSpeed::TCharEvent_SetAnimSpeed() : m_speed(1.0f) // FUNCTION: SHH 0x107251a0
 {
 }
 
 
 
-void TCharEvent_SetAnimSpeed::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10725200
+void TCharEvent_SetAnimSpeed::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10725200
 {
+	pParent->GetCharacter()->m_script->Anim_SetSpeed(m_speed, 0);
 }
-
 
 
 
 void TCharEvent_SetAnimSpeed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10725240
 {
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("Speed", m_speed);
 }
 
 
 
 
 
-TCharEvent_AICounterOffer::TCharEvent_AICounterOffer() // STUB: SHH 0x10725280
+TCharEvent_AICounterOffer::TCharEvent_AICounterOffer() : m_activate(true) // FUNCTION: SHH 0x10725280
 {
 }
 
@@ -838,3 +838,36 @@ template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::Expand(int);
 template TCharEvent_AINotifySound::TXMLMoveCondition* TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::Allocate(int);
 // FUNCTION: SHH 0x1072abb0 ?MoveToNewBuffer@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@AAEXXZ
 template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::MoveToNewBuffer();
+
+// FUNCTION: SHH 0x10726900 ??0?$TArray@PAUTCharEvent_TickEvent@@@@QAE@XZ
+template TArray<TCharEvent_TickEvent*>::TArray();
+// FUNCTION: SHH 0x10726980 ??1?$TArray@PAUTCharEvent_TickEvent@@@@UAE@XZ
+template TArray<TCharEvent_TickEvent*>::~TArray();
+// FUNCTION: SHH 0x10726a70 ?Clear@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXXZ
+template void TArray<TCharEvent_TickEvent*>::Clear();
+// FUNCTION: SHH 0x10726af0 ?OnHeapSwitch@?$TArray@PAUTCharEvent_TickEvent@@@@UAEXXZ
+template void TArray<TCharEvent_TickEvent*>::OnHeapSwitch();
+// FUNCTION: SHH 0x10726b30 ?OnHeapReset@?$TArray@PAUTCharEvent_TickEvent@@@@UAEXXZ
+template void TArray<TCharEvent_TickEvent*>::OnHeapReset();
+// FUNCTION: SHH 0x10726bf0 ?Add@?$TArray@PAUTCharEvent_TickEvent@@@@QAEHABQAUTCharEvent_TickEvent@@@Z
+template int TArray<TCharEvent_TickEvent*>::Add(TCharEvent_TickEvent* const&);
+// FUNCTION: SHH 0x10726d50 ?Sort@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXP6AHPBQAUTCharEvent_TickEvent@@0@Z@Z
+template void TArray<TCharEvent_TickEvent*>::Sort(int (__cdecl*)(TCharEvent_TickEvent* const*, TCharEvent_TickEvent* const*));
+// FUNCTION: SHH 0x10727210 ?At@?$TArray@PAUTCharEvent_TickEvent@@@@QAEAAPAUTCharEvent_TickEvent@@H@Z
+template TCharEvent_TickEvent*& TArray<TCharEvent_TickEvent*>::At(int);
+// FUNCTION: SHH 0x10727300 ?Remove@?$TArray@PAUTCharEvent_TickEvent@@@@QAE_NH@Z
+template bool TArray<TCharEvent_TickEvent*>::Remove(int);
+// FUNCTION: SHH 0x10727370 ?Idx@?$TArray@PAUTCharEvent_TickEvent@@@@QBEHABQAUTCharEvent_TickEvent@@@Z
+template int TArray<TCharEvent_TickEvent*>::Idx(TCharEvent_TickEvent* const&) const;
+// FUNCTION: SHH 0x107273d0 ?Sort@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXHHP6AHPBQAUTCharEvent_TickEvent@@0@Z@Z
+template void TArray<TCharEvent_TickEvent*>::Sort(int, int, int (__cdecl*)(TCharEvent_TickEvent* const*, TCharEvent_TickEvent* const*));
+// FUNCTION: SHH 0x107274e0 ?Expand@?$TArray@PAUTCharEvent_TickEvent@@@@AAEXH@Z
+template void TArray<TCharEvent_TickEvent*>::Expand(int);
+// FUNCTION: SHH 0x10727580 ?MoveToNewBuffer@?$TArray@PAUTCharEvent_TickEvent@@@@AAEXXZ
+template void TArray<TCharEvent_TickEvent*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10729fb0 ?Erase@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXPAPAUTCharEvent_TickEvent@@0@Z
+template void TArray<TCharEvent_TickEvent*>::Erase(TCharEvent_TickEvent**, TCharEvent_TickEvent**);
+// FUNCTION: SHH 0x1072a090 ?SetAllocLength@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXH@Z
+template void TArray<TCharEvent_TickEvent*>::SetAllocLength(int);
+// FUNCTION: SHH 0x1072a240 ?Allocate@?$TArray@PAUTCharEvent_TickEvent@@@@CAPAPAUTCharEvent_TickEvent@@H@Z
+template TCharEvent_TickEvent** TArray<TCharEvent_TickEvent*>::Allocate(int);

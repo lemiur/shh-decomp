@@ -10,6 +10,7 @@
 #include "GPhysicsData.h"
 #include "IWoundManager.h"
 #include "TCharacterHeadTracker.h"
+#include "ReactionSystem.h"
 #include "../../GMesh/GMMeshSpec.h"
 #include "../../GScriptCore/Scripting.h"
 #include "../../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
@@ -1561,6 +1562,13 @@ protected:
 	float m_StunDamageMultiplier;
 public:
 	virtual void Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags); // override, icharacter.cpp:7964
+};
+
+struct TGCharConditionChecker : public TGReactionConditionChecker
+{
+	ICharacter* pChar;
+	virtual bool Check(const TAttackInfo* pAttack, const TReactionRule* pReaction, unsigned int hitLoc) const;
+	virtual ~TGCharConditionChecker();
 };
 
 #endif

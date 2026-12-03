@@ -15,7 +15,7 @@
 #include "ICharacterParameters.h"
 #include "TMeshInfo.h"
 #include "DialogueEngine.h"
-
+#include "CharEventManager.h"
 struct TInstRenderData;
 struct TAttackTable;
 struct TReactionGenericTable;
@@ -26,8 +26,8 @@ struct TReactionTable;
 struct TRTTI;
 struct TCharacterLoadInfo;
 struct TCharacterBoneInfo;
-
-
+#include "Footsteps.h"
+#include "StdAssert.h"
 // GLOBAL: SHH 0x11a9c928
 ICharacterParams ICharacter::m_characterParams;
 
@@ -992,6 +992,10 @@ void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRen
 
 
 
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105153b0
+{
+	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
+}
 
 
 
@@ -1011,14 +1015,10 @@ void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRen
 
 
 
-
-
-
-
-
-
-
-
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105154d0
+{
+	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
+}
 
 
 
@@ -3505,10 +3505,10 @@ void ICharacter::DynamicSpawnSetIndex(int index) // FUNCTION: SHH 0x1051fbe0
 
 
 
-
-
-
-
+void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105209e0
+{
+	UpdateLayerRule();
+}
 
 
 
@@ -4144,11 +4144,11 @@ bool ICharacter::IsThreadPlaying(int thread) // FUNCTION: SHH 0x10521aa0
 
 
 
-
-
-
-
-
+void ICharacter::StopLoopingFootstep(const char* loopID) // FUNCTION: SHH 0x10522e60
+{
+	if (m_pFootstepManager)
+		m_pFootstepManager->StopLooping(loopID);
+}
 
 void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 {
@@ -4863,6 +4863,10 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 
 
 
+scripting::TSequence* ICharacter::FindSequence(const char* name) const // FUNCTION: SHH 0x105262e0
+{
+	return m_script->FindSequence(name);
+}
 
 
 
@@ -4907,14 +4911,10 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 
 
 
-
-
-
-
-
-
-
-
+bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRule* pReaction, unsigned int hitLoc) const // FUNCTION: SHH 0x1053b290
+{
+	return pChar->m_script->IsMoveConditionMet(pReaction->flagConditions, pReaction->GetDamage(pAttack), hitLoc, pAttack->stunDamage);
+}
 
 
 
@@ -6558,10 +6558,10 @@ bool ICharacter::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION
 	return false;
 }
 
-
-
-
-
+void ICharacter::DeleteEventManagers() // FUNCTION: SHH 0x1052d310
+{
+	ClearAndDelete(m_eventManagers);
+}
 
 bool ICharacter::Script_QueryDrawInfo(TString& dstName, int indexSubcategory, const TString& className) // FUNCTION: SHH 0x1052d330
 {
@@ -7342,11 +7342,11 @@ bool ICharacter::GetMeshAnimFrameDescriptions(const TString& animName, TArray<ch
 	return false;
 }
 
-
-
-
-
-
+bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f150
+{
+	world = Mtx_GetWorld();
+	return false;
+}
 
 
 
@@ -8685,3 +8685,35 @@ template void TArray<TVector>::InsertAtIndex(int, const TVector&);
 // FUNCTION: SHH 0x1055d030 ??_E?$TScriptDefTemplate@UIModifyCharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1055d3d0 ??_E?$TScriptDefTemplate@UICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1055d770 ??_G?$TScriptDefTemplate@UICharacter@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x105406b0 ?Remove@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAE_NH@Z
+template bool TArray<TCharScript_Navigation::TRule_WallSplat>::Remove(int);
+// FUNCTION: SHH 0x105449f0 ??$ClearAndDelete@U?$TArray@PAUTCharEventManager@@@@@@YAXAAU?$TArray@PAUTCharEventManager@@@@@Z
+template void ClearAndDelete<TArray<TCharEventManager*> >(TArray<TCharEventManager*>&);
+// FUNCTION: SHH 0x10548400 ?At@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEAAUTRule_WallSplat@TCharScript_Navigation@@H@Z
+template TCharScript_Navigation::TRule_WallSplat& TArray<TCharScript_Navigation::TRule_WallSplat>::At(int);
+// FUNCTION: SHH 0x105484f0 ?Erase@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEXPAUTRule_WallSplat@TCharScript_Navigation@@0@Z
+template void TArray<TCharScript_Navigation::TRule_WallSplat>::Erase(TCharScript_Navigation::TRule_WallSplat*, TCharScript_Navigation::TRule_WallSplat*);
+// FUNCTION: SHH 0x105485d0 ??$Destroy@PAUTRule_WallSplat@TCharScript_Navigation@@@opt@@YAXPAUTRule_WallSplat@TCharScript_Navigation@@0@Z
+template void opt::Destroy<TCharScript_Navigation::TRule_WallSplat*>(TCharScript_Navigation::TRule_WallSplat*, TCharScript_Navigation::TRule_WallSplat*);
+// FUNCTION: SHH 0x10548730 ?At@?$TArray@UTRule_CarryRule@TCharScript_Navigation@@@@QAEAAUTRule_CarryRule@TCharScript_Navigation@@H@Z
+template TCharScript_Navigation::TRule_CarryRule& TArray<TCharScript_Navigation::TRule_CarryRule>::At(int);
+
+void ICharacter::EnableFootstepsHACK() // FUNCTION: SHH 0x10531500
+{
+	if (m_pFootstepManager)
+		m_pFootstepManager->EnableHACK();
+}
+
+void ICharacter::DisableFootstepsHACK() // FUNCTION: SHH 0x10531530
+{
+	if (m_pFootstepManager)
+		m_pFootstepManager->DisableHACK();
+}
+
+TGCharConditionChecker::~TGCharConditionChecker()
+{
+}
+// FUNCTION: SHH 0x1053ac40 ??_GTGReactionConditionChecker@@UAEPAXI@Z
+// FUNCTION: SHH 0x1053b3d0 ??1TGCharConditionChecker@@UAE@XZ
+// STUB: SHH 0x1053b400 ??_ETGCharConditionChecker@@UAEPAXI@Z

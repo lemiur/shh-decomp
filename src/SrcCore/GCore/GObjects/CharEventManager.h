@@ -21,16 +21,16 @@ namespace scripting { struct TSequence; }
 struct TCharEventNode : public TRTTI
 {
 	RTTI_DECLARE_NO_ID(TCharEventNode, TRTTI)
-	virtual const char* XML_GetInstName() const { return "CharEventNode"; }
+	virtual const char* XML_GetInstName() const { return "CharEventNode"; } // FUNCTION: SHH 0x1071e000
 	static const char* XML_GetName();
-	TCharEventNode();
-	virtual void PreCache();
-	virtual void Init(TCharEventManager* pParent);
-	virtual void InitInLevel(TCharEventManager* pParent);
-	virtual void FrameTick(int tick, TCharEventManager* pParent);
-	virtual void Event_Trigger(TCharEventManager* pParent);
-	virtual void XML_Serialize(TXMLPropertyFormatter& formatter);
-	virtual bool InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay);
+	TCharEventNode() {}
+	virtual void PreCache() {} // FUNCTION: SHH 0x1071e020
+	virtual void Init(TCharEventManager* pParent) {} // FUNCTION: SHH 0x1071e030
+	virtual void InitInLevel(TCharEventManager* pParent) {} // FUNCTION: SHH 0x1071e040
+	virtual void FrameTick(int tick, TCharEventManager* pParent) {} // FUNCTION: SHH 0x1071e050
+	virtual void Event_Trigger(TCharEventManager* pParent) {} // FUNCTION: SHH 0x1071e060
+	virtual void XML_Serialize(TXMLPropertyFormatter& formatter) {} // FUNCTION: SHH 0x1071e070
+	virtual bool InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay) { return true; } // FUNCTION: SHH 0x1071e080
 };
 
 struct TCharEventTree
@@ -45,7 +45,7 @@ struct TCharEventTree
 	TString GetSourceName() const;
 	void AddEvent(TCharEventNode* pNode);
 	bool SerializeToXML();
-	void SetUpdated();
+	void SetUpdated() { m_bUpdated = true; }
 	bool GetUpdated();
 	bool m_loadedOnce;
 	TString m_name;
@@ -60,16 +60,16 @@ struct TCharEventManager
 	{
 		struct TPair
 		{
-			TPair(const char* key, T value);
+			TPair(const char* key, T value) : m_key(key), m_value(value) {}
 			const char* m_key;
 			T m_value;
 		};
 		THashTemplate();
 		THashTemplate(const THashTemplate<T>&);
 		~THashTemplate();
-		void Add(const char* key, T value);
+		void Add(const char* key, T value) { m_pairs.Add(TPair(key, value)); }
 		void CreateHash();
-		const THashString<T,101>& GetHash() const;
+		const THashString<T,101>& GetHash() const { return m_table; }
 		TArray<TPair> m_pairs;
 		THashAllocator<T>* m_pAllocator;
 		THashString<T,101> m_table;
@@ -87,7 +87,7 @@ struct TCharEventManager
 	void AddFX(const char* refID, TFXHandle* pFX);
 	void AddSequenceLink(const char* seqName, TCharEvent_Sequence* pSeqEvent);
 	void AddAnimLink(const char* animName, TCharEvent_Sequence* pAnimEvent);
-	ICharacter* GetCharacter() const;
+	ICharacter* GetCharacter() const { return m_pParent; }
 	GSound* GetSound(const char* name) const;
 	TFXHandle* GetFX(const char* refID) const;
 	~TCharEventManager();
@@ -112,6 +112,11 @@ private:
 	typedef THash<TArray<TCharEventManager::THashTemplate<GSound *>::TPair> *> TSoundSetLoadCache;
 	static THash<TArray<TCharEventManager::THashTemplate<GSound *>::TPair> *>* s_pCachedSoundByNameEvents;
 	void LoadResources(TCharEventTree* pTree);
+};
+
+struct TCharEventController
+{
+	TCharEventNode* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
 
 #endif

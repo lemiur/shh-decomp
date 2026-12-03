@@ -6,12 +6,539 @@
 #include "CharEventManager.h"
 #include "StdHash.h"
 #include "StdSequenceOptimizers.hpp"
-
+#include "CharEvents.h"
 struct GSound;
 struct TCharEvent_Sequence;
 struct TFXHandle;
 struct TCharEventNode;
 struct TCharEventTree;
+#include "TXMLPropertyFormatter.hpp"
+#include <limits.h>
+#include "StdMem_Track.h"
+#include "../../GScriptCore/Scripting.h"
+
+
+
+
+
+
+
+
+
+TCharEventTree::~TCharEventTree() // FUNCTION: SHH 0x10715110
+{
+	for (int i = 0; i < m_events.Length(); ++i)
+		delete m_events[i];
+	m_events.Clear();
+}
+
+
+
+void TCharEventTree::PreCache() // FUNCTION: SHH 0x107151e0
+{
+	for (int i = 0; i < m_events.Length(); ++i)
+		m_events[i]->PreCache();
+}
+
+
+
+
+
+void TCharEventTree::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10715240
+{
+	for (int i = 0; i < m_events.Length(); ++i)
+	{
+		if (!m_loadedOnce)
+			m_events[i]->Init(pParent);
+		else if (!rtti_cast<TCharEvent_LoadSound>(m_events[i]))
+			m_events[i]->Init(pParent);
+	}
+	m_loadedOnce = true;
+}
+
+
+
+
+
+
+
+
+
+void TCharEventTree::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x10715310
+{
+	for (int i = 0; i < m_events.Length(); ++i)
+		m_events[i]->InitInLevel(pParent);
+}
+
+
+
+void TCharEventTree::FrameTick(int tick, TCharEventManager* pParent) // FUNCTION: SHH 0x10715370
+{
+	for (int i = 0; i < m_events.Length(); ++i)
+		m_events[i]->FrameTick(tick, pParent);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharEventTree::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x107153e0
+{
+	formatter.XML_ElementInstanceList(TCharEventController(), m_events, INT_MAX);
+}
+
+TString TCharEventTree::GetSourceName() const // FUNCTION: SHH 0x10715420
+{
+	return m_name;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
+{
+	m_events.Add(pNode);
+	SetUpdated();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharEventManager::InitInLevel() // FUNCTION: SHH 0x107161f0
+{
+	m_pEventTree->InitInLevel(this);
+}
+
+
+
+
+
+
+
+
+
+
+void TCharEventManager::EnterSequence(const char* strSequence, const char* strAnimation, int slot) // FUNCTION: SHH 0x10716210
+{
+	m_pCurrentSeqEvent[slot] = m_sequenceTable.GetHash().Find(strSequence);
+	m_pCurrentAnimEvent[slot] = m_animTable.GetHash().Find(strAnimation);
+	m_lastTick[slot] = -1;
+
+
+	if (m_pCurrentSeqEvent[slot] == m_pCurrentAnimEvent[slot])
+		m_pCurrentAnimEvent[slot] = 0;
+
+	if (m_pCurrentSeqEvent[slot])
+		m_pCurrentSeqEvent[slot]->OnEnter(this);
+}
+
+
+
+void TCharEventManager::EnterSequence(const scripting::TSequence* pSequence, int slot) // FUNCTION: SHH 0x107162c0
+{
+	EnterSequence(pSequence->GetName(), pSequence->GetAnimName(), slot);
+}
+
+
+
+void TCharEventManager::ExitSequence(int slot) // FUNCTION: SHH 0x10716300
+{
+	if (m_pCurrentSeqEvent[slot])
+		m_pCurrentSeqEvent[slot]->OnExit(this);
+	else if (m_pCurrentAnimEvent[slot])
+		m_pCurrentAnimEvent[slot]->OnExit(this);
+	m_pCurrentAnimEvent[slot] = 0;
+	m_pCurrentSeqEvent[slot] = 0;
+}
+void TCharEventManager::ExecuteFrame(int frame, const int slot) // STUB: SHH 0x10716380
+{
+	if (frame == m_lastTick[slot])
+		return;
+
+
+	if (m_pCurrentSeqEvent[slot])
+		m_pCurrentSeqEvent[slot]->FrameTick(frame, this);
+
+
+	if (m_pCurrentAnimEvent[slot])
+		m_pCurrentAnimEvent[slot]->FrameTick(frame, this);
+
+
+	m_lastTick[slot] = frame;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+GSound* TCharEventManager::GetSound(const char* name) const // FUNCTION: SHH 0x10716590
+{
+	if (name)
+		return m_soundByNameTable.GetHash().Find(name);
+	return 0;
+}
+
+
+
+
+TFXHandle* TCharEventManager::GetFX(const char* refID) const // FUNCTION: SHH 0x107165c0
+{
+	return m_fxTable.GetHash().Find(refID);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharEventManager::AddEventToEventTree(TCharEventNode* pNode) // STUB: SHH 0x10716850
+{
+	if (m_pEventTree)
+	{
+		m_pEventTree->AddEvent(pNode);
+		TCharEvent_Sequence* pSeq = rtti_cast<TCharEvent_Sequence>(pNode);
+		if (pSeq)
+			pSeq->SetParent(m_pEventTree);
+	}
+}
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x107184c0 ?Free@?$THashAllocator@PAUGSound@@@@QAEPAU?$THashNode@PAUGSound@@@@PAU2@@Z
 // FUNCTION: SHH 0x10718610 ?Free@?$THashAllocator@PAUTCharEvent_Sequence@@@@QAEPAU?$THashNode@PAUTCharEvent_Sequence@@@@PAU2@@Z
@@ -262,3 +789,59 @@ template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::Erase
 // FUNCTION: SHH 0x1071bfb0 ??_G?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1071bff0 ??_E?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1071c070 ??_G?$TArray@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x107174a0 ??1?$THashString@PAUTCharEvent_Sequence@@$0GF@@@UAE@XZ
+template THashString<TCharEvent_Sequence*, 101>::~THashString();
+// FUNCTION: SHH 0x10717560 ?Find@?$THashString@PAUTCharEvent_Sequence@@$0GF@@@QBEPAUTCharEvent_Sequence@@PBD@Z
+template TCharEvent_Sequence* THashString<TCharEvent_Sequence*, 101>::Find(const char*) const;
+// FUNCTION: SHH 0x10717e30 ??_E?$THashString@PAUTCharEvent_Sequence@@$0GF@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10717ef0 ?HashKey@?$THashString@PAUTCharEvent_Sequence@@$0GF@@@QBEIPBD@Z
+template unsigned int THashString<TCharEvent_Sequence*, 101>::HashKey(const char*) const;
+// FUNCTION: SHH 0x10717fc0 ?Clear@?$THashString@PAUTCharEvent_Sequence@@$0GF@@@QAEXXZ
+template void THashString<TCharEvent_Sequence*, 101>::Clear();
+// FUNCTION: SHH 0x10718400 ??1?$THashAllocator@PAUTCharEvent_Sequence@@@@QAE@XZ
+template THashAllocator<TCharEvent_Sequence*>::~THashAllocator();
+// FUNCTION: SHH 0x10719fd0 ??$rtti_cast@UTCharEvent_LoadSound@@@@YAPAUTCharEvent_LoadSound@@PAUTRTTI@@@Z
+template TCharEvent_LoadSound* rtti_cast<TCharEvent_LoadSound>(TRTTI*);
+// FUNCTION: SHH 0x1071bbf0 ??$rtti_cast@UTCharEvent_Sequence@@@@YAPAUTCharEvent_Sequence@@PAUTRTTI@@@Z
+template TCharEvent_Sequence* rtti_cast<TCharEvent_Sequence>(TRTTI*);
+
+inline TCharEventNode* TCharEventController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x1071dca0
+{
+	if (StrICmp(name, "CharEvent_Sequence") == 0)
+	{
+		TCharEvent_Sequence* p = new TCharEvent_Sequence;
+		p->XML_Serialize(f);
+		return p;
+	}
+	if (StrICmp(name, "CharEvent_LoadSound") == 0)
+	{
+		TCharEvent_LoadSound* p = new TCharEvent_LoadSound;
+		p->XML_Serialize(f);
+		return p;
+	}
+	if (StrICmp(name, "CharEvent_LoadFX") == 0)
+	{
+		TCharEvent_LoadFX* p = new TCharEvent_LoadFX;
+		p->XML_Serialize(f);
+		return p;
+	}
+	return 0;
+}
+// FUNCTION: SHH 0x1071dee0 ?GetTypeInfo@TCharEventNode@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1071df10 ?IsTypeOf@TCharEventNode@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1071dfb0 ?GetParentTypeInfo@TCharEventNode@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1071dfe0 ?GetTypeName@TCharEventNode@@UAEPBDXZ
+// FUNCTION: SHH 0x1071e0a0 ??_ETCharEventNode@@UAEPAXI@Z
+// FUNCTION: SHH 0x1071e0e0 ??1TCharEventNode@@UAE@XZ
+// FUNCTION: SHH 0x1071e100 ?GetTypeInfo@TCharEvent_LoadSound@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1071e130 ?IsTypeOf@TCharEvent_LoadSound@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1071e1b0 ?GetParentTypeInfo@TCharEvent_LoadSound@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1071e1e0 ?GetTypeName@TCharEvent_LoadSound@@UAEPBDXZ
+// FUNCTION: SHH 0x1071e220 ??_GTCharEvent_LoadSound@@UAEPAXI@Z
+// FUNCTION: SHH 0x1071e3e0 ?GetTypeInfo@TCharEvent_LoadFX@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1071e410 ?IsTypeOf@TCharEvent_LoadFX@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1071e490 ?GetParentTypeInfo@TCharEvent_LoadFX@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1071e4c0 ?GetTypeName@TCharEvent_LoadFX@@UAEPBDXZ
+// FUNCTION: SHH 0x1071e500 ??_ETCharEvent_LoadFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1071e540 ??1TCharEvent_LoadFX@@UAE@XZ

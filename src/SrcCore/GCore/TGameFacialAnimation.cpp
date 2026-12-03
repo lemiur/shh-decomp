@@ -4,8 +4,8 @@
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdPhoneme.h"
-
-
+#include "StdIDString.hpp"
+#include "StdMap.h"
 
 
 // GLOBAL: SHH 0x11aa4be8
@@ -1693,3 +1693,6 @@ template void TArray<TEmotionSystem_FacialMood>::OnHeapReset();
 // FUNCTION: SHH 0x108814c0 ??$UninitializedCopy@PAUTEmotionSystem_FacialMood@@PAU1@@opt@@YAXPAUTEmotionSystem_FacialMood@@00@Z
 // FUNCTION: SHH 0x10881ce0 ??$MoveOpt@PAUTEmotionSystem_FacialSequence@@PAU1@@detail@opt@@YAXPAUTEmotionSystem_FacialSequence@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10881e00 ??$MoveOpt@PAUTEmotionSystem_FacialMood@@PAU1@@detail@opt@@YAXPAUTEmotionSystem_FacialMood@@00U?$IsPODTag@$0A@@01@@Z
+
+// STUB: SHH 0x108822f0 ??1?$TMap@UTIDString@@G@@QAE@XZ
+template TMap<TIDString, unsigned short>::~TMap();

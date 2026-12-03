@@ -121,4 +121,102 @@ struct TTC_NothingToLookAt : public TTargetConditionBase {
 	virtual bool IsConditionGood(); // override, ttargetconditionbase.h:246
 };
 
+inline TTargetConditionBase::TTargetConditionBase(EUPDATE_WHEN eUpdate) : m_eUpdate(eUpdate)
+{
+}
+
+inline IObject* TTargetConditionBase::GetTarget(ICharacter* pChar)
+{
+	return 0;
+}
+
+inline void TTargetConditionBase::ActiveConditionChanged(TTargetConditionBase* pCondition)
+{
+}
+
+inline TTC_BlockAllTargeting::TTC_BlockAllTargeting()
+	: TTargetConditionBase(UPDATE_WHEN_TESTED), m_bIsBlocked(false)
+{
+}
+
+inline void TTC_BlockAllTargeting::Reset()
+{
+	m_bIsBlocked = false;
+}
+
+inline void TTC_BlockAllTargeting::UpdateCondition(ICharacter* pChar, float elapsed)
+{
+}
+
+inline bool TTC_BlockAllTargeting::IsConditionGood()
+{
+	return m_bIsBlocked;
+}
+
+inline TTC_CheckPlayerHealth::TTC_CheckPlayerHealth()
+	: TTargetConditionBase(UPDATE_WHEN_TESTED), bNotHealthy(false)
+{
+}
+
+inline void TTC_CheckPlayerHealth::Reset()
+{
+	bNotHealthy = false;
+}
+
+inline bool TTC_CheckPlayerHealth::IsConditionGood()
+{
+	return bNotHealthy;
+}
+
+inline TTC_AnimStateDisabler::TTC_AnimStateDisabler()
+	: TTargetConditionBase(UPDATE_WHEN_TESTED), m_bAnimStateIsBlockingTargeting(false)
+{
+}
+
+inline TTC_DialogDirectorControl::TTC_DialogDirectorControl()
+	: TTargetConditionBase(UPDATE_WHEN_TESTED), m_pTarget(0), m_bBlocked(false),
+		m_fBlockedTimer(1.0e38f), m_bDialogTree(false)
+{
+}
+
+inline TTC_DialogTalkerListener::TTC_DialogTalkerListener()
+	: TTargetConditionBase(UPDATE_WHEN_TESTED)
+{
+	m_state.m_bInvolvedInConversation = false;
+	m_lastState.m_bInvolvedInConversation = false;
+}
+
+inline TTC_DialogTalkerListener::TTalkerState::TTalkerState()
+{
+	Reset();
+}
+
+inline void TTC_DialogTalkerListener::TTalkerState::Reset()
+{
+	m_pTalker = 0;
+	m_pListener = 0;
+	m_bCharIsTalker = false;
+	m_bCharIsListener = false;
+	m_bInvolvedInConversation = false;
+	m_bInFOV = false;
+	m_bConversationIsAnimated = false;
+}
+
+inline TTC_NothingToLookAt::TTC_NothingToLookAt() : TTargetConditionBase(UPDATE_WHEN_TESTED)
+{
+}
+
+inline void TTC_NothingToLookAt::Reset()
+{
+}
+
+inline void TTC_NothingToLookAt::UpdateCondition(ICharacter* pChar, float elapsed)
+{
+}
+
+inline bool TTC_NothingToLookAt::IsConditionGood()
+{
+	return true;
+}
+
 #endif
