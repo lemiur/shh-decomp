@@ -20,7 +20,7 @@ struct IInstancePtr {
 	T* operator->() const { return GetPtr(); } // iinstanceptr.hpp:437
 	T& operator*() const;
 	T* GetPtr() const { return (T*)IInstancePtrGOInterface::GetIObject(m_data); } // iinstanceptr.hpp:194
-	int GetInternalData(); // iinstanceptr.hpp:203
+	int GetInternalData() { return m_data; } // iinstanceptr.hpp:203
 	typedef int internal_data_type;
 private:
 	template <class U> friend struct IInstancePtr;

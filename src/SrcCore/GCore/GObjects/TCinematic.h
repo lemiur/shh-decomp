@@ -382,7 +382,7 @@ public:
 	virtual TCinematic::iterator end() { return iterator(this, FLT_MAX); }
 	virtual TCinematic::iterator findnext(float fTime) { return iterator(this, GetNextEventTime(fTime)); }
 	virtual void OnPropChanged();
-	TCineEventData* GetEventData();
+	TCineEventData* GetEventData() { return m_pCineEventData; }
 protected:
 	TMatrix4 GetParentMatrix(float fTime);
 	int GetElapseZones(float fPrevTime, float fNextTime, TElapseZone* aElapseZoneList);

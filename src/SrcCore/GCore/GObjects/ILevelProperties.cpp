@@ -21,6 +21,13 @@ struct TXMLEffectsGroup;
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "GO.h"
+#include "ReactionSystem.h"
+#include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "../../../Slayer/Tools/TXMLUtils/TXactInfoReader.h"
+#include "../GameInfoManager.h"
+#include "CommandManager.h"
+#include "StdTimer.h"
+#include <limits.h>
 
 
 
@@ -44,22 +51,15 @@ struct TXMLEffectsGroup;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static bool ScriptDefCallback(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x1035de80 static ScriptDefCallback
+{
+	TArray<TString>* pArray = (TArray<TString>*)pData;
+	ASSERT(pArray);
+	TString object_type_name(pDef->GetScriptName());
+	if (!object_type_name.IsEmpty() && !pArray->Contains(object_type_name))
+		pArray->Add(object_type_name);
+	return true;
+}
 
 // GLOBAL: SHH 0x11a95610
 ILevelProperties* ILevelProperties::s_globalInstance;
@@ -121,22 +121,22 @@ ILevelProperties::ILevelProperties() : clipDepth(16000.0f), m_defaultSpawnPointI
 	m_HavokBroadPhaseSize = 118000.0f;
 }
 
+ILevelProperties::~ILevelProperties() // FUNCTION: SHH 0x1035c7d0
+{
+	TReactionTable::Uncache(m_pReactionTable, true);
+	TReactionTable::Uncache(m_pProjectileTable, true);
+	TReactionTable::Uncache(m_pWeaponTable, true);
+	TSoundAPI::GetSingleton()->UnloadConfigurations();
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ILevelProperties::PreCache() // STUB: SHH 0x1035c900
+{
+	IStandard->base.pIF->Res()->PreCache(TFileName("r_environment", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
+	IStandard->base.pIF->Res()->PreCache(TFileName("R_Projectile", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
+	IStandard->base.pIF->Res()->PreCache(TFileName("R_Weapon", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
+}
 
 
 void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1035ca10
@@ -216,7 +216,24 @@ void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 
 
+void ParseXMLFile(TString filename, TArray<TString>& effects);
 
+void ILevelProperties::SlayEd_Init() // STUB: SHH 0x1035cf90
+{
+	s_globalInstance = this;
+	TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList.Clear();
+	ParseXMLFile("Levels\\SFX\\Global_sfx.xml", TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList);
+	ParseXMLFile(m_xmlSpecialFXFile, TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList);
+	TString& globalHierarchy = TGameInfoManager::GetSingleton()->Audio.GlobalHierarchyXML;
+	if (!globalHierarchy.IsEmpty())
+		TSoundAPI::GetSingleton()->LoadGlobalHierarchy(globalHierarchy);
+	TSoundAPI::GetSingleton()->UnloadConfigurations();
+	TSoundAPI::GetSingleton()->LoadConfiguration(TGameInfoManager::GetSingleton()->Audio.GlobalConfigSAC);
+	TString levelConfig(m_soundLevelConfigFile);
+	levelConfig.Path_GetName();
+	if (!levelConfig.IsEmpty())
+		TSoundAPI::GetSingleton()->LoadConfiguration(levelConfig);
+}
 
 
 
@@ -225,6 +242,44 @@ void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 
 
+void ILevelProperties::GetSoundCategory(TString& soundBank, TString& cue, TString& category) // STUB: SHH 0x1035d150
+{
+	if (!soundBank.IsEmpty() && !cue.IsEmpty())
+	{
+		TString cat;
+		TXactInfoReader* pReader = 0;
+		if (!pReader && m_pXactInfoReader)
+		{
+			TArray<TString> banks;
+			m_pXactInfoReader->GetSoundBanks(banks);
+			if (banks.Contains(soundBank))
+				pReader = m_pXactInfoReader;
+		}
+		if (pReader)
+		{
+			pReader->GetCategory(soundBank, cue, cat);
+			TString music("Music");
+			TString sfx("SFX");
+			TString def("Default");
+			TString ambient("Ambient");
+			while (cat != music && cat != sfx && cat != def && cat != ambient)
+			{
+				pReader->GetParentCategory(cat);
+			}
+			if (cat == music)
+			{
+				category.Set("music");
+				return;
+			}
+			else if (cat == ambient)
+			{
+				category.Set("musicambient");
+				return;
+			}
+		}
+	}
+	category.Set("audio");
+}
 
 
 
@@ -253,115 +308,60 @@ void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 
 
+void ILevelProperties::SetActionLevel(bool bOn) // FUNCTION: SHH 0x1035d610
+{
+	m_noActionLevel = bOn;
+	((TCommandManager*)TCommandManager::GetSingleton())->LockCommand(0, 4, bOn);
+	((TCommandManager*)TCommandManager::GetSingleton())->LockCommand(0, 5, bOn);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ILevelProperties::InitLevelLoaded() // STUB: SHH 0x1035d660 // TStaticParams::enableStreaming PC offset (+0x85 vs +0x75)
+{
+	SetActionLevel(m_noActionLevel);
+	if (IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		UpdatePlayerSegment();
+		if (m_iSegmentPlayer)
+		{
+			if (m_dStreamGroup.Length())
+			{
+				m_segmentToLoad = 1 << m_iSegmentPlayer;
+				if (m_iSegmentPlayer < m_dStreamGroup.Length() - 1)
+					m_segmentToLoad |= 1 << (m_iSegmentPlayer + 1);
+			}
+		}
+	}
+}
+
+
+
+
+void ILevelProperties::Prop_Serialize() // FUNCTION: SHH 0x1035d720
+{
+	IInstance::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddRes("Scene file", "Levels\\", "Levels\\", ".mys", m_strMYSFile, 0)->SetHelpText("The level's MYS scene file for automatically loading sector meshes");
+	GetClassScriptDef()->Prop_AddClr("Scene ambient color", m_sceneAmbientColor, 0)->SetHelpText("This color will be applied to all lightmaps and all vertex-lit _scenery_.");
+	GetClassScriptDef()->Prop_AddClr("Character ambient color", m_characterAmbientColor, 0)->SetHelpText("This applies ambient lighting to all NPC characters in the scene (it doesn't include the player).  NOTE: All of these ambient values are mutually exclusive, each object will be affected by exactly _one_ of them");
+	GetClassScriptDef()->Prop_AddClr("Player-only additional ambient", m_playerAmbientColor, 0)->SetHelpText("This applies ambient lighting to the player character only.  NOTE: All of these ambient values are mutually exclusive, each object will be affected by exactly _one_ of them");
+	GetClassScriptDef()->Prop_AddClr("Static-mesh ambient color", m_staticMeshAmbientColor, 0)->SetHelpText("This applies ambient lighting to any instanced meshes (generally IStatic) that are pre-lit by SlayEd.  NOTE: All of these ambient values are mutually exclusive, each object will be affected by exactly _one_ of them");
+	GetClassScriptDef()->Prop_AddClr("Dynamic-mesh ambient color", m_dynamicMeshAmbientColor, 0)->SetHelpText("This applies ambient lighting to any mesh that is dynamically-lit at run-time (generally moving objects, or dynamic-loaded cinematic objects).  NOTE: All of these ambient values are mutually exclusive, each object will be affected by exactly _one_ of them");
+	GetClassScriptDef()->Prop_AddFlt("Far Clip", clipDepth, 0, 1.0f, 65536.0f);
+	GetClassScriptDef()->Prop_AddClr("Blend screen color", *(TRGB*)&m_blendScreen.r, 0)->SetHelpText("The full screen will be blended to this color, applying a 'filter', with the alpha in the following propery");
+	GetClassScriptDef()->Prop_AddFlt("Blend screen alpha", m_blendScreen.a, 0, 0.0f, 1.0f)->SetHelpText("The full screen will be blended to this color, applying a 'filter', with the alpha in the following propery");
+	GetClassScriptDef()->Prop_AddStr("XML SpecialFX File", m_xmlSpecialFXFile, 0)->SetHelpText("Specifies the XML special effects file corresponding to this level")->nSlayEdPropType = 1;
+	TProperty* pProp = GetClassScriptDef()->Prop_AddRes("Sound Level configuration File", "Audio\\SAC\\", "Audio\\SAC\\", ".sac", m_soundLevelConfigFile, 0)->SetHelpText("Specifies the level-specific sound cues for this level");
+	pProp->nSlayEdPropType |= 1;
+	GetClassScriptDef()->Prop_AddStr("Dialogue Database", dialogueFile, 0)->SetHelpText("An optional filename indicating a dialogue database to load");
+	GetClassScriptDef()->Prop_AddBool("No action level?", m_noActionLevel, 0)->SetHelpText("If TRUE, then the level is considered to contain no normal action gameplay, like the Hub levels in Buffy");
+	GetClassScriptDef()->Prop_AddBool("Allow char fade?", m_allowCharFade, 0)->SetHelpText("If FALSE, then the camera-near-characters will not cause character render translucency");
+	GetClassScriptDef()->Prop_AddBool("Enable Bloom?", m_EnableBloom, 0);
+	GetClassScriptDef()->Prop_AddBool("Enable Weather?", m_EnableWeather, 0);
+	GetClassScriptDef()->Prop_AddBool("Apply fullscreen bloom?", m_EnableBloom, 2);
+	GetClassScriptDef()->Prop_AddBool("Apply depth blur?", m_depthOfField, 0);
+	GetClassScriptDef()->Prop_AddFlt("Havok BroadPhase size", m_HavokBroadPhaseSize, 0, 1.0f, 1e38f)->SetHelpText("This sets the size of the AABB Havok uses to optimize physics calculations. It needs to be large enough to encompass any area in the level where physics stuff happens, but should be as small as possible for the best performance. This box will be seen if Render Bounds is enabled.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddInt("Default Spawn Point ID", m_defaultSpawnPointID, 0, INT_MIN, INT_MAX)->SetHelpText("The Entity ID of the default spawn point for the map.");
+	GetClassScriptDef()->Prop_AddInt("Sequential Export Number", m_sequentialExportID, 1, INT_MIN, INT_MAX)->SetHelpText("This number is automatically incremented every time the map is built.");
+}
 
 
 
@@ -733,3 +733,21 @@ template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLProperty
 template void TXMLPropertyFormatter::XML_ElementInstanceList(const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);
 // FUNCTION: SHH 0x10362460
 template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter&, const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);
+
+void ILevelProperties::GetScriptDefNames(TArray<TString>& nameArray, TScriptDef* pScriptDef) // FUNCTION: SHH 0x1035dda0
+{
+	if (pScriptDef)
+	{
+		while (pScriptDef)
+		{
+			const char* pName = pScriptDef->GetScriptName();
+			if (*pName)
+				nameArray.AddUnique(TString(pName));
+			pScriptDef = pScriptDef->m_pScriptDefParent;
+		}
+	}
+	else
+	{
+		TScriptDef::ForEachScriptDef(ScriptDefCallback, &nameArray, 0, 0);
+	}
+}

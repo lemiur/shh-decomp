@@ -71,4 +71,6 @@ inline T MathAbs(const T t1)
 	return t1 < 0 ? -t1 : t1;
 }
 
+bool MValidFloat(float value);
+
 #endif

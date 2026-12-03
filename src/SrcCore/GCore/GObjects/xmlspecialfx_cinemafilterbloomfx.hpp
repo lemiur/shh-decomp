@@ -1,0 +1,35 @@
+#ifndef XMLSPECIALFX_CINEMAFILTERBLOOMFX_HPP
+#define XMLSPECIALFX_CINEMAFILTERBLOOMFX_HPP
+
+#include "XMLSpecialFXObjects.h"
+
+struct TCinemaFilterBloomFX : public TXMLSpecialFX /* +0x0 */ {
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10363310
+	static const char* XML_GetName() { return "CinemaFilterBloom"; }
+
+	TCinemaFilterBloomFX() // STUB: SHH 0x10363250
+		: TXMLSpecialFX(XML_SFX_CINEMAFILTERBLOOM),
+		  m_bloomBand1ID(2),
+		  m_bloomBand1Intensity(0.5f),
+		  m_bloomBand2ID(5),
+		  m_bloomBand2Intensity(0.2f),
+		  m_bloomLuminanceThreshold(0.8f)
+	{}
+
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
+	virtual void InitRnDEffect(TRndVFX* pFX);
+	virtual void SetRnDEffect(TRndVFX* pFX);
+	virtual void Release(TRndVFX* pFX);
+	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
+	virtual TXMLSpecialFX* CreateCopy();
+	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
+
+	int m_bloomBand1ID; /* +0x014 */
+	float m_bloomBand1Intensity; /* +0x018 */
+	int m_bloomBand2ID; /* +0x01C */
+	float m_bloomBand2Intensity; /* +0x020 */
+	float m_bloomLuminanceThreshold; /* +0x024 */
+}; // sizeof 0x28
+
+#endif

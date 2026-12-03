@@ -33,7 +33,7 @@ struct TMatrix4 {
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
 	TVector& GetTranslation() { return rl; }
 	const TVector& GetTranslation() const { return rl; }
-	void Identity();
+	void Identity(); void Normalize();
 	void Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4);
 	void Set(const TMatrix4& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; rl = pMat.rl; }
 	void ExtractScale(TVector* pDst);

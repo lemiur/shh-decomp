@@ -121,7 +121,7 @@ public:
 	void ProjectScreen2World(TVector& worldPoint, const TVector2& screenPoint, const bool clipNearDepth, const float depth);
 	void AddToRenderList(unsigned int group) const;
 	static void SetCurrent(TRndCamera* pCamera);
-	static TRndCamera* GetCurrent();
+	static TRndCamera* GetCurrent() { return s_pCurrentCamera; }
 };
 
 #endif

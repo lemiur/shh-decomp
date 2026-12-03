@@ -161,7 +161,7 @@ public:
 		}
 		nCount = 0;
 	}
-
+	void OnMapUnload();
 protected:
 	THashNode* AllocNode()
 	{
@@ -479,6 +479,54 @@ inline int THash<T>::Accumulate(TArray<T>& array) const
 		}
 	}
 	return count;
+}
+
+template <class T>
+inline void THash<T>::OnMapUnload()
+{
+	for (unsigned int i = 0; i < divisor; ++i)
+	{
+		THashNode* pNode = ppNode[i];
+		THashNode* pPrev = 0;
+		while (pNode)
+		{
+			THashNode* pNext = pNode->pNext;
+			if (!Mem_DataIsInGlobalHeap(pNode))
+			{
+				if (pPrev)
+					pPrev->pNext = pNext;
+				else
+					ppNode[i] = pNext;
+				if (true)
+					delete pNode->object;
+				delete pNode;
+			}
+			else
+			{
+				pPrev = pNode;
+			}
+			pNode = pNext;
+		}
+	}
+	THashNode* pFree = m_pFreeNodes;
+	THashNode* pPrevFree = 0;
+	while (pFree)
+	{
+		THashNode* pNextFree = pFree->pNext;
+		if (!Mem_DataIsInGlobalHeap(pFree))
+		{
+			if (pPrevFree)
+				pPrevFree->pNext = pNextFree;
+			else
+				m_pFreeNodes = pNextFree;
+			delete pFree;
+		}
+		else
+		{
+			pPrevFree = pFree;
+		}
+		pFree = pNextFree;
+	}
 }
 
 #endif

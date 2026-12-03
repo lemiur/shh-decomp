@@ -1,0 +1,35 @@
+#ifndef XMLSPECIALFX_FOGFX_HPP
+#define XMLSPECIALFX_FOGFX_HPP
+
+#include "XMLSpecialFXObjects.h"
+#include "StdColor.h"
+
+struct TFogFX : public TXMLSpecialFX /* +0x0 */ {
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10366d30
+	static const char* XML_GetName() { return "Fog"; }
+
+	TFogFX() // STUB: SHH 0x10366c40
+		: TXMLSpecialFX(XML_SFX_FOG),
+		  m_tint(1.0f, 1.0f, 1.0f),
+		  m_nearDistance(10.0f),
+		  m_farDistance(1200.0f),
+		  m_density(0.8f)
+	{}
+
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
+	virtual void InitRnDEffect(TRndVFX* pFX);
+	virtual void SetRnDEffect(TRndVFX* pFX);
+	virtual void Release(TRndVFX* pFX);
+	virtual void SetCameraAttributes(ICameraControlManager* pMCam);
+	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
+	virtual TXMLSpecialFX* CreateCopy();
+	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
+
+	TRGB m_tint; /* +0x014 */
+	float m_nearDistance; /* +0x020 */
+	float m_farDistance; /* +0x024 */
+	float m_density; /* +0x028 */
+}; // sizeof 0x2C
+
+#endif

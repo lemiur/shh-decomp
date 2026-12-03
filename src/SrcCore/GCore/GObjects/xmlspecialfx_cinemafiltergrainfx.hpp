@@ -1,0 +1,59 @@
+#ifndef XMLSPECIALFX_CINEMAFILTERGRAINFX_HPP
+#define XMLSPECIALFX_CINEMAFILTERGRAINFX_HPP
+
+#include "XMLSpecialFXObjects.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+
+struct TRndTexture;
+
+struct TCinemaFilterGrainFX : public TXMLSpecialFX /* +0x0 */ {
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10364ae0
+	static const char* XML_GetName() { return "CinemaFilterGrain"; }
+
+	TCinemaFilterGrainFX() // STUB: SHH 0x103649c0
+		: TXMLSpecialFX(XML_SFX_CINEMAFILTERGRAIN),
+		  m_noiseIntensity(0.0f),
+		  m_noiseWidthScale(1.0f),
+		  m_noiseHeightScale(1.0f),
+		  m_framesPerSecond(24.0f)
+	{}
+private:
+	TCinemaFilterGrainFX(TCinemaFilterGrainFX&);
+public:
+	virtual ~TCinemaFilterGrainFX() // STUB: SHH 0x103653a0
+	{
+		TCinemaFilterGrainFX::UnlockResources();
+	}
+
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
+	virtual void InitRnDEffect(TRndVFX* pFX);
+	virtual void Release(TRndVFX* pFX);
+	virtual void SetRnDEffect(TRndVFX* pFX);
+	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
+
+	virtual void UnlockResources() // STUB: SHH 0x10364e20
+	{
+		if (m_noiseTexture.IsPtrValid())
+		{
+			TResourceManager* pRM = IStandard->base.pIF->pRes;
+			pRM->Unlock(m_noiseTexture.GetResourceBase(), false, false);
+			m_noiseTexture = TResource<TRndTexture>::Null;
+		}
+	}
+
+	virtual void LockResources();
+	virtual void PreCacheResources();
+	virtual TXMLSpecialFX* CreateCopy();
+	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
+private:
+	TString m_noiseTextureName; /* +0x014 */
+	TResource<TRndTexture> m_noiseTexture; /* +0x018 */
+	float m_noiseIntensity; /* +0x01C */
+	float m_noiseWidthScale; /* +0x020 */
+	float m_noiseHeightScale; /* +0x024 */
+	float m_framesPerSecond; /* +0x028 */
+}; // sizeof 0x2C
+
+#endif

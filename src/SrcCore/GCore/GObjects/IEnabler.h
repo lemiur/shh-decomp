@@ -19,7 +19,7 @@ struct IEnabler : public IEntity /* +0x0 */ {
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList);
 	void RegisterListener(IObject* listener); // ienabler.cpp:43
 	bool IsEnabled() const;
-	bool EnabledState() const; // ienabler.h:30
+	bool EnabledState() const { return m_enabled; } // ienabler.h:30
 private:
 	void SetEnabled(bool enabled); // ienabler.cpp:50
 	TArray<IInstancePtr<IObject> > m_listeners; /* +0x220 */

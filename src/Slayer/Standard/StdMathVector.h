@@ -364,4 +364,11 @@ namespace opt
 	template <> struct IsPOD<TVector2> : public detail::IsPODTrue {};
 }
 
+inline TArchive& operator<<(TArchive& aArchive, TVector2& aVector)
+{
+	aArchive << aVector.x;
+	aArchive << aVector.y;
+	return aArchive;
+}
+
 #endif

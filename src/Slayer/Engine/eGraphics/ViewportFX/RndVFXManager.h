@@ -28,7 +28,7 @@ protected:
 	TRndVFXType m_type;
 	bool m_bIsEnabled;
 	bool m_bRenderedThisFrame;
-	virtual void PreRenderUpdateState();
+	virtual void PreRenderUpdateState() {} // STUB: SHH 0x1081b280
 	bool IsEnabled() { return m_bIsEnabled; }
 public:
 	static TRndImmGeometry* GetQuadMesh();
@@ -50,7 +50,7 @@ public:
 	static void UnloadShaders();
 	virtual void Render() = 0;
 	virtual void Release() {} // FUNCTION: SHH 0x11160950
-	virtual void SetActive(const bool bEnabled);
+	virtual void SetActive(const bool bEnabled) { m_bIsEnabled = bEnabled; } // STUB: SHH 0x1081b290
 	TRndVFXType GetType() { return m_type; }
 };
 

@@ -34,7 +34,7 @@ struct TDecalSurfaceParams {
 struct TRndImmGeometry;
 struct TVector;
 struct TDecal {
-	friend struct IGameDecalManager;
+	friend struct IGameDecalManager; friend struct TDecalTemplate;
 	// vfptr /* +0x000 */, 4-slot vtable
 	TDecal(); // gamedecalmanager.cpp:209
 	virtual ~TDecal(); // vtbl slot 0, gamedecalmanager.cpp:214
@@ -96,7 +96,7 @@ struct TDecalController {
 
 struct TGTickParams;
 struct IGameDecalManager : public IEntity {
-	INSTANCE_DECLARE(IGameDecalManager, IEntity, false)
+	INSTANCE_DECLARE(IGameDecalManager, IEntity, false) // STUB: SHH 0x101b17c0 // STUB: SHH 0x101b17f0 // STUB: SHH 0x101b1880 // STUB: SHH 0x101b18b0 // STUB: SHH 0x101b18d0
 	IGameDecalManager(); // gamedecalmanager.cpp:593
 	virtual ~IGameDecalManager(); // override, gamedecalmanager.cpp:602
 	virtual bool Init(); // override, gamedecalmanager.cpp:642

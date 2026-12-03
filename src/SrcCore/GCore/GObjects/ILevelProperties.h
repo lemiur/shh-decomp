@@ -30,7 +30,7 @@ struct ILevelProperties : public IInstance /* +0x0 */ {
 	virtual void Prop_Serialize(); // override, ilevelproperties.cpp:339
 	virtual void PreCache(); // override, ilevelproperties.cpp:134
 	virtual bool Init(); // override, ilevelproperties.cpp:152
-	virtual void SlayEd_Init(); // PC override
+	virtual void SlayEd_Init(); void GetSoundCategory(TString& soundBank, TString& cue, TString& category); // PC only
 	virtual void InitLevelLoaded(); // override, ilevelproperties.cpp:318
 	virtual void Tick(const TGTickParams& params); // vtbl slot 43, ilevelproperties.cpp:372
 	static TArray<TString>& GetXMLEffectsList(); // ilevelproperties.cpp:602

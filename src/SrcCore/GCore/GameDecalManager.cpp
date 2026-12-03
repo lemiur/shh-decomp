@@ -18,14 +18,14 @@
 #include "StdMem_Track.h"
 #include <limits.h>
 #include "XMLDataLoader.h"
-
-
-
-
-
-
-
-
+#include "../../Slayer/Engine/eGraphics/Scene/RndDecalInterface.h"
+#include "StdTimer.h"
+#include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+#include "StdMathMatrix.h"
+#include "StdMathTrig.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "GO.h"
+#include "StdMathTransform.h"
 
 
 
@@ -135,11 +135,11 @@ TDecalTemplate::~TDecalTemplate() // STUB: SHH 0x101acaa0
 
 
 inline TDecalSurfaceParamsController::TDecalSurfaceParamsController(TDecalTemplate* pDecalTemplate) : m_pDecalTemplate(pDecalTemplate) {}
-TDecalSurfaceParams* TDecalSurfaceParamsController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101b60a0
+TDecalSurfaceParams* TDecalSurfaceParamsController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x101b60a0
 {
 	if (StrICmp(name, TDecalSurfaceParams::XML_GetName()) == 0)
 	{
-		TDecalSurfaceParams* pParams = new TDecalSurfaceParams(*m_pDecalTemplate->GetDefaultSurfaceParams());
+		TDecalSurfaceParams* pParams = new TDecalSurfaceParams(m_pDecalTemplate->m_DefaultSurfaceParams);
 		pParams->XML_Serialize(f);
 		return pParams;
 	}
@@ -293,30 +293,43 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 
 
-	// statement
+	const TDecalSurfaceParams* pParams = GetDecalSurfaceParamsBasedOnMaterial(surfaceMaterialId);
 
-	// statement
-	// statement
+	if (pParams->m_bLeaveNoDecal)
+		return false;
 
-	// statement
+	if (pParams->m_materials.Length())
+	{
+		theDecal.m_material = pParams->m_materials.At(TGO::RandInt(pParams->m_materials.Length()));
+	}
+	else
+	{
+		theDecal.m_material = TResource<TRndMaterial>::Null;
+		return false;
+	}
 
-	// statement
+	if (!theDecal.m_material.IsPtrValid())
+		return false;
 
+	theDecal.m_Width = TGO::RandInRange(pParams->m_minWidth, pParams->m_maxWidth);
+	theDecal.m_Height = TGO::RandInRange(pParams->m_minHeight, pParams->m_maxHeight);
 
+	if (pParams->m_bWidthMustEqualHeight)
+	{
+		theDecal.m_Width = theDecal.m_Height;
+	}
 
-	// statement
-	// statement
+	theDecal.m_bReadyToBeRendered = true;
+	theDecal.m_worldPos = worldPos;
+	theDecal.m_normal = normal;
 
 
-	// statement
-	// statement
 
-	// statement
-	// statement
 
-	// statement
+	TTimerManager::PushTimer(__FILE__, __LINE__, "NewDecalSystem");
 
-	// statement
+	if (theDecal.m_material != TResource<TRndMaterial>::Null)
+	{
 
 
 
@@ -325,10 +338,14 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 
 
+		float surfaceNormalACosTolerance = 0.5f; bool includeNegativeTolerance = false;
+		TVector up(1.0f, 0.0f, 0.0f);
 
-	// statement
+		if (pParams->m_bRandomRotation)
+		{
+			float angle = TGO::RandInRange(0.0f, 360.0f); TRotation rot(normal, angle); TMatrix3 rotMtx = rot.ToMatrix(); up = rotMtx * up;
+		}
 
-	// statement
 
 
 
@@ -338,14 +355,20 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 
 
-	// statement
-	// statement
 
-	// statement
-	// statement
-	// statement
+		float depth = 36.0f; float lifetimeMS = 60000.0f; float fadeTimeMS = 1000.0f; bool allowMerge = true;
 
+		if (MAbs(theDecal.m_normal ^ up) > 0.99f)
+		{
+			if (MAbs(ownerFacing ^ up) > 0.99f)
+				up.Set(1.0f, 0.0f, 0.0f);
+			else
+				up.Set(ownerFacing.x, ownerFacing.y, ownerFacing.z);
+		}
 
+		TRndDecalInterface::AddDecal(theDecal.m_worldPos + theDecal.m_normal * (depth / (double)1.2f), theDecal.m_normal * -1.0f, up, depth * 2.0, theDecal.m_Width, theDecal.m_Height, surfaceNormalACosTolerance, includeNegativeTolerance, theDecal.m_material, lifetimeMS, fadeTimeMS, allowMerge);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
@@ -355,60 +378,42 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 
 
-	// statement
 
-	// statement
-	// statement
-	// statement
-	// statement
 
 
-	// statement
 
-	// statement
 
 
 
 
+	TFXHandle* pFX = IFXHandleManager::SpawnTransientEffect(pParams->m_impactParticleFXId);
+	if (pFX)
+	{
 
 
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	return false;
+		TVector v(normal.x, normal.y, normal.z);
+		if (v.x == 0.0f && v.y == 0.0f)
+			v.Set(1.0f, 0.0f, 0.0f);
+		else
+			v.Set(0.0f, 0.0f, 1.0f);
+
+		TVector X = v % normal;
+		X.Normalize();
+
+		TVector Y = normal % X;
+		TMatrix4 impactMat(true);
+
+
+		impactMat.rx = X;
+		impactMat.ry = Y;
+		impactMat.rz = normal;
+		impactMat.rl = worldPos;
+		impactMat.Normalize();
+		pFX->SetPosition(impactMat);
+		pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+	}
+
+	return true;
 }
 
 bool TDecal::Init() // FUNCTION: SHH 0x101ad730
@@ -602,74 +607,81 @@ IGameDecalManager::~IGameDecalManager() // FUNCTION: SHH 0x101af180
 {
 }
 
-void IGameDecalManager::PreCache() // STUB: SHH 0x101af1f0
+void IGameDecalManager::PreCache() // STUB: SHH 0x101af1f0 // The shared TStaticParams layout places enableBinaryXML at a different offset than retail.
 {
 
 
 
-	// statement
-	// statement
+	TString path("%s/%s", "GameInfo", "GameDecals.xml");
+	TFileName XMLFile(path, LOWERCASE);
 
 
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->Res()->QueryResourceExists(XMLFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->Res()->PreCache(XMLFile, RESOURCETYPE_BINARY_XML, 0);
+	}
+	else
+	{
+		IStandard->base.pIF->Res()->PreCache(XMLFile, RESOURCETYPE_XML, 0);
+	}
 
 
 
-	// statement
+	if (!TXMLDataLoader::XML_Deserialize("GameDecalDefinitions", *this, XMLFile, true))
+	{
+		Warning(WARNING_Scripting, TString("Parse failed for decal XML file %s", *path));
+		return;
+	}
 
-	// statement
-	// statement
 
 
-	// statement
-	// statement
+	for (unsigned int i = 0, nTemplates = m_Templates.Length(); i < nTemplates; ++i)
+	{
+		if (m_Templates[i])
+			m_Templates[i]->PreCache();
+	}
+
+
+	ClearAndDelete(m_Templates);
+	m_Decals.Clear();
 }
 
-bool IGameDecalManager::Init() // STUB: SHH 0x101af460
+bool IGameDecalManager::Init() // FUNCTION: SHH 0x101af460
 {
 
 
-	// statement
+	m_ndxCurrentDecal = 0;
 
-	// statement
-
-
-	// statement
+	Mem_PushCategory("Decal", MEMORYGROUP_ENVIRONMENT_ART);
 
 
-	// statement
-
-	// statement
+	IObject::Init();
 
 
-
-
-	// statement
-
-	// statement
-	// statement
+	if (!LoadXML())
+	{
+		Mem_PopCategory("Decal");
+		return false;
+	}
 
 
 
-	// statement
-	// statement
 
-	// statement
+	for (unsigned int i = 0, nTemplates = m_Templates.Length(); i < nTemplates; ++i)
+	{
+		if (m_Templates[i])
+			m_Templates[i]->Init();
+	}
 
-	return false;
+
+
+	m_Decals.Reserve(150);
+	m_Decals.SetLength(150, TDecal());
+
+	Mem_PopCategory("Decal");
+
+	return true;
 }
 
 bool IGameDecalManager::LoadXML() // FUNCTION: SHH 0x101af630
@@ -730,21 +742,19 @@ void IGameDecalManager::RepositionDecalsOnObject(IObject* pObject) // FUNCTION: 
 }
 
 
-unsigned int IGameDecalManager::CreateDecal(TIDString, const TVector&, const TVector&, unsigned int, IObject*, const TVector&) // STUB: SHH 0x101af8a0
+unsigned int IGameDecalManager::CreateDecal(TIDString templateName, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, IObject* owner, const TVector& bulletTrajectory) // STUB: SHH 0x101af8a0
 {
-	// statement
+	TScopeTimer scopeTimer(__FILE__, __LINE__, "CreateDecal");
 
-	// statement
+	for (TDecalTemplate** pTemplate = m_Templates.Begin(); pTemplate != m_Templates.End(); ++pTemplate)
+	{
+		if ((*pTemplate)->GetTemplateName() == templateName)
+		{
+			TDecal& theDecal = m_Decals[m_ndxCurrentDecal];
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
+			if (!theDecal.m_bReadyToBeRendered)
+			{
+				TDecal* pDecal = &theDecal;
 
 
 
@@ -753,32 +763,42 @@ unsigned int IGameDecalManager::CreateDecal(TIDString, const TVector&, const TVe
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
 
 
 
 
-	// statement
+				TVector decalNormal;
+				if (bulletTrajectory.x == 0.0f && bulletTrajectory.y == 0.0f && bulletTrajectory.z == 0.0f)
+					decalNormal = normal;
+				else
+					decalNormal = -bulletTrajectory;
+
+				const TVector& ownerFacing = owner ? owner->Mtx_GetWorld().rz : TVector(0.0f, 0.0f, 1.0f);
+				if (!(*pTemplate)->SetupDecal(theDecal, m_ndxCurrentDecal, worldPos, decalNormal, surfaceMaterialId, ownerFacing))
+					return 0;
+
+				theDecal.Init();
+				m_ndxCurrentDecal++;
+
+				if (m_ndxCurrentDecal >= 150.0)
+					m_ndxCurrentDecal = 0;
+
+
+
+
+				theDecal.pOwner = owner;
 
 
 
 
 
 
-
-	// statement
+				return (unsigned int)pDecal;
+			}
+			return 0;
+		}
+	}
+	Warning(WARNING_Programming, TString("Couldn't create a decal of type \"%s\" because that type is not in the XML...", *templateName.ToString()));
 
 	return 0;
 }
@@ -803,12 +823,12 @@ void IGameDecalManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 	}
 }
 
-void IGameDecalManager::CleanupSingleton() // STUB: SHH 0x101affb0
+void IGameDecalManager::CleanupSingleton() // FUNCTION: SHH 0x101affb0
 {
-	// statement
-
-	// statement
-
+	for (unsigned int i = 0; i < m_Decals.Length(); ++i)
+	{
+		m_Decals[i].Reset();
+	}
 }
 
 // STUB: SHH 0x101b17b0 (no PDB evidence: ?SlayEd_QueryDrawSpriteID@IEntity@@UAEPBDXZ)
@@ -1080,3 +1100,54 @@ template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IGameDecalManager>::GetTypeInfo();
 // FUNCTION: SHH 0x101bd5a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIGameDecalManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateDefaultInstance();
+
+// Emitted template and inline instances in GameDecalManager.obj:
+// STUB: SHH 0x101b11c0 ?Normalize@TMatrix4@@QAEXXZ
+// FUNCTION: SHH 0x101b1920 ??1TScopeTimer@@QAE@XZ
+// STUB: SHH 0x101b2ae0 ??$XML_Attr@_N@TXMLPropertyFormatter@@QAE_NPBDAA_N@Z
+// STUB: SHH 0x101b2cc0 ??$XML_ChildValue@M@TXMLPropertyFormatter@@QAEXPBDAAM@Z
+// STUB: SHH 0x101b2f00 ??$XML_ChildValue@_N@TXMLPropertyFormatter@@QAEXPBDAA_N@Z
+// STUB: SHH 0x101b3080 ??$XML_ChildValue@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAUTIDString@@@Z
+// STUB: SHH 0x101b31c0 ??$XML_ChildValueList@UTString@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x101b3310 ??$XML_ElementInstanceList@UTDecalSurfaceParams@@UTDecalSurfaceParamsController@@@TXMLPropertyFormatter@@QAEXABUTDecalSurfaceParamsController@@AAU?$TArray@PAUTDecalSurfaceParams@@@@H@Z
+// STUB: SHH 0x101b3470 ??$XML_Deserialize@UIGameDecalManager@@@TXMLDataLoader@@SA_NPBDAAUIGameDecalManager@@ABUTFileName@@_N@Z
+// STUB: SHH 0x101b42f0 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyFormatter@@QAEXABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
+// STUB: SHH 0x101b50d0 ??$XML_ChildValue@M@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAM@Z
+// STUB: SHH 0x101b5620 ??$XML_ChildValue@_N@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAA_N@Z
+// STUB: SHH 0x101b57b0 ??$XML_ChildValue@UTIDString@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTIDString@@@Z
+// STUB: SHH 0x101b5870 ??$XML_ChildValue@UTIDString@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTIDString@@@Z
+// STUB: SHH 0x101b5a00 ??$XML_ChildValueList@UTString@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x101b5c50 ??$XML_ChildValueList@UTString@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x101b5d50 ??$XML_ChildValueList@UTString@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x101b5f20 ??$XML_ChildValueList@UTString@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x101b5fb0 ??$XML_ElementInstanceList@UTDecalSurfaceParams@@UTDecalSurfaceParamsController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalSurfaceParamsController@@AAU?$TArray@PAUTDecalSurfaceParams@@@@H@Z
+// STUB: SHH 0x101b61b0 ??$XML_ElementInstanceList@UTDecalSurfaceParams@@UTDecalSurfaceParamsController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalSurfaceParamsController@@AAU?$TArray@PAUTDecalSurfaceParams@@@@H@Z
+// STUB: SHH 0x101b62d0 ??$XML_ElementInstanceList@UTDecalSurfaceParams@@UTDecalSurfaceParamsController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalSurfaceParamsController@@AAU?$TArray@PAUTDecalSurfaceParams@@@@H@Z
+// STUB: SHH 0x101b64b0 ??$XML_ElementInstanceList@UTDecalSurfaceParams@@UTDecalSurfaceParamsController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalSurfaceParamsController@@AAU?$TArray@PAUTDecalSurfaceParams@@@@H@Z
+// STUB: SHH 0x101b65c0 ??$Res_DeserializeBinary@UIGameDecalManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// STUB: SHH 0x101b6760 ??$XML_DeserializeDelegate@UIGameDecalManager@@@TXMLDataLoader@@SA_NPBDAAUIGameDecalManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// STUB: SHH 0x101b6ad0 ??$Res_DeserializeText@UIGameDecalManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// STUB: SHH 0x101b6c90 ??$XML_SerializeBinaryOnlyIfNeeded@UIGameDecalManager@@@TXMLDataLoader@@SAXAAUIGameDecalManager@@ABUTFileName@@I@Z
+// STUB: SHH 0x101b7000 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
+// STUB: SHH 0x101b71c0 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
+// STUB: SHH 0x101b72e0 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
+// STUB: SHH 0x101b74c0 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
+// STUB: SHH 0x101b87b0 ??$SerializeValue@M@TXMLPropNodeLink@@QAEXABM@Z
+// FUNCTION: SHH 0x101b9750 ??$UninitializedCopy@PAUTDecal@@PAU1@@opt@@YAXPAUTDecal@@00@Z
+// FUNCTION: SHH 0x101b9820 ??$Move@PAUTDecal@@PAU1@@opt@@YAXPAUTDecal@@00@Z
+// STUB: SHH 0x101b9900 ??$DeserializeAttribute@_N@TXMLPropNodeLink@@QBE_NPBDAA_N@Z
+// STUB: SHH 0x101b99a0 ??$SerializeAttribute@_N@TXMLPropNodeLink@@QAEXPBDAB_N@Z
+// STUB: SHH 0x101b9b50 ??$DeserializeValue@_N@TXMLPropNodeLink@@QBE_NAA_N@Z
+// STUB: SHH 0x101b9bf0 ??$SerializeValue@_N@TXMLPropNodeLink@@QAEXAB_N@Z
+// STUB: SHH 0x101b9d20 ??$SerializeValue@UTIDString@@@TXMLPropNodeLink@@QAEXABUTIDString@@@Z
+// STUB: SHH 0x101b9e60 ??$SerializeValue@UTString@@@TXMLPropNodeLink@@QAEXABUTString@@@Z
+// STUB: SHH 0x101b9f70 ??$XML_DeserializeBinary@UIGameDecalManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUIGameDecalManager@@AAUTArchive@@@Z
+// STUB: SHH 0x101ba1c0 ??$XML_DeserializeText@UIGameDecalManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIGameDecalManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+// STUB: SHH 0x101ba2f0 ??$XML_SerializeBinary@UIGameDecalManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUIGameDecalManager@@AAUTArchive@@@Z
+// STUB: SHH 0x101bbd80 ??$Serialize@UIGameDecalManager@@@TXMLPropertyFormatter@@AAEXPBDAAUIGameDecalManager@@AAUTArchive@@@Z
+// STUB: SHH 0x101bbeb0 ??$XML_DeserializeText@UIGameDecalManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIGameDecalManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+// STUB: SHH 0x101bca00 ??$Serialize@UIGameDecalManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUIGameDecalManager@@AAUTArchive@@@Z
+// STUB: SHH 0x101bcb60 ??$Deserialize@UIGameDecalManager@@@TXMLPropertyFormatter@@AAEXPBDAAUIGameDecalManager@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x101b0000 static ValidateName
+// FUNCTION: SHH 0x101bd180 ??$UninitializedCopy@PAUTLightEffectInfo@@PAU1@@opt@@YAXPAUTLightEffectInfo@@00@Z
+// FUNCTION: SHH 0x101bd320 ??$Move@PAUTLightEffectInfo@@PAU1@@opt@@YAXPAUTLightEffectInfo@@00@Z

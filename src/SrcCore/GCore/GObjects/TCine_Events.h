@@ -179,7 +179,7 @@ struct TCine_Orientation : public TPropertyDef<TCine_Orientation, TCine_Interp>
 	virtual TRGB GetColor() { return TRGB(0.0f, 0.0f, 1.0f); } // FUNCTION: SHH 0x10780b90
 
 	virtual bool IsJoggable() { return true; } // FUNCTION: SHH 0x10780be0
-	virtual TVector GetOrientation(); // vtbl slot 18, tcine_events.h:182
+	virtual TVector GetOrientation() { return TVector(0.0f, 0.0f, 0.0f); } // FUNCTION: SHH 0x107810f0
 
 	virtual TString GetDescription() { return TString(""); } // FUNCTION: SHH 0x10781140
 	virtual TString GetValue() { return TString(""); } // FUNCTION: SHH 0x10781180
@@ -365,7 +365,7 @@ struct TCine_SequenceTrigger : public TPropertyDef<TCine_SequenceTrigger, TCine_
 
 
 	TCine_SequenceTrigger() { m_pTriggerObject = 0; m_strSequenceName.Set(""); m_bRelative = false; } // FUNCTION: SHH 0x10784190
-	TCine_SequenceTrigger(const TCine_SequenceTrigger& aCineTrigger) : TPropertyDef<TCine_SequenceTrigger, TCine_Instant>(aCineTrigger) { m_strSequenceName = aCineTrigger.m_strSequenceName; m_pTriggerObject = aCineTrigger.m_pTriggerObject; m_bRelative = aCineTrigger.m_bRelative; } // STUB: SHH 0x10784490 // Blocked: Copy construction has a different inline helper or stack-storage shape.
+	TCine_SequenceTrigger(const TCine_SequenceTrigger& aCineTrigger) : TPropertyDef<TCine_SequenceTrigger, TCine_Instant>(aCineTrigger) { m_pTriggerObject = aCineTrigger.m_pTriggerObject; m_strSequenceName = aCineTrigger.m_strSequenceName; } // FUNCTION: SHH 0x10784490 // Original omits m_bRelative.
 
 	virtual TCine_Event* Duplicate() { return new TCine_SequenceTrigger(*this); } // FUNCTION: SHH 0x107843f0
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:1146
@@ -544,7 +544,7 @@ struct TCine_FOV : public TPropertyDef<TCine_FOV, TCine_Interp>, public TCineEve
 	virtual TRGB GetColor() { return TRGB(0.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x1077f080
 
 	virtual TString GetDescription() { return TString("FOV"); } // FUNCTION: SHH 0x1077f0d0
-	virtual TString GetValue(); // override, tcine_events.h:547
+	virtual TString GetValue() { return TString("%0.2f%s", m_fFOV, m_bHoldToNextEvent ? " [Hold]" : ""); } // FUNCTION: SHH 0x1077f110
 
 	virtual bool IsJoggable() { return true; } // FUNCTION: SHH 0x1077f190
 	virtual float GetFOV() { return m_fFOV; } // FUNCTION: SHH 0x1077f1a0
@@ -577,7 +577,7 @@ struct TCine_TimeScale : public TPropertyDef<TCine_TimeScale, TCine_Interp>, pub
 	virtual TRGB GetColor() { return TRGB(0.0f, 1.0f, 0.5f); } // FUNCTION: SHH 0x10786fa0
 
 	virtual TString GetDescription() { return TString("TimeScale"); } // FUNCTION: SHH 0x10786ff0
-	virtual TString GetValue(); // override, tcine_events.h:580
+	virtual TString GetValue() { return TString("%0.2f%s", m_fTimeScale, m_bHoldToNextEvent ? " [Hold]" : ""); } // FUNCTION: SHH 0x10787030
 
 	virtual bool IsJoggable() { return true; } // FUNCTION: SHH 0x107870b0
 	virtual float GetTimeScale() { return m_fTimeScale; } // FUNCTION: SHH 0x107870c0
@@ -610,7 +610,7 @@ struct TCine_Alpha : public TPropertyDef<TCine_Alpha, TCine_Interp>, public TCin
 	virtual TRGB GetColor() { return TRGB(1.0f, 0.0f, 1.0f); } // FUNCTION: SHH 0x10787870
 
 	virtual TString GetDescription() { return TString("Alpha"); } // FUNCTION: SHH 0x107878c0
-	virtual TString GetValue(); // override, tcine_events.h:613
+	virtual TString GetValue() { return TString("%0.2f%s", m_fAlpha, m_bHoldToNextEvent ? " [Hold]" : ""); } // FUNCTION: SHH 0x10787900
 
 	virtual bool IsJoggable() { return true; } // FUNCTION: SHH 0x10787980
 	virtual float GetAlpha() { return m_fAlpha; } // FUNCTION: SHH 0x10787990
@@ -643,10 +643,10 @@ struct TCine_Fade : public TPropertyDef<TCine_Fade, TCine_Interp>, public TCineE
 	virtual TRGB GetColor() { return TRGB(0.0f, 0.5f, 0.0f); } // FUNCTION: SHH 0x107881c0
 
 	virtual TString GetDescription() { return TString("Fade"); } // FUNCTION: SHH 0x10788210
-	virtual TString GetValue(); // override, tcine_events.h:646
+	virtual TString GetValue() { return TString("(%0.2f, %0.2f, %0.2f, %0.2f)%s", m_rgbaColor.r, m_rgbaColor.g, m_rgbaColor.b, m_rgbaColor.a, m_bHoldToNextEvent ? " [Hold]" : ""); } // FUNCTION: SHH 0x10788250
 
 	virtual bool IsJoggable() { return true; } // FUNCTION: SHH 0x10788310
-	virtual TRGBA GetFade(); // vtbl slot 18, tcine_events.h:649
+	virtual TRGBA GetFade() { return m_rgbaColor; } // FUNCTION: SHH 0x10788320
 	virtual bool IsEventDataEqual(TCine_Event* pEvent); // override, tcine_events.cpp:1896
 	TRGBA m_rgbaColor; /* +0x028 */
 public:
@@ -703,13 +703,13 @@ struct TCine_Dialog : public TPropertyDef<TCine_Dialog, TCine_Instant>, public T
 
 
 
-	TCine_Dialog(const TCine_Dialog& aCineDialog); // tcine_events.h:706
+	TCine_Dialog(const TCine_Dialog& aCineDialog) : TPropertyDef<TCine_Dialog, TCine_Instant>(aCineDialog), m_strType(aCineDialog.m_strType), m_strSpeakerTag(aCineDialog.m_strSpeakerTag), m_strListenerTag(aCineDialog.m_strListenerTag), m_strLineTag(aCineDialog.m_strLineTag) { m_bFreezeCinematic = aCineDialog.m_bFreezeCinematic; m_bUseDialogueEngineCamera = aCineDialog.m_bUseDialogueEngineCamera; m_nPlayingThread = 0; } // FUNCTION: SHH 0x107891b0
 
 
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_Dialog(*this); } // STUB: SHH 0x10789110 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_Dialog(*this); } // FUNCTION: SHH 0x10789110
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:1970
 
 	virtual int GetEventType() { return 20005; } // FUNCTION: SHH 0x107892d0
@@ -750,7 +750,7 @@ struct TCine_Ghost : public TPropertyDef<TCine_Ghost, TCine_Instant>, public TCi
 	TCine_Ghost(const TCine_Ghost& aCineTrigger) : TPropertyDef<TCine_Ghost, TCine_Instant>(aCineTrigger) { m_bUnghost = aCineTrigger.m_bUnghost; }
 
 	virtual TCine_Event* Duplicate() { return new TCine_Ghost(*this); } // FUNCTION: SHH 0x10789a20
-	virtual void Serialize(TArchive& aArchive); // override, tcine_events.h:753
+	virtual void Serialize(TArchive& aArchive) { TCine_Event::Serialize(aArchive); aArchive << m_bUnghost; } // FUNCTION: SHH 0x10789af0
 
 	virtual int GetEventType() { return 20007; } // FUNCTION: SHH 0x10789b30
 
@@ -777,7 +777,7 @@ struct TCine_SequenceSwitch : public TPropertyDef<TCine_SequenceSwitch, TCine_In
 
 
 	TCine_SequenceSwitch() { m_fProbability = 0.0f; m_pEnabler = 0; m_bResetSplineTime = false; } // FUNCTION: SHH 0x1078a070
-	TCine_SequenceSwitch(const TCine_SequenceSwitch& aCineEvent) : TPropertyDef<TCine_SequenceSwitch, TCine_Instant>(aCineEvent) { m_strSequence = aCineEvent.m_strSequence; m_fProbability = aCineEvent.m_fProbability; m_bResetSplineTime = aCineEvent.m_bResetSplineTime; m_pEnabler = aCineEvent.m_pEnabler; } // STUB: SHH 0x1078a370 // Blocked: Copy construction has a different inline helper or stack-storage shape.
+	TCine_SequenceSwitch(const TCine_SequenceSwitch& aCineEvent) : TPropertyDef<TCine_SequenceSwitch, TCine_Instant>(aCineEvent) { m_fProbability = aCineEvent.m_fProbability; m_pEnabler = aCineEvent.m_pEnabler; m_bResetSplineTime = aCineEvent.m_bResetSplineTime; } // FUNCTION: SHH 0x1078a370 // Original omits m_strSequence.
 
 	virtual TCine_Event* Duplicate() { return new TCine_SequenceSwitch(*this); } // FUNCTION: SHH 0x1078a2d0
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:2137
@@ -895,7 +895,7 @@ struct TCine_ScrollingTextureRotation : public TPropertyDef<TCine_ScrollingTextu
 
 
 
-	TCine_ScrollingTextureRotation(const TCine_ScrollingTextureRotation& aPosition) : TPropertyDef<TCine_ScrollingTextureRotation, TCine_Interp>(aPosition), m_Angle(aPosition.m_Angle) {}
+	TCine_ScrollingTextureRotation(const TCine_ScrollingTextureRotation& aPosition) : TPropertyDef<TCine_ScrollingTextureRotation, TCine_Interp>(aPosition) { m_Angle = aPosition.m_Angle; }
 
 
 
