@@ -1,7 +1,591 @@
-#include "AIStimulusMgr.h"
 #include "StdDynArray.hpp"
+#include "StdSequenceOptimizers.hpp"
+#include "AISensorBaseStimulatable.h"
+#include "AIWorkingMemory.h"
+#include "AIDatabase.h"
+#include "AIMgr.h"
+#include "AITools.h"
+#include "GObjects/AI.h"
+#include "StdAssert.h"
+#include "StdMathTrig.h"
+#include "StdString.h"
 
-struct TAIStimulusRecordCreateStruct;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAISensorBaseStimulatable::TAISensorBaseStimulatable() // FUNCTION: SHH 0x1068cc60
+	: m_fLastSensorUpdate(0.0f), m_fStimulationThreshold(1.0f), m_fStimulationMax(1.0f)
+{
+
+}
+
+TAISensorBaseStimulatable::~TAISensorBaseStimulatable() // FUNCTION: SHH 0x1068cd00
+{
+
+}
+
+
+
+
+
+
+
+
+
+void TAISensorBaseStimulatable::Save() // FUNCTION: SHH 0x1068cd70
+{
+
+}
+
+void TAISensorBaseStimulatable::Load() // FUNCTION: SHH 0x1068cd80
+{
+
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAISensorBaseStimulatable::UpdateSensor() // STUB: SHH 0x1068cd90
+{
+
+
+	if (!Parent::UpdateSensor())
+	{
+		return false;
+	}
+
+	m_fLastSensorUpdate = TAITools::GetElapsedTime();
+
+
+
+
+	if (m_dReactionDelays.Length() == 0 && m_dStimuli.Length() == 0)
+	{
+		return false;
+	}
+
+	float fTime = TAITools::GetElapsedTime();
+
+
+
+
+
+	TAIWMFact* pFact = 0;
+	TAIWMFact** itFact = m_dReactionDelays.Begin();
+	while (itFact != m_dReactionDelays.End())
+	{
+		pFact = *itFact;
+		if (fTime >= pFact->GetUpdateTime())
+		{
+			m_dReactionDelays.Erase(itFact, itFact + 1);
+			itFact = m_dReactionDelays.Begin();
+			m_pAI->GetBrain()->Set_SelectAction(true);
+			m_pAI->GetBrain()->Set_SelectTarget(true);
+		}
+		else
+		{
+			++itFact;
+		}
+	}
+
+
+
+
+
+
+	for (TAIStimulusRecordCreateStruct* itStim = m_dStimuli.Begin(); itStim != m_dStimuli.End(); ++itStim)
+	{
+		TAIStimulusRecordCreateStruct* pStim = itStim;
+		TAIMgr::GetStimulusMgr()->RegisterStimulus(*pStim);
+	}
+
+	m_dStimuli.Clear();
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+// Blocked: reads IContainmentRegion::m_bContainSenses (+0x3c3) and calls IAIHintRegion::PointInRegion; IAIHint.h (owned by another lane) is partial so IContainmentRegion layout cannot reach +0x3c3.
+bool TAISensorBaseStimulatable::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // STUB: SHH 0x1068cf00
+{
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAISensorBaseStimulatable::ReactionDelayexists(TAIWMFact* pFact) // FUNCTION: SHH 0x1068d2c0
+{
+
+
+	if (!pFact)
+	{
+		return false;
+	}
+
+
+
+
+
+
+	TAIWMFact* pCurFact = 0;
+	for (TAIWMFact** itFact = m_dReactionDelays.Begin(); itFact != m_dReactionDelays.End(); ++itFact)
+	{
+		pCurFact = *itFact;
+		if (pCurFact == pFact)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+void TAISensorBaseStimulatable::DispatchStimulus(const TAIStimulusRecordCreateStruct& createStruct) // FUNCTION: SHH 0x1068d330
+{
+	m_dStimuli.Add(createStruct);
+}
+
+
+
+
+
+
+
+
+
+
+void TAISensorBaseStimulatable::SetFactStimulus(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord, float fConfidence) // FUNCTION: SHH 0x1068d350
+{
+
+
+	if (!pFact || !pStimRecord)
+		return;
+
+	pFact->SetStimulus(pStimRecord->m_eStimulusType, pStimRecord->m_stimulusID, fConfidence);
+
+
+}
+
+
+
+
+
+
+
+
+
+
+void TAISensorBaseStimulatable::SetFactStimulusPos(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord, float fConfidence) // FUNCTION: SHH 0x1068d390
+{
+
+
+	if (!pFact || !pStimRecord)
+		return;
+
+	pFact->SetPos(pStimRecord->m_vStimulusPos, fConfidence);
+
+}
+
+
+
+
+
+
+
+
+
+
+void TAISensorBaseStimulatable::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x1068d3d0
+{
+
+
+	if (!pFact || !pStimRecord)
+		return;
+
+	pFact->SetTargetObject(pStimRecord->m_hStimulusSource, 1.0f);
+
+}
+
+
+
+
+
+
+
+
+
+
+void TAISensorBaseStimulatable::DestimulateSensor() // STUB: SHH 0x1068d400
+{
+
+
+	if (!m_pAI)
+	{
+		ASSERTMSG(0, "TAISensorBaseStimulatable::DestimulateSensor(): Invalid AI ptr.");
+		return;
+	}
+
+
+
+
+
+
+
+
+
+
+	TAIDB_StimulusRecord* pStimulus = 0;
+	static TArray<TAIWMFact*> s_UnstimulatedFacts;
+	s_UnstimulatedFacts.Clear();
+
+	FindUnstimulatedWorkingMemoryFacts(&s_UnstimulatedFacts);
+
+
+
+
+
+
+	TAIWMFact* pFact = 0;
+	for (TAIWMFact** itFact = s_UnstimulatedFacts.Begin(); itFact != s_UnstimulatedFacts.End(); ++itFact)
+	{
+		pFact = *itFact;
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
+		{
+			EAIStimulusType eStimType;
+			pFact->GetStimulus(&eStimType, 0);
+			pStimulus = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(eStimType);
+			float fStimulation = DecreaseStimulation(pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus), pStimulus);
+
+
+			if (fStimulation > 0.0f)
+			{
+				pFact->SetConfidence(TAIWMFact::FACTMASK_Stimulus, fStimulation);
+				pFact->SetConfidence(TAIWMFact::FACTMASK_Position, fStimulation);
+				pFact->SetStimulationDecreaseTime(TAITools::GetElapsedTime());
+			}
+			else
+			{
+				m_pAI->GetWorkingMemory()->ClearWMFact(pFact);
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+TAIDB_StimulusRecord* TAISensorBaseStimulatable::GetStimulusDBRecord(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1068d620
+{
+
+
+
+	if (!pStimulusRecord)
+	{
+		return 0;
+	}
+	return pStimulusRecord->m_pAIDB_Stimulus;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x1068d640
+{
+	if (!pStimulus)
+	{
+		return 0.0f;
+	}
+
+
+
+
+
+	float fRate = 0.0f;
+	EAIAwareness eAwareness = m_pAI->GetBrain()->Get_Awareness();
+	if (eAwareness == AWARE_Alert)
+		fRate = pStimulus->fStimulationIncreaseRateAlert;
+	else if (eAwareness == AWARE_Suspicious)
+		fRate = pStimulus->fStimulationIncreaseRateSuspicious;
+	else
+		fRate = pStimulus->fStimulationIncreaseRateUnalert;
+
+
+
+
+
+
+
+
+
+	float fTimeDelta = TAITools::GetElapsedTime() - m_fLastSensorUpdate;
+	fCurrentStim = MMin(m_fStimulationMax, fCurrentStim + MMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate * fRateModifier);
+
+
+
+
+
+	AI_DEBUG_MSG(32, m_pAI, "Senses", TString("%s + to %.2f in \"%s\", src=%d, tgt=%d.", TAITools::StimulusNameFromEnum(pStimulus->eStimulusType), fCurrentStim, TAITools::SensorTypeNameFromEnum(m_eSensorType), pStimRecord->m_hStimulusSource, pStimRecord->m_hStimulusTarget));
+
+
+
+
+	m_pAI->GetBrain()->Set_SelectTarget(true);
+
+	return fCurrentStim;
+
+}
+
+
+
+
+
+
+
+
+
+float TAISensorBaseStimulatable::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x1068d850
+{
+
+
+	if (!pStimulus)
+	{
+		return 0.0f;
+	}
+
+
+
+
+
+	float fRate = 0.0f;
+	EAIAwareness eAwareness = m_pAI->GetBrain()->Get_Awareness();
+	if (eAwareness == AWARE_Alert)
+		fRate = pStimulus->fStimulationDecreaseRateAlert;
+	else if (eAwareness == AWARE_Suspicious)
+		fRate = pStimulus->fStimulationDecreaseRateSuspicious;
+	else
+		fRate = pStimulus->fStimulationDecreaseRateUnalert;
+
+
+
+
+
+
+
+
+
+	if (fRate > 0.0f && fCurrentStim > 0.0f)
+	{
+		float fTimeDelta = TAITools::GetElapsedTime() - m_fLastSensorUpdate;
+		fCurrentStim = MMax(0.0f, fCurrentStim - MMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate);
+
+
+
+
+		AI_DEBUG_MSG(32, m_pAI, "Senses", TString("Stim- to %.2f for \"%s\" (stim:%s).", fCurrentStim, TAITools::SensorTypeNameFromEnum(m_eSensorType), TAITools::StimulusNameFromEnum(pStimulus->eStimulusType)));
+	}
+
+	return fCurrentStim;
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x1068ddf0 ??_GTAISensorBaseStimulatable@@UAEPAXI@Z
+// FUNCTION: SHH 0x1068e410 ??0TAIStimulusRecordCreateStruct@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x1068eb80 ??4TAIStimulusRecordCreateStruct@@QAEAAU0@ABU0@@Z
 
 // FUNCTION: SHH 0x1068de30 ??0?$TArray@UTAIStimulusRecordCreateStruct@@@@QAE@XZ
 template TArray<TAIStimulusRecordCreateStruct>::TArray();
@@ -23,6 +607,10 @@ template void TArray<TAIStimulusRecordCreateStruct>::MoveToNewBuffer();
 template void TArray<TAIStimulusRecordCreateStruct>::SetAllocLength(int);
 // FUNCTION: SHH 0x1068e880 ?Allocate@?$TArray@UTAIStimulusRecordCreateStruct@@@@CAPAUTAIStimulusRecordCreateStruct@@H@Z
 template TAIStimulusRecordCreateStruct* TArray<TAIStimulusRecordCreateStruct>::Allocate(int);
+// FUNCTION: SHH 0x1068e8d0 ??$UninitializedCopy@PAUTAIStimulusRecordCreateStruct@@PAU1@@opt@@YAXPAUTAIStimulusRecordCreateStruct@@00@Z
+template void opt::UninitializedCopy<TAIStimulusRecordCreateStruct*, TAIStimulusRecordCreateStruct*>(TAIStimulusRecordCreateStruct*, TAIStimulusRecordCreateStruct*, TAIStimulusRecordCreateStruct*);
 // FUNCTION: SHH 0x1068e9a0 ?Erase@?$TArray@UTAIStimulusRecordCreateStruct@@@@QAEXPAUTAIStimulusRecordCreateStruct@@0@Z
 template void TArray<TAIStimulusRecordCreateStruct>::Erase(TAIStimulusRecordCreateStruct*, TAIStimulusRecordCreateStruct*);
+// FUNCTION: SHH 0x1068eab0 ??$Move@PAUTAIStimulusRecordCreateStruct@@PAU1@@opt@@YAXPAUTAIStimulusRecordCreateStruct@@00@Z
+template void opt::Move<TAIStimulusRecordCreateStruct*, TAIStimulusRecordCreateStruct*>(TAIStimulusRecordCreateStruct*, TAIStimulusRecordCreateStruct*, TAIStimulusRecordCreateStruct*);
 // FUNCTION: SHH 0x1068e3d0 ??_G?$TArray@UTAIStimulusRecordCreateStruct@@@@UAEPAXI@Z

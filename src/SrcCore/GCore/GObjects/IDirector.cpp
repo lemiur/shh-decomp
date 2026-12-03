@@ -719,7 +719,7 @@ void IDirector::StopRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION:
 
 
 
-float IDirector::GetLastEventTime() // STUB: SHH 0x107642c0 (x87 divide operand order)
+float IDirector::GetLastEventTime() // FUNCTION: SHH 0x107642c0 (x87 divide operand order)
 {
 
 
@@ -742,8 +742,7 @@ float IDirector::GetLastEventTime() // STUB: SHH 0x107642c0 (x87 divide operand 
 
 
 
-	int nLength = GetStreamedCinematicLength();
-	return nLength / static_cast<float>(TTickTime::m_tps);
+	return TTickTime::TicksToTime(GetStreamedCinematicLength());
 }
 
 

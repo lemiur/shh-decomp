@@ -140,4 +140,6 @@ public:
 	virtual void DebugText(TString& text);
 }; // sizeof 0x34
 
+const char* const GetAIWorldStatePropertyName(EAIWorldStatePropKey eKey);
+
 #endif

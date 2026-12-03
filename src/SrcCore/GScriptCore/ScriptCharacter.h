@@ -67,7 +67,7 @@ struct TSequenceMapping
 {
 	TSequenceMapping();
 	TSequenceMapping(const char* name, scripting::TSequence* seq, int baseIndex);
-	bool IsValid() const;
+	bool IsValid() const { return m_sequence != 0; }
 	TIDString GetName() const { return m_name; } // STUB: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
 	void SetSequence(scripting::TSequence* seq);
@@ -325,6 +325,8 @@ public:
 	bool Inventory_EquipID(int PickupId, bool bInstantEquip, const char* meshName, bool secondary);
 	TSequence* CurSequence_Get(int slot);
 	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
+	const scripting::TSequenceMapping& GetMySequence(short index) const { return m_mySequences.At(index); }
+	int FindSequenceIndex(const char* name) const;
 	bool IsCurSequence(TSequence* seqPtr) { return CurSequence_Get(0) == seqPtr; }
 	bool IsCurSequence(short seqIndex) { return CurSequence_Get(0) == GetSeqPtr(seqIndex); }
 	void ResetTargetingBone(int targetID);

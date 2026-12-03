@@ -6,10 +6,10 @@
 #include "AITools.h"
 #include "StdAssert.h"
 #include "StdMemory.h"
-
-
-
-
+#include "GObjects/AI.h"
+#include "GObjects/GO.h"
+#include "AIDatabase.h"
+#include <float.h>
 
 
 
@@ -114,178 +114,178 @@ void TAIWMFact::MarkForDeletion() // FUNCTION: SHH 0x10619e90
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0
+{
+
+
+	if (m_isDeleted)
+	{
+		return false;
+	}
+
+	if (factQuery.IsSet(FACTMASK_FactID))
+	{
+		if ((!IsSet(FACTMASK_FactID)) || (m_factID != factQuery.GetFactID()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_FactType))
+	{
+		if ((!IsSet(FACTMASK_FactType)) || (m_eFactType != factQuery.GetFactType()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_FactFlags))
+	{
+		if ((!IsSet(FACTMASK_FactFlags)) || ((m_factFlags & factQuery.GetFactFlags()) != factQuery.GetFactFlags()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_SourceObject))
+	{
+		if ((!IsSet(FACTMASK_SourceObject)) || (m_hSourceObject != factQuery.GetSourceObject()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_TargetObject))
+	{
+		if ((!IsSet(FACTMASK_TargetObject)) || (m_hTargetObject != factQuery.GetTargetObject()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_HintType))
+	{
+		if ((!IsSet(FACTMASK_HintType)) || (m_eHintType != factQuery.GetHintType()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_DesireType))
+	{
+		if ((!IsSet(FACTMASK_DesireType)) || (m_eDesireType != factQuery.GetDesireType()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_TaskType))
+	{
+		if ((!IsSet(FACTMASK_TaskType)) || (m_eTaskType != factQuery.GetTaskType()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_KnowledgeType))
+	{
+		if ((!IsSet(FACTMASK_KnowledgeType)) || (m_eKnowledgeType != factQuery.GetKnowledgeType()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_DangerType))
+	{
+		if ((!IsSet(FACTMASK_DangerType)) || (m_eDangerType != factQuery.GetDangerType()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_Stimulus))
+	{
+		if (!IsSet(FACTMASK_Stimulus))
+		{
+			return false;
+		}
+
+		EAIStimulusType eStimulusType;
+		unsigned int stimulusID;
+
+		factQuery.GetStimulus(&eStimulusType, &stimulusID);
+
+		if ((eStimulusType != STIMTYPE_INVALID) && (eStimulusType != m_factStimulus.m_eStimulusType))
+		{
+			return false;
+		}
+
+		if ((stimulusID != (unsigned int)-1) && (stimulusID != m_factStimulus.m_stimulusID))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_Damage))
+	{
+		if (!IsSet(FACTMASK_Damage))
+		{
+			return false;
+		}
+
+		EAIDamageType eDamageType;
+		float fDamageAmount;
+
+		factQuery.GetDamage(&eDamageType, &fDamageAmount, 0);
+
+		if (m_factDamage.m_eDamageType != eDamageType)
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_Index))
+	{
+		if ((!IsSet(FACTMASK_Index)) || (m_index != factQuery.GetIndex()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_Position))
+	{
+		if ((!IsSet(FACTMASK_Position)) || (m_pos != factQuery.GetPos()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_Direction))
+	{
+		if ((!IsSet(FACTMASK_Direction)) || (m_dir != factQuery.GetDir()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_Radius))
+	{
+		if ((!IsSet(FACTMASK_Radius)) || (m_radius != factQuery.GetRadius()))
+		{
+			return false;
+		}
+	}
+
+	if (factQuery.IsSet(FACTMASK_Time))
+	{
+		if ((!IsSet(FACTMASK_Time)) || (m_time != factQuery.GetTime()))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
 
 
 
@@ -1052,16 +1052,51 @@ int TAIWorkingMemory::CountMatches(const TAIWMFact& factQuery) const // FUNCTION
 
 
 
+// GLOBAL: SHH 0x11a9d5d0
+TAI* ___pAI = 0;
 
+int CompareHints(const TAIWMFact** ppHint1, const TAIWMFact** ppHint2) // STUB: SHH 0x1061bf70
+{
+	if (!ppHint1 || !ppHint2)
+	{
+		return 0;
+	}
+	if (!___pAI)
+	{
+		return 0;
+	}
+	if (!(*ppHint1)->IsSet(TAIWMFact::FACTMASK_TargetObject) || !(*ppHint2)->IsSet(TAIWMFact::FACTMASK_TargetObject))
+	{
+		return 0;
+	}
 
+	IAIHint* pHint1 = (IAIHint*)TGO::GetObject((*ppHint1)->GetTargetObject(), false);
+	IAIHint* pHint2 = (IAIHint*)TGO::GetObject((*ppHint2)->GetTargetObject(), false);
+	if (!pHint1 || !pHint2)
+	{
+		return 0;
+	}
 
+	float fDist1 = (pHint1->GetHintUsePosition(___pAI) - ___pAI->GetPosition()).LengthSquared();
+	float fDist2 = (pHint2->GetHintUsePosition(___pAI) - ___pAI->GetPosition()).LengthSquared();
 
+	if (fDist1 < fDist2)
+	{
+		return -1;
+	}
+	else if (fDist1 > fDist2)
+	{
+		return 1;
+	}
 
+	return 0;
+}
 
 
 
 
 
+// STUB: SHH 0x1061c0e0 TAIWorkingMemory::FindFactHintMax (blocked on IAIHint.h: VariableConditionsMet, SatisfiesVariables, DisatisfiesVariables)
 
 
 
@@ -1230,81 +1265,46 @@ int TAIWorkingMemory::CountMatches(const TAIWMFact& factQuery) const // FUNCTION
 
 
 
+TAIWMFact* TAIWorkingMemory::FindFactHintTask(TAI* pAI, unsigned int hHintSpecifier) // FUNCTION: SHH 0x1061c610
+{
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_UseHint, 1.0f);
 
+	if (hHintSpecifier)
+	{
+		factQuery.SetTargetObject(hHintSpecifier, 1.0f);
+	}
 
+	TAIWMFact* pFact = FindWMFact(factQuery);
+	if (!pFact)
+	{
+		factQuery.SetTaskType(TASK_Cover, 1.0f);
+		pFact = FindWMFact(factQuery);
+	}
 
+	return pFact;
+}
 
 
+TAIWMFact* TAIWorkingMemory::FindFactCharacterEnemy(TAI* pAI) // FUNCTION: SHH 0x1061c700
+{
+	TAIWMFact factRemoveQuery;
+	factRemoveQuery.SetFactType(FACT_Character, 1.0f);
+	factRemoveQuery.SetTargetObject(0, 1.0f);
+	ClearWMFacts(factRemoveQuery);
 
+	unsigned int hEnemy = pAI->GetBrain()->Get_TargetObject();
+	if (hEnemy)
+	{
+		TAIWMFact enemyFactQuery;
+		enemyFactQuery.SetFactType(FACT_Character, 1.0f);
+		enemyFactQuery.SetTargetObject(hEnemy, 1.0f);
+		return FindWMFact(enemyFactQuery);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -1322,6 +1322,71 @@ void TAIWorkingMemory::FindWMFacts(const TAIWMFact& factQuery, TArray<TAIWMFact 
 			dList.Add(pFact);
 		}
 	}
+}
+
+
+
+
+
+
+
+
+
+
+
+TAIWMFact* TAIWorkingMemory::FindFactCharacterMax(TAI* pAI, bool bEnemiesOnly, bool bFriendliesOnly) // FUNCTION: SHH 0x1061c8d0
+{
+	TAIWMFact* pMaxFact = 0;
+	float fMaxConfidence = 0.0f;
+
+	TAIWMFact factRemoveQuery;
+	factRemoveQuery.SetFactType(FACT_Character, 1.0f);
+	factRemoveQuery.SetTargetObject(0, 1.0f);
+	ClearWMFacts(factRemoveQuery);
+
+	for (TAIWMFact** itFact = m_dWMFacts.Begin(); itFact != m_dWMFacts.End(); ++itFact)
+	{
+		TAIWMFact* pFact = *itFact;
+		if (pFact->IsDeleted())
+		{
+			continue;
+		}
+
+		if (pFact->GetFactType() != FACT_Character)
+		{
+			continue;
+		}
+
+		if (pFact->IsSet(TAIWMFact::FACTMASK_Stimulus) && (fMaxConfidence > pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus)))
+		{
+			continue;
+		}
+
+		if (bEnemiesOnly && !TAITools::ShouldAttack(pAI, pFact->GetTargetObject(), true))
+		{
+			continue;
+		}
+
+		if (bFriendliesOnly && TAITools::ShouldAttack(pAI, pFact->GetTargetObject(), true))
+		{
+			continue;
+		}
+
+		if (TAITools::ObjectIsDead(pFact->GetTargetObject()))
+		{
+			pFact->SetTargetObject(0, 1.0f);
+			continue;
+		}
+
+		if (pFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
+		{
+			fMaxConfidence = pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+		}
+
+		pMaxFact = pFact;
+	}
+
+	return pMaxFact;
 }
 
 
@@ -1356,14 +1421,55 @@ void TAIWorkingMemory::FindWMFacts(const TAIWMFact& factQuery, TArray<TAIWMFact 
 
 
 
+TAIWMFact* TAIWorkingMemory::FindFactCharacterNearest(TAI* pAI, const TVector& vPos, bool bEnemiesOnly, bool bFriendliesOnly) // FUNCTION: SHH 0x1061cb10
+{
+	float fBestDistSq = FLT_MAX;
+	TAIWMFact* pBestFact = 0;
 
+	for (TAIWMFact** itFact = m_dWMFacts.Begin(); itFact != m_dWMFacts.End(); ++itFact)
+	{
+		TAIWMFact* pFact = *itFact;
+		if (pFact->IsDeleted())
+		{
+			continue;
+		}
 
+		if (pFact->GetFactType() != FACT_Character)
+		{
+			continue;
+		}
 
+		if (bEnemiesOnly && !TAITools::ShouldAttack(pAI, pFact->GetTargetObject(), true))
+		{
+			continue;
+		}
 
+		if (bFriendliesOnly && TAITools::ShouldAttack(pAI, pFact->GetTargetObject(), true))
+		{
+			continue;
+		}
 
+		if (TAITools::ObjectIsDead(pFact->GetTargetObject()))
+		{
+			pFact->SetTargetObject(0, 1.0f);
+			continue;
+		}
 
+		float fDistSq = (pFact->GetPos() - vPos).LengthSquared();
+		if (fDistSq < fBestDistSq)
+		{
+			fBestDistSq = fDistSq;
+			pBestFact = pFact;
+		}
+	}
 
+	TAIWMFact factRemoveQuery;
+	factRemoveQuery.SetFactType(FACT_Character, 1.0f);
+	factRemoveQuery.SetTargetObject(0, 1.0f);
+	ClearWMFacts(factRemoveQuery);
 
+	return pBestFact;
+}
 
 
 
@@ -1394,213 +1500,107 @@ void TAIWorkingMemory::FindWMFacts(const TAIWMFact& factQuery, TArray<TAIWMFact 
 
 
 
+TAIWMFact* TAIWorkingMemory::FindFactDisturbanceMax() // STUB: SHH 0x1061ce70
+{
+	TAIWMFact factRemoveQuery;
+	factRemoveQuery.SetFactType(FACT_Disturbance, 1.0f);
+	factRemoveQuery.SetTargetObject(0, 1.0f);
+	ClearWMFacts(factRemoveQuery);
+	factRemoveQuery.SetSourceObject(0, 1.0f);
+	ClearWMFacts(factRemoveQuery);
 
+	int nMaxAlarmLevel = 0;
+	float fMaxConfidence = 0.0f;
+	unsigned int nMaxStimulusID = 0;
+	TAIWMFact* pMaxFact = 0;
 
+	for (TAIWMFact** itFact = m_dWMFacts.Begin(); itFact != m_dWMFacts.End(); ++itFact)
+	{
+		TAIWMFact* pFact = *itFact;
+		if (pFact->IsDeleted())
+		{
+			continue;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pFact->GetFactType() != FACT_Disturbance)
+		{
+			continue;
+		}
+
+		if (pFact->IsSet(TAIWMFact::FACTMASK_TargetObject) && TAITools::ObjectIsDead(pFact->GetTargetObject()))
+		{
+			pFact->SetSourceObject(0, 1.0f);
+			continue;
+		}
+
+		if (pFact->GetUpdateTime() > TAITools::GetElapsedTime())
+		{
+			continue;
+		}
+
+		EAIStimulusType eStimulusType = STIMTYPE_INVALID;
+		unsigned int stimulusID = (unsigned int)-1;
+		float fConfidence = 0.0f;
+
+		if (pFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
+		{
+			pFact->GetStimulus(&eStimulusType, &stimulusID);
+			TAIDB_StimulusRecord* pStimRecord = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(eStimulusType);
+
+			if (pStimRecord)
+			{
+				if (nMaxAlarmLevel > pStimRecord->nAlarmLevel)
+				{
+					continue;
+				}
+				if ((nMaxAlarmLevel == pStimRecord->nAlarmLevel) && (fMaxConfidence > pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus)))
+				{
+					continue;
+				}
+				if ((nMaxAlarmLevel == pStimRecord->nAlarmLevel) && (pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) == fMaxConfidence) && (stimulusID < nMaxStimulusID))
+				{
+					continue;
+				}
+				nMaxAlarmLevel = pStimRecord->nAlarmLevel;
+				fMaxConfidence = pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+				nMaxStimulusID = stimulusID;
+			}
+			else
+			{
+				if (nMaxAlarmLevel > 0)
+				{
+					continue;
+				}
+				else
+				{
+					fConfidence = pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+				}
+			}
+		}
+		else
+		{
+			if (nMaxAlarmLevel > 0)
+			{
+				continue;
+			}
+		}
+
+		if ((fConfidence == 0.0) && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+		{
+			fConfidence = pFact->GetConfidence(TAIWMFact::FACTMASK_Position);
+		}
+
+		if (fMaxConfidence > fConfidence)
+		{
+			continue;
+		}
+
+		fMaxConfidence = fConfidence;
+		pMaxFact = pFact;
+	}
+
+	return pMaxFact;
+}
 
 
 
@@ -1742,26 +1742,42 @@ void TAIWorkingMemory::DirtyCachedCharacters() // FUNCTION: SHH 0x1061d3a0
 }
 
 
+void TAIWorkingMemory::UpdateCachedCharacters(TAI* pAI) // FUNCTION: SHH 0x1061d3c0
+{
+	m_dCachedFriendlies.Clear();
+	m_dCachedEnemies.Clear();
 
+	TAIWMFact* pFact;
+	TAIWMFact** itFact;
 
+	for (itFact = m_dWMFacts.Begin(); itFact != m_dWMFacts.End(); ++itFact)
+	{
+		pFact = *itFact;
+		if (pFact->IsDeleted())
+		{
+			continue;
+		}
 
+		if (pFact->GetFactType() != FACT_Character)
+		{
+			continue;
+		}
 
+		if (!TAITools::ObjectIsDead(pFact->GetTargetObject()))
+		{
+			if (TAITools::ShouldAttack(pAI, pFact->GetTargetObject(), true))
+			{
+				m_dCachedEnemies.Add(pFact->GetTargetObject());
+			}
+			else
+			{
+				m_dCachedFriendlies.Add(pFact->GetTargetObject());
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bCharFactsDirty = false;
+}
 
 // FUNCTION: SHH 0x1061e2d0 ??_ETAIWMFact@@UAEPAXI@Z
 // FUNCTION: SHH 0x1061e310 ??_ETAIWorkingMemory@@UAEPAXI@Z

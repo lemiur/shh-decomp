@@ -1,14 +1,14 @@
+// include: c:\slayer\PC
 #include "AIStateSequence.h"
 #include "StdDynArray.hpp"
 #include "GObjects/AI.h"
+#include "GObjects/ICharacter.h"
+#include "GObjects/GameCharState.h"
+#include "GObjects/CharScriptImplement.h"
+#include "../GScriptCore/ScriptCharacter.h"
+#include "../GScriptCore/Scripting.h"
+#include "StdAssert.h"
 #include "StdMem_Track.h"
-
-
-
-
-
-
-
 
 
 
@@ -118,80 +118,80 @@ void TAIStateSequence::Uninitialize() // FUNCTION: SHH 0x106d6ff0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAIStateSequence::Update() // STUB: SHH 0x106d7020
+{
+	bool bDetectComplete = false; // original unused local
+	short seqIndex = -1; // original unused local
+	float fTweenTime = 0.0f; // original unused local
+	unsigned int nSkip = 0; // original unused local
+
+
+
+
+
+
+
+	if (m_eStateStatus == STATESTATUS_Complete)
+	{
+		return;
+	}
+
+	if (m_eStateStatus != STATESTATUS_Ready)
+	{
+		return;
+	}
+
+	switch (m_pAI->GetBrain()->Get_SequenceStatus())
+	{
+	case SEQSTATUS_Set:
+		if (!m_bModeLegacy)
+		{
+			m_eStateStatus = STATESTATUS_Complete;
+			return;
+		}
+		else
+		{
+			if (m_dTasks.Length() == 0)
+			{
+				return;
+			}
+
+			TStateSequenceTask currentTask = m_dTasks[m_iCurrentTask];
+			if (currentTask.m_bAutoDetect)
+			{
+				scripting::TSequence* pCurSeq = m_pAI->GetCharacter()->pState->GetCurrentSequence();
+				if (pCurSeq && pCurSeq->GetSeqIndex() != currentTask.m_seqIndex)
+				{
+					if (!StartSequenceTask(m_iCurrentTask + 1))
+					{
+						m_eStateStatus = STATESTATUS_Complete;
+						return;
+					}
+				}
+			}
+		}
+		break;
+
+	case SEQSTATUS_Unset:
+		if (!m_bModeLegacy)
+		{
+			m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
+		}
+		else if (m_dTasks.Length() == 0)
+		{
+			m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
+		}
+		else if (m_dTasks.Length() == 0)
+		{
+			m_eStateStatus = STATESTATUS_Complete;
+		}
+		else
+		{
+			StartSequenceTask(0);
+		}
+		break;
+	}
+}
 
 
 
@@ -307,30 +307,66 @@ TAIStateBase* TAIStateSequence::Clone() // FUNCTION: SHH 0x106d71f0
 
 	return pState;
 }
+void TAIStateSequence::InsureSequenceRunning(short seqIndex, float fTweenTime, unsigned int nSkip) // STUB: SHH 0x106d7270
+{
+	const scripting::TSequenceMapping& seqMap = m_pAI->GetCharacter()->m_script->GetMySequence(seqIndex);
 
+	if (!seqMap.IsValid())
+	{
+		ASSERTMSG(0, "TAIStateSequence::Update(): The sequence could not be found.");
+		m_eStateStatus = STATESTATUS_Failed;
+		return;
+	}
 
 
+	if (m_currentSeqIndex != seqIndex)
+	{
 
 
+		if (m_pAI->GetCharacter()->pState->GetCurrentSequence() != seqMap.GetSequence())
+		{
 
 
+			m_pAI->GetCharacter()->TriggerToSequence(seqMap.GetSequence(), fTweenTime, nSkip, false, 1.0f);
 
+			m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
+			m_currentSeqIndex = seqIndex;
+		}
+	}
+}
 
+bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // STUB: SHH 0x106d73f0
+{
+	if (iTask >= (unsigned int)m_dTasks.Length())
+		return false;
 
 
 
+	TStateSequenceTask& task = m_dTasks.At(iTask);
 
 
+	const scripting::TSequenceMapping& seqMap = m_pAI->GetCharacter()->m_script->GetMySequence(task.m_seqIndex);
 
+	if (!seqMap.IsValid())
+	{
+		ASSERTMSG(0, "TAIStateSequence::Update(): The sequence could not be found.");
+		m_eStateStatus = STATESTATUS_Failed;
+		return false;
+	}
 
 
 
+	m_pAI->GetCharacter()->TriggerToSequence(seqMap.GetSequence(), task.m_fTweenTime, task.m_nSkip, false, 1.0f);
 
 
 
+	m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
 
 
 
+	m_iCurrentTask = iTask;
+	return true;
+}
 
 
 
@@ -340,56 +376,21 @@ TAIStateBase* TAIStateSequence::Clone() // FUNCTION: SHH 0x106d71f0
 
 
 
+void TAIStateSequence::AddSequenceTask(const char* sequenceName, float fTweenTime, unsigned int nSkip, bool bDetectComplete) // STUB: SHH 0x106d7570
+{
 
 
+	short seqIndex = (short)m_pAI->GetCharacter()->m_script->FindSequenceIndex(sequenceName);
+	if (seqIndex < 0)
+	{
 
+		ASSERTMSG(0, TString("TAIStateSequence::SetSequenceInfo: %s is not a valid sequence for this character.", sequenceName));
+		m_eStateStatus = STATESTATUS_Failed;
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AddSequenceTask(seqIndex, fTweenTime, nSkip, bDetectComplete);
+}
 
 
 void TAIStateSequence::AddSequenceTask(short seqIndex, float fTweenTime, unsigned int nSkip, bool bDetectComplete) // FUNCTION: SHH 0x106d76a0
@@ -410,6 +411,20 @@ void TAIStateSequence::AddSequenceTask(short seqIndex, float fTweenTime, unsigne
 	m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Unset);
 }
 
+
+
+
+
+
+
+
+
+bool TAIStateSequence::IsCommitted() // FUNCTION: SHH 0x106d7710
+{
+	return m_pAI->m_pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted);
+}
+
+// FUNCTION: SHH 0x106d7970 ??1TAIStateBase@@UAE@XZ
 
 // FUNCTION: SHH 0x106d7a20 ??0?$TArray@UTStateSequenceTask@TAIStateSequence@@@@QAE@XZ
 template TArray<TAIStateSequence::TStateSequenceTask>::TArray();

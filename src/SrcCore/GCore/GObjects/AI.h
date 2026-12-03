@@ -44,6 +44,8 @@ template <int N0> struct TBitField;
 
 struct TAI
 {
+	friend struct TAIAttackMgr;
+
 	void TickGoap(float fElapsed);
 	void UpdateNavMeshPoly();
 	void InitInLevel();

@@ -49,7 +49,7 @@ float TAIAStarGoalManhattan::GetHeuristicDistance(TAIAStarNode2D* pNode) // STUB
 {
 	TAIAStarNode2D* pDest = m_pMap->GetNodeByID(m_destNodeID);
 	TAIAStarNode2D* pCur = m_pMap->GetNodeByID(pNode->m_AStarNodeID);
-	float fDist = (float)fabs((double)(float)(pDest->X - pCur->X)) + (float)fabs((double)(float)(pDest->Y - pCur->Y));
+	float fDist = fabsf(pDest->X - pCur->X) + fabsf(pDest->Y - pCur->Y);
 	return fDist;
 }
 
@@ -62,10 +62,7 @@ float TAIAStarGoalManhattan::GetActualCost(TAI* pAI, TAIAStarNode2D* pNode, TAIA
 {
 	TAIAStarNode2D* pFrom = m_pMap->GetNodeByID(pNode->m_AStarNodeID);
 	TAIAStarNode2D* pTo = m_pMap->GetNodeByID(pNeighbor->m_AStarNodeID);
-	TVector2 vTo(pTo->X, pTo->Y);
-	TVector2 vFrom(pFrom->X, pFrom->Y);
-	TVector2 vDiff = vFrom - vTo;
-	float fDist = (float)fabs((double)vDiff.Length());
+	float fDist = fabsf((TVector2(pFrom->X, pFrom->Y) - TVector2(pTo->X, pTo->Y)).Length());
 	return (float)((fDist / 2.0) + pTo->cost);
 }
 

@@ -7,7 +7,7 @@
 #include "AIDatabase.h"
 #include "GObjects/AI.h"
 #include "GObjects/ICharacter.h"
-
+#include "../GScriptCore/ScriptCharacter.h"
 
 
 
@@ -1574,10 +1574,10 @@ bool TAITools::ClaimHint(unsigned int hHint, TAI* pAI) // STUB: SHH 0x10614c90
 }
 
 
-void TAITools::ScriptSendActionMsg(TAI* pAI, EAIActionType eActionType, EAIScriptEvent eEvent, float fTimeInAction, float fElapsedFrame, TAIBrain& brain, bool bInterrupted) // STUB: SHH 0x10614cf0
+void TAITools::ScriptSendActionMsg(TAI* pAI, EAIActionType eActionType, EAIScriptEvent eEvent, float fTimeInAction, float fElapsedFrame, TAIBrain& brain, bool bInterrupted) // FUNCTION: SHH 0x10614cf0 // Verify the virtual action-handler call.
 {
+	pAI->m_pCharacter->m_script->HandleAction(eActionType, eEvent, fTimeInAction, fElapsedFrame, brain, bInterrupted);
 }
-
 
 void TAITools::HandleAIInCombat(TAI* pAI) // STUB: SHH 0x10614d40
 {

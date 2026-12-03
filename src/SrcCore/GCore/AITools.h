@@ -70,9 +70,9 @@ struct TAITools
 	static bool GetObjectEyePosition(unsigned int hObject, TVector& vPosition); // aitools.cpp:1158
 	static bool GetObjectRotation(unsigned int hObject, TMatrix4& mRotation); // aitools.cpp:1184
 	static bool GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents, const TVector& vFromPos); // aitools.cpp:1725
-	static unsigned int GetRayCastCounter(); // aitools.h:130
+	static unsigned int GetRayCastCounter() { return m_nRayCastCount; } // aitools.h:130
 	static void SetRayCastCounter(int);
-	static void IncrementRayCastCounter(); // aitools.h:132
+	static void IncrementRayCastCounter() { ++m_nRayCastCount; } // aitools.h:132
 	static bool DistanceWithinThreshold(TAI* pAI, const TVector& vA, const TVector& vB, float fThreshold); // aitools.cpp:1510
 	static TVector GetDistanceDelta(TAI* pAI, const TVector& vA, const TVector& vB); // aitools.cpp:1531
 	static void FindHints(TAI* pAI, EAIHintType eHintType, TArray<IInstancePtr<IAIHint> >& dHints, TAIHintValidatorStruct* pValidator, float fMaxDist); // aitools.cpp:1365

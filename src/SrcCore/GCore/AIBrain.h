@@ -105,11 +105,20 @@ struct TAIBrain
 
 	EAIAwareness Get_Awareness() const { return m_eAwareness; }
 	void Set_Awareness(EAIAwareness eAwareness) { m_eAwareness = eAwareness; }
+	void Set_SelectTarget(bool bSelect) { m_bSelectTarget = bSelect; }
+	void Set_SelectAction(bool bSelect) { m_bSelectAction = bSelect; }
+	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; }
+	void Set_CurrentPlanStep(int iStep) { m_iCurrentPlanStep = iStep; }
+	void Set_AlarmLevel(unsigned int nAlarmLevel) { m_nAlarmLevel = nAlarmLevel; }
+	IContainmentRegion* Get_ContainmentRegion() const { return m_pContainmentRegion; }
 	bool Get_HeadTrackTarget() const { return m_bHeadTracking; }
 	void Set_HeadTrackTarget(bool bHeadTracking) { m_bHeadTracking = bHeadTracking; }
 	unsigned int Get_TargetObject() const { return m_hTargetObject; }
 	void Set_TargetObject(unsigned int hObject) { m_hTargetObject = hObject; }
 	unsigned int Get_PreviousTargetObject() const { return m_hPreviousTargetObject; }
+	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; }
+	bool Get_IsBlocking() const { return m_bIsBlocking; }
+	void Set_IsBlocking(bool bBlocking) { m_bIsBlocking = bBlocking; }
 	unsigned int Get_FaceObject() const { return m_hFaceObject; }
 	void Set_FaceObject(unsigned int hObject) { m_hFaceObject = hObject; }
 	void Set_FaceType(EAIFaceType eFaceType) { m_eFaceType = eFaceType; }
@@ -118,6 +127,7 @@ struct TAIBrain
 	void Set_LastActionUpdateTime(float fTime) { m_fLastActionUpdateTime = fTime; }
 	float Get_LastActionChangeTime() const { return m_fLastActionChangeTime; }
 	void Set_LastActionChangeTime(float fTime) { m_fLastActionChangeTime = fTime; }
+	float Get_OptimizationDelayFactor() const { return m_fOptimizationDelayFactor; }
 	EAIMemoryFactTaskStatus Get_TaskStatus() const { return m_eTaskStatus; }
 	void Set_TaskStatus(EAIMemoryFactTaskStatus eTaskStatus) { m_eTaskStatus = eTaskStatus; }
 	EAIAggressionLevel Get_AggressionLevel() { return m_eAggressionLevel; }
@@ -136,6 +146,7 @@ struct TAIBrain
 	void Set_NavStatus(EAINavStatus eNavStatus) { m_eNavStatus = eNavStatus; }
 	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; }
 	void Set_NavMode(EAINavMode eNavMode) { m_eNavMode = eNavMode; }
+	const TNMFaceLocater& Get_NavMeshFace() const { return m_navMeshFace; }
 	EAIPathType Get_PathType() const { return m_ePathType; }
 	void Set_PathType(EAIPathType ePathType) { m_ePathType = ePathType; }
 	const THintUsageResponse& Get_HintUsageInfo() const { return m_hintUsageInfo; }

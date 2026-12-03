@@ -248,7 +248,7 @@ struct TAIAttributes
 	void Set_Nav_UseSplines(bool bUse); // aiattributes.h:389
 	float Get_Nav_AllowSplineElapsedMax(); // aiattributes.h:390
 	void Set_Nav_AllowSplineElapsedMax(float);
-	float Get_MinBlockerWeight(); // aiattributes.h:393
+	float Get_MinBlockerWeight() { return m_Data.m_fMinBlockerWeight; } // aiattributes.h:393
 	void Set_MinBlockerWeight(float);
 	bool Get_CanJoinSquads(); // aiattributes.h:400
 	void Set_CanJoinSquads(bool);

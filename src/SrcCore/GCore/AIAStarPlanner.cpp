@@ -3,7 +3,739 @@
 #include "StdSequenceOptimizers.hpp"
 #include "AIEnumValues.h"
 #include "AIAStarPlanner.h"
+#include "AIActionBase.h"
+#include "AIActionMgr.h"
+#include "AIDatabase.h"
+#include "AIGoalBase.h"
+#include "AIMgr.h"
+#include "AIPlanner.h"
+#include "AITools.h"
+#include "GO.h"
 #include "Slayer/standard/StdBitField.h"
+#include "StdMem_Track.h"
+#include "StdString.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIAStarNodePlanner::TAIAStarNodePlanner() // FUNCTION: SHH 0x105df560
+	: m_pAStar(0)
+{
+	m_worldStateCur.ResetWS();
+	m_worldStateGoal.ResetWS();
+}
+
+TAIAStarNodePlanner::~TAIAStarNodePlanner() // FUNCTION: SHH 0x105df660
+{
+
+}
+
+void TAIAStarNodePlanner::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x105df6d0
+{
+
+}
+
+void TAIAStarNodePlanner::DebugText(TString& text, TAI* pAI) const // FUNCTION: SHH 0x105df6e0
+{
+	TAIAStarMapPlanner* pMap = m_pAStar->GetAStarMap();
+	if (pMap)
+	{
+		TAIActionBase* pAction = pMap->GetAIAction(m_AStarNodeID);
+		if (pAction)
+		{
+			text.Set("Planner Expanding Action: %s", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionClass));
+		}
+		else
+		{
+			text.Set("Planner Expanding Goal");
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIAStarGoalPlanner::TAIAStarGoalPlanner() // FUNCTION: SHH 0x105df760
+{
+	m_AStarNodeDestID = (unsigned int)-1;
+	m_pAStarMapPlanner = 0;
+	m_pAIGoal = 0;
+}
+
+TAIAStarGoalPlanner::~TAIAStarGoalPlanner() // FUNCTION: SHH 0x105df790
+{
+}
+
+
+
+
+
+
+
+
+
+void TAIAStarGoalPlanner::InitAStarGoalPlanner(TAI* pAI, TAIAStarMapPlanner* pAStarMapPlanner, TAIGoalBase* pGoal) // FUNCTION: SHH 0x105df7a0
+{
+	m_pAI = pAI;
+	m_pAStarMapPlanner = pAStarMapPlanner;
+	m_pAIGoal = pGoal;
+}
+
+
+
+
+
+
+
+
+
+
+float TAIAStarGoalPlanner::GetHeuristicDistance(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105df7d0
+{
+
+
+
+
+
+
+
+
+
+
+	TAIAStarNodePlanner* pNode = pAStarNode;
+	TAIActionBase* pAction = m_pAStarMapPlanner->GetAIAction(pAStarNode->m_AStarNodeID);
+
+
+
+
+	if (pAction)
+	{
+
+
+		pAction->SolvePlanWSVariable(m_pAI, pNode->m_worldStateCur, pNode->m_worldStateGoal);
+		pAction->SetDynPlanWSPreconditions(m_pAI, pNode->m_worldStateGoal);
+
+
+
+		pAction->SetPlanWSPreconditions(m_pAI, pNode->m_worldStateGoal);
+
+
+
+
+		TAIMgr::GetPlanner()->MergeWorldStates(m_pAI, pNode->m_worldStateCur, pNode->m_worldStateGoal);
+	}
+	else if (m_pAIGoal)
+	{
+
+
+		m_pAIGoal->SetWSSatisfaction(pNode->m_worldStateGoal);
+
+
+
+
+
+		TAIMgr::GetPlanner()->MergeWorldStates(m_pAI, pNode->m_worldStateCur, pNode->m_worldStateGoal);
+	}
+	return (float)pNode->m_worldStateCur.GetNumWorldStateDifferences(pNode->m_worldStateGoal);
+}
+
+
+
+
+
+
+
+
+
+
+float TAIAStarGoalPlanner::GetActualCost(TAI* pAI, TAIAStarNodePlanner* pAStarNodeA, TAIAStarNodePlanner* pAStarNodeB) // FUNCTION: SHH 0x105df8e0
+{
+
+
+
+
+
+	TAIAStarNodePlanner* pNodeA = pAStarNodeA;
+	TAIAStarNodePlanner* pNodeB = pAStarNodeB;
+
+
+
+	pNodeB->m_worldStateCur.CopyWorldState(pNodeA->m_worldStateCur);
+	pNodeB->m_worldStateGoal.CopyWorldState(pNodeA->m_worldStateGoal);
+
+	TAIActionBase* pAction = m_pAStarMapPlanner->GetAIAction(pAStarNodeB->m_AStarNodeID);
+	if (pAction)
+		return pAction->GetActionCost();
+	return 1.0f;
+}
+
+
+
+
+
+
+
+
+
+bool TAIAStarGoalPlanner::IsSearchFinished(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105df950
+{
+
+
+	if (!pAStarNode)
+		return true;
+
+	TAIAStarNodePlanner* pNode = pAStarNode;
+
+
+
+	if (IsPlanValid(pNode))
+	{
+		return true;
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // STUB: SHH 0x105df990
+{
+
+
+	TAIWorldState worldState;
+	TAIMgr::GetPlanner()->MergeWorldStates(m_pAI, worldState, pAStarNode->m_worldStateCur);
+
+
+
+
+	TAIActionBase* pAction = m_pAStarMapPlanner->GetAIAction(pAStarNode->m_AStarNodeID);
+	if (!pAction)
+		return false;
+
+	TAIAStarNodePlanner* pNodeParent = 0;
+
+
+
+	while (pAction)
+	{
+
+
+		pNodeParent = (TAIAStarNodePlanner*)pAStarNode->m_pAStarParent;
+
+
+
+		if (!pAction->ValidateWSEffects(m_pAI, worldState, pNodeParent->m_worldStateGoal))
+		{
+			AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Effect failed: %s", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType)));
+			return false;
+		}
+
+
+
+		EAIWorldStatePropKey eFailedWSK = WSK_INVALID;
+		if (!pAction->ValidateWSPreconditions(m_pAI, worldState, pNodeParent->m_worldStateGoal, &eFailedWSK))
+		{
+			AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Precondition failed: %s (%s)", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType), GetAIWorldStatePropertyName(eFailedWSK)));
+			return false;
+		}
+
+		if (!pAction->ValidateContextPreconditions(m_pAI, pNodeParent->m_worldStateGoal, true))
+		{
+			AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Real-time Precondition failed: %s", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType)));
+			return false;
+		}
+
+
+
+
+
+		if (pAction->GetActionProbability(m_pAI) < 1.0f && pAction->GetActionProbability(m_pAI) < TGO::RandInRange(0.0f, 1.0f))
+		{
+			AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Probability failed: %s", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType)));
+			pAction->FailActionProbability(m_pAI);
+			return false;
+		}
+
+
+
+
+		pAction->ApplyWSEffect(m_pAI, &worldState, &pNodeParent->m_worldStateGoal);
+
+
+
+		pAStarNode = (TAIAStarNodePlanner*)pAStarNode->m_pAStarParent;
+		if (pAStarNode)
+		{
+			pAction = m_pAStarMapPlanner->GetAIAction(pAStarNode->m_AStarNodeID);
+		}
+	}
+
+
+
+
+
+
+	if (m_pAIGoal && pNodeParent)
+	{
+		if (pNodeParent->m_worldStateGoal.GetNumUnsatisfiedWorldStateProps(worldState) > 0)
+		{
+			AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Goal conditions not met by current plan."));
+			return false;
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIAStarStoragePlanner::InitAStarStoragePlanner(TAIAStarPlanner* pAStarMachine) // FUNCTION: SHH 0x105dff10
+{
+	m_pAIAStarMachine = pAStarMachine;
+	m_NodePool.PreAllocate(TAITools::GetNumActions() + 1);
+}
+
+
+
+
+
+
+
+
+
+TAIAStarNodePlanner* TAIAStarStoragePlanner::CreateAStarNode(unsigned int AStarNodeID) // FUNCTION: SHH 0x105dff40
+{
+
+
+
+	Mem_PushCategory("AI_AI_MEMCAT_PLANNER", MEMORYGROUP_PROGRAMMING);
+
+
+	TAIAStarNodePlanner* pNode = m_NodePool.Alloc();
+	pNode->m_AStarNodeID = AStarNodeID;
+	pNode->m_pAStar = m_pAIAStarMachine;
+
+	Mem_PopCategory("AI_AI_MEMCAT_PLANNER");
+
+	return pNode;
+}
+
+
+
+
+
+
+
+
+
+void TAIAStarStoragePlanner::DestroyAStarNode(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105dffa0
+{
+	m_NodePool.Free(pAStarNode);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIAStarMapPlanner::TAIAStarMapPlanner() // FUNCTION: SHH 0x105dffc0
+{
+	m_pAI = 0;
+	m_bEffectTableBuilt = false;
+
+
+}
+
+TAIAStarMapPlanner::~TAIAStarMapPlanner() // FUNCTION: SHH 0x105e0030
+{
+}
+
+
+
+
+
+
+
+
+
+void TAIAStarMapPlanner::BuildEffectActionsTable() // STUB: SHH 0x105e0080
+{
+	if (m_bEffectTableBuilt)
+		return;
+
+
+
+	if (m_dEffectActions.Length() == 0)
+	{
+		m_dEffectActions.SetLength(TAITools::GetNumWorldStateProps(), TArray<EAIActionType>());
+	}
+
+
+
+
+
+
+
+
+
+
+
+	int nActions = TAIMgr::GetActionMgr()->GetNumAIActions();
+	for (int iAction = 0; iAction < nActions; ++iAction)
+	{
+
+
+		TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction((EAIActionType)iAction);
+		if (!pAction)
+			continue;
+
+
+
+
+
+
+		TAIWorldState* pEffects = pAction->GetActionEffects();
+		if (!pEffects)
+			continue;
+
+
+
+
+
+
+		TBitField<128>* pFlags = pEffects->GetWSPropSetFlags();
+		if (!pFlags)
+			continue;
+
+
+
+
+
+
+		for (int iEffect = 0; iEffect < TAITools::GetNumWorldStateProps(); ++iEffect)
+		{
+
+
+			if (pFlags->IsSet(iEffect))
+			{
+				m_dEffectActions[iEffect].Add((EAIActionType)iAction);
+			}
+		}
+	}
+
+	m_bEffectTableBuilt = true;
+
+}
+
+
+
+
+
+
+
+
+
+void TAIAStarMapPlanner::InitAStarMapPlanner(TAI* pAI) // FUNCTION: SHH 0x105e01d0
+{
+	if (m_pAI == pAI)
+		return;
+
+	m_pAI = pAI;
+}
+
+
+
+
+
+
+
+
+
+int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // STUB: SHH 0x105e0200
+{
+	if (!arg1 || !arg2)
+		return 0;
+
+
+
+
+
+
+	TAIActionBase* pAction1 = TAIMgr::GetActionMgr()->GetAIAction(*arg1);
+	TAIActionBase* pAction2 = TAIMgr::GetActionMgr()->GetAIAction(*arg2);
+	if (!pAction1 || !pAction2)
+		return 0;
+
+
+
+	if (pAction1->GetActionPrecedence() > pAction2->GetActionPrecedence())
+	{
+		return 1;
+	}
+	else if (pAction1->GetActionPrecedence() < pAction2->GetActionPrecedence())
+	{
+		return -1;
+	}
+
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pAStarNode) // STUB: SHH 0x105e02c0
+{
+
+	if (!pAStarNode)
+		return 0;
+
+
+
+
+
+
+	m_nNeighborActions = 0;
+	m_dNeighborActions.Clear();
+
+	TAIAStarNodePlanner* pNode = pAStarNode;
+	TBitField<128>* pFlagsCur = pNode->m_worldStateCur.GetWSPropSetFlags();
+	TBitField<128>* pFlagsGoal = pNode->m_worldStateGoal.GetWSPropSetFlags();
+
+
+
+
+
+
+	for (int iProp = 0; iProp < TAITools::GetNumWorldStateProps(); ++iProp)
+	{
+
+
+
+		if (!pFlagsCur->IsSet(iProp) || !pFlagsGoal->IsSet(iProp))
+			continue;
+
+
+		EAIWorldStatePropKey eKey = (EAIWorldStatePropKey)iProp;
+		TAIWorldStateProperty* pPropCur = pNode->m_worldStateCur.GetWSProp(eKey, TAITools::GetAIObjectID(m_pAI));
+		TAIWorldStateProperty* pPropGoal = pNode->m_worldStateGoal.GetWSProp(eKey, TAITools::GetAIObjectID(m_pAI));
+
+
+
+
+
+
+		if (pPropCur && pPropGoal && (pPropCur->m_nWSValue != pPropGoal->m_nWSValue || pPropCur->m_eWSType != pPropGoal->m_eWSType))
+		{
+			for (int iAction = 0; iAction < m_dEffectActions[eKey].Length(); ++iAction)
+			{
+				EAIActionType eAction = m_dEffectActions[eKey][iAction];
+
+				if (eAction == (EAIActionType)pAStarNode->m_AStarNodeID)
+					continue;
+
+
+				if (!TAIMgr::GetActionMgr()->IsActionInAIActionSet(m_pAI, eAction, true))
+					continue;
+
+
+
+				TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(eAction);
+
+
+
+
+
+				if (!pAction->IsAggressionValid(m_pAI))
+				{
+
+
+					// original quirk: format string omits %s despite passing action name (R36)
+					AI_DEBUG_MSG(8, m_pAI, "Planner", TString("  Action not neighbor (aggr).", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType)));
+					continue;
+				}
+
+
+
+
+				if (!pAction || !pAction->ValidateContextPreconditions(m_pAI, pNode->m_worldStateGoal, true))
+				{
+					AI_DEBUG_MSG(8, m_pAI, "Planner", TString("  Action not neighbor (precon): %s", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType)));
+					continue;
+				}
+
+
+				m_dNeighborActions.Add(eAction);
+				++m_nNeighborActions;
+
+				if (m_nNeighborActions >= TAITools::GetNumActions())
+					break;
+			}
+		}
+
+		if (m_nNeighborActions >= TAITools::GetNumActions())
+			break;
+	}
+
+
+
+
+
+
+	if (m_nNeighborActions > 1)
+	{
+		m_dNeighborActions.Sort(CompareActions);
+	}
+
+
+
+
+	if (TAIDebugMgr::m_nDebugLevelFlags & 8)
+	{
+		EAIActionType eNodeAction = (EAIActionType)pNode->m_AStarNodeID;
+
+		TString neighborList;
+		neighborList.Set("%s Neighbors:", TAITools::ActionNameFromEnum(eNodeAction));
+		for (int iNeighbor = 0; iNeighbor < m_nNeighborActions; ++iNeighbor)
+		{
+			EAIActionType eNeighbor = m_dNeighborActions[iNeighbor];
+			neighborList += TString("%s,", TAITools::ActionNameFromEnum(eNeighbor));
+		}
+		AI_DEBUG_MSG(8, m_pAI, "Planner", TString(neighborList));
+
+
+
+		// original debug breakpoint quirk (R36)
+		if (eNodeAction == ACTIONTYPE_AttackFromCover)
+		{
+			int breakHere = 1;
+		}
+	}
+	return m_nNeighborActions;
+}
+
+
+
+
+
+
+
+
+
+
+unsigned int TAIAStarMapPlanner::GetAStarNeighbor(TAI* pAI, TAIAStarNodePlanner* pAStarNode, int iNeighbor, TAIAStarStoragePlanner* pAStarStorage) // FUNCTION: SHH 0x105e0830
+{
+	return m_dNeighborActions[iNeighbor];
+}
+
+
+
+
+
+
+
+
+
+void TAIAStarMapPlanner::SetAStarFlags(unsigned int AStarNodeID, unsigned int dwFlags, unsigned int dwMask) // FUNCTION: SHH 0x105e0850
+{
+
+
+
+}
+
+
+
+
+
+
+
+
+
+unsigned int TAIAStarMapPlanner::GetAStarFlags(unsigned int AStarNodeID) // FUNCTION: SHH 0x105e0860
+{
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+TAIActionBase* TAIAStarMapPlanner::GetAIAction(unsigned int AStarNodeID) // FUNCTION: SHH 0x105e0870
+{
+	return TAIMgr::GetActionMgr()->GetAIAction((EAIActionType)AStarNodeID);
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x105e0d60 ??_GTAIAStarNodePlanner@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x105e0da0 ?IsSet@?$TBitField@$0IA@@@QBE_NI@Z
 template bool TBitField<128>::IsSet(unsigned int) const;

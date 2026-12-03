@@ -16,7 +16,7 @@ struct TAIAStarNodeBase : public TAIObjectBase
 		m_AStarNodeID = (unsigned int)-1;
 	}
 	virtual ~TAIAStarNodeBase() {} // FUNCTION: SHH 0x105d82d0
-	void Reset()
+	void Reset() // STUB: SHH 0x105da880
 	{
 		m_Fitness = FLT_MAX;
 		m_Goal = 0.0f;
@@ -24,6 +24,7 @@ struct TAIAStarNodeBase : public TAIObjectBase
 		m_pNext = 0;
 		m_pPrev = 0;
 		m_pAStarParent = 0;
+		m_AStarNodeID = (unsigned int)-1;
 	}
 	float GetCost() { return m_Goal; }
 	unsigned int m_AStarNodeID; /* +0x004 */

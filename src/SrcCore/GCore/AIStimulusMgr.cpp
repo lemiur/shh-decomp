@@ -8,8 +8,8 @@
 #include "AIStimulusMgr.h"
 #include "AIDatabase.h"
 #include "GObjects/AI.h"
-
-
+#include "StdTimer.h"
+#include "StdMathMatrix.h"
 
 
 
@@ -60,7 +60,7 @@ void TAIStimulusRecordCreateStruct::Load() // FUNCTION: SHH 0x1060bee0
 
 
 
-TAIStimulusRecord::TAIStimulusRecord() // STUB: SHH 0x1060bef0
+TAIStimulusRecord::TAIStimulusRecord() // FUNCTION: SHH 0x1060bef0
 {
 	m_eStimulusType = STIMTYPE_INVALID;
 	m_stimulusID = (unsigned int)(-1);
@@ -75,7 +75,7 @@ TAIStimulusRecord::TAIStimulusRecord() // STUB: SHH 0x1060bef0
 	m_fExpirationTime = 0.0f;
 	m_dwDynamicPosFlags = DYNAMICPOS_Clear;
 	m_dwDetectionFlags = DETECTIONFLAG_None;
-	m_dCurResponders.SetAllocLength(12);
+	m_dCurResponders.Reserve(12);
 	m_vDynamicSourceOffset.Zero();
 	m_pStimulusRecordNext = 0;
 }
@@ -154,13 +154,13 @@ void TAIStimulusRecord::Load() // FUNCTION: SHH 0x1060c290
 
 
 
-TAIStimulusMgr::TAIStimulusMgr() // STUB: SHH 0x1060c2a0
-	: m_nCycle(0),
-	  m_nNextStimulusID(0),
-	  m_bRenderStimulus(false),
-	  m_iNextStimulationResponseIndex(1),
-	  m_bStimulusCriticalSection(false)
+TAIStimulusMgr::TAIStimulusMgr() // FUNCTION: SHH 0x1060c2a0
 {
+	m_nCycle = 0;
+	m_nNextStimulusID = 0;
+	m_bRenderStimulus = false;
+	m_iNextStimulationResponseIndex = 1;
+	m_bStimulusCriticalSection = false;
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 	InitStimulusMgr();
 }
@@ -353,27 +353,91 @@ TAIStimulusRecord* TAIStimulusMgr::AllocateStimulusRecord() // FUNCTION: SHH 0x1
 
 
 
+unsigned int TAIStimulusMgr::RegisterStimulus(const TAIStimulusRecordCreateStruct& desc) // FUNCTION: SHH 0x1060c760
+{
 
+	if (m_bStimulusCriticalSection)
+	{
+		ASSERTMSG(0, "TAIStimulusMgr::RegisterStimulus: Attempting to register a stimulus while in critical section.");
+		return (unsigned int)-1;
+	}
 
 
 
+	TAIDB_StimulusRecord* pAIDB_Stimulus = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(desc.m_eStimulusType);
+	if (!pAIDB_Stimulus)
+	{
 
+		ASSERTMSG(0, TString("TAIStimulusMgr::RegisterStimulus: The stimulus type \"%s\" could not be loaded from the database.", TAITools::StimulusNameFromEnum(desc.m_eStimulusType)));
+		return (unsigned int)-1;
+	}
 
 
 
+	TAIStimulusRecord* pStimRecord = AllocateStimulusRecord();
+	if (!pStimRecord)
+	{
 
+		ASSERTMSG(0, TString("TAIStimulusMgr::RegisterStimulus: A new record for stimulus \"%s\" could not be created.", TAITools::StimulusNameFromEnum(desc.m_eStimulusType)));
+		return (unsigned int)-1;
+	}
 
 
 
 
 
 
+	pStimRecord->m_eStimulusType = desc.m_eStimulusType;
+	pStimRecord->m_hStimulusSource = desc.m_hStimulusSource;
+	pStimRecord->m_hStimulusTarget = desc.m_hStimulusTarget;
+	pStimRecord->m_vStimulusPos = desc.m_vStimulusPos;
+	pStimRecord->m_dwDynamicPosFlags = desc.m_dwDynamicPosFlags;
+	pStimRecord->m_dwDetectionFlags = desc.m_dwDetectionFlags;
+	pStimRecord->m_eDamageType = desc.m_eDamageType;
+	pStimRecord->m_fDamageAmount = desc.m_fDamageAmount;
+	pStimRecord->m_vDamageDir = desc.m_vDamageDir;
+	pStimRecord->m_vStimulusPos2 = desc.m_vStimulusPos2;
 
+	if (pStimRecord->m_dwDynamicPosFlags & TAIStimulusRecord::DYNAMICPOS_TrackSource)
+	{
+		TAITools::GetObjectPosition(pStimRecord->m_hStimulusSource, pStimRecord->m_vStimulusPos);
+	}
+	else if (pStimRecord->m_dwDynamicPosFlags & TAIStimulusRecord::DYNAMICPOS_TrackTarget)
+	{
+		TAITools::GetObjectPosition(pStimRecord->m_hStimulusTarget, pStimRecord->m_vStimulusPos);
+	}
 
+	if (desc.m_vOffset.LengthSquared() > 0.1f)
+	{
+		pStimRecord->m_dwDynamicPosFlags |= TAIStimulusRecord::DYNAMICPOS_HasOffset;
+		TMatrix4 mRot(true);
+		TAITools::GetObjectRotation(pStimRecord->m_hStimulusSource, mRot);
+		pStimRecord->m_vDynamicSourceOffset = desc.m_vOffset;
+		pStimRecord->m_vStimulusPos += mRot * pStimRecord->m_vDynamicSourceOffset;
+	}
 
+	TVector vSrcPos;
+	TVector vStimDir;
+	if (TAITools::GetObjectPosition(pStimRecord->m_hStimulusSource, vSrcPos))
+	{
+		vStimDir = vSrcPos - pStimRecord->m_vStimulusPos;
+		vStimDir.Normalize();
+	}
+	pStimRecord->m_vStimulusDir = vStimDir;
 
+	unsigned int nAlarmLevel = (unsigned int)(pStimRecord->m_nStimulusAlarmLevel * desc.m_fAlarmScalar);
+	pStimRecord->m_fDistance = pAIDB_Stimulus->fDistance * desc.m_fRadiusScalar;
+	pStimRecord->m_fTimeStamp = TAITools::GetElapsedTime();
+	pStimRecord->m_nStimulusAlarmLevel = nAlarmLevel;
+	pStimRecord->m_pAIDB_Stimulus = pAIDB_Stimulus;
 
+	if (pAIDB_Stimulus->fDuration * desc.m_fDurationScalar != 0.0)
+	{
+		pStimRecord->m_fExpirationTime = pStimRecord->m_fTimeStamp + pAIDB_Stimulus->fDuration * desc.m_fDurationScalar;
+	}
 
+	pStimRecord->m_stimulusID = GetNextStimulusID();
+	InsertStimulusRecord(pStimRecord);
 
 
 
@@ -401,74 +465,10 @@ TAIStimulusRecord* TAIStimulusMgr::AllocateStimulusRecord() // FUNCTION: SHH 0x1
 
 
 
+	AI_DEBUG_MSG(32, 0, "Senses", TString("Stimulus %d Received: %s", pStimRecord->m_stimulusID, TAITools::StimulusNameFromEnum(pStimRecord->m_eStimulusType)));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pStimRecord->m_stimulusID;
+}
 
 
 
@@ -734,19 +734,70 @@ void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eS
 
 
 
+void TAIStimulusMgr::Update() // STUB: SHH 0x1060d550
+{
 
+	float fCurTime = TAITools::GetElapsedTime();
 
 
 
+	TAIStimulusRecord* pPrevStimRec = 0;
+	TAIStimulusRecord* pStimRec = m_pStimuliListHead;
+	while (pStimRec)
+	{
 
 
+		if ((pStimRec->m_fExpirationTime != 0.0) && (fCurTime > pStimRec->m_fExpirationTime))
+		{
 
 
+			AI_DEBUG_MSG(32, 0, "Senses", TString("Stimulus %d (%s) expired after %.2fs.", pStimRec->m_stimulusID, TAITools::StimulusNameFromEnum(pStimRec->m_eStimulusType), pStimRec->m_pAIDB_Stimulus->fDuration));
 
+			TAIStimulusRecord* pNextStimRec = pStimRec->m_pStimulusRecordNext;
+			if (!pPrevStimRec)
+			{
+				m_pStimuliListHead = pNextStimRec;
+			}
+			else
+			{
+				pPrevStimRec->m_pStimulusRecordNext = pNextStimRec;
+			}
 
+			m_dStimulusPool.Free(pStimRec);
+			pStimRec = pNextStimRec;
+		}
+		else
+		{
+			unsigned int hTrackObj = 0;
+			if (pStimRec->m_dwDynamicPosFlags & TAIStimulusRecord::DYNAMICPOS_TrackSource)
+			{
+				hTrackObj = pStimRec->m_hStimulusSource;
+			}
+			else if (pStimRec->m_dwDynamicPosFlags & TAIStimulusRecord::DYNAMICPOS_TrackTarget)
+			{
+				hTrackObj = pStimRec->m_hStimulusTarget;
+			}
 
+			if (hTrackObj)
+			{
+				TAITools::GetObjectPosition(hTrackObj, pStimRec->m_vStimulusPos);
+				if (pStimRec->m_dwDynamicPosFlags & TAIStimulusRecord::DYNAMICPOS_HasOffset)
+				{
+					TMatrix4 mRotation;
+					TAITools::GetObjectRotation(hTrackObj, mRotation);
+					pStimRec->m_vStimulusPos += mRotation * pStimRec->m_vDynamicSourceOffset;
+				}
+				pStimRec->m_fTimeStamp = fCurTime;
+				pStimRec->m_dCurResponders.Clear();
+			}
 
+			pPrevStimRec = pStimRec;
+			pStimRec = pStimRec->m_pStimulusRecordNext;
+		}
+	}
 
+	++m_nCycle;
+	m_bStimulusCriticalSection = true;
 
 
 
@@ -770,7 +821,12 @@ void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eS
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "_SensingList");
+	UpdateSensingList();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	m_bStimulusCriticalSection = false;
+}
 
 
 
@@ -785,17 +841,98 @@ void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eS
 
 
 
+void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
+{
+	TAI* pSensing = 0;
+	bool bNewCycle = false;
+	int nRayCastBudget = 0;
+	float fCurTime = TAITools::GetElapsedTime();
 
+	for (int iSensing = 0; iSensing < m_dSensing.Length(); ++iSensing)
+	{
+		pSensing = m_dSensing[iSensing];
+		if (!pSensing)
+		{
+			continue;
+		}
 
+		if ((pSensing->GetSenseUpdateRate() <= 0.0) || !pSensing->IsSensing())
+		{
+			continue;
+		}
 
+		nRayCastBudget = 5;
+		bNewCycle = false;
 
+		if (fCurTime > pSensing->GetNextSenseUpdate())
+		{
+			float fNextUpdate = pSensing->GetNextSenseUpdate() + pSensing->GetSenseUpdateRate();
+			while (fCurTime > fNextUpdate)
+			{
+				fNextUpdate += pSensing->GetSenseUpdateRate() * pSensing->GetBrain()->Get_OptimizationDelayFactor();
+			}
+			pSensing->SetNextSenseUpdate(fNextUpdate);
 
+			if (!pSensing->GetDoneProcessingStimuli())
+			{
+				pSensing->HandleSenses(m_nCycle);
+				if (pSensing->GetRayCastCount() < 5)
+				{
+					nRayCastBudget += (5 - pSensing->GetRayCastCount());
+				}
+			}
+			else
+			{
+				pSensing->ClearProcessedStimuli();
+				pSensing->SetDoneProcessingStimuli(false);
+			}
 
+			pSensing->ClearRayCastCount();
+			pSensing->UpdateSensingMembers();
+			bNewCycle = true;
+		}
+		else if (pSensing->GetDoneProcessingStimuli())
+		{
+			continue;
+		}
 
+		unsigned int nPrevRayCastCount = TAITools::GetRayCastCounter();
+		TAIStimulusRecord* pStimRec = m_pStimuliListHead;
+		m_nNumStimuli = 0;
+		for (; pStimRec != 0; pStimRec = pStimRec->m_pStimulusRecordNext)
+		{
+			if (!pSensing->ProcessStimulus(pStimRec))
+			{
+				continue;
+			}
 
+			if (CanSense(pSensing, pStimRec))
+			{
+				if (pSensing->HandleSenseRecord(pStimRec, m_nCycle))
+				{
+					pStimRec->m_dCurResponders.Add(pSensing->GetHOBJECT());
+				}
 
+				if (nPrevRayCastCount < TAITools::GetRayCastCounter())
+				{
+					nRayCastBudget -= (TAITools::GetRayCastCounter() - nPrevRayCastCount);
+					if (nRayCastBudget <= 0)
+					{
+						break;
+					}
+				}
+			}
 
+			++m_nNumStimuli;
+		}
 
+		if (!pStimRec || pSensing->GetDoneProcessingStimuli())
+		{
+			pSensing->HandleSenses(m_nCycle);
+			pSensing->SetDoneProcessingStimuli(true);
+		}
+	}
+}
 
 
 
@@ -856,168 +993,31 @@ void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eS
 
 
 
+bool TAIStimulusMgr::CanSense(TAI* pSensing, TAIStimulusRecord* pRecord) // FUNCTION: SHH 0x1060dc00
+{
 
+	ASSERTMSG(pSensing, "TAIStimulusMgr::CanSense(): Invalid sensing object (NULL)");
+	ASSERTMSG(pRecord, "TAIStimulusMgr::CanSense(): Invalid stimulus record (NULL)");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int hSensing = pSensing->GetHOBJECT();
+	EAISenseType eSenseType = pRecord->m_pAIDB_Stimulus->eSenseType;
+	if (pRecord->m_pAIDB_Stimulus->eStimulusType & pSensing->GetSenseFlags())
+	{
+		if (pRecord->m_pAIDB_Stimulus->bRequireSourceIsNotSelf && (pRecord->m_hStimulusSource == hSensing))
+		{
+			return false;
+		}
+		if (pRecord->m_pAIDB_Stimulus->bRequireSourceIsSelf && (pRecord->m_hStimulusSource != hSensing))
+		{
+			return false;
+		}
+		if (!pRecord->IsAIResponding(hSensing))
+		{
+			return true;
+		}
+	}
+	return false;
+}
 
 
 

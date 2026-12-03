@@ -2,6 +2,7 @@
 #define AIASTARNAVMESH_H
 
 #include "AIAStarBase.h"
+#include "AIAStarGetNeighborCallback.h"
 #include "AIEnumValues.h"
 #include "AIAStarStorageLinkedList.hpp"
 #include "StdDynArray.h"
@@ -16,8 +17,8 @@ struct TAIAStarNavMesh;
 
 struct TAIAStarNodeNavMesh : public TAIAStarNodeBase
 {
-	TAIAStarNodeNavMesh() : m_bActive(false), m_pPathNode(0), m_Flags(0) {} // STUB: SHH 0x105da980
-	virtual ~TAIAStarNodeNavMesh() {} // STUB: SHH 0x105daa50
+	TAIAStarNodeNavMesh() : m_bActive(false), m_pPathNode(0), m_Flags(0) {} // FUNCTION: SHH 0x105da980
+	virtual ~TAIAStarNodeNavMesh() {} // FUNCTION: SHH 0x105daa50
 	void Set(TNM_PathNode* pPathNode);
 	void Reset();
 	float GetCost();
@@ -89,7 +90,7 @@ protected:
 struct TAIAStarStorageNavMesh : public TAIAStarStorageLinkedList<TAIAStarNodeNavMesh, TAIAStarMapNavMesh>
 {
 	void InitAStarStoragePlanner(TAIAStarNavMesh* pAStarNM);
-	TAIAStarStorageNavMesh() : m_pAIAStarNM(0), m_pMap(0) {}
+	TAIAStarStorageNavMesh() : m_pMap(0) {}
 	virtual TAIAStarNodeNavMesh* CreateAStarNode(unsigned int AStarNodeID);
 	virtual void DestroyAStarNode(TAIAStarNodeNavMesh* pAStarNode);
 	void SetMap(TAIAStarMapNavMesh* pMap) { m_pMap = pMap; }
@@ -119,9 +120,14 @@ protected:
 	TNMFaceLocater m_goalFace; /* +0x030 */
 }; // sizeof 0x40
 
+struct TAIAStarNavMesh : public TAStarBase<TAIAStarMapNavMesh, TAIAStarGoalNavMesh, TAIAStarStorageNavMesh, TAIAStarNodeNavMesh>
+{
+	TAIAStarNavMesh() {}
+}; // sizeof 0x1C
+
 struct TAIAStarNavMeshPathFind : public TAStarBase<TAIAStarMapNavMeshPathFind, TAIAStarGoalNavMeshPathFind, TAIAStarStorageNavMesh, TAIAStarNodeNavMesh>
 {
-	TAIAStarNavMeshPathFind();
+	TAIAStarNavMeshPathFind() {}
 }; // sizeof 0x1C
 
 #endif

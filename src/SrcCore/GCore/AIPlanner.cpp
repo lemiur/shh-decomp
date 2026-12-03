@@ -5,20 +5,15 @@
 #include "AIPlanner.h"
 #include "AIActionBase.h"
 #include "AIActionMgr.h"
+#include "AIGoalBase.h"
 #include "AIMgr.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "AITools.h"
+#include "AIBrain.h"
+#include "AIDatabase.h"
+#include "AIDebug.h"
+#include "GObjects/AI.h"
+#include "StdAssert.h"
+#include "StdString.h"
 
 
 
@@ -43,24 +38,25 @@ TAIPlan::TAIPlan() // FUNCTION: SHH 0x10607560
 {
 }
 
+TAIPlan::~TAIPlan() // STUB: SHH 0x106075e0
+{
+	if (!TAITools::ObjectIsDead(TAITools::GetAIObjectID(m_pAI)))
+	{
+		DeactivatePlan();
+	}
 
 
 
 
 
+	for (int i = 0; i < m_dAIPlanSteps.Length(); ++i)
+	{
+		TAIPlanStep* pPlanStep = m_dAIPlanSteps[i];
+		delete pPlanStep;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_dAIPlanSteps.Clear();
+}
 
 
 
@@ -88,60 +84,63 @@ void TAIPlan::Load() // FUNCTION: SHH 0x106076f0
 
 
 
+void TAIPlan::ActivatePlan(TAI* pAI) // FUNCTION: SHH 0x10607700
+{
+
+
+
+	if (!pAI)
+	{
+		return;
+	}
+
+	m_pAI = pAI;
+
+	m_fPlanActivationTime = TAITools::GetElapsedTime();
+
+	TAIPlanStep* pPlanStep = m_dAIPlanSteps[0];
+	if (pPlanStep)
+	{
+		TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(pPlanStep->eAIAction);
+		if (pAction)
+		{
+
+
+
+			if (!pAction->ValidateContextPreconditions(m_pAI, pPlanStep->worldState, false))
+			{
+
+
+				m_pAI->GetBrain()->Set_InvalidatePlan(true);
+				return;
+			}
 
 
 
 
 
+			pAI->GetBrain()->Set_CurrentPlanStep(0);
+
+			AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Activating Action A: %s (%.2f)", TAITools::ActionNameFromEnum(pPlanStep->eAIAction), pAction->GetActionCost()));
+			pAction->ActivateAction(m_pAI, pPlanStep->worldState);
+
+
+
+			if (pAction->GetUpdateRate() > 0.0f)
+			{
+				pAction->UpdateAction(m_pAI, TAITools::GetLastDelta());
+			}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (pAction->IsActionComplete(m_pAI))
+			{
+				AdvancePlan();
+			}
+		}
+	}
+}
 
 
 
@@ -226,13 +225,22 @@ bool TAIPlan::PlanStepIsInterruptible() // FUNCTION: SHH 0x106079a0
 
 
 
+bool TAIPlan::UpdatePlan(float fElapsed) // STUB: SHH 0x10607a20
+{
 
 
+	if (m_iPlanStep >= 0 && m_iPlanStep < (unsigned int)m_dAIPlanSteps.Length())
+	{
+		EAIActionType eAction = m_dAIPlanSteps[m_iPlanStep]->eAIAction;
+		if (eAction != ACTIONTYPE_INVALID)
+		{
+			TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(eAction);
 
 
 
 
 
+			pAction->UpdateScript(m_pAI, fElapsed);
 
 
 
@@ -244,18 +252,32 @@ bool TAIPlan::PlanStepIsInterruptible() // FUNCTION: SHH 0x106079a0
 
 
 
+			float fNextUpdate = m_pAI->GetBrain()->Get_LastActionUpdateTime() + TAIDatabaseMgr::GetInstance()->GetActionRecord(eAction)->fUpdateRate;
 
 
 
 
 
+			if (pAction && pAction->GetUpdateRate() > 0.0f && TAIMgr::GetElapsedTime() > fNextUpdate)
+			{
+				if (!pAction->UpdateAction(m_pAI, fElapsed))
+				{
+					return false;
+				}
+			}
+		}
+	}
 
+	return true;
+}
 
 
 
 
 
 
+bool TAIPlan::AdvancePlan() // STUB: SHH 0x10607b50
+{
 
 
 
@@ -269,89 +291,67 @@ bool TAIPlan::PlanStepIsInterruptible() // FUNCTION: SHH 0x106079a0
 
 
 
+	while (true)
+	{
+		TAIPlanStep* pPlanStep = m_dAIPlanSteps[m_iPlanStep];
+		if (pPlanStep)
+		{
+			TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(pPlanStep->eAIAction);
+			if (pAction)
+			{
+				pAction->ApplyContextEffect(m_pAI, m_pAI->GetWorldState(), &pPlanStep->worldState);
+				pAction->DeactivateAction(m_pAI);
+			}
+		}
 
 
 
 
+		++m_iPlanStep;
+		if (m_iPlanStep >= (unsigned int)m_dAIPlanSteps.Length())
+		{
+			return false;
+		}
 
 
+		pPlanStep = m_dAIPlanSteps[m_iPlanStep];
+		if (pPlanStep)
+		{
+			TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(pPlanStep->eAIAction);
+			if (pAction)
+			{
 
 
 
+				if (!pAction->ValidateContextPreconditions(m_pAI, pPlanStep->worldState, false))
+				{
+					return false;
+				}
 
 
 
 
+				m_pAI->GetBrain()->Set_CurrentPlanStep(m_iPlanStep);
 
 
 
+				AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Activating Action B: %s (%.2f)", TAITools::ActionNameFromEnum(pAction->m_eActionType), pAction->GetActionRecord()->fActionCost));
+				pAction->ActivateAction(m_pAI, pPlanStep->worldState);
+				if (!pAction->IsActionComplete(m_pAI))
+				{
+					return true;
+				}
 
 
 
 
+				pAction->DeactivateAction(m_pAI);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -422,14 +422,14 @@ TAIActionBase* TAIPlan::GetCurrentPlanStepAction() // FUNCTION: SHH 0x10607e50
 
 
 
+TAIPlanner::TAIPlanner() // STUB: SHH 0x10607ec0
+{
+}
 
-
-
-
-
-
-
-
+TAIPlanner::~TAIPlanner() // FUNCTION: SHH 0x10607f80
+{
+	m_AStarStoragePlanner.ResetAStarStorage();
+}
 
 
 
@@ -459,7 +459,170 @@ void TAIPlanner::InitAIPlanner() // FUNCTION: SHH 0x10608040
 	m_AStarMapPlanner.BuildEffectActionsTable();
 }
 
-struct TAIPlanStep;
+
+
+
+
+
+
+
+
+bool TAIPlanner::BuildPlan(TAI* pAI, TAIGoalBase* pGoal) // STUB: SHH 0x10608090
+{
+
+	TAIDebugMgr::IncrementPlanCounter(pAI);
+
+
+
+	m_AStarMapPlanner.InitAStarMapPlanner(pAI);
+	m_AStarGoalPlanner.InitAStarGoalPlanner(pAI, &m_AStarMapPlanner, pGoal);
+
+
+
+
+	m_AStar.SetAStarSource((unsigned int)-1);
+
+
+
+	AI_DEBUG_MSG(8, pAI, "Planner", TString("Planner starting for Goal '%s'...", TAITools::GoalTypeNameFromEnum(pGoal->GetGoalType())));
+	m_AStar.RunAStar(pAI);
+
+
+
+	TAIAStarNodePlanner* pNode = m_AStar.GetAStarNodeCur();
+	if (!pNode)
+	{
+		AI_DEBUG_MSG(8, pAI, "Planner", TString("No plan found."));
+		return false;
+	}
+
+
+
+	TAIPlan* pPlan = TAIPlan::AllocatePlan();
+	AI_DEBUG_MSG(8, pAI, "Planner", TString("Found a plan."));
+
+
+
+
+
+
+
+
+	while (pNode)
+	{
+		EAIActionType eAction = (EAIActionType)pNode->m_AStarNodeID;
+		if (eAction == ACTIONTYPE_INVALID)
+		{
+			break;
+		}
+
+
+		TAIPlanStep* pPlanStep = TAIPlanStep::AllocatePlanStep();
+		pPlanStep->eAIAction = eAction;
+		AI_DEBUG_MSG(8, pAI, "Planner", TString(" Action: %s", TAITools::ActionNameFromEnum(eAction)));
+
+
+
+		pNode = (TAIAStarNodePlanner*)pNode->m_pAStarParent;
+
+
+
+
+		pPlanStep->worldState.CopyWorldState(pNode->m_worldStateGoal);
+
+
+
+		pPlan->m_dAIPlanSteps.Add(pPlanStep);
+
+
+
+
+
+	}
+
+	pGoal->SetAIPlan(pPlan);
+	return true;
+}
+
+
+
+
+
+void TAIPlanner::MergeWorldStates(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // STUB: SHH 0x10608330
+{
+
+
+
+
+
+
+
+
+
+
+	TBitField<128>* pFlagsCur = worldStateCur.GetWSPropSetFlags();
+	TBitField<128>* pFlagsGoal = worldStateGoal.GetWSPropSetFlags();
+
+
+
+
+	for (int iProp = 0; iProp < TAITools::GetNumWorldStateProps(); ++iProp)
+	{
+
+
+
+		if (!pFlagsGoal->IsSet(iProp) || pFlagsCur->IsSet(iProp))
+		{
+			continue;
+		}
+
+
+
+
+
+		TAIWorldStateProperty* pPropGoal = worldStateGoal.GetWSProp(iProp);
+		if (!pPropGoal)
+		{
+			continue;
+		}
+
+
+
+		TAIWorldStateProperty prop;
+		prop.m_eWSKey = pPropGoal->m_eWSKey;
+		prop.m_eWSType = WST_Unset;
+		EvaluateWorldStateProp(pAI, prop);
+		worldStateCur.SetWSProp(&prop);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+void TAIPlanner::EvaluateWorldStateProp(TAI* pAI, TAIWorldStateProperty& prop) // STUB: SHH 0x10608420
+{
+	TAIWorldState* pWorldState = pAI->GetWorldState();
+	if (!pWorldState)
+	{
+		return;
+	}
+
+
+	TAIWorldStateProperty* pCurrentProp = pWorldState->GetWSProp(prop.m_eWSKey, 0);
+	if (!pCurrentProp)
+	{
+		ASSERTMSG(0, "TAIPlanner::EvaluateWorldStateprop: Unhandled World State.  Make sure this world state value was initialized in TAI or game-level derivative's Initialize().");
+		return;
+	}
+
+	prop = *pCurrentProp;
+}
 
 // FUNCTION: SHH 0x10609970 ??0?$TArray@PAUTAIPlanStep@@@@QAE@XZ
 // FUNCTION: SHH 0x106099f0 ??1?$TArray@PAUTAIPlanStep@@@@UAE@XZ
@@ -545,3 +708,11 @@ template void TAIAStarStorageLinkedList<TAIAStarNodePlanner, TAIAStarMapPlanner>
 template void TAIAStarStorageLinkedList<TAIAStarNodePlanner, TAIAStarMapPlanner>::RemoveFromList(TAIAStarNodePlanner*&, TAIAStarNodePlanner*);
 // FUNCTION: SHH 0x1060a5b0 ?FindInList@?$TAIAStarStorageLinkedList@UTAIAStarNodePlanner@@UTAIAStarMapPlanner@@@@IAEPAUTAIAStarNodePlanner@@PAU2@I@Z
 template TAIAStarNodePlanner* TAIAStarStorageLinkedList<TAIAStarNodePlanner, TAIAStarMapPlanner>::FindInList(TAIAStarNodePlanner*, unsigned int);
+
+// FUNCTION: SHH 0x106088e0 ??_GTAIPlan@@UAEPAXI@Z
+// STUB: SHH 0x10608920 ??_ETAIAStarPlanner@@UAEPAXI@Z
+// FUNCTION: SHH 0x10608960 ??1TAIAStarPlanner@@UAE@XZ
+// FUNCTION: SHH 0x10608980 ??_ETAIPlanner@@MAEPAXI@Z
+// FUNCTION: SHH 0x106089c0 ??1TAIAStarStoragePlanner@@UAE@XZ
+// FUNCTION: SHH 0x10608a60 ??_GTAIAStarStoragePlanner@@UAEPAXI@Z
+// FUNCTION: SHH 0x10608d50 ??1TAIWorldStateProperty@@UAE@XZ

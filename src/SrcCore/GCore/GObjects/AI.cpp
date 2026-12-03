@@ -2,8 +2,8 @@
 #include "StdSequenceOptimizers.hpp"
 #include "GameCharState.h"
 #include "AI.h"
-
-
+#include "ICharacter.h"
+#include "../../GScriptCore/Scripting.h"
 
 
 
@@ -314,6 +314,32 @@ void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
 
 
 
+bool TAI::GetInfo(const scripting::TSequence* pSequence, TAttackInfo& info) // FUNCTION: SHH 0x105d16c0
+{
+	return m_pCharacter->GetInfo(pSequence, info);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAI::Blocking() const // FUNCTION: SHH 0x105d16f0
+{
+	if (m_pCharacter->pState->IsCurCategory(_sqcat_block) && GetBrain()->Get_IsBlocking())
+	{
+		return true;
+	}
+
+	return false;
+}
 
 
 
@@ -337,44 +363,18 @@ void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TAI::Targets(const ICharacter* pTarget, bool bIgnoreState) const // FUNCTION: SHH 0x105d17e0
+{
+	if (!pTarget)
+	{
+		return false;
+	}
+	if (pTarget == m_pCharacter)
+	{
+		return false;
+	}
+	return TAITools::ShouldAttack(const_cast<TAI*>(this), pTarget->GetID(), true);
+}
 
 
 

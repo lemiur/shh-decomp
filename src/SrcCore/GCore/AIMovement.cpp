@@ -1,8 +1,8 @@
 #include "AIMovement.h"
 #include "StdDynArray.hpp"
 #include "GObjects/AI.h"
-
-
+#include "GObjects/IObject.h"
+#include "GObjects/GO.h"
 
 
 
@@ -690,11 +690,16 @@ void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 
 
 
+bool TAIMovement::FacePos(const TVector& vTargetPos) // FUNCTION: SHH 0x106983d0 // Compare the aligned direction temporary and call.
+{
 
 
+	TVector vDir = vTargetPos - m_pAI->GetPosition();
 
 
 
+	return FaceDir(vDir);
+}
 
 
 
@@ -704,7 +709,14 @@ void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 
 
 
+bool TAIMovement::FaceDir(const TVector& vDir) // FUNCTION: SHH 0x10698410 // Compare the projection and normalization sequence.
+{
+	m_vFaceDir = vDir;
+	m_pAI->GetOrientationPlane().ProjectVector(m_vFaceDir, m_vFaceDir);
+	m_vFaceDir.Normalize();
 
+	return true;
+}
 
 
 
@@ -714,9 +726,18 @@ void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 
 
 
+bool TAIMovement::FaceObject(unsigned int hObj) // FUNCTION: SHH 0x10698470 // Compare the aligned position local and failure branch.
+{
+	TVector vPos;
 
 
+	if (GetObjectPosition(hObj, vPos))
+	{
+		return FacePos(vPos);
+	}
 
+	return false;
+}
 
 
 
@@ -751,39 +772,18 @@ void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 
 
 
+bool TAIMovement::GetObjectPosition(unsigned int hObject, TVector& vPos) // FUNCTION: SHH 0x10698580 // Verify the lookup and inlined position copy.
+{
+	IObject* pObject = TGO::GetObject(hObject, false);
+	if (pObject)
+	{
 
+		vPos = pObject->Mtx_GetPosition();
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 

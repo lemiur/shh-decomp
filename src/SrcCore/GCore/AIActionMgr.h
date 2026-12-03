@@ -2,6 +2,7 @@
 #define AIACTIONMGR_H
 
 #include "AIEnumValues.h"
+#include "AITools.h"
 #include "StdDynArray.h"
 
 struct TAI;
@@ -17,7 +18,7 @@ public:
 	void InitAIActionMgr();
 	void TermAIActionMgr();
 	TAIActionBase* GetAIAction(EAIActionType eAction);
-	int GetNumAIActions() const;
+	int GetNumAIActions() const { return TAITools::GetNumActions(); }
 	bool IsActionInAIActionSet(TAI* pAI, EAIActionType eAction, bool bCheckRequired);
 	bool IsActionInAIActionSet(unsigned int actionSetID, EAIActionType eAction);
 	static TAIActionBase* AllocateAction(EAIActionType eAction);

@@ -3,6 +3,7 @@
 
 #include "AIAStarBase.h"
 #include "AIAStarNavMesh.h"
+#include "AIAStarGetNeighborCallback.h"
 #include "AIAStarStorageLinkedList.hpp"
 #include "StdDynArray.h"
 #include "StdMap.h"
@@ -18,8 +19,8 @@ struct TAIAStarGetNeighborCallback;
 
 struct TAIAStarNodeNavMeshFace : public TAIAStarNodeBase
 {
-	TAIAStarNodeNavMeshFace() : m_bActive(false), m_FaceNode(), m_Flags(0) {} // STUB: SHH 0x105de3c0
-	virtual ~TAIAStarNodeNavMeshFace() {} // STUB: SHH 0x105de4a0
+	TAIAStarNodeNavMeshFace() : m_bActive(false), m_FaceNode(), m_Flags(0) {} // FUNCTION: SHH 0x105de3c0
+	virtual ~TAIAStarNodeNavMeshFace() {} // FUNCTION: SHH 0x105de4a0
 	void Set(TNMFaceLocater& faceNode);
 	void Reset();
 	bool m_bActive; /* +0x020 */
@@ -50,6 +51,7 @@ protected:
 
 struct TAIAStarMapNavMeshFace
 {
+	friend struct TAIAStarGoalNavMeshFace;
 	TAIAStarMapNavMeshFace();
 	virtual ~TAIAStarMapNavMeshFace();
 	int GetNumAStarNeighbors(TAI* pAI, TAIAStarNodeNavMeshFace* pNode);
@@ -87,9 +89,9 @@ protected:
 
 struct TAIAStarStorageNavMeshFace : public TAIAStarStorageLinkedList<TAIAStarNodeNavMeshFace, TAIAStarMapNavMeshFace>
 {
-	static const unsigned int s_nodeCacheSize;
+	static const unsigned int s_nodeCacheSize = 64;
 	void InitAStarStoragePlanner(TAIAStarNavMeshFace* pAStarNM);
-	TAIAStarStorageNavMeshFace();
+	TAIAStarStorageNavMeshFace() : m_pMap(0), m_iNextFreeNode(0) { ReserveCache(s_nodeCacheSize); } // FUNCTION: SHH 0x106a5bb0
 	virtual TAIAStarNodeNavMeshFace* CreateAStarNode(unsigned int AStarNodeID);
 	virtual void DestroyAStarNode(TAIAStarNodeNavMeshFace* pAStarNode);
 	void SetMap(TAIAStarMapNavMeshFace* pMap) { m_pMap = pMap; }
@@ -123,9 +125,15 @@ protected:
 	int m_nEndNodeID; /* +0x074 */
 }; // sizeof 0x80
 
+struct TAIAStarNavMeshFace : public TAStarBase<TAIAStarMapNavMeshFace, TAIAStarGoalNavMeshFace, TAIAStarStorageNavMeshFace, TAIAStarNodeNavMeshFace>
+{
+	TAIAStarNavMeshFace() {}
+	void Reset();
+}; // sizeof 0x1C
+
 struct TAIAStarNavMeshFaceStraightPath : public TAStarBase<TAIAStarMapNavMeshFaceStraightPath, TAIAStarGoalNavMeshFaceStraightPath, TAIAStarStorageNavMeshFace, TAIAStarNodeNavMeshFace>
 {
-	TAIAStarNavMeshFaceStraightPath();
+	TAIAStarNavMeshFaceStraightPath() {}
 	void Reset();
 }; // sizeof 0x1C
 

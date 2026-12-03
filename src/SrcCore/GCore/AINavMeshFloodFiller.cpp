@@ -1,8 +1,394 @@
+// include: c:\slayer\PC
+#include "AINavMeshFloodFiller.h"
 #include "StdDynArray.hpp"
 #include "AIAStarBase.hpp"
 #include "AIAStarNavMesh.h"
 #include "AIAStarNavMeshFace.h"
 #include "StdMap.h"
+#include "StdTimer.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
+#include <float.h>
+
+// GLOBAL: SHH 0x11a9dcb8
+TAIAStarNavMesh* TAINavMeshFloodFiller::s_pAStar = 0;
+// GLOBAL: SHH 0x11a9dcbc
+TAIAStarGoalNavMesh* TAINavMeshFloodFiller::s_pAStarGoal = 0;
+// GLOBAL: SHH 0x11a9dcc0
+TAIAStarMapNavMesh* TAINavMeshFloodFiller::s_pAStarMap = 0;
+// GLOBAL: SHH 0x11a9dcc4
+TAIAStarStorageNavMesh* TAINavMeshFloodFiller::s_pAStarStorage = 0;
+
+// GLOBAL: SHH 0x11a9dcc8
+TAIAStarNavMeshFace* TAINavMeshFaceFloodFiller::s_pAStar = 0;
+// GLOBAL: SHH 0x11a9dccc
+TAIAStarGoalNavMeshFace* TAINavMeshFaceFloodFiller::s_pAStarGoal = 0;
+// GLOBAL: SHH 0x11a9dcd0
+TAIAStarMapNavMeshFace* TAINavMeshFaceFloodFiller::s_pAStarMap = 0;
+// GLOBAL: SHH 0x11a9dcd4
+TAIAStarStorageNavMeshFace* TAINavMeshFaceFloodFiller::s_pAStarStorage = 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAINavMeshFloodFiller::TAINavMeshFloodFiller() // FUNCTION: SHH 0x106a4af0
+{
+
+}
+
+TAINavMeshFloodFiller::~TAINavMeshFloodFiller() // FUNCTION: SHH 0x106a4b00
+{
+
+}
+
+void TAINavMeshFloodFiller::OnMapUnload() // FUNCTION: SHH 0x106a4b10
+{
+	delete s_pAStarStorage;
+	delete s_pAStarMap;
+	delete s_pAStarGoal;
+	delete s_pAStar;
+
+	s_pAStarStorage = 0;
+	s_pAStarMap = 0;
+	s_pAStarGoal = 0;
+	s_pAStar = 0;
+}
+
+void TAINavMeshFloodFiller::Create() // FUNCTION: SHH 0x106a4c00
+{
+	if (!s_pAStar)
+	{
+		s_pAStar = new TAIAStarNavMesh;
+		s_pAStarGoal = new TAIAStarGoalNavMesh;
+		s_pAStarMap = new TAIAStarMapNavMesh;
+		s_pAStarStorage = new TAIAStarStorageNavMesh;
+		s_pAStarMap->SetAStar(s_pAStar);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+TAIAStarNodeNavMesh* TAINavMeshFloodFiller::FloodFill(const TVector& vStartPos, float fRadius) // FUNCTION: SHH 0x106a4db0
+{
+	int startNode = GetClosestNode(vStartPos);
+	if (startNode == -1)
+	{
+		return 0;
+	}
+
+	PrepareForAStar(startNode, fRadius);
+	if (s_pAStarMap->GetStartNode() != (unsigned int)-1)
+	{
+		s_pAStar->RunAStar(0);
+	}
+
+	return s_pAStarStorage->GetClosedListHead();
+}
+
+
+
+
+
+
+
+
+
+
+void TAINavMeshFloodFiller::PrepareForAStar(int startNode, float fRadius) // FUNCTION: SHH 0x106a4e20
+{
+
+
+
+
+	s_pAStarMap->UpdatePathData(false);
+
+
+
+	s_pAStarMap->SetPathType(PATHTYPE_Standard);
+	s_pAStarStorage->SetMap(s_pAStarMap);
+	s_pAStarGoal->Initialize(s_pAStarMap);
+	s_pAStarGoal->SetFloodDistance(fRadius);
+	s_pAStarMap->SetGoal(s_pAStarGoal);
+	s_pAStarMap->SetStartNode(startNode);
+
+
+
+
+
+
+
+
+
+	s_pAStar->InitAStar(s_pAStarMap, s_pAStarGoal, s_pAStarStorage);
+	s_pAStar->SetAStarSource(startNode);
+}
+
+
+
+
+
+
+
+
+
+
+
+int TAINavMeshFloodFiller::GetClosestNode(const TVector& vPos) // FUNCTION: SHH 0x106a4f00
+{
+	unsigned int i = 0;
+	float fBestDistSq = FLT_MAX;
+	TNMFaceLocater nearestFace;
+	TArray<unsigned int> dPathNodeIndices;
+	int iBestNode = -1;
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TArray<TNM_PathNode>& dNodeList = TNMPathNodeManager::GetPathNodeList();
+	float fNearestDist;
+
+
+
+
+
+
+	pNavMesh->GetNearestFace(vPos, nearestFace, fNearestDist, TVector::UNITY, false);
+	TNMPathNodeManager::GetPathNodeIdx(nearestFace, dPathNodeIndices);
+
+
+
+	for (i = 0; i < (unsigned int)dPathNodeIndices.Length(); ++i)
+	{
+		float fDistSq = (dNodeList[dPathNodeIndices[i]].m_vLocation - vPos).LengthSquared();
+		if (fDistSq < fBestDistSq)
+		{
+			fBestDistSq = fDistSq;
+			iBestNode = dPathNodeIndices.At(i);
+		}
+	}
+
+
+
+	return iBestNode;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAINavMeshFaceFloodFiller::TAINavMeshFaceFloodFiller() // FUNCTION: SHH 0x106a5140
+{
+	if (!s_pAStar)
+	{
+		s_pAStar = new TAIAStarNavMeshFace;
+		s_pAStarGoal = new TAIAStarGoalNavMeshFace;
+		s_pAStarMap = new TAIAStarMapNavMeshFace;
+		s_pAStarStorage = new TAIAStarStorageNavMeshFace;
+	}
+}
+
+TAINavMeshFaceFloodFiller::~TAINavMeshFaceFloodFiller() // FUNCTION: SHH 0x106a52c0
+{
+
+}
+
+void TAINavMeshFaceFloodFiller::OnMapUnload() // FUNCTION: SHH 0x106a52d0
+{
+	s_pAStar->Reset();
+	s_pAStarGoal->Reset();
+	s_pAStarStorage->ResetAStarStorage();
+	s_pAStarMap->Reset();
+}
+
+void TAINavMeshFaceFloodFiller::Create() // FUNCTION: SHH 0x106a5310
+{
+	if (!s_pAStar)
+		s_pAStar = new TAIAStarNavMeshFace;
+
+	if (!s_pAStarGoal)
+		s_pAStarGoal = new TAIAStarGoalNavMeshFace;
+
+	if (!s_pAStarMap)
+		s_pAStarMap = new TAIAStarMapNavMeshFace;
+
+	if (!s_pAStarStorage)
+		s_pAStarStorage = new TAIAStarStorageNavMeshFace;
+}
+
+void TAINavMeshFaceFloodFiller::MapSetCallback(void (*pCallback)(TAIAStarNodeNavMeshFace*, void*), void* pData) // FUNCTION: SHH 0x106a54a0
+{
+	s_pAStarMap->SetNodeCallback(pCallback, pData);
+}
+
+void TAINavMeshFaceFloodFiller::MapSetObject(IObject* pObj) // FUNCTION: SHH 0x106a54d0
+{
+	s_pAStarMap->SetObj(pObj);
+}
+
+void TAINavMeshFaceFloodFiller::MapSetNeighborCallback(TAIAStarGetNeighborCallback* pCallback) // FUNCTION: SHH 0x106a54f0
+{
+	s_pAStarMap->SetNeighborCallback(pCallback);
+}
+
+
+
+
+
+
+
+
+
+
+
+TAIAStarNodeNavMeshFace* TAINavMeshFaceFloodFiller::FloodFill(const TVector& vStartPos, float fRadius) // FUNCTION: SHH 0x106a5510
+{
+	Create();
+
+	int startNode = GetClosestNode(vStartPos);
+	if (startNode == -1)
+	{
+		return 0;
+	}
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_NavMeshFloodFill_Prepare2");
+	PrepareForAStar(startNode, fRadius);
+	if (s_pAStarMap->GetStartNode() != (unsigned int)-1)
+	{
+		s_pAStar->RunAStar(0);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	return s_pAStarStorage->GetClosedListHead();
+}
+
+
+
+
+
+
+
+
+
+
+TAIAStarNodeNavMeshFace* TAINavMeshFaceFloodFiller::FloodFill(const TNMFaceLocater& areaface, float fRadius) // FUNCTION: SHH 0x106a55b0
+{
+	int startNode = s_pAStarMap->FaceLocaterToNodeID(areaface);
+	if (startNode == -1)
+	{
+		return 0;
+	}
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_NavMeshFloodFill_Prepare3");
+	PrepareForAStar(startNode, fRadius);
+	if (s_pAStarMap->GetStartNode() != (unsigned int)-1)
+	{
+		s_pAStar->RunAStar(0);
+	}
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	return s_pAStarStorage->GetClosedListHead();
+}
+
+
+
+
+
+
+
+
+
+
+
+void TAINavMeshFaceFloodFiller::PrepareForAStar(int startNode, float fRadius) // FUNCTION: SHH 0x106a5650
+{
+
+
+
+
+	s_pAStarMap->UpdatePathData(false);
+
+
+
+	s_pAStarMap->SetPathType(PATHTYPE_Standard);
+	s_pAStarStorage->SetMap(s_pAStarMap);
+	s_pAStarGoal->Initialize(s_pAStarMap);
+	s_pAStarGoal->SetFloodDistance(fRadius);
+	s_pAStarMap->SetGoal(s_pAStarGoal);
+	s_pAStarMap->SetStartNode(startNode);
+
+
+
+
+
+
+
+
+
+	s_pAStar->InitAStar(s_pAStarMap, s_pAStarGoal, s_pAStarStorage);
+	s_pAStar->SetAStarSource(s_pAStarMap->GetStartNode());
+}
+
+
+
+
+
+
+
+
+
+
+
+int TAINavMeshFaceFloodFiller::GetClosestNode(const TVector& vPos) // STUB: SHH 0x106a5740
+{
+	unsigned int i = 0; // original unused local (copy-pasted from TAINavMeshFloodFiller::GetClosestNode)
+	float fBestDistSq = FLT_MAX; // original unused local
+	TNMFaceLocater nearestFace;
+	TArray<unsigned int> dPathNodeIndices; // original unused local
+	int iBestNode = -1; // original unused local
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	float fNearestDist;
+
+
+
+
+
+
+
+	pNavMesh->GetNearestFace(vPos, nearestFace, fNearestDist, TVector::UNITY, false);
+
+	return s_pAStarMap->FaceLocaterToNodeID(nearestFace);
+}
 
 // FUNCTION: SHH 0x106a6a30 ??0?$TArray@PAUTAIAStarNodeNavMeshFace@@@@QAE@XZ
 // FUNCTION: SHH 0x106a6ab0 ??1?$TArray@PAUTAIAStarNodeNavMeshFace@@@@UAE@XZ
@@ -15,7 +401,7 @@ template TArray<TAIAStarNodeNavMeshFace*>::~TArray();
 template void TArray<TAIAStarNodeNavMeshFace*>::OnHeapSwitch();
 template void TArray<TAIAStarNodeNavMeshFace*>::OnHeapReset();
 
-// STUB: SHH 0x106a5cc0 ??1?$TMap@PAUTAIAStarNodeNavMeshFace@@H@@QAE@XZ
+// FUNCTION: SHH 0x106a5cc0 ??1?$TMap@PAUTAIAStarNodeNavMeshFace@@H@@QAE@XZ
 template TMap<TAIAStarNodeNavMeshFace*, int>::~TMap();
 
 // FUNCTION: SHH 0x106a5e00 ?RenderDebug@?$TAStarBase@UTAIAStarMapNavMesh@@UTAIAStarGoalNavMesh@@UTAIAStarStorageNavMesh@@UTAIAStarNodeNavMesh@@@@UAEXXZ
@@ -118,3 +504,9 @@ template void TAIAStarStorageLinkedList<TAIAStarNodeNavMeshFace, TAIAStarMapNavM
 template void TAIAStarStorageLinkedList<TAIAStarNodeNavMeshFace, TAIAStarMapNavMeshFace>::RemoveFromList(TAIAStarNodeNavMeshFace*&, TAIAStarNodeNavMeshFace*);
 // FUNCTION: SHH 0x106a7fc0 ?FindInList@?$TAIAStarStorageLinkedList@UTAIAStarNodeNavMeshFace@@UTAIAStarMapNavMeshFace@@@@IAEPAUTAIAStarNodeNavMeshFace@@PAU2@I@Z
 template TAIAStarNodeNavMeshFace* TAIAStarStorageLinkedList<TAIAStarNodeNavMeshFace, TAIAStarMapNavMeshFace>::FindInList(TAIAStarNodeNavMeshFace*, unsigned int);
+
+// FUNCTION: SHH 0x106a5b30 ??_ETAIAStarStorageNavMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x106a5b70 ??_ETAIAStarNavMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x106a5c80 ??_ETAIAStarStorageNavMeshFace@@UAEPAXI@Z
+// FUNCTION: SHH 0x106a5d20 ??1TAIAStarStorageNavMeshFace@@UAE@XZ
+// FUNCTION: SHH 0x106a5dc0 ??_GTAIAStarNavMeshFace@@UAEPAXI@Z

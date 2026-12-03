@@ -81,8 +81,8 @@ struct TCharState
 	void ExecuteScript(const TIDString& ScriptName, void* pData);
 	const TBitField<96>& CurCategoryWithOverrides() const;
 	bool IsCurCategory(const TBitField<96>& seq) const;
-	bool IsCurCategory(unsigned int seq) const;
-	bool IsCurCategory(unsigned int seq, unsigned int seq2) const;
+	bool IsCurCategory(unsigned int seq) const { return m_curSeqCategoryWithOverrides.IsSet(seq); }
+	bool IsCurCategory(unsigned int seq, unsigned int seq2) const { return m_curSeqCategoryWithOverrides.IsSet(seq) || m_curSeqCategoryWithOverrides.IsSet(seq2); }
 	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3) const;
 	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4) const;
 	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4, unsigned int seq5) const;
@@ -106,7 +106,7 @@ struct TCharState
 	void RemoveCatOverrideFromSeq(scripting::TSequence* seq, unsigned int cat);
 	void RemoveAllCatOverridesFrom(scripting::TSequence* seq);
 	scripting::TSequence* NextSequence() { return pTransitioningTo ? pTransitioningTo : pCurrentSequence; }
-	scripting::TSequence* GetCurrentSequence();
+	scripting::TSequence* GetCurrentSequence() { return pCurrentSequence; }
 	scripting::TSequence* GetOldSequence();
 	void SetCurrentSequence(scripting::TSequence* pSeq);
 	int Anim_GetFirstFrame(int slot) const;
@@ -119,7 +119,7 @@ struct TCharState
 	unsigned int PlaySoundUnattenuated(int handle, float volume, const TVector* pSoundLocation, int loopCount, float eventSoundRadius, unsigned int slot);
 	void AddAITrans(const TAITrans& trans);
 	void AddAIBuddyTrans(const TAITrans& trans);
-	const TArray<TAITrans>& GetTransList();
+	const TArray<TAITrans>& GetTransList() { return m_bBuddyMode ? m_dBufferedBuddyAI : m_dBufferedAI; }
 	void ClearCurrentTransList();
 	void AcceptTrans(int index);
 	void ExecuteTrans(TAITrans& trans);

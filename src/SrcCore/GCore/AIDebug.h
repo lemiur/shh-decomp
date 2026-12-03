@@ -26,6 +26,10 @@ struct TAIDebugMgr
 	static void UnregisterDebugTextObject(TAIObjectBase* pObject);
 	static void AddMessage(unsigned int debugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum);
 	static void AddMessage(unsigned int debugLevel, TAI* pAI, char* category, char* pMsg, char* fileName, int lineNum);
+	static void IncrementPathCounter(TAI* pAI);
+	static void IncrementClosestNodesCounter(TAI* pAI);
+	static void IncrementPlanCounter(TAI* pAI);
+	static void IncrementWalkableCounter(TAI* pAI);
 };
 
 #define AI_DEBUG_MSG(level, pAI, cat, msg) \

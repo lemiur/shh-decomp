@@ -17,6 +17,10 @@ __declspec(align(16)) struct TPlane
 	float operator*(const TVector& pVec) const;
 	bool IsPointInside(const TVector& v, float fEpsilon) const;
 	void ProjectPoint(TVector& vPoint) const;
+	void ProjectVector(TVector& Projected, const TVector& Vector) const
+	{
+		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
+	}
 };
 
 inline void TPlane::Set(const TVector& pN, float pD) // FUNCTION: SHH 0x10c8b260

@@ -31,7 +31,7 @@ public:
 	TNMFace(unsigned short ei1, unsigned short ei2, unsigned short ei3, unsigned short atrIdx);
 	~TNMFace();
 	void SetEnabled(bool bEnabled);
-	bool IsEnabled();
+	bool IsEnabled() { return (m_faceFlags & 4) == 0; }
 	unsigned int GetFaceFlags();
 	void SetFaceFlags(unsigned int flags);
 	void SetCenter(TVector& center);
