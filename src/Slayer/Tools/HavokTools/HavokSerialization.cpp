@@ -767,7 +767,7 @@ void physics::import::Shutdown() // FUNCTION: SHH 0x108b2730
 
 
 
-TFileStreamReader::TFileStreamReader(TArchive& archive) : m_archive(archive) // STUB: SHH 0x108b2900 // Retail initializes the SDK reference count and then sets the stream vtable inline.
+TFileStreamReader::TFileStreamReader(TArchive& archive) : m_archive(archive) // FUNCTION: SHH 0x108b2900
 {
 }
 
@@ -898,13 +898,13 @@ namespace physics
 	};
 }
 
-TFileStreamWriter::TFileStreamWriter(const TString& path) // STUB: SHH 0x108b2740 // Retail initializes the SDK reference count and then sets the stream vtable inline.
+TFileStreamWriter::TFileStreamWriter(const TString& path) // FUNCTION: SHH 0x108b2740
 {
 	m_file = 0;
 	m_file = fopen(*path, "wb");
 }
 
-TFileStreamWriter::~TFileStreamWriter() // STUB: SHH 0x108b27b0 // Retail inlines destruction through the Havok base vtables and the SDK destructor is currently declared out of line.
+TFileStreamWriter::~TFileStreamWriter() // STUB: SHH 0x108b27b0 // The writer destructor still emits a Havok stream-base call that retail inlines.
 {
 	if (m_file)
 		fclose(m_file);
@@ -959,7 +959,15 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // STUB: SHH 0x108b1c20 ?ImportHavokCollision@import@physics@@YAPAUTMeshCollisionData@2@AAUTArchive@@H@Z // The packfile import and native collision data ownership still need recovery.
 // STUB: SHH 0x108b2a30 ??1TSectorCollisionData@physics@@UAE@XZ // The mesh subpart allocator and destruction order still need recovery.
 // STUB: SHH 0x108b2c00 ??1TMeshCollisionData@physics@@UAE@XZ // The packfile base-class declaration and delegated free path still need recovery.
-// STUB: SHH 0x108b3750 ?removeReference@hkReferencedObject@@QBEXXZ // The Havok SDK declaration or inline allocation boundary still needs recovery.
+void hkReferencedObject::removeReference() const // FUNCTION: SHH 0x108b3750
+{
+	if (m_memSizeAndFlags != 0)
+	{
+		--const_cast<hkReferencedObject*>(this)->m_referenceCount;
+		if (m_referenceCount == 0)
+			delete this;
+	}
+}
 // STUB: SHH 0x108b37d0 ??_EhkBaseObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // STUB: SHH 0x108b3810 ??_GhkReferencedObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // STUB: SHH 0x108b3860 ??3hkReferencedObject@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
@@ -968,7 +976,7 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // STUB: SHH 0x108b3a00 ??1TFileStreamReader@physics@@UAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
 // STUB: SHH 0x108b3a30 ??1TFaceContainer@physics@@QAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
 // STUB: SHH 0x108b3a50 ??1TFace@TFaceContainer@physics@@QAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
-// STUB: SHH 0x108b3b10 ?flush@hkStreamWriter@@UAEXXZ // The Havok SDK declaration or inline allocation boundary still needs recovery.
+// FUNCTION: SHH 0x108b3b10 ?flush@hkStreamWriter@@UAEXXZ
 // STUB: SHH 0x108b3b20 ??_EhkStreamWriter@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // STUB: SHH 0x108b3b70 ??3hkStreamWriter@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
 // STUB: SHH 0x108b3be0 ??_ETFileStreamWriter@physics@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
@@ -976,39 +984,62 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // STUB: SHH 0x108b3c70 ??3hkStreamReader@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
 // STUB: SHH 0x108b3d00 ??_GTFileStreamReader@physics@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // FUNCTION: SHH 0x108b3d50 ??_GTMeshCollisionData@physics@@UAEPAXI@Z
-// STUB: SHH 0x108b3d90 ??0?$TArray@M@@QAE@ABU0@@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b3e60 ?SetLength@?$TArray@G@@QAEXHABG@Z // The retail caller that emits this template instance still needs recovery.
+// FUNCTION: SHH 0x108b3d90 ??0?$TArray@M@@QAE@ABU0@@Z
+template TArray<float>::TArray(const TArray<float>&);
+// FUNCTION: SHH 0x108b3e60 ?SetLength@?$TArray@G@@QAEXHABG@Z
+template void TArray<unsigned short>::SetLength(int, const unsigned short&);
 // FUNCTION: SHH 0x108b3f70 ??0?$TArray@PAVhkpPhysicsSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x108b3ff0 ??1?$TArray@PAVhkpPhysicsSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x108b40e0 ?OnHeapSwitch@?$TArray@PAVhkpPhysicsSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x108b4120 ?OnHeapReset@?$TArray@PAVhkpPhysicsSystem@@@@UAEXXZ
-// STUB: SHH 0x108b41e0 ?Add@?$TArray@PAVhkpPhysicsSystem@@@@QAEHABQAVhkpPhysicsSystem@@@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4340 ??1?$TArray@UTFace@TFaceContainer@physics@@@@UAE@XZ // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4440 ?OnHeapSwitch@?$TArray@UTFace@TFaceContainer@physics@@@@UAEXXZ // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4480 ?OnHeapReset@?$TArray@UTFace@TFaceContainer@physics@@@@UAEXXZ // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4550 ?SetLength@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXHABUTFace@TFaceContainer@physics@@@Z // The retail caller that emits this template instance still needs recovery.
+// FUNCTION: SHH 0x108b41e0 ?Add@?$TArray@PAVhkpPhysicsSystem@@@@QAEHABQAVhkpPhysicsSystem@@@Z
+template int TArray<hkpPhysicsSystem*>::Add(hkpPhysicsSystem* const&);
+// FUNCTION: SHH 0x108b4340 ??1?$TArray@UTFace@TFaceContainer@physics@@@@UAE@XZ
+template TArray<physics::TFaceContainer::TFace>::~TArray();
+// FUNCTION: SHH 0x108b4440 ?OnHeapSwitch@?$TArray@UTFace@TFaceContainer@physics@@@@UAEXXZ
+template void TArray<physics::TFaceContainer::TFace>::OnHeapSwitch();
+// FUNCTION: SHH 0x108b4480 ?OnHeapReset@?$TArray@UTFace@TFaceContainer@physics@@@@UAEXXZ
+template void TArray<physics::TFaceContainer::TFace>::OnHeapReset();
+// FUNCTION: SHH 0x108b4550 ?SetLength@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXHABUTFace@TFaceContainer@physics@@@Z
+template void TArray<physics::TFaceContainer::TFace>::SetLength(int, const physics::TFaceContainer::TFace&);
 // STUB: SHH 0x108b46a0 ??$Instantiate@VhkpMeshShape@@@operator_new@@YAPAVhkpMeshShape@@XZ // The Havok SDK declaration or inline allocation boundary still needs recovery.
 // STUB: SHH 0x108b4760 ??3hkpMeshShape@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
 // STUB: SHH 0x108b47b0 ??$Instantiate@VhkpMoppBvTreeShape@@PAVhkpMeshShape@@PAVhkpMoppCode@@@operator_new@@YAPAVhkpMoppBvTreeShape@@AAPAVhkpMeshShape@@AAPAVhkpMoppCode@@@Z // The Havok SDK declaration or inline allocation boundary still needs recovery.
 // STUB: SHH 0x108b4870 ??3hkpShape@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
 // FUNCTION: SHH 0x108b48c0 ??_E?$TArray@PAVhkpPhysicsSystem@@@@UAEPAXI@Z
-// STUB: SHH 0x108b4900 ??_G?$TArray@UTFace@TFaceContainer@physics@@@@UAEPAXI@Z // The compiler-generated function depends on its owning class or cleanup site being emitted.
-// STUB: SHH 0x108b4940 ?Add@?$TArray@M@@QAEXABU1@@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b49d0 ?At@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QBEABUTFaceInformation@TMeshBoundInfo@@H@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4ac0 ?SetAllocLength@?$TArray@PAVhkpPhysicsSystem@@@@QAEXH@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4c70 ?Expand@?$TArray@PAVhkpPhysicsSystem@@@@AAEXH@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4d10 ?MoveToNewBuffer@?$TArray@PAVhkpPhysicsSystem@@@@AAEXXZ // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4dc0 ?At@?$TArray@UTFace@TFaceContainer@physics@@@@QAEAAUTFace@TFaceContainer@physics@@H@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4eb0 ?Erase@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXPAUTFace@TFaceContainer@physics@@0@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b4f90 ?Expand@?$TArray@UTFace@TFaceContainer@physics@@@@AAEXH@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b5030 ??$Destroy@PAUTFace@TFaceContainer@physics@@@opt@@YAXPAUTFace@TFaceContainer@physics@@0@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b5090 ??$Add@PBM@?$TArray@M@@QAEXPBM0@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b50d0 ?Erase@?$TArray@PAVhkpPhysicsSystem@@@@QAEXPAPAVhkpPhysicsSystem@@0@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b51b0 ?Allocate@?$TArray@PAVhkpPhysicsSystem@@@@CAPAPAVhkpPhysicsSystem@@H@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b5200 ?SetAllocLength@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXH@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b5370 ?Allocate@?$TArray@UTFace@TFaceContainer@physics@@@@CAPAUTFace@TFaceContainer@physics@@H@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b53c0 ??$UninitializedCopy@PAUTFace@TFaceContainer@physics@@PAU123@@opt@@YAXPAUTFace@TFaceContainer@physics@@00@Z // The retail caller that emits this template instance still needs recovery.
-// STUB: SHH 0x108b5480 ??$MoveOpt@PAUTFace@TFaceContainer@physics@@PAU123@@detail@opt@@YAXPAUTFace@TFaceContainer@physics@@00U?$IsPODTag@$0A@@01@@Z // The retail caller that emits this template instance still needs recovery.
+// FUNCTION: SHH 0x108b4900 ??_G?$TArray@UTFace@TFaceContainer@physics@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x108b4940 ?Add@?$TArray@M@@QAEXABU1@@Z
+template void TArray<float>::Add(const TArray<float>&);
+// STUB: SHH 0x108b49d0 ?At@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QBEABUTFaceInformation@TMeshBoundInfo@@H@Z // Verify the const accessor and its assertion path.
+template const TMeshBoundInfo::TFaceInformation& TArray<TMeshBoundInfo::TFaceInformation>::At(int) const;
+// FUNCTION: SHH 0x108b4ac0 ?SetAllocLength@?$TArray@PAVhkpPhysicsSystem@@@@QAEXH@Z
+template void TArray<hkpPhysicsSystem*>::SetAllocLength(int);
+// FUNCTION: SHH 0x108b4c70 ?Expand@?$TArray@PAVhkpPhysicsSystem@@@@AAEXH@Z
+template void TArray<hkpPhysicsSystem*>::Expand(int);
+// FUNCTION: SHH 0x108b4d10 ?MoveToNewBuffer@?$TArray@PAVhkpPhysicsSystem@@@@AAEXXZ
+template void TArray<hkpPhysicsSystem*>::MoveToNewBuffer();
+// FUNCTION: SHH 0x108b4dc0 ?At@?$TArray@UTFace@TFaceContainer@physics@@@@QAEAAUTFace@TFaceContainer@physics@@H@Z
+template physics::TFaceContainer::TFace& TArray<physics::TFaceContainer::TFace>::At(int);
+// FUNCTION: SHH 0x108b4eb0 ?Erase@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXPAUTFace@TFaceContainer@physics@@0@Z
+template void TArray<physics::TFaceContainer::TFace>::Erase(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*);
+// FUNCTION: SHH 0x108b4f90 ?Expand@?$TArray@UTFace@TFaceContainer@physics@@@@AAEXH@Z
+template void TArray<physics::TFaceContainer::TFace>::Expand(int);
+// FUNCTION: SHH 0x108b5030 ??$Destroy@PAUTFace@TFaceContainer@physics@@@opt@@YAXPAUTFace@TFaceContainer@physics@@0@Z
+template void opt::Destroy<physics::TFaceContainer::TFace*>(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*);
+// FUNCTION: SHH 0x108b5090 ??$Add@PBM@?$TArray@M@@QAEXPBM0@Z
+template void TArray<float>::Add<const float*>(const float*, const float*);
+// FUNCTION: SHH 0x108b50d0 ?Erase@?$TArray@PAVhkpPhysicsSystem@@@@QAEXPAPAVhkpPhysicsSystem@@0@Z
+template void TArray<hkpPhysicsSystem*>::Erase(hkpPhysicsSystem**, hkpPhysicsSystem**);
+// FUNCTION: SHH 0x108b51b0 ?Allocate@?$TArray@PAVhkpPhysicsSystem@@@@CAPAPAVhkpPhysicsSystem@@H@Z
+template hkpPhysicsSystem** TArray<hkpPhysicsSystem*>::Allocate(int);
+// FUNCTION: SHH 0x108b5200 ?SetAllocLength@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXH@Z
+template void TArray<physics::TFaceContainer::TFace>::SetAllocLength(int);
+// FUNCTION: SHH 0x108b5370 ?Allocate@?$TArray@UTFace@TFaceContainer@physics@@@@CAPAUTFace@TFaceContainer@physics@@H@Z
+template physics::TFaceContainer::TFace* TArray<physics::TFaceContainer::TFace>::Allocate(int);
+// FUNCTION: SHH 0x108b53c0 ??$UninitializedCopy@PAUTFace@TFaceContainer@physics@@PAU123@@opt@@YAXPAUTFace@TFaceContainer@physics@@00@Z
+template void opt::UninitializedCopy<physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*>(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*);
+// FUNCTION: SHH 0x108b5480 ??$MoveOpt@PAUTFace@TFaceContainer@physics@@PAU123@@detail@opt@@YAXPAUTFace@TFaceContainer@physics@@00U?$IsPODTag@$0A@@01@@Z
+template void opt::detail::MoveOpt<physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*>(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, opt::detail::IsPODTag<false>);
 
 void Error(const TErrorString& msg) // FUNCTION: SHH 0x108b3a70
 {

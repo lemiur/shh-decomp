@@ -3,6 +3,7 @@
 
 #include "HavokReflection.h"
 #include <xmmintrin.h>
+#include <windows.h>
 
 enum hkResult
 {
@@ -53,26 +54,26 @@ public:
 	virtual void preAllocateRuntimeBlock(int, HK_MEMORY_CLASS) = 0;
 	virtual void provideRuntimeBlock(void*, int, HK_MEMORY_CLASS) = 0;
 	virtual void freeRuntimeBlocks() = 0;
-	virtual void reservePagesFromSystemMemory(int numBytes);
-	virtual void garbageCollect();
-	virtual void optimize();
-	virtual void releaseUnusedPagesToSystemMemory();
+	virtual void reservePagesFromSystemMemory(int numBytes) {}
+	virtual void garbageCollect() {}
+	virtual void optimize() {}
+	virtual void releaseUnusedPagesToSystemMemory() {}
 	virtual void printStatistics(hkOstream*) = 0;
 	virtual int getAllocatedSize(int size);
-	virtual bool isDebugMemory();
+	virtual bool isDebugMemory() { return false; }
 	virtual void calculateStatistics(hkMemoryStatistics&) = 0;
-	virtual void setMemoryHardLimit(unsigned int maxMemory);
-	virtual unsigned int getMemoryHardLimit();
-	virtual void setMemorySoftLimit(unsigned int maxMemory);
-	virtual unsigned int getMemorySoftLimit();
-	virtual void setLimitedMemoryListener(hkLimitedMemoryListener* listener);
-	virtual hkLimitedMemoryListener* getLimitedMemoryListener();
-	virtual hkBool hasMemoryAvailable(unsigned int size);
+	virtual void setMemoryHardLimit(unsigned int maxMemory) {}
+	virtual unsigned int getMemoryHardLimit() { return 0; }
+	virtual void setMemorySoftLimit(unsigned int maxMemory) {}
+	virtual unsigned int getMemorySoftLimit() { return 0; }
+	virtual void setLimitedMemoryListener(hkLimitedMemoryListener* listener) {}
+	virtual hkLimitedMemoryListener* getLimitedMemoryListener() { return 0; }
+	virtual hkBool hasMemoryAvailable(unsigned int size) { return true; }
 	virtual hkBool isOk() const;
-	virtual void* findBaseAddress(void* p, int nbytes);
-	virtual void lockBlock(void* p);
-	virtual void unlockBlock(void* p);
-	virtual hkResult walkMemory(void (*callback)(void*, unsigned int, hkBool, int, void*), void* param);
+	virtual void* findBaseAddress(void* p, int nbytes) { return 0; }
+	virtual void lockBlock(void* p) {}
+	virtual void unlockBlock(void* p) {}
+	virtual hkResult walkMemory(void (*callback)(void*, unsigned int, hkBool, int, void*), void* param) { return HK_FAILURE; }
 	enum MemoryState {
 	    MEMORY_STATE_OK = 0,
 	    MEMORY_STATE_OUT_OF_MEMORY = 1,
@@ -83,7 +84,12 @@ public:
 	static hkMemory& getInstance();
 	static void replaceInstance(hkMemory* m);
 	void addReference();
-	void removeReference();
+	void removeReference()
+	{
+		--m_referenceCount;
+		if (m_referenceCount == 0)
+			delete this;
+	}
 	enum MemoryFill {
 	    MEMORY_FILL_GUARD_AREA = 253,
 	    MEMORY_FILL_FREE_SPACE = 221,
@@ -171,9 +177,9 @@ protected:
 	void onRowFull(int rowIndex, void* p);
 	void clearRow(int rowIndex);
 public:
-	hkMemory* m_memory;
+	__declspec(align(16)) hkMemory* m_memory;
 	int m_referenceCount;
-	hkThreadMemory::Stack m_stack;
+	__declspec(align(16)) hkThreadMemory::Stack m_stack;
 	int m_stackSize;
 	int m_maxNumElemsOnFreeList;
 	struct FreeList {
@@ -357,4 +363,48 @@ namespace hkBaseSystem
 extern void* (*hkSystemMalloc)(int size, int align);
 extern void (*hkSystemFree)(void* p);
 
+inline void* hkMemory::operator new(unsigned int nbytes)
+{
+	return hkSystemMalloc(nbytes, 16);
+}
+
+inline void hkMemory::operator delete(void* p)
+{
+	hkSystemFree(p);
+}
+
+inline void* hkThreadMemory::operator new(unsigned int nbytes)
+{
+	return hkSystemMalloc(nbytes, 16);
+}
+
+inline void hkThreadMemory::operator delete(void* p)
+{
+	hkSystemFree(p);
+}
+
+template <class T>
+class hkThreadLocalData
+{
+public:
+	T getData() const
+	{
+		return static_cast<T>(TlsGetValue(m_slot));
+	}
+
+private:
+	DWORD m_slot; // Win32 TLS index
+};
+
+extern hkThreadLocalData<hkThreadMemory*> hkThreadMemory__s_threadMemoryInstance;
+
+inline hkThreadMemory* hkThreadMemory::getInstancePtr()
+{
+	return hkThreadMemory__s_threadMemoryInstance.getData();
+}
+
+inline hkThreadMemory& hkThreadMemory::getInstance()
+{
+	return *getInstancePtr();
+}
 #endif

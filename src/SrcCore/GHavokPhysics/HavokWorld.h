@@ -2,7 +2,9 @@
 #define HAVOKWORLD_H
 
 #include "../../Slayer/Standard/StdDynArray.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
+class hkpMoppBvTreeShape;
 class hkpWorld;
 class hkpGroupFilter;
 class hkpMultithreadingUtil;
@@ -15,7 +17,22 @@ namespace physics
 {
 struct TGlobalCollisionListener;
 struct TRigidBody;
-struct TSectorShape;
+struct TMeshProps;
+struct TSectorCollisionData;
+
+struct TSectorShape
+{
+	TSectorShape(const TMeshProps& props);
+	~TSectorShape();
+	const TSectorCollisionData* GetSectorData() const;
+
+	hkpMoppBvTreeShape* m_moppShape;
+
+private:
+	TArray<float> m_vertexBuffer;
+	TArray<unsigned short> m_indexBuffer;
+	TResource<const TSectorCollisionData> m_sector;
+};
 
 struct TWorld
 {

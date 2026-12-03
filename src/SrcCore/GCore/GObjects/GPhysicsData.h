@@ -5,6 +5,8 @@
 #include "../../../Slayer/Standard/StdMathVector.h"
 #include "../../../Slayer/Standard/StdCollision.h"
 #include "../../../Slayer/Standard/StdRTTI.h"
+#include "../../../Slayer/Standard/StdColor.h"
+#include "../../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 
 class hkpRigidBody;
 struct IObject;
@@ -115,4 +117,92 @@ struct TRigidBodyData {
 }; // sizeof 0x30
 }
 
+struct IObject;
+struct TBaseProperty;
+class hkpRigidBody;
+
+namespace physics
+{
+struct TObjectInterface;
+
+struct TMeshProps
+{
+	TMeshProps(const TString& meshPath) : m_meshPath(meshPath) {}
+	TMeshProps(const TString& meshPath, const TIDString& boundName);
+	TMeshProps(const TMeshBoundInfo::TMesh* meshData);
+
+	const TString& GetMeshPath() const { return m_meshPath; }
+	const TMeshBoundInfo::TMesh* GetMeshData() const { return m_meshData; }
+
+private:
+	TString m_meshPath;
+	TIDString m_boundName;
+	// The path-only constructor leaves the embedded mesh pointer untouched.
+	const TMeshBoundInfo::TMesh* m_meshData;
+};
+
+struct TObjectParams
+{
+	TObjectParams();
+
+	bool m_updateOwnerPosition;
+};
+
+struct TEntityProps
+{
+	TEntityProps(PHYSICS_CLASS myClass);
+
+	void* m_userData;
+	TVector m_offset;
+	TRGBA m_debugColor;
+	PHYSICS_CLASS m_myClass;
+};
+
+struct TPhantomProps : public TEntityProps
+{
+	TPhantomProps(PHYSICS_CLASS myClass);
+
+	bool m_generateTouchEvents;
+};
+
+struct TPhysicsManager;
+
+struct TCollisionRep : public TRTTI
+{
+	friend struct TPhysicsManager;
+	RTTI_DECLARE(TCollisionRep, TRTTI)
+	virtual void Enable() = 0;
+	virtual void Disable() = 0;
+	virtual bool IsEnabled() const { return m_enabled; }
+	void SetEnabled(bool enable) { m_enabled = enable; }
+	int GetID() const { return m_id; }
+	IObject* GetOwner() { return m_owner; }
+	const IObject* GetOwner() const { return m_owner; }
+	virtual unsigned int GetPhysClass() const = 0;
+	virtual void* GetUserData() const = 0;
+
+	bool m_enableCollisionEvents;
+	const TBaseProperty* m_pSurfaceMaterial;
+
+protected:
+	TCollisionRep(IObject* owner);
+	virtual ~TCollisionRep() {}
+	IObject* m_owner;
+	int m_id;
+	bool m_enabled;
+	TObjectInterface* m_physics;
+};
+
+namespace tests
+{
+struct TWorldTraceOutput
+{
+	TWorldTraceOutput() : m_hitObject(0), m_rep(0), m_pRidigBody(0) {}
+	TCollision m_details;
+	IObject* m_hitObject;
+	TCollisionRep* m_rep;
+	hkpRigidBody* m_pRidigBody;
+};
+}
+}
 #endif

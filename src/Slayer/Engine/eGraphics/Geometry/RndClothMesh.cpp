@@ -191,7 +191,7 @@ void TRndClothMeshInterface::ReleaseSharedResource(void* pResource) // STUB: SHH
 		if (sharedResource.m_refCount == 0)
 		{
 			if (sharedResource.m_bDeleteOnRelease)
-				TRndClothMesh::FreeMemoryAlignedForCloth(pResource);
+				TRndClothMesh::FreeMemoryAlignedForCloth(sharedResource.m_pData);
 			m_sharedResourcesHash.Remove(hashKey);
 		}
 	}
@@ -519,29 +519,29 @@ void TRndClothMesh::ReleaseSharedResources() // FUNCTION: SHH 0x11031df0
 	}
 }
 
+#define CLOTH_SIZE_ERROR "Cloth mesh structure sizes have changed. It's used in mem images and the size change will invalidate them."
+
+void TRndClothMesh::VerifyStructSizesCorrect() // STUB: SHH 0x11031f30 // The retail assertions require a fresh cloth layout and byte check.
+{
+
+	ASSERTMSG(sizeof( struct TRndClothMesh ) == 4016, CLOTH_SIZE_ERROR);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// The original repeats the external capsule and render triangle size checks.
+	ASSERTMSG(sizeof( TRndClothMeshExternalTaperedCapsule ) == 112, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshVector ) == 16, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshSkinnedBinding ) == 112, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshConstraint ) == 16, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshSphere ) == 16, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshCapsule ) == 32, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshTaperedCapsule ) == 32, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshExternalTaperedCapsule ) == 112, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshRenderVertexUV ) == 16, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshRenderTriangle ) == 16, CLOTH_SIZE_ERROR);
+	ASSERTMSG(sizeof( TRndClothMeshRenderTriangle ) == 16, CLOTH_SIZE_ERROR);
+}
+#undef CLOTH_SIZE_ERROR
 
 
 
@@ -1971,7 +1971,7 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 
 // STUB: SHH 0x1102f720 ?SaveToArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The serialized cloth-data field order and archive tags still need reconstruction.
 // STUB: SHH 0x110303c0 ?LoadFromArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The archive version branches, typed allocation, and element reads remain open.
-// STUB: SHH 0x11031f30 ?VerifyStructSizesCorrect@TRndClothMesh@@SAXXZ // The retail struct-size assertions and their messages still need reconstruction.
+
 // STUB: SHH 0x110326f0 ?CreateFromTemplate@TRndClothMesh@@SAPAU1@PBU1@@Z // The clone operation still needs ownership of copied and shared buffer allocations.
 // STUB: SHH 0x11032ca0 ?ExtractAttachmentBindings@TRndClothMesh@@QAEXPBUTRndClothMeshData@@@Z // The attachment record extraction and skinning data layout remain open.
 // STUB: SHH 0x110330a0 ?ExtractRenderData@TRndClothMesh@@QAEXPBUTRndClothMeshData@@@Z // The cloth render vertex/triangle extraction paths still need reconstruction.
@@ -2004,8 +2004,6 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x1103c720 ?PushBack@?$TSList@PAUTRndClothMeshInterface@@@@QAEXABQAUTRndClothMeshInterface@@@Z
 // FUNCTION: SHH 0x1103c7b0 ?SetDivisor@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z
 // FUNCTION: SHH 0x1103c8f0 ?Find@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QBEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@I@Z
-// STUB: SHH 0x1103c990 ?Remove@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z // The shared list or hash specialization lacks a reconstructed emitting caller.
-// STUB: SHH 0x1103ca90 ?Insert@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXIUTRndClothSharedResource@TRndClothMeshInterface@@@Z // The shared list or hash expansion differs in this specialization.
 // FUNCTION: SHH 0x1103cb60 ?Clear@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x1103cc10 ??0?$TArray@PAUTRndClothMeshData_Vertex@@@@QAE@XZ
 // FUNCTION: SHH 0x1103cc90 ??1?$TArray@PAUTRndClothMeshData_Vertex@@@@UAE@XZ
@@ -2057,7 +2055,6 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x1103ecb0 ??_E?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1103ecf0 ??0TRndClothMeshData_Vertex@@QAE@XZ
 // STUB: SHH 0x1103ed10 ?Remove@?$TSList@PAUTRndClothMeshInterface@@@@QAE?AUiterator@1@U21@@Z // The shared list or hash expansion differs in this specialization.
-// STUB: SHH 0x1103ee20 ?GetNewNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@XZ // The shared list or hash expansion differs in this specialization.
 // FUNCTION: SHH 0x1103ef20 ?FreeNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEXPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@@Z
 // FUNCTION: SHH 0x1103efc0 ?At@?$TArray@PAUTRndClothMeshData_Vertex@@@@QAEAAPAUTRndClothMeshData_Vertex@@H@Z
 // FUNCTION: SHH 0x1103f0b0 ?At@?$TArray@PAUTRndClothMeshData_Vertex@@@@QBEABQAUTRndClothMeshData_Vertex@@H@Z
@@ -2097,7 +2094,6 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x11040ee0 ?Allocate@?$TArray@PAUTRndClothMeshData_Capsule@@@@CAPAPAUTRndClothMeshData_Capsule@@H@Z
 // FUNCTION: SHH 0x11040f30 ?Erase@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@QAEXPAPAUTRndClothMeshData_TaperedCapsule@@0@Z
 // FUNCTION: SHH 0x11041010 ?Allocate@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@CAPAPAUTRndClothMeshData_TaperedCapsule@@H@Z
-// STUB: SHH 0x11041060 ??0?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAE@XZ // The shared list or hash expansion differs in this specialization.
 // FUNCTION: SHH 0x110410c0 ??1?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAE@XZ
 
 template TRndClothMeshData_Vertex* array_pool_new<TRndClothMeshData_Vertex>(unsigned int);
@@ -2106,3 +2102,12 @@ template TRndClothMeshData_Constraint* array_pool_new<TRndClothMeshData_Constrai
 template TRndClothMeshData_Sphere* array_pool_new<TRndClothMeshData_Sphere>(unsigned int);
 template TRndClothMeshData_Capsule* array_pool_new<TRndClothMeshData_Capsule>(unsigned int);
 template TRndClothMeshData_TaperedCapsule* array_pool_new<TRndClothMeshData_TaperedCapsule>(unsigned int);
+
+// STUB: SHH 0x1103c990 ?Remove@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z
+template void THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::Remove(unsigned int);
+// STUB: SHH 0x1103ca90 ?Insert@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXIUTRndClothSharedResource@TRndClothMeshInterface@@@Z
+template void THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::Insert(unsigned int, TRndClothMeshInterface::TRndClothSharedResource);
+// STUB: SHH 0x1103ee20 ?GetNewNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@XZ
+template THashNodeMulti<TRndClothMeshInterface::TRndClothSharedResource>* THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::GetNewNode();
+// STUB: SHH 0x11041060 ??0?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAE@XZ
+template THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::THashMulti();

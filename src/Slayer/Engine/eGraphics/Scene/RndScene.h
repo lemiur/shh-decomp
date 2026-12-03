@@ -300,7 +300,7 @@ public:
 	static void SetDefaultUI2DPost3DListID(unsigned short id); // rndscene.h:518
 	static void SetDefaultScreenFXListID(unsigned short id); // rndscene.h:519
 	static void SetLoadingScreenListID(unsigned short id); // rndscene.h:520
-	static short Get3DDebugList(); // rndscene.h:522
+	static short Get3DDebugList() { return m_debug3DList; } // rndscene.h:522
 	static short Get2DDebugList(); // rndscene.h:523
 	static unsigned short GetDefaultWorldListID() { return m_defaultWorldId; } // rndscene.h:524
 	static unsigned short GetDefaultUI2DListID() { return m_defaultUI2DId; } // rndscene.h:525

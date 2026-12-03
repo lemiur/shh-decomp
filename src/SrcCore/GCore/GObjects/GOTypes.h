@@ -279,4 +279,9 @@ private:
 	TArray<IInstancePtr<IObject> > m_ignoreInstances;
 };
 
+struct TEventOutput_Bump
+{
+	TEventOutput_Bump();
+	bool m_ignoreCollision;
+};
 #endif

@@ -593,7 +593,7 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 }
 }
 
-// STUB: SHH 0x108b61c0 ?removeReference@hkMemory@@QAEXXZ // Havok SDK routine at the prebuilt library boundary.
+// FUNCTION: SHH 0x108b61c0 ?removeReference@hkMemory@@QAEXXZ
 // STUB: SHH 0x108b6230 ?getCols@hkMatrix3@@QBEXAAVhkVector4@@00@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6320 ??0hkDefaultError@@QAE@P6AXPBDPAX@Z1@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6410 ?sectionBegin@hkError@@UAEXHPBD@Z // Havok SDK routine at the prebuilt library boundary.
@@ -613,26 +613,26 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 // STUB: SHH 0x108b6b40 ??3?$hkSingleton@VhkError@@@@SAXPAX@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6b90 ??_E?$hkSingleton@VhkError@@@@UAEPAXI@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6be0 ?pushBack@?$hkArray@H@@QAEXABH@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6c50 ??$InstantiateHavokClass@UTHavokMemoryManager@physics@@@factory@physics@@YAPAUTHavokMemoryManager@1@XZ // The Havok memory class allocator expands to an indirect SDK allocation call.
-// STUB: SHH 0x108b6cf0 ??3hkMemory@@SAXPAX@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d10 ?reservePagesFromSystemMemory@hkMemory@@UAEXH@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d20 ?garbageCollect@hkMemory@@UAEXXZ // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d30 ?optimize@hkMemory@@UAEXXZ // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d40 ?releaseUnusedPagesToSystemMemory@hkMemory@@UAEXXZ // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d50 ?isDebugMemory@hkMemory@@UAE_NXZ // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d60 ?setMemoryHardLimit@hkMemory@@UAEXI@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d70 ?getMemoryHardLimit@hkMemory@@UAEIXZ // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d80 ?setMemorySoftLimit@hkMemory@@UAEXI@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6d90 ?getMemorySoftLimit@hkMemory@@UAEIXZ // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6da0 ?setLimitedMemoryListener@hkMemory@@UAEXPAVhkLimitedMemoryListener@@@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6db0 ?getLimitedMemoryListener@hkMemory@@UAEPAVhkLimitedMemoryListener@@XZ // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6dc0 ?hasMemoryAvailable@hkMemory@@UAE?AVhkBool@@I@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6de0 ?findBaseAddress@hkMemory@@UAEPAXPAXH@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6e00 ?lockBlock@hkMemory@@UAEXPAX@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6e10 ?unlockBlock@hkMemory@@UAEXPAX@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6e20 ?walkMemory@hkMemory@@UAE?AW4hkResult@@P6AXPAXIVhkBool@@H0@Z0@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b7100 ??_ETHavokMemoryManager@physics@@UAEPAXI@Z // The generated destructor depends on the inlined Havok class delete helper.
-// STUB: SHH 0x108b7140 ??$InstantiateHavokClass@VhkThreadMemory@@PAUTHavokMemoryManager@physics@@H@factory@physics@@YAPAVhkThreadMemory@@AAPAUTHavokMemoryManager@1@AAH@Z // The Havok thread-memory allocator expands to an indirect SDK allocation call.
-// STUB: SHH 0x108b71e0 ??3hkThreadMemory@@SAXPAX@Z // Havok SDK routine at the prebuilt library boundary.
+// FUNCTION: SHH 0x108b6c50 ??$InstantiateHavokClass@UTHavokMemoryManager@physics@@@factory@physics@@YAPAUTHavokMemoryManager@1@XZ
+// FUNCTION: SHH 0x108b6cf0 ??3hkMemory@@SAXPAX@Z
+// FUNCTION: SHH 0x108b6d10 ?reservePagesFromSystemMemory@hkMemory@@UAEXH@Z
+// FUNCTION: SHH 0x108b6d20 ?garbageCollect@hkMemory@@UAEXXZ
+// FUNCTION: SHH 0x108b6d30 ?optimize@hkMemory@@UAEXXZ
+// FUNCTION: SHH 0x108b6d40 ?releaseUnusedPagesToSystemMemory@hkMemory@@UAEXXZ
+// FUNCTION: SHH 0x108b6d50 ?isDebugMemory@hkMemory@@UAE_NXZ
+// FUNCTION: SHH 0x108b6d60 ?setMemoryHardLimit@hkMemory@@UAEXI@Z
+// FUNCTION: SHH 0x108b6d70 ?getMemoryHardLimit@hkMemory@@UAEIXZ
+// FUNCTION: SHH 0x108b6d80 ?setMemorySoftLimit@hkMemory@@UAEXI@Z
+// FUNCTION: SHH 0x108b6d90 ?getMemorySoftLimit@hkMemory@@UAEIXZ
+// FUNCTION: SHH 0x108b6da0 ?setLimitedMemoryListener@hkMemory@@UAEXPAVhkLimitedMemoryListener@@@Z
+// FUNCTION: SHH 0x108b6db0 ?getLimitedMemoryListener@hkMemory@@UAEPAVhkLimitedMemoryListener@@XZ
+// FUNCTION: SHH 0x108b6dc0 ?hasMemoryAvailable@hkMemory@@UAE?AVhkBool@@I@Z
+// FUNCTION: SHH 0x108b6de0 ?findBaseAddress@hkMemory@@UAEPAXPAXH@Z
+// FUNCTION: SHH 0x108b6e00 ?lockBlock@hkMemory@@UAEXPAX@Z
+// FUNCTION: SHH 0x108b6e10 ?unlockBlock@hkMemory@@UAEXPAX@Z
+// FUNCTION: SHH 0x108b6e20 ?walkMemory@hkMemory@@UAE?AW4hkResult@@P6AXPAXIVhkBool@@H0@Z0@Z
+// FUNCTION: SHH 0x108b7100 ??_ETHavokMemoryManager@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x108b7140 ??$InstantiateHavokClass@VhkThreadMemory@@PAUTHavokMemoryManager@physics@@H@factory@physics@@YAPAVhkThreadMemory@@AAPAUTHavokMemoryManager@1@AAH@Z
+// FUNCTION: SHH 0x108b71e0 ??3hkThreadMemory@@SAXPAX@Z
 // STUB: SHH 0x108b7200 ??$InstantiateHavokClass@UTErrorHandler@physics@@@factory@physics@@YAPAUTErrorHandler@1@XZ // The Havok singleton allocator expands thread-local access and allocateChunk inline.
 // STUB: SHH 0x108b72b0 ?releaseMemory@?$hkArray@H@@IAEXXZ // Havok SDK routine at the prebuilt library boundary.

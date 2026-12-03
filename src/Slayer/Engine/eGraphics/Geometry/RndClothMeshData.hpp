@@ -4,10 +4,10 @@
 #include "RndClothMeshData.h"
 #include "../../../Standard/StdDynArray.hpp"
 
-TRndClothMeshData::TRndClothMeshData() // STUB: SHH 0x1102f010 // The aligned wind vector and member initialization sequence differ.
+TRndClothMeshData::TRndClothMeshData() // FUNCTION: SHH 0x1102f010
 	: AutoBiasCompute(true), SkipDisjointGeometryValidation(false), SkipAttatchmentDistanceComputation(false),
 	  BuildEdgeConstraintsForBoundVertPairs(false), StitchUpSeams(false), IsClothMeshActive(true),
-	  NumIterations(1), Gravity(-1.0f), Damping(0.9998f), TimeStep(0.25f), Stiffness(0.45f),
+	  NumIterations(1), Gravity(-1.0f), Damping(0.9997999f), TimeStep(0.25f), Stiffness(0.45f),
 	  HorzStretch(0.0f), VertStretch(0.0f), UseWind(false), WindVelocity(4.0f), WindTurbulence(4.0f),
 	  CollisionFlags(0), CollisionGroup(0), NumEdgeConstraintsPerBatch(0), NumStiffConstraintsPerBatch(0),
 	  PtrVerticesBlock(0),

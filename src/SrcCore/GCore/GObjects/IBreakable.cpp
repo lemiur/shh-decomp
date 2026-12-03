@@ -1,8 +1,541 @@
-#include "IBreakable.h"
 #include "StdDynArray.hpp"
+#include "IBreakable.h"
+#include "InstanceManager.h"
+#include "StdArchive.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../GMesh/GMMesh.h"
+#include "TargetFinder.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10352d50 // Verify the property helper and editor type store.
+{
+	pScriptDef->Prop_AddInstPtr("Linked Object", m_pObject, 0)->SetHelpText("Use this to link to a placed object in the world.");
+	pScriptDef->Prop_AddRes("Weapon", ".", "gameinfo\\weapons", ".xml", m_weaponFileName, 0)->SetHelpText("Use this to specify the file name of a certain type of weapon.")->nSlayEdPropType = 3;
+}
+
+
+
+// STUB: SHH 0x10352dc0 // TBreakableInclusionItem::Compare needs the IWeapon accessor for its resource name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IBreakable, IDynamicMesh) // FUNCTION: SHH 0x10352f00 // FUNCTION: SHH 0x10352f10 // FUNCTION: SHH 0x10352f20 // FUNCTION: SHH 0x10352f30 // FUNCTION: SHH 0x10352f40
+
+
+
+
+
+IBreakable::IBreakable() // FUNCTION: SHH 0x10352f80
+	: m_offsetToCenter(0.0f, 0.0f, 0.0f), m_pOriginalMesh(0), m_pDestroyedMesh(0), m_destroyedStatic(0), m_triggerWhenHit(0),
+	  m_damageFlags(0), m_useDestroyedMesh(true), m_dead(false), m_IsFixed(false), m_explosionOnlyDamageAttacker(false),
+	  m_destroyedCollisionInit(false), m_enableExplosion(true), m_damageThreshold(0.0f), m_bHandledStreamUnload(false)
+{
+	managerFlags |= 0x200;
+	mesh.m_file.SetPath("");
+}
+
+IBreakable::~IBreakable() // FUNCTION: SHH 0x10353140
+{
+}
+
+
+void IBreakable::Object_Remove() // STUB: SHH 0x10353230 // Verify the temporary mesh ownership and deleting destructor.
+{
+	if (m_pOriginalMesh != m_pMesh && m_pOriginalMesh != m_pDestroyedMesh)
+	{
+		delete m_pOriginalMesh;
+		m_pOriginalMesh = 0;
+	}
+
+	if (m_pDestroyedMesh != m_pMesh)
+	{
+		delete m_pDestroyedMesh;
+		m_pDestroyedMesh = 0;
+	}
+
+	Parent::Object_Remove();
+}
+
+
+
+
+
+void IBreakable::PreCache() // STUB: SHH 0x10353310 // Verify the resource-name temporary and exception cleanup.
+{
+	Parent::PreCache();
+	IStandard->base.pIF->Res()->PreCache(TFileName(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+
+	m_explosionProps.PreCache(this);
+}
+
+
+
+bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103533a0
+{
+	Parent::SerializePersistentData(aArchive);
+	aArchive << m_dead;
+	return aArchive.errorMessage == 0;
+}
+
+
+
+
+// STUB: SHH 0x103533e0 // bool IBreakable::Init(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10353a20 // void IBreakable::Tick(const TGTickParams& params). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10353bc0 // void IBreakable::Prop_Serialize(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10354020 // void IBreakable::Trigger(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10354080 // void IBreakable::Event_Die(TEventParams_Die& params). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IBreakable::IsObjectInInclusionList(IInstancePtr<IObject> pObject) // STUB: SHH 0x103545d0 // Verify by-value instance pointer copying and cleanup.
+{
+	for (int i = 0; i < m_dInclusionList.Length(); ++i)
+	{
+		if (m_dInclusionList[i].Compare(pObject))
+			return true;
+	}
+
+	return false;
+}
+
+
+
+// STUB: SHH 0x103546a0 // void IBreakable::Event_TakeDamage(TEventParams_TakeDamage& params). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggerer, const TGTargeterTransform& transform) const // STUB: SHH 0x10354950 // Verify delegation to the inherited mesh target implementation.
+{
+	Parent::GetAsTarget(prospect, triggerer, transform);
+	prospect.type = GTARGETTYPE_BREAKABLE;
+}
+
+
+
+// STUB: SHH 0x10354980 // void IBreakable::RegisterStreamingMesh(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10354b10 // void IBreakable::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10354c10 // void IBreakable::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10354ca0 // void IBreakable::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10354d40 // void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10355740 ??_GIBreakable@@UAEPAXI@Z
+// FUNCTION: SHH 0x10355780 ??1IDynamicMesh@@UAE@XZ
+// FUNCTION: SHH 0x10355800 ??1TExplosionProperties@@QAE@XZ
+// STUB: SHH 0x10355870 ??4TExplosionProperties@@QAEAAU0@ABU0@@Z
+// STUB: SHH 0x103559d0 ??4GSound@@QAEAAU0@ABU0@@Z
+
+
+// FUNCTION: SHH 0x103562b0 ??1TBreakableInclusionItem@@QAE@XZ
+
+// FUNCTION: SHH 0x10356e50 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10357c00 ??_E?$TScriptDefTemplate@UIBreakable@@@@UAEPAXI@Z
+
 struct TArchive;
 struct TProperty;
 struct TRTTI;
@@ -87,3 +620,25 @@ template TProperty_GroupList<TBreakableInclusionItem>* rtti_cast<TProperty_Group
 template void TArray<TBreakableInclusionItem>::SetLength(int, TBreakableInclusionItem const&);
 // FUNCTION: SHH 0x10357000 ?Add@?$TArray@UTBreakableInclusionItem@@@@QAEHABUTBreakableInclusionItem@@@Z
 template int TArray<TBreakableInclusionItem>::Add(TBreakableInclusionItem const&);
+// FUNCTION: SHH 0x10355610 ?GetTypeInfo@IBreakable@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10355640 ?IsTypeOf@IBreakable@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103556e0 ?GetParentTypeInfo@IBreakable@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10355710 ?GetTypeName@IBreakable@@UAEPBDXZ
+// FUNCTION: SHH 0x10355730 ?IsEditorType@IBreakable@@UBE_NXZ
+// FUNCTION: SHH 0x103578b0 ?CreateInstance@?$TScriptDefTemplate@UIBreakable@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10357a30 ?GetTypeInfo@?$TScriptDefTemplate@UIBreakable@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10357a60 ?CreateDefaultInstance@?$TScriptDefTemplate@UIBreakable@@@@MAEPAUIInstance@@XZ
+
+// FUNCTION: SHH 0x10354920
+void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	m_explosionProps.SlayEd_QueryDrawInfo(this, dList);
+}
+
+// FUNCTION: SHH 0x103576d0 ??$UninitializedCopy@PAUTBreakableInclusionItem@@PAU1@@opt@@YAXPAUTBreakableInclusionItem@@00@Z
+template void opt::UninitializedCopy<TBreakableInclusionItem*, TBreakableInclusionItem*>(TBreakableInclusionItem*, TBreakableInclusionItem*, TBreakableInclusionItem*);
+// FUNCTION: SHH 0x103577b0 ??$MoveOpt@PAUTBreakableInclusionItem@@PAU1@@detail@opt@@YAXPAUTBreakableInclusionItem@@00U?$IsPODTag@$0A@@01@@Z
+template void opt::detail::MoveOpt<TBreakableInclusionItem*, TBreakableInclusionItem*>(TBreakableInclusionItem*, TBreakableInclusionItem*, TBreakableInclusionItem*, opt::detail::IsPODTag<false>);
+// STUB: SHH 0x10355d30 ??$rtti_cast@UTProjectileManager@@@@YAPAUTProjectileManager@@PAUTRTTI@@@Z // Requires the projectile-manager type in its owning lane.
+// STUB: SHH 0x10355f70 ??$Prop_AddGrpList__@UTBreakableInclusionItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakableInclusionItem@@@@FG0H@Z // Requires the Prop_AddGrpList__ template definition from the property lane.

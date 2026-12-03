@@ -28,7 +28,7 @@ public:
 	virtual ~hkStreamWriter();
 	virtual hkBool isOk() const = 0;
 	virtual int write(const void* buf, int bytes) = 0;
-	virtual void flush();
+	virtual void flush() {}
 	virtual hkBool seekTellSupported() const;
 	virtual hkResult seek(int offset, SeekWhence whence);
 	virtual int tell() const;

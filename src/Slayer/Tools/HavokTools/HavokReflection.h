@@ -17,6 +17,7 @@ public:
 class hkReferencedObject : public hkBaseObject
 {
 public:
+	hkReferencedObject() : m_referenceCount(1) {}
 	void removeReference() const;
 	virtual void calcStatistics(hkStatisticsCollector* collector) const;
 	virtual void calcContentStatistics(hkStatisticsCollector* collector, const hkClass* cls) const;

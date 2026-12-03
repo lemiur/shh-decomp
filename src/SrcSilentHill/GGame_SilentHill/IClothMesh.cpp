@@ -1,6 +1,493 @@
 #include "StdDynArray.hpp"
 #include "IClothMesh.h"
+#include "InstanceManager.h"
+#include "GO.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
 #include "StdSequenceOptimizers.hpp"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndClothMeshInterface.h"
+#include "StdAssert.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+INSTANCE_IMPLEMENT(IClothMesh, IMesh) // FUNCTION: SHH 0x10ed9b50 // FUNCTION: SHH 0x10ed9b60 // FUNCTION: SHH 0x10ed9b70 // FUNCTION: SHH 0x10ed9b80 // FUNCTION: SHH 0x10ed9b90
+
+
+
+
+IClothMesh::IClothMesh() // FUNCTION: SHH 0x10ed9bd0
+	: m_bReleaseVertsRandomly(false), m_bAttachVertsRamdomly(false),
+	  m_releaseTime(0.00001f), m_attachTime(0.0f), m_bTriggered(false), m_pLinkedObject(0),
+	  m_bEnableAtStartup(true), m_bEnableWhenTriggered(false), m_bDisableWhenUntriggered(false), m_bAttachVertsOnUntrigger(true), m_bReleaseVertsOnTrigger(true)
+{
+	m_dClothMeshes.Reset();
+	m_dSubMeshNames.Reset();
+	m_timerGroup = 7;
+	unk40C.Reset();
+	if (TGO::RunningEditor())
+	{
+		TString none("None");
+		unk40C.Add(none);
+	}
+}
+
+void IClothMesh::Trigger() // FUNCTION: SHH 0x10ed9d70
+{
+	Parent::Trigger();
+	m_bTriggered = true;
+	for (int i = 0, clothMeshCount = m_dClothMeshes.Length(); i < clothMeshCount; ++i)
+	{
+		m_dClothMeshes[i].Trigger(m_bEnableWhenTriggered);
+
+	}
+}
+
+void IClothMesh::UnTrigger() // FUNCTION: SHH 0x10ed9de0
+{
+	Parent::UnTrigger();
+	m_bTriggered = false;
+	for (int i = 0, clothMeshCount = m_dClothMeshes.Length(); i < clothMeshCount; ++i)
+	{
+		m_dClothMeshes[i].Untrigger(m_bDisableWhenUntriggered);
+
+	}
+}
+
+void IClothMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ed9e50
+{
+	Parent::Tick(params);
+	for (int i = 0, clothMeshCount = m_dClothMeshes.Length(); i < clothMeshCount; ++i)
+	{
+		m_dClothMeshes[i].Tick(params.elapsed);
+	}
+}
+void IClothMesh::Prop_Serialize() // FUNCTION: SHH 0x10ed9ec0
+{
+	GetClassScriptDef()->Prop_AddBool("Release Random Vertices", m_bReleaseVertsRandomly, 0);
+	GetClassScriptDef()->Prop_AddBool("Attach Random Vertices", m_bAttachVertsRamdomly, 0);
+	GetClassScriptDef()->Prop_AddFlt("Release Time", m_releaseTime, 0, 0.00001f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddFlt("Attach Time", m_attachTime, 0, 0.00001f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddInstPtr("Linked Object", m_pLinkedObject, 0);
+	GetClassScriptDef()->Prop_AddBool("Enable when triggered", m_bEnableWhenTriggered, 0);
+	GetClassScriptDef()->Prop_AddBool("Release vertices when triggered", m_bReleaseVertsOnTrigger, 0);
+	GetClassScriptDef()->Prop_AddBool("Disable when untriggered", m_bDisableWhenUntriggered, 0);
+	GetClassScriptDef()->Prop_AddBool("Attach vertices when untriggered", m_bAttachVertsOnUntrigger, 0);
+	GetClassScriptDef()->Prop_AddBool("Enable at startup", m_bEnableAtStartup, 0);
+
+
+
+
+
+
+	if (TGO::RunningEditor())
+	{
+		GetClassScriptDef()->Prop_AddDataDrpStrList("Sub Mesh Names", m_dSubMeshNames, 256, 0, unk40C);
+	}
+
+	else
+		GetClassScriptDef()->Prop_AddStrList("Sub Mesh Names", m_dSubMeshNames, 256, 0);
+	Parent::Prop_Serialize();
+}
+bool IClothMesh::Init() // FUNCTION: SHH 0x10eda0e0
+{
+	if (m_pLinkedObject.GetPtr())
+	{
+		if (!IObject::Init())
+			return false;
+	}
+	else if (!Parent::Init())
+		return false;
+	SetManagerFlags(MANAGERFLAG_UNK8);
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IClothMesh::IsClothMesh(TRndMeshStatic* pRndMesh) // FUNCTION: SHH 0x10eda140
+{
+	return pRndMesh->GetClothMeshInterface() != 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRndMeshStatic* IClothMesh::FindRndClothMeshByName(const TRndModel* pRndModel, const TString& meshName) // STUB: SHH 0x10eda300 // Retail uses a larger frame for the inline string comparison.
+{
+	for (int i = 0, count = pRndModel->GetNumMeshes(); i < count; ++i)
+	{
+		TRndMeshStatic* pMesh = pRndModel->GetMesh(i);
+		if (TString(pMesh->GetName()) == meshName && IsClothMesh(pMesh))
+			return pMesh;
+	}
+	return 0;
+}
+
+
+
+IClothMesh::~IClothMesh() // FUNCTION: SHH 0x10eda440
+{
+	delete m_pMesh;
+	m_pMesh = 0;
+}
+
+// STUB: SHH 0x10eda520 // Cloth submesh selection and renderer setup need the original resource and instance ownership.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IClothMesh::DeleteMeshes() // FUNCTION: SHH 0x10edaa80
+{
+	m_dClothMeshes.Clear();
+}
+
+
+
+TClothMesh::TClothMesh() // FUNCTION: SHH 0x10edaaa0
+	: m_pParent(0), m_pRndMesh(0), m_numberOfVerticesReleased(0), m_numberOfVerticesToAlterPerSecond(0.0f)
+{}
+
+
+TClothMesh::TClothMesh(const TClothMesh& other) // FUNCTION: SHH 0x10edaaf0
+{
+	m_pParent = other.m_pParent;
+	m_pRndMesh = other.m_pRndMesh;
+	m_numberOfVerticesReleased = other.m_numberOfVerticesReleased;
+	m_numberOfVerticesToAlterPerSecond = other.m_numberOfVerticesToAlterPerSecond;
+}
+
+bool TClothMesh::Init(const TClothMeshInitInfo& initInfo) // FUNCTION: SHH 0x10edab40
+{
+	m_pRndMesh = initInfo.m_pRndMesh;
+
+	ASSERT(IClothMesh::IsClothMesh(m_pRndMesh));
+	m_pParent = initInfo.m_pParent;
+	m_numberOfVerticesReleased = 0;
+	m_dbReleasedVertexList.SetLength(GetNumberOfVertices(), false);
+	m_numberOfVerticesToAlterPerSecond =
+		static_cast<float>(m_dbReleasedVertexList.Length()) / m_pParent->GetReleaseTime();
+	Enable(initInfo.m_bEnable);
+	return true;
+}
+
+
+// STUB: SHH 0x10edac20 // The time-dependent vertex selection and release/attach state need reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TClothMesh::Trigger(bool bEnable) // FUNCTION: SHH 0x10edb020
+{
+	if (bEnable)
+	{
+		Enable(true);
+	}
+
+	if (!m_pParent->GetReleaseVertsRandomly() &&
+		m_numberOfVerticesReleased != m_dbReleasedVertexList.Length() && m_pParent->ReleaseVerts())
+	{
+		for (int i = 0, nVertices = m_dbReleasedVertexList.Length(); i < nVertices; ++i)
+		{
+			if (!m_dbReleasedVertexList[i])
+			{
+				ReleaseVertex(i);
+				m_dbReleasedVertexList.At(i) = true;
+				++m_numberOfVerticesReleased;
+			}
+		}
+	}
+}
+void TClothMesh::Untrigger(bool bDisable) // FUNCTION: SHH 0x10edb100
+{
+	if (!m_pParent->GetAttachVertsRandomly() && m_numberOfVerticesReleased && m_pParent->AttachVerts())
+	{
+		Reset();
+	}
+	if (bDisable)
+	{
+		Enable(false);
+	}
+}
+
+
+void TClothMesh::Reset() // FUNCTION: SHH 0x10edb160
+{
+	m_numberOfVerticesReleased = 0;
+
+	for (int i = 0, count = m_dbReleasedVertexList.Length(); i < count; ++i)
+	{
+		m_dbReleasedVertexList.At(i) = false;
+	}
+	ResetVertices();
+}
+
+
+unsigned int TClothMesh::GetNumberOfVertices() // FUNCTION: SHH 0x10edb1c0
+{
+	ASSERT(IClothMesh::IsClothMesh(m_pRndMesh));
+	return m_pRndMesh->GetClothMeshInterface()->GetNumberOfAttachmentBindings();
+
+}
+void TClothMesh::ReleaseVertex(unsigned int vertex) // FUNCTION: SHH 0x10edb230
+{
+	ASSERT(IClothMesh::IsClothMesh(m_pRndMesh));
+	m_pRndMesh->GetClothMeshInterface()->SetEnableAttachmentBinding(vertex, false);
+
+}
+void TClothMesh::BindVertex(unsigned int vertex) // FUNCTION: SHH 0x10edb2a0
+{
+	ASSERT(IClothMesh::IsClothMesh(m_pRndMesh));
+	m_pRndMesh->GetClothMeshInterface()->SetEnableAttachmentBinding(vertex, true);
+
+}
+void TClothMesh::ResetVertices() // FUNCTION: SHH 0x10edb310
+{
+	ASSERT(IClothMesh::IsClothMesh(m_pRndMesh));
+	m_pRndMesh->GetClothMeshInterface()->Reset();
+
+}
+void TClothMesh::Enable(bool bEnable) // FUNCTION: SHH 0x10edb380
+{
+	m_pRndMesh->GetClothMeshInterface()->SetEnabled(bEnable);
+
+}
+// STUB: SHH 0x10eda160 ?SlayEd_QueryDrawInfo@IClothMesh@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The PC editor draw records and renderer dispatch require reconstruction.
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10edbb00 ??_EIClothMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x10edbb40 ??1TClothMesh@@QAE@XZ
+
+// FUNCTION: SHH 0x10edc730 ??4TClothMesh@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10edce10 ??_G?$TScriptDefTemplate@UIClothMesh@@@@UAEPAXI@Z
+
 struct TClothMesh;
 
 // FUNCTION: SHH 0x10edc940 ?Reset@?$TArray@_N@@QAEXXZ
@@ -41,3 +528,16 @@ template void TArray<TClothMesh>::Erase(TClothMesh*, TClothMesh*);
 template void TArray<bool>::Add(TArray<bool> const&);
 // FUNCTION: SHH 0x10edc870 ??4?$TArray@_N@@QAEAAU0@ABU0@@Z
 template TArray<bool>& TArray<bool>::operator=(TArray<bool> const&);
+// FUNCTION: SHH 0x10edb9d0 ?GetTypeInfo@IClothMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10edba00 ?IsTypeOf@IClothMesh@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10edbaa0 ?GetParentTypeInfo@IClothMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10edbad0 ?GetTypeName@IClothMesh@@UAEPBDXZ
+// FUNCTION: SHH 0x10edbaf0 ?IsEditorType@IClothMesh@@UBE_NXZ
+// FUNCTION: SHH 0x10edcac0 ?CreateInstance@?$TScriptDefTemplate@UIClothMesh@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10edcc40 ?GetTypeInfo@?$TScriptDefTemplate@UIClothMesh@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10edcc70 ?CreateDefaultInstance@?$TScriptDefTemplate@UIClothMesh@@@@MAEPAUIInstance@@XZ
+
+// FUNCTION: SHH 0x10edc580 ??$UninitializedCopy@PAUTClothMesh@@PAU1@@opt@@YAXPAUTClothMesh@@00@Z
+template void opt::UninitializedCopy<TClothMesh*, TClothMesh*>(TClothMesh*, TClothMesh*, TClothMesh*);
+// FUNCTION: SHH 0x10edc7a0 ??$MoveOpt@PAUTClothMesh@@PAU1@@detail@opt@@YAXPAUTClothMesh@@00U?$IsPODTag@$0A@@01@@Z
+template void opt::detail::MoveOpt<TClothMesh*, TClothMesh*>(TClothMesh*, TClothMesh*, TClothMesh*, opt::detail::IsPODTag<false>);

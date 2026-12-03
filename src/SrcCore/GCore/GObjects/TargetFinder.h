@@ -10,6 +10,15 @@ struct ICharacter;
 struct IObject;
 struct TGTargeterTransform;
 
+enum ETargetType
+{
+	GTARGETTYPE_NONE = 0,
+	GTARGETTYPE_CHARACTER = 1,
+	GTARGETTYPE_PICKUP = 2,
+	GTARGETTYPE_TRIGGERACTIVATE = 4,
+	GTARGETTYPE_BREAKABLE = 8,
+};
+
 struct TGTargetProspect
 {
 	int id;

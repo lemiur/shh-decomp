@@ -1,4 +1,732 @@
 #include "StdDynArray.hpp"
+#include "HavokWorld.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "StdFileName.h"
+#include "HavokWorldApi.h"
+// include: c:\slayer\pc\srccore\ghavokphysics
+#include <HavokPhysicsManager.h>
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include <d3d9.h>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa4da0 // physics::TCollisionFilter::TCollisionFilter(). Body reconstruction is open.
+
+
+
+
+
+
+// STUB: SHH 0x10fa4e40 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const. Body reconstruction is open.
+
+
+
+
+
+// STUB: SHH 0x10fa4e70 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const. Body reconstruction is open.
+
+
+
+
+
+// STUB: SHH 0x10fa4eb0 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const. Body reconstruction is open.
+
+
+
+
+
+// STUB: SHH 0x10fa4ef0 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const. Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa3db0 // void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa3ea0 // physics::TSectorShape::TSectorShape(const physics::TMeshProps& props). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa19b0 // void physics::debug::AssignSectorCollision(TArray<TRndImmGeometry *>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
+{
+	return TPhysicsManager::Instance()->GetWorld()->DrawWorldCollision(false);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa2440 // physics::TWorld::TWorld(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa2a60 // physics::TWorld::~TWorld(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void physics::TWorld::PreCache(const TString& map) // STUB: SHH 0x10fa2bb0 // Verify the file-name temporary and cleanup.
+{
+	IStandard->base.pIF->Res()->PreCache(TFileName(map, LOWERCASE), RESOURCETYPE_HAVOK_COLLISION, 0);
+}
+
+void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
+{
+	DeallocateWorldCollision();
+}
+
+// STUB: SHH 0x10fa2c40 // void physics::TWorld::Init(const TString& map). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa3220 // void physics::TWorld::SetWorldCollisionFilter(int PhysClass, unsigned int Value). Body reconstruction is open.
+
+
+
+
+
+
+
+void physics::TWorld::Tick(float elapsed) // FUNCTION: SHH 0x10fa3340
+{
+	if (m_world)
+		m_world->stepDeltaTime(elapsed);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool physics::TWorld::SnapshotWorld() // FUNCTION: SHH 0x10fa3370
+{
+	return false;
+}
+
+
+
+
+
+
+
+
+
+bool physics::TWorld::DrawWorldCollision(bool bWireframeOnly) // STUB: SHH 0x10fa3380
+{
+	AllocateWorldCollision();
+	if (m_worldRenderGeo.Length() <= 0)
+		return false;
+
+	for (int i = 0; i < m_worldRenderGeo.Length(); ++i)
+	{
+		TRndImmGeometry* pGeom = m_worldRenderGeo.At(i);
+		if (!bWireframeOnly || pGeom->GetPrimType() == D3DPT_LINELIST || pGeom->GetPrimType() == D3DPT_LINESTRIP)
+		{
+			pGeom->AddToRenderList(TRndScene::Get3DDebugList(), -1);
+		}
+	}
+
+	return true;
+}
+
+
+
+// STUB: SHH 0x10fa3430 // void physics::TWorld::DeallocateWorldCollision(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10fa34c0 // void physics::TWorld::AllocateWorldCollision(). Body reconstruction is open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Compiler-generated in this object:
+// STUB: SHH 0x10fa3d00 ??_EhkpWorldCinfo@@UAEPAXI@Z
+// STUB: SHH 0x10fa3e60 ??_ETBroadPhaseBorder@physics@@UAEPAXI@Z
+// STUB: SHH 0x10fa41d0 ??1TMeshProps@physics@@QAE@XZ
+// STUB: SHH 0x10fa4f20 ??_GTCollisionFilter@physics@@UAEPAXI@Z
+
+
+// STUB: SHH 0x10fa5e00 ??_ETBroadPhaseBorder@physics@@WM@AEPAXI@Z
+// STUB: SHH 0x10fa5e10 ??_ETCollisionFilter@physics@@W7AEPAXI@Z
+// STUB: SHH 0x10fa5e20 ??_ETCollisionFilter@physics@@WM@AEPAXI@Z
+// STUB: SHH 0x10fa5e30 ??_ETCollisionFilter@physics@@WBA@AEPAXI@Z
+// STUB: SHH 0x10fa5e40 ??_ETCollisionFilter@physics@@WBE@AEPAXI@Z
+// STUB: SHH 0x10fa5e50 ??_ETBroadPhaseBorder@physics@@W7AEPAXI@Z
+
 
 namespace physics { struct TSectorShape; }
 struct TRndImmGeometry;
@@ -55,3 +783,23 @@ template TRndImmGeometry** TArray<TRndImmGeometry*>::Allocate(int);
 template void TArray<physics::TSectorShape*>::Erase(physics::TSectorShape**, physics::TSectorShape**);
 template void TArray<TRndImmGeometry*>::Erase(TRndImmGeometry**, TRndImmGeometry**);
 // FUNCTION: SHH 0x10fa5140 ??_E?$TArray@PAUTSectorShape@physics@@@@UAEPAXI@Z
+#include "HavokWorld.h"
+
+namespace physics { struct TSectorShape; }
+
+// STUB: SHH 0x10fa5020 ??$ClearAndDelete@U?$TArray@PAUTSectorShape@physics@@@@@@YAXAAU?$TArray@PAUTSectorShape@physics@@@@@Z
+template void ClearAndDelete<TArray<physics::TSectorShape*> >(TArray<physics::TSectorShape*>&);
+
+// STUB: SHH 0x10fa4230 ??C?$TResource@$$CBUTSectorCollisionData@physics@@@@QAEPBUTSectorCollisionData@physics@@XZ
+template const physics::TSectorCollisionData* TResource<const physics::TSectorCollisionData>::operator->();
+// STUB: SHH 0x10fa46e0 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@H@Z
+template TArray<physics::TRigidBody*>::TArray(int);
+// STUB: SHH 0x10fa3cd0 ??1hkpWorldCinfo@@UAE@XZ // Requires the Havok world configuration or filter declaration and its original emitting caller.
+// STUB: SHH 0x10fa3d60 ??3hkpBroadPhaseBorder@@SAXPAX@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
+// STUB: SHH 0x10fa4b90 ??$InstantiateHavokClass@VhkpWorld@@VhkpWorldCinfo@@@factory@physics@@YAPAVhkpWorld@@AAVhkpWorldCinfo@@@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
+// STUB: SHH 0x10fa4c50 ??3hkpWorld@@SAXPAX@Z // The world operation still needs reconstruction against the world-object, filter, or rigid-body interfaces.
+// STUB: SHH 0x10fa4ca0 ??$InstantiateHavokClass@UTCollisionFilter@physics@@@factory@physics@@YAPAUTCollisionFilter@1@XZ // The world operation still needs reconstruction against the world-object, filter, or rigid-body interfaces.
+// STUB: SHH 0x10fa4d50 ??3hkpCollisionFilter@@SAXPAX@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
+// STUB: SHH 0x10fa4e10 ?numShapeKeyHitsLimitBreached@hkpCollisionFilter@@UBEHABUhkpCollisionInput@@ABVhkpCdBody@@1PBVhkpBvTreeShape@@AAVhkAabb@@PAIH@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
+// STUB: SHH 0x10fa4e30 ?dummyUnused@hkpGroupFilter@@UAEHXZ // Requires the Havok world configuration or filter declaration and its original emitting caller.
+// STUB: SHH 0x10fa4f60 ??$ClearAndDelete@U?$TArray@PAUTRigidBody@physics@@@@@@YAXAAU?$TArray@PAUTRigidBody@physics@@@@@Z // The complete HavokRigidBody.h or HavokCharacterPhysics.h type is pending in the physics-wrapper lane.
