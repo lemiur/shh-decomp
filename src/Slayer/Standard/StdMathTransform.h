@@ -91,7 +91,7 @@ protected:
 struct TRotation {
 	TVector axis;
 	float angle; /* +0x010 */
-	TRotation();
+	TRotation() : axis(0.0f, 1.0f, 0.0f), angle(0.0f) {} // stdmathtransform.h:206
 	TRotation(bool identity);
 	TRotation(const TVector& _axis, float _angle);
 	TRotation(const TRotation& other);
@@ -114,7 +114,7 @@ struct TRotation {
 		axis.Set(other.x, other.y, other.z);
 		angle = other.w * RADIANS_TO_DEGREES;
 	}
-	void Set(const TVector& _axis, float _angle);
+	void Set(const TVector& _axis, float _angle) { axis = _axis; angle = _angle; } // stdmathtransform.h:231
 	void Set(const TRotation&);
 	void Set(const TQuat& quat) { TAxisAngle aa = MAxisAngFromQuat(quat); Set(aa); }
 	void Set(const TMatrix3& matrix);

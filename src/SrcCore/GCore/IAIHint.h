@@ -1,20 +1,21 @@
 #ifndef IAIHINT_H
 #define IAIHINT_H
 
-#include "IEntity.h"
+#include <float.h>
+#include "GObjects/IEntity.h"
 #include "IInstancePtr.hpp"
 #include "StdDynArray.hpp"
 #include "StdIDString.hpp"
-#include "TProperty.h"
+#include "../../Slayer/Standard/TProperty.h"
 #include "AIEnumValues.h"
 #include "AIConditions.h"
-#include "ITriggerSequence.h"
+#include "GObjects/ITriggerSequence.h"
 
 struct TScriptDef;
 struct TAIHintDependencyInfo {
 	// vfptr /* +0x000 */, 2-slot vtable
-	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 0, iaihint.h:54
-	virtual void UpdateProperties(); // vtbl slot 1, iaihint.h:55
+	virtual void Prop_Serialize(TScriptDef* pScriptDef) {} // vtbl slot 0, iaihint.h:54
+	virtual void UpdateProperties() {} // vtbl slot 1, iaihint.h:55
 }; // sizeof 0x4
 
 struct IInteractiveMesh;
@@ -30,20 +31,26 @@ struct TAIHintDependency : public TControllerInterface<enum EAIHintDependencyTyp
 	TArray<TAIConditionProps> m_dConditions; /* +0x00C */
 	static void SerializeControllers(TScriptDef* pScriptDef); // iaihint.cpp:1198
 	struct TAIHintDependencyInfo_PlaySequence : public TAIHintDependencyInfo /* +0x0 */, public TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_PlaySequence> /* +0x4 */ {
-		TAIHintDependencyInfo_PlaySequence(); // iaihint.h:92
+		TAIHintDependencyInfo_PlaySequence() : m_ePlayMode(0) {} // iaihint.h:92
 		TSequenceController m_seqController; /* +0x004 */
 		unsigned int m_ePlayMode; /* +0x018 */
 		virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, iaihint.cpp:1242
 		virtual void UpdateProperties(); // override, iaihint.cpp:1270
 	}; // sizeof 0x1C
 	struct TAIHintDependencyInfo_Pause : public TAIHintDependencyInfo /* +0x0 */, public TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Pause> /* +0x4 */ {
-		TAIHintDependencyInfo_Pause(); // iaihint.h:106
+		TAIHintDependencyInfo_Pause() : m_fPauseTimeMin(0.0f), m_fPauseTimeMax(0.0f) {} // iaihint.h:106
 		float m_fPauseTimeMin; /* +0x004 */
 		float m_fPauseTimeMax; /* +0x008 */
 		virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, iaihint.cpp:1248
 	}; // sizeof 0xC
 	struct TAIHintDependencyInfo_Interact : public TAIHintDependencyInfo /* +0x0 */, public TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Interact> /* +0x4 */ {
-		TAIHintDependencyInfo_Interact(); // iaihint.h:118
+		TAIHintDependencyInfo_Interact()
+			: m_pInteractiveMesh(0)
+			, m_pPreviousMesh(0)
+			, m_fShiftOnZAfterIMSUse(0.0f)
+			, m_bCancelTaskOnFailure(false)
+			, m_bForceAlignToHint(false)
+		{} // iaihint.h:118
 		IInstancePtr<IInteractiveMesh> m_pInteractiveMesh; /* +0x004 */
 		IInstancePtr<IInteractiveMesh> m_pPreviousMesh; /* +0x008 */
 		float m_fShiftOnZAfterIMSUse; /* +0x00C */
@@ -58,14 +65,47 @@ struct TAIHintDependency : public TControllerInterface<enum EAIHintDependencyTyp
 	}; // sizeof 0x4C
 }; // sizeof 0x2C
 
-struct TAIHintDependency;
 struct TAI;
+struct TDriveVariables {
+	float m_fAlphaDelta; /* +0x000 */
+	float m_fBetaDelta; /* +0x004 */
+	float m_fGammaDelta; /* +0x008 */
+	float m_fAlphaChangeRate; /* +0x00C */
+	float m_fBetaChangeRate; /* +0x010 */
+	float m_fGammaChangeRate; /* +0x014 */
+	float m_fAlphaMinimum; /* +0x018 */
+	float m_fBetaMinimum; /* +0x01C */
+	float m_fGammaMinimum; /* +0x020 */
+	float m_fAlphaMaximum; /* +0x024 */
+	float m_fBetaMaximum; /* +0x028 */
+	float m_fGammaMaximum; /* +0x02C */
+	float m_fAlphaInstant; /* +0x030 */
+	float m_fBetaInstant; /* +0x034 */
+	float m_fGammaInstant; /* +0x038 */
+	TDriveVariables()
+		: m_fAlphaDelta(0.0f), m_fBetaDelta(0.0f), m_fGammaDelta(0.0f)
+		, m_fAlphaChangeRate(0.0f), m_fBetaChangeRate(0.0f), m_fGammaChangeRate(0.0f)
+		, m_fAlphaMinimum(0.0f), m_fBetaMinimum(0.0f), m_fGammaMinimum(0.0f)
+		, m_fAlphaMaximum(FLT_MAX), m_fBetaMaximum(FLT_MAX), m_fGammaMaximum(FLT_MAX)
+		, m_fAlphaInstant(0.0f), m_fBetaInstant(0.0f), m_fGammaInstant(0.0f)
+	{} // iaihint.h:191
+	void Prop_Serialize(TScriptDef* pScriptDef); // iaihint.cpp:1320
+	bool VariableConditionsMet(TAI* pAI); // iaihint.cpp:1344
+	void UpdateVariables_Complete(TAI* pAI); // iaihint.cpp:1371
+	void UpdateVariables_Tick(TAI* pAI, float fElapsed); // iaihint.cpp:1418
+	bool SatisfiesVariables(TAI* pAI); // iaihint.cpp:1444
+	bool DisatisfiesVariables(TAI* pAI); // iaihint.cpp:1470
+	bool ShouldTick(); // iaihint.cpp:1492
+}; // sizeof 0x3C
+
 struct TGTickParams;
 struct TVector;
 struct THintUsageRequest;
 struct THintUsageResponse;
 struct TArchive;
 struct ICharacter;
+struct TInstRenderData;
+struct IObject;
 
 enum EAITacticsStrictnessLevel {
 	TACTICS_None = 0,
@@ -102,25 +142,28 @@ struct TDriveVariables
 };
 
 struct IAIHint : public IEntity /* +0x0 */ {
-	INSTANCE_DECLARE(IAIHint, IEntity, true) // iaihint.h:212
+	INSTANCE_DECLARE(IAIHint, IEntity, false) // iaihint.h:212
 	IAIHint(); // iaihint.cpp:85
 	virtual ~IAIHint(); // override, iaihint.cpp:89
 	virtual bool Init(); // override, iaihint.cpp:103
 	virtual void InitInLevel(); // override, iaihint.cpp:153
-	virtual bool ClaimHint(TAI* pAI); // vtbl slot 130, iaihint.cpp:475
-	virtual void UnclaimHint(TAI* pAI); // vtbl slot 131, iaihint.cpp:494
-	virtual bool IsClaimedBy(TAI* pAI); // vtbl slot 132, iaihint.cpp:461
-	virtual void HandleArrival(TAI* pAI); // vtbl slot 133, iaihint.cpp:367
-	virtual void HandleDeparture(TAI* pAI); // vtbl slot 134, iaihint.cpp:514
-	virtual void HandleUseBegin(TAI* pAI); // vtbl slot 135, iaihint.cpp:395
-	virtual void HandleUseComplete(TAI* pAI); // vtbl slot 136, iaihint.cpp:400
-	virtual bool CanHintMove(); // vtbl slot 137, iaihint.h:229
+	virtual bool ClaimHint(TAI* pAI); // vtbl slot 149, iaihint.cpp:475
+	virtual void UnclaimHint(TAI* pAI); // vtbl slot 150, iaihint.cpp:494
+	virtual bool IsClaimedBy(TAI* pAI); // vtbl slot 151, iaihint.cpp:461
+	virtual void HandleArrival(TAI* pAI); // vtbl slot 152, iaihint.cpp:367
+	virtual void HandleDeparture(TAI* pAI); // vtbl slot 153, iaihint.cpp:514
+	virtual void HandleUseBegin(TAI* pAI); // vtbl slot 154, iaihint.cpp:395
+	virtual void HandleUseComplete(TAI* pAI); // vtbl slot 155, iaihint.cpp:400
+	virtual bool CanHintMove() { return true; } // vtbl slot 156, iaihint.h:229 // FUNCTION: SHH 0x106b4230
 	virtual void Tick(const TGTickParams& params); // override, iaihint.cpp:128
-	virtual void RenderDebug(); // vtbl slot 138, iaihint.cpp:925
-	virtual const TVector& GetHintUsePosition(TAI* pAI); // vtbl slot 139, iaihint.cpp:448
-	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically); // vtbl slot 140, iaihint.h:239
-	virtual bool IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness); // vtbl slot 141, iaihint.cpp:241
-	virtual bool GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response); // vtbl slot 142, iaihint.cpp:347
+	virtual void RenderDebug(); // vtbl slot 157, iaihint.cpp:925
+	virtual const TVector& GetHintUsePosition(TAI* pAI); // vtbl slot 158, iaihint.cpp:448
+	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically) { return 0; } // vtbl slot 159, iaihint.h:239 // FUNCTION: SHH 0x106b4240
+	bool VariableConditionsMet(TAI* pAI); // iaihint.cpp:557
+	bool SatisfiesVariables(TAI* pAI); // iaihint.cpp:580
+	bool DisatisfiesVariables(TAI* pAI); // iaihint.cpp:585
+	virtual bool IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness); // vtbl slot 160, iaihint.cpp:241
+	virtual bool GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response); // vtbl slot 161, iaihint.cpp:347
 	virtual void Trigger(); // override, iaihint.cpp:956
 	virtual void UnTrigger(); // override, iaihint.cpp:1004
 	virtual void TriggerCharacter(ICharacter* pCharacter); // vtbl slot 143, iaihint.cpp:984

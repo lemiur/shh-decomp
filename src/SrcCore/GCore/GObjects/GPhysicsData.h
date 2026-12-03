@@ -12,6 +12,9 @@ class hkpRigidBody;
 struct IObject;
 struct TBaseProperty;
 struct TScriptDef;
+struct IObject;
+struct TBaseProperty;
+class hkpRigidBody;
 
 enum EBoundType {
 	BOUND_TYPE_SPHERE = 0,
@@ -56,6 +59,20 @@ enum PHYSICS_CLASS {
 
 namespace physics
 {
+struct TCollisionRep;
+
+namespace tests
+{
+struct TWorldTraceOutput
+{
+	TWorldTraceOutput() : m_hitObject(0), m_rep(0), m_pRidigBody(0) {} // gphysicsdata.h:64
+	TCollision m_details;
+	IObject* m_hitObject;
+	TCollisionRep* m_rep;
+	hkpRigidBody* m_pRidigBody;
+};
+}
+
 struct TRigidBodyData {
 	TRigidBodyData(); // gphysicsdata.h:110
 	void Prop_Serialize(TScriptDef* scriptDef); // gphysicsdata.cpp:15
@@ -73,6 +90,29 @@ struct TRigidBodyData {
 	float m_restitution; /* +0x028 */
 	float m_maxLinearVelocity; /* +0x02C */
 }; // sizeof 0x30
+
+struct TObjectInterface;
+struct TCollisionRep : public TRTTI /* +0x0 */ {
+	RTTI_DECLARE(TCollisionRep, TRTTI)
+	virtual void Enable() = 0; // vtbl slot 5
+	virtual void Disable() = 0; // vtbl slot 6
+	virtual bool IsEnabled() const { return m_enabled; } // vtbl slot 7
+	void SetEnabled(bool enable) { if (enable) Enable(); else Disable(); }
+	int GetID() const { return m_id; }
+	IObject* GetOwner() { return m_owner; }
+	const IObject* GetOwner() const { return m_owner; }
+	virtual unsigned int GetPhysClass() const = 0; // vtbl slot 8
+	virtual void* GetUserData() const = 0; // vtbl slot 9
+	bool m_enableCollisionEvents; /* +0x004 */
+	const TBaseProperty* m_pSurfaceMaterial; /* +0x008 */
+protected:
+	TCollisionRep(IObject* owner);
+	virtual ~TCollisionRep() {} // override
+	IObject* m_owner; /* +0x00C */
+	int m_id; /* +0x010 */
+	bool m_enabled; /* +0x014 */
+	physics::TObjectInterface* m_physics; /* +0x018 */
+}; // sizeof 0x1C
 }
 
 struct IObject;

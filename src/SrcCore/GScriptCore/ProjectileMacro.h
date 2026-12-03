@@ -32,4 +32,34 @@ struct TProjectileTemplate
 	virtual TProjectile* Spawn(IObject*, const TProjectileInfo&, IObject*, const TProjectileInfo&, int, IObject*, IProjectileFX*) { return 0; }
 };
 
+struct TProjectile {
+	// vfptr /* +0x000 */, 3-slot vtable
+	bool m_bDeleteMe; /* +0x004 */
+	TProjectile() : m_bDeleteMe(false) {} // projectilemacro.h:84
+	virtual ~TProjectile() {} // vtbl slot 0, projectilemacro.h:88
+	virtual void Render() {} // vtbl slot 1, projectilemacro.h:91
+	virtual void Render_Debug() {} // vtbl slot 2, projectilemacro.h:92
+}; // sizeof 0x8
+
+struct TProjectileInfo
+{
+	TVector offset;
+	float pan;
+	float tilt;
+	TIDString boneName;
+	bool bAngledShot;
+	TVector vDirection;
+	const TGMAttachment* m_pAttach;
+	bool bUseDirection;
+	bool m_bWorldDirection;
+	unsigned int m_specialFlags;
+	void Clear();
+	TProjectileInfo(TGMAttachment*, float, float, float);
+	TProjectileInfo();
+	TProjectileInfo(TIDString, float, float, float);
+	TProjectileInfo(float _pan, float _tilt);
+	TProjectileInfo(float x, float y, float z, unsigned int specialFlags);
+	TProjectileInfo(TVector& _vDirection, bool bLocal);
+};
+
 #endif

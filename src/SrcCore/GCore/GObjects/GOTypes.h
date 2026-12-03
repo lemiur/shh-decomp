@@ -7,6 +7,7 @@
 #include "../../../Slayer/Standard/StdIDString.hpp"
 #include "../../../Slayer/Standard/StdMathVector.h"
 #include "../IInstancePtr.hpp"
+#include "../../../Slayer/Standard/StdMathTransform.h"
 #include "GPhysicsData.h"
 // The home of TPropertyGroupInterface is not recorded; it is kept with its first user here.
 struct TPropertySystem;
@@ -24,38 +25,18 @@ enum CINESTATE {
 struct IObject;
 namespace physics { struct TCollisionRep; }
 
-struct TGDamage
-{
-	TGDamage()
-	{
-		pObject = 0;
-		pObjectAttacker = 0;
-		damage = 0.0f;
-		vImpactPoint.Zero();
-		vImpactVelocity.Zero();
-		nDamageType = 0;
-		m_physicsRep = 0;
-	}
-
-	IObject* pObject;
-	IObject* pObjectAttacker;
-	physics::TCollisionRep* m_physicsRep;
-	float damage;
-	TVector vImpactPoint;
-	TVector vImpactVelocity;
-	unsigned int nDamageType;
-};
+struct TGDamage;
 
 struct TPropertySystem;
 struct TGHealth : public TPropertyGroupInterface /* +0x0 */ {
 	float current; /* +0x004 */
 	float max; /* +0x008 */
 	bool isDead; /* +0x00C */
-	TGHealth(float max); // gotypes.h:123
+	TGHealth(float max) { this->max = max; current = max; isDead = false; } // gotypes.h:123
 	void Damage(float rDamage); // gotypes.cpp:38
 	void Damage(const TGDamage& aGDamage); // gotypes.cpp:31
 	virtual void Prop_Serialize(TPropertySystem* pPropertySystem); // override, gotypes.cpp:46
-	void Init(); // gotypes.h:130
+	void Init() { max = current; } // gotypes.h:130
 }; // sizeof 0x10
 
 struct TParamsMapSet {
@@ -284,4 +265,34 @@ struct TEventOutput_Bump
 	TEventOutput_Bump();
 	bool m_ignoreCollision;
 };
+struct TEventParams_Bump {
+	TVector m_contactPoint; /* +0x000 */
+	TVector m_normal; /* +0x010 */
+	TVector m_incomingVelocity; /* +0x020 */
+	const physics::TCollisionRep* m_rep; /* +0x030 */
+	const physics::TCollisionRep* m_otherRep; /* +0x034 */
+	float m_time; /* +0x038 */
+	IObject* m_pTouched; /* +0x03C */
+	unsigned int m_surfaceMaterialId; /* +0x040 */
+	TEventParams_Bump(); // gotypes.h:376
+}; // sizeof 0x50
+
+struct TEventParams_LoseParent {
+	IObject* m_pObject; /* +0x000 */
+}; // sizeof 0x4
+
+struct TCollisionResponseParams {
+	TVector vNormal; /* +0x000 */
+	TVector vVelocity; /* +0x010 */
+	TRotation rotAngularVelocity; /* +0x020 */
+	float fElasticity; /* +0x040 */
+	float fFrictionStopEffect; /* +0x044 */
+	float fRandomness; /* +0x048 */
+	TVector vCollisionPoint; /* +0x050 */
+	TVector vCenterOfMass; /* +0x060 */
+	float fMaxSpeed; /* +0x070 */
+	float fMaxAngleDegrees; /* +0x074 */
+	TCollisionResponseParams(const TVector&, const TVector&, const TRotation&);
+}; // sizeof 0x80
+
 #endif

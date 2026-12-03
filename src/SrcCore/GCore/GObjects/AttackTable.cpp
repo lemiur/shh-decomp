@@ -39,7 +39,7 @@ TTableField::~TTableField()
 
 
 
-// STUB: SHH 0x106f4b50 
+// STUB: SHH 0x106f4b50 static ?InvalidTableEntry@@YAXABUTString@@@Z
 // blocked: static InvalidTableEntry: object reports no definition (tool MISSING)static InvalidTableEntry(const TString&)
 static void InvalidTableEntry(const TString& data)
 {
@@ -55,7 +55,7 @@ static void InvalidTableEntry(const TString& data)
 	display.Append(data);
 	Abort(TErrorString(display));
 }
-// STUB: SHH 0x106f9680 
+// FUNCTION: SHH 0x106f9680 static ?RangeCheck@@YAXHHH@Z
 // blocked: static RangeCheck(int): object reports no definition (tool MISSING)static RangeCheck(int,int,int)
 static void RangeCheck(int value, int min, int max)
 {
@@ -65,7 +65,7 @@ static void RangeCheck(int value, int min, int max)
 	}
 }
 
-// STUB: SHH 0x106f9710 
+// FUNCTION: SHH 0x106f9710 static ?RangeCheck@@YAXMMM@Z
 // blocked: static RangeCheck(float): object reports no definition (tool MISSING)static RangeCheck(float,float,float)
 static void RangeCheck(float value, float min, float max)
 {

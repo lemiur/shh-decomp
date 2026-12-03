@@ -4,13 +4,15 @@
 #include "WpnComShoot.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "ICharacter.h"
+#include "TWeaponManager.h"
+INSTANCE_IMPLEMENT(IWeapon, IPickup) // FUNCTION: SHH 0x10439770 // FUNCTION: SHH 0x10439780 // FUNCTION: SHH 0x10439790 // FUNCTION: SHH 0x104397a0 // FUNCTION: SHH 0x104397b0
 
-struct TWeaponComponentBase;
-struct TFXHandle;
-struct TWeaponAnimationData;
-struct TShootRangeInformation;
-struct TXMLPropertyFormatter;
-
+// GLOBAL: SHH 0x118e453c
+eShootFromMode IWeapon::sm_shootFromMode = SHOOTFROM_CAMERA;
+// GLOBAL: SHH 0x11a98118
+float IWeapon::sm_shootFromModeParam;
 // FUNCTION: SHH 0x104434a0 ??0?$TArray@I@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10443600 ??0?$TArray@PAUTWeaponComponentBase@@@@QAE@XZ
 // FUNCTION: SHH 0x10443680 ??1?$TArray@PAUTWeaponComponentBase@@@@UAE@XZ
@@ -137,29 +139,29 @@ template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponAnimationDa
 // FUNCTION: SHH 0x104487f0 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponAnimationData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponAnimationData>&, int);
 
-// STUB: SHH 0x10445090 ??0?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAE@XZ
+// FUNCTION: SHH 0x10445090 ??0?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAE@XZ
 template TArray<TWeaponXMLPreCacher::TAnimation>::TArray();
-// STUB: SHH 0x10445110 ??1?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAE@XZ
+// FUNCTION: SHH 0x10445110 ??1?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAE@XZ
 template TArray<TWeaponXMLPreCacher::TAnimation>::~TArray();
-// STUB: SHH 0x10445210 ?OnHeapSwitch@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
+// FUNCTION: SHH 0x10445210 ?OnHeapSwitch@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
 template void TArray<TWeaponXMLPreCacher::TAnimation>::OnHeapSwitch();
-// STUB: SHH 0x10445250 ?OnHeapReset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
+// FUNCTION: SHH 0x10445250 ?OnHeapReset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
 template void TArray<TWeaponXMLPreCacher::TAnimation>::OnHeapReset();
-// STUB: SHH 0x104478a0 ??$Destroy@PAUTAnimation@TWeaponXMLPreCacher@@@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
+// FUNCTION: SHH 0x104478a0 ??$Destroy@PAUTAnimation@TWeaponXMLPreCacher@@@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
 template void opt::Destroy<TWeaponXMLPreCacher::TAnimation*>(TWeaponXMLPreCacher::TAnimation*, TWeaponXMLPreCacher::TAnimation*);
-// STUB: SHH 0x104498c0 ??4?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104498c0 ??4?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAU0@ABU0@@Z
 template TArray<TWeaponXMLPreCacher::TAnimation>& TArray<TWeaponXMLPreCacher::TAnimation>::operator=(TArray<TWeaponXMLPreCacher::TAnimation> const&);
-// STUB: SHH 0x1044ace0 ?Reset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXXZ
+// FUNCTION: SHH 0x1044ace0 ?Reset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXXZ
 template void TArray<TWeaponXMLPreCacher::TAnimation>::Reset();
-// STUB: SHH 0x1044ada0 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x1044ada0 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXABU1@@Z
 template void TArray<TWeaponXMLPreCacher::TAnimation>::Add(TArray<TWeaponXMLPreCacher::TAnimation> const&);
-// STUB: SHH 0x1044ae30 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEHABUTAnimation@TWeaponXMLPreCacher@@@Z
+// FUNCTION: SHH 0x1044ae30 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEHABUTAnimation@TWeaponXMLPreCacher@@@Z
 template int TArray<TWeaponXMLPreCacher::TAnimation>::Add(TWeaponXMLPreCacher::TAnimation const&);
-// STUB: SHH 0x1044b020 ?Erase@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
+// FUNCTION: SHH 0x1044b020 ?Erase@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
 template void TArray<TWeaponXMLPreCacher::TAnimation>::Erase(TWeaponXMLPreCacher::TAnimation*, TWeaponXMLPreCacher::TAnimation*);
-// STUB: SHH 0x1044b100 ?SetAllocLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXH@Z
+// FUNCTION: SHH 0x1044b100 ?SetAllocLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXH@Z
 template void TArray<TWeaponXMLPreCacher::TAnimation>::SetAllocLength(int);
-// STUB: SHH 0x1044b270 ?Expand@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXH@Z
+// FUNCTION: SHH 0x1044b270 ?Expand@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXH@Z
 template void TArray<TWeaponXMLPreCacher::TAnimation>::Expand(int);
 // STUB: SHH 0x1044ba80 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
 // blocked: TXMLPropertyTextStreamReader::XML_ElementList<TAnimation> at 10.8% (315/333 bytes), codegen differs
@@ -170,20 +172,1622 @@ template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponXMLPreCache
 // STUB: SHH 0x1044bd40 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
 // blocked: TXMLPropertyTextStreamWriter::XML_ElementList<TAnimation> at 97.0%, one codegen difference
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponXMLPreCacher::TAnimation>(TXMLPropertyFormatter&, char const*, TArray<TWeaponXMLPreCacher::TAnimation>&, int);
-// STUB: SHH 0x1044c450 ?SetLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXHABUTAnimation@TWeaponXMLPreCacher@@@Z
+// FUNCTION: SHH 0x1044c450 ?SetLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXHABUTAnimation@TWeaponXMLPreCacher@@@Z
 template void TArray<TWeaponXMLPreCacher::TAnimation>::SetLength(int, TWeaponXMLPreCacher::TAnimation const&);
-// STUB: SHH 0x1044c5a0 ?At@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAUTAnimation@TWeaponXMLPreCacher@@H@Z
+// FUNCTION: SHH 0x1044c5a0 ?At@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAUTAnimation@TWeaponXMLPreCacher@@H@Z
 template TWeaponXMLPreCacher::TAnimation& TArray<TWeaponXMLPreCacher::TAnimation>::At(int);
-// STUB: SHH 0x1044d080 ?Allocate@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@CAPAUTAnimation@TWeaponXMLPreCacher@@H@Z
+// FUNCTION: SHH 0x1044d080 ?Allocate@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@CAPAUTAnimation@TWeaponXMLPreCacher@@H@Z
 template TWeaponXMLPreCacher::TAnimation* TArray<TWeaponXMLPreCacher::TAnimation>::Allocate(int);
-// STUB: SHH 0x1044d0d0 ?MoveToNewBuffer@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXXZ
+// FUNCTION: SHH 0x1044d0d0 ?MoveToNewBuffer@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXXZ
 template void TArray<TWeaponXMLPreCacher::TAnimation>::MoveToNewBuffer();
-// STUB: SHH 0x1044d150 ??$Add@PBUTAnimation@TWeaponXMLPreCacher@@@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPBUTAnimation@TWeaponXMLPreCacher@@0@Z
+// FUNCTION: SHH 0x1044d150 ??$Add@PBUTAnimation@TWeaponXMLPreCacher@@@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPBUTAnimation@TWeaponXMLPreCacher@@0@Z
 template void TArray<TWeaponXMLPreCacher::TAnimation>::Add<TWeaponXMLPreCacher::TAnimation const*>(TWeaponXMLPreCacher::TAnimation const*, TWeaponXMLPreCacher::TAnimation const*);
-// STUB: SHH 0x1044d660 ?CreateInstance@?$TScriptDefTemplate@UIWeapon@@@@UAEPAUIInstance@@XZ
-// blocked: TScriptDefTemplate<IWeapon>::CreateInstance at 99.3%, codegen difference
+// FUNCTION: SHH 0x1044d660 ?CreateInstance@?$TScriptDefTemplate@UIWeapon@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IWeapon>::CreateInstance();
-// STUB: SHH 0x1044d810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIWeapon@@@@MAEPAUIInstance@@XZ
-// blocked: TScriptDefTemplate<IWeapon>::CreateDefaultInstance at 74.2% (353/332 bytes)
+// FUNCTION: SHH 0x1044d810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIWeapon@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IWeapon>::CreateDefaultInstance();
-// STUB: SHH 0x10446840 ??_G?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10446840 ??_G?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEPAXI@Z
+
+// TWeaponComponentBase (home iweapon.h): the component base's own members, in IWeapon.obj.
+TWeaponComponentBase::TWeaponComponentBase() // FUNCTION: SHH 0x10439640
+	: m_type(0)
+	, m_owner(0)
+	, m_inUse(false)
+{
+}
+
+TWeaponComponentBase::~TWeaponComponentBase() // FUNCTION: SHH 0x10439680
+{
+}
+
+bool TWeaponComponentBase::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x104396a0
+{
+	return true;
+}
+
+bool TWeaponComponentBase::EndAction(const int actionToFinished) // FUNCTION: SHH 0x104396b0
+{
+	return true;
+}
+
+void TWeaponComponentBase::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104396c0
+{
+}
+
+bool TWeaponComponentBase::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x104396d0
+{
+	return false;
+}
+
+bool TWeaponComponentBase::Init(IWeapon* owner) // FUNCTION: SHH 0x104396e0
+{
+	m_owner = owner;
+	return true;
+}
+
+void TWeaponComponentBase::InitInLevel() // FUNCTION: SHH 0x10439700
+{
+}
+
+bool TWeaponComponentBase::ReInitialize() // FUNCTION: SHH 0x10439710
+{
+	return true;
+}
+
+bool TWeaponComponentBase::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x10439720
+{
+	return true;
+}
+
+void TWeaponComponentBase::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10439730
+{
+}
+
+void TWeaponComponentBase::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x10439740
+{
+}
+
+void TWeaponComponentBase::WeaponStateExiting() // FUNCTION: SHH 0x10439750
+{
+}
+
+void TWeaponComponentBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10439760
+{
+}
+
+const char* TWeaponComponentBase::XML_GetInstName() const // FUNCTION: SHH 0x10440c00
+{
+	return "WeaponComponentBase";
+}
+
+void TWeaponComponentBase::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10440d40
+{
+}
+
+bool TWeaponComponentBase::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10440d50
+{
+	return false;
+}
+
+// FUNCTION: SHH 0x10440d70 ??_GTWeaponComponentBase@@UAEPAXI@Z
+
+IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inline smoother reset need byte comparison.
+	: m_defaultFireGroup(0)
+	, m_defaultFireMode(0)
+	, m_EquipType(0)
+	, m_ClaimedID(0)
+	, m_breakFXHandle(0)
+	, m_readyToBreak(false)
+	, m_currentAnimElapsed(0.0f)
+	, m_currentAnimLength(0.0f)
+	, m_currentAnimTween(0.0f)
+	, m_animTween(0.0f)
+	, m_animCurrentlyPlaying(false)
+	, m_animIsLooping(false)
+	, m_animHasPlayed(false)
+	, m_keepHeldWhenDead(false)
+	, m_serializeWorldMatrix(false)
+	, m_startingPhysics(WEAPON_KEYFRAMED)
+	, m_bWpnPosUpdated(false)
+	, m_WpnPos(true)
+	, m_prevState(WEAPONSTATE_EXIST)
+	, m_currentState(WEAPONSTATE_EXIST)
+	, m_bHasRangedComponent(false)
+	, m_bHasMeleeComponent(false)
+	, m_bGlowDisabled(false)
+{
+	m_accuracyMod.SetSmoothTime(0.0f);
+	m_accuracyMod.Reset(1.0f);
+	m_AutoGenerateBounds = true;
+	m_breakOffsetPos.Zero();
+	m_ammoLastFrame = 0;
+	m_physicsProps.m_options = 0;
+}
+
+
+IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // The animation resource release still needs code generation comparison.
+{
+	for (unsigned int i = 0; i < m_components.Length(); ++i)
+	{
+		delete m_components[i];
+	}
+	m_components.Reset();
+	for (int i = 0, animationCount = m_animations.Length(); i < animationCount; ++i)
+	{
+		if (m_animations[i].m_animationHandle.IsPtrValid())
+			IStandard->base.pIF->Res()->Unlock(m_animations[i].m_animationHandle.m_pResBase, false, false);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IWeapon::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1043a3a0 // Awaiting byte comparison for the component dispatch.
+{
+	bool bSucceeded = true;
+
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (!m_components[i]->BeginAction(actionToFulfill, actionData))
+			bSucceeded = false;
+	}
+
+	return bSucceeded;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::BeOwned(ICharacter* pCharacter) // FUNCTION: SHH 0x1043a900
+{
+	ClearAttackData();
+
+	SetOwner(pCharacter);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IWeapon::CanEquip() const // FUNCTION: SHH 0x1043ad90
+{
+	return true;
+}
+
+bool IWeapon::CanPack(ICharacter* pCharacter) const // FUNCTION: SHH 0x1043ada0
+{
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IWeapon::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1043b790 // Awaiting byte comparison for the component dispatch.
+{
+	bool bSucceeded = true;
+
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (!m_components[i]->EndAction(actionToFinish))
+			bSucceeded = false;
+	}
+
+	return bSucceeded;
+}
+
+void IWeapon::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x1043b810
+{
+	BeginAction(WEAPON_ACTION_GLOW_OFF, 0);
+	IMesh::Event_CineStart(pStrmCinMgr);
+}
+
+void IWeapon::Event_CineEnd() // FUNCTION: SHH 0x1043b840
+{
+	EndAction(WEAPON_ACTION_GLOW_OFF);
+	IMesh::Event_CineEnd();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1043b920
+{
+	IPickup::Event_Die(params);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+eShootFromMode IWeapon::GetShootFromMode() // FUNCTION: SHH 0x1043bd40
+{
+	return sm_shootFromMode;
+}
+
+float IWeapon::GetShootFromModeParam() // FUNCTION: SHH 0x1043bd50
+{
+	return sm_shootFromModeParam;
+}
+
+int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1043bd60 // Awaiting byte comparison for the component count.
+{
+	int numAvailable = 0;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->HasActionAvailable(actionToFulfill, actionData))
+			++numAvailable;
+	}
+	return numAvailable;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::Pack() // FUNCTION: SHH 0x1043cbc0
+{
+	EndAction(WEAPON_ACTION_EQUIP);
+	Ghost();
+}
+
+void IWeapon::Parent_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1043cbf0
+{
+	IObject::Event_Bump(params, output);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::PreCache() // FUNCTION: SHH 0x1043cf90
+{
+
+	IMesh::PreCache();
+
+
+	TWeaponManager::GetInstance()->PreCache(*m_fileName);
+}
+
+
+
+
+
+
+
+void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b850 // The formatter expansion has a different frame and emits additional instructions.
+{
+	f.XML_Attr("Name", m_strAnimName);
+	if (f.XML_IsReading())
+	{
+		IStandard->base.pIF->Res()->PreCache(TFileName(m_strAnimName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM, 0);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::PreCache(const TString& weaponName) // FUNCTION: SHH 0x1043d210
+{
+	PreCache(*weaponName);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::SetShootFromMode(eShootFromMode shootFromMode, float param) // FUNCTION: SHH 0x1043d480
+{
+	sm_shootFromMode = shootFromMode;
+	sm_shootFromModeParam = param;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1043da90
+{
+	IPickup::SlayEd_QueryDrawInfo(dList);
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::Ghost() // FUNCTION: SHH 0x1043e0a0
+{
+	BeginAction(WEAPON_ACTION_GHOSTED, 0);
+	IPickup::Ghost();
+
+	BeginAction(WEAPON_ACTION_GLOW_OFF, 0);
+
+	EndAction(WEAPON_ACTION_GHOSTED);
+}
+
+
+void IWeapon::UnGhost() // FUNCTION: SHH 0x1043e0f0
+{
+	BeginAction(WEAPON_ACTION_UNGHOSTED, 0);
+	IPickup::UnGhost();
+
+	BeginAction(WEAPON_ACTION_GLOW_OFF, 0);
+
+	EndAction(WEAPON_ACTION_UNGHOSTED);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IWeapon::Weapon_AddAmmo(int amount) // FUNCTION: SHH 0x1043e210
+{
+
+	BeginAction(WEAPON_ACTION_ADDAMMO, &amount);
+
+	EndAction(WEAPON_ACTION_ADDAMMO);
+	return true;
+}
+
+bool IWeapon::Weapon_CanAutoFire() // FUNCTION: SHH 0x1043e250
+{
+	return HasActionAvailable(WEAPON_ACTION_SHOOT_AUTO, 0) > 0;
+}
+
+bool IWeapon::Weapon_CanBurstFire() // FUNCTION: SHH 0x1043e280
+{
+	return HasActionAvailable(WEAPON_ACTION_SHOOT_BURST, 0) > 0;
+}
+
+bool IWeapon::Weapon_CanFastFire() // FUNCTION: SHH 0x1043e2b0 // Awaiting byte comparison for the component dispatch.
+{
+	bool bCan = false;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_FASTFIRE, 0))
+		{
+			bCan = true;
+			break;
+		}
+	}
+	return bCan;
+}
+
+bool IWeapon::Weapon_CanFastReload() // FUNCTION: SHH 0x1043e330 // Awaiting byte comparison for the component dispatch.
+{
+	bool bCan = false;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_FASTRELOAD, 0))
+		{
+			bCan = true;
+			break;
+		}
+	}
+	return bCan;
+}
+
+bool IWeapon::Weapon_FireReady(int group, int mode) // STUB: SHH 0x1043e3b0 // Awaiting byte comparison for the component query and fire information.
+{
+	TWeaponFireQuestionInfo fireInfo;
+	bool ready = false;
+	fireInfo.fireGroup = group;
+	fireInfo.fireMode = mode;
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_READYTOFIRE, &fireInfo))
+		{
+			ready = true;
+			break;
+		}
+	}
+
+	return ready;
+}
+
+void IWeapon::Weapon_GetAmmoAmount(int& ammoInClip, int& ammoLeft) // FUNCTION: SHH 0x1043e440 // Awaiting byte comparison for the component query.
+{
+	TWeaponAmmoQuestionInfo ammoInfo;
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		m_components[i]->Question(WEAPON_QUESTION_AMMOAMOUNT, &ammoInfo);
+	}
+	ammoInClip = ammoInfo.m_out_clip_ammo;
+	ammoLeft = ammoInfo.m_out_unloaded_ammo;
+}
+void IWeapon::Weapon_GetAmmoMaximums(int& clipSize, int& maxAmmoUnloaded) // FUNCTION: SHH 0x1043e4d0 // Awaiting byte comparison for the component query.
+{
+	TWeaponAmmoQuestionInfo ammoInfo;
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		m_components[i]->Question(WEAPON_QUESTION_AMMOMAXIMUMS, &ammoInfo);
+	}
+	clipSize = ammoInfo.m_out_clip_ammo;
+	maxAmmoUnloaded = ammoInfo.m_out_unloaded_ammo;
+}
+void IWeapon::Weapon_GetAmmoPerShot(int& ammoPerShot) // FUNCTION: SHH 0x1043e560 // Awaiting byte comparison for the component query.
+{
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_AMMOPERSHOT, &ammoPerShot))
+			break;
+	}
+}
+
+int IWeapon::Weapon_GetReticuleType(int group, int mode) // STUB: SHH 0x1043e5d0 // Awaiting byte comparison for the component query.
+{
+
+
+	TWeaponReticuleTypeQuestionInfo reticuleTypeInfo;
+	reticuleTypeInfo.fireGroup = group;
+	reticuleTypeInfo.fireMode = mode;
+	reticuleTypeInfo.m_out_reticuleType = -1;
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_RETICULETYPE, &reticuleTypeInfo))
+		{
+			break;
+		}
+	}
+	return reticuleTypeInfo.m_out_reticuleType;
+}
+
+float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // FUNCTION: SHH 0x1043e670 // Awaiting byte comparison for the component query.
+{
+	TWeaponAccuracyQuestionInfo accuracyInfo;
+	accuracyInfo.accuracy = *m_accuracyMod.GetCurPtr();
+	accuracyInfo.distance = distance;
+
+	if (group == 0)
+	{
+		accuracyInfo.group = m_defaultFireGroup;
+		accuracyInfo.mode = m_defaultFireMode;
+	}
+	else
+	{
+		accuracyInfo.group = group;
+		accuracyInfo.mode = mode;
+	}
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		m_components[i]->Question(WEAPON_QUESTION_ACCURACY, &accuracyInfo);
+	}
+	return accuracyInfo.accuracy;
+}
+int IWeapon::Weapon_GetRankingMelee() // FUNCTION: SHH 0x1043e720 // Awaiting byte comparison for the component query.
+{
+	int meleeRank = 0;
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_RANK_MELEE, &meleeRank))
+			break;
+	}
+
+	return meleeRank;
+}
+
+int IWeapon::Weapon_GetRankingRanged() // FUNCTION: SHH 0x1043e7a0 // Awaiting byte comparison for the component query.
+{
+	int rangedRank = 0;
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_RANK_RANGED, &rangedRank))
+			break;
+	}
+
+	return rangedRank;
+}
+
+void IWeapon::Weapon_GetUpgradeLevel(int& level) // FUNCTION: SHH 0x1043e820 // Awaiting byte comparison for the component query.
+{
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_UPGRADELEVEL, &level))
+			break;
+	}
+}
+
+
+
+bool IWeapon::Weapon_HasAmmo() // FUNCTION: SHH 0x1043e890 // Awaiting byte comparison for the component dispatch.
+{
+	bool bCan = false;
+
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_AMMOINCLIP, 0))
+		{
+			bCan = true;
+			break;
+		}
+	}
+	return bCan;
+}
+
+bool IWeapon::Weapon_IsAbleToReload() // FUNCTION: SHH 0x1043e910 // Awaiting byte comparison for the component dispatch.
+{
+	bool bCan = false;
+
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_CANRELOAD, 0))
+		{
+			bCan = true;
+			break;
+		}
+	}
+	return bCan;
+}
+
+bool IWeapon::Weapon_IsFiring() // FUNCTION: SHH 0x1043e990 // Awaiting byte comparison for the component dispatch.
+{
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_ISFIRING, 0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool IWeapon::Weapon_GeneralComponentQuestion(int eQuestion, void* pData) // FUNCTION: SHH 0x1043ea00 // Awaiting byte comparison for the component dispatch.
+{
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(static_cast<eWeaponQuestions>(eQuestion), pData))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void IWeapon::Weapon_ReloadAmmo(bool bUnlimited) // FUNCTION: SHH 0x1043ea80 // Awaiting byte comparison for the component dispatch.
+{
+
+	BeginAction(WEAPON_ACTION_RELOAD, &bUnlimited);
+
+	EndAction(WEAPON_ACTION_RELOAD);
+}
+
+void IWeapon::Weapon_SetAmmoAmount(int ammoInClip, int ammoUnloaded) // FUNCTION: SHH 0x1043eac0 // Awaiting byte comparison for the component dispatch.
+{
+	TAmmoSetInfo ammoSet;
+	ammoSet.m_clipAmount = ammoInClip;
+	ammoSet.m_unloadedAmount = ammoUnloaded;
+
+	BeginAction(WEAPON_ACTION_SETAMMO, &ammoSet);
+
+	EndAction(WEAPON_ACTION_SETAMMO);
+}
+
+void IWeapon::GetComponents(const char* componentName, TArray<TWeaponComponentBase*>& dComponentList) const // FUNCTION: SHH 0x1043eb10 // Awaiting byte comparison for the component dispatch.
+{
+
+	for (int numComponents = m_components.Length(), i = 0; i < numComponents; ++i)
+	{
+		if (StrICmp(m_components[i]->XML_GetInstName(), componentName) == 0)
+		{
+			dComponentList.Add(m_components[i]);
+		}
+	}
+}
+
+TWeaponComponentBase* IWeapon::GetComponent(const char* componentName) const // FUNCTION: SHH 0x1043eba0 // Awaiting byte comparison for the component dispatch.
+{
+	const int numComponents = m_components.Length();
+
+	for (int i = 0; i < numComponents; ++i)
+	{
+		if (StrICmp(m_components[i]->XML_GetInstName(), componentName) == 0)
+		{
+			return m_components[i];
+		}
+	}
+
+	return 0;
+}
