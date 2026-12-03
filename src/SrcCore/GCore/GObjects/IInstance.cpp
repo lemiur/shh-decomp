@@ -1,11 +1,384 @@
 #include "StdIDString.hpp"
 #include "StdDynArray.hpp"
+#include "StdFile.h"
+#include "StdSimple.h"
+#include "TProperty.h"
 #include "InstanceProperties.h"
 #include "IInstance.h"
 #include "InstanceManager.h"
 
 struct TScriptDef;
 namespace InstanceTemplates { struct TXMLPropertyTemplate; }
+
+int IInstance::sm_nLastID = 0;
+unsigned int IInstance::sm_nSceneArchiveVersion = 0;
+const TMatrix4* IInstance::sm_pCameraTransform = 0;
+const TMatrix4* IInstance::sm_pPlayerTransform = 0;
+
+static const char* g_szDefaultTemplateName = "[None]";
+
+INSTANCE_IMPLEMENT(IInstance, TPropertyHandler) // FUNCTION: SHH 0x10334840 // FUNCTION: SHH 0x10334850 // FUNCTION: SHH 0x10334860 // FUNCTION: SHH 0x10334870 // FUNCTION: SHH 0x10334880
+
+IInstance::IInstance() // FUNCTION: SHH 0x103348c0
+{
+	id = -1;
+	managerFlags = 0;
+	m_templateName = TIDStringLiteral(g_szDefaultTemplateName);
+	unk24 = 0;
+}
+
+IInstance::~IInstance() // FUNCTION: SHH 0x103349b0
+{
+}
+
+void IInstance::SetManagerFlags(unsigned int newManagerFlags) // FUNCTION: SHH 0x10334a30
+{
+	managerFlags = newManagerFlags;
+}
+
+void* IInstance::Prop_GetPropertyDataPtr() // FUNCTION: SHH 0x10334a50
+{
+	return this;
+}
+
+void* IInstance::Prop_GetPropertyDataPtrDefault() // FUNCTION: SHH 0x10334a60
+{
+	return GetScriptDef()->GetDefaultInstance();
+}
+
+TArray<TProperty *>& IInstance::Prop_GetPropertyArray() // FUNCTION: SHH 0x10334a90
+{
+	return GetScriptDef()->GetPropertyArray();
+}
+
+TProperty* IInstance::Prop_FindProperty(const char* pszDesc) // FUNCTION: SHH 0x10334ac0
+{
+	return GetScriptDef()->FindProperty(pszDesc, false);
+}
+
+int IInstance::NewID() // FUNCTION: SHH 0x10334b00
+{
+	SetID(sm_nLastID + 1);
+	ResetNameToDefault();
+	return id;
+}
+
+void IInstance::SetID(int nID) // FUNCTION: SHH 0x10334b40
+{
+	id = nID;
+	if (sm_nLastID < id)
+	{
+		sm_nLastID = id;
+	}
+}
+
+void IInstance::ResetNameToDefault() // FUNCTION: SHH 0x10334b70
+{
+	m_instanceName = GetDefaultName();
+}
+
+TIDString IInstance::GetDefaultName() // FUNCTION: SHH 0x10334be0
+{
+	return GetScriptDef()->BuildDefaultName(id);
+}
+
+void IInstance::OnNew() // FUNCTION: SHH 0x10334c30
+{
+}
+
+bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SHH 0x10335500
+{
+	const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(m_templateName);
+	if (pTemplate)
+	{
+		return pTemplate->IsDefaultProperty(prop, Prop_GetPropertyDataPtr());
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IInstance::Serialize(TArchive& aArchive) { // FUNCTION: SHH 0x10335550
+	CRASH_TRACE();
+
+	TPropertyHandler::Serialize(aArchive);
+	SerializeClass(aArchive);
+}
+
+
+void IInstance::SerializeProperties(TArchive& aArchive) { // FUNCTION: SHH 0x103355e0
+	CRASH_TRACE();
+
+	TPropertyHandler::SerializeProperties(aArchive);
+
+	if (aArchive.IsReading())
+	{
+		CRASH_TRACE();
+
+		SetID(GetID());
+		AssignTemplateProperties();
+	}
+}
+
+
+void IInstance::SerializeClass(TArchive& aArchive) // FUNCTION: SHH 0x103356d0
+{
+}
+
+void IInstance::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x103356e0
+{
+}
+
+IInstance* IInstance::Duplicate() // FUNCTION: SHH 0x103356f0
+{
+	IInstance* pDuplicate = 0;
+
+	const TStdFileHandle* fileHandle1 = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
+	TArchiveWriteFile tempWrite(fileHandle1, false);
+	Serialize(tempWrite);
+
+	pDuplicate = GetDuplicationScriptDef()->CreateInstance();
+
+	const TStdFileHandle* fileHandle2 = StdFile::MemoryFileOpen(ReadAccess, StdFile::MemoryFileQueryData(fileHandle1), StdFile::Length(fileHandle1));
+	TArchiveReadFile tempRead(fileHandle2, false);
+	pDuplicate->Serialize(tempRead);
+	pDuplicate->NewID();
+
+	StdFile::MemoryFileClose(fileHandle2);
+	StdFile::MemoryFileClose(fileHandle1);
+
+	return pDuplicate;
+}
+
+void IInstance::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes) // FUNCTION: SHH 0x10335870
+{
+	if (nUpdateTypes & 0x10000000)
+	{
+		if (GetScriptDef()->m_bMayContainPropertyInstances)
+		{
+			TArray<TProperty*>& aPropertyArray = GetScriptDef()->GetPropertyArray();
+			for (int ii = 0, iTotal = aPropertyArray.Length(); ii < iTotal; ++ii)
+			{
+				aPropertyArray[ii]->UpdateRefLinks(this, (THash<unsigned char*>&)aIDLinkHash, 1);
+			}
+		}
+	}
+}
+
+void IInstance::FixupInstancePtrs() // FUNCTION: SHH 0x10335920
+{
+}
+
+bool IInstance::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // FUNCTION: SHH 0x10335930
+{
+	bool bFound = false;
+	if (nUpdateTypes & 0x10000000)
+	{
+		if (GetScriptDef()->m_bMayContainPropertyInstances)
+		{
+			TArray<TProperty*>& aPropertyArray = GetScriptDef()->GetPropertyArray();
+			for (int ii = 0, iTotal = aPropertyArray.Length(); ii < iTotal; ++ii)
+			{
+				if (aPropertyArray[ii]->IsRef(this, (unsigned char*)pInstance, 1))
+				{
+					bFound = true;
+					break;
+				}
+			}
+		}
+	}
+	return bFound;
+}
+
+void IInstance::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes) // FUNCTION: SHH 0x103359f0
+{
+	if (nUpdateTypes & 0x10000000)
+	{
+		if (GetScriptDef()->m_bMayContainPropertyInstances)
+		{
+			TArray<TProperty*>& aPropertyArray = GetScriptDef()->GetPropertyArray();
+			for (int ii = 0, iTotal = aPropertyArray.Length(); ii < iTotal; ++ii)
+			{
+				aPropertyArray[ii]->UpdateRef(this, (unsigned char*)pInstanceOld, (unsigned char*)pInstanceNew, 1);
+			}
+		}
+	}
+}
+
+void IInstance::AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsigned int nUpdateTypes) // FUNCTION: SHH 0x10335aa0
+{
+	if (nUpdateTypes & 0x10000000)
+	{
+		if (GetScriptDef()->m_bMayContainPropertyInstances)
+		{
+			TArray<TProperty*>& aPropertyArray = GetScriptDef()->GetPropertyArray();
+			for (int ii = 0, iTotal = aPropertyArray.Length(); ii < iTotal; ++ii)
+			{
+				aPropertyArray[ii]->AccumulateRef(this, (TArray<unsigned char*>&)aInstanceArray, 1);
+			}
+		}
+	}
+}
+
+bool operator<(const IInstance& lhs, const IInstance& rhs) // FUNCTION: SHH 0x10335b50
+{
+	return lhs.id < rhs.id;
+}
+
+int IInstance::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103360c0
+{
+	return 0;
+}
+
+void IInstance::SlayEd_PropertyChanged(unsigned int propType) // FUNCTION: SHH 0x103360d0
+{
+	if (propType == 2 && m_templateName != unk28)
+	{
+		AssignTemplateProperties();
+		unk28 = m_templateName;
+	}
+}
+
+void IInstance::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10336120
+{
+}
+
+// STUB: SHH 0x10336770 ?GetTypeInfo@TDataInterface@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103367a0 ?GetParentTypeInfo@TDataInterface@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103367d0 ?GetTypeName@TDataInterface@@UAEPBDXZ
+// STUB: SHH 0x103367f0 ?GetTypeInfo@TPropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10336820 ?GetParentTypeInfo@TPropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10336850 ?GetTypeName@TPropertyHandler@@UAEPBDXZ
+// STUB: SHH 0x10336870 ?IsDefaultTemplateProperty@TPropertyHandler@@UAE_NPBUTProperty@@@Z
+// FUNCTION: SHH 0x10336890 ?GetTypeInfo@IInstance@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x103368c0 ?GetParentTypeInfo@IInstance@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103368f0 ?GetTypeName@IInstance@@UAEPBDXZ
+// FUNCTION: SHH 0x10336910 ?IsEditorType@IInstance@@UBE_NXZ
+// STUB: SHH 0x10336920 ?XML_Serialize@IInstance@@UAEXAAUTXMLPropertyTemplate@InstanceTemplates@@@Z
+// STUB: SHH 0x10336930 ?Script_Setup@IInstance@@UAEXXZ
+// STUB: SHH 0x10336940 ?Init@IInstance@@UAE_NXZ
+// STUB: SHH 0x10336950 ?IsExportable@IInstance@@UBE_NXZ
+// FUNCTION: SHH 0x10336960 ??_EIInstance@@UAEPAXI@Z
+// FUNCTION: SHH 0x103369a0 ??1TPropertyHandler@@UAE@XZ
+// FUNCTION: SHH 0x103369c0 ??_GTPropertyHandler@@UAEPAXI@Z
+// FUNCTION: SHH 0x10336a00 ??_GTDataInterface@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10336a40 ?Clear@?$TArray@UTIDString@@@@QAEXXZ
 // FUNCTION: SHH 0x10337890 ?Clear@?$TArray@PAUTScriptDef@@@@QAEXXZ

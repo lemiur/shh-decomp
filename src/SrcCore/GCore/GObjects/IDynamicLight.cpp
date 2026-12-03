@@ -1,7 +1,8 @@
-#include "IDynamicLight.h"
+#include <IDynamicLight.h>
 #include "InstanceManager.h"
 #include "StdMem_Track.h"
 #include "StdTimer.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
@@ -36,6 +37,27 @@ void IDynamicLight::Prop_Serialize() // STUB: SHH 0x10295340
 	GetClassScriptDef()->Prop_AddFlt("Attachment Offset Z", m_attachmentOffset.z, 0, -1e38f, 1e38f);
 }
 
+bool IDynamicLight::Init() { // STUB: SHH 0x10295500 // Retail expands TRndLight::SetColor inline.
+	if (!IObject::Init())
+		return false;
+
+	m_light = CreateLight();
+
+	ASSERT(m_light);
+	if (!m_light)
+		return false;
+
+
+	m_light->SetColor(m_color * m_intensity);
+
+	if (m_attachTo)
+	{
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	}
+
+	return true;
+}
+
 void IDynamicLight::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10295910
 {
 	m_light->AddToRenderList(TRndScene::GetDefaultWorldListID());
@@ -68,10 +90,9 @@ IOmniLight::~IOmniLight() // FUNCTION: SHH 0x10295db0
 	m_light = 0;
 }
 
-void IOmniLight::Prop_Serialize() // STUB: SHH 0x10295e50
+void IOmniLight::Prop_Serialize() // FUNCTION: SHH 0x10295e50
 {
-	TScriptDef* pDef = GetClassScriptDef();
-	pDef->Prop_AddFlt("Range", m_range, 0, 0.0f, 1e38f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Range", m_range, 0, 0.0f, 1e38f)->nSlayEdPropType = 2;
 	IDynamicLight::Prop_Serialize();
 }
 
@@ -81,6 +102,26 @@ bool IOmniLight::Init() // STUB: SHH 0x10295ea0
 		return false;
 	m_light->SetRange(m_range);
 	return true;
+}
+
+void IOmniLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10295f00
+{
+	TMatrix4 lightMatrix(Mtx_GetWorld());
+
+	if (m_attachTo)
+	{
+		if (m_attachOrientation)
+		{
+			m_binding.GetBindPosition(lightMatrix);
+		}
+		else
+		{
+			m_binding.GetBindPosition(lightMatrix.rl);
+		}
+	}
+
+	m_light->SetMatrix(lightMatrix);
+	IDynamicLight::RenderSetup(params);
 }
 
 TRndLight* IOmniLight::CreateLight() // FUNCTION: SHH 0x10295fa0
@@ -118,6 +159,36 @@ void IProjectorLight::Prop_Serialize() // FUNCTION: SHH 0x102963a0
 	GetClassScriptDef()->Prop_AddImg("Custom Texture", "Textures", m_texturePath, 0)->nSlayEdPropType = 2;
 }
 
+void IProjectorLight::PreCache() // STUB: SHH 0x102964f0
+{
+	if (!m_texturePath.IsEmpty())
+	{
+		m_texturePath.Path_StripExt();
+		TFileName filename(m_texturePath, LOWERCASE);
+		IStandard->base.pIF->Res()->PreCache(filename, RESOURCETYPE_TEXTURE, 0);
+	}
+}
+
+void IProjectorLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x102968d0
+{
+	TMatrix4 lightMatrix(Mtx_GetWorld());
+
+	if (m_attachTo)
+	{
+		if (m_attachOrientation)
+		{
+			m_binding.GetBindPosition(lightMatrix);
+		}
+		else
+		{
+			m_binding.GetBindPosition(lightMatrix.rl);
+		}
+	}
+
+	m_light->SetMatrix(lightMatrix);
+	IDynamicLight::RenderSetup(params);
+}
+
 TRndLight* IProjectorLight::CreateLight() // FUNCTION: SHH 0x10296970
 {
 	return m_light = new TRndProjectorLight(RND_LIGHT_SPOT, m_attenuationType, m_castShadowsStatic, m_castShadowsDynamic, true);
@@ -128,7 +199,7 @@ TRndLight* IProjectorLight::CreateLight() // FUNCTION: SHH 0x10296970
 // FUNCTION: SHH 0x102975d0 ?GetParentTypeInfo@IDynamicLight@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10297600 ?GetTypeName@IDynamicLight@@UAEPBDXZ
 // FUNCTION: SHH 0x10297620 ?IsEditorType@IDynamicLight@@UBE_NXZ
-// STUB: SHH 0x10297630 ?CreateLight@IDynamicLight@@MAEPAUTRndLight@@XZ
+// FUNCTION: SHH 0x10297630 ?CreateLight@IDynamicLight@@MAEPAUTRndLight@@XZ
 // FUNCTION: SHH 0x10297680 ??_GIDynamicLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x102978a0 ?GetTypeInfo@IOmniLight@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x102978d0 ?IsTypeOf@IOmniLight@@UBE_NUTTypeInfoPrim@@@Z

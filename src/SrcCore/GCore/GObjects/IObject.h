@@ -21,7 +21,14 @@ template <class T> class hkArray;
 struct TTypeInfoPrim;
 struct TScriptDef;
 struct TBindSectorChild;
-struct TObjectTickData;
+struct TObjectTickData
+{
+	TObjectTickData();
+
+	TVector m_instantaniousVelocity;
+	TVector m_averagevelocity;
+	TVector m_oldLocation;
+};
 struct TCinematics;
 struct TNavMeshOccupier;
 struct TNMFaceLocater;

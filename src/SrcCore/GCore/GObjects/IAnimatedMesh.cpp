@@ -1,11 +1,158 @@
-#include "IAnimatedMesh.h"
+// include: c:\slayer\pc\slayer\standard
+#include <TPropertySystem.h>
 #include "StdDynArray.hpp"
+#include "IAnimatedMesh.h"
 #include "InstanceManager.h"
+#include "../../GMesh/GMAnimMesh.h"
 #include "TProperty.h"
 #include "StdRTTI.h"
+#include "StdMathBound.h"
+
+INSTANCE_IMPLEMENT(IAnimatedMesh, IMesh) // FUNCTION: SHH 0x1034b550 // FUNCTION: SHH 0x1034b560 // FUNCTION: SHH 0x1034b570 // FUNCTION: SHH 0x1034b580 // FUNCTION: SHH 0x1034b590
+
+IAnimatedMesh::~IAnimatedMesh() // FUNCTION: SHH 0x1034b710
+{
+}
+
+void IAnimatedMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1034b850
+{
+	IMesh::SlayEd_QueryDrawInfo(dList);
+	RefreshSequenceList();
+}
+
+bool IAnimatedMesh::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1034ba80
+{
+	IObject::SerializePersistentData(aArchive);
+	m_SequenceManager.SerializePersistentData(aArchive);
+	return aArchive.errorMessage == 0;
+}
+
+void IAnimatedMesh::PreCache() // FUNCTION: SHH 0x1034bac0
+{
+	IMesh::PreCache();
+	m_SequenceManager.PreCache();
+}
+
+void IAnimatedMesh::InitInLevel() // FUNCTION: SHH 0x1034bbc0
+{
+	IObject::InitInLevel();
+	m_fAnimationLimitDistance = (float)((double)m_fAnimationLimitDistance * (double)m_fAnimationLimitDistance);
+}
+
+float IAnimatedMesh::GetRadius() // STUB: SHH 0x1034bc00
+{
+	TBoundBox bound;
+	Phys_GetAABB(bound);
+	return (bound.m_vMax - bound.m_vMin).Length() * 0.5;
+}
+
+void IAnimatedMesh::PostLoadMesh() // FUNCTION: SHH 0x1034bc50
+{
+	IMesh::PostLoadMesh();
+}
+
+void IAnimatedMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1034bff0
+{
+	TGMAnimMesh* pAnimMesh = rtti_cast<TGMAnimMesh>(m_pMesh);
+	if (pAnimMesh)
+	{
+		pAnimMesh->SetDirty();
+	}
+	IMesh::Mtx_SetWorld(input, bUpdateRigidBodies);
+}
+
+void IAnimatedMesh::Trigger() // FUNCTION: SHH 0x1034c040
+{
+	m_SequenceManager.StartAnimation();
+}
+
+void IAnimatedMesh::UnTrigger() // FUNCTION: SHH 0x1034c060
+{
+	m_SequenceManager.StopAnimation();
+}
+
+void IAnimatedMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) // FUNCTION: SHH 0x1034c080
+{
+	IMesh::GetAsTarget(aProspect, pTriggerer, aTransform);
+}
+
+TGameFacialAnimation* IAnimatedMesh::GetFA() // FUNCTION: SHH 0x1034c0b0
+{
+	if (m_pMesh)
+	{
+		TGMAnimMesh* pAnimMesh = rtti_cast<TGMAnimMesh>(m_pMesh);
+		if (pAnimMesh)
+		{
+			return &pAnimMesh->m_facialAnimation;
+		}
+	}
+	return 0;
+}
+
+void IAnimatedMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1034c890
+{
+}
+
+void IAnimatedMesh::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x1034c8a0
+{
+	RemoveHighlight();
+	IMesh::Event_CineStart(pStrmCinMgr);
+}
+
+void IAnimatedMesh::Event_CineEnd() // FUNCTION: SHH 0x1034c8d0
+{
+	IMesh::Event_CineEnd();
+}
+
+void TMesh_Sequence::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x1034cdc0
+{
+	archive << m_AnimationTime;
+}
+
+void TMesh_SequenceManager::PreCache() // FUNCTION: SHH 0x1034d400
+{
+	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
+	{
+		m_dSequences[i].PreCache();
+	}
+}
+
+void TMesh_SequenceManager::StartAnimation() // FUNCTION: SHH 0x1034db00
+{
+	if (m_IsAnimating)
+		return;
+	if (m_dSequences.IsEmpty())
+		return;
+	Trans(m_FirstSequenceName, 0, 0, 0.0f, false);
+}
+
+void TMesh_SequenceManager::StopAnimation() // FUNCTION: SHH 0x1034db50
+{
+	m_IsAnimating = false;
+	m_pOwner->SetManagerFlags(m_pOwner->managerFlags & ~8);
+}
+
+void TMesh_SequenceManager::GetSequenceNames(TArray<TString>& dSequenceNameList) // FUNCTION: SHH 0x1034db80
+{
+	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
+	{
+		dSequenceNameList.Add(m_dSequences[i].m_SequenceName);
+	}
+}
+
+// FUNCTION: SHH 0x1034e7d0 ?GetTypeInfo@IAnimatedMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1034e800 ?GetParentTypeInfo@IAnimatedMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1034e830 ?GetTypeName@IAnimatedMesh@@UAEPBDXZ
+// FUNCTION: SHH 0x1034e850 ?IsEditorType@IAnimatedMesh@@UBE_NXZ
+// FUNCTION: SHH 0x1034e860 ??_EIAnimatedMesh@@UAEPAXI@Z
 struct TArchive;
 struct TProperty;
 struct TRTTI;
+
+TMesh_HitReaction::TMesh_HitReaction() // FUNCTION: SHH 0x1034dc70
+{
+	m_bRemoveWhenPlayed = false;
+}
 
 struct TMesh_HitReaction;
 struct TMesh_Sequence;
@@ -168,3 +315,11 @@ template void TArray<TMesh_Sequence>::SetLength(int, TMesh_Sequence const&);
 template int TArray<TMesh_Sequence>::Add(TMesh_Sequence const&);
 // FUNCTION: SHH 0x10352190 ?MoveToNewBuffer@?$TArray@UTMesh_Sequence@@@@AAEXXZ
 template void TArray<TMesh_Sequence>::MoveToNewBuffer();
+
+// STUB: SHH 0x1034f3f0 ??$Prop_AddGrpList__@UTMesh_HitReaction@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_HitReaction@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TMesh_HitReaction, TScriptDef>(const char*, TArray<TMesh_HitReaction>&, short, unsigned short, const char*, int);
+// STUB: SHH 0x1034f730 ??$Prop_AddGrpList__@UTMesh_Sequence@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_Sequence@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TMesh_Sequence, TScriptDef>(const char*, TArray<TMesh_Sequence>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x103511e0 ??_G?$TProperty_GroupList@UTMesh_HitReaction@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1034ef20 ??$rtti_cast@UTGMAnimMesh@@@@YAPAUTGMAnimMesh@@PAUTRTTI@@@Z
+template TGMAnimMesh* rtti_cast<TGMAnimMesh>(TRTTI*);

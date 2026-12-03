@@ -20,8 +20,8 @@ struct TMatrix4;
 #define MANAGERFLAG_UNK40 0x40
 #define MANAGERFLAG_UNK80 0x80
 #define MANAGERFLAG_UNK100 0x100
+#define MANAGERFLAG_UNK800 0x800
 #define MANAGERFLAG_SINGLETON 0x8000
-
 // The members one line of each instance class declares (iinstance.h:62 for IInstance): its RTTI, its
 // script definition and IsEditorType. The macro's name is not recorded; INSTANCE_DECLARE is invented.
 // INSTANCE_IMPLEMENT (InstanceManager.h) defines the script members.

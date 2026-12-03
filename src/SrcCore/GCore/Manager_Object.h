@@ -7,6 +7,7 @@
 #include "../../Slayer/Standard/StdTimer.h"
 #include "GObjects/Manager_Base.h"
 #include "GObjects/CommandManager.h"
+#include "GObjects/GOTypes.h"
 
 struct TSleepStats
 {
@@ -61,8 +62,16 @@ struct T_TriSortList : public TStdContainerManaged
 
 struct TSectorStatus;
 struct TSectorList;
-struct TCallbackTimer;
-struct TGDamage;
+struct TCallbackTimer
+{
+	TCallbackTimer* pNext;
+	IObject* pObject;
+	bool recur;
+	int handle;
+	float spacing;
+	float remainingDelay;
+	TGDamage damage;
+};
 struct TArchive;
 struct IEntity;
 struct TDebugRender;

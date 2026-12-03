@@ -41,8 +41,8 @@ struct IRagdollAttachment : public IEntity /* +0x0 */ {
 	TIDString m_idsBoneName; /* +0x224 */
 	bool m_bTriggerOnStartup; /* +0x230 */
 	TArray<TIDString> unk234; /* PC only, +0x234 */
-	IInstancePtr<IInstance> unk254; /* PC only, +0x254 */
-	IRagdollAttachment() // STUB: SHH 0x1029c1e0
+	IInstancePtr<IDynamicMesh> unk254; /* PC only, +0x254 */
+	IRagdollAttachment() // FUNCTION: SHH 0x1029c1e0
 		: m_pDynamicMesh(0)
 		, m_bTriggerOnStartup(true)
 	{}
@@ -51,6 +51,7 @@ struct IRagdollAttachment : public IEntity /* +0x0 */ {
 	virtual void Trigger(); // override, idynamicmesh.cpp:244
 	virtual void UnTrigger(); // override, idynamicmesh.cpp:251
 	virtual void Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies); // override, idynamicmesh.cpp:228
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
 protected:
 	bool FreezeRagdollBone(); // idynamicmesh.cpp:257
 	bool UnfreezeRagdollBone(); // idynamicmesh.cpp:269

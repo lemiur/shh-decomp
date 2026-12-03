@@ -9,7 +9,7 @@
 #include "TInstRenderData.h"
 #include "StdSequenceOptimizers.hpp"
 #include "Manager_Object.h"
-
+#include "StdTime.h"
 struct IObject;
 struct TClassType;
 struct TRTTI;
@@ -146,13 +146,13 @@ template TManager_Object::TObjectInitting* TArray<TManager_Object::TObjectInitti
 // FUNCTION: SHH 0x10249e50 ??_E?$THashString@PAUTClassType@@$0EH@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1024bd30 ??_E?$TArray@UTObjectInitting@TManager_Object@@@@UAEPAXI@Z
 
-int __cdecl L_SortGroup(TClassType* const* a, TClassType* const* b) // STUB: SHH 0x1023f3f0
+int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // STUB: SHH 0x1023f3f0 // Retail places the two size locals in reversed stack slots.
 {
-	int aSize = (*a)->sizeTotal;
-	int bSize = (*b)->sizeTotal;
-	if (aSize > bSize)
+	int totalSize = (*p1)->sizeTotal;
+	int otherTotalSize = (*p2)->sizeTotal;
+	if (totalSize > otherTotalSize)
 		return -1;
-	if (aSize < bSize)
+	if (totalSize < otherTotalSize)
 		return 1;
 	return 0;
 }
@@ -718,43 +718,55 @@ int __cdecl L_SortGroup(TClassType* const* a, TClassType* const* b) // STUB: SHH
 
 
 
-void TManager_Object::Push_Initializing(IObject* pObject) // STUB: SHH 0x10240bf0
+void TManager_Object::Push_Initializing(IObject* pObject) // FUNCTION: SHH 0x10240bf0
 {
 	ASSERT(m_dInitStack.Length() < 8);
 	m_dInitStack.Add(pObject);
 }
-void TManager_Object::Pop_Initializing() // STUB: SHH 0x10240c50
+void TManager_Object::Pop_Initializing() // FUNCTION: SHH 0x10240c50
 {
 	ASSERT(m_dInitStack.Length());
 	m_dInitStack.Pop();
 }
 
-void TManager_Object::Startup(TStartupParameters& params) // STUB: SHH 0x10240cb0
+void TManager_Object::Startup(TStartupParameters& params) // FUNCTION: SHH 0x10240cb0
 {
 }
 
-void TManager_Object::Sleep_SectorSleep(TSectorList& sectorList) // STUB: SHH 0x102428b0
+void TManager_Object::Sleep_SectorSleep(TSectorList& sectorList) // FUNCTION: SHH 0x102428b0
 {
 }
 
-bool TManager_Object::IsObjectInDeleteList(IObject* pObject) // STUB: SHH 0x10246e20
+void TManager_Object::CreateDeathTimer(IObject* pObject, int milisecondDelay, const TGDamage& damage) // FUNCTION: SHH 0x10243060
+{
+	TCallbackTimer* pTimer = CreateObjectTimer(pObject, -1, milisecondDelay, false);
+	pTimer->damage = damage;
+}
+
+float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
+{
+	float timeToSync = static_cast<double>(TTickTime::m_tickTime) - static_cast<double>(m_timeIntoTick);
+	return timeToSync;
+}
+
+bool TManager_Object::IsObjectInDeleteList(IObject* pObject) // FUNCTION: SHH 0x10246e20
 {
 	return m_dDeletable.Contains(pObject);
 }
 
-bool TManager_Object::IsObjectPersistent(IObject* pObject) // STUB: SHH 0x10246e40
+bool TManager_Object::IsObjectPersistent(IObject* pObject) // FUNCTION: SHH 0x10246e40
 {
 	return pObject && pObject->id >= 0x70000000;
 }
 
-void TManager_Object::Physics_GlobalReEnable(bool valid) // STUB: SHH 0x10246e80
+void TManager_Object::Physics_GlobalReEnable(bool valid) // FUNCTION: SHH 0x10246e80
 {
 	if (valid)
 		m_validPhysics = false;
 	Physics_GlobalEnable(valid);
 }
 
-void TManager_Object::Physics_GlobalEnable(bool valid) // STUB: SHH 0x10246eb0
+void TManager_Object::Physics_GlobalEnable(bool valid) // FUNCTION: SHH 0x10246eb0
 {
 	if (valid == m_validPhysics)
 		return;

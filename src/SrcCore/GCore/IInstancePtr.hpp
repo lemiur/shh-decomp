@@ -447,10 +447,10 @@ private:
 
 
 
-
-
-
-
+template <class T, class U>
+inline bool operator==(const IInstancePtr<T>& lhs, const IInstancePtr<U>& rhs) {
+	return lhs.GetPtr() == rhs.GetPtr();
+}
 
 
 template <class T, class U>

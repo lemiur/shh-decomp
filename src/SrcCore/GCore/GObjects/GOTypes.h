@@ -5,6 +5,7 @@
 #include "../../../Slayer/Standard/StdString.h"
 #include "../../../Slayer/Standard/StdColor.h"
 #include "../../../Slayer/Standard/StdIDString.hpp"
+#include "../../../Slayer/Standard/StdMathVector.h"
 #include "GPhysicsData.h"
 // The home of TPropertyGroupInterface is not recorded; it is kept with its first user here.
 struct TPropertySystem;
@@ -91,6 +92,26 @@ struct TNetworkInfo
 	float fTimeSinceEvent; /* +0x00C */
 
 }; // sizeof 0x10
+
+struct TGDamage {
+	TGDamage() // gotypes.h:87
+	{
+		pObject = 0;
+		pObjectAttacker = 0;
+		damage = 0.0f;
+		vImpactPoint.Set(0.0f, 0.0f, 0.0f);
+		vImpactVelocity.Set(0.0f, 0.0f, 0.0f);
+		nDamageType = 0;
+		m_physicsRep = 0;
+	}
+	IObject* pObject; /* +0x000 */
+	IObject* pObjectAttacker; /* +0x004 */
+	physics::TCollisionRep* m_physicsRep; /* +0x008 */
+	float damage; /* +0x00C */
+	TVector vImpactPoint; /* +0x010 */ // check alignment
+	TVector vImpactVelocity; /* +0x020 */ // check alignment
+	unsigned int nDamageType; /* +0x030 */
+}; // sizeof 0x40
 
 struct TTriggerInfo
 {

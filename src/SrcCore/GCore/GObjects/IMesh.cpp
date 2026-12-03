@@ -6,25 +6,38 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include "StdSimple.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 
-INSTANCE_IMPLEMENT(IMesh, IEntity) // STUB: SHH 0x104185c0 // STUB: SHH 0x104185d0 // STUB: SHH 0x104185e0 // STUB: SHH 0x104185f0 // STUB: SHH 0x10418600
+INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
-bool IMesh::UsesPropertyType(mesh::TPropertiesBaseContainer* container) const // STUB: SHH 0x1041a0c0
+bool IMesh::UsesPropertyType(mesh::TPropertiesBaseContainer* container) const // FUNCTION: SHH 0x1041a0c0
 {
 	return StrICmp(container->GetTypeName(), "TPropertiesBaseContainer") == 0;
 }
 
-TGMMesh* IMesh::Mesh() // STUB: SHH 0x1041a340
+TGMMesh* IMesh::Mesh() // FUNCTION: SHH 0x1041a340
 {
 	return m_pMesh;
 }
 
-bool IMesh::IsMeshNamed(const char* pName) // STUB: SHH 0x1041a360
+bool IMesh::IsMeshNamed(const char* pName) // FUNCTION: SHH 0x1041a360 // Awaiting byte verification of the boolean return branches.
 {
-	return StrICmp(mesh.m_file.GetFile(REMOVE_EXT), pName) == 0;
+	if (StrICmp(mesh.m_file.GetFile(REMOVE_EXT), pName) == 0)
+		return true;
+	return false;
 }
 
-void IMesh::InitProperties() // STUB: SHH 0x1041a4b0
+void IMesh::Event_Delete() // FUNCTION: SHH 0x1041a3a0
+{
+	if (IStandard->base.pIF->pStreamMgr)
+	{
+		IStandard->base.pIF->pStreamMgr->RemoveInstanceCallbacks(this);
+	}
+	IObject::Event_Delete();
+}
+
+void IMesh::InitProperties() // FUNCTION: SHH 0x1041a4b0
 {
 	if (!m_overrideMeshProperties)
 	{
@@ -32,46 +45,46 @@ void IMesh::InitProperties() // STUB: SHH 0x1041a4b0
 	}
 }
 
-float IMesh::GetInitialHealth() // STUB: SHH 0x1041a4f0
+float IMesh::GetInitialHealth() // FUNCTION: SHH 0x1041a4f0
 {
 	return m_health.max;
 }
 
-void IMesh::PostLoadMesh() // STUB: SHH 0x1041aae0
+void IMesh::PostLoadMesh() // FUNCTION: SHH 0x1041aae0
 {
 }
 
-void IMesh::Ghost() // STUB: SHH 0x1041b920
+void IMesh::Ghost() // FUNCTION: SHH 0x1041b920
 {
 	IObject::Ghost();
 	SetVisible(false);
 }
 
-void IMesh::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // STUB: SHH 0x1041cba0
+void IMesh::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x1041cba0
 {
 	IObject::XML_Serialize(t);
 }
 
-bool IMesh::SlayEd_GetFlipState(bool& bFlipX, bool& bFlipY, bool& bFlipZ) // STUB: SHH 0x1041ccd0
+bool IMesh::SlayEd_GetFlipState(bool& bFlipX, bool& bFlipY, bool& bFlipZ) // FUNCTION: SHH 0x1041ccd0
 {
 	return true;
 }
 
-void IMesh::SlayEd_SetFlipState(bool bFlipX, bool bFlipY, bool bFlipZ) // STUB: SHH 0x1041cce0
+void IMesh::SlayEd_SetFlipState(bool bFlipX, bool bFlipY, bool bFlipZ) // FUNCTION: SHH 0x1041cce0
 {
 }
 
-TRGBA IMesh::Render_QueryDebugColor() const // STUB: SHH 0x1041d550
+TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
 {
 	return TRGBA(0.3f, 0.25f, 0.75f, 1.0f);
 }
 
-TRGB IMesh::QueryWireColor() const // STUB: SHH 0x1041d5a0
+TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
 {
 	return TRGB(0.8f, 0.8f, 0.8f);
 }
 
-void IMesh::HandleExplosion() // STUB: SHH 0x1041e140
+void IMesh::HandleExplosion() // FUNCTION: SHH 0x1041e140
 {
 	if (m_eExplosion != -1)
 	{
@@ -79,7 +92,7 @@ void IMesh::HandleExplosion() // STUB: SHH 0x1041e140
 	}
 }
 
-bool IMesh::Cine_IsEventTypeSupported(int nType) // STUB: SHH 0x1041e180
+bool IMesh::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1041e180
 {
 	return IObject::Cine_IsEventTypeSupported(nType) || nType == 0x3ef;
 }
@@ -89,7 +102,7 @@ bool IMesh::Cine_IsEventTypeSupported(int nType) // STUB: SHH 0x1041e180
 // STUB: SHH 0x10422210 ?GetTypeName@IMesh@@UAEPBDXZ
 // STUB: SHH 0x10422230 ?IsEditorType@IMesh@@UBE_NXZ
 // STUB: SHH 0x10422240 ??_EIMesh@@UAEPAXI@Z
-// STUB: SHH 0x10429390 ??_G?$TScriptDefTemplate@UIMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10429390 ??_G?$TScriptDefTemplate@UIMesh@@@@UAEPAXI@Z
 
 struct TGMMesh;
 
@@ -148,6 +161,39 @@ template void TArray<IMesh::TSubMeshLink>::SetAllocLength(int);
 template IMesh::TSubMeshLink* TArray<IMesh::TSubMeshLink>::Allocate(int);
 
 // FUNCTION: SHH 0x104240a0 ??_E?$TArray@UTSubMeshLink@IMesh@@@@UAEPAXI@Z
+
+INSTANCE_IMPLEMENT(IMeshVariationManager, IObject) // FUNCTION: SHH 0x1041efb0 // FUNCTION: SHH 0x1041efc0 // FUNCTION: SHH 0x1041efd0 // FUNCTION: SHH 0x1041efe0 // FUNCTION: SHH 0x1041eff0
+
+IMeshVariationManager::IMeshVariationManager() // FUNCTION: SHH 0x1041f030
+{
+	m_bInited = false;
+	managerFlags |= MANAGERFLAG_SINGLETON;
+	managerFlags |= MANAGERFLAG_UNK800;
+}
+
+IMeshVariationManager::~IMeshVariationManager() // FUNCTION: SHH 0x1041f0c0
+{
+}
+
+bool IMeshVariationManager::Init() // FUNCTION: SHH 0x1041f120
+{
+	if (!m_bInited && !InitXML())
+	{
+		return false;
+	}
+	return IObject::Init();
+}
+
+void IMeshVariationManager::SlayEd_SetVariation(IMesh* pIMesh, TInstRenderDataMesh* pMesh, TIDString variationName) // FUNCTION: SHH 0x1041fa50
+{
+}
+
+// FUNCTION: SHH 0x10422680 ?GetTypeInfo@IMeshVariationManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x104226b0 ?IsTypeOf@IMeshVariationManager@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10422730 ?GetParentTypeInfo@IMeshVariationManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10422760 ?GetTypeName@IMeshVariationManager@@UAEPBDXZ
+// FUNCTION: SHH 0x10422780 ?IsEditorType@IMeshVariationManager@@UBE_NXZ
+// FUNCTION: SHH 0x10422790 ??_EIMeshVariationManager@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x104227d0 ??0?$TArray@UTMesh@TXML@IMeshVariationManager@@@@QAE@XZ
 template TArray<IMeshVariationManager::TXML::TMesh>::TArray();

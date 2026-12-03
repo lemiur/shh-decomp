@@ -53,6 +53,26 @@ void IPointWarp::Prop_Serialize() // FUNCTION: SHH 0x1046bd20
 	GetClassScriptDef()->Prop_AddInstPtrList("Triggers", m_dTriggerList, 256, 0)->SetHelpText("The list to trigger when this warp point is used.");
 }
 
+void IPointWarp::WarpTo(IPointWarp* pTarget) // STUB: SHH 0x1046c6a0
+{
+	if (!pTarget)
+	{
+		return;
+	}
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	pPlayer->Teleport(pTarget->Mtx_GetWorld(), true, true, true, false, true, true);
+	for (int i = 0, nTriggers = pTarget->m_dTriggerList.Length(); i < nTriggers; ++i)
+	{
+		pTarget->SendTrigger(pTarget->m_dTriggerList[i], false);
+	}
+}
+
 INSTANCE_IMPLEMENT(IPointSpawnPlayer, IPoint) // FUNCTION: SHH 0x1046c760 // FUNCTION: SHH 0x1046c770 // FUNCTION: SHH 0x1046c780 // FUNCTION: SHH 0x1046c790 // FUNCTION: SHH 0x1046c7a0
 
 IPointSpawnPlayer::IPointSpawnPlayer() // FUNCTION: SHH 0x1046c7e0

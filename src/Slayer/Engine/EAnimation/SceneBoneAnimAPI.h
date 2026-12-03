@@ -97,8 +97,9 @@ bool Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle);
 bool Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle);
 void Skel_GetBoneTransformInWorldSpace(void* hAnim, int boneIndex, TMatrix4& transform);
 void Skel_GetBoneTransformInModelSpace(void* hAnim, int boneIndex, TMatrix4& transform);
+void Skel_ProcessCallbacks(void* hAnim, float elapsed);
+void ReleaseBoneGroup(void* boneGroup);
 }
-
 
 
 namespace TAnimationAPI
@@ -115,12 +116,12 @@ struct TAnimationRep
 	void SetIsFacialFlag(bool flag) { m_isFacial = flag; }
 	void SetTime(float t) { m_time = t; }
 	void SetWeight(float w) { m_weight = w; }
-	TResource<HavokAnimationAPI::THavokAnimData> GetAnimation() const;
+	TResource<HavokAnimationAPI::THavokAnimData> GetAnimation() const { return m_animation; }
 	void* GetBoneGroup() const;
 	bool GetUpdateTrackMaskFlag() const;
 	bool GetDirtyFlag() const;
-	bool GetIsFacialFlag() const;
-	float GetTime() const;
+	bool GetIsFacialFlag() const { return m_isFacial; }
+	float GetTime() const { return m_time; }
 	float GetWeight() const;
 	TAnimationAPI::TAnimationRep& operator=(const TAnimationAPI::TAnimationRep&);
 	bool operator==(const TAnimationAPI::TAnimationRep&);
@@ -133,28 +134,38 @@ private:
 	float m_time;
 	float m_weight;
 };
-}
 
-namespace TAnimationAPI
-{
 struct TSkeletonState
 {
-	TSkeletonState();
+	TSkeletonState()
+	{
+		m_dirty = true;
+		m_numFacialAnimReps = 0;
+	}
 	TSkeletonState(void*, TResource<HavokAnimationAPI::THavokAnimData>, void*);
 	~TSkeletonState();
 	void SetDirty();
 	void SetClean() { m_dirty = false; }
 	void SetInstanceData(void*);
-	void AddRep(const TAnimationRep&);
+	void AddRep(const TAnimationRep& rep)
+	{
+		m_dAnimation.Add(rep);
+		m_dirty = true;
+		if (rep.GetIsFacialFlag())
+		{
+			++m_numFacialAnimReps;
+		}
+	}
 	void RemoveRep(int);
 	void RemoveAllReps();
 	void* GetInstanceData() { return m_instanceData; }
 	bool GetDirtyFlag() const;
-	int GetNumAnimation() const;
+	int GetNumAnimation() const { return m_dAnimation.Length(); }
 	int GetNumFacialAnimReps() const;
-	TAnimationRep& operator[](unsigned int);
-	const TAnimationRep& operator[](unsigned int) const;
+	TAnimationRep& operator[](unsigned int id);
+	const TAnimationRep& operator[](unsigned int id) const;
 	int FindRep(TResource<HavokAnimationAPI::THavokAnimData>);
+
 private:
 	void* m_instanceData;
 	bool m_dirty;
@@ -163,4 +174,26 @@ private:
 };
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace TAnimationAPI
+{
+inline TAnimationRep& TSkeletonState::operator[](unsigned int id)
+{
+	ASSERT(id < m_dAnimation.Length());
+	return m_dAnimation[id];
+}
+}
 #endif

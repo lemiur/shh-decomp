@@ -26,8 +26,9 @@ struct IDynamicLight : public IEntity /* +0x0 */ {
 	virtual void RenderSetup(const TGTickParams& params); // override, idynamiclight.cpp:83
 	virtual void Trigger(); // override, idynamiclight.cpp:88
 	virtual void UnTrigger(); // override, idynamiclight.cpp:94
-	// line 30:
+protected:
 	virtual TRndLight* CreateLight() { ASSERT(0); return 0; }
+public:
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& renderList); // idynamiclight.cpp:100
 	TRndLight* GetLight() { return m_light; }
 	const TRndLight* GetLight() const { return m_light; }

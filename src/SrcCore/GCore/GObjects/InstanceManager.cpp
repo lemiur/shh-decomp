@@ -1,4 +1,5 @@
 #include "InstanceManager.h"
+#include "TInstancePropertyTemplate.h"
 #include "StdHash.h"
 #include "StdHashString.h"
 #include "TProperty.h"
@@ -10,13 +11,1856 @@
 #include "../IInstancePtr.hpp"
 #include "IInstance.h"
 #include "StdSequenceOptimizers.hpp"
-
-struct TScriptDef;
+#include "StdSimple.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "StdTimer.h"
+#include "TCine_EventsDef.h"
 struct TProperty;
 struct TGMMeshSpec;
 struct TTypeInfoPrim;
 struct TProperty_FlagBit;
 struct IInstance;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TScriptDef* TInstanceManager::GetScriptDefRoot() { // FUNCTION: SHH 0x10310ae0
+	return sm_pScriptDefRoot;
+}
+
+
+void TInstanceManager::AddScriptDef(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10310af0
+{
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefLast->m_pScriptDefNextSibling = pScriptDef;
+		sm_pScriptDefLast = pScriptDef;
+	}
+	else
+	{
+		sm_pScriptDefRoot = pScriptDef;
+		sm_pScriptDefLast = pScriptDef;
+	}
+}
+
+IInstance* TInstanceManager::DuplicateInstance(IInstance* pInstance) { // STUB: SHH 0x10310b30 // Awaiting byte verification of the local scopes.
+	IInstance* pDuplicate = CreateInstance(pInstance->GetTypeInfo());
+
+	if (pDuplicate)
+	{
+		int nSize;
+
+		unsigned char* pData = GetInstanceData(pInstance, nSize);
+
+		if (pData)
+			SetInstanceData(pDuplicate, pData, nSize);
+	}
+
+	return pDuplicate;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TScriptDef* TInstanceManager::FindEstimatedScriptDef(const char* pszScript, const TArray<TTypeInfoPrim>& dTypes) // FUNCTION: SHH 0x10311370
+{
+	TScriptDef* pBestDef = 0;
+	int bestScore = 0;
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefRoot->FindEstimatedScriptDef(pszScript, &bestScore, &pBestDef, dTypes);
+	}
+	return pBestDef;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TInstanceManager::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 0x103119e0
+{
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefRoot->ClearDefaultInstances(forceDelete);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TInstanceManager::RemoveNonPersistentData() { // FUNCTION: SHH 0x10311b10
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ReleaseMemory");
+	Mem_PushCategory("InstanceManager", MEMORYGROUP_PROGRAMMING);
+
+
+
+
+	ClearScriptDefProperties();
+	UpdateScriptDefProperties(true);
+	ClearDefaultInstances(false);
+
+
+
+
+
+
+
+
+	Mem_PopCategory("InstanceManager");
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0x10311b80
+{
+	bool bShared = false;
+	return ShareProperty(pInput, bShared);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
+	return sm_nPropertyCount;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IInstance* TScriptDef::GetDefaultInstance() { // FUNCTION: SHH 0x10313ad0
+	return m_pInstanceDefault;
+}
+
+
+void TScriptDef::ClearAllProperties() // FUNCTION: SHH 0x10313af0
+{
+	while (GetFirstInstanceProperty())
+	{
+		TProperty* pNext = 0;
+		for (TProperty* pProperty = GetFirstInstanceProperty(); pProperty; pProperty = pNext)
+		{
+			pNext = pProperty->m_pPropertyNext;
+			pProperty->Unregister();
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TScriptDef::Prop_DefineType(void* aPropertyDataPtr) { // FUNCTION: SHH 0x10313df0
+	sm_pScriptDefProp = this;
+	TPropertySystem::Prop_DefineType(aPropertyDataPtr);
+}
+
+
+void TScriptDef::Prop_UndefineType() // FUNCTION: SHH 0x10313e20
+{
+	TPropertySystem::Prop_UndefineType();
+	sm_pScriptDefProp = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const char* TScriptDef::GetScriptName() { // FUNCTION: SHH 0x10314070
+	return m_szScript;
+}
+
+
+TProperty* TScriptDef::DuplicateProperty(TProperty* pProperty) { // FUNCTION: SHH 0x10314090
+	return ShareProperty(pProperty);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TScriptDef* TScriptDef::GetWorkingScriptDef() { // FUNCTION: SHH 0x10314120
+	return sm_pScriptDefProp ? sm_pScriptDefProp : this;
+}
+
+
+TArray<TPropertyInstanceInfo>& TScriptDef::GetPropertyStack() { // FUNCTION: SHH 0x10314150
+	return GetWorkingScriptDef()->m_aPropertyStack;
+}
+
+
+TPropertySystem* TScriptDef::GetParentPropertySystem() { // FUNCTION: SHH 0x10314170
+	return m_pScriptDefParent;
+}
+
+
+TArray<TProperty *>& TScriptDef::GetPropertyArray() { // FUNCTION: SHH 0x10314190
+	return GetWorkingScriptDef()->m_aPropertyArray;
+}
+
+
+TProperty* TScriptDef::GetFirstInstanceProperty() { // FUNCTION: SHH 0x103141b0
+	return sm_pPropertyFirst;
+}
+
+
+TProperty* TScriptDef::GetFirstProperty() { // FUNCTION: SHH 0x103141c0
+	return sm_pPropertyFirst;
+}
+
+
+void TScriptDef::SetFirstProperty(TProperty* pProperty) { // FUNCTION: SHH 0x103141d0
+	sm_pPropertyFirst = pProperty;
+}
+
+
+bool TScriptDef::IgnoreDropListAsserts() { // FUNCTION: SHH 0x103141f0 // Awaiting byte verification of the pointer-to-bool conversion.
+	return static_cast<bool>(IStandard->base.pIF->pStaticParams);
+}
+
+
+TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags) // STUB: SHH 0x10314210 // Retail expands the transform-property destructor inline.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_TransformInstance aProperty;
+	TProperty* pProperty = &aProperty;
+	Prop_StandardPropertyAdd(pProperty, &matrix, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddTfmInstList(const char* pFieldName, TArray<TMatrix4>& matrix, short nMaxItems, unsigned short flags) // STUB: SHH 0x10314350 // Retail expands the transform-property destructor inline.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_TransformInstance aProperty;
+	TProperty* pProperty = &aProperty;
+	Prop_StandardPropertyAdd(pProperty, &matrix, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddInst__(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314490
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Instance aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Instance*>(pProperty)->SetConstraints(aRuntimeIDList, bID);
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddInstList__(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314610
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Instance aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Instance*>(pProperty)->SetConstraints(aRuntimeIDList, bID);
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags) // FUNCTION: SHH 0x10314790
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	return Prop_AddClass(pFieldName, field, flags, aRuntimeIDList);
+}
+
+
+TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim typeInfo) // FUNCTION: SHH 0x10314810
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	aRuntimeIDList.Add(typeInfo);
+	return Prop_AddClass(pFieldName, field, flags, aRuntimeIDList);
+}
+
+
+
+TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x10314890
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	return Prop_AddClassList(pFieldName, field, nMaxItems, flags, aRuntimeIDList);
+}
+
+
+TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim typeInfo) // FUNCTION: SHH 0x10314910
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	aRuntimeIDList.Add(typeInfo);
+	return Prop_AddClassList(pFieldName, field, nMaxItems, flags, aRuntimeIDList);
+}
+
+
+
+TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x103149a0
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Class aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Class*>(pProperty)->SetConstraints(aRuntimeIDList);
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314b00
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Class aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Class*>(pProperty)->SetConstraints(aRuntimeIDList);
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags) // STUB: SHH 0x10314c60 // The mesh-property constructor and destructor boundaries differ.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Mesh aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Mesh*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_Mesh*>(pProperty)->pszInitialFolder = "";
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags) // STUB: SHH 0x10314dd0 // The mesh-property constructor and destructor boundaries differ.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Mesh aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Mesh*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_Mesh*>(pProperty)->pszInitialFolder = "";
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddMapMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags) // STUB: SHH 0x10314f40 // The map-mesh property constructor and destructor boundaries differ.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_MapMesh aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_MapMesh*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_MapMesh*>(pProperty)->pszInitialFolder = "";
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags) // STUB: SHH 0x103150c0 // The sound-property constructor and destructor boundaries differ.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Sound aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Sound*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_Sound*>(pProperty)->pszInitialFolder = pszInitialFolder;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddSndList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags) // STUB: SHH 0x10315220 // The sound-property constructor and destructor boundaries differ.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Sound aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Sound*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_Sound*>(pProperty)->pszInitialFolder = pszInitialFolder;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddMusic(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags) // STUB: SHH 0x10315380 // The music-property constructor and destructor boundaries differ.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Music aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Music*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_Music*>(pProperty)->pszInitialFolder = pszInitialFolder;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddMusicList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags) // STUB: SHH 0x103154e0 // The music-property constructor and destructor boundaries differ.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Music aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Music*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_Music*>(pProperty)->pszInitialFolder = pszInitialFolder;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddRes(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TString& field, unsigned short flags) // STUB: SHH 0x10315640 // The resource-string property cleanup differs.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_ResourceString aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_ResourceString*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_ResourceString*>(pProperty)->pszInitialFolder = pszInitialFolder;
+	static_cast<TInstanceProperty_ResourceString*>(pProperty)->pszExt = pszExt;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddResList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TArray<TString>& field, short nMaxItems, unsigned short flags) // STUB: SHH 0x103157a0 // The resource-string property cleanup differs.
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_ResourceString aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_ResourceString*>(pProperty)->pszPath = pszPath;
+	static_cast<TInstanceProperty_ResourceString*>(pProperty)->pszInitialFolder = pszInitialFolder;
+	static_cast<TInstanceProperty_ResourceString*>(pProperty)->pszExt = pszExt;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddComp(const char* pFieldName, TString& field, unsigned short flags, ESceneComponentType eSceneComponentType) // FUNCTION: SHH 0x10315900
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Component aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Component*>(pProperty)->m_eSceneComponentType = eSceneComponentType;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddCompList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, ESceneComponentType eSceneComponentType) // FUNCTION: SHH 0x10315a40
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_Component aProperty;
+	TProperty* pProperty = &aProperty;
+	static_cast<TInstanceProperty_Component*>(pProperty)->m_eSceneComponentType = eSceneComponentType;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddPNG(const char* pFieldName, int& field, unsigned short flags) // FUNCTION: SHH 0x10315b90
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_PathNodeGroups aProperty;
+	TProperty* pProperty = &aProperty;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
+
+
+TProperty* TScriptDef::Prop_AddPNGList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x10315cd0
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TInstanceProperty_PathNodeGroups aProperty;
+	TProperty* pProperty = &aProperty;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems);
+	return pProperty;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TScriptDef::Prop_AddFlg_End() // FUNCTION: SHH 0x10316320
+{
+	if (!m_ignoreFlagAdds)
+	{
+		TPropertySystem::Prop_AddFlg_End();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+extern "C" void Inst_Init() // FUNCTION: SHH 0x10316350
+{
+	Mem_PushCategory("InstanceManager", MEMORYGROUP_PROGRAMMING);
+	TCine_Event::Init();
+	TInstanceManager::ReassembleScriptDefTree();
+	TInstanceManager::UpdateScriptDefProperties(false);
+	Mem_PopCategory("InstanceManager");
+}
+
+extern "C" void Inst_Term() // FUNCTION: SHH 0x10316390
+{
+	TCine_Event::ReleaseEventMap();
+	TCine_Event::Deinit();
+	TInstanceManager::ClearScriptDefProperties();
+	TInstanceManager::ClearDefaultInstances(true);
+}
+
+// FUNCTION: SHH 0x10317ac0 ?GetTypeInfo@TInstanceProperty_TransformInstance@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10317af0 ?IsTypeOf@TInstanceProperty_TransformInstance@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10317b70 ?GetParentTypeInfo@TInstanceProperty_TransformInstance@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10317ba0 ?GetTypeName@TInstanceProperty_TransformInstance@@UAEPBDXZ
+// STUB: SHH 0x10317bc0 ?NewProperty@TInstanceProperty_TransformInstance@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x10317cb0 ?GetPropTypeName@TInstanceProperty_TransformInstance@@UBEPBDXZ
+// FUNCTION: SHH 0x10317cd0 ?GetPropType@TInstanceProperty_TransformInstance@@UBEIXZ
+// STUB: SHH 0x10317cf0 ??_ETInstanceProperty_TransformInstance@@UAEPAXI@Z
+// STUB: SHH 0x10317d40 ??1TInstanceProperty_TransformInstance@@UAE@XZ
+// FUNCTION: SHH 0x10317d70 ?GetTypeInfo@TInstanceProperty_Instance@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10317da0 ?IsTypeOf@TInstanceProperty_Instance@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10317e20 ?GetParentTypeInfo@TInstanceProperty_Instance@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10317e50 ?GetTypeName@TInstanceProperty_Instance@@UAEPBDXZ
+// FUNCTION: SHH 0x10317e70 ??0TInstanceProperty_Instance@@QAE@XZ
+// FUNCTION: SHH 0x10317f10 ??1TInstanceProperty_Instance@@UAE@XZ
+// FUNCTION: SHH 0x10317f80 ?GetPropTypeName@TInstanceProperty_Instance@@UBEPBDXZ
+// FUNCTION: SHH 0x10317fa0 ?GetPropType@TInstanceProperty_Instance@@UBEIXZ
+// FUNCTION: SHH 0x10317fc0 ?GetUninitValue@TInstanceProperty_Instance@@UBE?AU?$IInstancePtr@UIInstance@@@@XZ
+// FUNCTION: SHH 0x10318030 ??_GTInstanceProperty_Instance@@UAEPAXI@Z
+// FUNCTION: SHH 0x103180c0 ??1?$TPropertyTemplateValue@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAE@XZ
+// FUNCTION: SHH 0x103180e0 ??_G?$TPropertyTemplateValue@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318120 ??_G?$TPropertyValueTemplate@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@U?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318160 ??0TInstanceProperty_Class@@QAE@XZ
+// FUNCTION: SHH 0x10318210 ?GetTypeInfo@TInstanceProperty_Class@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10318240 ?IsTypeOf@TInstanceProperty_Class@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x103182c0 ?GetParentTypeInfo@TInstanceProperty_Class@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103182f0 ?GetTypeName@TInstanceProperty_Class@@UAEPBDXZ
+// FUNCTION: SHH 0x10318310 ??1TInstanceProperty_Class@@UAE@XZ
+// FUNCTION: SHH 0x10318380 ?GetPropTypeName@TInstanceProperty_Class@@UBEPBDXZ
+// FUNCTION: SHH 0x103183a0 ?GetPropType@TInstanceProperty_Class@@UBEIXZ
+// FUNCTION: SHH 0x103183c0 ?GetUninitValue@TInstanceProperty_Class@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103183e0 ??_ETInstanceProperty_Class@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318470 ??1?$TPropertyTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAE@XZ
+// FUNCTION: SHH 0x10318490 ??_G?$TPropertyTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103184d0 ??_E?$TPropertyValueTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateSerialize@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318510 ??_G?$TPropertyTemplateSerialize@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318550 ??_G?$TPropertySerializeTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318590 ?GetTypeInfo@TInstanceProperty_Mesh@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x103185c0 ?IsTypeOf@TInstanceProperty_Mesh@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10318640 ?GetParentTypeInfo@TInstanceProperty_Mesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10318670 ?GetTypeName@TInstanceProperty_Mesh@@UAEPBDXZ
+// STUB: SHH 0x10318690 ??1TInstanceProperty_Mesh@@UAE@XZ
+// FUNCTION: SHH 0x103186c0 ?GetPropTypeName@TInstanceProperty_Mesh@@UBEPBDXZ
+// FUNCTION: SHH 0x103186e0 ?GetPropType@TInstanceProperty_Mesh@@UBEIXZ
+// STUB: SHH 0x10318700 ??_ETInstanceProperty_Mesh@@UAEPAXI@Z
+// STUB: SHH 0x10318750 ??_E?$TPropertyTemplateSerialize@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEPAXI@Z
+// STUB: SHH 0x103187a0 ??0?$TPropertySerializeTemplate@UTInstanceProperty_Mesh@@UTGMMeshSpec@@U?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@@@QAE@XZ
+// STUB: SHH 0x10318810 ??_G?$TPropertySerializeTemplate@UTInstanceProperty_Mesh@@UTGMMeshSpec@@U?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318860 ?GetTypeInfo@TInstanceProperty_MapMesh@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10318890 ?IsTypeOf@TInstanceProperty_MapMesh@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10318910 ?GetParentTypeInfo@TInstanceProperty_MapMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10318940 ?GetTypeName@TInstanceProperty_MapMesh@@UAEPBDXZ
+// STUB: SHH 0x10318960 ?NewProperty@TInstanceProperty_MapMesh@@UBEPAUTProperty@@XZ
+// STUB: SHH 0x10318a30 ??0?$TPropertyTemplateSerialize@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@QAE@XZ
+// FUNCTION: SHH 0x10318aa0 ?RemapMesh@TInstanceProperty_MapMesh@@UAEXAAUTGMMeshSpec@@@Z
+// STUB: SHH 0x10318ab0 ??_ETInstanceProperty_MapMesh@@UAEPAXI@Z
+// STUB: SHH 0x10318b00 ??1TInstanceProperty_MapMesh@@UAE@XZ
+// STUB: SHH 0x10318b30 ??0TInstanceProperty_ResourceString@@QAE@XZ
+// FUNCTION: SHH 0x10318b90 ?GetTypeInfo@TInstanceProperty_ResourceString@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10318bc0 ?IsTypeOf@TInstanceProperty_ResourceString@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10318c40 ?GetParentTypeInfo@TInstanceProperty_ResourceString@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10318c70 ?GetTypeName@TInstanceProperty_ResourceString@@UAEPBDXZ
+// STUB: SHH 0x10318c90 ?NewProperty@TInstanceProperty_ResourceString@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x10318d60 ?GetResourceManagerType@TInstanceProperty_ResourceString@@UAEHXZ
+// STUB: SHH 0x10318d80 ??_GTInstanceProperty_ResourceString@@UAEPAXI@Z
+// FUNCTION: SHH 0x10318dd0 ?GetTypeInfo@TInstanceProperty_Sound@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10318e00 ?IsTypeOf@TInstanceProperty_Sound@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10318e90 ?GetParentTypeInfo@TInstanceProperty_Sound@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10318ec0 ?GetTypeName@TInstanceProperty_Sound@@UAEPBDXZ
+// STUB: SHH 0x10318ee0 ??1TInstanceProperty_Sound@@UAE@XZ
+// FUNCTION: SHH 0x10318f10 ?NewProperty@TInstanceProperty_Sound@@UBEPAUTProperty@@XZ
+// STUB: SHH 0x10318fa0 ??0TInstanceProperty_Sound@@QAE@XZ
+// FUNCTION: SHH 0x10319020 ?GetPropTypeName@TInstanceProperty_Sound@@UBEPBDXZ
+// FUNCTION: SHH 0x10319040 ?GetPropType@TInstanceProperty_Sound@@UBEIXZ
+// STUB: SHH 0x10319060 ??_ETInstanceProperty_Sound@@UAEPAXI@Z
+// FUNCTION: SHH 0x103190b0 ?GetTypeInfo@TInstanceProperty_Music@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x103190e0 ?IsTypeOf@TInstanceProperty_Music@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10319170 ?GetParentTypeInfo@TInstanceProperty_Music@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103191a0 ?GetTypeName@TInstanceProperty_Music@@UAEPBDXZ
+// STUB: SHH 0x103191c0 ??1TInstanceProperty_Music@@UAE@XZ
+// FUNCTION: SHH 0x103191f0 ?NewProperty@TInstanceProperty_Music@@UBEPAUTProperty@@XZ
+// STUB: SHH 0x10319280 ??0TInstanceProperty_Music@@QAE@XZ
+// FUNCTION: SHH 0x10319300 ?GetPropTypeName@TInstanceProperty_Music@@UBEPBDXZ
+// FUNCTION: SHH 0x10319320 ?GetPropType@TInstanceProperty_Music@@UBEIXZ
+// STUB: SHH 0x10319340 ??_ETInstanceProperty_Music@@UAEPAXI@Z
+// STUB: SHH 0x10319390 ??1TInstanceProperty_ResourceString@@UAE@XZ
+// FUNCTION: SHH 0x103193c0 ?GetTypeInfo@TInstanceProperty_Component@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103193f0 ?IsTypeOf@TInstanceProperty_Component@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10319470 ?GetParentTypeInfo@TInstanceProperty_Component@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103194a0 ?GetTypeName@TInstanceProperty_Component@@UAEPBDXZ
+// FUNCTION: SHH 0x103194c0 ??0TInstanceProperty_Component@@QAE@XZ
+// FUNCTION: SHH 0x10319530 ??1TInstanceProperty_Component@@UAE@XZ
+// FUNCTION: SHH 0x10319560 ?GetPropTypeName@TInstanceProperty_Component@@UBEPBDXZ
+// FUNCTION: SHH 0x10319580 ?GetPropType@TInstanceProperty_Component@@UBEIXZ
+// FUNCTION: SHH 0x103195a0 ?GetUninitValue@TInstanceProperty_Component@@UBE?AUTString@@XZ
+// FUNCTION: SHH 0x103195e0 ??_ETInstanceProperty_Component@@UAEPAXI@Z
+// FUNCTION: SHH 0x10319630 ??_G?$TPropertyTemplate@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10319670 ??_E?$TPropertyValueTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateSerialize@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103196b0 ??_G?$TPropertyTemplateSerialize@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103196f0 ??_G?$TPropertySerializeTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10319730 ?GetTypeInfo@TInstanceProperty_PathNodeGroups@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10319760 ?IsTypeOf@TInstanceProperty_PathNodeGroups@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x103197e0 ?GetParentTypeInfo@TInstanceProperty_PathNodeGroups@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10319810 ?GetTypeName@TInstanceProperty_PathNodeGroups@@UAEPBDXZ
+// FUNCTION: SHH 0x10319830 ??0TInstanceProperty_PathNodeGroups@@QAE@XZ
+// FUNCTION: SHH 0x10319890 ??1TInstanceProperty_PathNodeGroups@@UAE@XZ
+// FUNCTION: SHH 0x103198c0 ?GetPropTypeName@TInstanceProperty_PathNodeGroups@@UBEPBDXZ
+// FUNCTION: SHH 0x103198e0 ?GetPropType@TInstanceProperty_PathNodeGroups@@UBEIXZ
+// FUNCTION: SHH 0x10319900 ?Equals@TInstanceProperty_PathNodeGroups@@UBE_NPBUTProperty@@_N@Z
+// FUNCTION: SHH 0x10319920 ?GetUninitValue@TInstanceProperty_PathNodeGroups@@UBEHXZ
+// FUNCTION: SHH 0x10319940 ??_GTInstanceProperty_PathNodeGroups@@UAEPAXI@Z
+// FUNCTION: SHH 0x10319990 ??_E?$TPropertyTemplate@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEPAXI@Z
+// FUNCTION: SHH 0x103199d0 ??_G?$TPropertyValueTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateSerialize@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10319a10 ??_E?$TPropertyTemplateSerialize@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEPAXI@Z
+// FUNCTION: SHH 0x10319a50 ??_E?$TPropertySerializeTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10319a90 ?GetValue@?$TPropertyValueTemplate@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@U?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@@@UBE?AU?$IInstancePtr@UIInstance@@@@QAXF@Z
+// FUNCTION: SHH 0x10319bd0 ?SetValue@?$TPropertyValueTemplate@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@U?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@@@UAEXPAXABU?$IInstancePtr@UIInstance@@@@F@Z
+// FUNCTION: SHH 0x1031a1d0 ?GetValue@?$TPropertyValueTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateSerialize@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@UBE?AUTTypeInfoPrim@@QAXF@Z
+// FUNCTION: SHH 0x1031a2a0 ?SetValue@?$TPropertyValueTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateSerialize@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@UAEXPAXABUTTypeInfoPrim@@F@Z
+// FUNCTION: SHH 0x1031a2f0 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTTypeInfoPrim@@@@@Z
+// FUNCTION: SHH 0x1031a320 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1031a350 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x1031a3a0 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x1031a3f0 ?ConstrainItem@?$TPropertySerializeTemplate@UTInstanceProperty_Class@@UTTypeInfoPrim@@U?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x1031a8f0 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_Mesh@@UTGMMeshSpec@@U?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@@@MAEXAAUTArchive@@AAU?$TArray@UTGMMeshSpec@@@@@Z
+// STUB: SHH 0x1031a920 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_Mesh@@UTGMMeshSpec@@U?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@@@MAEXAAUTArchive@@AAUTGMMeshSpec@@@Z
+// FUNCTION: SHH 0x1031aac0 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_Mesh@@UTGMMeshSpec@@U?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x1031ab10 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_Mesh@@UTGMMeshSpec@@U?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x1031ab60 ?ConstrainItem@?$TPropertySerializeTemplate@UTInstanceProperty_Mesh@@UTGMMeshSpec@@U?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x1031b1e0 ?GetValue@?$TPropertyValueTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateSerialize@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@UBEHQAXF@Z
+// FUNCTION: SHH 0x1031b290 ?SetValue@?$TPropertyValueTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateSerialize@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@UAEXPAXABHF@Z
+// FUNCTION: SHH 0x1031b2d0 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAU?$TArray@H@@@Z
+// FUNCTION: SHH 0x1031b300 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAH@Z
+// FUNCTION: SHH 0x1031b330 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x1031b380 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x1031b3d0 ?ConstrainItem@?$TPropertySerializeTemplate@UTInstanceProperty_PathNodeGroups@@HU?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x1031b920 ?GetValue@?$TPropertyValueTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateSerialize@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@UBE?AUTString@@QAXF@Z
+// FUNCTION: SHH 0x1031ba70 ?SetValue@?$TPropertyValueTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateSerialize@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@UAEXPAXABUTString@@F@Z
+// FUNCTION: SHH 0x1031bab0 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTString@@@@@Z
+// FUNCTION: SHH 0x1031bae0 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTString@@@Z
+// FUNCTION: SHH 0x1031bb10 ?SerializeList@?$TPropertySerializeTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x1031bb60 ?SerializeItem@?$TPropertySerializeTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x1031bbb0 ?ConstrainItem@?$TPropertySerializeTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x1031cb60 ??_E?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1031cba0 ??_G?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEPAXI@Z
+// STUB: SHH 0x1031cbe0 ??_G?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1031cc30 ??_E?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEPAXI@Z
+// FUNCTION: SHH 0x1031cc70 ??_G?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1031c3b0 ?Find@?$THashString@PAUTScriptDef@@$0ON@@@QBEPAUTScriptDef@@PBD@Z
 // FUNCTION: SHH 0x1031c8e0 ?Find@?$THashString@PAUTProperty@@$0FOJ@@@QBEPAUTProperty@@PBD@Z
@@ -139,3 +1983,119 @@ template void opt::Move<IInstancePtr<IInstance>*, IInstancePtr<IInstance>*>(IIns
 
 // FUNCTION: SHH 0x1031e2b0 ??0?$THash@PAUTScriptDef@@@@QAE@I@Z
 template THash<TScriptDef*>::THash(unsigned int);
+
+// FUNCTION: SHH 0x10319c20 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::NewProperty()const ;
+// FUNCTION: SHH 0x10319cb0 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x10319d60 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x10319da0 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x10319de0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x10319e80 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10319f00 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::Constrain(void*, short);
+// FUNCTION: SHH 0x10319fb0 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MBEAAU?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAX@Z
+template TArray<IInstancePtr<IInstance> >& TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetList(void* const)const ;
+// FUNCTION: SHH 0x1031a010 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MBEAAU?$IInstancePtr@UIInstance@@@@QAXF@Z
+template IInstancePtr<IInstance>& TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x1031a0d0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x1031a440 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::NewProperty()const ;
+// FUNCTION: SHH 0x1031a4d0 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x1031a540 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x1031a580 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x1031a5c0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x1031a620 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x1031a6a0 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::Constrain(void*, short);
+// FUNCTION: SHH 0x1031a750 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@MBEAAU?$TArray@UTTypeInfoPrim@@@@QAX@Z
+template TArray<TTypeInfoPrim>& TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::GetList(void* const)const ;
+// FUNCTION: SHH 0x1031a7b0 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@MBEAAUTTypeInfoPrim@@QAXF@Z
+template TTypeInfoPrim& TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x1031a870 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// STUB: SHH 0x1031abb0 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::NewProperty()const ;
+// FUNCTION: SHH 0x1031ac70 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x1031ad40 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x1031ad80 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x1031adc0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x1031ae70 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x1031aef0 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::Constrain(void*, short);
+// FUNCTION: SHH 0x1031afa0 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MBEAAU?$TArray@UTGMMeshSpec@@@@QAX@Z
+template TArray<TGMMeshSpec>& TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetList(void* const)const ;
+// FUNCTION: SHH 0x1031b000 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MBEAAUTGMMeshSpec@@QAXF@Z
+template TGMMeshSpec& TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetData(void* const, short)const ;
+// STUB: SHH 0x1031b0c0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x1031b420 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::NewProperty()const ;
+// FUNCTION: SHH 0x1031b500 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x1031b570 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x1031b5b0 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UBEHQAX@Z
+template int TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x1031b5f0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x1031b650 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x1031b6d0 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::Constrain(void*, short);
+// FUNCTION: SHH 0x1031b780 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z
+template TArray<int>& TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::GetList(void* const)const ;
+// FUNCTION: SHH 0x1031b7e0 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@MBEAAHQAXF@Z
+template int& TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::GetData(void* const, short)const ;
+// FUNCTION: SHH 0x1031b8a0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x1031bc00 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::NewProperty()const ;
+// FUNCTION: SHH 0x1031bcf0 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x1031bdb0 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x1031bdf0 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetListLength(void* const)const ;
+// FUNCTION: SHH 0x1031be30 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x1031bee0 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x1031bf60 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::Constrain(void*, short);
+// FUNCTION: SHH 0x1031c010 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
+template TArray<TString>& TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetList(void* const)const ;
+// FUNCTION: SHH 0x1031c070 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
+template TString& TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetData(void* const, short)const ;
+// STUB: SHH 0x1031c130 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::IsEqualItem(void*, TProperty*, void*, void*, short);
+// STUB: SHH 0x1031e330 ?Insert@?$THash@PAUTScriptDef@@@@QAE_NIPAUTScriptDef@@@Z
+template bool THash<TScriptDef*>::Insert(unsigned int, TScriptDef*);
+// FUNCTION: SHH 0x1031eb20 ??$rtti_cast@UTInstanceProperty_Instance@@@@YAPAUTInstanceProperty_Instance@@PAUTRTTI@@@Z
+template TInstanceProperty_Instance* rtti_cast<TInstanceProperty_Instance>(TRTTI*);
+// FUNCTION: SHH 0x1031ecb0 ??$rtti_cast@UTInstanceProperty_Class@@@@YAPAUTInstanceProperty_Class@@PAUTRTTI@@@Z
+template TInstanceProperty_Class* rtti_cast<TInstanceProperty_Class>(TRTTI*);
+// FUNCTION: SHH 0x1031eec0 ??$rtti_cast@UTInstanceProperty_Mesh@@@@YAPAUTInstanceProperty_Mesh@@PAUTRTTI@@@Z
+template TInstanceProperty_Mesh* rtti_cast<TInstanceProperty_Mesh>(TRTTI*);
+// FUNCTION: SHH 0x1031ef30 ??$rtti_cast@UTInstanceProperty_PathNodeGroups@@@@YAPAUTInstanceProperty_PathNodeGroups@@PAUTRTTI@@@Z
+template TInstanceProperty_PathNodeGroups* rtti_cast<TInstanceProperty_PathNodeGroups>(TRTTI*);
+// FUNCTION: SHH 0x1031efa0 ??$rtti_cast@UTInstanceProperty_Component@@@@YAPAUTInstanceProperty_Component@@PAUTRTTI@@@Z
+template TInstanceProperty_Component* rtti_cast<TInstanceProperty_Component>(TRTTI*);
+// STUB: SHH 0x10320580 ?SetAllocLength@?$TArray@UTGMMeshSpec@@@@QAEXH@Z
+template void TArray<TGMMeshSpec>::SetAllocLength(int);
+// STUB: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z

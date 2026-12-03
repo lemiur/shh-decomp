@@ -3,7 +3,10 @@
 
 #include "../../../Slayer/Standard/StdString.h"
 #include "../../../Slayer/Standard/StdMathVector.h"
+#include "../../../Slayer/Standard/StdCollision.h"
 
+class hkpRigidBody;
+struct IObject;
 struct TScriptDef;
 
 enum EBoundType {
@@ -49,6 +52,21 @@ enum PHYSICS_CLASS {
 
 namespace physics
 {
+struct TCollisionRep;
+
+namespace tests
+{
+struct TWorldTraceOutput
+{
+	TWorldTraceOutput() : m_hitObject(0), m_rep(0), m_pRidigBody(0) {}
+
+	TCollision m_details;
+	IObject* m_hitObject;
+	TCollisionRep* m_rep;
+	hkpRigidBody* m_pRidigBody;
+};
+}
+
 struct TRigidBodyData {
 	TRigidBodyData(); // gphysicsdata.h:110
 	void Prop_Serialize(TScriptDef* scriptDef); // gphysicsdata.cpp:15

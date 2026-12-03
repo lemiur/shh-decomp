@@ -113,7 +113,7 @@ struct TGMAnimMesh : public TGMMesh /* +0x0 */ {
 	void UpdatePlayState(TAnimPlayState& playState, float elapsed, float matrixDeltaWeight); // gmanimmesh.cpp:1281
 	void UpdateFadeOutBuffer(TAnimFadeOutBuffer& fadeBuffer, float elapsed, float matrixDeltaWeight); // gmanimmesh.cpp:1339
 	void DisableSlot(int slot); // gmanimmesh.h:319
-	TAnimSlot& GetSlotState(int id); // gmanimmesh.h:325
+	TAnimSlot& GetSlotState(int id) { return m_slots[id]; } // gmanimmesh.h:325
 	const TAnimSlot& GetSlotState(int) const;
 	bool SecIsPlaying(int slot, TResource<HavokAnimationAPI::THavokAnimData>); // gmanimmesh.cpp:2009
 	virtual void ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt); // override, gmanimmesh.cpp:2060

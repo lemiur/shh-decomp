@@ -5,6 +5,9 @@
 #include "InstanceManager.h"
 #include "../../GMesh/GMMeshSpec.h"
 
+TArchive& operator<<(TArchive& aArchive, TTypeInfoPrim& aTypeInfo); // Properties.obj (properties.cpp)
+TArchive& operator<<(TArchive& aArchive, TGMMeshSpec& aMeshSpec); // InstanceManager.obj
+
 struct TInstanceProperty_TransformInstance : public TProperty_Transform
 {
 	RTTI_DECLARE(TInstanceProperty_TransformInstance, TProperty_Transform)

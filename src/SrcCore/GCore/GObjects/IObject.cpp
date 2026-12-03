@@ -1,6 +1,8 @@
+// include: c:\slayer\pc\slayer\standard
+#include <TPropertySystem.h>
+#include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
 #include "IObject.h"
-#include "StdDynArray.hpp"
 #include "ISectorInfo.h"
 #include "IStreamGroup.h"
 #include "IEnabler.h"
@@ -10,6 +12,209 @@
 #include "InstanceManager.h"
 #include "TProperty.h"
 #include "StdRTTI.h"
+#include "GO.h"
+#include "GOTypes.h"
+
+INSTANCE_IMPLEMENT(IObject, IInstance) // FUNCTION: SHH 0x10339370 // FUNCTION: SHH 0x10339380 // FUNCTION: SHH 0x10339390 // FUNCTION: SHH 0x103393a0 // FUNCTION: SHH 0x103393b0
+
+TObjectTickData::TObjectTickData() // FUNCTION: SHH 0x10339ca0
+{
+	m_instantaniousVelocity.Zero();
+	m_averagevelocity.Zero();
+	m_oldLocation.Zero();
+	m_oldLocation.x = 1.0e38f;
+}
+
+void IObject::Object_Add() // FUNCTION: SHH 0x1033a1c0
+{
+	GetScriptDef()->Object_Add(this);
+}
+
+void IObject::Object_Remove() // FUNCTION: SHH 0x1033a200
+{
+	if (!Mem_DataIsInGlobalHeap(m_pObjectTickData))
+	{
+		delete m_pObjectTickData;
+		m_pObjectTickData = 0;
+	}
+}
+
+void IObject::Object_QueryList(TArray<IObject*>& aObjectList, bool bIncludeChildren) // FUNCTION: SHH 0x1033a250
+{
+	GetScriptDef()->Object_QueryList(aObjectList, bIncludeChildren);
+}
+
+void IObject::Object_QueryList(TArray<IObject*>& aObjectList, TTypeInfoPrim runTimeTypeID, bool bIncludeChildren) // FUNCTION: SHH 0x1033a290
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(runTimeTypeID);
+	if (!pDef)
+	{
+		return;
+	}
+	pDef->Object_QueryList(aObjectList, bIncludeChildren);
+}
+
+void IObject::SetManagerFlags(unsigned int newManagerFlags) // FUNCTION: SHH 0x1033a330
+{
+	managerFlags = newManagerFlags;
+	TGO::Object_UpdateManagerFlags(this, false);
+}
+
+TGMMesh* IObject::Mesh() // FUNCTION: SHH 0x1033a360
+{
+	TGMMeshSpec* spec = 0;
+	TGMMesh* mesh = 0;
+	Mesh_Get(spec, mesh);
+	return mesh;
+}
+
+bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
+{
+	return Init();
+}
+
+void IObject::ResetIntoNewLevel() // FUNCTION: SHH 0x1033b230
+{
+	m_dTouching.Clear();
+}
+
+void IObject::Script_Setup() // FUNCTION: SHH 0x1033bc00
+{
+}
+
+void IObject::GatherSequences(TSequenceUsageTracker* pUsageTracker) // FUNCTION: SHH 0x1033c430
+{
+}
+
+void IObject::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1033c440
+{
+	IInstance::Serialize(aArchive);
+	SerializeHierarchy(aArchive);
+	aArchive.IsReading();
+}
+
+void IObject::FixupInstancePtrs() // FUNCTION: SHH 0x1033cae0
+{
+	IInstance::FixupInstancePtrs();
+}
+
+void IObject::Trigger() // FUNCTION: SHH 0x1033d140
+{
+}
+
+void IObject::UnTrigger() // FUNCTION: SHH 0x1033d150
+{
+}
+
+bool IObject::SendTrigger(IObject* pObject, bool unTrigger) // FUNCTION: SHH 0x1033e470
+{
+	enum { CinematicTrigger = 0x10 };
+
+	if (!pObject)
+	{
+		return false;
+	}
+	return GlobalSendTrigger(pObject, unTrigger, this, (m_triggerFlags & CinematicTrigger) != 0,
+		&m_strTargetCinematicSequence, m_bCinematicTriggerRelative);
+}
+
+void IObject::InstantKill(IObject* pAttacker) // FUNCTION: SHH 0x1033e530
+{
+	TGO::Object_Destroy(this, pAttacker, TGDamage(), false);
+}
+
+bool IObject::Sleep_AttemptToSleep() // FUNCTION: SHH 0x1033e560
+{
+	return true;
+}
+
+void IObject::Sleep_Allow(bool bAllow) // FUNCTION: SHH 0x1033e570
+{
+	if (bAllow)
+	{
+		m_sleepData.neverSleep = false;
+	}
+	else
+	{
+		m_sleepData.neverSleep = true;
+		Sleep_Set(false);
+	}
+}
+
+bool IObject::Cine_IsPlaying() // FUNCTION: SHH 0x1033ee60
+{
+	return m_pCinematics != 0 && m_nCineState != 0;
+}
+
+void IObject::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& output) // FUNCTION: SHH 0x103401c0
+{
+}
+
+void IObject::Event_LoseChild(const TEventParams_LoseChild& loseChild) // FUNCTION: SHH 0x103403b0
+{
+}
+
+const TMatrix4& IObject::Mtx_GetAbsolute() const // FUNCTION: SHH 0x10340470
+{
+	return m_matrix;
+}
+
+const TMatrix4& IObject::Mtx_GetWorld() const // FUNCTION: SHH 0x10340490
+{
+	return m_matrix;
+}
+
+const char* IObject::Cine_GetScriptName() // FUNCTION: SHH 0x10340a00
+{
+	return "";
+}
+
+void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Retail reserves eight additional bytes in the stack frame.
+{
+	AllocateTickData();
+	m_pObjectTickData->m_averagevelocity = v;
+}
+
+void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
+{
+}
+
+void IObject::SetPlayingCinematic(bool bPlaying) // FUNCTION: SHH 0x103429b0
+{
+	m_fPlayingCinematic = bPlaying;
+	Set_TickDisabled();
+}
+
+void IObject::SetWaitingForDeletion() // FUNCTION: SHH 0x103429e0
+{
+	m_waitingForDeletion = true;
+	Set_TickDisabled();
+}
+
+void IObject::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x10342b40
+{
+	m_WasTickingBeforeCinematic = (managerFlags & 8) == 8;
+	SetManagerFlags(managerFlags | 8);
+}
+
+void IObject::Event_CineEnd() // FUNCTION: SHH 0x10342b80
+{
+	if (!m_WasTickingBeforeCinematic)
+	{
+		SetManagerFlags(managerFlags & ~8);
+	}
+}
+
+const TMatrix4& IObject::GetSoundPosition(const TMatrix4& m4Camera, GSound* pGSound) // FUNCTION: SHH 0x10343060
+{
+	return Mtx_GetWorld();
+}
+
+// STUB: SHH 0x10345d90 ?GetTypeInfo@IObject@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10345dc0 ?GetParentTypeInfo@IObject@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x10345df0 ?GetTypeName@IObject@@UAEPBDXZ
+// STUB: SHH 0x10345e10 ?IsEditorType@IObject@@UBE_NXZ
+// STUB: SHH 0x10345e20 ??_EIObject@@UAEPAXI@Z
 struct TArchive;
 struct TProperty;
 struct TRTTI;
@@ -154,3 +359,10 @@ template TProperty_GroupList<TLightEffectInfo>* rtti_cast<TProperty_GroupList<TL
 
 // FUNCTION: SHH 0x1034acb0 ?SetLength@?$TArray@UTLightEffectInfo@@@@QAEXHABUTLightEffectInfo@@@Z
 template void TArray<TLightEffectInfo>::SetLength(int, TLightEffectInfo const&);
+
+// FUNCTION: SHH 0x103484e0 ??$Prop_AddInstPtr@UIStreamGroup@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIStreamGroup@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<IStreamGroup>(const char*, IInstancePtr<IStreamGroup>&, unsigned short);
+// FUNCTION: SHH 0x103485a0 ??$Prop_AddInstPtr@UIEnabler@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIEnabler@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<IEnabler>(const char*, IInstancePtr<IEnabler>&, unsigned short);
+// STUB: SHH 0x10349bd0 ??$Prop_AddGrpList__@UTLightEffectInfo@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInfo@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TLightEffectInfo, TScriptDef>(const char*, TArray<TLightEffectInfo>&, short, unsigned short, const char*, int);
