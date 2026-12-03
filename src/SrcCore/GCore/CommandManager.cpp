@@ -2,10 +2,10 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "StdDynArray.hpp"
-
-
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "bindstrings.h"
+#include "StdSimple.h"
 
 
 
@@ -76,14 +76,14 @@ TCommandManager::TCommandManager() // FUNCTION: SHH 0x101089f0
 		m_TicksElapsed[i] = 1.0f;
 }
 
-
-
-
-
-
-
-
-
+TCommandManager::~TCommandManager() // FUNCTION: SHH 0x10108b40 // Verify input-stream destruction before member teardown.
+{
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		delete m_InputStream[i];
+		m_InputStream[i] = 0;
+	}
+}
 
 
 void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
@@ -451,8 +451,26 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+void TCommandManager::Reset() // FUNCTION: SHH 0x1010a060 // Verify the stream reset loop.
+{
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i])
+			m_InputStream[i]->m_pConsumer = 0;
+	}
+}
 
+bool TCommandManager::GetActive(unsigned char stream) // STUB: SHH 0x1010a0b0 // Verify the device guards and enabled query.
+{
+	if (stream >= INPUT_STREAM_COUNT || !m_InputStream[stream] ||
+		m_InputStream[stream]->m_device >= INPUT_DEVICE_COUNT || m_InputStream[stream]->m_bDevID == 0xFF)
+	{
+		return false;
+	}
 
+	TInputDevice* pDevice = IStandard->base.pIF->Input()->GetDevice(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID);
+	return pDevice && pDevice->IsEnabled();
+}
 
 
 
@@ -1050,6 +1068,15 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+void TCommandManager::StopAllRumble() // STUB: SHH 0x1010cc60 // Verify effect deletion and motor shutdown per attached stream.
+{
+	ClearAndDelete(m_dEffects);
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i])
+			IStandard->base.pIF->Input()->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+	}
+}
 
 
 
@@ -1165,17 +1192,53 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+void TCommandManager::FlushCommand(unsigned char stream, unsigned char command, bool fBlock) // FUNCTION: SHH 0x1010d1d0
+{
+	if (stream >= INPUT_STREAM_COUNT)
+		return;
 
+	TInputStream* pInputStream = m_InputStream[stream];
+	if (!pInputStream)
+		return;
 
+	TCommandStateContainer* pState = &pInputStream->m_CommandBindsIndex[command];
+	TCommandFrame* pFrame = pState->m_CommandFrame;
+	pState->m_CommandState.Clear();
 
+	for (int i = 0; i < MAX_INPUT_FRAMES; ++i, ++pFrame)
+		pFrame->m_CommandState.Clear();
+}
 
 
 
+void TCommandManager::LockCommand(unsigned char stream, unsigned char command, bool fLock) // FUNCTION: SHH 0x1010d260 // Verify bounds and the stream's command lock flag.
+{
+	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT)
+		return;
+	if (!m_InputStream[stream])
+		return;
+	m_InputStream[stream]->m_CommandLocks[command] = fLock;
+}
 
 
 
 
+int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 0x1010d2b0 // Verify the two descending-force comparisons.
+{
+	if ((*pOne)->GetForce() > (*pTwo)->GetForce())
+		return -1;
+	if ((*pOne)->GetForce() < (*pTwo)->GetForce())
+		return 1;
+	return 0;
+}
 
+void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float motor2) // STUB: SHH 0x1010d320 // Verify enable guards and motor arguments.
+{
+	if (IStandard->base.pIF->pDynamicParams->rumble && IStandard->base.pIF->pDynamicParams->rumbleScale > 0.0)
+	{
+		IStandard->base.pIF->Input()->SetMotorSpeed(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID, motor1, motor2);
+	}
+}
 
 
 
@@ -1405,37 +1468,108 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e0b0 // Needs the PC assertion spelling and line 2098.
+{
+	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
 
+	TInputStream& input = *m_InputStream[stream];
+	TCommandStateContainer& state = input.m_CommandBindsIndex[command];
 
+	if (fBuffered)
+	{
+		int historyIndex = m_ulFrame - ulBackTicks;
+		while (historyIndex < 0)
+			historyIndex += MAX_INPUT_FRAMES;
+		while (historyIndex >= MAX_INPUT_FRAMES)
+			historyIndex -= MAX_INPUT_FRAMES;
 
+		return state.m_CommandFrame[historyIndex].m_CommandState;
+	}
+	return state.m_CommandState;
+}
 
 
 
+const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e190 // Needs the PC assertion spelling and line 2120.
+{
+	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
 
+	TInputStream& input = *m_InputStream[stream];
+	TCommandStateContainer& state = input.m_CommandBindsIndex[command];
 
+	if (input.m_buttonIgnore[command])
+		return m_BlankCommandState;
 
+	if (fBuffered)
+	{
+		int NumberOfFrames;
+		int HistoryIndex;
+		OffsetPosition(ulBackTicks, 0, NumberOfFrames, HistoryIndex);
 
+		return state.m_CommandFrame[HistoryIndex].m_CommandState;
+	}
+	return state.m_CommandState;
+}
 
 
 
 
 
 
+unsigned int TCommandManager::CommandOn(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e270 // Verify the query bounds and on-bit return.
+{
+	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
+		return 0;
 
+	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
+	if (state.m_Info.m_on)
+		return 1;
+	return 0;
+}
 
 
+unsigned int TCommandManager::CommandOff(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e2e0 // Verify the query bounds and off-bit return.
+{
+	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
+		return 0;
 
+	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
+	if (state.m_Info.m_on)
+		return 0;
+	return 1;
+}
 
 
+unsigned int TCommandManager::CommandRepeats(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e350 // Verify the tick conversion.
+{
+	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
+		return 0;
 
+	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
+	return static_cast<unsigned int>(state.m_Info.m_Time * 60.0);
+}
 
 
 
+bool TCommandManager::CommandRepeated(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e3d0 // Verify the repeat flag return.
+{
+	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
+		return false;
 
+	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
+	return state.m_Info.m_repeated != 0;
+}
 
 
 
+float TCommandManager::CommandAmount(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e440 // Verify the bounded analog value query.
+{
+	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
+		return 0.0f;
 
+	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
+	return state.m_Info.m_value;
+}
 
 
 
@@ -1823,6 +1957,10 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle, float AngleRange, int HoldTicks, int MaxHoldTicks, int MaxReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x1010ef10 // Verify the count overload and argument order.
+{
+	return TapAmount == StickTaps(stream, Angle, AngleRange, HoldTicks, MaxHoldTicks, MaxReleaseTicks, BackTicks, CountHeldButtonAtBegin, CountHeldButtonAtEnd, FrameOffset);
+}
 
 
 
@@ -2033,10 +2171,66 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+bool TCommandManager::StringToInputDevice(unsigned char* pid, const char* pszBuf) // FUNCTION: SHH 0x1010f2d0 // Verify the PC string-table search.
+{
+	int count = GetSizeOfInpuDevicesStringArray() / sizeof(const char*);
+	for (int i = 0; i < count; ++i)
+	{
+		if (StrICmp(pszBuf, GetInpuDevicesStringArray()[i]) == 0)
+		{
+			*pid = static_cast<unsigned char>(i);
+			return true;
+		}
+	}
+	return false;
+}
 
+const char* TCommandManager::InputDeviceToString(unsigned char eDevice) // FUNCTION: SHH 0x1010f330 // Verify the PC input-device bound.
+{
+	if (eDevice < INPUT_DEVICE_COUNT)
+		return GetInpuDevicesStringArray()[eDevice];
+	return 0;
+}
 
+bool TCommandManager::StringToCommand(unsigned char* pcmd, const char* pszBuf) // FUNCTION: SHH 0x1010f360 // Verify the PC string-table search.
+{
+	int count = GetSizeOfInpuCommandsStringArray() / sizeof(const char*);
+	for (int i = 0; i < count; ++i)
+	{
+		if (StrICmp(pszBuf, GetInpuCommandsStringArray()[i]) == 0)
+		{
+			*pcmd = static_cast<unsigned char>(i);
+			return true;
+		}
+	}
+	return false;
+}
 
+const char* TCommandManager::CommandToString(unsigned char cmd) // FUNCTION: SHH 0x1010f3c0 // Verify the two retail bounds checks.
+{
+	// Retail checks both strict bounds against COMMAND_COUNT, so no command enters this branch.
+	if (cmd > COMMAND_COUNT && cmd < COMMAND_COUNT)
+		return GetInpuCommandsStringArray()[cmd];
+	return 0;
+}
 
+const char* TCommandManager::BindTargetToString(unsigned char eObject, unsigned char bBind) // FUNCTION: SHH 0x1010f680 // Verify the switch and per-device bounds.
+{
+	switch (eObject)
+	{
+	case INPUT_OBJECT_KEY:
+		return GetBindKeysStringArray()[bBind];
+	case INPUT_OBJECT_BUTTON:
+		if (bBind < CONTROLLER_BUTTONS)
+			return GetBindButtonsStringArray()[bBind];
+		break;
+	case INPUT_OBJECT_AXIS:
+		if (bBind < CONTROLLER_AXES)
+			return GetBindAxesStringArray()[bBind];
+		break;
+	}
+	return 0;
+}
 
 
 
@@ -2044,34 +2238,126 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+void TRumble::Init() // FUNCTION: SHH 0x1010f6f0 // Verify the motor-scale setter expansion.
+{
+	m_rMag = m_rMagnitude;
+	m_rForce = m_rMag;
+	TEInterface* pInterface = IStandard->base.pIF;
+	pInterface->Input()->SetMotorScale(IStandard->base.pIF->pDynamicParams->rumbleScale);
+}
 
+bool TRumble::Tick() // FUNCTION: SHH 0x1010f760 // Verify the duration decrement and return paths.
+{
+	if (!m_ulDuration)
+		return false;
 
+	--m_ulDuration;
+	if (!m_ulDuration)
+		return false;
+	return true;
+}
 
+void TRumbleConstant::ComputeForce() // FUNCTION: SHH 0x1010f7a0 // Verify the force assignment.
+{
+	m_rForce = m_rMag;
+}
 
+void TRumble::ApplyEnvelope() // FUNCTION: SHH 0x1010f7c0 // Verify the attack and fade interpolation.
+{
 
 
+	m_rMag = m_rMagnitude;
 
+	if (m_ulAttackStep < m_ulAttackTime)
+	{
+		m_rMag += (1.0 - static_cast<float>(m_ulAttackStep) / m_ulAttackTime) * (m_rAttackLevel - m_rMagnitude);
+		++m_ulAttackStep;
+	}
+	else if (m_ulDuration <= m_ulFadeTime && m_ulFadeStep < m_ulFadeTime)
+	{
+		++m_ulFadeStep;
 
+		m_rMag += (static_cast<float>(m_ulFadeStep) / m_ulFadeTime) * (m_rFadeLevel - m_rMagnitude);
+	}
+}
 
+void TRumble::Play() // STUB: SHH 0x1010f8b0 // Verify local allocation and expansion of the input accessor.
+{
+	float rMotor1 = m_rForce;
+	float rMotor2 = m_rForce;
 
 
 
 
 
+	if (m_rPan > 0.0)
+		rMotor1 *= 1.0 - m_rPan;
+	if (m_rPan < 0.0)
+		rMotor2 *= 1.0 + m_rPan;
 
+	IStandard->base.pIF->Input()->SetMotorSpeed(m_device, m_bDevID, rMotor1, rMotor2);
+}
 
 
 
+void TRumbleRamp::Init() // STUB: SHH 0x1010f990 // Retail uses assertion lines 2980 and 2981. The PC line layout of this section remains open.
+{
+	ASSERT(m_ulDuration);
+	ASSERT(m_ulSamplePeriod);
 
+	TRumble::Init();
 
 
+	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
+	m_rForce = m_rStart;
+}
 
+void TRumbleRamp::ComputeForce() // FUNCTION: SHH 0x1010fa60 // Verify the clamp branches.
+{
+	++m_ulSampleTick;
+	if (m_ulSampleTick >= m_ulSamplePeriod)
+	{
+		m_rForce += m_rForceStep;
 
 
+		if (m_rForceStep > 0.0)
+		{
+			if (m_rForce > m_rEnd)
+				m_rForce = m_rEnd;
+		}
+		else
+		{
+			if (m_rForce < m_rEnd)
+				m_rForce = m_rEnd;
+		}
 
+		m_ulSampleTick = 0;
+	}
+}
 
+TRumbleRecorded::TRumbleRecorded(const char* pName, int index, float time, float fadeUpTime,
+	float fadeDownTime, bool bLoop, int rumbleSource, float range) // FUNCTION: SHH 0x1010fb10 // Verify base construction and cleanup.
+{
+	m_bLoop = bLoop;
+	if (bLoop)
+		m_timeToPlay = 1.0e38f;
+	else
+		m_timeToPlay = time;
 
+	m_name = pName;
+	m_range = range;
+	m_rumbleSource = rumbleSource;
+	m_index = index;
+	m_readRight = 0.0f;
+	m_readLeft = 0.0f;
+	m_timeElapsed = 0.0f;
+	m_fadeUpTime = fadeUpTime;
+	m_fadeDownTime = fadeDownTime;
+}
 
+void TRumbleRecorded::ComputeForce() // FUNCTION: SHH 0x1010fc10 // Verify the recorded effect's no-op force callback.
+{
+}
 
 
 
@@ -2129,413 +2415,130 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+void TRumblePeriodic::Init() // FUNCTION: SHH 0x10110350 // Verify the period fallback.
+{
 
+	TRumble::Init();
+	if (!m_ulPeriod) m_ulPeriod = m_ulDuration;
+}
 
+bool TRumblePeriodic::Tick() // FUNCTION: SHH 0x10110380 // Verify phase conversion and return paths.
+{
+	if (TRumble::Tick())
+	{
+		++m_ulPeriodStep;
 
+		if (m_ulPeriodStep >= m_ulPeriod)
+			m_ulPeriodStep = 0;
 
+		m_rAngle = (static_cast<float>(m_ulPeriodStep) / m_ulPeriod) * 360.0;
 
+		return true;
+	}
+	return false;
+}
 
+void TRumbleSquare::ComputeForce() // FUNCTION: SHH 0x10110400 // Verify the half-period comparison.
+{
+	m_rForce = m_rAngle < 180.0 ? m_rMag : 0.0f;
+}
 
+void TRumbleTriangle::ComputeForce() // STUB: SHH 0x10110450 // Verify the phase temporaries and switch table.
+{
 
 
 
 
 
 
+	float rHalfMagnitude = m_rMag / 2.0;
+	float rAngleFraction = m_rAngle / 90.0;
+	unsigned int lSector = static_cast<unsigned int>(rAngleFraction);
+	rAngleFraction -= lSector;
 
+	switch (lSector)
+	{
+	case 0:
+		m_rForce = m_rMag - rAngleFraction * rHalfMagnitude;
+		break;
+	case 1:
+		m_rForce = rHalfMagnitude - rAngleFraction * rHalfMagnitude;
+		break;
+	case 2:
+		m_rForce = rAngleFraction * rHalfMagnitude;
+		break;
+	case 3:
+		m_rForce = rHalfMagnitude + rAngleFraction * rHalfMagnitude;
+		break;
+	}
+}
 
+void TRumbleSawToothUp::ComputeForce() // FUNCTION: SHH 0x10110580 // Verify the rising phase expression.
+{
+	m_rForce = (static_cast<float>(m_ulPeriodStep) / m_ulPeriod) * m_rMag;
+}
 
+void TRumbleSawToothDown::ComputeForce() // FUNCTION: SHH 0x101105d0 // Verify the falling phase expression.
+{
 
+	m_rForce = m_rMag - (static_cast<float>(m_ulPeriodStep) / m_ulPeriod) * m_rMag;
+}
 
+void TRumbleSine::ComputeForce() // STUB: SHH 0x10110620 // Verify the PC four-segment approximation and switch table.
+{
 
 
 
 
 
 
+	float rHalfMagnitude = m_rMag / 2.0;
+	float rAngleFraction = m_rAngle / 90.0;
+	unsigned int lSector = static_cast<unsigned int>(rAngleFraction);
+	rAngleFraction -= lSector;
 
+	// The original approximates the wave with four linear segments.
+	switch (lSector)
+	{
+	case 0:
+		m_rForce = rHalfMagnitude + rAngleFraction * rHalfMagnitude;
+		break;
+	case 1:
+		m_rForce = m_rMag - rAngleFraction * rHalfMagnitude;
+		break;
+	case 2:
+		m_rForce = rHalfMagnitude - rAngleFraction * rHalfMagnitude;
+		break;
+	case 3:
+		m_rForce = rAngleFraction * rHalfMagnitude;
+		break;
+	}
+}
+void TCommandManager::SetSaturationZone(float SaturationZone) // STUB: SHH 0x10110750 // Verify input accessor expansion and the guarded setter.
+{
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i] && m_InputStream[i]->m_device < INPUT_DEVICE_COUNT && m_InputStream[i]->m_bDevID != 0xFF)
+		{
+			TInputDevice* pDevice = IStandard->base.pIF->Input()->GetDevice(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID);
+			if (pDevice)
+				pDevice->SetSaturationZone(SaturationZone);
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCommandManager::SetDeadZone(float DeadZone) // STUB: SHH 0x10110830 // Verify input accessor expansion and the guarded setter.
+{
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i] && m_InputStream[i]->m_device < INPUT_DEVICE_COUNT && m_InputStream[i]->m_bDevID != 0xFF)
+		{
+			TInputDevice* pDevice = IStandard->base.pIF->Input()->GetDevice(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID);
+			if (pDevice)
+				pDevice->SetDeadZone(DeadZone);
+		}
+	}
+}
 void TCommandManager::SetSaturationZone(void* pFloat) // FUNCTION: SHH 0x10110910
 {
 	if (!pFloat)
@@ -2664,6 +2667,7 @@ struct TInputDevice;
 // FUNCTION: SHH 0x10115040 ?Remove@?$TArray@PAUTRumble@@@@QAE_NH@Z
 // FUNCTION: SHH 0x101150b0 ?Sort@?$TArray@PAUTRumble@@@@QAEXP6AHPBQAUTRumble@@0@Z@Z
 // FUNCTION: SHH 0x10115510 ??$rtti_cast@UICharacter@@@@YAPAUICharacter@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10115580 ??$ClearAndDelete@U?$TArray@PAUTRumble@@@@@@YAXAAU?$TArray@PAUTRumble@@@@@Z // Verify the nonvirtual TRumble destructor recovered from the retail loop.
 // FUNCTION: SHH 0x10115720 ??1?$TArray@UTTypeInfoPrim@@@@UAE@XZ
 // FUNCTION: SHH 0x10115830 ?OnHeapSwitch@?$TArray@UTTypeInfoPrim@@@@UAEXXZ
 // FUNCTION: SHH 0x10115870 ?OnHeapReset@?$TArray@UTTypeInfoPrim@@@@UAEXXZ
@@ -2693,6 +2697,7 @@ struct TInputDevice;
 
 template int TArray<TInstRenderData*>::Add(TInstRenderData* const&);
 template IInstancePtr<IInstance>::~IInstancePtr();
+template void ClearAndDelete<TArray<TRumble*> >(TArray<TRumble*>&);
 template TArray<TRumble*>::TArray();
 template TArray<TRumble*>::~TArray();
 template void TArray<TRumble*>::OnHeapSwitch();
@@ -2748,6 +2753,8 @@ template void TArray<TCommandConfigRecord>::OnHeapReset();
 template int TArray<TCommandConfigRecord>::Add(TCommandConfigRecord const&);
 // FUNCTION: SHH 0x10115b40 ??_G?$TArray@UTCommandBinding@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10115bc0 ??_G?$TArray@UTCommandConfigRecord@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10115ef0 ?At@?$TArray@UTInputData@@@@QAEAAUTInputData@@H@Z // Verify the PC input-record stride and assertion.
+template TInputData& TArray<TInputData>::At(int);
 // FUNCTION: SHH 0x101160d0 ?At@?$TArray@UTCommandBinding@@@@QAEAAUTCommandBinding@@H@Z
 template TCommandBinding& TArray<TCommandBinding>::At(int);
 // FUNCTION: SHH 0x101161c0 ?Expand@?$TArray@UTCommandBinding@@@@AAEXH@Z
@@ -2774,6 +2781,7 @@ template void TArray<TCommandBinding>::Erase(TCommandBinding*, TCommandBinding*)
 template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TCommandConfigRecord*);
 
 // STUB: SHH 0x10110ae0 // Character command-stream state and the input-toggle branches remain open.
+// FUNCTION: SHH 0x10114130 ??1TRumble@@QAE@XZ // Verify the implicit rumble destructor emitted by the derived effects.
 // STUB: SHH 0x10110dc0 // Draw-info construction and the target marker remain open.
 // FUNCTION: SHH 0x101141a0 ?GetTypeInfo@IToggleCharacterInputDisable@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101141d0 ?IsTypeOf@IToggleCharacterInputDisable@@UBE_NUTTypeInfoPrim@@@Z
@@ -2797,3 +2805,74 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // FUNCTION: SHH 0x10117dc0 ?GetTypeInfo@?$TScriptDefTemplate@UTCommandManager@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10117df0 ?CreateDefaultInstance@?$TScriptDefTemplate@UTCommandManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10117f90 ??_E?$TScriptDefTemplate@UTCommandManager@@@@UAEPAXI@Z
+
+// Inherited inline virtuals and helpers owned by CommandManager.obj:
+// STUB: SHH 0x101130a0 ?Prop_ConstructDefaults@IInstance@@UAEXXZ
+// STUB: SHH 0x101130b0 ?XML_ConstructDefaults@IInstance@@UAEXXZ
+// STUB: SHH 0x101130c0 ?PreCache@IInstance@@UAEXXZ
+// STUB: SHH 0x101130d0 ?PreCacheForLevelSpecificSingleton@IInstance@@UAEXXZ
+// STUB: SHH 0x101130e0 ?InitLevelLoaded@IInstance@@UAEXXZ
+// STUB: SHH 0x101130f0 ?SlayEd_Init@IInstance@@UAEXXZ
+// STUB: SHH 0x10113100 ?SlayEd_Trigger@IInstance@@UAEXXZ
+// STUB: SHH 0x10113110 ?SlayEd_Select@IInstance@@UAEX_N@Z
+// STUB: SHH 0x10113120 ?GetDuplicationScriptDef@IInstance@@UAEPAUTScriptDef@@XZ
+// STUB: SHH 0x10113140 ?GetID@IInstance@@UBEHXZ
+// STUB: SHH 0x10113160 ?QueryInputStreamId@IInstance@@UAEHXZ
+// STUB: SHH 0x10113180 ?Event_Sleep@IObject@@UAEXXZ
+// STUB: SHH 0x10113190 ?Event_Wake@IObject@@UAEXXZ
+// STUB: SHH 0x101131a0 ?ReceiveMessage@IObject@@UAEXPAUTTriggerMessage@@@Z
+// STUB: SHH 0x101131b0 ?QueryMessages@IObject@@UAEXAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x101131c0 ?RenderSetup@IObject@@UAEXABUTGTickParams@@@Z
+// STUB: SHH 0x101131d0 ?Render_QueryDebugColor@IObject@@UBE?AUTRGBA@@XZ
+// STUB: SHH 0x10113240 ?Mesh_Get@IObject@@UAE_NAAPAUTGMMeshSpec@@AAPAUTGMMesh@@@Z
+// STUB: SHH 0x10113260 ?UpdateCamera@IObject@@UAE_NAAUTMatrix4@@@Z
+// STUB: SHH 0x10113280 ?SlayEd_Link@IObject@@UAEXPAUIInstance@@@Z
+// STUB: SHH 0x10113290 ?SlayEd_IsChainable@IObject@@UBE_NXZ
+// STUB: SHH 0x101132a0 ?SlayEd_IsLinkable@IObject@@UBE_NXZ
+// STUB: SHH 0x101132d0 ?SlayEd_AlignToGround@IObject@@UBE_NXZ
+// STUB: SHH 0x101132e0 ?SlayEd_QueryIsCamera@IObject@@UBE_NXZ
+// STUB: SHH 0x101132f0 ?SlayEd_BorrowData@IObject@@UAE_NPAU1@@Z
+// STUB: SHH 0x10113310 ?SlayEd_ManagerFinishStripping@IObject@@UAEXXZ
+// STUB: SHH 0x10113320 ?SlayEd_CanBeStreamed@IObject@@UAE_NXZ
+// STUB: SHH 0x10113330 ?GetName@IObject@@UBEPBDXZ
+// STUB: SHH 0x10113360 ?GetAttackOwningCharacter@IObject@@UBEPAUICharacter@@XZ
+// STUB: SHH 0x10113370 ?QueryReactionClassify@IObject@@UBE_NAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x10113390 ?QueryAttackerClassify@IObject@@UBE_NAAU?$TArray@UTString@@@@@Z
+// STUB: SHH 0x101133b0 ?Event_HearNoise@IObject@@UAEXAAUTEventParams_HearNoise@@@Z
+// STUB: SHH 0x101133c0 ?Event_TakeDamage@IObject@@UAEXAAUTEventParams_TakeDamage@@@Z
+// STUB: SHH 0x101133d0 ?Event_ObjectRemoved@IObject@@UAEXXZ
+// STUB: SHH 0x101133e0 ?Event_Timer@IObject@@UAE_NABUTEventParams_Timer@@@Z
+// STUB: SHH 0x10113400 ?Event_GainChild@IObject@@UAEXABUTEventParams_GainChild@@@Z
+// STUB: SHH 0x10113410 ?Event_ChunkDamage@IObject@@UAEXPAUTChunk@ChunkSystem@@AAUTEventParams_TakeDamage@@@Z
+// STUB: SHH 0x10113420 ?Event_ChangeSector@IObject@@UAEXPBUISectorInfo@@0@Z
+// STUB: SHH 0x10113430 ?Event_PostPhysics@IObject@@UAEXAAUTEventParams_PostPhysics@@@Z
+// STUB: SHH 0x10113440 ?Event_ActivatedByPhysics@IObject@@UAEXXZ
+// STUB: SHH 0x10113450 ?Event_DeactivatedByPhysics@IObject@@UAEXXZ
+// STUB: SHH 0x10113460 ?Event_Touch@IObject@@UAEXABUTEventParams_Touch@@@Z
+// STUB: SHH 0x10113470 ?Event_UnTouch@IObject@@UAEXABUTEventParams_UnTouch@@@Z
+// STUB: SHH 0x10113480 ?Event_ProcessProxyConstraints@IObject@@UAEXABV?$hkArray@UhkpRootCdPoint@@@@AAUhkpSimplexSolverInput@@@Z
+// STUB: SHH 0x10113490 ?Event_ProxyObjectInteraction@IObject@@UAEXABUhkpCharacterObjectInteractionEvent@@AAUhkpCharacterObjectInteractionResult@@@Z
+// STUB: SHH 0x101134a0 ?Event_PostProxyPhysics@IObject@@UAEXMAAUTVector@@@Z
+// STUB: SHH 0x101134b0 ?Event_PreProxyPhysics@IObject@@UAEXMAAUTVector@@0@Z
+// STUB: SHH 0x101134c0 ?IsExportable@IObject@@UBE_NXZ
+// STUB: SHH 0x101134d0 ?CleanupSingleton@IObject@@UAEXXZ
+// STUB: SHH 0x101134e0 ?Singleton_OnMapEvent@IObject@@UAEXPBDW4EMapEvent@1@I@Z
+// FUNCTION: SHH 0x10113630 ?IsTypeOf@IObject@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101136b0 ?IsTypeOf@IInstance@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10113730 ?IsTypeOf@TPropertyHandler@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x101137b0 ?IsTypeOf@TDataInterface@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10113bf0 ??0TCommandFrame@@QAE@XZ
+// STUB: SHH 0x10114150 ?SlayEd_GetPlacementDistance@IEntity@@UAEIXZ
+// STUB: SHH 0x10114160 ?SlayEd_GetFlipState@IEntity@@UAE_NAA_N00@Z
+// STUB: SHH 0x10114180 ?SlayEd_SetFlipState@IEntity@@UAEX_N00@Z
+// STUB: SHH 0x10114190 ?GetAnimPreview@IEntity@@UAEPAUTAnimPreview@@XZ
+// FUNCTION: SHH 0x10114260 ?IsTypeOf@IEntity@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x101145c0 ?IsTypeOf@TInstRenderData@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10116c20 ??$UninitializedCopy@PAUTTypeInfoPrim@@PAU1@@opt@@YAXPAUTTypeInfoPrim@@00@Z
+// FUNCTION: SHH 0x10117710 ??$Move@PAUTTypeInfoPrim@@PAU1@@opt@@YAXPAUTTypeInfoPrim@@00@Z
+// STUB: SHH 0x10117ad0 ?BuildDefaultName@TScriptDef@@UAE?AUTIDString@@H@Z
+// STUB: SHH 0x10117b20 ?BuildName@TInstanceManager@@SA?AUTIDString@@PBDH@Z
+// STUB: SHH 0x10117bc0 ?IsMultiplayerInstance@TScriptDef@@UBE_NXZ
+// STUB: SHH 0x10117be0 ?IsStaticMultiplayerInstance@TScriptDef@@UBE_NXZ
+// STUB: SHH 0x10117c00 ?IsDynamicMultiplayerInstance@TScriptDef@@UBE_NXZ
+// STUB: SHH 0x10117c20 ?SetPersistent@TScriptDef@@UAEX_N@Z

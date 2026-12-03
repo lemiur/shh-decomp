@@ -123,7 +123,10 @@ struct TConsoleDebugDisplayBoneUpdateInfo : public TConsoleDebugDisplay
 		const char* const m_pCharacterName; /* +0x000 */
 		int m_NumberOfBonesUpdated_Pickups; /* +0x004 */
 		int m_NumberOfBonesUpdated_Capsules; /* +0x008 */
-		TBoneUpdatesPerCharacter(const char* pName);
+		TBoneUpdatesPerCharacter(const char* pName)
+			: m_pCharacterName(pName), m_NumberOfBonesUpdated_Pickups(0), m_NumberOfBonesUpdated_Capsules(0)
+		{
+		}
 	}; // sizeof 0xC
 	int m_NumberOfBonesUpdated_Pickups; /* +0x010 */
 	int m_NumberOfBonesUpdated_Capsules; /* +0x014 */
@@ -441,7 +444,7 @@ struct TConsoleDebugDisplayRenderTime : public TConsoleDebugDisplay
 	RTTI_DECLARE(TConsoleDebugDisplayRenderTime, TConsoleDebugDisplay)
 	bool initialized; /* +0x010 */
 	TArray<TShowInfo> dInfo; /* +0x014 */
-	TConsoleDebugDisplayRenderTime();
+	TConsoleDebugDisplayRenderTime() { initialized = false; }
 	virtual void DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent); // override
 
 }; // sizeof 0x34
@@ -479,8 +482,8 @@ struct TConsoleDebugDisplaySound : public TConsoleDebugDisplay
 		// vfptr /* +0x000 */, 8-slot vtable
 		TSoundDebugTextElement(const char* lpszText);
 		virtual ~TSoundDebugTextElement() {}
-		virtual void OnIncrement() {} // vtbl slot 1
-		virtual void OnDecrement() {} // vtbl slot 2
+		virtual void OnIncrement() {} // FUNCTION: SHH 0x1019a500 // Verify the emitted default callback.
+		virtual void OnDecrement() {} // FUNCTION: SHH 0x1019a510 // Verify the emitted default callback.
 		virtual void OnSelected(bool bFromAbove); // vtbl slot 3
 		virtual void OnDeselected(); // vtbl slot 4
 		virtual void OnSelectedItemNotVisible(bool bIsAbove); // vtbl slot 5
@@ -500,7 +503,7 @@ struct TConsoleDebugDisplaySound : public TConsoleDebugDisplay
 		TSoundDebugListElement(const char* lpszText);
 		virtual ~TSoundDebugListElement() {}
 		virtual void Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents); // override
-		virtual void GetList(TArray<TString>& dList) const; // vtbl slot 8
+		virtual void GetList(TArray<TString>&) const {} // FUNCTION: SHH 0x1019a5b0 // Verify the emitted default callback.
 
 	}; // sizeof 0x14
 	struct TSoundDebugGroupElement : public TConsoleDebugDisplaySound::TSoundDebugTextElement
@@ -740,7 +743,7 @@ struct TConsoleDebugDisplayTickTime : public TConsoleDebugDisplay
 	RTTI_DECLARE(TConsoleDebugDisplayTickTime, TConsoleDebugDisplay)
 	bool initialized; /* +0x010 */
 	TArray<TShowInfo> dInfo; /* +0x014 */
-	TConsoleDebugDisplayTickTime();
+	TConsoleDebugDisplayTickTime() { initialized = false; }
 	virtual void DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent); // override
 
 }; // sizeof 0x34
@@ -854,10 +857,10 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElement
 	{
 		// vfptr /* +0x000 */, 3-slot vtable
-		TElement();
-		virtual ~TElement(); // vtbl slot 0
+		TElement() : m_canHaveFocus(false) {}
+		virtual ~TElement() {} // FUNCTION: SHH 0x10198ed0
 		virtual void TickAndDraw(bool hasFocus); // vtbl slot 1
-		virtual void GainedFocus(bool fromTop); // vtbl slot 2
+		virtual void GainedFocus(bool fromTop) {} // FUNCTION: SHH 0x10198ef0
 		void AddLine(const TString& line, const TColor& color, DBGALIGN align);
 		bool m_canHaveFocus; /* +0x004 */
 		static bool ms_curElementHasFocus;
@@ -867,7 +870,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementText : public TInteractiveConsoleDisplay::TElement
 	{
 		TElementText(const TString& title, const TString& text);
-		virtual ~TElementText(); // override
+		virtual ~TElementText() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		TString m_title; /* +0x008 */
 		TString m_text; /* +0x00C */
@@ -877,8 +880,13 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	}; // sizeof 0x18
 	struct TElementTextEdit : public TInteractiveConsoleDisplay::TElementText
 	{
-		TElementTextEdit(const TString& title, const TString& text);
-		virtual ~TElementTextEdit(); // override
+		TElementTextEdit(const TString& title, const TString& text)
+			: TElementText(title, text), m_userChangedText(false)
+		{
+			m_editedText = text;
+			m_canHaveFocus = true;
+		}
+		virtual ~TElementTextEdit() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		TString m_editedText; /* +0x018 */
 		bool m_userChangedText; /* +0x01C */
@@ -887,7 +895,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementVarEdit_Bool : public TInteractiveConsoleDisplay::TElementTextEdit
 	{
 		TElementVarEdit_Bool(TString& title, bool& var);
-		virtual ~TElementVarEdit_Bool(); // override
+		virtual ~TElementVarEdit_Bool() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		bool& m_var; /* +0x020 */
 
@@ -895,7 +903,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementVarEdit_Float : public TInteractiveConsoleDisplay::TElementTextEdit
 	{
 		TElementVarEdit_Float(const TString& title, float& var);
-		virtual ~TElementVarEdit_Float(); // override
+		virtual ~TElementVarEdit_Float() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		float& m_var; /* +0x020 */
 
@@ -903,7 +911,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementVarEdit_Slong : public TInteractiveConsoleDisplay::TElementTextEdit
 	{
 		TElementVarEdit_Slong(const TString& title, int& var);
-		virtual ~TElementVarEdit_Slong(); // override
+		virtual ~TElementVarEdit_Slong() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		int& m_var; /* +0x020 */
 
@@ -911,7 +919,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementVarEdit_Ulong : public TInteractiveConsoleDisplay::TElementTextEdit
 	{
 		TElementVarEdit_Ulong(const TString& title, unsigned int& var);
-		virtual ~TElementVarEdit_Ulong(); // override
+		virtual ~TElementVarEdit_Ulong() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		unsigned int& m_var; /* +0x020 */
 
@@ -919,7 +927,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementVarEdit_TString : public TInteractiveConsoleDisplay::TElementTextEdit
 	{
 		TElementVarEdit_TString(const TString& title, TString& var);
-		virtual ~TElementVarEdit_TString(); // override
+		virtual ~TElementVarEdit_TString() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		TString& m_var; /* +0x020 */
 
@@ -927,7 +935,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementList : public TInteractiveConsoleDisplay::TElementText
 	{
 		TElementList(const TString& title, TArray<TString>& list);
-		virtual ~TElementList(); // override
+		virtual ~TElementList() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		TArray<TString> m_list; /* +0x018 */
 		int m_selected; /* +0x038 */
@@ -935,8 +943,8 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	}; // sizeof 0x3C
 	struct TElementGroup : public TInteractiveConsoleDisplay::TElement
 	{
-		TElementGroup();
-		virtual ~TElementGroup(); // override
+		TElementGroup() : m_focus(0), m_indentAfterFirst(false) {}
+		virtual ~TElementGroup() { DeleteElements(); } // override
 		void AddElement(TInteractiveConsoleDisplay::TElement* element);
 		virtual void DeleteElements(); // vtbl slot 3
 		virtual void TickAndDraw(bool hasFocus); // override
@@ -950,7 +958,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementVarEdit_TRGB : public TInteractiveConsoleDisplay::TElementGroup
 	{
 		TElementVarEdit_TRGB(TString& title, TRGB& var);
-		virtual ~TElementVarEdit_TRGB(); // override
+		virtual ~TElementVarEdit_TRGB() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		TRGB& m_var; /* +0x030 */
 		bool m_userChangedText; /* +0x034 */
@@ -959,7 +967,7 @@ struct TInteractiveConsoleDisplay : public TConsoleDebugDisplay
 	struct TElementCollapsibleGroup : public TInteractiveConsoleDisplay::TElementGroup
 	{
 		TElementCollapsibleGroup(const TString& title);
-		virtual ~TElementCollapsibleGroup(); // override
+		virtual ~TElementCollapsibleGroup() {} // override
 		virtual void TickAndDraw(bool hasFocus); // override
 		bool m_collapsed; /* +0x030 */
 
@@ -1036,8 +1044,8 @@ struct TConsoleDebugDisplayAnimatedCamera : public TConsoleDebugDisplay
 	static void Tick(float elapsed);
 	static void LogPlayAttempt(const TString&);
 	static void SetNumAttempts(int n);
-	virtual void Show() { m_isShown = true; }
-	virtual void Hide() { m_isShown = false; }
+	virtual void Show() { m_isShown = true; } // FUNCTION: SHH 0x10198e40 // Verify the emitted visibility setter.
+	virtual void Hide() { m_isShown = false; } // FUNCTION: SHH 0x10198e60 // Verify the emitted visibility setter.
 	static void SetAttempt(int attempt, int path, float blendIn, float blendOut, bool bMoveWhileTweening,
 		TINTERPTYPE interpType, int startQuad, int endQuad, eAnimCamPlayAttemptResult r);
 	static TAnimCamTraceCollPt& GetNextTraceCollPt();

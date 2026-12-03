@@ -132,6 +132,11 @@ inline bool TString::operator==(const TString& str) const
 	return same;
 }
 
+inline bool TString::operator!=(const TString& str) const
+{
+	return !(*this == str);
+}
+
 TArchive& operator<<(TArchive& archive, TString& string); // stdstring.cpp:1527
 TArchive& operator<<(TArchive& archive, TString*& string); // stdstring.cpp:1563
 

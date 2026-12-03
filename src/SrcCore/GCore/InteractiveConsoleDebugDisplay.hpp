@@ -96,6 +96,14 @@ inline bool TInteractiveConsoleDebugDisplay::HasInputBeenUsed() const
 	return m_bInputUsed;
 }
 
+inline void TInteractiveConsoleDebugDisplay::AddElementToMainGroup(TI_C_D_D_Element* element) // FUNCTION: SHH 0x1086b8e0
+{
+	if (!m_pMainGroup)
+		CreateMainGroup(0);
+
+	m_pMainGroup->AddElement(element);
+}
+
 inline void TI_C_D_D_CommandList::AddCommand(const int key)
 {
 	m_dKeys.AddUnique(key);
@@ -563,6 +571,42 @@ inline void TI_C_D_D_ElementGroup::SetElementIndent(int elementIndent) // FUNCTI
 	m_elementIndent = elementIndent;
 	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
 		m_dpElements[i]->SetIndent(m_elementIndent + m_indent);
+}
+
+inline void TI_C_D_D_ElementGroup::SetCollapsable(const bool collapsable)
+{
+	m_bCollapsable = collapsable;
+	UpdateIndent();
+}
+
+inline int TI_C_D_D_Element::GetIndent() const
+{
+	return m_indent;
+}
+
+inline bool TI_C_D_D_Element::GetFocus() const
+{
+	return m_bFocus;
+}
+
+inline void TI_C_D_D_ElementEdit::DrawTitle(bool bDrawTitle)
+{
+	m_bDrawParent = bDrawTitle;
+}
+
+inline void TInteractiveConsoleDebugDisplay::SetLockInput(bool bLockInput)
+{
+	m_bLockInput = bLockInput;
+}
+
+inline bool TInteractiveConsoleDebugDisplay::GetDrawText()
+{
+	return m_bDrawText;
+}
+
+inline void TI_C_D_D_ElementGroup::SetFilter(bool (*pFilterByStringFunction)(TI_C_D_D_Element*, const TString&))
+{
+	m_pFilterByStringFunction = pFilterByStringFunction;
 }
 
 #endif

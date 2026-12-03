@@ -3,6 +3,8 @@
 
 #include "StdMathTrig.h"
 #include "IEntity.h"
+#include "../../../Slayer/Engine/eShellManager/input/input.h"
+#include "GO.h"
 
 struct TCommandState
 {
@@ -136,10 +138,186 @@ inline bool TCommandBinding::IsValid(float test) const // STUB: SHH 0x10113f30 /
 	return test != 0.0f && MAbs(test) > 0.0001f && test >= minrange && test <= maxrange;
 }
 
-struct TInputStream;
-struct TRumble;
-struct TInputFrame;
-struct TInputData;
+enum { COMMAND_COUNT = 93 };
+
+struct TCommandFrame
+{
+	TCommandState m_CommandState;
+};
+
+struct TCommandStateContainer
+{
+	enum { MAX_BINDINGS = 4 };
+
+	unsigned char m_CommandStateIndex[MAX_BINDINGS];
+	TCommandState m_CommandState;
+	TCommandFrame m_CommandFrame[MAX_INPUT_FRAMES];
+};
+
+struct TInputStream
+{
+	bool m_fBufferedTriggerThisFrame;
+	bool m_fUnbufferedTriggerThisFrame;
+	bool m_fRumbling;
+	bool m_CommandLocks[COMMAND_COUNT];
+	bool m_buttonIgnore[COMMAND_COUNT];
+	unsigned char m_bDevID;
+	float m_rLastUnbufferedTriggerTime;
+	float m_rLastBufferedTriggerTime;
+	INPUT_DEVICE m_device;
+	IObject* m_pConsumer;
+	TArray<TCommandBinding> m_CommandBinds;
+	TCommandStateContainer m_CommandBindsIndex[COMMAND_COUNT];
+
+	struct TStickState
+	{
+		float m_StickAngle;
+		float m_StickSpeed;
+		void SetAngleSpeed(float Angle, float Speed);
+	};
+	TStickState m_StickStateArray[MAX_INPUT_FRAMES];
+
+	TInputStream();
+};
+
+inline TInputStream::TInputStream() // STUB: SHH 0x10113a30 // Needs the binding path that emits the standalone constructor.
+	: m_fBufferedTriggerThisFrame(false), m_fUnbufferedTriggerThisFrame(false), m_fRumbling(false),
+	  m_bDevID(0xFF), m_rLastUnbufferedTriggerTime(0.0f), m_rLastBufferedTriggerTime(0.0f),
+	  m_device(INPUT_DEVICE_COUNT), m_pConsumer(0)
+{
+	MemSet(m_CommandLocks, 0, sizeof(m_CommandLocks));
+	for (int i = 0; i < COMMAND_COUNT; ++i)
+	{
+		m_buttonIgnore[i] = false;
+		for (int j = 0; j < TCommandStateContainer::MAX_BINDINGS; ++j)
+			m_CommandBindsIndex[i].m_CommandStateIndex[j] = 0xFF;
+	}
+}
+
+struct TRumble
+{
+protected:
+	INPUT_DEVICE m_device;
+	unsigned char m_bDevID;
+	unsigned char m_stream; // The PC build stores the input stream in a byte.
+	float m_rForce;
+	float m_rMag;
+	float m_rMotor1;
+	float m_rMotor2;
+	unsigned int m_ulAttackStep;
+	unsigned int m_ulFadeStep;
+
+public:
+	float m_rMagnitude;
+	float m_rPan;
+	unsigned int m_ulDuration;
+	unsigned int m_ulSamplePeriod;
+	float m_rAttackLevel;
+	unsigned int m_ulAttackTime;
+	float m_rFadeLevel;
+	unsigned int m_ulFadeTime;
+	TString m_name;
+	bool m_bPaused;
+
+	TRumble();
+	float GetForce() { return m_rForce; }
+	INPUT_STREAM GetStream() { return static_cast<INPUT_STREAM>(m_stream); }
+	virtual bool Tick();
+	virtual void Init();
+	virtual void Play();
+	virtual void ApplyEnvelope();
+	virtual void ComputeForce() = 0;
+};
+
+inline TRumble::TRumble() // FUNCTION: SHH 0x10114000 // Verify PC member initializers and constructor emission.
+	: m_device(INPUT_DEVICE_COUNT), m_stream(INPUT_STREAM_COUNT),
+	  m_rForce(0.0f), m_rMag(0.0f), m_rMotor1(0.0f), m_rMotor2(0.0f),
+	  m_ulAttackStep(0), m_ulFadeStep(0), m_rMagnitude(0.0f), m_rPan(0.0f),
+	  m_ulDuration(0), m_ulSamplePeriod(1), m_rAttackLevel(0.0f), m_ulAttackTime(0),
+	  m_rFadeLevel(0.0f), m_ulFadeTime(0), m_bPaused(false)
+{
+}
+
+struct TRumbleConstant : public TRumble
+{
+	virtual void ComputeForce();
+};
+
+struct TRumbleRamp : public TRumble
+{
+protected:
+	float m_rForceStep;
+	unsigned int m_ulSampleTick;
+
+public:
+	float m_rStart;
+	float m_rEnd;
+
+	TRumbleRamp();
+	virtual void Init();
+	virtual void ComputeForce();
+};
+
+struct TRumbleRecorded : public TRumble
+{
+	TRumbleRecorded(const char* pName, int index, float time, float fadeUpTime, float fadeDownTime,
+		bool bLoop, int rumbleSource, float range);
+	virtual bool Tick();
+	virtual void ComputeForce();
+	virtual void Play();
+
+private:
+	int m_index;
+	float m_readRight;
+	float m_readLeft;
+	float m_timeElapsed;
+	float m_timeToPlay;
+	float m_fadeUpTime;
+	float m_fadeDownTime;
+	int m_rumbleSource;
+	bool m_bLoop;
+	float m_range;
+};
+
+struct TRumblePeriodic : public TRumble
+{
+protected:
+	float m_rForceStep;
+	float m_rAngle;
+	unsigned int m_ulPeriodStep;
+
+public:
+	unsigned int m_ulPeriod;
+
+	TRumblePeriodic();
+	virtual void Init();
+	virtual bool Tick();
+};
+
+struct TRumbleSquare : public TRumblePeriodic
+{
+	virtual void ComputeForce();
+};
+
+struct TRumbleTriangle : public TRumblePeriodic
+{
+	virtual void ComputeForce();
+};
+
+struct TRumbleSawToothUp : public TRumblePeriodic
+{
+	virtual void ComputeForce();
+};
+
+struct TRumbleSawToothDown : public TRumblePeriodic
+{
+	virtual void ComputeForce();
+};
+
+struct TRumbleSine : public TRumblePeriodic
+{
+	virtual void ComputeForce();
+};
 
 struct TCommandManager : public IObject
 {

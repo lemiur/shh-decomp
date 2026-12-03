@@ -32,12 +32,21 @@ struct TXMLPropertyFormatter
 	void XML_ElementInstanceList(const Factory& factory, TArray<T*>& items, int limit);
 
 private:
+	friend struct TXMLPropertyArchiveHandler;
+	template <class T> void Serialize(const char* rootName, T& data, TArchive& archive);
+	template <class T> void Deserialize(const char* rootName, T& data, const TXMLPropNodeLink* pRoot);
 	TFormat m_format;
 	TXMLPropertyTextStreamReader m_textReader;
 	TXMLPropertyBinaryStreamReader m_binaryReader;
 	TXMLPropertyTextStreamWriter m_textWriter;
 	TXMLPropertyBinaryStreamWriter m_binaryWriter;
 };
+
+inline TXMLPropertyFormatter::TXMLPropertyFormatter(bool bReading)
+	: m_format(bReading ? FORMAT_TextRead : FORMAT_TextWrite),
+	  m_binaryReader(0), m_binaryWriter(0)
+{
+}
 
 
 

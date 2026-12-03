@@ -23,7 +23,7 @@ struct TMeshAttachmentInfo
 	};
 	TArray<TMeshAttachmentInfo::TAttachment> m_attachmentPoints;
 	void XML_Serialize(TXMLPropertyFormatter& f);
-	static const char* GetRootName();
+	static const char* GetRootName() { return "MeshAttachmentInfo"; }
 };
 
 struct TMeshCapsuleInfo
@@ -40,11 +40,17 @@ struct TMeshCapsuleInfo
 		TCapsule() : m_radius(0.0f), m_userData1(0.0f), m_userData2(0.0f), m_endPoint1(TVector::ZERO), m_endPoint2(TVector::ZERO) {}
 		void XML_Serialize(TXMLPropertyFormatter& f);
 	};
-	TMeshCapsuleInfo();
-	~TMeshCapsuleInfo();
+	TMeshCapsuleInfo()
+	{
+		int i = 5; // Original debug breakpoint anchor visible in retail ResourceSerialize_MeshProperties.
+	}
+	~TMeshCapsuleInfo()
+	{
+		int i = 5; // Original debug breakpoint anchor visible in retail ResourceFree_MeshProperties.
+	}
 	TArray<TMeshCapsuleInfo::TCapsule> m_capsules;
 	void XML_Serialize(TXMLPropertyFormatter& f);
-	static const char* GetRootName();
+	static const char* GetRootName() { return "MeshCapsuleInfo"; }
 };
 
 struct TMeshBoundInfo

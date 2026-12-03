@@ -45,12 +45,12 @@ enum XMLSpecialFXType {
 	XML_SFX_COUNT = 15
 }; // sizeof 0x4
 
-
-
-
-
-
-
+static const char* XMLSpecialFXStrings[XML_SFX_COUNT + 1] =
+{
+	"SFX_DepthOfField", "SFX_Fog", "SFX_WeatherTextures", "SFX_WeatherRain", "SFX_WeatherSnow", "SFX_WeatherFog", "SFX_WeatherParticleFog",
+	"SFX_CinemaFilterTint", "SFX_CinemaFilterBrightness", "SFX_CinemaFilterToneMap", "SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain",
+	"SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze", NULL
+};
 
 struct TXMLSpecialFX {
 	// vfptr /* +0x000 */, 14-slot vtable
@@ -109,7 +109,7 @@ struct TXMLSpecialFX {
 	virtual void PreCacheResources(); // vtbl slot 13, xmlspecialfxobjects.h:113
 	float GetRampTime() { return m_rampTime; } // xmlspecialfxobjects.h:115
 	float SetRampTime(float newTime); // xmlspecialfxobjects.h:116
-	XMLSpecialFXType GetType() const; // xmlspecialfxobjects.h:118
+	XMLSpecialFXType GetType() const { return m_type; } // xmlspecialfxobjects.h:118
 	const char* GetTypeName() const;
 	bool IsType(XMLSpecialFXType type) const { return type == m_type; }
 	bool AssertType(XMLSpecialFXType type) const { ASSERT(type == m_type); return type == m_type; }

@@ -1,6 +1,7 @@
 #ifndef TXMLPROPERTYTEXTSTREAM_H
 #define TXMLPROPERTYTEXTSTREAM_H
 
+struct TArchive;
 struct TXMLPropNodeLink;
 struct TXMLPropertyFormatter;
 template <class T> struct TArray;
@@ -17,6 +18,8 @@ protected:
 
 struct TXMLPropertyTextStreamReader : public TXMLPropertyTextStream
 {
+	template <class T> void Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive);
+	template <class T> void Deserialize(TXMLPropertyFormatter& f, const char* rootName, T& data, const TXMLPropNodeLink* pRoot);
 	bool XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName);
 	template <class T> bool XML_Attr(TXMLPropertyFormatter& f, const char* name, T& value);
 	template <class T> bool XML_EnumAttr(TXMLPropertyFormatter& f, const char* attrName, T& data, const char* const* enumList);
@@ -28,6 +31,8 @@ struct TXMLPropertyTextStreamReader : public TXMLPropertyTextStream
 
 struct TXMLPropertyTextStreamWriter : public TXMLPropertyTextStream
 {
+	template <class T> void Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive);
+	template <class T> void Deserialize(TXMLPropertyFormatter& f, const char* rootName, T& data, const TXMLPropNodeLink* pRoot);
 	bool XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName);
 	template <class T> bool XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data);
 	template <class T> bool XML_EnumAttr(TXMLPropertyFormatter& f, const char* attrName, T& data, const char* const* enumList);

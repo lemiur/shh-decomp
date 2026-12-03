@@ -200,6 +200,7 @@ private:
 }; // sizeof 0x1F0
 
 extern TGame* gGame;
+bool BootToLauncher();
 
 struct TXMLPropertyFormatter;
 

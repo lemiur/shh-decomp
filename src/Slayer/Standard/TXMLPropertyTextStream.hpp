@@ -30,6 +30,16 @@ inline bool TXMLPropertyTextStreamReader::XML_Attr(TXMLPropertyFormatter& f, con
 	ValidateName(attrName);
 	return GetCurrentNode()->DeserializeAttribute(attrName, data);
 }
+template <class T>
+inline void TXMLPropertyTextStreamReader::Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive) { ASSERT(FALSE); }
+
+template <class T>
+inline void TXMLPropertyTextStreamReader::Deserialize(TXMLPropertyFormatter& f, const char* rootName, T& data, const TXMLPropNodeLink* pRoot)
+{
+	m_pCurrent = pRoot->GetChild();
+	if (m_pCurrent && StrICmp(*m_pCurrent->GetName(), rootName) == 0)
+		XML_SerializationDelegate(data, f);
+}
 
 template <class T>
 inline bool TXMLPropertyTextStreamWriter::XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data)
@@ -223,6 +233,136 @@ inline void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFo
 			++num;
 		}
 		m_pCurrent = pOld;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline void TXMLPropertyTextStreamWriter::Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive)
+{
+	TXMLPropNodeLink* pRoot = new TXMLPropNodeLink(rootName);
+	m_pCurrent = pRoot;
+	XML_SerializationDelegate(data, f);
+	pRoot->Serialize(archive, 0);
+	delete pRoot;
+	m_pCurrent = 0;
+}
+
+
+template <class T>
+inline void TXMLPropertyTextStreamWriter::Deserialize(TXMLPropertyFormatter& f, const char* rootName, T& data, const TXMLPropNodeLink* pRoot)
+{ ASSERT(FALSE); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, class Factory>
+inline void TXMLPropertyTextStreamWriter::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, int max)
+{
+	const TXMLPropNodeLink* pParent = m_pCurrent;
+	for (int i = 0; i < list.Length() && i < max; ++i)
+	{
+		TXMLPropNodeLink* pChild = new TXMLPropNodeLink(list[i]->XML_GetInstName());
+		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
+		m_pCurrent = pChild;
+		XML_SerializationDelegate(*list[i], f);
+		m_pCurrent = pParent;
 	}
 }
 

@@ -295,6 +295,11 @@ inline TRGBA::TRGBA(const TRGBA& pSrc)
 	a = pSrc.a;
 }
 
+inline bool TRGB::operator!=(const TRGB& other) const
+{
+	return r != other.r || g != other.g || b != other.b;
+}
+
 inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 {
 	if (r > 1.0)

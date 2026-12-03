@@ -112,6 +112,7 @@ struct TIF_Input : public TIF_Standard
 	float m_motorScale;
 	TInputDevice* GetDevice(INPUT_DEVICE device, unsigned char bDevID);
 	TIF_Input();
+	void SetMotorScale(float scale) { m_motorScale = scale; }
 	virtual ~TIF_Input();
 	virtual void Poll();
 	virtual bool Init(void* lpvWindowHandle);

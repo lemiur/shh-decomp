@@ -261,7 +261,7 @@ struct TRndGammaRamp
 		unsigned short m_base;
 		unsigned short m_delta;
 	};
-	TRndGammaRamp();
+	TRndGammaRamp() : m_generatedFromGamma(0.0f) {}
 	TRndGammaRamp(float gamma);
 	TRndGammaRamp::TRndGammaRampEntry m_red[128];
 	TRndGammaRamp::TRndGammaRampEntry m_green[128];

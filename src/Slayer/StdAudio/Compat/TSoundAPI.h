@@ -122,7 +122,7 @@ struct TSoundAPI
 	float GetPlayOffset(unsigned int handle); // tsoundapi.cpp:1272
 	void FreezeAudio(); // tsoundapi.cpp:1298
 	void ThawAudio(); // tsoundapi.cpp:1303
-	const StdAudio::StdAudioHierarchy& GetGlobalHierarchy() const; // tsoundapi.h:294
+	const StdAudio::StdAudioHierarchy& GetGlobalHierarchy() const { return *m_pGlobalHierarchy; } // tsoundapi.h:294
 	bool InitializeLowLevelAudio(); // tsoundapi.cpp:96
 	bool ShutdownLowLevelAudio(); // tsoundapi.cpp:119
 protected:

@@ -115,9 +115,9 @@ protected:
 
 public:
 	virtual bool Execute(const TArray<TString>& dArgs) = 0;
-	virtual const TString& GetUsage() const;
+	virtual const TString& GetUsage() const { return m_strUsage; }
 	virtual const char* GetDescription() const = 0;
-	virtual void GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches);
+	virtual void GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches) {}
 };
 
 struct TConsoleDebugDisplay : public TRTTI

@@ -2,6 +2,7 @@
 #define TXMLPROPERTYBINARYSTREAM_H
 
 struct TArchive;
+struct TXMLPropNodeLink;
 struct TXMLPropertyFormatter;
 template <class T> struct TArray;
 
@@ -14,6 +15,8 @@ struct TXMLPropertyBinaryStream
 struct TXMLPropertyBinaryStreamReader : public TXMLPropertyBinaryStream
 {
 	TXMLPropertyBinaryStreamReader(TArchive* archive);
+	template <class T> void Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive);
+	template <class T> void Deserialize(TXMLPropertyFormatter& f, const char* rootName, T& data, const TXMLPropNodeLink* pRoot);
 	template <class T> bool XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data);
 	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max);
 	bool XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName);
@@ -24,6 +27,8 @@ struct TXMLPropertyBinaryStreamReader : public TXMLPropertyBinaryStream
 struct TXMLPropertyBinaryStreamWriter : public TXMLPropertyBinaryStream
 {
 	TXMLPropertyBinaryStreamWriter(TArchive* archive);
+	template <class T> void Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive);
+	template <class T> void Deserialize(TXMLPropertyFormatter& f, const char* rootName, T& data, const TXMLPropNodeLink* pRoot);
 	template <class T> bool XML_Attr(TXMLPropertyFormatter& f, const char* attrName, T& data);
 	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max);
 	bool XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName);

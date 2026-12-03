@@ -17,16 +17,16 @@ struct TPerformanceTracker
 	{
 		unsigned short m_averageFPS; /* +0x000 */
 		unsigned short m_charCount; /* +0x002 */
-		float m_timerTimes[TTimerManagerContext::TIMER_GROUP_COUNT]; /* +0x004 */
-		float m_elapsedTime; /* +0x048 */
-		unsigned int m_numPolysNoShadow; /* +0x04C */
-		unsigned int m_numPolysWithShadow; /* +0x050 */
-		unsigned int m_numLights; /* +0x054 */
-		unsigned int m_numStaticGeometriesNoShadow; /* +0x058 */
-		unsigned int m_numDynamicGeometriesNoShadow; /* +0x05C */
-		unsigned int m_numStaticGeometriesWithShadow; /* +0x060 */
-		unsigned int m_numDynamicGeometriesWithShadow; /* +0x064 */
-		unsigned int m_frameNumber; /* +0x068 */
+		float m_timerTimes[TTimerManagerContext::TIMER_GROUP_COUNT]; /* +0x004 */ // PC has 16 timer groups.
+		float m_elapsedTime; /* +0x044 */
+		unsigned int m_numPolysNoShadow; /* +0x048 */
+		unsigned int m_numPolysWithShadow; /* +0x04C */
+		unsigned int m_numLights; /* +0x050 */
+		unsigned int m_numStaticGeometriesNoShadow; /* +0x054 */
+		unsigned int m_numDynamicGeometriesNoShadow; /* +0x058 */
+		unsigned int m_numStaticGeometriesWithShadow; /* +0x05C */
+		unsigned int m_numDynamicGeometriesWithShadow; /* +0x060 */
+		unsigned int m_frameNumber; /* +0x064 */
 	}; // sizeof 0x68
 protected:
 	bool enabled; /* +0x000 */
