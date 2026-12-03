@@ -757,3 +757,6 @@ template IMapTrigger* rtti_cast<IMapTrigger>(TRTTI*);
 // FUNCTION: SHH 0x10761970 ?GetTypeInfo@?$TScriptDefTemplate@UICutscene@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107619a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICutscene@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10761b40 ??_G?$TScriptDefTemplate@UICutscene@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x107616c0 ??$Prop_AddInstPtr@UIMapTrigger@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMapTrigger@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<IMapTrigger>(const char*, IInstancePtr<IMapTrigger>&, unsigned short);

@@ -1,8 +1,8 @@
 #include "ICoverHint.h"
 #include "GObjects/InstanceManager.h"
 #include "StdMathBound.h"
-
-
+#include "GObjects/AI.h"
+#include "AIWorldState.h"
 
 
 
@@ -79,56 +79,56 @@ bool ICoverHint::Init() // FUNCTION: SHH 0x106c1790 // The base Init call awaits
 	return IAIHint::Init();
 }
 
+void ICoverHint::InitInLevel() // FUNCTION: SHH 0x106c17b0
+{
+	Parent::InitInLevel();
+
+
+
+	if (m_coverFlags & COVERFLAG_AutoDetermineFlags)
+		CalculateCoverFlags();
 
 
 
 
 
+	if (!m_coverFlags)
+	{
+		m_bUseAutonomously = false;
+
+		Warning(WARNING_LevelDesign, TString("Cover point %d has no cover flags specified, and will not be considered for cover.", GetID()));
+	}
+}
+
+
+void ICoverHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106c18c0
+{
+	Parent::HandleArrival(pAI);
 
 
 
+	pAI->GetWorldState()->SetWSProp(WSK_CoverStatus, TAITools::GetAIObjectID(pAI), WST_EnumCoverStatus, WS_CS_Uncovered);
+}
+
+void ICoverHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106c1900
+{
+	Parent::HandleDeparture(pAI);
 
 
 
+	pAI->GetWorldState()->SetWSProp(WSK_CoverStatus, TAITools::GetAIObjectID(pAI), WST_EnumCoverStatus, WS_CS_None);
+	pAI->GetWorldState()->SetWSProp(WSK_UsingNode, TAITools::GetAIObjectID(pAI), WST_HObject, 0);
+}
+
+void ICoverHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106c1970
+{
+	Parent::HandleUseComplete(pAI);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pAI->GetWorldState()->SetWSProp(WSK_UsingNode, TAITools::GetAIObjectID(pAI), WST_HObject, id);
+	pAI->GetWorldState()->SetWSProp(WSK_CoverStatus, TAITools::GetAIObjectID(pAI), WST_EnumCoverStatus, WS_CS_Covered);
+}
 
 
 
@@ -653,10 +653,7 @@ const char* ICoverHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c3730 /
 }
 
 
-// STUB: SHH 0x106c17b0 ?InitInLevel@ICoverHint@@UAEXXZ // The hint behavior, property bindings or generated body needs retail verification.
-// STUB: SHH 0x106c18c0 ?HandleArrival@ICoverHint@@UAEXPAUTAI@@@Z // The hint behavior, property bindings or generated body needs retail verification.
-// STUB: SHH 0x106c1900 ?HandleDeparture@ICoverHint@@UAEXPAUTAI@@@Z // The hint behavior, property bindings or generated body needs retail verification.
-// STUB: SHH 0x106c1970 ?HandleUseComplete@ICoverHint@@UAEXPAUTAI@@@Z // The hint behavior, property bindings or generated body needs retail verification.
+
 // STUB: SHH 0x106c19e0 ?Prop_Serialize@ICoverHint@@UAEXXZ // The hint behavior, property bindings or generated body needs retail verification.
 // STUB: SHH 0x106c1c30 ?IsTacticallyValid@ICoverHint@@UAE_NPAUTAI@@PBUTHintUsageRequest@@PAUTHintUsageResponse@@W4EAITacticsStrictnessLevel@@@Z // The hint behavior, property bindings or generated body needs retail verification.
 // STUB: SHH 0x106c26f0 ?GetUsageParams@ICoverHint@@UAE_NPAUTAI@@ABUTHintUsageRequest@@AAUTHintUsageResponse@@@Z // The hint behavior, property bindings or generated body needs retail verification.

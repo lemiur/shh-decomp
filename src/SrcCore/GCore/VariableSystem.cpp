@@ -64,7 +64,7 @@ void TVariableSystem::ClearAllVariables() // STUB: SHH 0x10257610 // Character-m
 	const TArray<unsigned int>& dKeys = m_dCharacterVariables.EnumerateKeys();
 	for (unsigned int i = 0; i < dKeys.Length(); ++i)
 	{
-		unsigned int hCharacter = dKeys[i];
+		unsigned int hCharacter = dKeys.At(i);
 
 		TMap<unsigned __int64, TVariableDefinition>* pCharMap = 0;
 
@@ -257,7 +257,7 @@ void TVariableSystem::RestoreVariableMapFromXMLData(TXMLVariableList& xmlVarList
 
 
 
-bool TVariableSystem::GetVariableDefinition(const TIDString& idString, TVariableDefinition& varDef) // STUB: SHH 0x10257fb0 // The emitted instructions still differ from retail.
+bool TVariableSystem::GetVariableDefinition(const TIDString& idString, TVariableDefinition& varDef) // FUNCTION: SHH 0x10257fb0
 {
 	if (m_dVariableDefinitions.Get(idString.ToUlong(), varDef))
 		return true;
@@ -282,7 +282,7 @@ bool TVariableSystem::GetVariableDefinition(const TIDString& idString, TVariable
 
 
 
-bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariableDefinition& varDef) // STUB: SHH 0x10258010 // The compiled body has a different extent from retail.
+bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariableDefinition& varDef) // FUNCTION: SHH 0x10258010
 {
 	if (m_dVariableDefinitions.Get(idString, varDef))
 		return true;
@@ -332,26 +332,28 @@ bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariable
 
 
 
-// void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // STUB: SHH 0x102582f0 // The retail body remains to reconstruct.
+void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // STUB: SHH 0x102582f0 // The shared map Get expands here and retail calls it.
+{
+	TMap<unsigned __int64, TVariableDefinition>* pCharacterVars = 0;
+	bool bExists = m_dCharacterVariables.Get(hCharacter, pCharacterVars);
+	ASSERTMSG(!bExists, "The character's variable map already exists.");
+
+	pCharacterVars = new TMap<unsigned __int64, TVariableDefinition>;
+
+	m_dCharacterVariables.Set(hCharacter, pCharacterVars);
+}
 
 
+void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // STUB: SHH 0x10258430 // The shared map Get expands here and retail calls it.
+{
+	ASSERTMSG(varDef.IsValid(), "Invalid variable definition.");
 
+	TMap<unsigned __int64, TVariableDefinition>* pCharacterVars = 0;
+	bool bExists = m_dCharacterVariables.Get(hCharacter, pCharacterVars);
+	ASSERTMSG(bExists, "The character's variable map doesn't exist.");
 
-
-
-
-
-
-
-// void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // STUB: SHH 0x10258430 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+	pCharacterVars->Set(varDef.m_name.ToUlong(), varDef);
+}
 
 // void TVariableSystem::UpdateCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // STUB: SHH 0x102585b0 // The retail body remains to reconstruct.
 
@@ -428,7 +430,29 @@ const TArray<TVariableDefinition>& TVariableSystem::GetDefinitionList() // FUNCT
 
 
 
-// bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // STUB: SHH 0x10258a00 // The retail body remains to reconstruct.
+bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // STUB: SHH 0x10258a00 // The XML-list constructor and serializer visibility change the unwind frame.
+{
+	TXMLVariableList variableList;
+
+
+
+	TFileName fileName;
+	if (pFilename)
+		fileName.SetFile(TString("%s/%s.xml", "GameInfo", pFilename));
+	else
+		fileName.SetFile(TString("%s/%s", "GameInfo", "Variables_Current.xml"));
+
+	const TArray<TVariableDefinition>& dDefinitions = GetInstance()->GetDefinitionList();
+	for (int i = 0, count = dDefinitions.Length(); i < count; ++i)
+		variableList.m_dVariables.Add(dDefinitions.At(i));
+
+
+
+
+	bool bSaved = TXMLDataLoader::XML_Serialize("VariableDefinitions", variableList, fileName, 0);
+
+	return bSaved;
+}
 
 
 
@@ -442,27 +466,7 @@ const TArray<TVariableDefinition>& TVariableSystem::GetDefinitionList() // FUNCT
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TVariableSystem::RegisterVariableCallback(const TIDString& idString, void (*pfnCallback)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)) // STUB: SHH 0x10258b90 // The emitted instructions still differ from retail.
+void TVariableSystem::RegisterVariableCallback(const TIDString& idString, void (*pfnCallback)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)) // FUNCTION: SHH 0x10258b90
 {
 	m_dCallbacks.Set(idString.ToUlong(), pfnCallback);
 }
@@ -476,7 +480,7 @@ void TVariableSystem::RegisterVariableCallback(const TIDString& idString, void (
 
 
 
-void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TIDString& scriptName) // STUB: SHH 0x10258be0 // The emitted instructions still differ from retail.
+void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TIDString& scriptName) // FUNCTION: SHH 0x10258be0
 {
 	m_dScripts.Set(idString.ToUlong(), scriptName);
 }
@@ -836,7 +840,7 @@ void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TI
 
 
 
-// STUB: SHH 0x1025b1e0 ?Get@?$TMap@_KUTVariableDefinition@@@@QBE_NAB_KAAUTVariableDefinition@@@Z // The compiled body has a different extent from retail.
+// FUNCTION: SHH 0x1025b1e0 ?Get@?$TMap@_KUTVariableDefinition@@@@QBE_NAB_KAAUTVariableDefinition@@@Z
 template bool TMap<unsigned __int64, TVariableDefinition>::Get(const unsigned __int64&, TVariableDefinition&) const;
 // FUNCTION: SHH 0x1025b2a0 ?Set@?$TMap@_KUTVariableDefinition@@@@QAEXAB_KABUTVariableDefinition@@@Z
 template void TMap<unsigned __int64, TVariableDefinition>::Set(const unsigned __int64&, const TVariableDefinition&);
@@ -934,3 +938,11 @@ template void TMap<unsigned __int64, void (*)(const TIDString&, int, const TVari
 template void TMap<unsigned __int64, TIDString>::Set(const unsigned __int64&, const TIDString&);
 // FUNCTION: SHH 0x1025bc00
 template void TMap<unsigned int, TMap<unsigned __int64, TVariableDefinition>*>::Set(const unsigned int&, TMap<unsigned __int64, TVariableDefinition>* const&);
+
+// STUB: SHH 0x1025bcb0 ??$XML_ElementList@UTVariableDefinition@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariableDefinition@@@@H@Z // The shared XML element-list formatter emits a different frame.
+// FUNCTION: SHH 0x1025d4b0 ?Add@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEHABQ6AXABUTIDString@@HABUTVariableDefinition@@1@Z@Z
+// FUNCTION: SHH 0x1025ef50 ??$UninitializedCopy@PAUTVariableDefinition@@PAU1@@opt@@YAXPAUTVariableDefinition@@00@Z
+// FUNCTION: SHH 0x1025f010 ?At@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEAAP6AXABUTIDString@@HABUTVariableDefinition@@1@ZH@Z
+// FUNCTION: SHH 0x1025fe00 ??$Move@PAUTVariableDefinition@@PAU1@@opt@@YAXPAUTVariableDefinition@@00@Z
+// FUNCTION: SHH 0x10260080 ?Allocate@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@CAPAP6AXABUTIDString@@HABUTVariableDefinition@@1@ZH@Z
+// FUNCTION: SHH 0x10260720 ?Erase@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEXPAP6AXABUTIDString@@HABUTVariableDefinition@@1@Z2@Z

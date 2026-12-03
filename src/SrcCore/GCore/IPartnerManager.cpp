@@ -6,7 +6,7 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "ICharacter.h"
-
+#include "AI.h"
 
 
 
@@ -79,10 +79,10 @@ bool TPartnerCheckpointInfo::Init() // FUNCTION: SHH 0x106cb0b0
 
 
 
-IPartnerManager::IPartnerManager() // STUB: SHH 0x106cb0c0
+IPartnerManager::IPartnerManager() // FUNCTION: SHH 0x106cb0c0
 	: m_pLeader(0), m_idxLeaderCurrent(-1), m_idxLeaderPrevious(-1), m_idxFollowersCurrent(-1), m_bEnabled(false), m_fUpdateRate(0.0f), m_fNextFollowerUpdateTime(0.0f)
 {
-
+	managerFlags |= MANAGERFLAG_UNK8;
 	s_dPartnerManagers.Add(this);
 }
 
@@ -239,20 +239,20 @@ void IPartnerManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106cbc
 
 
 
+void IPartnerManager::UpdateLeaderCheckpointIndex() // STUB: SHH 0x106cbdc0 // Retail reserves an additional checkpoint-query frame.
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_dCheckpoints.Length(); ++i)
+	{
+		if (m_dCheckpoints[i].IsInCheckpoint(m_pLeader))
+		{
+			m_idxLeaderPrevious = m_idxLeaderCurrent;
+			m_idxLeaderCurrent = i;
+			break;
+		}
+	}
+}
 
 
 
@@ -442,17 +442,17 @@ void IPartnerManager::UnTrigger() // FUNCTION: SHH 0x106cc910
 	UpdateFollowerCheckpointIndex(-1);
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void IPartnerManager::ClearLeaderForFollowers() // FUNCTION: SHH 0x106cc940
+{
+	for (unsigned int i = 0; i < m_dFollowers.Length(); ++i)
+	{
+		ICharacter* pFollower = m_dFollowers[i];
+		if (pFollower)
+		{
+			pFollower->GetAI()->GetBrain()->Set_Leader(0);
+		}
+	}
+}
 
 
 
@@ -676,3 +676,7 @@ template void TArray<TPartnerCheckpointInfo>::SetAllocLength(int);
 // FUNCTION: SHH 0x106d0180 ?GetTypeInfo@?$TScriptDefTemplate@UIPartnerManager@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x106d01b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPartnerManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x106d0350 ??_E?$TScriptDefTemplate@UIPartnerManager@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x106cda10 ??_EIPartnerManager@@UAEPAXI@Z
+// FUNCTION: SHH 0x106cf4f0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x106cff50 ??$Move@PAUTPartnerCheckpointInfo@@PAU1@@opt@@YAXPAUTPartnerCheckpointInfo@@00@Z

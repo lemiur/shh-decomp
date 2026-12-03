@@ -68,32 +68,32 @@ void _UI::TUIScriptInterface::OnMapUnload() // FUNCTION: SHH 0x10896d10
 
 
 
+bool _UI::TUIScriptInterface::CallScript(TIDString scriptName, TIDString scriptMessage) // FUNCTION: SHH 0x10896d70
+{
+
+	TUIScript* pScript = GetScript(scriptName);
+
+	if (pScript)
+	{
+		return pScript->Call(scriptMessage);
+	}
+
+	Log(TString("UIError: Called script not found"));
 
 
+	return false;
+}
 
+_UI::TUIScript* _UI::TUIScriptInterface::GetScript(TIDString scriptName) const // FUNCTION: SHH 0x10896eb0
+{
+	for (int i = 0; i < m_dScriptList.Length(); ++i)
+	{
+		if (m_dScriptList[i]->GetScriptName() == scriptName)
+			return m_dScriptList[i];
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 void _UI::TUIScriptInterface::DestroyScripts() // FUNCTION: SHH 0x10897010
 {
@@ -116,32 +116,33 @@ bool _UI::TUIScriptInterface::IsScreenActive(const char* screenName) const // FU
 }
 
 
+bool _UI::TUIScriptInterface::IsScreenActive(TIDString screenName) const // STUB: SHH 0x10897100 // The screen-list current-screen accessor needs its inline definition in IUIManager.h.
+{
+	TUIScreen* pScreen = m_pManager->GetScreenList()->GetCurrentScreen();
 
+	if (!pScreen)
+		return false;
 
+	return pScreen->GetName() == screenName;
+}
 
-
-
-
-
-
-
-void _UI::TUIScriptInterface::PreCacheEvent() // STUB: SHH 0x10897220
+void _UI::TUIScriptInterface::PreCacheEvent() // FUNCTION: SHH 0x10897220
 {
 	CreateScripts();
 
 	for (int i = 0; i < m_dScriptList.Length(); ++i)
 	{
-		m_dScriptList.At(i)->PreCache();
+		m_dScriptList[i]->PreCache();
 	}
 }
 
-void _UI::TUIScriptInterface::SerializePersistentData(TArchive& archive) // STUB: SHH 0x10897290
+void _UI::TUIScriptInterface::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10897290
 {
 	CreateScripts();
 
 	for (int i = 0; i < m_dScriptList.Length(); ++i)
 	{
-		m_dScriptList.At(i)->SerializePersistentData(archive);
+		m_dScriptList[i]->SerializePersistentData(archive);
 	}
 }
 
@@ -150,39 +151,39 @@ float _UI::TUIScriptInterface::GetElapsedTime() const // FUNCTION: SHH 0x1089730
 	return TGO::Time_GetTrueElapsed();
 }
 
-void _UI::TUIScriptInterface::InitEvent() // STUB: SHH 0x10897310
+void _UI::TUIScriptInterface::InitEvent() // FUNCTION: SHH 0x10897310
 {
 	CreateScripts();
 
 	for (int i = 0; i < m_dScriptList.Length(); ++i)
 	{
-		m_dScriptList.At(i)->Init();
+		m_dScriptList[i]->Init();
 	}
 }
 
-void _UI::TUIScriptInterface::InitInLevelEvent() // STUB: SHH 0x10897380
+void _UI::TUIScriptInterface::InitInLevelEvent() // FUNCTION: SHH 0x10897380
 {
 	for (int i = 0; i < m_dScriptList.Length(); ++i)
 	{
-		m_dScriptList.At(i)->InitInLevel();
+		m_dScriptList[i]->InitInLevel();
 	}
 }
 
-void _UI::TUIScriptInterface::TickEvent() // STUB: SHH 0x108973e0
+void _UI::TUIScriptInterface::TickEvent() // FUNCTION: SHH 0x108973e0
 {
 	float elapsed = GetElapsedTime();
 
 	for (int i = 0; i < m_dScriptList.Length(); ++i)
 	{
-		m_dScriptList.At(i)->Tick(elapsed);
+		m_dScriptList[i]->Tick(elapsed);
 	}
 }
 
-void _UI::TUIScriptInterface::RenderEvent() // STUB: SHH 0x10897450
+void _UI::TUIScriptInterface::RenderEvent() // FUNCTION: SHH 0x10897450
 {
 	for (int i = 0; i < m_dScriptList.Length(); ++i)
 	{
-		m_dScriptList.At(i)->Render();
+		m_dScriptList[i]->Render();
 	}
 }
 

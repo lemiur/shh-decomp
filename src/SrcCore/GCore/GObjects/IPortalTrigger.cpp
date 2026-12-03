@@ -1,3 +1,5 @@
+#include "StdDynArray.hpp"
+#include <Slayer\standard\TPropertySystem.h>
 #include "IPortalTrigger.h"
 #include "InstanceManager.h"
 #include "StdAssert.h"
@@ -5,9 +7,7 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "GO.h"
-
-
-
+// include: c:\slayer\PC
 
 TArray<TString> TSectorPortalEntry::s_dLevelSectorPortalList; // GLOBAL: SHH 0x11a932a8
 
@@ -67,11 +67,11 @@ const char* IPortalTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102b3d
 }
 
 
-void IPortalTrigger::Prop_Serialize() // STUB: SHH 0x102b3d50
+void IPortalTrigger::Prop_Serialize() // FUNCTION: SHH 0x102b3d50
 {
 	Parent::Prop_Serialize();
-	TScriptDef* pScriptDef = GetClassScriptDef();
-	TProperty* pProperty = pScriptDef->Prop_AddGrpList_("Portal List", m_dSectorPortalList, 256, 0, __FILE__, __LINE__);
+
+	TProperty* pProperty = GetClassScriptDef()->Prop_AddGrpList_("Portal List", m_dSectorPortalList, 256, 0, __FILE__, __LINE__);
 	pProperty->nSlayEdPropType = 1;
 	pProperty->SetHelpText("List of portals that will be triggered/untriggered.");
 }
@@ -357,3 +357,6 @@ template TProperty_GroupList<TSectorPortalEntry>* rtti_cast<TProperty_GroupList<
 // FUNCTION: SHH 0x102b69f0 ?GetTypeInfo@?$TScriptDefTemplate@UIPortalTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x102b6a20 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPortalTrigger@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x102b6bc0 ??_E?$TScriptDefTemplate@UIPortalTrigger@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x102b4a30 ??_EIPortalTrigger@@UAEPAXI@Z
+// FUNCTION: SHH 0x102b4ee0 ??$Prop_AddGrpList__@UTSectorPortalEntry@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSectorPortalEntry@@@@FG0H@Z

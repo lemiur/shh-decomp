@@ -85,7 +85,7 @@ void TWaterProcess::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 
 
 
-void TWaterProcess::ProcessEntry(IObject* pObject, int indexSector, const ISectorInfo* pOldSector) // STUB: SHH 0x1037eba0 // The delayed action and inline pointer access need byte verification.
+void TWaterProcess::ProcessEntry(IObject* pObject, int indexSector, const ISectorInfo* pOldSector) // FUNCTION: SHH 0x1037eba0
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
 	if (!pCharacter)
@@ -102,7 +102,7 @@ void TWaterProcess::ProcessEntry(IObject* pObject, int indexSector, const ISecto
 	{
 		TDelayedAction activity;
 		activity.m_id = pCharacter->id;
-		activity.m_timeRemaining = 0.25f;
+		activity.m_timeRemaining = 0.5f;
 		m_dAction.Add(activity);
 	}
 
@@ -152,7 +152,7 @@ void TWaterProcess::ProcessFootstep(IObject* pObject, int indexSector) // FUNCTI
 INSTANCE_IMPLEMENT(ISectorInfo, IEntity) // FUNCTION: SHH 0x1037ee00 // FUNCTION: SHH 0x1037ee10 // FUNCTION: SHH 0x1037ee20 // FUNCTION: SHH 0x1037ee30 // FUNCTION: SHH 0x1037ee40
 
 
-ISectorInfo::ISectorInfo() // STUB: SHH 0x1037ee80
+ISectorInfo::ISectorInfo() // FUNCTION: SHH 0x1037ee80
 {
 	m_bUseAutomaticSectorAssignment = true;
 	descOfSector = "Automatic";
@@ -161,7 +161,7 @@ ISectorInfo::ISectorInfo() // STUB: SHH 0x1037ee80
 
 	scrollSpeedU = 3.0f;
 	scrollSpeedV = 3.0f;
-
+	disableFog = false;
 	sound_typeRoom = 0;
 	sound_effectFactor = 0.0f;
 
@@ -194,9 +194,9 @@ void ISectorInfo::Trigger() // FUNCTION: SHH 0x1037f0a0
 
 
 
-bool ISectorInfo::QueryReactionClassify(TArray<TString>& dList) const // STUB: SHH 0x1037f2e0
+bool ISectorInfo::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x1037f2e0
 {
-	dList.Add(TString(TEnvironmentalAttackProperty::GetEnvAttackTypeName(m_aEnvAttack.m_nType)));
+	dList.Add(TEnvironmentalAttackProperty::GetEnvAttackTypeName(m_aEnvAttack.m_nType));
 	return true;
 }
 
@@ -241,32 +241,32 @@ bool ISectorInfo::QueryReactionClassify(TArray<TString>& dList) const // STUB: S
 
 
 
+void ISectorInfo::Event_ObjectEntered(IObject* pObject, const ISectorInfo* pOldSectorOfObject) // FUNCTION: SHH 0x1037f6a0
+{
+	if (TGO::GetPlayer() == pObject)
+	{
+		// R36: The shipped once-only flag permits repeat triggers.
+		if (!m_alreadyTriggered || m_triggerOnceOnly)
+		{
+			for (int i = 0; i < m_dTriggerWhenPlayerEnters.Length(); ++i)
+			{
+				SendTrigger(m_dTriggerWhenPlayerEnters[i], false);
+			}
 
 
 
+			m_alreadyTriggered = true;
+		}
+	}
+
+	if (m_aEnvAttack.m_nType > 0)
+	{
+		TGO::EnvironmentalAttack(pObject, this, TEnvironmentalAttackProperty::GetEnvAttackTypeName(m_aEnvAttack.m_nType),
+			Mtx_GetPosition(), 0, 0.0f, true, 0);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

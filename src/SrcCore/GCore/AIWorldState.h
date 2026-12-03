@@ -49,6 +49,13 @@ enum EAIWorldStatePropType
 	WST_MAX_CORE = 8,
 }; // sizeof 0x4
 
+enum EAICoverStatus
+{
+	WS_CS_None = 0,
+	WS_CS_Covered = 1,
+	WS_CS_Uncovered = 2,
+};
+
 enum EAINodeType
 {
 	NODETYPE_INVALID = -1,

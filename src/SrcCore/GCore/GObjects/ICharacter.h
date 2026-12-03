@@ -987,7 +987,7 @@ public:
 
 
 
-	TAI* GetAI(); // icharacter.h:990
+	TAI* GetAI() { return ai; } // icharacter.h:990
 	const TAI* GetAI() const;
 	const TAI* GetConstAI() const;
 

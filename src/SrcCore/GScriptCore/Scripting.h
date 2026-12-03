@@ -30,7 +30,7 @@ struct TAnimFrameManager
 	void UpdatePrevFrame();
 	void SetPrevFrame(int);
 	int GetPreviousFrame() const;
-	float GetDuration() const;
+	float GetDuration() const { return m_duration; }
 	int GetLastFrame() const { return m_endFrame; }
 	bool IsLooping() const;
 	float GetEffectiveSpeed() const;
@@ -484,7 +484,7 @@ struct TScriptState : public TRTTI
 	virtual void DuringCommitted(float elapsed);
 	const char* GetName() const { return m_name; }
 	int GetScore() const { return m_score; }
-	unsigned int GetStateId() const;
+	unsigned int GetStateId() const { return m_StateId; }
 private:
 	const char* m_name;
 	int m_score;

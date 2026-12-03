@@ -20,30 +20,30 @@ void TCoreProperty_Object::InitProperty(const TProperty* pProperty) // FUNCTION:
 	SetConstraints(pObjectProperty->aRuntimeIDList, pObjectProperty->bKeepID);
 }
 
+bool TCoreProperty_Object::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x10322430
+{
+	bool bEqual = false;
+	if (Parent::Equals(pProperty, bCompareDesc))
+	{
+		const TCoreProperty_Object* pObjectProperty = static_cast<const TCoreProperty_Object*>(pProperty);
 
+		// BUG: Retail compares the constraint entries when both metadata fields differ.
+		if (bKeepID != pObjectProperty->bKeepID && aRuntimeIDList.Length() != pObjectProperty->aRuntimeIDList.Length())
+		{
+			bEqual = true;
+			for (int i = 0, n = aRuntimeIDList.Length(); i < n; ++i)
+			{
+				if (aRuntimeIDList[i] != pObjectProperty->aRuntimeIDList[i])
+				{
+					bEqual = false;
+					break;
+				}
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bEqual;
+}
 
 
 void TCoreProperty_Object::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x10322500
@@ -108,3 +108,5 @@ template TCoreProperty_Object* rtti_cast<TCoreProperty_Object>(TRTTI*);
 // FUNCTION: SHH 0x10323f30 ??_G?$TPropertyTemplateValue@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10323f70 ??_G?$TPropertyValueTemplate@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@U?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10324740 ??_E?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x103240f0 ?SetValue@?$TPropertyValueTemplate@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@U?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@@@UAEXPAXABU?$IInstancePtr@UIInstance@@@@F@Z

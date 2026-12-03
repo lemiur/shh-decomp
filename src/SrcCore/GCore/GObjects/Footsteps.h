@@ -29,7 +29,7 @@ struct TFootstepManager
 	void DisableHACK() { m_bEnabledHACK = false; }
 	struct TFootstepEffect
 	{
-		TFootstepEffect();
+		TFootstepEffect() : m_pFX(0) {}
 		TString mszCueName;
 		TFXHandle* m_pFX;
 	};
@@ -56,11 +56,11 @@ struct TFootstepManager
 				TIDString mName;
 			};
 			void Init(TFootstepManager* pManager);
-			bool ContainsMaterial(const TIDString& materialName) const // STUB: SHH 0x10595b20
+			bool ContainsMaterial(const TIDString& materialName) const // FUNCTION: SHH 0x10595b20
 			{
 				for (int i = 0; i < m_materials.Length(); ++i)
 				{
-					if (m_materials.At(i).mName == materialName)
+					if (m_materials[i].mName == materialName)
 						return true;
 				}
 				return false;

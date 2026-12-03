@@ -1,3 +1,41 @@
+#include "IAIHint.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TSortHintsDistance
+{
+	TSortHintsDistance(TAI* pAI, const TVector& location);
+	bool operator()(IInstancePtr<IAIHint>& pHint1, IInstancePtr<IAIHint>& pHint2);
+
+	TAI* pAI;
+	TVector location;
+};
+
+
+inline TSortHintsDistance::TSortHintsDistance(TAI* pAI, const TVector& location) : pAI(pAI), location(location) {}
+
+bool TSortHintsDistance::operator()(IInstancePtr<IAIHint>& pHint1, IInstancePtr<IAIHint>& pHint2) // STUB: SHH 0x106c9c10 // TVector::Length expands inline here but retail calls it out of line.
+{
+	float fDistance1 = (location - pHint1->GetHintUsePosition(pAI)).Length();
+	float fDistance2 = (location - pHint2->GetHintUsePosition(pAI)).Length();
+
+	return fDistance1 < fDistance2;
+}
+
 // STUB: SHH 0x106c8cb0 ?GetClassScriptDef@IPartnerCheckpoint@@SAPAUTScriptDef@@XZ // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c8cc0 ?GetScriptDef@IPartnerCheckpoint@@UAEPAUTScriptDef@@XZ // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c8cd0 ?GetScriptSize@IPartnerCheckpoint@@UAEIXZ // IContainmentRegion.h is absent from this checkout and owned by another lane.
@@ -17,10 +55,9 @@
 // STUB: SHH 0x106c92c0 ?IsEditorType@IPartnerCheckpoint@@UBE_NXZ // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c92d0 ??_GIPartnerCheckpoint@@UAEPAXI@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c9310 ??$Sort@PAU?$IInstancePtr@UIAIHint@@@@UTSortHintsDistance@@@Std@@YAXPAU?$IInstancePtr@UIAIHint@@@@0UTSortHintsDistance@@@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
-// STUB: SHH 0x106c9390 ??$sort@PAU?$IInstancePtr@UIAIHint@@@@UTSortHintsDistance@@@std@@YAXPAU?$IInstancePtr@UIAIHint@@@@0UTSortHintsDistance@@@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
+// STUB: SHH 0x106c9390 ??$sort@PAU?$IInstancePtr@UIAIHint@@@@UTSortHintsDistance@@@std@@YAXPAU?$IInstancePtr@UIAIHint@@@@0UTSortHintsDistance@@@Z // VC8 rejects explicit by-value instantiation with the aligned distance comparator.
 // STUB: SHH 0x106c9420 ??$_Sort@PAU?$IInstancePtr@UIAIHint@@@@HUTSortHintsDistance@@@std@@YAXPAU?$IInstancePtr@UIAIHint@@@@0HUTSortHintsDistance@@@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c97e0 ??$_Unguarded_partition@PAU?$IInstancePtr@UIAIHint@@@@UTSortHintsDistance@@@std@@YA?AU?$pair@PAU?$IInstancePtr@UIAIHint@@@@PAU1@@0@PAU?$IInstancePtr@UIAIHint@@@@0UTSortHintsDistance@@@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
-// STUB: SHH 0x106c9c10 ??RTSortHintsDistance@@QAE_NAAU?$IInstancePtr@UIAIHint@@@@0@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c9d10 ??$make_heap@PAU?$IInstancePtr@UIAIHint@@@@UTSortHintsDistance@@@std@@YAXPAU?$IInstancePtr@UIAIHint@@@@0UTSortHintsDistance@@@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c9db0 ??$sort_heap@PAU?$IInstancePtr@UIAIHint@@@@UTSortHintsDistance@@@std@@YAXPAU?$IInstancePtr@UIAIHint@@@@0UTSortHintsDistance@@@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.
 // STUB: SHH 0x106c9e40 ??$_Insertion_sort@PAU?$IInstancePtr@UIAIHint@@@@UTSortHintsDistance@@@std@@YAXPAU?$IInstancePtr@UIAIHint@@@@0UTSortHintsDistance@@@Z // IContainmentRegion.h is absent from this checkout and owned by another lane.

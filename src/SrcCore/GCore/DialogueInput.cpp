@@ -1,8 +1,15 @@
 #include "DialogueInput.h"
 #include "GObjects/DialogueEngine.h"
 #include "StdDynArray.hpp"
+#include "GObjects/ICharacter.h"
 
+// Name inferred from the dialogue hit checks.
+static const double DIALOGUE_HEAVY_HIT_DAMAGE = 35.0;
+#include "GObjects/AI.h"
+#include "GObjects/GO.h"
 
+float gOldVelLen; // GLOBAL: SHH 0x11a729e8
+float gNewVelLen; // GLOBAL: SHH 0x11a729f4
 
 
 
@@ -87,17 +94,10 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+bool TTalker::Valid(ICharacter* p, ICharacter* player) // FUNCTION: SHH 0x10145440
+{
+	return p && !p->Ghosted() && p->GetAI() && p->GetAI()->Enabled() && p->m_SpeakerTag.Length() == 3 && !p->m_health.isDead && !p->IsDeathInitiated();
+}
 
 
 
@@ -635,31 +635,31 @@ bool TDialogueEngine::DWN(ICharacter* p) // FUNCTION: SHH 0x10146c10
 
 
 
+bool TDialogueEngine::PGH(ICharacter* p) // FUNCTION: SHH 0x10146c20
+{
+	return p->DLG.m_lastHitDamage >= DIALOGUE_HEAVY_HIT_DAMAGE && (p->DLG.m_lastHitZone == HZ_Middle || p->DLG.m_lastHitZone == HZ_Low);
+}
 
 
 
+bool TDialogueEngine::PGR(ICharacter* p) // FUNCTION: SHH 0x10146c70
+{
+	return p->DLG.m_lastHitDamage > 0.0 && p->DLG.m_lastHitDamage < DIALOGUE_HEAVY_HIT_DAMAGE && (p->DLG.m_lastHitZone == HZ_Middle || p->DLG.m_lastHitZone == HZ_Low);
+}
 
 
 
+bool TDialogueEngine::PHH(ICharacter* p) // FUNCTION: SHH 0x10146ce0
+{
+	return p->DLG.m_lastHitDamage >= DIALOGUE_HEAVY_HIT_DAMAGE && p->DLG.m_lastHitZone == HZ_Head;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::PHR(ICharacter* p) // FUNCTION: SHH 0x10146d20
+{
+	return p->DLG.m_lastHitDamage > 0.0 && p->DLG.m_lastHitDamage < DIALOGUE_HEAVY_HIT_DAMAGE && p->DLG.m_lastHitZone == HZ_Head;
+}
 
 
 
@@ -678,15 +678,15 @@ bool TDialogueEngine::DIE(ICharacter* p) // FUNCTION: SHH 0x10146d80
 
 
 
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::AMB(ICharacter* p) // FUNCTION: SHH 0x10146e60
+{
+	if (TGO::Rand(100.0f) <= 5.0 && !TGO::Cine_IsCutsceneRunning())
+	{
+		return p->CanPlayAmbientDialogue();
+	}
+	else
+		return false;
+}
 
 
 
@@ -815,13 +815,13 @@ bool TDialogueEngine::GPI(ICharacter* p) // FUNCTION: SHH 0x101470a0
 
 
 
+bool TDialogueEngine::EHG(ICharacter* p) // FUNCTION: SHH 0x101471d0
+{
+	if (TGO::Rand(1.0f) < 0.4f)
+		return false;
 
-
-
-
-
-
-
+	return gOldVelLen > 200.0 && gNewVelLen < 40.0;
+}
 
 
 

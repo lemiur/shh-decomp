@@ -7,6 +7,9 @@ TManager_Base* TManager_Base::s_pManager; // GLOBAL: SHH 0x11a91698
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 TStandardPersistent* TManager_Base::s_pPersistent; // GLOBAL: SHH 0x11a9169c
 #include "GObjects/ICharacter.h"
+#include "../GScriptCore/ScriptCharacter.h"
+#include "Manager_Object.h"
+#include "StdAssert.h"
 
 
 
@@ -32,6 +35,12 @@ TStandardPersistent* TManager_Base::s_pPersistent; // GLOBAL: SHH 0x11a9169c
 
 
 
+TStandardPersistent* TStandardPersistent::Get(bool required) // FUNCTION: SHH 0x1023c980
+{
+	if (required)
+		ASSERTMSG(TManager_Base::s_pPersistent, "Required data pointer not valid!");
+	return TManager_Base::s_pPersistent;
+}
 
 
 
@@ -85,7 +94,14 @@ TStandardPersistent* TManager_Base::s_pPersistent; // GLOBAL: SHH 0x11a9169c
 
 
 
+void TStandardPersistent::PreCacheLevelSpecific() // FUNCTION: SHH 0x1023cd90
+{
+	if (m_pCameraManager)
+		m_pCameraManager->PreCacheForLevelSpecificSingleton();
 
+	if (pCharacter && pCharacter->m_script)
+		pCharacter->m_script->PreCacheLevelSpecific();
+}
 
 
 
@@ -112,32 +128,16 @@ TStandardPersistent* TManager_Base::s_pPersistent; // GLOBAL: SHH 0x11a9169c
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TStandardPersistent::ReAddToLevel(TArray<IObject*>& dEntities) // FUNCTION: SHH 0x1023cf10
+{
+	for (unsigned int i = 0; i < dEntities.Length(); ++i)
+	{
+		if (!gGame->m_pManagerObject->QueryObjects().Contains(dEntities[i]))
+		{
+			gGame->m_pManagerObject->ReAdd_Persistent(dEntities[i]);
+		}
+	}
+}
 
 void TStandardPersistent::FinishLoad() // FUNCTION: SHH 0x1023cfa0
 {
@@ -211,19 +211,19 @@ TManager_Base::~TManager_Base() // FUNCTION: SHH 0x1023d120
 {
 }
 
+void TManager_Base::CreatePersistent(const TString& playerName, int playerMesh) // FUNCTION: SHH 0x1023d140
+{
+	ASSERT(!s_pPersistent);
 
-
-
-
-
-
-
-
-
-
-
-
-
+	s_pPersistent = new TStandardPersistent;
+	s_pPersistent->Create(playerName, playerMesh == -1 ? gGame->m_initMesh : playerMesh);
+}
+void TManager_Base::CreatePersistent_CameraOnly() // FUNCTION: SHH 0x1023d240
+{
+	ASSERT(!s_pPersistent);
+	s_pPersistent = new TStandardPersistent;
+	s_pPersistent->Create();
+}
 void TManager_Base::RemovePersistent() // FUNCTION: SHH 0x1023d320
 {
 	delete s_pPersistent;

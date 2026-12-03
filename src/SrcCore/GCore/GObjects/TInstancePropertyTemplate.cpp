@@ -377,51 +377,52 @@ void TInstanceProperty_Class::InitProperty(const TProperty* pProperty) // FUNCTI
 	SetConstraints(pClassProperty->aRuntimeIDList);
 }
 
+bool TInstanceProperty_Class::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x103264a0
+{
+
+	bool bEqual = false;
+
+	if (Parent::Equals(pProperty, bCompareDesc))
+	{
+
+		const TInstanceProperty_Class* pClassProperty = static_cast<const TInstanceProperty_Class*>(pProperty);
+
+		// Retail compares the constraint entries when the list lengths differ.
+		if (aRuntimeIDList.Length() != pClassProperty->aRuntimeIDList.Length())
+		{
+			bEqual = true;
+			for (int i = 0, n = aRuntimeIDList.Length(); i < n; ++i)
+			{
+				if (aRuntimeIDList[i] != pClassProperty->aRuntimeIDList[i])
+				{
+					bEqual = false;
+					break;
+				}
+			}
+		}
+	}
+	return bEqual;
+}
+void TInstanceProperty_Class::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x10326560
+{
+	TTypeInfoPrim aTypeInfo;
+
+	if (TScriptDef* pScriptDef = TInstanceManager::FindScriptDef(*strValue))
+	{
+		aTypeInfo = pScriptDef->GetTypeInfo();
 
 
+	}
 
+	SetValue(aPropertyDataPtr, aTypeInfo, nArrayIndex);
+	Constrain(aPropertyDataPtr, nArrayIndex);
+}
+TString TInstanceProperty_Class::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x103265f0
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(GetValue(pCurrent, nArrayIndex));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return TString(pDef ? pDef->m_szScript : "{ Undefined }");
+}
 
 
 
@@ -556,20 +557,20 @@ void TInstanceProperty_Mesh::SetValue(void* aPropertyDataPtr, const TString& str
 	GetData(aPropertyDataPtr, nArrayIndex).m_file.Set(strValue);
 }
 
+void TInstanceProperty_Mesh::SerializeList(TArchive& aArchive, TArray<TGMMeshSpec>& aDataArray) // FUNCTION: SHH 0x10326dc0
+{
+	aArchive << aDataArray;
 
+	if (aArchive.IsReading())
+	{
+		for (int i = 0, n = aDataArray.Length(); i < n; ++i)
+		{
+			RemapMesh(aDataArray[i]);
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-void TInstanceProperty_Mesh::SerializeItem(TArchive& aArchive, TGMMeshSpec& aMeshSpec) // STUB: SHH 0x10326e40
+void TInstanceProperty_Mesh::SerializeItem(TArchive& aArchive, TGMMeshSpec& aMeshSpec) // STUB: SHH 0x10326e40 // The mesh archive call agrees and its caller reserves a different frame.
 {
 	aArchive << aMeshSpec;
 	if (aArchive.IsReading())

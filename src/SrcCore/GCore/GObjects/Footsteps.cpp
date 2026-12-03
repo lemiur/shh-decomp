@@ -5,6 +5,15 @@
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
+#include "IObject.h"
+#include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "StdFileName.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+
+// The PC platform name is recorded in the data. The pointer's original name is unknown.
+static const char* s_pPlatformName = "PC"; // GLOBAL: SHH 0x118e56bc
+static const char* COMMON_FOOTSTEP_RULE_FILE = "meshes\\chars\\common\\common.fts"; // GLOBAL: SHH 0x118e56c0
 
 
 
@@ -13,16 +22,7 @@
 
 
 
-
-
-
-
-
-
-
-
-
-void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10593c10
+void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10593c10 // The formatter branch and default-rule lookup reserve different temporaries.
 {
 
 	f.XML_ElementList("RuleSet", m_ruleSets, INT_MAX);
@@ -41,37 +41,37 @@ void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) /
 
 
 
-void TFootstepManager::TFootstepRules::Init(TFootstepManager* pManager) // STUB: SHH 0x10593d50
+void TFootstepManager::TFootstepRules::Init(TFootstepManager* pManager) // FUNCTION: SHH 0x10593d50
 {
-	if (!m_initialized)
-	{
+	if (m_initialized)
+		return;
 
-		m_initialized = true;
-		for (int i = 0; i < m_ruleSets.Length(); ++i)
-			m_ruleSets.At(i).Init(pManager);
-	}
+	m_initialized = true;
+	for (int i = 0; i < m_ruleSets.Length(); ++i)
+		m_ruleSets.At(i).Init(pManager);
+
 }
 
 
+void TFootstepManager::TFootstepRules::TRuleSet::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10593db0 // The XML list helpers reserve a different stack frame.
+{
 
 
 
+	f.XML_ElementList("Rule", m_rules, INT_MAX);
+	f.XML_ElementList("Material", m_materials, INT_MAX);
 
+	if (f.XML_IsReading())
+	{
+		for (int i = m_rules.Length() - 1; i >= 0; --i)
+		{
+			TRule& rule = m_rules[i];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (!rule.m_platform.IsEmpty() && StrICmp(s_pPlatformName, *rule.m_platform))
+				m_rules.Remove(i);
+		}
+	}
+}
 
 
 
@@ -88,25 +88,25 @@ void TFootstepManager::TFootstepRules::TRuleSet::Init(TFootstepManager* pManager
 
 
 
+TFootstepManager::TFootstepRules::TRuleSet::TRule* TFootstepManager::TFootstepRules::TRuleSet::FindMatch(const char* footstepType, const char* option) // FUNCTION: SHH 0x10593f10
+{
+	for (int i = 0; i < m_rules.Length(); ++i)
+	{
+		TRule& rule = m_rules[i];
 
+		if ((!footstepType && !rule.m_type.IsEmpty()) ||
+			(!rule.m_type.IsEmpty() && footstepType && StrICmp(footstepType, *rule.m_type)))
+			continue;
 
+		if ((!option && !rule.m_option.IsEmpty()) ||
+			(!rule.m_option.IsEmpty() && option && StrICmp(*rule.m_option, option)))
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TFootstepManager::TFootstepRules::TRuleSet::TRule::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105940b0
+		return &rule;
+	}
+	return 0;
+}
+void TFootstepManager::TFootstepRules::TRuleSet::TRule::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105940b0 // The attribute calls agree and the XML helper frame differs.
 {
 	f.XML_Attr("Sound", m_soundCueName);
 	f.XML_Attr("FX", m_fxId);
@@ -120,20 +120,33 @@ void TFootstepManager::TFootstepRules::TRuleSet::TRule::XML_Serialize(TXMLProper
 
 
 
+void TFootstepManager::TFootstepRules::TRuleSet::TRule::Init(TFootstepManager* pManager) // FUNCTION: SHH 0x10594120
+{
+	if (!m_fxId.IsEmpty())
+	{
+		m_pFX = pManager->CacheFX(this, m_fxId);
+		m_fxId = TIDString();
+	}
+}
 
 
 
-
-
-
-
-
-
-
-
-void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105941d0
+void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105941d0 // The XML attribute call is missing retail's formatter temporary.
 {
 	f.XML_Attr("Name", mName);
+}
+
+
+
+
+
+void TFootstepManager::PreCache() // STUB: SHH 0x10594200 // The PC layout places the binary-XML flag at a different offset.
+{
+	TFileName footstepFile(COMMON_FOOTSTEP_RULE_FILE, LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+		IStandard->base.pIF->Res()->PreCache(footstepFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES, 0);
+	else
+		IStandard->base.pIF->Res()->PreCache(footstepFile, RESOURCETYPE_FOOTSTEP_RULES, 0);
 }
 
 
@@ -227,15 +240,59 @@ void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPr
 
 
 
+TFXHandle* TFootstepManager::CacheFX(TFootstepManager::TFootstepRules::TRuleSet::TRule* pRule, const TIDString& id) // STUB: SHH 0x10594b90 // Hash helper expansion needs byte comparison.
+{
+	unsigned int key = static_cast<unsigned int>(id.ToUlong());
+	{
+		TFXHandle* pHandle = 0;
+		if (m_fxHash.Find(pHandle, key))
+			return pHandle;
+	}
+	if (TFXHandle* pHandle = IFXHandleManager::SpawnHandle(id, 0))
+	{
+		m_fxHash.Insert(key, pHandle);
+		m_fxList.Add(pHandle);
+		return pHandle;
+	}
+	return 0;
+}
 
 
+void TFootstepManager::Play(const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // STUB: SHH 0x10594c30 // The resource accessors reserve a different frame for the two lookups.
+{
+	if (m_bEnabledHACK)
+	{
+		TFootstepEffect effect;
 
+		if (!(m_pCustomRules.IsPtrValid() && m_pCustomRules->FindMatch(effect, materialName, footstepType, option)))
+		{
+			if (!(m_pRules.IsPtrValid() && m_pRules->FindMatch(effect, materialName, footstepType, option)))
+				return;
+		}
 
+		if (!effect.mszCueName.IsEmpty())
+		{
+			TString bank_name;
+			TSoundAPI::GetSingleton()->PlayAndForget(bank_name, effect.mszCueName, 0, &m_pParent->Mtx_GetWorld(), 0);
+		}
+		PlayEffect(effect.m_pFX, boneName);
+	}
+}
 
 
 
+void TFootstepManager::PlayLooping(const char* id, const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // STUB: SHH 0x10594de0 // The resource accessors reserve a different frame for the two lookups.
+{
 
+	if (m_bEnabledHACK)
+	{
+		TFootstepEffect effect;
 
+		if (!(m_pCustomRules.IsPtrValid() && m_pCustomRules->FindMatch(effect, materialName, footstepType, option)))
+		{
+			if (!(m_pRules.IsPtrValid() && m_pRules->FindMatch(effect, materialName, footstepType, option)))
+				return;
+		}
 
 
 
@@ -249,66 +306,9 @@ void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPr
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		PlayEffect(effect.m_pFX, boneName);
+	}
+}
 
 void TFootstepManager::StopLooping(const char* id) // FUNCTION: SHH 0x10594f20
 {
@@ -321,25 +321,25 @@ void TFootstepManager::StopLooping(const char* id) // FUNCTION: SHH 0x10594f20
 
 
 
+bool TFootstepManager::TFootstepRules::FindMatch(TFootstepEffect& effect, const TIDString& materialName, const char* footstepType, const char* option) // FUNCTION: SHH 0x10594f30
+{
+	for (int i = 0; i < m_ruleSets.Length(); ++i)
+	{
+		TRuleSet& ruleSet = m_ruleSets[i];
+		if (ruleSet.ContainsMaterial(materialName))
+		{
+			TRuleSet::TRule* pRule = ruleSet.FindMatch(footstepType, option);
+			if (pRule)
+			{
+				effect.mszCueName = pRule->m_soundCueName;
+				effect.m_pFX = pRule->m_pFX;
+				return true;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -412,9 +412,9 @@ template void THash<TFXHandle*>::FreeNode(THash<TFXHandle*>::THashNode*);
 template THash<TFXHandle*>::THash(unsigned int);
 
 struct TFXHandle;
-// STUB: SHH 0x105960f0 ?Insert@?$THash@PAUTFXHandle@@@@QAE_NIPAUTFXHandle@@@Z
+// STUB: SHH 0x105960f0 ?Insert@?$THash@PAUTFXHandle@@@@QAE_NIPAUTFXHandle@@@Z // The shared hash insertion emits different register and stack operands.
 template bool THash<TFXHandle*>::Insert(unsigned int, TFXHandle*);
-// STUB: SHH 0x10597d20 ?SetDivisor@?$THash@PAUTFXHandle@@@@QAEXI@Z
+// STUB: SHH 0x10597d20 ?SetDivisor@?$THash@PAUTFXHandle@@@@QAEXI@Z // The shared hash resize emits different operands.
 template void THash<TFXHandle*>::SetDivisor(unsigned int);
 
 
@@ -541,3 +541,21 @@ template void TArray<TFootstepManager::TFootstepRules::TRuleSet::TMaterial>::Add
 // FUNCTION: SHH 0x10597190 ??_G?$TArray@UTRuleSet@TFootstepRules@TFootstepManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10597c40 ??_G?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10597c80 ??_E?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@UAEPAXI@Z
+
+// Compiler-generated record operations.
+// FUNCTION: SHH 0x10595ba0 ??1TFootstepEffect@TFootstepManager@@QAE@XZ
+// FUNCTION: SHH 0x10599680 ??4TRule@TRuleSet@TFootstepRules@TFootstepManager@@QAEAAU0123@ABU0123@@Z
+// FUNCTION: SHH 0x10599710 ??1TRuleSet@TFootstepRules@TFootstepManager@@QAE@XZ
+// FUNCTION: SHH 0x10599770 ??1TRule@TRuleSet@TFootstepRules@TFootstepManager@@QAE@XZ
+// FUNCTION: SHH 0x10599810 ??1TMaterial@TRuleSet@TFootstepRules@TFootstepManager@@QAE@XZ
+// FUNCTION: SHH 0x10599ff0 ??0TRule@TRuleSet@TFootstepRules@TFootstepManager@@QAE@ABU0123@@Z
+
+// STUB: SHH 0x10596180 ?Find@?$THash@PAUTFXHandle@@@@QAE_NAAPAUTFXHandle@@I@Z // The shared hash lookup has a different extent.
+// STUB: SHH 0x10596330 ??$XML_ElementList@UTRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list helper has a different frame and extent.
+// STUB: SHH 0x10597f00 ?FindItem@?$THash@PAUTFXHandle@@@@QBE?AUiterator@1@I@Z // The shared hash iterator search emits different operands.
+// STUB: SHH 0x10597fc0 ?AllocNode@?$THash@PAUTFXHandle@@@@IAEPAUTHashNode@1@XZ // The shared hash node allocator emits a different allocation sequence.
+// FUNCTION: SHH 0x1059b7b0 ??$UninitializedCopy@PAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@PAU1234@@opt@@YAXPAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@00@Z
+// FUNCTION: SHH 0x1059bb10 ??$Move@PAUTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@PAU1234@@opt@@YAXPAUTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@00@Z
+// FUNCTION: SHH 0x1059bc90 ??$UninitializedCopy@PAUTRuleSet@TFootstepRules@TFootstepManager@@PAU123@@opt@@YAXPAUTRuleSet@TFootstepRules@TFootstepManager@@00@Z
+// FUNCTION: SHH 0x1059be70 ??$MoveOpt@PAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@PAU1234@@detail@opt@@YAXPAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1059c030 ??$MoveOpt@PAUTRuleSet@TFootstepRules@TFootstepManager@@PAU123@@detail@opt@@YAXPAUTRuleSet@TFootstepRules@TFootstepManager@@00U?$IsPODTag@$0A@@01@@Z

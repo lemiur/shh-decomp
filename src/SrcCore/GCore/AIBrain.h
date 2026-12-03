@@ -140,6 +140,7 @@ struct TAIBrain
 	const THintUsageResponse& Get_HintUsageInfo() const { return m_hintUsageInfo; }
 	void Set_HintUsageInfo(THintUsageResponse& info) { m_hintUsageInfo = info; }
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
+	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
 
 	struct TDebugLine
 	{

@@ -11,6 +11,8 @@ struct TXMLDataLoader
 	static void ResourceFree(void* pData);
 	template <class T>
 	static bool XML_Deserialize(const char* rootName, T& data, const TFileName& filePath, bool allowBinarySerialization);
+	template <class T>
+	static bool XML_Serialize(const char* rootName, T& data, const TFileName& filePath, void* extendedData);
 
 	static const char* m_rootName;
 	static void* m_serializedData;

@@ -11,7 +11,7 @@ struct TProfiler;
 bool g_bSTREAM;
 #include "CharScriptImplement.h"
 #include "ICharacter.h"
-
+#include "StdSimple.h"
 
 
 
@@ -36,38 +36,38 @@ void TCharState::SetTimerManager(TTimerManagerContext* pManager) // FUNCTION: SH
 
 
 
+int TCharState::Anim_GetFirstFrame(int slot) const // STUB: SHH 0x105857c0 // The sequence slot helper needs byte comparison.
+{
+	return m_script->GetAnimFirstFrame(slot);
+}
 
-
-
-
-
-
-
-
-
-
+int TCharState::Anim_GetLastFrame(int slot) const // STUB: SHH 0x10585810 // The sequence tick helper needs byte comparison.
+{
+	scripting::TSequence* seq = m_script->GetSeqPtrAtSlot(slot);
+	return static_cast<int>(seq->GetRemappedAnimationFrame(static_cast<float>(seq->GetSequenceTicks())));
+}
 void TCharState::ExecuteScript(const TIDString& ScriptName, void* pData) // FUNCTION: SHH 0x10585870
 {
 	m_script->Script_ExecuteScript(ScriptName, pData);
 }
 
 
+void TCharState::GetAnimTime(float& time) const // FUNCTION: SHH 0x105858a0
+{
+	time = m_script->GetAnimTime(0);
+}
 
+void TCharState::GetSequenceTime(float& time) const // FUNCTION: SHH 0x10585900
+{
 
+	time = m_script->GetSequenceTime(0);
+}
 
+void TCharState::GetSequenceLength(float& time) const // FUNCTION: SHH 0x10585940
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
+	time = m_script->GetSequenceLength(0);
+}
 
 
 
@@ -130,6 +130,9 @@ int TCharState::CacheSound(const TString& name) // FUNCTION: SHH 0x10585c90
 	return 0;
 }
 
+unsigned int TCharState::PlaySound(int handle, float volume, const TVector* pSoundLocation, int loopCount, float range, int rampUpTicks, float pitch, float eventSoundRadius, unsigned int slot) // FUNCTION: SHH 0x10585ca0
+{
+	Log("TCharState_Game::PlaySound not implemented \n");
 
 
 
@@ -165,8 +168,13 @@ int TCharState::CacheSound(const TString& name) // FUNCTION: SHH 0x10585c90
 
 
 
+	return -1;
+}
 
 
+unsigned int TCharState::PlaySoundUnattenuated(int handle, float volume, const TVector* pSoundLocation, int loopCount, float eventSoundRadius, unsigned int slot) // FUNCTION: SHH 0x10585d20
+{
+	Log("TCharState_Game::PlaySound not implemented \n");
 
 
 
@@ -196,16 +204,8 @@ int TCharState::CacheSound(const TString& name) // FUNCTION: SHH 0x10585c90
 
 
 
-
-
-
-
-
-
-
-
-
-
+	return -1;
+}
 
 
 
@@ -384,7 +384,7 @@ void TCharState::ClearCurrentTransList() // FUNCTION: SHH 0x10586200
 	}
 }
 
-unsigned int TCharState::GetCurrentStateId() const // STUB: SHH 0x10586240
+unsigned int TCharState::GetCurrentStateId() const // FUNCTION: SHH 0x10586240
 {
 	scripting::TScriptState* pState = m_script->GetCurrentState();
 	if (pState)
@@ -606,3 +606,7 @@ template void TArray<TCharState::TCatOverrideEntry>::Erase(TCharState::TCatOverr
 // STUB: SHH 0x10588100 ?At@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEAAUTCatOverrideEntry@TCharState@@H@Z // Needs emission from a caller with access to the protected entry type.
 // STUB: SHH 0x105881f0 ?At@?$TArray@UTCatOverrideEntry@TCharState@@@@QBEABUTCatOverrideEntry@TCharState@@H@Z // Needs emission from a caller with access to the protected entry type.
 // FUNCTION: SHH 0x105885a0 ?Allocate@?$TArray@UTCatOverrideEntry@TCharState@@@@CAPAUTCatOverrideEntry@TCharState@@H@Z // Needs emission from a caller with access to the protected entry type.
+
+// FUNCTION: SHH 0x105885f0 ??$UninitializedCopy@PAUTCatOverrideEntry@TCharState@@PAU12@@opt@@YAXPAUTCatOverrideEntry@TCharState@@00@Z
+// FUNCTION: SHH 0x105887b0 ??$Move@PAUTCatOverrideEntry@TCharState@@PAU12@@opt@@YAXPAUTCatOverrideEntry@TCharState@@00@Z
+// FUNCTION: SHH 0x10588870 ??$placement_new@UTCatOverrideEntry@TCharState@@U12@@@YAPAUTCatOverrideEntry@TCharState@@PAXABU01@@Z

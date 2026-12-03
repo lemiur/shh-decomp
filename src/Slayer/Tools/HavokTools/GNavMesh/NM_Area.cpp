@@ -67,15 +67,15 @@ bool TNMArea::ExpandSectorBelowThisOne(unsigned short sectoridx) // FUNCTION: SH
 	return false;
 }
 
-bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // STUB: SHH 0x1089ce60 // The direct failure return still needs byte verification.
+bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: SHH 0x1089ce60
 {
 
+	bool bCompressed = false; // R36: Retail retains this initialization before taking direct returns.
 
-
-	unsigned short above = FindNeighboringSector(sectoridx, TVector::UNITY);
-	if (above != TNMEdge::INVALID_INDEX)
+	unsigned short neighborSector = FindNeighboringSector(sectoridx, TVector::UNITY);
+	if (neighborSector != TNMEdge::INVALID_INDEX)
 	{
-		m_AreaSectors.At(above).m_vMin.y = m_AreaSectors[sectoridx].m_vMax.y;
+		m_AreaSectors.At(neighborSector).m_vMin.y = m_AreaSectors[sectoridx].m_vMax.y;
 		return true;
 	}
 

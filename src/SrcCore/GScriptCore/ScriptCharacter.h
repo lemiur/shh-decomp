@@ -266,6 +266,15 @@ protected:
 	float DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug);
 public:
 	void Damage(float amount, int optionalType);
+	float GetAnimTime(int slot) const { return GetSeqPtrAtSlot(slot)->GetRemappedAnimationTime(GetSequenceTime(slot)); }
+	int GetAnimFirstFrame(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(0.0f)); }
+	int GetAnimLastFrame(int slot) const
+	{
+		TSequence* seq = GetSeqPtrAtSlot(slot);
+		return static_cast<int>(seq->GetRemappedAnimationFrame(static_cast<float>(seq->GetSequenceTicks())));
+	}
+	float GetSequenceTime(int slot) const { return m_frameManagers[slot].GetTime(); }
+	float GetSequenceLength(int slot) const { return m_frameManagers[slot].GetDuration(); }
 	int Anim_GetFirstFrame(int slot);
 	int Anim_GetLastFrame(int slot);
 	int GetAnimationLastFrame(int seqIndex);

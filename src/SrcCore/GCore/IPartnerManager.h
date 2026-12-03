@@ -9,6 +9,7 @@ struct TScriptDef;
 struct IPartnerCheckpoint;
 struct IObject;
 struct TPartnerCheckpointInfo {
+	friend struct IPartnerManager;
 	TPartnerCheckpointInfo(); // ipartnermanager.cpp:31
 	~TPartnerCheckpointInfo(); // ipartnermanager.cpp:35
 	void Prop_Serialize(TScriptDef* pScriptDef); // ipartnermanager.cpp:39

@@ -274,7 +274,7 @@ public:
 	virtual void Event_Delete(); // vtbl slot 97, iobject.cpp:2140
 	virtual void Event_CineStart(IStreamedCinematicManager* pStreamedCinematicManager); // vtbl slot 98, iobject.cpp:2907
 	virtual void Event_CineEnd(); // vtbl slot 99, iobject.cpp:2917
-	bool IsDeathInitiated(); // iobject.h:453
+	bool IsDeathInitiated() { return m_isDeathInitiated; } // iobject.h:453
 	virtual void Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output); // vtbl slot 100, iobject.cpp:2056
 	virtual void Event_ActivatedByPhysics(); // vtbl slot 101, iobject.h:458
 	virtual void Event_DeactivatedByPhysics(); // vtbl slot 102, iobject.h:459
@@ -377,6 +377,11 @@ protected:
 private:
 	void AllocateTickData(); // iobject.h:602
 }; // sizeof 0x220 (X360: 0x210)
+
+inline CINESTATE IObject::Cine_GetState()
+{
+	return m_nCineState;
+}
 
 inline const TVector& IObject::Mtx_GetPosition() const
 {

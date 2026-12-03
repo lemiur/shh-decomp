@@ -19,4 +19,7 @@ struct TTalker
 	float m_score; /* +0x038 */
 }; // sizeof 0x40
 
+extern float gOldVelLen;
+extern float gNewVelLen;
+
 #endif
