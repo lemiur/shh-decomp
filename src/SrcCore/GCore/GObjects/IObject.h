@@ -173,7 +173,7 @@ public:
 	void Set_FadeOpacity(float opacity, TArray<IObject *>* pdLinkedObjects); // iobject.cpp:298
 	float Get_FadeOpacity(); // iobject.h:317
 	bool IsLinkedToFadingObjects() const;
-	const TVector& GetVelocity() const; // iobject.h:320
+	const TVector& GetVelocity() const { return m_velocity; } // iobject.h:320
 	void SetVelocity(const TVector& incoming); // iobject.cpp:2462
 	void AddVelocity(const TVector& incoming); // iobject.h:322
 	void NormalizeVelocity(float);

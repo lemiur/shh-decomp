@@ -262,6 +262,9 @@ public:
 	TVector Target_Dir(int optionalTarget);
 	void PressButton(int cmd);
 	float DistToCeiling(bool bTraceDebug, int* pOptionalID);
+protected:
+	float DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug);
+public:
 	void Damage(float amount, int optionalType);
 	int Anim_GetFirstFrame(int slot);
 	int Anim_GetLastFrame(int slot);
@@ -362,6 +365,10 @@ public:
 	void IMS_NotifyCharacterTrans(const char* SequenceName);
 	void IMS_SwitchState(const char* StateName, const char* AttachmentName, bool bSurpressTriggers);
 	void Immunity(int powerLevel, float immuneDamagePercent, float immuneMomentumPercent, const char* pScript, bool bPlayReaction, int options);
+	void ShiftAttackPowerLevel(int shift, bool bPermanent);
+	void ShiftDefensePowerLevel(int shift, bool bPermanent);
+	void ShiftDefenseBlockPowerLevel(int shift, bool bPermanent);
+	void ShiftAttackBlockPowerLevel(int shift, bool bPermanent);
 	bool InTargetFOV(float angleRange, int facing, bool bUseHeadAlignment);
 	int Inventory_GetPickupID(int target);
 	bool IsMap(const char* name);
@@ -473,6 +480,7 @@ public:
 	void Phys_AddVeloc(float x, float y, float z);
 	void Phys_DisableMomentum();
 	void Phys_Nudge(float x, float y, float z);
+	const TVector& Phys_GetVelocity();
 	bool Phys_RestoreCollisions();
 	bool Phys_TurnOffAllCollisions();
 	void RemoveCombatBoundFromWorld();
@@ -672,6 +680,7 @@ public:
 	float DistToGroundOffset(float rTraceOffsetAngle, float rTraceOffsetDist, float rTraceTopY, float rTraceBottomY, bool bTraceDebug, int* pOptionalID);
 	bool IsOnGround();
 	float Coll_GetCapsuleRadius(int capIndex);
+	float Coll_GetCapsuleLength(int capIndex);
 	void Coll_CapsuleScaleReset(int capIndex);
 	void Coll_CapsuleScaleResetAll();
 	int Projectile(unsigned int ulTemplate, const TProjectileInfo& origin, const TProjectileInfo& target, int lFXType);

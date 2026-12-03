@@ -246,10 +246,10 @@ bool scripting::TScriptCharacter::Phys_RestoreCollisions() // FUNCTION: SHH 0x10
 
 
 
-// STUB: SHH 0x105ca6b0 ?Phys_GetVelocity@TScriptCharacter@scripting@@QAEABUTVector@@XZ // Requires the original inline IObject::GetVelocity in IObject.h.
-
-
-
+const TVector& scripting::TScriptCharacter::Phys_GetVelocity() // FUNCTION: SHH 0x105ca6b0
+{
+	return m_owner->GetVelocity();
+}
 
 // STUB: SHH 0x105ca6d0 ?Phys_SetVeloc@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
 
@@ -327,53 +327,53 @@ bool scripting::TScriptCharacter::Phys_RestoreCollisions() // FUNCTION: SHH 0x10
 
 
 
-// STUB: SHH 0x105cae50 ?Coll_CapsuleScale@TScriptCharacter@scripting@@QAEXHMM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength) // STUB: SHH 0x105cae50
+{
 
 
+	if (!m_scriptData->pCapsules || capIndex == -1)
+		return;
 
+	m_owner->pCapsules->m_dList.At(capIndex).radiusScale = relativeRadius;
+	m_owner->pCapsules->m_dList.At(capIndex).lengthScale = relativeLength;
 
+}
+float scripting::TScriptCharacter::Coll_GetCapsuleRadius(int capIndex) // STUB: SHH 0x105caed0
+{
+	if (!m_scriptData->pCapsules || capIndex == -1)
+		return -1.0f;
 
+	TArray<TRegisterCapsule>& capsules = m_owner->pCapsules->m_dList;
+	return capsules.At(capIndex).radiusScale;
+}
+float scripting::TScriptCharacter::Coll_GetCapsuleLength(int capIndex) // STUB: SHH 0x105caf20
+{
+	if (!m_scriptData->pCapsules || capIndex == -1)
+		return -1.0f;
 
+	ICharacterCapsules* pCapsules = m_owner->pCapsules;
+	return pCapsules->m_dList.At(capIndex).lengthScale;
+}
+void scripting::TScriptCharacter::Coll_CapsuleScaleReset(int capIndex) // STUB: SHH 0x105caf70
+{
+	if (!m_scriptData->pCapsules || capIndex == -1)
+		return;
 
+	m_owner->pCapsules->m_dList.At(capIndex).radiusScale = 0.0f;
+	m_owner->pCapsules->m_dList.At(capIndex).lengthScale = 0.0f;
 
-
-
-// STUB: SHH 0x105caed0 ?Coll_GetCapsuleRadius@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x105caf20 ?Coll_GetCapsuleLength@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x105caf70 ?Coll_CapsuleScaleReset@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105caff0 ?Coll_CapsuleScaleResetAll@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+}
+void scripting::TScriptCharacter::Coll_CapsuleScaleResetAll() // FUNCTION: SHH 0x105caff0
+{
+	if (!m_scriptData->pCapsules)
+		return;
+	ICharacterCapsules* pCapsules = m_owner->pCapsules;
+	for (int i = 0; i < pCapsules->m_dList.Length(); i++)
+	{
+		pCapsules->m_dList.At(i).lengthScale = 1.0f;
+		pCapsules->m_dList.At(i).radiusScale = 1.0f;
+	}
+}
 
 void scripting::TScriptCharacter::Coll_EnableOffensive(int capIndex, bool enabled) // FUNCTION: SHH 0x105cb080
 {
@@ -415,15 +415,15 @@ void scripting::TScriptCharacter::Coll_EnableAllOffensive(bool enabled) // FUNCT
 
 
 
-// STUB: SHH 0x105cb170 ?Coll_EnableAllDefensive@TScriptCharacter@scripting@@QAEX_N@Z // The fallback defensive flag belongs to the unrecovered PC ICharacter layout.
+void scripting::TScriptCharacter::Coll_EnableAllDefensive(bool enabled) // FUNCTION: SHH 0x105cb170
+{
 
 
-
-
-
-
-
-
+	if (m_scriptData->pCapsules)
+		m_scriptData->pCapsules->Cap_DefenseStatusAll(enabled);
+	else
+		m_owner->m_bInitialCapsuleDefensiveEnabled = enabled;
+}
 
 
 void scripting::TScriptCharacter::Coll_ReEnableOffensive() // FUNCTION: SHH 0x105cb1b0 // Pending comparison with the retail body.
@@ -1212,22 +1212,22 @@ float scripting::TScriptCharacter::DistToGround(bool bTraceDebug, int* pOptional
 	return pCharacter->m_DistanceToGround;
 }
 
-// STUB: SHH 0x105cdae0 ?DistToGroundOffset@TScriptCharacter@scripting@@QAEMMMMM_NPAH@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::DistToGroundOffset(float rTraceOffsetAngle, float rTraceOffsetDist, float rTraceTopY, float rTraceBottomY, bool bTraceDebug, int* pOptionalID) // FUNCTION: SHH 0x105cdae0
+{
 
 
+	ICharacter* pCharacter = pOptionalID ? rtti_cast<ICharacter>(TGO::GetObject(*pOptionalID, false)) : m_owner;
+	if (!pCharacter)
+		return 1e38f;
 
+	if (rTraceOffsetDist == 0.0f)
+		return DownwardCast(0x6001c, pCharacter->Mtx_GetPosition(), rTraceTopY, rTraceBottomY, bTraceDebug);
 
-
-
-
-
-
-
-
-
-
-
-
+	TVector vOffsetPos(0.0f, 0.0f, rTraceOffsetDist);
+	TVector vDestination;
+	GetOffsetLocalPos(vDestination, pCharacter->Mtx_GetWorld(), rTraceOffsetAngle, vOffsetPos);
+	return DownwardCast(0x6001c, vDestination, rTraceTopY, rTraceBottomY, bTraceDebug);
+}
 
 bool scripting::TScriptCharacter::IsOnGround() // FUNCTION: SHH 0x105cdbf0 // Pending comparison with the retail body.
 {
@@ -1243,16 +1243,16 @@ bool scripting::TScriptCharacter::IsOnGround() // FUNCTION: SHH 0x105cdbf0 // Pe
 
 
 
-// STUB: SHH 0x105cdc60 ?DistToCeiling@TScriptCharacter@scripting@@QAEM_NPAH@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::DistToCeiling(bool bTraceDebug, int* pOptionalID) // FUNCTION: SHH 0x105cdc60
+{
 
 
+	ICharacter* pCharacter = pOptionalID ? rtti_cast<ICharacter>(TGO::GetObject(*pOptionalID, false)) : m_owner;
+	if (!pCharacter)
+		return 1e38f;
 
-
-
-
-
-
-
+	return DownwardCast(0x6001c, pCharacter->Mtx_GetPosition(), 10.0f, -400.0f, bTraceDebug);
+}
 
 // STUB: SHH 0x105cdce0 ?DistToWall@TScriptCharacter@scripting@@QAEMMMM_NPAH@Z // Retail body remains to be reconstructed.
 

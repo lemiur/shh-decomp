@@ -3551,45 +3551,45 @@ void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGr
 
 
 
-// STUB: SHH 0x105adb10 ?ShiftAttackPowerLevel@TScriptCharacter@scripting@@QAEXH_N@Z // The retail branch, member or helper accesses still need reconstruction.
+void scripting::TScriptCharacter::ShiftAttackPowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adb10
+{
+	m_owner->m_shiftAttackPowerLevel = shift;
 
+	if (bPermanent)
+		m_scriptData->flags |= 0x1000;
+	else
+		m_scriptData->flags &= ~0x1000;
+}
 
+void scripting::TScriptCharacter::ShiftDefensePowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adb70
+{
+	m_owner->m_shiftDefensePowerLevel = shift;
 
+	if (bPermanent)
+		m_scriptData->flags |= 0x800;
+	else
+		m_scriptData->flags &= ~0x800;
+}
 
+void scripting::TScriptCharacter::ShiftDefenseBlockPowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adbd0
+{
+	m_owner->m_shiftDefenseBlockPowerLevel = shift;
 
+	if (bPermanent)
+		m_scriptData->flags |= 0x2000;
+	else
+		m_scriptData->flags &= ~0x2000;
+}
 
+void scripting::TScriptCharacter::ShiftAttackBlockPowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adc30
+{
+	m_owner->m_shiftAttackBlockPowerLevel = shift;
 
-
-
-// STUB: SHH 0x105adb70 ?ShiftDefensePowerLevel@TScriptCharacter@scripting@@QAEXH_N@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105adbd0 ?ShiftDefenseBlockPowerLevel@TScriptCharacter@scripting@@QAEXH_N@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105adc30 ?ShiftAttackBlockPowerLevel@TScriptCharacter@scripting@@QAEXH_N@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
+	if (bPermanent)
+		m_scriptData->flags |= 0x4000;
+	else
+		m_scriptData->flags &= ~0x4000;
+}
 
 // STUB: SHH 0x105adc90 ?Immunity@TScriptCharacter@scripting@@QAEXHMMPBD_NH@Z // The retail branch, member or helper accesses still need reconstruction.
 
