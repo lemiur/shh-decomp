@@ -105,7 +105,7 @@ void TBoneNameSerializer::TBoneGroupList::XML_Serialize(TXMLPropertyFormatter& f
 		LinkRefGroups();
 }
 
-void TBoneNameSerializer::TBoneGroupList::LinkRefGroups() // STUB: SHH 0x10bff2c0
+void TBoneNameSerializer::TBoneGroupList::LinkRefGroups() // FUNCTION: SHH 0x10bff2c0
 {
 	int i;
 	for (i = 0; i < m_groups.Length(); i++)
@@ -114,10 +114,8 @@ void TBoneNameSerializer::TBoneGroupList::LinkRefGroups() // STUB: SHH 0x10bff2c
 	for (int j = 0; j < CBG_MAX; j++)
 		m_refList[j] = 0;
 
-	for (int k = 0; k < CBG_MAX; k++)
+	for (int k = 0; k < CBG_MAX && !BONE_GROUP_NAMES(k).IsEmpty(); k++)
 	{
-		if (BONE_GROUP_NAMES(k).IsEmpty())
-			break;
 		int idx = L_FindBoneGroup(BONE_GROUP_NAMES(k), m_groups);
 		if (idx >= 0)
 			m_refList[k] = &m_groups[idx];
@@ -125,6 +123,8 @@ void TBoneNameSerializer::TBoneGroupList::LinkRefGroups() // STUB: SHH 0x10bff2c
 			Warning(WARNING_Programming, TString("BoneGroup entry for '%s' not found in BoneGroups.xml", BONE_GROUP_NAMES(k).ToCharPtr()));
 	}
 }
+
+
 
 void TBoneNameSerializer::TBoneGroupList::GetBones(void* skelInst, TCBoneGroup group, TCBoneAnimTarget& target) const // FUNCTION: SHH 0x10bff4a0
 {

@@ -8,6 +8,7 @@
 #include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
@@ -58,6 +59,16 @@ void IMesh::Ghost() // FUNCTION: SHH 0x1041b920
 {
 	IObject::Ghost();
 	SetVisible(false);
+}
+
+void IMesh::DeleteMeshes() // FUNCTION: SHH 0x1041c820 // Awaiting comparison of the reverse traversal and render-mesh deletion call.
+{
+	for (int i = m_meshLinks.Length() - 1; i >= 0; --i)
+	{
+		TSubMeshLink& link = m_meshLinks[i];
+		link.m_ref->MarkForDeletion();
+		m_meshLinks.Remove(i);
+	}
 }
 
 void IMesh::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x1041cba0

@@ -4,6 +4,7 @@
 #include "GMAnimMesh.h"
 #include "StdSequenceOptimizers.hpp"
 #include "StdMem_Track.h"
+#include "StdAssert.h"
 
 TAnimPlayState& TAnimPlayState::operator=(const TAnimPlayState& in) // FUNCTION: SHH 0x10bed460
 {
@@ -47,7 +48,67 @@ void TAnimFadeOutBuffer::Reset() // FUNCTION: SHH 0x10bed5d0
 	}
 }
 
-int TAnimFadeOutBuffer::FindMostInfluentialIndex() // STUB: SHH 0x10bed750 // Awaiting byte verification of the local-variable layout.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TAnimFadeOutBuffer::FindLeastInfluentialIndex() // STUB: SHH 0x10bed650 // The assert file operand needs comparison through the original path.
+{
+	float fLowestWeight = 1.0e38f;
+	int lowestIndex = -1;
+	enum { MaxAnimations = sizeof(m_entries) / sizeof(m_entries[0]) };
+	for (int i = 0; i < MaxAnimations; ++i)
+	{
+		if (!m_fadeEntries[i].IsActive())
+		{
+			return i;
+		}
+
+		float influence = m_fadeEntries[i].m_fadeWeight * m_entries[i].m_weight;
+		if (influence < fLowestWeight)
+		{
+			fLowestWeight = influence;
+			lowestIndex = i;
+		}
+	}
+	ASSERT(lowestIndex != -1);
+
+	return lowestIndex;
+}
+
+int TAnimFadeOutBuffer::FindMostInfluentialIndex() // FUNCTION: SHH 0x10bed750 // Retail computes both array indices before loading their weights.
 {
 	enum { MaxAnimations = sizeof(m_entries) / sizeof(m_entries[0]) };
 	float bestWeight = 0.0f;
@@ -55,7 +116,7 @@ int TAnimFadeOutBuffer::FindMostInfluentialIndex() // STUB: SHH 0x10bed750 // Aw
 
 	for (int i = 0; i < MaxAnimations; ++i)
 	{
-		float influence = (float)((double)m_fadeEntries[i].m_fadeWeight * (double)m_entries[i].m_weight);
+		float influence = m_fadeEntries[i].m_fadeWeight * m_entries[i].m_weight;
 		if (influence > bestWeight)
 		{
 			bestWeight = influence;
@@ -122,7 +183,7 @@ void TAnimSlot::OnMapUnload() // FUNCTION: SHH 0x10bed920 // Awaiting byte verif
 	}
 }
 
-void TGMAnimMesh::FreeLevelData() // STUB: SHH 0x10bef3f0 // Awaiting byte verification through the compile junction.
+void TGMAnimMesh::FreeLevelData() // FUNCTION: SHH 0x10bef3f0 // Awaiting byte verification through the compile junction.
 {
 	TGMMesh::FreeLevelData();
 
@@ -132,7 +193,7 @@ void TGMAnimMesh::FreeLevelData() // STUB: SHH 0x10bef3f0 // Awaiting byte verif
 		slot.OnMapUnload();
 	}
 
-	m_cinematicAnim = TResource<HavokAnimationAPI::THavokAnimData>();
+	m_cinematicAnim = 0;
 	m_cinematicAnimTime = 0.0f;
 }
 
@@ -207,6 +268,25 @@ float TGMAnimMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10bf2a70
 		return 0.0f;
 	}
 	return (*m_pSkeletonState)[index].GetTime();
+}
+
+void TGMAnimMesh::InitAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10bf2ac0 // Awaiting comparison of the inlined slot accessors.
+{
+	m_validBoneanimState = true;
+	AllocateSlots(slot);
+	TAnimSlot& animSlot = GetSlotState(slot);
+	if (slot > 0)
+	{
+		animSlot.SetPartialBoneGroup(slot, this);
+	}
+	animSlot.GetPlayState().Reset();
+	animSlot.GetFadeOutBuffer().Reset();
+	AddAnimation(animSlot.GetPlayState(), anim, 1.0f, offsetTicks, startTime, endTime, speed);
+	animSlot.m_stateIsTweening = false;
+	animSlot.m_stateTweenWeight = 0.0f;
+	animSlot.m_tweenInOutWeight = 1.0f;
+	animSlot.GetPlayState().m_looping = looping;
+	animSlot.m_active = true;
 }
 
 void TGMAnimMesh::UpdateBoneGroupWeights() // FUNCTION: SHH 0x10bf5960

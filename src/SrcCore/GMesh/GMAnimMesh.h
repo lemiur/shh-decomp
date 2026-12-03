@@ -29,6 +29,11 @@ struct TAnimFadeOutEntry {
 	bool IsFirstFrame();
 }; // sizeof 0x10
 
+inline bool TAnimFadeOutEntry::IsActive()
+{
+	return m_fadeWeight > 0.0f;
+}
+
 struct TAnimFadeOutBuffer {
 	TAnimFadeOutBuffer() { Reset(); }
 	void Reset(); // gmanimmesh.cpp:71

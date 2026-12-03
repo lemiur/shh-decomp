@@ -54,17 +54,17 @@ void TInstanceManager::AddScriptDef(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 	}
 }
 
-IInstance* TInstanceManager::DuplicateInstance(IInstance* pInstance) { // STUB: SHH 0x10310b30 // Awaiting byte verification of the local scopes.
+IInstance* TInstanceManager::DuplicateInstance(IInstance* pInstance) { // FUNCTION: SHH 0x10310b30 // Awaiting byte verification of the local scopes.
 	IInstance* pDuplicate = CreateInstance(pInstance->GetTypeInfo());
 
 	if (pDuplicate)
 	{
 		int nSize;
 
-		unsigned char* pData = GetInstanceData(pInstance, nSize);
+		unsigned char* data = GetInstanceData(pInstance, nSize);
 
-		if (pData)
-			SetInstanceData(pDuplicate, pData, nSize);
+		if (data)
+			SetInstanceData(pDuplicate, data, nSize);
 	}
 
 	return pDuplicate;
@@ -242,7 +242,32 @@ TScriptDef* TInstanceManager::FindEstimatedScriptDef(const char* pszScript, cons
 }
 
 
+void TInstanceManager::BuildScriptDefLookup() // FUNCTION: SHH 0x103113c0 // Awaiting comparison of allocation and unwind code.
+{
+	if (!sm_scriptDefLookup)
+	{
+		sm_scriptDefLookup = new THash<TScriptDef*>(1009);
+		if (sm_pScriptDefRoot)
+		{
+			for (TScriptDef* pDef = sm_pScriptDefRoot; pDef; pDef = pDef->m_pScriptDefNextSibling)
+			{
+				FillScriptDefLookup(pDef);
+			}
+		}
+	}
+}
 
+void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // STUB: SHH 0x10311480 // Retail reserves eight fewer bytes in the stack frame.
+{
+	sm_scriptDefLookup->Insert(reinterpret_cast<unsigned int>(pDef->GetTypeInfo().m_nID), pDef);
+	if (pDef->m_pScriptDefChild)
+	{
+		for (TScriptDef* pChild = pDef->m_pScriptDefChild; pChild; pChild = pChild->m_pScriptDefNextSibling)
+		{
+			FillScriptDefLookup(pChild);
+		}
+	}
+}
 
 
 
@@ -346,43 +371,18 @@ TScriptDef* TInstanceManager::FindEstimatedScriptDef(const char* pszScript, cons
 
 
 
+void TInstanceManager::ClearScriptDefProperties() // FUNCTION: SHH 0x10311970 // Awaiting comparison of property cleanup and destruction.
+{
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefRoot->ClearProperties(true);
+	}
 
+	delete sm_property;
+	sm_property = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TScriptDef::ClearAllProperties();
+}
 
 void TInstanceManager::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 0x103119e0
 {

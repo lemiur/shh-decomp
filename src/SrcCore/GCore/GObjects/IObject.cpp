@@ -98,6 +98,20 @@ void IObject::FixupInstancePtrs() // FUNCTION: SHH 0x1033cae0
 	IInstance::FixupInstancePtrs();
 }
 
+bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // STUB: SHH 0x1033cd10 // Retail initializes another local before testing the hierarchy.
+{
+	enum { UpdateHierarchy = 0x10000 };
+	bool bIsRef = false;
+	if (nUpdateTypes & UpdateHierarchy)
+	{
+		if (m_pParent.GetPtr() == pInstance || Hier_IsChild(rtti_cast<IObject>(pInstance)))
+		{
+			bIsRef = true;
+		}
+	}
+	return bIsRef || IInstance::IsInstanceRef(pInstance, nUpdateTypes);
+}
+
 void IObject::Trigger() // FUNCTION: SHH 0x1033d140
 {
 }

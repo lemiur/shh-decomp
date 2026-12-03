@@ -14,6 +14,14 @@ IAnimatedMesh::~IAnimatedMesh() // FUNCTION: SHH 0x1034b710
 {
 }
 
+void IAnimatedMesh::RefreshSequenceList() // FUNCTION: SHH 0x1034b7a0 // Awaiting comparison of the temporary strings and unwind handlers.
+{
+	m_dSequenceList.Clear();
+	m_dSequenceList.Add("None");
+	m_dSequenceList.Add("[Advance on trigger]");
+	m_SequenceManager.GetSequenceNames(m_dSequenceList);
+}
+
 void IAnimatedMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1034b850
 {
 	IMesh::SlayEd_QueryDrawInfo(dList);
@@ -109,6 +117,25 @@ void TMesh_Sequence::SerializePersistentData(TArchive& archive) // FUNCTION: SHH
 	archive << m_AnimationTime;
 }
 
+TMesh_SequenceManager::TMesh_SequenceManager() // FUNCTION: SHH 0x1034d240 // Awaiting comparison of the constructor unwind handler.
+	: m_pOwner(0)
+	, m_pMesh(0)
+	, m_CurrentSequenceIndex(0)
+	, m_IsAnimating(false)
+	, m_StartAnimating(true)
+{
+}
+
+void TMesh_SequenceManager::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x1034d380 // Awaiting comparison of the loop and archive calls.
+{
+	archive << m_CurrentSequenceIndex;
+	archive << m_FirstSequenceName;
+	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
+	{
+		m_dSequences[i].SerializePersistentData(archive);
+	}
+}
+
 void TMesh_SequenceManager::PreCache() // FUNCTION: SHH 0x1034d400
 {
 	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
@@ -138,6 +165,16 @@ void TMesh_SequenceManager::GetSequenceNames(TArray<TString>& dSequenceNameList)
 	{
 		dSequenceNameList.Add(m_dSequences[i].m_SequenceName);
 	}
+}
+
+int TMesh_SequenceManager::GetIndexOfSequence(const TString& sequenceName) // FUNCTION: SHH 0x1034dbd0 // Awaiting comparison of the inlined string comparison.
+{
+	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
+	{
+		if (sequenceName == m_dSequences[i].m_SequenceName)
+			return i;
+	}
+	return -1;
 }
 
 // FUNCTION: SHH 0x1034e7d0 ?GetTypeInfo@IAnimatedMesh@@UBE?AUTTypeInfoPrim@@XZ

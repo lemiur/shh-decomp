@@ -743,6 +743,30 @@ void TManager_Object::CreateDeathTimer(IObject* pObject, int milisecondDelay, co
 	pTimer->damage = damage;
 }
 
+void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObject) // FUNCTION: SHH 0x10243140 // Awaiting comparison of the archive and ID lookup calls.
+{
+	if (archive.IsReading())
+	{
+		int id;
+		archive << id;
+		pObject = ObjectById(id, false);
+	}
+	else
+	{
+		int id = pObject ? pObject->id : 0;
+		archive << id;
+	}
+}
+
+void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiting comparison of the array access and queue call.
+{
+	for (int i = 0; i < m_dAddable.Length(); ++i)
+	{
+		QueueAddObject(m_dAddable[i], true);
+	}
+	m_dAddable.Clear();
+}
+
 float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 {
 	float timeToSync = static_cast<double>(TTickTime::m_tickTime) - static_cast<double>(m_timeIntoTick);

@@ -53,7 +53,19 @@ void IPointWarp::Prop_Serialize() // FUNCTION: SHH 0x1046bd20
 	GetClassScriptDef()->Prop_AddInstPtrList("Triggers", m_dTriggerList, 256, 0)->SetHelpText("The list to trigger when this warp point is used.");
 }
 
-void IPointWarp::WarpTo(IPointWarp* pTarget) // STUB: SHH 0x1046c6a0
+IPointWarp* IPointWarp::First() // FUNCTION: SHH 0x1046c1a0 // Awaiting comparison of the warp list and its unwind handlers.
+{
+	TArray<TWarpData> dList;
+	GetList(dList);
+	if (dList.Length() == 0)
+		return 0;
+	if (dList.Length() == 1)
+		return dList[0].pData;
+	iMarker = dList[0].index;
+	return dList[0].pData;
+}
+
+void IPointWarp::WarpTo(IPointWarp* pTarget) // STUB: SHH 0x1046c6a0 // The trigger-loop locals occupy different stack slots.
 {
 	if (!pTarget)
 	{
