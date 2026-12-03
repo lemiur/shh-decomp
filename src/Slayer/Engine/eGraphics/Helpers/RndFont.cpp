@@ -61,7 +61,7 @@ bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const /
 {
 	std::fill(asciiMap, asciiMap + TRndFont::m_asciiMapSize, 0);
 	int count = 0;
-	for (int j = 0, end = m_map.Length(); j < end; ++j)
+	for (int j = 0, nChars = m_map.Length(); j < nChars; ++j)
 	{
 		const TUnicodeMapRec& rec = m_map.At(j);
 		if (rec.unicode < TRndFont::m_asciiMapSize)
@@ -74,7 +74,7 @@ bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const /
 	}
 	return count == m_map.Length();
 }
-int TRndFont::TUnicodeMap::Lookup(unsigned short c) const // FUNCTION: SHH 0x10fded20
+inline int TRndFont::TUnicodeMap::Lookup(unsigned short c) const // FUNCTION: SHH 0x10fded20
 {
 	const TUnicodeMapRec* p = std::lower_bound(m_map.Begin(), m_map.End(), TUnicodeMapRec(c, 0));
 	if (m_map.End() != p && p->unicode == c)
@@ -253,11 +253,11 @@ TRndFont::TNormalizedCharCoords::TNormalizedCharCoords(const TCharCoords& c, int
 }
 
 
-int TRndFont::UnicodeCharLookup(unsigned short c) const // STUB: SHH 0x10fdc6b0 // The Unicode lookup call still allocates a different frame.
+int TRndFont::UnicodeCharLookup(unsigned short c) const // FUNCTION: SHH 0x10fdc6b0
 {
-	return m_unicodeMap ? m_unicodeMap->Lookup(c) : 0;
-
-
+	if (m_unicodeMap)
+		return m_unicodeMap->Lookup(c);
+	return 0;
 }
 
 
@@ -911,7 +911,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // FUNCTION: SHH 0x10fe2100 ??_G?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2140 ??_G?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2180 ??_E?$TArray@PAUTUnicodeMap@TRndFont@@@@UAEPAXI@Z
-// STUB: SHH 0x10fe21c0 // The owning call site for the vector-deleting destructor is unrecovered. ??_E?$TArray@UTCharCoords@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fe21c0 ??_E?$TArray@UTCharCoords@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe4f40 ??_E?$TArray@PAUTRndFont@@@@UAEPAXI@Z
 
 // STUB: SHH 0x10fdf9e0 // The texture slot construction or slot initialization frame still differs. ?SetNumTextures@TRndMaterial@@QAEXG@Z
@@ -924,16 +924,21 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // FUNCTION: SHH 0x10fe0250 ?Add@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEHABUTNormalizedCharCoords@TRndFont@@@Z
 // FUNCTION: SHH 0x10fe03d0 ?Add@?$TArray@PAUTRndFont@@@@QAEHABQAUTRndFont@@@Z
 // FUNCTION: SHH 0x10fe0530 ?SetAllocLength@?$TArray@PAUTRndFont@@@@QAEXH@Z
-// STUB: SHH 0x10fe06e0 // The owning call site for the capacity-change path is unrecovered. ?SetAllocLengthAndClear@?$TArray@PAUTRndFont@@@@QAEXH@Z
+// STUB: SHH 0x10fe06e0 ?SetAllocLengthAndClear@?$TArray@PAUTRndFont@@@@QAEXH@Z // The shared declaration has no emitting definition for this font array capacity reset.
+template void TArray<TRndFont*>::SetAllocLengthAndClear(int);
 // FUNCTION: SHH 0x10fe0ba0 ??0?$TArray@PAUTUnicodeMap@TRndFont@@@@QAE@XZ
 // FUNCTION: SHH 0x10fe0c20 ??1?$TArray@PAUTUnicodeMap@TRndFont@@@@UAE@XZ
 // FUNCTION: SHH 0x10fe0d10 ?OnHeapSwitch@?$TArray@PAUTUnicodeMap@TRndFont@@@@UAEXXZ
 // FUNCTION: SHH 0x10fe0d50 ?OnHeapReset@?$TArray@PAUTUnicodeMap@TRndFont@@@@UAEXXZ
 // FUNCTION: SHH 0x10fe0e10 ?Add@?$TArray@PAUTUnicodeMap@TRndFont@@@@QAEHABQAUTUnicodeMap@TRndFont@@@Z
-// STUB: SHH 0x10fe0f70 // The owning call site for the destructor and heap-reset path is unrecovered. ??1?$TArray@UTCharCoords@@@@UAE@XZ
-// STUB: SHH 0x10fe1080 // The owning call site for the heap callback and its array state changes is unrecovered. ?OnHeapSwitch@?$TArray@UTCharCoords@@@@UAEXXZ
-// STUB: SHH 0x10fe10c0 // The owning call site for the heap callback and its array state changes is unrecovered. ?OnHeapReset@?$TArray@UTCharCoords@@@@UAEXXZ
-// STUB: SHH 0x10fe11a0 // The owning call site for the element insertion and growth path is unrecovered. ?Add@?$TArray@UTCharCoords@@@@QAEHABUTCharCoords@@@Z
+// FUNCTION: SHH 0x10fe0f70 ??1?$TArray@UTCharCoords@@@@UAE@XZ
+template TArray<TCharCoords>::~TArray();
+// FUNCTION: SHH 0x10fe1080 ?OnHeapSwitch@?$TArray@UTCharCoords@@@@UAEXXZ
+template void TArray<TCharCoords>::OnHeapSwitch();
+// FUNCTION: SHH 0x10fe10c0 ?OnHeapReset@?$TArray@UTCharCoords@@@@UAEXXZ
+template void TArray<TCharCoords>::OnHeapReset();
+// FUNCTION: SHH 0x10fe11a0 ?Add@?$TArray@UTCharCoords@@@@QAEHABUTCharCoords@@@Z
+template int TArray<TCharCoords>::Add(const TCharCoords&);
 // STUB: SHH 0x10fe1880 // The immediate texture override helper and font render call path are incomplete. ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z
 // STUB: SHH 0x10fe19a0 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHint@@UAEPAU1@XZ
 // STUB: SHH 0x10fe1a00 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHintP_Texture@@UAEPAUTRndVisualHint@@XZ
@@ -950,16 +955,22 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // FUNCTION: SHH 0x10fe2ec0 ?Erase@?$TArray@PAUTUnicodeMap@TRndFont@@@@QAEXPAPAUTUnicodeMap@TRndFont@@0@Z
 // FUNCTION: SHH 0x10fe2fa0 ?Expand@?$TArray@PAUTUnicodeMap@TRndFont@@@@AAEXH@Z
 // FUNCTION: SHH 0x10fe3040 ?MoveToNewBuffer@?$TArray@PAUTUnicodeMap@TRndFont@@@@AAEXXZ
-// STUB: SHH 0x10fe30f0 // The owning call site for the bounds-checked element access is unrecovered. ?At@?$TArray@UTCharCoords@@@@QAEAAUTCharCoords@@H@Z
-// STUB: SHH 0x10fe31e0 // The owning call site for the capacity-change path is unrecovered. ?SetAllocLength@?$TArray@UTCharCoords@@@@QAEXH@Z
-// STUB: SHH 0x10fe3410 // The owning call site for the buffer growth path is unrecovered. ?Expand@?$TArray@UTCharCoords@@@@AAEXH@Z
-// STUB: SHH 0x10fe34b0 // The owning call site for the buffer move and element copy path is unrecovered. ?MoveToNewBuffer@?$TArray@UTCharCoords@@@@AAEXXZ
+// FUNCTION: SHH 0x10fe30f0 ?At@?$TArray@UTCharCoords@@@@QAEAAUTCharCoords@@H@Z
+template TCharCoords& TArray<TCharCoords>::At(int);
+// FUNCTION: SHH 0x10fe31e0 ?SetAllocLength@?$TArray@UTCharCoords@@@@QAEXH@Z
+template void TArray<TCharCoords>::SetAllocLength(int);
+// FUNCTION: SHH 0x10fe3410 ?Expand@?$TArray@UTCharCoords@@@@AAEXH@Z
+template void TArray<TCharCoords>::Expand(int);
+// FUNCTION: SHH 0x10fe34b0 ?MoveToNewBuffer@?$TArray@UTCharCoords@@@@AAEXXZ
+template void TArray<TCharCoords>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10fe3590 ?Erase@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEXPAUTNormalizedCharCoords@TRndFont@@0@Z
 // FUNCTION: SHH 0x10fe36a0 ?Allocate@?$TArray@UTNormalizedCharCoords@TRndFont@@@@CAPAUTNormalizedCharCoords@TRndFont@@H@Z
 // FUNCTION: SHH 0x10fe3aa0 ?SetAllocLength@?$TArray@PAUTUnicodeMap@TRndFont@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fe3c50 ?Allocate@?$TArray@PAUTUnicodeMap@TRndFont@@@@CAPAPAUTUnicodeMap@TRndFont@@H@Z
-// STUB: SHH 0x10fe3ca0 // The owning call site for the element removal path is unrecovered. ?Erase@?$TArray@UTCharCoords@@@@QAEXPAUTCharCoords@@0@Z
-// STUB: SHH 0x10fe3da0 // The owning call site for the element allocation path is unrecovered. ?Allocate@?$TArray@UTCharCoords@@@@CAPAUTCharCoords@@H@Z
+// FUNCTION: SHH 0x10fe3ca0 ?Erase@?$TArray@UTCharCoords@@@@QAEXPAUTCharCoords@@0@Z
+template void TArray<TCharCoords>::Erase(TCharCoords*, TCharCoords*);
+// FUNCTION: SHH 0x10fe3da0 ?Allocate@?$TArray@UTCharCoords@@@@CAPAUTCharCoords@@H@Z
+template TCharCoords* TArray<TCharCoords>::Allocate(int);
 // FUNCTION: SHH 0x10fe4dc0 ??0?$TArray@PAUTRndFont@@@@QAE@XZ
 // FUNCTION: SHH 0x10fe4e40 ?OnHeapSwitch@?$TArray@PAUTRndFont@@@@UAEXXZ
 // FUNCTION: SHH 0x10fe4e80 ?OnHeapReset@?$TArray@PAUTRndFont@@@@UAEXXZ

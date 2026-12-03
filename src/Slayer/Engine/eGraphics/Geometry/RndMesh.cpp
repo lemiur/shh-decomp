@@ -912,15 +912,15 @@ void TRndMesh::DestroyPlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5
 
 
 
-void TRndMeshRef::MapUnloadCleanup() // STUB: SHH 0x1104c840 // The geometry access and visual hint cleanup loop still differ.
+void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 {
-	for (int i = 0; i < sizeof(m_visualHints) / sizeof(m_visualHints[0]); ++i)
-		m_visualHints[i].OnMapUnload();
-	for (unsigned short i = 0; i < m_pTemplate->GetNumGeometries(); ++i)
-		m_pGeometries[i].MapUnloadCleanup();
+	unsigned short iGeom;
+	for (int hintIdx = 0; hintIdx < static_cast<int>(sizeof(m_visualHints) / sizeof(m_visualHints[0])); ++hintIdx)
+		m_visualHints[hintIdx].OnMapUnload();
+	for (iGeom = 0; iGeom < m_pTemplate->m_numGeometries; ++iGeom)
+		m_pGeometries[iGeom].MapUnloadCleanup();
+
 }
-
-
 
 
 

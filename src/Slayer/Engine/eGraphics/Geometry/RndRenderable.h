@@ -228,6 +228,11 @@ public:
 	void SetBoundBox(const TBoundBox& bound);
 };
 
+inline void TRndStaticRenderable::ClearSceneManagementFlags()
+{
+	m_smFlags.SetBits(0);
+}
+
 struct TRndSectorList
 {
 	unsigned int m_mask[2];

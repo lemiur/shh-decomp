@@ -50,7 +50,7 @@ struct TXMLSpecialFX {
 	virtual void LockResources(); // vtbl slot 11, xmlspecialfxobjects.h:111
 	virtual void UnlockResources(); // vtbl slot 12, xmlspecialfxobjects.h:112
 	virtual void PreCacheResources(); // vtbl slot 13, xmlspecialfxobjects.h:113
-	float GetRampTime(); // xmlspecialfxobjects.h:115
+	float GetRampTime() { return m_rampTime; } // xmlspecialfxobjects.h:115
 	float SetRampTime(float newTime); // xmlspecialfxobjects.h:116
 	XMLSpecialFXType GetType() const; // xmlspecialfxobjects.h:118
 	const char* GetTypeName() const;

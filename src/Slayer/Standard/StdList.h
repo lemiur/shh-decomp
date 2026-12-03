@@ -20,6 +20,7 @@ private:
 public:
 	T* Allocate();
 	T* Free(T* pItem);
+	void FreeChain(T* pHeadToFree);
 	int GetIndex(T* pItem);
 };
 

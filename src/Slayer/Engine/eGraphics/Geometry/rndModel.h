@@ -97,6 +97,36 @@ public:
 	static void Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies);
 };
 
+struct TRndCapsule
+{
+	enum
+	{
+		RND_CAPSULE_MAX_SKINNING_INFLUENCE = 4,
+		RND_CAPSULE_NUM_SKINNING_MATRICES_SUPPORTED = 1,
+		RND_CAPSULE_BELONGS_TO_MODEL_FLAG = -1,
+	};
+
+	TRndCapsule()
+		: m_meshIndex(RND_CAPSULE_BELONGS_TO_MODEL_FLAG)
+	{
+		for (unsigned int i = 0; i < 2; ++i)
+		{
+			m_previousSkinnedCenter[i] = TVector(0.0f, 0.0f, 0.0f);
+			m_skinnedCenter[i] = TVector(0.0f, 0.0f, 0.0f);
+		}
+	}
+
+	TVector m_center[2];
+	float m_radius[2];
+	float m_skinningWeights[RND_CAPSULE_MAX_SKINNING_INFLUENCE];
+	unsigned int m_skinningIndices[RND_CAPSULE_MAX_SKINNING_INFLUENCE];
+	unsigned int m_meshIndex;
+	TVector m_previousSkinnedCenter[2];
+	TVector m_skinnedCenter[2];
+
+	bool IsAModelCapsule() const { return m_meshIndex == RND_CAPSULE_BELONGS_TO_MODEL_FLAG; }
+};
+
 unsigned int CalcLODBit(float inputScale, float& blendScale);
 float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
 

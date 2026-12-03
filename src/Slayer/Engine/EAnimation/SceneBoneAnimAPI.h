@@ -14,6 +14,7 @@ struct TQuat;
 struct TRndBoneData;
 struct TRndPSDData;
 struct TAnimCameraInfo;
+struct TFacialAnimation;
 namespace HavokAnimationAPI { struct THavokAnimData; }
 
 struct TCBoneAnimTarget
@@ -107,6 +108,22 @@ struct TAnimationCallback
 };
 
 struct TSkeletonState;
+
+void L_EliminateDuplicates(const TArray<const char*>& dSource, TArray<const char*>& dUnique);
+const char* Resource_StatSkel(void* pData, int bytes, int iter, char* output);
+void Skel_ProcessCallbacks(void* hAnim, float elapsed);
+void Skel_RegisterCallback(void* hAnim, TAnimationCallback* pCallback);
+void Skel_UnregisterCallback(void* hAnim, TAnimationCallback* pCallback);
+void Resource_InitSkel(void* pData);
+void Resource_InitAnim(void* pData);
+void Resource_AnimMapUnload(void* pData);
+void Resource_UnloadSkel(void* pData);
+void* Resource_LoadAnim(TArchive& archive, int bytes, const TFileName& filename, void* pExtendedData);
+void Resource_UnloadAnim(void* pData);
+HavokAnimationAPI::THavokAnimData* GetAnimation(TArchive& archive, int bytes, int, int);
+void ReleaseAnimation(HavokAnimationAPI::THavokAnimData* pAnim);
+bool FacialAnimation_IsValid();
+TFacialAnimation* FacialAnimation_Get();
 void ReleaseSkeletonInstance(void* hAnim);
 TIDString Skel_GetBoneName(void* hAnim, int boneIndex);
 TString Skel_GetSkelName(void* hAnim);
@@ -151,7 +168,16 @@ namespace TAnimationAPI
 struct TAnimationRep
 {
 	TAnimationRep();
-	TAnimationRep(TResource<HavokAnimationAPI::THavokAnimData>, void*, float, float);
+	TAnimationRep(TResource<HavokAnimationAPI::THavokAnimData> animation, void* pGroup, float time, float weight)
+	{
+		m_animation = animation;
+		m_group = pGroup;
+		m_time = time;
+		m_weight = weight;
+		m_dirty = true;
+		m_updateTrackMask = false;
+		m_isFacial = false;
+	}
 	~TAnimationRep();
 	void SetAnimation(TResource<HavokAnimationAPI::THavokAnimData>);
 	void SetBoneGroup(void*);

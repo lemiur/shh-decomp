@@ -28,26 +28,26 @@ int TSpline::UserFrameId(int id) // FUNCTION: SHH 0x1008bdd0
 TKBPosKeyframe* TKBPosSpline::GetKeyframe(int slot) // FUNCTION: SHH 0x1008c180
 {
 	TArray<T_Keyframe*>& frames = userFrames;
-	if (slot >= 0)
+	if (slot < 0 || slot >= frames.Length())
 	{
-		if (slot < frames.Length())
-			return static_cast<TKBPosKeyframe*>(frames[slot]);
+		return 0;
 	}
 
-	return 0;
+
+	return static_cast<TKBPosKeyframe*>(frames[slot]);
 }
 
 
 const TKBPosKeyframe* TKBPosSpline::GetKeyframe(int slot) const // FUNCTION: SHH 0x1008c1b0
 {
 	const TArray<T_Keyframe*>& frames = userFrames;
-	if (slot >= 0)
+	if (slot < 0 || slot >= frames.Length())
 	{
-		if (slot < frames.Length())
-			return static_cast<const TKBPosKeyframe*>(frames[slot]);
+		return 0;
 	}
 
-	return 0;
+
+	return static_cast<const TKBPosKeyframe*>(frames[slot]);
 }
 
 
@@ -123,7 +123,7 @@ void TKBPosSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ee60
 
 
 
-bool TKBPosSpline::IsEmpty() // STUB: SHH 0x1008c1e0 // The inlined GetKeyframe null path branches in a different order.
+bool TKBPosSpline::IsEmpty() // FUNCTION: SHH 0x1008c1e0
 {
 	if (userFrames.Length() == 1)
 	{
@@ -1382,7 +1382,8 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008edc0 ?Remove@?$TArray@PAUT_Keyframe@@@@QAE_NH@Z
 // FUNCTION: SHH 0x1008edf0 ?Expand@?$TArray@PAUT_Keyframe@@@@AAEXH@Z
 // FUNCTION: SHH 0x1008efc0 ?Add@?$TArray@PAUT_Keyframe@@@@QAEHABQAUT_Keyframe@@@Z
-// STUB: SHH 0x1008f0b0 ?Insert@?$TArray@PAUT_Keyframe@@@@QAEPAPAUT_Keyframe@@PAPAU2@ABQAU2@@Z // The shared array insertion implementation still needs the retail specialization's emitting caller and layout.
+// STUB: SHH 0x1008f0b0 ?Insert@?$TArray@PAUT_Keyframe@@@@QAEPAPAUT_Keyframe@@PAPAU2@ABQAU2@@Z // The shared declaration has no emitting definition for this spline array insertion.
+template T_Keyframe** TArray<T_Keyframe*>::Insert(T_Keyframe**, T_Keyframe* const&);
 // FUNCTION: SHH 0x1008f290 ?InsertAtIndex@?$TArray@PAUT_Keyframe@@@@QAEXHABQAUT_Keyframe@@@Z
 // STUB: SHH 0x1008f4e0 ?Initialize@TKBPosSpline@@IAEXXZ // Endpoint frame ownership and the TCB coefficient construction remain open.
 // STUB: SHH 0x100909a0 ?Initialize@TKBRotSpline@@IAEXXZ // Endpoint frame ownership and quaternion tangent construction remain open.

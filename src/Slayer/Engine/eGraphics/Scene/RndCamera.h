@@ -10,6 +10,8 @@ private:
 	friend struct TRndAgent;
 	friend struct TRndPortalAgent;
 	friend struct TRndSector;
+	friend struct TRndModel;
+	friend struct TRndStaticRenderable;
 	unsigned int m_current[4];
 	void SetBits(unsigned int flag)
 	{

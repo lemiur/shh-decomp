@@ -93,7 +93,7 @@
 
 
 // GLOBAL: SHH 0x11900978
-static const char* s_materialTypeNames[RND_MATERIAL_NUMTYPES] =
+const char* gpMaterialTypeStrings[RND_MATERIAL_NUMTYPES] =
 {
 	"$$NULL$$",
 	"IMM",
@@ -212,28 +212,28 @@ static const char* s_sortingGroupNames[RND_MATERIAL_SORTGROUP_NUMTYPES] =
 
 
 
-TIDString TRndMaterial::EnumToString(TRndMaterialType materialTypeEnum) // STUB: SHH 0x1105d860 // The instruction bytes agree and the local material name table extent is rejected by the referent check.
+TIDString TRndMaterial::EnumToString(TRndMaterialType materialTypeEnum) // FUNCTION: SHH 0x1105d860
 {
 	ASSERTMSG(materialTypeEnum < RND_MATERIAL_NUMTYPES, TString("Material type num out of range"));
-	return TIDString(s_materialTypeNames[materialTypeEnum]);
+	return TIDString(gpMaterialTypeStrings[materialTypeEnum]);
 }
 
 
 
-TRndMaterialType TRndMaterial::StringToEnum(char* materialTypeString) // STUB: SHH 0x1105d960 // The local material name table extent and assert line differ.
+TRndMaterialType TRndMaterial::StringToEnum(char* materialTypeString) // FUNCTION: SHH 0x1105d960
 {
 	TIDString matName(materialTypeString);
 
 	for (unsigned short i = 0; i < RND_MATERIAL_NUMTYPES; ++i)
 	{
-		if (matName == TIDString(s_materialTypeNames[i]))
-		{
+		if (matName == TIDString(gpMaterialTypeStrings[i]))
 			return static_cast<TRndMaterialType>(i);
-		}
 	}
 	ASSERTMSG(NULL, TString("Could not find material type string in table!"));
 	return RND_MATERIAL_NONE;
 }
+
+
 
 TRndMaterial::TRndMaterial() // FUNCTION: SHH 0x1105db30
 {

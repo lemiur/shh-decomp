@@ -1418,16 +1418,16 @@ void TRndSector::MarkForDeletion() // FUNCTION: SHH 0x110faf60
 
 
 
-void TRndSector::AdjustAmbientLight(const TRGB& ambTint, const TRGB& ambAdd) // STUB: SHH 0x110fafc0 // The sector data, bounds, or renderer ownership path is incomplete.
+void TRndSector::AdjustAmbientLight(const TRGB& ambTint, const TRGB& ambAdd) // FUNCTION: SHH 0x110fafc0
 {
-
-
-
-
-
-
-
-
+	if (ambTint != TRGB(1.0f, 1.0f, 1.0f) || ambAdd != TRGB(0.0f, 0.0f, 0.0f))
+	{
+		m_bApplyAmbientTint = true;
+		m_ambientTint = ambTint;
+		m_ambientAdd = ambAdd;
+	}
+	else
+		m_bApplyAmbientTint = false;
 }
 
 

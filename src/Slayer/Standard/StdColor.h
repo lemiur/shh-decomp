@@ -70,7 +70,7 @@ struct TRGB {
 	unsigned short ConvertToShort() const; // stdcolor.h:160
 	unsigned int ConvertToLong() const; // stdcolor.h:161
 	bool operator==(const TRGB& other) const; // stdcolor.h:163
-	bool operator!=(const TRGB& other) const; // stdcolor.h:164
+	bool operator!=(const TRGB& other) const { return r != other.r || g != other.g || b != other.b; } // stdcolor.h:164
 	TRGB& operator+=(float);
 	TRGB& operator+=(const TRGB&);
 	TRGB& operator-=(float);

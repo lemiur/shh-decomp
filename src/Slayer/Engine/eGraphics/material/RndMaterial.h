@@ -49,6 +49,8 @@ enum TRndMaterialType {
 	RND_MATERIAL_MOVIEPLAYBACK = 36,
 	RND_MATERIAL_NUMTYPES = 37,
 }; // sizeof 0x4
+extern const char* gpMaterialTypeStrings[RND_MATERIAL_NUMTYPES];
+
 enum TRndUVAddressType {
 	RND_UVADDRESS_WRAP = 0,
 	RND_UVADDRESS_CLAMP = 1,

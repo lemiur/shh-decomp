@@ -752,19 +752,19 @@ void TArray<T>::SetAllocLength(int nElement) // FUNCTION: SHH 0x100977b0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+void TArray<T>::SetAllocLengthAndClear(int nElement)
+{
+	if (!(Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData)))
+	{
+		opt::Destroy(Begin(), End());
+		delete[] (char*)pData;
+	}
+	T* pNewData = Allocate(nElement);
+	maxItem = nElement;
+	nItem = 0;
+	pData = pNewData;
+}
 
 
 

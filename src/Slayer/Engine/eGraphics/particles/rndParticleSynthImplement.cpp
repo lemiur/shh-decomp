@@ -87,12 +87,12 @@ TResource<TFXTemplate> TParticleSynthSlayerInterface::Template_Lock(const char* 
 
 
 
-TResource<TFXGroupTemplate> TParticleSynthSlayerInterface::Group_Lock(const char* pszGroupName) // STUB: SHH 0x10fe52a0 // Resource-handle return temporaries occupy different stack slots.
+TResource<TFXGroupTemplate> TParticleSynthSlayerInterface::Group_Lock(const char* pszGroupName) // FUNCTION: SHH 0x10fe52a0
 {
 
-	TResource_Base* pResource = ReadThroughTemplateCache(pszGroupName, RESOURCETYPE_PARTICLE_GROUP, true);
-	TResource<TFXGroupTemplate> pGroup(pResource);
-	return pGroup;
+	TResource<TFXGroupTemplate> hGroup(ReadThroughTemplateCache(pszGroupName, RESOURCETYPE_PARTICLE_GROUP, true));
+
+	return hGroup;
 }
 
 bool TParticleSynthSlayerInterface::Group_IsLocked(const char* pszGroupName) // STUB: SHH 0x10fe52e0 // The cache lookup instruction sequence agrees apart from the receiver frame allocation.

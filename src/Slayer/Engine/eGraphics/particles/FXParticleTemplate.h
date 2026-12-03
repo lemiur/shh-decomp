@@ -6,6 +6,7 @@
 #include "FXParticleEmitterObject.h"
 #include "StdColor.h"
 #include "StdSimple.h"
+#include "RndParticle.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
 
 struct TArchive;
@@ -158,5 +159,26 @@ struct TFXParticleTemplate : public TFXTemplate
 	static void Setup();
 	static TArray<TString> m_strOrientMode;
 };
+
+struct TFXParticleBasic : public TParticle
+{
+	virtual TFXParticleBasic* Next();
+	virtual TFXParticleBasic* GetPoolPointer() const;
+	static TFXParticleBasic* s_pFixedParticlePool;
+	static int s_nFixedParticleCount;
+};
+
+inline TFXParticleBasic* TFXParticleBasic::Next()
+{
+	if (indexNext > s_nFixedParticleCount - 1)
+		return 0;
+	return &s_pFixedParticlePool[indexNext];
+}
+
+inline TFXParticleBasic* TFXParticleBasic::GetPoolPointer() const
+{
+	return s_pFixedParticlePool;
+}
+
 
 #endif

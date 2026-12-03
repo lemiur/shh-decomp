@@ -8,31 +8,31 @@ namespace
 {
 	enum { RND_MESH_RENDER_LINKED = 0x200 };
 }
-
-TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The model layout is known. The scene-mask constructors and resource setup need their PC inline bodies.
+#include "StdTrivialMemoryPool.h"
+TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The scene mask and handle initialization still allocate a different frame.
 {
+	m_type = RND_RENDERABLE_MODEL;
+	m_flags = 0;
+	m_pName = 0;
+	m_pFilename = 0;
+	m_numModelMaterials = 0;
+	m_pModelMaterials = 0;
+	m_numMeshes = 0;
+	m_pMeshes = 0;
+	m_pTemplate = TResource<TRndModel>();
+	m_numCapsules = 0;
+	m_pCapsules = 0;
+	m_pLightmap = TResource<TRndTexture>();
 
+	for (int i = 0; i < static_cast<int>(sizeof(m_worldTransform) / sizeof(m_worldTransform[0])); ++i)
+	{
+		m_worldTransform[i].Identity();
+	}
 
+	m_lightReceiverExclusionFlags.SetBits(0);
+	m_shadowCasterExclusionFlags.SetBits(0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_resource.Allocate(this, RESOURCETYPE_MODEL);
 
 
 
@@ -2486,14 +2486,14 @@ void TRndModel::ClearTemporaryFlags() // FUNCTION: SHH 0x110573a0
 
 
 
-void TRndModel::ClearSceneManagementFlags() // STUB: SHH 0x11057440 // The scene mask zeroing needs the shared scene-mask clear operation.
+void TRndModel::ClearSceneManagementFlags() // FUNCTION: SHH 0x11057440
 {
+	m_smFlags.SetBits(0);
 
-
-
-
-
-
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+	{
+		m_pMeshes[i].m_smFlags.SetBits(0);
+	}
 
 }
 
@@ -2562,22 +2562,32 @@ void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShad
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x110594f0 ??_ETRndModel@@UAEPAXI@Z
-// STUB: SHH 0x1105a180 ??_ETRndMeshStatic@@UAEPAXI@Z // The mesh-array owner still needs to emit the deleting destructor.
+// FUNCTION: SHH 0x1105a180 ??_ETRndMeshStatic@@UAEPAXI@Z
 
 // Out-of-line instances owned by this object.
 // STUB: SHH 0x11059530 ?CopyAndMergeFlags@TRndRenderable@@QAEXPBU1@@Z // The PC flag merge needs the shared renderable helper body.
-// STUB: SHH 0x110595c0 ??0TRndCapsule@@QAE@XZ // The capsule member layout and default transform initialization remain open.
+// FUNCTION: SHH 0x110595c0 ??0TRndCapsule@@QAE@XZ
 // STUB: SHH 0x110599c0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z // The model resource allocator needs the canonical Allocate template and constructor call.
-// STUB: SHH 0x11059b00 ?Contains@?$TArray@PAX@@QBE_NABQAX@Z // The unrecovered memory-image load path has yet to emit this TArray lookup.
-// STUB: SHH 0x11059b60 ??$array_pool_new@UTRndMeshStatic@@@@YAPAUTRndMeshStatic@@I@Z // The mesh allocation path needs the canonical array pool constructor template.
-// STUB: SHH 0x11059c70 ??$pool_new@UTRndModel@@@@YAPAUTRndModel@@XZ // The model load path needs the canonical renderer pool constructor template.
-// STUB: SHH 0x11059d20 ??$array_pool_new@UTMatrix4@@@@YAPAUTMatrix4@@I@Z // The bone matrix allocation path needs the canonical array pool template.
-// STUB: SHH 0x11059de0 ??$array_pool_new@M@@YAPAMI@Z // The streaming copy has yet to emit this float array pool instance.
-// STUB: SHH 0x11059e40 ??$array_pool_new@PAD@@YAPAPADI@Z // The streaming copy has yet to emit this string-pointer array pool instance.
+// FUNCTION: SHH 0x11059b00 ?Contains@?$TArray@PAX@@QBE_NABQAX@Z
+template bool TArray<void*>::Contains(void* const&) const;
+// FUNCTION: SHH 0x11059b60 ??$array_pool_new@UTRndMeshStatic@@@@YAPAUTRndMeshStatic@@I@Z
+template TRndMeshStatic* array_pool_new<TRndMeshStatic>(unsigned int);
+// STUB: SHH 0x11059c70 ??$pool_new@UTRndModel@@@@YAPAUTRndModel@@XZ // The model allocation still needs the retail source-tracked new expression.
+template TRndModel* pool_new<TRndModel>();
+// FUNCTION: SHH 0x11059d20 ??$array_pool_new@UTMatrix4@@@@YAPAUTMatrix4@@I@Z
+template TMatrix4* array_pool_new<TMatrix4>(unsigned int);
+// FUNCTION: SHH 0x11059de0 ??$array_pool_new@M@@YAPAMI@Z
+template float* array_pool_new<float>(unsigned int);
+// FUNCTION: SHH 0x11059e40 ??$array_pool_new@PAD@@YAPAPADI@Z
+template char** array_pool_new<char*>(unsigned int);
 // STUB: SHH 0x11059ea0 ??$pool_new@UTRndBoneData@@@@YAPAUTRndBoneData@@XZ // The typed bone data and its pool constructor remain open.
 // STUB: SHH 0x11059ee0 ??$array_pool_new@W4TRndEulerRotOrder@@@@YAPAW4TRndEulerRotOrder@@I@Z // The bone rotation-order array needs its typed pool instance.
-// STUB: SHH 0x11059f40 ??$array_pool_new@PAI@@YAPAPAII@Z // The mesh stream pointer array needs its typed pool instance.
-// STUB: SHH 0x11059fa0 ??$array_pool_new@I@@YAPAII@Z // The model data index array needs its typed pool instance.
-// STUB: SHH 0x1105a000 ??$pool_new@UTRndBlendShapeData@@@@YAPAUTRndBlendShapeData@@XZ // The blend-shape data and its pool constructor remain open.
+// FUNCTION: SHH 0x11059f40 ??$array_pool_new@PAI@@YAPAPAII@Z
+template unsigned int** array_pool_new<unsigned int*>(unsigned int);
+// FUNCTION: SHH 0x11059fa0 ??$array_pool_new@I@@YAPAII@Z
+template unsigned int* array_pool_new<unsigned int>(unsigned int);
+// STUB: SHH 0x1105a000 ??$pool_new@UTRndBlendShapeData@@@@YAPAUTRndBlendShapeData@@XZ // The blend-shape pool allocation still has a differing operand.
+template TRndBlendShapeData* pool_new<TRndBlendShapeData>();
 // STUB: SHH 0x1105a040 ??$pool_new@UTRndPSDData@@@@YAPAUTRndPSDData@@XZ // The PSD record and its pool constructor remain open.
-// STUB: SHH 0x1105a080 ??$array_pool_new@UTRndCapsule@@@@YAPAUTRndCapsule@@I@Z // The capsule constructor and typed array allocation remain open.
+// FUNCTION: SHH 0x1105a080 ??$array_pool_new@UTRndCapsule@@@@YAPAUTRndCapsule@@I@Z
+template TRndCapsule* array_pool_new<TRndCapsule>(unsigned int);
