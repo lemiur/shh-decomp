@@ -65,6 +65,7 @@ struct TFlashlightOmniProperties
 
 struct TLightEffectInfo;
 struct TRndProjectorLight;
+struct TRndModel;
 struct TFlashlight
 {
 	static bool m_bOn;
@@ -106,6 +107,9 @@ public:
 	void GetTargetFwdLocation(TVector*);
 	void AddSourceLightEffect(TLightEffectInfo* pLEInfo);
 	void AddTargetLightEffect(TLightEffectInfo* pLEInfo);
+	void ClearSourceLightEffect();
+	void HandleModelDestruction(TRndModel* pModel);
+	void OnMapUnload();
 	TRndProjectorLight* GetProjectorLight();
 	TVector GetLightDirection();
 	void ExcludeLightsFromCharacter(ICharacter* pChar);
