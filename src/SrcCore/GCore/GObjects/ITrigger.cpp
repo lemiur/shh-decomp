@@ -12,13 +12,13 @@ enum { CINETRIGGER_START = 0x01, CINETRIGGER_RELATIVE = 0x02, CINETRIGGER_SET_TI
 #include "StdArchive.h"
 #include "StdAssert.h"
 #include "IObject.h"
-enum { TRIGGERFLAG_UNK40 = 0x40 };
+enum { TRIGGERFLAG_UNK8 = 0x8, TRIGGERFLAG_UNK40 = 0x40 };
 #undef GetObject
 #include "GO.h"
 #include "../SequenceUsageTracker.h"
 // include: c:\slayer\PC
-enum { TRIGGER_BEHAVIOR_SPORADIC = 4, TRIGGER_BEHAVIOR_CONSTANT = 5 };
-
+enum { TRIGGER_BEHAVIOR_SEQUENTIAL = 1, TRIGGER_BEHAVIOR_RANDOM = 2, TRIGGER_BEHAVIOR_PINGPONG = 3, TRIGGER_BEHAVIOR_SPORADIC = 4, TRIGGER_BEHAVIOR_CONSTANT = 5 };
+#include "GWatchState.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
@@ -329,6 +329,21 @@ bool ITrigger::HandleSporadicTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
+bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df190
+{
+	HandleEditorGrouping();
+	if (dList.Length() <= 0)
+		return true;
+	if (m_bUnTrigger)
+		UnTriggerObject(dList.At(m_curAttachedObject).GetPtr());
+	else
+		TriggerObject(dList.At(m_curAttachedObject).GetPtr());
+	m_curAttachedObject++;
+	if (m_curAttachedObject >= m_numAttachedObjects)
+		m_curAttachedObject = 0;
+	m_triggeredBy = saveGroup;
+	return true;
+}
 
 
 
@@ -353,6 +368,34 @@ bool ITrigger::HandleSporadicTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
+bool ITrigger::HandlePingPongTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df2b0
+{
+	if (!m_hasBeenTriggered)
+		m_numAttachedObjects = dList.Length();
+	HandleEditorGrouping();
+	if (m_bUnTrigger)
+		UnTriggerObject(dList.At(m_curAttachedObject).GetPtr());
+	else
+		TriggerObject(dList.At(m_curAttachedObject).GetPtr());
+	if (m_reverse)
+	{
+		m_curAttachedObject--;
+		if (m_curAttachedObject < 0)
+			m_curAttachedObject = m_numAttachedObjects - 1;
+	}
+	else
+	{
+		m_curAttachedObject++;
+		if (m_curAttachedObject == m_numAttachedObjects)
+			m_curAttachedObject = 0;
+	}
+	if (m_curAttachedObject >= m_numAttachedObjects)
+		m_reverse = true;
+	if (m_curAttachedObject == 0)
+		m_reverse = false;
+	m_triggeredBy = saveGroup;
+	return true;
+}
 
 
 
@@ -363,60 +406,17 @@ bool ITrigger::HandleSporadicTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ITrigger::HandleRandomTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df450
+{
+	HandleEditorGrouping();
+	int index = rand() % m_numAttachedObjects;
+	if (m_bUnTrigger)
+		UnTriggerObject(dList.At(index).GetPtr());
+	else
+		TriggerObject(dList.At(index).GetPtr());
+	m_triggeredBy = saveGroup;
+	return true;
+}
 
 
 
@@ -554,6 +554,32 @@ void __cdecl ITrigger::NetTrigger(RPCParameters* rpcParms) // FUNCTION: SHH 0x10
 
 
 
+void ITrigger::Trigger() // FUNCTION: SHH 0x104df9e0
+{
+	if (!ShouldObjectRespondToTrigger())
+		return;
+	if (!CanTrigger(false))
+		return;
+	if (m_waitTriggerDelay > 0.0f)
+		return;
+	if (m_triggerDelay > 0.0f)
+		m_waitTriggerDelay = m_triggerDelay;
+	m_hasBeenTriggered = true;
+	m_bUnTrigger = (m_triggerFlags & TRIGGERFLAG_UNK8) != 0;
+	if (m_TriggerBehavior == TRIGGER_BEHAVIOR_SEQUENTIAL)
+		HandleSequentialTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_RANDOM)
+		HandleRandomTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_PINGPONG)
+		HandlePingPongTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_SPORADIC)
+		HandleSporadicTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_CONSTANT)
+		HandleConstantTrigger(dTriggerInstance);
+	else
+		HandleStandardTrigger(dTriggerInstance);
+	HasBeenTriggered();
+}
 
 
 
@@ -561,52 +587,26 @@ void __cdecl ITrigger::NetTrigger(RPCParameters* rpcParms) // FUNCTION: SHH 0x10
 
 
 
+void ITrigger::UnTrigger() // FUNCTION: SHH 0x104dfb90
+{
+	if (!ShouldObjectRespondToTrigger())
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bUnTrigger = true;
+	if (m_TriggerBehavior == TRIGGER_BEHAVIOR_SEQUENTIAL)
+		HandleSequentialUnTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_RANDOM)
+		HandleRandomUnTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_PINGPONG)
+		HandlePingPongUnTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_SPORADIC)
+		HandleSporadicUnTrigger(dTriggerInstance);
+	else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_CONSTANT)
+		HandleConstantUnTrigger(dTriggerInstance);
+	else
+		HandleStandardUnTrigger(dTriggerInstance);
+	HasBeenUnTriggered();
+}
 
 
 
@@ -1635,18 +1635,18 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104e46a0
+{
+	bool bResult = Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
+	if (mode == 0xc)
+	{
+		TWatchText aText;
+		aText.string.Set("Filter Count = %d", filterCounter);
+		dList.Add(aText);
+		bResult = true;
+	}
+	return bResult;
+}
 
 
 
