@@ -2,11 +2,671 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
+#include "../GCore/TGCoreInterface.h"
+#include <limits.h>
 
-struct TInteractiveMeshScriptBind;
-struct TAnimBind;
-struct TScriptBind;
-struct TXMLPropertyFormatter;
+
+
+
+
+
+
+
+
+
+
+
+
+TScriptBind::TScriptBind() // FUNCTION: SHH 0x1118ee00
+{
+	m_bExclude = false;
+	m_bLoadSequence = true;
+	m_lType = -1;
+}
+
+
+void TScriptBind::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x1118ee80 // The XML_Attr dispatch spills more stack space than retail.
+{
+	formatter.XML_Attr("Name", m_strBindName);
+	formatter.XML_Attr("BindType", m_strBindType);
+	formatter.XML_Attr("BindString", m_strBindString);
+	formatter.XML_Attr("Exclude", m_bExclude);
+}
+
+
+
+
+void TScriptBindList::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x1118eee0 // The XML_ElementList dispatch frame differs from retail.
+{
+	formatter.XML_ElementList("ScriptBind", m_Binds, INT_MAX);
+}
+
+
+const TScriptBind* TScriptBindList::FindScriptBind(const char* pszBindName) const // FUNCTION: SHH 0x1118ef20
+{
+	if (pszBindName)
+	{
+
+		const TScriptBind* pBind = m_Binds.Begin();
+		const TScriptBind* pEnd = m_Binds.End();
+		for (; pBind != pEnd; ++pBind)
+		{
+			if (StrICmp(pBind->m_strBindName.GetBufPtr(), pszBindName) == 0)
+
+				return pBind;
+		}
+	}
+
+
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TScriptBindSystem::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x1118f890 // The XML_Element frame lacks a retail stack initialization.
+{
+	formatter.XML_Element("ScriptBindListVersion1", m_BindList, 0, "id");
+}
+
+
+
+void TScriptBindSystem::LevelInit() // FUNCTION: SHH 0x1118f8c0
+{
+	TScriptBind* pBind = m_BindList.m_Binds.Begin();
+	TScriptBind* pEnd = m_BindList.m_Binds.End();
+	for (; pBind != pEnd; ++pBind)
+	{
+		if (pBind->m_lType >= 0)
+		{
+
+			if (pBind->m_lType < GlobalScriptBindType_Count)
+
+				LevelInitScriptBind(*pBind);
+			else
+				TGCoreInterface::GetGCoreInterface()->LevelInitScriptBind(*pBind);
+		}
+
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TScriptBindNameList::AddName(const char* pszName) // FUNCTION: SHH 0x11190ca0
+{
+	TString strName(pszName);
+	strName.ToLower();
+	m_NameList.AddUnique(strName);
+}
+
+
+bool TScriptBindNameList::ContainsName(const char* pszName, unsigned int ulTestLength) const // FUNCTION: SHH 0x11190d30
+{
+	TString strName(pszName);
+	strName.ToLower();
+
+
+	if (ulTestLength > 0)
+	{
+		// BUG: The original treats a differing prefix as a match.
+		for (const TString* pName = m_NameList.Begin(); pName != m_NameList.End(); ++pName)
+		{
+			if (StrNCmp(pName->GetBufPtr(), strName.GetBufPtr(), ulTestLength))
+				return true;
+		}
+		return false;
+	}
+	else
+		return m_NameList.Contains(strName);
+}
+
+
+
+
+void TScriptBindNameIDList::AddName(const TIDString& idName) // FUNCTION: SHH 0x11190e40
+{
+	m_NameList.AddUnique(idName);
+}
+
+
+bool TScriptBindNameIDList::ContainsName(const TIDString& idName) const // FUNCTION: SHH 0x11190e80
+{
+	return m_NameList.Contains(idName);
+}
+
+
+
+
+
+
+TInteractiveMeshScriptBind::TInteractiveMeshScriptBind() // FUNCTION: SHH 0x11190ea0
+{
+
+}
+
+void TInteractiveMeshScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x11190ef0 // The XML_ChildValueList template body and retail frame are open.
+{
+	f.XML_Attr("SequenceName", m_idsSequenceName);
+	f.XML_ChildValueList("BindName", m_dBindName);
+}
+
+
+
+
+TInteractiveMeshScriptBindsXML::TInteractiveMeshScriptBindsXML() // FUNCTION: SHH 0x11190f40
+{
+
+}
+
+void TInteractiveMeshScriptBindsXML::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x11190f60 // The XML_ElementList dispatch frame differs from retail.
+{
+	f.XML_ElementList("SequenceBindsIMS", m_dBind, INT_MAX);
+}
+
+TInteractiveMeshScriptBind* TInteractiveMeshScriptBindsXML::FindScriptBind(const TIDString& idsSequence) // FUNCTION: SHH 0x11190fa0
+{
+	for (unsigned int i = 0, nBinds = m_dBind.Length(); i < nBinds; ++i)
+	{
+		if (m_dBind[i].m_idsSequenceName == idsSequence)
+			return &m_dBind[i];
+	}
+
+	TInteractiveMeshScriptBind* pBind = &m_dBind.AddAndGet(TInteractiveMeshScriptBind());
+	pBind->m_idsSequenceName = idsSequence;
+	return pBind;
+}
+
+TInteractiveMeshScriptBind* TScriptBindSystem::GetIMSScriptBind(const TIDString& idsSequenceName) // FUNCTION: SHH 0x11191140
+{
+	for (unsigned int i = 0, nBinds = m_bindsXML.m_dBind.Length(); i < nBinds; ++i)
+	{
+		TInteractiveMeshScriptBind* pBind = &m_bindsXML.m_dBind[i];
+
+		if (pBind->m_idsSequenceName == idsSequenceName)
+			return pBind;
+	}
+
+	return 0;
+}
+
 
 // FUNCTION: SHH 0x11191c90 ??0?$TArray@UTInteractiveMeshScriptBind@@@@QAE@XZ
 template TArray<TInteractiveMeshScriptBind>::TArray();
@@ -79,3 +739,39 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TInteractiveMeshScri
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TInteractiveMeshScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TInteractiveMeshScriptBind>&, int);
 // FUNCTION: SHH 0x111964c0 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TInteractiveMeshScriptBind>&, int);
+// FUNCTION: SHH 0x11191c10 ??1TAnimBind@@QAE@XZ
+// FUNCTION: SHH 0x11191c30 ??1TInteractiveMeshScriptBind@@QAE@XZ
+// STUB: SHH 0x11191d10 ??$XML_ElementList@UTScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTScriptBind@@@@H@Z // Formatter dispatch template.
+// STUB: SHH 0x11193e90 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z // Formatter dispatch template.
+
+// STUB: SHH 0x1118ef90 ?Deserialize@TScriptBindSystem@@QAEXXZ // The resource-load, XML, and level binding setup path still needs reconstruction.
+// STUB: SHH 0x1118f940 ?FlagScriptBoundResources@TScriptBindSystem@@QAEXXZ // The bind-type dispatch and resource or sequence call sites still need reconstruction.
+// STUB: SHH 0x1118fb70 ?ExcludeSequences@TScriptBindSystem@@QAEXPAU?$TArray@I@@@Z // The template instantiation still needs a retail comparison.
+// STUB: SHH 0x111901d0 ?ExcludeAllScriptBindSequences@TScriptBindSystem@@QAEXXZ // The sequence table and its exclusion fields still need typed accessors.
+// STUB: SHH 0x11190230 ?LevelInitScriptBind@TScriptBindSystem@@AAEXAAUTScriptBind@@@Z // The bind-type dispatch and resource or sequence call sites still need reconstruction.
+// STUB: SHH 0x11190670 ?CheckScriptBind@TScriptBindSystem@@AAE_NPAUTSequence@scripting@@@Z // The bind-type dispatch and resource or sequence call sites still need reconstruction.
+// STUB: SHH 0x11191f10 ??$XML_Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@_N@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11192cd0 ??$XML_Deserialize@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@_N@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11193a90 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SA_NAAUTScriptBindSystem@@ABUTFileName@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x111948e0 ??$Res_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11194a80 ??$XML_DeserializeDelegate@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11194e00 ??$Res_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11194fc0 ??$XML_SerializeBinaryOnlyIfNeeded@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAXAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@I@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11195330 ??$Res_DeserializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The retail body still needs reconstruction.
+// STUB: SHH 0x111954d0 ??$XML_DeserializeDelegate@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11195890 ??$Res_DeserializeText@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The retail body still needs reconstruction.
+// STUB: SHH 0x11195a50 ??$XML_SerializeBinaryOnlyIfNeeded@UTScriptBindSystem@@@TXMLDataLoader@@SAXAAUTScriptBindSystem@@ABUTFileName@@I@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11195dc0 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11196c30 ??$XML_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11196e80 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11196fb0 ??$XML_DeserializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11197200 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11197330 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@AAUTArchive@@@Z // The retail body still needs reconstruction.
+// FUNCTION: SHH 0x11197b50 ??$UninitializedCopy@PAUTInteractiveMeshScriptBind@@PAU1@@opt@@YAXPAUTInteractiveMeshScriptBind@@00@Z
+// STUB: SHH 0x11197c40 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11197d30 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11197e20 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTScriptBindSystem@@AAUTArchive@@@Z // The retail body still needs reconstruction.
+// STUB: SHH 0x11198230 ??$Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshScriptBindsXML@@PBUTXMLPropNodeLink@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// STUB: SHH 0x11198410 ??$Deserialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@PBUTXMLPropNodeLink@@@Z // The retail body still needs reconstruction.
+// FUNCTION: SHH 0x111986e0 ??$Move@PAUTAnimBind@@PAU1@@opt@@YAXPAUTAnimBind@@00@Z
+// FUNCTION: SHH 0x111987a0 ??$MoveOpt@PAUTInteractiveMeshScriptBind@@PAU1@@detail@opt@@YAXPAUTInteractiveMeshScriptBind@@00U?$IsPODTag@$0A@@01@@Z

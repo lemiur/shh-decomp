@@ -6,12 +6,12 @@
 #include "GameCharState.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../AITools.h"
-
-
-
-
-
-
+#include "AI.h"
+#include "../AIAttributes.h"
+#include "../AIGoalBase.h"
+#include "../AIActionBase.h"
+#include "CharScriptImplement.h"
+#include "TargetFinder.h"
 
 
 
@@ -299,10 +299,10 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-// STUB: SHH 0x1059ca70 ?AI_OfferDialog@TScriptCharacter@scripting@@QAEXPAD@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::AI_OfferDialog(char* szType) // FUNCTION: SHH 0x1059ca70
+{
+	m_owner->PlayDialogLine(szType, 0, false, false, 0);
+}
 
 // STUB: SHH 0x1059caa0 ?AI_HasPartner@TScriptCharacter@scripting@@QAE_NMPAH@Z // Retail body remains to be reconstructed.
 
@@ -389,39 +389,39 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-// STUB: SHH 0x1059ce20 ?AI_GetCurrentActionID@TScriptCharacter@scripting@@QAEHH@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::AI_GetCurrentActionID(int optionalID) // FUNCTION: SHH 0x1059ce20
+{
+	ICharacter* pOwner = m_owner;
+	if (optionalID > 0)
+		pOwner = TAITools::FastCharacterCast(optionalID);
+
+	TAIGoalBase* pGoal = pOwner->GetAI()->GetBrain()->Get_CurrentGoal();
+	if (pGoal && pGoal->GetCurrentAction())
+		return pGoal->GetCurrentAction()->m_eActionType;
+	return -1;
+}
 
 
 
 
+int scripting::TScriptCharacter::AI_GetCurrentGoalID(int optionalID) // FUNCTION: SHH 0x1059cea0
+{
+	ICharacter* pOwner = m_owner;
+	if (optionalID > 0)
+		pOwner = TAITools::FastCharacterCast(optionalID);
+
+	if (pOwner->GetAI()->GetBrain()->Get_CurrentGoal())
+		return pOwner->GetAI()->GetBrain()->Get_CurrentGoal()->GetGoalType();
+	return -1;
+}
 
 
 
 
-
-
-
-
-
-
-// STUB: SHH 0x1059cea0 ?AI_GetCurrentGoalID@TScriptCharacter@scripting@@QAEHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059cf30 ?AI_GetAggressionLevelIndex@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
+int scripting::TScriptCharacter::AI_GetAggressionLevelIndex() // FUNCTION: SHH 0x1059cf30
+{
+	return m_owner->GetAI()->GetBrain()->Get_AggressionLevel();
+}
 
 // STUB: SHH 0x1059cf70 ?AI_GetAggressionLevel@TScriptCharacter@scripting@@QAEABUTIDString@@XZ // Retail body remains to be reconstructed.
 
@@ -437,10 +437,10 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-// STUB: SHH 0x1059d030 ?SetCharOpenLevel@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::SetCharOpenLevel(int openness) // FUNCTION: SHH 0x1059d030
+{
+	m_owner->m_openLevel = openness;
+}
 
 // STUB: SHH 0x1059d050 ?AI_ShouldAttack@TScriptCharacter@scripting@@QAE_NH_N@Z // Retail body remains to be reconstructed.
 
@@ -468,15 +468,15 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-// STUB: SHH 0x1059d0f0 ?AI_GetObjectIDByName@TScriptCharacter@scripting@@QAEHABUTIDString@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
+int scripting::TScriptCharacter::AI_GetObjectIDByName(const TIDString& name) // FUNCTION: SHH 0x1059d0f0
+{
+	IObject* pObject = TGO::GetObjectByName(name);
+	if (pObject)
+	{
+		return pObject->GetID();
+	}
+	return 0;
+}
 
 // STUB: SHH 0x1059d130 ?AI_TriggerHint@TScriptCharacter@scripting@@QAEXHH@Z // Retail body remains to be reconstructed.
 
@@ -587,25 +587,25 @@ float scripting::TScriptCharacter::AI_GetElapsed() // FUNCTION: SHH 0x1059d390
 
 
 
-// STUB: SHH 0x1059d400 ?AI_GetCurrentHint@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::AI_GetCurrentHint() // FUNCTION: SHH 0x1059d400
+{
+	ICharacter* pCharacter = m_scriptData->pCharacter;
+	IAIHint* pHint = pCharacter->GetAI()->GetCurrentHint(false);
+	if (pHint)
+		return pHint->GetID();
+	return 0;
+}
 
 
 
-
-
-
-
-
-
-
-// STUB: SHH 0x1059d450 ?AI_GetCurrentHintType@TScriptCharacter@scripting@@QAE?AW4EAIHintType@@XZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+EAIHintType scripting::TScriptCharacter::AI_GetCurrentHintType() // FUNCTION: SHH 0x1059d450
+{
+	ICharacter* pCharacter = m_scriptData->pCharacter;
+	IAIHint* pHint = pCharacter->GetAI()->GetCurrentHint(false);
+	if (pHint)
+		return pHint->GetHintType();
+	return HINTTYPE_INVALID;
+}
 
 
 
@@ -629,10 +629,10 @@ bool scripting::TScriptCharacter::AI_AtHint() // FUNCTION: SHH 0x1059d4f0
 	return AI_GetCurrentHint() != 0;
 }
 
-// STUB: SHH 0x1059d510 ?AI_DisableDefaultAnim@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::AI_DisableDefaultAnim() // FUNCTION: SHH 0x1059d510
+{
+	return AI_GetBrain().Get_OverrideAnims();
+}
 
 // STUB: SHH 0x1059d540 ?AI_NotifyDisengageHint@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 
@@ -707,26 +707,26 @@ bool scripting::TScriptCharacter::AI_GetNavMessage(const TVector& position, cons
 	return false;
 }
 
-// STUB: SHH 0x1059d8f0 ?AI_NotifyActionComplete@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::AI_NotifyActionComplete() // FUNCTION: SHH 0x1059d8f0
+{
+	ICharacter* pCharacter = m_scriptData->pCharacter;
+	if (pCharacter)
+	{
+		TAI* pAI = pCharacter->GetAI();
+		if (pAI)
+		{
+			TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
+			if (pState)
+				pState->NotifyActionComplete();
+			pState = pAI->GetActiveState(STATE_UseHint);
+			if (pState)
+				pState->NotifyActionComplete();
+			pState = pAI->GetActiveState(STATE_Goto);
+			if (pState)
+				pState->NotifyActionComplete();
+		}
+	}
+}
 
 // STUB: SHH 0x1059d990 ?AI_GetBrain@TScriptCharacter@scripting@@QAEAAUTAIBrain@@XZ // Retail body remains to be reconstructed.
 
@@ -874,21 +874,21 @@ bool scripting::TScriptCharacter::AI_GetNavMessage(const TVector& position, cons
 
 
 
-// STUB: SHH 0x1059e4a0 ?AI_GetCharClass@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x1059e4e0 ?AI_GetTargetCharClass@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
+int scripting::TScriptCharacter::AI_GetCharClass() // FUNCTION: SHH 0x1059e4a0
+{
+	if (m_owner)
+	{
+		return m_owner->GetAI()->GetAttributes()->Get_CharClass();
+	}
+	return -1;
+}
+int scripting::TScriptCharacter::AI_GetTargetCharClass() // FUNCTION: SHH 0x1059e4e0
+{
+	ICharacter* pTarget = TAITools::FastCharacterCast(m_scriptData->m_pTargetFinder->GetTarget());
+	if (pTarget)
+		return pTarget->GetAI()->GetAttributes()->Get_CharClass();
+	return -1;
+}
 
 
 // STUB: SHH 0x1059e540 ?AI_GetFacingToTarget@TScriptCharacter@scripting@@QAEXAAUTVector@@@Z // Retail body remains to be reconstructed.
@@ -950,34 +950,34 @@ bool scripting::TScriptCharacter::AI_GetNavMessage(const TVector& position, cons
 
 
 
-// STUB: SHH 0x1059e8e0 ?AI_GetPositionOfTarget@TScriptCharacter@scripting@@QAEXAAUTVector@@@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_GetPositionOfTarget(TVector& position) // FUNCTION: SHH 0x1059e8e0
+{
+	TAI* pAI = m_owner->AI();
+	if (pAI)
+	{
+		const TVector& vTarget = pAI->GetBrain()->Get_TargetLastVisiblePosition();
+		position = vTarget;
+	}
+	else
+	{
+		position.x = 0.0f;
+		position.y = 0.0f;
+		position.z = 0.0f;
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059e980 ?AI_GetAngleToTarget@TScriptCharacter@scripting@@QAEXAAM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::AI_GetAngleToTarget(float& angleDegs) // FUNCTION: SHH 0x1059e980
+{
+	TAI* pAI = m_owner->AI();
+	if (pAI)
+	{
+		TVector facing;
+		AI_GetFacingToTarget(facing);
+		angleDegs = AI_GetAngleToFacing(facing);
+	}
+	else
+		angleDegs = 0.0f;
+}
 
 
 // STUB: SHH 0x1059e9f0 ?AI_GetAngleToFacing@TScriptCharacter@scripting@@QAEMABUTVector@@@Z // Retail body remains to be reconstructed.
@@ -1220,16 +1220,16 @@ bool scripting::TScriptCharacter::AI_IsGloballyDisabled() // FUNCTION: SHH 0x105
 	return TGO::AIDisabled();
 }
 
-// STUB: SHH 0x1059f650 ?AI_IsDisabled@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::AI_IsDisabled() // FUNCTION: SHH 0x1059f650
+{
+	if (AI_IsGloballyDisabled())
+		return true;
+
+	if (!m_owner->GetAI()->Enabled()) return true;
 
 
-
-
-
-
-
-
-
+	return false;
+}
 
 
 // STUB: SHH 0x1059f6a0 ?AI_Counter_Valid@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
@@ -1240,9 +1240,14 @@ bool scripting::TScriptCharacter::AI_IsGloballyDisabled() // FUNCTION: SHH 0x105
 
 
 
-// STUB: SHH 0x1059f6f0 ?AI_Counter_Offer@TScriptCharacter@scripting@@QAEXPBD_NM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_Counter_Offer(const char* key, bool bActivate, float overrideCounterRuleChance) // FUNCTION: SHH 0x1059f6f0
+{
 
 
+
+	m_owner->OfferCounterToTarget(key, bActivate, overrideCounterRuleChance, overrideCounterRuleChance > 0.0f);
+
+}
 
 
 
@@ -1281,13 +1286,13 @@ void scripting::TScriptCharacter::AI_Offer_Dodge(const char* key, int index, boo
 
 
 
-// STUB: SHH 0x1059f8d0 ?AI_Accept_Dodge@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
+void scripting::TScriptCharacter::AI_Accept_Dodge() // FUNCTION: SHH 0x1059f8d0
+{
+	if (m_owner->GetAI())
+	{
+		m_owner->GetAI()->AcceptCurrentDodge();
+	}
+}
 
 
 
@@ -1345,16 +1350,16 @@ void scripting::TScriptCharacter::AI_Offer_Dodge(const char* key, int index, boo
 
 
 
-// STUB: SHH 0x1059fb30 ?AI_SetCanBeATarget@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_SetCanBeATarget(bool canBeATarget) // FUNCTION: SHH 0x1059fb30
+{
+	m_owner->m_canBeATarget = canBeATarget;
+}
 
 
-
-
-
-// STUB: SHH 0x1059fb50 ?AI_CanIBeATarget@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::AI_CanIBeATarget() // FUNCTION: SHH 0x1059fb50
+{
+	return m_owner->m_canBeATarget;
+}
 
 
 // STUB: SHH 0x1059fb70 ?AI_FriendlyInWayOfTarget@TScriptCharacter@scripting@@QAE_NHM@Z // Retail body remains to be reconstructed.

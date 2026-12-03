@@ -1,8 +1,8 @@
 #include "ScriptFunc_Mesh.h"
 #include "StdDynArray.hpp"
-
-
-
+#include "IInteractiveMesh.h"
+#include "ICharacter.h"
+#include "TMeshInfo.h"
 
 
 
@@ -130,15 +130,15 @@
 
 
 
-// STUB: SHH 0x105c5250 ?Mesh_Named@TScriptCharacter@scripting@@QAE_NPBD@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::Mesh_Named(const char* name) // STUB: SHH 0x105c5250
+{
+	return m_owner->pBaseInformation == 0 ? false : StrICmp(name, m_owner->pBaseInformation->GetCurrentDescription(m_owner->m_MeshIdentifier)) == 0;
+}
 
-
-
-
-// STUB: SHH 0x105c52b0 ?Mesh_Index@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
+int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
+{
+	return m_owner->m_MeshIdentifier;
+}
 
 // STUB: SHH 0x105c52d0 ?Mesh_RenderLink@TScriptCharacter@scripting@@QAE_NABUTIDString@@@Z // Retail body remains to be reconstructed.
 
@@ -468,10 +468,10 @@
 
 
 
-// STUB: SHH 0x105c6450 ?IMS_ScriptOverride@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::IMS_ScriptOverride(bool bEnable) // FUNCTION: SHH 0x105c6450
+{
+	m_owner->m_bScriptOverride = bEnable;
+}
 
 // STUB: SHH 0x105c6470 ?IMS_NotifyCharacterTrans@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
 
@@ -573,15 +573,15 @@
 
 
 
-// STUB: SHH 0x105c6820 ?IMS_EnableCharacter@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_EnableCharacter(bool bEnable) // FUNCTION: SHH 0x105c6820
+{
+	TInteractiveMeshManager::GetSingleton()->EnableCharacter(m_owner->GetID(), bEnable);
+}
 
-
-
-
-// STUB: SHH 0x105c6860 ?IMS_IsCharacterDisabled@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::IMS_IsCharacterDisabled() // FUNCTION: SHH 0x105c6860
+{
+	return TInteractiveMeshManager::GetSingleton()->IsCharacterDisabled(m_owner->GetID());
+}
 
 // STUB: SHH 0x105c6890 ?IMS_Activate@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 

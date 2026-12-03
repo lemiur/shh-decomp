@@ -7,9 +7,9 @@
 #include <stdlib.h>
 #include "GameCharState.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
-
+#include "../VariableSystem.h"
+#include "ICameraControl.h"
+#include "AI.h"
 
 
 
@@ -163,10 +163,10 @@ bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, const TS
 
 
 
-// STUB: SHH 0x105b80a0 ?VariableListen@TScriptCharacter@scripting@@QAEXABUTIDString@@0@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::VariableListen(const TIDString& varName, const TIDString& scriptName) // STUB: SHH 0x105b80a0 // The retail frame has eight extra bytes before the registration call.
+{
+	TVariableSystem::GetInstance()->RegisterVariableScript(varName, scriptName);
+}
 
 float scripting::TScriptCharacter::GetElapsed() // FUNCTION: SHH 0x105b80d0
 {
@@ -216,10 +216,10 @@ float scripting::TScriptCharacter::GetElapsed() // FUNCTION: SHH 0x105b80d0
 
 
 
-// STUB: SHH 0x105b8290 ?HasTriggerSequence@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::HasTriggerSequence() // FUNCTION: SHH 0x105b8290
+{
+	return m_owner->GetTriggerSequence() != 0;
+}
 
 bool scripting::TScriptCharacter::Player_InGodMode() // FUNCTION: SHH 0x105b82c0
 {
@@ -236,14 +236,14 @@ int scripting::TScriptCharacter::GetPlayerID() // FUNCTION: SHH 0x105b82d0
 
 
 
-// STUB: SHH 0x105b8300 ?GetTargetID@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::GetTargetID() // FUNCTION: SHH 0x105b8300
+{
+	ICharacter* pCharacter = m_owner;
+	if (pCharacter && pCharacter->GetAI())
+		return pCharacter->GetAI()->GetBrain()->Get_TargetObject();
 
-
-
-
-
-
-
+	return -1;
+}
 
 
 int scripting::TScriptCharacter::GetID() // FUNCTION: SHH 0x105b8360
@@ -260,33 +260,33 @@ bool scripting::TScriptCharacter::IsInInfoBound(int type, TVector* pvGrabBoundFa
 
 
 
-// STUB: SHH 0x105b83c0 ?TargetInInfoBound@TScriptCharacter@scripting@@QAE_NHHPAUTVector@@PAHPAUTString@@@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::TargetInInfoBound(int target, int type, TVector* pvGrabBoundFacing, int* pInfoBoundID, TString* pInfoBoundName) // FUNCTION: SHH 0x105b83c0
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(target, false));
+	return IInfoBound::IsInInfoBound(pCharacter, type, pvGrabBoundFacing, pInfoBoundID, pInfoBoundName);
+}
 
 
 
 
 
 
+bool scripting::TScriptCharacter::IsMap(const char* name) // FUNCTION: SHH 0x105b8410
+{
+	if (TGO::RunningEditor())
+		return false;
 
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+	if (StrICmp(mapName.GetBufPtr(), name) == 0)
+		return true;
+	return false;
+}
 
-
-
-// STUB: SHH 0x105b8410 ?IsMap@TScriptCharacter@scripting@@QAE_NPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105b84c0 ?Player_Controlled@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::Player_Controlled() // FUNCTION: SHH 0x105b84c0
+{
+	return m_owner->inputId >= 0 && !m_owner->IsAIControlled();
+}
 
 // STUB: SHH 0x105b8510 ?GetStalkTarget@TScriptCharacter@scripting@@QAEH_N@Z // Retail body remains to be reconstructed.
 
@@ -392,7 +392,13 @@ bool scripting::TScriptCharacter::IsInInfoBound(int type, TVector* pvGrabBoundFa
 
 
 
-// STUB: SHH 0x105b8930 ?IsFirstTickPass@TScriptCharacter@scripting@@QAE_NPAM@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IsFirstTickPass(float* pTotalTimeElapsed) // FUNCTION: SHH 0x105b8930
+{
+	if (pTotalTimeElapsed)
+		*pTotalTimeElapsed = m_owner->m_firstFixedTickPassTimeElapse;
+
+	return m_owner->m_firstFixedTickPassTimeElapse > 0.0;
+}
 
 
 
@@ -404,16 +410,10 @@ bool scripting::TScriptCharacter::IsInInfoBound(int type, TVector* pvGrabBoundFa
 
 
 
-
-
-
-
-
-
-// STUB: SHH 0x105b8990 ?SendTriggerEvent@TScriptCharacter@scripting@@QAEXH_N@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::SendTriggerEvent(int index, bool untrigger) // FUNCTION: SHH 0x105b8990
+{
+	m_owner->SendTriggerEvent(index, untrigger);
+}
 
 
 
@@ -572,56 +572,56 @@ bool scripting::TScriptCharacter::ObjectValid(int id) // FUNCTION: SHH 0x105b929
 }
 
 
-// STUB: SHH 0x105b92c0 ?SendMessageToCamera@TScriptCharacter@scripting@@QAEXHPAUTScriptMessage@@@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::SendMessageToCamera(int MessageId, TScriptMessage* pMessage) // FUNCTION: SHH 0x105b92c0
+{
+	if (!AI_Controlled())
+		TGO::GetCameraManager()->ReceiveMessage(MessageId, pMessage);
+}
 
-
-
-
-
-// STUB: SHH 0x105b92f0 ?SendMessageFromEnemyToCamera@TScriptCharacter@scripting@@QAEXHPAUTScriptMessage@@@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::SendMessageFromEnemyToCamera(int MessageId, TScriptMessage* pMessage) // FUNCTION: SHH 0x105b92f0
+{
+	TGO::GetCameraManager()->ReceiveMessage(MessageId, pMessage);
+}
 
 void scripting::TScriptCharacter::ResetCamera(float resetTime) // FUNCTION: SHH 0x105b9320
 {
 	TGO::ResetCamera(resetTime);
 }
 
-// STUB: SHH 0x105b9340 ?IsCameraActive@TScriptCharacter@scripting@@QAE_NPBD@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IsCameraActive(const char* CameraName) // FUNCTION: SHH 0x105b9340
+{
+	if (AI_Controlled())
+	{
+		return false;
+	}
+
+	return TGO::GetCameraManager()->IsDefaultCameraActive(CameraName);
+}
+
+void scripting::TScriptCharacter::TriggerCamera(const char* CameraName, bool bUntriggerAllOthers, bool bSmoothTransition) // FUNCTION: SHH 0x105b9370
+{
+	if (!AI_Controlled())
+		TGO::GetCameraManager()->TriggerDefaultCamera(CameraName, bUntriggerAllOthers, bSmoothTransition);
+}
 
 
+void scripting::TScriptCharacter::UnTriggerCamera(const char* CameraName) // FUNCTION: SHH 0x105b93b0
+{
+	if (!AI_Controlled())
+		TGO::GetCameraManager()->UnTriggerDefaultCamera(CameraName);
+}
 
+void scripting::TScriptCharacter::PushCamera(const char* CameraName) // FUNCTION: SHH 0x105b93e0
+{
+	if (!AI_Controlled())
+		TGO::GetCameraManager()->PushDefaultCamera(CameraName);
+}
 
-
-
-
-
-
-// STUB: SHH 0x105b9370 ?TriggerCamera@TScriptCharacter@scripting@@QAEXPBD_N1@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105b93b0 ?UnTriggerCamera@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105b93e0 ?PushCamera@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105b9410 ?PopCamera@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
+void scripting::TScriptCharacter::PopCamera() // FUNCTION: SHH 0x105b9410
+{
+	if (!AI_Controlled())
+		TGO::GetCameraManager()->PopDefaultCamera();
+}
 
 // STUB: SHH 0x105b9440 ?IsLDCamera@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
 
@@ -662,7 +662,7 @@ bool scripting::TScriptCharacter::InThreat() // FUNCTION: SHH 0x105b95a0
 
 
 
-// STUB: SHH 0x105b95b0 ?TimeSinceLostEnemy@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x105b95b0 ?TimeSinceLostEnemy@TScriptCharacter@scripting@@QAEMXZ // Blocked: TAIBrain::m_fTargetLastVisibleTime is protected (AI planning lane).
 
 
 
@@ -707,11 +707,11 @@ int scripting::TScriptCharacter::Self() // FUNCTION: SHH 0x105b9740
 	return m_owner->GetID();
 }
 
-// STUB: SHH 0x105b9770 ?ScriptOnHit@TScriptCharacter@scripting@@QAEXABUTIDString@@H@Z // Retail body remains to be reconstructed.
-
-
-
-
+void scripting::TScriptCharacter::ScriptOnHit(const TIDString& pString, int optionalTarget) // FUNCTION: SHH 0x105b9770
+{
+	m_owner->m_hitScriptExecute = pString;
+	m_owner->m_hitScriptTarget = optionalTarget;
+}
 
 
 // STUB: SHH 0x105b97b0 ?CharEventManager_OverrideSequence@TScriptCharacter@scripting@@QAEXPBDH@Z // Retail body remains to be reconstructed.
@@ -765,22 +765,23 @@ void scripting::TScriptCharacter::ScriptDebug_Barbell(const TVector& vFrom, cons
 
 
 
-// STUB: SHH 0x105b9a60 ?SetUnlimitedAmmo@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::SetUnlimitedAmmo(bool unlimited) // FUNCTION: SHH 0x105b9a60
+{
+	if (m_owner)
+	{
+		m_owner->SetUnlimitedAmmo(unlimited);
+	}
+}
 
 
 
-
-
-
-
-
-
-// STUB: SHH 0x105b9a90 ?Stun_Setup@TScriptCharacter@scripting@@QAEXMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
+void scripting::TScriptCharacter::Stun_Setup(float fCurStun, float fMaxStun) // FUNCTION: SHH 0x105b9a90
+{
+	if (m_owner)
+	{
+		m_owner->Stun_Setup(fCurStun, fMaxStun);
+	}
+}
 void scripting::TScriptCharacter::Stun_Change(float amount) // FUNCTION: SHH 0x105b9ae0
 {
 	if (m_owner)
@@ -811,13 +812,14 @@ void scripting::TScriptCharacter::Stun_Change(float amount) // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x105b9bb0 ?Stun_GetCurrent@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
+float scripting::TScriptCharacter::Stun_GetCurrent() // FUNCTION: SHH 0x105b9bb0
+{
+	if (m_owner)
+	{
+		return m_owner->Stun_GetCurrent();
+	}
+	return 0.0f;
+}
 // STUB: SHH 0x105b9be0 ?Stun_GetTargetCurrent@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
 
 
@@ -837,38 +839,43 @@ void scripting::TScriptCharacter::Stun_Change(float amount) // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x105b9c70 ?Stun_GetPercent@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105b9cb0 ?Stun_SetRegenRate@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105b9cf0 ?Stun_GetMaximum@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105b9d20 ?Stun_SetBlockDamagePercent@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105b9d60 ?Stun_SetDamageMultiplier@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
+float scripting::TScriptCharacter::Stun_GetPercent() // FUNCTION: SHH 0x105b9c70
+{
+	if (m_owner)
+	{
+		return m_owner->Stun_GetPercent();
+	}
+	return 0.0f;
+}
+void scripting::TScriptCharacter::Stun_SetRegenRate(float regen) // FUNCTION: SHH 0x105b9cb0
+{
+	if (m_owner)
+	{
+		m_owner->Stun_SetRegenRate(regen);
+	}
+}
+float scripting::TScriptCharacter::Stun_GetMaximum() // FUNCTION: SHH 0x105b9cf0
+{
+	if (m_owner)
+	{
+		return m_owner->Stun_GetMax();
+	}
+	return 0.0f;
+}
+void scripting::TScriptCharacter::Stun_SetBlockDamagePercent(float percent) // FUNCTION: SHH 0x105b9d20
+{
+	if (m_owner)
+	{
+		m_owner->Stun_SetBlockDamagePercent(percent);
+	}
+}
+void scripting::TScriptCharacter::Stun_SetDamageMultiplier(float multi) // FUNCTION: SHH 0x105b9d60
+{
+	if (m_owner)
+	{
+		m_owner->Stun_SetDamageMultiplier(multi);
+	}
+}
 // STUB: SHH 0x105b9da0 ?Stun_SetTargetDamageMultiplier@TScriptCharacter@scripting@@QAEXMH@Z // Retail body remains to be reconstructed.
 
 

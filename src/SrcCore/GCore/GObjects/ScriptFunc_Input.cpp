@@ -1,6 +1,9 @@
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "ICharacter.h"
 #include "CharScriptImplement.h"
+#include "CommandManager.h"
+#include "GO.h"
+#include "AI.h"
 
 
 
@@ -28,33 +31,30 @@
 
 
 
+void scripting::TScriptCharacter::L_CtrlToChar(const TVector& vCtrl, TVector& vChar) // FUNCTION: SHH 0x105bc7d0
+{
+	TVector vNormCtrl(vCtrl);
+	vNormCtrl.Normalize();
 
-
-
-// STUB: SHH 0x105bc7d0 ?L_CtrlToChar@TScriptCharacter@scripting@@QAEXABUTVector@@AAU3@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bc860 ?L_CharToCtrl@TScriptCharacter@scripting@@QAEXABUTVector@@AAU3@@Z // Retail body remains to be reconstructed.
+	TVector vTemp;
+	Matrix3Transform(&vTemp, &m_scriptData->omniMatrix, &vNormCtrl);
+	Matrix3Transform(&vChar, &m_scriptData->inverse_charMatrix, &vTemp);
+	vChar.Normalize();
+}
 
 
 
 
+void scripting::TScriptCharacter::L_CharToCtrl(const TVector& vChar, TVector& vCtrl) // FUNCTION: SHH 0x105bc860
+{
+	TVector vNormChar(vChar);
+	vNormChar.Normalize();
 
-
-
-
-
+	TVector vTemp;
+	Matrix3Transform(&vTemp, &m_scriptData->charMatrix, &vNormChar);
+	Matrix3Transform(&vCtrl, &m_scriptData->inverse_omniMatrix, &vTemp);
+	vCtrl.Normalize();
+}
 
 
 
@@ -68,22 +68,22 @@
 
 
 
-// STUB: SHH 0x105bc9d0 ?IntendedFacingDir@TScriptCharacter@scripting@@QAEABUTVector@@XZ // Retail body remains to be reconstructed.
+const TVector& scripting::TScriptCharacter::IntendedFacingDir() // FUNCTION: SHH 0x105bc9d0
+{
+	return m_owner->m_intendedFacingDir;
+}
 
+void scripting::TScriptCharacter::SetIntendedFacingDir(const TVector& v) // FUNCTION: SHH 0x105bc9f0
+{
+	m_owner->m_intendedFacingDir = v;
+	m_owner->m_intendedFacingDir.y = 0.0f;
+	m_owner->m_intendedFacingDir.Normalize();
+}
 
-
-
-// STUB: SHH 0x105bc9f0 ?SetIntendedFacingDir@TScriptCharacter@scripting@@QAEXABUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105bca50 ?ResetIntendedFacingDir@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::ResetIntendedFacingDir() // FUNCTION: SHH 0x105bca50
+{
+	m_owner->m_intendedFacingDir = grCharFacingDir(0);
+}
 
 // STUB: SHH 0x105bca90 ?RotateIntendedFacingDir@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
 
@@ -139,15 +139,15 @@
 
 
 
-// STUB: SHH 0x105bcef0 ?grCharFacingDir@TScriptCharacter@scripting@@QAEABUTVector@@PAH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
+const TVector& scripting::TScriptCharacter::grCharFacingDir(int* pOptionalID) // FUNCTION: SHH 0x105bcef0
+{
+	ICharacter* pOwner = m_owner;
+	if (pOptionalID)
+	{
+		pOwner = rtti_cast<ICharacter>(TGO::GetObject(*pOptionalID, false));
+	}
+	return pOwner->Mtx_GetWorld().rz;
+}
 // STUB: SHH 0x105bcf40 ?grCtrlFacingDir_CharRel@TScriptCharacter@scripting@@QAEABUTVector@@MM@Z // Retail body remains to be reconstructed.
 
 
@@ -197,10 +197,10 @@
 
 
 
-// STUB: SHH 0x105bd3b0 ?Command_FlushStream@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::Command_FlushStream() // FUNCTION: SHH 0x105bd3b0
+{
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream(m_owner->inputId, true);
+}
 
 
 
@@ -275,35 +275,35 @@
 
 
 
-// STUB: SHH 0x105bd9a0 ?giCommand_On@TScriptCharacter@scripting@@QAEHII@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::giCommand_On(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bd9a0
+{
+	if (m_owner->AI())
+		return m_owner->GetAI()->IsButton(ulCommand);
+	if (m_scriptData->lCommandLockCount != 0)
+		return 0;
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandOn(m_owner->inputId, ulCommand, true, ulBackTicks);
+}
 
 
 
+void scripting::TScriptCharacter::Command_IgnoreUntilReleased(unsigned int Command) // FUNCTION: SHH 0x105bda30
+{
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(m_owner->inputId, Command, true);
+}
+
+int scripting::TScriptCharacter::giCommand_OnUnfiltered(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bda60
+{
+	if (m_owner->AI())
+		return m_owner->GetAI()->IsButton(ulCommand);
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandOn(m_owner->inputId, ulCommand, true, ulBackTicks);
+}
 
 
 
-
-
-
-
-// STUB: SHH 0x105bda30 ?Command_IgnoreUntilReleased@TScriptCharacter@scripting@@QAEXI@Z // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x105bda60 ?giCommand_OnUnfiltered@TScriptCharacter@scripting@@QAEHII@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bdad0 ?giCommand_Off@TScriptCharacter@scripting@@QAEHII@Z // Retail body remains to be reconstructed.
-
-
-
+int scripting::TScriptCharacter::giCommand_Off(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bdad0
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandOff(m_owner->inputId, ulCommand, true, ulBackTicks);
+}
 
 
 
@@ -332,11 +332,29 @@ bool scripting::TScriptCharacter::gbCommand_WasTapped(int cmd, int backTicks) //
 	}
 	return false;
 }
-// STUB: SHH 0x105bdbb0 ?PressButton@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::PressButton(int cmd) // FUNCTION: SHH 0x105bdbb0
+{
+	ICharacter* pOwner = m_owner;
+	if (pOwner->IsInputDebugMode())
+		return;
+	if (pOwner->AI())
+		pOwner->GetAI()->PressButton(cmd);
+}
 
 
 
 
+bool scripting::TScriptCharacter::gbCommand_WasOn(int cmd, int lBackTicks, int lLow, int lHigh) // FUNCTION: SHH 0x105bdc10
+{
+	ICharacter* pOwner = m_owner;
+	if (pOwner->IsInputDebugMode())
+		return false;
+	if (pOwner->AI())
+		return pOwner->GetAI()->IsButton(cmd);
+	if (m_scriptData->lCommandLockCount != 0)
+		return false;
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(pOwner->inputId, cmd, true, lBackTicks);
+}
 
 
 
@@ -344,17 +362,31 @@ bool scripting::TScriptCharacter::gbCommand_WasTapped(int cmd, int backTicks) //
 
 
 
-// STUB: SHH 0x105bdc10 ?gbCommand_WasOn@TScriptCharacter@scripting@@QAE_NHHHH@Z // Retail body remains to be reconstructed.
 
 
+bool scripting::TScriptCharacter::gbCommand_WasOnUnfiltered(int cmd, int lBackTicks, int lLow, int lHigh) // FUNCTION: SHH 0x105bdca0
+{
+	ICharacter* pOwner = m_owner;
+	if (pOwner->IsInputDebugMode())
+		return false;
+	if (pOwner->AI())
+		return pOwner->GetAI()->IsButton(cmd);
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(pOwner->inputId, cmd, true, lBackTicks);
+}
 
 
 
 
 
 
+int scripting::TScriptCharacter::giCommand_Taps(unsigned int ulCommand, unsigned int ulTapTicks, unsigned int ulTickBegin, unsigned int ulTickEnd) // FUNCTION: SHH 0x105bdd20
+{
 
+	if (m_scriptData->lCommandLockCount != 0)
+		return 0;
 
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandTaps(m_owner->inputId, ulCommand, ulTapTicks, ulTickBegin, ulTickEnd);
+}
 
 
 
@@ -364,7 +396,6 @@ bool scripting::TScriptCharacter::gbCommand_WasTapped(int cmd, int backTicks) //
 
 
 
-// STUB: SHH 0x105bdca0 ?gbCommand_WasOnUnfiltered@TScriptCharacter@scripting@@QAE_NHHHH@Z // Retail body remains to be reconstructed.
 
 
 
@@ -373,13 +404,18 @@ bool scripting::TScriptCharacter::gbCommand_WasTapped(int cmd, int backTicks) //
 
 
 
+int scripting::TScriptCharacter::giCommand_Taps(int Command, int HoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset) // FUNCTION: SHH 0x105bdd70
+{
 
+	if (m_scriptData->lCommandLockCount != 0)
+		return 0;
 
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandTaps(m_owner->inputId, Command, HoldTicks, ReleaseTicks, TickBegin, CountHeldButton, FrameOffset);
+}
 
 
 
 
-// STUB: SHH 0x105bdd20 ?giCommand_Taps@TScriptCharacter@scripting@@QAEHIIII@Z // Retail body remains to be reconstructed.
 
 
 
@@ -394,116 +430,80 @@ bool scripting::TScriptCharacter::gbCommand_WasTapped(int cmd, int backTicks) //
 
 
 
+int scripting::TScriptCharacter::giStick_Taps(float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset) // FUNCTION: SHH 0x105bddd0
+{
 
+	if (m_scriptData->lCommandLockCount != 0)
+		return 0;
 
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StickTaps(m_owner->inputId, Angle, AngleSlop, HoldTicks, MaxHoldTicks, ReleaseTicks, TickBegin, true, CountHeldButton, FrameOffset);
+}
 
 
+bool scripting::TScriptCharacter::giStick_Taps(int TapAmount, float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x105bde40
+{
 
+	if (m_scriptData->lCommandLockCount != 0)
+		return false;
 
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StickTaps(m_owner->inputId, TapAmount, Angle, AngleSlop, HoldTicks, MaxHoldTicks, ReleaseTicks, BackTicks, CountHeldButtonAtBegin, CountHeldButtonAtEnd, FrameOffset);
+}
 
 
 
+bool scripting::TScriptCharacter::Command_FirstPressed(unsigned int Command) // FUNCTION: SHH 0x105bdeb0
+{
 
-// STUB: SHH 0x105bdd70 ?giCommand_Taps@TScriptCharacter@scripting@@QAEHHHHH_NH@Z // Retail body remains to be reconstructed.
+	if (m_scriptData->lCommandLockCount != 0)
+		return false;
 
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandStateDirect(m_owner->inputId, Command, true, 0).m_Info.m_FirstOn == 1;
+}
 
 
 
+float scripting::TScriptCharacter::grCommand_Amount(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bdf10
+{
+	if (m_scriptData->lCommandLockCount != 0)
+		return 0.0f;
+	if (m_owner->AI())
+		return static_cast<float>(m_owner->GetAI()->IsButton(ulCommand));
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandAmount(m_owner->inputId, ulCommand, true, ulBackTicks);
+}
 
 
 
 
 
+float scripting::TScriptCharacter::grCtrlToChar_X(float x, float z) // FUNCTION: SHH 0x105bdfa0
+{
+	TVector vCtrl(x, 0.0f, z);
+	TVector vChar;
+	L_CtrlToChar(vCtrl, vChar);
+	return vChar.x;
+}
+float scripting::TScriptCharacter::grCtrlToChar_Z(float x, float z) // FUNCTION: SHH 0x105bdff0
+{
+	TVector vCtrl(x, 0.0f, z);
+	TVector vChar;
+	L_CtrlToChar(vCtrl, vChar);
+	return vChar.z;
+}
+float scripting::TScriptCharacter::grCharToCtrl_X(float x, float z) // FUNCTION: SHH 0x105be040
+{
+	TVector vChar(x, 0.0f, z);
+	TVector vCtrl;
+	L_CharToCtrl(vChar, vCtrl);
+	return vCtrl.x;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bddd0 ?giStick_Taps@TScriptCharacter@scripting@@QAEHMMHHHH_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bde40 ?giStick_Taps@TScriptCharacter@scripting@@QAE_NHMMHHHH_N0H@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bdeb0 ?Command_FirstPressed@TScriptCharacter@scripting@@QAE_NI@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bdf10 ?grCommand_Amount@TScriptCharacter@scripting@@QAEMII@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bdfa0 ?grCtrlToChar_X@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105bdff0 ?grCtrlToChar_Z@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105be040 ?grCharToCtrl_X@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x105be090 ?grCharToCtrl_Z@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
+float scripting::TScriptCharacter::grCharToCtrl_Z(float x, float z) // FUNCTION: SHH 0x105be090
+{
+	TVector vChar(x, 0.0f, z);
+	TVector vCtrl;
+	L_CharToCtrl(vChar, vCtrl);
+	return vCtrl.z;
+}
 // STUB: SHH 0x105be0e0 ?grCharToCtrl_Angle@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
 
 
@@ -563,13 +563,13 @@ bool scripting::TScriptCharacter::IsUsingCharacterRelativeControls() // FUNCTION
 
 
 
-// STUB: SHH 0x105be290 ?UpdateInput@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
+void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x105be290
+{
+	ICharacter* pOwner = m_owner;
+	CalculateInput(backticks);
+	if (backticks != 0 && !pOwner->AI())
+		CalculateInput(0);
+}
 
 
 
@@ -1091,18 +1091,18 @@ bool scripting::TScriptCharacter::IsUsingCharacterRelativeControls() // FUNCTION
 
 
 
-// STUB: SHH 0x105c0110 ?SetRumbleDirect@TScriptCharacter@scripting@@QAEXMM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::SetRumbleDirect(float motor1, float motor2) // FUNCTION: SHH 0x105c0110
+{
+	if (m_owner)
+	{
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetRumbleDirect(m_owner->inputId, motor1, motor2);
+	}
+}
 
-
-
-
-
-
-
-// STUB: SHH 0x105c0150 ?EatButtonInput@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::EatButtonInput(int buttonToEat) // FUNCTION: SHH 0x105c0150
+{
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(m_owner->QueryInputStreamId(), buttonToEat, true);
+}
 
 
 // STUB: SHH 0x105c0190 ?SmoothInput@TScriptCharacter@scripting@@QAEMMMAAMMM@Z // Retail body remains to be reconstructed.
@@ -1128,12 +1128,18 @@ bool scripting::TScriptCharacter::IsExecutingGoto() // FUNCTION: SHH 0x105c0340
 	return m_owner->ExecutingGoto(0);
 }
 
-// STUB: SHH 0x105c0360 ?IsCinePlaying@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-// STUB: SHH 0x105bd3e0 ?Command_MouseMovingLeft@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x105bd400 ?Command_MouseMovingRight@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IsCinePlaying() // FUNCTION: SHH 0x105c0360
+{
+	return m_owner->Cine_IsPlaying();
+}
+bool scripting::TScriptCharacter::Command_MouseMovingLeft() // FUNCTION: SHH 0x105bd3e0
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingLeft();
+}
+bool scripting::TScriptCharacter::Command_MouseMovingRight() // FUNCTION: SHH 0x105bd400
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingRight();
+}
 // STUB: SHH 0x105c1270 ??0TRumbleSquare@@QAE@XZ // Retail body remains to be reconstructed.
 // STUB: SHH 0x105c12f0 ??0TRumbleTriangle@@QAE@XZ // Retail body remains to be reconstructed.
 // STUB: SHH 0x105c1370 ??0TRumbleSawToothUp@@QAE@XZ // Retail body remains to be reconstructed.

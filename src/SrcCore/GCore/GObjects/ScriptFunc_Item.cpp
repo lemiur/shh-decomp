@@ -1,6 +1,8 @@
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "ICharacter.h"
 #include "TWeaponManager.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -35,12 +37,10 @@
 
 
 
-
-
-// STUB: SHH 0x105c14f0 ?FullAmmoCheatOn@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::FullAmmoCheatOn() // FUNCTION: SHH 0x105c14f0
+{
+	return IStandard->base.pIF && IStandard->base.pIF->pStaticParams->fullAmmo;
+}
 
 
 
@@ -730,14 +730,14 @@
 
 
 
-// STUB: SHH 0x105c2f40 ?Weapon_GetID@TScriptCharacter@scripting@@QAEHPBD@Z // Needs GetWeaponID from the weapon-manager lane.
-
-
-
-
-
-
-
+int scripting::TScriptCharacter::Weapon_GetID(const char* name) // FUNCTION: SHH 0x105c2f40
+{
+	if (TWeaponManager::GetInstance())
+	{
+		return TWeaponManager::GetInstance()->GetWeaponID(name);
+	}
+	return -1;
+}
 // STUB: SHH 0x105c2f70 ?Weapon_GetName@TScriptCharacter@scripting@@QAE?AUTIDString@@H@Z // Retail body remains to be reconstructed.
 
 
@@ -774,14 +774,14 @@
 
 
 
-// STUB: SHH 0x105c3260 ?Weapon_GetEquipType@TScriptCharacter@scripting@@QAEHH@Z // Needs GetWeaponEquipType from the weapon-manager lane.
-
-
-
-
-
-
-
+int scripting::TScriptCharacter::Weapon_GetEquipType(int weaponIdx) // FUNCTION: SHH 0x105c3260
+{
+	if (TWeaponManager::GetInstance())
+	{
+		return TWeaponManager::GetInstance()->GetWeaponEquipType(weaponIdx);
+	}
+	return 0;
+}
 // STUB: SHH 0x105c3290 ?Weapon_HasRangedComponent@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
 
 

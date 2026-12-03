@@ -1035,7 +1035,7 @@ public:
 	void SetupPowerSlide(const TVector& distance, float time, float power); // icharacter.cpp:7645
 	void UpdateLayerRule(); // icharacter.cpp:3518
 
-	const ITriggerSequence* GetTriggerSequence(); // icharacter.h:1038
+	const ITriggerSequence* GetTriggerSequence() { return m_pTriggerSequence; } // icharacter.h:1038
 
 	virtual bool SpecialHandleTrans(const TAITrans& trans) { return false; } // FUNCTION: SHH 0x1053a430
 	void HandleRumble(IObject* pAttackObject, ICharacter* pAttackerCharacter, float damage); // icharacter.cpp:6391
@@ -1101,15 +1101,15 @@ public:
 
 
 
-	float Stun_GetCurrent(); // icharacter.h:1104
-	float Stun_GetPercent(); // icharacter.h:1105
-	float Stun_GetMax(); // icharacter.h:1106
-	void Stun_Setup(float fCurStun, float fMaxStun); // icharacter.h:1107
+	float Stun_GetCurrent() { return m_StunCurrentPoints; } // icharacter.h:1104
+	float Stun_GetPercent() { return m_StunCurrentPoints / m_StunMaxPoints; } // icharacter.h:1105
+	float Stun_GetMax() { return m_StunMaxPoints; } // icharacter.h:1106
+	void Stun_Setup(float fCurStun, float fMaxStun) { m_StunCurrentPoints = fCurStun; m_StunMaxPoints = fMaxStun; } // icharacter.h:1107
 	void Stun_Change(float amount); // icharacter.cpp:5043
 	float Stun_GetRegenRate();
-	void Stun_SetRegenRate(float regen); // icharacter.h:1110
-	void Stun_SetBlockDamagePercent(float percent); // icharacter.h:1111
-	void Stun_SetDamageMultiplier(float multi); // icharacter.h:1112
+	void Stun_SetRegenRate(float regen) { m_StunRegenRate = regen; } // icharacter.h:1110
+	void Stun_SetBlockDamagePercent(float percent) { m_StunBlockDamagePercent = percent; } // icharacter.h:1111
+	void Stun_SetDamageMultiplier(float multi) { m_StunDamageMultiplier = multi; } // icharacter.h:1112
 	static void SetPlayerStun(void* lpvData); // icharacter.cpp:7891
 	static void SetPlayerMaxStun(void* lpvData); // icharacter.cpp:7899
 	static void SetTargetStun(void* lpvData); // icharacter.cpp:7907
@@ -1435,7 +1435,7 @@ public:
 
 
 	bool GetUnlimitedAmmo(); // icharacter.h:1437
-	void SetUnlimitedAmmo(bool unlimited); // icharacter.h:1438
+	void SetUnlimitedAmmo(bool unlimited) { m_UnlimitedAmmo = unlimited; } // icharacter.h:1438
 
 	void SetAnimTranslationOnlyScalingFactor(float factor) { m_animTranslationOnlyScalingFactor = factor; } // icharacter.h:1440
 	float GetAnimTranslationOnlyScalingFactor() const;

@@ -254,7 +254,7 @@ struct TAIAttributes
 	void Set_CanJoinSquads(bool);
 	bool Get_CanLeadSquads(); // aiattributes.h:403
 	void Set_CanLeadSquads(bool);
-	EAICharClass Get_CharClass(); // aiattributes.h:406
+	EAICharClass Get_CharClass() { return static_cast<EAICharClass>(m_Data.m_eCharClass); } // aiattributes.h:406
 	void Set_CharClass(EAICharClass);
 	virtual EAIStance Get_CharacterStance(EAICharClass) = 0;
 	virtual void Set_CharacterStance(EAICharClass, EAIStance) = 0;

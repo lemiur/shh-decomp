@@ -200,6 +200,8 @@ public:
 	const char* BindTargetToString(unsigned char eObject, unsigned char bBind); // commandmanager.cpp:2207
 	bool CommandWasOn(unsigned char stream, unsigned char Command, bool Buffered, unsigned int BackTicks); // commandmanager.cpp:1652
 	unsigned int CommandOn(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks); // commandmanager.cpp:1517
+	bool IsMouseMovingLeft();
+	bool IsMouseMovingRight();
 	unsigned int CommandOff(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks); // commandmanager.cpp:1529
 	unsigned int CommandRepeats(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks); // commandmanager.cpp:1541
 	bool CommandRepeated(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks); // commandmanager.cpp:1552
