@@ -1,7 +1,61 @@
-#include "../IInstancePtr.hpp"
+#include "TCoreProperty.h"
 #include "IInstance.h"
-#include "StdDynArray.hpp"
 #include "StdHash.h"
+
+
+
+
+
+
+void TCoreProperty_Object::SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList, bool _bKeepID) // FUNCTION: SHH 0x103223c0
+{
+	aRuntimeIDList.Add(_aRuntimeIDList);
+	bKeepID = _bKeepID;
+}
+
+void TCoreProperty_Object::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x103223f0
+{
+	Parent::InitProperty(pProperty);
+	const TCoreProperty_Object* pObjectProperty = static_cast<const TCoreProperty_Object*>(pProperty);
+	SetConstraints(pObjectProperty->aRuntimeIDList, pObjectProperty->bKeepID);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCoreProperty_Object::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x10322500
+{
+	SetValue(aPropertyDataPtr, IInstancePtr<IInstance>(strValue.ToInt()), nArrayIndex);
+	Constrain(aPropertyDataPtr, nArrayIndex);
+}
+
+
+
+
+
 
 // FUNCTION: SHH 0x10324780 ?Clear@?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAEXXZ
 // FUNCTION: SHH 0x10324940 ??0iterator@?$THash@PAE@@QAE@PBU1@@Z
@@ -24,3 +78,33 @@ template void TArray<unsigned char*>::MoveToNewBuffer();
 template void TArray<unsigned char*>::SetAllocLength(int);
 template unsigned char** TArray<unsigned char*>::Allocate(int);
 template void TArray<unsigned char*>::Erase(unsigned char**, unsigned char**);
+
+// FUNCTION: SHH 0x10323fb0 ?GetValue@?$TPropertyValueTemplate@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@U?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@@@UBE?AU?$IInstancePtr@UIInstance@@@@QAXF@Z
+template IInstancePtr<IInstance> TPropertyValueTemplate<TCoreProperty_Object, IInstancePtr<IInstance>, TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> > >::GetValue(void* const, short) const;
+// FUNCTION: SHH 0x10324140 ?NewProperty@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UBEPAUTProperty@@XZ
+template TProperty* TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::NewProperty() const;
+// FUNCTION: SHH 0x10324220 ?AddItem@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEHQAX0@Z
+template int TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::AddItem(void* const, void* const);
+// FUNCTION: SHH 0x103242d0 ?RemoveItem@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXQAXF@Z
+template void TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::RemoveItem(void* const, short);
+// FUNCTION: SHH 0x10324310 ?GetListLength@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UBEHQAX@Z
+template int TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetListLength(void* const) const;
+// FUNCTION: SHH 0x10324350 ?SetToDefault@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXPAX0F@Z
+template void TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::SetToDefault(void*, void*, short);
+// FUNCTION: SHH 0x103243f0 ?Serialize@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z
+template void TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::Serialize(TArchive&, void*, void*, short);
+// FUNCTION: SHH 0x10324470 ?Constrain@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXPAXF@Z
+template void TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::Constrain(void*, short);
+// FUNCTION: SHH 0x10324520 ?GetList@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MBEAAU?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAX@Z
+template TArray<IInstancePtr<IInstance> >& TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetList(void* const) const;
+// FUNCTION: SHH 0x10324580 ?GetData@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MBEAAU?$IInstancePtr@UIInstance@@@@QAXF@Z
+template IInstancePtr<IInstance>& TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetData(void* const, short) const;
+// STUB: SHH 0x10324640 ?IsEqualItem@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
+template bool TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::IsEqualItem(void*, TProperty*, void*, void*, short);
+// FUNCTION: SHH 0x103248d0 ??$rtti_cast@UTCoreProperty_Object@@@@YAPAUTCoreProperty_Object@@PAUTRTTI@@@Z
+template TCoreProperty_Object* rtti_cast<TCoreProperty_Object>(TRTTI*);
+// FUNCTION: SHH 0x10323e80 ??_ETCoreProperty_Object@@UAEPAXI@Z
+// FUNCTION: SHH 0x10323f10 ??1?$TPropertyTemplateValue@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAE@XZ
+// FUNCTION: SHH 0x10323f30 ??_G?$TPropertyTemplateValue@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10323f70 ??_G?$TPropertyValueTemplate@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@U?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10324740 ??_E?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEPAXI@Z

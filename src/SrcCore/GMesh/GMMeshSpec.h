@@ -3,7 +3,7 @@
 
 #include "../../Slayer/Standard/StdFileName.h"
 #include "../../Slayer/Standard/StdIDString.hpp"
-
+struct TArchive;
 struct TXMLPropertyFormatter;
 struct TGMMeshSpec {
 	TFileName m_file; /* +0x000 */
@@ -34,5 +34,7 @@ struct TGMMeshSpec {
 	}
 	void XML_Serialize(TXMLPropertyFormatter& f); // gmmeshspec.h:66
 }; // sizeof 0x58
+
+TArchive& operator<<(TArchive& aArchive, TGMMeshSpec& aMeshSpec);
 
 #endif

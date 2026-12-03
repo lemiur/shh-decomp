@@ -1,6 +1,749 @@
+#include "ICutscene.h"
 #include "IMapTrigger.h"
-#include "../IInstancePtr.hpp"
+#include "InstanceManager.h"
 #include "StdRTTI.h"
+#include "ICinematicsManager.h"
+#include "IDirector.h"
+#include "IStreamGroup.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
+
+
+
+
+
+
+
+
+
+
+static const char* s_dSkipModeDesc[] =
+{
+	"None",
+	"Load Level",
+	"(Obsolete)",
+	"(Obsolete)",
+	"Abort",
+	"Elapse Director",
+	0
+}; // GLOBAL: SHH 0x118e8ad8
+
+enum { CUTSCENE_SKIP_FAST_FORWARD = 3 };
+
+
+
+
+
+
+
+ICutscene* ICutscene::s_pCurrent; // GLOBAL: SHH 0x11aa1758
+bool ICutscene::s_bLastCutsceneWasSkipped; // GLOBAL: SHH 0x11aa175c
+bool ICutscene::s_bAllowCombat; // GLOBAL: SHH 0x11aa175d
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(ICutscene, IEntity) // FUNCTION: SHH 0x1075dfa0 // FUNCTION: SHH 0x1075dfb0 // FUNCTION: SHH 0x1075dfc0 // FUNCTION: SHH 0x1075dfd0 // FUNCTION: SHH 0x1075dfe0
+
+
+
+
+
+
+const char* ICutscene::GetSkipModeName(unsigned int nSkipMode) // FUNCTION: SHH 0x1075e020 // The table relocation and byte-count bounds check await matching.
+{
+	if (nSkipMode < sizeof(s_dSkipModeDesc)) // BUG: The original uses the table's byte size as the index limit.
+		return s_dSkipModeDesc[nSkipMode];
+	return 0;
+}
+
+bool ICutscene::SetCurrent(ICutscene* pNew) // FUNCTION: SHH 0x1075e040
+{
+
+	// Retail initializes the result before stopping the previous cutscene.
+	bool bResult = false;
+
+	if (s_pCurrent)
+	{
+		ICutscene* pOld = s_pCurrent;
+		s_pCurrent = 0;
+		pOld->DoStop(true);
+	}
+
+	s_pCurrent = pNew;
+	bResult = true;
+	return bResult;
+}
+
+bool ICutscene::IsCurrentSkipping() // FUNCTION: SHH 0x1075e090
+{
+
+
+	bool bSkipping = false;
+
+	if (s_pCurrent)
+		bSkipping = s_pCurrent->m_nState == CUTSCENE_SKIPPING;
+
+	return bSkipping;
+}
+
+
+bool ICutscene::IsCurrentFastForwarding() // FUNCTION: SHH 0x1075e0c0 // The dynamic-parameter and skip-mode checks await matching.
+{
+
+
+	bool bFastForwarding = false;
+
+	if (s_pCurrent && s_pCurrent->m_nState == CUTSCENE_SKIPPING)
+		bFastForwarding = IStandard->base.pIF->pDynamicParams->ffAllCinematics || s_pCurrent->m_nSkipMode == CUTSCENE_SKIP_FAST_FORWARD;
+
+	return bFastForwarding;
+}
+
+unsigned int ICutscene::GetCurrentSkipMode() // FUNCTION: SHH 0x1075e130
+{
+
+
+	unsigned int nSkipMode = 0;
+
+	if (s_pCurrent && s_pCurrent->m_nState == CUTSCENE_SKIPPING)
+		nSkipMode = s_pCurrent->m_nSkipMode;
+
+	return nSkipMode;
+}
+
+
+bool ICutscene::SkipCutscene() // FUNCTION: SHH 0x1075e170
+{
+	if (s_pCurrent && s_pCurrent->m_nState == CUTSCENE_PLAYING)
+		return s_pCurrent->DoSkip();
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ICutscene::~ICutscene() // FUNCTION: SHH 0x1075e540
+{
+	if (m_nState != CUTSCENE_STOPPED)
+	{
+		if (s_pCurrent == this)
+			s_pCurrent = 0;
+
+		m_bDelayStop = false;
+		ICutscene::DoStop(true);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool L_PlayIfPlayerIsDead(IObject* obj) // FUNCTION: SHH 0x1075f780 // The director cast's retail call boundary awaits matching.
+{
+	IDirector* pDirector = rtti_cast<IDirector>(obj);
+	if (pDirector)
+		return pDirector->PlayIfPlayerIsDead();
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool ICutscene::StreamingEnabledSkip() // FUNCTION: SHH 0x1075fa10 // The instance-pointer and streaming state checks await matching.
+{
+	if (!m_pAllowSkipWhenStreamGroupIsLoaded)
+		return true;
+
+	int groupIndex = IStandard->base.pIF->pStreamMgr->GetStreamGroupIndexFromGroupName(m_pAllowSkipWhenStreamGroupIsLoaded->m_instanceName);
+
+	if (groupIndex >= 0)
+	{
+		TStreamGroupState state = IStandard->base.pIF->pStreamMgr->GetStreamGroupStateByIndex(groupIndex);
+
+		if (state == STREAM_INMEMORY)
+			return true;
+	}
+
+	return false;
+}
+
+void ICutscene::UnTrigger() // FUNCTION: SHH 0x1075fac0 // The switch lowering and virtual call need byte verification.
+{
+	switch (m_nState)
+	{
+	case CUTSCENE_PLAYING:
+	case CUTSCENE_SKIPPING:
+		DoStop(true);
+		break;
+	}
+}
+
+
+
+bool ICutscene::StopCutsceneButDontStopCin() // FUNCTION: SHH 0x1075fb00
+{
+	if (s_pCurrent)
+	{
+		s_pCurrent->DoStop(false);
+		return true;
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICutscene::UpdateAfterInventorySerialization() // FUNCTION: SHH 0x107603a0
+{
+	if (s_pCurrent)
+		s_pCurrent->UpdateHeldItem(true);
+}
+
+void ICutscene::HaltCinematics() // STUB: SHH 0x107603d0 // The sorted-array teardown and inline Cine_GetState accessor differ.
+{
+
+
+	TArraySorted<TCinematicInfo, IObject*> dInfo;
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetCinematicsInfo(dInfo);
+	for (int idx = dInfo.Length() - 1; idx >= 0; --idx)
+	{
+		IObject* pObject;
+		TCinematicInfo info = dInfo.Get(idx, pObject);
+		if (!info.bRunningBeforeCurrentCutscene && pObject->Cine_GetState() != CINESTATE_DIRECTOR_PLAYING)
+		{
+			pObject->Cine_Play(CINESTATE_STOP, false);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICutscene::Pause() // FUNCTION: SHH 0x10760940
+{
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Pause(true);
+}
+
+void ICutscene::UnPause() // FUNCTION: SHH 0x10760970
+{
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Pause(false);
+}
+
+
+
+
+// FUNCTION: SHH 0x10761670 ??_EICutscene@@UAEPAXI@Z
+
+
 
 struct TRTTI;
 
@@ -9,3 +752,8 @@ struct TRTTI;
 
 template IInstancePtr<IMapTrigger>::~IInstancePtr();
 template IMapTrigger* rtti_cast<IMapTrigger>(TRTTI*);
+
+// FUNCTION: SHH 0x107617f0 ?CreateInstance@?$TScriptDefTemplate@UICutscene@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10761970 ?GetTypeInfo@?$TScriptDefTemplate@UICutscene@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x107619a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICutscene@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10761b40 ??_G?$TScriptDefTemplate@UICutscene@@@@UAEPAXI@Z

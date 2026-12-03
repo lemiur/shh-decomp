@@ -1,8 +1,267 @@
 #include "IPortalTrigger.h"
-#include "StdDynArray.hpp"
+#include "InstanceManager.h"
+#include "StdAssert.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
 #include "StdRTTI.h"
+#include "GO.h"
+
+
+
+
+TArray<TString> TSectorPortalEntry::s_dLevelSectorPortalList; // GLOBAL: SHH 0x11a932a8
+
+
+
+
+
+TSectorPortalEntry::TSectorPortalEntry() : m_IsEnabled(true), m_SectorIndex(-1) // FUNCTION: SHH 0x102b3a80
+{
+}
+
+
+void TSectorPortalEntry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102b3af0
+{
+	if (s_dLevelSectorPortalList.Length() == 0)
+		s_dLevelSectorPortalList.Add(TString("<None>"));
+
+	if (TGO::RunningEditor())
+		pScriptDef->Prop_AddDynDrpStr("Portal", m_PortalName, 0, s_dLevelSectorPortalList);
+	else
+		pScriptDef->Prop_AddStr("Portal", m_PortalName, 0);
+}
+
+
+
+
+
+void TSectorPortalEntry::ClearLevelSectorPortalList() // FUNCTION: SHH 0x102b3bc0 // Retail reserves additional stack space around the clear call.
+{
+	s_dLevelSectorPortalList.Clear();
+}
+
+
+
+void TSectorPortalEntry::AddLevelSectorPortal(const TString& sectorPortalIDString) // FUNCTION: SHH 0x102b3be0
+{
+	s_dLevelSectorPortalList.Add(sectorPortalIDString);
+}
+
+
+INSTANCE_IMPLEMENT(IPortalTrigger, IEntity) // FUNCTION: SHH 0x102b3c00 // FUNCTION: SHH 0x102b3c10 // FUNCTION: SHH 0x102b3c20 // FUNCTION: SHH 0x102b3c30 // FUNCTION: SHH 0x102b3c40
+
+
+IPortalTrigger::IPortalTrigger() // FUNCTION: SHH 0x102b3c80
+{
+}
+
+
+IPortalTrigger::~IPortalTrigger() // FUNCTION: SHH 0x102b3ce0
+{
+}
+
+
+const char* IPortalTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102b3d40
+{
+	return "PortalTrigger";
+}
+
+
+void IPortalTrigger::Prop_Serialize() // STUB: SHH 0x102b3d50
+{
+	Parent::Prop_Serialize();
+	TScriptDef* pScriptDef = GetClassScriptDef();
+	TProperty* pProperty = pScriptDef->Prop_AddGrpList_("Portal List", m_dSectorPortalList, 256, 0, __FILE__, __LINE__);
+	pProperty->nSlayEdPropType = 1;
+	pProperty->SetHelpText("List of portals that will be triggered/untriggered.");
+}
+
+
+
+void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
+{
+	Parent::InitInLevel();
+
+	LinkSectors();
+	UpdatePortals();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IPortalTrigger::Trigger() // FUNCTION: SHH 0x102b44f0
+{
+
+	for (unsigned int i = 0; i < m_dSectorPortalList.Length(); ++i)
+	{
+		TSectorPortalEntry& entry = m_dSectorPortalList.At(i);
+		entry.m_IsEnabled = true;
+	}
+
+	UpdatePortals();
+}
+
+
+void IPortalTrigger::UnTrigger() // FUNCTION: SHH 0x102b4550
+{
+
+	for (unsigned int i = 0; i < m_dSectorPortalList.Length(); ++i)
+	{
+		TSectorPortalEntry& entry = m_dSectorPortalList.At(i);
+		entry.m_IsEnabled = false;
+	}
+
+	UpdatePortals();
+}
+
+
+
+void IPortalTrigger::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b45b0
+{
+}
+
+
+
+void IPortalTrigger::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b45c0
+{
+	IPortalTrigger* pPortalTrigger = static_cast<IPortalTrigger*>(pThisInstance);
+	ASSERT(pPortalTrigger);
+
+	pPortalTrigger->UpdatePortals();
+}
+
+
+
+void IPortalTrigger::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b4610
+{
+}
+
+
+
+void IPortalTrigger::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b4620
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct TArchive;
 struct TProperty;
 struct TRTTI;
@@ -85,3 +344,16 @@ template TSectorPortalEntry& TPropertyTemplateBase<TProperty_GroupList<TSectorPo
 template bool TPropertyTemplateBase<TProperty_GroupList<TSectorPortalEntry>, TSectorPortalEntry, TProperty_GroupInterface, TSectorPortalEntry*>::IsEqualItem(void*, TProperty*, void*, void*, short);
 // FUNCTION: SHH 0x102b6200 ??$rtti_cast@U?$TProperty_GroupList@UTSectorPortalEntry@@@@@@YAPAU?$TProperty_GroupList@UTSectorPortalEntry@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TSectorPortalEntry>* rtti_cast<TProperty_GroupList<TSectorPortalEntry> >(TRTTI*);
+
+// FUNCTION: SHH 0x102b5d90 ??_G?$TProperty_GroupList@UTSectorPortalEntry@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x102b5260 ??1TSectorPortalEntry@@QAE@XZ
+// FUNCTION: SHH 0x102b5dd0 ??4TSectorPortalEntry@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x102b5e30 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTSectorPortalEntry@@@@UTSectorPortalEntry@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x102b6270 ??0TSectorPortalEntry@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x102b66c0 ??$UninitializedCopy@PAUTSectorPortalEntry@@PAU1@@opt@@YAXPAUTSectorPortalEntry@@00@Z
+// FUNCTION: SHH 0x102b6780 ??$MoveOpt@PAUTSectorPortalEntry@@PAU1@@detail@opt@@YAXPAUTSectorPortalEntry@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x102b6870 ?CreateInstance@?$TScriptDefTemplate@UIPortalTrigger@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x102b69f0 ?GetTypeInfo@?$TScriptDefTemplate@UIPortalTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x102b6a20 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPortalTrigger@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x102b6bc0 ??_E?$TScriptDefTemplate@UIPortalTrigger@@@@UAEPAXI@Z

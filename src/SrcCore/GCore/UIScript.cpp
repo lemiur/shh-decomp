@@ -1,4 +1,198 @@
-#include "StdDynArray.hpp"
+#include "UIScript.h"
+#include "IInstancePtr.hpp"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "GObjects/GO.h"
+#include "StdSimple.h"
+#include "IUIManager.h"
+#include "StdMemory.h"
+
+
+_UI::TUIScript::TUIScript(_UI::TUIScriptInterface* pScriptInterface) // FUNCTION: SHH 0x10896ac0
+{
+	m_pScriptInterface = pScriptInterface;
+}
+
+
+
+
+_UI::TUIScriptInterface::TUIScriptInterface(_UI::IUIManager* pManager) // FUNCTION: SHH 0x10896af0
+{
+	m_pManager = pManager;
+}
+
+_UI::TUIScriptInterface::~TUIScriptInterface() // FUNCTION: SHH 0x10896b60
+{
+	DestroyScripts();
+	m_pManager = 0;
+}
+
+void _UI::TUIScriptInterface::ReceiveEvent(int eEventType) // FUNCTION: SHH 0x10896bd0
+{
+	switch (eEventType)
+	{
+	case UIEvent_Precache: PreCacheEvent(); break;
+	case UIEvent_Init: InitEvent(); break;
+	case UIEvent_InitInLevel: InitInLevelEvent(); break;
+	case UIEvent_Tick: TickEvent(); break;
+	case UIEvent_Render: RenderEvent(); break;
+	}
+}
+
+void _UI::TUIScriptInterface::CleanupLevelData() // FUNCTION: SHH 0x10896c60
+{
+	for (int i = m_dScriptList.Length() - 1; i >= 0; --i)
+	{
+		TUIScript* pScript = m_dScriptList.At(i);
+		if (pScript && !Mem_DataIsInGlobalHeap(pScript))
+		{
+			delete pScript;
+			m_dScriptList.Remove(i);
+		}
+		else
+		{
+			// Retail invokes the cleanup callback on this path even for a null entry.
+			pScript->CleanupLevelData();
+		}
+	}
+}
+void _UI::TUIScriptInterface::OnMapUnload() // FUNCTION: SHH 0x10896d10
+{
+	for (int i = m_dScriptList.Length() - 1; i >= 0; --i)
+	{
+		TUIScript* pScript = m_dScriptList.At(i);
+		if (pScript)
+			pScript->OnMapUnload();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIScriptInterface::DestroyScripts() // FUNCTION: SHH 0x10897010
+{
+	ClearAndDelete(m_dScriptList);
+}
+
+void _UI::TUIScriptInterface::AddScript(_UI::TUIScript* pScript) // FUNCTION: SHH 0x10897030
+{
+	m_dScriptList.Add(pScript);
+}
+
+int _UI::TUIScriptInterface::GetPlayerInputStream() const // FUNCTION: SHH 0x10897050
+{
+	return static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+}
+
+bool _UI::TUIScriptInterface::IsScreenActive(const char* screenName) const // FUNCTION: SHH 0x10897070 // The temporary identifier and its unwind data need byte verification.
+{
+	return IsScreenActive(TIDStringLiteral(screenName));
+}
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIScriptInterface::PreCacheEvent() // STUB: SHH 0x10897220
+{
+	CreateScripts();
+
+	for (int i = 0; i < m_dScriptList.Length(); ++i)
+	{
+		m_dScriptList.At(i)->PreCache();
+	}
+}
+
+void _UI::TUIScriptInterface::SerializePersistentData(TArchive& archive) // STUB: SHH 0x10897290
+{
+	CreateScripts();
+
+	for (int i = 0; i < m_dScriptList.Length(); ++i)
+	{
+		m_dScriptList.At(i)->SerializePersistentData(archive);
+	}
+}
+
+float _UI::TUIScriptInterface::GetElapsedTime() const // FUNCTION: SHH 0x10897300
+{
+	return TGO::Time_GetTrueElapsed();
+}
+
+void _UI::TUIScriptInterface::InitEvent() // STUB: SHH 0x10897310
+{
+	CreateScripts();
+
+	for (int i = 0; i < m_dScriptList.Length(); ++i)
+	{
+		m_dScriptList.At(i)->Init();
+	}
+}
+
+void _UI::TUIScriptInterface::InitInLevelEvent() // STUB: SHH 0x10897380
+{
+	for (int i = 0; i < m_dScriptList.Length(); ++i)
+	{
+		m_dScriptList.At(i)->InitInLevel();
+	}
+}
+
+void _UI::TUIScriptInterface::TickEvent() // STUB: SHH 0x108973e0
+{
+	float elapsed = GetElapsedTime();
+
+	for (int i = 0; i < m_dScriptList.Length(); ++i)
+	{
+		m_dScriptList.At(i)->Tick(elapsed);
+	}
+}
+
+void _UI::TUIScriptInterface::RenderEvent() // STUB: SHH 0x10897450
+{
+	for (int i = 0; i < m_dScriptList.Length(); ++i)
+	{
+		m_dScriptList.At(i)->Render();
+	}
+}
+
+
+
+// FUNCTION: SHH 0x10897900 ??_ETUIScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10897a80 ??_ETUIScriptInterface@_UI@@UAEPAXI@Z
+
+
+
 
 namespace _UI { struct TUIScript; }
 
@@ -32,3 +226,6 @@ template void TArray<_UI::TUIScript*>::MoveToNewBuffer();
 template void TArray<_UI::TUIScript*>::SetAllocLength(int);
 template _UI::TUIScript** TArray<_UI::TUIScript*>::Allocate(int);
 // FUNCTION: SHH 0x10897fc0 ??_G?$TArray@PAUTUIScript@_UI@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10897f00 ??$ClearAndDelete@U?$TArray@PAUTUIScript@_UI@@@@@@YAXAAU?$TArray@PAUTUIScript@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TUIScript*> >(TArray<_UI::TUIScript*>&);

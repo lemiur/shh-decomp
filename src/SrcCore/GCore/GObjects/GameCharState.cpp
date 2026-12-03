@@ -283,7 +283,7 @@ void TCharState::PopRunMode() // FUNCTION: SHH 0x10585df0
 	SetRunMode(m_oldRunMode);
 }
 
-void TCharState::UpdatePreviewAnimState() // STUB: SHH 0x10585e10
+void TCharState::UpdatePreviewAnimState() // FUNCTION: SHH 0x10585e10
 {
 	m_pScriptData->pCharacter->Mtx_SetWorld(m_InitialMatrix, true);
 	m_previewModeTime = 0;
@@ -439,18 +439,18 @@ unsigned int TCharState::GetCurrentStateId() const // STUB: SHH 0x10586240
 
 
 
+void TCharState::SetForcedVelocityDir(float x, float y, float z) // FUNCTION: SHH 0x105864d0 // The expanded TVector::Set needs byte verification.
+{
+	m_isForcedVelocity = true;
+	m_forcedVelocity.Set(x, y, z);
+}
 
-
-
-
-
-
-void TCharState::BeginProfiler(const char* name) // STUB: SHH 0x10586520
+void TCharState::BeginProfiler(const char* name) // FUNCTION: SHH 0x10586520
 {
 	m_pScriptData->pCharacter->BeginScriptProfiler(name);
 }
 
-void TCharState::EndProfiler(const char* name) // STUB: SHH 0x10586550
+void TCharState::EndProfiler(const char* name) // FUNCTION: SHH 0x10586550
 {
 	m_pScriptData->pCharacter->EndScriptProfiler(name);
 }
@@ -483,9 +483,25 @@ void TCharState::EndProfiler(const char* name) // STUB: SHH 0x10586550
 
 
 
+void TCharState::AddCatOverrideToSeq(scripting::TSequence* seq, TBitField<96> cat) // FUNCTION: SHH 0x10586830 // The by-value category copy needs byte verification.
+{
+	AddOrRemoveOverride(true, true, seq, cat);
+}
 
+void TCharState::RemoveCatOverrideFromSeq(scripting::TSequence* seq, TBitField<96> cat) // FUNCTION: SHH 0x10586880 // The by-value category copy needs byte verification.
+{
+	AddOrRemoveOverride(true, false, seq, cat);
+}
 
+void TCharState::AddCatOverrideToSeq(scripting::TSequence* seq, unsigned int cat) // FUNCTION: SHH 0x105868d0 // The category constructor call needs byte verification.
+{
+	AddOrRemoveOverride(true, true, seq, TBitField<96>(cat));
+}
 
+void TCharState::RemoveCatOverrideFromSeq(scripting::TSequence* seq, unsigned int cat) // FUNCTION: SHH 0x10586900 // The category constructor call needs byte verification.
+{
+	AddOrRemoveOverride(false, false, seq, TBitField<96>(cat));
+}
 
 
 
@@ -529,26 +545,10 @@ void TCharState::EndProfiler(const char* name) // STUB: SHH 0x10586550
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCharState::IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int cat) const // FUNCTION: SHH 0x10586be0 // The category constructor call needs byte verification.
+{
+	return IsCategory(pSeqToExamine, TBitField<96>(cat));
+}
 
 
 // Compiler-generated in this object:
@@ -602,3 +602,7 @@ template void TArray<TCharState::TCatOverrideEntry>::MoveToNewBuffer();
 template void TArray<TCharState::TCatOverrideEntry>::SetAllocLength(int);
 // FUNCTION: SHH 0x105886b0 ?Erase@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEXPAUTCatOverrideEntry@TCharState@@0@Z
 template void TArray<TCharState::TCatOverrideEntry>::Erase(TCharState::TCatOverrideEntry*, TCharState::TCatOverrideEntry*);
+
+// STUB: SHH 0x10588100 ?At@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEAAUTCatOverrideEntry@TCharState@@H@Z // Needs emission from a caller with access to the protected entry type.
+// STUB: SHH 0x105881f0 ?At@?$TArray@UTCatOverrideEntry@TCharState@@@@QBEABUTCatOverrideEntry@TCharState@@H@Z // Needs emission from a caller with access to the protected entry type.
+// FUNCTION: SHH 0x105885a0 ?Allocate@?$TArray@UTCatOverrideEntry@TCharState@@@@CAPAUTCatOverrideEntry@TCharState@@H@Z // Needs emission from a caller with access to the protected entry type.

@@ -73,9 +73,34 @@ enum EAITacticsStrictnessLevel {
 	TACTICS_Strict = 2,
 };
 
-// Partial: the nested record type and the virtual interface (the vtable has 149 IEntity slots plus
-// the 16 IAIHint slots 130-145 of the PDB, 165 in all). The other members (after m_dConditions) and the
-// non-virtual methods are not declared yet.
+struct TDriveVariables
+{
+	float m_fAlphaDelta;
+	float m_fBetaDelta;
+	float m_fGammaDelta;
+	float m_fAlphaChangeRate;
+	float m_fBetaChangeRate;
+	float m_fGammaChangeRate;
+	float m_fAlphaMinimum;
+	float m_fBetaMinimum;
+	float m_fGammaMinimum;
+	float m_fAlphaMaximum;
+	float m_fBetaMaximum;
+	float m_fGammaMaximum;
+	float m_fAlphaInstant;
+	float m_fBetaInstant;
+	float m_fGammaInstant;
+
+	TDriveVariables();
+	void Prop_Serialize(TScriptDef* pScriptDef);
+	bool VariableConditionsMet(TAI* pAI);
+	void UpdateVariables_Complete(TAI* pAI);
+	void UpdateVariables_Tick(TAI* pAI, float fElapsed);
+	bool SatisfiesVariables(TAI* pAI);
+	bool DisatisfiesVariables(TAI* pAI);
+	bool ShouldTick();
+};
+
 struct IAIHint : public IEntity /* +0x0 */ {
 	INSTANCE_DECLARE(IAIHint, IEntity, true) // iaihint.h:212
 	IAIHint(); // iaihint.cpp:85
@@ -103,6 +128,11 @@ struct IAIHint : public IEntity /* +0x0 */ {
 	virtual bool ValidForCharacter(ICharacter* pCharacter); // vtbl slot 145, iaihint.cpp:599
 	bool IsCombatHint();
 	EAIHintType GetHintType() const { return m_eHintType; }
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
+	virtual const char* SlayEd_QueryDrawSpriteID();
+	virtual void SlayEd_Init();
+	virtual void SlayEd_Select(bool bSelected);
+	virtual bool IsExportable() const;
 	virtual void SerializeProperties(TArchive& aArchive); // override, iaihint.cpp:711
 	virtual void Prop_Serialize(); // override, iaihint.cpp:716
 	virtual void Script_Setup(); // override, iaihint.cpp:780
@@ -112,6 +142,36 @@ protected:
 	bool m_bAlignToGround; /* +0x260 */
 	bool m_bEnabled; /* +0x261 */
 	EAIHintType m_eHintType; /* +0x264 */
+	float m_fOffset; /* +0x268 */
+	bool m_bAllCharacters; /* +0x26C */
+	bool m_bOneAtATime; /* +0x26D */
+	bool m_bObeyFacing; /* +0x26E */
+	bool m_bRequiresArmedWeapon; /* +0x26F */
+	bool m_bUseAutonomously; /* +0x270 */
+	unsigned int m_eUrgency; /* +0x274 */
+	enum EHintTaskFlags
+	{
+		TASKFLAG_None = 0,
+		TASKFLAG_AllowAttacking = 1,
+		TASKFLAG_CancelIfAttacked = 2,
+		TASKFLAG_CancelIfEnemyDetected = 4,
+		TASKFLAG_CancelIfEnemySpotted = 8,
+		TASKFLAG_CancelIfEnemyHeard = 16,
+		TASKFLAG_CancelIfSquadMemberDies = 32,
+		TASKFLAG_DisallowFormation = 64
+	};
+	unsigned int m_taskFlags; /* +0x278 */
+	TArray<IInstancePtr<ICharacter> > m_dTaskCharacters; /* +0x27C */
+	TArray<IInstancePtr<IObject> > m_dTriggerOnComplete; /* +0x29C */
+	TArray<IInstancePtr<IObject> > m_dTriggerOnArrival; /* +0x2BC */
+	bool m_bTriggerOnce; /* +0x2DC */
+	bool m_bTriggered; /* +0x2DD */
+	TArray<IInstancePtr<ICharacter> > m_dAllowCharacters; /* +0x2E0 */
+	TArray<unsigned int> m_dCharactersUsingNode; /* +0x300 */
+	TDriveVariables m_driveVars; /* +0x320 */
+	float m_fProhibitTimeAfterCompletionAll; /* +0x35C */
+	float m_fProhibitTimeAfterCompletionMe; /* +0x360 */
+	float m_fDisabledUntil; /* +0x364 */
 public:
 	struct TLiveObjectData {
 		TLiveObjectData() : m_pLiveObject(0), m_fMinHealth(1.0f) {} // iaihint.h:356
@@ -119,6 +179,8 @@ public:
 		float m_fMinHealth; /* +0x004 */
 		void Prop_Serialize(TScriptDef* pScriptDef); // iaihint.cpp:766
 	}; // sizeof 0x8
-};
+protected:
+	TArray<TLiveObjectData> m_dLiveObjects; /* +0x368 */
+}; // sizeof 0x390 (X360: 0x380)
 
 #endif
