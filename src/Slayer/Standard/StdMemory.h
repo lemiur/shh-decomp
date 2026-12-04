@@ -122,5 +122,5 @@ void Mem_PhysicalMem_Free(void* pData);
 struct TFragReport;
 
 bool G_GetMemoryStack(const char** descriptions, int& count, int maxCount);
-
+void Mem_EnableDualHeapScheme(); // stdmemory.cpp
 #endif

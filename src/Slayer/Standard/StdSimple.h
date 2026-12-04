@@ -299,7 +299,7 @@ inline void Warning(TWarningCategory category, const TErrorString& msg) // FUNCT
 	IStandard->base.pWarning(category, msg.GetBuffer());
 }
 
-
+extern const char* WARNING_CATEGORY_NAMES[WARNING_Count]; // StdSimple.cpp
 
 
 
