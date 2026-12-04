@@ -1,9 +1,9 @@
 #include "AIGoalInvestigate.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIDatabase.h"
 
 
 
@@ -70,19 +70,19 @@ void TAIGoalInvestigate::Load() // FUNCTION: SHH 0x10687710
 
 
 
-void TAIGoalInvestigate::CalculateGoalRelevance() // STUB: SHH 0x10687720
+void TAIGoalInvestigate::CalculateGoalRelevance() // FUNCTION: SHH 0x10687720
 {
 
 
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetBrain()->Get_TargetType() == TARGET_Disturbance)
+	{
+		m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
+		return;
+	}
 
-
-
-
-
-
-
+	m_hTarget = 0;
+	ClearGoalRelevance();
 }
 
 

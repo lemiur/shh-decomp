@@ -4,7 +4,7 @@
 #include "IAIHint.h"
 #include "GObjects/AI.h"
 #include "AIWorkingMemory.h"
-
+#include "AIBrain.h"
 
 
 
@@ -74,15 +74,15 @@ void TAIGoalFlee::CalculateGoalRelevance() // STUB: SHH 0x10687190
 
 }
 
-void TAIGoalFlee::ActivateGoal() // STUB: SHH 0x106872f0
+void TAIGoalFlee::ActivateGoal() // FUNCTION: SHH 0x106872f0
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateGoal();
 
-
-
-
-
-
+	if (m_pFleeHint)
+	{
+		m_pAI->GetBrain()->Set_MovementUrgency(m_pFleeHint->GetMoveUrgency());
+		m_pAI->GetBrain()->Set_PathType(PATHTYPE_PenalizeUnsafe);
+	}
 }
 
 void TAIGoalFlee::DeactivateGoal() // FUNCTION: SHH 0x10687350
