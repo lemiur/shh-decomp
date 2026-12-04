@@ -112,7 +112,6 @@ struct TAIBrain
 	void Set_SelectAction(bool bSelect) { m_bSelectAction = bSelect; }
 	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; }
 	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
-	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; } void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
 	void Set_CurrentPlanStep(int iStep) { m_iCurrentPlanStep = iStep; }
 	void Set_AlarmLevel(unsigned int nAlarmLevel) { m_nAlarmLevel = nAlarmLevel; }
 	IContainmentRegion* Get_ContainmentRegion() const { return m_pContainmentRegion; }
@@ -324,8 +323,6 @@ public:
 	bool Get_TargetIsWalkable() const { return m_bTargetIsWalkable; }
 	bool Get_CanAttackMelee() const { return m_bCanAttackMelee; }
 	void Set_IgnoreQuadrantToAttack(bool bIgnore) { m_bIgnoreAttackQuadrant = bIgnore; }
-	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
-	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
 	const TVector& Get_MovementDir() const { return m_vMoveDir; }
 	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }

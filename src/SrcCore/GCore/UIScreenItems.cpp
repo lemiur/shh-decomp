@@ -1431,7 +1431,7 @@ void _UI::TUIHeavyTextureScreenItem::SetUV(float minU, float maxU, float minV, f
 
 void _UI::ScaleForResolution(TVector& screenPositon) // FUNCTION: SHH 0x108002c0
 {
-	float scale = (float)IStandard->base.pIF->pDynamicParams->unk1FC / 1280.0;
+	float scale = (float)IStandard->base.pIF->pDynamicParams->ScreenResWidth / 1280.0;
 
 	screenPositon.x *= scale;
 	screenPositon.y *= scale;
