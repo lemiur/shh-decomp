@@ -960,7 +960,7 @@ public:
 
 
 	IInteractiveMesh* GetInteractiveMesh() { return m_pInteractiveMesh; } // icharacter.h:962
-	IInteractiveMesh* GetLastInteractiveMesh(); // icharacter.h:963
+	IInteractiveMesh* GetLastInteractiveMesh() { return m_pLastInteractiveMesh; } // icharacter.h:963
 	IWoundManager::TWounds m_wounds;
 	TIDString m_idsVariationName;
 	TArray<TIDString> m_dVariationNames;

@@ -5,7 +5,7 @@
 #include "GO.h"
 #include "TargetFinder.h"
 #include "CharScriptImplement.h"
-
+#include "AI.h"
 
 
 
@@ -95,36 +95,36 @@ void scripting::TScriptCharacter::Health_RestorePercentage(float amount) // FUNC
 	m_owner->Health_Change(
 		m_owner->Health_GetMax() * amount / 100.0, false, 0);
 }
-// STUB: SHH 0x105bc170 ?TargetHealth_GetPercentage@TScriptCharacter@scripting@@QAEMXZ // The target-finder call and target health calculation need reconstruction.
+float scripting::TScriptCharacter::TargetHealth_GetPercentage() // FUNCTION: SHH 0x105bc170
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
 
+	if (!pTarget && m_owner->IsAIControlled())
+		pTarget = m_owner->GetAI()->Enemy();
 
+	if (pTarget)
+		return pTarget->Health_Get() * 100.0f / pTarget->Health_GetMax();
+	else
+		return 0.0f;
+}
 
+float scripting::TScriptCharacter::TargetHealth_GetPoints(int optionalID) // FUNCTION: SHH 0x105bc210
+{
+	IObject* obj = TGO::GetObject(optionalID ? optionalID : m_scriptData->m_pTargetFinder->GetTarget(), false);
+	ICharacter* pTarget = rtti_cast<ICharacter>(obj);
 
+	if (!pTarget && m_owner->IsAIControlled())
+		pTarget = m_owner->GetAI()->Enemy();
 
-
-
-
-
-
-
-
-// STUB: SHH 0x105bc210 ?TargetHealth_GetPoints@TScriptCharacter@scripting@@QAEMH@Z // The optional target lookup needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pTarget)
+		return pTarget->Health_Get();
+	else
+	{
+		if (obj)
+			return obj->m_health.current;
+		return 0.0f;
+	}
+}
 
 // STUB: SHH 0x105bc2c0 ?Damage@TScriptCharacter@scripting@@QAEXMH@Z // Retail body remains to be reconstructed.
 

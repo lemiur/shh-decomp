@@ -96,16 +96,16 @@ void scripting::TScriptCharacter::ResetIntendedFacingDir() // FUNCTION: SHH 0x10
 
 
 
-// STUB: SHH 0x105bcbd0 ?RotateFacing@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::RotateFacing(float rDegrees) // FUNCTION: SHH 0x105bcbd0
+{
 
 
 
+	TGO::MoveRotatePan(m_owner, rDegrees);
 
 
-
-
-
-
+	m_owner->m_intendedFacingDir = m_scriptData->nav.vScriptDir = m_owner->Mtx_GetWorld().rz;
+}
 
 // STUB: SHH 0x105bcc60 ?WorldFacingAngle@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
 
@@ -118,14 +118,14 @@ void scripting::TScriptCharacter::ResetIntendedFacingDir() // FUNCTION: SHH 0x10
 
 
 
-// STUB: SHH 0x105bcd40 ?VectorWorldFacingAngle@TScriptCharacter@scripting@@QAEMABUTVector@@@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::VectorWorldFacingAngle(const TVector& v) // FUNCTION: SHH 0x105bcd40
+{
 
 
+	float a = MATan(v.x, v.z) * 57.29578f;
 
-
-
-
-
+	return a;
+}
 
 // STUB: SHH 0x105bcdd0 ?AngleDifference@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
 
