@@ -76,8 +76,8 @@ struct TRndTexture
 	unsigned int GetUsageFlags() const { return m_flags; }
 	TImageCompressionType GetCompressionType() { return m_compressionType; }
 	void CopyBuffer(TRndTexture* pBuffer, TRectangle* pSrcArea, TRectangle* pDestArea);
-private:
-	friend struct TRndPlatformDriver;
+	static void CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture* pVolumeTexture); static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice); private:
+	friend struct TRndPlatformDriver; friend struct TRndMoviePlayerPlatformSpecificData;
 
 	char m_pName[32];
 	unsigned int m_flags;
