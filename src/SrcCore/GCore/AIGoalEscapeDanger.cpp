@@ -2,7 +2,7 @@
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "GObjects/AI.h"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -217,11 +217,11 @@ void TAIGoalEscapeDanger::HandleBuildPlanFailure() // FUNCTION: SHH 0x10686f60
 
 }
 
-void TAIGoalEscapeDanger::ClearDangerFacts() // STUB: SHH 0x10686f80
+void TAIGoalEscapeDanger::ClearDangerFacts() // FUNCTION: SHH 0x10686f80
 {
-	// Recover the retail control flow and call sites.
-
-
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Danger, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }
 
 

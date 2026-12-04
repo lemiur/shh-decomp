@@ -1,9 +1,9 @@
 #include "AIGoalReactToWeaponDrawn.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
+#include "GObjects/AI.h"
+#include "AIWorkingMemory.h"
+#include "AIStimulusMgr.h"
 
 
 
@@ -102,14 +102,14 @@ void TAIGoalReactToWeaponDrawn::SetWSSatisfaction(TAIWorldState& worldState) // 
 	TAI* pAI = m_pAI;
 	worldState.SetWSProp(WSK_ReactedToWorldStateEvent, TAITools::GetAIObjectID(pAI), WST_WorldStateEvent, WSE_TargetWeaponDrawn);
 }
-void TAIGoalReactToWeaponDrawn::DeactivateGoal() // STUB: SHH 0x10689ad0
+void TAIGoalReactToWeaponDrawn::DeactivateGoal() // FUNCTION: SHH 0x10689ad0
 {
 
 
-	// Recover the activation and state-machine calls.
-
-
-
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Danger, 1.0f);
+	factQuery.SetDangerType(DANGERTYPE_TargetWeaponDrawn, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }
 
 
