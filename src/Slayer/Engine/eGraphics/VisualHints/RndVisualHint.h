@@ -1,6 +1,6 @@
 #ifndef RNDVISUALHINT_H
 #define RNDVISUALHINT_H
-
+#include "../../../Standard/StdAssert.h"
 enum eRndVisualHintLife
 {
 	RND_VISUALHINTLIFE_PERSISTENT = 0,
