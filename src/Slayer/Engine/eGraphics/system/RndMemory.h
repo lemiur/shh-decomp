@@ -379,18 +379,18 @@ inline T* TRndStructPool<T>::New()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline T* TRndStructPool<T>::Alloc()
+{
+	if (m_pFree)
+	{
+		TRndElement* pElement = m_pFree;
+		m_pFree->m_status |= ELEMENTSTAT_ALIVE;
+		m_pFree = m_pFree->m_pNext;
+		return &pElement->m_data;
+	}
+	return 0;
+}
 
 
 

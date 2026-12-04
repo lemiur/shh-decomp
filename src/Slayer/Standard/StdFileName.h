@@ -73,7 +73,7 @@ public:
 	const char* GetPath() const; // stdfilename.cpp:664
 	const char* GetLastDirName() const; // stdfilename.cpp:580
 	const char* GetFile(AppendFileType appendExt) const; // stdfilename.cpp:652
-	const char* GetFilePath(AppendFileType appendExt) const; // stdfilename.cpp:630
+	const char* GetFilePath(AppendFileType appendExt = KEEP_EXT) const; // stdfilename.cpp:630
 	const char* GetExt(bool addExtSeparator) const; // stdfilename.cpp:669
 	const char* GetAllComponents() const; // stdfilename.cpp:681
 	int GetExtLen(bool addExtSeparator) const; // stdfilename.cpp:698

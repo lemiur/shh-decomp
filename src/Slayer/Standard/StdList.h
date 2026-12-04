@@ -1898,6 +1898,7 @@ public:
 	};
 
 	TNode* GetHead() const { return pHead; }
+	bool IsEmpty() const { return pHead == 0; }
 	iterator begin() const { return iterator(pHead); }
 	iterator end() const { return iterator(); }
 	bool Contains(const T& item) const { return GetNodeOf(item) != 0; }

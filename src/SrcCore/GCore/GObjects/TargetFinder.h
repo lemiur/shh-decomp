@@ -66,7 +66,8 @@ public:
 		{
 			return &m_dProspects[mode].At(index);
 		}
-		return &m_defaultProspect;
+		else
+			return &m_defaultProspect;
 	}
 	int GetTarget() const;
 	ICharacter* GetCharacterTarget() const;
