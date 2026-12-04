@@ -43,9 +43,15 @@ IContainmentRegion::~IContainmentRegion() // FUNCTION: SHH 0x106bf210
 {
 }
 
-bool IContainmentRegion::Init() // STUB: SHH 0x106bf280
+bool IContainmentRegion::Init() // FUNCTION: SHH 0x106bf280
 {
-	return false;
+	if (!Parent::Init())
+		return false;
+	if (m_dHintList.Length() == 0)
+		Warning(WARNING_LevelDesign, TString("Containment regions require delegates, but region %d has no assigned hints.", GetID()));
+	for (unsigned int i = 0; i < m_dAssignedChars.Length(); i++)
+		m_dCharactersUsingNode.Add(m_dAssignedChars[i]->GetID());
+	return true;
 }
 
 void IContainmentRegion::InitInLevel() // FUNCTION: SHH 0x106bf3f0
