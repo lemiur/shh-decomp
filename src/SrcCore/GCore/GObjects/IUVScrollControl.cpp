@@ -666,3 +666,5 @@ template TCine_Interp* rtti_cast<TCine_Interp>(TRTTI*);
 template void opt::UninitializedCopy<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMesh*, TUVScrollMesh*, TUVScrollMesh*);
 // FUNCTION: SHH 0x102be050 ??$MoveOpt@PAUTUVScrollMesh@@PAU1@@detail@opt@@YAXPAUTUVScrollMesh@@00U?$IsPODTag@$0A@@01@@Z // Verify the record copy and destructor referents.
 template void opt::detail::MoveOpt<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMesh*, TUVScrollMesh*, TUVScrollMesh*, opt::detail::IsPODTag<false>);
+
+// STUB: SHH 0x102bbeb0 ??$Prop_AddGrpList__@UTUVScrollMesh@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTUVScrollMesh@@@@FG0H@Z // The property assert embeds a different header path.

@@ -3568,9 +3568,9 @@ void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
 		m_indent = MathMax(m_indent, m_focusPrefix.Length());
 }
 
-void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // STUB: SHH 0x10226380
+void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // FUNCTION: SHH 0x10226380
 {
-	group->SetFocusPrefix("->");
+	group->SetFocusPrefix(TString("->"));
 	group->SetCanHaveFocus(true);
 	group->SetColor(TColor(255, 255, 255, 255));
 }
@@ -3625,15 +3625,15 @@ void TI_C_D_D_ElementEdit::DeleteAllFields() // FUNCTION: SHH 0x1022a8d0
 	m_dUserFields.Clear();
 }
 
-void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group) // STUB: SHH 0x1022a990
+void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022a990
 {
 	group->SetColor(TColor(255, 255, 255, 255));
 	group->SetEditColor(TColor(255, 255, 0, 0));
-	group->SetEditPrefix("~");
-	group->SetFocusPrefix("->");
+	group->SetEditPrefix(TString("~"));
+	group->SetFocusPrefix(TString("->"));
 	group->SetSpacing(5);
 	group->SetIndent(5);
-	group->SetCursor("_");
+	group->SetCursor(TString("_"));
 }
 
 void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
@@ -3650,13 +3650,13 @@ void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 // STUB: SHH 0x1022bf60 ?TickDoFilter@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 
 
-void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // STUB: SHH 0x1022c1c0
+void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c1c0
 {
 	group->SetUseFocusPrefixForAll(true);
-	group->SetFocusPrefix("->");
+	group->SetFocusPrefix(TString("->"));
 	group->SetColor(TColor(255, 255, 255, 255));
-	group->SetExpandedPrefix("-");
-	group->SetCollapsedPrefix("+");
+	group->SetExpandedPrefix(TString("-"));
+	group->SetCollapsedPrefix(TString("+"));
 	group->SetElementIndent(5);
 }
 
@@ -3720,42 +3720,42 @@ void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // 
 
 // STUB: SHH 0x1022cae0 ?Tick@TI_C_D_D_ElementToggle@@UAEXXZ // Needs the retail frame update and state changes.
 
-void TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(TI_C_D_D_ElementToggle* toggle) // STUB: SHH 0x1022ccf0
+void TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022ccf0
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
-	toggle->SetFocusPrefix("->");
+	toggle->SetFocusPrefix(TString("->"));
 }
 
 
 
 // STUB: SHH 0x1022ced0 ?Tick@TI_C_D_D_ElementToggleFlags@@UAEXXZ // Needs the retail frame update and state changes.
 
-void TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlags* toggle) // STUB: SHH 0x1022d3f0
+void TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlags* toggle) // FUNCTION: SHH 0x1022d3f0
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
 	toggle->SetFlagIndent(5);
-	toggle->SetFocusPrefix("->");
+	toggle->SetFocusPrefix(TString("->"));
 }
 
 
 
 // STUB: SHH 0x1022d610 ?Tick@TI_C_D_D_ElementToggleFlagsByte@@UAEXXZ // Needs the retail frame update and state changes.
 
-void TI_C_D_D_ElementToggleFlagsByte::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlagsByte* toggle) // STUB: SHH 0x1022db40
+void TI_C_D_D_ElementToggleFlagsByte::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlagsByte* toggle) // FUNCTION: SHH 0x1022db40
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
 	toggle->SetFlagIndent(5);
-	toggle->SetFocusPrefix("->");
+	toggle->SetFocusPrefix(TString("->"));
 }
 
 
 // STUB: SHH 0x1022ddf0 ?Tick@TI_C_D_D_ElementToggleEnum@@UAEXXZ // Needs the retail frame update and state changes.
 
-void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleEnum* toggle) // STUB: SHH 0x1022e2e0
+void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleEnum* toggle) // FUNCTION: SHH 0x1022e2e0
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
 	toggle->SetEnumIndent(5);
-	toggle->SetFocusPrefix("->");
+	toggle->SetFocusPrefix(TString("->"));
 	toggle->SetSelectedColor(TColor(255, 255, 255, 0));
 }
 

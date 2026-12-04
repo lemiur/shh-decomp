@@ -283,4 +283,6 @@ void Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, int boneCount, const in
 void Initialize();
 void Shutdown();
 }
+namespace TAnimationAPI { void Initialize(); void Shutdown(); }
+
 #endif

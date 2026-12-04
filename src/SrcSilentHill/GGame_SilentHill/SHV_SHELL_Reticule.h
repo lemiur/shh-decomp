@@ -31,7 +31,7 @@ struct TUIReticuleScript : public TUISilentHillScript
 	TUIReticuleScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIReticuleScript();
 	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIReticuleScript, TUISilentHillScript)
+	RTTI_DECLARE(TUIReticuleScript, TUISilentHillScript) // FUNCTION: SHH 0x10dc17a0 // FUNCTION: SHH 0x10dc17d0 // FUNCTION: SHH 0x10dc1850 // FUNCTION: SHH 0x10dc1880
 	virtual void Init();
 	virtual void Tick(float elapsed);
 	void Disable() { m_bDisabled = true; }

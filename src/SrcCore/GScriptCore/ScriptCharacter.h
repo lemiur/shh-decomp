@@ -783,6 +783,7 @@ public:
 	void Projectile_PreCache(int templateId);
 	void Projectile_Delete(int ProjectileId);
 	bool IsSupported();
+	bool Inventory_Contains(const char* pName);
 };
 } // namespace scripting
 

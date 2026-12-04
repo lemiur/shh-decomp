@@ -33,9 +33,9 @@ struct TWeatherSnowFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
-	virtual void SetRnDEffect(TRndVFX* pFX);
-	virtual void InitRnDEffect(TRndVFX* pFX);
-	virtual void Release(TRndVFX* pFX);
+	virtual void SetRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x1036b780
+	virtual void InitRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x1036b790
+	virtual void Release(TRndVFX* pFX) { m_enable = false; } // FUNCTION: SHH 0x1036b7a0
 	virtual TXMLSpecialFX* CreateCopy();
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
 
@@ -59,5 +59,16 @@ struct TWeatherSnowFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_snowDensityMax; /* +0x058 */
 	bool m_blockableByGeometry; /* +0x05C */
 }; // sizeof 0x60
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TWeatherSnowFX::CreateCopy() // FUNCTION: SHH 0x1036b7c0
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TWeatherSnowFX* pNewFx = new TWeatherSnowFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
 
 #endif

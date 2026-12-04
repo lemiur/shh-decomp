@@ -1,5 +1,5 @@
-// include: c:\slayer\pc\slayer\standard
-#include <TPropertySystem.h>
+// include: c:\slayer\PC
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
 #include "IObject.h"
@@ -300,6 +300,14 @@ void IObject::SetWaitingForDeletion() // FUNCTION: SHH 0x103429e0
 	Set_TickDisabled();
 }
 
+void IObject::SetDisabled(unsigned char state) // FUNCTION: SHH 0x10342a00
+{
+	m_disabled = state;
+	if (state)
+		m_sleepData.asleep = true;
+	Set_TickDisabled();
+}
+
 void IObject::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x10342b40
 {
 	m_WasTickingBeforeCinematic = (managerFlags & 8) == 8;
@@ -473,7 +481,7 @@ template void TArray<TLightEffectInfo>::SetLength(int, TLightEffectInfo const&);
 template TProperty* TScriptDef::Prop_AddInstPtr<IStreamGroup>(const char*, IInstancePtr<IStreamGroup>&, unsigned short);
 // FUNCTION: SHH 0x103485a0 ??$Prop_AddInstPtr@UIEnabler@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIEnabler@@@@G@Z
 template TProperty* TScriptDef::Prop_AddInstPtr<IEnabler>(const char*, IInstancePtr<IEnabler>&, unsigned short);
-// STUB: SHH 0x10349bd0 ??$Prop_AddGrpList__@UTLightEffectInfo@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInfo@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
+// FUNCTION: SHH 0x10349bd0 ??$Prop_AddGrpList__@UTLightEffectInfo@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInfo@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TLightEffectInfo, TScriptDef>(const char*, TArray<TLightEffectInfo>&, short, unsigned short, const char*, int);
 
 // STUB: SHH 0x10347d70 ??$AddProp@M@TXMLPropertyTemplate@InstanceTemplates@@QAEXPBDAAM@Z // The missing inline XML_ChildValueExists dispatcher changes the reserved frame.

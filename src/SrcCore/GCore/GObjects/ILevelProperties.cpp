@@ -774,4 +774,28 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036c830 ??_GTHeatHazeFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036c9d0 ??$XML_Serialize_Common@UTXMLPropertyFormatter@@@TXMLSpecialFX@@AAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036d840 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TDepthOfFieldFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x10364370 ??4TCinemaFilterBrightnessFX@@QAEAAU0@ABU0@@Z
+// STUB: SHH 0x10365360 ??_GTCinemaFilterGrainFX@@UAEPAXI@Z // The grain destructor call and generated cleanup still differ.
+// FUNCTION: SHH 0x1036ca60 ??$XML_Serialize_Common@UTDbgXmlPropertyReader@@@TXMLSpecialFX@@AAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036cb10 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterBrightnessFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036cc20 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterBrightnessFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036d8c0 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TDepthOfFieldFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// STUB: SHH 0x103707a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The text writer emits the same extent with different instructions.
+// STUB: SHH 0x103709a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The binary writer emits the same extent with different instructions.
+// STUB: SHH 0x10370ad0 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z // The binary reader emits the same extent with different instructions.
+// STUB: SHH 0x10370bf0 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z // The group text writer expands a shorter serialization path.
+// STUB: SHH 0x10370e10 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z // The group binary writer expands a shorter serialization path.
 // FUNCTION: SHH 0x10370680 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z
+
+// FUNCTION: SHH 0x10363ca0 ??4TCinemaFilterBloomFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10364940 ??4TCinemaFilterDepthOfFieldFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10365430 ??4TCinemaFilterGrainFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10365c60 ??4TCinemaFilterTintFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103663c0 ??4TCinemaFilterToneMapFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103673f0 ??4TFogFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10368360 ??4TWeatherFogFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10368d80 ??4TWeatherFXTextures@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1036a140 ??4TWeatherParticleFogFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1036adb0 ??4TWeatherRainFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1036bab0 ??4TWeatherSnowFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1036c880 ??4THeatHazeFX@@QAEAAU0@ABU0@@Z

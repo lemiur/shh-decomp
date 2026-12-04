@@ -406,8 +406,8 @@ public:
 	void SetDeadZone(float DeadZone); // commandmanager.cpp:2526
 	static void SetDeadZone(void* pFloat); // commandmanager.cpp:2551
 	const TInputData& GetInputFrameData(unsigned char, int) const;
+	void ClearLockedInputStream();
 }; // sizeof 0x9B0
-
 struct IToggleCharacterInputDisable : public IEntity
 {
 	INSTANCE_DECLARE(IToggleCharacterInputDisable, IEntity, true) // commandmanager.h:565

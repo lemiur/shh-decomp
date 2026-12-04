@@ -63,5 +63,6 @@ void ApplyForce(IObject* object, float elapsed, const TVector& force, const TVec
 void ApplyTorque(IObject* object, float elapsed, const TRotation& torque);
 }
 }
+namespace physics { namespace system { void Init(); } }
 
 #endif

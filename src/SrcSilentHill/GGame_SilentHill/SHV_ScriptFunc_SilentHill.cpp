@@ -26,22 +26,22 @@ struct TSortProspectsStalkStateSHV
 
 #include "SHV_DialogueTreeSystem.h"
 #include "SHV_SHELL_OnScreenText.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// include: c:\slayer\PC\Slayer\StdOs
+#include "SHV_ICharacterSilentHill.h"
+#include "SHV_Swarm.h"
+#include "WpnComMelee.h"
+#include "SHV_IAlex.h"
+#include "SHV_IType.h"
+#include "SHV_ISepulcher.h"
+#include "WpnComAmmo.h"
+#include "ICameraControl.h"
+#include "GOTypes.h"
+#include "AI.h"
+#include "../../SrcCore/GCore/AIAttributes.h"
+#include "TWeaponManager.h"
+#include "SHV_TSilentHillLoadSaveInterface.h"
+#undef GetObject
+#include "SHV_AIEnumValues.h"
 
 
 
@@ -204,17 +204,17 @@ void char_script_BaseCharacter::EnableInvertedGravity(bool bStickToGravity) // F
 
 
 
-// STUB: SHH 0x10dd9f00 ?GetFlashlightDirection@char_script_BaseCharacter@@QAE_NAAUTVector@@@Z // Retail body remains to be reconstructed.
 
-
-
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::GetFlashlightDirection(TVector& vDir) // FUNCTION: SHH 0x10dd9f00
+{
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
+	if (pAlex && TFlashlight::m_bOn)
+	{
+		vDir = pAlex->m_LightFlashlight.GetLightDirection();
+		return true;
+	}
+	return false;
+}
 
 // STUB: SHH 0x10dd9f70 ?SetFrontHitAngle@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
 
@@ -234,14 +234,14 @@ void char_script_BaseCharacter::EnableInvertedGravity(bool bStickToGravity) // F
 
 
 
-// STUB: SHH 0x10dda110 ?StartWeaponArmed@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
-
-
-
-
-
-
+bool char_script_BaseCharacter::StartWeaponArmed() // FUNCTION: SHH 0x10dda110
+{
+	ICharacterSilentHill* pCharacter = rtti_cast<ICharacterSilentHill>(m_owner);
+	if (pCharacter && pCharacter->m_bScriptStartWeaponArmed)
+		return true;
+	return false;
+}
 
 // STUB: SHH 0x10dda150 ?GetCharacterClass@char_script_BaseCharacter@@QAEHH@Z // Retail body remains to be reconstructed.
 
@@ -270,11 +270,11 @@ void char_script_BaseCharacter::EnableInvertedGravity(bool bStickToGravity) // F
 
 
 
-// STUB: SHH 0x10dda220 ?SetOldMeleeWeaponCollisionFlag@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
 
-
-
-
+void char_script_BaseCharacter::SetOldMeleeWeaponCollisionFlag(bool flag) // FUNCTION: SHH 0x10dda220
+{
+	TWeaponComponentMelee::s_bUseOldCollisionMethod = flag;
+}
 // STUB: SHH 0x10dda240 ?Inventory_CanPickup@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
 
 
@@ -331,24 +331,24 @@ bool char_script_BaseCharacter::Inventory_IsViewingPickup() // FUNCTION: SHH 0x1
 	return static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Inspection_IsActive();
 }
 
-// STUB: SHH 0x10dda620 ?Inventory_Load@char_script_BaseCharacter@@QAEXPBD@Z // Retail body remains to be reconstructed.
+
+void char_script_BaseCharacter::Inventory_Load(const char* itemName) // FUNCTION: SHH 0x10dda620
+{
+	int itemID = TWeaponManager::GetInstance()->GetWeaponID(itemName);
+	ICharacterSilentHill* pCharacter = rtti_cast<ICharacterSilentHill>(m_owner);
+	if (pCharacter)
+		pCharacter->LoadInventoryItem(itemID, 0, false, true);
+}
 
 
 
-
-
-
-
-
-
-// STUB: SHH 0x10dda680 ?Inventory_IsObjectWaitingForDeletion@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Inventory_IsObjectWaitingForDeletion(int entityID) // FUNCTION: SHH 0x10dda680
+{
+	IObject* pObject = TGO::GetObject(entityID, false);
+	if (pObject && pObject->WaitingForDeletion())
+		return true;
+	return false;
+}
 
 
 
@@ -445,11 +445,11 @@ bool char_script_BaseCharacter::IsFirstFrame() // FUNCTION: SHH 0x10ddb1c0
 
 
 
-// STUB: SHH 0x10ddb1f0 ?GetAIClassName@char_script_BaseCharacter@@QAEPBDXZ // Retail body remains to be reconstructed.
 
-
-
-
+const char* char_script_BaseCharacter::GetAIClassName() // FUNCTION: SHH 0x10ddb1f0
+{
+	return TAITools::CharClassNameFromEnum(GetOwner()->GetAI()->GetAttributes()->Get_CharClass());
+}
 
 // STUB: SHH 0x10ddb230 ?AI_GetAttributesSHV@char_script_BaseCharacter@@QAEAAUTAIAttributesSHV@@XZ // Retail body remains to be reconstructed.
 
@@ -633,56 +633,56 @@ bool char_script_BaseCharacter::IsFirstFrame() // FUNCTION: SHH 0x10ddb1c0
 
 
 
-// STUB: SHH 0x10ddb840 ?Needler_StartOnCeiling@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+
+bool char_script_BaseCharacter::Needler_StartOnCeiling() // FUNCTION: SHH 0x10ddb840
+{
+	INeedler* pNeedler = rtti_cast<INeedler>(m_owner);
+	if (pNeedler)
+		return pNeedler->m_bStartOnCeiling;
+	return false;
+}
 
 
 
 
+bool char_script_BaseCharacter::Order_WeaponIsNone() // FUNCTION: SHH 0x10ddb880
+{
+	IOrder* pOrder = rtti_cast<IOrder>(m_owner);
+	if (pOrder && pOrder->m_sOrderWeapon == "None")
+		return true;
+	return false;
+}
 
 
 
 
-
-
-// STUB: SHH 0x10ddb880 ?Order_WeaponIsNone@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Order_WeaponIsPipe() // FUNCTION: SHH 0x10ddb8d0
+{
+	IOrder* pOrder = rtti_cast<IOrder>(m_owner);
+	if (pOrder && pOrder->m_sOrderWeapon == "Pipe")
+		return true;
+	return false;
+}
 
 
 
-// STUB: SHH 0x10ddb8d0 ?Order_WeaponIsPipe@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddb920 ?Order_WeaponIsRifle@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Order_WeaponIsRifle() // FUNCTION: SHH 0x10ddb920
+{
+	IOrder* pOrder = rtti_cast<IOrder>(m_owner);
+	if (pOrder && pOrder->m_sOrderWeapon == "Rifle")
+		return true;
+	return false;
+}
 
 
 
 
-
-
-
-
-
-
-// STUB: SHH 0x10ddb970 ?Order_SetWeapon@char_script_BaseCharacter@@QAEXPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
+void char_script_BaseCharacter::Order_SetWeapon(const char* weaponName) // FUNCTION: SHH 0x10ddb970
+{
+	IOrder* pOrder = rtti_cast<IOrder>(m_owner);
+	if (pOrder)
+		pOrder->m_sOrderWeapon = weaponName;
+}
 
 
 // STUB: SHH 0x10ddb9b0 ?Sepulcher_AlertMeatSacks@char_script_BaseCharacter@@QAEXMHM@Z // Retail body remains to be reconstructed.
@@ -704,36 +704,36 @@ bool char_script_BaseCharacter::IsFirstFrame() // FUNCTION: SHH 0x10ddb1c0
 
 
 
-// STUB: SHH 0x10ddbb70 ?Sepulcher_QueueGlassAttack@char_script_BaseCharacter@@QAE_NPAUTSequence@scripting@@HH@Z // Retail body remains to be reconstructed.
+
+bool char_script_BaseCharacter::Sepulcher_QueueGlassAttack(scripting::TSequence* attack, int blend, int skip) // FUNCTION: SHH 0x10ddbb70
+{
+	ISepulcher* pSepulcher = rtti_cast<ISepulcher>(m_owner);
+	if (pSepulcher)
+		return pSepulcher->QueueGlassAttack(attack, blend, skip);
+	return false;
+}
 
 
 
 
 
+void char_script_BaseCharacter::Sepulcher_UnqueueGlassAttack() // FUNCTION: SHH 0x10ddbbb0
+{
+	ISepulcher* pSepulcher = rtti_cast<ISepulcher>(m_owner);
+	if (pSepulcher)
+		pSepulcher->UnqueueGlassAttack();
+}
 
 
 
 
-
-
-// STUB: SHH 0x10ddbbb0 ?Sepulcher_UnqueueGlassAttack@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddbbe0 ?Sepulcher_SpawnGlassAttack@char_script_BaseCharacter@@QAE_NABUTVector@@MH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Sepulcher_SpawnGlassAttack(const TVector& location, float radius, int targetID) // FUNCTION: SHH 0x10ddbbe0
+{
+	ISepulcher* pSepulcher = rtti_cast<ISepulcher>(m_owner);
+	if (pSepulcher)
+		return pSepulcher->SpawnGlassAttack(location, radius, targetID);
+	return false;
+}
 
 
 
@@ -765,17 +765,17 @@ bool char_script_BaseCharacter::IsFirstFrame() // FUNCTION: SHH 0x10ddb1c0
 
 
 
-// STUB: SHH 0x10ddbe90 ?Sepulcher_Kill@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
 
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::Sepulcher_Kill(int sepulcher) // FUNCTION: SHH 0x10ddbe90
+{
+	ISepulcher* pSepulcher;
+	if (sepulcher)
+		pSepulcher = rtti_cast<ISepulcher>(TGO::GetObject(sepulcher, false));
+	else
+		pSepulcher = rtti_cast<ISepulcher>(m_owner);
+	if (pSepulcher)
+		pSepulcher->Kill();
+}
 
 
 
@@ -836,32 +836,32 @@ bool char_script_BaseCharacter::IsFirstFrame() // FUNCTION: SHH 0x10ddb1c0
 
 
 
-// STUB: SHH 0x10ddc170 ?GetCharacterStance@char_script_BaseCharacter@@QAEHPAUICharacter@@@Z // Retail body remains to be reconstructed.
+
+int char_script_BaseCharacter::GetCharacterStance(ICharacter* pCharacter) // FUNCTION: SHH 0x10ddc170
+{
+	if (pCharacter)
+	{
+		EAICharClass eClass = pCharacter->GetAI()->GetAttributes()->Get_CharClass();
+		return m_owner->GetAI()->GetAttributes()->Get_CharacterStance(eClass);
+	}
+	return CHARCLASS_INVALID;
+}
+
+int char_script_BaseCharacter::GetCharacterStanceTowardAlex(ICharacter* pCharacter) // FUNCTION: SHH 0x10ddc1e0
+{
+	if (!pCharacter)
+		return CHARCLASS_INVALID;
+	return pCharacter->GetAI()->GetAttributes()->Get_CharacterStance(static_cast<EAICharClass>(CHARCLASS_Alex));
+}
 
 
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddc1e0 ?GetCharacterStanceTowardAlex@char_script_BaseCharacter@@QAEHPAUICharacter@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddc230 ?GetCharacterStanceTowardAlex@char_script_BaseCharacter@@QAEHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+int char_script_BaseCharacter::GetCharacterStanceTowardAlex(int id) // FUNCTION: SHH 0x10ddc230
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(id, false));
+	if (!pCharacter)
+		return CHARCLASS_INVALID;
+	return pCharacter->GetAI()->GetAttributes()->Get_CharacterStance(static_cast<EAICharClass>(CHARCLASS_Alex));
+}
 
 
 int char_script_BaseCharacter::GetHomingTarget() // FUNCTION: SHH 0x10ddc290 // Verify the homing target lookup and health check.
@@ -1320,15 +1320,15 @@ void char_script_BaseCharacter::Reticule_Disable() // FUNCTION: SHH 0x10dddf50 /
 }
 
 
-// STUB: SHH 0x10dddf70 ?GetTargetLocUnderFlashlight@char_script_BaseCharacter@@QAE_NPAUTVector@@@Z // Retail body remains to be reconstructed.
 
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::GetTargetLocUnderFlashlight(TVector* vec) // FUNCTION: SHH 0x10dddf70
+{
+	IAlex* pAlex = rtti_cast<IAlex>(m_owner);
+	// The PC implementation leaves the output vector untouched.
+	if (pAlex)
+		return true;
+	return false;
+}
 
 
 
@@ -1359,21 +1359,16 @@ void char_script_BaseCharacter::Reticule_Disable() // FUNCTION: SHH 0x10dddf50 /
 
 
 
-// STUB: SHH 0x10dde180 ?EnableHeadTracking@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
 
+void char_script_BaseCharacter::EnableHeadTracking() // FUNCTION: SHH 0x10dde180
+{
+	m_owner->m_headtrackmgr.GetController_BlockAllTargeting().Unblock();
+}
 
-
-
-// STUB: SHH 0x10dde1b0 ?DisableHeadTracking@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::DisableHeadTracking() // FUNCTION: SHH 0x10dde1b0
+{
+	m_owner->m_headtrackmgr.GetController_BlockAllTargeting().Block();
+}
 
 
 
@@ -1381,18 +1376,23 @@ void char_script_BaseCharacter::Reticule_Disable() // FUNCTION: SHH 0x10dddf50 /
 
 
 
-// STUB: SHH 0x10dde1e0 ?GetWeaponTargetBodyFollow@char_script_BaseCharacter@@QAEABUTVector@@XZ // Retail body remains to be reconstructed.
 
 
 
 
 
-// STUB: SHH 0x10dde200 ?GetWeaponTargetHeadFollow@char_script_BaseCharacter@@QAEABUTVector@@XZ // Retail body remains to be reconstructed.
 
+const TVector& char_script_BaseCharacter::GetWeaponTargetBodyFollow() // FUNCTION: SHH 0x10dde1e0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->m_weaponTargetBodyFollow;
+}
 
-
-
-
+const TVector& char_script_BaseCharacter::GetWeaponTargetHeadFollow() // FUNCTION: SHH 0x10dde200
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->m_weaponTargetHeadFollow;
+}
 
 
 void char_script_BaseCharacter::SetWeaponTarget(const TVector& target) // FUNCTION: SHH 0x10dde220 // Pending comparison with the retail body.
@@ -1403,19 +1403,19 @@ void char_script_BaseCharacter::SetWeaponTarget(const TVector& target) // FUNCTI
 }
 
 
-// STUB: SHH 0x10dde260 ?TwoHandWeaponIK_Enable@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
+
+void char_script_BaseCharacter::TwoHandWeaponIK_Enable(bool enable) // FUNCTION: SHH 0x10dde260
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->m_bTwoHandWeaponIKEnabled = enable;
+}
 
 
-
-
-
-
-// STUB: SHH 0x10dde290 ?TwoHandWeaponIK_IsEnabled@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
+bool char_script_BaseCharacter::TwoHandWeaponIK_IsEnabled() // FUNCTION: SHH 0x10dde290
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->m_bTwoHandWeaponIKEnabled;
+}
 // STUB: SHH 0x10dde2b0 ?SetWeaponTargetStraightAhead@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
 
 
@@ -1427,12 +1427,12 @@ void char_script_BaseCharacter::SetWeaponTarget(const TVector& target) // FUNCTI
 
 
 
-// STUB: SHH 0x10dde350 ?Strafe_SetTranslation@char_script_BaseCharacter@@QAEXABUTVector@@@Z // Retail body remains to be reconstructed.
 
-
-
-
-
+void char_script_BaseCharacter::Strafe_SetTranslation(const TVector& trans) // FUNCTION: SHH 0x10dde350
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->m_rangedTranslationVec = trans;
+}
 
 
 const TVector& char_script_BaseCharacter::Camera_LookDirection() // FUNCTION: SHH 0x10dde390
@@ -1881,20 +1881,20 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10ddfaf0 ?GrappleCam_Trigger@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+
+void char_script_BaseCharacter::GrappleCam_Trigger() // FUNCTION: SHH 0x10ddfaf0
+{
+	ICameraControl* pCam = TGO::GetCameraManager()->FindDefaultCamera("Grapple");
+	if (pCam)
+		pCam->Trigger();
+}
 
 
-
-
-
-
-
-// STUB: SHH 0x10ddfb30 ?GrappleCam_UnTrigger@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
+void char_script_BaseCharacter::GrappleCam_UnTrigger() // FUNCTION: SHH 0x10ddfb30
+{
+	ICameraControl* pCam = TGO::GetCameraManager()->FindDefaultCamera("Grapple");
+	if (pCam) pCam->UnTrigger();
+}
 // STUB: SHH 0x10ddfb70 ?GrappleCam_ClearBehaviors@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
 
 
@@ -2068,121 +2068,121 @@ bool char_script_BaseCharacter::Hud_IsPrecisionCameraVerticallyInverted() // FUN
 
 
 
-// STUB: SHH 0x10de0330 ?Swarm_AreAttachmentPointsAvailable@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
+bool char_script_BaseCharacter::Swarm_AreAttachmentPointsAvailable() // FUNCTION: SHH 0x10de0330
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->AreAttachmentPointsAvailable();
+}
 
 
 
+bool char_script_BaseCharacter::Swarm_IsAnyAttachmentPointOccupied() // FUNCTION: SHH 0x10de0360
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->IsAnyAttachmentPointOccupied();
+}
 
 
+bool char_script_BaseCharacter::Swarm_IsAnyAttachmentPointClaimed() // FUNCTION: SHH 0x10de0390
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->IsAnyAttachmentPointClaimed();
+}
 
-// STUB: SHH 0x10de0360 ?Swarm_IsAnyAttachmentPointOccupied@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
+int char_script_BaseCharacter::Swarm_GetNextAvailableAttachment(int startFrom) // FUNCTION: SHH 0x10de03c0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->GetNextAttachment(true, startFrom);
+}
 
 
+int char_script_BaseCharacter::Swarm_GetNextOccupiedAttachment(int startFrom) // FUNCTION: SHH 0x10de03f0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->GetNextAttachment(false, startFrom);
+}
 
 
 
-// STUB: SHH 0x10de0390 ?Swarm_IsAnyAttachmentPointClaimed@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Swarm_StartFlyingToAttachment(int attachmentID, float travelTime) // FUNCTION: SHH 0x10de0420
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->StartFlyingToAttachment(attachmentID, travelTime);
+}
 
 
+void char_script_BaseCharacter::Swarm_StartFlyingToCharacter(int targetID, const TVector& offset, float speed) // FUNCTION: SHH 0x10de0460
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->StartFlyingToCharacter(targetID, offset, speed);
+}
 
 
+void char_script_BaseCharacter::Swarm_StopFlying() // FUNCTION: SHH 0x10de04a0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->StopFlying();
+}
 
 
-// STUB: SHH 0x10de03c0 ?Swarm_GetNextAvailableAttachment@char_script_BaseCharacter@@QAEHH@Z // Retail body remains to be reconstructed.
 
+void char_script_BaseCharacter::Swarm_RegisterAttachment(const char* pBoneName, float priority, short attachSeq, const char* detachSeq) // FUNCTION: SHH 0x10de04d0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->RegisterAttachment(pBoneName, priority, attachSeq, detachSeq);
+}
 
 
+void char_script_BaseCharacter::Swarm_AllAttachmentsRegistered() // FUNCTION: SHH 0x10de0510
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->AllAttachmentsRegistered();
+}
 
 
 
-// STUB: SHH 0x10de03f0 ?Swarm_GetNextOccupiedAttachment@char_script_BaseCharacter@@QAEHH@Z // Retail body remains to be reconstructed.
+float char_script_BaseCharacter::Swarm_HowMuchFlightIsComplete() // FUNCTION: SHH 0x10de0540
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->HowMuchFlightIsComplete();
+}
 
 
+float char_script_BaseCharacter::Swarm_GetDistanceSqFromPlayer() // FUNCTION: SHH 0x10de0570
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->GetDistanceSqFromPlayer();
+}
 
 
+void char_script_BaseCharacter::Swarm_SetFlightSpeed(float speed0to1) // FUNCTION: SHH 0x10de05a0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetFlightSpeed(speed0to1);
+}
 
 
+void char_script_BaseCharacter::Swarm_MakeFacingBlendTargetTheAttachment() // FUNCTION: SHH 0x10de05d0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetBlendToAttachment(true);
+}
 
-// STUB: SHH 0x10de0420 ?Swarm_StartFlyingToAttachment@char_script_BaseCharacter@@QAE_NHM@Z // Retail body remains to be reconstructed.
 
+void char_script_BaseCharacter::Swarm_MakeFacingBlendTargetTheGround() // FUNCTION: SHH 0x10de0600
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetBlendToAttachment(false);
+}
 
 
-
-
-
-// STUB: SHH 0x10de0460 ?Swarm_StartFlyingToCharacter@char_script_BaseCharacter@@QAEXHABUTVector@@M@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0540 ?Swarm_HowMuchFlightIsComplete@char_script_BaseCharacter@@QAEMXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0570 ?Swarm_GetDistanceSqFromPlayer@char_script_BaseCharacter@@QAEMXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de05a0 ?Swarm_SetFlightSpeed@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de05d0 ?Swarm_MakeFacingBlendTargetTheAttachment@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0600 ?Swarm_MakeFacingBlendTargetTheGround@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0630 ?Swarm_SetFacingBlendTarget@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
+void char_script_BaseCharacter::Swarm_SetFacingBlendTarget(float blend0to1) // FUNCTION: SHH 0x10de0630
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetBlendAmount(blend0to1);
+}
 
 // STUB: SHH 0x10de0660 ?Swarm_AttachToAttachmentPoint@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
@@ -2209,39 +2209,39 @@ bool char_script_BaseCharacter::Hud_IsPrecisionCameraVerticallyInverted() // FUN
 
 
 
+bool char_script_BaseCharacter::Swarm_MidairCollision() // FUNCTION: SHH 0x10de0700
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->MidairCollision();
+}
 
 
+void char_script_BaseCharacter::Swarm_SetStartTangentOffset(float x, float y, float z, float blendTimeInSecs) // FUNCTION: SHH 0x10de0730
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetTangentOffset(true, TVector(x, y, z), blendTimeInSecs);
+}
 
 
+void char_script_BaseCharacter::Swarm_SetEndTangentOffset(float x, float y, float z, float blendTimeInSecs) // FUNCTION: SHH 0x10de0790
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetTangentOffset(false, TVector(x, y, z), blendTimeInSecs);
+}
 
 
-// STUB: SHH 0x10de0730 ?Swarm_SetStartTangentOffset@char_script_BaseCharacter@@QAEXMMMM@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Swarm_SetStartOffset(float x, float y, float z, float blendTimeInSecs) // FUNCTION: SHH 0x10de07f0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetOffset(true, TVector(x, y, z), blendTimeInSecs);
+}
 
 
-
-
-
-
-// STUB: SHH 0x10de0790 ?Swarm_SetEndTangentOffset@char_script_BaseCharacter@@QAEXMMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de07f0 ?Swarm_SetStartOffset@char_script_BaseCharacter@@QAEXMMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::Swarm_SetEndOffset(float x, float y, float z, float blendTimeInSecs) // FUNCTION: SHH 0x10de0850
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->GetSwarmAttachmentManager()->SetOffset(false, TVector(x, y, z), blendTimeInSecs);
+}
 
 // STUB: SHH 0x10de08b0 ?Swarm_DetachBugOnAttachment@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
 
@@ -2289,74 +2289,74 @@ bool char_script_BaseCharacter::Hud_IsPrecisionCameraVerticallyInverted() // FUN
 
 
 
-// STUB: SHH 0x10de0a00 ?Swarm_DetachMyself@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+
+bool char_script_BaseCharacter::Swarm_DetachMyself() // STUB: SHH 0x10de0a00 // Needs the inline TSwarmAttachmentManager::DetachMyself body in SHV_Swarm.h.
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	TSwarmAttachmentManager* pAttachmentManager = pCharacter->GetSwarmAttachmentManager();
+	return pAttachmentManager->DetachBugOnAttachment(pAttachmentManager->GetFlyingToBone());
+}
 
 
+bool char_script_BaseCharacter::Swarm_CanSeeAttachmentPoint(int attachmentID) // FUNCTION: SHH 0x10de0a30
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->CanSeeAttachmentPoint(attachmentID);
+}
 
 
+const char* char_script_BaseCharacter::Swarm_GetDetachSequence(int attachmentID) // FUNCTION: SHH 0x10de0a60
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->GetDetachSequence(attachmentID);
+}
 
 
-
-// STUB: SHH 0x10de0a30 ?Swarm_CanSeeAttachmentPoint@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0a60 ?Swarm_GetDetachSequence@char_script_BaseCharacter@@QAEPBDH@Z // Retail body remains to be reconstructed.
+short char_script_BaseCharacter::Swarm_GetAttachSequence(int attachmentID) // FUNCTION: SHH 0x10de0a90
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->GetAttachSequence(attachmentID);
+}
 
 
+int char_script_BaseCharacter::Swarm_WhatAmIAttachedTo() // FUNCTION: SHH 0x10de0ac0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->GetFlyingToBone();
+}
 
 
+int char_script_BaseCharacter::Swarm_GetBugOnAttachment(int attachmentID) // FUNCTION: SHH 0x10de0af0
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->GetBugOnAttachment(attachmentID);
+}
 
 
-// STUB: SHH 0x10de0a90 ?Swarm_GetAttachSequence@char_script_BaseCharacter@@QAEFH@Z // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Swarm_IsBugOnAttachment(int attachmentID) // FUNCTION: SHH 0x10de0b20
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->IsBugOnAttachment(attachmentID);
+}
 
 
+bool char_script_BaseCharacter::Swarm_IsCharacterAttached(int character) // FUNCTION: SHH 0x10de0b50
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	return pCharacter->GetSwarmAttachmentManager()->IsCharacterAttached(character);
+}
 
 
-
-
-// STUB: SHH 0x10de0ac0 ?Swarm_WhatAmIAttachedTo@char_script_BaseCharacter@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0af0 ?Swarm_GetBugOnAttachment@char_script_BaseCharacter@@QAEHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0b20 ?Swarm_IsBugOnAttachment@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0b50 ?Swarm_IsCharacterAttached@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10de0b80 ?Swarm_HurtPlayer@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x10de0b80
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	if (pPlayer)
+	{
+		TGDamage playerDamage;
+		playerDamage.damage = static_cast<float>(damage);
+		TGO::Object_Damage(pPlayer, playerDamage);
+	}
+}
 
 
 
@@ -2773,17 +2773,17 @@ bool char_script_BaseCharacter::Hud_IsPrecisionCameraVerticallyInverted() // FUN
 
 
 
-// STUB: SHH 0x10de1740 ?SetAchievement@char_script_BaseCharacter@@QAEXI@Z // Retail body remains to be reconstructed.
+
+void char_script_BaseCharacter::SetAchievement(unsigned int nAchievementId) // FUNCTION: SHH 0x10de1740
+{
+	Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RegisterAchievement(nAchievementId);
+}
 
 
-
-
-
-// STUB: SHH 0x10de1780 ?SetRichPresence@char_script_BaseCharacter@@QAEXII@Z // Retail body remains to be reconstructed.
-
-
-
-
+void char_script_BaseCharacter::SetRichPresence(unsigned int nPresenceId, unsigned int nLocationId) // FUNCTION: SHH 0x10de1780
+{
+	Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(nPresenceId, nLocationId, false);
+}
 
 
 
@@ -3262,21 +3262,21 @@ void char_script_BaseCharacter::Hud_TurnOffAmmoCountInstantly() // FUNCTION: SHH
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->AmmoCount_TurnOffInstantly();
 }
-// STUB: SHH 0x10de04a0 ?Swarm_StopFlying@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x10de04d0 ?Swarm_RegisterAttachment@char_script_BaseCharacter@@QAEXPBDMF0@Z // Retail body remains to be reconstructed.
-// STUB: SHH 0x10de0510 ?Swarm_AllAttachmentsRegistered@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x10de0700 ?Swarm_MidairCollision@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x10de0850 ?Swarm_SetEndOffset@char_script_BaseCharacter@@QAEXMMMM@Z // Retail body remains to be reconstructed.
+
+
+
+
+
 // STUB: SHH 0x10de3660 ?VisualHint_MotionBlurNudge@TRndRenderable@@QAEXABUTVector@@ABU?$TResource@UTRndMaterial@@@@@Z // The motion-blur hint class and renderer base vtable need recovery.
 // STUB: SHH 0x10de3740 ?Duplicate@TRndVisualHint_MotionBlurNudge@@MAEPAU1@XZ // The renderer base constructor, destructor and protected vtable entries need recovery.
 // STUB: SHH 0x10de3810 ??_ETRndVisualHint_MotionBlurNudge@@UAEPAXI@Z // The deleting destructor depends on the renderer base constructor and destructor declarations.
-// STUB: SHH 0x10de39a0 ??$rtti_cast@UIElle@@@@YAPAUIElle@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3a10 ??$rtti_cast@UINeedler@@@@YAPAUINeedler@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3a80 ??$rtti_cast@UIOrder@@@@YAPAUIOrder@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3af0 ??$rtti_cast@UISepulcher@@@@YAPAUISepulcher@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3b60 ??$rtti_cast@UTWeaponComponentAmmo@@@@YAPAUTWeaponComponentAmmo@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3cb0 ??$rtti_cast@UIBloodBoss@@@@YAPAUIBloodBoss@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
-// STUB: SHH 0x10de3d20 ??$rtti_cast@UIAmnion@@@@YAPAUIAmnion@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
+template IElle* rtti_cast<IElle>(TRTTI*); // FUNCTION: SHH 0x10de39a0
+template INeedler* rtti_cast<INeedler>(TRTTI*); // FUNCTION: SHH 0x10de3a10
+template IOrder* rtti_cast<IOrder>(TRTTI*); // FUNCTION: SHH 0x10de3a80
+template ISepulcher* rtti_cast<ISepulcher>(TRTTI*); // FUNCTION: SHH 0x10de3af0
+template TWeaponComponentAmmo* rtti_cast<TWeaponComponentAmmo>(TRTTI*); // FUNCTION: SHH 0x10de3b60
+template IBloodBoss* rtti_cast<IBloodBoss>(TRTTI*); // FUNCTION: SHH 0x10de3cb0
+template IAmnion* rtti_cast<IAmnion>(TRTTI*); // FUNCTION: SHH 0x10de3d20
 // FUNCTION: SHH 0x10de3d90 ?At@?$TArray@UTRule_WeaponLayerRule@TCharScript_Navigation@@@@QAEAAUTRule_WeaponLayerRule@TCharScript_Navigation@@H@Z // Verify the weapon-layer array instance.
 template TCharScript_Navigation::TRule_WeaponLayerRule& TArray<TCharScript_Navigation::TRule_WeaponLayerRule>::At(int);
 // STUB: SHH 0x10de3fd0 ??$SortProspects@UTSortProspectsStalkStateSHV@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalkStateSHV@@@Z // Verify the comparator and VC8 sort expansion.

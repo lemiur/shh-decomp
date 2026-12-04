@@ -201,3 +201,9 @@ template IInstance* TScriptDefTemplate<ITriggerAIGoalEnabled>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<ITriggerAIGoalEnabled>::GetTypeInfo();
 // FUNCTION: SHH 0x10e379d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UITriggerAIGoalEnabled@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ITriggerAIGoalEnabled>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x10e35d90 ?GetTypeInfo@ITriggerAIGoalEnabled@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e35dc0 ?IsTypeOf@ITriggerAIGoalEnabled@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e35e50 ?GetParentTypeInfo@ITriggerAIGoalEnabled@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e35e80 ?GetTypeName@ITriggerAIGoalEnabled@@UAEPBDXZ
+// FUNCTION: SHH 0x10e35ea0 ?IsEditorType@ITriggerAIGoalEnabled@@UBE_NXZ

@@ -32,4 +32,32 @@ struct TFogFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_density; /* +0x028 */
 }; // sizeof 0x2C
 
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TFogFX::CreateCopy() // FUNCTION: SHH 0x103671c0
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TFogFX* pNewFx = new TFogFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
+
+#include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXFog.h"
+
+inline void TFogFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366dd0
+{
+	TRndVFXFog* pfog = static_cast<TRndVFXFog*>(pFX);
+	pfog->SetTint(m_tint / 255.0f);
+	pfog->SetNearFar(m_nearDistance, m_farDistance, -1.0f, -1.0f);
+	pfog->SetScale(m_density);
+	pfog->SetActive(m_enable);
+}
+
+inline void TFogFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10366f30
+{
+	TRndVFXFog* pThisFX = static_cast<TRndVFXFog*>(pFX);
+	pThisFX->Release();
+}
+
 #endif

@@ -38,4 +38,15 @@ struct THeatHazeFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_skyboxBlendFactor; /* +0x028 */
 }; // sizeof 0x2C
 
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* THeatHazeFX::CreateCopy() // FUNCTION: SHH 0x1036c420
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	THeatHazeFX* pNewFx = new THeatHazeFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
+
 #endif

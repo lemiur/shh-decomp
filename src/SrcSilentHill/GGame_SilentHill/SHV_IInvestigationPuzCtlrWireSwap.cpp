@@ -862,17 +862,17 @@ void TXMLWirePuzzleMeshData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("XDifference", m_xDifference);
 }
 
-void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // STUB: SHH 0x10e902d0 // Open. The TFileName temporary layout and resource-manager call evaluation order still differ.
+void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // STUB: SHH 0x10e902d0 // The named filename, calls and frame size agree; retail places the filename two bytes higher.
 {
-	IStandard->base.pIF->pRes->PreCache(TFileName(m_meshName, LOWERCASE), RESOURCETYPE_MODEL, 0);
-
+	TFileName file(m_meshName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
 }
-void TXMLWirePuzzleMeshData::CreateXMLAssets() // STUB: SHH 0x10e90340 // Open. The implicit file conversion and lock call still have different temporary lifetimes.
+void TXMLWirePuzzleMeshData::CreateXMLAssets() // STUB: SHH 0x10e90340 // The named filename, calls and frame size agree; retail places the filename two bytes higher.
 {
 	m_meshSpec.m_file.Set(m_meshName);
-	IStandard->base.pIF->pRes->Lock(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+	TFileName file(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE);
+	IStandard->base.pIF->pRes->Lock(file, RESOURCETYPE_MODEL, 0);
 }
-
 
 void TXMLWirePuzzleMeshData::Init() // FUNCTION: SHH 0x10e903c0
 {
@@ -1424,3 +1424,12 @@ void IInvestigationPuzzle_WireUnhide::Prop_Serialize() // FUNCTION: SHH 0x10e93f
 // FUNCTION: SHH 0x10e9f540 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_WireUnhide@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e9f570 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_WireUnhide@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e9f710 ??_E?$TScriptDefTemplate@UIInvestigationPuzzle_WireUnhide@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10e9e790 ??$MoveOpt@PAUTXMLWirePuzzleMeshData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleMeshData@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10e9e860 ??$placement_new@UTXMLWirePuzzleMeshData@@U1@@@YAPAUTXMLWirePuzzleMeshData@@PAXABU0@@Z
+// FUNCTION: SHH 0x10e9e9e0 ??$UninitializedCopy@PAUTXMLWirePuzzleWireData@@PAU1@@opt@@YAXPAUTXMLWirePuzzleWireData@@00@Z
+// FUNCTION: SHH 0x10e9eb70 ??$UninitializedCopy@PAUTXMLWirePuzzleConnectorData@@PAU1@@opt@@YAXPAUTXMLWirePuzzleConnectorData@@00@Z
+// FUNCTION: SHH 0x10e9ed00 ??$UninitializedCopy@PAUTXMLWirePuzzleOnOffData@@PAU1@@opt@@YAXPAUTXMLWirePuzzleOnOffData@@00@Z
+// FUNCTION: SHH 0x10e9edd0 ??$MoveOpt@PAUTXMLWirePuzzleWireData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleWireData@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10e9ee90 ??$MoveOpt@PAUTXMLWirePuzzleConnectorData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleConnectorData@@00U?$IsPODTag@$0A@@01@@Z
+// STUB: SHH 0x10e9ef50 ??$MoveOpt@PAUTXMLWirePuzzleOnOffData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleOnOffData@@00U?$IsPODTag@$0A@@01@@Z // Retail emits different record copy and cleanup for TXMLWirePuzzleOnOffData.

@@ -146,13 +146,13 @@ template TManager_Object::TObjectInitting* TArray<TManager_Object::TObjectInitti
 // FUNCTION: SHH 0x10249e50 ??_E?$THashString@PAUTClassType@@$0EH@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1024bd30 ??_E?$TArray@UTObjectInitting@TManager_Object@@@@UAEPAXI@Z
 
-int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // STUB: SHH 0x1023f3f0 // Retail places the two size locals in reversed stack slots.
+int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // FUNCTION: SHH 0x1023f3f0
 {
-	int totalSize = (*p1)->sizeTotal;
-	int otherTotalSize = (*p2)->sizeTotal;
-	if (totalSize > otherTotalSize)
+	int size1 = (*p1)->sizeTotal;
+	int size2 = (*p2)->sizeTotal;
+	if (size1 > size2)
 		return -1;
-	if (totalSize < otherTotalSize)
+	if (size1 < size2)
 		return 1;
 	return 0;
 }
@@ -801,5 +801,33 @@ void TManager_Object::Physics_GlobalEnable(bool valid) // FUNCTION: SHH 0x10246e
 		Physics_Term();
 }
 
+#include "../GHavokPhysics/HavokCollisionSystem.h"
+#include "../GHavokPhysics/HavokRigidBodyApi.h"
+
+void TManager_Object::Physics_InitObject(IObject* pObject) // FUNCTION: SHH 0x10246f00
+{
+	if (!m_validPhysics)
+		return;
+	if (!(pObject->managerFlags & MANAGERFLAG_UNK40))
+		return;
+	if (pObject->Disabled())
+		return;
+
+	enum { ObjectPhysicsAllocation = 14 };
+	physics::SetAllocationMark(ObjectPhysicsAllocation);
+	if (pObject->m_physicsRep)
+		pObject->m_physicsRep->Init();
+	physics::ClearAllocationMark();
+}
+
+void TManager_Object::Physics_TermObject(IObject* pObject) // FUNCTION: SHH 0x10246f70
+{
+	delete pObject->GetPhysics();
+	pObject->m_physicsRep = 0;
+}
+
 // FUNCTION: SHH 0x1024d1c0 ??$UninitializedCopy@PAUTType@TSleepStats@@PAU12@@opt@@YAXPAUTType@TSleepStats@@00@Z
 // FUNCTION: SHH 0x1024d8e0 ??$MoveOpt@PAUTType@TSleepStats@@PAU12@@detail@opt@@YAXPAUTType@TSleepStats@@00U?$IsPODTag@$0A@@01@@Z
+
+template void T_TriSortList<IObject>::OnHeapSwitch();
+template void T_TriSortList<IObject>::OnHeapReset();

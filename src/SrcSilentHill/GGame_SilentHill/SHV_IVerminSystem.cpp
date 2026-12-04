@@ -1,5 +1,5 @@
-#include "StdDynArray.hpp"
 #include <TPropertySystem.h>
+#include <InstanceManager.h>
 #include "SHV_IVerminSystem.h"
 #include "StdFileName.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
@@ -7,7 +7,7 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "TProperty.h"
 #include "StdRTTI.h"
-#include "InstanceManager.h"
+#include "StdDynArray.hpp"
 struct TSplineCR;
 struct IPointSpline;
 #include "SHV_IBound.h"
@@ -16,6 +16,8 @@ struct IPointSpline;
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "StdTimer.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "StdMathBound.h"
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -26,9 +28,7 @@ static inline TResourceManager* IResource()
 	return IEngine()->pRes;
 }
 
-
-
-
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 
 
 
@@ -1116,13 +1116,13 @@ void IVerminSystem::TVermin::FlyingReact() // FUNCTION: SHH 0x10ec82e0
 {
 }
 
-// STUB: SHH 0x10ec82f0 // Needs the mesh resource restore on stream load.
 
-
-
-
-
-
+void IVerminSystem::TVermin::StreamingCallbackLoad() // STUB: SHH 0x10ec82f0 // The bounding-box calls and scale agree; retail reserves four more bytes in the frame.
+{
+	TBoundBox box;
+	m_pMesh->GetLocalBounds(0, box);
+	m_boundRadius = box.GetMaxRadius() * m_realScale;
+}
 
 
 
@@ -1828,18 +1828,18 @@ template void TArray<IVerminManager::TVermin::TMesh>::Add<IVerminManager::TVermi
 template void TArray<IVerminManager::TVermin::TState>::Reset();
 // FUNCTION: SHH 0x10ed8ea0 ??$Add@PBUTState@TVermin@IVerminManager@@@?$TArray@UTState@TVermin@IVerminManager@@@@QAEXPBUTState@TVermin@IVerminManager@@0@Z
 template void TArray<IVerminManager::TVermin::TState>::Add<IVerminManager::TVermin::TState const*>(IVerminManager::TVermin::TState const*, IVerminManager::TVermin::TState const*);
-// STUB: SHH 0x10ed9400 ?CreateInstance@?$TScriptDefTemplate@UIVerminManager@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ed9400 ?CreateInstance@?$TScriptDefTemplate@UIVerminManager@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminManager>::CreateInstance();
 // FUNCTION: SHH 0x10ed9580 ?GetTypeInfo@?$TScriptDefTemplate@UIVerminManager@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<IVerminManager>::GetTypeInfo();
-// STUB: SHH 0x10ed95b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminManager@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ed95b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10ed9750 ??_E?$TScriptDefTemplate@UIVerminManager@@@@UAEPAXI@Z // Compiler-generated deleting destructor.
-// STUB: SHH 0x10ed97a0 ?CreateInstance@?$TScriptDefTemplate@UIVerminSystem@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ed97a0 ?CreateInstance@?$TScriptDefTemplate@UIVerminSystem@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminSystem>::CreateInstance();
 // FUNCTION: SHH 0x10ed9920 ?GetTypeInfo@?$TScriptDefTemplate@UIVerminSystem@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<IVerminSystem>::GetTypeInfo();
-// STUB: SHH 0x10ed9950 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminSystem@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ed9950 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminSystem@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminSystem>::CreateDefaultInstance();
 // STUB: SHH 0x10ecf600 ??$Prop_AddInstPtrList@UIPointSpline@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@FG@Z // Needs the PC IPointSpline declaration with its RTTI accessor.
 // FUNCTION: SHH 0x10ecf6c0 ??$Prop_AddInstPtrList@UIBound@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIBound@@@@@@FG@Z // Verify the bound property instance.
@@ -1880,3 +1880,6 @@ template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<
 // FUNCTION: SHH 0x10ed8ee0 ??$MoveOpt@PAUTState@TVermin@IVerminManager@@PAU123@@detail@opt@@YAXPAUTState@TVermin@IVerminManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.
 // FUNCTION: SHH 0x10ed8fa0 ??$MoveOpt@PAUTVermin@IVerminManager@@PAU12@@detail@opt@@YAXPAUTVermin@IVerminManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.
 // FUNCTION: SHH 0x10ed9330 ??$MoveOpt@PAUTVerminTemplate@IVerminSystem@@PAU12@@detail@opt@@YAXPAUTVerminTemplate@IVerminSystem@@00U?$IsPODTag@$0A@@01@@Z // Verify the typed container copy or move.
+
+// FUNCTION: SHH 0x10ed88e0 ??$Serialize@UIVerminManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUIVerminManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<IVerminManager>(TXMLPropertyFormatter&, char const*, IVerminManager&, TArchive&);
