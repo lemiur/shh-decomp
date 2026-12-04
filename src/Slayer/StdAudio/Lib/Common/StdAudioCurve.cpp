@@ -1,6 +1,7 @@
-
+// include: c:\slayer\PC\Slayer\Standard
 #include "../../StdAudioCurve.h"
 #include "StdAudioDebug.h"
+#include <TXMLPropertyFormatter.h>
 #include <TXMLPropertyFormatter.hpp>
 #include "../../../Standard/StdDynArray.hpp"
 #include <math.h>
@@ -14,7 +15,6 @@ struct CurvePointStruct
 	long m_InterpType;
 };
 }
-
 namespace
 {
 // Inferred name for the curve-size diagnostic limit.
@@ -358,8 +358,8 @@ float StdAudioCurvePoint::__InterpFunction_Falloff(float fX1, float fY1, float f
 
 
 
-// STUB: SHH 0x10c30b00 static ValidateName
-// Needs the Standard XML name validator at its original header path.
+// FUNCTION: SHH 0x10c30b00 static ValidateName
+
 
 
 

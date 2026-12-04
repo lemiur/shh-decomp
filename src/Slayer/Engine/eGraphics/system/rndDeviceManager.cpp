@@ -35,8 +35,8 @@ int TRndDeviceManager::s_numEndFrameCallbacks;
 static TArray<TRndRenderable*> s_deadRenderables;
 static TArray<TRndRenderable*> s_deferredDeadRenderables[1];
 static unsigned int s_deferredDeadRenderableIndex;
-
-
+// The PC renderer reserves category 25 for the dead-renderable queue.
+static const STD_CRITSEC_CATEGORY STD_CRITSEC_RENDERABLEDEADLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(25);
 
 
 
@@ -468,50 +468,50 @@ bool TRndDeviceManager::Init(const TRndDeviceManagerParams& params, TRndWindowMa
 }
 
 
-void TRndDeviceManager::AddDeadRenderable(TRndRenderable* pRenderable) // STUB: SHH 0x111476d0 // The shared declaration's access differs from retail, and deferred deletion still needs its synchronization path.
+void TRndDeviceManager::AddDeadRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x111476d0
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST));
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
 	s_deadRenderables.Add(pRenderable);
 
 }
 
 
-void TRndDeviceManager::DeleteDeadRenderables() // STUB: SHH 0x11147740 // The shared declaration's access differs from retail, and deferred deletion still needs its synchronization path.
+void TRndDeviceManager::DeleteDeadRenderables() // STUB: SHH 0x11147740 // The existing private declaration emits a different symbol from the retail public entry point.
 {
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
+
+
+	s_deferredDeadRenderableIndex = (s_deferredDeadRenderableIndex + 1) % (sizeof(s_deferredDeadRenderables) / sizeof(s_deferredDeadRenderables[0]));
+
+
+
+	unsigned int numRenderables = s_deadRenderables.Length();
+	unsigned int numRemoved = 0;
+	unsigned int numSeen = 0;
+	for (unsigned int i = 0; i < numRenderables; ++i)
+	{
+		TRndRenderable* pRenderable = s_deadRenderables.At(i);
+
+		if (pRenderable)
+		{
+			++numSeen;
+
+
+			if (pRenderable->RemoveFromAllRenderLists())
+			{
+				++numRemoved;
+
+				s_deferredDeadRenderables[s_deferredDeadRenderableIndex].Add(pRenderable);
+				s_deadRenderables.At(i) = 0;
+			}
+		}
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (numRemoved == numSeen)
+		s_deadRenderables.Clear();
 }
 
 

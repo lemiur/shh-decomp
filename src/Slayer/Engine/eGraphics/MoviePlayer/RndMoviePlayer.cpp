@@ -8,13 +8,14 @@
 #include "StdTimer.h"
 #include <stddef.h>
 #include "StdSimple.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include "../../../StdGlobal/StdGlobalResource.h"
 TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrame;
 TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrameNoAlpha;
 TSList<TRndMoviePlayer*>* TRndMoviePlayer::m_pMoviePlayerList;
 TSList<TRndMoviePlayerPlatformSpecificData*>* TRndMoviePlayer::m_pPlatformSpecficDataList;
 TSList<TRndTexture*>* TRndMoviePlayer::m_pTexturesToBeDeletedList;
 bool TRndMoviePlayer::m_bAllIOIsSuspended;
-
 // Flag names without surviving symbols are inferred from the command or state they control.
 enum
 {
@@ -26,7 +27,6 @@ enum
 	RND_MOVIEPLAYER_COMMAND_COMPOSITE = 0x20,
 	RND_MOVIEPLAYER_COMMAND_SETVOLUME = 0x40
 };
-
 enum
 {
 	RND_PLATFORMMOVIE_STATUS_CLOSED = 0x1,
@@ -653,8 +653,10 @@ void TRndMoviePlayer::DecodeNextFrame() // FUNCTION: SHH 0x11176c30
 }
 
 
-static void GetMovieFilePath(const char* pMovieFilename, TString& outPath) // STUB: SHH 0x11177690 static GetMovieFilePath // The PC resource manager lookup needs the matching IStandard interface layout.
+static void GetMovieFilePath(const char* pMovieFilename, TString& outPath) // FUNCTION: SHH 0x11177690 static GetMovieFilePath
 {
+	TFileName absoluteFileName;
+	IStandard->base.pIF->Res()->QueryPath(pMovieFilename, RESOURCETYPE_BINK_MOVIE, absoluteFileName);
 
 
 
@@ -670,9 +672,7 @@ static void GetMovieFilePath(const char* pMovieFilename, TString& outPath) // ST
 
 
 
-
-
-
+	outPath = absoluteFileName.GetFullFilePath();
 
 
 }

@@ -9,7 +9,7 @@
 #include "../system/RndCameraState.hpp"
 #include "../Geometry/RndModel.h"
 // path: Slayer\Engine\eGraphics\scene\RndShadowMapAgent.cpp
-
+#include "../material/RndDynamicTexture.h"
 enum
 {
 	RND_EXEC_PIXEL_LIGHT = 0x10180,
@@ -102,16 +102,16 @@ static TVector2 s_sunStaticCacheAssignment[9] = // GLOBAL: SHH 0x11e567f0
 };
 
 
-
-
-
-
-
-
-
-
-
-
+static TRndProjectorLight* s_pPersonalizedProjectors[2]; // GLOBAL: SHH 0x11e56240
+static TRndProjectorLight* s_pSunlightNearProjector; // GLOBAL: SHH 0x11e56248 // Name inferred from the grid update.
+static TRndProjectorLight* s_pSunlightProjector50; // GLOBAL: SHH 0x11e56250
+static TRndProjectorLight* s_pSunlightFarProjector; // GLOBAL: SHH 0x11e56254 // Name inferred from the grid update.
+static unsigned int s_refCounter; // GLOBAL: SHH 0x11e56260
+static TRndTexture* s_pColourMap; // GLOBAL: SHH 0x11e56278
+static TRndShadowMapResource s_gridProjDBResource; // GLOBAL: SHH 0x11e567c0
+static TRndSunlightGrid s_sunlightGrid; // GLOBAL: SHH 0x11e56970
+static unsigned int s_unk11e5624c; // GLOBAL: SHH 0x11e5624c // The PC constructor clears this slot on the first instance.
+static unsigned int s_numPersonalizedProjectors; // GLOBAL: SHH 0x11e56270
 
 
 
@@ -547,93 +547,93 @@ void TRndShadowMapAgent::PreAllocateTexturesAndShaders() // FUNCTION: SHH 0x1112
 
 
 
-TRndShadowMapAgent::TRndShadowMapAgent() // STUB: SHH 0x11128790 // The first-instance projector loop and shared atlas allocation are incomplete.
+TRndShadowMapAgent::TRndShadowMapAgent() // STUB: SHH 0x11128790 // The first-instance setup is recovered. The retail stack frame and unwind data still differ.
 {
+
+
+
 	InitLists(2, 0, 1);
-	s_bLightMappedSunlight = true;
+
+	if (s_refCounter == 0)
+	{
+		s_bRegistryEnabled = true;
+
+		for (unsigned int i = 0; i < sizeof(s_pPersonalizedProjectors) / sizeof(s_pPersonalizedProjectors[0]); ++i)
+		{
+
+			TRndProjectorLight* pProjector = new TRndProjectorLight;
+
+			pProjector->SetAspectRatio(1.0f);
+			pProjector->SetLightType(RND_LIGHT_PARALLEL);
+			pProjector->SetNearClip(10.0f);
+			pProjector->SetSlopeBias(4.5f);
+			pProjector->SetDepthBias(1.0f);
+
+			pProjector->m_attenuationType = RND_LIGHT_ATTENUATION_NONE;
+
+
+			enum { RND_LIGHT_FLAG_SUNLIGHT_LOCAL = 0x00800000 };
+			pProjector->m_flags |= RND_LIGHT_FLAG_SUNLIGHT_LOCAL | RND_LIGHT_FLAG_PERSONALIZED | RND_LIGHT_FLAG_AFFECTSCHARACTERS;
+			pProjector->m_transformability = RND_LIGHT_TRANFORMABILITY_TRANSLATABLE;
+			pProjector->m_updateStaticTick = 1;
+			pProjector->m_updateDynamicTick = 1;
+			pProjector->SetName(TErrorString("Character Light %d", i).GetBuffer());
+			s_pPersonalizedProjectors[i] = pProjector;
+		}
+		s_pSunlightFarProjector = 0;
+		s_pSunlightNearProjector = 0;
+		s_pSunlightProjector50 = 0;
+		s_unk11e5624c = 0;
+		s_numPersonalizedProjectors = 0;
+
+		s_pColourMap = new TRndTexture;
+		s_pColourMap->Allocate("Colour Atlas", 1024, 512, 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_INTEGER, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+
+
+		s_shadowMapScaleRequested = 0;
+		s_bAllocatedSharedShadowMap = false;
+		s_bClearSharedShadowmaps = true;
+		s_bLightMappedSunlight = true;
+		s_pPersonalizedProjectorGroups = 0;
+
+
+		ResetEverything();
+		CreateGridPool();
+	}
 	m_pProcGeomAgent = 0;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	++s_refCounter;
 }
 
 
-TRndShadowMapAgent::~TRndShadowMapAgent() // STUB: SHH 0x11128a70 // Last-instance teardown and the shared resource release order are incomplete.
+TRndShadowMapAgent::~TRndShadowMapAgent() // FUNCTION: SHH 0x11128a70
 {
 
+	s_sunlightGrid.Free();
+
+	TRndShadowMapResource::ShutDown();
+
+	if (--s_refCounter == 0)
+	{
+
+		delete s_pSunlightFarProjector;
+		delete s_pSunlightNearProjector;
+		delete s_pSunlightProjector50;
+
+		for (unsigned int i = 0; i < sizeof(s_pPersonalizedProjectors) / sizeof(s_pPersonalizedProjectors[0]); ++i)
+
+			delete s_pPersonalizedProjectors[i];
 
 
+		delete s_pColourMap;
+		s_pColourMap = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		s_gridProjResource.Destroy();
+		s_gridProjDBResource.Destroy();
+	}
 }
 
 
