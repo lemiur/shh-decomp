@@ -87,4 +87,40 @@ inline void TFogFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366db0
 	TRndVFXFog* pThisFX = static_cast<TRndVFXFog*>(pFX);
 }
 
+#include "ICameraControl.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+
+inline void TFogFX::SetCameraAttributes(ICameraControlManager* pMCam) // FUNCTION: SHH 0x10366f60
+{
+	if (pMCam)
+	{
+		TRndCamera* rndCamera = pMCam->GetRenderCamera();
+		if (rndCamera)
+		{
+			rndCamera->SetClearColor(TColor(255, static_cast<unsigned char>(m_tint.r),
+				static_cast<unsigned char>(m_tint.g), static_cast<unsigned char>(m_tint.b)));
+		}
+	}
+}
+
+inline bool TFogFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10367000
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TFogFX* pTarget = static_cast<TFogFX*>(pTargetFXState);
+	TFogFX* pPrev = static_cast<TFogFX*>(pPrevEntry);
+
+	m_tint = InterpolateValue(pPrev->m_tint, pTarget->m_tint, MixRatio);
+	m_nearDistance = InterpolateValue(pPrev->m_nearDistance, pTarget->m_nearDistance, MixRatio);
+	m_farDistance = InterpolateValue(pPrev->m_farDistance, pTarget->m_farDistance, MixRatio);
+	m_density = InterpolateValue(pPrev->m_density, pTarget->m_density, MixRatio);
+
+	m_enable = pPrev->m_enable || pTarget->m_enable;
+	return true;
+}
+
 #endif

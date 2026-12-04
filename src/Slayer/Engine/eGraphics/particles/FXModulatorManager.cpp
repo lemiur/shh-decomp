@@ -673,11 +673,13 @@ void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 // FUNCTION: SHH 0x11025100 ??$?6UTModulatorTableArchive@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTModulatorTableArchive@@@@@Z
 // FUNCTION: SHH 0x11025260 ?SetLength@?$TArray@UTModulatorTableArchive@@@@QAEXHABUTModulatorTableArchive@@@Z
 // FUNCTION: SHH 0x110253b0 ?At@?$TArray@UTModulatorTableArchive@@@@QAEAAUTModulatorTableArchive@@H@Z
-// STUB: SHH 0x110254a0 ?Add@?$TArray@UTModulatorTableArchive@@@@QAEHABUTModulatorTableArchive@@@Z // The unrecovered caller path still needs to emit this TArray instance.
+// FUNCTION: SHH 0x110254a0 ?Add@?$TArray@UTModulatorTableArchive@@@@QAEHABUTModulatorTableArchive@@@Z
+template int TArray<TModulatorTableArchive>::Add(const TModulatorTableArchive&);
 // FUNCTION: SHH 0x110256a0 ??$WriteArrayHeader@UTModulatorTableArchive@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTModulatorTableArchive@@@@@Z
 // FUNCTION: SHH 0x11025760 ?Erase@?$TArray@UTModulatorTableArchive@@@@QAEXPAUTModulatorTableArchive@@0@Z
 // FUNCTION: SHH 0x11025860 ?Expand@?$TArray@UTModulatorTableArchive@@@@AAEXH@Z
-// STUB: SHH 0x11025900 ?MoveToNewBuffer@?$TArray@UTModulatorTableArchive@@@@AAEXXZ // The unrecovered caller path still needs to emit this TArray instance.
+// FUNCTION: SHH 0x11025900 ?MoveToNewBuffer@?$TArray@UTModulatorTableArchive@@@@AAEXXZ
+template void TArray<TModulatorTableArchive>::MoveToNewBuffer();
 // FUNCTION: SHH 0x11025a10 ?SetAllocLength@?$TArray@UTModulatorTableArchive@@@@QAEXH@Z
 // FUNCTION: SHH 0x11025b70 ?Allocate@?$TArray@UTModulatorTableArchive@@@@CAPAUTModulatorTableArchive@@H@Z
 // FUNCTION: SHH 0x11025bc0 ??$UninitializedCopy@PAUTModulatorTableArchive@@PAU1@@opt@@YAXPAUTModulatorTableArchive@@00@Z

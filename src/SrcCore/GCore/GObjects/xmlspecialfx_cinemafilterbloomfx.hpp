@@ -59,4 +59,89 @@ inline TXMLSpecialFX* TCinemaFilterBloomFX::CreateCopy() // FUNCTION: SHH 0x1036
 	return pNewFx;
 }
 
+inline void TCinemaFilterBloomFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10363690
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->SetBloomBand1(m_bloomBand1ID, m_bloomBand1Intensity);
+	pCF->SetBloomBand2(m_bloomBand2ID, m_bloomBand2Intensity);
+	pCF->SetBloomLuminanceThreshold(m_bloomLuminanceThreshold);
+	pCF->SetActiveBloom(m_enable);
+}
+
+inline bool TCinemaFilterBloomFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10363820
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TCinemaFilterBloomFX* pTarget = static_cast<TCinemaFilterBloomFX*>(pTargetFXState);
+	TCinemaFilterBloomFX* pPrev = static_cast<TCinemaFilterBloomFX*>(pPrevEntry);
+
+	m_bloomBand1ID = InterpolateValue(pPrev->m_bloomBand1ID, pTarget->m_bloomBand1ID, MixRatio);
+	m_bloomBand1Intensity = InterpolateValue(pPrev->m_bloomBand1Intensity, pTarget->m_bloomBand1Intensity, MixRatio);
+	m_bloomBand2ID = InterpolateValue(pPrev->m_bloomBand2ID, pTarget->m_bloomBand2ID, MixRatio);
+	m_bloomBand2Intensity = InterpolateValue(pPrev->m_bloomBand2Intensity, pTarget->m_bloomBand2Intensity, MixRatio);
+	m_bloomLuminanceThreshold = InterpolateValue(pPrev->m_bloomLuminanceThreshold, pTarget->m_bloomLuminanceThreshold, MixRatio);
+	m_enable = pPrev->m_enable || pTarget->m_enable;
+	return true;
+}
+
+inline void TCinemaFilterBloomFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10363330
+{
+	TXMLSpecialFX::XML_Serialize(f);
+
+	f.XML_Attr("BloomBand1ID", m_bloomBand1ID);
+	f.XML_Attr("BloomBand1Intensity", m_bloomBand1Intensity);
+	f.XML_Attr("BloomBand2ID", m_bloomBand2ID);
+	f.XML_Attr("BloomBand2Intensity", m_bloomBand2Intensity);
+	f.XML_Attr("BloomLuminanceThreshold", m_bloomLuminanceThreshold);
+
+	if (m_bloomBand1ID < 0)
+		m_bloomBand1ID = 0;
+	else if (m_bloomBand1ID > 16)
+		m_bloomBand1ID = 16;
+	if (m_bloomBand1Intensity < -100.0)
+		m_bloomBand1Intensity = -100.0f;
+	else if (m_bloomBand1Intensity > 100.0)
+		m_bloomBand1Intensity = 100.0f;
+	if (m_bloomBand2ID < 0)
+		m_bloomBand2ID = 0;
+	else if (m_bloomBand2ID > 16)
+		m_bloomBand2ID = 16;
+	if (m_bloomBand2Intensity < -100.0)
+		m_bloomBand2Intensity = -100.0f;
+	else if (m_bloomBand2Intensity > 100.0)
+		m_bloomBand2Intensity = 100.0f;
+	if (m_bloomLuminanceThreshold < 0.0)
+		m_bloomLuminanceThreshold = 0.0f;
+	else if (m_bloomLuminanceThreshold > 100.0)
+		m_bloomLuminanceThreshold = 100.0f;
+}
+
+inline void TCinemaFilterBloomFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10363550
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+
+	f.XML_Attr("BloomBand1ID", m_bloomBand1ID);
+	f.XML_Attr("BloomBand1Intensity", m_bloomBand1Intensity);
+	f.XML_Attr("BloomBand2ID", m_bloomBand2ID);
+	f.XML_Attr("BloomBand2Intensity", m_bloomBand2Intensity);
+	f.XML_Attr("BloomLuminanceThreshold", m_bloomLuminanceThreshold);
+}
+
+inline TXMLSpecialFX& TCinemaFilterBloomFX::operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x10363b30 // The shared AssertType asserts at line 115, retail uses line 121.
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	TCinemaFilterBloomFX other = static_cast<const TCinemaFilterBloomFX&>(otherEffect);
+	m_bloomBand1ID = other.m_bloomBand1ID;
+	m_bloomBand1Intensity = other.m_bloomBand1Intensity;
+	m_bloomBand2ID = other.m_bloomBand2ID;
+	m_bloomBand2Intensity = other.m_bloomBand2Intensity;
+	m_bloomLuminanceThreshold = other.m_bloomLuminanceThreshold;
+	return *this;
+}
+
 #endif
