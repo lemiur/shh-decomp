@@ -138,10 +138,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Elle_Scared_Idle) // FUNCTION: SHH 0x10912d30
 			c.Blend(sq_idx_Elle_Scared_Look, 0, 30, false);
 		else if (i > 9)
 			c.Blend(sq_idx_Elle_Scared_Fidget2, 0, 30, false);)
-	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), // STUB: SHH 0x10912e80
+	SCRIPT_SEQUENCE_EVENT(seq_Elle_Scared_Idle, char_script_Elle, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), // FUNCTION: SHH 0x10912e80
 		switch (c.giRandom(0, 4))
 		{
-		default: break;
+		break; // The generated switch places a break before its first case.
 		case 1: case 2:
 			c.Blend(sq_idx_Elle_Scared_Look, 0, 10, false); break;
 		case 3: case 4:

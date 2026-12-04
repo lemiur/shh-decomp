@@ -69,3 +69,9 @@ void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 	f.XML_Attr("SurfaceMaterial", m_surfaceMaterial);
 	f.XML_Attr("EnvironmentAttackName", m_environmentAttackName);
 }
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10ee97f0 ??_GTWeaponComponentWallRecoil@@UAEPAXI@Z
+// FUNCTION: SHH 0x10eea380 ??1TWeaponRecoilData@@QAE@XZ
+// FUNCTION: SHH 0x10eeaba0 ??$UninitializedCopy@PAUTWeaponRecoilData@@PAU1@@opt@@YAXPAUTWeaponRecoilData@@00@Z
+// FUNCTION: SHH 0x10eeac90 ??$MoveOpt@PAUTWeaponRecoilData@@PAU1@@detail@opt@@YAXPAUTWeaponRecoilData@@00U?$IsPODTag@$0A@@01@@Z

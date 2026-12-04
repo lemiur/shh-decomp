@@ -36,14 +36,14 @@ struct TScrWatch
 	int offset;
 	char* pDesc;
 	TScrWatch();
-	TScrWatch(int _index, TScrWatch::TVarType _type, int _offset, char* _pDesc);
-	static void Internal_AddWatch(int index, void* pStartAddress, bool& variable, char* pDesc, TArray<TScrWatch>& dList);
-	static void Internal_AddWatch(int index, void* pStartAddress, int& variable, char* pDesc, TArray<TScrWatch>& dList);
+	TScrWatch(int _index, TScrWatch::TVarType _type, int _offset, char* _pDesc) : index(_index), type(_type), offset(_offset), pDesc(_pDesc) {}
+	static void Internal_AddWatch(int index, void* pStartAddress, bool& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_bool, (char*)&variable - (char*)pStartAddress, pDesc)); }
+	static void Internal_AddWatch(int index, void* pStartAddress, int& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_slong, (char*)&variable - (char*)pStartAddress, pDesc)); }
 	static void Internal_AddWatch(int, void*, char*&, char*, TArray<TScrWatch>&);
 	static void Internal_AddWatch(int index, void* pStartAddress, float& variable, char* pDesc, TArray<TScrWatch>& dList);
 	static void Internal_AddWatch(int, void*, TScrCollision*&, char*, TArray<TScrWatch>&);
 	static void Internal_AddWatch(int, void*, TScrScript*&, char*, TArray<TScrWatch>&);
-	static void Internal_AddWatch(int index, void* pStartAddress, ScriptTimer& variable, char* pDesc, TArray<TScrWatch>& dList);
+	static void Internal_AddWatch(int index, void* pStartAddress, ScriptTimer& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_timer, (char*)&variable - (char*)pStartAddress, pDesc)); }
 };
 
 namespace scripting { struct TSequence; }
@@ -162,7 +162,7 @@ struct TScriptCharacter : public TRTTI
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TScriptCharacter", sizeof("TScriptCharacter"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } // FUNCTION: SHH 0x1119d5d0
 	typedef TRTTI Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); }
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); } // FUNCTION: SHH 0x108d0670
 	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } // FUNCTION: SHH 0x1119d600
 	virtual const char* GetTypeName() { return "TScriptCharacter"; } // FUNCTION: SHH 0x1119d630
 	virtual void InitLevelSpecific() {} // FUNCTION: SHH 0x108d0090
@@ -213,7 +213,7 @@ public:
 	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void PreCacheAnimations();
-	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire();
+	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire(); const scripting::TScriptCharacterInfo* GetClassInfo() const { return m_classInfo; } const TArray<TString>& GetClassificationList() const { return m_classifications; } bool SetCharacterVariation(TIDString variationName, int targetID);
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
@@ -263,7 +263,7 @@ public:
 	void PressButton(int cmd);
 	float DistToCeiling(bool bTraceDebug, int* pOptionalID);
 protected:
-	float DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug);
+	float DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug); int DefineCollisionCapsule(const char* name, unsigned int zone);
 public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Damage(float amount, int optionalType);
 	float GetAnimTime(int slot) const { return GetSeqPtrAtSlot(slot)->GetRemappedAnimationTime(GetSequenceTime(slot)); }
@@ -293,8 +293,8 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	bool DoCategoryCheck(ICharacter* target, const TBitField<96>& categories, int slot);
 	TSequence* GetSeqPtrAtSlot(int slot) const { return slot < 0 ? 0 : m_sequences[slot]; }
 	bool CurSequence_IsCategory(unsigned int category, int slot);
-	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards);
-	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards);
+	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards); bool AI_BuddyTrans(float direction, float angle, const char* sequenceName, int tween, int skip, float distance, float bias, float tweenAnimSpeed);
+	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards); void AI_DisallowFightOwnership(float fSeconds); bool AI_InvalidateFightOwner(); void NameAIState(EAIState eState, TIDString stateName);
 	bool AI_IsSuppressed(float fSuppressionTimeOverride);
 	void RemoveBoundFromWorld(int boundHandle);
 	void AddBoundToWorld(int boundHandle);
@@ -479,7 +479,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void AI_ClearCurrentTransList();
 	int Target_GetID();
 	void UpdateCharacters();
-	int GetCharacterTarget(bool indexNext);
+	int GetCharacterTarget(bool indexNext); int GetStalkTarget(bool indexNext);
 	int GetTargetLeft(int excludeTarget);
 	int GetTargetRight(int excludeTarget);
 	void ForceTransParameters(int forceTween, int forceSkip, float forceAnimSpeed);
@@ -619,7 +619,7 @@ public:
 	int Self();
 	void StopDialogLine(int Thread, bool bImmediatelyStopAudio);
 	bool SoundPlayOnce(const char* name);
-	void SoundPreCache(const char* name);
+	void SoundPreCache(const char* name); bool FX_PreCache(const TIDString& fxId);
 	bool SoundIsPlaying(GSound* pSound);
 	void SoundStop(GSound* pSound);
 	void SoundRelease(GSound* pSound);
@@ -746,7 +746,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void CombatBound_SetEnabled(bool enable);
 	void AI_NotifySound(int eStimType, float volume, bool bTrackNoisemaker, int* pOptionalID, TVector* pOptionalLocation, bool bRequireLOS);
 	void AI_Log(const TString& str);
-	TAIBrain& AI_GetBrain();
+	TAIBrain& AI_GetBrain(); TAIAttributes& AI_GetAttributes();
 	int AI_GetTargetCharClass();
 	int AI_GetDestinationHint();
 	void AI_GetPositionOfTarget(TVector& position);
@@ -813,19 +813,84 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool IsSupported();
 	bool Inventory_Contains(const char* pName);
 	short GetDefaultSeqIndex(scripting::TSequence* seqPtr) const;
+	bool Weapon_IsAbleToReload();
+	bool Weapon_HasMeleeComponent();
+	bool Weapon_HasRangedComponent();
+	bool Inventory_UseItem();
+	bool Inventory_UsePackedItem(int iPickupID);
+	bool Condition(int type);
+	bool Weapon_HasRangedComponent(int weaponID);
+	bool Weapon_HasMeleeComponent(int weaponID);
+	bool Inventory_IsHeldWeaponUpgraded(int target);
+	bool Inventory_Visible();
+	void Inventory_PackObject(int objectID);
+	IObject* Interact_GetObject();
+	IPickup* Interact_GetPickup();
+	ITriggerActivate* Interact_GetTriggerActivate();
+	bool Weapon_GetMaxAmmo(const char* weaponName, int& clipSize, int& maxAmmoUnloaded);
+	bool Weapon_GetCurrentAmmo(const char* weaponName, int& ammoInClip, int& ammoLeft);
+	void Inventory_Drop(bool dropAll, int pickupID, bool overrideCanDrop);
+	bool Weapon_Upgrade(const char* source, const char* upgrade);
+	bool AI_SafeToShoot();
+	int AI_GetNumSquadMembers();
+	bool AI_IsSquadLeader();
+	bool AI_IsRunningToCover();
+	int AI_GetBestKnownEnemy();
+	bool AI_StraightPathExistsTo(const TVector& vWorldPos, const TVector* pOptionalFrom);
+	void AI_Counter_Offer_Group(const char* key, bool bActive, float Radius, bool check360, int coolDownTicks, float overrideCounterRuleChance);
+	void AI_TriggerHint(int id, int pOptionalCharacter);
+	void AI_GetSquadPartnerID(int iPartnerIndex, int& nPartnerID);
+	bool AI_GetSquadLeaderInfo(int* id, int* charClass);
+	bool AI_GetPositionOfObjectByID(int id, TVector& position);
+	void AI_AddSquadConfidence(float change);
+	void AI_MultSquadConfidence(float change);
+	TVector AI_GetTargetAimPosition();
+	void AI_GetFacingToAimPosition(TVector& facing);
+	bool AI_ShouldAttack(int id, bool bAlsoCheckTheirStance);
+	void AI_DirCharRelToWorld(TVector& dir);
+	float AI_GetAngleBetweenFacings(const TVector& facing1, const TVector& facing2);
+	bool Target_DistanceBetween(float rMinThreshold, float rMaxThreshold, int TargetId);
+	TVector ConvertAngleToFacing(float angle);
+	bool CinematicMode();
+	float Target_DistanceSquared(int TargetId, float dx, float dy, float dz);
+	int Target_Sequence_GetTick(int optionalID, int slot);
+	bool InPlayerFOV(float angleRange, int facing, bool bUseHeadAlignment);
+	void GetFeetPositionOfTarget(int id, TVector* vec);
+	void L_SetupHomingFromAttack(THoming& homing, int idTarget, const TAttackEntry* pInfo, int boneIndex);
+	bool L_Target_IsInRange(const TVector& targetPos, float angleCenter, float angleRange, float distance, bool useHeadDirection);
+	TVector GetOffsetWorldPos(float xOffset, float yOffset, float zOffset);
+	void FX_Scale(unsigned int& fx, float scale);
+	void FX_AttachMesh(unsigned int& fx, int objectId, const TIDString& meshName);
+	void FX_KillParticles(unsigned int& fx);
+	void StripFX_PreCache(const char* texture);
+	void StripFX_Trigger(int stripID);
+	void StripFX_UnTrigger(int stripID);
+	void StripFX_ShiftColor(int stripID, float a, float r, float g, float b, float time);
+	bool Target_IsDeathInitiated();
+	bool Target_Health_Critical();
+	void SendMessageToCharacter(TScriptMessage* pMessage);
+	void SendMessageToPhysics(TScriptMessage* pMessage);
+	TIDString IMS_MeshName();
 	bool Init();
 	bool ExecuteTransition(short seqIndex, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
 	bool ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
 	void RestoreRemappedSequence(short seqIndex);
+	bool AnimCam_IsPathObscured(int handle, int path, float rayLength0to1);
+	int AnimCam_GetNumPaths(int handle);
+	void Anim_SetTargetSpeed(int target, float speed, int slot);
+	void SetFootstepState(const char* state);
+	bool IsHeadTracking();
+	bool IsHeadTrackingOutOfAngleRange();
+	bool IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, scripting::TSequence* seqPtrMatchIndex);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
-protected:
-	int DefineCollisionCapsule(const char* name, unsigned int zone);
 public:
 	static int GetCurrentlyEvaluatingSlot() { return s_currentSlot; }
 	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
 	float GetLengthModSpeed() { return m_lengthModSpeed; }
 };
 } // namespace scripting
+struct TAISquad;
+namespace scripting { TAISquad* AI_GetSquad(TScriptCharacter* pChar); }
 #endif

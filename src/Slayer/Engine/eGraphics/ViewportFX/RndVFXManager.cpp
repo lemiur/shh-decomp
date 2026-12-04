@@ -29,7 +29,7 @@ TRndVFXLink* TRndVFXLink::s_pNextFX;
 
 
 
-void TRndVFX::Register() // STUB: SHH 0x111603f0 // The PC map declares this method public and the shared header declares it protected.
+void TRndVFX::Register() // FUNCTION: SHH 0x111603f0
 {
 	TCriticalSectionLocker lock(s_vfxListCriticalSection);
 
@@ -40,7 +40,7 @@ void TRndVFX::Register() // STUB: SHH 0x111603f0 // The PC map declares this met
 }
 
 
-void TRndVFX::UnRegister() // STUB: SHH 0x11160440 // The PC map declares this method public and the shared header declares it protected.
+void TRndVFX::UnRegister() // FUNCTION: SHH 0x11160440
 {
 	TCriticalSectionLocker lock(s_vfxListCriticalSection);
 
@@ -113,7 +113,7 @@ void TRndVFX::ShutDown() // FUNCTION: SHH 0x11160530
 }
 
 
-void TRndVFX::PrepareAllForRendering() // STUB: SHH 0x11160590 // The PC map and shared header disagree on this method's access.
+void TRndVFX::PrepareAllForRendering() // FUNCTION: SHH 0x11160590
 {
 	if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOFULLSCREENFX))
 	{
@@ -131,7 +131,7 @@ void TRndVFX::PrepareAllForRendering() // STUB: SHH 0x11160590 // The PC map and
 			}
 			pFX = pFX->m_pNext;
 		}
-		s_bRefreshAll = TRndDeviceManager::RenderTargetsWereReset() ? true : false;
+		if (TRndDeviceManager::RenderTargetsWereReset()) s_bRefreshAll = true; else s_bRefreshAll = false;
 	}
 
 }

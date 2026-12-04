@@ -281,28 +281,34 @@ bool char_script_Siam::Script_ExecuteScript(const TIDString& ScriptName, void* _
 
 	return false; // STUB placeholder: the body is not reconstructed yet
 }
-void char_script_Siam::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x10a3fa90
+void char_script_Siam::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a3fa90
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-void char_script_Siam::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x10a3fae0
+void char_script_Siam::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a3fae0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
+	if (!bHandled)
+		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
 
 
 
-void char_script_Siam::TickStateManager(float elapsed) // STUB: SHH 0x10a3fb30
+void char_script_Siam::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a3fb30
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

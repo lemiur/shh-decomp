@@ -276,20 +276,20 @@ void TRndWeatherManager::SetFogTexture(const char* textureRootName) // FUNCTION:
 
 }
 
-float TRndWeatherManager::RandInRange(float min, float max) // FUNCTION: SHH 0x1117e250
-{
-	if (min == max)
-	{
-		return min;
-	}
-	if (min > max)
-	{
-		const float temp = min;
-		min = max;
-		max = temp;
-	}
-	return (rand() & RAND_MAX) * double(1.0f / RAND_MAX) * (max - min) + min;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1117e2f0 ??1TRndWthrWind@@QAE@XZ
 // FUNCTION: SHH 0x1117e300 ?OnMapUnload@TRndComponent@@UAEXXZ

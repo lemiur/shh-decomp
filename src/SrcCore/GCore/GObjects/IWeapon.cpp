@@ -7,6 +7,15 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "ICharacter.h"
 #include "TWeaponManager.h"
+#include "WpnComAmmo.h"
+#include "WpnComEquip.h"
+#include "WpnComMelee.h"
+#include "WpnComPack.h"
+#include "WpnComPickup.h"
+#include "WpnComShootAuto.h"
+#include "WpnComShootBurst.h"
+#include "../WpnComOmniLight.h"
+#include "WpnComAttach.h"
 INSTANCE_IMPLEMENT(IWeapon, IPickup) // FUNCTION: SHH 0x10439770 // FUNCTION: SHH 0x10439780 // FUNCTION: SHH 0x10439790 // FUNCTION: SHH 0x104397a0 // FUNCTION: SHH 0x104397b0
 #include "IFXHandleManager.h"
 // GLOBAL: SHH 0x118e453c
@@ -319,33 +328,90 @@ IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // The animation resource release st
 	}
 }
 
+IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // STUB: SHH 0x10439da0 // Retail keeps the 20-byte frame of a declined TErrorString constructor; TErrorString(TString(...)) expands it here and declines the Attach copy instead.
+{
+	m_name = srcWeapon.m_name;
+	m_fileName = srcWeapon.m_fileName;
+	m_EquipType = srcWeapon.m_EquipType;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < srcWeapon.m_components.Length(); ++i)
+	{
+		TWeaponComponentBase* componentToCopy = srcWeapon.m_components[i];
+		TWeaponComponentBase* componentToCreate = 0;
+		switch (componentToCopy->GetType())
+		{
+		case WEAPON_COMPONENT_AMMO:
+			{
+				TWeaponComponentAmmo* pComponent = (TWeaponComponentAmmo*)componentToCopy;
+				componentToCreate = new TWeaponComponentAmmo(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_DROP:
+			break;
+		case WEAPON_COMPONENT_EQUIP:
+			{
+				TWeaponComponentEquip* pComponent = (TWeaponComponentEquip*)componentToCopy;
+				componentToCreate = new TWeaponComponentEquip(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_MELEE:
+			{
+				TWeaponComponentMelee* pComponent = (TWeaponComponentMelee*)componentToCopy;
+				componentToCreate = new TWeaponComponentMelee(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_PACK:
+			{
+				TWeaponComponentPack* pComponent = (TWeaponComponentPack*)componentToCopy;
+				componentToCreate = new TWeaponComponentPack(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_PICKUP:
+			{
+				TWeaponComponentPickup* pComponent = (TWeaponComponentPickup*)componentToCopy;
+				componentToCreate = new TWeaponComponentPickup(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_SCOPE:
+			break;
+		case WEAPON_COMPONENT_SHOOT:
+			{
+				TWeaponComponentShoot* pComponent = (TWeaponComponentShoot*)componentToCopy;
+				componentToCreate = new TWeaponComponentShoot(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_SHOOTAUTO:
+			{
+				TWeaponComponentShootAuto* pComponent = (TWeaponComponentShootAuto*)componentToCopy;
+				componentToCreate = new TWeaponComponentShootAuto(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_SHOOTBURST:
+			{
+				TWeaponComponentShootBurst* pComponent = (TWeaponComponentShootBurst*)componentToCopy;
+				componentToCreate = new TWeaponComponentShootBurst(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_OMNILIGHT:
+			{
+				TWeaponComponentOmniLight* pComponent = (TWeaponComponentOmniLight*)componentToCopy;
+				componentToCreate = new TWeaponComponentOmniLight(*pComponent);
+			}
+			break;
+		case WEAPON_COMPONENT_ATTACH:
+			{
+				TWeaponComponentAttach* pComponent = (TWeaponComponentAttach*)componentToCopy;
+				componentToCreate = new TWeaponComponentAttach(*pComponent);
+			}
+			break;
+		default:
+			Warning(WARNING_Programming, TString("Error Trying to copy a weapon component that doesn't exist in %s", *srcWeapon.m_fileName));
+			break;
+		}
+		m_components.Add(componentToCreate);
+	}
+	return *this;
+}
 bool IWeapon::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1043a3a0 // Awaiting byte comparison for the component dispatch.
 {
 	bool bSucceeded = true;
@@ -1823,3 +1889,25 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 // STUB: SHH 0x1044c120 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // STUB: SHH 0x1044c320 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x1044d9b0 ??_G?$TScriptDefTemplate@UIWeapon@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x104410f0 ??0TWeaponComponentAmmo@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10441380 ??0TWeaponComponentEquip@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10441560 ??0TWeaponComponentMelee@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104418b0 ??0TWeaponComponentPack@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10441a70 ??0TWeaponComponentPickup@@QAE@ABU0@@Z
+// STUB: SHH 0x10441c80 ??0TWeaponComponentShoot@@QAE@ABU0@@Z
+// STUB: SHH 0x10442050 ??0TWeaponComponentShootAuto@@QAE@ABU0@@Z
+// STUB: SHH 0x104422f0 ??0TWeaponComponentShootBurst@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10442510 ??0TWeaponComponentOmniLight@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10442780 ??_GTWeaponComponentAmmo@@UAEPAXI@Z
+// FUNCTION: SHH 0x104427c0 ??0TWeaponComponentBase@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10442820 ??_GTWeaponComponentEquip@@UAEPAXI@Z
+// FUNCTION: SHH 0x10442860 ??_GTWeaponComponentMelee@@UAEPAXI@Z
+// FUNCTION: SHH 0x104428a0 ??0TWeaponAttackCapsule@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10442960 ??_GTWeaponComponentPack@@UAEPAXI@Z
+// FUNCTION: SHH 0x104429a0 ??_GTWeaponComponentPickup@@UAEPAXI@Z
+// FUNCTION: SHH 0x104429e0 ??_GTWeaponComponentShoot@@UAEPAXI@Z
+// FUNCTION: SHH 0x10442a20 ??1TShellCasingsFX@@QAE@XZ
+// FUNCTION: SHH 0x10442bb0 ??_GTWeaponComponentShootAuto@@UAEPAXI@Z
+// FUNCTION: SHH 0x10442bf0 ??_GTWeaponComponentShootBurst@@UAEPAXI@Z
+// FUNCTION: SHH 0x10442c30 ??_GTWeaponComponentOmniLight@@UAEPAXI@Z
+// FUNCTION: SHH 0x10442c70 ??_GTWeaponComponentAttach@@UAEPAXI@Z

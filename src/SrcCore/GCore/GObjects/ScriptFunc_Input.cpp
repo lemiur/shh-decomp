@@ -5,7 +5,7 @@
 #include "GO.h"
 #include "AI.h"
 
-
+#include "IRumbleRecorder.h"
 
 
 
@@ -992,28 +992,28 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x105bfb50 ?PlayRumble@TScriptCharacter@scripting@@QAEXPBDMMM_NM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::PlayRumble(const char* name, float time, float fadeUpTime, float fadeDownTime, bool bLoop, float range) // FUNCTION: SHH 0x105bfb50
+{
 
 
 
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	if (!pPlayer)
+		pPlayer = m_owner;
+	if (pPlayer)
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->PlayRumble(pPlayer->inputId, name, time, fadeUpTime, fadeDownTime, bLoop, m_owner->GetID(), range);
+}
+
+void scripting::TScriptCharacter::StopRumble(const char* name) // FUNCTION: SHH 0x105bfbe0
+{
 
 
 
-
-
-
-
-
-// STUB: SHH 0x105bfbe0 ?StopRumble@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	if (!pPlayer)
+		pPlayer = m_owner;
+	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(pPlayer->inputId, name);
+}
 
 // STUB: SHH 0x105bfc30 ?RumbleConstant@TScriptCharacter@scripting@@QAEXMIMIMI@Z // Retail body remains to be reconstructed.
 

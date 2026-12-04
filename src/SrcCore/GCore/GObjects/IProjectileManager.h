@@ -13,6 +13,10 @@ struct TProjectileInfo;
 struct IProjectileFX;
 struct TEventParams_ProjImpact;
 
+struct TProjectileTemplateController {
+	TProjectileTemplate* operator()(TXMLPropertyFormatter& f, const char* name) const; // iprojectilemanager.cpp:37
+}; // sizeof 0x1
+
 struct TProjectileManager : public IObject
 {
 	INSTANCE_DECLARE(TProjectileManager, IObject, false) // FUNCTION: SHH 0x104be140 // FUNCTION: SHH 0x104be170 // FUNCTION: SHH 0x104be1f0 // FUNCTION: SHH 0x104be220 // FUNCTION: SHH 0x104be240
