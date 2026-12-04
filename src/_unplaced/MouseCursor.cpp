@@ -4,12 +4,13 @@
 #include "StdSimple.h"
 INSTANCE_IMPLEMENT(IMouseCursor, IEntity) // FUNCTION: SHH 0x107e1170 // FUNCTION: SHH 0x107e1180 // FUNCTION: SHH 0x107e1190 // FUNCTION: SHH 0x107e11a0 // FUNCTION: SHH 0x107e11b0
 
-IMouseCursor::IMouseCursor() // STUB: SHH 0x107e11f0 // The packed tick-state field still needs its PC declaration.
+IMouseCursor::IMouseCursor() // FUNCTION: SHH 0x107e11f0
 	: m_dragX(0.0f), m_dragY(0.0f), m_cursorX(0.0f), m_cursorY(0.0f)
 {
 	m_bCursorEnabled = false;
-	m_bCursorLocked = true;
-	// The packed tick-state field still needs its PC declaration.
+	m_bCursorLocked = false;
+	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
+	m_timerGroup = 0x17;
 }
 
 IMouseCursor::~IMouseCursor() // FUNCTION: SHH 0x107e12a0
