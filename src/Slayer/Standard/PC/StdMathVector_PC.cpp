@@ -151,7 +151,7 @@ void TVector::RotateAroundVector(const TVector& u, float angleInRadians) // STUB
 	float dot = u_temp ^ v_temp;
 	float sine = sin(angleInRadians);
 	float cosine = cos(angleInRadians);
-	u_temp *= (1.0f - cosine) * dot;
+	u_temp *= (1.0 - cosine) * dot;
 	v_temp *= cosine;
 	uv_cross *= sine;
 	v_temp += u_temp; v_temp += uv_cross;

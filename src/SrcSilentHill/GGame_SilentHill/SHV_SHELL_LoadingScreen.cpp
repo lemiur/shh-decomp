@@ -2,10 +2,10 @@
 #include "StdRTTI.h"
 #include "SHV_SHELL_LoadingScreen.h"
 #include "StdTrivialMemoryPool.h"
-
-
-
-
+#include "GO.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "StdSimple.h"
 
 
 
@@ -43,6 +43,157 @@ void _UI::TUILoadingScreenScript::InitInLevel() // FUNCTION: SHH 0x10d96300
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUILoadingScreenScript::GetNextTip(TIDString& nextTip) // FUNCTION: SHH 0x10d972f0
+{
+	if (IStandard->base.pIF->pStaticParams->strLoadingScreenTip.Length())
+	{
+		nextTip = TIDString(IStandard->base.pIF->pStaticParams->strLoadingScreenTip);
+		IStandard->base.pIF->pStaticParams->strLoadingScreenTip = "";
+	}
+	else
+	{
+		if (m_dPossibleTipList.Length() < 1)
+			return;
+
+		nextTip = m_dPossibleTipList[TGO::RandInt(m_dPossibleTipList.Length())];
+	}
+}
 
 // FUNCTION: SHH 0x10d994c0 ??$rtti_cast@UTUIControllerTextureSwitcher@_UI@@@@YAPAUTUIControllerTextureSwitcher@_UI@@PAUTRTTI@@@Z
 template _UI::TUIControllerTextureSwitcher* rtti_cast<_UI::TUIControllerTextureSwitcher>(TRTTI*);

@@ -93,33 +93,33 @@ const char* _UI::ISilentHillUIManager::GetSilentHillXMLFileName() // FUNCTION: S
 }
 
 
+void _UI::ISilentHillUIManager::PreCache() // FUNCTION: SHH 0x10d53800
+{
+	PreCacheFonts();
 
+	SetXMLFileName(GetSilentHillXMLFileName());
+	IUIManager::PreCache();
 
-
-
-
-
-
-
-
-
+	// The PC build calls the base precache twice.
+	IUIManager::PreCache();
+}
 void _UI::ISilentHillUIManager::PreCacheForLevelSpecificSingleton() // FUNCTION: SHH 0x10d53880
 {
 }
 
 
 
+bool _UI::ISilentHillUIManager::Init() // FUNCTION: SHH 0x10d53890
+{
+	if (m_xmlFileName.IsEmpty())
+	{
+		SetXMLFileName(GetSilentHillXMLFileName());
+	}
 
+	InitializeFonts();
 
-
-
-
-
-
-
-
-
-
+	return IUIManager::Init();
+}
 
 
 

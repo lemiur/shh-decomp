@@ -142,6 +142,21 @@ void _UI::TUIScreenItem::RenderChildren() // FUNCTION: SHH 0x107fb260
 
 
 
+_UI::TUIElement* _UI::TUIScreenItem::Find(const TIDString& name) // FUNCTION: SHH 0x107fb2e0
+{
+	TUIElement* pElement = TUIElement::Find(name);
+	if (pElement)
+		return pElement;
+
+	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
+	{
+		pElement = m_dChildren[i]->Find(name);
+		if (pElement)
+			return pElement;
+	}
+
+	return 0;
+}
 
 
 
@@ -163,30 +178,15 @@ void _UI::TUIScreenItem::RenderChildren() // FUNCTION: SHH 0x107fb260
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107fb440
+{
+	TVector renderPosition;
+	GetRenderPosition(renderPosition);
+	bounds.x = renderPosition.x;
+	bounds.y = renderPosition.y;
+	bounds.width = 0.0f;
+	bounds.height = 0.0f;
+}
 
 
 
@@ -380,6 +380,17 @@ TIDString _UI::TUITextScreenItem::GetFontName() const // FUNCTION: SHH 0x107fbd8
 
 
 
+void _UI::TUITextScreenItem::GetColor(TColor& color) const // FUNCTION: SHH 0x107fbdc0
+{
+	TUITextColor* pColor = GetScreen()->GetScreenList()->GetTextColor(GetColorName());
+
+	if (pColor)
+		pColor->GetColor(color);
+	else
+		color = TColor(255, 255, 255, 255);
+	float alpha = GetRenderAlpha();
+	color.a = static_cast<unsigned char>(color.a * alpha);
+}
 
 
 
@@ -394,38 +405,27 @@ TIDString _UI::TUITextScreenItem::GetFontName() const // FUNCTION: SHH 0x107fbd8
 
 
 
+float _UI::TUITextScreenItem::GetHeightScale() const // FUNCTION: SHH 0x107fbf40
+{
+	float heightScale = m_heightScale;
+	float widthScale = 0.0f;
+	for (int i = 0, nComponents = m_dComponents.Length(); i < nComponents; ++i)
+	{
+		m_dComponents[i]->AdjustScale(widthScale, heightScale);
+	}
+	return heightScale;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float _UI::TUITextScreenItem::GetWidthScale() const // FUNCTION: SHH 0x107fbfd0
+{
+	float heightScale = 0.0f;
+	float widthScale = m_widthScale;
+	for (int i = 0, nComponents = m_dComponents.Length(); i < nComponents; ++i)
+	{
+		m_dComponents[i]->AdjustScale(widthScale, heightScale);
+	}
+	return widthScale;
+}
 
 
 
@@ -1027,25 +1027,25 @@ _UI::TUITextureScreenItem::~TUITextureScreenItem() // FUNCTION: SHH 0x107fe580
 
 
 
+int _UI::TUITextureScreenItem::GetBaseWidth() const // FUNCTION: SHH 0x107fe620
+{
+	TResource<TRndTexture> pTexture = GetTexture();
 
+	if (pTexture.IsPtrValid())
+		return pTexture->Width();
 
+	return 0;
+}
 
+int _UI::TUITextureScreenItem::GetBaseHeight() const // FUNCTION: SHH 0x107fe690
+{
+	TResource<TRndTexture> pTexture = GetTexture();
 
+	if (pTexture.IsPtrValid())
+		return pTexture->Height();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -1149,13 +1149,13 @@ void _UI::TUITextureScreenItem::Init() // FUNCTION: SHH 0x107feae0
 
 
 
+unsigned int _UI::TUITextureScreenItem::GetNumberOfTextureFrames() const // FUNCTION: SHH 0x107fed70
+{
+	if (m_pTexture.IsPtrValid())
+		return m_pTexture->NumFrames();
 
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -1174,13 +1174,13 @@ unsigned int _UI::TUITextureScreenItem::GetFinalBlendType() const // FUNCTION: S
 	return RND_FINALBLEND_ALPHA;
 }
 
+TResource<TRndTexture> _UI::TUITextureScreenItem::GetTexture() const // FUNCTION: SHH 0x107fefe0
+{
+	if (m_pTexture.IsPtrValid())
+		return m_pTexture;
 
-
-
-
-
-
-
+	return TResource<TRndTexture>();
+}
 
 
 
@@ -1350,27 +1350,27 @@ unsigned int _UI::TUIHeavyTextureScreenItem::GetRenderFlags() const // FUNCTION:
 	return flags;
 }
 
+float _UI::TUIHeavyTextureScreenItem::GetHeightScale() const // FUNCTION: SHH 0x107fffe0
+{
+	float heightScale = m_heightScale;
+	float widthScale = 0.0f;
+	for (int i = 0, nComponents = m_dComponents.Length(); i < nComponents; ++i)
+	{
+		m_dComponents[i]->AdjustScale(widthScale, heightScale);
+	}
+	return heightScale;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float _UI::TUIHeavyTextureScreenItem::GetWidthScale() const // FUNCTION: SHH 0x10800070
+{
+	float widthScale = m_widthScale;
+	float heightScale = 0.0f;
+	for (int i = 0, nComponents = m_dComponents.Length(); i < nComponents; ++i)
+	{
+		m_dComponents[i]->AdjustScale(widthScale, heightScale);
+	}
+	return widthScale;
+}
 
 
 
@@ -1845,6 +1845,33 @@ void _UI::TUIMeshScreenItem::OnStreamGroupUnloaded() // FUNCTION: SHH 0x10801e30
 
 
 
+float _UI::TUIMeshScreenItem::GetLerpPercent() const // FUNCTION: SHH 0x10801ec0
+{
+	float lerpPercent = 0.0f;
+	for (int i = 0; i < m_dComponents.Length(); ++i)
+	{
+		m_dComponents[i]->AdjustLerp(lerpPercent);
+	}
+	return lerpPercent;
+}
+
+_UI::TUIMouseCursorScreenItem::TUIMouseCursorScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x108026e0
+	: TUIHeavyTextureScreenItem(pParent, pScreen)
+{
+}
+
+_UI::TUIMouseCursorScreenItem::~TUIMouseCursorScreenItem() // FUNCTION: SHH 0x10802710
+{
+}
+
+void _UI::TUIMouseCursorScreenItem::Init() // FUNCTION: SHH 0x10802730
+{
+	TUITextureScreenItem::Init();
+	SetVisible(false);
+}
+
+
+// FUNCTION: SHH 0x10805a70 ??_GTUIMouseCursorScreenItem@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10805b60 ??0?$TArray@PAUTUIControllerComponent@_UI@@@@QAE@XZ
 // FUNCTION: SHH 0x10805be0 ??1?$TArray@PAUTUIControllerComponent@_UI@@@@UAE@XZ
 // FUNCTION: SHH 0x10805cd0 ?OnHeapSwitch@?$TArray@PAUTUIControllerComponent@_UI@@@@UAEXXZ

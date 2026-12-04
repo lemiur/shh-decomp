@@ -22,8 +22,8 @@ namespace _UI { struct TUIFont; }
 #include "MouseCursor.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -147,55 +147,55 @@ float _UI::TUISimpleRenderParameters::GetCenterY() // FUNCTION: SHH 0x107cba40
 
 
 
+void _UI::TUISimpleRenderParameters::JustifyHorizontally(UIJustification eJustification) // FUNCTION: SHH 0x107cba70
+{
+	float x;
+	switch (eJustification)
+	{
+	case Justify_Left:
+		x = GetLeftMostPoint();
+		break;
+	case Justify_Right:
+		x = GetRightMostPoint();
+		break;
+	case Justify_Center:
+		x = GetCenterX();
+		break;
+	default:
+		x = 0.0f;
+		break;
+	}
 
+	for (int i = 0; i < 4; ++i)
+	{
+		VertexList[i].position.x -= x;
+	}
+}
 
+void _UI::TUISimpleRenderParameters::JustifyVertically(UIJustification eJustification) // FUNCTION: SHH 0x107cbb20
+{
+	float y;
+	switch (eJustification)
+	{
+	case Justify_Left:
+		y = GetTopMostPoint();
+		break;
+	case Justify_Right:
+		y = GetBottomMostPoint();
+		break;
+	case Justify_Center:
+		y = GetCenterY();
+		break;
+	default:
+		y = 0.0f;
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < 4; ++i)
+	{
+		VertexList[i].position.y -= y;
+	}
+}
 
 
 
@@ -647,30 +647,30 @@ _UI::IUIManager* _UI::TUIScreen::GetManager() const // FUNCTION: SHH 0x107cd280
 
 
 
+void _UI::TUIScreen::OnEnterScreen() // FUNCTION: SHH 0x107cd620
+{
+	TUIController* pController = GetController(GetTriggerOnGainFocus());
+	if (pController)
+	{
+		pController->Trigger(0);
+	}
 
+	TUIControllerInputListener* pInputListener = rtti_cast<TUIControllerInputListener>(GetController(GetCurrentInputFocus()));
+	if (pInputListener)
+	{
+		pInputListener->OnGainedInputFocus();
+	}
+}
 
+void _UI::TUIScreen::OnLeaveScreen() // FUNCTION: SHH 0x107cd6f0
+{
+	TUIControllerInputListener* pInputListener = rtti_cast<TUIControllerInputListener>(GetController(GetCurrentInputFocus()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pInputListener)
+	{
+		pInputListener->OnLostInputFocus();
+	}
+}
 
 
 
@@ -977,47 +977,47 @@ void _UI::TUIScreenList::ChangeCurrentScreen(TIDString screenName) // FUNCTION: 
 
 
 
+_UI::TUIScreenItem* _UI::TUIScreenList::GetScreenItem(const TIDString& name) const // FUNCTION: SHH 0x107ce5a0
+{
+	TUIScreenItem* pItem = 0;
+
+	if (m_pCurrentScreen)
+		pItem = m_pCurrentScreen->GetScreenItem(name);
+	if (pItem)
+		return pItem;
+
+	if (m_pForegroundScreen)
+		pItem = m_pForegroundScreen->GetScreenItem(name);
+	if (pItem)
+		return pItem;
+
+	if (m_pBackgroundScreen)
+		pItem = m_pBackgroundScreen->GetScreenItem(name);
+	if (pItem)
+		return pItem;
+
+	return pItem;
+}
 
 
 
 
+_UI::TUIController* _UI::TUIScreenList::GetController(const TIDString& name) const // FUNCTION: SHH 0x107ce640
+{
+	TUIController* pController = m_pCurrentScreen->GetController(name);
+	if (pController)
+		return pController;
 
+	if (m_pForegroundScreen)
+		pController = m_pForegroundScreen->GetController(name);
+	if (pController)
+		return pController;
 
+	if (m_pBackgroundScreen)
+		pController = m_pBackgroundScreen->GetController(name);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pController;
+}
 
 
 
@@ -1542,35 +1542,35 @@ void _UI::IUIManager::SetScriptInterface(TUIScriptInterface* pScript) // FUNCTIO
 }
 
 
+_UI::UILanguage _UI::IUIManager::GetUILanguage() const // FUNCTION: SHH 0x107cfc30
+{
 
 
 
 
+	if (StrICmp(IStandard->base.pIF->pLanguageString, "_FRA") == 0)
+		return UILanguage_French;
+	else if (StrICmp(IStandard->base.pIF->pLanguageString, "_ITA") == 0)
+		return UILanguage_Italian;
+	else if (StrICmp(IStandard->base.pIF->pLanguageString, "_GER") == 0)
+		return UILanguage_German;
+	else if (StrICmp(IStandard->base.pIF->pLanguageString, "_SPA") == 0)
+		return UILanguage_Spanish;
+	else if (StrICmp(IStandard->base.pIF->pLanguageString, "_JPN") == 0)
+		return UILanguage_Japanese;
+
+	return UILanguage_English;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+_UI::UIPlatform _UI::IUIManager::GetUIPlatform() const // STUB: SHH 0x107cfd10 // The PC pVersion_SubString is 8 bytes earlier and the call sites still need the original accessor temporaries.
+{
+	if (StrICmp(IStandard->base.pIF->pStaticParams->pVersion_SubString, "x360") == 0)
+		return UIPlatform_Xbox_360;
+	else if (StrICmp(IStandard->base.pIF->pStaticParams->pVersion_SubString, "ps3") == 0)
+		return UIPlatform_Playstation_3;
+	return UIPlatform_PC;
+}
 
 
 

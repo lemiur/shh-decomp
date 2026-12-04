@@ -190,8 +190,8 @@ struct TRefLinkBase
 	virtual void Serialize(TArchive&) = 0;
 	virtual void UpdateRefLinks(THash<unsigned char *>&, unsigned int) {}
 	virtual bool IsRef(unsigned char* nRef, unsigned int nRefType) { return false; }
-	virtual void UpdateRef(unsigned char*, unsigned char*, unsigned int nRefType);
-	virtual void AccumulateRef(TArray<unsigned char *>&, unsigned int nRefType);
+	virtual void UpdateRef(unsigned char*, unsigned char*, unsigned int nRefType) {}
+	virtual void AccumulateRef(TArray<unsigned char *>&, unsigned int nRefType) {}
 
 };
 #include "StdSimple.h"
