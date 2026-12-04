@@ -175,4 +175,40 @@ inline TXMLSpecialFX& TWeatherSnowFX::operator=(const TXMLSpecialFX& otherEffect
 	return *this;
 }
 
+inline bool TWeatherSnowFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036b180
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TWeatherSnowFX* pTarget = static_cast<TWeatherSnowFX*>(pTargetFXState);
+	TWeatherSnowFX* pPrev = static_cast<TWeatherSnowFX*>(pPrevEntry);
+
+	m_intensity = InterpolateValue(pPrev->m_intensity, pTarget->m_intensity, MixRatio);
+	m_intensityMin = InterpolateValue(pPrev->m_intensityMin, pTarget->m_intensityMin, MixRatio);
+	m_changeTimeMin = InterpolateValue(pPrev->m_changeTimeMin, pTarget->m_changeTimeMin, MixRatio);
+	m_changeTimeMax = InterpolateValue(pPrev->m_changeTimeMax, pTarget->m_changeTimeMax, MixRatio);
+	m_windDirection = InterpolateValue(pPrev->m_windDirection, pTarget->m_windDirection, MixRatio);
+	m_windMagnitude = InterpolateValue(pPrev->m_windMagnitude, pTarget->m_windMagnitude, MixRatio);
+	m_windChangeMin = InterpolateValue(pPrev->m_windChangeMin, pTarget->m_windChangeMin, MixRatio);
+	m_windChangeMax = InterpolateValue(pPrev->m_windChangeMax, pTarget->m_windChangeMax, MixRatio);
+	m_weatherFogIntensity = InterpolateValue(pPrev->m_weatherFogIntensity, pTarget->m_weatherFogIntensity, MixRatio);
+
+	m_snowSizeMin = InterpolateValue(pPrev->m_snowSizeMin, pTarget->m_snowSizeMin, MixRatio);
+	m_snowSizeMax = InterpolateValue(pPrev->m_snowSizeMax, pTarget->m_snowSizeMax, MixRatio);
+	m_snowLifeSpanMin = InterpolateValue(pPrev->m_snowLifeSpanMin, pTarget->m_snowLifeSpanMin, MixRatio);
+	m_snowLifeSpanMax = InterpolateValue(pPrev->m_snowLifeSpanMax, pTarget->m_snowLifeSpanMax, MixRatio);
+	m_snowGravityMin = InterpolateValue(pPrev->m_snowGravityMin, pTarget->m_snowGravityMin, MixRatio);
+	m_snowGravityMax = InterpolateValue(pPrev->m_snowGravityMax, pTarget->m_snowGravityMax, MixRatio);
+	m_snowDensityMin = InterpolateValue(pPrev->m_snowDensityMin, pTarget->m_snowDensityMin, MixRatio);
+	m_snowDensityMax = InterpolateValue(pPrev->m_snowDensityMax, pTarget->m_snowDensityMax, MixRatio);
+
+	m_enableFog = pTarget->m_enableFog || pPrev->m_enableFog;
+	m_enable = pTarget->m_enable || pPrev->m_enable;
+	m_blockableByGeometry = pTarget->m_blockableByGeometry || pPrev->m_blockableByGeometry;
+	return true;
+}
+
 #endif

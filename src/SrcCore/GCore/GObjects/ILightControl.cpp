@@ -1,14 +1,14 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "ILightControl.h"
 #include "InstanceManager.h"
-#include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
 #include "IDynamicLight.h"
 #include "GO.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
-
+// include: c:\slayer\PC
 
 
 
@@ -18,10 +18,10 @@ INSTANCE_IMPLEMENT(ILightControl, IEntity) // FUNCTION: SHH 0x1029ef20 // FUNCTI
 
 
 
+#include "TInstRenderData.h"
 
-
-
-
+// GLOBAL: SHH 0x118e3dc4
+const char* g_LightControlString[2] = { "Light Control", "Light Projector Exclusion" };
 
 
 
@@ -80,38 +80,38 @@ const char* ILightControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1029f0c
 
 
 
+void ILightControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x1029f0d0
+{
+	IEntity::SlayEd_QueryDrawInfo(renderList);
+	for (int i = 0; i < m_dLights.Length(); ++i)
+	{
+		renderList.Add(new TInstRenderDataLink(this, m_dLights[i].m_LightInstance, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+}
 
 
 
 
 
+void ILightControl::Prop_Serialize() // STUB: SHH 0x1029f270 // Retail initializes a stack local before registering the filter group.
+{
+	IObject::Prop_Serialize();
 
 
 
+	if (GetScriptDef()->Prop_AddFltrGrpBegin_("Light Control Type", m_LightControlMode, 0, __FILE__, __LINE__))
+	{
+		GetScriptDef()->Prop_AddFltrGrp_Label(g_LightControlString[0]);
 
+		GetScriptDef()->Prop_AddGrpList_("Lights to control", m_dLights, 256, 0, __FILE__, __LINE__);
 
+		GetScriptDef()->Prop_AddFltrGrp_Label(g_LightControlString[1]);
 
+		GetScriptDef()->Prop_AddGrpList_("Lights to exclude", m_dLightsToExclude, 256, 0, __FILE__, __LINE__);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		GetScriptDef()->Prop_AddFltrGrp_End();
+	}
+}
 
 
 
@@ -687,17 +687,17 @@ ILightControl::TControlledLight::TControlledLight() // FUNCTION: SHH 0x102a16e0
 
 
 
+void ILightControl::TControlledLight::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102a1860
+{
+	TProperty* pProp = 0; // The original assigns the returned properties to this local without reading it.
 
-
-
-
-
-
-
-
-
-
-
+	pProp = pScriptDef->Prop_AddComp("Light", m_LightName, 0, esctLight);
+	pScriptDef->Prop_AddInstPtr("Instanced Light", m_LightInstance, 0)->nSlayEdPropType = 2;
+	pProp = pScriptDef->Prop_AddClr("Destination Color", m_DestColor, 0);
+	pProp = pScriptDef->Prop_AddFlt("Destination Intensity", m_DestIntensity, 0, -1e38f, 1e38f);
+	pProp = pScriptDef->Prop_AddFlt("Forward Time", m_LerpTime, 0, -1e38f, 1e38f);
+	pProp = pScriptDef->Prop_AddFlt("Reverse Time", m_LerpTimeReverse, 0, -1e38f, 1e38f);
+}
 
 
 
@@ -742,11 +742,14 @@ void ILightControl::TControlledLightExclusion::Prop_Serialize(TScriptDef* pScrip
 
 
 
-
-
 INSTANCE_IMPLEMENT(ISectorControl, IEntity) // FUNCTION: SHH 0x102a1a80 // FUNCTION: SHH 0x102a1a90 // FUNCTION: SHH 0x102a1aa0 // FUNCTION: SHH 0x102a1ab0 // FUNCTION: SHH 0x102a1ac0
 ISectorControl::ISectorControl() // FUNCTION: SHH 0x102a1b00
 {
+}
+void ISectorControl::Prop_Serialize() // FUNCTION: SHH 0x102a1b60
+{
+	IObject::Prop_Serialize();
+	GetScriptDef()->Prop_AddGrpList_("Sectors", m_sectors, 16, 0, __FILE__, __LINE__);
 }
 
 
@@ -791,33 +794,30 @@ ISectorControl::ISectorControl() // FUNCTION: SHH 0x102a1b00
 
 
 
+void ISectorControl::Trigger() // FUNCTION: SHH 0x102a2030
+{
+	IObject::Trigger();
 
+	for (int i = 0; i < m_sectors.Length(); ++i)
+	{
+		TSector& aSector = m_sectors[i];
+		TRndSector* pRndSector = GetSector(*aSector.m_sectorName);
+		if (pRndSector)
+			pRndSector->AdjustAmbientLight(aSector.m_ambientTint, TRGB(0.0f, 0.0f, 0.0f));
+	}
+}
+void ISectorControl::UnTrigger() // FUNCTION: SHH 0x102a20e0
+{
+	IObject::UnTrigger();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_sectors.Length(); ++i)
+	{
+		TSector& aSector = m_sectors[i];
+		TRndSector* pRndSector = GetSector(*aSector.m_sectorName);
+		if (pRndSector)
+			pRndSector->AdjustAmbientLight(TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f));
+	}
+}
 void ISectorControl::TSector::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION: SHH 0x102a21c0
 {
 	scriptDef->Prop_AddComp("Name", m_sectorName, 0, esctSector);
@@ -1103,8 +1103,6 @@ template IInstance* TScriptDefTemplate<ISectorControl>::CreateDefaultInstance();
 
 // Remaining functions owned by this object.
 
-// STUB: SHH 0x1029f0d0 ?SlayEd_QueryDrawInfo@ILightControl@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The editor draw-data construction still needs reconstruction.
-// STUB: SHH 0x1029f270 ?Prop_Serialize@ILightControl@@UAEXXZ // The light and exclusion group-list property helper is missing.
 // STUB: SHH 0x1029f4b0 ?LinkSectors@ILightControl@@SAXAAUTControlledLight@1@PAUIObject@@@Z // The renderer sector lookup and instanced-light resolution are open.
 // STUB: SHH 0x1029fab0 ?LinkResources@ILightControl@@SAXAAUTControlledLight@1@PAUIObject@@_N@Z // The renderer resource and instanced-light binding logic is open.
 // STUB: SHH 0x1029fdd0 ?ProcessLightExclusion@ILightControl@@IAEXXZ // The exclusion traversal over sectors, meshes, and objects is open.
@@ -1114,19 +1112,17 @@ template IInstance* TScriptDefTemplate<ISectorControl>::CreateDefaultInstance();
 // STUB: SHH 0x102a0df0 ?Tick@ILightControl@@UAEXABUTGTickParams@@@Z // The light interpolation and activation paths are open.
 // STUB: SHH 0x102a1450 ?Trigger@ILightControl@@UAEXXZ // The forward color and intensity transition body is open.
 // STUB: SHH 0x102a15c0 ?UnTrigger@ILightControl@@UAEXXZ // The reverse color and intensity transition body is open.
-// STUB: SHH 0x102a1860 ?Prop_Serialize@TControlledLight@ILightControl@@QAEXPAUTScriptDef@@@Z // The instanced-light property requires the complete IDynamicLight declaration.
-// STUB: SHH 0x102a1b60 ?Prop_Serialize@ISectorControl@@UAEXXZ // The sector group-list property helper is missing.
 // STUB: SHH 0x102a1bd0 ?Init@ISectorControl@@UAE_NXZ // The sector initialization and missing-sector diagnostics are open.
 // STUB: SHH 0x102a1d00 ?GetSector@ISectorControl@@SAPAUTRndSector@@PBD@Z // The named renderer sector lookup is open.
-// STUB: SHH 0x102a2030 ?Trigger@ISectorControl@@UAEXXZ // The sector ambient-light application loop is open.
-// STUB: SHH 0x102a20e0 ?UnTrigger@ISectorControl@@UAEXXZ // The sector ambient-light reset loop is open.
 // STUB: SHH 0x102a3030 ??HTRGB@@QBE?AU0@ABU0@@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
 // STUB: SHH 0x102a30e0 ??GTRGB@@QBE?AU0@ABU0@@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
 // FUNCTION: SHH 0x102a3f80 ??$Prop_AddInstPtr@UIDynamicLight@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDynamicLight@@@@G@Z
 template TProperty* TScriptDef::Prop_AddInstPtr<IDynamicLight>(const char*, IInstancePtr<IDynamicLight>&, unsigned short);
-// STUB: SHH 0x102a4840 ??$Prop_AddGrpList__@UTControlledLight@ILightControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTControlledLight@ILightControl@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
-// STUB: SHH 0x102a4b80 ??$Prop_AddGrpList__@UTControlledLightExclusion@ILightControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTControlledLightExclusion@ILightControl@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
-// STUB: SHH 0x102a4ed0 ??$Prop_AddGrpList__@UTSector@ISectorControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSector@ISectorControl@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+// FUNCTION: SHH 0x102a4840 ??$Prop_AddGrpList__@UTControlledLight@ILightControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTControlledLight@ILightControl@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<ILightControl::TControlledLight, TScriptDef>(const char*, TArray<ILightControl::TControlledLight>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x102a4b80 ??$Prop_AddGrpList__@UTControlledLightExclusion@ILightControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTControlledLightExclusion@ILightControl@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<ILightControl::TControlledLightExclusion, TScriptDef>(const char*, TArray<ILightControl::TControlledLightExclusion>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x102a4ed0 ??$Prop_AddGrpList__@UTSector@ISectorControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSector@ISectorControl@@@@FG0H@Z
 // FUNCTION: SHH 0x102a5390 ??1TSector@ISectorControl@@QAE@XZ
 // FUNCTION: SHH 0x102a75a0 ??4TControlledLight@ILightControl@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x102a7730 ??4TControlledLightExclusion@ILightControl@@QAEAAU01@ABU01@@Z

@@ -176,4 +176,40 @@ inline TXMLSpecialFX& TWeatherRainFX::operator=(const TXMLSpecialFX& otherEffect
 	return *this;
 }
 
+inline bool TWeatherRainFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036a460
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TWeatherRainFX* pTarget = static_cast<TWeatherRainFX*>(pTargetFXState);
+	TWeatherRainFX* pPrev = static_cast<TWeatherRainFX*>(pPrevEntry);
+
+	m_intensity = InterpolateValue(pPrev->m_intensity, pTarget->m_intensity, MixRatio);
+	m_intensityMin = InterpolateValue(pPrev->m_intensityMin, pTarget->m_intensityMin, MixRatio);
+	m_changeTimeMin = InterpolateValue(pPrev->m_changeTimeMin, pTarget->m_changeTimeMin, MixRatio);
+	m_changeTimeMax = InterpolateValue(pPrev->m_changeTimeMax, pTarget->m_changeTimeMax, MixRatio);
+	m_windDirection = InterpolateValue(pPrev->m_windDirection, pTarget->m_windDirection, MixRatio);
+	m_windMagnitude = InterpolateValue(pPrev->m_windMagnitude, pTarget->m_windMagnitude, MixRatio);
+	m_windChangeMin = InterpolateValue(pPrev->m_windChangeMin, pTarget->m_windChangeMin, MixRatio);
+	m_windChangeMax = InterpolateValue(pPrev->m_windChangeMax, pTarget->m_windChangeMax, MixRatio);
+	m_weatherFogIntensity = InterpolateValue(pPrev->m_weatherFogIntensity, pTarget->m_weatherFogIntensity, MixRatio);
+
+	m_rainSplashOpacity = InterpolateValue(pPrev->m_rainSplashOpacity, pTarget->m_rainSplashOpacity, MixRatio);
+	m_rainSplashSizeStart = InterpolateValue(pPrev->m_rainSplashSizeStart, pTarget->m_rainSplashSizeStart, MixRatio);
+	m_rainSplashSizeEndMin = InterpolateValue(pPrev->m_rainSplashSizeEndMin, pTarget->m_rainSplashSizeEndMin, MixRatio);
+	m_rainSplashSizeEndMax = InterpolateValue(pPrev->m_rainSplashSizeEndMax, pTarget->m_rainSplashSizeEndMax, MixRatio);
+	m_rainSplashLifeSpanMin = InterpolateValue(pPrev->m_rainSplashLifeSpanMin, pTarget->m_rainSplashLifeSpanMin, MixRatio);
+	m_rainSplashLifeSpanMax = InterpolateValue(pPrev->m_rainSplashLifeSpanMax, pTarget->m_rainSplashLifeSpanMax, MixRatio);
+	m_rainSplashSpawningCharacterBias = InterpolateValue(pPrev->m_rainSplashSpawningCharacterBias, pTarget->m_rainSplashSpawningCharacterBias, MixRatio);
+
+	m_enableFog = pTarget->m_enableFog || pPrev->m_enableFog;
+	m_rainSoundFx = pTarget->m_rainSoundFx;
+	m_enable = pTarget->m_enable || pPrev->m_enable;
+	m_blockableByGeometry = pTarget->m_blockableByGeometry || pPrev->m_blockableByGeometry;
+	return true;
+}
+
 #endif

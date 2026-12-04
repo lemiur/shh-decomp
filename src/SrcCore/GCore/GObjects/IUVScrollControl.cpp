@@ -1,12 +1,12 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "IUVScrollControl.h"
 #include "StdSequenceOptimizers.hpp"
-#include "TProperty.h"
 #include "StdRTTI.h"
 #include "TCine_Events.h"
 #include "InstanceManager.h"
 #include "GO.h"
-
+// include: c:\slayer\PC
 
 INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUNCTION: SHH 0x102b8840 // FUNCTION: SHH 0x102b8850 // FUNCTION: SHH 0x102b8860 // FUNCTION: SHH 0x102b8870
 
@@ -667,4 +667,4 @@ template void opt::UninitializedCopy<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMe
 // FUNCTION: SHH 0x102be050 ??$MoveOpt@PAUTUVScrollMesh@@PAU1@@detail@opt@@YAXPAUTUVScrollMesh@@00U?$IsPODTag@$0A@@01@@Z // Verify the record copy and destructor referents.
 template void opt::detail::MoveOpt<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMesh*, TUVScrollMesh*, TUVScrollMesh*, opt::detail::IsPODTag<false>);
 
-// STUB: SHH 0x102bbeb0 ??$Prop_AddGrpList__@UTUVScrollMesh@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTUVScrollMesh@@@@FG0H@Z // The property assert embeds a different header path.
+// FUNCTION: SHH 0x102bbeb0 ??$Prop_AddGrpList__@UTUVScrollMesh@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTUVScrollMesh@@@@FG0H@Z

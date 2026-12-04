@@ -136,7 +136,7 @@ protected:
 		ret.b = InterpolateValue(x.b, y.b, amount);
 		return ret;
 	}
-	TVector InterpolateValue(TVector& x, TVector& y, float amount) // STUB: SHH 0x10367f40
+	TVector InterpolateValue(TVector& x, TVector& y, float amount) // FUNCTION: SHH 0x10367f40
 	{
 		TVector ret;
 		ret.x = InterpolateValue(x.x, y.x, amount);

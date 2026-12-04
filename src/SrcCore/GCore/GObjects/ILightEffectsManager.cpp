@@ -1,7 +1,7 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "ILightEffectsManagerEntity.h"
 #include "InstanceManager.h"
-#include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
@@ -21,17 +21,17 @@ bool TLightEffectTemplate::Init() // FUNCTION: SHH 0x107ba4a0
 	m_aLightEffect.Init();
 	return true;
 }
+// include: c:\slayer\PC
+void TLightEffectTemplate::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107ba4c0
+{
+	pDef->Prop_AddStr("Name", m_strTemplateName, 0)->SetHelpText("Name of this light effect template.");
+	TProperty* pProperty = pDef->Prop_AddFlt("Bounding Sphere", m_fBoundingSphere, 0, 0.0f, 1e38f);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("Determines render visibility.  If any part of the bounding sphere is on-screen, it will render.");
+	pDef->Prop_AddGrp_("Light Effect", m_aLightEffect, 0, __FILE__, __LINE__)->SetHelpText("Light effect properties.");
+	pDef->Prop_AddMesh("MeshName", m_meshSpec.m_pOverridePath ? m_meshSpec.m_pOverridePath : m_meshSpec.m_file.GetPath(), m_meshSpec, 0)->nSlayEdPropType = 2;
+}
 
-
-
-
-
-
-
-#include "TInstRenderData.h"
-#include "../../GMesh/GMAttachment.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-#include "StdTimer.h"
 TLightFanFlare* TLightEffectTemplate::GetLightEffect() // FUNCTION: SHH 0x107ba610
 {
 	return &m_aLightEffect;
@@ -44,10 +44,10 @@ void TLightEffectTemplate::PreCache() // FUNCTION: SHH 0x107ba630
 		IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL, 0);
 }
 
-
-
-
-
+#include "TInstRenderData.h"
+#include "../../GMesh/GMAttachment.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "StdTimer.h"
 
 
 
@@ -88,15 +88,15 @@ TLightEffectInstance::~TLightEffectInstance() // FUNCTION: SHH 0x107ba930
 
 
 
-
-
-
-
-
-
-
-
-
+void TLightEffectInstance::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107baa60
+{
+	pDef->Prop_AddInstPtr("Parent Object", m_pObject, 0)->SetHelpText("Object to attach a light effect to.");
+	pDef->Prop_AddInstPtr("Light Manager", m_pLightManager, 0)->SetHelpText("Set this if you want this light effect to use a specific manager, otherwise it will search the lightmanager in the level for the template with the same name");
+	pDef->Prop_AddStr("Light Effect Template Name", m_templateName, 0)->SetHelpText("Name of the light effect template to use.");
+	pDef->Prop_AddIDStr("Attachment Point Name", m_attachmentName, 0)->SetHelpText("Attachment on the parent object to affix the light effect to.");
+	pDef->Prop_AddIDStr("Bone Name", m_boneName, 0)->SetHelpText("on the parent object to affix the light effect to.");
+	pDef->Prop_AddBool("Enabled", m_bEnabled, 0)->SetHelpText("Should this effect be enabled on init.");
+}
 
 
 void TLightEffectInstance::Enable(const bool& enable) // FUNCTION: SHH 0x107bab80
@@ -356,20 +356,20 @@ TLightEffectInfo::TLightEffectInfo() // FUNCTION: SHH 0x107bba70
 	  m_offsetRot(0.0f, 0.0f, 0.0f), m_bUseOffset(false)
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TLightEffectInfo::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107bbb80
+{
+	pDef->Prop_AddStr("Light Effect Template Name", m_templateName, 0)->SetHelpText("Name of the light effect template to use.");
+	pDef->Prop_AddIDStr("Attachment Point Name", m_attachmentName, 0)->SetHelpText("Attachment on the parent object to affix the light effect to.");
+	pDef->Prop_AddIDStr("Bone Name", m_boneName, 0)->SetHelpText("Bone on the parent object to affix the light effect to.");
+	pDef->Prop_AddInstPtr("Light Manager", m_pLightManager, 0)->SetHelpText("Set this if you want this light effect to use a specific manager, otherwise it will search the lightmanager in the level for the template with the same name");
+	pDef->Prop_AddBool("Use Offset", m_bUseOffset, 0)->SetHelpText("Should this Light Effect use the offset field");
+	pDef->Prop_AddFlt("X-Axis Offset", m_offset.x, 0, -1e38f, 1e38f)->SetHelpText("X-Axis Offset for this Light Effect to use if Use Offset is true");
+	pDef->Prop_AddFlt("Y-Axis Offset", m_offset.y, 0, -1e38f, 1e38f)->SetHelpText("Y-Axis Offset for this Light Effect to use if Use Offset is true");
+	pDef->Prop_AddFlt("Z-Axis Offset", m_offset.z, 0, -1e38f, 1e38f)->SetHelpText("Z-Axis Offset for this Light Effect to use if Use Offset is true");
+	pDef->Prop_AddFlt("X-Axis Rotation Offset", m_offsetRot.x, 0, -1e38f, 1e38f)->SetHelpText("X-Axis Rotation Offset for this Light Effect to use if Use Offset is true");
+	pDef->Prop_AddFlt("Y-Axis Rotation Offset", m_offsetRot.y, 0, -1e38f, 1e38f)->SetHelpText("Y-Axis Rotation Offset for this Light Effect to use if Use Offset is true");
+	pDef->Prop_AddFlt("Z-Axis Rotation Offset", m_offsetRot.z, 0, -1e38f, 1e38f)->SetHelpText("Z-Axis Rotation Offset for this Light Effect to use if Use Offset is true");
+}
 void TLightEffectInfo::Enable(const bool& enable) // FUNCTION: SHH 0x107bbdc0
 {
 	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
@@ -849,16 +849,16 @@ void ILightEffectsManager::InitInLevel() // FUNCTION: SHH 0x107bd5f0
 	}
 
 }
+void ILightEffectsManager::Prop_Serialize() // STUB: SHH 0x107bd730 // The group-list registrations reserve larger inline frames in the retail build.
+{
+	IObject::Prop_Serialize();
 
 
-
-
-
-
-
-
-
-
+	GetScriptDef()->Prop_AddInt("Template to Render", m_nRenderTemplateIndex, 0, -1, 255)->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddGrpList_("LightFX Templates", m_dLightEffectTemplates, 250, 0, __FILE__, __LINE__)->nSlayEdPropType = 3;
+	GetScriptDef()->Prop_AddGrpList_("LightFX Instances", m_dLightEffectInstances, 250, 0, __FILE__, __LINE__)->nSlayEdPropType = 3;
+	GetScriptDef()->Prop_AddGrpList_("Stripped Lens Flares", m_dLensFlares, 250, 6, __FILE__, __LINE__);
+}
 
 
 
@@ -1642,15 +1642,12 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 // Remaining functions owned by this object.
 
-// STUB: SHH 0x107ba4c0 ?Prop_Serialize@TLightEffectTemplate@@QAEXPAUTScriptDef@@@Z // The effect template's model and nested effect properties are open.
 
 
-// STUB: SHH 0x107baa60 ?Prop_Serialize@TLightEffectInstance@@QAEXPAUTScriptDef@@@Z // The light-effect instance's property serialization is open.
 
 // STUB: SHH 0x107bac30 ?Init@TLightEffectInstance@@QAE_NXZ // The projector and flare resource creation path is open.
 
 // STUB: SHH 0x107bb040 ?ChangeTemplate@TLightEffectInstance@@QAE_NABUTString@@@Z // The effect-template replacement and attachment preservation path is open.
-// STUB: SHH 0x107bbb80 ?Prop_Serialize@TLightEffectInfo@@QAEXPAUTScriptDef@@@Z // The instance-pointer and attachment properties are open.
 // STUB: SHH 0x107bbfc0 ?Init@TLightEffectInfo@@QAE_NXZ // The attachment, bone, and manager resolution path is open.
 
 
@@ -1662,7 +1659,6 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 
-// STUB: SHH 0x107bd730 ?Prop_Serialize@ILightEffectsManager@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
 
 // STUB: SHH 0x107bd9b0 ?RenderSetup@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bee50 ?AddInstanceToAttachment@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
@@ -1674,9 +1670,12 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 // FUNCTION: SHH 0x107c2350 ??$Prop_AddInstPtr@UILightEffectsManager@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UILightEffectsManager@@@@G@Z
 template TProperty* TScriptDef::Prop_AddInstPtr<ILightEffectsManager>(const char*, IInstancePtr<ILightEffectsManager>&, unsigned short);
-// STUB: SHH 0x107c3400 ??$Prop_AddGrpList__@UTLightEffectTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectTemplate@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
-// STUB: SHH 0x107c37c0 ??$Prop_AddGrpList__@UTLightEffectInstance@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInstance@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
-// STUB: SHH 0x107c3b80 ??$Prop_AddGrpList__@UTLensFlareStripped@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLensFlareStripped@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+// FUNCTION: SHH 0x107c3400 ??$Prop_AddGrpList__@UTLightEffectTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectTemplate@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<TLightEffectTemplate, TScriptDef>(const char*, TArray<TLightEffectTemplate>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x107c37c0 ??$Prop_AddGrpList__@UTLightEffectInstance@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInstance@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<TLightEffectInstance, TScriptDef>(const char*, TArray<TLightEffectInstance>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x107c3b80 ??$Prop_AddGrpList__@UTLensFlareStripped@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLensFlareStripped@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<TLensFlareStripped, TScriptDef>(const char*, TArray<TLensFlareStripped>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x107c3f30 ??0TLightEffectInstance@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x107c4230 ??4TLightEffectInstance@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x107c6860 ??4TLightEffectTemplate@@QAEAAU0@ABU0@@Z

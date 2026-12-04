@@ -8,7 +8,7 @@
 #include "../../../StdGlobal/StdGlobalParticleEvents.h"
 #include "StdSimple.h"
 #include "StdDynArray.hpp"
-
+#include "../../../StdGlobal/StdGlobalParams.h"
 #include "StdAssert.h"
 #include "FXModulatorManager.h"
 #include "FXParticleInstance.h"
@@ -193,16 +193,16 @@ void TFXGroupInstance::KillParticles() // FUNCTION: SHH 0x10feecc0
 
 }
 
-// STUB: SHH 0x10feed80 // The PC dynamic-parameter flag at offset 0xC9 needs a typed layout.
+void TFXGroupInstance::Tick(float fElapsed, bool bOnScreen, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // STUB: SHH 0x10feed80 // Retail materializes each engine-interface lookup before testing the console flag.
+{
+	if (IStandard->base.pIF->pDynamicParams && !IStandard->base.pIF->pDynamicParams->conRenderOptions.particleSynth)
+		return;
 
+	if (!m_paGroup.IsPtrValid())
+		return;
 
-
-
-
-
-
-
-
+	DoTick(fElapsed, ptmParent, vMovementDiff, vMovementNorm, bPositionDirty);
+}
 
 
 

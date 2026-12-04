@@ -436,23 +436,23 @@ void TXMLSpecialFXManager::SerializeConsoleDbgInfo(TDbgXmlPropertyReader& f) // 
 	f.SerializeFXGroup(&m_effectsGroupMgr);
 }
 
-bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupName, const char* effectName) // STUB: SHH 0x108195b0
+bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupName, const char* effectName) // FUNCTION: SHH 0x108195b0
 {
-	int groupIdx;
+	int subGroupID;
 	if (triggerable)
-		groupIdx = GetEffectsGroup(TTriggerableEffectsList::XML_GetName(), m_effectsGroupMgr);
+		subGroupID = GetEffectsGroup(TTriggerableEffectsList::XML_GetName(), m_effectsGroupMgr);
 	else
-		groupIdx = GetEffectsGroup(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr);
+		subGroupID = GetEffectsGroup(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr);
 
 
 
 
-	if (groupIdx == -1)
+	if (subGroupID == -1)
 	{
 		return false;
 	}
 
-	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(subGroupID);
 
 
 	TArray<int> indices;
