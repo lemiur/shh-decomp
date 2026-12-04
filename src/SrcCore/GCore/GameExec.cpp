@@ -38,7 +38,7 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "GameInfoManager.h"
 #include "Manager_Object.h"
-
+#include <stdio.h>
 
 
 
@@ -1027,47 +1027,47 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 
 
 
+// TGame::StartInitialStreamGroupLoading
+void TGame::StartInitialStreamGroupLoading() // STUB: SHH 0x101bfa90 // Retail tests TStaticParams PC +0x85 (enableStreaming, X360 +0x75); the PC layout of TStaticParams is open.
+{
+
+	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming)
+		return;
 
 
 
+	IStandard->base.pIF->pStreamMgr->BeginInitialLoadPhase();
+
+	int numStreamGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+	int numInitialGroups = 0;
+
+	while (numStreamGroups--)
+	{
+		if (IStandard->base.pIF->pStreamMgr->GroupIsInitiallyLoaded(numStreamGroups))
+		{
+
+			numInitialGroups++;
+
+			Log(*TString("Stream group \"%s\" is flagged to load before level start.", IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(numStreamGroups)));
 
 
+			printf("Initially-loading group %d\n", numStreamGroups);
+			IStandard->base.pIF->pStreamMgr->LoadStreamGroup(numStreamGroups);
+
+			float elapsedTime = 0.04f;
+			unsigned int flags = 0;
+
+			while (!IStandard->base.pIF->pStreamMgr->IsStreamGroupReadyForActivation(numStreamGroups))
+			{
+				IStandard->base.pIF->pStreamMgr->Update(elapsedTime, flags);
+			}
 
 
+			Log(*TString("Stream group \"%s\" has been loaded.  Activation pending.", IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(numStreamGroups)));
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 // TGame::EndInitialStreamGroupLoading
