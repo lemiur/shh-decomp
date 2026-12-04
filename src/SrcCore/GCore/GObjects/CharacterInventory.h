@@ -37,12 +37,12 @@ struct TCharacterInventory
 	virtual void PutAway(IPickup* pPickup, bool bSuperFast, IPickup* pItemWeWillGrab); // vtbl slot 11, characterinventory.cpp:782
 	bool AddUpgrade(int sourceID, int upgradeID); // characterinventory.cpp:620
 	int HeldHand() const; // characterinventory.cpp:613
-	IPickup* HeldItem() const; // characterinventory.h:54
+	IPickup* HeldItem() const { return m_pHeldItem; } // characterinventory.h:54
 	IPickup* ToggleableItem() const; // characterinventory.cpp:591
 	virtual void DropAll(); // vtbl slot 12, characterinventory.cpp:360
 	int Count(const IPickup* pPickup) const; // characterinventory.cpp:271
 	unsigned int Size() const;
-	const TArray<IPickup *>& Items() const; // characterinventory.h:60
+	const TArray<IPickup *>& Items() const { return m_dItems; } // characterinventory.h:60
 	virtual void ToggleHeld(bool bSnap); // vtbl slot 13, characterinventory.cpp:426
 	virtual void InformLeavingSequence(const scripting::TSequence* pSequence); // vtbl slot 14, characterinventory.cpp:1021
 	virtual void InitiateInteract(const scripting::TSequence* pSequence, IObject* pTarget, IPickup* pPickup, ITriggerActivate* pTriggerActivate); // vtbl slot 15, characterinventory.cpp:823
