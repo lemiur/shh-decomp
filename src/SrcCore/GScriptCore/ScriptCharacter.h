@@ -913,6 +913,8 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool Target_IsInFOV(float fov, int target);
 	float AngleDifference(float a, float b);
 	void IMS_LinkedMeshAnimation(const char* MountName, bool bPlayBackward);
+	void GetFacingToTarget(int id, TVector* pDir);
+	bool FX_PreCache(const TIDString& fxId);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);

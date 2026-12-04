@@ -699,12 +699,12 @@ void scripting::TScriptCharacter::Trans(short seqIndex, int tween, int skip, flo
 
 
 
-void scripting::TScriptCharacter::TransByName(const char* name, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf) // STUB: SHH 0x105a4980 // 98.6% in match (lock-free SAME): an assert referent differs; check with match --diff
+void scripting::TScriptCharacter::TransByName(const char* name, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x105a4980
 {
 	if (TSequence* seq = FindSequence(name))
 		Trans(seq->GetSeqIndex(), tween, skip, tweenAnimSpeed, allowTransToSelf);
 	else
-		ASSERTMSG(0, TErrorString("Cannot find sequence %s", name));
+		ASSERTMSG(NULL, TErrorString("Cannot find sequence %s", name));
 }
 int scripting::TScriptCharacter::Sequence_GetTick(int slot) // FUNCTION: SHH 0x105a4a60
 {
@@ -1931,29 +1931,29 @@ int scripting::TScriptCharacter::GetMyID() // FUNCTION: SHH 0x105a7d20
 
 
 
-// STUB: SHH 0x105a7df0 ?Target_IsInFOV@TScriptCharacter@scripting@@QAE_NMH@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::Target_IsInFOV(float fov, int target) // STUB: SHH 0x105a7df0 // Open: retail loads angleError before fov * 0.5f in the final compare; both operand orders here load fov first
+{
 
 
+	IObject* pTarg = TGO::GetObject(target, false);
+	ICharacter* pMe = m_owner;
+
+	if (pTarg && pMe)
+	{
+		TVector pathToTarget = pTarg->Mtx_GetWorld().rl - pMe->Mtx_GetWorld().rl;
+		pathToTarget.y = 0.0f;
+
+		float dot = pathToTarget.Normal() ^ pMe->Mtx_GetWorld().rz;
+		float angleError = MACos(dot) * 57.29578f;
+
+		if (angleError <= fov * 0.5f)
+
+			return true;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 bool scripting::TScriptCharacter::Target_IsInCameraFrustum(int target) // FUNCTION: SHH 0x105a7ed0 // Pending comparison with the retail body.
 {

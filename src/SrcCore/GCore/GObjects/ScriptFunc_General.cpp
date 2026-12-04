@@ -173,17 +173,17 @@ float scripting::TScriptCharacter::GetElapsed() // FUNCTION: SHH 0x105b80d0
 	return ScriptTimer::GetElapsed();
 }
 
-// STUB: SHH 0x105b80f0 ?GetFacingToTarget@TScriptCharacter@scripting@@QAEXHPAUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::GetFacingToTarget(int id, TVector* pDir) // FUNCTION: SHH 0x105b80f0
+{
+	TVector vTargetPos;
+	TVector vMyPos = m_owner->Mtx_GetPosition();
+	IObject* pObject = TGO::GetObject(id, false);
+	if (pObject)
+	{
+		TAITools::GetObjectChestPosition(id, vTargetPos);
+		*pDir = (vTargetPos - vMyPos).Normal();
+	}
+}
 
 // STUB: SHH 0x105b81b0 ?IsCharacterInFrustum@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
 
