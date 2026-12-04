@@ -1,6 +1,6 @@
 #include "AITriggers.h"
-
-
+#include "GObjects/InstanceManager.h"
+#include "GObjects/IObject.h"
 
 
 
@@ -49,76 +49,76 @@ void TAITriggerBase::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10629
 	// statement
 }
 
-void TAITriggerBase::UpdateProperties() // STUB: SHH 0x10629330
+void TAITriggerBase::UpdateProperties() // FUNCTION: SHH 0x10629330
 {
 
 
-	// statement
+	if (GetData())
+		GetData()->UpdateProperties();
 }
 
-
-bool TAITriggerBase::Execute(TAI* pAI) // STUB: SHH 0x10629370
+bool TAITriggerBase::Execute(TAI* pAI) // FUNCTION: SHH 0x10629370
 {
-	return false; /* placeholder: TAI is not declared */
+	if (m_bTriggered && m_bTriggerOnce)
+	{
+		return false;
+	}
 
-	// statement
+	m_bTriggered = true;
 
 
-	// statement
-
-	// statement
+	return true;
+}
+void TAITrigger_Standard::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106293a0
+{
+	pScriptDef->Prop_AddInstPtrList<IObject>("Trigger objects", m_dTriggerObjects, 0x100, 0)->SetHelpText("Objects to Trigger.");
+	pScriptDef->Prop_AddInstPtrList<IObject>("UnTrigger objects", m_dUnTriggerObjects, 0x100, 0)->SetHelpText("Objects to UnTrigger.");
 }
 
-void TAITrigger_Standard::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x106293a0
+bool TAITrigger_Standard::Execute(TAI* pAI) // FUNCTION: SHH 0x10629410
 {
-	// statement
-	// statement
+	if (!TAITriggerBase::Execute(pAI))
+		return false;
+
+	for (unsigned int i = 0; i < m_dTriggerObjects.Length(); ++i)
+	{
+		if (m_dTriggerObjects.At(i))
+			IObject::GlobalSendTrigger(m_dTriggerObjects.At(i), false, 0, false, 0, false);
+	}
+
+	for (unsigned int i = 0; i < m_dUnTriggerObjects.Length(); ++i)
+	{
+		if (m_dUnTriggerObjects.At(i))
+			IObject::GlobalSendTrigger(m_dUnTriggerObjects.At(i), true, 0, false, 0, false);
+	}
+
+	return true;
 }
 
-bool TAITrigger_Standard::Execute(TAI* pAI) // STUB: SHH 0x10629410
+void TAITrigger_Ghosting::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629540
 {
-	return false; /* placeholder: TAI is not declared */
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	pScriptDef->Prop_AddInstPtrList<IObject>("Ghost objects", m_dGhostObjects, 0x100, 0)->SetHelpText("Objects to Ghost.");
+	pScriptDef->Prop_AddInstPtrList<IObject>("UnGhost objects", m_dUnGhostObjects, 0x100, 0)->SetHelpText("Objects to UnGhost.");
 }
 
-void TAITrigger_Ghosting::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10629540
+bool TAITrigger_Ghosting::Execute(TAI* pAI) // FUNCTION: SHH 0x106295b0
 {
-	// statement
-	// statement
-}
+	if (!TAITriggerBase::Execute(pAI))
+		return false;
 
-bool TAITrigger_Ghosting::Execute(TAI* pAI) // STUB: SHH 0x106295b0
-{
-	return false; /* placeholder: TAI is not declared */
-	// statement
+	for (unsigned int i = 0; i < m_dGhostObjects.Length(); ++i)
+	{
+		if (m_dGhostObjects.At(i))
+			m_dGhostObjects.At(i)->Ghost();
+	}
 
-	// statement
+	for (unsigned int i = 0; i < m_dUnGhostObjects.Length(); ++i)
+	{
+		if (m_dUnGhostObjects.At(i))
+			m_dUnGhostObjects.At(i)->UnGhost();
+	}
 
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	return true;
 }
 #if 0 /* TAITrigger_UpdateVariable needs TUpdateVariable (variableoperations.h, not in src) */
 void TAITrigger_UpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x106296e0
@@ -151,28 +151,28 @@ void TAITrigger_Command::UpdateProperties() // FUNCTION: SHH 0x10629770
 
 }
 
-bool TAITrigger_Command::Execute(TAI* pAI) // STUB: SHH 0x10629780
+bool TAITrigger_Command::Execute(TAI* pAI) // FUNCTION: SHH 0x10629780
 {
-	return false; /* placeholder: TAI is not declared */
+	if (!TAITriggerBase::Execute(pAI))
+		return false;
 
-
-
+	return true;
 
 }
 
-void TAITrigger_Confidence::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x106297b0
+void TAITrigger_Confidence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106297b0
 {
+	m_effect.Prop_Serialize(pScriptDef);
 }
 
-
-bool TAITrigger_Confidence::Execute(TAI* pAI) // STUB: SHH 0x106297d0
+bool TAITrigger_Confidence::Execute(TAI* pAI) // FUNCTION: SHH 0x106297d0
 {
-	return false; /* placeholder: TAI is not declared */
-	// statement
+	if (!TAITriggerBase::Execute(pAI))
+		return false;
 
-	// statement
+	m_effect.Apply(pAI);
 
-	// statement
+	return true;
 }
 
 void TAITrigger_HintList::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10629810
@@ -279,17 +279,17 @@ bool TAITrigger_HintList::Execute(TAI* pAI) // STUB: SHH 0x106298c0
 	// statement
 }
 
-void TAITrigger_Script::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x1062a250
+void TAITrigger_Script::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1062a250
 {
+	pScriptDef->Prop_AddStr("Function Name", m_functionName, 0)->SetHelpText("The script function to be called when event is fired.");
 }
 
-
-bool TAITrigger_Script::Execute(TAI* pAI) // STUB: SHH 0x1062a290
+bool TAITrigger_Script::Execute(TAI* pAI) // FUNCTION: SHH 0x1062a290
 {
-	return false; /* placeholder: TAI is not declared */
+	if (!TAITriggerBase::Execute(pAI))
+		return false;
 
-
-
+	return true;
 
 
 
