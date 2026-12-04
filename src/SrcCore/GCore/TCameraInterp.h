@@ -225,5 +225,5 @@ struct TCameraInterpMat
 	TCameraMat m_start;
 	TCameraMat m_end;
 };
-
+extern const char* g_pInterpModes[];
 #endif

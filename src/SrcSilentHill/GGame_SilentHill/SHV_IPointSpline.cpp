@@ -77,6 +77,7 @@ template void TArray<TStrippedIPointSpline*>::OnHeapSwitch();
 template void TArray<TStrippedIPointSpline*>::OnHeapReset();
 template int TArray<TStrippedIPointSpline*>::Add(TStrippedIPointSpline* const&);
 template bool TArray<TStrippedIPointSpline*>::Contains(TStrippedIPointSpline* const&)const ;
+// FUNCTION: SHH 0x10ebd570 ?Insert@?$TArray@PAUTControlPoint@@@@QAEPAPAUTControlPoint@@PAPAU2@ABQAU2@@Z
 template TControlPoint*& TArray<TControlPoint*>::At(int);
 template TControlPoint* const& TArray<TControlPoint*>::At(int)const ;
 template void TArray<TControlPoint*>::Erase(TControlPoint**, TControlPoint**);
@@ -155,12 +156,12 @@ ISplineManager::ISplineManager() // FUNCTION: SHH 0x10eaba60
 	m_timerGroup = 9;
 }
 
-ISplineManager::~ISplineManager() // STUB: SHH 0x10eabb10
+ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 {
-	for (unsigned int i = 0; i < (unsigned int)m_dpSplines.Length(); ++i)
+	for (unsigned int i = 0, nSplines = m_dpSplines.Length(); i < nSplines; ++i)
 	{
-		delete m_dpSplines[i];
-		m_dpSplines[i] = 0;
+		delete m_dpSplines.At(i);
+		m_dpSplines.At(i) = 0;
 	}
 	if (s_pSplineManager == this)
 		s_pSplineManager = 0;
@@ -387,9 +388,9 @@ void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_StrippedIPointSplines", m_dSlayEdControlPoints, 1000, 6, __FILE__, __LINE__);
 }
 
-void ISplineManager::Event_Delete() // STUB: SHH 0x10eac6e0 // The delete expansion and frame still differ from retail.
+void ISplineManager::Event_Delete() // FUNCTION: SHH 0x10eac6e0
 {
-	for (unsigned int i = 0, count = m_dpSplines.Length(); i < count; ++i)
+	for (unsigned int i = 0, nSplines = m_dpSplines.Length(); i < nSplines; ++i)
 	{
 		delete m_dpSplines.At(i);
 		m_dpSplines.At(i) = 0;
@@ -645,6 +646,58 @@ float TSplineCR::GetSplineTime() // FUNCTION: SHH 0x10eaef90
 		fTime = m_pNextSpline->GetSplineTime() + fTime;
 	}
 	return fTime;
+}
+
+bool TSplineCR::InsertControlPoint(int segmentIndex, TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10eafc90
+{
+	unsigned int pointCount = m_dpControlPoints.Length();
+	if (pointCount < 4)
+	{
+		return false;
+	}
+
+	// The original passes the left and right deviations in reverse order.
+	TControlPoint* pControlPoint = new TControlPoint(Position, Up, bLinear, DeviationUp, DeviationDown, DeviationLeft, DeviationRight);
+	if (!InsertControlPoint(segmentIndex, pControlPoint))
+	{
+		delete pControlPoint;
+		return false;
+	}
+
+	CalculateNumCombinedSegments();
+	return true;
+}
+
+bool TSplineCR::InsertControlPoint(int segmentIndex, TControlPoint* pControlPoint) // FUNCTION: SHH 0x10eafd90
+{
+	if (!IsSplineValid())
+	{
+		return false;
+	}
+
+	if (segmentIndex < 0)
+	{
+		return PrependControlPoint(pControlPoint);
+	}
+	else if ((unsigned int)segmentIndex > (unsigned int)(m_dpControlPoints.Length() - 3) && m_pNextSpline)
+	{
+		return m_pNextSpline->InsertControlPoint(segmentIndex - (m_dpControlPoints.Length() - 3), pControlPoint);
+	}
+	else if ((unsigned int)segmentIndex > (unsigned int)(m_dpControlPoints.Length() - 3))
+	{
+		return AppendControlPoint(pControlPoint);
+	}
+	else
+	{
+		TControlPoint** ppControlPoint = m_dpControlPoints.Begin();
+		for (unsigned int i = 0; i < (unsigned int)(segmentIndex + 1); ++i)
+		{
+			++ppControlPoint;
+		}
+		m_dpControlPoints.Insert(ppControlPoint, pControlPoint);
+		CalculateNumCombinedSegments();
+		return true;
+	}
 }
 
 void TSplineCR::RemoveAll() // FUNCTION: SHH 0x10eafea0

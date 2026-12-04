@@ -317,7 +317,7 @@ int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x104
 // STUB: SHH 0x1048aca0 ?Play@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x1048ada0 ?PlayLast@IAnimCamManager@@UAEHXZ // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x1048ae80 ?StopAll@IAnimCamManager@@UAEXXZ // Needs the original animated-camera playback or resource management call sequence.
-int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // STUB: SHH 0x1048af70 // Awaiting the project relocation comparison.
+int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // FUNCTION: SHH 0x1048af70
 {
 	TMatrix4 outMtx;
 	float dummy_fov = 0.0f;
@@ -327,12 +327,12 @@ int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) //
 // STUB: SHH 0x1048afd0 ?GetTimeData@IAnimCamManager@@UAE_NHMAAUTMatrix4@@AAMH@Z // Needs the animation resource and camera path sampling call chain.
 // STUB: SHH 0x1048b210 ?GetDuration@IAnimCamManager@@UAEMH@Z // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x1048b2c0 ?IsPlaying@IAnimCamManager@@UAE_NXZ // Needs the original animated-camera playback or resource management call sequence.
-bool IAnimCamManager::IsObscured(int cam, int camAnimNdx, ICharacter* pCharacter, float obscureEpsilon, float rayLength) // STUB: SHH 0x1048b330 // Awaiting the project relocation comparison.
+bool IAnimCamManager::IsObscured(int cam, int camAnimNdx, ICharacter* pCharacter, float obscureEpsilon, float rayLength) // FUNCTION: SHH 0x1048b330
 {
 	return GetTotalObscuredTime(cam, camAnimNdx, pCharacter, rayLength) >= obscureEpsilon;
 }
 // STUB: SHH 0x1048b380 ?GetTotalObscuredTime@IAnimCamManager@@QAEMHHPAUICharacter@@M@Z // Needs the animation resource and camera path sampling call chain.
-int IAnimCamManager::VectorToQuadrant(const TVector& fromVec) // STUB: SHH 0x1048bb50 // Awaiting the project relocation comparison.
+int IAnimCamManager::VectorToQuadrant(const TVector& fromVec) // FUNCTION: SHH 0x1048bb50
 {
 	if (fromVec.x < 0.0)
 	{

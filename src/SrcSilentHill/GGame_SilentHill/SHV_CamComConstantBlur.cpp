@@ -24,7 +24,7 @@ TCamComConstantBlur::~TCamComConstantBlur() // FUNCTION: SHH 0x10d22170
 
 
 
-void TCamComConstantBlur::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d221d0 // Awaiting the project relocation comparison.
+void TCamComConstantBlur::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d221d0
 {
 	pScriptDef->Prop_AddFlt("BlurAmount", m_maxBlur, 0, -1.0e38f, 1.0e38f);
 	pScriptDef->Prop_AddStr("BlurTexture", m_textureName, 0);

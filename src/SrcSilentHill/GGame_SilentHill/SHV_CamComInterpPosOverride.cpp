@@ -76,7 +76,7 @@ void TCamComInterpPosOverride::Trigger() // FUNCTION: SHH 0x10d29020
 {
 }
 
-void TCamComInterpPosOverride::UnTrigger() // STUB: SHH 0x10d29030 // Awaiting the project relocation comparison.
+void TCamComInterpPosOverride::UnTrigger() // FUNCTION: SHH 0x10d29030
 {
 	m_startPos.Set(0.0f, 0.0f, 0.0f);
 	m_startFoc.Set(0.0f, 0.0f, 0.0f);

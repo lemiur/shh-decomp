@@ -2,7 +2,7 @@
 #include "ICharacter.h"
 #include "GO.h"
 #include "StdDynArray.hpp"
-#include "StdMathTrig.h"
+#include "StdMathInclude.h"
 #include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
@@ -759,11 +759,11 @@ void TCamComOmniNavigation::SetFOV(float rFOV) // FUNCTION: SHH 0x1082b1a0 // Ve
 
 
 
-void TCamComOmniNavigation::AdjustFOV() // STUB: SHH 0x1082b1e0 // Verify the FOV interpolation and float min helper.
+void TCamComOmniNavigation::AdjustFOV() // FUNCTION: SHH 0x1082b1e0
 {
 
 	float fov = IStandard->base.pIF->pDynamicParams->fov;
-	IStandard->base.pIF->pDynamicParams->fov = fov + (desiredFOV - fov) * MMin(0.5f, timeScalar * 0.2f);
+	IStandard->base.pIF->pDynamicParams->fov = fov + (desiredFOV - fov) * MathMin(0.5f, timeScalar * 0.2f);
 }
 
 
@@ -1723,17 +1723,17 @@ float TCosAccel::GetValue() // FUNCTION: SHH 0x10831270
 
 
 
-bool TCosAccel::TweenIn(float elapsed) // STUB: SHH 0x108312c0 // Verify the min helper and floating-point temporaries.
+bool TCosAccel::TweenIn(float elapsed) // FUNCTION: SHH 0x108312c0
 {
-	t = MMin(1.0f, t + elapsed * durRecip);
+	t = MathMin(1.0f, t + elapsed * durRecip);
 	return t == 1.0;
 }
 
 
 
-bool TCosAccel::TweenOut(float elapsed) // STUB: SHH 0x10831360 // Verify the max helper and floating-point temporaries.
+bool TCosAccel::TweenOut(float elapsed) // FUNCTION: SHH 0x10831360
 {
-	t = MMax(0.0f, t - durRecip * elapsed);
+	t = MathMax(0.0f, t - elapsed * durRecip);
 	return t == 0.0;
 }
 
@@ -1886,12 +1886,13 @@ void TEnemyArray::Init(float initSpeed, float _trackSpeed) // FUNCTION: SHH 0x10
 
 
 
-int TEnemyArray::GetActiveEnemies() // STUB: SHH 0x10831bd0 // Verify the length and element accessor temporaries.
+int TEnemyArray::GetActiveEnemies() // FUNCTION: SHH 0x10831bd0
 {
 	int count = 0;
 	for (int i = 0; i < Length(); ++i)
 	{
-		if ((*this)[i].bTracking)
+		const TEnemyFocus& enemy = At(i);
+		if (enemy.bTracking)
 			++count;
 	}
 	return count;

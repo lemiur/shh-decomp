@@ -56,15 +56,15 @@
 
 
 
-// STUB: SHH 0x10ceeb00 ?GetPercentageOfRange@@YAMABUTSHVCamComAimPath@TCamComAim@@H@Z // Retail body needs reconstruction.
+float GetPercentageOfRange(const TCamComAim::TSHVCamComAimPath& path, int index) // FUNCTION: SHH 0x10ceeb00
+{
+	return (path.m_dPath[index + 1].m_locationInRange - path.m_dPath[index].m_locationInRange) / (path.m_rangeMax - path.m_rangeMin);
+}
 
-
-
-
-// STUB: SHH 0x10ceeb60 ?GetInterpT@@YAMABUTSHVCamComAimPath@TCamComAim@@H@Z // Retail body needs reconstruction.
-
-
-
+float GetInterpT(const TCamComAim::TSHVCamComAimPath& path, int index) // FUNCTION: SHH 0x10ceeb60
+{
+	return path.m_dPath[index + 1].m_locationInRange - path.m_dPath[index].m_locationInRange;
+}
 
 // STUB: SHH 0x10ceebb0 ?SetUpInterp@@YAXAAUTCameraInterpPRF@@ABUTSHVCamComAimPath@TCamComAim@@U?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
 
@@ -86,38 +86,38 @@
 
 
 
-// STUB: SHH 0x10ceef20 ?GetInterpTypeFromString@@YA?AW4TINTERPTYPE@@ABUTString@@@Z // Retail body needs reconstruction.
+TINTERPTYPE GetInterpTypeFromString(const TString& interType) // FUNCTION: SHH 0x10ceef20
+{
+	for (int i = 0; g_pInterpModes[i]; ++i)
+	{
+		if (StrICmp(interType.GetBufPtr(), g_pInterpModes[i]) == 0)
+		{
+			return (TINTERPTYPE)i;
+		}
+	}
+
+	return ITP_NONE;
+}
 
 
+int CompareSHVCamComAimPathEntry(const TCamComAim::TSHVCamComAimPathPoint* path1, const TCamComAim::TSHVCamComAimPathPoint* path2) // FUNCTION: SHH 0x10ceef80
+{
+	if (path1->m_locationInRange < path2->m_locationInRange)
+	{
+		return -1;
+	}
+	else if (path1->m_locationInRange == path2->m_locationInRange)
+	{
 
+		ASSERTMSG(FALSE, TString("Invalid TSHVCamComAimPathPoint the location field of two path points cannot be equal"));
+		return 0;
+	}
+	else
+	{
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ceef80 ?CompareSHVCamComAimPathEntry@@YAHPBUTSHVCamComAimPathPoint@TCamComAim@@0@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		return 1;
+	}
+}
 
 
 
