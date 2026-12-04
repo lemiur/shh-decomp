@@ -1,11 +1,11 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComUnroller.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
 #include <limits.h>
-
-
+#include "StdMathTrig.h"
 
 
 TCamComUnroller::TCamComUnroller() : m_divisor(1.01f), m_curRoll(0.0f) // FUNCTION: SHH 0x10d32550
@@ -22,16 +22,16 @@ void TCamComUnroller::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d
 }
 
 
-// STUB: SHH 0x10d325e0 ?ModifyCameraData@TCamComUnroller@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
+void TCamComUnroller::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d325e0
+{
+	if (modified.m_roll != 0.0f)
+	{
+		modified.m_roll /= m_divisor;
+		if (MAbs(modified.m_roll) < 0.01f)
+			modified.m_roll = 0.0f;
+	}
+	m_curRoll = modified.m_roll;
+}
 // STUB: SHH 0x10d326a0 ?GetDebugStrings@TCamComUnroller@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
 
 
@@ -52,4 +52,4 @@ void TCamComUnroller::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d
 
 // FUNCTION: SHH 0x10d32c50 ??_GTCamComUnroller@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d328c0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d328c0 static ValidateName

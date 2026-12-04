@@ -303,15 +303,15 @@ TQuat MQuatInverse(const TQuat& q) // FUNCTION: SHH 0x100878d0
 
 
 
-TQuat MQuatConjugate(const TQuat& q) // STUB: SHH 0x10087a10 // The conjugate has the same extent, with a different component and return-buffer schedule.
+TQuat MQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10087a10
 {
-	TQuat conjugate(q);
-	conjugate.x = -conjugate.x;
-	conjugate.y = -conjugate.y;
-	conjugate.z = -conjugate.z;
+	TQuat conjugate;
+	conjugate.x = -q.x;
+	conjugate.y = -q.y;
+	conjugate.z = -q.z;
+	conjugate.w = q.w;
 	return conjugate;
 }
-
 
 
 
@@ -348,24 +348,24 @@ TQuat MQuatLogN(const TQuat& q) // STUB: SHH 0x10087a60 // The angle and vector 
 
 
 
-TQuat MQuatExp(const TQuat& q) // STUB: SHH 0x10087bc0 // The near-zero branch and trigonometric temporaries use a different frame.
+TQuat MQuatExp(const TQuat& q) // STUB: SHH 0x10087bc0 // The cosine, scale and x component use different stack slots.
 {
 	float length = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
 	float cosine = cosf(length);
+	TQuat out;
 	if (length > (double)0.0001f)
 	{
 		float scale = sinf(length) / length;
-		TQuat out;
-		out.w = cosine;
-		out.x = q.x * scale;
-		out.y = q.y * scale;
-		out.z = q.z * scale;
-		return out;
+		out.Set(q.x * scale, q.y * scale, q.z * scale, cosine);
 	}
-	TQuat out = q;
-	out.w = cosine;
+	else
+	{
+		out = q;
+		out.w = cosine;
+	}
 	return out;
 }
+
 
 
 
@@ -1191,21 +1191,21 @@ TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQua
 	return MQuatSquad(qq, qq, b, q, remaining);
 }
 
-TQuat MQuatFromAxisAng(float ang, const TVector& axis) // STUB: SHH 0x10086680 // The sine and cosine calls stage different x87 and aggregate-return temporaries.
+TQuat MQuatFromAxisAng(float ang, const TVector& axis) // FUNCTION: SHH 0x10086680
 {
 	ang *= 0.5f;
 	float scale = sinf(ang);
-	TQuat out; out.x = axis.x * scale; out.y = axis.y * scale; out.z = axis.z * scale;
-	out.w = cosf(ang);
-	return out; }
-TQuat MQuatFromAxisAng(const TAxisAngle& aa) // STUB: SHH 0x10086700 // The axis-angle argument and trigonometric calls use different x87 temporaries.
+	return TQuat(axis.x * scale, axis.y * scale, axis.z * scale, cosf(ang));
+}
+
+TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 {
 	float halfAngle = aa.w * 0.5f;
 	float scale = sinf(halfAngle);
-	TQuat out; out.x = aa.x * scale; out.y = aa.y * scale; out.z = aa.z * scale;
-	out.w = cosf(halfAngle);
-	return out;
+	return TQuat(aa.x * scale, aa.y * scale, aa.z * scale, cosf(halfAngle));
 }
+
+
 
 
 

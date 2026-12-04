@@ -2,7 +2,7 @@
 #include "SHV_ISilentHillGuiManager.h"
 #include "IWeapon.h"
 #include "InstanceManager.h"
-
+#include "../../SrcCore/GCore/UIControllers.h"
 
 
 
@@ -251,10 +251,10 @@ bool _UI::TUIInventoryWheelScript::IsWheelDisabled() const // FUNCTION: SHH 0x10
 	return m_wheelDisabledCounter > 0;
 }
 
-void _UI::TUIInventoryWheelScript::Activate() // STUB: SHH 0x10dba5d0
+void _UI::TUIInventoryWheelScript::Activate() // FUNCTION: SHH 0x10dba5d0
 {
+	TurnOnWheel(true);
 }
-
 
 bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // STUB: SHH 0x10dba5f0
 {
@@ -772,14 +772,14 @@ void _UI::TUIInventoryWheelScript::PopulateHealthItems() // STUB: SHH 0x10dbe6d0
 
 }
 
-_UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOnController() const // STUB: SHH 0x10dbe8a0
+_UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOnController() const // FUNCTION: SHH 0x10dbe8a0
 {
-	return 0;
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("QuickInventory_TurnOn"));
 }
 
-_UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOffController() const // STUB: SHH 0x10dbe950
+_UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOffController() const // FUNCTION: SHH 0x10dbe950
 {
-	return 0;
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("QuickInventory_TurnOff"));
 }
 
 

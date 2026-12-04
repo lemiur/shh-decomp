@@ -16,7 +16,7 @@ struct TTagList
 	unsigned int compare;
 	TArray<ICharacter*> dCharacter;
 };
-
+#include "StdPack.h"
 
 
 
@@ -1510,23 +1510,23 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-// bool TDialogueEngine::IsThreadPlaying(int _Thread) // STUB: SHH 0x10126fa0 // The retail body remains to reconstruct.
+bool TDialogueEngine::IsThreadPlaying(int _Thread) // FUNCTION: SHH 0x10126fa0
+{
+	enum { THREAD_ID_MASK = 0x00ffffff }; // Name inferred from the thread lookup.
+	int Thread = _Thread & THREAD_ID_MASK; // Local name reconstructed from its use.
+	for (int i = 0; i < Playing.Length(); ++i)
+	{
+		if ((Playing[i].Thread & THREAD_ID_MASK) == Thread)
+			return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int j = 0; j < Queued.Length(); ++j)
+	{
+		if ((Queued[j].Thread & THREAD_ID_MASK) == Thread)
+			return true;
+	}
+	return false;
+}
 enum { THREAD_CGC = 0x02000000 }; // Name inferred from IsCGCPlaying.
 bool TDialogueEngine::IsCGCPlaying() const // FUNCTION: SHH 0x10127060
 {
@@ -1686,15 +1686,14 @@ void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // 
 	}
 }
 
-// void TDialogueEngine::StopActorThreads(IObject* actor) // STUB: SHH 0x10127850 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void TDialogueEngine::StopActorThreads(IObject* actor) // FUNCTION: SHH 0x10127850
+{
+	for (int i = Playing.Length() - 1; i >= 0; --i)
+	{
+		if (Playing[i].Actor == actor)
+			StopDialogLine(Playing[i].Thread, true);
+	}
+}
 
 
 
@@ -1873,14 +1872,14 @@ void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // 
 
 
 
-int TDialogueEngine::GetNextThread(int idx) // STUB: SHH 0x101284c0 // Verify the thread counter and HUD flag test.
+int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 {
 	enum { THREAD_ID_MASK = 0x00ffffff, THREAD_HUD = 0x08000000 }; // Names inferred from the thread allocation and HUD test.
 	int thread = NextThread & THREAD_ID_MASK;
 	++NextThread;
 	if (!thread)
 		++thread;
-	if (!m_bOverideHudType && StrNCmp(Lines[idx].Name.GetBufPtr(), "HUD", 3) == 0)
+	if (m_bOverideHudType || StrNCmp(Lines[idx].Name.GetBufPtr(), "HUD", 3) == 0)
 		thread |= THREAD_HUD;
 
 	return thread;
@@ -2633,17 +2632,17 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // STUB: SHH 0x1012b810 // The retail body remains to reconstruct.
+int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // FUNCTION: SHH 0x1012b810
+{
 
+	for (int i = 0; i < Types.Length(); ++i)
+	{
+		if (Types[i].m_name == type)
+			return i;
+	}
 
-
-
-
-
-
-
-
-
+	return -1;
+}
 
 
 
@@ -2967,23 +2966,23 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // STUB: SHH 0x1012d150 // The retail body remains to reconstruct.
+TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // FUNCTION: SHH 0x1012d150
+{
+
+	TPhonemeData* pData = 0; // Local name reconstructed from its use.
+	if (name)
+	{
 
 
+		if (m_genericPhonemeData.IsPtrValid())
+			pData = static_cast<TPhonemeData*>(m_genericPhonemeData->GetData(name));
 
+		if (!pData && m_specificPhonemeData.IsPtrValid())
+			pData = static_cast<TPhonemeData*>(m_specificPhonemeData->GetData(name));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return pData;
+}
 // TPhonemeData* TDialogueEngine::PlayPhonemeData(IObject* talker, const char* name, GSound* pSound) // STUB: SHH 0x1012d220 // The retail body remains to reconstruct.
 
 
@@ -3037,15 +3036,16 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// void TDialogueEngine::GetExpressionList(TArray<char const *>& names) // STUB: SHH 0x1012d2e0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void TDialogueEngine::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x1012d2e0
+{
+	names.Clear();
+	unsigned int i = 0;
+	for (unsigned int length = Expressions.Length(); i < length; ++i)
+	{
+		const char* name = Expressions[i].Name.GetBufPtr();
+		names.Add(name);
+	}
+}
 const char* TDialogueEngine::GetExpressionName(unsigned int index) // FUNCTION: SHH 0x1012d360 // The emitted instructions still differ from retail.
 {
 	unsigned int count = ExpressionData.Length();
@@ -3899,6 +3899,8 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
+// STUB: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ // The resource assertion names a different header path in retail.
+template TPackFile* TResource<TPackFile>::operator->();
 // FUNCTION: SHH 0x10133990 ??0?$TArray@PAUIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x10133a10 ??1?$TArray@PAUIObject@@@@UAE@XZ
 // FUNCTION: SHH 0x10133b00 ?Reset@?$TArray@PAUIObject@@@@QAEXXZ

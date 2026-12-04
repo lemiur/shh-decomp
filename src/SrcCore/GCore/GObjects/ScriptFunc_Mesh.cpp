@@ -441,31 +441,31 @@ int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
 
 
 
-// STUB: SHH 0x105c63a0 ?IMS_SetInterruptionMode@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_SetInterruptionMode(int mode) // FUNCTION: SHH 0x105c63a0
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->SetInterruptionMode(mode);
+
+}
 
 
+void scripting::TScriptCharacter::IMS_Interrupt() // FUNCTION: SHH 0x105c63e0
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->Interrupt();
+
+}
 
 
+void scripting::TScriptCharacter::IMS_Interrupt(int mode) // FUNCTION: SHH 0x105c6410
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->Interrupt(mode);
 
-
-
-
-// STUB: SHH 0x105c63e0 ?IMS_Interrupt@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6410 ?IMS_Interrupt@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
+}
 
 
 void scripting::TScriptCharacter::IMS_ScriptOverride(bool bEnable) // FUNCTION: SHH 0x105c6450
@@ -473,58 +473,58 @@ void scripting::TScriptCharacter::IMS_ScriptOverride(bool bEnable) // FUNCTION: 
 	m_owner->m_bScriptOverride = bEnable;
 }
 
-// STUB: SHH 0x105c6470 ?IMS_NotifyCharacterTrans@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_NotifyCharacterTrans(const char* SequenceName) // FUNCTION: SHH 0x105c6470
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->NotifyCharacterTrans(SequenceName);
+
+}
 
 
+void scripting::TScriptCharacter::IMS_FinishIMS() // FUNCTION: SHH 0x105c64b0
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->Finish();
+
+}
 
 
+void scripting::TScriptCharacter::IMS_SetScrollingUVRate(float xRate, float yRate, int channel) // FUNCTION: SHH 0x105c64e0
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->SetScrollingUVRate(xRate, yRate, channel);
+
+}
 
 
+void scripting::TScriptCharacter::IMS_SetScrollingUV(float x, float y, int channel) // FUNCTION: SHH 0x105c6520
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->SetScrollingUV(x, y, channel);
+
+}
 
 
-// STUB: SHH 0x105c64b0 ?IMS_FinishIMS@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_StopAllScrollingUVs() // FUNCTION: SHH 0x105c6560
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->StopAllScrollingUVs();
+
+}
 
 
+void scripting::TScriptCharacter::IMS_ResetAllUVs() // FUNCTION: SHH 0x105c6590
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (!unk1) return;
+	unk1->ResetAllUVs();
 
-
-
-
-
-
-// STUB: SHH 0x105c64e0 ?IMS_SetScrollingUVRate@TScriptCharacter@scripting@@QAEXMMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6520 ?IMS_SetScrollingUV@TScriptCharacter@scripting@@QAEXMMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6560 ?IMS_StopAllScrollingUVs@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6590 ?IMS_ResetAllUVs@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
+}
 
 
 // STUB: SHH 0x105c65c0 ?IMS_MeshName@TScriptCharacter@scripting@@QAE?AUTIDString@@XZ // Retail body remains to be reconstructed.
@@ -583,107 +583,107 @@ bool scripting::TScriptCharacter::IMS_IsCharacterDisabled() // FUNCTION: SHH 0x1
 	return TInteractiveMeshManager::GetSingleton()->IsCharacterDisabled(m_owner->GetID());
 }
 
-// STUB: SHH 0x105c6890 ?IMS_Activate@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_Activate() // FUNCTION: SHH 0x105c6890
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->Activate();
+}
 
 
+void scripting::TScriptCharacter::IMS_Deactivate() // FUNCTION: SHH 0x105c68d0
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->Deactivate();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopStateSounds() // FUNCTION: SHH 0x105c6910
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopStateSounds();
+}
 
-// STUB: SHH 0x105c68d0 ?IMS_Deactivate@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 
+void scripting::TScriptCharacter::IMS_StopAttachmentSounds() // FUNCTION: SHH 0x105c6950
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAttachmentSounds();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopLinkedMeshSounds() // FUNCTION: SHH 0x105c6990
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopLinkedMeshSounds();
+}
 
 
-// STUB: SHH 0x105c6910 ?IMS_StopStateSounds@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_StopChangeStateSounds() // FUNCTION: SHH 0x105c69d0
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopChangeStateSounds();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopAllSounds() // FUNCTION: SHH 0x105c6a10
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllSounds();
+}
 
 
 
-// STUB: SHH 0x105c6950 ?IMS_StopAttachmentSounds@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_StopStateFX() // FUNCTION: SHH 0x105c6a50
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopStateFX();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopAttachmentFX() // FUNCTION: SHH 0x105c6a90
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAttachmentFX();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopLinkedMeshFX() // FUNCTION: SHH 0x105c6ad0
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopLinkedMeshFX();
+}
 
-// STUB: SHH 0x105c6990 ?IMS_StopLinkedMeshSounds@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 
+void scripting::TScriptCharacter::IMS_StopChangeStateFX() // FUNCTION: SHH 0x105c6b10
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopChangeStateFX();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopAllFX() // FUNCTION: SHH 0x105c6b50
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllFX();
+}
 
 
-// STUB: SHH 0x105c69d0 ?IMS_StopChangeStateSounds@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_StopStateChunks() // FUNCTION: SHH 0x105c6b90
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopStateChunks();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopAttachmentChunks() // FUNCTION: SHH 0x105c6bd0
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAttachmentChunks();
+}
 
 
+void scripting::TScriptCharacter::IMS_StopLinkedMeshChunks() // FUNCTION: SHH 0x105c6c10
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopLinkedMeshChunks();
+}
 
-// STUB: SHH 0x105c6a10 ?IMS_StopAllSounds@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 
+void scripting::TScriptCharacter::IMS_StopChangeStateChunks() // FUNCTION: SHH 0x105c6c50
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopChangeStateChunks();
+}
 
 
-
-
-
-// STUB: SHH 0x105c6a50 ?IMS_StopStateFX@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6a90 ?IMS_StopAttachmentFX@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6ad0 ?IMS_StopLinkedMeshFX@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6b10 ?IMS_StopChangeStateFX@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6b50 ?IMS_StopAllFX@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6b90 ?IMS_StopStateChunks@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6bd0 ?IMS_StopAttachmentChunks@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6c10 ?IMS_StopLinkedMeshChunks@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6c50 ?IMS_StopChangeStateChunks@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105c6c90 ?IMS_StopAllChunks@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::IMS_StopAllChunks() // FUNCTION: SHH 0x105c6c90
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllChunks();
+}
 
 
 // STUB: SHH 0x105c6cd0 ?IMS_GetEquipEventPickupID@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
@@ -696,10 +696,10 @@ bool scripting::TScriptCharacter::IMS_IsCharacterDisabled() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x105c6d40 ?IMS_EnablePhysics@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::IMS_EnablePhysics(bool bEnable) // FUNCTION: SHH 0x105c6d40
+{
+	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->ActivatePhysics(bEnable);
+}
 
 
 // STUB: SHH 0x105c6d80 ?IMS_Ghost@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.

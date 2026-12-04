@@ -5,7 +5,7 @@
 #define STDTYPES_H
 
 typedef long Slong;
-
+typedef unsigned long Ulong;
 #ifndef FALSE
 #define FALSE 0
 #endif

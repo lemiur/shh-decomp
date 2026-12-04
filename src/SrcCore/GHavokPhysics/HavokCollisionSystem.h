@@ -48,10 +48,11 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 	const TArray<TPhantom*>& GetPhantoms() const;
 	TCharacterProxy* GetCharacterProxy(); // havokcollisionsystem.h:60
 	const TCharacterProxy* GetCharacterProxy() const;
-	void DeactivateRigidBodies(); bool RequiresSimulationUpdate() const; // havokcollisionsystem.cpp:434
+	bool RequiresSimulationUpdate() const; // havokcollisionsystem.cpp:434
 	unsigned int AddRigidBody(TRigidBody* body); // havokcollisionsystem.cpp:394
 	unsigned int AddPhantom(TPhantom* phantom); // havokcollisionsystem.cpp:414
 	void SetCharacterProxy(TCharacterProxy* proxy); // havokcollisionsystem.cpp:326
+	void DeactivateRigidBodies();
 private:
 	void PreStepSimulation(float invElapsed); // havokcollisionsystem.cpp:424
 	void PostStepSimulation(float elapsed); // havokcollisionsystem.cpp:429
@@ -67,5 +68,4 @@ private:
 	IObject* m_parent;
 };
 }
-
 #endif

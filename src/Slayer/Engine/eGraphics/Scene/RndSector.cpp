@@ -1568,7 +1568,7 @@ void TRndSector::ClearSceneManagementFlags() // STUB: SHH 0x110fb230 // The sect
 
 }
 
-// STUB: SHH 0x110fe960 ??_FTRndProjectorLight@@QAEXXZ // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x110fe960 ??_FTRndProjectorLight@@QAEXXZ
 
 
 
@@ -1580,13 +1580,13 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x110fca90 ??_GTRndSector@@UAEPAXI@Z
 // STUB: SHH 0x110fcad0 ??_ETRndPortal@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
-// STUB: SHH 0x110fcc10 ??_ETRndConvexHull@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x110fcc10 ??_ETRndConvexHull@@QAEPAXI@Z
 // STUB: SHH 0x110fcca0 ??_ETRndReflectionPlane@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 // STUB: SHH 0x110fd870 ??_ETRndVolumetric@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 // STUB: SHH 0x110fe8d0 ??_ETRndProjectorLight@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
-// STUB: SHH 0x110fe980 ??_ETRndVertexLight@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
-// STUB: SHH 0x110fea10 ??_ETRndPixelLight@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
-// STUB: SHH 0x110feaa0 ??0TRndLightObjectCacheElement@@QAE@XZ // The PC helper body and its original caller have not both been recovered.
+// FUNCTION: SHH 0x110fe980 ??_ETRndVertexLight@@UAEPAXI@Z
+// FUNCTION: SHH 0x110fea10 ??_ETRndPixelLight@@UAEPAXI@Z
+// FUNCTION: SHH 0x110feaa0 ??0TRndLightObjectCacheElement@@QAE@XZ
 
 // Additional functions owned by this object.
 // STUB: SHH 0x110fcb60 ??1TRndPortal@@QAE@XZ // The portal hull, sector visibility, or traversal path is incomplete.
@@ -1601,13 +1601,25 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // STUB: SHH 0x110fd9d0 ??D?$TResource@UTRndMaterial@@@@QAEAAUTRndMaterial@@XZ // The typed resource lookup, archive read, or streaming ownership path is incomplete.
 // STUB: SHH 0x110fda80 ?Allocate@?$TResource@UTRndSector@@@@QAE_NPAUTRndSector@@W4RESOURCETYPE@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
 // STUB: SHH 0x110fdbc0 ?Free@?$TResource@UTRndSector@@@@QAE_N_N@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
-// STUB: SHH 0x110fde60 ??$array_pool_new@UTRndPortal@@@@YAPAUTRndPortal@@I@Z // The original constructor template needs the typed array allocation caller.
+// FUNCTION: SHH 0x110fde60 ??$array_pool_new@UTRndPortal@@@@YAPAUTRndPortal@@I@Z
 // STUB: SHH 0x110fdf70 ??0TRndPortal@@QAE@XZ // The portal hull, sector visibility, or traversal path is incomplete.
-// STUB: SHH 0x110fe190 ??$array_pool_new@UTRndConvexHull@@@@YAPAUTRndConvexHull@@I@Z // The original constructor template needs the typed array allocation caller.
-// STUB: SHH 0x110fe290 ??$array_pool_new@U?$TResource@UTRndModel@@@@@@YAPAU?$TResource@UTRndModel@@@@I@Z // The original constructor template needs the typed array allocation caller.
-// STUB: SHH 0x110fe350 ??$pool_new@UTRndRadiance@@@@YAPAUTRndRadiance@@XZ // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110fe3f0 ??$array_pool_new@UTRndProjectorLight@@@@YAPAUTRndProjectorLight@@I@Z // The original constructor template needs the typed array allocation caller.
-// STUB: SHH 0x110fe500 ??$array_pool_new@UTRndVertexLight@@@@YAPAUTRndVertexLight@@I@Z // The original constructor template needs the typed array allocation caller.
-// STUB: SHH 0x110fe610 ??$array_pool_new@UTRndPixelLight@@@@YAPAUTRndPixelLight@@I@Z // The original constructor template needs the typed array allocation caller.
-// STUB: SHH 0x110fe720 ??$array_pool_new@UTRndLightObjectCacheElement@@@@YAPAUTRndLightObjectCacheElement@@I@Z // The original constructor template needs the typed array allocation caller.
+// FUNCTION: SHH 0x110fe190 ??$array_pool_new@UTRndConvexHull@@@@YAPAUTRndConvexHull@@I@Z
+// FUNCTION: SHH 0x110fe290 ??$array_pool_new@U?$TResource@UTRndModel@@@@@@YAPAU?$TResource@UTRndModel@@@@I@Z
+// FUNCTION: SHH 0x110fe350 ??$pool_new@UTRndRadiance@@@@YAPAUTRndRadiance@@XZ
+// FUNCTION: SHH 0x110fe3f0 ??$array_pool_new@UTRndProjectorLight@@@@YAPAUTRndProjectorLight@@I@Z
+// FUNCTION: SHH 0x110fe500 ??$array_pool_new@UTRndVertexLight@@@@YAPAUTRndVertexLight@@I@Z
+// FUNCTION: SHH 0x110fe610 ??$array_pool_new@UTRndPixelLight@@@@YAPAUTRndPixelLight@@I@Z
+// FUNCTION: SHH 0x110fe720 ??$array_pool_new@UTRndLightObjectCacheElement@@@@YAPAUTRndLightObjectCacheElement@@I@Z
 // FUNCTION: SHH 0x110fe820 ??$pool_new@UTRndSector@@@@YAPAUTRndSector@@XZ
+
+#include "RndRadiance.h"
+#include "../../../Standard/StdTrivialMemoryPool.h"
+
+template TRndPortal* array_pool_new<TRndPortal>(unsigned int);
+template TRndConvexHull* array_pool_new<TRndConvexHull>(unsigned int);
+template TResource<TRndModel>* array_pool_new<TResource<TRndModel>>(unsigned int);
+template TRndProjectorLight* array_pool_new<TRndProjectorLight>(unsigned int);
+template TRndVertexLight* array_pool_new<TRndVertexLight>(unsigned int);
+template TRndPixelLight* array_pool_new<TRndPixelLight>(unsigned int);
+template TRndLightObjectCacheElement* array_pool_new<TRndLightObjectCacheElement>(unsigned int);
+template TRndRadiance* pool_new<TRndRadiance>();

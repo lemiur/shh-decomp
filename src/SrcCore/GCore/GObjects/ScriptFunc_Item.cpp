@@ -3,7 +3,7 @@
 #include "TWeaponManager.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
+#include "CharacterInventory.h"
 
 
 
@@ -353,10 +353,10 @@ bool scripting::TScriptCharacter::FullAmmoCheatOn() // FUNCTION: SHH 0x105c14f0
 
 
 
-// STUB: SHH 0x105c21b0 ?Inventory_ContainsID@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::Inventory_ContainsID(const int PickupId) // FUNCTION: SHH 0x105c21b0
+{
+	return m_owner->Inventory()->Find(PickupId, 0) != 0;
+}
 
 
 // STUB: SHH 0x105c21f0 ?Inventory_Pack@TScriptCharacter@scripting@@QAEXH_N@Z // Retail body remains to be reconstructed.

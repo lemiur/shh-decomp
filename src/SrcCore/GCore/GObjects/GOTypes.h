@@ -307,6 +307,15 @@ struct TEventParams_GainParent
 	IObject* m_pObject;
 };
 
+struct TEventParams_UnTouch
+{
+	IObject* m_pObject;
+	int m_handle;
+	int m_subIndex;
+	const physics::TCollisionRep* m_rep;
+	const physics::TCollisionRep* m_otherRep;
+};
+
 struct TEventParams_TakeDamage
 {
 	IObject* m_pAttacker;

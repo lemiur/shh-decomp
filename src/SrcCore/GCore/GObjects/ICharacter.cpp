@@ -32,18 +32,18 @@ struct TCharacterBoneInfo;
 ICharacterParams ICharacter::m_characterParams;
 #include "ICharacterCapsules.h"
 #include "CommandManager.h"
+#include "ITriggerSequence.h"
+#include "AI.h"
+#include "TargetFinder.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "ICharacterProfile.h"
+#include "../../../SrcSilentHill/GScript_SilentHill/AutoGenCharSeq.h"
+#include "IRumbleRecorder.h"
 
-
-
-
-
-
-
-
-
-
-
-
+#include "../../GHavokPhysics/HavokRigidBodyApi.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 
@@ -1859,20 +1859,20 @@ bool ICharacter::Sleep_AttemptToSleep() // FUNCTION: SHH 0x10519d70
 }
 
 
+void ICharacter::LockToTriggerSequence(ITriggerSequence* pTriggerSequence) // FUNCTION: SHH 0x10519db0
+{
+	if (pTriggerSequence == m_pTriggerSequence)
+	{
+		return;
+	}
 
+	if (m_pTriggerSequence)
+	{
+		m_pTriggerSequence->Unlock();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pTriggerSequence = pTriggerSequence;
+}
 
 
 
@@ -2074,16 +2074,85 @@ bool ICharacter::CanDieFromDamage(const TGDamage* damage) // FUNCTION: SHH 0x105
 
 
 
-
-
-
-
-
-
-
+bool ICharacter::Load_Mesh() // FUNCTION: SHH 0x1051b440
+{
+	if (m_pMesh) {
+		return m_pMesh->Load(m_meshSpec);
+	}
+	return false;
+}
 bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 {
 	return IsThreadPlaying(m_lastDieDialogThread);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacter::BufferDialogLine(TString type, int bufferTicks) // FUNCTION: SHH 0x1051b6d0
+{
+	DLG.m_bufferDialog = type;
+	DLG.m_bufferTicks = bufferTicks;
+}
+
+
+bool ICharacter::Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) // FUNCTION: SHH 0x1051b730
+{
+	spec = &m_meshSpec;
+	mesh = m_pMesh;
+	return true;
 }
 
 
@@ -2157,80 +2226,11 @@ bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x1051bae0
+{
+	ASSERT(pCapsules);
+	return pCapsules->GetRegisterCapsule(rep);
+}
 
 
 
@@ -2721,15 +2721,15 @@ bool ICharacter::SetTargetingBoneIndex(const TIDString& bonename) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
+bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
+{
+	IStandard->base.pIF->pRes->SuspendStreamGroup(true);
+	physics::SetAllocationMark(5);
+	bool bResult = IObject::InitRequest();
+	physics::ClearAllocationMark();
+	IStandard->base.pIF->pRes->SuspendStreamGroup(false);
+	return bResult;
+}
 
 
 
@@ -3236,13 +3236,13 @@ void ICharacter::SetTargetMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc90
 	}
 }
 
-
-
-
-
-
-
-
+void ICharacter::SetPlayerUnlimitedAmmo(void* lpvData) // FUNCTION: SHH 0x1051fce0
+{
+	ICharacter* pChar;
+	int nValue = *static_cast<int*>(lpvData);
+	pChar = static_cast<ICharacter*>(TGO::GetPlayer());
+	pChar->SetUnlimitedAmmo(nValue == 1);
+}
 
 
 
@@ -3497,13 +3497,13 @@ void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 
 
 
-
-
-
-
-
-
-
+void ICharacter::InformLoopedSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105209a0
+{
+	if (m_pTriggerSequence)
+	{
+		m_pTriggerSequence->InformLoopedSequence(pSequence);
+	}
+}
 
 void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105209e0
 {
@@ -3787,10 +3787,10 @@ void ICharacter::Event_HearNoise(TEventParams_HearNoise& params) // FUNCTION: SH
 
 
 
-
-
-
-
+void ICharacter::Event_ScriptFrame(int frame) // FUNCTION: SHH 0x10521960
+{
+	ASSERT(0);
+}
 
 
 
@@ -3810,10 +3810,10 @@ void ICharacter::Event_DestroyedObject(IObject* pObject) // FUNCTION: SHH 0x1052
 
 
 
-
-
-
-
+void ICharacter::Event_KilledEnemy(ICharacter* pEnemy) // FUNCTION: SHH 0x10521a70
+{
+	PlayDialogLine("KIL", 0, false, false, 0);
+}
 
 
 
@@ -3919,11 +3919,11 @@ bool ICharacter::IsThreadPlaying(int thread) // FUNCTION: SHH 0x10521aa0
 
 
 
-
-
-
-
-
+void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
+{
+	if (m_pTriggerWhenDying)
+		SendTrigger(m_pTriggerWhenDying, false);
+}
 
 
 
@@ -4215,10 +4215,10 @@ void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 
 
 
-
-
-
-
+const char* ICharacter::Cine_GetScriptName() // FUNCTION: SHH 0x10522ff0
+{
+	return pBaseInformation ? pBaseInformation->m_ScriptName : "";
+}
 
 
 
@@ -4412,466 +4412,466 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-scripting::TSequence* ICharacter::FindSequence(const char* name) const // FUNCTION: SHH 0x105262e0
+void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
 {
-	return m_script->FindSequence(name);
+	if (m_bInvincible)
+		return;
+
+	m_health.current = 0.0f;
+	m_deathCountdown = delayTime;
 }
 
 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacter::Trigger() // FUNCTION: SHH 0x105262a0
+{
+	IObject::Trigger();
+	if (m_sleepData.Asleep())
+	{
+		Sleep_Set(false);
+	}
+}
+
+scripting::TSequence* ICharacter::FindSequence(const char* name) const // FUNCTION: SHH 0x105262e0
+{
+	return m_script->FindSequence(name);
+}
+
+scripting::TSequence* ICharacter::FindSequence(const TIDString name) const // FUNCTION: SHH 0x10526300
+{
+	return m_script->FindSequence(name);
+}
 
 
 
@@ -4929,6 +4929,10 @@ bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRu
 
 
 
+void ICharacter::Momentum_Clear() // STUB: SHH 0x105265a0 // The collision-free momentum clear still reserves one extra stack word.
+{
+	pScriptData->physical.dQueuedMomentum.Clear();
+}
 
 
 
@@ -5017,20 +5021,14 @@ bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRu
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Rumble(const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range) // FUNCTION: SHH 0x105273b0
+{
+	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->PlayRumble(inputId, pName, time, fadeUpTime, fadeDownTime, bLoop, rumbleSource, range);
+}
+void ICharacter::StopRumble(const char* pName) // FUNCTION: SHH 0x10527410
+{
+	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(inputId, pName);
+}
 
 
 
@@ -6571,8 +6569,14 @@ bool ICharacter::Script_QueryDrawInfo(TString& dstName, int indexSubcategory, co
 
 
 
+void ICharacter::Dynamic_Spawn(ICharacter* pSource) // FUNCTION: SHH 0x1052d340
+{
 
+	m_soundHandle = pSource->m_soundHandle;
 
+	if (m_pTriggerWhenSpawned)
+		SendTrigger(m_pTriggerWhenSpawned, false);
+}
 
 
 
@@ -6766,6 +6770,14 @@ bool ICharacter::Script_QueryDrawInfo(TString& dstName, int indexSubcategory, co
 
 
 
+bool ICharacter::GetCameraShotLocation(TMatrix4& m) // FUNCTION: SHH 0x1052dd70
+{
+	if (!pCapsules)
+		return false;
+	if (!pCapsules->GetCameraShotLocation(m))
+		return GetHeadBoneWorldMatrix(m);
+	return true;
+}
 
 
 
@@ -6806,30 +6818,16 @@ bool ICharacter::Script_QueryDrawInfo(TString& dstName, int indexSubcategory, co
 
 
 
+bool ICharacter::GetBoneIndex(const TIDString& pBoneName, short& boneOut) // FUNCTION: SHH 0x1052e040
+{
 
+	if (!m_pMesh)
+		return false;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	boneOut = static_cast<short>(TAnimationAPI::Skel_GetBoneIndex(m_pMesh->GetSkelInst(), pBoneName));
+	return boneOut != -1;
+}
 
 
 
@@ -6970,11 +6968,44 @@ bool ICharacter::Condition_IsValid(const char* val) const // FUNCTION: SHH 0x105
 
 
 
+TAI* ICharacter::AI() // FUNCTION: SHH 0x1052e660
+{
+	if (!ai) {
+		return 0;
+	}
+	if (!ai->Enabled()) {
+		return 0;
+	}
+	if (!IsAIControlled()) {
+		return 0;
+	}
+	return ai;
+}
 
 
+bool ICharacter::IsAIControlled() const // FUNCTION: SHH 0x1052e6c0
+{
+	if (inputId >= INPUT_STREAM_COUNT)
+		return true;
+	if (ExecutingGoto(0))
+		return true;
+	return false;
+}
 
 
+void ICharacter::EnableAI(bool fEnable) // FUNCTION: SHH 0x1052e700
+{
+	if (ai) {
+		ai->Enable(fEnable);
+	}
+}
+bool ICharacter::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x1052e730
+{
+	if (!ai)
+		return false;
 
+	return ai->ExecutingGoto(pGotoPt);
+}
 
 
 
@@ -6990,50 +7021,17 @@ bool ICharacter::Condition_IsValid(const char* val) const // FUNCTION: SHH 0x105
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned int ICharacter::GetTargetTypes() // FUNCTION: SHH 0x1052e820
+{
+	if (TGO::GetPlayer() == this)
+	{
+		return GTARGETTYPE_CHARACTER | GTARGETTYPE_BREAKABLE;
+	}
+	else
+	{
+		return GTARGETTYPE_CHARACTER;
+	}
+}
 
 
 
@@ -7311,19 +7309,19 @@ void ICharacter::GetCharacterAnimationData(const TString& scriptName, TArray<TSt
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::GetCharacterNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f0b0
+{
+	scripting::TScriptCharacterSequenceInfo* seqInfo = GetScriptCharacterSequenceInfo();
+	if (seqInfo)
+	{
+		int i = 0;
+		while (seqInfo[i].name)
+		{
+			names.Add(seqInfo[i].name);
+			++i;
+		}
+	}
+}
 
 
 
@@ -7411,6 +7409,10 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x1052f430
+{
+	m_pMesh->RegisterBoneGroup(slot, boneGroupName);
+}
 
 
 
@@ -7534,9 +7536,15 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
+{
+	TMatrix4 aimMat;
 
 
+	GetTargetingBoneWorldMatrix(aimMat);
 
+	return aimMat.rl;
+}
 
 
 
@@ -7682,27 +7690,17 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+void ICharacter::BeginScriptProfiler(const char* name) // FUNCTION: SHH 0x10531030
+{
+	m_profile->m_scriptProfiler.BeginProfiler(name);
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::EndScriptProfiler(const char* name) // FUNCTION: SHH 0x10531060
+{
+	m_profile->m_scriptProfiler.EndProfiler(name);
+}
 
 
 void ICharacter::Event_HeldItemPutAway(IPickup* pPickup) // FUNCTION: SHH 0x10531090
@@ -7818,10 +7816,10 @@ void ICharacter::BindSequenceTrigger(int objID, const scripting::TSequence* pSeq
 
 
 
-
-
-
-
+void ICharacter::PlayFacialAnimation(int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld) // FUNCTION: SHH 0x10531480
+{
+	m_pMesh->PlayFacialAnimation(facialAnimId, time, weight, facialAnimOldId, timeOld, weightOld, 0.0f, -1.0f, false);
+}
 
 
 
@@ -8647,7 +8645,7 @@ template IInstance* TScriptDefTemplate<ICharacter>::CreateInstance();
 template IInstance* TScriptDefTemplate<ICharacter>::CreateDefaultInstance();
 
 // STUB: SHH 0x10517bf0 ??1ICharacter@@UAE@XZ // Needs the attack-table, character-state, profile, and physics cleanup dependencies.
-// STUB: SHH 0x1052e660 ?AI@ICharacter@@UAEPAUTAI@@XZ // Needs the TAI declaration and its enabled-state accessor.
+
 
 // STUB: SHH 0x10539df0 ??0TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x10539e60 ??1TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
@@ -8725,3 +8723,95 @@ int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 	m_animPreview.Tick(fElapsed);
 	return 0;
 }
+
+TGameFacialAnimation& ICharacter::GetFA() // FUNCTION: SHH 0x10531620
+{
+	return m_pMesh->m_facialAnimation;
+}
+
+void ICharacter::EnableAllIK(bool bEnable) // FUNCTION: SHH 0x10531950
+{
+	if (m_pMesh)
+	{
+		m_pMesh->m_updateIK = bEnable;
+	}
+}
+
+// FUNCTION: SHH 0x10548220 ?At@?$TArray@UTRegisterCapsule@@@@QBEABUTRegisterCapsule@@H@Z
+template TRegisterCapsule const& TArray<TRegisterCapsule>::At(int)const ;
+// FUNCTION: SHH 0x10558770 ??$Serialize@UTXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML@ICharacterVariationManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<ICharacterVariationManager::TXML>(TXMLPropertyFormatter&, char const*, ICharacterVariationManager::TXML&, TArchive&);
+// FUNCTION: SHH 0x1055afa0 ??$Serialize@UTCharacterLoadInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharacterLoadInfo@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TCharacterLoadInfo>(TXMLPropertyFormatter&, char const*, TCharacterLoadInfo&, TArchive&);
+// FUNCTION: SHH 0x1055b2e0 ??$Serialize@UTCharacterBoneInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharacterBoneInfo@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TCharacterBoneInfo>(TXMLPropertyFormatter&, char const*, TCharacterBoneInfo&, TArchive&);
+
+void ICharacter::GetScriptCharacterHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f100
+{
+	m_script->GetHierarchyNames(names);
+}
+
+void ICharacter::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1052dd40
+{
+	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
+	aProspect.type = GTARGETTYPE_CHARACTER;
+}
+
+void ICharacter::SetPlayerStun(void* lpvData) // FUNCTION: SHH 0x10531640
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_StunCurrentPoints = (float)value;
+}
+
+void ICharacter::SetPlayerMaxStun(void* lpvData) // FUNCTION: SHH 0x10531670
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_StunCurrentPoints = (float)value;
+	pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
+}
+
+void ICharacter::SetTargetStun(void* lpvData) // FUNCTION: SHH 0x105316b0
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+		pChar->m_StunCurrentPoints = (float)value;
+}
+
+void ICharacter::SetTargetMaxStun(void* lpvData) // FUNCTION: SHH 0x105316e0
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+	{
+		pChar->m_StunCurrentPoints = (float)value;
+		pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
+	}
+}
+
+// FUNCTION: SHH 0x1054df80 ??4TRule_WallSplat@TCharScript_Navigation@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x10557af0 ??$UninitializedCopy@PAUTLod@TCharacter@TXML@ICharacterVariationManager@@PAU1234@@opt@@YAXPAUTLod@TCharacter@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x105583c0 ??$Move@PAUTDelayedScript@@PAU1@@opt@@YAXPAUTDelayedScript@@00@Z
+// FUNCTION: SHH 0x10559430 ??$UninitializedCopy@PAUTCharacterModification@IModifyCharacter@@PAU12@@opt@@YAXPAUTCharacterModification@IModifyCharacter@@00@Z
+// FUNCTION: SHH 0x10559730 ??$UninitializedCopy@PAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@opt@@YAXPAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x10559a30 ??$UninitializedCopy@PAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@opt@@YAXPAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x10559d50 ??$UninitializedCopy@PAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@opt@@YAXPAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x1055a080 ??$UninitializedCopy@PAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@opt@@YAXPAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x1055a3d0 ??$UninitializedCopy@PAUTVariation@TCharacter@TXML@ICharacterVariationManager@@PAU1234@@opt@@YAXPAUTVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x1055a5b0 ??$UninitializedCopy@PAUTBoneMap@TXML@ICharacterVariationManager@@PAU123@@opt@@YAXPAUTBoneMap@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x1055acf0 ??$UninitializedCopy@PAUTCharacter@TXML@ICharacterVariationManager@@PAU123@@opt@@YAXPAUTCharacter@TXML@ICharacterVariationManager@@00@Z
+// FUNCTION: SHH 0x1055b720 ??$MoveOpt@PAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@detail@opt@@YAXPAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055b8f0 ??$MoveOpt@PAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@detail@opt@@YAXPAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055bac0 ??$MoveOpt@PAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@detail@opt@@YAXPAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055bca0 ??$MoveOpt@PAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@PAU12345@@detail@opt@@YAXPAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055be80 ??$MoveOpt@PAUTVariation@TCharacter@TXML@ICharacterVariationManager@@PAU1234@@detail@opt@@YAXPAUTVariation@TCharacter@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055bf60 ??$MoveOpt@PAUTBoneMap@TXML@ICharacterVariationManager@@PAU123@@detail@opt@@YAXPAUTBoneMap@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055c280 ??$MoveOpt@PAUTLod@TCharacter@TXML@ICharacterVariationManager@@PAU1234@@detail@opt@@YAXPAUTLod@TCharacter@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055c3a0 ??$MoveOpt@PAUTCharacter@TXML@ICharacterVariationManager@@PAU123@@detail@opt@@YAXPAUTCharacter@TXML@ICharacterVariationManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1055c480 ??$MoveOpt@PAUTCharacterModification@IModifyCharacter@@PAU12@@detail@opt@@YAXPAUTCharacterModification@IModifyCharacter@@00U?$IsPODTag@$0A@@01@@Z

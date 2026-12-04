@@ -5,7 +5,7 @@
 #include "../../SrcCore/GCore/GObjects/ICharacter.h"
 #include "GO.h"
 #include "StdAssert.h"
-
+#include "SHV_IType.h"
 TArray<TSwarmAttachmentManager::TSwarmBone> TSwarmAttachmentManager::sm_bones;
 bool TSwarmAttachmentManager::sm_bonesSetup = false;
 
@@ -663,6 +663,7 @@ bool TSwarmAttachmentManager::IsCharacterAttached(int characterID) const // FUNC
 // FUNCTION: SHH 0x10ced900 ??1?$TSmoother@UTVector@@@@QAE@XZ
 // FUNCTION: SHH 0x10ced910 ?Update@?$TSmoother@UTVector@@@@QAEXM@Z
 // FUNCTION: SHH 0x10ced9e0 ?InsertAtIndex@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEXHABUTSwarmBone@TSwarmAttachmentManager@@@Z
+// FUNCTION: SHH 0x10cedae0 ??$rtti_cast@UISwarm@@@@YAPAUISwarm@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10cedbc0 ??$Smooth@UTVector@@@@YA?AUTVector@@ABU0@0AAU0@MM@Z
 // FUNCTION: SHH 0x10cede30 ?At@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEAAUTSwarmBone@TSwarmAttachmentManager@@H@Z
 // STUB: SHH 0x10cedf20 ?Insert@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEPAUTSwarmBone@TSwarmAttachmentManager@@PAU23@ABU23@@Z // The shared array insert expansion differs.
@@ -680,6 +681,7 @@ bool TSwarmAttachmentManager::IsCharacterAttached(int characterID) const // FUNC
 // FUNCTION: SHH 0x10cee9c0 ??_E?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ceea00 ??1?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@UAE@XZ
 
+template ISwarm* rtti_cast<ISwarm>(TRTTI*);
 template TSwarmAttachmentManager::TSwarmBone* TArray<TSwarmAttachmentManager::TSwarmBone>::Insert(TSwarmAttachmentManager::TSwarmBone*, const TSwarmAttachmentManager::TSwarmBone&);
 template void TArray<TSwarmAttachmentManager::TSwarmBone>::Expand(int);
 template void TArray<TSwarmAttachmentManager::TSwarmBone>::MoveToNewBuffer();

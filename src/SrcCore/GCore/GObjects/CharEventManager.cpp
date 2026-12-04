@@ -420,6 +420,29 @@ void TCharEventManager::ExecuteFrame(int frame, const int slot) // FUNCTION: SHH
 
 
 
+void TCharEventManager::AddSound(GSound* pSound) // FUNCTION: SHH 0x10716420
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_soundByNameTable.Add(pSound->GetCueName().GetBufPtr(), pSound);
+	Mem_PopCategory("CharEventSystem");
+}
+void TCharEventManager::AddFX(const char* refID, TFXHandle* pFX) // FUNCTION: SHH 0x10716480
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_fxTable.Add(refID, pFX);
+	Mem_PopCategory("CharEventSystem");
+}
+
+
+
+
+void TCharEventManager::AddSequenceLink(const char* seqName, TCharEvent_Sequence* pSeqEvent) // FUNCTION: SHH 0x107164d0
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_sequenceTable.Add(seqName, pSeqEvent);
+	pSeqEvent->m_pParent = m_pEventTree;
+	Mem_PopCategory("CharEventSystem");
+}
 
 
 
@@ -427,36 +450,13 @@ void TCharEventManager::ExecuteFrame(int frame, const int slot) // FUNCTION: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharEventManager::AddAnimLink(const char* animName, TCharEvent_Sequence* pAnimEvent) // FUNCTION: SHH 0x10716530
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_animTable.Add(animName, pAnimEvent);
+	pAnimEvent->m_pParent = m_pEventTree;
+	Mem_PopCategory("CharEventSystem");
+}
 
 
 
@@ -845,3 +845,18 @@ inline TCharEventNode* TCharEventController::operator()(TXMLPropertyFormatter& f
 // FUNCTION: SHH 0x1071e4c0 ?GetTypeName@TCharEvent_LoadFX@@UAEPBDXZ
 // FUNCTION: SHH 0x1071e500 ??_ETCharEvent_LoadFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1071e540 ??1TCharEvent_LoadFX@@UAE@XZ
+
+// FUNCTION: SHH 0x10722a40 ??$Serialize@UTCharEventTree@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharEventTree@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TCharEventTree>(TXMLPropertyFormatter&, char const*, TCharEventTree&, TArchive&);
+
+// FUNCTION: SHH 0x10717250 ??_ETCharEventTree@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10717300 ??1TLoadedSoundInfo@@QAE@XZ
+// STUB: SHH 0x1071a040 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyFormatter@@QAEXABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x1071dbb0 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z
+// FUNCTION: SHH 0x1071e5e0 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z
+// STUB: SHH 0x1071e700 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x1071e900 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x107204c0 ?AllocNode@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@IAEPAUTHashNode@1@XZ // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x10721b00 ??$UninitializedCopy@PAUTLoadedSoundInfo@@PAU1@@opt@@YAXPAUTLoadedSoundInfo@@00@Z
+// FUNCTION: SHH 0x10722d80 ??$MoveOpt@PAUTLoadedSoundInfo@@PAU1@@detail@opt@@YAXPAUTLoadedSoundInfo@@00U?$IsPODTag@$0A@@01@@Z

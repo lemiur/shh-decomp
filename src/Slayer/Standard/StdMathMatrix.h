@@ -81,8 +81,8 @@ struct TMatrix3
 	TVector rx;
 	TVector ry;
 	TVector rz;
-
-	TMatrix3();
+	void Identity();
+	TMatrix3(); TMatrix3(bool bIdentity) { if (bIdentity) Identity(); }
 	TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3);
 	TMatrix3(const TMatrix3& pMat);
 	void Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2);

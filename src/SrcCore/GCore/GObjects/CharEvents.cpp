@@ -364,15 +364,15 @@ void TCharEvent_PlaySound::Event_Trigger(TCharEventManager* pParent) // STUB: SH
 
 
 
-void TCharEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10723f70
+void TCharEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723f70
 {
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	f.XML_Attr("CueName", m_cueName);
+	f.XML_Attr("LoopCount", m_loopCount);
+	f.XML_Attr("PitchVariation", m_pitchVariation);
+	f.XML_Attr("Volume", m_volume);
+	f.XML_Attr("Range", m_range);
 }
 
 
@@ -530,17 +530,17 @@ void TCharEvent_Footstep::Event_Trigger(TCharEventManager* pParent) // STUB: SHH
 
 
 
-void TCharEvent_Footstep::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724800
+void TCharEvent_Footstep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724800
 {
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	f.XML_Attr("Type", m_type);
+	f.XML_Attr("Option", m_option);
+	f.XML_Attr("LoopID", m_loopID);
+	f.XML_Attr("BoneName", m_boneName);
+	f.XML_Attr("Volume", m_volume);
+	f.XML_Attr("PitchVariation", m_pitchVariation);
+	f.XML_Attr("Range", m_range);
 }
 
 
@@ -609,11 +609,11 @@ void TCharEvent_ExecuteScript::Event_Trigger(TCharEventManager* pParent) // STUB
 	}
 }
 
-void TCharEvent_ExecuteScript::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724b20
+void TCharEvent_ExecuteScript::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724b20
 {
-	// statement
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("DelayTicks", m_delayTicks);
+	f.XML_Attr("Script", m_script);
 }
 
 
@@ -657,16 +657,16 @@ void TCharEvent_ItemCollision::Event_Trigger(TCharEventManager* pParent) // STUB
 
 
 
-void TCharEvent_ItemCollision::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724d20
+void TCharEvent_ItemCollision::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724d20
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("Swing", m_swing);
+	f.XML_Attr("Toggle", m_toggle);
+	f.XML_Attr("Enable", m_enable);
+	f.XML_Attr("Scale", m_scale);
+	f.XML_Attr("AllowSelfDamage", m_allowSelfDamage);
+	f.XML_Attr("RadiusScale", m_scaleRadius);
+	f.XML_Attr("LengthScale", m_scaleLength);
 }
 
 
@@ -701,17 +701,17 @@ void TCharEvent_ChangeVelocity::Event_Trigger(TCharEventManager* pParent) // STU
 
 
 
-void TCharEvent_ChangeVelocity::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10725050
+void TCharEvent_ChangeVelocity::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725050
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("Add", m_add);
+	f.XML_Attr("LocalSpace", m_localSpace);
+	f.XML_Attr("Magnitude", m_magnitude);
+	f.XML_Attr("X", m_dir.x);
+	f.XML_Attr("Y", m_dir.y);
+	f.XML_Attr("Z", m_dir.z);
+	if (f.XML_IsReading())
+	m_dir.Normalize();
 }
 
 
@@ -763,19 +763,19 @@ TCharEvent_AICounterOffer::TCharEvent_AICounterOffer() : m_activate(true) // FUN
 
 
 
-void TCharEvent_AICounterOffer::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10725310
+void TCharEvent_AICounterOffer::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10725310
 {
-	// statement
-	// statement
+	if (!m_key.IsEmpty())
+		pParent->GetCharacter()->OfferCounterToTarget(m_key.GetBufPtr(), m_activate, -1.0f, false);
 }
 
 
 
-void TCharEvent_AICounterOffer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10725390
+void TCharEvent_AICounterOffer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725390
 {
-	// statement
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("Key", m_key);
+	f.XML_Attr("Activate", m_activate);
 }
 
 
@@ -871,3 +871,18 @@ template void TArray<TCharEvent_TickEvent*>::Erase(TCharEvent_TickEvent**, TChar
 template void TArray<TCharEvent_TickEvent*>::SetAllocLength(int);
 // FUNCTION: SHH 0x1072a240 ?Allocate@?$TArray@PAUTCharEvent_TickEvent@@@@CAPAPAUTCharEvent_TickEvent@@H@Z
 template TCharEvent_TickEvent** TArray<TCharEvent_TickEvent*>::Allocate(int);
+
+// STUB: SHH 0x10726ee0 ??$XML_Attr@F@TXMLPropertyFormatter@@QAE_NPBDAAF@Z // The formatter stack frame still differs.
+template bool TXMLPropertyFormatter::XML_Attr<short>(char const*, short&);
+// STUB: SHH 0x10729870 ??$XML_Attr@F@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAF@Z // The text reader stack frame still differs.
+template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatter&, char const*, short&);
+
+// STUB: SHH 0x10726d80 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyFormatter@@QAEXABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10727720 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10729410 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10729540 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10729740 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x10729920 ??$GetIntValue@F@@YAXAAFABUTString@@@Z
+// FUNCTION: SHH 0x1072a3d0 ??$SerializeAttribute@F@TXMLPropNodeLink@@QAEXPBDABF@Z
+// FUNCTION: SHH 0x1072ac30 ??$UninitializedCopy@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00@Z
+// FUNCTION: SHH 0x1072acf0 ??$MoveOpt@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@detail@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00U?$IsPODTag@$0A@@01@@Z

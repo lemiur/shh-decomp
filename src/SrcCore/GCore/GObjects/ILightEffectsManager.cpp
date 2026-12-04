@@ -4,14 +4,14 @@
 #include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "../../GMesh/GMMesh.h"
 const unsigned int INVALID_LIGHT_EFFECT_ID = 999999;
-
 enum ELightEffectState
 {
-    LIGHT_EFFECT_ON, LIGHT_EFFECT_FADE_OUT, LIGHT_EFFECT_OFF, LIGHT_EFFECT_FADE_IN,
-    LIGHT_EFFECT_PULSE_UP, LIGHT_EFFECT_PULSE_DOWN, LIGHT_EFFECT_FADE_OUT_PULSE_UP, LIGHT_EFFECT_FADE_OUT_PULSE_DOWN
+	LIGHT_EFFECT_ON, LIGHT_EFFECT_FADE_OUT, LIGHT_EFFECT_OFF, LIGHT_EFFECT_FADE_IN,
+	LIGHT_EFFECT_PULSE_UP, LIGHT_EFFECT_PULSE_DOWN, LIGHT_EFFECT_FADE_OUT_PULSE_UP, LIGHT_EFFECT_FADE_OUT_PULSE_DOWN
 };
-
 TLightEffectTemplate::TLightEffectTemplate() // FUNCTION: SHH 0x107ba420
 	: m_fBoundingSphere(25.0f)
 {
@@ -28,7 +28,7 @@ bool TLightEffectTemplate::Init() // FUNCTION: SHH 0x107ba4a0
 
 
 
-
+#include "TInstRenderData.h"
 
 
 
@@ -64,27 +64,27 @@ void TLightEffectTemplate::PreCache() // STUB: SHH 0x107ba630 // The temporary f
 
 
 
+TLightEffectInstance::TLightEffectInstance() // FUNCTION: SHH 0x107ba710
+	: m_instanceID(INVALID_LIGHT_EFFECT_ID), m_pLightManager(0), m_pObject(0), m_pTemplate(0),
+	  m_pAttachment(0), m_boneIndex(-1), m_bUseOffset(false), m_matOffset(true), m_bEnabled(true),
+	  m_bGhosted(false), m_state(LIGHT_EFFECT_ON), m_pProjectorLight(0), m_timer(0.0f), m_time(0.0f),
+	  m_minAlpha(0.0f), m_maxAlpha(1.0f), m_cycleTimer(0.0f), m_halfCycleTime(0.5f), m_pMesh(0), m_pLensFlare(0)
+{
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TLightEffectInstance::~TLightEffectInstance() // FUNCTION: SHH 0x107ba930
+{
+	delete m_pLensFlare;
+	m_pLensFlare = 0;
+	delete m_pMesh;
+	m_pMesh = 0;
+	if (m_pProjectorLight)
+	{
+		m_pProjectorLight->MarkForDeletion();
+		m_pProjectorLight = 0;
+	}
+}
 
 
 
@@ -107,12 +107,12 @@ void TLightEffectInstance::Enable(const bool& enable) // FUNCTION: SHH 0x107bab8
 	else
 		m_state = LIGHT_EFFECT_OFF;
 }
-
-
-
-
-
-
+void TLightEffectInstance::Ghost() // FUNCTION: SHH 0x107babd0
+{
+	m_bGhosted = true;
+	if (m_pProjectorLight)
+		m_pProjectorLight->SetActive(false);
+}
 
 
 void TLightEffectInstance::UnGhost() // FUNCTION: SHH 0x107bac10
@@ -165,15 +165,15 @@ void TLightEffectInstance::UnGhost() // FUNCTION: SHH 0x107bac10
 
 
 
-
-
-
-
-
-
-
-
-
+void TLightEffectInstance::Event_Delete() // FUNCTION: SHH 0x107bafc0
+{
+	if (m_pProjectorLight)
+	{
+		m_pProjectorLight->SetActive(false);
+		m_pProjectorLight->MarkForDeletion();
+		m_pProjectorLight = 0;
+	}
+}
 
 
 bool TLightEffectInstance::ChangeTemplate(const TLightEffectInstance& inst) // FUNCTION: SHH 0x107bb020
@@ -493,14 +493,14 @@ void TLightEffectInfo::EnableOffset(const bool& enable) // FUNCTION: SHH 0x107bc
 
 	pInstance->EnableOffset(enable);
 }
-
-
-
-
-
-
-
-
+void TLightEffectInfo::Event_Delete() // FUNCTION: SHH 0x107bc530
+{
+	if (m_pLightManager)
+	{
+		m_pLightManager->DeleteInstance(m_instanceID);
+		m_pLightManager = static_cast<ILightEffectsManager*>(0);
+	}
+}
 
 
 
@@ -517,14 +517,14 @@ bool TLightEffectInfo::ChangeTemplate(const TString& TemplateName) // FUNCTION: 
 
 	return pInstance->ChangeTemplate(TemplateName);
 }
+void TLightEffectInfo::GetInstanceWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc640
+{
+	GetParentWorld(mat);
 
-
-
-
-
-
-
-
+	TLightEffectInstance* pManagerInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (pManagerInstance && pManagerInstance->m_bUseOffset)
+		Matrix4Mul(&mat, &pManagerInstance->m_matOffset, &mat);
+}
 
 
 
@@ -669,20 +669,20 @@ void TLightEffectInfo::Pulse(const float& cycleTime, const float& minAlpha, cons
 
 	pInstance->Pulse(cycleTime, minAlpha, maxAlpha);
 }
+void TLightEffectInfo::GetTemplateColor(TRGB& color) // FUNCTION: SHH 0x107bcb80
+{
+	if (!m_pLightManager)
+		return;
 
 
+	TLightEffectInstance* pManagerInstance = m_pLightManager->GetInstance(m_instanceID);
+	if (!pManagerInstance)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
+	TLightEffectTemplate* pTemplate = pManagerInstance->m_pTemplate;
+	if (pTemplate)
+		color = pTemplate->m_aLightEffect.m_aFan.m_rgbColor;
+}
 
 
 
@@ -722,6 +722,45 @@ ILightEffectsManager::ILightEffectsManager() // FUNCTION: SHH 0x107bcd60
 	managerFlags |= MANAGERFLAG_UNK8 | 0x2080000;
 	Sleep_Allow(false);
 }
+void ILightEffectsManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x107bce20
+{
+	dList.Add(new TInstRenderDataSprite("Lensflare", 32.0f));
+
+	if (m_nRenderTemplateIndex >= 0 && m_nRenderTemplateIndex < m_dLightEffectTemplates.Length())
+	{
+		TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_dLightEffectTemplates[m_nRenderTemplateIndex].m_fBoundingSphere);
+		pSphere->m_nFilter = RENDER_BOUND;
+		dList.Add(pSphere);
+
+		TLensFlare* pLensFlare = m_dLightEffectTemplates[m_nRenderTemplateIndex].m_aLightEffect.GetLensFlare();
+		if (pLensFlare)
+			dList.Add(new TInstRenderDataLensFlare(pLensFlare));
+
+		TLightFan* pLightFan = m_dLightEffectTemplates[m_nRenderTemplateIndex].m_aLightEffect.GetLightFan();
+		if (pLightFan)
+			dList.Add(new TInstRenderDataLightFan(pLightFan));
+	}
+
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
+
+
+
+
+
+
+void ILightEffectsManager::SlayEd_Init() // FUNCTION: SHH 0x107bd320
+{
+	for (TLightEffectTemplate* iter = m_dLightEffectTemplates.Begin(), *last = m_dLightEffectTemplates.End(); iter != last; iter++)
+	{
+		iter->Init();
+	}
+
+	for (TLightEffectInstance* iter = m_dLightEffectInstances.Begin(), *last = m_dLightEffectInstances.End(); iter != last; iter++)
+	{
+		iter->m_pTemplate = GetTemplate(*iter->m_templateName);
+	}
+}
 
 
 
@@ -729,60 +768,21 @@ ILightEffectsManager::ILightEffectsManager() // FUNCTION: SHH 0x107bcd60
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int ILightEffectsManager::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107bd3f0
+{
+	int result = IInstance::SlayEd_Tick(fElapsed);
+	if (m_nRenderTemplateIndex >= 0 && m_nRenderTemplateIndex < m_dLightEffectTemplates.Length())
+	{
+		TLensFlare* pLensFlare = m_dLightEffectTemplates[m_nRenderTemplateIndex].m_aLightEffect.GetLensFlare();
+		if (pLensFlare)
+		{
+			pLensFlare->SetFade(1.0f);
+			pLensFlare->UpdatePosition(Mtx_GetWorld());
+			pLensFlare->UpdateLens(fElapsed, *sm_pCameraTransform);
+		}
+	}
+	return result;
+}
 
 
 
@@ -801,20 +801,20 @@ bool ILightEffectsManager::Init() // FUNCTION: SHH 0x107bd4e0 // The original-un
 	return IEntity::Init();
 }
 
+void ILightEffectsManager::PreCache() // FUNCTION: SHH 0x107bd550
+{
 
 
+	for (int i = m_dLightEffectTemplates.Length() - 1; i >= 0; --i)
+	{
+		m_dLightEffectTemplates.At(i).PreCache();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	for (TLightEffectTemplate* itor = m_dLightEffectTemplates.Begin(), *iEnd = m_dLightEffectTemplates.End(); itor != iEnd; ++itor)
+	{
+		itor->PreCache();
+	}
+}
 
 
 
@@ -1117,7 +1117,7 @@ TLightEffectTemplate* ILightEffectsManager::GetTemplate(const char* pszTemplateN
 	}
 	return 0;
 }
-TLightEffectInstance* ILightEffectsManager::GetInstance(const unsigned int& instanceID) // STUB: SHH 0x107becb0 // The direct lookup and fallback search have different index temporary slots.
+TLightEffectInstance* ILightEffectsManager::GetInstance(const unsigned int& instanceID) // FUNCTION: SHH 0x107becb0
 {
 	if (instanceID == INVALID_LIGHT_EFFECT_ID)
 		return 0;
@@ -1125,7 +1125,7 @@ TLightEffectInstance* ILightEffectsManager::GetInstance(const unsigned int& inst
 	if (instanceID < static_cast<unsigned int>(m_dLightEffectInstances.Length()) && m_dLightEffectInstances[instanceID].m_instanceID == instanceID)
 		return &m_dLightEffectInstances[instanceID];
 
-	for (unsigned int i = 0, nInstances = m_dLightEffectInstances.Length(); i < nInstances; i++)
+	for (unsigned int i = 0, num = m_dLightEffectInstances.Length(); i < num; i++)
 	{
 		if (m_dLightEffectInstances[i].m_instanceID == instanceID)
 			return &m_dLightEffectInstances.At(i);
@@ -1134,12 +1134,12 @@ TLightEffectInstance* ILightEffectsManager::GetInstance(const unsigned int& inst
 }
 
 
-void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // STUB: SHH 0x107beda0 // The loop index and bound occupy different stack slots.
+void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // FUNCTION: SHH 0x107beda0
 {
 	if (instanceID == INVALID_LIGHT_EFFECT_ID)
 		return;
 
-	for (unsigned int i = 0, nInstances = m_dLightEffectInstances.Length(); i < nInstances; i++)
+	for (unsigned int i = 0, num = m_dLightEffectInstances.Length(); i < num; i++)
 	{
 		if (m_dLightEffectInstances[i].m_instanceID == instanceID)
 		{
@@ -1260,35 +1260,35 @@ void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // STU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ILightEffectsManager::FadeOut(const float& time) // STUB: SHH 0x107bf6f0 // The loop index and bound occupy different stack slots.
+void ILightEffectsManager::Ghost() // FUNCTION: SHH 0x107bf660
 {
-	unsigned int count;
+	IObject::Ghost();
+
 	unsigned int i = 0;
-	count = m_dLightEffectInstances.Length();
-	for (; i < count; i++)
+	unsigned int num = m_dLightEffectInstances.Length();
+	for (; i < num; ++i)
+	{
+		if (m_dLightEffectInstances[i].m_pProjectorLight)
+		{
+			m_dLightEffectInstances[i].m_pProjectorLight->SetActive(false);
+		}
+	}
+
+}
+
+
+
+
+
+
+
+
+void ILightEffectsManager::FadeOut(const float& time) // FUNCTION: SHH 0x107bf6f0
+{
+	unsigned int num;
+	unsigned int i = 0;
+	num = m_dLightEffectInstances.Length();
+	for (; i < num; i++)
 		m_dLightEffectInstances.At(i).FadeOut(time);
 }
 
@@ -1644,24 +1644,24 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 // Remaining functions owned by this object.
 
 // STUB: SHH 0x107ba4c0 ?Prop_Serialize@TLightEffectTemplate@@QAEXPAUTScriptDef@@@Z // The effect template's model and nested effect properties are open.
-// STUB: SHH 0x107ba710 ??0TLightEffectInstance@@QAE@XZ // The light-effect instance's defaults and member construction are open.
-// STUB: SHH 0x107ba930 ??1TLightEffectInstance@@UAE@XZ // The projector, mesh, and flare cleanup order is open.
+
+
 // STUB: SHH 0x107baa60 ?Prop_Serialize@TLightEffectInstance@@QAEXPAUTScriptDef@@@Z // The light-effect instance's property serialization is open.
-// STUB: SHH 0x107babd0 ?Ghost@TLightEffectInstance@@QAEXXZ // The real TRndProjectorLight declaration is needed for the inlined renderer operation.
+
 // STUB: SHH 0x107bac30 ?Init@TLightEffectInstance@@QAE_NXZ // The projector and flare resource creation path is open.
-// STUB: SHH 0x107bafc0 ?Event_Delete@TLightEffectInstance@@QAEXXZ // The effect instance deletion and detachment path is open.
+
 // STUB: SHH 0x107bb040 ?ChangeTemplate@TLightEffectInstance@@QAE_NABUTString@@@Z // The effect-template replacement and attachment preservation path is open.
 // STUB: SHH 0x107bbb80 ?Prop_Serialize@TLightEffectInfo@@QAEXPAUTScriptDef@@@Z // The instance-pointer and attachment properties are open.
 // STUB: SHH 0x107bbfc0 ?Init@TLightEffectInfo@@QAE_NXZ // The attachment, bone, and manager resolution path is open.
-// STUB: SHH 0x107bc530 ?Event_Delete@TLightEffectInfo@@QAEXXZ // The effect-manager deletion and instance invalidation logic is open.
-// STUB: SHH 0x107bc640 ?GetInstanceWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The effect instance's world-transform lookup is open.
+
+
 // STUB: SHH 0x107bc6b0 ?GetParentWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The parent and attachment transform resolution is open.
 
-// STUB: SHH 0x107bcb80 ?GetTemplateColor@TLightEffectInfo@@QAEXAAUTRGB@@@Z // The template-color lookup through the fan and flare is open.
-// STUB: SHH 0x107bce20 ?SlayEd_QueryDrawInfo@ILightEffectsManager@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The native editor render-data constructor or caller has not been reconstructed.
-// STUB: SHH 0x107bd320 ?SlayEd_Init@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bd3f0 ?SlayEd_Tick@ILightEffectsManager@@UAEHM@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bd550 ?PreCache@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
+
+
+
+
+
 // STUB: SHH 0x107bd5f0 ?InitInLevel@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bd730 ?Prop_Serialize@ILightEffectsManager@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x107bd880 ?Tick@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
@@ -1669,13 +1669,9 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 // STUB: SHH 0x107bee50 ?AddInstanceToAttachment@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bf130 ?AddInstanceToBone@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bf430 ?AddInstance@ILightEffectsManager@@UAE_NPAUIObject@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bf660 ?Ghost@ILightEffectsManager@@UAEXXZ // The complete TRndProjectorLight declaration is needed for the inlined renderer operation.
+
 // STUB: SHH 0x107bf750 ?SlayEd_BorrowData@ILightEffectsManager@@UAE_NPAUIObject@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107c1770 ?GetTypeInfo@TInstRenderDataLightFan@@UBE?AUTTypeInfoPrim@@XZ // The native editor render-data constructor or caller has not been reconstructed.
-// STUB: SHH 0x107c17a0 ?IsTypeOf@TInstRenderDataLightFan@@UBE_NUTTypeInfoPrim@@@Z // The native editor render-data constructor or caller has not been reconstructed.
-// STUB: SHH 0x107c1820 ?GetParentTypeInfo@TInstRenderDataLightFan@@UBE?AUTTypeInfoPrim@@XZ // The native editor render-data constructor or caller has not been reconstructed.
-// STUB: SHH 0x107c1850 ?GetTypeName@TInstRenderDataLightFan@@UAEPBDXZ // The native editor render-data constructor or caller has not been reconstructed.
-// STUB: SHH 0x107c1870 ??_ETInstRenderDataLightFan@@UAEPAXI@Z // The native editor render-data constructor or caller has not been reconstructed.
+// FUNCTION: SHH 0x107c1870 ??_ETInstRenderDataLightFan@@UAEPAXI@Z
 // STUB: SHH 0x107c18b0 ?InterpColor@@YAXAAUTRGB@@ABU1@1ABM@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
 // STUB: SHH 0x107c2350 ??$Prop_AddInstPtr@UILightEffectsManager@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UILightEffectsManager@@@@G@Z // The native property-registration caller has not been reconstructed.
 // STUB: SHH 0x107c3400 ??$Prop_AddGrpList__@UTLightEffectTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectTemplate@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.

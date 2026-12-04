@@ -1105,6 +1105,17 @@ void ICameraControlManager::Debug_SetLockDebugCameraChange(bool LockDebugCameraC
 
 
 
+int ICameraControlManager::Debug_GetObjectCameraTarget() const // FUNCTION: SHH 0x10492f10
+{
+	for (int i = 0, nFocusObjects = m_dDebug_FocusObjects.Length(); i < nFocusObjects; ++i)
+	{
+		if (m_Debug_ObjectCameraFocusId == m_dDebug_FocusObjects[i]->GetID())
+		{
+			return i;
+		}
+	}
+	return 0;
+}
 
 
 
@@ -1147,51 +1158,40 @@ void ICameraControlManager::Debug_SetLockDebugCameraChange(bool LockDebugCameraC
 
 
 
+void ICameraControlManager::SetLockedCameraMatrix(const TMatrix4& LockedMatrix) // FUNCTION: SHH 0x104930d0
+{
 
+	m_LockedCameraMatrix = LockedMatrix;
 
+	if (!TGO::Interface_MasterCamera()->Debug_IsCameraLocked() &&
+		!TGO::Interface_MasterCamera()->Debug_IsDebugMode())
+	{
+		if (m_IsCameraLocked)
+			Mtx_SetWorld(LockedMatrix, true);
+	}
+}
 
 
 
 
+float ICameraControlManager::GetFOVForRenderer() // FUNCTION: SHH 0x10493160
+{
+	if (m_IsFOVTemp)
+	{
+		m_IsFOVTemp = false;
+		return m_LockedCameraFOV;
+	}
 
+	if (m_IsCameraLocked)
+		return m_LockedCameraFOV;
 
 
+	if (TGO::Cine_IsCutsceneRunning() && TGO::InTimeFreezeMode())
+		return m_LockedCameraFOV;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return m_camData.GetFov();
+}
 
 
 
@@ -1393,20 +1393,20 @@ float ICameraControlManager::GetFOV() // FUNCTION: SHH 0x104931e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10493d20
+{
+	if (m_dActiveCameras.Length())
+	{
+		for (int i = m_dActiveCameras.Length() - 1; i >= 0; --i)
+		{
+			m_dActiveCameras[i].m_camera->ReceiveMessage(MessageId, pScriptMessage);
+		}
+	}
+	else
+	{
+		m_pDefaultCamera->ReceiveMessage(MessageId, pScriptMessage);
+	}
+}
 
 
 
@@ -1920,18 +1920,18 @@ void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTIO
 
 
 
+ICameraControl* ICameraControlManager::FindDefaultCamera(const char* queryName) // FUNCTION: SHH 0x104955a0
+{
+	for (int i = 0, nCameras = m_dDefaultCameras.Length(); i < nCameras; ++i)
+	{
+		if (StrICmp(m_dDefaultCameras[i]->m_name.GetBufPtr(), queryName) == 0)
+		{
+			return m_dDefaultCameras[i];
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -2023,15 +2023,15 @@ void ICameraControlManager::UnTriggerDefaultCamera(const char* queryName) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::PopDefaultCamera() // FUNCTION: SHH 0x104958f0
+{
+	ASSERT(!m_cameraStack.IsEmpty());
+	if (m_cameraStack.Top())
+	{
+		TriggerDefaultCamera(m_cameraStack.Top(), true, true);
+		m_cameraStack.Pop();
+	}
+}
 
 
 bool ICameraControlManager::IsDefaultCameraActive(const char* queryName) // FUNCTION: SHH 0x10495980
@@ -2411,16 +2411,16 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
+void ICameraControl::PreCache() // FUNCTION: SHH 0x10498a60
+{
 
 
-
-
-
-
-
-
-
-
+	for (int i = m_dComponentList.Length() - 1; i >= 0; --i)
+	{
+		if (m_dComponentList[i].GetData())
+			m_dComponentList[i].GetData()->PreCache(this);
+	}
+}
 
 
 
@@ -2810,6 +2810,46 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
+void ICameraControl::Event_PostBlendCamera(const TCamData& camData) // FUNCTION: SHH 0x10499d90
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		if (m_dComponentList[i].GetData())
+		{
+			m_dComponentList[i].GetData()->PostBlendCameraData(camData);
+		}
+	}
+}
+
+
+
+void ICameraControl::Event_BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10499e20
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		if (m_dComponentList[i].GetData())
+		{
+			m_dComponentList[i].GetData()->BlendFinal(BlendingIn);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void ICameraControl::AddComponent(unsigned int Trait, TCameraControlComponentBase* pComponent) // FUNCTION: SHH 0x10499fa0
+{
+	m_dComponentList.Add(TCameraControlComponentController());
+	m_dComponentList.Back().SetData(Trait, pComponent);
+}
 
 
 
@@ -2823,53 +2863,13 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
+void ICameraControl::Reset(float resetTime) // FUNCTION: SHH 0x1049a0f0
+{
+	m_bFirstTime = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+		m_dComponentList[i].GetData()->Reset(m_camData, resetTime);
+}
 
 
 
@@ -2925,16 +2925,16 @@ void ICameraControl::RenderCameraDebug() // FUNCTION: SHH 0x1049a5c0
 
 
 
+TCameraControlComponentBase* ICameraControl::FindComponent(int CameraId) // FUNCTION: SHH 0x1049a6f0
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		if (CameraId == m_dComponentList[i].GetData()->GetComponentId())
+			return m_dComponentList[i].GetData();
+	}
 
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -2953,23 +2953,23 @@ const char* ICameraControl::GetName() // FUNCTION: SHH 0x1049a790
 
 }
 
+ECameraPriority ICameraControl::GetPriorityByString(const char* priority) // FUNCTION: SHH 0x1049a800
+{
+	static const char* const priorityNames[] = { "Default", "Navigation", "Level Designer", "Special", 0 }; // Name reconstructed from the table's use.
+	for (int i = 0; priorityNames[i]; ++i)
+	{
+		if (StrICmp(priority, priorityNames[i]) == 0)
+			return static_cast<ECameraPriority>(i);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return CAM_PRIO_NAV;
+}
+void ICameraControl::NormalizeCameraData() // FUNCTION: SHH 0x1049a850
+{
+	TVector direction = m_camData.m_foc - m_camData.m_pos; // Local name reconstructed from its use.
+	direction.Normalize();
+	m_camData.m_foc = m_camData.m_pos + direction;
+}
 
 
 
@@ -3364,3 +3364,5 @@ template void* TControllerItemInterface<TCamComOmniNavigation>::PropConstructor(
 // STUB: SHH 0x104a9b30 ??$Move@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x104a9e70 ??$MoveOpt@PAUTCameraControlComponentController@@PAU1@@detail@opt@@YAXPAUTCameraControlComponentController@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x104a9f70 ??$Move@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z
+// FUNCTION: SHH 0x104aa030 ??$Serialize@UICameraControl@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUICameraControl@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<ICameraControl>(TXMLPropertyFormatter&, const char*, ICameraControl&, TArchive&);

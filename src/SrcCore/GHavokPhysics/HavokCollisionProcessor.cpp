@@ -135,10 +135,17 @@ TRagdollCollisionListener* TRagdollCollisionListener::Instance(TWorld* world) //
 	return ms_pInstance;
 }
 
-TGlobalCollisionListener::~TGlobalCollisionListener() // STUB: SHH 0x10f78800
+TGlobalCollisionListener::~TGlobalCollisionListener() // FUNCTION: SHH 0x10f78800
 {
 	m_world->GetHavokWorld()->removeCollisionListener(this);
 }
 
 // FUNCTION: SHH 0x10f791c0 // Compiler-generated global listener deleting destructor.
 // FUNCTION: SHH 0x10f79200 // Compiler-generated ragdoll listener deleting destructor.
+
+void hkpCollisionListener::contactProcessCallback(hkpContactProcessEvent& event) // FUNCTION: SHH 0x10f79150
+{
+}
+
+// FUNCTION: SHH 0x10f79160 ??1hkpCollisionListener@@UAE@XZ
+// FUNCTION: SHH 0x10f79180 ??_EhkpCollisionListener@@UAEPAXI@Z

@@ -10,7 +10,7 @@ struct ICharacter;
 struct TBoundBox;
 struct TVector;
 struct TMatrix4;
-
+struct TRotation;
 namespace physics
 {
 struct TShape;
@@ -52,5 +52,17 @@ namespace helpers
 bool GetCharacterAABB(TBoundBox& bound, const ICharacter* character);
 }
 }
+
+namespace physics
+{
+namespace sim
+{
+void ApplyAngularImpulse(IObject* object, const TRotation& impulse);
+void ApplyForce(IObject* object, float elapsed, const TVector& force);
+void ApplyForce(IObject* object, float elapsed, const TVector& force, const TVector& point);
+void ApplyTorque(IObject* object, float elapsed, const TRotation& torque);
+}
+}
+namespace physics { namespace system { void Init(); } }
 
 #endif

@@ -4,17 +4,17 @@
 #include <limits.h>
 
 enum { MANAGERFLAG_UNK2000000 = 0x2000000 };
-
-
-
-
-
-
-
-
-
-
-
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "../../SrcCore/GCore/GObjects/XMLSpecialFXManager.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/GObjects/GOTypes.h"
+// Command IDs used by the bound's interaction and back controls.
+enum { TEXT_MESSAGE_ACTION_COMMAND = 0x22, TEXT_MESSAGE_BACK_COMMAND = 6 };
+enum { INVESTIGATION_BLUR_CHANNEL = 6 };
 
 
 
@@ -98,16 +98,16 @@ bool ISilentHillTextMessageBound::Init() // FUNCTION: SHH 0x10d5a980
 }
 
 
-
-
-
-
-
-
-
-
-
-
+void ISilentHillTextMessageBound::Object_Remove() // FUNCTION: SHH 0x10d5a9a0
+{
+	IObject::Object_Remove();
+	if (IsTextMessageActive())
+	{
+		m_pTriggerOnExit = static_cast<IObject*>(0);
+		Deactivate();
+		DisableMessageTick();
+	}
+}
 
 
 
@@ -277,33 +277,33 @@ const char* ISilentHillTextMessageBound::SlayEd_QueryDrawSpriteID() // FUNCTION:
 
 
 
+void ISilentHillTextMessageBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d5b540
+{
+	IBound::Event_Touch(params);
+	if (params.m_pObject != TGO::GetPlayer())
+		return;
+	if (m_bActive)
+		return;
+	m_bUnderLDControl = false;
+	EnableMessageTick();
+	EnableActionPrompt();
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ISilentHillTextMessageBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10d5b5a0
+{
+	IBound::Event_UnTouch(params);
+	if (params.m_pObject != TGO::GetPlayer())
+		return;
+	if (m_bActive && m_bImmobilizePlayer && m_bActivatedThisFrame)
+		return;
+	Deactivate();
+	DisableMessageTick();
+	DisableActionPrompt();
+}
 
 
 
@@ -387,11 +387,28 @@ void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 
 
 
+void ISilentHillTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5b920
+{
+	if (!m_bActive)
+		return;
 
+	m_bActive = false;
 
+	if (m_spCurrentBound == this)
+		m_spCurrentBound = 0;
 
+	if (m_bImmobilizePlayer)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(true);
 
+	RemoveTextMessage();
+	ClearInspectItem();
+	ReturnPlayerControl();
+	ClearScreenBlur();
+	DisableHelpButtons();
 
+	if (m_pTriggerOnExit.GetPtr())
+		GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
+}
 
 
 
@@ -420,8 +437,15 @@ void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 
 
 
+void ISilentHillTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5bb60
+{
+	if (!m_pLinkedObject.GetPtr())
+		return;
 
+	DisableBackgroundVeil();
 
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
+}
 
 
 
@@ -445,45 +469,21 @@ void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 
 
 
+void ISilentHillTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5bd20
+{
+	if (!m_bBlurScreen)
+		return;
 
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect("SFX_DepthOfField", "InvestigationBlur_UI", INVESTIGATION_BLUR_CHANNEL);
+}
 
+void ISilentHillTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5bd60
+{
+	if (!m_bBlurScreen)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
+}
 
 void ISilentHillTextMessageBound::EnableMessageTick() // FUNCTION: SHH 0x10d5bd90
 {
@@ -510,6 +510,12 @@ void ISilentHillTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5bd
 
 
 
+void ISilentHillTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5bef0
+{
+	if (m_actionPromptTag.IsEmpty())
+		return;
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
+}
 
 
 
@@ -533,31 +539,25 @@ void ISilentHillTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5bd
 
 
 
+void ISilentHillTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5c140
+{
+	if (m_currentIndex >= m_dTextTagList.Length())
+		return;
+
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_dTextTagList[m_currentIndex].Tag);
+}
 
 
+void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5c1c0
+{
+	Deactivate();
 
+	if (m_bUnderLDControl)
+		DisableMessageTick();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pTriggerOnFinished.GetPtr() && m_currentIndex >= m_dTextTagList.Length() - 1)
+		GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
+}
 
 
 
@@ -623,64 +623,64 @@ void ISilentHillTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5c3f
 
 
 
+void ISilentHillTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5c5f0
+{
+	if (!m_bImmobilizePlayer)
+		return;
 
+	if (!m_bCannotBackOut)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(2);
+	else
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(1);
+}
 
+void ISilentHillTextMessageBound::EnableBackgroundVeil() // FUNCTION: SHH 0x10d5c650
+{
+	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
 
+	if (pScreenItem)
+		pScreenItem->SetVisible(true);
+}
 
+void ISilentHillTextMessageBound::DisableBackgroundVeil() // FUNCTION: SHH 0x10d5c6f0
+{
+	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pScreenItem)
+		pScreenItem->SetVisible(false);
+}
 
 bool ISilentHillTextMessageBound::IsTextMessageActive() // FUNCTION: SHH 0x10d5c790
 {
 	return m_bActive;
 }
 
+bool ISilentHillTextMessageBound::CheckActionButton() // FUNCTION: SHH 0x10d5c7b0
+{
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+
+	if (TGO::GetButton(TEXT_MESSAGE_ACTION_COMMAND, inputStream, true))
+		return true;
+	return false;
+}
 
 
 
 
+bool ISilentHillTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5c7f0
+{
+	if (m_bCannotExitManually)
+		return false;
 
+	if (m_bCannotBackOut)
+		return false;
 
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::GetButton(TEXT_MESSAGE_BACK_COMMAND, inputStream, true))
+		return true;
+	return false;
+}
 
 
 
@@ -959,10 +959,10 @@ bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 }
 
 
-
-
-
-
+void TTextMessageBoundSector::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5d8b0 // The property registration embeds a later PC source line than the Xbox PDB records.
+{
+	pScriptDef->Prop_AddGrpList_("HullData", m_dHulls, 256, 0, __FILE__, __LINE__);
+}
 
 void TTextMessageBoundHull::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5d8f0
 {
@@ -1257,10 +1257,25 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 
 
 
+void TTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5e630
+{
+	if (!m_bActive)
+		return;
 
+	m_bActive = false;
 
+	if (m_bImmobilizePlayer)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(true);
 
+	RemoveTextMessage();
+	ClearInspectItem();
+	ReturnPlayerControl();
+	ClearScreenBlur();
+	DisableHelpButtons();
 
+	if (m_pTriggerOnExit.GetPtr())
+		IObject::GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
+}
 
 
 
@@ -1289,8 +1304,15 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 
 
 
+void TTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5e860
+{
+	if (!m_pLinkedObject.GetPtr())
+		return;
 
+	DisableBackgroundVeil();
 
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
+}
 
 
 
@@ -1314,9 +1336,21 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 
 
 
+void TTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5ea20
+{
+	if (!m_bBlurScreen)
+		return;
 
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect("SFX_DepthOfField", "InvestigationBlur_UI", INVESTIGATION_BLUR_CHANNEL);
+}
 
+void TTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5ea60
+{
+	if (!m_bBlurScreen)
+		return;
 
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
+}
 
 
 
@@ -1333,6 +1367,12 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 
 
 
+void TTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5ebb0
+{
+	if (m_actionPromptTag.IsEmpty())
+		return;
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
+}
 
 
 
@@ -1356,62 +1396,22 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 
 
 
+void TTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5edf0
+{
+	if (m_currentIndex >= m_dTextTagList.Length())
+		return;
 
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_dTextTagList[m_currentIndex].Tag);
+}
 
 
+void TTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5ee70
+{
+	Deactivate();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pTriggerOnFinished.GetPtr() && m_currentIndex >= m_dTextTagList.Length() - 1)
+		IObject::GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
+}
 
 
 
@@ -1477,64 +1477,64 @@ void TTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5f080
 
 
 
+void TTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5f280
+{
+	if (!m_bImmobilizePlayer)
+		return;
 
+	if (!m_bCannotBackOut)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(2);
+	else
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(1);
+}
 
+void TTextMessageBound::EnableBackgroundVeil() // FUNCTION: SHH 0x10d5f2e0
+{
+	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
 
+	if (pScreenItem)
+		pScreenItem->SetVisible(true);
+}
 
+void TTextMessageBound::DisableBackgroundVeil() // FUNCTION: SHH 0x10d5f380
+{
+	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pScreenItem)
+		pScreenItem->SetVisible(false);
+}
 
 bool TTextMessageBound::IsTextMessageActive() // FUNCTION: SHH 0x10d5f420
 {
 	return m_bActive;
 }
 
+bool TTextMessageBound::CheckActionButton() // FUNCTION: SHH 0x10d5f440
+{
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+
+	if (TGO::GetButton(TEXT_MESSAGE_ACTION_COMMAND, inputStream, true))
+		return true;
+	return false;
+}
 
 
 
 
+bool TTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5f480
+{
+	if (m_bCannotExitManually)
+		return false;
 
+	if (m_bCannotBackOut)
+		return false;
 
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::GetButton(TEXT_MESSAGE_BACK_COMMAND, inputStream, true))
+		return true;
+	return false;
+}
 
 
 
