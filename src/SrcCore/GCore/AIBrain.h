@@ -320,7 +320,6 @@ public:
 	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
 	bool Get_TargetIsWalkable() const { return m_bTargetIsWalkable; }
-	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 	bool Get_CanAttackMelee() const { return m_bCanAttackMelee; }
 	void Set_IgnoreQuadrantToAttack(bool bIgnore) { m_bIgnoreAttackQuadrant = bIgnore; }
 }; // sizeof 0x2C0
