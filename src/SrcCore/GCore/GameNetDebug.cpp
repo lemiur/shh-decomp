@@ -6,8 +6,8 @@
 #include "../../Slayer/Tools/NetTools/NetStream.hpp"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 #include <float.h>
-
-
+#include "GObjects/GO.h"
+#include <stdio.h>
 
 
 
@@ -378,6 +378,16 @@ TGameNetDebugServer::~TGameNetDebugServer() // FUNCTION: SHH 0x10206b00
 
 
 
+bool TGameNetDebugServer::Init(int nPort) // FUNCTION: SHH 0x10206bc0
+{
+	if (m_pClientListener)
+		return true;
+
+	m_pClientListener = new net_tools::TTCPListener(nPort);
+
+	if (m_pClientListener->IsActive())
+		return true;
+	return false;
 
 
 
@@ -386,17 +396,7 @@ TGameNetDebugServer::~TGameNetDebugServer() // FUNCTION: SHH 0x10206b00
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -447,12 +447,29 @@ void TGameNetDebugServer::Update(float fElapsed) // FUNCTION: SHH 0x10206cd0
 
 
 
+void TGameNetDebugServer::SendHeartbeat() // FUNCTION: SHH 0x10206d60
+{
+	static char szHeartbeat[256];
 
 
+	TNodeS_<TGameNetDebugAttachedClient*>* pNode = m_dAttachedClients.GetHead();
+	if (pNode)
+	{
+		TString mapName;
+		TGO::Map_QueryName(mapName);
+		sprintf(szHeartbeat, "heartbeat %s %.2f", *mapName, TGO::GetTotalElapsedGameTime());
 
 
 
 
+		while (pNode)
+		{
+			TGameNetDebugAttachedClient* pClient = pNode->item;
+			pClient->SendCommand(szHeartbeat);
+			pNode = pNode->pNext;
+		}
+	}
+}
 
 
 
@@ -460,6 +477,15 @@ void TGameNetDebugServer::Update(float fElapsed) // FUNCTION: SHH 0x10206cd0
 
 
 
+void TGameNetDebugServer::CheckForNewClients() // FUNCTION: SHH 0x10206e20
+{
+	while (m_pClientListener->IsPending())
+	{
+		net_tools::TSocket* pSocket = m_pClientListener->AcceptSocket();
+		TGameNetDebugAttachedClient* pClient = new TGameNetDebugAttachedClient(m_nNextClientID++, this, pSocket);
+		m_dAttachedClients.PushBack(pClient);
+	}
+}
 
 
 
@@ -469,54 +495,28 @@ void TGameNetDebugServer::Update(float fElapsed) // FUNCTION: SHH 0x10206cd0
 
 
 
+void TGameNetDebugServer::UpdateAttachedClients() // FUNCTION: SHH 0x10206f00
+{
+	TNodeS_<TGameNetDebugAttachedClient*>* pNode = m_dAttachedClients.GetHead();
+	while (pNode)
+	{
+		TGameNetDebugAttachedClient* pClient = pNode->item;
+		TNodeS_<TGameNetDebugAttachedClient*>* pNextNode = pNode->pNext;
 
+		if (pClient->IsStreamValid())
+		{
+			pClient->Update();
+			ProcessClientCommands(pClient);
+		}
+		else
+		{
+			KillClient(pClient);
+			pNextNode = m_dAttachedClients.GetHead();
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pNode = pNextNode;
+	}
+}
 
 
 
@@ -537,6 +537,40 @@ void TGameNetDebugServer::KillAllClients() // FUNCTION: SHH 0x10206f70
 	{
 		KillClient(pNode->item);
 		pNode = m_dAttachedClients.GetHead();
+	}
+}
+
+
+
+
+
+void TGameNetDebugServer::KillClient(TGameNetDebugAttachedClient* pClient) // STUB: SHH 0x10206fb0 // The inline TSList::Remove(iterator) reserves four more frame bytes than retail (StdList.h body).
+{
+	if (!pClient)
+		return;
+
+
+	bool bFound = false;
+	TNodeS_<TGameNetDebugAttachedClient*>* pNode = m_dAttachedClients.GetHead();
+
+	while (pNode)
+	{
+		if (pNode->item == pClient)
+		{
+			bFound = true;
+			m_dAttachedClients.Remove(TSList<TGameNetDebugAttachedClient*>::iterator(pNode));
+			break;
+		}
+		pNode = pNode->pNext;
+	}
+
+
+
+
+	if (bFound)
+	{
+		pClient->SendCommand("Goodbye");
+		delete pClient;
 	}
 }
 
@@ -590,52 +624,18 @@ void TGameNetDebugServer::KillAllClients() // FUNCTION: SHH 0x10206f70
 
 
 
+bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x102071a0
+{
 
 
 
+	if (StrICmp(*cmd, "exit") == 0 || StrICmp(*cmd, "quit") == 0 ||
+		StrICmp(*cmd, "kill") == 0 || StrICmp(*cmd, "goodbye") == 0)
+		return true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
