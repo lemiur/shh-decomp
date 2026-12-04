@@ -4,7 +4,7 @@
 #include "StdFileName.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
+#include "StdTextReader.h"
 
 
 
@@ -474,3 +474,5 @@ template IInstance* TScriptDefTemplate<IRumbleRecorder>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IRumbleRecorder>::GetTypeInfo();
 // FUNCTION: SHH 0x1037e470 ?CreateDefaultInstance@?$TScriptDefTemplate@UIRumbleRecorder@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IRumbleRecorder>::CreateDefaultInstance();
+// STUB: SHH 0x1037d110 ??C?$TResource@UTTextReader@@@@QAEPAUTTextReader@@XZ
+template TTextReader* TResource<TTextReader>::operator->();
