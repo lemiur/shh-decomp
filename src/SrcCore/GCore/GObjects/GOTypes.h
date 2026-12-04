@@ -295,4 +295,16 @@ struct TCollisionResponseParams {
 	TCollisionResponseParams(const TVector&, const TVector&, const TRotation&);
 }; // sizeof 0x80
 
+struct TEventParams_InitiateDeath
+{
+	float m_delayTime;
+	bool m_disallow;
+	const TGDamage* m_pDamage;
+};
+
+struct TEventParams_GainParent
+{
+	IObject* m_pObject;
+};
+
 #endif

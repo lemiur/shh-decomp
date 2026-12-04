@@ -205,4 +205,30 @@ private:
 	TPCollisionSystem* m_physicsSystem; /* +0x9AC */
 }; // sizeof 0x9B0
 
+#include "../../Slayer/Standard/StdFileName.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+
+struct TRndTexture;
+
+struct TDebugRender
+{
+	bool valid;
+	TDebugRender* pNext;
+	TString name;
+
+	TDebugRender(const TString& name);
+	~TDebugRender();
+	void Render(IEntity* pEntity);
+	TResource<TRndTexture>& GetTextureHandle();
+
+protected:
+	TFileName fullPath;
+	int width;
+	int height;
+	float worldWidth;
+	float worldHeight;
+	float worldRadius;
+	TResource<TRndTexture> handle;
+};
+
 #endif

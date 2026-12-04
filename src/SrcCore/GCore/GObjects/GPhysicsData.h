@@ -198,4 +198,12 @@ struct TWorldTraceOutput
 };
 }
 }
+namespace physics
+{
+inline TPhantomProps::TPhantomProps(PHYSICS_CLASS myClass)
+	: TEntityProps(myClass), m_generateTouchEvents(true)
+{
+}
+}
+
 #endif
