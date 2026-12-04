@@ -675,7 +675,7 @@ bool TAIDatabaseMgr::LoadActivityData(const char* filename) // FUNCTION: SHH 0x1
 	return bSuccess;
 }
 
-bool TAIDatabaseMgr::LoadGoalData(const char* filename) // STUB: SHH 0x1062cdc0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadGoalData(const char* filename) // FUNCTION: SHH 0x1062cdc0
 {
 	TAIXMLGoalList goalList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\goals", "GoalList", goalList);
@@ -874,7 +874,7 @@ bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // FUNCTION: SHH 0x1
 
 }
 
-bool TAIDatabaseMgr::LoadSensorData(const char* filename) // STUB: SHH 0x1062d8c0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadSensorData(const char* filename) // FUNCTION: SHH 0x1062d8c0
 {
 	TAIXMLSensorList sensorList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\sensors", "SensorList", sensorList);

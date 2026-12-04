@@ -1201,7 +1201,7 @@ void TConsole::BestFitWindows() // FUNCTION: SHH 0x10f4fc20
 
 }
 
-void TConsole::OnMapUnload() // STUB: SHH 0x10f4fd60 // Lock-free SAME; needs a match run.
+void TConsole::OnMapUnload() // FUNCTION: SHH 0x10f4fd60
 {
 	TConsoleWindow* lpWindow;
 	for (int i = 0; i < m_dWindows.Length(); ++i)
@@ -2538,7 +2538,7 @@ void TConsole::printf(const TString& str) // FUNCTION: SHH 0x10f555f0
 
 
 
-TConsoleWindow* TConsole::GetDebugWindow(const char* lpszName) // STUB: SHH 0x10f55640 // Lock-free SAME; needs a match run.
+TConsoleWindow* TConsole::GetDebugWindow(const char* lpszName) // FUNCTION: SHH 0x10f55640
 {
 	ASSERT(lpszName);
 	if (!StrICmp(lpszName, "console"))
@@ -2570,7 +2570,7 @@ void* TConsole::AddDebugDisplay(char* lpszName, TConsoleDebugDisplay* lpDisplay,
 
 
 
-bool TConsole::VisibleDebugDisplay(void* wnd) // STUB: SHH 0x10f55800 // Lock-free SAME; needs a match run.
+bool TConsole::VisibleDebugDisplay(void* wnd) // FUNCTION: SHH 0x10f55800
 {
 	for (int i = 0; i < m_dWindows.Length(); ++i)
 	{

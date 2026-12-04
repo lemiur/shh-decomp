@@ -5325,7 +5325,7 @@ void TConsoleDebugDisplayCamera::DrawDebugInfo(const TRectangle& rcArea, const T
 
 
 
-void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10174730
+void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174730
 {
 	TVector2 vPos(0.0f, 0.0f);
 	TArray<TColorString> dStrings;
@@ -5346,7 +5346,7 @@ void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, 
 
 
 
-void TConsoleDebugDisplayCharacterManager::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10174860
+void TConsoleDebugDisplayCharacterManager::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174860
 {
 	TVector2 vPos(0.0f, 0.0f);
 	TArray<TColorString> dStrings;

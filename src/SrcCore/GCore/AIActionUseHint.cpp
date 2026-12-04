@@ -157,7 +157,7 @@ bool TAIActionUseHint::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldSta
 
 }
 
-void TAIActionUseHint::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x10683810
+void TAIActionUseHint::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10683810
 {
 
 

@@ -894,7 +894,7 @@ bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC stati
 
 
 // TGame::PreCacheGlobalSound
-void TGame::PreCacheGlobalSound() // STUB: SHH 0x101bf330 // Retail tests TStaticParams PC +0x66 (soundEnabled, X360 +0x56); the PC layout of TStaticParams is open.
+void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "PreCache_Global_Sound");
 	ASSERT(IStandard->base.pIF);
@@ -1028,7 +1028,7 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 
 
 // TGame::StartInitialStreamGroupLoading
-void TGame::StartInitialStreamGroupLoading() // STUB: SHH 0x101bfa90 // Retail tests TStaticParams PC +0x85 (enableStreaming, X360 +0x75); the PC layout of TStaticParams is open.
+void TGame::StartInitialStreamGroupLoading() // FUNCTION: SHH 0x101bfa90
 {
 
 	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming)
@@ -4301,7 +4301,7 @@ bool TGame::PreCacheGlobalBegin() // FUNCTION: SHH 0x101cdaf0
 	return true;
 }
 // TGame::PreCacheGlobalEnd
-bool TGame::PreCacheGlobalEnd() // STUB: SHH 0x101cdb10 // Retail reads a TString at TStaticParams PC +0x184 (taken as createPakMode, X360 +0x178); the PC layout of TStaticParams is open.
+bool TGame::PreCacheGlobalEnd() // FUNCTION: SHH 0x101cdb10
 {
 	IStandard->base.pIF->pRes->EndGlobalPreCachePhase();
 

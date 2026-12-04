@@ -468,7 +468,7 @@ void TOption_Double::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca
 	Data() = pHandler->GetNumeric(unk10, Data(), m_min, m_max);
 }
 
-TString TOption_Color::GetDataValue() const // STUB: SHH 0x10ca2ee0 // Lock-free SAME; awaiting a match run
+TString TOption_Color::GetDataValue() const // FUNCTION: SHH 0x10ca2ee0
 {
 	int nRed = Data().r;
 	int nGreen = Data().g;
@@ -476,7 +476,7 @@ TString TOption_Color::GetDataValue() const // STUB: SHH 0x10ca2ee0 // Lock-free
 	return TString("r: %d, g: %d, b: %d", nRed, nGreen, nBlue);
 }
 
-void TOption_Color::SetDataValue(TString value) // STUB: SHH 0x10ca2ff0 // Lock-free SAME; awaiting a match run
+void TOption_Color::SetDataValue(TString value) // FUNCTION: SHH 0x10ca2ff0
 {
 	int nRed = 0;
 	int nGreen = 0;

@@ -713,7 +713,7 @@ void scripting::TScriptCharacter::IMS_Ghost(bool bEnable) // FUNCTION: SHH 0x105
 	}
 }
 
-void scripting::TScriptCharacter::IMS_GhostLinkedMesh(const char* MountName, bool bGhost) // STUB: SHH 0x105c6e00 // Lock-free SAME; awaiting a match run.
+void scripting::TScriptCharacter::IMS_GhostLinkedMesh(const char* MountName, bool bGhost) // FUNCTION: SHH 0x105c6e00
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
 	if (pIMS)

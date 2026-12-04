@@ -433,7 +433,7 @@ SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // STUB: SHH 0x10c2
 
 
 
-SA_ERROR StdAudioContext::RemoveFromHashLockless(int id) // STUB: SHH 0x10c2a2a0 // Resolve inline hash guards, diagnostic paths and temporary slots.
+SA_ERROR StdAudioContext::RemoveFromHashLockless(int id) // FUNCTION: SHH 0x10c2a2a0
 {
 	StdAudioItem* pItem = 0;
 	if (m_ItemHash.Contains(id))
@@ -744,7 +744,7 @@ unsigned int StdAudioContext::GetPreferredChannels() const // FUNCTION: SHH 0x10
 
 
 
-void StdAudioContext::MapUniqueId(int& id, THashMulti<int>& idHash) // STUB: SHH 0x10c2b130 // Resolve the inlined hash insertion frame and reference bindings.
+void StdAudioContext::MapUniqueId(int& id, THashMulti<int>& idHash) // FUNCTION: SHH 0x10c2b130
 {
 	SA_ERROR status;
 	while ((status = m_HashLock.Lock(m_Id)) == SA_ERROR_CANNOT_LOCK)
@@ -1271,10 +1271,10 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 // STUB: SHH 0x10c2d910 ?Insert@?$THashMulti@H@@QAEXIH@Z // Recover node acquisition temporaries and the assert file reference.
 // FUNCTION: SHH 0x10c2d9d0 ?GetNextWithKey@?$THashNodeMulti@H@@QAEPAU1@I@Z
 // STUB: SHH 0x10c2da20 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyFormatter@@QAEXABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover the formatter's text and binary instance-list delegation.
-// STUB: SHH 0x10c2db80 ?GetNewNode@?$THashMulti@PAUStdAudioItem@StdAudio@@@@AAEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@XZ // Recover the free-list node acquisition branch and initialization order.
+// FUNCTION: SHH 0x10c2db80 ?GetNewNode@?$THashMulti@PAUStdAudioItem@StdAudio@@@@AAEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@XZ
 // FUNCTION: SHH 0x10c2dc30 ?Find@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QBEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@IPAUStdAudioItem@StdAudio@@@Z
 // FUNCTION: SHH 0x10c2dce0 ?Remove@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@@Z
-// STUB: SHH 0x10c2df00 ?GetNewNode@?$THashMulti@H@@AAEPAU?$THashNodeMulti@H@@XZ // Recover the free-list node acquisition branch and initialization order.
+// FUNCTION: SHH 0x10c2df00 ?GetNewNode@?$THashMulti@H@@AAEPAU?$THashNodeMulti@H@@XZ
 // FUNCTION: SHH 0x10c2dfb0 ?Find@?$THashMulti@H@@QBEPAU?$THashNodeMulti@H@@IH@Z
 // FUNCTION: SHH 0x10c2e060 ?Remove@?$THashMulti@H@@QAEXPAU?$THashNodeMulti@H@@@Z
 // FUNCTION: SHH 0x10c2e280 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover text-reader instance-list element traversal.

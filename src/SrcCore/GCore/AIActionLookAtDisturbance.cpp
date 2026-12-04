@@ -101,7 +101,7 @@ bool TAIActionLookAtDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106
 }
 
 
-void TAIActionLookAtDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067d0a0 // Slot order: retail puts hDisturbance, pFact, pState at -4, -8, -0xc; ours differ by local naming.
+void TAIActionLookAtDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067d0a0
 {
 
 

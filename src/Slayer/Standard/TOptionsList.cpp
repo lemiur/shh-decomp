@@ -125,7 +125,7 @@ void TOptionsList::StoreToString(TString& result, TOptionsList& defaults, bool b
 }
 
 
-void TOptionsList::LoadFromHexDump(const TString& hexDump) // STUB: SHH 0x100bfa00 // Lock-free SAME; awaiting a match run
+void TOptionsList::LoadFromHexDump(const TString& hexDump) // FUNCTION: SHH 0x100bfa00
 {
 	CRASH_TRACE();
 	TString strDecoded = hexDump.FromHexDump();
@@ -141,7 +141,7 @@ void TOptionsList::StoreToHexDump(TString& result, TOptionsList& options, bool b
 }
 
 
-TOption* TOptionsList::FindOption(const TString& name, bool bCaseSensitive, int index) // STUB: SHH 0x100bfb60 // Lock-free SAME; awaiting a match run
+TOption* TOptionsList::FindOption(const TString& name, bool bCaseSensitive, int index) // FUNCTION: SHH 0x100bfb60
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -238,7 +238,7 @@ TOption_GroupPop* TOptionsList::Opt_AddGroupPop(TString name, int flags) // FUNC
 }
 
 
-TOption_FilterGroupPush* TOptionsList::Opt_AddFilterGroupPush(TString name, TString& data, TArray<TString>& aDropStringArray, int flags) // STUB: SHH 0x100c0210 // Lock-free SAME; awaiting a match run
+TOption_FilterGroupPush* TOptionsList::Opt_AddFilterGroupPush(TString name, TString& data, TArray<TString>& aDropStringArray, int flags) // FUNCTION: SHH 0x100c0210
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -266,7 +266,7 @@ TOption_IntFilterGroupPush* TOptionsList::Opt_AddIntFilterGroupPush(TString name
 	Add(pOption);
 	return pOption;
 }
-TOption_Bool* TOptionsList::Opt_AddBool(TString name, bool& data, int flags) // STUB: SHH 0x100c04d0 // Lock-free SAME; awaiting a match run
+TOption_Bool* TOptionsList::Opt_AddBool(TString name, bool& data, int flags) // FUNCTION: SHH 0x100c04d0
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -322,7 +322,7 @@ TOption_Double* TOptionsList::Opt_AddDouble(TString name, double& data, double m
 	Add(pDoubleOption);
 	return pDoubleOption;
 }
-TOption_Color* TOptionsList::Opt_AddColor(TString name, TColor& data, int flags) // STUB: SHH 0x100c0ab0 // Lock-free SAME; awaiting a match run
+TOption_Color* TOptionsList::Opt_AddColor(TString name, TColor& data, int flags) // FUNCTION: SHH 0x100c0ab0
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -336,7 +336,7 @@ TOption_Color* TOptionsList::Opt_AddColor(TString name, TColor& data, int flags)
 	Add(pColorOption);
 	return pColorOption;
 }
-TOption_RGB* TOptionsList::Opt_AddColor(TString name, TRGB& data, int flags) // STUB: SHH 0x100c0c20 // Lock-free SAME; awaiting a match run
+TOption_RGB* TOptionsList::Opt_AddColor(TString name, TRGB& data, int flags) // FUNCTION: SHH 0x100c0c20
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -378,7 +378,7 @@ TOption_RGBI* TOptionsList::Opt_AddRGBI(TString name, TRGBA& data, int flags) //
 	Add(pRGBI);
 	return pRGBI;
 }
-TOption_RGBAI* TOptionsList::Opt_AddRGBAI(TString name, TRGBAI& data, int flags) // STUB: SHH 0x100c1060 // Lock-free SAME; awaiting a match run
+TOption_RGBAI* TOptionsList::Opt_AddRGBAI(TString name, TRGBAI& data, int flags) // FUNCTION: SHH 0x100c1060
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -406,7 +406,7 @@ TOption_String* TOptionsList::Opt_AddString(TString name, TString& data, int fla
 	Add(pNewString);
 	return pNewString;
 }
-TOption_IDString* TOptionsList::Opt_AddIDString(TString name, TIDString& data, int flags) // STUB: SHH 0x100c1350 // Lock-free SAME; awaiting a match run
+TOption_IDString* TOptionsList::Opt_AddIDString(TString name, TIDString& data, int flags) // FUNCTION: SHH 0x100c1350
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -434,7 +434,7 @@ TOption_StringArray* TOptionsList::Opt_AddStringArray(TString name, TArray<TStri
 	Add(pOption);
 	return pOption;
 }
-TOption_IDStringArray* TOptionsList::Opt_AddIDStringArray(TString name, TArray<TIDString>& data, int flags) // STUB: SHH 0x100c1650 // Lock-free SAME; awaiting a match run
+TOption_IDStringArray* TOptionsList::Opt_AddIDStringArray(TString name, TArray<TIDString>& data, int flags) // FUNCTION: SHH 0x100c1650
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -448,7 +448,7 @@ TOption_IDStringArray* TOptionsList::Opt_AddIDStringArray(TString name, TArray<T
 	Add(pNewOption);
 	return pNewOption;
 }
-TOption_Password* TOptionsList::Opt_AddPassword(TString name, TString& data, int flags) // STUB: SHH 0x100c17d0 // Lock-free SAME; awaiting a match run
+TOption_Password* TOptionsList::Opt_AddPassword(TString name, TString& data, int flags) // FUNCTION: SHH 0x100c17d0
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -502,7 +502,7 @@ TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, c
 }
 
 
-TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const TArray<TString>& aDropStringArray, const TArray<unsigned int>& aValueArray, int flags) // STUB: SHH 0x100c1d00 // Lock-free SAME; awaiting a match run
+TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const TArray<TString>& aDropStringArray, const TArray<unsigned int>& aValueArray, int flags) // FUNCTION: SHH 0x100c1d00
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -531,7 +531,7 @@ TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name
 
 
 
-TOption_File* TOptionsList::Opt_AddFile(TString name, TString& data, TString extension, TString filter, TString path, int flags) // STUB: SHH 0x100c1f90 // Lock-free SAME; awaiting a match run
+TOption_File* TOptionsList::Opt_AddFile(TString name, TString& data, TString extension, TString filter, TString path, int flags) // FUNCTION: SHH 0x100c1f90
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -545,7 +545,7 @@ TOption_File* TOptionsList::Opt_AddFile(TString name, TString& data, TString ext
 	Add(pNewOption);
 	return pNewOption;
 }
-TOption_Folder* TOptionsList::Opt_AddFolder(TString name, TString& data, int flags) // STUB: SHH 0x100c2160 // Lock-free SAME; awaiting a match run
+TOption_Folder* TOptionsList::Opt_AddFolder(TString name, TString& data, int flags) // FUNCTION: SHH 0x100c2160
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
@@ -573,7 +573,7 @@ TOption_Image* TOptionsList::Opt_AddImage(TString name, TString& data, TString p
 	Add(pImageOption);
 	return pImageOption;
 }
-TOption* TOptionsList::Opt_AddMod(TString name, TMinMax& data, float minValue, float maxValue, TString format, int nFlags) // STUB: SHH 0x100c2460 // Lock-free SAME; awaiting a match run
+TOption* TOptionsList::Opt_AddMod(TString name, TMinMax& data, float minValue, float maxValue, TString format, int nFlags) // FUNCTION: SHH 0x100c2460
 {
 	ASSERT(!(nFlags & OPTION_FLAG_USETEMPDATA));
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
@@ -607,7 +607,7 @@ TOption_FlagBit* TOptionsList::Opt_AddFlagBit(TString name, unsigned int& data, 
 }
 
 
-TOption_AspectRatio* TOptionsList::Opt_AddAspectRatioMod(TString name, TMinMax& data, int flags) // STUB: SHH 0x100c2800 // Lock-free SAME; awaiting a match run
+TOption_AspectRatio* TOptionsList::Opt_AddAspectRatioMod(TString name, TMinMax& data, int flags) // FUNCTION: SHH 0x100c2800
 {
 	TOption_AspectRatio* pAspectRatio = new TOption_AspectRatio;
 	pAspectRatio->m_strDescription = name;

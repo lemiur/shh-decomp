@@ -85,7 +85,7 @@ void scripting::TScriptCharacter::ResetIntendedFacingDir() // FUNCTION: SHH 0x10
 	m_owner->m_intendedFacingDir = grCharFacingDir(0);
 }
 
-void scripting::TScriptCharacter::RotateIntendedFacingDir(float radians) // STUB: SHH 0x105bca90 // Lock-free SAME; awaiting a match run.
+void scripting::TScriptCharacter::RotateIntendedFacingDir(float radians) // FUNCTION: SHH 0x105bca90
 {
 	float cosT = MCos(radians);
 	float sinT = MSin(radians);
@@ -148,7 +148,7 @@ const TVector& scripting::TScriptCharacter::grCharFacingDir(int* pOptionalID) //
 	}
 	return pOwner->Mtx_GetWorld().rz;
 }
-const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CharRel(float X, float Z) // STUB: SHH 0x105bcf40 // Lock-free SAME; awaiting a match run.
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CharRel(float X, float Z) // FUNCTION: SHH 0x105bcf40
 {
 	static TVector ctrl;
 
@@ -160,7 +160,7 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CharRel(float X, flo
 	return ctrl;
 }
 
-const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CamRel(float X, float Z) // STUB: SHH 0x105bd060 // Lock-free SAME; awaiting a match run.
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CamRel(float X, float Z) // FUNCTION: SHH 0x105bd060
 {
 	static TVector ctrl;
 
@@ -172,7 +172,7 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CamRel(float X, floa
 	return ctrl;
 }
 
-const TVector& scripting::TScriptCharacter::grCtrlFacingDir(float X, float Z) // STUB: SHH 0x105bd180 // Lock-free SAME; awaiting a match run.
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir(float X, float Z) // FUNCTION: SHH 0x105bd180
 {
 	static TVector ctrl;
 
@@ -184,7 +184,7 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir(float X, float Z) //
 	return ctrl;
 }
 
-const TVector& scripting::TScriptCharacter::grCtrlFacingDir2(float X, float Y, float Z) // STUB: SHH 0x105bd2a0 // Lock-free SAME; awaiting a match run.
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir2(float X, float Y, float Z) // FUNCTION: SHH 0x105bd2a0
 {
 	static TVector ctrl;
 
@@ -1126,7 +1126,7 @@ void scripting::TScriptCharacter::EatButtonInput(int buttonToEat) // FUNCTION: S
 }
 
 
-float scripting::TScriptCharacter::SmoothInput(float input, float desiredInput, float& velocity, float smoothing, float maxSpeed) // STUB: SHH 0x105c0190 // Lock-free SAME; awaiting a match run.
+float scripting::TScriptCharacter::SmoothInput(float input, float desiredInput, float& velocity, float smoothing, float maxSpeed) // FUNCTION: SHH 0x105c0190
 {
 	float omega = 2.0f / smoothing;
 	float elapsed = ScriptTimer::GetElapsed();

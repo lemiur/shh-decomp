@@ -789,7 +789,7 @@ void TSoundAPI::Resource_UnloadConfiguration(void* pvData) // FUNCTION: SHH 0x10
 
 
 
-void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10c81810 // Lock-free SAME; awaiting a match run
+void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x10c81810
 {
 	StdAudioConfigFile header;
 	archive.Serialize(&header, sizeof(header));

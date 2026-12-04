@@ -20,7 +20,7 @@ TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // The existing static-
 
 
 
-TRndMeshStatic::~TRndMeshStatic() // STUB: SHH 0x11049630 // The compiler's base and hull destructor cleanup frame still differs.
+TRndMeshStatic::~TRndMeshStatic() // FUNCTION: SHH 0x11049630
 {
 }
 
@@ -155,7 +155,7 @@ TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // The dynamic render
 
 
 
-TRndMeshRef::~TRndMeshRef() // STUB: SHH 0x1104a180 // The array deletion and base destruction result slots still differ.
+TRndMeshRef::~TRndMeshRef() // FUNCTION: SHH 0x1104a180
 {
 	delete[] m_pGeometries;
 }
@@ -1514,7 +1514,7 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1104f5c0 ??_GTRndMeshStatic@@UAEPAXI@Z
-// STUB: SHH 0x1104f6d0 // The generated deleting destructor still differs in its cleanup path. ??_ETRndMeshDynamic@@UAEPAXI@Z
+// FUNCTION: SHH 0x1104f6d0
 // FUNCTION: SHH 0x1104f840 ??_ETRndMeshRef@@UAEPAXI@Z
 // FUNCTION: SHH 0x1104f880 ??_GTRndMesh@@UAEPAXI@Z
 // FUNCTION: SHH 0x1104f970 ??_ETRndGeometry@@UAEPAXI@Z

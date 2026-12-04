@@ -24,7 +24,7 @@ template void TScriptState_interaction<char_script_BaseCharacter>::DuringCommitt
 #include "../../SrcCore/GCore/GObjects/IObject.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 struct TRTTI;
-// STUB: SHH 0x10ada280 ?FindState@TScriptCharacter@scripting@@QBEHH@Z // lock-free SAME; awaiting a match run
+// FUNCTION: SHH 0x10ada280 ?FindState@TScriptCharacter@scripting@@QBEHH@Z
 // FUNCTION: SHH 0x10ada6d0 ??$rtti_cast@Uchar_script_Swarm@@@@YAPAUchar_script_Swarm@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10ada740 ??$rtti_cast@Uchar_script_Human@@@@YAPAUchar_script_Human@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10ada7b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPAUTScriptCharacter@2@XZ
@@ -104,7 +104,7 @@ void char_script_BaseCharacter::InitClassInfo() // FUNCTION: SHH 0x10abfd40
 
 
 
-void char_script_BaseCharacter::AddStates() // STUB: SHH 0x10abfdd0 // lock-free SAME; awaiting a match run
+void char_script_BaseCharacter::AddStates() // FUNCTION: SHH 0x10abfdd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	TScriptState_interaction<char_script_BaseCharacter>* new_state_interaction = new TScriptState_interaction<char_script_BaseCharacter>(this); AddState(new_state_interaction);
@@ -734,7 +734,7 @@ void char_script_BaseCharacter::TickScript(float elapsed) // FUNCTION: SHH 0x10a
 	TickStateManager(elapsed);
 }
 
-bool char_script_BaseCharacter::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x10ac2940 // lock-free SAME; awaiting a match run
+bool char_script_BaseCharacter::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10ac2940
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	bool pass = true;
@@ -1659,7 +1659,7 @@ bool char_script_BaseCharacter::AI_BuddyBlend(float direction, float angle, cons
 
 
 
-bool char_script_BaseCharacter::AI_ScriptTrans(bool bInputCondition, short iSeqIndex, int iStartFrame, int iTransFrames, int iTarget, float rTweenAnimSpeed, bool bTestStraightPath) // STUB: SHH 0x10ac9a40 // lock-free SAME; awaiting a match run
+bool char_script_BaseCharacter::AI_ScriptTrans(bool bInputCondition, short iSeqIndex, int iStartFrame, int iTransFrames, int iTarget, float rTweenAnimSpeed, bool bTestStraightPath) // FUNCTION: SHH 0x10ac9a40
 {
 
 
@@ -1824,7 +1824,7 @@ void char_script_BaseCharacter::DetermineState(bool setAnim) // STUB: SHH 0x10ac
 
 
 
-void char_script_BaseCharacter::SwitchState(int score, bool setAnim) // STUB: SHH 0x10ac9ef0 // lock-free SAME; awaiting a match run
+void char_script_BaseCharacter::SwitchState(int score, bool setAnim) // FUNCTION: SHH 0x10ac9ef0
 {
 	m_currentStateUnset = false;
 	int stateIndex = FindState(score);
@@ -1874,7 +1874,7 @@ void char_script_BaseCharacter::ReturnFromCommittedState(int iPreferredStartFram
 
 
 
-bool char_script_BaseCharacter::AllowStateSwitch() // STUB: SHH 0x10aca0e0 // lock-free SAME; awaiting a match run
+bool char_script_BaseCharacter::AllowStateSwitch() // FUNCTION: SHH 0x10aca0e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
@@ -2823,7 +2823,7 @@ void char_script_BaseCharacter::Nav_Reset() // FUNCTION: SHH 0x10acd8e0
 
 
 
-float char_script_BaseCharacter::Nav_UpdateDecel(float& rLastNav) // STUB: SHH 0x10acd940 // lock-free SAME; awaiting a match run
+float char_script_BaseCharacter::Nav_UpdateDecel(float& rLastNav) // FUNCTION: SHH 0x10acd940
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
@@ -3183,7 +3183,7 @@ void char_script_BaseCharacter::Nav_UpdateBlendRatio() // STUB: SHH 0x10acf860
 
 
 
-void char_script_BaseCharacter::Nav_UpdateOmniBlend() // STUB: SHH 0x10acfd60 // lock-free SAME; awaiting a match run
+void char_script_BaseCharacter::Nav_UpdateOmniBlend() // FUNCTION: SHH 0x10acfd60
 {
 
 
@@ -3663,7 +3663,7 @@ void char_script_BaseCharacter::Idle_UpdateState() // STUB: SHH 0x10ad24b0
 
 
 
-void char_script_BaseCharacter::Idle_UpdateAIInput(TAIBrain& Brain, float rCloseSpeed) // STUB: SHH 0x10ad27d0 // lock-free SAME; awaiting a match run
+void char_script_BaseCharacter::Idle_UpdateAIInput(TAIBrain& Brain, float rCloseSpeed) // FUNCTION: SHH 0x10ad27d0
 {
 
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3815,7 +3815,7 @@ bool char_script_BaseCharacter::InShallowLiquid() // FUNCTION: SHH 0x10ad31a0
 
 
 
-int char_script_BaseCharacter::GetSwarmCombatStatus(int SwarmID) // STUB: SHH 0x10ad31f0 // lock-free SAME; awaiting a match run
+int char_script_BaseCharacter::GetSwarmCombatStatus(int SwarmID) // FUNCTION: SHH 0x10ad31f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	scripting::TScriptCharacter* pCharacter = GetScriptCharacter(SwarmID);
@@ -3978,7 +3978,7 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePercent) // STUB: SHH 0x10ad38b0 // lock-free SAME; awaiting a match run
+float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePercent) // FUNCTION: SHH 0x10ad38b0
 {
 
 
@@ -4043,7 +4043,7 @@ bool char_script_BaseCharacter::Damage_AreaEffect(float rAmount, float rRadius) 
 
 
 
-void char_script_BaseCharacter::Death_Enter() // STUB: SHH 0x10ad3a40 // lock-free SAME; awaiting a match run
+void char_script_BaseCharacter::Death_Enter() // FUNCTION: SHH 0x10ad3a40
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
@@ -4103,7 +4103,7 @@ void char_script_BaseCharacter::Death_Exit() // FUNCTION: SHH 0x10ad3b50
 
 
 
-void char_script_BaseCharacter::Death_SetAnim() // STUB: SHH 0x10ad3ba0 // lock-free SAME; awaiting a match run
+void char_script_BaseCharacter::Death_SetAnim() // FUNCTION: SHH 0x10ad3ba0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
@@ -4249,7 +4249,7 @@ void char_script_BaseCharacter::UpdateReactionTimer() // STUB: SHH 0x10ad3e60
 
 
 
-bool char_script_BaseCharacter::InReactionForAmountOfTime(float rTime) // STUB: SHH 0x10ad3fa0 // lock-free SAME; awaiting a match run
+bool char_script_BaseCharacter::InReactionForAmountOfTime(float rTime) // FUNCTION: SHH 0x10ad3fa0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (tReactionBuffer.time >= rTime)
@@ -4348,7 +4348,7 @@ void char_script_BaseCharacter::DisplayButtonPressPrompt(bool bTrigger, int iBut
 
 
 
-bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // STUB: SHH 0x10ad43d0 // lock-free SAME; awaiting a match run
+bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // FUNCTION: SHH 0x10ad43d0
 {
 
 	scripting::TScriptCharacter* pCharacter = this;
@@ -4409,7 +4409,7 @@ bool char_script_BaseCharacter::IsCharacterBareHandsOrder() // FUNCTION: SHH 0x1
 
 
 
-bool char_script_BaseCharacter::IsCharacterSawCurtis() // STUB: SHH 0x10ad4510 // lock-free SAME; awaiting a match run
+bool char_script_BaseCharacter::IsCharacterSawCurtis() // FUNCTION: SHH 0x10ad4510
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (c.GetCharacterClass(0) == 5 && c.Item_IsWeaponInHand(6, -1))

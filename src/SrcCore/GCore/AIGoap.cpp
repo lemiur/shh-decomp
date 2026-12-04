@@ -508,7 +508,7 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
-void TAI::UpdateOrientationPlane() // STUB: SHH 0x10600ee0 // TVector::Length is inline in StdMathVector.h; retail calls it out of line.
+void TAI::UpdateOrientationPlane() // FUNCTION: SHH 0x10600ee0
 {
 
 

@@ -400,7 +400,7 @@ void TAnimatedCinematicData::Resource_Unload(void* pData) // FUNCTION: SHH 0x10e
 	delete pCinematic;
 }
 
-void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10eecfe0 // Lock-free SAME; awaiting a match run
+void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x10eecfe0
 {
 	TTextReader reader(archive, archive.Length(), TTextReaderParams(" ", "'\"", " \t", "#"));
 	TString filename(archive.GetName());

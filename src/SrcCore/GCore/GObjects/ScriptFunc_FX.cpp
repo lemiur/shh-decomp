@@ -61,7 +61,7 @@ void scripting::TScriptCharacter::FX_ScreenShake(int type, float duration, float
 	FX_ScreenShake_common(duration, strength, radius, fallOff, false, zero, zero);
 }
 
-void scripting::TScriptCharacter::FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude) // STUB: SHH 0x105b5f20 // Lock-free SAME; awaiting a match run.
+void scripting::TScriptCharacter::FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude) // FUNCTION: SHH 0x105b5f20
 {
 	if (ScriptFunc_GetStreamMode())
 		return;

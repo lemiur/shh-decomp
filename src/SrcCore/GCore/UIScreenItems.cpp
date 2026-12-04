@@ -558,7 +558,7 @@ void _UI::TUINonLocalizedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107f
 }
 
 
-void _UI::TUIWordWrappedTextScreenItem::Init() // STUB: SHH 0x107fd360 // Lock-free SAME; needs a match run.
+void _UI::TUIWordWrappedTextScreenItem::Init() // FUNCTION: SHH 0x107fd360
 {
 	TUITextScreenItem::Init();
 
@@ -573,7 +573,7 @@ void _UI::TUIWordWrappedTextScreenItem::Init() // STUB: SHH 0x107fd360 // Lock-f
 }
 
 
-void _UI::TUIWordWrappedTextScreenItem::SetText(TIDString textTag) // STUB: SHH 0x107fd420 // Lock-free SAME; needs a match run.
+void _UI::TUIWordWrappedTextScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x107fd420
 {
 	TUITextScreenItem::SetText(textTag);
 
@@ -1158,7 +1158,7 @@ unsigned int _UI::TUITextureScreenItem::GetNumberOfTextureFrames() const // FUNC
 }
 
 
-void _UI::TUITextureScreenItem::GetRenderBounds(TRectangle& bounds) const // STUB: SHH 0x107ff100 // Lock-free SAME; needs a match run.
+void _UI::TUITextureScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107ff100
 {
 	TVector renderPosition;
 	GetRenderPosition(renderPosition);
