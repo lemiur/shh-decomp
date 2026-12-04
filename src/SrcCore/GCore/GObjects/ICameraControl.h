@@ -519,10 +519,10 @@ struct ICameraControlHelper : public IEntity /* +0x0 */ {
     ICameraControlHelper(); // icameracontrol.cpp:2986
     virtual ~ICameraControlHelper(); // override, icameracontrol.cpp:2993 // FUNCTION: SHH 0x1049f990
     virtual bool Init(); // override, icameracontrol.cpp:2998
-    virtual void Prop_Serialize(); // override, icameracontrol.cpp:3005 // STUB: SHH 0x1049aa20 // The helper bound needs its group property wrapper.
+    virtual void Prop_Serialize(); // override, icameracontrol.cpp:3005
     virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // override, icameracontrol.cpp:3013
     virtual TString GetDebugString(); // vtbl slot 130, icameracontrol.cpp:3035
-    virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList); // STUB: SHH 0x1049aae0 // The label render record and helper bound editor drawing need recovery.
+    virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
     ICameraControl* m_pCameraControl; /* +0x220 (X360: +0x210) */
     THelperBound m_helperBound; /* +0x224 (X360: +0x214) */
 }; // sizeof 0x230 (X360)

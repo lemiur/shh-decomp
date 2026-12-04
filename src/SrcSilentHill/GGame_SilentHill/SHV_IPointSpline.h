@@ -189,7 +189,7 @@ struct TSplineCR {
 	void RemoveAll(); // shv_ipointspline.cpp:1237
 	unsigned int NumControlPoints();
 	unsigned int NumSegments(); // shv_ipointspline.h:303
-	unsigned int NumCombinedSegments(); // shv_ipointspline.h:304
+	unsigned int NumCombinedSegments() { return m_numCombinedSegments; } // shv_ipointspline.h:304
 	unsigned int CalculateNumCombinedSegments(); // shv_ipointspline.cpp:1766
 	bool IsSplineValid(); // shv_ipointspline.h:306
 	void Deviation(float time, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft); // shv_ipointspline.cpp:1743

@@ -7,7 +7,7 @@
 #include <limits.h>
 #include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 // include: c:\slayer\PC
-
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
 
 
 
@@ -271,13 +271,13 @@ void TCamComAnim::ResetVariables() // FUNCTION: SHH 0x10cfc8c0
 
 
 
-// STUB: SHH 0x10cfcd50 ?ReceiveMessage@TCamComAnim@@UAEXHPAUTScriptMessage@@@Z // Retail body needs reconstruction.
 
-
-
-
-
-
+void TCamComAnim::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10cfcd50
+{
+	// The original extracts the message ID but defines no handlers here.
+	if (pScriptMessage)
+		MessageId = pScriptMessage->m_MessageId;
+}
 
 
 
@@ -324,10 +324,10 @@ void TCamComAnim::ResetVariables() // FUNCTION: SHH 0x10cfc8c0
 
 
 
-// STUB: SHH 0x10cfcef0 ?Prop_Serialize@TCamComAnim@@UAEXPAUTScriptDef@@@Z // Property or editor behavior needs reconstruction.
-
-
-
+void TCamComAnim::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10cfcef0
+{
+	pScriptDef->Prop_AddGrpList_("Camera Animations", m_dAnimations, 256, 0, __FILE__, __LINE__);
+}
 
 
 
@@ -521,9 +521,9 @@ void ITriggerCamComAnim::Prop_Serialize() // FUNCTION: SHH 0x10cfd830
 
 
 // FUNCTION: SHH 0x10cff5d0 ??1TCameraAnim@TCamComAnim@@QAE@XZ // Body requires reconstruction.
-// STUB: SHH 0x10cff5f0 ??1?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAE@XZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d000d0 ??_G?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAEPAXI@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d00110 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff5f0 ??1?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAE@XZ // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d000d0 ??_G?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAEPAXI@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d00110 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z // Not emitted by the reconstructed callers.
 
 
 
@@ -592,29 +592,29 @@ template TCamComAnim::TCameraAnim* TArray<TCamComAnim::TCameraAnim>::Allocate(in
 // FUNCTION: SHH 0x10cfefc0 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cff0e0 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // Awaiting the owning inline or template body.
 // STUB: SHH 0x10cff2b0 ??$Prop_AddGrpList__@UTCameraAnim@TCamComAnim@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@FG0H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff610 ?GetTypeInfo@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE?AUTTypeInfoPrim@@XZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff640 ?IsTypeOf@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE_NUTTypeInfoPrim@@@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff6c0 ?GetParentTypeInfo@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE?AUTTypeInfoPrim@@XZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff6f0 ?GetTypeName@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAEPBDXZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff710 ?NewProperty@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBEPAUTProperty@@XZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff7f0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBEPAXQAXF@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff820 ?GetValue@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBEPAUTCameraAnim@TCamComAnim@@QAXF@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff8c0 ?SetValue@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAEXPAXABQAUTCameraAnim@TCamComAnim@@F@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cff9e0 ?SerializeList@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@MAEXAAUTArchive@@PAX1@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffb10 ?SerializeItem@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@MAEXAAUTArchive@@PAX1F@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffb70 ?ConstrainItem@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@MAEXPAXF@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffbb0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UBEPAUTProperty@@XZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffc60 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffd20 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXQAXF@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffd60 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UBEHQAX@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffda0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXPAX0F@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffe00 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXAAUTArchive@@PAX1F@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cffe80 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXPAXF@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cfff30 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTCameraAnim@TCamComAnim@@@@QAX@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cfff90 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTCameraAnim@TCamComAnim@@QAXF@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d00050 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@MAE_NPAXPAUTProperty@@00F@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d00540 ?Remove@?$TArray@UTCameraAnim@TCamComAnim@@@@QAE_NH@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d005b0 ??$rtti_cast@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@@@YAPAU?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@PAUTRTTI@@@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff610 ?GetTypeInfo@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE?AUTTypeInfoPrim@@XZ // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff640 ?IsTypeOf@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE_NUTTypeInfoPrim@@@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff6c0 ?GetParentTypeInfo@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE?AUTTypeInfoPrim@@XZ // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff6f0 ?GetTypeName@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAEPBDXZ // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff710 ?NewProperty@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBEPAUTProperty@@XZ // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff7f0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBEPAXQAXF@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff820 ?GetValue@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBEPAUTCameraAnim@TCamComAnim@@QAXF@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff8c0 ?SetValue@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UAEXPAXABQAUTCameraAnim@TCamComAnim@@F@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff9e0 ?SerializeList@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@MAEXAAUTArchive@@PAX1@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffb10 ?SerializeItem@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@MAEXAAUTArchive@@PAX1F@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffb70 ?ConstrainItem@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@MAEXPAXF@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffbb0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UBEPAUTProperty@@XZ // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffc60 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffd20 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXQAXF@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffd60 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UBEHQAX@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffda0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXPAX0F@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffe00 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXAAUTArchive@@PAX1F@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cffe80 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@UAEXPAXF@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cfff30 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTCameraAnim@TCamComAnim@@@@QAX@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cfff90 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTCameraAnim@TCamComAnim@@QAXF@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d00050 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UTCameraAnim@TCamComAnim@@UTProperty_GroupInterface@@PAU23@@@MAE_NPAXPAUTProperty@@00F@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d00540 ?Remove@?$TArray@UTCameraAnim@TCamComAnim@@@@QAE_NH@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d005b0 ??$rtti_cast@U?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@@@YAPAU?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@PAUTRTTI@@@Z // Not emitted by the reconstructed callers.
 // FUNCTION: SHH 0x10d00a90 ??$Move@PAUTCameraAnim@TCamComAnim@@PAU12@@opt@@YAXPAUTCameraAnim@TCamComAnim@@00@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d00b20 ??$placement_new@UTCameraAnim@TCamComAnim@@U12@@@YAPAUTCameraAnim@TCamComAnim@@PAXABU01@@Z // Awaiting the owning inline or template body.
 

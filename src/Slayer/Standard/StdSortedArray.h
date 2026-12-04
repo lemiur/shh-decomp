@@ -158,15 +158,15 @@ protected:
 
 
 
-
-
-
-
-
-
-
-
-
+template <class T, class Key>
+inline bool TArraySorted<T, Key>::Get(const Key& pKey, T& data) const
+{
+	int idx = SearchItem(pKey);
+	if (idx == -1)
+		return false;
+	data = datNode[idx].data;
+	return true;
+}
 
 
 

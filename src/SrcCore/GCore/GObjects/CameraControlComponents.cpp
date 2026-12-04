@@ -68,7 +68,7 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData
 #include "InstanceManager.h"
 #include "StdMathTrig.h"
 #include "ICharacter.h"
-
+#include "StdTimer.h"
 
 
 
@@ -192,11 +192,11 @@ void TCamComPrimaryFocusList::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10
 	}
 }
 
-
-
-
-
-
+void TCamComPrimaryFocusList::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10472050 // The group-list call retains more stack storage in retail.
+{
+	pScriptDef->Prop_AddGrpList_("Focus Object", m_dFocusList, 8, 0, __FILE__, __LINE__)->SetHelpText("A list of focal objects. If the player is one of the focal objects, it should be 'Focus Object 0'");
+	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
+}
 
 
 
@@ -597,16 +597,16 @@ void TCamComConstrainPosition::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
-void TCamComConstrainPosition::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10473ea0
+void TCamComConstrainPosition::XML_Serialize(TXMLPropertyFormatter& formatter) {} // FUNCTION: SHH 0x10473ea0
+void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10473eb0 // Retail materializes the smart-pointer condition as a bool.
 {
+	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINPOSITION_MODIFYCAMERADATA");
+
+	if (m_helper)
+		m_helper->m_helperBound.ConstrainPoint(modified.m_pos, &modified.m_foc);
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
-
-
-
-
-
-
 
 
 
@@ -1357,13 +1357,13 @@ void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION
 TCamComBlending::TCamComBlending() // FUNCTION: SHH 0x104779a0
 {
 }
-
-
 TCamComBlending::~TCamComBlending() // FUNCTION: SHH 0x10477a00
 {
 }
-
-
+void TCamComBlending::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477a60
+{	pScriptDef->Prop_AddGrpList_("Blenders", m_dBlenderList, 8, 0, __FILE__, __LINE__)->SetHelpText("A list of blenders that effect universal or single camera specific ways of blending between cameras.");
+	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
+}
 
 
 
@@ -2209,27 +2209,27 @@ void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
 
 }
 
+void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current) // STUB: SHH 0x1047b130 // Awaiting the project relocation comparison.
+{
+	m_bCacheActive = m_bActive && m_elapsed != 0.0;
+	if (m_bCacheActive)
+		m_cache = current;
 
+	m_time = time;
+	m_from = from;
+	m_to = to;
+	m_bActive = m_bCacheActive || m_time.GetType() != ITP_NONE;
+	m_elapsed = 0.0f;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCameraControlBlender::GetData(TCamData& data) // FUNCTION: SHH 0x1047b200
+{
+	float t = m_time.Get(m_elapsed);
+	if (m_bCacheActive)
+		m_cache.Interp(m_to->GetCameraData(), t, data);
+	else
+		m_from->GetCameraData().Interp(m_to->GetCameraData(), t, data);
+}
 
 
 
@@ -2508,12 +2508,12 @@ TCameraControlComponentController& TCameraControlComponentController::operator=(
 }
 
 
-
-
-
-
-
-
+void TCameraControlComponentController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047bce0
+{
+	pScriptDef->Prop_Controller_Begin_("Component", reinterpret_cast<TControllerInterface<int, void>&>(*this), 0, __FILE__, __LINE__);
+	ICameraControlManager::GetCameraControlManager()->Prop_SerializeControllerItems(pScriptDef);
+	pScriptDef->Prop_Controller_End();
+}
 
 
 

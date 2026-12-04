@@ -405,17 +405,17 @@ bool ICinematicsManager::Pause(bool bPause) // FUNCTION: SHH 0x10759de0
 	return bWasPaused;
 }
 
-
-
-
-
-
-
-
-
-
-
-
+bool ICinematicsManager::IsPaused(IObject* pObject) // STUB: SHH 0x10759e10 // Awaiting the project relocation comparison.
+{
+	bool bResult = false;
+	if (m_bPaused)
+	{
+		TCinematicInfo info;
+		if (m_dInfo.Get(pObject, info))
+			bResult = !info.bRunningBeforeCurrentCutscene;
+	}
+	return bResult;
+}
 
 
 
@@ -610,7 +610,7 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 // STUB: SHH 0x10759980 ?Event_CutsceneStop@ICinematicsManager@@UAEXPAUICutscene@@@Z // Needs the cutscene layout and the original event or transition calls.
 // STUB: SHH 0x10759b80 ?GetActiveCinematicObjects@ICinematicsManager@@UAEXAAU?$TArray@PAUIObject@@@@@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10759bf0 ?CleanupSingleton@ICinematicsManager@@UAEXXZ // Needs the original cutscene transition, logging, or event queue implementation.
-// STUB: SHH 0x10759e10 ?IsPaused@ICinematicsManager@@UAE_NPAUIObject@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
+
 // STUB: SHH 0x10759f20 ?_LogEvent@ICinematicsManager@@UAEXPAUTCine_Event@@PBUTCineElapse@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
 // STUB: SHH 0x1075a060 ?AddEvent@ICinematicsManager@@MAEXAAUTCineEventInfo@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
 // STUB: SHH 0x1075a1c0 ?Tick@TFullScreenFade@@QAEXM@Z // Needs the original cutscene transition, logging, or event queue implementation.

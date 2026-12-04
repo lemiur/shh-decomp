@@ -13,10 +13,10 @@ enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "GO.h"
 #include "StdMathTrig.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
-
-
+#include "DialogueEngine.h"
+#include "ICinematicsManager.h"
+#include "TCinematics.h"
+#include "TCinematic.h"
 
 
 
@@ -738,25 +738,25 @@ void TCine_LocalRotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778
 
 
 
+void TCine_LookAt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107783a0
+{
+	TCine_Interp::Serialize(aArchive);
 
+	if (aArchive.IsReading())
+	{
+		int nID;
+		aArchive << nID;
+		m_pLookAtObject = reinterpret_cast<IObject*>(nID);
 
+		m_bObjectPointerContainsID = true;
+	}
+	else
+	{
+		int nID = m_pLookAtObject ? m_pLookAtObject->GetID() : -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		aArchive << nID;
+	}
+}
 
 void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10778480 // Retail retains more stack storage around the hash lookup.
 {
@@ -969,6 +969,28 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10778
 
 
 
+void TCine_Trigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10778cf0 // Retail reserves another stack slot around the converted instance reference.
+{
+	if (nRefType == ertiInstance)
+	{
+		if (m_bObjectArrayContainsIDs)
+		{
+			for (int i = m_dTriggerObjects.Length() - 1; i >= 0; --i)
+			{
+				unsigned char* pRef = aRefLinkHash.Find(m_dTriggerObjects.At(i).GetInternalData());
+				if (pRef)
+				{
+					m_dTriggerObjects.At(i) = IInstancePtr<IObject>(reinterpret_cast<int>(pRef));
+				}
+				else
+				{
+					m_dTriggerObjects.Remove(i);
+				}
+			}
+		}
+		m_bObjectArrayContainsIDs = false;
+	}
+}
 
 
 
@@ -984,72 +1006,50 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10778
 
 
 
+bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x10778de0
+{
+	bool bIsRef = false;
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = RefLinkToInstCast(nRef);
 
+		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		{
+			if (m_dTriggerObjects.At(i).GetPtr() == pInstance)
+			{
+				bIsRef = true;
+				break;
+			}
+		}
+	}
 
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
 
 
+void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // STUB: SHH 0x10778e80 // Retail resolves the destination array element before the RTTI cast.
+{
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
+		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
 
+		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		{
+			if (m_dTriggerObjects.At(i).GetPtr() == pInstanceOld)
+			{
+				m_dTriggerObjects.At(i) = rtti_cast<IObject>(pInstanceNew);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				if (!m_dTriggerObjects.At(i))
+				{
+					m_dTriggerObjects.Remove(i);
+				}
+				break;
+			}
+		}
+	}
+}
 
 
 void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x10778fa0
@@ -1081,6 +1081,33 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 
 
 
+bool TCine_Trigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779170
+{
+	if (m_dTriggerObjects.Length())
+	{
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			IObject* pTriggerObject = m_dTriggerObjects.At(i);
+			if (!pTriggerObject)
+				continue;
+
+			if (IStandard->base.pIF->pStaticParams)
+			{
+				if (!m_bDontTriggerWhenSkipping || !TGO::Cine_IsCutsceneSkipping())
+					IObject::GlobalSendTrigger(pTriggerObject, m_bUntrigger, pOwner, false, 0, false);
+			}
+			else if (TGO::RunningEditor() && !m_bUntrigger)
+			{
+				pTriggerObject->SlayEd_Trigger();
+			}
+		}
+
+		if (IStandard->base.pIF->pStaticParams && m_bUntriggerAtEndOfCutscene)
+			static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->AddCutsceneUntriggerItems(m_dTriggerObjects);
+	}
+
+	return false;
+}
 
 
 
@@ -1092,38 +1119,11 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCine_Trigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10779290
+{
+	TCine_Trigger* pTrigger = rtti_cast<TCine_Trigger>(pEvent);
+	return pTrigger ? pTrigger->m_bObjectArrayContainsIDs == m_bObjectArrayContainsIDs && m_dTriggerObjects == pTrigger->m_dTriggerObjects && pTrigger->m_bUntrigger == m_bUntrigger && pTrigger->m_bDontTriggerWhenSkipping == m_bDontTriggerWhenSkipping && pTrigger->m_bUntriggerAtEndOfCutscene && m_bUntriggerAtEndOfCutscene : false; // NOTE: The original requires both end-of-cutscene flags to be set.
+}
 
 
 
@@ -3549,4 +3549,125 @@ bool TCine_SequenceSwitch::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SH
 {
 	TCine_SequenceSwitch* pSwitch = rtti_cast<TCine_SequenceSwitch>(pEvent);
 	return pSwitch && StrCmp(*m_strSequence, *pSwitch->m_strSequence) == 0 && m_pEnabler == pSwitch->m_pEnabler && m_fProbability == pSwitch->m_fProbability;
+}
+
+
+void TCine_SequenceSwitch::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077c400
+{
+	TCine_Event::Serialize(aArchive);
+	aArchive << m_strSequence;
+	aArchive << m_fProbability;
+	aArchive << m_bResetSplineTime;
+	if (aArchive.IsReading())
+	{
+		int nID;
+		aArchive << nID;
+		m_pEnabler = reinterpret_cast<IEnabler*>(nID);
+		m_bObjectPointerContainsID = true;
+	}
+	else
+	{
+		int nID = m_pEnabler ? m_pEnabler->GetID() : -1;
+		aArchive << nID;
+	}
+}
+
+
+void TCine_Position::Prop_Serialize() // FUNCTION: SHH 0x10777d70
+{
+	const char* modes[] = { "Free", "Relative", "Locked", 0 };
+	TCine_Interp::Prop_Serialize();
+	Prop_AddFlt("X", m_vPosition.x, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Y", m_vPosition.y, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Z", m_vPosition.z, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Spline Interpolation", m_fContinuity, 0, 0.0f, 1.0f)
+		->SetHelpText("0.0 means linear interpolation into and out of the event. 1.0 means completely smooth curver into and out of the event");
+	Prop_AddDrp("Update Mode", m_nUpdateMode, 0, modes, CINE_UPDATEMODE_COUNT);
+}
+
+void TCine_Trigger::Prop_Serialize() // FUNCTION: SHH 0x10779350
+{
+	TCine_Event::Prop_Serialize();
+	Prop_AddInstPtrList("Objects", m_dTriggerObjects, 16, 0)->SetHelpText("Pick the objects to trigger.");
+	Prop_AddBool("Untrigger", m_bUntrigger, 0)->SetHelpText("True mean it will untrigger.  False means it will trigger.");
+	Prop_AddBool("Don't Trigger When Skipping", m_bDontTriggerWhenSkipping, 0);
+	Prop_AddBool("Untrigger At End Of Cutscene", m_bUntriggerAtEndOfCutscene, 0);
+}
+
+bool TCine_Dialog::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077bbc0
+{
+	enum { THREAD_FREEZE_CINEMATIC = 0x01000000, THREAD_CGC = 0x02000000 }; // Names inferred from the corresponding event fields.
+	if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping())
+	{
+		if (m_nPlayingThread && !TGO::Interface_DialogueEngine()->IsThreadPlaying(m_nPlayingThread))
+			m_nPlayingThread = 0;
+
+		if (!m_nPlayingThread)
+		{
+			TString temp;
+			m_nPlayingThread = TGO::Interface_DialogueEngine()->PlayDialog(0, m_strType, m_strLineTag, m_strListenerTag, m_strSpeakerTag, temp);
+			if (m_nPlayingThread)
+			{
+				int nFlags = 0;
+				if (m_bFreezeCinematic)
+					nFlags |= THREAD_FREEZE_CINEMATIC;
+				if (m_bUseDialogueEngineCamera)
+					nFlags |= THREAD_CGC;
+				TGO::Interface_DialogueEngine()->SetThreadFlags(m_nPlayingThread, nFlags);
+			}
+		}
+	}
+	return false;
+}
+
+bool TCine_Dialog::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077bd00
+{
+	TCine_Dialog* pDialog = rtti_cast<TCine_Dialog>(pEvent);
+
+	return pDialog ? m_strType == pDialog->m_strType && m_strSpeakerTag == pDialog->m_strSpeakerTag &&
+		m_strListenerTag == pDialog->m_strListenerTag && m_strLineTag == pDialog->m_strLineTag : false;
+}
+
+void TCine_Dialog::Prop_Serialize() // FUNCTION: SHH 0x1077c1b0
+{
+	TCine_Event::Prop_Serialize();
+	Prop_AddStr("Type", m_strType, 0);
+	Prop_AddStr("Speaker Tag", m_strSpeakerTag, 0);
+	Prop_AddStr("Listener Tag", m_strListenerTag, 0);
+	Prop_AddStr("Line Tag", m_strLineTag, 0);
+	Prop_AddBool("Freeze Cinematic", m_bFreezeCinematic, 0);
+	Prop_AddBool("Use Dialog Engine Camera", m_bUseDialogueEngineCamera, 0);
+}
+
+void TCine_SequenceSwitch::Prop_Serialize() // FUNCTION: SHH 0x1077c940
+{
+	TCine_Event::Prop_Serialize();
+	UpdateSequenceArray(0);
+	Prop_AddDataDrpStr("Sequence", m_strSequence, 0, m_aSequenceArray);
+	Prop_AddFlt("Probability", m_fProbability, 0, 0.0f, 1.0f);
+	Prop_AddBool("Reset Spline Time", m_bResetSplineTime, 0);
+	Prop_AddInstPtr("Enabler", m_pEnabler, 0);
+}
+
+void TCine_SequenceSwitch::UpdateSequenceArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077ca10
+{
+	struct TInline
+	{
+		static int StringCompare(const TString* pLeft, const TString* pRight) // FUNCTION: SHH 0x1077cb00
+		{
+			return StrICmp(**pLeft, **pRight);
+		}
+	};
+
+	m_aSequenceArray.Clear();
+	if (pCinematic)
+	{
+		TCinematicList& aList = pCinematic->GetOwner()->m_pCinematics->GetCinematicList();
+		for (int i = 0, nCount = aList.Length(); i < nCount; ++i)
+		{
+			TString strSequenceName(aList[i]->GetName());
+			m_aSequenceArray.Add(strSequenceName);
+		}
+		m_aSequenceArray.Sort(TInline::StringCompare);
+	}
 }
