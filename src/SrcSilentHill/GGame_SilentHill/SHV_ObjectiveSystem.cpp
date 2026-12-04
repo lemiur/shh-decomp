@@ -5,12 +5,12 @@
 #include "XMLDataLoader.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "GO.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
 
 const char* g_ObjectiveStates[4] = { "Off", "On", "Complete", "Failed" }; // GLOBAL: SHH 0x118f8c64
 
 TSilentHillObjectiveDatabase* ISilentHillObjectiveManager::m_pDatabase; // GLOBAL: SHH 0x11deb3d8
-
-
 
 
 
@@ -59,12 +59,12 @@ void ISilentHillObjectiveTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d7fcd0
 	GetClassScriptDef()->Prop_AddBool("Show UI Element", m_bShowUIElement, 0)->SetHelpText("Should the UI Animation play when this object is triggered, to let the player know his objectives have been updated.");
 }
 
-void ISilentHillObjectiveTrigger::Trigger() // STUB: SHH 0x10d7fe00
+void ISilentHillObjectiveTrigger::Trigger() // FUNCTION: SHH 0x10d7fe00
 {
-	// STUB: needs _UI::ISilentHillUIManager and TUISilentHillScriptInterface (no header under src).
+	if (m_bShowUIElement)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->ObjectiveIcon_Activate();
 
-
-
+	static_cast<ISilentHillObjectiveManager*>(ISilentHillObjectiveManager::GetSingleton())->GetDatabase()->SetObjectiveState(m_entryName, m_eObjectiveState);
 }
 
 
