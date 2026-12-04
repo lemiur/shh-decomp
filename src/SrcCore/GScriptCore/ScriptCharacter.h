@@ -831,6 +831,30 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool Weapon_GetCurrentAmmo(const char* weaponName, int& ammoInClip, int& ammoLeft);
 	void Inventory_Drop(bool dropAll, int pickupID, bool overrideCanDrop);
 	bool Weapon_Upgrade(const char* source, const char* upgrade);
+	bool AI_SafeToShoot();
+	int AI_GetNumSquadMembers();
+	bool AI_IsSquadLeader();
+	bool AI_IsRunningToCover();
+	int AI_GetBestKnownEnemy();
+	bool AI_StraightPathExistsTo(const TVector& vWorldPos, const TVector* pOptionalFrom);
+	void AI_Counter_Offer_Group(const char* key, bool bActive, float Radius, bool check360, int coolDownTicks, float overrideCounterRuleChance);
+	void AI_TriggerHint(int id, int pOptionalCharacter);
+	void AI_GetSquadPartnerID(int iPartnerIndex, int& nPartnerID);
+	bool AI_GetSquadLeaderInfo(int* id, int* charClass);
+	bool AI_GetPositionOfObjectByID(int id, TVector& position);
+	void AI_AddSquadConfidence(float change);
+	void AI_MultSquadConfidence(float change);
+	TVector AI_GetTargetAimPosition();
+	void AI_GetFacingToAimPosition(TVector& facing);
+	bool AI_ShouldAttack(int id, bool bAlsoCheckTheirStance);
+	void AI_DirCharRelToWorld(TVector& dir);
+	float AI_GetAngleBetweenFacings(const TVector& facing1, const TVector& facing2);
+	bool Target_DistanceBetween(float rMinThreshold, float rMaxThreshold, int TargetId);
+	TVector ConvertAngleToFacing(float angle);
+	bool CinematicMode();
+	float Target_DistanceSquared(int TargetId, float dx, float dy, float dz);
 };
 } // namespace scripting
+struct TAISquad;
+namespace scripting { TAISquad* AI_GetSquad(TScriptCharacter* pChar); }
 #endif
