@@ -8,6 +8,7 @@
 #include "../THavokRagdollManager.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "GO.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
 INSTANCE_IMPLEMENT(IDynamicMesh, IMesh) // FUNCTION: SHH 0x10298970 // FUNCTION: SHH 0x10298980 // FUNCTION: SHH 0x10298990 // FUNCTION: SHH 0x102989a0 // FUNCTION: SHH 0x102989b0
 INSTANCE_IMPLEMENT(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
@@ -39,6 +40,32 @@ void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 	IMesh::PreCache();
 	if (!m_collisionSoundEntry.IsEmpty())
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
+}
+
+void IDynamicMesh::Ghost() // STUB: SHH 0x102990d0
+{
+	IMesh::Ghost();
+
+	if (m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+	{
+		if (GetPhysics())
+			GetPhysics()->EnableAllCollision(false);
+
+		m_pMesh->m_pModel->SetVisible(false);
+	}
+}
+
+void IDynamicMesh::UnGhost() // STUB: SHH 0x102991b0
+{
+	IMesh::UnGhost();
+
+	if (m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+	{
+		if (GetPhysics())
+			GetPhysics()->EnableAllCollision(true);
+
+		m_pMesh->m_pModel->SetVisible(true);
+	}
 }
 
 void IDynamicMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10299290

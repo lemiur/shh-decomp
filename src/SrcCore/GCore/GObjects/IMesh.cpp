@@ -19,6 +19,7 @@
 #include "TargetFinder.h"
 #include "IProjectileManager.h"
 #include "../../GScriptCore/ProjectileMacro.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
@@ -130,6 +131,25 @@ void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, 
 	if (m_breakController.Breakable() && m_bAllowBreak)
 	{
 		aProspect.type |= GTARGETTYPE_BREAKABLE;
+	}
+}
+
+void IMesh::SetVisible(bool Enable) // STUB: SHH 0x1041b7c0 // Retail reserves 4 more frame bytes in the no-links branch; the slot's source is not recovered.
+{
+	if (!m_meshLinks.Length())
+	{
+		if (m_pMesh && m_pMesh->m_pModel.IsResourceValid())
+			m_pMesh->m_pModel->SetVisible(Enable);
+	}
+	else if (Enable)
+	{
+		for (int i = 0; i < m_meshLinks.Length(); ++i)
+			m_meshLinks[i].m_ref->ClearGhostingStateFlag();
+	}
+	else
+	{
+		for (int i = 0; i < m_meshLinks.Length(); ++i)
+			m_meshLinks[i].m_ref->SetGhostingStateFlag();
 	}
 }
 
