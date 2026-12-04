@@ -226,11 +226,11 @@ private:
 public:
 	bool ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors); // rndmaterial.cpp:347
 	void ResetDebugHints(const TRndRenderable* pRenderable); // rndmaterial.cpp:438
-private:
+public:
 	void EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg); // rndmaterial.cpp:1653
 	void PrepareForShadowMappingRender(const unsigned int mode, const unsigned int const_shadowScale, const unsigned int const_shadowBias, const unsigned int const_shadowPixTest, const unsigned int const_uvBias); // rndmaterial.hpp:53
 	void SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg); // rndmaterial.hpp:116
-public:
+
 	void PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps); // rndmaterial.cpp:1902
 private:
 	void ProcessUVModMapper(); // rndmaterial.hpp:24
