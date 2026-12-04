@@ -60,7 +60,7 @@ enum PHYSICS_CLASS {
 namespace physics
 {
 struct TRigidBodyData {
-	TRigidBodyData(); // gphysicsdata.h:110
+	TRigidBodyData() : m_centerOfMass(0.0f, 0.0f, 0.0f), m_options(0), m_mass(1.0f), m_linearDamping(0.0f), m_angularDamping(0.05f), m_friction(0.5f), m_restitution(0.4f), m_maxLinearVelocity(6000.0f) {} // FUNCTION: SHH 0x1023bc90
 	void Prop_Serialize(TScriptDef* scriptDef); // gphysicsdata.cpp:15
 	enum {
 		CalculateMass = 1,
@@ -139,7 +139,7 @@ struct TRigidBodyProps : public TEntityProps /* +0x0 */ {
 		Projectile = 3,
 	}; // sizeof 0x4
 	bool IsKeyframed() const { return m_motionType == Keyframed; } // gphysicsdata.h:135
-	TRigidBodyProps(PHYSICS_CLASS myClass = PHYSICS_CLASS_ALL); // gphysicsdata.h:137
+	TRigidBodyProps(PHYSICS_CLASS myClass = PHYSICS_CLASS_ALL) : TEntityProps(myClass), m_overrideData(false), m_motionType(Dynamic), m_pSurfaceMaterial(0) {}
 	bool m_overrideData; /* +0x040 */
 	TRigidBodyData m_data; /* +0x050 */
 	TMotionType m_motionType; /* +0x080 */
@@ -163,7 +163,7 @@ struct TPhysicsManager;
 struct TCollisionRep : public TRTTI
 {
 	friend struct TPhysicsManager;
-	RTTI_DECLARE(TCollisionRep, TRTTI)
+	RTTI_DECLARE_NO_ID(TCollisionRep, TRTTI)
 	virtual void Enable() = 0;
 	virtual void Disable() = 0;
 	virtual bool IsEnabled() const { return m_enabled; }
@@ -198,4 +198,23 @@ struct TWorldTraceOutput
 };
 }
 }
+namespace physics
+{
+struct TCylinderProps
+{
+	TCylinderProps(float radius, float height)
+		: m_endPoint1(0.0f, 0.0f, 0.0f), m_endPoint2(0.0f, height, 0.0f), m_radius(radius) {}
+	TCylinderProps(const TVector&, const TVector&, float);
+	float GetRadius() const { return m_radius; }
+	float GetHeight() const;
+	const TVector& GetEndPoint1() const { return m_endPoint1; }
+	const TVector& GetEndPoint2() const { return m_endPoint2; }
+
+private:
+	TVector m_endPoint1;
+	TVector m_endPoint2;
+	float m_radius;
+};
+}
+
 #endif

@@ -1,5 +1,5 @@
 #include "WpnComCasing.h"
-
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -31,27 +31,27 @@ TWeaponComponentCasing::TWeaponComponentCasing() : m_ejectInstantly(false), m_sp
 
 // }
 
-// void TWeaponComponentCasing::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1045b720 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TWeaponComponentCasing::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b720
+{
+	f.XML_Attr("EjectInstantly", m_ejectInstantly);
+	f.XML_Attr("ModelName", m_modelName);
+	f.XML_Attr("AttachmentName", m_attachmentName);
+	f.XML_Attr("SpeedMin", m_speedMin);
+	f.XML_Attr("SpeedMax", m_speedMax);
+	f.XML_Attr("SpinMin", m_spinMin);
+	f.XML_Attr("SpinMax", m_spinMax);
+	f.XML_Attr("CylRadius", m_cylRadius);
+	f.XML_Attr("CylHeight", m_cylHeight);
+	f.XML_Attr("StopTime", m_stopTime);
+	f.XML_Attr("DeathTime", m_deathTime);
+	f.XML_Attr("Mass", m_mass);
+	f.XML_Attr("Friction", m_friction);
+	f.XML_Attr("AngularDamping", m_angularDamping);
+	f.XML_Attr("LinearDamping", m_linearDamping);
+	f.XML_Attr("SfxName", m_sfxName);
+	f.XML_Attr("MinVelForSfx", m_minVelForSfx);
+	f.XML_Attr("Restitution", m_restitution);
+}
 
 // bool TWeaponComponentCasing::Init(IWeapon* owner) // STUB: SHH 0x1045b8a0 // Needs the owning type declarations and the retail body.
 // {
