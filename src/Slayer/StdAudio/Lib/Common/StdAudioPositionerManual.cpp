@@ -148,17 +148,17 @@ void StdAudio::StdAudioPositionerManual::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-void StdAudio::StdAudioPositionerManual::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c52d40 // Manual positioner property serialization still differs in the emitted name-scope frame.
+void StdAudio::StdAudioPositionerManual::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c52d40
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
-	TString attrName;
+	TString sScaleName;
 	for (unsigned int i = 0; i < m_nChannels; ++i)
 	{
 		float fScale = m_fScale[i];
 		if (bReadOrBinary || fScale != 1.0)
 		{
-			attrName.Set("Scale%d", i);
-			f.XML_Attr(attrName.GetBufPtr(), fScale);
+			sScaleName.Set("Scale%d", i);
+			f.XML_Attr(sScaleName.GetBufPtr(), fScale);
 		}
 	}
 }

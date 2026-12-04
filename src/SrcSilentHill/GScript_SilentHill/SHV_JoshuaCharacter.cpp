@@ -2,6 +2,7 @@
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_JoshuaState_Idle.h"
 #include "SHV_JoshuaState_Nav.h"
+#include "AutoGenCharSeq.h"
 
 // FUNCTION: SHH 0x10920390 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Joshua@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Joshua>::GetTypeInfo() const;
@@ -60,8 +61,38 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Joshua) // FUNCTION: SHH 0x1091f250 // F
 	m_classInfo->m_categories.Add("HumanChild");
 }
 
+void char_script_Joshua::AddStates() // FUNCTION: SHH 0x1091f390
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	TScriptState_joshua_idle<char_script_Joshua>* new_state_joshua_idle = new TScriptState_joshua_idle<char_script_Joshua>(this); AddState(new_state_joshua_idle);
+	TScriptState_joshua_nav<char_script_Joshua>* new_state_joshua_nav = new TScriptState_joshua_nav<char_script_Joshua>(this); AddState(new_state_joshua_nav);
+}
+
+void char_script_Joshua::InitCollision() // FUNCTION: SHH 0x1091f4d0
+{
+	parent::InitCollision();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	m_capsule_Dbind_hips = DefineCollisionCapsule("Dbind_hips", 0x10);
+	m_capsule_Dbind_rightarm = DefineCollisionCapsule("Dbind_rightarm", 0x10);
+	m_capsule_Dbind_leftarm = DefineCollisionCapsule("Dbind_leftarm", 0x10);
+	m_capsule_Dbind_spine = DefineCollisionCapsule("Dbind_spine", 0x10);
+	m_capsule_Dbind_rightleg = DefineCollisionCapsule("Dbind_rightleg", 0x10);
+	m_capsule_Dbind_leftleg = DefineCollisionCapsule("Dbind_leftleg", 0x10);
+	m_capsule_Dbind_head = DefineCollisionCapsule("Dbind_head", 0x10);
+}
+
 void char_script_Joshua::PreCache() // FUNCTION: SHH 0x1091f5a0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); }
+
+void char_script_Joshua::InitScript() // FUNCTION: SHH 0x1091f5c0
+{
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	c.Health_InitialSetup(150.0f, 150.0f);
+	c.Health_SetCritical(10.0f);
+	c.turnSpeed = c.Walk_TurnSpeed_Min;
+	c.iCurrentWatch = 5;
+}
 
 void char_script_Joshua::InitInLevel() // FUNCTION: SHH 0x1091f630
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); }
@@ -90,10 +121,61 @@ bool char_script_Joshua::CheckActionPreconditions(EAIActionType action, TAIBrain
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
 
+void char_script_Joshua::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x1091f770
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID: switch (event) { default: break; } break;
+	default: parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted); break;
+	}
+}
+
+bool char_script_Joshua::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x1091f7d0
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); return parent::Script_ExecuteScript(ScriptName, __pOptionalData); }
+
+void char_script_Joshua::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1091f800
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); if (!bHandled)
+	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
+
+void char_script_Joshua::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1091f850
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	bHandled = true;
+	if (!bHandled)
+		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
+}
+
+void char_script_Joshua::TickStateManager(float elapsed) // FUNCTION: SHH 0x1091f8b0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	c.UpdateVariables(elapsed);
+	parent::TickStateManager(elapsed);
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
+	c.ExecuteConditionalScripts(elapsed);
+}
+
+void char_script_Joshua::UpdateVariables(float elapsed) // STUB: SHH 0x1091f930
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	parent::UpdateVariables(elapsed);
+	c.bInTurn = c.IsCurSequence(sq_idx_Josh_TurnL_90) || c.IsCurSequence(sq_idx_Josh_TurnR_90) || c.IsCurSequence(sq_idx_Josh_TurnL_180)
+		|| c.IsCurSequence(sq_idx_Josh_TurnR_180) || c.IsCurSequence(sq_idx_Josh_TurnR_180_torun);
+	c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000);
+}
+
 // STUB: SHH 0x10920e90 ??_Gchar_script_Joshua@@UAEPAXI@Z
 
 void char_script_Joshua::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1091fa00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
 	parent::ExecuteFirstScriptTick(elapsed);
+}
+
+void char_script_Joshua::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1091fa30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 }

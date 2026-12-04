@@ -3,66 +3,69 @@
 
 static scripting::TScriptCharacterDefImpl<char_script_Sheriff> tmp_cs_Sheriff_("Sheriff");
 bool char_script_Sheriff::m_unDeadStripped;
+#include "SHV_HumanState_Wade.h"
+#include "SHV_HumanState_Precision.h"
 
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Sheriff) // FUNCTION: SHH 0x109144a0 // FUNCTION: SHH 0x10914520
 
+	m_classInfo->m_attackTable.Add("a_Human");
+	m_classInfo->m_reactionTable.Add("r_Human");
+	m_classInfo->m_reactionTable.Add("r_projectile");
+	m_classInfo->m_dodgeTable.Add("d_Human");
+	m_classInfo->m_bodyTable = "b_Human";
+	m_classInfo->m_soundTable = "s_Human";
 
-SCRIPT_CHARACTER_CLASS_INFO(char_script_Sheriff) // FUNCTION: SHH 0x109144a0 // STUB: SHH 0x10914520 // Needs the generated class resource and bone group registration.
-	// Needs the generated class resource and bone group registration.
+	m_classInfo->m_charType2 = "Sheriff";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_classInfo->m_categories.Add("HumanMale");
 
 
 
 
 
 
+	RegisterBoneGroup(1, "upperBody");
+	RegisterBoneGroup(2, "lowerBody");
+	RegisterBoneGroup(14, "face_head");
+	RegisterBoneGroup(3, "lArm");
+	RegisterBoneGroup(4, "rArm");
+	RegisterBoneGroup(5, "lHand");
+	RegisterBoneGroup(6, "rHand");
+	RegisterBoneGroup(7, "fullBody");
 
 
 
 
+	RegisterBoneGroup(10, "face_eyeballs");
+	RegisterBoneGroup(11, "face_brows");
+	RegisterBoneGroup(12, "face_eyelids");
+	RegisterBoneGroup(13, "face_mouth");
 
-
-
-
-
-
-
-
-
-
-
+	FacialAnimation_Setup("wheeler_MeshAnim_EyeBalls", "wheeler_MeshAnim_EyeBrows", "wheeler_MeshAnim_Eyes", "wheeler_MeshAnim_Mouth", "wheeler_MeshAnim_Head");
+	FacialAnimation_SetupHeadTracking("bind_spine3", "bind_head", "", "");
 
 }
 
-void char_script_Sheriff::AddStates() // STUB: SHH 0x109146e0 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::AddStates() // FUNCTION: SHH 0x109146e0
 {
 
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); parent::AddStates();
 
-
-
-
+	TScriptState_wade_nav<char_script_Sheriff>* new_state_wade_nav = new TScriptState_wade_nav<char_script_Sheriff>(this); AddState(new_state_wade_nav);
+	TScriptState_precision<char_script_Sheriff>* new_state_precision = new TScriptState_precision<char_script_Sheriff>(this); AddState(new_state_precision);
 
 }
 
 void char_script_Sheriff::PreCache() // FUNCTION: SHH 0x10914830
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
-void char_script_Sheriff::InitScript() // STUB: SHH 0x10914850 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::InitScript() // FUNCTION: SHH 0x10914850
 {
 
 
 
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	c.Health_InitialSetup(150.0f, 150.0f);
 
 
 
@@ -71,6 +74,7 @@ void char_script_Sheriff::InitScript() // STUB: SHH 0x10914850 // Needs the gene
 
 
 
+	c.Health_SetCritical(10.0f);
 
 
 
@@ -78,11 +82,7 @@ void char_script_Sheriff::InitScript() // STUB: SHH 0x10914850 // Needs the gene
 
 
 
-
-
-
-
-
+	c.iCurrentWatch = 5;
 }
 
 void char_script_Sheriff::InitInLevel() // FUNCTION: SHH 0x109148b0
@@ -170,17 +170,17 @@ void char_script_Sheriff::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 
 
 
-void char_script_Sheriff::TickStateManager(float elapsed) // STUB: SHH 0x10914e80 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::TickStateManager(float elapsed) // FUNCTION: SHH 0x10914e80
 {
 
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
 
+	c.UpdateVariables(elapsed);
 
-
-
-
-
-
-
+	parent::TickStateManager(elapsed);
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
+	c.ExecuteConditionalScripts(elapsed);
 
 }
 
@@ -235,19 +235,19 @@ void char_script_Sheriff::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x1
 
 
 
-void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10915150 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10915150
 {
-	parent::ExecuteConditionalScripts(elapsed);
+
+
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
-	// The generated script reads health points without using the result.
-	c.Health_GetPoints();
 
 
 
 
 
+	parent::ExecuteConditionalScripts(elapsed);
 
-
+	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 
 
 
@@ -272,9 +272,9 @@ void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // STUB: SHH 
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x109162f0 ??_G?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10916330 ??_G?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10916370 ??_E?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
+
+
+
 // FUNCTION: SHH 0x10916640 ??_Echar_script_Sheriff@@UAEPAXI@Z
 // FUNCTION: SHH 0x109163b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Sheriff@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 
@@ -324,23 +324,47 @@ void char_script_Sheriff::InitLocals() // FUNCTION: SHH 0x10916610
 	m_bFacePlayerWithoutTarget = false;
 }
 
-// STUB: SHH 0x109154c0 ?Init@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x109154e0 ?Enter@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915530 ?Exit@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915560 ?SetAnim@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x109155a0 ?ScoreControl@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAE_NXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x109155e0 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915660 ?ExecuteMoves@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915680 ?DuringCommitted@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x109156a0 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE?AUTTypeInfoPrim@@XZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x109156d0 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE_NUTTypeInfoPrim@@@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915750 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE?AUTTypeInfoPrim@@XZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915780 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UAEPBDXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x109157a0 ?Init@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x109157c0 ?Enter@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915930 ?Exit@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915a80 ?SetAnim@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915ac0 ?ScoreControl@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAE_NXZ // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10915ea0 ?ExecuteNavigation@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10916220 ?ExecuteMoves@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
-// STUB: SHH 0x10916240 ?DuringCommitted@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
+// FUNCTION: SHH 0x109154c0 ?Init@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_wade_nav<char_script_Sheriff>::Init();
+// FUNCTION: SHH 0x109154e0 ?Enter@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_wade_nav<char_script_Sheriff>::Enter();
+// FUNCTION: SHH 0x10915530 ?Exit@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_wade_nav<char_script_Sheriff>::Exit();
+// FUNCTION: SHH 0x10915560 ?SetAnim@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_wade_nav<char_script_Sheriff>::SetAnim();
+// FUNCTION: SHH 0x109155a0 ?ScoreControl@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAE_NXZ
+template bool TScriptState_wade_nav<char_script_Sheriff>::ScoreControl();
+// STUB: SHH 0x109155e0 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // retail keeps c at [ebp-4] and the short at [ebp-8]
+template void TScriptState_wade_nav<char_script_Sheriff>::ExecuteNavigation(float);
+// FUNCTION: SHH 0x10915660 ?ExecuteMoves@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z
+template void TScriptState_wade_nav<char_script_Sheriff>::ExecuteMoves(float);
+// FUNCTION: SHH 0x10915680 ?DuringCommitted@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z
+template void TScriptState_wade_nav<char_script_Sheriff>::DuringCommitted(float);
+// FUNCTION: SHH 0x109162f0 ??_G?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEPAXI@Z
+template TScriptState_wade_nav<char_script_Sheriff>::TScriptState_wade_nav(char_script_Sheriff*);
+// FUNCTION: SHH 0x109156a0 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Sheriff>::GetTypeInfo() const;
+// FUNCTION: SHH 0x109156d0 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
+template bool scripting::TScriptStateImpl<char_script_Sheriff>::IsTypeOf(TTypeInfoPrim) const;
+// FUNCTION: SHH 0x10915750 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Sheriff>::GetParentTypeInfo() const;
+// FUNCTION: SHH 0x10915780 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UAEPBDXZ
+template const char* scripting::TScriptStateImpl<char_script_Sheriff>::GetTypeName();
+// FUNCTION: SHH 0x10916370 ??_G?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UAEPAXI@Z
+template scripting::TScriptStateImpl<char_script_Sheriff>::TScriptStateImpl(char_script_Sheriff*, const char*, unsigned int, int);
+// FUNCTION: SHH 0x109157a0 ?Init@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_precision<char_script_Sheriff>::Init();
+// FUNCTION: SHH 0x109157c0 ?Enter@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_precision<char_script_Sheriff>::Enter();
+// FUNCTION: SHH 0x10915930 ?Exit@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_precision<char_script_Sheriff>::Exit();
+// FUNCTION: SHH 0x10915a80 ?SetAnim@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ
+template void TScriptState_precision<char_script_Sheriff>::SetAnim();
+// STUB: SHH 0x10915ac0 ?ScoreControl@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAE_NXZ
+// STUB: SHH 0x10915ea0 ?ExecuteNavigation@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z
+// FUNCTION: SHH 0x10916220 ?ExecuteMoves@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z
+template void TScriptState_precision<char_script_Sheriff>::ExecuteMoves(float);
+// FUNCTION: SHH 0x10916240 ?DuringCommitted@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z
+template void TScriptState_precision<char_script_Sheriff>::DuringCommitted(float);
+// FUNCTION: SHH 0x10916330 ??_G?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEPAXI@Z
+template TScriptState_precision<char_script_Sheriff>::TScriptState_precision(char_script_Sheriff*);

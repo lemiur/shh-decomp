@@ -14,8 +14,8 @@ struct TXMLPropertyFormatter;
 
 struct TWeaponComponentAttach : public TWeaponComponentBase {
 	static const char* XML_GetName() { return "Attach"; }
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10440fd0
-	RTTI_DECLARE(TWeaponComponentAttach, TWeaponComponentBase) // STUB: SHH 0x10440ff0 // STUB: SHH 0x10441020 // STUB: SHH 0x104410a0 // STUB: SHH 0x104410d0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10440fd0
+	RTTI_DECLARE(TWeaponComponentAttach, TWeaponComponentBase) // FUNCTION: SHH 0x10440ff0 // FUNCTION: SHH 0x10441020 // FUNCTION: SHH 0x104410a0 // FUNCTION: SHH 0x104410d0
 private:
 	IObject* m_pAttachTo; /* +0x010 */
 	TIDString m_idsAttachPntName; /* +0x014 */
