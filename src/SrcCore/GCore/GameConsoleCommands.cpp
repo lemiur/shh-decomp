@@ -10,8 +10,8 @@
 #include "IMapTrigger.h"
 #include "gameexec.h"
 #include "../../Slayer/Engine/ENet/networkimplement.h"
-
-
+#include "IInteractiveMesh.h"
+#include "ScriptSequenceEditor.h"
 
 
 
@@ -978,6 +978,10 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+// TConsoleCommandKill::Execute
+bool TConsoleCommandKill::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014ce10
+{
+	gGame->KillNearestCharacterToCamera(true);
 
 
 
@@ -987,19 +991,15 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+	return true;
+}
+// TConsoleCommandKillAll::Execute
+bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014ce30
+{
+	gGame->KillAllVisibleCharacters();
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1637,13 +1637,13 @@ bool TConsoleCommandReportMem::Execute(const TArray<TString>& dArgs) // FUNCTION
 
 
 
+// TConsoleCommandCrash::Execute
+bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10150a10
+{
+	*(int*)0 = 0; // the crash command writes through a null pointer on purpose
 
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2521,13 +2521,13 @@ bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // S
 
 
 
-
-
-
-
-
-
-
+// TConsoleCommandIMSGenScriptBind::Execute
+bool TConsoleCommandIMSGenScriptBind::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10154f00
+{
+	TInteractiveMeshManager* unk1 = TInteractiveMeshManager::GetSingleton();
+	unk1->GenerateScriptBindInfoFile();
+	return false;
+}
 // TConsoleCommandReloadPackage::Execute
 bool TConsoleCommandReloadPackage::Execute(const TArray<TString>& params) // FUNCTION: SHH 0x10154f30
 {
@@ -2542,6 +2542,34 @@ bool TConsoleCommandReloadPackage::Execute(const TArray<TString>& params) // FUN
 
 }
 
+
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandReloadMap::Execute(const TArray<TString>& params) // STUB: SHH 0x10154fd0 // Retail reserves 0xc bytes of frame (this at [ebp-0xc]); no source local accounts for the 8 unused bytes.
+{
+
+
+
+
+	IMapTrigger::s_mapWasCompleted = true;
+
+	TVariableSystem::GetInstance()->LoadVariableDefinitions(0);
+	gGame->Map_QueueReset();
+	return true;
+}
+bool TConsoleCommandStartSequenceEditor::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10155010
+{
+
+	TInGameSequenceEditor::Instance()->ExecuteConsoleCommand();
+	return true;
+}
 #include "StdHashString.h"
 #include "StdDynArray.hpp"
 #include "StdContainerManager.h"

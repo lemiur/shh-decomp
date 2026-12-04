@@ -6,9 +6,9 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "GameInfoManager.h"
 #include "StdMem_Track.h"
-
-
-
+#include "GO.h"
+#include "ICharacter.h"
+#include "CommandManager.h"
 // GLOBAL: SHH 0x11a72878
 TControllerCheatDisplay* TControllerCheatDisplay::ms_pInstance;
 
@@ -560,39 +560,39 @@ void TCameraCheatDisplay::TCameraCheatDisplayEditElement::Tick() // STUB: SHH 0x
 }
 
 
+bool TPhysicsCheatDisplay::Init() // FUNCTION: SHH 0x1011ac80
+{
+	ICharacter* unk1 = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (unk1)
+	{
+		unk1->EnablePhysicsDebugMode(true);
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(unk1->QueryInputStreamId(), true, true);
+		TControllerCheatDisplay::Instance()->m_bPhysicsCheatActive = true;
+	}
+	return true;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TPhysicsCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011ace0
+{
+	ICharacter* unk1 = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (unk1)
+	{
+		unk1->EnablePhysicsDebugMode(false);
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(unk1->QueryInputStreamId(), false, true);
+		TControllerCheatDisplay::Instance()->m_bPhysicsCheatActive = false;
+	}
+}
 
 TPhysicsCheatDisplay::TPhysicsCheatDisplay() // FUNCTION: SHH 0x1011ad40
 {
 	m_name.Set("Physics Cheat");
 }
 
-
-
-
-
-
+bool TKillAllCheatDisplay::Init() // FUNCTION: SHH 0x1011ada0
+{
+	gGame->KillAllVisibleCharacters();
+	return false;
+}
 
 TKillAllCheatDisplay::TKillAllCheatDisplay() // FUNCTION: SHH 0x1011adc0
 {
@@ -604,22 +604,22 @@ TKillNearestCheatDisplay::TKillNearestCheatDisplay() // FUNCTION: SHH 0x1011ae20
 	m_name.Set("Kill Nearest Character");
 }
 
-
-
-
-
-
+bool TKillNearestCheatDisplay::Init() // FUNCTION: SHH 0x1011ae80
+{
+	gGame->KillNearestCharacterToCamera(true);
+	return false;
+}
 
 TKillAllButNearestCheatDisplay::TKillAllButNearestCheatDisplay() // FUNCTION: SHH 0x1011aea0
 {
 	m_name.Set("Kill All But Nearest");
 }
 
-
-
-
-
-
+bool TKillAllButNearestCheatDisplay::Init() // FUNCTION: SHH 0x1011af00
+{
+	gGame->KillAllButNearestCharacterToPlayer();
+	return false;
+}
 
 TGodModeCheatDisplay::TGodModeCheatDisplay() // FUNCTION: SHH 0x1011af20
 {
