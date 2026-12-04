@@ -1,5 +1,7 @@
 #include "StdDynArray.hpp"
 #include "CharacterInventory.h"
+#include "IPickup.h"
+#include "GO.h"
 
 
 
@@ -23,46 +25,44 @@
 
 
 
-
-
-
-
-
-
+TCharacterInventory::TCharacterInventory(ICharacter* pCharacter) : m_pCharacter(pCharacter), m_bIsLoading(false) // FUNCTION: SHH 0x1050df30
+{
+	Clear();
+}
 
 TCharacterInventory::~TCharacterInventory() // FUNCTION: SHH 0x1050dfb0
 {
 }
 
 
+void TCharacterInventory::Clear() // FUNCTION: SHH 0x1050e010
+{
+	m_dItems.Clear();
+	m_pHeldItem = 0;
+	m_lastHeldItem = 0;
+	m_animState = 0;
+	m_bDoInteract = false;
+	m_pPickupSequence = 0;
+	m_pPendingItem = 0;
+	m_activeSequence = "";
+	m_pRestoreItem = 0;
+	m_pTriggerActivate = 0;
+	m_bufferItem = 0;
+	m_bActiveLayer = false;
+	m_bFadeExternalControlled = false;
+	m_bDroppingAll = false;
+	m_bIsLoading = false;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IPickup* TCharacterInventory::Find(TTypeInfoPrim nScriptID) // FUNCTION: SHH 0x1050e0b0
+{
+	for (int i = 0; i < m_dItems.Length(); ++i)
+	{
+		if (m_dItems[i]->GetTypeInfo() == nScriptID)
+			return m_dItems[i];
+	}
+	return 0;
+}
 
 
 
@@ -154,17 +154,17 @@ bool TCharacterInventory::Contains(IPickup* pPickup) // FUNCTION: SHH 0x1050e6a0
 
 
 
+void TCharacterInventory::Ghost() // FUNCTION: SHH 0x1050e700
+{
+	for (int i = 0; i < m_dItems.Length(); ++i)
+		m_dItems[i]->Inventory_Ghost();
+}
 
-
-
-
-
-
-
-
-
-
-
+void TCharacterInventory::UnGhost() // FUNCTION: SHH 0x1050e760
+{
+	for (int i = 0; i < m_dItems.Length(); ++i)
+		m_dItems[i]->Inventory_UnGhost();
+}
 
 
 
@@ -345,38 +345,38 @@ bool TCharacterInventory::IsHeld(IPickup* pPickup) const // FUNCTION: SHH 0x1050
 
 
 
+void TCharacterInventory::DeleteAll() // FUNCTION: SHH 0x1050f150
+{
+	m_bDroppingAll = true;
+
+	for (int i = m_dItems.Length() - 1; i >= 0; --i)
+	{
+		TGO::Object_Delete(m_dItems[i]);
+	}
+	m_bDroppingAll = false;
+}
+
+void TCharacterInventory::DropAll() // FUNCTION: SHH 0x1050f1b0
+{
+	m_bDroppingAll = true;
+
+	for (int i = m_dItems.Length() - 1; i >= 0; --i)
+	{
+		Drop(m_dItems[i]);
+	}
 
 
+	m_bDroppingAll = false;
+}
 
+void TCharacterInventory::Wear(IPickup* pPickup, bool bSnapped) // FUNCTION: SHH 0x1050f220
+{
+	if (!Pack(pPickup))
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pPickup->SetWearingAcessory(true, bSnapped);
+	pPickup->BeHeld(m_pCharacter, true);
+}
 void TCharacterInventory::QuickPack() // FUNCTION: SHH 0x1050f280
 {
 	// NOTE: The original reads the held item and returns without packing it.
@@ -609,11 +609,11 @@ void TCharacterInventory::CancelInteraction() // FUNCTION: SHH 0x1050f380
 
 
 
-
-
-
-
-
+int TCharacterInventory::HeldHand() const // FUNCTION: SHH 0x1050fba0
+{
+	if (HeldItem()) return HeldItem()->GetHand();
+	return -1;
+}
 
 
 

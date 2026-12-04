@@ -2,6 +2,7 @@
 #include "WpnComShoot.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "GOTypes.h"
+#include "IFXHandleManager.h"
 
 
 
@@ -233,22 +234,21 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TWeaponComponentShoot::EndAction(const int actionFinished) // FUNCTION: SHH 0x10467f00
+{
+	switch (actionFinished)
+	{
+	case WEAPON_ACTION_SHOOT:
+		if (GetInUse())
+		{
+			SetInUse(false);
+			GetOwner()->ChangeState(WEAPONSTATE_READY);
+		}
+		return true;
+	default:
+		return true;
+	}
+}
 
 
 
@@ -569,12 +569,12 @@ void TWeaponComponentShoot::WeaponStateExiting() // STUB: SHH 0x104687e0 // The 
 		IWeapon* pOwner = GetOwner(); // RULE-EXCEPTION: R17, the PC routine reads the owner and returns.
 	}
 }
-
-
-
-
-
-
+void TWeaponComponentShoot::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10468810
+{
+	TString muzzleFX;
+	f.XML_Attr("MuzzleFX", muzzleFX);
+	IFXHandleManager::PreCacheEffect(TIDString(muzzleFX));
+}
 
 
 

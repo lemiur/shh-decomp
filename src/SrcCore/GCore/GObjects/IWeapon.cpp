@@ -8,7 +8,7 @@
 #include "ICharacter.h"
 #include "TWeaponManager.h"
 INSTANCE_IMPLEMENT(IWeapon, IPickup) // FUNCTION: SHH 0x10439770 // FUNCTION: SHH 0x10439780 // FUNCTION: SHH 0x10439790 // FUNCTION: SHH 0x104397a0 // FUNCTION: SHH 0x104397b0
-
+#include "IFXHandleManager.h"
 // GLOBAL: SHH 0x118e453c
 eShootFromMode IWeapon::sm_shootFromMode = SHOOTFROM_CAMERA;
 // GLOBAL: SHH 0x11a98118
@@ -1135,12 +1135,13 @@ void IWeapon::PreCache() // FUNCTION: SHH 0x1043cf90
 
 
 
-void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b850 // The formatter expansion has a different frame and emits additional instructions.
+void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b850 // The TFileName local is two bytes farther from the frame pointer than in retail.
 {
 	f.XML_Attr("Name", m_strAnimName);
 	if (f.XML_IsReading())
 	{
-		IStandard->base.pIF->Res()->PreCache(TFileName(m_strAnimName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM, 0);
+		TFileName animationFile(m_strAnimName, LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(animationFile, RESOURCETYPE_SKELETON_ANIM, 0);
 	}
 }
 
@@ -1149,25 +1150,24 @@ void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) //
 
 
 
+void TWeaponXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b450 // The filename and formatter temporaries still occupy different stack slots.
+{
+	f.XML_Attr("Mesh", m_Mesh);
 
+	f.XML_Attr("ChunkMesh", m_ChunkMesh);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_Attr("BreakFX", m_idsBreakFX);
+	if (f.XML_IsReading())
+	{
+		TFileName breakFXFile(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_idsBreakFX), LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(breakFXFile, RESOURCETYPE_PARTICLE_GROUP, 0);
+	}
+	f.XML_ElementList("Animation", m_animations, INT_MAX);
+	f.XML_ElementInstanceList(TWeaponComponentPrecacheController(), m_dummy, INT_MAX);
+	f.XML_Attr("DestroyedWeapon", m_destroyedWeaponName);
+	if (f.XML_IsReading() && !m_destroyedWeaponName.IsEmpty())
+		TWeaponManager::GetInstance()->PreCache(m_destroyedWeaponName.GetBufPtr());
+}
 
 
 
@@ -1816,3 +1816,9 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 {
 	f.XML_Attr("Name", m_animationName);
 }
+// STUB: SHH 0x1044b650 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
+// STUB: SHH 0x1044b920 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x1044bf10 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x1044c000 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// STUB: SHH 0x1044c120 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// STUB: SHH 0x1044c320 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
