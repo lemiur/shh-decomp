@@ -240,7 +240,7 @@ struct TAIAttributes
 	void Set_Nav_WithSplineTurnSpeedMax(float);
 	float Get_Nav_IMSInteractDotCompare() { return m_Data.m_fNav_IMSInteractDotCompare; } // aiattributes.h:382
 	void Set_Nav_IMSInteractDotCompare(float);
-	float Get_Nav_CharAvoidanceDotCompare(); // aiattributes.h:384
+	float Get_Nav_CharAvoidanceDotCompare() { return m_Data.m_fNav_CharAvoidanceDotCompare; } // aiattributes.h:384
 	void Set_Nav_CharAvoidanceDotCompare(float);
 	unsigned int Get_Nav_StringPullIterations(); // aiattributes.h:386
 	void Set_Nav_StringPullIterations(unsigned int);
