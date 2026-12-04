@@ -27,8 +27,8 @@ template IInstancePtr<ICameraControl>::~IInstancePtr();
 template TProperty* TPropertySystem::Prop_AddGrpList__<TPrimaryFocus, TScriptDef>(const char*, TArray<TPrimaryFocus>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x10483c40 ??$Prop_AddGrpList__@UTCameraControlBlenderData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData, TScriptDef>(const char*, TArray<TCameraControlBlenderData>&, short, unsigned short, const char*, int);
-// STUB: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z // The text-reader dispatch retains different temporaries.
-// STUB: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z // Text-writer dispatch and temporary layout differ.
+// FUNCTION: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z
+// FUNCTION: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z
 // FUNCTION: SHH 0x10486a80 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // GLOBAL: SHH 0x118e4b08
 const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
@@ -270,17 +270,17 @@ TObjectPoint* TCamComPrimaryFocusList::GetPrimaryFocusPoint() // FUNCTION: SHH 0
 }
 
 
+void TCamComPrimaryFocusList::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10472640
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << FOCUS PRIMARY >>"));
+	for (int i = 0, numFocus = m_dFocusList.Length(); i < numFocus; i++)
+	{
+		TString TempString("      %d: %s", i, *m_dFocusList[i].GetDebugString());
+		dStrings.Add(TColorString(TempString));
+	}
 
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -610,14 +610,14 @@ void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInpu
 
 
 
+void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473f30
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << CONSTRAIN POSITION >>"));
+	TString TempString("      Helper:%s", m_helper ? *m_helper->GetDebugString() : "NULL");
+	dStrings.Add(TColorString(TempString));
 
-
-
-
-
-
-
+}
 
 
 
@@ -1381,7 +1381,7 @@ void TCamComBlending::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 
 
 
-void TCamComBlending::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10477ae0 // The XML list template must reproduce the retained reader temporaries.
+void TCamComBlending::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477ae0
 {
 	enum { MAX_CAMERA_BLENDERS = 6 };
 
@@ -1571,7 +1571,7 @@ void TCamComFirstPerson::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 
 
 
-void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104785a0 // The inline formatter state differs.
+void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104785a0
 {
     formatter.XML_Element("Focus", m_Focus, 0, "id");
 }
@@ -2767,10 +2767,10 @@ template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControl>(const char*, IIn
 
 // Template instances and compiler-generated functions emitted by the recovered code.
 // STUB: SHH 0x10481eb0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTPrimaryFocus@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x104821e0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x104823e0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryFocus@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104821e0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
+// FUNCTION: SHH 0x104823e0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryFocus@@00@Z
 // FUNCTION: SHH 0x10483130 ??$UninitializedCopy@PAUTCameraControlBlenderData@@PAU1@@opt@@YAXPAUTCameraControlBlenderData@@00@Z
-// STUB: SHH 0x104845d0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPrimaryFocus@@11@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104845d0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPrimaryFocus@@11@Z
 // FUNCTION: SHH 0x10485050 ??4TCameraControlBlenderData@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10485160 ??1TCameraControlBlenderData@@QAE@XZ
 // FUNCTION: SHH 0x104851e0 ??4TObjectPoint@@QAEAAU0@ABU0@@Z

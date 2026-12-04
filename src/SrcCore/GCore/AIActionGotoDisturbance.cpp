@@ -1,8 +1,8 @@
 #include "AIActionGotoDisturbance.h"
 #include "GObjects/AI.h"
-
-
-
+#include "AIBrain.h"
+#include "AITools.h"
+#include "AIWeaponTools.h"
 
 
 
@@ -78,15 +78,15 @@ void TAIActionGotoDisturbance::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067b480
+void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067b480
 {
-	// Recover the retail control flow and call sites.
+	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
 
 
-
-
-
-
+	if (TAIWeaponTools::HasRangedWeaponDrawn(pAI, false) && TAITools::ShouldAttack(pAI, pAI->GetBrain()->Get_TargetObject(), true))
+	{
+		m_dynWorldStatePreconditions.SetWSProp(WSK_WeaponLoaded, 0, WST_Int, 1);
+	}
 }
 
 

@@ -94,11 +94,11 @@ const char* IMaterialBlendControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0
 
 
 
-void IMaterialBlendControl::Prop_Serialize() // STUB: SHH 0x102aaa60 // The group-list registration call and its argument setup still differ.
+void IMaterialBlendControl::Prop_Serialize() // FUNCTION: SHH 0x102aaa60
 {
 	IObject::Prop_Serialize();
 
-	GetScriptDef()->Prop_AddGrpList_("Meshes", m_dMaterialBlendMesh, 256, 0, __FILE__, __LINE__);
+	TProperty* pProp = GetScriptDef()->Prop_AddGrpList_("Meshes", m_dMaterialBlendMesh, 256, 0, __FILE__, __LINE__);
 }
 
 
@@ -478,12 +478,12 @@ void IMaterialBlendControl::ReverseBlend() // FUNCTION: SHH 0x102abda0
 
 
 
-TMaterialBlendMesh::TMaterialBlendMesh() // STUB: SHH 0x102abee0 // The record constructor still needs the retail temporary and color initialization order.
-	: m_Timer(0.0f), m_BlendTime(1.0f), m_SectorIndex(-1),
+TMaterialBlendMesh::TMaterialBlendMesh() // FUNCTION: SHH 0x102abee0
+	: m_Timer(0.0f), m_BlendTime(1.0f), m_SectorIndex(-1), m_pMesh(0), m_pTriggerWhenDone(0), m_pTriggerWhenReversed(0),
 	  m_SentTrigger(false), m_IsBlending(false), m_BlendingReversed(false), m_HoldOnLastFrame(false)
 {
 	if (TGO::RunningEditor())
-		m_dMeshNameList.Add(TString("None"));
+		m_dMeshNameList.Add("None");
 }
 
 

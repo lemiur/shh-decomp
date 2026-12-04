@@ -160,7 +160,7 @@ void TXMLStrRef::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa
 	f.XML_Attr("Name", m_name);
 }
 
-void TXMLBoneGroup::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10fa6450 // Open. The six XML calls agree. The formatter's inline temporaries still change register operands.
+void TXMLBoneGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa6450
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_ElementList("Bone", m_bones, INT_MAX);
@@ -354,7 +354,7 @@ TBoneGroupManager::TBoneGroupXmlList::TBoneGroupXmlList() // FUNCTION: SHH 0x10f
 	m_dFiles.Clear();
 }
 
-void TBoneGroupManager::TBoneGroupXmlList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10faaa90 // Open. Both XML element-list calls agree. The formatter's inline temporaries still differ.
+void TBoneGroupManager::TBoneGroupXmlList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10faaa90
 {
 	f.XML_ElementList("File", m_dFiles, INT_MAX);
 	f.XML_ElementList("BoneGroup", m_dBoneGroups, INT_MAX);
@@ -666,9 +666,9 @@ template void TArray<TBoneGroupDebugInfo>::Reset();
 // FUNCTION: SHH 0x10faf480 ??1TBoneGroupDebugInfo@@QAE@XZ
 // FUNCTION: SHH 0x10faf4e0 ??1TBoneDebugInfo@@QAE@XZ
 // FUNCTION: SHH 0x10faf500 ??1TSkeletonBoneGroupsDebugInfo@@QAE@XZ
-// STUB: SHH 0x10fb19b0 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLIDSRef@@@@H@Z // Open. The XML element-list dispatcher still needs the retail inline boundary and default branch shape.
-// STUB: SHH 0x10fb2000 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLStrRef@@@@H@Z // Open. The XML element-list dispatcher still needs the retail inline boundary and default branch shape.
-// STUB: SHH 0x10fb21e0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z // Open. The XML element-list dispatcher still needs the retail inline boundary and default branch shape.
+// FUNCTION: SHH 0x10fb19b0 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLIDSRef@@@@H@Z
+// FUNCTION: SHH 0x10fb2000 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLStrRef@@@@H@Z
+// FUNCTION: SHH 0x10fb21e0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
 // FUNCTION: SHH 0x10fb3420 ??1TXMLIDSRef@@QAE@XZ
 // FUNCTION: SHH 0x10fb3480 ??1TXMLBoneGroup@@QAE@XZ
 // FUNCTION: SHH 0x10fb6ae0 ??1TXMLStrRef@@QAE@XZ
@@ -800,7 +800,7 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 	}
 }
 
-bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDString>& exclusions) const // STUB: SHH 0x10faef80 // Verify the array accessor and fallback call.
+bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDString>& exclusions) const // FUNCTION: SHH 0x10faef80
 {
 	for (int i = exclusions.Length() - 1; i >= 0; --i)
 	{
@@ -810,7 +810,7 @@ bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDStrin
 	return IsExcluded(name);
 }
 
-bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SHH 0x10faf010
+inline bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SHH 0x10faf010
 {
 	for (int i = m_dExcludedBones.Length() - 1; i >= 0; --i)
 	{

@@ -42,7 +42,7 @@ struct TAIMovement : public TAIObjectBase
 	bool IsInvalidated() const;
 	bool IsUsingSpline();
 	bool IsOverriden() const;
-	bool IsBypassed() const;
+	bool IsBypassed() const { return m_bIsDestBypassed; }
 	void InvalidateMovement();
 	virtual void NotifyDatabaseRefreshed();
 	bool IsMoving();

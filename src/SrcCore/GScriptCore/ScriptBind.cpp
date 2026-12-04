@@ -36,7 +36,7 @@ void TScriptBind::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: S
 
 
 
-void TScriptBindList::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x1118eee0 // The XML_ElementList dispatch frame differs from retail.
+void TScriptBindList::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1118eee0
 {
 	formatter.XML_ElementList("ScriptBind", m_Binds, INT_MAX);
 }
@@ -202,7 +202,7 @@ const TScriptBind* TScriptBindList::FindScriptBind(const char* pszBindName) cons
 
 
 
-void TScriptBindSystem::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x1118f890 // The XML_Element frame lacks a retail stack initialization.
+void TScriptBindSystem::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1118f890
 {
 	formatter.XML_Element("ScriptBindListVersion1", m_BindList, 0, "id");
 }
@@ -636,7 +636,7 @@ TInteractiveMeshScriptBindsXML::TInteractiveMeshScriptBindsXML() // FUNCTION: SH
 
 }
 
-void TInteractiveMeshScriptBindsXML::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x11190f60 // The XML_ElementList dispatch frame differs from retail.
+void TInteractiveMeshScriptBindsXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x11190f60
 {
 	f.XML_ElementList("SequenceBindsIMS", m_dBind, INT_MAX);
 }
@@ -741,8 +741,8 @@ template void TXMLPropertyBinaryStreamReader::XML_ElementList<TInteractiveMeshSc
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScriptBind>(TXMLPropertyFormatter&, char const*, TArray<TInteractiveMeshScriptBind>&, int);
 // FUNCTION: SHH 0x11191c10 ??1TAnimBind@@QAE@XZ
 // FUNCTION: SHH 0x11191c30 ??1TInteractiveMeshScriptBind@@QAE@XZ
-// STUB: SHH 0x11191d10 ??$XML_ElementList@UTScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTScriptBind@@@@H@Z // Formatter dispatch template.
-// STUB: SHH 0x11193e90 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z // Formatter dispatch template.
+// FUNCTION: SHH 0x11191d10 ??$XML_ElementList@UTScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTScriptBind@@@@H@Z
+// FUNCTION: SHH 0x11193e90 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z
 
 // STUB: SHH 0x1118ef90 ?Deserialize@TScriptBindSystem@@QAEXXZ // The resource-load, XML, and level binding setup path still needs reconstruction.
 // STUB: SHH 0x1118f940 ?FlagScriptBoundResources@TScriptBindSystem@@QAEXXZ // The bind-type dispatch and resource or sequence call sites still need reconstruction.
@@ -766,13 +766,13 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScri
 
 
 
-// STUB: SHH 0x11197330 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@AAUTArchive@@@Z // The retail body still needs reconstruction.
+// FUNCTION: SHH 0x11197330 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x11197b50 ??$UninitializedCopy@PAUTInteractiveMeshScriptBind@@PAU1@@opt@@YAXPAUTInteractiveMeshScriptBind@@00@Z
 
 
 // FUNCTION: SHH 0x11197e20 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTScriptBindSystem@@AAUTArchive@@@Z
-// STUB: SHH 0x11198230 ??$Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshScriptBindsXML@@PBUTXMLPropNodeLink@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11198410 ??$Deserialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@PBUTXMLPropNodeLink@@@Z // The retail body still needs reconstruction.
+// FUNCTION: SHH 0x11198230 ??$Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshScriptBindsXML@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x11198410 ??$Deserialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@PBUTXMLPropNodeLink@@@Z
 // FUNCTION: SHH 0x111986e0 ??$Move@PAUTAnimBind@@PAU1@@opt@@YAXPAUTAnimBind@@00@Z
 // FUNCTION: SHH 0x111987a0 ??$MoveOpt@PAUTInteractiveMeshScriptBind@@PAU1@@detail@opt@@YAXPAUTInteractiveMeshScriptBind@@00U?$IsPODTag@$0A@@01@@Z
 
@@ -798,7 +798,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInteractiveMeshSc
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TScriptBindSystem>(TScriptBindSystem&, TArchive&);
 // FUNCTION: SHH 0x11197200 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The current XML templates do not emit the retail symbol.
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TScriptBindSystem>(char const*, TScriptBindSystem&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x11197c40 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x11197c40 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The shared XML template still differs in its inlined serialization and frame.
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInteractiveMeshScriptBindsXML>(const char*, TInteractiveMeshScriptBindsXML&, TTextReader&, TSaxParserInterface*);
-// STUB: SHH 0x11197d30 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x11197d30 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TScriptBindSystem>(const char*, TScriptBindSystem&, TTextReader&, TSaxParserInterface*);

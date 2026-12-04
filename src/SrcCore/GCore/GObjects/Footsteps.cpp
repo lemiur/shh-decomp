@@ -53,7 +53,7 @@ void TFootstepManager::TFootstepRules::Init(TFootstepManager* pManager) // FUNCT
 }
 
 
-void TFootstepManager::TFootstepRules::TRuleSet::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10593db0 // The XML list helpers reserve a different stack frame.
+void TFootstepManager::TFootstepRules::TRuleSet::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10593db0
 {
 
 
@@ -551,7 +551,7 @@ template void TArray<TFootstepManager::TFootstepRules::TRuleSet::TMaterial>::Add
 // FUNCTION: SHH 0x10599ff0 ??0TRule@TRuleSet@TFootstepRules@TFootstepManager@@QAE@ABU0123@@Z
 
 // FUNCTION: SHH 0x10596180 ?Find@?$THash@PAUTFXHandle@@@@QAE_NAAPAUTFXHandle@@I@Z
-// STUB: SHH 0x10596330 ??$XML_ElementList@UTRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list helper has a different frame and extent.
+// FUNCTION: SHH 0x10596330 ??$XML_ElementList@UTRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
 // FUNCTION: SHH 0x10597f00 ?FindItem@?$THash@PAUTFXHandle@@@@QBE?AUiterator@1@I@Z
 // FUNCTION: SHH 0x10597fc0 ?AllocNode@?$THash@PAUTFXHandle@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x1059b7b0 ??$UninitializedCopy@PAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@PAU1234@@opt@@YAXPAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@00@Z
@@ -565,8 +565,8 @@ template TFootstepManager::TFootstepRules* TResource<TFootstepManager::TFootstep
 // FUNCTION: SHH 0x1059b230 ??$Serialize@UTFootstepRules@TFootstepManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TFootstepManager::TFootstepRules>(TXMLPropertyFormatter&, char const*, TFootstepManager::TFootstepRules&, TArchive&);
 
-// STUB: SHH 0x10596530 ??$XML_ElementList@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list formatter emits a shorter serialization path.
-// STUB: SHH 0x10596730 ??$XML_ElementList@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list formatter emits a shorter serialization path.
+// FUNCTION: SHH 0x10596530 ??$XML_ElementList@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
+// FUNCTION: SHH 0x10596730 ??$XML_ElementList@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
 // STUB: SHH 0x10598f90 ??$XML_DeserializeBinary@UTFootstepRules@TFootstepManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
 #include "XMLDataLoader.hpp"
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TFootstepManager::TFootstepRules>(TFootstepManager::TFootstepRules&, TArchive&);

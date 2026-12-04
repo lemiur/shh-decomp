@@ -21,7 +21,7 @@ struct IInvestigationFocusState
 	void SetInvitationTID(TIDString);
 	void SetFocusPoint(IInvestigationFocusPoint* pFP) { m_pFP = pFP; }
 	void SetObject(IObject* pObj);
-	IObject* GetObject();
+	IObject* GetObject() { return m_pObject.GetPtr(); } // shv_iinvestigationfocusstates.h:38
 	bool HasObjectAttached() { return m_pObject.GetPtr() != 0; }
 	void HighlightAdditionalObjects(float elapsed, const TRGB& color);
 	virtual void Init();

@@ -3,7 +3,7 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
-
+// include: c:\slayer\PC\Slayer\StdOs
 // GLOBAL: SHH 0x11dec370
 TSilentHillAchievementsDatabase* ISilentHillAchievement::m_pDatabase = 0;
 
@@ -312,7 +312,7 @@ TSilentHillAchievementsDatabase::TSilentHillAchievementsDatabase() // FUNCTION: 
 
 
 
-void TSilentHillAchievementsDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e19210 // The XML list call agrees, but the compiler reserves four fewer bytes of stack.
+void TSilentHillAchievementsDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e19210
 {
 	f.XML_ElementList("Entry", m_dEntries, INT_MAX);
 }
@@ -320,11 +320,11 @@ void TSilentHillAchievementsDatabase::XML_Serialize(TXMLPropertyFormatter& f) //
 
 
 
-void TSilentHillAchievementsDatabase::SlayEd_GetNameList(TArray<const char*>& dEntryNameList) // STUB: SHH 0x10e19250 // The array and string accessors still emit different stack operands.
+void TSilentHillAchievementsDatabase::SlayEd_GetNameList(TArray<const char*>& dEntryNameList) // FUNCTION: SHH 0x10e19250
 {
 	for (int i = 0; i < m_dEntries.Length(); ++i)
 	{
-		dEntryNameList.Add(m_dEntries.At(i).GetName());
+		dEntryNameList.Add(m_dEntries[i].GetName());
 	}
 }
 
@@ -341,24 +341,24 @@ TSilentHillAchievementEntry* TSilentHillAchievementsDatabase::GetEntry(unsigned 
 
 
 
+TIDString GetCostumeUnlockMessageFromIndex(int index) // FUNCTION: SHH 0x10e19300
+{
+	switch (index)
+	{
+	case 0: return TIDStringLiteral("IDS_SHELL_COSTUME_YOUNG_ALEX_UNLOCK_MESSAGE");
+	case 1: return TIDStringLiteral("IDS_SHELL_COSTUME_SHERIFF_UNLOCK_MESSAGE");
+	case 2: return TIDStringLiteral("IDS_SHELL_COSTUME_TRUCKER_UNLOCK_MESSAGE");
+	case 3: return TIDStringLiteral("IDS_SHELL_COSTUME_ORDERLY_UNLOCK_MESSAGE");
+	case 4: return TIDStringLiteral("IDS_SHELL_COSTUME_ORDER_UNLOCK_MESSAGE");
+	case 5: return TIDStringLiteral("IDS_SHELL_COSTUME_PYRAMID_UNLOCK_MESSAGE");
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return TIDStringLiteral("");
+}
+#include "SHV_TSilentHillLoadSaveInterface.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include "SHV_SHELL_GameScript.h"
 ISilentHillCostumeUnlockTrigger::ISilentHillCostumeUnlockTrigger() // FUNCTION: SHH 0x10e19420
 {
 	m_costumeIndexToUnlock = 0;
@@ -366,25 +366,25 @@ ISilentHillCostumeUnlockTrigger::ISilentHillCostumeUnlockTrigger() // FUNCTION: 
 
 
 
-void ISilentHillCostumeUnlockTrigger::Trigger() // STUB: SHH 0x10e19450
+void ISilentHillCostumeUnlockTrigger::Trigger() // FUNCTION: SHH 0x10e19450
 {
-	// statement
+	Sessions::TSilentHillLoadSaveInterface::Instance()->UnlockCostume(m_costumeIndexToUnlock);
 
-	// statement
+	TPopupMessageData popupMessage;
+	popupMessage.activeTime = -1.0f;
+	popupMessage.textTag = GetCostumeUnlockMessageFromIndex(m_costumeIndexToUnlock);
+	popupMessage.eType = PopupType_Confirmation;
 
-	// statement
-	// statement
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupMessage, false);
 }
 
 
 
-void ISilentHillCostumeUnlockTrigger::Prop_Serialize() // STUB: SHH 0x10e19530
+void ISilentHillCostumeUnlockTrigger::Prop_Serialize() // FUNCTION: SHH 0x10e19530
 {
-	// statement
+	IEntity::Prop_Serialize();
 
-	// statement
+	GetClassScriptDef()->Prop_AddDrp("CostumeIndex", m_costumeIndexToUnlock, 0, UNLOCKABLE_COSTUMES, 6)->SetHelpText("The index of the costume to unlock.");
 }
 
 
@@ -397,14 +397,14 @@ ISilentHillCreditsTrigger::ISilentHillCreditsTrigger() // FUNCTION: SHH 0x10e195
 {
 }
 
-void ISilentHillCreditsTrigger::Prop_Serialize() // STUB: SHH 0x10e195c0 // Property and script-definition stack slots differ.
+void ISilentHillCreditsTrigger::Prop_Serialize() // FUNCTION: SHH 0x10e195c0
 {
 	IEntity::Prop_Serialize();
 	TScriptDef* pDef = GetClassScriptDef();
-	TProperty* pProp = 0;
-	pProp = pDef->Prop_AddInstPtr("Trigger When Finished", m_pTriggerWhenFinished, 0);
-	pProp->nSlayEdPropType = 2; // SlayEd property type name is unknown.
-	pProp->SetHelpText("The object to trigger when the player leaves the save game menu.");
+	TProperty* pProperty = 0;
+	pProperty = pDef->Prop_AddInstPtr("Trigger When Finished", m_pTriggerWhenFinished, 0);
+	pProperty->nSlayEdPropType = 2; // SlayEd property type name is unknown.
+	pProperty->SetHelpText("The object to trigger when the player leaves the save game menu.");
 }
 
 
@@ -424,11 +424,11 @@ void ISilentHillCreditsTrigger::Tick(const TGTickParams& params) // FUNCTION: SH
 }
 
 
-void ISilentHillCreditsTrigger::Trigger() // STUB: SHH 0x10e19660
+void ISilentHillCreditsTrigger::Trigger() // FUNCTION: SHH 0x10e19660
 {
-	// statement
+	m_sCurrentCreditsTrigger = this;
 
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->ChangeCurrentScreen(TIDStringLiteral("CreditsScreen"));
 }
 
 void ISilentHillCreditsTrigger::FinishCredits() // FUNCTION: SHH 0x10e19700
@@ -449,14 +449,14 @@ ISilentHillTriggerSavePrompt::ISilentHillTriggerSavePrompt() // FUNCTION: SHH 0x
 	: m_pTriggerWhenFinished(0)
 {
 }
-void ISilentHillTriggerSavePrompt::Prop_Serialize() // STUB: SHH 0x10e19790 // Property and script-definition stack slots differ.
+void ISilentHillTriggerSavePrompt::Prop_Serialize() // FUNCTION: SHH 0x10e19790
 {
 	IEntity::Prop_Serialize();
 	TScriptDef* pDef = GetClassScriptDef();
-	TProperty* pProp = 0;
-	pProp = pDef->Prop_AddInstPtr("Trigger When Finished", m_pTriggerWhenFinished, 0);
-	pProp->nSlayEdPropType = 2; // SlayEd property type name is unknown.
-	pProp->SetHelpText("The object to trigger when the player leaves the save game menu.");
+	TProperty* pProperty = 0;
+	pProperty = pDef->Prop_AddInstPtr("Trigger When Finished", m_pTriggerWhenFinished, 0);
+	pProperty->nSlayEdPropType = 2; // SlayEd property type name is unknown.
+	pProperty->SetHelpText("The object to trigger when the player leaves the save game menu.");
 }
 
 
@@ -512,14 +512,14 @@ void ISilentHillTriggerSavePrompt::FinishSavePrompt() // FUNCTION: SHH 0x10e19ac
 ISilentHillSubtitleTrigger::ISilentHillSubtitleTrigger() // FUNCTION: SHH 0x10e19b10
 {
 }
-void ISilentHillSubtitleTrigger::Prop_Serialize() // STUB: SHH 0x10e19ba0 // Property and script-definition stack slots differ.
+void ISilentHillSubtitleTrigger::Prop_Serialize() // FUNCTION: SHH 0x10e19ba0
 {
 	IEntity::Prop_Serialize();
 	TScriptDef* pDef = GetClassScriptDef();
-	TProperty* pProp = 0;
-	pProp = pDef->Prop_AddStr("Subtitle Entry Name", m_subtitleEntryName, 0);
-	pProp->nSlayEdPropType = 2; // SlayEd property type name is unknown.
-	pProp->SetHelpText("The name of the entry in the subtitle file.");
+	TProperty* pProperty = 0;
+	pProperty = pDef->Prop_AddStr("Subtitle Entry Name", m_subtitleEntryName, 0);
+	pProperty->nSlayEdPropType = 2; // SlayEd property type name is unknown.
+	pProperty->SetHelpText("The name of the entry in the subtitle file.");
 }
 
 
@@ -678,6 +678,18 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillAchieveme
 // Template instances and helpers emitted by this object:
 // FUNCTION: SHH 0x10e1e370 ??$UninitializedCopy@PAUTSilentHillAchievementEntry@@PAU1@@opt@@YAXPAUTSilentHillAchievementEntry@@00@Z
 // FUNCTION: SHH 0x10e1e770 ??$MoveOpt@PAUTSilentHillAchievementEntry@@PAU1@@detail@opt@@YAXPAUTSilentHillAchievementEntry@@00U?$IsPODTag@$0A@@01@@Z
+
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
+
+void ISilentHillSubtitleTrigger::Trigger() // FUNCTION: SHH 0x10e19c20
+{
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	m_elapsedTime = 0.0f;
+	m_currentSubtitle = 0;
+	if (IStandard->base.pIF->pMovieSubtitleManager)
+		IStandard->base.pIF->pMovieSubtitleManager->Query(m_subtitleEntryName.GetBufPtr(), m_dSubtitleLines);
+}
 // STUB: SHH 0x10e1bf30 ??$XML_ElementList@UTSilentHillAchievementEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillAchievementEntry@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TSilentHillAchievementEntry>(char const*, TArray<TSilentHillAchievementEntry>&, int);

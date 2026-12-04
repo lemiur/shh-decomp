@@ -230,8 +230,10 @@ bool IAIHint::IsCombatHint() // FUNCTION: SHH 0x106b1770
 	return false;
 }
 
-// TAIHintDependency::TAIHintDependency (retail 0x106b17b0) is left out: TProperty.h's TControllerInterface() writes -1
-// into an enum trait, which VC8 rejects. Retail stores 0xFFFFFFFF there, then SetTrait(HINTDEP_None).
+TAIHintDependency::TAIHintDependency() // FUNCTION: SHH 0x106b17b0
+{
+	SetTrait(HINTDEP_None);
+}
 
 TAIHintDependency::~TAIHintDependency() // FUNCTION: SHH 0x106b1830
 {
@@ -318,6 +320,58 @@ void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateProperties() // FU
 			m_pPreviousMesh = m_pInteractiveMesh;
 		}
 	}
+}
+
+bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b2370
+{
+	float fAlpha = pAI->GetBrain()->Get_AlphaDrive();
+	float fBeta = pAI->GetBrain()->Get_BetaDrive();
+	float fGamma = pAI->GetBrain()->Get_GammaDrive();
+	if (fAlpha > m_fAlphaMaximum || fAlpha < m_fAlphaMinimum)
+		return false;
+	if (fBeta > m_fBetaMaximum || fBeta < m_fBetaMinimum)
+		return false;
+	if (fGamma > m_fGammaMaximum || fGamma < m_fGammaMinimum)
+		return false;
+	return true;
+}
+
+bool TDriveVariables::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2900
+{
+	if (pAI->GetBrain()->Get_AlphaDrive() > 0.0f && (m_fAlphaDelta < 0.0f || m_fAlphaInstant < pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate < 0.0f))
+		return true;
+	if (pAI->GetBrain()->Get_BetaDrive() > 0.0f && (m_fBetaDelta < 0.0f || m_fBetaInstant < pAI->GetBrain()->Get_BetaDrive() || m_fBetaChangeRate < 0.0f))
+		return true;
+	if (pAI->GetBrain()->Get_GammaDrive() > 0.0f && (m_fGammaDelta < 0.0f || m_fGammaInstant < pAI->GetBrain()->Get_GammaDrive() || m_fGammaChangeRate < 0.0f))
+		return true;
+	return false;
+}
+
+bool TDriveVariables::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2ab0
+{
+	if (m_fAlphaDelta > 0.0f || m_fAlphaInstant > pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate > 0.0f)
+		return true;
+	if (m_fBetaDelta > 0.0f || m_fBetaInstant > pAI->GetBrain()->Get_BetaDrive() || m_fBetaChangeRate > 0.0f)
+		return true;
+	if (m_fGammaDelta > 0.0f || m_fGammaInstant > pAI->GetBrain()->Get_GammaDrive() || m_fGammaChangeRate > 0.0f)
+		return true;
+	return false;
+}
+
+void TDriveVariables::UpdateVariables_Tick(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x106b27b0
+{
+	float fAlpha = pAI->GetBrain()->Get_AlphaDrive();
+	float fBeta = pAI->GetBrain()->Get_BetaDrive();
+	float fGamma = pAI->GetBrain()->Get_GammaDrive();
+	if (m_fAlphaChangeRate != 0.0f)
+		fAlpha += m_fAlphaChangeRate * fElapsed;
+	if (m_fBetaChangeRate != 0.0f)
+		fBeta += m_fBetaChangeRate * fElapsed;
+	if (m_fGammaChangeRate != 0.0f)
+		fGamma += m_fGammaChangeRate * fElapsed;
+	pAI->GetBrain()->Set_AlphaDrive(fAlpha);
+	pAI->GetBrain()->Set_BetaDrive(fBeta);
+	pAI->GetBrain()->Set_GammaDrive(fGamma);
 }
 
 bool TDriveVariables::ShouldTick() // FUNCTION: SHH 0x106b2bc0

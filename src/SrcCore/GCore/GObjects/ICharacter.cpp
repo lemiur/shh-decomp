@@ -211,7 +211,7 @@ void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 	f.XML_ChildValue("BoneInfoFile", m_customBoneInfoFile);
 }
 
-void TCharacterLoadInfo::PreCache() // STUB: SHH 0x10512380 // The PC binary-XML flag offset and filename stack slots still differ.
+void TCharacterLoadInfo::PreCache() // FUNCTION: SHH 0x10512380
 {
 	if (!m_customFootstepRuleFile.IsEmpty())
 	{
@@ -269,7 +269,7 @@ TCharacterBoneInfo::~TCharacterBoneInfo() // FUNCTION: SHH 0x10512840
 {
 }
 
-void TCharacterBoneInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105128d0 // The XML child-value helpers still need their inline definitions.
+void TCharacterBoneInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105128d0
 {
 	f.XML_ChildValue("HeadBone", m_headBoneName);
 	f.XML_ChildValue("ChestBone", m_chestBoneName);
@@ -726,7 +726,7 @@ void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRen
 
 
 
-void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10513dd0 // The shared XML formatter templates account for a different temporary frame.
+void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513dd0
 {
 	f.XML_ElementList("Character", m_dCharacter, INT_MAX);
 	f.XML_ElementList("CharacterBoneMap", m_dBoneMap, INT_MAX);
@@ -751,7 +751,7 @@ void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) /
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10513ef0 // The shared XML formatter templates account for a different temporary frame.
+void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513ef0
 {
 	f.XML_Attr("Name", m_idsCharacterName);
 	f.XML_Element("SharedCharacterVariation", m_sharedVariation, 0, "id");
@@ -3824,41 +3824,41 @@ bool ICharacter::IsThreadPlaying(int thread) // FUNCTION: SHH 0x10521aa0
 
 
 
+void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
+{
+	m_health.isDead = true;
 
 
 
 
 
 
+	ICharacter* pKiller = rtti_cast<ICharacter>(TGO::GetObject(DLG.m_lastHitBy, false));
+	if (pKiller)
+	{
+		pKiller->Event_KilledEnemy(this);
+		if (!m_notifiedKillerOfDeath)
+		{
+			m_notifiedKillerOfDeath = true;
+		}
+	}
+
+	if (!m_bCinematicDeath)
+	{
+		if (m_fadeTime >= 0.0f)
+		{
+			Render_InitiateFadeSequence(1.0f, 0.0f, m_fadeTime, 1);
+		}
+
+		if (GetAI())
+			GetAI()->Enable(false);
+		if (m_pInventory && TGO::GetPlayer() != this)
+			Inventory()->DropAll();
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3927,28 +3927,28 @@ void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 
 
 
+void ICharacter::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10521f30
+{
+
+	if (TGO::MPServerOrClient())
+	{
+		Respawn(params);
+		return;
+	}
 
 
 
+	Phys_RemoveController();
 
+	m_health.isDead = true;
 
+	IObject::Event_Die(params);
 
+	ExecuteScript(TIDStringLiteral("Killed"), 0.0f, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::GetPlayer() == this && !TGO::GodMode())
+		DieAsPlayer(params);
+}
 void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 {
 
@@ -4307,17 +4307,17 @@ TVector ICharacter::GetTranslation(scripting::TSequence* pSequence) // FUNCTION:
 
 
 
+void ICharacter::Event_CutSceneStart() // FUNCTION: SHH 0x10523440
+{
+	if (pState->IsCurCategory(7))
+		if (!pState->IsCurCategory(2))
+			if (TGO::GetPlayer() != this)
+			{
 
 
-
-
-
-
-
-
-
-
-
+				ExecuteScript(TIDStringLiteral("CallReturnFromCommittedState"), 0.0f, 0);
+			}
+}
 
 
 
@@ -6460,9 +6460,19 @@ void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunity
 
 
 
+bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
+{
+	if (pState->IsCurCategory(2) && !pState->IsCurCategory(4))
+		return false;
 
+	if (IsAIControlled() && AI() && !AI()->Blocking())
+		return false;
 
+	if (pState->IsCurCategory(4))
+		return true;
 
+	return false;
+}
 
 
 
@@ -6528,29 +6538,19 @@ void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunity
 
 
 
+int ICharacter::ConvertIncomingNormalToSide(const TVector& n) // FUNCTION: SHH 0x1052d240
+{
 
+	unsigned int side = 0;
+	if (n.z < -0.707f) side |= 0x100;
+	else if (n.z > 0.707f) side |= 0x800;
+	else if (n.x > 0.0f) side |= 0x200;
+	else side |= 0x400;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (n.z < 0.0f) side |= 0x80000;
+	else side |= 0x800000;
+	return side;
+}
 bool ICharacter::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x1052d300
 {
 	return false;
@@ -7392,23 +7392,23 @@ int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0
 	}
 	return -1;
 }
+TRegisterCapsule* ICharacter::FindCapsule(const TIDString& name) // FUNCTION: SHH 0x1052f370
+{
+	if (name.IsEmpty())
+		return 0;
 
+	if (!pCapsules)
+		return 0;
 
+	TArray<TRegisterCapsule>& capsules = pCapsules->m_dList;
+	for (int i = 0; i < capsules.Length(); i++)
+	{
+		if (capsules[i].pCreatedFrom->m_name == name)
+			return &capsules.At(i);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x1052f430
 {
 	m_pMesh->RegisterBoneGroup(slot, boneGroupName);
@@ -8954,25 +8954,25 @@ template void THashString<TCharacterBoneInfo const*, 37>::Insert(const char*, TC
 template THashNode<TCharacterLoadInfo const*>* THashAllocator<TCharacterLoadInfo const*>::Allocate();
 // STUB: SHH 0x1053d050 ?Allocate@?$THashAllocator@PBUTCharacterBoneInfo@@@@QAEPAU?$THashNode@PBUTCharacterBoneInfo@@@@XZ // The shared THashAllocator allocation path differs from the retail instance.
 template THashNode<TCharacterBoneInfo const*>* THashAllocator<TCharacterBoneInfo const*>::Allocate();
-// STUB: SHH 0x10541b80 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10541b80 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter>&, int);
-// STUB: SHH 0x10541d80 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10541d80 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TBoneMap>&, int);
-// STUB: SHH 0x10541f80 ??$XML_Element@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTIKTuningParameters@TXML@ICharacterVariationManager@@00@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10541f80 ??$XML_Element@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTIKTuningParameters@TXML@ICharacterVariationManager@@00@Z
 template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TIKTuningParameters&, const char*, const char*);
-// STUB: SHH 0x105420c0 ??$XML_Element@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x105420c0 ??$XML_Element@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
 template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TCharacter::TVariation&, const char*, const char*);
-// STUB: SHH 0x10542200 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542200 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
 // STUB: SHH 0x10542400 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
-// STUB: SHH 0x10542600 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542600 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
-// STUB: SHH 0x10542800 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542800 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>&, int);
-// STUB: SHH 0x10542a00 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542a00 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>&, int);
-// STUB: SHH 0x10542c00 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542c00 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>&, int);
 // FUNCTION: SHH 0x10548c80 ??$Prop_AddGrpList__@UTCharacterModification@IModifyCharacter@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCharacterModification@IModifyCharacter@@@@FG0H@Z
 // FUNCTION: SHH 0x1055c580 ??0?$TDataCache@UTCharacterLoadInfo@@@@QAE@XZ

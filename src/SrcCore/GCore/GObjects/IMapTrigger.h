@@ -27,7 +27,7 @@ struct IMapTrigger : public IEntity /* +0x0 */ {
 	void SetSpawnIndex(int);
 	static void ForceSetMapCompleted(bool bCompleted); // imaptrigger.h:46
 	float m_fFadeTime; /* +0x210 */
-protected: friend struct TConsoleCommandReloadMap;
+protected: friend struct TConsoleCommandReloadMap; friend struct TConsoleCommandChangeMap;
 	float m_fFadeTimeLeft; /* +0x214 */
 	bool m_readyToTransition; /* +0x218 */
 	float m_fHudAlphaSaved; /* +0x21C */

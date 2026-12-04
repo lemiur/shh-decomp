@@ -84,7 +84,7 @@ struct TCharState
 	bool IsCurCategory(unsigned int seq) const { return m_curSeqCategoryWithOverrides.IsSet(seq); }
 	bool IsCurCategory(unsigned int seq, unsigned int seq2) const { return m_curSeqCategoryWithOverrides.IsSet(seq) || m_curSeqCategoryWithOverrides.IsSet(seq2); }
 	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3) const;
-	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4) const;
+	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4) const { return m_curSeqCategoryWithOverrides.IsSet(seq) || m_curSeqCategoryWithOverrides.IsSet(seq2) || m_curSeqCategoryWithOverrides.IsSet(seq3) || m_curSeqCategoryWithOverrides.IsSet(seq4); }
 	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4, unsigned int seq5) const;
 	bool IsCurLooping() const;
 	TBitField<96> CategoryWithOverrides(const scripting::TSequence* pSeqToExamine) const;
@@ -139,7 +139,7 @@ struct TCharState
 	void SetForcedVelocityDir(float x, float y, float z);
 	int NumHomingBones() const;
 	TArray<short>& GetHomingBones();
-	void AddHomingBone(short boneIdx);
+	void AddHomingBone(short boneIdx) { m_homingBones.Add(boneIdx); }
 	TArray<TString> dClassification; /* +0x000 */
 	int m_iForceTweenTime; /* +0x020 */
 	int m_iForceSkipTime; /* +0x024 */

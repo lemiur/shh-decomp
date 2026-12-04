@@ -132,7 +132,7 @@ void TSilentHillObjectiveDatabase::GetObjectiveList(TArray<TSilentHillObjective>
 	dObjectiveList = m_dObjectiveList; }
 
 
-void TSilentHillObjectiveDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d802c0 // Stack reservation differs by 4 bytes (retail zeroed slot at ebp-0xa0, frame 0xc4; open, as TAssetTree::TFileDirPair::XML_Serialize).
+void TSilentHillObjectiveDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d802c0
 {
 	f.XML_ElementList<TSilentHillObjective>("Entry", m_dObjectiveList, 0x7fffffff); }
 

@@ -613,7 +613,7 @@ bool IInvestigationPuzzleController::SerializePersistentData(TArchive& aArchive)
 
 
 
-void TXMLPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ea2540 // Open. The XML_Element referent agrees, but the declined inlining leaves different frame operands.
+void TXMLPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ea2540
 {
 	f.XML_Element("puzzles:FocusPointGrid", m_focusPointGrid, 0, "id");
 }

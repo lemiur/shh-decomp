@@ -442,25 +442,25 @@ void TRndVtxFormat::AddStreamDelimiter(unsigned short streamIdx) // FUNCTION: SH
 
 
 
-unsigned short TRndVtxFormat::CalculateVtxSizeForStream(unsigned short streamIdx) // STUB: SHH 0x1105cae0 // The original local layout differs for per-stream stride calculation.
+unsigned short TRndVtxFormat::CalculateVtxSizeForStream(unsigned short streamIdx) // FUNCTION: SHH 0x1105cae0
 {
-	unsigned short byteSize = 0;
-	unsigned short delimiter = 0;
-	for (; delimiter < m_numVtxAttributes; ++delimiter)
+	unsigned short vtxSize = 0;
+	unsigned short delimiterIdx = 0;
+	for (; delimiterIdx < m_numVtxAttributes; ++delimiterIdx)
 	{
-		if (m_pVtxAttributes[delimiter].m_usage == RND_VTXATTRIBUTEUSAGE_STREAMDELIMITER && m_pVtxAttributes[delimiter].a.m_streamID == streamIdx)
+		if (m_pVtxAttributes[delimiterIdx].m_usage == RND_VTXATTRIBUTEUSAGE_STREAMDELIMITER && m_pVtxAttributes[delimiterIdx].a.m_streamID == streamIdx)
 		{
 			break;
 		}
 	}
-	unsigned short i = delimiter + 1;
-	while (i < m_numVtxAttributes && m_pVtxAttributes[i].m_usage != RND_VTXATTRIBUTEUSAGE_STREAMDELIMITER)
+	unsigned short attribIdx = delimiterIdx + 1;
+	while (attribIdx < m_numVtxAttributes && m_pVtxAttributes[attribIdx].m_usage != RND_VTXATTRIBUTEUSAGE_STREAMDELIMITER)
 	{
-		byteSize += m_pVtxAttributes[i].GetByteLengthOfVtxAttributeSize();
-		++i;
+		vtxSize += m_pVtxAttributes[attribIdx].GetByteLengthOfVtxAttributeSize();
+		++attribIdx;
 	}
-	m_pVtxAttributes[delimiter].a.m_sizeBytes = static_cast<unsigned char>(byteSize);
-	return byteSize;
+	m_pVtxAttributes[delimiterIdx].a.m_sizeBytes = static_cast<unsigned char>(vtxSize);
+	return vtxSize;
 }
 
 

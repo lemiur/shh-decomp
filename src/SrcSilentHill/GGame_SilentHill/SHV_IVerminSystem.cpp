@@ -346,7 +346,7 @@ bool IVerminManager::InitXML() // FUNCTION: SHH 0x10ec2890 // The resource-loadi
 }
 
 
-void IVerminManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec2970 // The XML element-list call leaves a different inliner frame.
+void IVerminManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec2970
 {
 	f.XML_ElementList("Vermin", m_dVermin, INT_MAX);
 }
@@ -1852,9 +1852,9 @@ template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<
 // FUNCTION: SHH 0x10ed3b40 ??_E?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ed9af0 ??_G?$TScriptDefTemplate@UIVerminSystem@@@@UAEPAXI@Z // Compiler-generated deleting destructor.
 
-// STUB: SHH 0x10ece240 ??$XML_ElementList@UTMesh@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMesh@TVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
-// STUB: SHH 0x10ece440 ??$XML_ElementList@UTState@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTState@TVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
-// STUB: SHH 0x10ecf400 ??$XML_ElementList@UTVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
+// FUNCTION: SHH 0x10ece240 ??$XML_ElementList@UTMesh@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMesh@TVermin@IVerminManager@@@@H@Z
+// FUNCTION: SHH 0x10ece440 ??$XML_ElementList@UTState@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTState@TVermin@IVerminManager@@@@H@Z
+// FUNCTION: SHH 0x10ecf400 ??$XML_ElementList@UTVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVermin@IVerminManager@@@@H@Z
 // FUNCTION: SHH 0x10ed0960 ??$UninitializedCopy@PAUTVermin@IVerminSystem@@PAU12@@opt@@YAXPAUTVermin@IVerminSystem@@00@Z
 // FUNCTION: SHH 0x10ed26e0 ??0TVermin@IVerminSystem@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10ed2a20 ??4TVermin@IVerminSystem@@QAEAAU01@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.

@@ -86,7 +86,7 @@ TUpdateVariableController::TUpdateVariableController(const TIDString& varName) /
 { m_varNameTemp = varName;
 }
 
-void TUpdateVariableController::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10254170 // Verify the action table, switch encoding and property calls.
+void TUpdateVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254170
 { TVariableDefinition varDef;
 	if (!TVariableSystem::GetInstance()->GetVariableDefinition(m_varNameTemp, varDef))
 	{
@@ -140,7 +140,7 @@ void TUpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x1025
 }
 
 
-void TUpdateVariable::UpdateProps() // STUB: SHH 0x10254470 // Verify the selected definition and local lifetimes.
+void TUpdateVariable::UpdateProps() // FUNCTION: SHH 0x10254470
 {
 	unsigned int nTrait = GetTrait();
 	if (nTrait > 0)
@@ -373,7 +373,7 @@ void TTestVariable::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10254c
 }
 
 
-void TTestVariable::UpdateProps() // STUB: SHH 0x10254d80 // Verify the selected definition and local lifetimes.
+void TTestVariable::UpdateProps() // FUNCTION: SHH 0x10254d80
 {
 	unsigned int nTrait = GetTrait();
 	if (nTrait > 0)
@@ -426,7 +426,7 @@ TTestVariableController::TTestVariableController(const TIDString& varName) // FU
 { m_varNameTemp = varName;
 }
 
-void TTestVariableController::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10254f90 // Verify the action table, switch encoding and property calls.
+void TTestVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254f90
 { TVariableDefinition varDef;
 	if (!TVariableSystem::GetInstance()->GetVariableDefinition(m_varNameTemp, varDef))
 	{

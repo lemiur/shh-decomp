@@ -1884,7 +1884,7 @@ public:
 	void Clear();
 	void PushBack(const T& item);
 	void Serialize(TArchive& aArchive);
-
+	const T& GetFirstItem() const { return pHead->item; }
 	struct iterator
 	{
 		TNode* pNode;
@@ -1896,7 +1896,7 @@ public:
 		iterator operator++(int) { TNode* pOld = pNode; pNode = pNode->pNext; return iterator(pOld); }
 		int operator!=(iterator other) const { return pNode != other.pNode; }
 	};
-
+	int Length() const { int count = 0; for (TNode* pNode = pHead; pNode; pNode = pNode->pNext) ++count; return count; }
 	TNode* GetHead() const { return pHead; }
 	bool IsEmpty() const { return pHead == 0; }
 	iterator begin() const { return iterator(pHead); }

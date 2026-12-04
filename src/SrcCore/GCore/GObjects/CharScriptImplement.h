@@ -192,7 +192,7 @@ struct TRule_Magnet;
 struct TRule_PickupRule;
 struct TTargetFinder;
 struct TTargetHomer;
-struct TAIBranch;
+struct TAIBranch { scripting::TSequence* pSequence; float weight; TAIBranch(scripting::TSequence* pSeq, float fWeight) : pSequence(pSeq), weight(fWeight) {} };
 
 struct TIKRule
 {
@@ -537,7 +537,7 @@ struct TCharScriptData
 	void Activation_Pop(); // charscriptimplement.cpp:729
 	void PreAITick(float elapsed); // charscriptimplement.cpp:683
 	void PostAITick(float elapsed); // charscriptimplement.cpp:699
-	void ForceStateSwitch(bool bForceOn); // charscriptimplement.h:737
+	void ForceStateSwitch(bool bForceOn) { m_bForceStateSwitch = bForceOn; } // charscriptimplement.h:737
 	void ConvertCharToGlob(const TVector& charSpace, TVector& globSpace); // charscriptimplement.cpp:734
 	void ConvertGlobToChar(const TVector& globSpace, TVector& charSpace); // charscriptimplement.cpp:739
 	void ConvertCtrlToGlob(const TVector& ctrlSpace, TVector& globSpace); // charscriptimplement.cpp:744

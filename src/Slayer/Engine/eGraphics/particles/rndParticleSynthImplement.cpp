@@ -560,7 +560,7 @@ TResource<TRndTexture> TParticleSynthSlayerInterface::Texture_Precache(const cha
 
 
 
-void TParticleSynthSlayerInterface::Texture_Uncache(TResource<TRndTexture>& hTexture) // STUB: SHH 0x10fe7660 // The unlock path has a different inlined resource-manager frame.
+void TParticleSynthSlayerInterface::Texture_Uncache(TResource<TRndTexture>& hTexture) // FUNCTION: SHH 0x10fe7660
 {
 	if (IStandard->base.pIF->Res())
 		IStandard->base.pIF->Res()->Unlock(hTexture.m_pResBase, false, false);
@@ -639,7 +639,7 @@ TResource<TRndModel> TParticleSynthSlayerInterface::AllocMeshModelInst(const TSt
 
 
 
-void TParticleSynthSlayerInterface::FreeMeshModelInst(TResource<TRndModel>& pRndModel) // STUB: SHH 0x10fe78e0 // The model resource assertion and template release stack layout still differ.
+void TParticleSynthSlayerInterface::FreeMeshModelInst(TResource<TRndModel>& pRndModel) // FUNCTION: SHH 0x10fe78e0
 {
 
 

@@ -62,4 +62,14 @@ struct TProjectileInfo
 	TProjectileInfo(TVector& _vDirection, bool bLocal);
 };
 
+struct TEventParams_ProjImpact
+{
+	unsigned int typeId;
+	TVector impactLocation;
+	TVector impactNormal;
+	unsigned int impactSurfaceMaterialId;
+	TEventParams_ProjImpact(); // projectilemacro.h:42
+	TEventParams_ProjImpact(unsigned int);
+}; // sizeof 0x40
+
 #endif

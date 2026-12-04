@@ -94,53 +94,53 @@ IAlex::~IAlex() // STUB: SHH 0x10cc9310
 
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../SrcCore/GCore/GObjects/TWeaponManager.h"
+#include "../../Slayer/StdGlobal/StdSlayEdStreamingCache.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
+{
+	ICharacter::PreCache();
 
+	TSlayEdStreamingCacheManager* pCacheManager = 0;
+	if (TGO::RunningEditor())
+		pCacheManager = IStandard->base.pIF->pRes->GetSlayEdStreamingCacheManager();
+	if (pCacheManager)
+		pCacheManager->PushArtificialGroup("Alex Inventory");
 
+	PrecachePickupsFromRelaunch();
 
+	TWeaponManager::GetInstance()->PreCache("barehands");
+	TWeaponManager::GetInstance()->PreCache("largeknife");
+	TWeaponManager::GetInstance()->PreCache("ceremonialdagger");
+	TWeaponManager::GetInstance()->PreCache("pipe");
+	TWeaponManager::GetInstance()->PreCache("crowbar");
+	TWeaponManager::GetInstance()->PreCache("axe");
+	TWeaponManager::GetInstance()->PreCache("pulaskiaxe");
+	TWeaponManager::GetInstance()->PreCache("saw");
+	TWeaponManager::GetInstance()->PreCache("upgrade_pistol");
+	TWeaponManager::GetInstance()->PreCache("upgrade_shotgun");
+	TWeaponManager::GetInstance()->PreCache("upgrade_rifle");
+	TWeaponManager::GetInstance()->PreCache("pistol");
+	TWeaponManager::GetInstance()->PreCache("shotgun");
+	TWeaponManager::GetInstance()->PreCache("rifle");
+	TWeaponManager::GetInstance()->PreCache("laser");
+	TWeaponManager::GetInstance()->PreCache("beef_jerky");
+	TWeaponManager::GetInstance()->PreCache("M01_Bunny");
+	TWeaponManager::GetInstance()->PreCache("M05_SpecialKey");
 
+	if (TGO::RunningEditor())
+	{
+		if (pCacheManager)
+			pCacheManager->PopArtificialGroup();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TSlayEdStreamingCacheManager* pLevelCacheManager = IStandard->base.pIF->pRes->GetSlayEdStreamingCacheManager();
+		if (pLevelCacheManager)
+			pLevelCacheManager->PushArtificialGroup("Level-Specific Pickups");
+		TWeaponManager::GetInstance()->PreCache();
+		if (pLevelCacheManager)
+			pLevelCacheManager->PopArtificialGroup();
+	}
+}
 
 
 
@@ -909,13 +909,41 @@ void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 
 
 
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
+#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include <dinput.h>
+#include "../../SrcCore/GCore/GameExec.h"
 
+void IAlex::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ccc7c0
+{
 
 
+	if (L_HoldingControl() && L_HoldingShift() && L_HoldingAlt() && IEngine()->Input()->DebugKeyState(DIK_SLASH) == 1)
+	{
+		if (!m_bArtistFlashlightMode)
+		{
+			IObject* pCamera = TGO::GetCamera();
 
+			m_saveSource.Copy(m_LightFlashlight.m_SourceMtx);
+			m_saveTarget.Copy(m_LightFlashlight.m_TargetMtx);
+			m_LightFlashlight.m_SourceMtx.ConvertToObjectRelative(pCamera);
+			m_LightFlashlight.m_TargetMtx.ConvertToObjectRelative(pCamera);
+			m_bArtistFlashlightMode = true;
+		}
+		else
+		{
+			m_LightFlashlight.m_SourceMtx.Copy(m_saveSource);
+			m_LightFlashlight.m_TargetMtx.Copy(m_saveTarget);
+			m_bArtistFlashlightMode = false;
+		}
+	}
 
 
+	ICharacterSilentHill::Tick(params);
 
 
 
@@ -928,55 +956,27 @@ void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 
 
 
+	if (m_additionalHeadCountdown > 0.0)
+	{
+		float fRatio = m_additionalHeadCountdown / m_additionalHeadCountdownOrig;
+		m_additionalHeadPitchDeg = m_additionalHeadPitchDegOrig * MSin(fRatio * (3.1415927f / 2.0f));
+		m_additionalHeadYawDeg = m_additionalHeadYawDegOrig * MSin(fRatio * (3.1415927f / 2.0f));
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_additionalHeadCountdown -= params.elapsed;
+		if (m_additionalHeadCountdown < 0.0)
+		{
+			m_additionalHeadCountdownOrig = 0.0f;
+			m_additionalHeadCountdown = 0.0f;
+			m_additionalHeadPitchDegOrig = 0.0f;
+			m_additionalHeadPitchDeg = 0.0f;
+			m_additionalHeadYawDegOrig = 0.0f;
+			m_additionalHeadYawDeg = 0.0f;
+		}
+	}
+}
 void IAlex::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10ccd270
 {
 	static TIDString tidRenderFlashlight = TIDStringLiteral("RENDER_FLASHLIGHT");

@@ -35,16 +35,16 @@ template void TArray<TAI*>::Erase(TAI**, TAI**);
 template void TArray<TAI*>::SetAllocLength(int);
 template TAI** TArray<TAI*>::Allocate(int);
 
-
-
-
-
-
-
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIStimulusMgr.h"
+#include "AINavMeshFloodFiller.h"
+#include "AIDebug.h"
+#include "AIDebugCommands.h"
+#include "AIWorkingMemory.h"
+#include "AISensorMgr.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "AISquadMgr.h"
 
 
 
@@ -289,14 +289,14 @@ void TAITimeMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605550
 
 
 
+void TAIMgr::OnMapUnload() // STUB: SHH 0x10605d30
+{
+	TAINavMeshFaceFloodFiller::OnMapUnload();
+	TAINavMeshFloodFiller::OnMapUnload();
+	TAIDebugMgr::OnMapUnload();
 
-
-
-
-
-
-
-
+	TAIDebugCommandMgr::GetInstance()->ClearPrimitives();
+}
 
 
 
@@ -317,25 +317,47 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 }
 
+void TAIMgr::UpdateDebugLevel() // STUB: SHH 0x10605d80
+{
 
+	unsigned int debugLevel = AIDEBUG_FLAG_OFF;
 
+	unsigned int renderFlags = AIDEBUGRND_NONE;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugGeneral)
 
+		debugLevel |= AIDEBUG_FLAG_SHOWGENERAL;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugActions)
 
+		debugLevel |= AIDEBUG_FLAG_SHOWACTIONS;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugGoals)
 
+		debugLevel |= AIDEBUG_FLAG_SHOWGOALS;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugPlanning)
 
+		debugLevel |= AIDEBUG_FLAG_SHOWPLANNING;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugTargeting)
 
+		debugLevel |= AIDEBUG_FLAG_SHOWTARGETING;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugSensing)
 
+		debugLevel |= AIDEBUG_FLAG_SHOWSENSING;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugAstar)
 
+		debugLevel |= AIDEBUG_FLAG_SHOWASTAR;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugDialog)
 
+		debugLevel |= AIDEBUG_FLAG_DEBUGDIALOG;
 
+	if (IStandard->base.pIF->pDynamicParams->aiDebugHints)
+		renderFlags |= AIDEBUGRND_SHOWHINTS;
 
 
 
@@ -344,6 +366,10 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 
 
+	TAIDebugMgr::m_nDebugLevelFlags = debugLevel;
+	TAIDebugMgr::m_nRenderDebugFlags = renderFlags;
+	TAIDebugMgr::Update();
+}
 
 
 
@@ -355,37 +381,61 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 
 
+void TAIMgr::Tick(float fElapsed) // STUB: SHH 0x10605ec0
+{
 
 
 
+	UpdateDebugLevel();
 
 
 
 
 
 
+	Mem_PushCategory("AI", MEMORYGROUP_PROGRAMMING);
 
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_AI);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_MgrTick");
 
+	s_pTimeMgr->Tick(fElapsed);
 
 
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_CharStimulus");
+	UpdateAICharacterStimuli();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_StimMgr");
+	s_pStimulusMgr->Update();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_Sensors");
+	UpdateAISensors();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_Squads");
+	s_pSquadMgr->Update();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
+	CollectGarbage();
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TTimerManager::PopGroup(TIMERCAT_AI);
 
+	Mem_PopCategory("AI");
+}
 
 
 
@@ -457,22 +507,30 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 
 
+void TAIMgr::UpdateAISensors() // STUB: SHH 0x10606200
+{
 
 
 
 
 
 
+	TAI* pAI = 0;
 
 
 
 
+	int iCurrentAI = 0;
 
 
 
 
 
+	if (!s_pdRegisteredAIs)
+		return;
 
+	if (s_pdRegisteredAIs->Length() <= 0)
+		return;
 
 
 
@@ -485,28 +543,54 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 
 
+	TArray<TAI*>& dRegisteredAIs = *s_pdRegisteredAIs;
+	if (s_iNextAIToProcess >= dRegisteredAIs.Length())
+		s_iNextAIToProcess = 0;
 
 
 
 
 
+	while (s_iNextAIToProcess != 0 && iCurrentAI != s_iNextAIToProcess)
+		++iCurrentAI;
 
 
+	int iFirstAI = iCurrentAI;
+	bool bLooped = false;
 
+	bool bUpdateDistributedSensors = true;
 
 
 
+	while (!bLooped)
+	{
+		pAI = dRegisteredAIs[iCurrentAI];
 
 
 
+		if (iCurrentAI + 1 >= dRegisteredAIs.Length())
+			iCurrentAI = 0;
+		else
+			++iCurrentAI;
 
+		if (iCurrentAI == iFirstAI)
+			bLooped = true;
 
 
 
+		if (!pAI->IsSensing())
+			continue;
 
+		if (pAI->GetSensorMgr()->UpdateSensors(bUpdateDistributedSensors))
+		{
+			s_iNextAIToProcess = iCurrentAI;
+			bUpdateDistributedSensors = false;
+		}
+	}
 
 
 
+}
 
 
 
@@ -516,13 +600,28 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 
 
+void TAIMgr::CollectGarbage() // STUB: SHH 0x10606320
+{
+	TAI* pAI = 0;
 
+	ASSERT(s_pWorkingMemoryCentral);
+	ASSERT(s_pdRegisteredAIs);
 
 
 
+	s_pWorkingMemoryCentral->CollectGarbage();
 
 
 
+	for (int i = 0; i < s_pdRegisteredAIs->Length(); ++i)
+	{
+		pAI = (*s_pdRegisteredAIs)[i];
+		if (pAI)
+		{
+			pAI->GetWorkingMemory()->CollectGarbage();
+		}
+	}
+}
 
 
 
@@ -531,151 +630,53 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 
 
+bool TAIMgr::RegisterAI(TAI* pAI) // STUB: SHH 0x10606400
+{
 
 
+	if (!pAI || !pAI->m_pCharacter)
+		return false;
 
 
 
+	if (!s_pdRegisteredAIs->Contains(pAI))
+	{
+		s_pdRegisteredAIs->Add(pAI);
 
 
 
+		if (s_pStimulusMgr)
 
+			s_pStimulusMgr->AddSensingObject(pAI);
 
 
+		return true;
+	}
 
+	return false;
+}
 
 
+bool TAIMgr::UnregisterAI(TAI* pAI) // STUB: SHH 0x10606460
+{
+	if (s_pdRegisteredAIs->Contains(pAI))
+	{
+		s_pdRegisteredAIs->RemoveItem(pAI);
 
 
 
+		if (s_pStimulusMgr)
 
+			s_pStimulusMgr->RemoveSensingObject(pAI);
 
 
+		return true;
+	}
 
+	return false;
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// STUB: SHH 0x106068b0 ?GetInstance@TAIDebugCommandMgr@@SAPAU1@XZ

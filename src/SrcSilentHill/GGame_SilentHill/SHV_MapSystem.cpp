@@ -884,7 +884,7 @@ void TSilentHillMapDatabase::GetMapList(TArray<TSilentHillMap>& dMapList) // FUN
 	dMapList = m_dEntries;
 }
 
-void TSilentHillMapDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d78440 // Retail calls an out-of-line XML_ElementList instance.
+void TSilentHillMapDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d78440
 {
 	f.XML_ElementList<TSilentHillMap>("Map", m_dEntries, 0x7fffffff);
 }
@@ -1165,7 +1165,7 @@ template IInstance* TScriptDefTemplate<ISilentHillTriggerMapScreen>::CreateDefau
 // FUNCTION: SHH 0x10d7de90 ??$Serialize@UTSilentHillMapDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillMapDatabase@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillMapDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillMapDatabase&, TArchive&);
 
-// STUB: SHH 0x10d7ac40 ??$XML_ElementList@UTSilentHillMap@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillMap@@@@H@Z // Retail and the reconstruction use different XML element-list inline paths.
+// FUNCTION: SHH 0x10d7ac40 ??$XML_ElementList@UTSilentHillMap@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillMap@@@@H@Z
 // FUNCTION: SHH 0x10d7de00 ??$Move@PAUTSilentHillMap@@PAU1@@opt@@YAXPAUTSilentHillMap@@00@Z
 // FUNCTION: SHH 0x10d7e1d0 ??$placement_new@UTSilentHillMap@@U1@@@YAPAUTSilentHillMap@@PAXABU0@@Z
 // STUB: SHH 0x10d7c7b0 ??$Res_DeserializeBinary@UTSilentHillMapDatabase@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z

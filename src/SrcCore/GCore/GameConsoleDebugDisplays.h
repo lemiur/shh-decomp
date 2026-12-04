@@ -234,7 +234,7 @@ struct TConsoleDebugDisplayDamage : public TConsoleDebugDisplay
 		TDamageInfo();
 		void Free() { delete[] pszDesc1; delete[] pszDesc2; }
 	}; // sizeof 0xC
-	virtual ~TConsoleDebugDisplayDamage(); // override
+	virtual ~TConsoleDebugDisplayDamage() { m_dInfo.Reset(); } // override
 	virtual void DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent); // override
 	virtual void OnMapUnload(); // override
 	static void Tick(float fElapsed);
@@ -332,7 +332,7 @@ struct TConsoleDebugDisplayGOAP : public TConsoleDebugDisplay
 	int m_nTraceOffset; /* +0x014 */
 	unsigned int m_nPrevTraceCount; /* +0x018 */
 	RTTI_DECLARE(TConsoleDebugDisplayGOAP, TConsoleDebugDisplay)
-	TConsoleDebugDisplayGOAP();
+	TConsoleDebugDisplayGOAP() : m_eState(0), m_nTraceOffset(0), m_nPrevTraceCount(0) {}
 	virtual void DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent); // override
 	static ICharacter* GetCharacterClosestToCamera();
 	static int MessageSortFunction(const TAIDebugMsg** p1, const TAIDebugMsg** p2);
@@ -717,7 +717,7 @@ struct TConsoleDebugDisplayStreaming : public TConsoleDebugDisplay
 	static int s_groupFocus;
 	static TConsoleDebugDisplayStreaming* s_pGlobalInst;
 	static TStreamingBucketSizeMeter s_SizeMeters[16];
-	TConsoleDebugDisplayStreaming();
+	TConsoleDebugDisplayStreaming() { s_pGlobalInst = this; m_pMessage = NULL; m_nMessage = 0; s_bExpand = false; s_groupFocus = 0; }
 	virtual void DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent); // override
 	void DisplayWarning(const TString& str);
 	static void AddSizeMeter(int index, float x, float y, float percent, bool bIsTotal);

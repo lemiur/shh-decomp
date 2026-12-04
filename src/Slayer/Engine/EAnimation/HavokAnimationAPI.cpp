@@ -3535,15 +3535,15 @@ void hkVector4::setMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10fc9c90
 	m_quad.m128_f32[3] = s * a.m_quad.m128_f32[3];
 }
 
-void hkVector4::setInterpolate4(const hkVector4& a, const hkVector4& b, float t) // STUB: SHH 0x10fc9d40 // The order of the interpolation temporaries still differs.
+void hkVector4::setInterpolate4(const hkVector4& a, const hkVector4& b, float t) // FUNCTION: SHH 0x10fc9d40
 {
-	const float tWeight = t;
-	const float sWeight = static_cast<float>(1.0 - tWeight);
-	hkVector4& interpolated = *this;
-	interpolated(0) = sWeight * a(0) + tWeight * b(0);
-	interpolated(1) = sWeight * a(1) + tWeight * b(1);
-	interpolated(2) = sWeight * a(2) + tWeight * b(2);
-	interpolated(3) = sWeight * a(3) + tWeight * b(3);
+	const float weightT = t;
+	const float sWeight = static_cast<float>(1.0 - weightT);
+	hkVector4& self = *this;
+	self(0) = sWeight * a(0) + weightT * b(0);
+	self(1) = sWeight * a(1) + weightT * b(1);
+	self(2) = sWeight * a(2) + weightT * b(2);
+	self(3) = sWeight * a(3) + weightT * b(3);
 }
 
 float hkVector4::dot4(const hkVector4& a) const // FUNCTION: SHH 0x10fc9ef0

@@ -58,7 +58,7 @@ void TBoneNameSerializer::TBoneRef::GetBone(void* skelInst, TCBoneAnimTarget& ta
 	target.m_bones[target.m_nBones++] = TAnimationAPI::Skel_GetBoneIndex(skelInst, m_name);
 }
 
-void TBoneNameSerializer::TBoneGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bfef40
+void TBoneNameSerializer::TBoneGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bfef40
 {
 	formatter.XML_Attr("RootRel", m_rootRel);
 	formatter.XML_Attr("Name", m_name);
@@ -98,7 +98,7 @@ void TBoneNameSerializer::TBoneGroup::GetBones(void* skelInst, TCBoneAnimTarget&
 		m_groupRefs[i]->GetBones(skelInst, target);
 }
 
-void TBoneNameSerializer::TBoneGroupList::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bff250
+void TBoneNameSerializer::TBoneGroupList::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bff250
 {
 	formatter.XML_ElementList("BoneGroup", m_groups, 0x7fffffff);
 	if (formatter.XML_IsReading())

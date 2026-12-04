@@ -543,7 +543,7 @@ template void TScriptState_wade_nav<char_script_Order>::Exit();
 template void TScriptState_wade_nav<char_script_Order>::SetAnim();
 // FUNCTION: SHH 0x108fa5d0 ?ScoreControl@?$TScriptState_wade_nav@Uchar_script_Order@@@@UAE_NXZ
 template bool TScriptState_wade_nav<char_script_Order>::ScoreControl();
-// STUB: SHH 0x108fa610 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Order@@@@UAEXM@Z
+// FUNCTION: SHH 0x108fa610 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Order@@@@UAEXM@Z
 template void TScriptState_wade_nav<char_script_Order>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x108fa690 ?ExecuteMoves@?$TScriptState_wade_nav@Uchar_script_Order@@@@UAEXM@Z
 template void TScriptState_wade_nav<char_script_Order>::ExecuteMoves(float);

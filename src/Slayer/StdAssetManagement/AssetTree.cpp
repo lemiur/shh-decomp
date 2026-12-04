@@ -503,7 +503,7 @@ void TAssetTree::TSubdirectory::SerializeBinary(TArchive& archive, TAssetTree* p
 }
 
 
-void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd0ca0 // The fixed-array XML formatter and temporary layout differ from retail.
+void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd0ca0
 {
 	if (formatter.XML_IsReading())
 	{
@@ -1210,7 +1210,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd5480 ?AccumulateNames@?$THashString@G$0BDN@@@QBEXAAU?$TArray@PBD@@@Z
 // FUNCTION: SHH 0x10bd54f0 ?Find@?$THashString@G$0BDN@@@QBEGPBD@Z
 // FUNCTION: SHH 0x10bd55b0 ?Find@?$THashString@G$0BDN@@@QBE_NAAGPBD@Z
-// STUB: SHH 0x10bd5670 ?Insert@?$THashString@G$0BDN@@@QAEXPBDG@Z // The hash insertion path still differs in node and copied-string temporaries.
+// FUNCTION: SHH 0x10bd5670 ?Insert@?$THashString@G$0BDN@@@QAEXPBDG@Z
 // FUNCTION: SHH 0x10bd5830 ?Clear@?$THashString@G$0BDN@@@QAEXXZ
 // FUNCTION: SHH 0x10bd5980 ??1?$THashAllocator@G@@QAE@XZ
 // FUNCTION: SHH 0x10bd59e0 ??1?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAE@XZ
@@ -1221,7 +1221,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd5da0 ?HashKey@?$THashString@G$0BDN@@@QBEIPBD@Z
 // STUB: SHH 0x10bd5e70 ?Allocate@?$THashAllocator@G@@QAEPAU?$THashNode@G@@XZ // Allocation and free-list setup still differ in inlined assertion and node temporaries.
 // FUNCTION: SHH 0x10bd5f30 ?Free@?$THashAllocator@G@@QAEPAU?$THashNode@G@@PAU2@@Z
-// STUB: SHH 0x10bd5fb0 ?PreAllocate@?$THashAllocator@G@@QAEXH@Z // Allocation and free-list setup still differ in inlined assertion and node temporaries.
+// FUNCTION: SHH 0x10bd5fb0 ?PreAllocate@?$THashAllocator@G@@QAEXH@Z
 // FUNCTION: SHH 0x10bd61b0 ?HashKey@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10bd6280 ?Clear@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXXZ
 // FUNCTION: SHH 0x10bd63d0 ??1?$THashAllocator@PAUTDuplicateTracker@PackageSystem@@@@QAE@XZ
@@ -1455,3 +1455,4 @@ template void TArray<PackageSystem::Helpers::TFileTimePair>::Expand(int);
 template void TArray<PackageSystem::Helpers::TFileTimePair>::MoveToNewBuffer();
 template void TArray<PackageSystem::Helpers::TFileTimePair>::SetAllocLength(int);
 template PackageSystem::Helpers::TFileTimePair* TArray<PackageSystem::Helpers::TFileTimePair>::Allocate(int);
+template TArray<PackageSystem::TAssetTree::TFileDirPair>::TArray();

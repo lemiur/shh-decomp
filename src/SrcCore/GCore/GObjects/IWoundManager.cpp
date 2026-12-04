@@ -136,7 +136,7 @@ IWoundManager::TWoundXML::TChunk::TChunk() : m_idsChunkType(TIDStringLiteral("Ra
 {}
 
 
-void IWoundManager::TWoundXML::TChunk::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102beb90 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TChunk::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102beb90
 {
 	TBase::XML_Serialize(f);
 	f.XML_Element("chunk:Chunk", m_chunkDef, 0, "id");
@@ -737,7 +737,7 @@ IWoundManager::TWoundXML::TCharacterDecal::TCharacterDecal() : m_scale(10.0f), m
 {}
 
 
-void IWoundManager::TWoundXML::TCharacterDecal::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c1b10 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TCharacterDecal::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1b10
 {
 	TBase::XML_Serialize(f);
 	f.XML_ChildValueList("MeshName", m_dMeshName);
@@ -779,7 +779,7 @@ IWoundManager::TWoundXML::TDamageLocation::TDamageLocation() : m_offset(0.0f, 0.
 {}
 
 
-void IWoundManager::TWoundXML::TDamageLocation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c1de0 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TDamageLocation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1de0
 {
 	f.XML_Attr("BoneName", m_idsBoneName);
 	f.XML_Element("Offset", m_offset, 0, "id");
@@ -793,7 +793,7 @@ IWoundManager::TWoundXML::TDamage::TDamage() // FUNCTION: SHH 0x102c1e40
 {}
 
 
-void IWoundManager::TWoundXML::TDamage::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c1f80 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TDamage::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1f80
 {
 	f.XML_Attr("Type", m_idsType);
 	f.XML_Element("DamageLocation", m_damageLocation, 0, "id");
@@ -1131,7 +1131,7 @@ IWoundManager::TWoundXML::TCharacter::TCharacter() // FUNCTION: SHH 0x102c3b10
 {}
 
 
-void IWoundManager::TWoundXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c3b70 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c3b70
 {
 	f.XML_Attr("Name", m_strName);
 	f.XML_ElementList("DamagablePart", m_dDamagablePart, INT_MAX);
@@ -1276,7 +1276,7 @@ void IWoundManager::TWoundXML::Reset() // FUNCTION: SHH 0x102c3d90
 
 
 
-void IWoundManager::TWoundXML::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c4580 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c4580
 {
 	f.XML_ElementList("WorldDecal", m_dWorldDecal, INT_MAX);
 	f.XML_ElementList("Sound", m_dSound, INT_MAX);
@@ -4643,9 +4643,9 @@ template TArray<TResource<TRndMaterial> >& TArray<TResource<TRndMaterial> >::ope
 
 
 // FUNCTION: SHH 0x102d8c00 static ValidateName
-// STUB: SHH 0x102e9020 ??$XML_Attr@I@TXMLPropertyFormatter@@QAE_NPBDAAI@Z // XML helper expansion and temporary layout still differ.
+// FUNCTION: SHH 0x102e9020 ??$XML_Attr@I@TXMLPropertyFormatter@@QAE_NPBDAAI@Z
 template bool TXMLPropertyFormatter::XML_Attr<unsigned int>(const char*, unsigned int&);
-// STUB: SHH 0x102f0d00 ??$XML_Attr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAI@Z // XML helper expansion and temporary layout still differ.
+// FUNCTION: SHH 0x102f0d00 ??$XML_Attr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAI@Z
 
 // FUNCTION: SHH 0x102e5e30 ??0?$TArray@PAUTInstance@IWoundManager@@@@QAE@XZ
 template TArray<IWoundManager::TInstance*>::TArray();
@@ -5424,13 +5424,13 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 // FUNCTION: SHH 0x102dfe10 ??1TChunkSetupProperties@ChunkSystem@@QAE@XZ
 // FUNCTION: SHH 0x102dfe90 ??1TChunkEffectProperties@ChunkSystem@@QAE@XZ
 // STUB: SHH 0x102e2a80 ??$XML_Element@UTVector@@@TXMLPropertyFormatter@@QAEXPBDAAUTVector@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102e73f0 ??$XML_Element@UTMatrix4@@@TXMLPropertyFormatter@@QAEXPBDAAUTMatrix4@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102e8ee0 ??$XML_Element@UTXMLChunk@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLChunk@ChunkSystem@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102e73f0 ??$XML_Element@UTMatrix4@@@TXMLPropertyFormatter@@QAEXPBDAAUTMatrix4@@00@Z
+// FUNCTION: SHH 0x102e8ee0 ??$XML_Element@UTXMLChunk@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLChunk@ChunkSystem@@00@Z
 // STUB: SHH 0x102e91a0 ??$XML_Element@UTRectangle@@@TXMLPropertyFormatter@@QAEXPBDAAUTRectangle@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102e9360 ??$XML_Element@UTDamageLocation@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTDamageLocation@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102e9360 ??$XML_Element@UTDamageLocation@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTDamageLocation@TWoundXML@IWoundManager@@00@Z
 // STUB: SHH 0x102e94a0 ??$XML_ElementList@UTDamage@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDamage@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102e98a0 ??$XML_ElementList@UTDamagablePart@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102e9aa0 ??$XML_ElementList@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102e98a0 ??$XML_ElementList@UTDamagablePart@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@H@Z
+// FUNCTION: SHH 0x102e9aa0 ??$XML_ElementList@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@H@Z
 // STUB: SHH 0x102eacd0 ??$XML_ElementList@UTWorldDecal@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
 // STUB: SHH 0x102eaed0 ??$XML_ElementList@UTSound@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSound@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
 // STUB: SHH 0x102eb0d0 ??$XML_ElementList@UTFX@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFX@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
@@ -5440,13 +5440,13 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 // STUB: SHH 0x102eb8d0 ??$XML_ElementList@UTCharacterDecal@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
 // STUB: SHH 0x102ebad0 ??$XML_ElementList@UTSpawnGroup@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
 // STUB: SHH 0x102ebcd0 ??$XML_ElementList@UTKillGroup@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102ebed0 ??$XML_ElementList@UTCharacter@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@H@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102ebed0 ??$XML_ElementList@UTCharacter@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@H@Z
 // STUB: SHH 0x102ed450 ??$XML_Element@UTVector@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTVector@@11@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102f07c0 ??$XML_Element@UTMatrix4@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMatrix4@@11@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102f0a60 ??$XML_Element@UTXMLChunk@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLChunk@ChunkSystem@@11@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102f07c0 ??$XML_Element@UTMatrix4@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMatrix4@@11@Z
+// FUNCTION: SHH 0x102f0a60 ??$XML_Element@UTXMLChunk@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLChunk@ChunkSystem@@11@Z
 // FUNCTION: SHH 0x102f0db0 ??$GetIntValue@I@@YAXAAIABUTString@@@Z
 // STUB: SHH 0x102f0e40 ??$XML_Element@UTRectangle@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRectangle@@11@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102f10e0 ??$XML_Element@UTDamageLocation@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDamageLocation@TWoundXML@IWoundManager@@11@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102f10e0 ??$XML_Element@UTDamageLocation@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDamageLocation@TWoundXML@IWoundManager@@11@Z
 // FUNCTION: SHH 0x102fa010 ??$SerializeAttribute@I@TXMLPropNodeLink@@QAEXPBDABI@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x102fbfe0 ??0TChunkMeshTemplate@ChunkSystem@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x102fc1d0 ??0TChunkSetupProperties@ChunkSystem@@QAE@ABU01@@Z

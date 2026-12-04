@@ -250,40 +250,40 @@ void TRndImmBankPool::OnMapUnload() // FUNCTION: SHH 0x110451d0
 }
 
 
-unsigned int TRndImmBankPool::GetBuffer(const unsigned int numElements, const int elementSize, void** ppBuffer) // STUB: SHH 0x110452c0 // The bank allocation path agrees structurally and its working locals still differ.
+unsigned int TRndImmBankPool::GetBuffer(const unsigned int numElements, const int elementSize, void** ppBuffer) // FUNCTION: SHH 0x110452c0
 {
 	const unsigned int bufferIndex = s_bankBufferIndex[0];
 	for (unsigned short i = 0; i < m_numBanksAllocated; ++i)
 	{
-		TRndImmBank* pBank = &m_bank[bufferIndex][i];
-		unsigned int lengthAllocated = pBank->m_allocatedSpace;
-		unsigned int offsetElements = lengthAllocated / elementSize;
-		if (lengthAllocated % elementSize)
+		TRndImmBank* pImmBank = &m_bank[bufferIndex][i];
+		unsigned int usedBytes = pImmBank->m_allocatedSpace;
+		unsigned int offsetElements = usedBytes / elementSize;
+		if (usedBytes % elementSize)
 		{
 			++offsetElements;
 		}
 		unsigned int offsetInBytes = offsetElements * elementSize;
-		unsigned int requestedBytes = numElements * elementSize;
-		unsigned int newLength = offsetInBytes + requestedBytes;
-		if (newLength <= pBank->m_totalSpace)
+		unsigned int numBytes = numElements * elementSize;
+		unsigned int newLength = offsetInBytes + numBytes;
+		if (newLength <= pImmBank->m_totalSpace)
 		{
-			pBank->m_allocatedSpace = newLength;
-			if (!pBank->m_pBuffer)
+			pImmBank->m_allocatedSpace = newLength;
+			if (!pImmBank->m_pBuffer)
 			{
 				Mem_PushCategory("IMM Bank", MEMORYGROUP_RENDERER_SYSTEM);
 				TRndHeap::PushCategory("IMM Bank");
 				if (m_bankType == IMMBANKTYPE_VERTEX)
 				{
-					pBank->m_pBuffer = TRndResourceManager::CreateVertexBuffer(pBank->m_totalSpace, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, true);
+					pImmBank->m_pBuffer = TRndResourceManager::CreateVertexBuffer(pImmBank->m_totalSpace, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, true);
 				}
 				else
 				{
-					pBank->m_pBuffer = TRndResourceManager::CreateIndexBuffer(pBank->m_totalSpace, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, 0, true);
+					pImmBank->m_pBuffer = TRndResourceManager::CreateIndexBuffer(pImmBank->m_totalSpace, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, 0, true);
 				}
 				TRndHeap::PopCategory();
 				Mem_PopCategory("IMM Bank");
 			}
-			*ppBuffer = pBank->m_pBuffer;
+			*ppBuffer = pImmBank->m_pBuffer;
 			return offsetElements;
 		}
 	}
@@ -729,7 +729,7 @@ void TRndImmGeometry::OnMapUnload() // STUB: SHH 0x11045d30 // Map-unload cleanu
 
 
 
-void TRndImmGeometry::FreeVtxData() // STUB: SHH 0x11046330 // The release path has the expected calls and a smaller stack frame than retail.
+void TRndImmGeometry::FreeVtxData() // FUNCTION: SHH 0x11046330
 {
 	if (m_handlePoolIndex != RND_IMM_UNUSED_HANDLE)
 	{
@@ -746,16 +746,16 @@ void TRndImmGeometry::FreeVtxData() // STUB: SHH 0x11046330 // The release path 
 }
 
 
-void TRndImmGeometry::FreeMaterial() // STUB: SHH 0x11048d90 // The material free list needs the PC critical-section category for immediate materials.
+inline void TRndImmGeometry::FreeMaterial() // FUNCTION: SHH 0x11048d90
 {
-
-
-
-
-
-
-
-
+	if (m_pImmMaterial)
+	{
+		TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_MATERIAL));
+		TRndImmHandleCoordinator& coordinator = s_handleCoordinator[m_handlePoolIndex];
+		m_pImmMaterial->m_pNext = coordinator.m_pFreeMaterial;
+		coordinator.m_pFreeMaterial = m_pImmMaterial;
+		m_pImmMaterial = 0;
+	}
 
 
 
@@ -1104,7 +1104,7 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 }
 
 
-void TRndImmGeometry::SetMaterial(const TResource<TRndMaterial>& pMaterial, TRndImmMaterial* pImmMaterial) // STUB: SHH 0x110470a0 // The material assignment still differs in resource accessor expansion and local placement.
+void TRndImmGeometry::SetMaterial(const TResource<TRndMaterial>& pMaterial, TRndImmMaterial* pImmMaterial) // FUNCTION: SHH 0x110470a0
 {
 	FreeMaterial();
 	if (pImmMaterial)

@@ -894,7 +894,7 @@ bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC stati
 
 
 // TGame::PreCacheGlobalSound
-void TGame::PreCacheGlobalSound() // STUB: SHH 0x101bf330 // Retail tests TStaticParams PC +0x66 (soundEnabled, X360 +0x56); the PC layout of TStaticParams is open.
+void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "PreCache_Global_Sound");
 	ASSERT(IStandard->base.pIF);
@@ -1028,7 +1028,7 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 
 
 // TGame::StartInitialStreamGroupLoading
-void TGame::StartInitialStreamGroupLoading() // STUB: SHH 0x101bfa90 // Retail tests TStaticParams PC +0x85 (enableStreaming, X360 +0x75); the PC layout of TStaticParams is open.
+void TGame::StartInitialStreamGroupLoading() // FUNCTION: SHH 0x101bfa90
 {
 
 	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming)
@@ -4301,7 +4301,7 @@ bool TGame::PreCacheGlobalBegin() // FUNCTION: SHH 0x101cdaf0
 	return true;
 }
 // TGame::PreCacheGlobalEnd
-bool TGame::PreCacheGlobalEnd() // STUB: SHH 0x101cdb10 // Retail reads a TString at TStaticParams PC +0x184 (taken as createPakMode, X360 +0x178); the PC layout of TStaticParams is open.
+bool TGame::PreCacheGlobalEnd() // FUNCTION: SHH 0x101cdb10
 {
 	IStandard->base.pIF->pRes->EndGlobalPreCachePhase();
 
@@ -6105,11 +6105,11 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101df440 ?IsTypeOf@TConsoleDebugDisplayAIInfo@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101df4c0 ?GetParentTypeInfo@TConsoleDebugDisplayAIInfo@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101df4f0 ?GetTypeName@TConsoleDebugDisplayAIInfo@@UAEPBDXZ
-// STUB: SHH 0x101df510 ?GetTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x101df540 ?IsTypeOf@TConsoleDebugDisplayGOAP@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x101df5c0 ?GetParentTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x101df5f0 ?GetTypeName@TConsoleDebugDisplayGOAP@@UAEPBDXZ
-// STUB: SHH 0x101df610 ??_GTConsoleDebugDisplayGOAP@@UAEPAXI@Z
+// FUNCTION: SHH 0x101df510 ?GetTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df540 ?IsTypeOf@TConsoleDebugDisplayGOAP@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df5c0 ?GetParentTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df5f0 ?GetTypeName@TConsoleDebugDisplayGOAP@@UAEPBDXZ
+// FUNCTION: SHH 0x101df610 ??_GTConsoleDebugDisplayGOAP@@UAEPAXI@Z
 // FUNCTION: SHH 0x101df660 ?GetTypeInfo@TConsoleDebugDisplayStandard@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101df690 ?IsTypeOf@TConsoleDebugDisplayStandard@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101df710 ?GetParentTypeInfo@TConsoleDebugDisplayStandard@@UBE?AUTTypeInfoPrim@@XZ
@@ -6170,7 +6170,7 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101e0490 ?IsTypeOf@TConsoleDebugDisplayDamage@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e0510 ?GetParentTypeInfo@TConsoleDebugDisplayDamage@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e0540 ?GetTypeName@TConsoleDebugDisplayDamage@@UAEPBDXZ
-// STUB: SHH 0x101e0560 ??_ETConsoleDebugDisplayDamage@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e0560 ??_ETConsoleDebugDisplayDamage@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e0600 ?GetTypeInfo@TConsoleDebugDisplayScriptTime@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e0630 ?IsTypeOf@TConsoleDebugDisplayScriptTime@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e06b0 ?GetParentTypeInfo@TConsoleDebugDisplayScriptTime@@UBE?AUTTypeInfoPrim@@XZ
@@ -6203,7 +6203,7 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101e0ef0 ?IsTypeOf@TConsoleDebugGPUPerfTracking@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e0f70 ?GetParentTypeInfo@TConsoleDebugGPUPerfTracking@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e0fa0 ?GetTypeName@TConsoleDebugGPUPerfTracking@@UAEPBDXZ
-// STUB: SHH 0x101e0fc0 ??_GTConsoleDebugDisplayStreaming@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e0fc0 ??_GTConsoleDebugDisplayStreaming@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e1010 ?GetTypeInfo@TConsoleDebugDisplayGamma@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e1040 ?IsTypeOf@TConsoleDebugDisplayGamma@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e10c0 ?GetParentTypeInfo@TConsoleDebugDisplayGamma@@UBE?AUTTypeInfoPrim@@XZ
@@ -6278,15 +6278,15 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TMeshCapsuleInfo
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSpecialFXXMLPreCacher>(TSpecialFXXMLPreCacher&, TArchive&);
 // STUB: SHH 0x101e97d0 ??$XML_SerializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSpecialFXXMLPreCacher>(TSpecialFXXMLPreCacher&, TArchive&);
-// STUB: SHH 0x101e9c50 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101e9c50 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, TArchive&);
-// STUB: SHH 0x101e9d60 ??$XML_DeserializeText@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshAttachmentInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x101e9d60 ??$XML_DeserializeText@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshAttachmentInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, TTextReader&, TSaxParserInterface*);
 // STUB: SHH 0x101e9e50 ??$XML_SerializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshAttachmentInfo>(TMeshAttachmentInfo&, TArchive&);
-// STUB: SHH 0x101e9f50 ??$Serialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101e9f50 ??$Serialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, TArchive&);
-// STUB: SHH 0x101ea060 ??$XML_DeserializeText@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshCapsuleInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x101ea060 ??$XML_DeserializeText@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshCapsuleInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, TTextReader&, TSaxParserInterface*);
 // STUB: SHH 0x101ea150 ??$XML_SerializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
@@ -6300,10 +6300,10 @@ template void TXMLPropertyFormatter::Serialize<TSpecialFXXMLPreCacher>(const cha
 // STUB: SHH 0x101eb410 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x101eb500 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
-// STUB: SHH 0x101eb660 ??$Deserialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x101eb660 ??$Deserialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, const TXMLPropNodeLink*);
 // FUNCTION: SHH 0x101eb840 ??$Serialize@UTMeshCapsuleInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
-// STUB: SHH 0x101eb9a0 ??$Deserialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x101eb9a0 ??$Deserialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, const TXMLPropNodeLink*);
 // STUB: SHH 0x101ebd80 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 // STUB: SHH 0x101ebf00 ??$Deserialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
