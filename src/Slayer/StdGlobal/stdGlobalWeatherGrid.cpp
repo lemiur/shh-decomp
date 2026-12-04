@@ -851,11 +851,11 @@ bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTION: SHH
 	return true;
 }
 
-bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // STUB: SHH 0x10f3ebe0 // Open. The axis tests agree, but the float temporaries are in different stack slots.
+bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ebe0
 {
-	float distanceX = a.m_center.x - m_center.x;
-	float areaWidth = a.m_radiusw + m_radiusw;
-	if (distanceX > areaWidth || distanceX < -areaWidth)
+	float dx = a.m_center.x - m_center.x;
+	float combinedWidth = a.m_radiusw + m_radiusw;
+	if (dx > combinedWidth || dx < -combinedWidth)
 		return false;
 
 	float yDistance = a.m_center.y - m_center.y;

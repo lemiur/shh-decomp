@@ -49,12 +49,12 @@ struct TShellInterface
 	virtual void LostContext();
 };
 
-inline TShellInterface::TShellInterface() // STUB: SHH 0x1118bbd0 // The shell implementation startup caller that emits this inline constructor remains open.
+inline TShellInterface::TShellInterface() // FUNCTION: SHH 0x1118bbd0
 {
 	s_Interface = this;
 }
 
-inline TShellInterface::~TShellInterface() // STUB: SHH 0x1118bbf0 // The shell implementation cleanup caller that emits this inline destructor remains open.
+inline TShellInterface::~TShellInterface() // FUNCTION: SHH 0x1118bbf0
 {
 	s_Interface = 0;
 }

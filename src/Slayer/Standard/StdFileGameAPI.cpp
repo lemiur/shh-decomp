@@ -460,23 +460,23 @@ void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, voi
 	}
 }
 
-void StdFile::CloseCompressed(TStdFileHandle* pFileHandle) // STUB: SHH 0x100b06d0 // The buffer pointer and compressed and uncompressed sizes occupy different stack slots.
+void StdFile::CloseCompressed(TStdFileHandle* pFileHandle) // FUNCTION: SHH 0x100b06d0
 {
 	if (pFileHandle->m_syncWriteMode)
 	{
 		void* pOut;
-		unsigned int UncompressedSize = pFileHandle->m_memoryFileReadPos;
-		int CompressedSize;
-		CompressData(pFileHandle->m_CompressionType, UncompressedSize, pFileHandle->m_pCompressedData, &CompressedSize, &pOut);
+		unsigned int uncompressedSize = pFileHandle->m_memoryFileReadPos;
+		int compressedSize;
+		CompressData(pFileHandle->m_CompressionType, uncompressedSize, pFileHandle->m_pCompressedData, &compressedSize, &pOut);
 
-		float ratio = static_cast<float>(CompressedSize) / UncompressedSize;
+		float ratio = static_cast<float>(compressedSize) / uncompressedSize;
 		if (ratio > 0.9f)
 		{
 			printf("Compression ratio only %2d%%... saving uncompressed version.\n", static_cast<int>(1.0 - ratio * 100.0 + 0.5));
-			StdOSFile::WriteSync(pFileHandle->m_pSyncHandle, UncompressedSize, pFileHandle->m_pCompressedData);
+			StdOSFile::WriteSync(pFileHandle->m_pSyncHandle, uncompressedSize, pFileHandle->m_pCompressedData);
 		}
 		else
-			StdOSFile::WriteSync(pFileHandle->m_pSyncHandle, CompressedSize, pOut);
+			StdOSFile::WriteSync(pFileHandle->m_pSyncHandle, compressedSize, pOut);
 
 		StdOSFile::Unlock(pFileHandle->m_pSyncHandle);
 		StdOSFile::Close(pFileHandle->m_pSyncHandle);

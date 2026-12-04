@@ -3,6 +3,489 @@
 #include "StdRTTI.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
 #include "StdDynArray.hpp"
+#include "SHV_IBossBreakable.h"
+#include "../../SrcCore/GCore/GObjects/TargetFinder.h"
+#include "StdTimer.h"
+#include "InstanceManager.h"
+#include "../../SrcCore/GHavokPhysics/HavokCollisionSystem.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "StdMemory.h"
+#include "StdMathBound.h"
+#include "StdAssert.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+
+
+
+
+
+INSTANCE_IMPLEMENT(IBossBreakable, IDynamicMesh) // FUNCTION: SHH 0x10e22ea0 // FUNCTION: SHH 0x10e22eb0 // FUNCTION: SHH 0x10e22ec0 // FUNCTION: SHH 0x10e22ed0 // FUNCTION: SHH 0x10e22ee0
+
+
+
+
+
+
+
+IBossBreakable::IBossBreakable() // FUNCTION: SHH 0x10e22f20
+	: m_offsetToCenter(0.0f, 0.0f, 0.0f), m_pDestroyedMesh(0), m_triggerWhenHit(0), m_useDestroyedMesh(true), m_dead(false), m_destroyedCollisionInit(false), m_damageThreshold(0.0f), m_childBreakableIndex(-1), m_pBoss(0)
+{
+	mesh.m_file.SetPath("");
+
+	m_myClass = PHYSICS_CLASS_SCENE;
+}
+
+
+IBossBreakable::~IBossBreakable() // FUNCTION: SHH 0x10e230a0
+{
+
+}
+
+
+void IBossBreakable::Object_Remove() // FUNCTION: SHH 0x10e231b0
+{
+	for (int i = 0; i < m_dChildMeshes.Length(); i++)
+	{
+		delete m_dChildMeshes[i];
+	}
+
+	if (m_pDestroyedMesh != m_pMesh)
+	{
+		delete m_pDestroyedMesh;
+		m_pDestroyedMesh = 0;
+	}
+
+	IMesh::Object_Remove();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IBossBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e23e90
+{
+	TScopeTimer scopeTimer(__FILE__, __LINE__, "IBossBreakableTick");
+
+	if (m_destroyedCollisionInit)
+	{
+		delete m_physicsRep;
+		m_physicsRep = 0;
+
+		InitBounds();
+		GetPhysics()->EnableAllCollision(true);
+		m_destroyedCollisionInit = false;
+	}
+
+	IDynamicMesh::Tick(params);
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+}
+
+
+
+void IBossBreakable::Prop_Serialize() // FUNCTION: SHH 0x10e24000
+{
+	IDynamicMesh::Prop_Serialize();
+
+	GetClassScriptDef()->Prop_AddFlt("Damage Threshold", m_damageThreshold, 0, 0.0f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddMesh("Destroyed Mesh", "", m_destroyedMeshSpec, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Take Damage", m_triggerWhenHit, 0);
+
+	GetClassScriptDef()->Prop_AddInstPtr("Boss Character", m_pBoss, 0);
+	GetClassScriptDef()->Prop_AddMeshList("Child Breakable Meshes", "", m_dChildBreakableMeshes, 6, 0);
+	GetClassScriptDef()->Prop_AddGrpList_("Child Boss Breakable Chunks", m_dChildBreakables, 6, 0, __FILE__, __LINE__);
+
+	GetClassScriptDef()->Prop_AddInstPtrList("Trigger When Broken", m_dTriggerWhenDestroyed, 6, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IBossBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10e242a0
+{
+	if (m_dead)
+	{
+		params.m_allowDeath = false;
+		return;
+	}
+
+
+	IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(this));
+
+	IMesh::Event_Die(params);
+
+	GetPhysics()->EnableAllCollision(false);
+
+	m_dead = true;
+
+	if (m_useDestroyedMesh)
+	{
+		if (m_pDestroyedMesh)
+		{
+
+
+			m_pMesh = m_pDestroyedMesh;
+			params.m_allowDeath = false;
+			m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
+			m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+			m_destroyedCollisionInit = true;
+		}
+		else
+		{
+			params.m_allowDeath = true;
+		}
+	}
+	else
+	{
+		params.m_allowDeath = true;
+	}
+	IStandard->base.pIF->pRes->EndStreamGroup();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IBossBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggerer, const TGTargeterTransform& transform) const // FUNCTION: SHH 0x10e24d60
+{
+	IMesh::GetAsTarget(prospect, triggerer, transform);
+	prospect.type = 8;
+}
+
+
+
+
+
+void IBossBreakable::RegisterStreamingMesh() // STUB: SHH 0x10e24d90 // Retail stores the GetResource wrapper result without a return temporary; ours keeps one.
+{
+
+
+
+	TResource_Base* pResource = 0;
+	TFileName fileName;
+	mesh.GetResourceLockName(fileName);
+
+
+	pResource = IStandard->base.pIF->Res()->GetResource(TFileName(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
+
+
+
+
+
+
+
+
+	if (pResource && (pResource->m_flags & 0x20))
+	{
+
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pResource, this, 0, StreamingCallbackLoad, IMesh::StreamingCallbackActivate, IMesh::StreamingCallbackDeactivate, IMesh::StreamingCallbackUnload);
+	}
+	int groupIndex = IObject::GetStreamGroupIndexForObject(this);
+	if (groupIndex != -1)
+		IStandard->base.pIF->pStreamMgr->RegisterStreamingCallback(StreamGroupLoadCallback, this);
+}
+void IBossBreakable::StreamGroupLoadCallback(int groupIndex, void* pData) // FUNCTION: SHH 0x10e24f30
+{
+
+
+	IBossBreakable* pBreakable = static_cast<IBossBreakable*>(pData);
+	int myGroupIndex = IObject::GetStreamGroupIndexForObject(pBreakable);
+
+
+	if (myGroupIndex != groupIndex)
+		return;
+
+	Mem_PushCategory("Break_BossCallback", MEMORYGROUP_PROGRAMMING);
+	IStandard->base.pIF->pRes->BeginStreamGroup(groupIndex);
+	if (pBreakable->m_pDestroyedMesh)
+		pBreakable->m_pDestroyedMesh->Load(pBreakable->m_destroyedMeshSpec);
+	for (int i = 0; i < pBreakable->m_dChildBreakableMeshes.Length(); i++)
+	{
+		ASSERT(StrLen(pBreakable->m_dChildBreakableMeshes[i].m_file.GetFilePath()));
+
+		pBreakable->m_dChildMeshes[i]->Load(pBreakable->m_dChildBreakableMeshes[i]);
+	}
+
+
+	pBreakable->m_breakController.Init(pBreakable);
+
+
+	for (int j = 0; j < pBreakable->m_dChildBreakables.Length(); j++)
+	{
+		pBreakable->m_dChildBreakables.At(j).Init(pBreakable);
+	}
+
+
+	IStandard->base.pIF->pRes->EndStreamGroup();
+	Mem_PopCategory("Break_BossCallback");
+}
+
+
+void IBossBreakable::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10e250f0
+{
+
+
+	IBossBreakable* pBreakable = static_cast<IBossBreakable*>(pThisInstance);
+
+	IMesh::StreamingCallbackLoad(pMasterResource, pThisInstance, pData);
+
+
+	Mem_PushCategory("Stream_BossLoad", MEMORYGROUP_PROGRAMMING);
+
+
+
+	if (pBreakable->m_pMesh->m_pModel->GetNumMeshes())
+	{
+		TBoundBox box;
+		pBreakable->m_pMesh->GetLocalBounds(pBreakable->m_pMesh->m_baseMesh, box);
+		pBreakable->m_offsetToCenter = box.GetCenter();
+	}
+	Mem_PopCategory("Stream_BossLoad");
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10e25c00 ??0?$TArray@UTGMMeshSpec@@@@QAE@XZ
 // FUNCTION: SHH 0x10e25c80 ??1?$TArray@UTGMMeshSpec@@@@UAE@XZ
@@ -95,3 +578,11 @@ template void TArray<ChunkSystem::TBreakController>::SetAllocLength(int);
 template ChunkSystem::TBreakController* TArray<ChunkSystem::TBreakController>::Allocate(int);
 // FUNCTION: SHH 0x10e26160 ??_E?$TArray@UTBreakController@ChunkSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e270d0 ??_G?$TProperty_GroupList@UTBreakController@ChunkSystem@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e25bc0 ??_GIBossBreakable@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e27ac0 ?CreateInstance@?$TScriptDefTemplate@UIBossBreakable@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e27c40 ?GetTypeInfo@?$TScriptDefTemplate@UIBossBreakable@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e27c70 ?CreateDefaultInstance@?$TScriptDefTemplate@UIBossBreakable@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e27e10 ??_G?$TScriptDefTemplate@UIBossBreakable@@@@UAEPAXI@Z
+// STUB: SHH 0x10e262f0 ??$Prop_AddGrpList__@UTBreakController@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakController@ChunkSystem@@@@FG0H@Z // Every byte agrees; match still reports a referent difference.
+// FUNCTION: SHH 0x10e27110 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakController@ChunkSystem@@@@UTBreakController@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e27a00 ??$Move@PAUTBreakController@ChunkSystem@@PAU12@@opt@@YAXPAUTBreakController@ChunkSystem@@00@Z

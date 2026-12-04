@@ -2,14 +2,14 @@
 #include "rndWeatherRain.h"
 #include "../particles/RndSimpleParticle.h"
 #include "../Geometry/RndIMM.h"
+#include "../material/RndMaterial_Particle.h"
+#include "../Scene/RndScene.h"
+#include "../../../Standard/StdMem_Track.h"
 
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x11e97e5c
+TMatrix4* TRainParticles::s_particleGrid;
+// GLOBAL: SHH 0x11e97e60
+TRainParticleSystem* s_pRainParticleSystem;
 
 
 
@@ -405,24 +405,24 @@ TRndWeatherRain::~TRndWeatherRain() // FUNCTION: SHH 0x11183b70
 }
 
 
-void TRndWeatherRain::Release() // STUB: SHH 0x11183be0 // The material, texture-resource, and splash release sequence remains incomplete.
+void TRndWeatherRain::Release() // FUNCTION: SHH 0x11183be0
 {
-	// The rain material/resource and splash release sequence needs recovery.
+	m_pMaterial.m_pResBase = 0;
+	m_enable = false;
+	m_splash.Release();
 
+	if (s_pRainParticleSystem)
+	{
+		delete s_pRainParticleSystem;
+	}
+	s_pRainParticleSystem = 0;
+	m_pParticleMaterial = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TRainParticles::s_particleGrid)
+	{
+		delete[] TRainParticles::s_particleGrid;
+	}
+	TRainParticles::s_particleGrid = 0;
 
 
 
@@ -436,18 +436,18 @@ void TRndWeatherRain::Release() // STUB: SHH 0x11183be0 // The material, texture
 }
 
 
-bool TRndWeatherRain::Init() // STUB: SHH 0x11183c90 // Particle-system allocation and particle-material registration remain incomplete.
+bool TRndWeatherRain::Init() // FUNCTION: SHH 0x11183c90
 {
-	// The rain particle system and material registration sequence needs recovery.
-	return false;
+	enum { MAX_RAIN_PARTICLES = 704 };
 
+	InitVolume();
+	m_splash.Init();
 
-
-
-
-
-
-
+	m_pMaterial = TRndMaterial_Particle::GetMaterial(RND_MATERIAL_PARTICLE_RAIN,
+		RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_AVERAGE, RND_PARTICLE_SHADER_REFRACTION);
+	s_pRainParticleSystem = new TRainParticleSystem(MAX_RAIN_PARTICLES);
+	m_pParticleMaterial = s_pRainParticleSystem->RegisterMaterial(m_pMaterial, 0, TRndScene::GetDefaultWorldListID());
+	return true;
 
 
 

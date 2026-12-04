@@ -138,10 +138,10 @@ void char_script_Feral::InitScript() // STUB: SHH 0x1095fd10
 
 
 }
-void char_script_Feral::InitInLevel() // STUB: SHH 0x10960310
+void char_script_Feral::InitInLevel() // FUNCTION: SHH 0x10960310
 {
-
-	// statement
+	parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	NameAIState(STATE_Stalk, TIDStringLiteral("FeralStalk"));
 
 }
 void char_script_Feral::StartFX() // FUNCTION: SHH 0x109603a0
@@ -172,23 +172,23 @@ void char_script_Feral::TickScript(float elapsed) // STUB: SHH 0x109603e0
 	// statement
 
 }
-bool char_script_Feral::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x109604e0
+bool char_script_Feral::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109604e0
 {
-
-
-	// statement
-
-	// statement
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
+	if (moveCondition & 0x1000)
+		pass &= bJumpInAir;
+	return pass;
 
 
 
 
 
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
+
+
 }
 
 void char_script_Feral::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x10960550

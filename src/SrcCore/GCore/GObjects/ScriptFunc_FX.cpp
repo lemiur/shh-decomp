@@ -4,6 +4,12 @@
 #include "CharScriptImplement.h"
 namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
 #include "GameCharState.h"
+#include "IStripFX.h"
+#include "IFXGroup.h"
+#include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+#undef GetObject
+#include "GO.h"
 
 
 
@@ -49,17 +55,11 @@ namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
 
 
 
-
-
-
-
-
-
-// STUB: SHH 0x105b5eb0 ?FX_ScreenShake@TScriptCharacter@scripting@@QAEXHMMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
+void scripting::TScriptCharacter::FX_ScreenShake(int type, float duration, float strength, float radius, float fallOff) // FUNCTION: SHH 0x105b5eb0
+{
+	TVector zero(0.0f, 0.0f, 0.0f);
+	FX_ScreenShake_common(duration, strength, radius, fallOff, false, zero, zero);
+}
 
 // STUB: SHH 0x105b5f20 ?FX_ScreenShake_common@TScriptCharacter@scripting@@AAEXMMMM_NABUTVector@@1@Z // Retail body remains to be reconstructed.
 
@@ -205,33 +205,33 @@ void scripting::TScriptCharacter::FX_Destroy(unsigned int& fx) // FUNCTION: SHH 
 
 
 
-// STUB: SHH 0x105b6440 ?FX_Scale@TScriptCharacter@scripting@@QAEXAAIM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_Scale(unsigned int& fx, float scale) // FUNCTION: SHH 0x105b6440
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
+	if (TFXHandle* handle = GetFXHandle(fx))
+		handle->GetFXGroup()->Scale(scale);
+}
 
+void scripting::TScriptCharacter::FX_SendEvent(unsigned int& fx, EParticleEventMsg event) // FUNCTION: SHH 0x105b6490
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
+	if (TFXHandle* handle = GetFXHandle(fx))
+		handle->ProcEvent(TFXEvent(event));
+}
 
+void scripting::TScriptCharacter::FX_AttachMesh(unsigned int& fx, int objectId, const TIDString& meshName) // FUNCTION: SHH 0x105b64e0
+{
 
-
-
-
-
-// STUB: SHH 0x105b6490 ?FX_SendEvent@TScriptCharacter@scripting@@QAEXAAIW4EParticleEventMsg@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x105b64e0 ?FX_AttachMesh@TScriptCharacter@scripting@@QAEXAAIHABUTIDString@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+	if (TFXHandle* handle = GetFXHandle(fx))
+		if (IFXGroup* group = handle->GetFXGroup())
+		{
+			if (objectId == -1)
+				objectId = m_scriptData->pCharacter->GetID();
+			group->Attach_Mesh(objectId, meshName, NULL, false);
+		}
+}
 
 // STUB: SHH 0x105b6550 ?FX_AttachBone@TScriptCharacter@scripting@@QAEXAAIABUTIDString@@_NH@Z // Retail body remains to be reconstructed.
 
@@ -262,17 +262,17 @@ void scripting::TScriptCharacter::FX_Destroy(unsigned int& fx) // FUNCTION: SHH 
 
 
 
-// STUB: SHH 0x105b6690 ?FX_AttachAttachment@TScriptCharacter@scripting@@QAEXAAIHABUTIDString@@@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_AttachAttachment(unsigned int& fx, int objectId, const TIDString& attachmentName) // FUNCTION: SHH 0x105b6690
+{
 
-
-
-
-
-
-
-
-
-
+	if (TFXHandle* handle = GetFXHandle(fx))
+		if (IFXGroup* group = handle->GetFXGroup())
+		{
+			if (objectId == -1)
+				objectId = m_scriptData->pCharacter->GetID();
+			group->Attach_Attachment(objectId, attachmentName);
+		}
+}
 
 void scripting::TScriptCharacter::FX_AttachStripAttachment(unsigned int& fx, const char* stripName, const TIDString& attachmentName, const char* bindingName) // FUNCTION: SHH 0x105b6700
 {
@@ -314,13 +314,13 @@ void scripting::TScriptCharacter::FX_AttachStripBone(unsigned int& fx, const cha
 
 
 
-// STUB: SHH 0x105b6cb0 ?FX_KillParticles@TScriptCharacter@scripting@@QAEXAAI@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_KillParticles(unsigned int& fx) // FUNCTION: SHH 0x105b6cb0
+{
 
-
-
-
-
-
+	if (TFXHandle* handle = GetFXHandle(fx))
+		if (handle->GetFXGroup())
+			handle->GetFXGroup()->KillParticles();
+}
 
 void scripting::TScriptCharacter::FX_SetProgram(unsigned int& fx, int programIndex, float value) // FUNCTION: SHH 0x105b6d00
 {
@@ -355,47 +355,47 @@ void scripting::TScriptCharacter::FX_SetProgram(unsigned int& fx, int programInd
 
 
 
-// STUB: SHH 0x105b6e00 ?StripFX_PreCache@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::StripFX_PreCache(const char* texture) // FUNCTION: SHH 0x105b6e00
+{
+	if (!IStripFX::PreCache(texture, 0))
+	{
+		m_scriptData->pCharacter->ObjWarning(WARNING_Scripting, TString("[TScriptCharacter::StripFX_PreCache] Could not PreCache StripFX texture '%s'", texture));
+	}
+}
+
+void scripting::TScriptCharacter::StripFX_Trigger(int stripID) // FUNCTION: SHH 0x105b6e90
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
+	IStripFX* pStrip = rtti_cast<IStripFX>(TGO::GetObject(stripID, false));
+	if (pStrip)
+		pStrip->Trigger();
+}
+
+void scripting::TScriptCharacter::StripFX_UnTrigger(int stripID) // FUNCTION: SHH 0x105b6ee0
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
+	IStripFX* pStrip = rtti_cast<IStripFX>(TGO::GetObject(stripID, false));
+	if (pStrip)
+		pStrip->UnTrigger();
+}
+
+void scripting::TScriptCharacter::StripFX_ShiftColor(int stripID, float a, float r, float g, float b, float time) // FUNCTION: SHH 0x105b6f30
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
-
-// STUB: SHH 0x105b6e90 ?StripFX_Trigger@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105b6ee0 ?StripFX_UnTrigger@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105b6f30 ?StripFX_ShiftColor@TScriptCharacter@scripting@@QAEXHMMMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+	if (IStripFX* pStrip = rtti_cast<IStripFX>(TGO::GetObject(stripID, false)))
+	{
+		pStrip->GetInstance()->ShiftColor(TRGBA(a, r, g, b), time);
+	}
+}
 
 
 
@@ -588,4 +588,4 @@ void scripting::TScriptCharacter::BindTriggerObjectToSequence(int objectID, scri
 
 
 
-// STUB: SHH 0x105b77b0 ??$rtti_cast@UIStripFX@@@@YAPAUIStripFX@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105b77b0 ??$rtti_cast@UIStripFX@@@@YAPAUIStripFX@@PAUTRTTI@@@Z

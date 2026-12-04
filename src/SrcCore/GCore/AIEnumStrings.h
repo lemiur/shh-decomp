@@ -25,4 +25,6 @@ extern const char* s_ambushEventNames[];
 extern const char* s_seqStatusNames[];
 extern const char* s_worldStatePropertyKeyNames[];
 
+void _AI_DEBUG_ValidateSizes();
+
 #endif
