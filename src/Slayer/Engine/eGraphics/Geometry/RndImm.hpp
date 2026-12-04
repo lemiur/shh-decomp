@@ -6,6 +6,9 @@
 // The bodies sit on the lines of the original header (rndimm.hpp in the X360 PDB), which the asserts record.
 
 #include "RndVtxFormat.h"
+// Inline bodies of RndImm.h. Each sits on the line its retail assert records (rndimm.hpp __LINE__).
+// Only the bodies retail emits out of line are recovered so far; the other rndimm.hpp inlines are declared in RndIMM.h.
+
 
 
 
@@ -362,6 +365,203 @@ inline void TRndImmStreamAPI::SetUV(float u, float v)
 	pUV[0] = u;
 	pUV[1] = v;
 
+inline void TRndImm::SetDebugVisualHintWireFrame(bool w)
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom);
+	tmpData.m_pIMMGeom->VisualHint_SetDebugWireFrame(w);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndImmStream::SetElementCount(const unsigned short num)
+{
+	ASSERTMSG(m_numVertsAllocated==0, "This stream has already been created!!!");
+	m_numVertsAllocated = num;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndImmStreamAPI::SetData(void* pData)
+{
+	MemCpy(m_pBuffer, pData, m_format.m_stride);
 }
 
 #endif

@@ -48,6 +48,7 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void Next();
 	void NextAndBreakStrip();
 	void BreakStrip();
+	void NextAndBreakStrip(); void SetData(void* pData);
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
