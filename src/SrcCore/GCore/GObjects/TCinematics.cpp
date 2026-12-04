@@ -88,10 +88,10 @@ TCinematicList& TCinematics::GetCinematicList() // FUNCTION: SHH 0x107b1280
 	return m_aCinematicList;
 }
 
-
-
-
-
+bool TCinematics::IsLocalIdentity() const // FUNCTION: SHH 0x107b12a0
+{
+	return GetCurrentCinematic()->IsLocalIdentity();
+}
 
 void TCinematics::Mtx_SetInitial(const TMatrix4& tmInitial) // STUB: SHH 0x107b12d0 // Retail retains a larger frame around the matrix assignment.
 {
@@ -341,10 +341,10 @@ void TCinematics::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107b2120
 	GetCurrentCinematic()->EnableLooping(bEnable);
 }
 
-
-
-
-
+bool TCinematics::IsLooping() // FUNCTION: SHH 0x107b2150
+{
+	return GetCurrentCinematic()->IsLooping();
+}
 
 bool TCinematics::IsTransformationApplicable() // FUNCTION: SHH 0x107b2180
 {
@@ -381,35 +381,35 @@ float TCinematics::GetTime() const // FUNCTION: SHH 0x107b22b0
 	return m_aCineEventData.m_fTime;
 }
 
+bool TCinematics::IsDone() // FUNCTION: SHH 0x107b22d0
+{
+	bool bDone = false;
 
+	if (IsCurrentCinematicValid())
+	{
+		TCinematic* pCinematic = GetCurrentCinematic();
 
+		if (!pCinematic->IsLooping())
+		{
+			if (GetTimeScale() > 0.0f)
+			{
+				if (GetTime() > pCinematic->GetLastEventTime())
+				{
+					bDone = true;
+				}
+			}
+			else
+			{
+				if (GetTime() < pCinematic->GetFirstEventTime())
+				{
+					bDone = true;
+				}
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bDone;
+}
 
 int TCinematics::GetSingleEventCount() // FUNCTION: SHH 0x107b2370
 {

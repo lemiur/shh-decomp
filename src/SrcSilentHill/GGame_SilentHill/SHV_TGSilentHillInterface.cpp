@@ -18,6 +18,9 @@
 #include "../GScript_SilentHill/SHV_SequenceCategories.h"
 #include "../../SrcCore/GScriptCore/ScriptBind.h"
 #include "SHV_IType.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#undef GetObject
 
 struct TResource_Base;
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
@@ -1545,7 +1548,11 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 // STUB: SHH 0x10de7190 ?GameManager_CreateSilentHill@@YAXAAMAAI@Z // Needs reconstruction of the retail body and its call sequence.
 // STUB: SHH 0x10de7360 ?SlayEdScene_Serialize@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs the level-properties type and editor scene/archive loader.
 
-// STUB: SHH 0x10de7820 ?OnMapUnload@TGSilentHillInterface@@UAEXXZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
+void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_ClearAll();
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_ClearAll();
+}
 
 // STUB: SHH 0x10de8f10 ?CreateCameraManager@TGSilentHillInterface@@UAEPAUICameraControlManager@@XZ // Needs the camera lane's camera-manager class and singleton helpers.
 // STUB: SHH 0x10de8f90 ?CreateCharacter@TGSilentHillInterface@@UAEPAUICharacter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.

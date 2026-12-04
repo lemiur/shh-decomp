@@ -267,4 +267,9 @@ public:
 	virtual TRndLightTechnique GetTechnique() = 0;
 };
 
+inline void TRndLight::SetActive(bool active)
+{
+	m_bEnabled[0] = active;
+}
+
 #endif

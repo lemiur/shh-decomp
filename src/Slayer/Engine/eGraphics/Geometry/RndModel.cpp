@@ -1819,15 +1819,15 @@ void TRndDynamicRenderable::SetUpMatrix() const // FUNCTION: SHH 0x11055c00
 
 }
 
-bool TRndModel::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // STUB: SHH 0x11055c70 // The scene list insertion API still has different access in the shared scene header.
+bool TRndModel::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x11055c70
 {
-
-
-
-
+	TRndSceneList* pList = TRndScene::GetSceneList(groupBitVector);
+	if (pList)
+	{
+		pList->AddRenderable(this, addPerFrame);
+		return true;
+	}
 	return false;
-
-
 
 
 

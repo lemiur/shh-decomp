@@ -130,7 +130,7 @@ struct ICurrentMap : public IEntity /* +0x0 */ {
 	void ClearCurrentOffset();
 	float GetMapWidth() const;
 	float GetMapHeight() const;
-	TIDString GetMapName() const { return m_mapName; } // STUB: SHH 0x10d7a2b0 // The inline getter needs a reconstructed streaming caller that emits it.
+	TIDString GetMapName() const { return m_mapName; } // FUNCTION: SHH 0x10d7a2b0
 	TMapNotationMesh* GetPlayerArrow() const { return m_pMapNotationMesh; }
 	IMapCorner* GetUpperLeftCorner() const { return m_pUpperLeftCorner; }
 	IMapCorner* GetLowerRightCorner() const { return m_pLowerRightCorner; }

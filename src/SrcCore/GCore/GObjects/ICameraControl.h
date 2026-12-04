@@ -568,10 +568,10 @@ struct ICameraControlManager : public IEntity {
 	bool Debug_ObjectCameraUpdate_UpdateFocus(); // icameracontrol.cpp:747
 	const char* Debug_ObjectCameraUpdate_GetFocusMeshName(); // icameracontrol.cpp:722
 	virtual void Debug_CameraCheck(float elapsed); // vtbl slot 133, icameracontrol.cpp:408
-	bool Debug_IsDebugMode() const; // icameracontrol.h:288
+	bool Debug_IsDebugMode() const { return m_CameraMode != 0; } // icameracontrol.h:288
 	void Debug_SetCameraMode(int mode); // icameracontrol.cpp:972
 	const char* Debug_GetCameraModeName(); // icameracontrol.cpp:946
-	bool Debug_IsCameraLocked() const; // icameracontrol.h:291
+	bool Debug_IsCameraLocked() const { return m_Debug_IsCameraLocked; } // icameracontrol.h:291
 	void Debug_SetCameraLocked(bool Enable); // icameracontrol.cpp:494
 	bool Debug_GetLockDebugCameraChange() const;
 	void Debug_SetLockDebugCameraChange(bool LockDebugCameraChange); // icameracontrol.cpp:1039
@@ -591,7 +591,7 @@ struct ICameraControlManager : public IEntity {
 	virtual void InitCombatEffectCamera(); // vtbl slot 143, icameracontrol.cpp:2196
 	virtual void SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees); // vtbl slot 144, icameracontrol.cpp:2207
 	virtual void TickCombatEffectCamera(float elapsed); // vtbl slot 145, icameracontrol.cpp:2282
-	static ICameraControlManager* GetCameraControlManager(); // icameracontrol.h:320
+	static ICameraControlManager* GetCameraControlManager() { return m_pSingleton; } // icameracontrol.h:320
 	static void SetCameraControlManager(ICameraControlManager* pCameraControlManager); // icameracontrol.h:321
 	void SortCameras(); // icameracontrol.cpp:2171
 	void EnableTraceLineFading(bool b); // icameracontrol.h:326
@@ -676,5 +676,10 @@ struct ICameraControlTriggerBound : public IEntity
 	bool m_bTriggerOnceOnly;
 	unsigned int m_triggerCount;
 }; // sizeof 0x250 (X360: 0x240)
+
+inline TRndCamera* ICameraControlManager::GetRenderCamera()
+{
+	return m_pRenderCamera;
+}
 
 #endif

@@ -145,7 +145,7 @@ void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* p
 	}
 }
 
-// STUB: SHH 0x10fd02f0 // The HavokAnimationAPI::Init declaration belongs to the animation lane.
+
 void* Resource_LoadAnim(TArchive& archive, int bytes, const TFileName&, void*) // FUNCTION: SHH 0x10fd03a0
 {
 	HavokAnimationAPI::THavokAnimData* pAnim = GetAnimation(archive, bytes, 0, 0);
@@ -457,3 +457,20 @@ template TArray<TBoneAnimPackageRef*>::TArray();
 template void TArray<TBoneAnimPackageRef*>::OnHeapSwitch();
 template void TArray<TBoneAnimPackageRef*>::OnHeapReset();
 template TArray<TBoneAnimPackageRef*>::~TArray();
+
+// GLOBAL: SHH 0x11900718
+bool m_mustResourceScan = true;
+
+void TAnimationAPI::Initialize() // FUNCTION: SHH 0x10fd02f0
+{
+	m_dPackages.Clear();
+	m_mustResourceScan = true;
+	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
+	HavokAnimationAPI::Init();
+	Mem_PopCategory("Havok_System");
+}
+
+void TAnimationAPI::Shutdown() // FUNCTION: SHH 0x10fd0330
+{
+	HavokAnimationAPI::Shutdown();
+}

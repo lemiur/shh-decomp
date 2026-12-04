@@ -36,4 +36,15 @@ public:
 	static const hkaSkeletonMapperData::SimpleMapping* findSimpleMapping(short boneA, const hkaSkeletonMapperData& mapperdata);
 };
 
+#include "HavokRigidBodyApi.h"
+
+struct hkaSkeletonMapperData::SimpleMapping
+{
+	SimpleMapping();
+
+	short m_boneA;
+	short m_boneB;
+	hkQsTransform m_aFromBTransform;
+};
+
 #endif

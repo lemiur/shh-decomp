@@ -85,7 +85,7 @@ struct TRGB {
 	TRGB operator-(const TRGB& rgbColor) const; // stdcolor.h:177
 	TRGB operator*(float fMul) const; // stdcolor.h:183
 	TRGB operator*(const TRGB&) const;
-	TRGB operator/(float fDiv) const; // stdcolor.h:184
+	TRGB operator/(float fDiv) const { return TRGB(r / fDiv, g / fDiv, b / fDiv); } // FUNCTION: SHH 0x10366e80
 	TRGB operator/(const TRGB&) const;
 	void SerializeShort(TArchive& aArchive); // stdcolor.cpp:21
 	void SerializeLong(TArchive& aArchive); // stdcolor.cpp:28

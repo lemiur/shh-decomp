@@ -1,11 +1,11 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComPlayerOpacity.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
 #include <limits.h>
-
-
+#include "GO.h"
 
 
 
@@ -31,10 +31,10 @@ TCamComPlayerOpacity::~TCamComPlayerOpacity() // FUNCTION: SHH 0x10d31540
 
 
 
-// STUB: SHH 0x10d31560 ?Prop_Serialize@TCamComPlayerOpacity@@UAEXPAUTScriptDef@@@Z // Property or editor behavior needs reconstruction.
-
-
-
+void TCamComPlayerOpacity::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d31560
+{
+	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
+}
 
 
 
@@ -52,11 +52,11 @@ void TCamComPlayerOpacity::XML_Serialize(TXMLPropertyFormatter& formatter) // FU
 
 
 
-// STUB: SHH 0x10d315b0 ?ModifyCameraData@TCamComPlayerOpacity@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+void TCamComPlayerOpacity::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d315b0
+{
 
-
-
-
+	TCameraUtility::Set_FadeOpacity(TGO::GetPlayer(), m_opacity, modified.m_elapsed);
+}
 
 
 
@@ -85,4 +85,4 @@ void TCamComPlayerOpacity::UnTrigger() // FUNCTION: SHH 0x10d315f0
 
 // FUNCTION: SHH 0x10d319d0 ??_GTCamComPlayerOpacity@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d316b0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d316b0 static ValidateName

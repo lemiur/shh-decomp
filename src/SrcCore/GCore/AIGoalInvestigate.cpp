@@ -1,0 +1,223 @@
+#include "AIGoalInvestigate.h"
+#include "AIWorldState.h"
+#include "AITools.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIGoalInvestigate::TAIGoalInvestigate() : m_hTarget(0) // FUNCTION: SHH 0x106876b0
+{
+
+}
+
+TAIGoalInvestigate::~TAIGoalInvestigate() // FUNCTION: SHH 0x106876e0
+{
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalInvestigate::Save() // FUNCTION: SHH 0x10687700
+{
+
+}
+
+void TAIGoalInvestigate::Load() // FUNCTION: SHH 0x10687710
+{
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalInvestigate::CalculateGoalRelevance() // STUB: SHH 0x10687720
+{
+
+
+
+	// Recover the relevance checks and thresholds.
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+bool TAIGoalInvestigate::ReplanRequired() // STUB: SHH 0x10687780
+{
+
+
+	// Recover the retail control flow and call sites.
+
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalInvestigate::ActivateGoal() // STUB: SHH 0x10687a80
+{
+	// Recover the activation and state-machine calls.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalInvestigate::DeactivateGoal() // FUNCTION: SHH 0x10687c00
+{
+	Parent::DeactivateGoal();
+	m_hTarget = 0;
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalInvestigate::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10687c20
+{
+	TAI* pAI = m_pAI;
+	worldState.SetWSProp(WSK_SurveyedArea, TAITools::GetAIObjectID(pAI), WST_Int, 1);
+}
+
+
+
+
+
+
+
+
+void TAIGoalInvestigate::HandleBuildPlanFailure() // FUNCTION: SHH 0x10687c60
+{
+	m_fGoalRelevance = 0.0f;
+	m_hTarget = 0;
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalInvestigate::OnMapUnload() // FUNCTION: SHH 0x10687c90
+{
+	Parent::OnMapUnload();
+	m_hTarget = 0;
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10687e30 ??_ETAIGoalInvestigate@@UAEPAXI@Z

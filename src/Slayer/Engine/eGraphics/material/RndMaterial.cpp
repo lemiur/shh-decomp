@@ -1411,55 +1411,55 @@ TRndMaterial* TRndMaterial::CreateMaterialByTypeName(char* pMaterialTypeName) //
 
 
 
-TRndMaterial* TRndMaterial::CreateMaterialFromArchive(TArchive& archive) // STUB: SHH 0x11062e90 // The three parser callees require public PC symbols where the shared declaration gives private access.
+TRndMaterial* TRndMaterial::CreateMaterialFromArchive(TArchive& archive) // FUNCTION: SHH 0x11062e90
 {
+
+
+
+
+
 	LoadFromArchiveTextInParsingBuffer(archive);
 	TRndMaterialType materialType = FindMaterialTypeFromParsingBuffer();
-	TRndMaterial* pMaterial = CreateMaterialByType(materialType);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TRndMaterial* newMaterial = CreateMaterialByType(materialType);
+
+
+
+
+
+
+
+
+
 	unsigned int sysVersion, classVersion;
 	FindMaterialSysAndClassVersionsFromParsingBuffer(sysVersion, classVersion);
-	pMaterial->LoadFromArchive(archive, false);
-	return pMaterial;
+	newMaterial->LoadFromArchive(archive, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return newMaterial;
 }
 
 

@@ -4,10 +4,10 @@
 #include "XMLSpecialFXObjects.h"
 
 struct TWeatherRainFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x1036a3e0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036a3e0
 	static const char* XML_GetName() { return "WeatherRain"; }
 
-	TWeatherRainFX() // STUB: SHH 0x1036a1e0
+	TWeatherRainFX() // FUNCTION: SHH 0x1036a1e0
 		: TXMLSpecialFX(XML_SFX_WEATHER_RAIN),
 		  m_enableFog(false),
 		  m_intensity(0.0f),
@@ -32,8 +32,8 @@ struct TWeatherRainFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
-	virtual void SetRnDEffect(TRndVFX* pFX);
-	virtual void InitRnDEffect(TRndVFX* pFX);
+	virtual void SetRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x1036aa30
+	virtual void InitRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x1036aa40
 	virtual void Release(TRndVFX* pFX);
 	virtual TXMLSpecialFX* CreateCopy();
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
@@ -58,5 +58,16 @@ struct TWeatherRainFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_rainSplashSpawningCharacterBias; /* +0x058 */
 	bool m_blockableByGeometry; /* +0x05C */
 }; // sizeof 0x60
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TWeatherRainFX::CreateCopy() // FUNCTION: SHH 0x1036aa80
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TWeatherRainFX* pNewFx = new TWeatherRainFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
 
 #endif

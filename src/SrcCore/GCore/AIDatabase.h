@@ -353,7 +353,7 @@ inline TAIDB_SensorRecord::TAIDB_SensorRecord(TAIXMLSensor& data) // STUB: SHH 0
 	dwStimulusTypes = 0;
 	for (int i = 0; i < data.stimulusList.dStimuli.Length(); i++)
 	{
-		EAIStimulusType eStimulus = TAITools::StimulusNameToEnum(*data.stimulusList.dStimuli.At(i).stimulusTypeName);
+		EAIStimulusType eStimulus = TAITools::StimulusNameToEnum(*data.stimulusList.dStimuli[i].stimulusTypeName);
 		if (eStimulus != STIMTYPE_INVALID)
 			dwStimulusTypes |= eStimulus;
 	}
@@ -379,7 +379,7 @@ inline TAIDB_GoalRecord::TAIDB_GoalRecord(TAIXMLGoal& data) // STUB: SHH 0x10630
 	m_dCustomFields = data.m_dCustomFields;
 	for (int i = 0; i < data.sensorList.dSensors.Length(); i++)
 	{
-		EAISensorType eSensor = TAITools::SensorTypeNameToEnum(*data.sensorList.dSensors.At(i).sensorName);
+		EAISensorType eSensor = TAITools::SensorTypeNameToEnum(*data.sensorList.dSensors[i].sensorName);
 		if (eSensor != SENSORTYPE_INVALID)
 			dSensorTypes.Add(eSensor);
 	}
@@ -390,7 +390,7 @@ inline TAIDB_ActionSetRecord::TAIDB_ActionSetRecord(TAIXMLActionSet& data) // ST
 	actionSetName = data.setName;
 	for (int i = 0; i < data.actionList.dActionList.Length(); i++)
 	{
-		EAIActionType eAction = TAITools::ActionNameToEnum(*data.actionList.dActionList.At(i).actionType);
+		EAIActionType eAction = TAITools::ActionNameToEnum(*data.actionList.dActionList[i].actionType);
 		if (eAction != ACTIONTYPE_INVALID)
 			dActions.Add(eAction);
 	}
@@ -401,7 +401,7 @@ inline TAIDB_GoalSetRecord::TAIDB_GoalSetRecord(TAIXMLGoalSet& data) // STUB: SH
 	goalSetName = data.setName;
 	for (int i = 0; i < data.goalList.dGoalList.Length(); i++)
 	{
-		EAIGoalType eGoal = TAITools::GoalTypeNameToEnum(*data.goalList.dGoalList.At(i).goalName);
+		EAIGoalType eGoal = TAITools::GoalTypeNameToEnum(*data.goalList.dGoalList[i].goalName);
 		if (eGoal != GOALTYPE_INVALID)
 			dGoalTypes.Add(eGoal);
 	}
@@ -412,7 +412,7 @@ inline void TAIDB_ActivitySetRecord::InitFromXmlData(TAIXMLActivitySet& data) //
 	activitySetName = data.setName;
 	for (int i = 0; i < data.activityList.dActivities.Length(); i++)
 	{
-		EAIActivityType eActivity = TAITools::ActivityNameToEnum(*data.activityList.dActivities.At(i).activityName);
+		EAIActivityType eActivity = TAITools::ActivityNameToEnum(*data.activityList.dActivities[i].activityName);
 		if (eActivity != ACTIVITYTYPE_INVALID)
 			dActivities.Add(eActivity);
 	}

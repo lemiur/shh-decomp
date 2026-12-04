@@ -97,7 +97,7 @@ struct TFlashlight
 	void SetTargetTrackWorldMtx(TMatrix4& wldmtx);
 	void SetTargetTrackCharRelativeWithCamPitch(ICharacter* pChar, IObject* pCam, TVector& originoffset);
 	void SetTargetTrackObject(IObject* pObj, const TVector& originoffset);
-	void SetDebugEnabled(bool bState);
+	void SetDebugEnabled(bool bState) { m_bDebug_Enabled = bState; }
 	void RenderAtEndOfFrame();
 	void GetTarget(IObject*);
 private:
@@ -114,7 +114,7 @@ public:
 	TVector GetLightDirection();
 	void ExcludeLightsFromCharacter(ICharacter* pChar);
 	void RemoveLightExclusionsFromCharacter(ICharacter* pChar);
-	void LockoutCinematicOverride(bool bLockout);
+	void LockoutCinematicOverride(bool bLockout) { m_bLockoutCinematicOverride = bLockout; }
 	TUtilityMatrix m_SourceMtx;
 	TUtilityMatrix m_TargetMtx;
 	const TMatrix4& GetCurrentTargetMat();

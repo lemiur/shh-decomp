@@ -13,10 +13,10 @@
 #include "StdMem_Track.h"
 #include "HavokCollisionSystem.h"
 // include: c:\slayer\PC\SrcCore\GCore
-
-
-
-
+#include "HavokRigidBody.h"
+#include "HavokCharacterPhysics.h"
+#include "HavokDebugger.h"
+#include "StdTimer.h"
 
 
 
@@ -56,14 +56,14 @@ physics::TPhysicsManager::TPhysicsManager() // FUNCTION: SHH 0x10f94b40
 	m_instanceTable.SetDivisor(2717);
 	ClearAllocationMark();
 }
-physics::TPhysicsManager::~TPhysicsManager() // STUB: SHH 0x10f94d30
+physics::TPhysicsManager::~TPhysicsManager() // FUNCTION: SHH 0x10f94d30
 {
-	if (!TGO::RunningEditor())
-		DestroyWorld();
+	if (TGO::RunningEditor())
+		return;
+
+	DestroyWorld();
 	ReleaseBaseSystem();
 }
-
-
 
 
 
@@ -81,13 +81,13 @@ physics::TPhysicsManager::~TPhysicsManager() // STUB: SHH 0x10f94d30
 
 
 
-// STUB: SHH 0x10f94ed0 // void physics::TPhysicsManager::DestroyWorld(). Body reconstruction is open.
-
-
-
-
-
-
+void physics::TPhysicsManager::DestroyWorld() // FUNCTION: SHH 0x10f94ed0
+{
+	delete m_debugger;
+	m_debugger = 0;
+	delete m_world;
+	m_world = 0;
+}
 
 
 void physics::TPhysicsManager::OnMapUnload() // FUNCTION: SHH 0x10f94f80
@@ -108,46 +108,46 @@ void physics::TPhysicsManager::StartSimulation() // FUNCTION: SHH 0x10f94fd0
 	m_simulationActive = true;
 }
 
-// STUB: SHH 0x10f94ff0 // void physics::TPhysicsManager::StepSimulation(float elapsed). Body reconstruction is open.
+void physics::TPhysicsManager::StepSimulation(float elapsed) { // FUNCTION: SHH 0x10f94ff0
+	ASSERT(m_world);
+
+	++m_tickCount;
+
+	if (!m_simulationActive || m_tickCount <= 4 || elapsed == 0.0)
+		return;
+
+	m_elapsed = elapsed;
+
+	if (m_debugger)
+		m_debugger->BeginFrame();
+
+	SetAllocationMark(13);
+	PreStepSimulation(m_elapsed);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "WorldSimulation");
+	m_world->Tick(m_elapsed);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	PostStepSimulation(m_elapsed);
+	ClearAllocationMark();
+}
 
 
+void physics::TPhysicsManager::EndFrame(float elapsed) // FUNCTION: SHH 0x10f95100
+{	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_HAVOK);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Debugger");
+	if (m_debugger)
+		m_debugger->EndFrame(elapsed);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_HAVOK);
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f95100 // void physics::TPhysicsManager::EndFrame(float elapsed). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f95170 // void physics::TPhysicsManager::RenderDebug(int eRenderFlags). Body reconstruction is open.
-
-
-
-
+void physics::TPhysicsManager::RenderDebug(int eRenderFlags) // FUNCTION: SHH 0x10f95170
+{
+	if (m_debugger)
+		m_debugger->Render(eRenderFlags);
+}
 
 // STUB: SHH 0x10f951a0 // void physics::TPhysicsManager::DumpObjectsToLog() const. Body reconstruction is open.
 
@@ -242,15 +242,15 @@ void physics::TPhysicsManager::StartSimulation() // FUNCTION: SHH 0x10f94fd0
 
 
 
-// STUB: SHH 0x10f956a0 // void physics::TPhysicsManager::RegisterEntity(physics::TRigidBody* rb). Body reconstruction is open.
+void physics::TPhysicsManager::RegisterEntity(physics::TRigidBody* rb) // FUNCTION: SHH 0x10f956a0
+{
+	RegisterRep(rb);
+}
 
-
-
-
-// STUB: SHH 0x10f956c0 // void physics::TPhysicsManager::UnregisterEntity(physics::TRigidBody* rb). Body reconstruction is open.
-
-
-
+void physics::TPhysicsManager::UnregisterEntity(physics::TRigidBody* rb) // FUNCTION: SHH 0x10f956c0
+{
+	UnregisterRep(rb);
+}
 
 void physics::TPhysicsManager::RegisterEntity(physics::TPhantom* phantom) // FUNCTION: SHH 0x10f956e0
 {
@@ -265,22 +265,22 @@ void physics::TPhysicsManager::UnregisterEntity(physics::TPhantom* phantom) // F
 }
 
 
-// STUB: SHH 0x10f95760 // void physics::TPhysicsManager::RegisterEntity(physics::TCharacterProxy* proxy). Body reconstruction is open.
+void physics::TPhysicsManager::RegisterEntity(physics::TCharacterProxy* proxy) // FUNCTION: SHH 0x10f95760
+{
+	RegisterRep(proxy);
+}
 
+void physics::TPhysicsManager::UnregisterEntity(physics::TCharacterProxy* proxy) // FUNCTION: SHH 0x10f95780
+{
+	UnregisterRep(proxy);
+}
 
-
-
-// STUB: SHH 0x10f95780 // void physics::TPhysicsManager::UnregisterEntity(physics::TCharacterProxy* proxy). Body reconstruction is open.
-
-
-
-
-void physics::TPhysicsManager::RegisterRep(physics::TCollisionRep* rep) // STUB: SHH 0x10f957a0
+void physics::TPhysicsManager::RegisterRep(physics::TCollisionRep* rep) // STUB: SHH 0x10f957a0 // The hash insertion call and static ID now agree. The inline expansion still reserves eight extra frame bytes.
 {
 	static int nextId = 1;
 	rep->m_id = nextId;
 	++nextId;
-	m_instanceTable.Insert(rep->GetID(), rep);
+	m_instanceTable.Insert(rep->m_id, rep);
 }
 void physics::TPhysicsManager::UnregisterRep(physics::TCollisionRep* rep) // STUB: SHH 0x10f957e0 // Retail calls THash::Remove. The shared definition expands inline.
 {
@@ -297,25 +297,25 @@ void physics::TPhysicsManager::MoveToPassiveList(physics::TPhantom* pPhantom) //
 	m_passivePhantomList.AddToList(pPhantom);
 }
 
-// STUB: SHH 0x10f95890 // void physics::TPhysicsManager::MoveToPreStepList(physics::TRigidBody* pBody). Body reconstruction is open.
+void physics::TPhysicsManager::MoveToPreStepList(physics::TRigidBody* pBody) // FUNCTION: SHH 0x10f95890
+{
+	m_PreStepRigidBodyList.AddToList(&pBody->m_PreStepNode);
+}
 
+void physics::TPhysicsManager::MoveToPostStepList(physics::TRigidBody* pBody) // FUNCTION: SHH 0x10f958c0
+{
+	m_PostStepRigidBodyList.AddToList(&pBody->m_PostStepNode);
+}
 
+void physics::TPhysicsManager::MoveToActiveList(physics::TCharacterProxy* pProxy) // FUNCTION: SHH 0x10f958f0
+{
+	m_proxyList.AddToList(pProxy);
+}
 
-
-// STUB: SHH 0x10f958c0 // void physics::TPhysicsManager::MoveToPostStepList(physics::TRigidBody* pBody). Body reconstruction is open.
-
-
-
-
-// STUB: SHH 0x10f958f0 // void physics::TPhysicsManager::MoveToActiveList(physics::TCharacterProxy* pProxy). Body reconstruction is open.
-
-
-
-
-// STUB: SHH 0x10f95930 // void physics::TPhysicsManager::RemoveFromActiveList(physics::TCharacterProxy* pProxy). Body reconstruction is open.
-
-
-
+void physics::TPhysicsManager::RemoveFromActiveList(physics::TCharacterProxy* pProxy) // FUNCTION: SHH 0x10f95930
+{
+	pProxy->RemoveFromList();
+}
 
 physics::TCollisionRep* physics::TPhysicsManager::GetInstance(int id) // STUB: SHH 0x10f95950 // Retail calls THash::Find. The shared definition expands inline.
 {

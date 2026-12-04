@@ -1,11 +1,11 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComConstantBlur.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
 #include "GO.h"
 #include <limits.h>
-
-
 
 
 
@@ -95,4 +95,4 @@ void TCamComConstantBlur::ModifyCameraData(TCamData& modified, TControlInput& in
 
 // FUNCTION: SHH 0x10d22880 ??_ETCamComConstantBlur@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d224d0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d224d0 static ValidateName

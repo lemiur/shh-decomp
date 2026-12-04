@@ -366,15 +366,15 @@ void IInstance::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTI
 // STUB: SHH 0x103367f0 ?GetTypeInfo@TPropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
 // STUB: SHH 0x10336820 ?GetParentTypeInfo@TPropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10336850 ?GetTypeName@TPropertyHandler@@UAEPBDXZ
-// STUB: SHH 0x10336870 ?IsDefaultTemplateProperty@TPropertyHandler@@UAE_NPBUTProperty@@@Z
+// FUNCTION: SHH 0x10336870 ?IsDefaultTemplateProperty@TPropertyHandler@@UAE_NPBUTProperty@@@Z
 // FUNCTION: SHH 0x10336890 ?GetTypeInfo@IInstance@@UBE?AUTTypeInfoPrim@@XZ
 // STUB: SHH 0x103368c0 ?GetParentTypeInfo@IInstance@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103368f0 ?GetTypeName@IInstance@@UAEPBDXZ
 // FUNCTION: SHH 0x10336910 ?IsEditorType@IInstance@@UBE_NXZ
-// STUB: SHH 0x10336920 ?XML_Serialize@IInstance@@UAEXAAUTXMLPropertyTemplate@InstanceTemplates@@@Z
-// STUB: SHH 0x10336930 ?Script_Setup@IInstance@@UAEXXZ
-// STUB: SHH 0x10336940 ?Init@IInstance@@UAE_NXZ
-// STUB: SHH 0x10336950 ?IsExportable@IInstance@@UBE_NXZ
+// FUNCTION: SHH 0x10336920 ?XML_Serialize@IInstance@@UAEXAAUTXMLPropertyTemplate@InstanceTemplates@@@Z
+// FUNCTION: SHH 0x10336930 ?Script_Setup@IInstance@@UAEXXZ
+// FUNCTION: SHH 0x10336940 ?Init@IInstance@@UAE_NXZ
+// FUNCTION: SHH 0x10336950 ?IsExportable@IInstance@@UBE_NXZ
 // FUNCTION: SHH 0x10336960 ??_EIInstance@@UAEPAXI@Z
 // FUNCTION: SHH 0x103369a0 ??1TPropertyHandler@@UAE@XZ
 // FUNCTION: SHH 0x103369c0 ??_GTPropertyHandler@@UAEPAXI@Z
@@ -399,3 +399,8 @@ template IInstance* TScriptDefTemplate<IInstance>::CreateDefaultInstance();
 template void TArray<InstanceTemplates::TXMLPropertyTemplate>::Add(TArray<InstanceTemplates::TXMLPropertyTemplate> const&);
 // FUNCTION: SHH 0x10338380 ??4?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEAAU0@ABU0@@Z
 template TArray<InstanceTemplates::TXMLPropertyTemplate>& TArray<InstanceTemplates::TXMLPropertyTemplate>::operator=(TArray<InstanceTemplates::TXMLPropertyTemplate> const&);
+
+// FUNCTION: SHH 0x10339320 ??_G?$TScriptDefTemplate@UIInstance@@@@UAEPAXI@Z
+#include "TXMLPropertyFormatter.hpp"
+// FUNCTION: SHH 0x10338c90 ??$Serialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<InstanceTemplates::TXMLPropertyTemplateContainer>(TXMLPropertyFormatter&, char const*, InstanceTemplates::TXMLPropertyTemplateContainer&, TArchive&);
