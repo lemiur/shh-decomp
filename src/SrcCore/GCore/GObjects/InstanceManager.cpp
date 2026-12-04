@@ -20,7 +20,7 @@ struct TGMMeshSpec;
 struct TTypeInfoPrim;
 struct TProperty_FlagBit;
 struct IInstance;
-
+#include "StdFile.h"
 
 
 
@@ -70,164 +70,164 @@ IInstance* TInstanceManager::DuplicateInstance(IInstance* pInstance) { // FUNCTI
 	return pDuplicate;
 }
 
+unsigned char* TInstanceManager::GetInstanceData(IInstance* pInstance, int& nSize) // FUNCTION: SHH 0x10310b90
+{
 
 
+	unsigned char* pReturn = 0;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
 
+	if (!StdFile::GetError(fileHandle))
+	{
+		TArchiveWriteFile aArchive(fileHandle, false);
+		pInstance->Serialize(aArchive);
 
+		nSize = StdFile::Length(fileHandle);
 
+		StdFile::MemoryFileGetData(fileHandle, pReturn, (unsigned int&)nSize);
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return pReturn;
+}
 
+bool TInstanceManager::SetInstanceData(IInstance* pInstance, unsigned char* pData, int nSize) // FUNCTION: SHH 0x10310c60
+{
 
 
+	bool bSuccess = false;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(ReadAccess, pData, nSize);
 
+	if (!StdFile::GetError(fileHandle))
+	{
+		TArchiveReadFile aArchive(fileHandle, false);
 
 
+		pInstance->Serialize(aArchive);
 
 
+		bSuccess = true;
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return bSuccess;
+}
 
+unsigned char* TInstanceManager::GetInstanceDataForTransmission(IInstance* pInstance, int& nSize) // FUNCTION: SHH 0x10310d10
+{
 
 
+	unsigned char* pReturn = 0;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
 
+	if (!StdFile::GetError(fileHandle))
+	{
+		TArchiveWriteFile aArchive(fileHandle, false);
+		aArchive << pInstance;
 
+		nSize = StdFile::Length(fileHandle);
 
+		StdFile::MemoryFileGetData(fileHandle, pReturn, (unsigned int&)nSize);
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return pReturn;
+}
 
+IInstance* TInstanceManager::CreateInstanceFromTransmissionData(unsigned char* pData, int nSize) // FUNCTION: SHH 0x10310de0
+{
 
 
+	IInstance* pNewInst = 0;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(ReadAccess, pData, nSize);
 
+	if (!StdFile::GetError(fileHandle))
+	{
 
 
 
 
+		TArchiveReadFile aArchive(fileHandle, false);
 
+		aArchive << pNewInst;
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return pNewInst;
+}
 
 
+IInstance* TInstanceManager::CreateInstance(const char* pszScript) // FUNCTION: SHH 0x10310e90
+{
 
+	IInstance* pInstance = 0;
+	TScriptDef* pScriptDef = FindScriptDef(pszScript);
 
+	if (pScriptDef)
+		pInstance = pScriptDef->CreateInstance();
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to create IInstance - unknown type: %s", pszScript));
+	}
 
+	return pInstance;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IInstance* TInstanceManager::CreateInstance(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x10310f90
+{
+
+	IInstance* pInstance = 0;
+	TScriptDef* pScriptDef = FindScriptDef(nRuntimeID);
+
+	if (pScriptDef)
+	{
+		pInstance = pScriptDef->CreateInstance();
+	}
+	else if (nRuntimeID != TTypeInfoPrim())
+	{
+		Warning(WARNING_Programming, TString("Unable to create IInstance - unknown runtime ID: %d", nRuntimeID));
+	}
+
+
+	return pInstance;
+}
+
+
+IInstance* TInstanceManager::CreateInstance(TScriptDef* pDef) // FUNCTION: SHH 0x103110d0
+{
+	if (pDef)
+		return pDef->CreateInstance();
+	else
+	{
+		if (pDef->GetTypeInfo() != TTypeInfoPrim())
+		{
+			Warning(WARNING_Programming, TString("Unable to create IInstance - unknown runtime ID: %d", pDef->GetTypeInfo()));
+		}
+	}
+
+	return 0;
+}
+
+
+static bool S_GatherAll(TScriptDef* pDef, int depth, void* pAppData) // FUNCTION: SHH 0x10311350 static S_GatherAll
+{
+	TArray<TScriptDef*>& dAll = *(TArray<TScriptDef*>*)pAppData;
+	dAll.Add(pDef);
+	return true;
+}
+
+TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // STUB: SHH 0x10311210 // Frame 4 bytes short: the inline THashString members (StdHashString.h) reserve fewer locals than retail.
+{
+	if (!sm_scriptDefStringLookup)
+	{
+		TArray<TScriptDef*> dAll;
+		TScriptDef::ForEachScriptDef(S_GatherAll, &dAll, 0, 0);
+
+		sm_scriptDefStringLookup = new THashString<TScriptDef*, 237>(false, dAll.Length());
+		for (int i = 0; i < dAll.Length(); ++i)
+
+			sm_scriptDefStringLookup->Insert(dAll[i]->m_szScript, dAll[i]);
+
+	}
+
+	return sm_scriptDefStringLookup->Find(pszScript);
+}
 
 
 TScriptDef* TInstanceManager::FindEstimatedScriptDef(const char* pszScript, const TArray<TTypeInfoPrim>& dTypes) // FUNCTION: SHH 0x10311370
@@ -268,26 +268,26 @@ void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // FUNCTION: SHH 0x
 		}
 	}
 }
+TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID) // STUB: SHH 0x103114f0 // Frame 4 bytes short: THash<T>::Find (StdHash.h) is not retail's body (retail calls the iterator constructor).
+{
+	if (nRuntimeID != TTypeInfoPrim())
+	{
+
+		if (!sm_scriptDefLookup)
+			BuildScriptDefLookup();
 
 
+		TScriptDef* pRetVal = sm_scriptDefLookup->Find(reinterpret_cast<unsigned int>(nRuntimeID.m_nID));
+
+		if (pRetVal)
+			return pRetVal;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(pRetVal != NULL, TErrorString("Unable to create IInstance - unknown runtime ID: %d", nRuntimeID));
+		return 0;
+	}
+	return 0;
+}
 
 
 

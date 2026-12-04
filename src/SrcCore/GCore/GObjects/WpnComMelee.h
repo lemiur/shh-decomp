@@ -32,8 +32,8 @@ struct TGTickParams;
 
 struct TWeaponComponentMelee : public TWeaponComponentBase {
 	static const char* XML_GetName() { return "Melee"; }
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10441790
-	RTTI_DECLARE(TWeaponComponentMelee, TWeaponComponentBase) // STUB: SHH 0x104417b0 // STUB: SHH 0x104417e0 // STUB: SHH 0x10441860 // STUB: SHH 0x10441890
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10441790
+	RTTI_DECLARE(TWeaponComponentMelee, TWeaponComponentBase) // FUNCTION: SHH 0x104417b0 // FUNCTION: SHH 0x104417e0 // FUNCTION: SHH 0x10441860 // FUNCTION: SHH 0x10441890
 private:
 	TArray<unsigned int> m_HitObjectIDs; /* +0x010 */
 	eMeleeDamageType m_DmgType; /* +0x030 */
