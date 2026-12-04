@@ -374,7 +374,7 @@ void TRndPlaybackInterface::OnMapUnload() // STUB: SHH 0x1117aff0 // Map unload 
 }
 
 
-void TRndPlaybackInterface::AddDeferredData() // STUB: SHH 0x1117b0d0 // Opening and inserting pending players agrees structurally and iterator expansion leaves a larger frame.
+void TRndPlaybackInterface::AddDeferredData() // FUNCTION: SHH 0x1117b0d0
 {
 	for (TSList<TRndPlaybackInterface*>::iterator it = m_pDataToBeAdded->begin(); it != m_pDataToBeAdded->end(); ++it)
 	{
@@ -471,8 +471,8 @@ void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0
 // FUNCTION: SHH 0x1117b880 ??Eiterator@?$THash@PAUTRndPlaybackInterface@@@@QAE?AU01@H@Z
 // STUB: SHH 0x1117b8f0 ??$pool_new@UTRndMovieFile@@@@YAPAUTRndMovieFile@@XZ // The canonical pool_new template belongs with the trivial memory pool helpers.
 // FUNCTION: SHH 0x1117b990 ?SetDivisor@?$THash@PAUTRndPlaybackInterface@@@@QAEXI@Z
-// STUB: SHH 0x1117bb70 ?Insert@?$THash@PAUTRndPlaybackInterface@@@@QAE_NIPAUTRndPlaybackInterface@@@Z // The shared THash code emits this instance with different locals, call boundaries or unwind data.
-// STUB: SHH 0x1117bc00 ?Contains@?$THash@PAUTRndPlaybackInterface@@@@QAE_NI@Z // The shared THash code emits this instance with different locals, call boundaries or unwind data.
+// FUNCTION: SHH 0x1117bb70 ?Insert@?$THash@PAUTRndPlaybackInterface@@@@QAE_NIPAUTRndPlaybackInterface@@@Z
+// FUNCTION: SHH 0x1117bc00 ?Contains@?$THash@PAUTRndPlaybackInterface@@@@QAE_NI@Z
 // FUNCTION: SHH 0x1117bc80 ??0iterator@?$THash@PAUTRndPlaybackInterface@@@@QAE@PBU1@@Z
 // STUB: SHH 0x1117bcd0 ?Find@?$THash@PAUTRndPlaybackInterface@@@@QAEPAUTRndPlaybackInterface@@I@Z // The shared THash code emits this instance with different locals, call boundaries or unwind data.
 // FUNCTION: SHH 0x1117bd60 ?Remove@?$THash@PAUTRndPlaybackInterface@@@@QAE_NI@Z
@@ -485,8 +485,8 @@ void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0
 // FUNCTION: SHH 0x1117c1c0 ?Reset@?$TArray@PAUTRndPlaybackInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x1117c270 ?OnHeapSwitch@?$TArray@PAUTRndPlaybackInterface@@@@UAEXXZ
 // FUNCTION: SHH 0x1117c2b0 ?OnHeapReset@?$TArray@PAUTRndPlaybackInterface@@@@UAEXXZ
-// STUB: SHH 0x1117c3b0 ?FindItem@?$THash@PAUTRndPlaybackInterface@@@@QBE?AUiterator@1@I@Z // The shared THash code emits this instance with different locals, call boundaries or unwind data.
-// STUB: SHH 0x1117c470 ?AllocNode@?$THash@PAUTRndPlaybackInterface@@@@IAEPAUTHashNode@1@XZ // The shared THash code emits this instance with different locals, call boundaries or unwind data.
+// FUNCTION: SHH 0x1117c3b0 ?FindItem@?$THash@PAUTRndPlaybackInterface@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1117c470 ?AllocNode@?$THash@PAUTRndPlaybackInterface@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x1117c4f0 ?FreeNode@?$THash@PAUTRndPlaybackInterface@@@@IAEXPAUTHashNode@1@@Z
 // FUNCTION: SHH 0x1117c580 ?At@?$TArray@PAUTRndPlaybackInterface@@@@QAEAAPAUTRndPlaybackInterface@@H@Z
 // FUNCTION: SHH 0x1117c670 ?Add@?$TArray@PAUTRndPlaybackInterface@@@@QAEHABQAUTRndPlaybackInterface@@@Z

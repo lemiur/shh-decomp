@@ -291,5 +291,6 @@ void* Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename,
 void* CreateNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
 void* CreateNonNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
 }
+namespace TAnimationAPI { int Anim_GetNumCameraPaths(TResource<HavokAnimationAPI::THavokAnimData> animHandle); }
 
 #endif

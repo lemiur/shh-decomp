@@ -254,11 +254,11 @@ void physics::TShapeCreatorImpl::AddShape(const physics::TShape& shape, const TM
 // FUNCTION: SHH 0x10fa0a00 ??_G?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fa0ab0 ?At@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@QAEAAUTEntry@TShapeCreatorImpl@physics@@H@Z
 // FUNCTION: SHH 0x10fa0ba0 ?Expand@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@AAEXH@Z
-// STUB: SHH 0x10fa0c40 ?MoveToNewBuffer@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@AAEXXZ
+// FUNCTION: SHH 0x10fa0c40 ?MoveToNewBuffer@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@AAEXXZ
 // STUB: SHH 0x10fa0cc0 ?SetAllocLength@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fa0e70 ?Allocate@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@CAPAUTEntry@TShapeCreatorImpl@physics@@H@Z
-// STUB: SHH 0x10fa0ec0 ??$UninitializedCopy@PAUTEntry@TShapeCreatorImpl@physics@@PAU123@@opt@@YAXPAUTEntry@TShapeCreatorImpl@physics@@00@Z
+// FUNCTION: SHH 0x10fa0ec0 ??$UninitializedCopy@PAUTEntry@TShapeCreatorImpl@physics@@PAU123@@opt@@YAXPAUTEntry@TShapeCreatorImpl@physics@@00@Z
 // FUNCTION: SHH 0x10fa0fa0 ?Erase@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@QAEXPAUTEntry@TShapeCreatorImpl@physics@@0@Z
-// STUB: SHH 0x10fa10b0 ??$Move@PAUTEntry@TShapeCreatorImpl@physics@@PAU123@@opt@@YAXPAUTEntry@TShapeCreatorImpl@physics@@00@Z
+// FUNCTION: SHH 0x10fa10b0 ??$Move@PAUTEntry@TShapeCreatorImpl@physics@@PAU123@@opt@@YAXPAUTEntry@TShapeCreatorImpl@physics@@00@Z
 
 template physics::TShapeCreatorImpl::TEntry& TArray<physics::TShapeCreatorImpl::TEntry>::At(int);

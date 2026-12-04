@@ -49,7 +49,7 @@ TPlatformDataFactory::TPlatformDataFactory() // FUNCTION: SHH 0x10c9dc30
 
 
 
-void* TPlatformDataFactory::Create(PlatformDataType type) // STUB: SHH 0x10c9dcf0 // The two allocation branches place their data-entry temporaries in different slots.
+void* TPlatformDataFactory::Create(PlatformDataType type) // FUNCTION: SHH 0x10c9dcf0
 {
 	switch (type)
 	{
@@ -57,16 +57,16 @@ void* TPlatformDataFactory::Create(PlatformDataType type) // STUB: SHH 0x10c9dcf
 	{
 		TAsyncFileData* pFileData = new TAsyncFileData;
 		pFileData->m_initialized = false;
-		TDataEntry entry = {pFileData, type};
-		m_data.Insert(reinterpret_cast<unsigned int>(pFileData), entry);
+		m_data.Insert(reinterpret_cast<unsigned int>(pFileData), TDataEntry(pFileData, type));
+
 		return pFileData;
 	}
 	case PLATFORM_MEMORY_FILE:
 	{
 		TMemFileData* pFileData = new TMemFileData;
 		pFileData->m_initialized = false;
-		TDataEntry entry = {pFileData, type};
-		m_data.Insert(reinterpret_cast<unsigned int>(pFileData), entry);
+		m_data.Insert(reinterpret_cast<unsigned int>(pFileData), TDataEntry(pFileData, type));
+
 		return pFileData;
 	}
 	}
@@ -193,5 +193,5 @@ void TPlatformDataFactory::OnMapUnload() // STUB: SHH 0x10c9dff0 // Iterator com
 
 // FUNCTION: SHH 0x10c9e6f0 ?Remove@?$THash@UTDataEntry@TPlatformDataFactory@@@@QAE_NI@Z
 
-// STUB: SHH 0x10c9e7b0 ?AllocNode@?$THash@UTDataEntry@TPlatformDataFactory@@@@IAEPAUTHashNode@1@XZ // Node value initialization still differs in how it constructs the stored entry.
+// FUNCTION: SHH 0x10c9e7b0 ?AllocNode@?$THash@UTDataEntry@TPlatformDataFactory@@@@IAEPAUTHashNode@1@XZ
 

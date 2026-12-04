@@ -5,7 +5,7 @@
 #include "InstanceManager.h"
 #include <limits.h>
 // include: c:\slayer\PC
-
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
 
 
 
@@ -346,16 +346,16 @@ void TCamComCombatFixed::Reset(TCamData& camData, float resetTime) // FUNCTION: 
 
 
 
-// STUB: SHH 0x10d07ec0 ?ReceiveMessage@TCamComCombatFixed@@UAEXHPAUTScriptMessage@@@Z // Retail body needs reconstruction.
+void TCamComCombatFixed::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10d07ec0
+{
+	if (pScriptMessage)
+		MessageId = pScriptMessage->m_MessageId;
 
-
-
-
-
-
-
-
-
+	// The original normalizes the message ID before an empty dispatch.
+	switch (MessageId)
+	{
+	}
+}
 
 
 

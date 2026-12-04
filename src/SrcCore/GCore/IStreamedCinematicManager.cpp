@@ -1973,12 +1973,12 @@ void TCineMusic::Stop() // FUNCTION: SHH 0x10770590 // Verify the stream-skip fl
 }
 
 
-void TCineMusic::StoreVolume() // STUB: SHH 0x107705e0 // Verify the volume comparison and temporary layout.
+void TCineMusic::StoreVolume() // STUB: SHH 0x107705e0 // The expanded maximum helper uses different stack homes in retail.
 {
 
 	m_fSavedVolumeMusic = IStandard->base.pIF->pDynamicParams->soundVolumeMusic;
 	TSoundAPI::GetSingleton()->SetMasterVolume(0.0f);
-	IStandard->base.pIF->pDynamicParams->soundVolumeMusic = MMax(IStandard->base.pIF->pDynamicParams->soundVolumeFX, m_fSavedVolumeMusic);
+	IStandard->base.pIF->pDynamicParams->soundVolumeMusic = MathMax(IStandard->base.pIF->pDynamicParams->soundVolumeFX, m_fSavedVolumeMusic);
 }
 
 
@@ -2177,7 +2177,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x1076ed00 ?PlayStreamedCinematic@IStreamedCinematicManager@@QAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076f7c0 ?StopStreamedCinematic@IStreamedCinematicManager@@UAEX_N00@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076fd10 ?Event_CineEnd@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076fe30 ?GetPlayInfo@IStreamedCinematicManager@@QAEXAAUTStreamCinematicStatus@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076fe30 ?GetPlayInfo@IStreamedCinematicManager@@QAEXAAUTStreamCinematicStatus@@@Z // Needs the TAnimatedCinematicData layout and inline accessors from StdCinematics.h.
 // STUB: SHH 0x107701e0 ?UpdateStreamCheck@IStreamedCinematicManager@@MAEXM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10770430 ?Init@TCineMusic@@QAEXPAUIStreamedCinematicManager@@PBD_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107706c0 ?AdjustElapsed@TCineMusic@@QAEXMAAM0@Z // Needs the streaming, asset, or audio state updates and their original calls.

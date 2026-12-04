@@ -708,7 +708,7 @@ void IFXHandleManager::ReleaseOwnedHandlesImpl(int ownerId) // FUNCTION: SHH 0x1
 	}
 }
 
-TFXHandle* IFXHandleManager::AllocateHandle() // STUB: SHH 0x1072c5f0
+TFXHandle* IFXHandleManager::AllocateHandle() // FUNCTION: SHH 0x1072c5f0
 {
 	TFXHandle* pHandle = m_fxHandlePool.Alloc();
 	if (!pHandle)

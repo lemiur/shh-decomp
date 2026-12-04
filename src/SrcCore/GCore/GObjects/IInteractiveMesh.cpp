@@ -13865,7 +13865,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::SetAllocLen
 template void TArray<TInteractiveChunk>::SetLength(int, TInteractiveChunk const&);
 // STUB: SHH 0x103fd310 ?SetLength@?$TArray@UTInteractiveAttachment@@@@QAEXHABUTInteractiveAttachment@@@Z // The generated attachment array growth cleanup differs in its first unwind funclet.
 template void TArray<TInteractiveAttachment>::SetLength(int, TInteractiveAttachment const&);
-// STUB: SHH 0x103fdac0 ?SetLength@?$TArray@UTInteractiveMeshMount@@@@QAEXHABUTInteractiveMeshMount@@@Z // The generated mount array growth cleanup differs in its first unwind funclet.
+// FUNCTION: SHH 0x103fdac0 ?SetLength@?$TArray@UTInteractiveMeshMount@@@@QAEXHABUTInteractiveMeshMount@@@Z
 template void TArray<TInteractiveMeshMount>::SetLength(int, TInteractiveMeshMount const&);
 // FUNCTION: SHH 0x103fe750 ?SetLength@?$TArray@UTInteractiveRequirements@@@@QAEXHABUTInteractiveRequirements@@@Z
 template void TArray<TInteractiveRequirements>::SetLength(int, TInteractiveRequirements const&);
@@ -13925,7 +13925,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Add(TArray<
 template void TArray<TInteractiveChunk>::MoveToNewBuffer();
 // STUB: SHH 0x10411b50 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachment@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
 template void TArray<TInteractiveAttachment>::MoveToNewBuffer();
-// STUB: SHH 0x10412ec0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshMount@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
+// FUNCTION: SHH 0x10412ec0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshMount@@@@AAEXXZ
 template void TArray<TInteractiveMeshMount>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10413a40 ?SetAllocLength@?$TArray@UTInteractiveRequirements@@@@QAEXH@Z
 template void TArray<TInteractiveRequirements>::SetAllocLength(int);
@@ -14112,7 +14112,7 @@ template void TArray<EAICharClass>::Add<const EAICharClass*>(const EAICharClass*
 // FUNCTION: SHH 0x10403330 ??_GTInteractiveMeshAnimation@@QAEPAXI@Z
 // FUNCTION: SHH 0x104033d0 ??0TInteractiveScriptBind@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10403470 ??0TInteractiveMeshProfile@@QAE@ABU0@@Z
-// STUB: SHH 0x10403610 ??0TInteractiveMeshMount@@QAE@ABU0@@Z // The copy constructor and its first unwind funclet differ from retail.
+// FUNCTION: SHH 0x10403610 ??0TInteractiveMeshMount@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104036e0 ??_GTInteractiveMeshMount@@QAEPAXI@Z
 // FUNCTION: SHH 0x10403780 ??0TInteractiveMeshType@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104039a0 ??0TInteractiveMeshGroup@@QAE@ABU0@@Z
@@ -14176,8 +14176,8 @@ template void TArray<EAICharClass>::Add<const EAICharClass*>(const EAICharClass*
 // FUNCTION: SHH 0x10412610 ??$Move@PAUTInteractiveMeshAnimation@@PAU1@@opt@@YAXPAUTInteractiveMeshAnimation@@00@Z
 // FUNCTION: SHH 0x10412920 ??$UninitializedCopy@PAUTInteractiveScriptBind@@PAU1@@opt@@YAXPAUTInteractiveScriptBind@@00@Z
 // FUNCTION: SHH 0x10412c30 ??$UninitializedCopy@PAUTInteractiveMeshProfile@@PAU1@@opt@@YAXPAUTInteractiveMeshProfile@@00@Z
-// STUB: SHH 0x10412f40 ??$UninitializedCopy@PAUTInteractiveMeshMount@@PAU1@@opt@@YAXPAUTInteractiveMeshMount@@00@Z // The generated mount copy cleanup differs in the first unwind funclet.
-// STUB: SHH 0x10413010 ??$Move@PAUTInteractiveMeshMount@@PAU1@@opt@@YAXPAUTInteractiveMeshMount@@00@Z // The generated mount move cleanup differs in the first unwind funclet.
+// FUNCTION: SHH 0x10412f40 ??$UninitializedCopy@PAUTInteractiveMeshMount@@PAU1@@opt@@YAXPAUTInteractiveMeshMount@@00@Z
+// FUNCTION: SHH 0x10413010 ??$Move@PAUTInteractiveMeshMount@@PAU1@@opt@@YAXPAUTInteractiveMeshMount@@00@Z
 // FUNCTION: SHH 0x10413360 ??$UninitializedCopy@PAUTInteractiveMeshType@@PAU1@@opt@@YAXPAUTInteractiveMeshType@@00@Z
 // FUNCTION: SHH 0x10413540 ??$UninitializedCopy@PAUTInteractiveMeshGroup@@PAU1@@opt@@YAXPAUTInteractiveMeshGroup@@00@Z
 // FUNCTION: SHH 0x10413860 ??$Move@PAUTInteractiveMeshBound@@PAU1@@opt@@YAXPAUTInteractiveMeshBound@@00@Z

@@ -60,16 +60,16 @@ TCamComFocus::~TCamComFocus() // FUNCTION: SHH 0x10d23ca0
 
 
 
-// STUB: SHH 0x10d23e90 ?XML_Serialize@TCamComFocus@@UAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
+void TCamComFocus::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d23e90
+{
+	f.XML_Element("Focus", m_Focus);
+	f.XML_Attr("FocusXUpdateRateScale", m_FocusXUpdateRateScale);
+	f.XML_Attr("FocusXUpdateRateMinimum", m_FocusXUpdateRateMinimum);
+	f.XML_Attr("FocusYUpdateRateScale", m_FocusYUpdateRateScale);
+	f.XML_Attr("FocusYUpdateRateMinimum", m_FocusYUpdateRateMinimum);
+	f.XML_Attr("FocusZUpdateRateScale", m_FocusZUpdateRateScale);
+	f.XML_Attr("FocusZUpdateRateMinimum", m_FocusZUpdateRateMinimum);
+}
 
 
 

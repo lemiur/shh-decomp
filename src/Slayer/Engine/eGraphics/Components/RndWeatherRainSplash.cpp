@@ -302,7 +302,7 @@ static inline unsigned int GetKeyFromPointer(const void* ptr)
 }
 
 
-void TRndRainSplash::AddRainSplashBiasModel(TRndModel* pModel) // STUB: SHH 0x11185cc0 // Model bias updates use the typed hash but expand its key and iterator helpers differently.
+void TRndRainSplash::AddRainSplashBiasModel(TRndModel* pModel) // FUNCTION: SHH 0x11185cc0
 {
 	unsigned int key = GetKeyFromPointer(pModel);
 	if (!m_rainSplashBiasModels.Contains(key))
@@ -313,7 +313,7 @@ void TRndRainSplash::AddRainSplashBiasModel(TRndModel* pModel) // STUB: SHH 0x11
 }
 
 
-void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // STUB: SHH 0x11185d10 // Model bias updates use the typed hash but expand its key and iterator helpers differently.
+void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: SHH 0x11185d10
 {
 	unsigned int key = GetKeyFromPointer(pModel);
 	if (m_rainSplashBiasModels.Contains(key))
@@ -536,13 +536,13 @@ void TRndRainSplash::AddSplash(const TVector& pos) // STUB: SHH 0x11186b90 // Sp
 // FUNCTION: SHH 0x111876a0 ??Eiterator@?$THash@PAUTRndModel@@@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x11187710 ??1?$THash@PAUTRndModel@@@@QAE@XZ
 // FUNCTION: SHH 0x11187760 ?SetDivisor@?$THash@PAUTRndModel@@@@QAEXI@Z
-// STUB: SHH 0x11187940 ?Insert@?$THash@PAUTRndModel@@@@QAE_NIPAUTRndModel@@@Z // The hash insertion expands a different node lookup and allocation sequence.
-// STUB: SHH 0x111879d0 ?Contains@?$THash@PAUTRndModel@@@@QAE_NI@Z // The hash containment and lookup expand a different iterator search.
+// FUNCTION: SHH 0x11187940 ?Insert@?$THash@PAUTRndModel@@@@QAE_NIPAUTRndModel@@@Z
+// FUNCTION: SHH 0x111879d0 ?Contains@?$THash@PAUTRndModel@@@@QAE_NI@Z
 // FUNCTION: SHH 0x11187a50 ??0iterator@?$THash@PAUTRndModel@@@@QAE@PBU1@@Z
 // FUNCTION: SHH 0x11187aa0 ?Remove@?$THash@PAUTRndModel@@@@QAE_NI@Z
 // FUNCTION: SHH 0x11187b60 ?Clear@?$THash@PAUTRndModel@@@@QAEXXZ
-// STUB: SHH 0x11187c00 ?FindItem@?$THash@PAUTRndModel@@@@QBE?AUiterator@1@I@Z // The hash containment and lookup expand a different iterator search.
-// STUB: SHH 0x11187cc0 ?AllocNode@?$THash@PAUTRndModel@@@@IAEPAUTHashNode@1@@XZ // The hash node allocator uses a different typed free-list expansion.
+// FUNCTION: SHH 0x11187c00 ?FindItem@?$THash@PAUTRndModel@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x11187cc0 ?AllocNode@?$THash@PAUTRndModel@@@@IAEPAUTHashNode@1@@XZ
 // FUNCTION: SHH 0x11187d40 ?FreeNode@?$THash@PAUTRndModel@@@@IAEXPAUTHashNode@1@@Z
 
 // STUB: SHH 0x111874c0 ?SetPointSprite@TRndImmStreamAPI@@QAEXABUTVectorP@@ABUTColor@@M@Z // The particle draw does not yet emit point-sprite vertex submission.

@@ -1,6 +1,6 @@
 #include "WpnComCasing.h"
 #include "TXMLPropertyFormatter.hpp"
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -24,13 +24,13 @@ TWeaponComponentCasing::TWeaponComponentCasing() : m_ejectInstantly(false), m_sp
 {
 }
 
-// void TWeaponComponentCasing::PreCache(TXMLPropertyFormatter& f) // STUB: SHH 0x1045b690 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-// }
-
+void TWeaponComponentCasing::PreCache(TXMLPropertyFormatter& f) // STUB: SHH 0x1045b690 // The TFileName local starts two bytes below its retail stack slot.
+{
+	TString modelName;
+	f.XML_Attr("modelName", modelName);
+	TFileName fileName(modelName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
+}
 void TWeaponComponentCasing::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b720
 {
 	f.XML_Attr("EjectInstantly", m_ejectInstantly);

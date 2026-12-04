@@ -264,7 +264,7 @@ public:
 	float DistToCeiling(bool bTraceDebug, int* pOptionalID);
 protected:
 	float DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug);
-public:
+public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Damage(float amount, int optionalType);
 	float GetAnimTime(int slot) const { return GetSeqPtrAtSlot(slot)->GetRemappedAnimationTime(GetSequenceTime(slot)); }
 	int GetAnimFirstFrame(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(0.0f)); }

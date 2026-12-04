@@ -1,5 +1,5 @@
 // ICameraAnim.cpp -- animation-driven camera playback
-#include "ICameraAnim.h"
+#include <ICameraAnim.h>
 #include "GO.h"
 #include "ICharacter.h"
 #include "InstanceManager.h"
@@ -7,9 +7,9 @@
 #include "StdAssert.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
-
+#include "CamComAnimatedCamera.h"
+#include "ICameraControl.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 
@@ -325,8 +325,318 @@ int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) //
 	return VectorToQuadrant(outMtx.GetTranslation());
 }
 // STUB: SHH 0x1048afd0 ?GetTimeData@IAnimCamManager@@UAE_NHMAAUTMatrix4@@AAMH@Z // Needs the animation resource and camera path sampling call chain.
-// STUB: SHH 0x1048b210 ?GetDuration@IAnimCamManager@@UAEMH@Z // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048b2c0 ?IsPlaying@IAnimCamManager@@UAE_NXZ // Needs the original animated-camera playback or resource management call sequence.
+float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
+{
+	if (ValidHandle(cam))
+		return TAnimationAPI::Anim_GetLength(m_camAnims[cam].GetHandle());
+	return 0.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IAnimCamManager::IsPlaying() // FUNCTION: SHH 0x1048b2c0
+{
+	ICameraControlManager* pManager = TGO::GetCameraManager();
+	ASSERT(pManager);
+
+	TCamComAnimatedCamera* pCamera = rtti_cast<TCamComAnimatedCamera>(
+		pManager->GetPrimaryCamera()->FindComponent(0x10));
+	if (pCamera)
+		return pCamera->IsPlaying();
+	return false;
+}
 bool IAnimCamManager::IsObscured(int cam, int camAnimNdx, ICharacter* pCharacter, float obscureEpsilon, float rayLength) // FUNCTION: SHH 0x1048b330
 {
 	return GetTotalObscuredTime(cam, camAnimNdx, pCharacter, rayLength) >= obscureEpsilon;
@@ -361,7 +671,13 @@ int IAnimCamManager::GetCurrentCameraQuadrant() // STUB: SHH 0x1048bbb0 // The m
 
 	return VectorToQuadrant(*mtx.Get_Matrix3() * (TGO::GetCamera()->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()));
 }
-// STUB: SHH 0x1048bca0 ?GetNumPaths@IAnimCamManager@@QAEHH@Z // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048bd10 ?SetLooping@IAnimCamManager@@QAEX_N@Z // Needs the shared camera component state declaration.
+int IAnimCamManager::GetNumPaths(int cam) // FUNCTION: SHH 0x1048bca0
+{
+	return TAnimationAPI::Anim_GetNumCameraPaths(m_camAnims[cam].GetHandle());
+}
+void IAnimCamManager::SetLooping(bool bLooping) // FUNCTION: SHH 0x1048bd10
+{
+	TCamComAnimatedCamera::SetLooping(bLooping);
+}
 // STUB: SHH 0x1048c980 ??1TSortPathsList@?6??Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z@QAE@XZ // Needs the animation resource and camera path sampling call chain.
 // STUB: SHH 0x1048c9a0 ?OnSortItemImpl@?$TQuickSort@PBUTAnimatedCameraPotentialPath@@@@MAE_NPAE0@Z // Needs the original animated-camera playback or resource management call sequence.

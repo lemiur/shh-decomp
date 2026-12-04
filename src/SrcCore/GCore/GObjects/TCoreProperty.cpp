@@ -105,7 +105,7 @@ template bool TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance
 template unsigned char* THash<unsigned char*>::Find(unsigned int);
 // FUNCTION: SHH 0x103248d0 ??$rtti_cast@UTCoreProperty_Object@@@@YAPAUTCoreProperty_Object@@PAUTRTTI@@@Z
 template TCoreProperty_Object* rtti_cast<TCoreProperty_Object>(TRTTI*);
-// STUB: SHH 0x10324ad0 ?FindItem@?$THash@PAE@@QBE?AUiterator@1@I@Z // The iterator locals occupy different stack slots.
+// FUNCTION: SHH 0x10324ad0 ?FindItem@?$THash@PAE@@QBE?AUiterator@1@I@Z
 template THash<unsigned char*>::iterator THash<unsigned char*>::FindItem(unsigned int) const;
 // FUNCTION: SHH 0x10323e80 ??_ETCoreProperty_Object@@UAEPAXI@Z
 // FUNCTION: SHH 0x10323f10 ??1?$TPropertyTemplateValue@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAE@XZ

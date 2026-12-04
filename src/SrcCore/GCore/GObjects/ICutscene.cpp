@@ -606,11 +606,11 @@ void ICutscene::HaltCinematics() // STUB: SHH 0x107603d0 // The sorted-array tea
 
 	TArraySorted<TCinematicInfo, IObject*> dInfo;
 	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetCinematicsInfo(dInfo);
-	for (int idx = dInfo.Length() - 1; idx >= 0; --idx)
+	for (int ii = dInfo.Length() - 1; ii >= 0; --ii)
 	{
 		IObject* pObject;
-		TCinematicInfo info = dInfo.Get(idx, pObject);
-		if (!info.bRunningBeforeCurrentCutscene && pObject->Cine_GetState() != CINESTATE_DIRECTOR_PLAYING)
+		TCinematicInfo aInfo = dInfo.Get(ii, pObject);
+		if (!aInfo.bRunningBeforeCurrentCutscene && pObject->Cine_GetState() != CINESTATE_DIRECTOR_PLAYING)
 		{
 			pObject->Cine_Play(CINESTATE_STOP, false);
 		}
