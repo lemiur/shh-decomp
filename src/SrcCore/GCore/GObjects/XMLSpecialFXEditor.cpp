@@ -88,7 +88,7 @@ bool TDbgXmlPropertyReader::TDbgFieldInt::GetUpdated() // FUNCTION: SHH 0x1080b3
 	return m_data != m_oldValue;
 }
 
-void TDbgXmlPropertyReader::TDbgFieldInt::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1080b320 // Verify the signed integer attribute formatter and name conversion.
+void TDbgXmlPropertyReader::TDbgFieldInt::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b320
 { f.XML_Attr(*m_name, m_data);
 }
 
@@ -116,7 +116,7 @@ bool TDbgXmlPropertyReader::TDbgFieldUInt::GetUpdated() // FUNCTION: SHH 0x1080b
 	return m_data != m_oldValue;
 }
 
-void TDbgXmlPropertyReader::TDbgFieldUInt::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1080b4c0 // Verify the unsigned integer attribute formatter and name conversion.
+void TDbgXmlPropertyReader::TDbgFieldUInt::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b4c0
 { f.XML_Attr(*m_name, m_data);
 }
 
@@ -463,7 +463,7 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::Clear() // FUNCTION: SHH 0x1
 	m_dEffectsGroups.Shrink();
 }
 
-void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1080cf20 // Verify installed XML group serializer calls and template instances.
+void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080cf20
 {
 	for (int i = m_dEffectsGroups.Length() - 1; i >= 0; i--)
 	{
@@ -1474,8 +1474,8 @@ template void TArray<TDbgXmlPropertyReader::TDbgSpecialFXGroup>::Reset();
 // FUNCTION: SHH 0x10816b10 ??$MoveOpt@PAUTDbgSpecialFX@TDbgXmlPropertyReader@@PAU12@@detail@opt@@YAXPAUTDbgSpecialFX@TDbgXmlPropertyReader@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10816cf0 ??$MoveOpt@PAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@PAU12@@detail@opt@@YAXPAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10817620 ??$placement_new@UTDbgSpecialFXGroup@TDbgXmlPropertyReader@@U12@@@YAPAUTDbgSpecialFXGroup@TDbgXmlPropertyReader@@PAXABU01@@Z
-// STUB: SHH 0x10813810 ??$XML_Element@UTDbgSpecialFXGroup@TDbgXmlPropertyReader@@@TXMLPropertyFormatter@@QAEXPBDAAUTDbgSpecialFXGroup@TDbgXmlPropertyReader@@00@Z // Needs the TDbgSpecialFXGroup element formatter instantiation.
-// STUB: SHH 0x108151f0 ??$XML_Element@UTDbgSpecialFXGroup@TDbgXmlPropertyReader@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDbgSpecialFXGroup@TDbgXmlPropertyReader@@11@Z // Needs the TDbgSpecialFXGroup text-stream writer instantiation.
+// FUNCTION: SHH 0x10813810 ??$XML_Element@UTDbgSpecialFXGroup@TDbgXmlPropertyReader@@@TXMLPropertyFormatter@@QAEXPBDAAUTDbgSpecialFXGroup@TDbgXmlPropertyReader@@00@Z
+// FUNCTION: SHH 0x108151f0 ??$XML_Element@UTDbgSpecialFXGroup@TDbgXmlPropertyReader@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDbgSpecialFXGroup@TDbgXmlPropertyReader@@11@Z
 // STUB: SHH 0x10813960 ??$XML_Serialize@UTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@@TXMLDataLoader@@SA_NPBDAAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@ABUTFileName@@PAX@Z
 // STUB: SHH 0x108139f0 ??$XML_Serialize@UTDbgSpecialFX@TDbgXmlPropertyReader@@@TXMLDataLoader@@SA_NPBDAAUTDbgSpecialFX@TDbgXmlPropertyReader@@ABUTFileName@@PAX@Z
 // STUB: SHH 0x10815490 ??$XML_SerializeBinary@UTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@@TXMLDataLoader@@SA_NAAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@ABUTFileName@@@Z
@@ -1484,9 +1484,9 @@ template void TArray<TDbgXmlPropertyReader::TDbgSpecialFXGroup>::Reset();
 // STUB: SHH 0x10815af0 ??$XML_SerializeText@UTDbgSpecialFX@TDbgXmlPropertyReader@@@TXMLDataLoader@@SA_NPBDAAUTDbgSpecialFX@TDbgXmlPropertyReader@@ABUTFileName@@PAX@Z
 // STUB: SHH 0x10816650 ??$XML_SerializeBinary@UTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@AAUTArchive@@@Z
 // STUB: SHH 0x10816750 ??$XML_SerializeBinary@UTDbgSpecialFX@TDbgXmlPropertyReader@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDbgSpecialFX@TDbgXmlPropertyReader@@AAUTArchive@@@Z
-// STUB: SHH 0x10816db0 ??$Serialize@UTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@@TXMLPropertyFormatter@@AAEXPBDAAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10816db0 ??$Serialize@UTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@@TXMLPropertyFormatter@@AAEXPBDAAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@AAUTArchive@@@Z
 // STUB: SHH 0x10816ed0 ??$SerializeMain@UTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
-// STUB: SHH 0x108170d0 ??$Serialize@UTDbgSpecialFX@TDbgXmlPropertyReader@@@TXMLPropertyFormatter@@AAEXPBDAAUTDbgSpecialFX@TDbgXmlPropertyReader@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x108170d0 ??$Serialize@UTDbgSpecialFX@TDbgXmlPropertyReader@@@TXMLPropertyFormatter@@AAEXPBDAAUTDbgSpecialFX@TDbgXmlPropertyReader@@AAUTArchive@@@Z
 // STUB: SHH 0x108171f0 ??$SerializeMain@UTDbgSpecialFX@TDbgXmlPropertyReader@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTDbgSpecialFX@TDbgXmlPropertyReader@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
 // FUNCTION: SHH 0x108176e0 ??$Serialize@UTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDbgSpecialFXGroupList@TDbgXmlPropertyReader@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10817840 ??$Serialize@UTDbgSpecialFX@TDbgXmlPropertyReader@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDbgSpecialFX@TDbgXmlPropertyReader@@AAUTArchive@@@Z

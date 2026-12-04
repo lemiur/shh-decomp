@@ -155,15 +155,15 @@ inline THashNodeMulti<T>* THashMulti<T>::GetNewNode()
 	if (m_pfnAllocate)
 	{
 		void* pMem = m_pfnAllocate(sizeof(THashNodeMulti<T>));
-		THashNodeMulti<T>* pNode = new (pMem) THashNodeMulti<T>;
-		return pNode;
+		return new (pMem) THashNodeMulti<T>;
 	}
 	else
 	{
-		THashNodeMulti<T>* pNode = new THashNodeMulti<T>;
-		return pNode;
+		return new THashNodeMulti<T>;
 	}
 }
+
+
 
 
 
@@ -189,7 +189,7 @@ inline void THashMulti<T>::FreeNode(THashNodeMulti<T>* pNode)
 
 
 template <class T>
-void THashMulti<T>::SetDivisor(unsigned int divisor)
+inline void THashMulti<T>::SetDivisor(unsigned int divisor)
 {
 	ASSERTMSG(m_ppNodes==NULL, "Divisor already set");
 	m_divisor = divisor;
@@ -218,7 +218,7 @@ inline THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key) const
 
 
 template <class T>
-THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key, T object) const
+inline THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key, T object) const
 {
 	ASSERT(m_ppNodes);
 	unsigned int index = key % m_divisor;
@@ -292,7 +292,7 @@ inline void THashMulti<T>::Remove(unsigned int key, T object)
 
 }
 template <class T>
-void THashMulti<T>::Remove(THashNodeMulti<T>* item)
+inline void THashMulti<T>::Remove(THashNodeMulti<T>* item)
 {
 	ASSERT(m_ppNodes);
 	ASSERT(item);
@@ -323,9 +323,8 @@ void THashMulti<T>::Remove(THashNodeMulti<T>* item)
 }
 
 
-
 template <class T>
-void THashMulti<T>::Insert(unsigned int key, T object)
+inline void THashMulti<T>::Insert(unsigned int key, T object)
 {
 	ASSERT(m_ppNodes);
 	unsigned int index = key % m_divisor;
@@ -336,6 +335,7 @@ void THashMulti<T>::Insert(unsigned int key, T object)
 	m_ppNodes[index] = pNode;
 	++m_count;
 }
+
 
 
 

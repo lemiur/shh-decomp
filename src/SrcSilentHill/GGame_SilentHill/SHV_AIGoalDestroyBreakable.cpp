@@ -204,7 +204,7 @@ IBreakable* TAIGoalDestroyBreakable::GetBreakableFromFact(TAIWMFact* pFact) // F
 	return rtti_cast<IBreakable>(TGO::GetObject(hObject, false));
 }
 
-bool TAIGoalDestroyBreakable::IsBreakableBlockingTarget(IBreakable* pBreakable) // STUB: SHH 0x10e03640 // Retail calls TVector::Length out of line.
+bool TAIGoalDestroyBreakable::IsBreakableBlockingTarget(IBreakable* pBreakable) // FUNCTION: SHH 0x10e03640
 {
 	ASSERT(pBreakable);
 
@@ -244,7 +244,7 @@ bool TAIGoalDestroyBreakable::IsBreakableBlockingTarget(IBreakable* pBreakable) 
 		return false;
 	return true;
 }
-float TAIGoalDestroyBreakable::GetBreakableScore(IBreakable* pBreakable) // STUB: SHH 0x10e03900 // Retail calls TVector::Length out of line.
+float TAIGoalDestroyBreakable::GetBreakableScore(IBreakable* pBreakable) // FUNCTION: SHH 0x10e03900
 {
 	TVector vPos = m_pAI->GetCharacter()->Mtx_GetWorld().rl;
 	TVector vBreakablePos = pBreakable->Mtx_GetWorld().rl;

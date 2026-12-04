@@ -2,7 +2,7 @@
 #include "AI.h"
 #include "AIBrain.h"
 #include "StdDynArray.hpp"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -214,20 +214,20 @@ bool TAIActivityOrderlySearch::Activate() // FUNCTION: SHH 0x106e0d40
 
 
 
-void TAIActivityOrderlySearch::Deactivate() // STUB: SHH 0x106e0d80 // Needs the search task transitions, dispatch, or participant cleanup.
+void TAIActivityOrderlySearch::Deactivate() // FUNCTION: SHH 0x106e0d80
 {
+	Parent::Deactivate();
 
 
 
 
-
-
-
-
-
-
-
-
+	m_hSearchTarget = 0;
+	m_pPointAI = 0;
+	m_bWaitingForRegroup = false;
+	m_pNullTask = 0;
+	m_vSearchDest.Set(0.0f, 0.0f, 0.0f);
+	for (unsigned int iAI = 0; iAI < m_dPotentialParticipants.Length(); iAI++)
+		ClearSearchTasks(m_dPotentialParticipants[iAI]);
 }
 
 
@@ -471,28 +471,28 @@ bool TAIActivityOrderlySearch::AllCharactersReachedPoint() // STUB: SHH 0x106e14
 
 
 
-void TAIActivityOrderlySearch::IgnoreMember(TAI* pAI) // STUB: SHH 0x106e15d0 // Needs the search task transitions, dispatch, or participant cleanup.
+void TAIActivityOrderlySearch::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106e15d0
 {
+	Parent::IgnoreMember(pAI);
 
 
 
+	int iAt = -1;
+	if (m_dSearchingAI.FindItem(pAI, iAt))
+	{
+		m_dSearchingAI.Erase(m_dSearchingAI.Begin() + iAt);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pAI == m_pPointAI)
+	{
+		m_pPointAI = 0;
+		if (m_dSearchingAI.Length() > 0)
+		{
+			m_pPointAI = m_dSearchingAI.At(0);
+		}
+	}
 }
 
 
@@ -579,11 +579,11 @@ void TAIActivityOrderlySearch::SetAllMembersAlert() // FUNCTION: SHH 0x106e17c0
 
 
 
-void TAIActivityOrderlySearch::ClearSearchTasks(TAI* pAI) // STUB: SHH 0x106e1830 // Needs the search task transitions, dispatch, or participant cleanup.
+void TAIActivityOrderlySearch::ClearSearchTasks(TAI* pAI) // FUNCTION: SHH 0x106e1830
 {
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_Search, 1.0f);
 
-
-
-
-
+	pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }

@@ -7,7 +7,7 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "StdMathBound.h"
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 INSTANCE_IMPLEMENT(IAnimatedMesh, IMesh) // FUNCTION: SHH 0x1034b550 // FUNCTION: SHH 0x1034b560 // FUNCTION: SHH 0x1034b570 // FUNCTION: SHH 0x1034b580 // FUNCTION: SHH 0x1034b590
 
 IAnimatedMesh::~IAnimatedMesh() // FUNCTION: SHH 0x1034b710
@@ -376,3 +376,516 @@ template TGMAnimMesh* rtti_cast<TGMAnimMesh>(TRTTI*);
 // FUNCTION: SHH 0x103513d0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_HitReaction@@@@UTMesh_HitReaction@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10351410 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_Sequence@@@@UTMesh_Sequence@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10352d00 ??_E?$TScriptDefTemplate@UIAnimatedMesh@@@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
+
+
+
+
+TMesh_Sequence::TMesh_Sequence() : m_Tween(3), m_Skip(0), m_LoopAmount(1), m_LoopCounter(0), m_AnimationIndex(-1), m_AnimationTime(0.0f), m_AnimationLength(0.0f), m_Speed(1.0f), m_pManager(NULL), m_pTriggerOnStart(NULL), m_pTriggerOnLoop(NULL), m_pTriggerOnStartOnce(NULL), m_pTriggerOnLoopOnce(NULL), m_RandomStartFrame(false) // FUNCTION: SHH 0x1034ca60
+{
+}
+
+
+
+
+void TMesh_Sequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034cb90
+{
+	TProperty* pProp = NULL;
+
+	pProp = pScriptDef->Prop_AddRes("Animation", "animation\\", "animation\\", ".hka", m_AnimationName, 0);
+	pProp->nSlayEdPropType = 2;
+
+	pProp = pScriptDef->Prop_AddStr("SequenceName", m_SequenceName, 0);
+	pProp->SetHelpText("The name of the sequence for lookup purposes.");
+
+	pProp = pScriptDef->Prop_AddDynDrpStr("Next Sequence Name", m_NextSequenceName, 0, IAnimatedMesh::m_dSequenceList);
+	pProp->SetHelpText("The name of the next sequence to play after this one.");
+
+	pScriptDef->Prop_AddInt("Tween", m_Tween, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddInt("Skip", m_Skip, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddFlt("Speed", m_Speed, 0, -1.0e38f, 1.0e38f);
+
+	pProp = pScriptDef->Prop_AddInt("Loop Amount", m_LoopAmount, 0, INT_MIN, INT_MAX);
+	pProp->SetHelpText("The number of times the animation will loop. 0 means infinite.");
+
+	pProp = pScriptDef->Prop_AddBool("Random Start Frame", m_RandomStartFrame, 0);
+	pProp->SetHelpText("When TRUE a random start frame is chosen between the first and last frame of the animation.");
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Start", m_pTriggerOnStart, 0);
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Loop", m_pTriggerOnLoop, 0);
+	pProp->SetHelpText("This trigger is sent each time the sequence loops or ends.");
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Start Once", m_pTriggerOnStartOnce, 0);
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Loop Once", m_pTriggerOnLoopOnce, 0);
+	pProp->SetHelpText("This trigger is sent when the sequence loops or ends. It is sent only once.");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void TMesh_Sequence::OnStart() // FUNCTION: SHH 0x1034cdf0
+{
+	if (m_pTriggerOnStart)
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStart, false);
+
+	if (m_pTriggerOnStartOnce)
+	{
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStartOnce, false);
+		m_pTriggerOnStartOnce = NULL;
+	}
+}
+
+
+
+
+void TMesh_Sequence::OnLoop() // FUNCTION: SHH 0x1034ced0
+{
+	if (m_pTriggerOnLoop)
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoop, false);
+
+	if (m_pTriggerOnLoopOnce)
+	{
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoopOnce, false);
+		m_pTriggerOnLoopOnce = NULL;
+	}
+}
+
+
+
+
+void TMesh_Sequence::PreCache() // STUB: SHH 0x1034cfb0 // Retail builds the filename before the resource-manager temps, as an implicit conversion would; the explicit temporary copies it and the bare TString is ambiguous.
+{
+	IEngine()->Res()->PreCache(TFileName(m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM, 0);
+}
+
+
+
+
+void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // STUB: SHH 0x1034d020 // Retail evaluates the resource manager before the TIDString argument and ends the filename lifetime before Lock.
+{
+	TFileName fileName(m_AnimationName);
+	m_AnimationHandle.m_pResBase = IEngine()->Res()->GetResource(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_ANIM);
+
+	IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, NULL);
+
+	if (m_AnimationHandle.IsPtrValid())
+		Warning(WARNING_LevelDesign, TString("Missing animation %s for Mesh Sequence %s", *m_AnimationName, *m_SequenceName));
+
+	m_AnimationLength = TAnimationAPI::Anim_GetLength(m_AnimationHandle);
+	m_pManager = pManager;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TMesh_SequenceManager::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034d2c0
+{
+	TProperty* pProp = NULL;
+
+	pProp = pScriptDef->Prop_AddBool("Start Animating", m_StartAnimating, 0);
+	pProp->SetHelpText("If TRUE, the animation starts after load.");
+
+	pProp = pScriptDef->Prop_AddDynDrpStr("First Sequence Name", m_FirstSequenceName, 0, IAnimatedMesh::m_dSequenceList);
+	pProp->SetHelpText("Used if 'Start Animating' is set to true.  The name of the first sequence to play.");
+
+	pProp = pScriptDef->Prop_AddGrpList_("Sequences", m_dSequences, 0x100, 0, __FILE__, __LINE__);
+	pProp->SetHelpText("List of sequences.");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TMesh_HitReaction::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034dce0
+{
+	TProperty* pProp = NULL;
+
+	pProp = pScriptDef->Prop_AddStr("Object Name", m_ObjectName, 0);
+	pProp->SetHelpText("The name of the object hitting the mesh.");
+
+	pProp = pScriptDef->Prop_AddDynDrpStr("Sequence Name", m_SequenceName, 0, IAnimatedMesh::m_dSequenceList);
+	pProp->SetHelpText("The name of the sequence to play when this reaction occurs.");
+
+	pProp = pScriptDef->Prop_AddStr("Character Sequence Name", m_CharacterSequence, 0);
+	pProp->SetHelpText("The name of the sequence the character needs to be in.");
+
+	pProp = pScriptDef->Prop_AddBool("Remove When Played", m_bRemoveWhenPlayed, 0);
+	pProp->SetHelpText("Should this reaction be removed from the list when played once.");
+}

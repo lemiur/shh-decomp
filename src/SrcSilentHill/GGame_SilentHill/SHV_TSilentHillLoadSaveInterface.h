@@ -125,4 +125,6 @@ struct ISilentHillLoadSaveManager : public IEntity
 	virtual void Object_Remove();
 }; // sizeof 0x220 (X360: 0x210)
 
+extern const char* UNLOCKABLE_COSTUMES[]; // costume names, indexed like m_dUnlockedCostumes
+
 #endif

@@ -7,9 +7,9 @@
 #include "AITools.h"
 #include "AIMgr.h"
 // include: c:\slayer\PC\SrcCore\GCore
-
-
-
+#include "GO.h"
+#include "../AIAttributes.h"
+#include "CommandManager.h"
 
 
 
@@ -342,20 +342,20 @@ bool TAI::Blocking() const // FUNCTION: SHH 0x105d16f0
 }
 
 
+bool TAI::IsOverriddenSequence(const char* sequence, float* chance) // FUNCTION: SHH 0x105d1750
+{
+	for (int i = 0; i < overrideSequences.Length(); ++i)
+	{
+		if (!StrCmp(*overrideSequences[i].sequence, sequence))
+		{
+			if (chance)
+				*chance = overrideSequences[i].chance;
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -458,22 +458,22 @@ bool TAI::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x105d1830
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAI::UpdateCounterStatus(float deltaTime) // FUNCTION: SHH 0x105d1ad0
+{
+	if (m_counterCharacterID)
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_counterCharacterID, false));
+		if (pCharacter && (pCharacter->pState->GetCurrentSequence() == m_pCounterSequence || m_coolDownTicks > 0))
+		{
+			if (m_coolDownTicks > 0)
+				m_coolDownTicks--;
+		}
+		else
+		{
+			ClearCounterStatus();
+		}
+	}
+}
 
 
 
@@ -805,30 +805,30 @@ void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 
 
 
+bool TAI::IsButton(int button) const // FUNCTION: SHH 0x105d32a0
+{
+	ASSERTMSG(button >= 0 && button < COMMAND_COUNT, "Bad button");
+	return m_buttonState[button];
+}
 
 
+void TAI::PressButton(int button) // FUNCTION: SHH 0x105d3350
+{
+	if (m_bDisabled || TGO::AIDisabled())
+		return;
 
+	GetBrain()->Set_LastStickPressTime(TAITools::GetElapsedTime());
 
+	ASSERTMSG(button >= 0 && button < COMMAND_COUNT, "Bad button.");
 
+	// A place for a breakpoint when the AI presses command 7 (COMMAND_STALK in the bind strings).
+	if (button == 7)
+	{
+		int breakHere = 1;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_buttonState[button] = true;
+}
 
 void TAI::PressMovementSecondary(const TVector& v, float speed) // FUNCTION: SHH 0x105d3450
 {
@@ -854,14 +854,14 @@ void TAI::PressMovementSecondary(const TVector& v, float speed) // FUNCTION: SHH
 
 
 
+void TAI::PressStickSecondary(float x, float z) // FUNCTION: SHH 0x105d35e0
+{
+	x = MClamp(x, -1.0f, 1.0f);
+	z = MClamp(z, -1.0f, 1.0f);
 
-
-
-
-
-
-
-
+	m_controlSecX = x;
+	m_controlSecZ = z;
+}
 
 
 
@@ -956,19 +956,19 @@ void TAI::PressMovement(const TVector& v, float speed) // FUNCTION: SHH 0x105d36
 
 
 
+void TAI::ClearControls() // FUNCTION: SHH 0x105d3b60
+{
+	for (int i = 0; i < COMMAND_COUNT; ++i)
+		m_buttonState[i] = false;
 
+	m_controlX = 0.0f;
+	m_controlZ = 0.0f;
+	m_controlSecX = 0.0f;
+	m_controlSecZ = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pCharacter)
+		m_pCharacter->m_intendedFacingDir = m_pCharacter->Mtx_GetWorld().rz;
+}
 
 
 
@@ -1097,82 +1097,82 @@ void TAI::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105d64d0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TAI::IsEnemySequenceCat(const TBitField<96>& seq) const // STUB: SHH 0x105d5070 // Retail expands the three-word category test inline here, re-reading pEnemy->pState each pass; the inline route is unknown.
+{
+	ICharacter* pEnemy = Enemy();
+	if (pEnemy && pEnemy->pState->IsCurCategory(seq))
+		return true;
+	return false;
+}
+
+bool TAI::IsEnemySequenceCat(unsigned int seq) const // FUNCTION: SHH 0x105d50f0
+{
+	ICharacter* pEnemy = Enemy();
+	if (pEnemy && pEnemy->pState->IsCurCategory(seq))
+		return true;
+	return false;
+}
+
+bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2) const // FUNCTION: SHH 0x105d5140
+{
+	ICharacter* pEnemy = Enemy();
+	if (pEnemy && pEnemy->pState->IsCurCategory(seq, seq2))
+		return true;
+	return false;
+}
+
+bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2, unsigned int seq3) const // FUNCTION: SHH 0x105d51c0
+{
+	ICharacter* pEnemy = Enemy();
+	if (pEnemy && pEnemy->pState->IsCurCategory(seq, seq2, seq3))
+		return true;
+	return false;
+}
+
+bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4) const // FUNCTION: SHH 0x105d5210
+{
+	ICharacter* pEnemy = Enemy();
+	if (pEnemy && pEnemy->pState->IsCurCategory(seq, seq2, seq3, seq4))
+		return true;
+	return false;
+}
+
+unsigned int TAI::GetCollisionFlags(bool bIncludeObjects) const // FUNCTION: SHH 0x105d10c0
+{
+	unsigned int flags = 1 << PHYSICS_CLASS_SCENE;
+	if (m_pCharacter == TGO::GetPlayer())
+		flags |= 1 << PHYSICS_CLASS_PLAYER_ONLY;
+	else
+		flags |= 1 << PHYSICS_CLASS_AI_ONLY;
+
+	if (bIncludeObjects)
+		flags |= 1 << PHYSICS_CLASS_DYNAMIC;
+
+	return flags;
+}
+
+void TAI::ClearDodgeStatus() // FUNCTION: SHH 0x105d1e60
+{
+	m_dodgeCharacterID = 0;
+	m_dDefensePending = -1;
+	m_pEnemySrcSequence = 0;
+	m_pCurrentDodge = 0;
+	m_dEntries.Clear();
+}
+
+void TAI::ModifyAccuracy(float& accuracy) // FUNCTION: SHH 0x105d3240
+{
+	accuracy *= m_pCharacter->GetAI()->GetAttributes()->Get_Accuracy();
+}
+
+void TAI::Event_UnGhost() // FUNCTION: SHH 0x105d3c30
+{
+	if (!m_bRegistered && !TAITools::CharacterIsDead(m_pCharacter))
+	{
+		TAIMgr::RegisterAI(this);
+		m_bRegistered = true;
+	}
+}
 
 
 
@@ -1249,3 +1249,4 @@ template void TArray<TAI::SequenceWithChance>::OnHeapReset();
 template TAI::SequenceWithChance& TArray<TAI::SequenceWithChance>::At(int);
 // FUNCTION: SHH 0x105d7360 ??$Destroy@PAUSequenceWithChance@TAI@@@opt@@YAXPAUSequenceWithChance@TAI@@0@Z
 template void opt::Destroy<TAI::SequenceWithChance*>(TAI::SequenceWithChance*, TAI::SequenceWithChance*);
+// FUNCTION: SHH 0x105d64e0 ?IsCurCategory@TCharState@@QBE_NIIII@Z

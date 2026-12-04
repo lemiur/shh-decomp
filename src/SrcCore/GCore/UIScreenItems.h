@@ -464,9 +464,9 @@ struct TUIMeshScreenItem : public TUIStreamingScreenItem
 
 
 
-	void SetXRotation(float xRotation);
-	void SetYRotation(float yRotation);
-	void SetZRotation(float zRotation);
+	void SetXRotation(float xRotation) { m_xRotation = xRotation; }
+	void SetYRotation(float yRotation) { m_yRotation = yRotation; }
+	void SetZRotation(float zRotation) { m_zRotation = zRotation; }
 	void SetScale(float);
 	float GetLerpPercent() const;
 

@@ -214,22 +214,22 @@ const net_tools::TIPEndPoint* TGameNetDebugAttachedClient::GetRemoteEndpoint() /
 
 
 
+void TGameNetDebugAttachedClient::CloseClient() // FUNCTION: SHH 0x10206540
+{
+	net_tools::socket::Close(m_pSocket);
+	net_tools::socket::Close(m_pBinarySocket);
 
+	delete m_pBinaryStreamListener;
 
+	delete m_pStream;
+	delete m_pBinaryStream;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pSocket = NULL;
+	m_pStream = NULL;
+	m_pBinarySocket = NULL;
+	m_pBinaryStream = NULL;
+	m_pBinaryStreamListener = NULL;
+}
 
 
 

@@ -118,4 +118,16 @@ inline TTextReader::TTextReader() // FUNCTION: SHH 0x100bd040
 	Zero();
 }
 
+// The XML loaders read text with these settings: TXMLDataLoader::ResourceSerialize and
+// TXMLPropertyArchiveHandler::XML_DeserializeText both build one.
+struct TXMLTextReaderParams : public TTextReaderParams
+{
+	TXMLTextReaderParams()
+		: TTextReaderParams("", "", "", "#")
+	{
+		bIsXML = true;
+		bLeaveNewLinesInBuffer = true;
+	}
+};
+
 #endif

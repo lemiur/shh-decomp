@@ -150,7 +150,7 @@ void ISilentHillRadio::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10dd7
 	TSoundAPI::GetSingleton()->SetSoundRPC(m_radioSound.GetSoundHandle(), "static_volume", volumeDB);
 }
 
-bool ISilentHillRadio::CheckRadioVariable() const // STUB: SHH 0x10dd7c60 // The warning path still differs in its stack frame.
+bool ISilentHillRadio::CheckRadioVariable() const // FUNCTION: SHH 0x10dd7c60
 {
 	TVariableDefinition variableDef;
 

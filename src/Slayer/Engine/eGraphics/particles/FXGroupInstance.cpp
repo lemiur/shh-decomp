@@ -1514,7 +1514,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10ff6f60 // The base and particle-array destruction cleanup routine still differs. ??_GTRndParticleGroup@@UAEPAXI@Z
+// FUNCTION: SHH 0x10ff6f60
 // FUNCTION: SHH 0x10ff72e0 ??0TFXModAttribute@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10ff8a90 ??_E?$TArray@PAUTRndParticleGeom@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff8ad0 ??_G?$TArray@PAUTFXInstance@@@@UAEPAXI@Z

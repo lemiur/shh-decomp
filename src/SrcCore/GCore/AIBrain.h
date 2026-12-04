@@ -112,6 +112,12 @@ struct TAIBrain
 	void Set_SelectAction(bool bSelect) { m_bSelectAction = bSelect; }
 	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; }
 	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
+	float Get_AlphaDrive() const { return m_fAlphaDrive; }
+	float Get_BetaDrive() const { return m_fBetaDrive; }
+	float Get_GammaDrive() const { return m_fGammaDrive; }
+	void Set_AlphaDrive(float fDrive) { m_fAlphaDrive = fDrive; }
+	void Set_BetaDrive(float fDrive) { m_fBetaDrive = fDrive; }
+	void Set_GammaDrive(float fDrive) { m_fGammaDrive = fDrive; }
 	void Set_CurrentPlanStep(int iStep) { m_iCurrentPlanStep = iStep; }
 	void Set_AlarmLevel(unsigned int nAlarmLevel) { m_nAlarmLevel = nAlarmLevel; }
 	IContainmentRegion* Get_ContainmentRegion() const { return m_pContainmentRegion; }
@@ -147,7 +153,7 @@ struct TAIBrain
 	TAIGoalBase* Get_CurrentGoal() const { return m_pCurrentGoal; }
 	void Set_CurrentGoal(TAIGoalBase* pGoal) { m_pCurrentGoal = pGoal; }
 	float Get_LastPlanTime() const { return m_fLastPlanTime; }
-	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; }
+	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; } void Set_DisallowBrawlOwnerUntil(float fTime) { m_fDisallowBrawlOwnerUntil = fTime; }
 	EAISeqStatus Get_SequenceStatus() const { return m_eSeqStatus; }
 	void Set_SequenceStatus(EAISeqStatus eSeqStatus) { m_eSeqStatus = eSeqStatus; }
 	const TVector& Get_DestPos() const { return m_vDest; }
@@ -326,21 +332,15 @@ public:
 	const TVector& Get_MovementDir() const { return m_vMoveDir; }
 	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }
+	float Get_LastHintUseTime() const { return m_fHintUseTime; }
+	void Set_GuardErosionTimer(float time) { m_fGuardErosionTimer = time; }
+	void Set_HitsBlocked(int hits) { m_nHitsBlocked = hits; }
+	void Set_HitCountBeforeBlocking(int count) { m_nHitCountBeforeBlocking = count; }
+	void Set_BlockCount(int count) { m_nBlockCount = count; }
+	void Set_HitCountBeforeBlowback(int count) { m_nHitCountBeforeBlowback = count; }
+	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
+	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; }
 }; // sizeof 0x2C0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

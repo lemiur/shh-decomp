@@ -4,10 +4,10 @@
 #include "StdDynArray.hpp"
 #include "../GScriptCore/Scripting.h"
 #include "StdAssert.h"
-
-
-
-
+#include "GObjects/GameCharState.h"
+#include "GObjects/GO.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
 
 TArray<int> TAIAttackMgr::TDecisionGroup::s_dApproach;
 TArray<int> TAIAttackMgr::TDecisionGroup::s_dRetreat;
@@ -432,13 +432,24 @@ bool TAIAttackMgr::IsFullyCommitted() // FUNCTION: SHH 0x105e7370 // Compare the
 	return m_pAI->m_pCharacter->pState->IsCurCategory(_sqcat_fullycommitted);
 }
 
+bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // FUNCTION: SHH 0x105e73b0
+{
+	const TArray<TAITrans>& dTransList = GetTransList();
 
 
 
+	for (int i = 0; i < dTransList.Length(); i++)
+	{
+		const TAITrans& trans = dTransList.At(i);
 
+		if (trans.pSequence == pSequence)
+			return ValidateTrans(trans);
+	}
 
 
 
+	return true;
+}
 
 
 
@@ -745,34 +756,23 @@ bool TAIAttackMgr::IsFullyCommitted() // FUNCTION: SHH 0x105e7370 // Compare the
 
 
 
+void TAIAttackMgr::ResetAutoBlockVars() // FUNCTION: SHH 0x105e8ed0
+{
+	m_pAI->GetBrain()->Set_HitsBlocked(0);
+	m_pAI->GetBrain()->Set_BlockCount(0);
 
+	int blockMin = m_pAI->GetAttributes()->Get_BlockMinCount();
 
 
+	int deltaBlocking = m_pAI->GetAttributes()->Get_BlockMaxCount() - blockMin + 1;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pAI->GetBrain()->Set_HitCountBeforeBlocking(TGO::RandInt(deltaBlocking) + blockMin);
+	int blowbackMin = (int)m_pAI->GetAttributes()->Get_HitCountBeforeBlowbackMin();
+	int deltaBlowback = (int)(m_pAI->GetAttributes()->Get_HitCountBeforeBlowbackMax() - blowbackMin + 1);
+	m_pAI->GetBrain()->Set_HitCountBeforeBlowback(TGO::RandInt(deltaBlowback) + blowbackMin);
+	m_pAI->GetBrain()->Set_GuardErosionTimer(0.0f);
+}
 
 
 
@@ -1080,6 +1080,16 @@ bool TAIAttackMgr::IsEnemyDown() // FUNCTION: SHH 0x105e9ca0
 	return m_pAI->IsEnemyDown();
 }
 
+void TAIAttackMgr::ChooseBlockOrAttack() // FUNCTION: SHH 0x105e9cc0
+{
+
+	ICharacter* pEnemy = GetCurrentEnemy();
+	if (!pEnemy)
+	{
+		ClearBlock();
+		CancelPlannedAttack();
+		return;
+	}
 
 
 
@@ -1087,22 +1097,12 @@ bool TAIAttackMgr::IsEnemyDown() // FUNCTION: SHH 0x105e9ca0
 
 
 
+	if (SelectBlock())
+		CancelPlannedAttack();
+	else if (!m_pPlannedAttack)
+		SelectAttack();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1335,33 +1335,33 @@ void TAIAttackMgr::ClearCounterStatus() // FUNCTION: SHH 0x105ea700
 }
 
 
+void TAIAttackMgr::UpdateCounterStatus(float fElapsed) // FUNCTION: SHH 0x105ea730
+{
 
+	if (m_hCounterCharacter)
+	{
+		if (m_bPlanningCounter)
+		{
+			ICharacter* pCounterCharacter = (ICharacter*)TGO::GetObject(m_hCounterCharacter, false);
 
+			if (!pCounterCharacter || m_pCounterSequence != pCounterCharacter->pState->GetCurrentSequence())
+			{
 
+				ClearCounterStatus();
+				m_bCurrentlyCountering = false;
+			}
+			else
+			{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				CancelPlannedAttack();
+			}
+		}
+	}
+	else
+	{
+		m_bCurrentlyCountering = false;
+	}
+}
 
 
 bool TAIAttackMgr::IsBlocking() // FUNCTION: SHH 0x105ea7b0

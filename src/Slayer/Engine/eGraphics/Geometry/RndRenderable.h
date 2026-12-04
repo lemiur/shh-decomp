@@ -9,6 +9,8 @@
 #include "../../../Standard/StdMathBound.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdIDString.hpp"
+#include "../system/rndDeviceManager.h"
+#include "../material/RndTextureProcedureManager.h"
 
 template <class T> struct TResource;
 struct TRndDynamicRenderable;
@@ -209,6 +211,74 @@ inline bool TRndRenderable::IsStatic() const
 	return (m_stateFlags & STATIC_RENDERABLE) != 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// The bodies below sit on their rndrenderable.h lines from the X360 PDB: the destructor's assert records line 258.
+// The constructor's sort flag 0x40 selects RND_RENDERPASS_DEFAULT (see GetRenderPassIndex).
+inline TRndRenderable::TRndRenderable()
+{
+
+	m_pTransformParent = 0;
+	m_pParent = 0;
+	m_pCommandBuffer = 0;
+	m_conditionalRenderID = 0xff;
+	m_renderListFlags = 0;
+	m_persistentListFlags = 0;
+	m_boneGroupID = 0xffffffff;
+	m_pReflectionPlane = 0;
+
+	m_synchronizeListState = 0;
+
+
+
+
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+	{
+		m_stateFlags[iThread] = 0x2000;
+		m_sortFlags[iThread] = 0x40;
+
+
+		m_visualHints[iThread].m_threadIndex = iThread;
+	}
+}
+
+inline void TRndRenderable::VisualHintSanityCheck()
+{
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+	{
+		TRndVisualHintQueue& tmpDestQueue = m_visualHints[iThread].m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY];
+
+		ASSERTMSG(tmpDestQueue.m_pNext == tmpDestQueue.m_pParent, TErrorString("Why were there temporary visual hints left (thread %d)???", iThread));
+	}
+}
+
+inline TRndRenderable::~TRndRenderable()
+{
+	ASSERTMSG(TRndDeviceManager::CanSafelyDeleteRenderable()||!TRndDisplayManager::IsRendering(), "Cannot delete during rendering!");
+
+	VisualHintSanityCheck();
+
+
+	TRndTextureProcedureManager::RemoveTextureProcedureList(this, 0);
+}
+
+
+
+inline void TRndRenderable::SetRenderableType(TRndRenderableType type) { m_type = type; }
+
 struct TRndStaticRenderable : public TRndRenderable
 {
 	friend struct TRndModel;
@@ -245,10 +315,22 @@ inline void TRndStaticRenderable::ClearSceneManagementFlags()
 	m_smFlags.SetBits(0);
 }
 
+// State flag 0x80 is set for every static renderable; its name is not recorded.
+inline TRndStaticRenderable::TRndStaticRenderable()
+{
+	m_smFlags.SetBits(0);
+	m_lodBitField = 0xffffffff;
+	m_lodScale = 1.0f;
+	m_lodBlendAmount = 0.0f;
+
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+		m_stateFlags[iThread] += 0x80;
+}
+
 struct TRndSectorList
 {
 	unsigned int m_mask[2];
-	TRndSectorList();
+	TRndSectorList() { m_mask[0] = 0xffffffff; m_mask[1] = 0xffffffff; }
 	void operator+=(unsigned int secId);
 	void Clear();
 	unsigned int GetIndex(unsigned int secIdx);
@@ -285,6 +367,25 @@ public:
 	TMatrix4& GetWorldTransform() { return m_worldTransform[0]; }
 	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; }
 };
+
+// State flags 0x8, 0x10 and 0x1000000 are set for every dynamic renderable; their names are not recorded.
+// Retail 0x10fe9180 reserves 12 more frame bytes than this body (an unidentified declined inline); the instructions agree.
+inline TRndDynamicRenderable::TRndDynamicRenderable()
+{
+	m_pBoneData = 0;
+	m_pBlendShapeData = 0;
+	m_pPSDData = 0;
+
+	m_pTransformParent = this;
+
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+	{
+		m_worldTransform[iThread].Identity();
+		m_stateFlags[iThread] += 0x8;
+		m_stateFlags[iThread] += 0x10;
+		m_stateFlags[iThread] += 0x1000000;
+	}
+}
 
 // The pass is stored as one bit in the renderable's sort flags.
 inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f450 // The inline render-pass selection still differs in flag evaluation.

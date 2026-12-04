@@ -75,7 +75,7 @@ struct TAIDebugCommandMgr
 	void RemovePrimitive(int id);
 	void ClearPrimitives();
 	int GetNextAvailableID();
-	static TAIDebugCommandMgr* GetInstance();
+	static TAIDebugCommandMgr* GetInstance() { if (!s_pInstance) s_pInstance = new TAIDebugCommandMgr; return s_pInstance; }
 
 protected:
 	TAIDebugCommandMgr();

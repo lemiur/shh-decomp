@@ -257,7 +257,7 @@ float TFXMeshInstance::GetNormalizedAge() // FUNCTION: SHH 0x10ffdb60 // The typ
 
 
 // TFXMeshInstance::FreeData
-void TFXMeshInstance::FreeData() // STUB: SHH 0x10ffca60 // The resource validity and release helpers produce a different frame.
+void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
 {
 	Cleanup();
 	if (m_pModel.IsPtrValid())
