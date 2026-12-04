@@ -803,32 +803,32 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
+bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMeshPartName) // STUB: SHH 0x105145a0
+{
+	if (!pChar->m_pCharacterVarition)
+		return false;
 
+	for (unsigned int i = 0, count = pChar->m_pCharacterVarition->m_dCharacterParts.Length(); i < count; i++)
+	{
+		ICharacterVariationManager::TXML::TCharacter::TLod& lod = pChar->m_pCharacterVarition->m_dCharacterParts[i];
+		if (lod.m_idsMeshPartName == idsMeshPartName)
+			return true;
+	}
 
+	return false;
+}
 
+void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString>& dPartList) // STUB: SHH 0x10514700
+{
+	if (!pChar->m_pCharacterVarition)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, count = pChar->m_pCharacterVarition->m_dCharacterParts.Length(); i < count; i++)
+	{
+		ICharacterVariationManager::TXML::TCharacter::TLod& lod = pChar->m_pCharacterVarition->m_dCharacterParts[i];
+		dPartList.Add(lod.m_idsMeshPartName);
+	}
+}
 
 
 
@@ -2219,12 +2219,12 @@ void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 
 
 
-
-
-
-
-
-
+TRegisterCapsule* ICharacter::QueryCapsule(int index) // STUB: SHH 0x1051b9d0
+{
+	ASSERT(pCapsules);
+	ASSERTMSG(index >= 0 && index < pCapsules->m_dList.Length(), TErrorString("Your capsule index is out of bounds!"));
+	return &pCapsules->m_dList[index];
+}
 
 TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x1051bae0
 {
@@ -3142,23 +3142,23 @@ void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
 	pCapsules = 0;
 }
 
+void ICharacter::ToggleInputStreamId() // STUB: SHH 0x1051f8a0
+{
+	if (QueryInputStreamId() >= 4)
+	{
+		if (TGO::GetPrimaryCharacter() == this && IStandard->base.pIF->pStaticParams->debugInputStream1 >= 0)
+			SetInputStreamId(IStandard->base.pIF->pStaticParams->debugInputStream1);
+		else if (IStandard->base.pIF->pStaticParams->debugInputStream2 >= 0)
+			SetInputStreamId(IStandard->base.pIF->pStaticParams->debugInputStream2);
+		else if (IStandard->base.pIF->pStaticParams->debugInputStream1 >= 0)
+			SetInputStreamId(IStandard->base.pIF->pStaticParams->debugInputStream1);
+		else
+			SetInputStreamId(0);
+	}
+	else
+		SetInputStreamId(4);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -7579,16 +7579,16 @@ void ICharacter::Cinematic_Play(short idxBoneAnim) // FUNCTION: SHH 0x105301c0
 	pState->PushRunMode(3);
 	m_applyGravity = false;
 }
+void ICharacter::Cinematic_Stop() // STUB: SHH 0x10530250
+{
+	pState->m_idxCinematic = -1;
+	pState->PopRunMode();
+	m_applyGravity = true;
 
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams->dumpData)
+		if (WaitingForDeletion())
+			DumpData();
+}
 
 
 
