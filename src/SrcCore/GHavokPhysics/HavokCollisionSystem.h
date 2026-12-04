@@ -42,13 +42,13 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 	void CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props); // havokcollisionsystem.cpp:332
 	void DeleteCollision(TCollisionRep* rep); // havokcollisionsystem.cpp:373
 	bool m_allowInterEntityCollision;
-	TArray<TRigidBody*>& GetRigidBodies(); // havokcollisionsystem.h:56
+	TArray<TRigidBody*>& GetRigidBodies() { return m_rigidBodies; } // havokcollisionsystem.h:56
 	const TArray<TRigidBody*>& GetRigidBodies() const; // havokcollisionsystem.h:57
 	TArray<TPhantom*>& GetPhantoms(); // havokcollisionsystem.h:58
 	const TArray<TPhantom*>& GetPhantoms() const;
 	TCharacterProxy* GetCharacterProxy(); // havokcollisionsystem.h:60
 	const TCharacterProxy* GetCharacterProxy() const;
-	bool RequiresSimulationUpdate() const; // havokcollisionsystem.cpp:434
+	void DeactivateRigidBodies(); bool RequiresSimulationUpdate() const; // havokcollisionsystem.cpp:434
 	unsigned int AddRigidBody(TRigidBody* body); // havokcollisionsystem.cpp:394
 	unsigned int AddPhantom(TPhantom* phantom); // havokcollisionsystem.cpp:414
 	void SetCharacterProxy(TCharacterProxy* proxy); // havokcollisionsystem.cpp:326

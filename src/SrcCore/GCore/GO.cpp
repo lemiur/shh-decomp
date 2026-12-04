@@ -492,6 +492,11 @@ bool TGO::Cine_IsCutsceneFastForwarding() // FUNCTION: SHH 0x10214df0
 	return ICutscene::IsCurrentFastForwarding();
 }
 
+bool TGO::Cine_WasLastCutsceneSkipped() // FUNCTION: SHH 0x10214e00
+{
+	return ICutscene::WasLastCutsceneSkipped();
+}
+
 void TGO::Cine_SetStreamTime(float t) // FUNCTION: SHH 0x10214f30
 {
 	s_streamCinematicTime = t;

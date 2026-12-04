@@ -316,6 +316,25 @@ void TGMAnimMesh::FacialAnimation_Setup(const char* EyeBalls, const char* EyeBro
 	m_facialAnimation.Init(this, EyeBalls, EyeBrows, Eyes, Mouth, Head);
 }
 
+void TGMAnimMesh::FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulderJoint, const char* RightShoulderJoint) // FUNCTION: SHH 0x10bf5bf0
+{
+	int nSightIndex = -1;
+	int nHeadIndex = -1;
+	int nRightShoulderIndex = -1;
+	int nLeftShoulderIndex = -1;
+
+	if (SightJoint)
+		nSightIndex = TAnimationAPI::Skel_GetBoneIndex(m_pSkeletonState->GetInstanceData(), SightJoint);
+	if (HeadJoint)
+		nHeadIndex = TAnimationAPI::Skel_GetBoneIndex(m_pSkeletonState->GetInstanceData(), HeadJoint);
+	if (LeftShoulderJoint)
+		nLeftShoulderIndex = TAnimationAPI::Skel_GetBoneIndex(m_pSkeletonState->GetInstanceData(), LeftShoulderJoint);
+	if (RightShoulderJoint)
+		nRightShoulderIndex = TAnimationAPI::Skel_GetBoneIndex(m_pSkeletonState->GetInstanceData(), RightShoulderJoint);
+
+	m_facialAnimation.InitHeadTracking(m_pSkeletonState->GetInstanceData(), nSightIndex, nHeadIndex, nLeftShoulderIndex, nRightShoulderIndex);
+}
+
 // STUB: SHH 0x10bf9500 ??0TSkeletonState@TAnimationAPI@@QAE@XZ
 // FUNCTION: SHH 0x10bf9540 ??0TAnimSlot@@QAE@XZ
 // FUNCTION: SHH 0x10bf9610 ??0TAnimPlayState@@QAE@XZ

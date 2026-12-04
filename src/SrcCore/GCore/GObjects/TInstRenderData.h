@@ -193,4 +193,17 @@ inline TInstRenderDataHandler::~TInstRenderDataHandler()
 	}
 }
 
+struct TInstRenderData3DText : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderData3DText, TInstRenderData) // FUNCTION: SHH 0x103d81c0 // FUNCTION: SHH 0x103d81f0 // FUNCTION: SHH 0x103d8270 // FUNCTION: SHH 0x103d82a0
+
+	TString m_strText;
+	TVector m_vPosition;
+	TVector2 m_vOffset;
+
+	TInstRenderData3DText(const TString& strText, const TVector2& vOffset);
+	TInstRenderData3DText(const char* strText, const TVector2& vOffset);
+	void UpdatePosition(const TVector& vPosition);
+};
+
 #endif
