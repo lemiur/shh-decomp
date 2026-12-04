@@ -21,9 +21,9 @@ struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
-	virtual void SetRnDEffect(TRndVFX* pFX);
-	virtual void InitRnDEffect(TRndVFX* pFX);
-	virtual void Release(TRndVFX* pFX);
+	virtual void SetRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x10369950
+	virtual void InitRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x10369960
+	virtual void Release(TRndVFX* pFX) { m_enable = false; } // FUNCTION: SHH 0x10369970
 	virtual TXMLSpecialFX* CreateCopy();
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& newEffect);
 	virtual void LockResources();
@@ -34,5 +34,16 @@ struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
 	TString m_textureFilename; /* +0x018 */
 	TRndWeatherParticleFog::TParams m_farFogParams; /* +0x020 */
 }; // sizeof 0x110
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TWeatherParticleFogFX::CreateCopy() // FUNCTION: SHH 0x10369990
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TWeatherParticleFogFX* pNewFx = new TWeatherParticleFogFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
 
 #endif
