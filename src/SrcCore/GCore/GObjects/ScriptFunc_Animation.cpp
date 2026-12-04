@@ -21,8 +21,8 @@
 #include "ILetterBox.h"
 #include "TargetHoming.h"
 #include "AttackTable.h"
-
-
+#include "../ScriptSequenceEditor.h"
+#include "../TGameFacialAnimation.h"
 
 
 
@@ -94,15 +94,15 @@ void scripting::TScriptCharacter::FacialAnimation_SetupHeadTracking(const char* 
 
 
 
-// STUB: SHH 0x105a2130 ?IsHeadTracking@TScriptCharacter@scripting@@QAE_NXZ // The full TGameFacialAnimation declaration and inline accessors are required.
+bool scripting::TScriptCharacter::IsHeadTracking() // FUNCTION: SHH 0x105a2130
+{
+	return m_owner->GetFA().GetHeadTrackOn() && m_owner->GetFA().IsHeadTrackEnabled() && !m_owner->GetFA().IsHeadTrackBlocked() && m_owner->GetFA().HasATarget();
+}
 
-
-
-
-// STUB: SHH 0x105a21e0 ?IsHeadTrackingOutOfAngleRange@TScriptCharacter@scripting@@QAE_NXZ // The full TGameFacialAnimation declaration and inline accessors are required.
-
-
-
+bool scripting::TScriptCharacter::IsHeadTrackingOutOfAngleRange() // FUNCTION: SHH 0x105a21e0
+{
+	return m_owner->GetFA().GetHeadTrackOn() && m_owner->GetFA().IsHeadTrackEnabled() && m_owner->GetFA().HasATarget() && m_owner->GetFA().IsHeadTrackBlocked();
+}
 
 
 void scripting::TScriptCharacter::L_SetupHomingFromAttack(THoming& homing, int idTarget, const TAttackEntry* pInfo, int boneIndex) // FUNCTION: SHH 0x105a2290
@@ -975,48 +975,48 @@ float scripting::TScriptCharacter::Anim_GetSpeed(int slot) // FUNCTION: SHH 0x10
 	return m_frameManagers[slot].GetSpeed();
 }
 
-// STUB: SHH 0x105a5560 ?Anim_SetSpeed@TScriptCharacter@scripting@@QAEXMH@Z // The retail branch, member or helper accesses still need reconstruction.
 
 
 
+void scripting::TScriptCharacter::Anim_SetSpeed(float speed, int slot) // FUNCTION: SHH 0x105a5560
+{
+	ASSERT(speed > -1000.0f && speed < 1000.0f);
+	m_frameManagers[slot].SetSpeed(speed);
+}
 
 
+void scripting::TScriptCharacter::Anim_SetTargetSpeed(int target, float speed, int slot) // FUNCTION: SHH 0x105a55d0
+{
+	ASSERTMSG(0, "Anim_SetTargetSpeed is not implemented yet.");
 
-// STUB: SHH 0x105a55d0 ?Anim_SetTargetSpeed@TScriptCharacter@scripting@@QAEXHMH@Z // The retail branch, member or helper accesses still need reconstruction.
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(target, false));
+	ASSERT(pTarget);
 
+	if (pTarget)
 
-
-
-
-
-
-
-
-
+		pTarget->m_script->m_frameManagers[slot].SetSpeed(speed);
 
 
+}
 
-// STUB: SHH 0x105a56e0 ?SlotIsTweening@TScriptCharacter@scripting@@QAE_NH@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::SlotIsTweening(int slot) // FUNCTION: SHH 0x105a56e0
+{
+	ASSERT(slot >= 0 && slot < MaxSequences);
 
+	if (m_sequences[slot] && m_frameManagers[slot].IsTweening())
+		return true;
 
+	return false;
+}
 
+bool scripting::TScriptCharacter::SlotIsTweeningOut(int slot) // FUNCTION: SHH 0x105a5770
+{
+	ASSERT(slot >= 0 && slot < MaxSequences);
 
-
-
-
-
-
-// STUB: SHH 0x105a5770 ?SlotIsTweeningOut@TScriptCharacter@scripting@@QAE_NH@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
+	if (m_sequences[slot] && m_frameManagers[slot].IsTweeningOut())
+		return true;
+	return false;
+}
 bool scripting::TScriptCharacter::CurSequence_IsCategory(unsigned int category, int slot) // FUNCTION: SHH 0x105a5800
 {
 	return CurSequence_IsCategories(TBitField<96>(category), slot);
@@ -1468,24 +1468,24 @@ bool scripting::TScriptCharacter::Rotate_FacePlayer(float degreesPerSecond, int 
 
 }
 
-// STUB: SHH 0x105a70b0 ?CancelHoming@TScriptCharacter@scripting@@QAEXH@Z // The transition and target-selection logic still needs reconstruction.
+void scripting::TScriptCharacter::CancelHoming(int target) // FUNCTION: SHH 0x105a70b0
+{
+	ICharacter* pTarget = NULL;
 
+	if (target)
 
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(target, false));
+	else
+		pTarget = m_owner;
 
+	if (pTarget)
+	{
 
+		pTarget->m_script->m_scriptData->m_pTargetHomer->UnlockTarget();
 
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+}
 
 TVector scripting::TScriptCharacter::ConvertAngleToFacing(float angle) // FUNCTION: SHH 0x105a7140
 {
@@ -3541,15 +3541,15 @@ void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGr
 
 
 
-// STUB: SHH 0x105ada90 ?IsLayeredSeqPtrPlaying@TScriptCharacter@scripting@@QAE_NH_NPAUTSequence@2@@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, scripting::TSequence* seqPtrMatchIndex) // FUNCTION: SHH 0x105ada90
+{
 
 
+	if (!m_sequences[slot])
+		return false;
 
-
-
-
-
-
+	return m_sequences[slot] == seqPtrMatchIndex && (!bIgnoreTweeningOut || !m_frameManagers[slot].IsTweeningOut());
+}
 
 void scripting::TScriptCharacter::ShiftAttackPowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adb10
 {
@@ -3623,20 +3623,20 @@ int scripting::TScriptCharacter::AnimCam_GetId(const char* filename) // FUNCTION
 
 }
 
-// STUB: SHH 0x105add80 ?AnimCam_Play@TScriptCharacter@scripting@@QAEHABUTAnimatedCameraPotentialPathSet@@@Z // The animation slot and camera state accesses still need reconstruction.
+int scripting::TScriptCharacter::AnimCam_Play(const TAnimatedCameraPotentialPathSet& pathSet) // FUNCTION: SHH 0x105add80
+{
+
+
+	if (TInGameSequenceEditor::Instance()->CharacterSelected() && TInGameSequenceEditor::Instance()->GetSelectedCharacterScriptCharacter() == this)
+
+		return 0;
 
 
 
+	pathSet.SetRelativeToCharacterID(m_owner->GetID());
 
-
-
-
-
-
-
-
-
-
+	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Play(pathSet);
+}
 
 // STUB: SHH 0x105ade00 ?AnimCam_PlayLast@TScriptCharacter@scripting@@QAEHXZ // The animation slot and camera state accesses still need reconstruction.
 
@@ -3659,26 +3659,26 @@ void scripting::TScriptCharacter::AnimCam_Stop() // FUNCTION: SHH 0x105adf20
 
 }
 
-// STUB: SHH 0x105adf50 ?AnimCam_IsPathObscured@TScriptCharacter@scripting@@QAE_NHHM@Z // The animation slot and camera state accesses still need reconstruction.
 
 
 
 
-
-
-// STUB: SHH 0x105adfd0 ?AnimCam_GetNumPaths@TScriptCharacter@scripting@@QAEHH@Z // The animation slot and camera state accesses still need reconstruction.
-
-
-
-
-
+bool scripting::TScriptCharacter::AnimCam_IsPathObscured(int handle, int path, float rayLength0to1) // FUNCTION: SHH 0x105adf50
+{
+	ASSERT(handle != -1);
+	if (handle == -1)
+		return false;
+	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->IsObscured(handle, path, m_owner, 0.1f, rayLength0to1);
+}
+int scripting::TScriptCharacter::AnimCam_GetNumPaths(int handle) // FUNCTION: SHH 0x105adfd0
+{
+	ASSERT(handle != -1);
+	if (handle == -1)
+		return 0;
+	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetNumPaths(handle);
+}
 
 // STUB: SHH 0x105ae030 ?AnimCam_FillInPathSetBasedOnQuadrant@TScriptCharacter@scripting@@QAEXAAUTAnimatedCameraPotentialPathSet@@MM_NW4TINTERPTYPE@@@Z // The animation slot and camera state accesses still need reconstruction.
-
-
-
-
-
 
 
 

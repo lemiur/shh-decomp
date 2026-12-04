@@ -6,7 +6,7 @@
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
 #include "CharEventManager.h"
-
+#include "../ScriptSequenceEditor.h"
 
 
 
@@ -126,16 +126,16 @@ void scripting::TScriptCharacter::SoundRelease(GSound* pSound) // FUNCTION: SHH 
 	delete pSound;
 }
 
-// STUB: SHH 0x105cfe00 ?SetFootstepState@TScriptCharacter@scripting@@QAEXPBD@Z // The body depends on the sequence editor and ICharacter footstep state.
+void scripting::TScriptCharacter::SetFootstepState(const char* state) // FUNCTION: SHH 0x105cfe00
+{
 
 
+	if (!TInGameSequenceEditor::Instance()->CharacterSelected() || TInGameSequenceEditor::Instance()->GetSelectedCharacterScriptCharacter() != this)
 
 
+		m_owner->m_footstepState.Set(state);
 
-
-
-
-
+}
 void scripting::TScriptCharacter::EnableFootstepsHACK() // FUNCTION: SHH 0x105cfe60
 {
 	m_owner->EnableFootstepsHACK();

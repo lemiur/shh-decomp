@@ -235,7 +235,7 @@ struct TInGameSequenceEditorCommand : public TI_C_D_D_CommandList
 struct TInGameSequenceEditor : public TInteractiveConsoleDebugDisplay
 {
 	friend struct TInGameSequenceEditorBaseGroup;
-
+	friend struct scripting::TScriptCharacter;
 	RTTI_DECLARE_NO_ID(TInGameSequenceEditor, TInteractiveConsoleDebugDisplay)
 	virtual void DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent); // override, scriptsequenceeditor.cpp:280
 	virtual void Show(); // override, scriptsequenceeditor.cpp:925
@@ -247,7 +247,7 @@ struct TInGameSequenceEditor : public TInteractiveConsoleDebugDisplay
 	void SetAcceptingInput(bool);
 	void ExecuteConsoleCommand(); // scriptsequenceeditor.cpp:1403
 	bool ShouldIgnoreEvent() const; // scriptsequenceeditor.h:614
-	bool CharacterSelected() const; // scriptsequenceeditor.h:616
+	bool CharacterSelected() const { return m_pSelectedCharacter != NULL; } // scriptsequenceeditor.h:616
 	bool InCameraInputLockedState() // STUB: SHH 0x1086ced0 // Needs the retail camera-input caller that emits this inline predicate.
 	{
 		return m_eState == CHARACTERSELECTED_STATE || m_eState == SEQUENCESELECTED_STATE ||

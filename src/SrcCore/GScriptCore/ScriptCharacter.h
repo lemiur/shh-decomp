@@ -875,6 +875,13 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool ExecuteTransition(short seqIndex, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
 	bool ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
 	void RestoreRemappedSequence(short seqIndex);
+	bool AnimCam_IsPathObscured(int handle, int path, float rayLength0to1);
+	int AnimCam_GetNumPaths(int handle);
+	void Anim_SetTargetSpeed(int target, float speed, int slot);
+	void SetFootstepState(const char* state);
+	bool IsHeadTracking();
+	bool IsHeadTrackingOutOfAngleRange();
+	bool IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, scripting::TSequence* seqPtrMatchIndex);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
