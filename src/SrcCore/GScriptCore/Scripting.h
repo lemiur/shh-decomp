@@ -15,11 +15,11 @@ struct TAnimFrameManager
 	void Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed);
 	bool Tick(float& elapsed, bool& looped, float speed, int nextEventFrame);
 	bool IsTweening() const { return m_tweenLength > 0.0f; }
-	float GetTween() const;
-	float GetTweenLength() const;
+	float GetTween() const { return m_tween; }
+	float GetTweenLength() const { return m_tweenLength; }
 	float GetTweenWeight() const;
 	int GetTweenDoneFrame() const;
-	float GetTweenAnimSpeed() const;
+	float GetTweenAnimSpeed() const { return m_tweenAnimSpeed; }
 	bool IsTweeningOut() const { return m_tweenOutLength > 0.0f; }
 	float GetTweenOut() const;
 	float GetDefaultTweenOutLength() const;

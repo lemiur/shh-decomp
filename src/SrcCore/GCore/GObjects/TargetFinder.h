@@ -53,10 +53,9 @@ public:
 	int GetCharacterId(int index) const
 	{
 		if (index < m_dCharacters.Length())
-		{
 			return m_dCharacters.At(index).id;
-		}
-		return 0;
+		else
+			return 0;
 	}
 	int GetClosestTarget(const TVector& direction, float cosAngle, int excludeTarget);
 	int GetProspectId(unsigned int mode, int index) const

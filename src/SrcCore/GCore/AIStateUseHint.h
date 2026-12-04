@@ -23,6 +23,13 @@ struct TAIStateUseHint : public TAIStateBase
 	virtual TAIStateBase* Clone(); // override, aistateusehint.cpp:224
 	void SetHint(IAIHint* pHint); // aistateusehint.cpp:303
 	IAIHint* GetHint(); // aistateusehint.h:57
+	virtual ~TAIStateUseHint(); // aistateusehint.cpp:62
+	virtual bool Initialize(TAI* pAI); // aistateusehint.cpp:74
+	virtual void Uninitialize(); // aistateusehint.cpp:101
+	virtual void Update(); // aistateusehint.cpp:133
+	virtual void OnMapUnload(); // aistateusehint.cpp:815
+	virtual TAIStateBase* Clone(); // aistateusehint.cpp:224
+	IAIHint* GetHint();
 	void SetUseHintBegun(); // aistateusehint.cpp:445
 	void SetUseHintComplete(); // aistateusehint.cpp:426
 	bool IsCommitted(); // aistateusehint.cpp:330
@@ -30,6 +37,8 @@ struct TAIStateUseHint : public TAIStateBase
 	virtual void NotifyActionComplete(); // override, aistateusehint.cpp:343
 	void NotifyTaskComplete();
 	virtual void DebugText(TArray<TString>& debugText, TAI* pAI) const; // override, aistateusehint.cpp:830
+	virtual void NotifyActionComplete(); // aistateusehint.cpp:343
+	virtual void DebugText(TArray<TString>& debugText, TAI* pAI) const; // aistateusehint.cpp:830
 	bool TasksComplete() const; // aistateusehint.cpp:239
 protected:
 	bool UpdateCurrentTask(); // aistateusehint.cpp:366
@@ -54,5 +63,19 @@ protected:
 	bool m_bIgnoreFacing; /* +0x04A */
 	IInstancePtr<IAIHint> m_pUseHint; /* +0x04C */
 }; // sizeof 0x50
+	scripting::TSequence* m_pSeq;
+	scripting::TSequence* m_pFullyCommittedSeq;
+	float m_fPauseUntil;
+	float m_fPauseTime;
+	int m_iCurrentDependency;
+	unsigned int m_nNumDependencies;
+	bool m_bTaskInProgress;
+	bool m_bScriptTaskComplete;
+	TIDString m_currentIMSState;
+	bool m_bHandledFacing;
+	bool m_bNeedToShiftZAfterInteract;
+	bool m_bIgnoreFacing;
+	IInstancePtr<IAIHint> m_pUseHint;
+};
 
 #endif

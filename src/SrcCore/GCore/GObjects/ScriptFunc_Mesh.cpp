@@ -713,28 +713,28 @@ void scripting::TScriptCharacter::IMS_Ghost(bool bEnable) // FUNCTION: SHH 0x105
 	}
 }
 
-// STUB: SHH 0x105c6e00 ?IMS_GhostLinkedMesh@TScriptCharacter@scripting@@QAEXPBD_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::IMS_GhostLinkedMesh(const char* MountName, bool bGhost) // STUB: SHH 0x105c6e00 // Lock-free SAME; awaiting a match run.
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (pIMS)
+	{
+		TIDString idsMountName(MountName);
+		for (int i = 0; i < pIMS->m_dLinkedMeshMap.Length(); i++)
+		{
+			if (pIMS->m_dLinkedMeshMap[i].m_idsMountName == idsMountName)
+			{
+				if (pIMS->m_dLinkedMeshMap[i].m_pIMesh)
+				{
+					if (bGhost)
+						pIMS->m_dLinkedMeshMap[i].m_pIMesh->Ghost();
+					else
+						pIMS->m_dLinkedMeshMap[i].m_pIMesh->UnGhost();
+					return;
+				}
+			}
+		}
+	}
+}
 
 void scripting::TScriptCharacter::AHO_StopAlignment() // FUNCTION: SHH 0x105c6ff0 ?AHO_StopAlignment@TScriptCharacter@scripting@@QAEXXZ
 {
