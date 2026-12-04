@@ -105,7 +105,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	void SystemInput_Interrupt(); // shv_iinvestigation.cpp:1514
 	bool InvitationActive() { return m_eState == INVESTIGATION_STATE_INVITATION_STANDS; } // shv_iinvestigation.h:89
 	bool PreInvitationActive(); // shv_iinvestigation.h:90
-	bool IsInviting(); // shv_iinvestigation.h:91
+	bool IsInviting() { return m_eState == INVESTIGATION_STATE_INVITE; } // shv_iinvestigation.h:91
 	bool InvitingOrOff(); // shv_iinvestigation.h:92
 	bool IsEntering();
 	bool IsActingOnAction();
@@ -211,7 +211,7 @@ private:
 	bool CheckForExternalActions(); // shv_iinvestigation.cpp:2120
 	bool CheckForInterruption(); // shv_iinvestigation.cpp:2129
 	void CheckForCharacterNotTouchingBound(); // shv_iinvestigation.cpp:2138
-	void QueueItemForFP(IWeapon* pItem); // shv_iinvestigation.h:249
+	void QueueItemForFP(IWeapon* pItem) { m_pItemQueuedForFP = pItem; } // shv_iinvestigation.h:249
 	void SetNewActiveFP(IInvestigationFocusPoint* pNewFP); // shv_iinvestigation.cpp:1286
 	bool UpdateActiveFPAction(); // shv_iinvestigation.cpp:1294
 	bool ActiveFPHasChanged(); // shv_iinvestigation.h:253
