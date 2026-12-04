@@ -182,9 +182,9 @@ struct TAIAttributes
 	void Set_BreakFromRegionAfterCombat(bool);
 	bool Get_AttacksRequireWalkable() { return m_Data.m_bAttacksRequireWalkable; } // aiattributes.h:295
 	void Set_AttacksRequireWalkable(bool);
-	float Get_StalkMotionChangeTimeMin(); // aiattributes.h:298
+	float Get_StalkMotionChangeTimeMin() { return m_Data.m_fStalkMotionChangeTimeMin; } // aiattributes.h:298
 	void Set_StalkMotionChangeTimeMin(float);
-	float Get_StalkMotionChangeTimeMax(); // aiattributes.h:301
+	float Get_StalkMotionChangeTimeMax() { return m_Data.m_fStalkMotionChangeTimeMax; } // aiattributes.h:301
 	void Set_StalkMotionChangeTimeMax(float);
 	float Get_StalkIdlePercentage(); // aiattributes.h:304
 	void Set_StalkIdlePercentage(float fPercent); // aiattributes.h:305
