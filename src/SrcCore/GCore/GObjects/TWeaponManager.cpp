@@ -26,26 +26,26 @@ TWeaponManager* TWeaponManager::m_instance;
 
 
 
+TWeaponManager::TWeaponManager() : m_precachedAll(false) // FUNCTION: SHH 0x1044ed80
+{
+}
 
 
+TWeaponManager::TWeaponManager(const TWeaponManager& copyWpn) // FUNCTION: SHH 0x1044ee10
+{
+	// NOTE: Retail constructs fresh members and leaves m_precachedAll unset.
+}
+
+TWeaponManager::~TWeaponManager() // FUNCTION: SHH 0x1044ee90
+{
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TWeaponManager::CreateInstance() // FUNCTION: SHH 0x1044ef10
+{
+	ASSERT(!m_instance);
+	m_instance = new TWeaponManager;
+}
 
 
 TWeaponManager* TWeaponManager::GetInstance() // FUNCTION: SHH 0x1044efc0

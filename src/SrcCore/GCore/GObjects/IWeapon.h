@@ -326,4 +326,9 @@ protected:
 	bool m_bGlowDisabled; /* +0x786 */
 }; // sizeof 0x790 (X360: 0x780)
 
+struct TWeaponComponentPrecacheController
+{
+	TWeaponComponentBase* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+
 #endif
