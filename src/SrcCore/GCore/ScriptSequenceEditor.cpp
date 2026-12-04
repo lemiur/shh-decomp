@@ -3257,3 +3257,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEdi
 // FUNCTION: SHH 0x10870d80 ??$Deserialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyFormatter@@AAEXPBDAAUTInGameSequenceEditorXMLUserOptions@@PBUTXMLPropNodeLink@@@Z
 
 // FUNCTION: SHH 0x1086cb30 ??1TI_C_D_D_FieldTString@@UAE@XZ
+// FUNCTION: SHH 0x1086f710 ??$Res_DeserializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TInGameSequenceEditorXMLUserOptions>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x108705f0 ??$XML_DeserializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEditorXMLUserOptions>(char const*, TInGameSequenceEditorXMLUserOptions&, TArchive&, int, TSaxParserInterface*);

@@ -1987,3 +1987,10 @@ void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: 
 // Compiler-generated in this object:
 // STUB: SHH 0x10804b60 ??1TFontRenderParams@@QAE@XZ
 // FUNCTION: SHH 0x10804bd0 ??_ETTextModified@localization@@UAEPAXI@Z
+// STUB: SHH 0x108068b0 ??$XML_EnumAttr@I@TXMLPropertyFormatter@@QAE_NPBDAAIPBQBD@Z
+#include "XMLDataLoader.hpp"
+template bool TXMLPropertyFormatter::XML_EnumAttr<unsigned int>(char const*, unsigned int&, char const* const*);
+// FUNCTION: SHH 0x10807510 ??$XML_EnumAttr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAIPBQBD@Z
+template bool TXMLPropertyTextStreamReader::XML_EnumAttr<unsigned int>(TXMLPropertyFormatter&, char const*, unsigned int&, char const* const*);
+// FUNCTION: SHH 0x108076a0 ??$XML_EnumAttr@I@TXMLPropertyTextStreamWriter@@QAE_NAAUTXMLPropertyFormatter@@PBDAAIPBQBD@Z
+template bool TXMLPropertyTextStreamWriter::XML_EnumAttr<unsigned int>(TXMLPropertyFormatter&, char const*, unsigned int&, char const* const*);

@@ -482,3 +482,14 @@ template _UI::TTipIcon** TArray<_UI::TTipIcon*>::Allocate(int);
 template void TArray<_UI::TTipIcon*>::Erase(_UI::TTipIcon**, _UI::TTipIcon**);
 // FUNCTION: SHH 0x10d6de50 ??_G?$TArray@PAUTTipIcon@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6de90 ??_E?$TArray@PAUTImbeddedTipIcon@_UI@@@@UAEPAXI@Z
+// STUB: SHH 0x10d6dcf0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyFormatter@@QAEXABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(_UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+// FUNCTION: SHH 0x10d6e4d0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+// FUNCTION: SHH 0x10d6e5c0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+// STUB: SHH 0x10d6e6e0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+// STUB: SHH 0x10d6e8d0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
+template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);

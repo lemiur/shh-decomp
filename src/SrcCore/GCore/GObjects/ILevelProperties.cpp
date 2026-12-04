@@ -842,3 +842,7 @@ template void TXMLPropertyFormatter::Serialize<TXMLEffectsGroupManager>(const ch
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10371b70 ??$Deserialize@UTXMLEffectsGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLEffectsGroupManager@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TXMLPropNodeLink*);
+// FUNCTION: SHH 0x10360c80 ??$Res_DeserializeText@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TXMLEffectsGroupManager>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10361640 ??$XML_DeserializeText@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLEffectsGroupManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLEffectsGroupManager>(char const*, TXMLEffectsGroupManager&, TArchive&, int, TSaxParserInterface*);

@@ -6314,3 +6314,11 @@ template TRndModel* TResource<TRndModel>::operator->();
 template TRndSector* TResource<TRndSector>::operator->();
 // STUB: SHH 0x101e2220 ??C?$TResource@UTRndWorld@@@@QAEPAUTRndWorld@@XZ
 template TRndWorld* TResource<TRndWorld>::operator->();
+// FUNCTION: SHH 0x101e7d90 ??$Res_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TSpecialFXXMLPreCacher>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x101e88a0 ??$XML_DeserializeText@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshAttachmentInfo@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshAttachmentInfo>(char const*, TMeshAttachmentInfo&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x101e8f90 ??$XML_DeserializeText@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshCapsuleInfo@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(char const*, TMeshCapsuleInfo&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x101e96a0 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCacher>(char const*, TSpecialFXXMLPreCacher&, TArchive&, int, TSaxParserInterface*);

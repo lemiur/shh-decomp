@@ -2,15 +2,15 @@
 #include "XMLDataLoader.h"
 #include "StdTextReader.h"
 
-struct TXMLTextReaderParams : public TTextReaderParams
-{
-	TXMLTextReaderParams()
-		: TTextReaderParams("", "", "", "#")
-	{
-		bIsXML = true;
-		bLeaveNewLinesInBuffer = true;
-	}
-};
+
+
+
+
+
+
+
+
+
 
 
 

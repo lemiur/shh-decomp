@@ -567,3 +567,18 @@ template void TXMLPropertyTextStreamWriter::Serialize<TFootstepManager::TFootste
 
 // FUNCTION: SHH 0x10596530 ??$XML_ElementList@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
 // FUNCTION: SHH 0x10596730 ??$XML_ElementList@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
+// STUB: SHH 0x10596530 ??$XML_ElementList@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list formatter emits a shorter serialization path.
+// STUB: SHH 0x10596730 ??$XML_ElementList@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list formatter emits a shorter serialization path.
+// STUB: SHH 0x10598f90 ??$XML_DeserializeBinary@UTFootstepRules@TFootstepManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
+#include "XMLDataLoader.hpp"
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TFootstepManager::TFootstepRules>(TFootstepManager::TFootstepRules&, TArchive&);
+// FUNCTION: SHH 0x105991e0 ??$XML_DeserializeText@UTFootstepRules@TFootstepManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTFootstepRules@TFootstepManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TFootstepManager::TFootstepRules>(char const*, TFootstepManager::TFootstepRules&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10599cf0 ??$Serialize@UTFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TFootstepManager::TFootstepRules>(char const*, TFootstepManager::TFootstepRules&, TArchive&);
+// FUNCTION: SHH 0x10599e00 ??$XML_DeserializeText@UTFootstepRules@TFootstepManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTFootstepRules@TFootstepManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TFootstepManager::TFootstepRules>(char const*, TFootstepManager::TFootstepRules&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x10599ef0 ??$XML_SerializeBinary@UTFootstepRules@TFootstepManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TFootstepManager::TFootstepRules>(TFootstepManager::TFootstepRules&, TArchive&);
+// FUNCTION: SHH 0x1059b390 ??$Deserialize@UTFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTFootstepRules@TFootstepManager@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TFootstepManager::TFootstepRules>(char const*, TFootstepManager::TFootstepRules&, TXMLPropNodeLink const*);

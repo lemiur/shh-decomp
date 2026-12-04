@@ -1284,3 +1284,26 @@ template void TArray<TXMLFontGroup>::Add<TXMLFontGroup const*>(TXMLFontGroup con
 
 // STUB: SHH 0x10294120 ??$Serialize@UTXMLFont@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLFont@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TXMLFont>(TXMLPropertyFormatter&, char const*, TXMLFont&, TArchive&);
+// STUB: SHH 0x1028cc50 ??$Res_DeserializeBinary@UTXMLFont@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+#include "XMLDataLoader.hpp"
+template void* TXMLDataLoader::Res_DeserializeBinary<TXMLFont>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1028d170 ??$Res_DeserializeText@UTXMLFont@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TXMLFont>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1028f670 ??$XML_DeserializeBinary@UTXMLFont@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLFont@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TXMLFont>(TXMLFont&, TArchive&);
+// FUNCTION: SHH 0x1028f8d0 ??$XML_DeserializeText@UTXMLFont@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLFont@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLFont>(char const*, TXMLFont&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x1028fa00 ??$XML_SerializeBinary@UTXMLFont@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLFont@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TXMLFont>(TXMLFont&, TArchive&);
+// FUNCTION: SHH 0x10290a10 ??$Serialize@UTXMLFont@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLFont@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TXMLFont>(char const*, TXMLFont&, TArchive&);
+// FUNCTION: SHH 0x10290b70 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLFontGroup>(char const*, TArray<TXMLFontGroup>&, int);
+// FUNCTION: SHH 0x10290ee0 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLFontTexture>(char const*, TArray<TXMLFontTexture>&, int);
+// FUNCTION: SHH 0x10291250 ??$XML_ElementList@UTXMLCharacter@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLCharacter@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLCharacter>(char const*, TArray<TXMLCharacter>&, int);
+// FUNCTION: SHH 0x10293340 ??$XML_DeserializeText@UTXMLFont@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLFont@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLFont>(char const*, TXMLFont&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x102942a0 ??$Deserialize@UTXMLFont@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLFont@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TXMLFont>(char const*, TXMLFont&, TXMLPropNodeLink const*);

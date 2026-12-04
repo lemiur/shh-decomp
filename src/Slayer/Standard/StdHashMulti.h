@@ -155,15 +155,15 @@ inline THashNodeMulti<T>* THashMulti<T>::GetNewNode()
 	if (m_pfnAllocate)
 	{
 		void* pMem = m_pfnAllocate(sizeof(THashNodeMulti<T>));
-		THashNodeMulti<T>* pNode = new (pMem) THashNodeMulti<T>;
-		return pNode;
+		return new (pMem) THashNodeMulti<T>;
 	}
 	else
 	{
-		THashNodeMulti<T>* pNode = new THashNodeMulti<T>;
-		return pNode;
+		return new THashNodeMulti<T>;
 	}
 }
+
+
 
 
 
@@ -292,7 +292,7 @@ inline void THashMulti<T>::Remove(unsigned int key, T object)
 
 }
 template <class T>
-void THashMulti<T>::Remove(THashNodeMulti<T>* item)
+inline void THashMulti<T>::Remove(THashNodeMulti<T>* item)
 {
 	ASSERT(m_ppNodes);
 	ASSERT(item);
@@ -323,7 +323,6 @@ void THashMulti<T>::Remove(THashNodeMulti<T>* item)
 }
 
 
-
 template <class T>
 inline void THashMulti<T>::Insert(unsigned int key, T object)
 {
@@ -336,6 +335,7 @@ inline void THashMulti<T>::Insert(unsigned int key, T object)
 	m_ppNodes[index] = pNode;
 	++m_count;
 }
+
 
 
 
