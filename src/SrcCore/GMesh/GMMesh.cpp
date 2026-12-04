@@ -920,3 +920,6 @@ template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETY
 // FUNCTION: SHH 0x10c0a7b0 ?OnMapUnload@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXXZ
 // FUNCTION: SHH 0x10c0c5c0 ??0?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE@XZ
 // FUNCTION: SHH 0x10c0c7a0 ??0?$TResourceCache@UTMeshCapsuleInfo@@$0CL@$0A@@@QAE@XZ
+
+// Compiler-emitted functions.
+// FUNCTION: SHH 0x10c0a900 ?Find@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QBE_NAAU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z

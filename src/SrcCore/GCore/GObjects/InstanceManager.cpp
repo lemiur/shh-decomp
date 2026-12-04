@@ -2107,3 +2107,6 @@ template void TArray<TGMMeshSpec>::SetAllocLength(int);
 #include "TPropertyTemplates.h"
 // FUNCTION: SHH 0x1031e600 ??$rtti_cast@$$CBUTProperty_Controller@@@@YAPBUTProperty_Controller@@PBUTRTTI@@@Z
 template TProperty_Controller const* rtti_cast<TProperty_Controller const >(TRTTI const*);
+
+// FUNCTION: SHH 0x1031c790 ?OnMapUnload@?$THashString@PAUTProperty@@$0FOJ@@@QAEXXZ
+template void THashString<TProperty*, 1513>::OnMapUnload();

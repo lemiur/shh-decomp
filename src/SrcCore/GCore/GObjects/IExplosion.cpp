@@ -456,11 +456,11 @@ void IExplosion::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& 
 
 
 
-// STUB: SHH 0x10359fa0 // void IExplosion::Event_TakeDamage(TEventParams_TakeDamage& params). Requires the TEventParams_TakeDamage layout.
-
-
-
-
+void IExplosion::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10359fa0
+{
+	*params.m_healthAfter = *params.m_healthBefore;
+	params.m_bDestroyObject = false;
+}
 
 // STUB: SHH 0x10358220 (no PDB evidence: ?SlayEd_QueryDrawInfo@TExplosionProperties@@QAEXPAUIObject@@AAU?$TArray@PAUTInstRenderData@@@@@Z)
 
