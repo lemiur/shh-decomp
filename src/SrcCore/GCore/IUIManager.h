@@ -669,10 +669,10 @@ struct IUIManager : public IEntity
 	virtual bool UnTriggerUIController(TIDString);
 	TUIScreenList* GetScreenList() const { return m_pScreenList; }
 	TUIScriptInterface* GetScriptInterface() const;
-	TUICamera* GetCamera() const;
+	TUICamera* GetCamera() const { return m_pUICamera; }
 	void SetManagerEnabled(bool bEnabled);
 	void SetInputEnabled(bool bEnabled);
-	bool IsManagerEnabled() const;
+	bool IsManagerEnabled() const { return m_bManagerEnabled; }
 	bool IsInputEnabled() const;
 	virtual bool IsShell() const { return false; } // FUNCTION: SHH 0x107d5eb0
 	virtual int GetUIStreamingBucketSize() const;
