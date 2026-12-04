@@ -726,7 +726,7 @@ int scripting::TScriptCharacter::Target_Sequence_GetTick(int optionalID, int slo
 }
 
 
-int scripting::TScriptCharacter::Sequence_GetTweenTick(int slot) // STUB: SHH 0x105a4b00
+int scripting::TScriptCharacter::Sequence_GetTweenTick(int slot) // STUB: SHH 0x105a4b00 // Lock-free SAME; awaiting a match run.
 {
 	return GetTweenTick(slot);
 }
@@ -763,7 +763,7 @@ int scripting::TScriptCharacter::GetAnimationLastFrame(int seqIndex) // STUB: SH
 
 }
 
-int scripting::TScriptCharacter::Anim_GetTick(int slot) // STUB: SHH 0x105a4ca0
+int scripting::TScriptCharacter::Anim_GetTick(int slot) // STUB: SHH 0x105a4ca0 // Lock-free SAME; awaiting a match run.
 {
 	return GetAnimTick(slot);
 }
@@ -951,7 +951,7 @@ float scripting::TScriptCharacter::Anim_GetTime(int slot) // FUNCTION: SHH 0x105
 
 
 
-void scripting::TScriptCharacter::Target_ExecuteScript(const TIDString& script, int delayTicks) // STUB: SHH 0x105a5480
+void scripting::TScriptCharacter::Target_ExecuteScript(const TIDString& script, int delayTicks) // STUB: SHH 0x105a5480 // Lock-free SAME; awaiting a match run.
 {
 	ICharacter* pTarget;
 	TCharScriptData* pSave = m_scriptData; // RULE-EXCEPTION: R36, the PC build stores the script data pointer without reading it.
@@ -1761,7 +1761,7 @@ int scripting::TScriptCharacter::Target_GetID() // FUNCTION: SHH 0x105a7240 // P
 
 
 
-int scripting::TScriptCharacter::GetCharacterTarget(bool indexNext) // STUB: SHH 0x105a78e0
+int scripting::TScriptCharacter::GetCharacterTarget(bool indexNext) // STUB: SHH 0x105a78e0 // Lock-free SAME; awaiting a match run.
 {
 	int id = m_scriptData->m_pTargetFinder->GetCharacterId(0);
 	m_scriptData->m_pTargetFinder->SetTarget(id);
@@ -1926,7 +1926,7 @@ int scripting::TScriptCharacter::GetMyID() // FUNCTION: SHH 0x105a7d20
 
 
 
-float scripting::TScriptCharacter::Target_GetDist(int target) // STUB: SHH 0x105a7d50
+float scripting::TScriptCharacter::Target_GetDist(int target) // STUB: SHH 0x105a7d50 // Lock-free SAME; awaiting a match run.
 {
 	ASSERTMSG(0, "Deprecated. This function was implemented retardedly.");
 	return 0.0f;
@@ -3901,7 +3901,7 @@ void scripting::TScriptCharacter::PlayLayeredSequence(short seqIndex, int boneGr
 	ExecuteTransition(seq, tweenTicks, startTick, boneGroup, tweenOutTicks, tweenAnimSpeed, false, allowTransToSelf);
 }
 
-void scripting::TScriptCharacter::Teleport(const TVector& vPosWorld) // STUB: SHH 0x105a8200
+void scripting::TScriptCharacter::Teleport(const TVector& vPosWorld) // STUB: SHH 0x105a8200 // Lock-free SAME; awaiting a match run.
 {
 	TMatrix4 mCurrent = m_owner->Mtx_GetWorld();
 	mCurrent.rl = vPosWorld;
