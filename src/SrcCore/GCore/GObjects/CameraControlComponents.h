@@ -165,7 +165,7 @@ struct TCameraUtility {
     static bool TraceLineFadeObjects(float elapsed, const TVector& _focus, const TVector& _target, float radius); // cameracontrolcomponents.cpp:2603
     static bool InterpolateCameraMatrix(float t, const TMatrix4& From, TMatrix4& To); // cameracontrolcomponents.cpp:2533
 }; // sizeof 0x1
-
+extern const char* g_pDescBounds[6];
 struct THelperBound {
     THelperBound(); // cameracontrolcomponents.cpp:1943
     void Init(IObject* pOwner); // cameracontrolcomponents.cpp:1954

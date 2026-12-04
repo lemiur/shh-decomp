@@ -1,7 +1,7 @@
 #include "rndWeatherRainDrop.h"
 #include "rndWeatherRain.h"
-
-
+#include "../particles/RndSimpleParticle.h"
+#include "../Geometry/RndIMM.h"
 
 
 
@@ -508,18 +508,18 @@ void TRndWeatherRain::TurnOff() // FUNCTION: SHH 0x11183d70
 
 
 
-void TRndWeatherRain::OnMapUnload() // STUB: SHH 0x11183d90 // The particle-material geometry reset requires the original material helper.
+void TRndWeatherRain::OnMapUnload() // FUNCTION: SHH 0x11183d90
 {
-	// The material geometry reset needs the recovered particle material helper.
+	m_splash.OnMapUnload();
 
+	if (m_pParticleMaterial->m_pRenderable)
+	{
+		m_pParticleMaterial->m_pRenderable->MarkForDeletion();
+		m_pParticleMaterial->m_pRenderable = 0;
+		m_pParticleMaterial->Enable(false);
+	}
 
-
-
-
-
-
-
-
+	m_pOcclusionHint = 0;
 
 }
 

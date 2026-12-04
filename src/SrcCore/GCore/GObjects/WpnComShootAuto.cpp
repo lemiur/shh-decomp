@@ -234,22 +234,22 @@ bool TWeaponComponentShootAuto::SerializeSaveGame(TArchive& archive) // FUNCTION
 
 }
 
-// void TWeaponComponentShootAuto::Tick(const TGTickParams& params) // STUB: SHH 0x1046a650 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentShootAuto::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1046a650
+{
 
+	if (m_AutomaticFireLastShotElapsed <= m_AutomaticFireAccuracyDecrementRate)
+		m_AutomaticFireLastShotElapsed += params.elapsed;
 
+	if (m_AutomaticFireLastShotElapsed > m_AutomaticFireAccuracyDecrementRate)
+	{
 
+		m_AutomaticInaccuracy -= m_AutomaticFireAccuracyRegenRate * params.elapsed;
+		if (m_AutomaticInaccuracy < 0.0)
+			m_AutomaticInaccuracy = 0.0f;
+	}
 
-
-
-
-
-
-
-
-
-
-// }
+	TWeaponComponentShoot::Tick(params);
+}
 
 
 

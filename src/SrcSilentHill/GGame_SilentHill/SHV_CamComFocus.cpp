@@ -1,10 +1,10 @@
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComFocus.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <Slayer\standard\TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
+// include: c:\slayer\PC
 #include <limits.h>
-
 
 
 
@@ -195,4 +195,4 @@ void TCamComFocus::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x
 
 // FUNCTION: SHH 0x10d24d30 ??_ETCamComFocus@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d24790 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d24790 static ValidateName

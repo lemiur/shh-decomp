@@ -1039,42 +1039,42 @@ TFXInstance* TFXGroupInstance::GetInstance(int nIdx) // FUNCTION: SHH 0x10ff1e60
 
 }
 
-// STUB: SHH 0x10ff1ea0 // The programmable modulator's formatted diagnostic and slots are unrecovered.
 
 
 
-
-
-// STUB: SHH 0x10ff1f90 // The per-mapper scale and the instance scale helper are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TFXGroupInstance::Scale(float fScale) // STUB: SHH 0x10ff20d0 // The existing instance scale call needs the retail inline helper body.
+void TFXGroupInstance::SetProgrammableModulator(int nModIndex, float fValue) // FUNCTION: SHH 0x10ff1ea0
 {
-	m_fGroupScale *= fScale;
+	ASSERTMSG(nModIndex < MOD_PROGRAM_COUNT, TString("TFXGroupInstance::SetProgrammableModulator(nModIndex = %d) is out of bounds!  Valid range is 0..%d", nModIndex, MOD_PROGRAM_COUNT));
+	m_fProgramMod[nModIndex] = fValue;
+}
+
+void TFXGroupInstance::SetTemplateScale(TFXEventMapper* pEventMapper, float fValue) // FUNCTION: SHH 0x10ff1f90
+{
 	if (m_paGroup.IsPtrValid())
 	{
-		for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+		TFXEventMapper* pMapper = 0; // NOTE: The original initializes this local without reading it.
+		for (int i = 0, iTotal = m_paGroup->GetEventMapperCount(); i < iTotal; ++i)
+		{
+			if (pEventMapper == m_paGroup->GetEventMapper(i))
+			{
+				pEventMapper->m_fScale = fValue;
+				if (i < m_dInstanceArray.Length() && m_dInstanceArray[i])
+				{
+					m_dInstanceArray[i]->Scale(fValue, true);
+				}
+			}
+		}
+	}
+}
+
+
+
+void TFXGroupInstance::Scale(float fScale) // FUNCTION: SHH 0x10ff20d0
+{
+	m_fGroupScale = fScale;
+	if (m_paGroup.IsPtrValid())
+	{
+		for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
 		{
 			if (m_dInstanceArray[i])
 				m_dInstanceArray[i]->Scale(fScale, false);

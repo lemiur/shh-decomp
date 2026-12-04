@@ -1,13 +1,13 @@
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComSepulcherBossCam.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <Slayer\standard\TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
+// include: c:\slayer\PC
 #include <limits.h>
 void TSHVCamComSepulcherBossCam::ResetVariables() // FUNCTION: SHH 0x10ede8b0
 {
 }
-
 
 // STUB: SHH 0x10ede8c0 ?ModifyCameraData@TSHVCamComSepulcherBossCam@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
 
@@ -107,4 +107,4 @@ TSHVCamComSepulcherBossCam::~TSHVCamComSepulcherBossCam() // FUNCTION: SHH 0x10e
 
 // FUNCTION: SHH 0x10edf3b0 ??_GTSHVCamComSepulcherBossCam@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10edef50 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10edef50 static ValidateName
