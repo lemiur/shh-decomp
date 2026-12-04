@@ -220,3 +220,28 @@ bool char_script_Human::Item_Is2HTempSelected() // FUNCTION: SHH 0x10af3620
 	int unk3 = c.IV.Selected_PickupID;
 	return c.IV.pMe->Weapon_GetEquipType(unk3) == 6;
 }
+
+bool char_script_Human::Item_IsFullAutoInHand() // FUNCTION: SHH 0x10af3810
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	return c.Weapon_CanInHandAutoFire();
+}
+
+void char_script_Human::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10addfc0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.Melee_AttackValid())
+		c.Melee_OfferAttacks();
+	if (c.Melee_DefenseValid())
+		c.Melee_OfferDefenses();
+}
+
+void char_script_Human::Item_ProcessControls() // FUNCTION: SHH 0x10af1160
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	c.Item_UpdateEquipmentStatus();
+	c.Item_UpdateTarget();
+	c.Ranged_UpdateReticule();
+	c.Ranged_UpdateAccuracy();
+	c.Item_UpdateWeaponState();
+}

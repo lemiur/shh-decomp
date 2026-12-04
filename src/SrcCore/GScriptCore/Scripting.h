@@ -504,14 +504,14 @@ struct TScriptState : public TRTTI
 		: m_name(name), m_score(score), m_StateId(stateId)
 	{
 	}
-	virtual void Init();
-	virtual void Enter();
-	virtual void Exit();
-	virtual void SetAnim();
-	virtual bool ScoreControl();
-	virtual void ExecuteNavigation(float elapsed);
-	virtual void ExecuteMoves(float elapsed);
-	virtual void DuringCommitted(float elapsed);
+	virtual void Init() {} // FUNCTION: SHH 0x108cbf60
+	virtual void Enter() {} // FUNCTION: SHH 0x108cbf70
+	virtual void Exit() {} // FUNCTION: SHH 0x108cbf80
+	virtual void SetAnim() {} // FUNCTION: SHH 0x108cbf90
+	virtual bool ScoreControl() { return false; } // FUNCTION: SHH 0x108cbfa0
+	virtual void ExecuteNavigation(float elapsed) {} // FUNCTION: SHH 0x108cbfb0
+	virtual void ExecuteMoves(float elapsed) {} // FUNCTION: SHH 0x108cbfc0
+	virtual void DuringCommitted(float elapsed) {} // FUNCTION: SHH 0x108cbfd0
 	const char* GetName() const { return m_name; }
 	int GetScore() const { return m_score; }
 	unsigned int GetStateId() const { return m_StateId; }

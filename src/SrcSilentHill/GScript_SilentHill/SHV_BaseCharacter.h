@@ -49,11 +49,11 @@ struct char_script_BaseCharacter : public scripting::TScriptCharacter
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); }
 	virtual TTypeInfoPrim GetParentTypeInfo() const;
 	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
+	virtual const char* GetTypeName() { return "char_script_BaseCharacter"; } // FUNCTION: SHH 0x108d0740
 	static const char_script_BaseCharacter* CheckRTTI();
 	typedef scripting::TScriptCharacter parent;
 	char_script_BaseCharacter(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x108d00b0
-	virtual const char* GetScriptName() const;
+	virtual const char* GetScriptName() const { return "BaseCharacter"; } // FUNCTION: SHH 0x108d0760
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();
 	virtual void SetupClassInfo();
@@ -535,18 +535,18 @@ struct char_script_BaseCharacter : public scripting::TScriptCharacter
 	virtual void ExecuteFirstScriptTick(float elapsed);
 	virtual void ExecuteConditionalScripts(float elapsed);
 	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData);
-	virtual void Bounds_Update();
+	virtual void Bounds_Update() {} // FUNCTION: SHH 0x108d2500
 	bool IMS_CheckDisengage();
 	void IMS_NotifyTrans(short sIndex);
 	void IMS_PlayerUse(int idIMS, const char* sAttachment);
-	virtual void IMS_HandleAttachAttempt();
+	virtual void IMS_HandleAttachAttempt() {} // FUNCTION: SHH 0x108d2510
 	void FootLeveling_Enable(bool bEnable);
 	float SetTurnSpeed(float rTurnSpeed);
 	float GetTurnSpeed();
 	float SetTurnScale(float rTurnScale);
 	float GetTurnScale();
-	virtual bool Nav_HurtStateNeeded();
-	virtual bool Nav_DefenseValid();
+	virtual bool Nav_HurtStateNeeded() { return false; } // FUNCTION: SHH 0x108d2520
+	virtual bool Nav_DefenseValid() { return false; } // FUNCTION: SHH 0x108d2530
 	bool Nav_ObstructionDetectionAllowed();
 	void Nav_DetectObstructions();
 	void Nav_UpdateFootsteps();
