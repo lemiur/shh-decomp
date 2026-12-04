@@ -36,8 +36,8 @@ private:
 	char fileComponent[48]; /* +0x004 */
 	char extComponent[10]; /* +0x034 */
 public:
-	TFileName(const char* path, CaseType eLowerCase); // stdfilename.cpp:138
-	TFileName(const TString& path, CaseType eLowerCase); // stdfilename.cpp:129
+	TFileName(const char* path, CaseType eLowerCase = LOWERCASE); // stdfilename.cpp:138
+	TFileName(const TString& path, CaseType eLowerCase = LOWERCASE); // stdfilename.cpp:129
 	TFileName(const TFileName&, CaseType);
 	TFileName(CaseType eLowerCase = LOWERCASE) { useCase = eLowerCase; Clear(); } // FUNCTION: SHH 0x100b7d70
 	~TFileName() {}

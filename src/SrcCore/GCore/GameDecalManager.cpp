@@ -64,13 +64,13 @@ TDecalSurfaceParams::~TDecalSurfaceParams() // FUNCTION: SHH 0x101ac5b0
 
 
 
-void TDecalSurfaceParams::Precache() // STUB: SHH 0x101ac6d0 // Retail places the filename temporary two bytes above the local object.
+void TDecalSurfaceParams::Precache() // FUNCTION: SHH 0x101ac6d0
 {
 	for (TString* iter = m_materialFilenames.Begin(); iter != m_materialFilenames.End(); ++iter)
 	{
 		iter->Path_GetFullName();
-		TFileName materialPath(*iter, LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(materialPath, RESOURCETYPE_MATERIAL, 0);
+
+		IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(*iter), RESOURCETYPE_MATERIAL, 0);
 	}
 
 	if (!m_impactParticleFXId.IsEmpty())

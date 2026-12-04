@@ -68,17 +68,17 @@ const char* TFXGroupTemplate::GetName() // FUNCTION: SHH 0x1100eb20
 	return *m_strName;
 }
 
-TFXEventMapper* TFXGroupTemplate::GetEventMapper(int nIndex) // STUB: SHH 0x1100eb40 // The retail mapper lookup contains an additional initialized local.
+TFXEventMapper* TFXGroupTemplate::GetEventMapper(int nIndex) // FUNCTION: SHH 0x1100eb40
 {
-
-	TFXEventMapper* pEventMapper = 0;
+	int nCount = 0; // The original initializes the count and reads the array length directly in the test.
+	TFXEventMapper* pReturn = 0;
 
 	if (nIndex >= 0 && nIndex < m_dEventArray.Length())
 	{
-		pEventMapper = m_dEventArray[nIndex];
+		pReturn = m_dEventArray[nIndex];
 	}
 
-	return pEventMapper;
+	return pReturn;
 }
 
 int TFXGroupTemplate::GetEventMapperCount() // FUNCTION: SHH 0x1100eb90
@@ -284,19 +284,19 @@ bool TFXGroupTemplate::Swap(TFXEventMapper* pMap1, TFXEventMapper* pMap2) // FUN
 	return Swap(nIdx1, nIdx2);
 }
 
-bool TFXGroupTemplate::ContainsTemplate(const char* pszTemplateName) // STUB: SHH 0x1100f4e0 // The main body compares exactly and the two TString unwind funclets still differ.
+bool TFXGroupTemplate::ContainsTemplate(const char* pszTemplateName) // FUNCTION: SHH 0x1100f4e0
 {
 
-	TFXEventMapper* pMapper = 0;
+	TFXEventMapper* pMap = 0;
 	TString strTemplateName(pszTemplateName);
 	TString strMapName;
 	int nCount = GetEventMapperCount();
 	for (int i = 0; i < nCount; ++i)
 	{
-		pMapper = GetEventMapper(i);
-		if (pMapper)
+		pMap = GetEventMapper(i);
+		if (pMap)
 		{
-			strMapName = pMapper->GetTemplateName();
+			strMapName = pMap->GetTemplateName();
 			if (StrICmp(*strTemplateName, *strMapName) == 0)
 			{
 				return true;

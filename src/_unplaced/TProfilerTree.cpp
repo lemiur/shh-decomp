@@ -68,13 +68,13 @@ template THash<TProfilerInstance*>::iterator::iterator(const THash<TProfilerInst
 template THash<TProfilerInstance*>::iterator THash<TProfilerInstance*>::iterator::operator++(int);
 // FUNCTION: SHH 0x10cc01a0 ??Eiterator@?$THash@PAUTProfilerInstance@@@@QAEAAU01@XZ
 template THash<TProfilerInstance*>::iterator& THash<TProfilerInstance*>::iterator::operator++();
-// STUB: SHH 0x10cc0270 ?Insert@?$THash@PAUTProfilerInstance@@@@QAE_NIPAUTProfilerInstance@@@Z // The shared hash inserts in a different instruction order.
+// FUNCTION: SHH 0x10cc0270 ?Insert@?$THash@PAUTProfilerInstance@@@@QAE_NIPAUTProfilerInstance@@@Z
 template bool THash<TProfilerInstance*>::Insert(unsigned int, TProfilerInstance*);
-// STUB: SHH 0x10cc0300 ?FindItem@?$THash@PAUTProfilerInstance@@@@QBE?AUiterator@1@I@Z // The shared hash lookup has a different loop and return shape.
+// FUNCTION: SHH 0x10cc0300 ?FindItem@?$THash@PAUTProfilerInstance@@@@QBE?AUiterator@1@I@Z
 template THash<TProfilerInstance*>::iterator THash<TProfilerInstance*>::FindItem(unsigned int) const;
 // FUNCTION: SHH 0x10cc03c0 ?Clear@?$THash@PAUTProfilerInstance@@@@QAEXXZ
 template void THash<TProfilerInstance*>::Clear();
-// STUB: SHH 0x10cc0460 ?AllocNode@?$THash@PAUTProfilerInstance@@@@IAEPAUTHashNode@1@XZ // The shared hash allocation path differs from this object.
+// FUNCTION: SHH 0x10cc0460 ?AllocNode@?$THash@PAUTProfilerInstance@@@@IAEPAUTHashNode@1@XZ
 template THash<TProfilerInstance*>::THashNode* THash<TProfilerInstance*>::AllocNode();
 // FUNCTION: SHH 0x10cc04e0 ?FreeNode@?$THash@PAUTProfilerInstance@@@@IAEXPAUTHashNode@1@@Z
 template void THash<TProfilerInstance*>::FreeNode(THash<TProfilerInstance*>::THashNode*);

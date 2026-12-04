@@ -2107,4 +2107,4 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundHull, TS
 
 // Compiler-generated in this object:
 // STUB: SHH 0x10d64ed0 ??0TTextMessageBound@@QAE@ABU0@@Z
-// STUB: SHH 0x10d651f0 ??0TBoundInfo@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10d651f0 ??0TBoundInfo@@QAE@ABU0@@Z

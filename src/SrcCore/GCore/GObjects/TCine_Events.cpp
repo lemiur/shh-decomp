@@ -17,7 +17,7 @@ enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "ICinematicsManager.h"
 #include "TCinematics.h"
 #include "TCinematic.h"
-
+#include "../TGCoreInterface.h"
 
 
 
@@ -359,7 +359,7 @@ void TCine_Event::ReleaseEventMap() // FUNCTION: SHH 0x107773d0
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Clear();
 }
 
-void TCine_Event::AddEvent(TCine_Event* pEvent) // STUB: SHH 0x10777410 // The expanded hash replacement reserves a larger frame in retail.
+void TCine_Event::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x10777410
 {
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Replace(pEvent->GetID(), pEvent);
 }
@@ -1507,32 +1507,32 @@ bool TCine_AnimationTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: 
 
 
 
+void TCine_AnimationTrigger::UpdateAnimationArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a720
+{
+
+	struct TInline
+	{
+		static int StringCompare(const TString* pLeft, const TString* pRight) // FUNCTION: SHH 0x1077a830
+		{
+			return StrICmp(**pLeft, **pRight);
+		}
+	};
+	TString strScriptName;
+
+	if (pCinematic && pCinematic->GetEventData() && pCinematic->GetOwner())
+	{
+		strScriptName = pCinematic->GetOwner()->Cine_GetScriptName();
+	}
+
+	if (strScriptName.IsEmpty())
+	{
+		TGCoreInterface::GetGCoreInterface()->GetDefaultPlayerScript(strScriptName);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_aAnimationArray.Clear();
+	m_aAnimationArray.Sort(TInline::StringCompare);
+}
 
 
 
@@ -2190,7 +2190,7 @@ template void TArray<IInstancePtr<IObject> >::SetLength(int, IInstancePtr<IObjec
 template THash<TCine_Event*>::THash(unsigned int);
 // FUNCTION: SHH 0x1079d150 ??1?$THash@PAUTCine_Event@@@@QAE@XZ
 template THash<TCine_Event*>::~THash();
-// STUB: SHH 0x1079d1a0 ?Replace@?$THash@PAUTCine_Event@@@@QAE_NIPAUTCine_Event@@@Z // Retail uses the by-value iterator comparison recorded in the PDB.
+// FUNCTION: SHH 0x1079d1a0 ?Replace@?$THash@PAUTCine_Event@@@@QAE_NIPAUTCine_Event@@@Z
 template bool THash<TCine_Event*>::Replace(unsigned int, TCine_Event*);
 // STUB: SHH 0x1079d290 ?Find@?$THash@PAUTCine_Event@@@@QAEPAUTCine_Event@@I@Z // Retail uses a different iterator comparison and result path.
 template TCine_Event* THash<TCine_Event*>::Find(unsigned int);
@@ -2202,13 +2202,13 @@ template void THash<TCine_Event*>::Clear();
 template THash<TCine_Event*>::iterator::iterator(const THash<TCine_Event*>*);
 // FUNCTION: SHH 0x1079e660 ?SetDivisor@?$THash@PAUTCine_Event@@@@QAEXI@Z
 template void THash<TCine_Event*>::SetDivisor(unsigned int);
-// STUB: SHH 0x1079e840 ?Insert@?$THash@PAUTCine_Event@@@@QAE_NIPAUTCine_Event@@@Z // The existing template assigns the node fields in a different order.
+// FUNCTION: SHH 0x1079e840 ?Insert@?$THash@PAUTCine_Event@@@@QAE_NIPAUTCine_Event@@@Z
 template bool THash<TCine_Event*>::Insert(unsigned int, TCine_Event*);
-// STUB: SHH 0x1079e8d0 ?FindItem@?$THash@PAUTCine_Event@@@@QBE?AUiterator@1@I@Z // The existing template uses different iterator temporaries.
+// FUNCTION: SHH 0x1079e8d0 ?FindItem@?$THash@PAUTCine_Event@@@@QBE?AUiterator@1@I@Z
 template THash<TCine_Event*>::iterator THash<TCine_Event*>::FindItem(unsigned int) const;
 // FUNCTION: SHH 0x1079e990 ?FreeNode@?$THash@PAUTCine_Event@@@@IAEXPAUTHashNode@1@@Z
 template void THash<TCine_Event*>::FreeNode(THash<TCine_Event*>::THashNode*);
-// STUB: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ // The existing allocator template emits a different allocation path.
+// FUNCTION: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ
 template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
 
 // STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // The shared persistent-data initializer uses a smaller frame and a different allocation temporary.

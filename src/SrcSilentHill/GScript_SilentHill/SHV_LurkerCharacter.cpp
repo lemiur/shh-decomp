@@ -25,15 +25,15 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 
 
 
-// macro expansion (lines 9-20): char_script_Lurker::SetupClassInfo, char_script_Lurker::InitClassInfo // STUB: SHH 0x109aa9b0 // STUB: SHH 0x109aaa30
-
-
-
-
-
-
-
-
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Lurker) // FUNCTION: SHH 0x109aa9b0 // FUNCTION: SHH 0x109aaa30
+	m_classInfo->m_attackTable.Add("a_Lurker");
+	m_classInfo->m_reactionTable.Add("r_Lurker");
+	m_classInfo->m_bodyTable = "b_Lurker";
+	m_classInfo->m_soundTable = "s_Lurker";
+	m_classInfo->m_charType1 = "Nightmare";
+	m_classInfo->m_charType2 = "Lurker";
+	m_classInfo->m_categories.Add("Lurker");
+}
 
 
 
@@ -697,7 +697,8 @@ template const char* scripting::TScriptStateImpl<char_script_Lurker>::GetTypeNam
 // Compiler-generated in this object:
 // STUB: SHH 0x109b0710 ??_E?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEPAXI@Z
 // STUB: SHH 0x109b0750 ??_G?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEPAXI@Z
-// STUB: SHH 0x109b0790 ??_E?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109b0790 ??_E?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109b07d0 ??_E?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Lurker>::TScriptStateImpl(char_script_Lurker*, const char*, unsigned int, int);
 // FUNCTION: SHH 0x109b0eb0 ??_Echar_script_Lurker@@UAEPAXI@Z
+template TScriptState_nightmare_death<char_script_Lurker>::TScriptState_nightmare_death(char_script_Lurker*);

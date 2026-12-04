@@ -8,12 +8,12 @@
 #include "StdDynArray.hpp"
 #include "StdFileName.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
-void TGlow::PreCache() // STUB: SHH 0x10738370 // The texture filename local occupies a different stack slot.
+void TGlow::PreCache() // FUNCTION: SHH 0x10738370
 {
 	if (!m_strTexture.IsEmpty())
 	{
-		TFileName fileName(m_strTexture, LOWERCASE);
-		IStandard->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_TEXTURE, 0);
+
+		IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>(m_strTexture), RESOURCETYPE_TEXTURE, 0);
 	}
 }
 bool TGlow::Init() // FUNCTION: SHH 0x10738420
@@ -331,7 +331,7 @@ TVector ILensGlow::GetInterpolatedPosition(int nIdx, int nCount, float fDistance
 
 
 
-void ILensGlow::ReleaseParticles() // STUB: SHH 0x10738e30 // The recovered pool accessor resolves correctly, but retail reserves a larger frame.
+void ILensGlow::ReleaseParticles() // FUNCTION: SHH 0x10738e30
 {
 	if (m_pParticleList)
 	{

@@ -784,7 +784,7 @@ struct TCamComFirstPerson : public TCameraControlComponentBase /* +0x0 */, publi
     TPrimaryFocus m_Focus; /* +0x010 */ // check alignment (holds TPropVector)
 }; // sizeof 0x80
 
-struct TActiveCameraControl {
+struct TActiveCameraControl { // FUNCTION: SHH 0x1049ee00
     TActiveCameraControl(); // cameracontrolcomponents.cpp:2148
     TActiveCameraControl(ICameraControl* pCamera); // cameracontrolcomponents.cpp:2155
     float m_weight; /* +0x000 */

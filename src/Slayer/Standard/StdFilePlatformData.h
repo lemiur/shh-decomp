@@ -55,7 +55,7 @@ private:
 	{
 		void* m_pData;
 		PlatformDataType m_type;
-
+		TDataEntry() : m_pData(0), m_type(PLATFORM_FILE) {} TDataEntry(void* pData, PlatformDataType type) : m_pData(pData), m_type(type) {}
 	};
 
 	TDestroyEntry m_destroyList[MAX_DESTROY_COUNT];

@@ -59,7 +59,7 @@ struct TMotionBlurFX : public TXMLSpecialFX /* +0x0 */ {
 		return copy;
 	}
 
-	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x1036bfa0
+	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036bfa0
 	{
 		AssertType(otherEffect.GetType());
 		TXMLSpecialFX::operator=(otherEffect);

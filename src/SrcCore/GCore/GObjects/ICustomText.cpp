@@ -948,7 +948,7 @@ void ICustomTextManager::CleanupSingleton() // FUNCTION: SHH 0x10287470
 // FUNCTION: SHH 0x1028b2f0 ??_G?$TArray@UTCharacterTextureData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1028b330 ??0TCharacterTextureData@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1028b420 ??_E?$TArray@UTCustomText@@@@UAEPAXI@Z
-// STUB: SHH 0x1028b460 ??0TCustomText@@QAE@ABU0@@Z // The implicit TCustomText copy constructor has a divergent unwind funclet and frame layout.
+// FUNCTION: SHH 0x1028b460 ??0TCustomText@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1028b620 ??_E?$TArray@UTFontData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1028b660 ??0TFontData@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1028b730 ??_G?$TArray@UTXMLFontGroup@@@@UAEPAXI@Z
@@ -1039,7 +1039,7 @@ template void TArray<TCharacterTextureData>::MoveToNewBuffer();
 template TCustomText& TArray<TCustomText>::At(int);
 // FUNCTION: SHH 0x1028bed0 ?Expand@?$TArray@UTCustomText@@@@AAEXH@Z
 template void TArray<TCustomText>::Expand(int);
-// STUB: SHH 0x1028bf70 ?MoveToNewBuffer@?$TArray@UTCustomText@@@@AAEXXZ // TCustomText relocation into the new array buffer follows a different template copy path.
+// FUNCTION: SHH 0x1028bf70 ?MoveToNewBuffer@?$TArray@UTCustomText@@@@AAEXXZ
 template void TArray<TCustomText>::MoveToNewBuffer();
 // FUNCTION: SHH 0x1028bff0 ??$Destroy@PAUTCustomText@@@opt@@YAXPAUTCustomText@@0@Z
 template void opt::Destroy<TCustomText*>(TCustomText*, TCustomText*);
@@ -1131,7 +1131,7 @@ template void TArray<TCharacterTextureData>::Add(TArray<TCharacterTextureData> c
 template void TArray<TCharacterTextureData>::SetAllocLength(int);
 // FUNCTION: SHH 0x1028ed80 ?Allocate@?$TArray@UTCharacterTextureData@@@@CAPAUTCharacterTextureData@@H@Z
 template TCharacterTextureData* TArray<TCharacterTextureData>::Allocate(int);
-// STUB: SHH 0x1028ee90 ?SetLength@?$TArray@UTCustomText@@@@QAEXHABUTCustomText@@@Z // TCustomText array growth uses different copy construction unwind state.
+// FUNCTION: SHH 0x1028ee90 ?SetLength@?$TArray@UTCustomText@@@@QAEXHABUTCustomText@@@Z
 template void TArray<TCustomText>::SetLength(int, TCustomText const&);
 // FUNCTION: SHH 0x1028efe0 ?Remove@?$TArray@UTCustomText@@@@QAE_NH@Z
 template bool TArray<TCustomText>::Remove(int);

@@ -257,7 +257,7 @@ void TInstanceManager::BuildScriptDefLookup() // FUNCTION: SHH 0x103113c0 // Awa
 	}
 }
 
-void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // STUB: SHH 0x10311480 // Retail reserves eight fewer bytes in the stack frame.
+void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // FUNCTION: SHH 0x10311480
 {
 	sm_scriptDefLookup->Insert(reinterpret_cast<unsigned int>(pDef->GetTypeInfo().m_nID), pDef);
 	if (pDef->m_pScriptDefChild)
@@ -2084,7 +2084,7 @@ template TArray<TString>& TPropertyTemplateBase<TInstanceProperty_Component, TSt
 template TString& TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetData(void* const, short)const ;
 // STUB: SHH 0x1031c130 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 template bool TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::IsEqualItem(void*, TProperty*, void*, void*, short);
-// STUB: SHH 0x1031e330 ?Insert@?$THash@PAUTScriptDef@@@@QAE_NIPAUTScriptDef@@@Z
+// FUNCTION: SHH 0x1031e330 ?Insert@?$THash@PAUTScriptDef@@@@QAE_NIPAUTScriptDef@@@Z
 template bool THash<TScriptDef*>::Insert(unsigned int, TScriptDef*);
 // FUNCTION: SHH 0x1031eb20 ??$rtti_cast@UTInstanceProperty_Instance@@@@YAPAUTInstanceProperty_Instance@@PAUTRTTI@@@Z
 template TInstanceProperty_Instance* rtti_cast<TInstanceProperty_Instance>(TRTTI*);

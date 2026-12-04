@@ -142,4 +142,14 @@ struct TCamComAnimatedCameraState
 	bool m_bKeepHackingTillThisWorks;
 };
 
+inline void TCamComAnimatedCamera::SetLooping(bool bLooping)
+{
+	sm_sharedState.m_bLooping = bLooping;
+}
+
+inline bool TCamComAnimatedCamera::IsPlaying() const
+{
+	return sm_sharedState.m_cameraPlaying.m_isRunning;
+}
+
 #endif

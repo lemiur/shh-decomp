@@ -92,7 +92,7 @@ struct TDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
 		return true;
 	}
 
-	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x103669d0
+	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x103669d0
 	{
 		AssertType(otherEffect.GetType());
 		TXMLSpecialFX::operator=(otherEffect);

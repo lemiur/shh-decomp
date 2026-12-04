@@ -1781,7 +1781,6 @@ private:
 
 
 
-
 template <class T>
 inline int TParticlePool<T>::GetIndex(T* pItem)
 {
@@ -1807,17 +1806,18 @@ template <class T>
 inline T* TParticlePool<T>::Allocate()
 {
 	ASSERT((m_nActive >= 0) && (m_nActive <= m_nCount));
-	T* pItem = m_pFreeList;
-	int nIndex = GetIndex(pItem);
-	if (pItem)
+	T* pNewItem = m_pFreeList;
+	int nNewIndex = GetIndex(pNewItem); // The original computes the index before unlinking the item.
+	if (pNewItem)
 	{
 		m_pFreeList = m_pFreeList->Next();
-		pItem->SetNextIndex(0xFFFF);
+		pNewItem->SetNextIndex(0xFFFF);
 		++m_nActive;
 		++m_nAllocated;
 	}
-	return pItem;
+	return pNewItem;
 }
+
 
 
 
@@ -2223,6 +2223,28 @@ template <class T>
 inline typename TDList<T>::iterator TDList<T>::Remove(const T& item)
 {
 	return Remove(GetNodeOf(item));
+}
+
+template <class T>
+inline void TParticlePool<T>::FreeChain(T* pHeadToFree)
+{
+	if (pHeadToFree)
+	{
+		T* pOldFreeHead = m_pFreeList;
+		T* pItem = pHeadToFree;
+		m_pFreeList = pHeadToFree;
+
+		while (pItem->Next())
+		{
+			--m_nActive;
+			++m_nFreed;
+			pItem = pItem->Next();
+		}
+
+		--m_nActive;
+		++m_nFreed;
+		pItem->SetNextIndex(GetIndex(pOldFreeHead));
+	}
 }
 
 #endif
