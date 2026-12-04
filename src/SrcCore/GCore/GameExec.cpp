@@ -39,17 +39,17 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "GameInfoManager.h"
 #include "Manager_Object.h"
 #include <stdio.h>
+#include "../GScriptCore/ScriptBind.h"
+#include "GameMapManager.h"
+#include "GOPhysics.h"
+#include "TCine_EventsDef.h"
+#include "DialogueEngine.h"
+#include "../../Slayer/StdGlobal/StdMapSequencer.h"
 
-
-
-
-
-
-
-
-
-
-
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -1651,60 +1651,60 @@ void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
 
 
 
+void TGame::Map_Clear() // STUB: SHH 0x101c1400 // Same code; retail keeps the TResource temporary of the world reset at [ebp-0x8], ours at [ebp-0x20].
+{
+	TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter();
+	if (pCounter)
+		pCounter->ClearAll();
 
 
 
 
+	TArray<IObject*>& dObjects = m_pManagerObject->QueryObjects();
+
+	for (int i = 0; i < dObjects.Length(); i++)
+
+		physics::ReleasePhysics(dObjects[i]);
+
+
+	for (int i = 0; i < m_dManager.Length(); i++)
+
+		m_dManager[i]->Map_PreUnload();
+
+
+	TGO::SceneShutdown();
+
+	m_pDialogueEngine->Reset();
+	delete IEngine()->pMapSequencer;
+
+	IEngine()->pMapSequencer = NULL;
+
+
+
+	if (!m_pManager_Map->Query_IsValid())
+		return;
+
+
+	TManager_Base::RemovePersistent();
 
 
 
 
+	m_pManager_Map->ManageMap_Free();
+
+
+	m_dDisplayGameInfo.Clear();
 
 
 
 
+	TCine_Event::ReleaseEventMap();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->Res()->Unlock(TRndWorld::GetWorld().m_pResBase, false, false);
+	TRndWorld::GetWorld() = NULL;
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_Unloaded();
+}
 
 
 
@@ -6314,3 +6314,6 @@ template TRndModel* TResource<TRndModel>::operator->();
 template TRndSector* TResource<TRndSector>::operator->();
 // STUB: SHH 0x101e2220 ??C?$TResource@UTRndWorld@@@@QAEPAUTRndWorld@@XZ
 template TRndWorld* TResource<TRndWorld>::operator->();
+// STUB: SHH 0x101de000 ?GetSingleton@TScriptBindSystem@@SAPAU1@XZ
+// STUB: SHH 0x101de0b0 ??1TScriptBindList@@QAE@XZ
+// STUB: SHH 0x115bde70 ??__FsgSingleton@?1??GetSingleton@TScriptBindSystem@@SAPAU1@XZ@YAXXZ

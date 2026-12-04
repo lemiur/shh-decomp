@@ -92,12 +92,12 @@ struct TScriptBindSystem
 	void FlagScriptBoundResources();
 	void ExcludeSequences(TArray<unsigned int>* pCategoryArray);
 	void ExcludeAllScriptBindSequences();
-	static TScriptBindSystem* GetSingleton();
+	static TScriptBindSystem* GetSingleton() { static TScriptBindSystem sgSingleton; return &sgSingleton; }
 	void SetInstanceCounter(TScriptBindInstanceCounter* pCounter) { m_pInstanceCounter = pCounter; }
 	TScriptBindInstanceCounter* GetInstanceCounter() { return m_pInstanceCounter; }
 
 private:
-	TScriptBindSystem();
+	TScriptBindSystem() : m_pInstanceCounter(NULL) {}
 	void LevelInitScriptBind(TScriptBind& rBind);
 	bool CheckScriptBind(scripting::TSequence* pSequence);
 

@@ -58,7 +58,7 @@ struct TGameNetDebugServer
 	void Update(float fElapsed); // gamenetdebug.cpp:424
 	static void OnRendererComplete();
 	static void Shutdown(); // gamenetdebug.cpp:410
-	static TGameNetDebugServer* GetInstance(); // gamenetdebug.h:112
+	static TGameNetDebugServer* GetInstance() { if (!s_pInstance) s_pInstance = new TGameNetDebugServer(); return s_pInstance; } // gamenetdebug.h:112
 	void HandleRendererComplete(); // gamenetdebug.cpp:1001
 	void KillAllClients(); // gamenetdebug.cpp:530
 protected:

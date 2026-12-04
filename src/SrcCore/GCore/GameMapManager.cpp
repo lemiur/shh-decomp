@@ -15,9 +15,9 @@
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "IBreakable.h"
 #include "StdRTTI.h"
-
-
-
+#include "gameexec.h"
+#include "Manager_Object.h"
+#include "TGCoreInterface.h"
 
 
 
@@ -1159,6 +1159,10 @@ void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // F
 
 
 
+void TGameMapManager::ManageMap_Free() // STUB: SHH 0x101f1c50
+{
+	if (!m_isValid)
+		return;
 
 
 
@@ -1168,32 +1172,28 @@ void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // F
 
 
 
+	gGame->m_pManagerObject->Physics_GlobalEnable(false);
 
 
 
 
+	ILevelProperties::SetGlobalInstance(NULL);
 
 
+	TGCoreInterface::GetGCoreInterface()->UncacheCharacters();
+
+	m_isValid = true;
+
+	if (gGame->m_relaunch)
+
+		gGame->m_relaunch = false;
+	else
+		m_name = "";
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete m_pLevelProperties;
+	m_pLevelProperties = NULL;
+}
 
 
 
