@@ -26,75 +26,75 @@ static TSynchronizationEvent* s_pMovieThreadStart;
 static TSynchronizationEvent* s_pMovieThreadSync;
 static bool s_bMovieThreadActive;
 static volatile bool s_bShuttingDownMoviePlayer; // volatile: X360 PDB
-
+static bool s_bMapUnloading; // name inferred: set while OnMapUnload runs; BeginFrame skips movie compositing then
 enum { RND_MAX_END_FRAME_CALLBACKS = 3 };
 void (*TRndDeviceManager::s_EndFrameCallbacks[3])();
 int TRndDeviceManager::s_numEndFrameCallbacks;
 #include "../../../Standard/StdCriticalSection.h"
 #include "../../../Standard/StdDynArray.h"
 static TArray<TRndRenderable*> s_deadRenderables;
-static TArray<TRndRenderable*> s_deferredDeadRenderables[1];
+enum { RND_DEFERRED_DEAD_LISTS = 1 };
+static TArray<TRndRenderable*> s_deferredDeadRenderables[RND_DEFERRED_DEAD_LISTS];
 static unsigned int s_deferredDeadRenderableIndex;
 // The PC renderer reserves category 25 for the dead-renderable queue.
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_RENDERABLEDEADLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(25);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../Components/rndWeatherFog.h"
+#include "../Components/rndWeatherParticleFog.h"
+#include "../Scene/RndRadianceAgent.h"
+#include "../Scene/RndReflectionAgent.h"
+#include "../Scene/RndVolumetricAgent.h"
+#include "../ViewportFX/RndVFXCinemaFilters.h"
+#include "../ViewportFX/RndVFXDepthOfField.h"
+#include "../ViewportFX/RndVFXHeatHaze.h"
+#include "../ViewportFX/RndVFXManager.h"
+#include "../material/RndMaterial_BRDF.h"
+#include "../material/RndMaterial_DisplacedNormalMap.h"
+#include "../material/RndMaterial_DualNormalMap.h"
+#include "../material/RndMaterial_DualRibbonNormalMapWithBRDF.h"
+#include "../material/RndMaterial_DualTexturedNormalMap.h"
+#include "../material/RndMaterial_DualTexturedNormalMapWithBlendTexture.h"
+#include "../material/RndMaterial_DualTexturedReflCubeNormalMap.h"
+#include "../material/RndMaterial_DynamicWater.h"
+#include "../material/RndMaterial_GroundFog.h"
+#include "../material/RndMaterial_IMM.h"
+#include "../material/RndMaterial_LerpMaskBRDF.h"
+#include "../material/RndMaterial_LerpMaskNormalMap.h"
+#include "../material/RndMaterial_LerpMaskNormalMapWithBRDF.h"
+#include "../material/RndMaterial_LerpMaskSkin.h"
+#include "../material/RndMaterial_LerpNormalMap.h"
+#include "../material/RndMaterial_LerpNormalMapWithBRDF.h"
+#include "../material/RndMaterial_Mirror.h"
+#include "../material/RndMaterial_NormalMap.h"
+#include "../material/RndMaterial_NormalMapWithBRDF.h"
+#include "../material/RndMaterial_NormalMapWithDualBRDF.h"
+#include "../material/RndMaterial_Particle.h"
+#include "../material/RndMaterial_ReflCubeNormalMap.h"
+#include "../material/RndMaterial_ReflCubeNormalMapWithBRDF.h"
+#include "../material/RndMaterial_Skin.h"
+#include "../material/RndMaterial_Specular.h"
+#include "../material/RndMaterial_TripleTexturedNormalMap.h"
+#include "../material/RndMaterial_UVsOpacityNormalMap.h"
+#include "../material/RndTextureOperator_BlendBlit.h"
+#include "../material/RndTextureOperator_RenderImmToTexture.h"
+#include "../material/RndTextureOperator_RenderProjectionToUV.h"
+#include "../material/RndTextureProcedure_DynamicWater.h"
+#include "RndDisplayManager.h"
+#include "../../../Standard/StdDynArray.hpp"
+#include "../Scene/RndCamera.hpp"
+#include "../Scene/RndDecalAgent.h"
+#include "../Scene/RndProcGeometryAgent.h"
+#include "../Components/rndComponent.h"
+#include "../MoviePlayer/RndPlaybackInterface.h"
+#include "../Scene/RndScene.h"
+#include "../material/RndTextureProcedureManager.h"
+#include "../material/RndDynamicTextureManager.h"
+#include "../Geometry/RndIMM.h"
+#include "../Scene/RndVolumetric.h"
+#include "RndMemory.h"
+#include "RndResourceManager.h"
+#include "../Geometry/RndClothMeshInterface.h"
+#include "../Geometry/RndParticleGeom.h"
+#include "../particles/FXParticleInstance.h"
 
 
 
@@ -476,19 +476,19 @@ void TRndDeviceManager::AddDeadRenderable(TRndRenderable* pRenderable) // FUNCTI
 }
 
 
-void TRndDeviceManager::DeleteDeadRenderables() // STUB: SHH 0x11147740 // The existing private declaration emits a different symbol from the retail public entry point.
+void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
 
 
-	s_deferredDeadRenderableIndex = (s_deferredDeadRenderableIndex + 1) % (sizeof(s_deferredDeadRenderables) / sizeof(s_deferredDeadRenderables[0]));
+	s_deferredDeadRenderableIndex = (s_deferredDeadRenderableIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1);
 
 
 
-	unsigned int numRenderables = s_deadRenderables.Length();
-	unsigned int numRemoved = 0;
+	unsigned int numEntries = s_deadRenderables.Length();
+	unsigned int numDeleted = 0;
 	unsigned int numSeen = 0;
-	for (unsigned int i = 0; i < numRenderables; ++i)
+	for (unsigned int i = 0; i < numEntries; ++i)
 	{
 		TRndRenderable* pRenderable = s_deadRenderables.At(i);
 
@@ -499,7 +499,7 @@ void TRndDeviceManager::DeleteDeadRenderables() // STUB: SHH 0x11147740 // The e
 
 			if (pRenderable->RemoveFromAllRenderLists())
 			{
-				++numRemoved;
+				++numDeleted;
 
 				s_deferredDeadRenderables[s_deferredDeadRenderableIndex].Add(pRenderable);
 				s_deadRenderables.At(i) = 0;
@@ -510,7 +510,7 @@ void TRndDeviceManager::DeleteDeadRenderables() // STUB: SHH 0x11147740 // The e
 
 
 
-	if (numRemoved == numSeen)
+	if (numDeleted == numSeen)
 		s_deadRenderables.Clear();
 }
 
@@ -830,9 +830,9 @@ bool TRndDeviceManager::EndFrame() // STUB: SHH 0x11147cd0 // Frame teardown sti
 
 
 
-static void SyncRenderThreads() // static: not in the PC map
+static void SyncRenderThreads() // FUNCTION: SHH 0x11147fe0 static SyncRenderThreads
 {
-
+	// The PC build renders on the calling thread, so there is nothing to synchronise.
 
 
 
@@ -856,20 +856,20 @@ static void SyncRenderThreads() // static: not in the PC map
 }
 
 
-bool RenderablesPendingDeletion() // STUB: SHH 0x11147e20 // The deletion query still needs the locked checks of both deletion queues.
+bool RenderablesPendingDeletion() // FUNCTION: SHH 0x11147e20
 {
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
+
+	if (s_deadRenderables.Length() > 0)
+		return true;
+
+	for (int i = 0; i < RND_DEFERRED_DEAD_LISTS; ++i)
+	{
+		if (s_deferredDeadRenderables[i].Length() > 0)
+			return true;
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -880,53 +880,53 @@ void TRndDeviceManager::OnMapLoad() // FUNCTION: SHH 0x11147ef0
 
 
 
-void TRndDeviceManager::OnMapUnload() // STUB: SHH 0x11147f00 // Map unload still needs the renderer-thread barrier and scene resource teardown.
+void TRndDeviceManager::OnMapUnload() // FUNCTION: SHH 0x11147f00
 {
 
+	s_bMapUnloading = true;
+
+	SyncRenderThreads();
 
 
 
 
+	TRndDecalAgent::OnMapUnload();
+	TRndProcGeometryAgent::OnMapUnload();
+	TRndComponentManager::OnMapUnload();
+	TRndPlaybackInterface::OnMapUnload();
+	TRndMoviePlayer::OnMapUnload();
 
 
+	int i = 0;
+	while (RenderablesPendingDeletion())
+	{
+		BeginFrame();
+		EndFrame();
+		if (i == 0)
+		{
+			SyncRenderThreads();
+			TRndScene::OnMapUnload();
+		}
+		++i;
+	}
 
+	SyncRenderThreads();
+	TRndTextureProcedureManager::OnMapUnload();
+	TRndDynamicTextureManager::OnMapUnload();
+	TRndImmGeometry::OnMapUnload();
+	TRndVolumetric::OnMapUnload();
+	TRndMemory::OnMapUnload();
+	TRndResourceManager::OnMapUnload();
+	TRndClothMeshInterface::OnMapUnload();
+	TRndParticleGeom::OnMapUnload();
+	TFXParticleInstance::OnMapUnload();
 
+	s_currentTimeMs = 0.0f;
+	s_currentTimeSecs = 0.0f;
+	s_currentTimeDeltaMs = 0.0f;
+	s_currentTimeDeltaSecs = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_bMapUnloading = false;
 
 
 
@@ -1370,40 +1370,40 @@ bool TRndDeviceManager::IsActivated() // FUNCTION: SHH 0x11148300
 }
 
 
-void TRndDeviceManager::GetDisplayResolution(float& width, float& height, TRndCamera* pCamera) // STUB: SHH 0x11148310 // Display resolution requires the camera and window output fallback paths.
+void TRndDeviceManager::GetDisplayResolution(float& width, float& height, TRndCamera* pCamera) // FUNCTION: SHH 0x11148310
 {
+	TRectangle viewport;
+
+	width = static_cast<float>(s_clientParams.m_screenWidth);
+	height = static_cast<float>(s_clientParams.m_screenHeight);
 
 
 
 
-
-
-
-
-
-
-
-
-
+	if (pCamera && pCamera->GetViewport(viewport))
+	{
+		width = viewport.width;
+		height = viewport.height;
+	}
 
 }
 
 
-void TRndDeviceManager::GetCanvasResolution(float& width, float& height, TRndCamera* pCamera) // STUB: SHH 0x111483b0 // Canvas resolution requires camera, window and device-configuration fallbacks.
+void TRndDeviceManager::GetCanvasResolution(float& width, float& height, TRndCamera* pCamera) // FUNCTION: SHH 0x111483b0
 {
+	TRectangle viewport;
+
+	width = static_cast<float>(s_clientParams.m_virtualWidth);
+	height = static_cast<float>(s_clientParams.m_virtualHeight);
 
 
 
 
-
-
-
-
-
-
-
-
-
+	if (pCamera && pCamera->GetViewport(viewport))
+	{
+		width = viewport.width * s_absToVirtualWidthScale;
+		height = viewport.height * s_absToVirtualHeightScale;
+	}
 
 
 }
@@ -1667,99 +1667,99 @@ void TRndDeviceManager::GetGammaRamp(TRndGammaRamp& output) // FUNCTION: SHH 0x1
 
 
 
-void TRndDeviceManager::LoadShaders() // STUB: SHH 0x11148590 // The shared declaration's access differs from retail, and the shader load sequence is incomplete.
+void TRndDeviceManager::LoadShaders() // FUNCTION: SHH 0x11148590
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndDisplayManager::LoadShaders();
+	TRndMaterial_Specular::LoadShaders();
+	TRndMaterial_BRDF::LoadShaders();
+	TRndMaterial_DisplacedNormalMap::LoadShaders();
+	TRndMaterial_DualNormalMap::LoadShaders();
+	TRndMaterial_DualRibbonNormalMapWithBRDF::LoadShaders();
+	TRndMaterial_DualTexturedNormalMap::LoadShaders();
+	TRndMaterial_DualTexturedNormalMapWithBlendTexture::LoadShaders();
+	TRndMaterial_DualTexturedReflCubeNormalMap::LoadShaders();
+	TRndMaterial_DynamicWater::LoadShaders();
+	TRndMaterial_GroundFog::LoadShaders();
+	TRndMaterial_LerpMaskBRDF::LoadShaders();
+	TRndMaterial_LerpMaskNormalMap::LoadShaders();
+	TRndMaterial_LerpMaskNormalMapWithBRDF::LoadShaders();
+	TRndMaterial_LerpMaskSkin::LoadShaders();
+	TRndMaterial_LerpNormalMap::LoadShaders();
+	TRndMaterial_LerpNormalMapWithBRDF::LoadShaders();
+	TRndMaterial_Mirror::LoadShaders();
+	TRndMaterial_NormalMap::LoadShaders();
+	TRndMaterial_NormalMapWithBRDF::LoadShaders();
+	TRndMaterial_NormalMapWithDualBRDF::LoadShaders();
+	TRndMaterial_ReflCubeNormalMap::LoadShaders();
+	TRndMaterial_ReflCubeNormalMapWithBRDF::LoadShaders();
+	TRndMaterial_Skin::LoadShaders();
+	TRndMaterial_TripleTexturedNormalMap::LoadShaders();
+	TRndMaterial_UVsOpacityNormalMap::LoadShaders();
+	TRndVFX::LoadShaders();
+	TRndVFXCinemaFilters::LoadShaders();
+	TRndVFXDepthOfField::LoadShaders();
+	TRndVFXHeatHaze::LoadShaders();
+	TRndWeatherFog::LoadShaders();
+	TRndWeatherParticleFog::LoadShaders();
+	TRndMaterial_IMM::LoadShaders();
+	TRndMaterial_Particle::LoadShaders();
+	TRndTextureOperator_BlendBlit::LoadShaders();
+	TRndTextureOperator_RenderImmToTexture::LoadShaders();
+	TRndTextureOperator_OverrideModelRenderToTexture::LoadShaders();
+	TRndTextureProcedure_DynamicWater::LoadShaders();
+	TRndMoviePlayer::LoadShaders();
+	TRndRadianceAgent::LoadShaders();
+	TRndVolumetricAgent::LoadShaders();
+	TRndReflectionAgent::LoadShaders();
 
 
 
 }
 
-void TRndDeviceManager::UnloadShaders() // STUB: SHH 0x11148670 // The shared declaration's access differs from retail, and the shader release sequence is incomplete.
+void TRndDeviceManager::UnloadShaders() // FUNCTION: SHH 0x11148670
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndDisplayManager::UnloadShaders();
+	TRndMaterial_Specular::UnloadShaders();
+	TRndMaterial_BRDF::UnloadShaders();
+	TRndMaterial_DisplacedNormalMap::UnloadShaders();
+	TRndMaterial_DualNormalMap::UnloadShaders();
+	TRndMaterial_DualRibbonNormalMapWithBRDF::UnloadShaders();
+	TRndMaterial_DualTexturedNormalMap::UnloadShaders();
+	TRndMaterial_DualTexturedNormalMapWithBlendTexture::UnloadShaders();
+	TRndMaterial_DualTexturedReflCubeNormalMap::UnloadShaders();
+	TRndMaterial_DynamicWater::UnloadShaders();
+	TRndMaterial_GroundFog::UnloadShaders();
+	TRndMaterial_LerpMaskBRDF::UnloadShaders();
+	TRndMaterial_LerpMaskNormalMap::UnloadShaders();
+	TRndMaterial_LerpMaskNormalMapWithBRDF::UnloadShaders();
+	TRndMaterial_LerpMaskSkin::UnloadShaders();
+	TRndMaterial_LerpNormalMap::UnloadShaders();
+	TRndMaterial_LerpNormalMapWithBRDF::UnloadShaders();
+	TRndMaterial_Mirror::UnloadShaders();
+	TRndMaterial_NormalMap::UnloadShaders();
+	TRndMaterial_NormalMapWithBRDF::UnloadShaders();
+	TRndMaterial_NormalMapWithDualBRDF::UnloadShaders();
+	TRndMaterial_ReflCubeNormalMap::UnloadShaders();
+	TRndMaterial_ReflCubeNormalMapWithBRDF::UnloadShaders();
+	TRndMaterial_Skin::UnloadShaders();
+	TRndMaterial_TripleTexturedNormalMap::UnloadShaders();
+	TRndMaterial_UVsOpacityNormalMap::UnloadShaders();
+	TRndVFX::UnloadShaders();
+	TRndVFXCinemaFilters::UnloadShaders();
+	TRndVFXDepthOfField::UnloadShaders();
+	TRndVFXHeatHaze::UnloadShaders();
+	TRndWeatherFog::UnloadShaders();
+	TRndWeatherParticleFog::UnloadShaders();
+	TRndMaterial_IMM::UnloadShaders();
+	TRndMaterial_Particle::UnloadShaders();
+	TRndTextureOperator_BlendBlit::UnloadShaders();
+	TRndTextureOperator_RenderImmToTexture::UnloadShaders();
+	TRndTextureOperator_OverrideModelRenderToTexture::UnloadShaders();
+	TRndTextureProcedure_DynamicWater::UnloadShaders();
+	TRndMoviePlayer::UnloadShaders();
+	TRndRadianceAgent::UnloadShaders();
+	TRndVolumetricAgent::UnloadShaders();
+	TRndReflectionAgent::UnloadShaders();
 
 
 

@@ -5,7 +5,33 @@
 struct TVector;
 struct TRndRenderable;
 struct TRndLight;
-struct TRndDeviceManagerParams;
+enum TRndPixelFormat;
+struct TRndDeviceManagerParams
+{
+	unsigned int m_screenWidth;
+	unsigned int m_screenHeight;
+	unsigned int m_virtualWidth;
+	unsigned int m_virtualHeight;
+	TRndPixelFormat m_buffFmt;
+	bool m_verticalSync;
+	bool m_enableSunlight;
+	bool m_enableBlendShapes;
+	bool m_convertTriStripsIntoTriLists;
+	bool m_disableVSync;
+	int m_skipFirstTextureMIP;
+	int m_autoDownResTextures;
+	unsigned int m_maxStackPoolMem;
+	unsigned int m_maxStackPoolPreAllocMem;
+	unsigned int m_maxImmPreAllocMaterials;
+	unsigned int m_maxImmPreAllocHandles;
+	unsigned int m_maxImmHandles;
+	unsigned int m_maxImmMem;
+	unsigned int m_maxSortingNodes;
+	unsigned int m_maxParticles;
+	unsigned int m_reservedFXMemory;
+	unsigned int m_preAllocRndHeapHandles;
+	TRndDeviceManagerParams();
+};
 struct TRndWindowManager;
 struct TRndTexture;
 struct TRndCamera;
@@ -25,7 +51,7 @@ private:
 	static float s_currentTimeDeltaSecs;
 	static float s_gammaAdjustment;
 	static float s_lastGammaAdjNeg1To1;
-	static bool s_renderTargetsWereReset;
+	static volatile bool s_renderTargetsWereReset; // volatile: retail decorated name (0_NC)
 	static unsigned int s_renderThreadID;
 	static unsigned int s_ownerThreadID;
 	static bool s_bDoingSafeDelete;
@@ -176,7 +202,7 @@ private:
 	static int s_numEndFrameCallbacks;
 public:
 	static void AddDeadRenderable(TRndRenderable* pRenderable); // rnddevicemanager.cpp:472
-private:
+
 	static void DeleteDeadRenderables(); // rnddevicemanager.cpp:480
 	static void AddDeadLight(TRndLight*);
 
