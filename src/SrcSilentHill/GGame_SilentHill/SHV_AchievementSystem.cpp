@@ -341,20 +341,20 @@ TSilentHillAchievementEntry* TSilentHillAchievementsDatabase::GetEntry(unsigned 
 
 
 
+TIDString GetCostumeUnlockMessageFromIndex(int index) // FUNCTION: SHH 0x10e19300
+{
+	switch (index)
+	{
+	case 0: return TIDStringLiteral("IDS_SHELL_COSTUME_YOUNG_ALEX_UNLOCK_MESSAGE");
+	case 1: return TIDStringLiteral("IDS_SHELL_COSTUME_SHERIFF_UNLOCK_MESSAGE");
+	case 2: return TIDStringLiteral("IDS_SHELL_COSTUME_TRUCKER_UNLOCK_MESSAGE");
+	case 3: return TIDStringLiteral("IDS_SHELL_COSTUME_ORDERLY_UNLOCK_MESSAGE");
+	case 4: return TIDStringLiteral("IDS_SHELL_COSTUME_ORDER_UNLOCK_MESSAGE");
+	case 5: return TIDStringLiteral("IDS_SHELL_COSTUME_PYRAMID_UNLOCK_MESSAGE");
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return TIDStringLiteral("");
+}
 
 
 
@@ -678,3 +678,15 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillAchieveme
 // Template instances and helpers emitted by this object:
 // FUNCTION: SHH 0x10e1e370 ??$UninitializedCopy@PAUTSilentHillAchievementEntry@@PAU1@@opt@@YAXPAUTSilentHillAchievementEntry@@00@Z
 // FUNCTION: SHH 0x10e1e770 ??$MoveOpt@PAUTSilentHillAchievementEntry@@PAU1@@detail@opt@@YAXPAUTSilentHillAchievementEntry@@00U?$IsPODTag@$0A@@01@@Z
+
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
+
+void ISilentHillSubtitleTrigger::Trigger() // FUNCTION: SHH 0x10e19c20
+{
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	m_elapsedTime = 0.0f;
+	m_currentSubtitle = 0;
+	if (IStandard->base.pIF->pMovieSubtitleManager)
+		IStandard->base.pIF->pMovieSubtitleManager->Query(m_subtitleEntryName.GetBufPtr(), m_dSubtitleLines);
+}

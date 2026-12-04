@@ -775,70 +775,70 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
+bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // STUB: SHH 0x10e09390 // TFormationSector::IsSet compiles to neg/sbb here; retail tests 0 < (m_flags & flag). Local slots also differ.
+{
+	TAISquad* pSquad = pAI->GetCurrentSquad();
+	if (!pSquad)
+	{
+		return false;
+	}
 
 
 
 
 
+	const TArray<TAI*>& dMembers = pSquad->GetSquadMembers();
+	const TVector& vLeaderDest = pAI->GetBrain()->Get_DestPos();
+	float fBestDist = FLT_MAX;
 
+	TAI* pBestLeader = NULL;
 
 
 
 
 
+	for (TAI* const* ppMember = dMembers.Begin(); ppMember != dMembers.End(); ++ppMember)
+	{
 
 
 
 
 
+		TAI* pMember = *ppMember;
+		if (!pMember->GetCharacter()->m_hackInitialized)
+			return false;
 
 
 
 
+		if (!IsValidParticipant(pMember, vLeaderDest))
+			continue;
+		if (m_dFormationSectors.At(0).IsSet(0x20) && pMember != pSquad->GetSquadLeader()) // NOTE: the flag name is not recorded.
+			continue;
 
 
 
 
 
 
+		float fDist = pMember->GetBrain()->Get_DistanceToDest();
+		if (fDist < fBestDist)
+		{
+			fBestDist = fDist;
+			pBestLeader = pMember;
+		}
 
 
+	}
 
+	if (pBestLeader != pAI)
+		return false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_hFormationLeader = TAITools::GetAIObjectID(pAI);
+	return true;
+}
 
 
 

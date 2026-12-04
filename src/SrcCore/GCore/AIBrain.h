@@ -315,8 +315,8 @@ public:
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
 	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
+	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 }; // sizeof 0x2C0
-
 
 
 
