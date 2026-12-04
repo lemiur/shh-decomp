@@ -935,6 +935,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	float SmoothInput(float input, float desiredInput, float& velocity, float smoothing, float maxSpeed);
 	void Phys_ScaleVeloc(float x, float y, float z);
 	void IMS_GhostLinkedMesh(const char* MountName, bool bGhost);
+	void ConvertStickInputToCamRel(float& rNavX, float& rNavZ);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);

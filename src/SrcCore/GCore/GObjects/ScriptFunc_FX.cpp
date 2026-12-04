@@ -10,7 +10,7 @@ namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #undef GetObject
 #include "GO.h"
-
+#include "IScreenShake.h"
 
 
 
@@ -61,33 +61,33 @@ void scripting::TScriptCharacter::FX_ScreenShake(int type, float duration, float
 	FX_ScreenShake_common(duration, strength, radius, fallOff, false, zero, zero);
 }
 
-// STUB: SHH 0x105b5f20 ?FX_ScreenShake_common@TScriptCharacter@scripting@@AAEXMMMM_NABUTVector@@1@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude) // STUB: SHH 0x105b5f20
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
+	IScreenShake* newShake = static_cast<IScreenShake*>(TGO::Object_Spawn(IScreenShake::GetClassScriptDef(), NULL, m_scriptData->pCharacter->Mtx_GetWorld()));
+	if (newShake)
+	{
+		newShake->m_fDuration = duration;
+		newShake->m_fMagnitude = strength;
+		newShake->m_bUseDirectionBias = useDirectionalBias;
+		newShake->m_directionBias = characterRelativeDirectionalBias;
+		newShake->m_directionMagnitude = characterRelativeDirectionalMagnitude;
+		newShake->m_directionBiasRotation = *m_scriptData->pCharacter->Mtx_GetWorld().Get_Matrix3();
+		newShake->m_fRadius = radius;
+		newShake->m_fFallOff = fallOff;
+		newShake->m_bSpawnedDynamically = true;
 
+		float rangeToPlayer = 0.0f;
+		if (TGO::GetPlayer())
+			rangeToPlayer = (m_scriptData->pCharacter->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()).Length();
 
+		newShake->m_bRumble = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		IObject::GlobalSendTrigger(newShake, false, m_scriptData->pCharacter, false, NULL, false);
+	}
+}
 
 
 

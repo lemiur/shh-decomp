@@ -92,35 +92,35 @@ void scripting::TScriptCharacter::GetOffsetLocalPos(TVector& vDestination, const
 
 	Matrix4Transform(&vDestination, &matRotatedOrigin, &vOffsetPos);
 }
-// STUB: SHH 0x105ca050 ?ConvertStickInputToCamRel@TScriptCharacter@scripting@@QAEXAAM0@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::ConvertStickInputToCamRel(float& rNavX, float& rNavZ) // STUB: SHH 0x105ca050 // Open: retail frame is 32 bytes larger and reads the cross product from its temporary, not eax (as in grCtrlAngle).
+{
+	TVector vCharVec = grCharFacingDir(NULL);
 
+	TVector vCamVec = TGO::GetCamera()->Mtx_GetWorld().rz;
+	vCamVec.y = 0.0f;
+	vCamVec.Normalize();
 
+	TVector vStickVec(rNavX, 0.0f, rNavZ);
+	vStickVec.Normalize();
 
+	TMatrix3 mCameraOmniMat;
+	mCameraOmniMat.ry.Set(0.0f, 1.0f, 0.0f);
+	mCameraOmniMat.rz = vCamVec;
+	mCameraOmniMat.rz.y = 0.0f;
+	mCameraOmniMat.rx = mCameraOmniMat.ry % mCameraOmniMat.rz;
 
+	TVector vCamSpaceStick = mCameraOmniMat.rx * vStickVec.x + mCameraOmniMat.rz * vStickVec.z;
 
+	const TMatrix3* pmCharMat = GetCharacterMatrix(-1).Get_Matrix3();
+	TMatrix3 mInvCharMat;
+	Matrix3Inverse(&mInvCharMat, pmCharMat);
 
+	TVector vCharRelStick;
+	Matrix3Transform(&vCharRelStick, &mInvCharMat, &vCamSpaceStick);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	rNavX = vCharRelStick.x;
+	rNavZ = vCharRelStick.z;
+}
 
 
 
