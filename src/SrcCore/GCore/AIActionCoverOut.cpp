@@ -61,14 +61,14 @@ bool TAIActionCoverOut::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wo
 
 
 
-	TAIWorldStateProperty* pProp = pAI->GetWorldState()->GetWSProp(WSK_UsingNode);
-	if (!pProp)
+	TAIWorldStateProperty* unk1 = pAI->GetWorldState()->GetWSProp(WSK_UsingNode);
+	if (!unk1)
 	{
 		return false;
 	}
 
-	IObject* pUsingNode = TAITools::GetObject(pProp->m_hWSValue);
-	if (!pUsingNode)
+	IObject* unk2 = TAITools::GetObject(unk1->m_hWSValue);
+	if (!unk2)
 	{
 		return false;
 	}
