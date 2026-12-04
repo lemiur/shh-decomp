@@ -1,10 +1,10 @@
+#include <StdGlobalResource.h>
 #include "IStripFX.h"
 #include "InstanceManager.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
 #include "GO.h"
-
-
+// include: c:\slayer\pc\slayer\stdglobal
 
 
 
@@ -200,7 +200,7 @@ void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos
 // FUNCTION: SHH 0x1073c310 ?GetTypeInfo@?$TScriptDefTemplate@UIStripFX@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1073c340 ?CreateDefaultInstance@?$TScriptDefTemplate@UIStripFX@@@@MAEPAUIInstance@@XZ
 
-// STUB: SHH 0x1073bd20 ??C?$TResource@UTFXStripTemplate@@@@QAEPAUTFXStripTemplate@@XZ // The bytes agree with relocations masked. The resource assertion referent still differs.
+// FUNCTION: SHH 0x1073bd20 ??C?$TResource@UTFXStripTemplate@@@@QAEPAUTFXStripTemplate@@XZ
 template TFXStripTemplate* TResource<TFXStripTemplate>::operator->();
 
 // STUB: SHH 0x1073be80 ?Free@?$TResource@UTFXStripTemplate@@@@QAE_N_N@Z // Needs the strip resource ownership, tick policy, or instance spawn path.
