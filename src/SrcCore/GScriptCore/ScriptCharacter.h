@@ -859,6 +859,17 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void L_SetupHomingFromAttack(THoming& homing, int idTarget, const TAttackEntry* pInfo, int boneIndex);
 	bool L_Target_IsInRange(const TVector& targetPos, float angleCenter, float angleRange, float distance, bool useHeadDirection);
 	TVector GetOffsetWorldPos(float xOffset, float yOffset, float zOffset);
+	void FX_Scale(unsigned int& fx, float scale);
+	void FX_AttachMesh(unsigned int& fx, int objectId, const TIDString& meshName);
+	void FX_KillParticles(unsigned int& fx);
+	void StripFX_PreCache(const char* texture);
+	void StripFX_Trigger(int stripID);
+	void StripFX_UnTrigger(int stripID);
+	void StripFX_ShiftColor(int stripID, float a, float r, float g, float b, float time);
+	bool Target_IsDeathInitiated();
+	bool Target_Health_Critical();
+	void SendMessageToCharacter(TScriptMessage* pMessage);
+	void SendMessageToPhysics(TScriptMessage* pMessage);
 };
 } // namespace scripting
 struct TAISquad;

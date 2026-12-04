@@ -5,6 +5,7 @@
 #include "DialogueEngine.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
+#include "CharEventManager.h"
 
 
 
@@ -27,11 +28,10 @@
 
 
 
-
-// STUB: SHH 0x105cfac0 ?PlayDialogLine@TScriptCharacter@scripting@@QAEHPBD0_N10@Z // The PC ICharacter vtable declaration is needed for PlayDialogLine.
-
-
-
+int scripting::TScriptCharacter::PlayDialogLine(const char* pType, const char* pTag, bool bForce, bool bPlayDuringCine, const char* pConditionOverride) // FUNCTION: SHH 0x105cfac0
+{
+	return m_owner->PlayDialogLine(pType, pTag, bForce, bPlayDuringCine, pConditionOverride);
+}
 
 void scripting::TScriptCharacter::StopDialogLine(int Thread, bool bImmediatelyStopAudio) // FUNCTION: SHH 0x105cfb00
 {
@@ -151,4 +151,16 @@ void scripting::TScriptCharacter::SetGlobalPitch(float factor) // FUNCTION: SHH 
 	TString rpcName("GlobalPitch");
 	TSoundAPI::GetSingleton()->SetGlobalRPC(rpcName, factor);
 }
-// STUB: SHH 0x105cff10 ?HackFunctionToStopCharEventSound@TScriptCharacter@scripting@@QAE_NPBD@Z // The character event manager sound lookup needs reconstruction.
+bool scripting::TScriptCharacter::HackFunctionToStopCharEventSound(const char* soundName) // FUNCTION: SHH 0x105cff10
+{
+	for (int i = 0, numEventManagers = m_owner->m_eventManagers.Length(); i < numEventManagers; i++)
+	{
+		GSound* pSound = m_owner->m_eventManagers[i]->GetSound(soundName);
+		if (pSound)
+		{
+			pSound->Stop();
+			return true;
+		}
+	}
+	return false;
+}
