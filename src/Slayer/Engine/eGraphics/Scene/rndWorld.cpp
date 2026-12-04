@@ -886,4 +886,5 @@ void TRndWorld::ClearTemporaryFlags() // FUNCTION: SHH 0x111017c0
 // FUNCTION: SHH 0x111020b0
 // STUB: SHH 0x111020f0 // The reflection plane's inline setup and PC matrix fields need reconstruction.
 // STUB: SHH 0x11102600 // The TResource<TRndWorld> allocation instance needs a natural call in world load.
-// STUB: SHH 0x11102740 // The TResource<TRndWorld> release instance needs a natural call in world load.
+// FUNCTION: SHH 0x11102740
+template bool TResource<TRndWorld>::Free(bool);

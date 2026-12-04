@@ -8,7 +8,7 @@
 #include "StdTimer.h"
 #include "StdAssert.h"
 #include "XMLSaxParser.h"
-
+#include "StdTextReader.h"
 static const int XML_BINARY_MAGIC_NUMBER = 0x18;
 
 // Kept here rather than TXMLPropertyFormatter.h because PackageManager.cpp currently defines it out of line.
@@ -75,7 +75,7 @@ bool TXMLPropertyArchiveHandler::XML_SerializeBinary(T& data, TArchive& archive)
 
 
 template <class T>
-bool TXMLPropertyArchiveHandler::XML_DeserializeBinary(T& data, TArchive& archive)
+inline bool TXMLPropertyArchiveHandler::XML_DeserializeBinary(T& data, TArchive& archive)
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "XML_DeserializeBinary");
 
@@ -166,18 +166,18 @@ bool TXMLPropertyArchiveHandler::SerializeMain(const char* rootName, T& data, co
 	return true;
 }
 
-
-
-
-
-
-
-
-
+template <class T>
+inline bool TXMLPropertyArchiveHandler::XML_DeserializeText(const char* rootName, T& data, TArchive& archive, int archiveLength, TSaxParserInterface* pParser)
+{
+	m_debugLastFile = archive.GetName();
+	TXMLTextReaderParams params;
+	TTextReader textReader(archive, archiveLength, params);
+	return XML_DeserializeText(rootName, data, textReader, pParser);
+}
 
 
 template <class T>
-bool TXMLPropertyArchiveHandler::XML_DeserializeText(const char* rootName, T& data, TTextReader& textReader, TSaxParserInterface* pParser)
+inline bool TXMLPropertyArchiveHandler::XML_DeserializeText(const char* rootName, T& data, TTextReader& textReader, TSaxParserInterface* pParser)
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "XML_DeserializeText");
 

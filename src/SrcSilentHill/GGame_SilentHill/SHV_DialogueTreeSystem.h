@@ -149,8 +149,8 @@ struct TDialogueTreeData
 	bool ScanTreeInput(); // shv_dialoguetreesystem.cpp:792
 	bool IsDisabled() const; // shv_dialoguetreesystem.cpp:609
 	bool IsRefusalPlaying() const; // shv_dialoguetreesystem.cpp:641
-	TIDString GetTreeName() const { return m_treeName; } // STUB: SHH 0x10d46eb0 // The getter needs a retail caller that emits the inline body out of line.
-	TIDString GetInvitationTextTag() const { return m_invitationTextTag; } // STUB: SHH 0x10d46e60 // The getter needs a retail caller that emits the inline body out of line.
+	TIDString GetTreeName() const { return m_treeName; } // FUNCTION: SHH 0x10d46eb0
+	TIDString GetInvitationTextTag() const { return m_invitationTextTag; } // FUNCTION: SHH 0x10d46e60
 	TDialogueTreeTopic* GetTopic(TIDString) const; // shv_dialoguetreesystem.cpp:805
 	TDialogueTreeTopic* GetActiveTopic() const { return m_pActiveTopic; }
 	TDialogueTreeConversation* GetConversation(TIDString) const; // shv_dialoguetreesystem.cpp:816
@@ -217,7 +217,7 @@ struct IDialogueTreePoint : public IPoint
 	IDialogueTreePoint(); // shv_dialoguetreesystem.cpp:1067
 	virtual ~IDialogueTreePoint(); // override, shv_dialoguetreesystem.cpp:1072
 	virtual void Prop_Serialize(); // override, shv_dialoguetreesystem.cpp:1077
-	IDialogueTree* Dialogue_GetLinkedTree() const; // shv_dialoguetreesystem.h:309
+	IDialogueTree* Dialogue_GetLinkedTree() const { return m_pDialogue_LinkedTree.GetPtr(); } // shv_dialoguetreesystem.h:309
 	float GetAllowedDistanceFromPlayer() const { return m_allowedDistanceFromPlayer; }
 private:
 	IInstancePtr<IDialogueTree> m_pDialogue_LinkedTree;
@@ -257,6 +257,7 @@ private:
 	float m_elapsedSinceLastInput;
 	bool m_bInvitationActive;
 	static IDialogueTreeManager* m_spInstance;
+	friend struct IDialogueTree; // IDialogueTree::OpenTree reads m_spInstance directly
 };
 
 struct TDialogueTreeTrigger : public TRTTI

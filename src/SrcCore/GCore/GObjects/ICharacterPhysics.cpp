@@ -1603,7 +1603,7 @@ float ICharacter::GetCombatBoundRadius() const // FUNCTION: SHH 0x1056cbe0 // Ve
 
 }
 
-float ICharacter::GetCombatBoundHeight() const // STUB: SHH 0x1056ccd0 // Recover the out-of-line vector subtraction and length calls.
+float ICharacter::GetCombatBoundHeight() const // FUNCTION: SHH 0x1056ccd0
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) || (!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) || m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
 		return m_primaryBoundHeight;

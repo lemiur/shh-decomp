@@ -274,7 +274,7 @@ struct TConRenderOptions {
 	TConRenderOptions(); // stdglobalparams.cpp:14
 	~TConRenderOptions(); // stdglobalparams.cpp:68
 	void Defaults(); // stdglobalparams.cpp:73
-	bool operator==(const TConRenderOptions& other) const; // stdglobalparams.h:152
+	bool operator==(const TConRenderOptions& other) const { return MemCmp(this, &other, sizeof(TConRenderOptions)) == 0; } // stdglobalparams.h:152
 protected:
 	static bool s_bInitialized;
 }; // sizeof 0x48

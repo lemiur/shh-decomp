@@ -32,7 +32,7 @@ TArchive& operator<<(TArchive& archive, TXML2DGridLocation& location) // FUNCTIO
 	return archive;
 }
 
-void TXMLFocusPointref::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e625f0
+void TXMLFocusPointref::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e625f0
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_Element("puzzles:Location", m_location, 0, "id");
@@ -109,7 +109,7 @@ void TXMLFocusPointref::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x1
 
 
 
-void TMXLFocusPointBlock::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e62dd0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+void TMXLFocusPointBlock::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e62dd0
 {
 	f.XML_Attr("BaseName", m_baseName);
 	f.XML_Attr("XStep", m_xStep);
@@ -433,12 +433,12 @@ template void TArray<TXML2DGridLocation>::Add<TXML2DGridLocation const*>(TXML2DG
 
 
 // FUNCTION: SHH 0x10e64650 ??1TXMLFocusPointref@@QAE@XZ
-// STUB: SHH 0x10e64950 ??$XML_Element@UTXML2DGridLocation@@@TXMLPropertyFormatter@@QAEXPBDAAUTXML2DGridLocation@@00@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+// FUNCTION: SHH 0x10e64950 ??$XML_Element@UTXML2DGridLocation@@@TXMLPropertyFormatter@@QAEXPBDAAUTXML2DGridLocation@@00@Z
 // STUB: SHH 0x10e64b00 ??$XML_ElementList@UTXML2DGridLocation@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXML2DGridLocation@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
-// STUB: SHH 0x10e64ce0 ??$XML_ElementList@UTXMLFocusPointref@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLFocusPointref@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
-// STUB: SHH 0x10e64ee0 ??$XML_ElementList@UTMXLFocusPointBlock@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMXLFocusPointBlock@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+// FUNCTION: SHH 0x10e64ce0 ??$XML_ElementList@UTXMLFocusPointref@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLFocusPointref@@@@H@Z
+// FUNCTION: SHH 0x10e64ee0 ??$XML_ElementList@UTMXLFocusPointBlock@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMXLFocusPointBlock@@@@H@Z
 // FUNCTION: SHH 0x10e650e0 ??0TXMLFocusPointref@@QAE@ABU0@@Z
-// STUB: SHH 0x10e658d0 ??$XML_Element@UTXML2DGridLocation@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML2DGridLocation@@11@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+// FUNCTION: SHH 0x10e658d0 ??$XML_Element@UTXML2DGridLocation@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML2DGridLocation@@11@Z
 // FUNCTION: SHH 0x10e66670 ??0TMXLFocusPointBlock@@QAE@XZ
 // FUNCTION: SHH 0x10e66ba0 ??1TMXLFocusPointBlock@@QAE@XZ
 // FUNCTION: SHH 0x10e67030 ??$UninitializedCopy@PAUTXMLFocusPointref@@PAU1@@opt@@YAXPAUTXMLFocusPointref@@00@Z

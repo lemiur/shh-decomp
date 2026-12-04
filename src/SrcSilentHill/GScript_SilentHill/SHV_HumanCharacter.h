@@ -309,7 +309,7 @@ struct char_script_Human : public char_script_BaseCharacter
 	virtual bool Item_IsMeleeInHand() { return Item_Is1HMeleeInHand() || Item_Is2HMeleeInHand(); } // FUNCTION: SHH 0x108d3dc0
 	bool Item_Is1HTempInHand();
 	bool Item_Is2HTempInHand();
-	bool Item_IsTempInHand();
+	bool Item_IsTempInHand() { return Item_Is1HTempInHand() || Item_Is2HTempInHand(); }
 	bool Item_Is1HRangedInHand();
 	bool Item_Is2HRangedInHand();
 	virtual bool Item_IsRangedInHand() { return Item_Is1HRangedInHand() || Item_Is2HRangedInHand(); } // FUNCTION: SHH 0x108d3e10

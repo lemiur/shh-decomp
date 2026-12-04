@@ -32,6 +32,13 @@ struct TPointSpriteParticle : public TSimpleParticle
 	static void RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera);
 };
 
+struct TVelocitySpriteParticle : public TSimpleParticle
+{
+	TVectorP m_vVelocity;
+	float m_pad;
+	static void RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera);
+};
+
 struct TSimpleParticleSystem
 {
 	friend struct TSimpleParticleMaterial;
@@ -64,6 +71,7 @@ public:
 struct TSimpleParticleMaterial
 {
 	friend struct TSplashParticle;
+	friend struct TPointSpriteParticle; friend struct TVelocitySpriteParticle;
 	friend struct TRndRainSplash; friend struct TRndWeatherSnow; friend struct TRndWeatherRain;
 	friend struct TSimpleParticleSystem;
 protected:
@@ -95,7 +103,7 @@ protected:
 		RenderFunc = 0;
 	}
 public:
-	TSimpleParticleMaterial(TResource<TRndMaterial>& pMaterial, TResource<TRndTexture>& pTexture, TRndImmGeometry* pGeometry, unsigned int renderList, TSimpleParticleSystem* pSystem) // STUB: SHH 0x10feaa10 // The material registration path has yet to emit this constructor.
+	TSimpleParticleMaterial(TResource<TRndMaterial>& pMaterial, TResource<TRndTexture>& pTexture, TRndImmGeometry* pGeometry, unsigned int renderList, TSimpleParticleSystem* pSystem) // FUNCTION: SHH 0x10feaa10
 	{
 		Init(pMaterial, pTexture, pGeometry, pSystem);
 		m_pNextInSystem = pSystem->m_pMaterials;

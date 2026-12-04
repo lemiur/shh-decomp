@@ -98,4 +98,17 @@ struct TDualFloatMessage : public TScriptMessage
 	}
 };
 
+struct TAttackCollision;
+
+struct TScriptData_Damage
+{
+	int m_attackerID;
+	int m_defenderID;
+	bool m_willKill;
+	float m_defenderCurrentHealth;
+	float m_damage;
+	int m_hitLocation;
+	const TAttackCollision* m_pAttackCollision;
+};
+
 #endif

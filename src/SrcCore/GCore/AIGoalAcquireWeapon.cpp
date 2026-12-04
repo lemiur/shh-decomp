@@ -5,7 +5,7 @@
 #include "GObjects/GO.h"
 #include "GObjects/IWeapon.h"
 #undef GetObject
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -154,15 +154,15 @@ void TAIGoalAcquireWeapon::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684360
 }
 
 
-void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // STUB: SHH 0x10684390
+void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684390
 {
-	// Recover the retail control flow and call sites.
-
-
-
-
-
-
+	if (bForceClear || !m_bScripted)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetTaskType(TASK_PickupWeapon, 1.0f);
+		m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
+	}
 }
 
 

@@ -43,7 +43,7 @@
 
 
 
-void TCamComCombatSHV::TSHVCamComCombatWaypoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0d0f0 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComCombatSHV::TSHVCamComCombatWaypoint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0d0f0
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_Element("Offset", m_offset, 0, "id");
@@ -103,7 +103,7 @@ int TCamComCombatSHV::TSHVCamComCombatPathPoint::ComparePathPoints(const TSHVCam
 	}
 	return 0;
 }
-void TCamComCombatSHV::TSHVCamComCombatPath::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0d3c0 // Verify formatter template calls and the sort after reading.
+void TCamComCombatSHV::TSHVCamComCombatPath::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0d3c0
 {
 	f.XML_ElementList("PathPoint", m_dPath, INT_MAX);
 	f.XML_Attr("Name", m_name);
@@ -266,7 +266,7 @@ int TCamComCombatSHV::TSHVCamComPathSetEntry::ComparePaths(const TSHVCamComPathS
 	}
 	return 0;
 }
-void TCamComCombatSHV::TSHVCamComCombatPathSet::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0e280
+void TCamComCombatSHV::TSHVCamComCombatPathSet::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0e280
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);
@@ -549,7 +549,7 @@ TCamComCombatSHV::TCombatTarget::TCombatTarget() : m_name(TIDStringLiteral("INVA
 }
 
 
-void TCamComCombatSHV::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0fae0 // Verify the formatter template calls.
+void TCamComCombatSHV::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0fae0
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_ElementList("CategoryOffset", m_dCategoryOffsets, INT_MAX);

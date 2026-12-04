@@ -1,8 +1,8 @@
 #include "AIActionSearchFromCover.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
+#include "AIBrain.h"
+#include "AITools.h"
 
 
 
@@ -77,67 +77,67 @@ void TAIActionSearchFromCover::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-bool TAIActionSearchFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067fc90
+bool TAIActionSearchFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067fc90
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
 
+	bool bAggressive = (pAI->GetBrain()->Get_AggressionLevelName() != PASSIVE_ID);
+
+
+
+	if (bAggressive && !pAI->GetBrain()->Get_TargetVisibleRecently() && TAITools::GetElapsedTime() - pAI->GetBrain()->Get_LastHintUseTime() > 2.0 && TAITools::CanMoveTo(pAI, pAI->GetBrain()->Get_TargetPosition(), 6.0f))
+	{
+		return false;
+	}
 
 
 
 
+	if (!AtValidCoverHint(pAI, 0, true, TACTICS_Standard))
+		return false;
 
-
-
-
-
-
-
-
-
-
+	return true;
 
 
 
 }
 
-bool TAIActionSearchFromCover::ValidateAction(TAI* pAI) // STUB: SHH 0x1067fe10
+bool TAIActionSearchFromCover::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067fe10
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
 
+	bool bAggressive = (pAI->GetBrain()->Get_AggressionLevelName() != PASSIVE_ID);
+
+
+
+	if (bAggressive && !pAI->GetBrain()->Get_TargetVisibleRecently() && TAITools::GetElapsedTime() - pAI->GetBrain()->Get_LastHintUseTime() > 2.0 && TAITools::CanMoveTo(pAI, pAI->GetBrain()->Get_TargetPosition(), 6.0f))
+	{
+		return false;
+	}
 
 
 
 
+	if (!AtValidCoverHint(pAI, 0, true, TACTICS_Standard))
+		return false;
 
-
-
-
-
-
-
-
-
-
+	return true;
 
 
 }
@@ -155,19 +155,19 @@ bool TAIActionSearchFromCover::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 }
 
-void TAIActionSearchFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067ffc0
+void TAIActionSearchFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067ffc0
 {
 
 
-	// Recover the activation and state-machine calls.
+	RefreshHintFlags(pAI);
 
 
 
+	pAI->SetState(STATE_Sequence);
 
+	SetSearchTarget(pAI, pAI->GetBrain()->Get_TargetObject());
 
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 }
 
 

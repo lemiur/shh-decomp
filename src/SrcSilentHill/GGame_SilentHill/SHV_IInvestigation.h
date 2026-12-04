@@ -211,7 +211,7 @@ private:
 	bool CheckForExternalActions(); // shv_iinvestigation.cpp:2120
 	bool CheckForInterruption(); // shv_iinvestigation.cpp:2129
 	void CheckForCharacterNotTouchingBound(); // shv_iinvestigation.cpp:2138
-	void QueueItemForFP(IWeapon* pItem); // shv_iinvestigation.h:249
+	void QueueItemForFP(IWeapon* pItem) { m_pItemQueuedForFP = pItem; } // shv_iinvestigation.h:249
 	void SetNewActiveFP(IInvestigationFocusPoint* pNewFP); // shv_iinvestigation.cpp:1286
 	bool UpdateActiveFPAction(); // shv_iinvestigation.cpp:1294
 	bool ActiveFPHasChanged(); // shv_iinvestigation.h:253
