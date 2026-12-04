@@ -8,9 +8,9 @@
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
 #include "TInstRenderData.h"
-
-
-
+#include "IFXHandleManager.h"
+#include "ReactionSystem.h"
+#include "StdFileName.h"
 
 
 
@@ -39,31 +39,31 @@ TExplosionProperties::TExplosionProperties() // FUNCTION: SHH 0x10357c50
 	  m_explosionForce(6250.0f), m_maxDamage(10.0f), m_minDamage(0.0f), m_lifetime(0.5f),
 	  m_explodeOnce(true), m_hitReactingCharacters(true), m_attenuateDamage(false), m_attenuateForce(false)
 {}
-// STUB: SHH 0x10357db0 // void TExplosionProperties::Init(IObject* pParent). Body reconstruction is open.
+void TExplosionProperties::Init(IObject* pParent) // FUNCTION: SHH 0x10357db0
+{
+	m_pParent = pParent;
+	TReactionTable::Cache("r_projectile", 0);
+	if (!m_fxID.IsEmpty() && !IFXHandleManager::PreCacheEffect(m_fxID))
+		m_fxID = TIDString();
+
+	if (!mSound.IsValid())
+	{
+		mSound.Init();
+		mSound.LinkToObject(pParent->GetID());
+	}
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10357eb0 // TExplosionProperties::PreCache requires TReactionTable::Cache from ReactionSystem.h.
-
-
-
-
-
+void TExplosionProperties::PreCache(IObject* pParent) // FUNCTION: SHH 0x10357eb0
+{
+	TReactionTable::Cache("r_projectile", 0);
+	if (!m_fxID.IsEmpty())
+		IFXHandleManager::PreCacheEffect(m_fxID);
+}
 
 
 
@@ -138,11 +138,11 @@ void IExplosion::Prop_Serialize() // FUNCTION: SHH 0x103586b0
 
 
 
-// STUB: SHH 0x103586e0 // IExplosion::PreCache requires IFXHandleManager::GetStringTable and TFXIDStringTable::GetGroupFilePath.
-
-
-
-
+void IExplosion::PreCache() // STUB: SHH 0x103586e0 // The TFileName local is two bytes away from its retail stack slot.
+{
+	TFileName name(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_props.m_fxID), LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(name, RESOURCETYPE_PARTICLE_GROUP, 0);
+}
 
 
 // STUB: SHH 0x10358760 // bool IExplosion::Init(). Body reconstruction is open.
@@ -291,11 +291,11 @@ void IExplosion::Trigger() // FUNCTION: SHH 0x10358bb0 // Verify the matrix copy
 
 
 
-void IExplosion::RemoveFromVictimList(IObject* pObjToRemove) // STUB: SHH 0x103593d0 // Verify the length reload in the loop condition.
+void IExplosion::RemoveFromVictimList(IObject* pObjToRemove) // FUNCTION: SHH 0x103593d0 // Verify the length reload in the loop condition.
 {
 	int victimID = pObjToRemove->GetID();
 	for (int i = 0; i < m_victimList.Length(); ++i)
-		if (m_victimList[i] == victimID)
+		if (victimID == m_victimList[i])
 			m_victimList[i] = 0;
 }
 
