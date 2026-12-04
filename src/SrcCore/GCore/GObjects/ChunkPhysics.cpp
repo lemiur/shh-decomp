@@ -25,10 +25,10 @@
 
 
 
-// ChunkSystem::TPhysicsBody::TPhysicsBody() // STUB: SHH 0x1050d0a0 // Needs the retail control flow and member operations.
-// {
-
-// }
+ChunkSystem::TPhysicsBody::TPhysicsBody() // FUNCTION: SHH 0x1050d0a0
+{
+	Reset();
+}
 
 // void ChunkSystem::TPhysicsBody::Reset() // STUB: SHH 0x1050d190 // Needs the retail control flow and member operations.
 // {
