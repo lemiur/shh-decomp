@@ -4,7 +4,7 @@
 #include "SHV_BaseCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_BaseState_Interaction.h"
-
+// flags: /DGCORE_IMPORT
 // FUNCTION: SHH 0x10ada300 ?Init@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
 template void TScriptState_interaction<char_script_BaseCharacter>::Init();
 // FUNCTION: SHH 0x10ada320 ?Enter@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
@@ -21,8 +21,8 @@ template void TScriptState_interaction<char_script_BaseCharacter>::ExecuteNaviga
 template void TScriptState_interaction<char_script_BaseCharacter>::ExecuteMoves(float);
 // FUNCTION: SHH 0x10ada4d0 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXM@Z
 template void TScriptState_interaction<char_script_BaseCharacter>::DuringCommitted(float);
-
-
+#include "../../SrcCore/GCore/GObjects/IObject.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
 struct TRTTI;
 
 // FUNCTION: SHH 0x10ada6d0 ??$rtti_cast@Uchar_script_Swarm@@@@YAPAUchar_script_Swarm@@PAUTRTTI@@@Z
@@ -2178,13 +2178,13 @@ void char_script_BaseCharacter::IMS_NotifyTrans(short sIndex) // STUB: SHH 0x10a
 
 
 
-void char_script_BaseCharacter::IMS_PlayerUse(int idIMS, const char* sAttachment) // STUB: SHH 0x10acac40
+void char_script_BaseCharacter::IMS_PlayerUse(int idIMS, const char* sAttachment) // FUNCTION: SHH 0x10acac40
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
-
-	// statement
-	// statement
-	// statement
+	scripting::TScriptCharacter* pPlayer = c.GetScriptCharacter(TGO::GetPlayer()->GetID());
+	if (pPlayer)
+		pPlayer->IMS_Use(idIMS, sAttachment);
 }
 
 

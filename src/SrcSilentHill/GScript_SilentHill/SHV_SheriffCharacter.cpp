@@ -390,7 +390,7 @@ template void TScriptState_wade_nav<char_script_Sheriff>::Exit();
 template void TScriptState_wade_nav<char_script_Sheriff>::SetAnim();
 // FUNCTION: SHH 0x109155a0 ?ScoreControl@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAE_NXZ
 template bool TScriptState_wade_nav<char_script_Sheriff>::ScoreControl();
-// STUB: SHH 0x109155e0 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // retail keeps c at [ebp-4] and the short at [ebp-8]
+// FUNCTION: SHH 0x109155e0 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // retail keeps c at [ebp-4] and the short at [ebp-8]
 template void TScriptState_wade_nav<char_script_Sheriff>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x10915660 ?ExecuteMoves@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z
 template void TScriptState_wade_nav<char_script_Sheriff>::ExecuteMoves(float);
