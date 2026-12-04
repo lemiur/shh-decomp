@@ -103,6 +103,7 @@ struct TAIBrain
 		m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f);
 	}
 	void Set_InvalidateTarget(bool bInvalidateTarget) { m_bInvalidateTarget = bInvalidateTarget; }
+	TIDString Get_AggressionLevelName();
 	EAIAwareness Get_Awareness() const { return m_eAwareness; }
 	void Set_Awareness(EAIAwareness eAwareness) { m_eAwareness = eAwareness; }
 	void Set_SelectTarget(bool bSelect) { m_bSelectTarget = bSelect; }
@@ -158,7 +159,7 @@ struct TAIBrain
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
-
+	static void Script_Setup();
 	struct TDebugLine
 	{
 		TRGB color; /* +0x000 */
@@ -166,7 +167,7 @@ struct TAIBrain
 		TVector v2; /* +0x020 */
 		void Set(TRGB, TVector&, TVector&);
 	}; // sizeof 0x30
-
+	bool Get_CanAttackRanged() const { return m_bCanAttackRanged; }
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
 	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }

@@ -136,7 +136,7 @@ struct TUITextScreenItem : public TUIScreenItem
 	void SetVerticalJustification(UIJustification eJustification);
 	TIDString GetFontName() const;
 
-	TIDString GetColorName() const { return m_colorName; } // STUB: SHH 0x10804b10 // No current caller emits the out-of-line accessor.
+	TIDString GetColorName() const { return m_colorName; } // FUNCTION: SHH 0x10804b10
 	TIDString GetTextTag() const { return m_textTag; } // STUB: SHH 0x10804b80 // No current caller emits the out-of-line accessor.
 
 	const unsigned short* GetText() const;
@@ -475,7 +475,7 @@ struct TUIMeshScreenItem : public TUIStreamingScreenItem
 	float GetXRotation() const;
 	float GetYRotation() const;
 
-	float GetZRotation() const;
+	float GetZRotation() const { return m_zRotation; }
 	void UpdateMesh(float elapsed);
 	TGMAttachment* GetAttachment(TIDString) const;
 protected:
@@ -498,6 +498,16 @@ private:
 	float m_scale;
 	bool m_bRenderInWorldList;
 };
+
+struct TUIMouseCursorScreenItem : public TUIHeavyTextureScreenItem
+{
+	TUIMouseCursorScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUIMouseCursorScreenItem();
+	UI_XML_DECLARE("MouseCursor") // FUNCTION: SHH 0x10805940
+	RTTI_DECLARE(TUIMouseCursorScreenItem, TUIHeavyTextureScreenItem) // FUNCTION: SHH 0x10805960 // FUNCTION: SHH 0x10805990 // FUNCTION: SHH 0x10805a20 // FUNCTION: SHH 0x10805a50
+	virtual void Init();
+};
+
 
 } // namespace _UI
 

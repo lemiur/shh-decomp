@@ -459,7 +459,7 @@ struct TUIScreen : public TUIElement
 
 
 	TIDString GetCurrentInputFocus() const { return m_currentFocus; }
-	TIDString GetTriggerOnGainFocus() const { return m_triggerOnGainFocus; }
+	TIDString GetTriggerOnGainFocus() const { return m_triggerOnGainFocus; } // FUNCTION: SHH 0x107d5ca0
 	void SetInputFocus(TIDString);
 	void ChangeInputFocus(TIDString, bool);
 	void ChangeInputFocus(TUIControllerInputListener* pNewFocus, bool bForceRefresh);

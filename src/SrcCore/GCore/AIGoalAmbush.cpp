@@ -1,0 +1,205 @@
+#include "AIGoalAmbush.h"
+#include "AIWorldState.h"
+#include "AITools.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIGoalAmbush::TAIGoalAmbush() : m_pAmbushFact(0), m_eAmbushStatus(AMBUSHSTATUS_INVALID), m_eAmbushStatusActive(AMBUSHSTATUS_INVALID) // FUNCTION: SHH 0x10684af0
+{
+
+}
+
+TAIGoalAmbush::~TAIGoalAmbush() // FUNCTION: SHH 0x10684b30
+{
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalAmbush::CalculateGoalRelevance() // STUB: SHH 0x10684b50
+{
+
+
+	// Recover the relevance checks and thresholds.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+bool TAIGoalAmbush::ReplanRequired() // FUNCTION: SHH 0x10684cd0
+{
+	if (m_eAmbushStatus != m_eAmbushStatusActive)
+		return true;
+	return false;
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalAmbush::ActivateGoal() // FUNCTION: SHH 0x10684cf0
+{
+	Parent::ActivateGoal();
+	m_eAmbushStatusActive = m_eAmbushStatus;
+
+}
+
+void TAIGoalAmbush::DeactivateGoal() // FUNCTION: SHH 0x10684d10
+{
+	Parent::DeactivateGoal();
+	m_pAmbushFact = 0;
+
+}
+
+
+
+
+
+
+
+
+
+void TAIGoalAmbush::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10684d30
+{
+	switch (m_eAmbushStatus)
+	{
+	case AMBUSHSTATUS_Waiting:
+		worldState.SetWSProp(WSK_Idling, TAITools::GetAIObjectID(m_pAI), WST_Int, 1);
+		break;
+	case AMBUSHSTATUS_Attacking:
+		worldState.SetWSProp(WSK_AmbushedEnemy, TAITools::GetAIObjectID(m_pAI), WST_Int, 1);
+		break;
+	}
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+bool TAIGoalAmbush::IsWSSatisfied(TAIWorldState& worldState) // STUB: SHH 0x10684da0
+{
+	// Recover the world-state satisfaction checks.
+	return false;
+
+
+
+
+
+}
+
+void TAIGoalAmbush::UpdateTaskStatus() // STUB: SHH 0x10684de0
+{
+
+
+	// Recover the update calls and state transitions.
+
+
+
+}
+
+void TAIGoalAmbush::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684e20
+{
+	m_fGoalRelevance = 0.0f;
+	ClearTasks(true);
+}
+
+void TAIGoalAmbush::ClearTasks(bool bForceClear) // STUB: SHH 0x10684e50
+{
+
+
+	// Recover the retail control flow and call sites.
+
+
+
+
+
+
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10685020 ??_ETAIGoalAmbush@@UAEPAXI@Z
