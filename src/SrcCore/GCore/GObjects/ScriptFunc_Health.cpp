@@ -1,10 +1,10 @@
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "ICharacter.h"
 #include "IWoundManager.h"
-
-
-
-
+#undef GetObject
+#include "GO.h"
+#include "TargetFinder.h"
+#include "CharScriptImplement.h"
 
 
 
@@ -28,31 +28,31 @@ void scripting::TScriptCharacter::Health_SetCritical(float critical) // FUNCTION
 	m_owner->m_fCriticalHealth = critical;
 }
 
-// STUB: SHH 0x105bbeb0 ?Health_Critical@TScriptCharacter@scripting@@QAE_NXZ // The health comparison needs the PC ICharacter member layout and verification of the retail receiver.
-
-
-
+bool scripting::TScriptCharacter::Health_Critical() // FUNCTION: SHH 0x105bbeb0
+{
+	return m_owner->Health_Critical();
+}
 
 float scripting::TScriptCharacter::Health_GetCriticalPoints() // FUNCTION: SHH 0x105bbf00
 {
 	return m_owner->m_fCriticalHealth;
 }
 
-// STUB: SHH 0x105bbf20 ?Target_IsDeathInitiated@TScriptCharacter@scripting@@QAE_NXZ // The target-finder call and PC death-state accessor are unresolved.
+bool scripting::TScriptCharacter::Target_IsDeathInitiated() // FUNCTION: SHH 0x105bbf20
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
+	if (!pTarget)
+		return false;
+	return pTarget->IsDeathInitiated();
+}
 
-
-
-
-
-
-
-// STUB: SHH 0x105bbf70 ?Target_Health_Critical@TScriptCharacter@scripting@@QAE_NXZ // The target-finder call and PC health fields are unresolved.
-
-
-
-
-
-
+bool scripting::TScriptCharacter::Target_Health_Critical() // FUNCTION: SHH 0x105bbf70
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
+	if (!pTarget)
+		return false;
+	return pTarget->Health_Critical();
+}
 
 void scripting::TScriptCharacter::Health_InitialSetup(float health) // FUNCTION: SHH 0x105bbff0
 {
