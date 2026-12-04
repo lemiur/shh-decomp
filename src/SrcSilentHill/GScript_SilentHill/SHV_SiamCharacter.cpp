@@ -291,18 +291,18 @@ void char_script_Siam::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-void char_script_Siam::TickStateManager(float elapsed) // STUB: SHH 0x10a3fb30
+void char_script_Siam::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a3fb30
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

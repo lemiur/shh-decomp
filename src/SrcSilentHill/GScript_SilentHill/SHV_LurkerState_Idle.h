@@ -2,6 +2,7 @@
 #define SHV_LURKERSTATE_IDLE_H
 
 #include "../../SrcCore/GScriptCore/Scripting.h"
+#include "AutoGenCharSeq.h"
 
 template <class T>
 struct TScriptState_lurker_idle : public scripting::TScriptStateImpl<T>
@@ -34,7 +35,14 @@ struct TScriptState_lurker_idle : public scripting::TScriptStateImpl<T>
 		c.iTicksSinceLastEmerge = 0;
 	}
 
-	virtual void SetAnim();
+	virtual void SetAnim()
+	{
+		T& c = *this->m_character;
+		if (c.IsCurSequence(c.sCrawl) || c.IsCurSequence(c.sCrawl_V2))
+			c.Blend(sq_idx_Lurker_Crawl_To_Raised, 0, 10, false);
+		if (!c.IsCurSequence(sq_idx_Lurker_Crawl_To_Raised))
+			c.Blend(c.sIdle, 0, 15, true);
+	}
 
 	virtual bool ScoreControl()
 	{

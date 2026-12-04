@@ -34,7 +34,12 @@ struct TScriptState_lurker_navigation : public scripting::TScriptStateImpl<T>
 		c.Anim_Translate(true, false, true);
 	}
 
-	virtual void SetAnim();
+	virtual void SetAnim()
+	{
+		T& c = *this->m_character;
+		short sNewSequence = (c.InShallowLiquid() && c.bLurkerStealthing) ? c.sIdleDown : c.sIdle;
+		c.Blend(sNewSequence, 0, 10, false);
+	}
 
 	virtual bool ScoreControl();
 

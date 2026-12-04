@@ -461,18 +461,18 @@ void char_script_Elle::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-void char_script_Elle::TickStateManager(float elapsed) // STUB: SHH 0x1090e730
+void char_script_Elle::TickStateManager(float elapsed) // FUNCTION: SHH 0x1090e730
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

@@ -356,18 +356,18 @@ void char_script_Swarm::HandleWoundDamageType(bool& bHandled, EAICharClass& atta
 
 
 
-void char_script_Swarm::TickStateManager(float elapsed) // STUB: SHH 0x109c7d50
+void char_script_Swarm::TickStateManager(float elapsed) // FUNCTION: SHH 0x109c7d50
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

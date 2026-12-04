@@ -408,18 +408,18 @@ void char_script_Smog::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-void char_script_Smog::TickStateManager(float elapsed) // STUB: SHH 0x109d9e90
+void char_script_Smog::TickStateManager(float elapsed) // FUNCTION: SHH 0x109d9e90
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

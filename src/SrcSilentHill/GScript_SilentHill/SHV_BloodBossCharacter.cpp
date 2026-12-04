@@ -1220,18 +1220,18 @@ void char_script_BloodBoss::HandleWoundDamageType(bool& bHandled, EAICharClass& 
 
 
 
-void char_script_BloodBoss::TickStateManager(float elapsed) // STUB: SHH 0x1093fcd0
+void char_script_BloodBoss::TickStateManager(float elapsed) // FUNCTION: SHH 0x1093fcd0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

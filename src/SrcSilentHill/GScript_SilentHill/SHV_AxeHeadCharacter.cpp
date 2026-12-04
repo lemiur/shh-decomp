@@ -332,18 +332,18 @@ void char_script_AxeHead::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 
 
 
-void char_script_AxeHead::TickStateManager(float elapsed) // STUB: SHH 0x10990fc0
+void char_script_AxeHead::TickStateManager(float elapsed) // FUNCTION: SHH 0x10990fc0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 
