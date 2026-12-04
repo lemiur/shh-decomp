@@ -1,6 +1,9 @@
 #include "SHV_ElleCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_BaseState_Interaction.h"
+#include "SHV_HumanState_Death.h"
+#include "SHV_ElleState_Idle.h"
+#include "SHV_ElleState_Nav.h"
 #include "AutoGenCharSeq.h"
 // FUNCTION: SHH 0x1090eda0 ?Init@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
 template void TScriptState_interaction<char_script_Elle>::Init();
@@ -18,6 +21,22 @@ template void TScriptState_interaction<char_script_Elle>::ExecuteNavigation(floa
 template void TScriptState_interaction<char_script_Elle>::ExecuteMoves(float);
 // FUNCTION: SHH 0x1090ef70 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXM@Z
 template void TScriptState_interaction<char_script_Elle>::DuringCommitted(float);
+// FUNCTION: SHH 0x10911a00 ?Init@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_death<char_script_Elle>::Init();
+// FUNCTION: SHH 0x10911a20 ?Enter@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_death<char_script_Elle>::Enter();
+// FUNCTION: SHH 0x10911a70 ?Exit@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_death<char_script_Elle>::Exit();
+// FUNCTION: SHH 0x10911aa0 ?SetAnim@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_death<char_script_Elle>::SetAnim();
+// FUNCTION: SHH 0x10911ad0 ?ScoreControl@?$TScriptState_death@Uchar_script_Elle@@@@UAE_NXZ
+template bool TScriptState_death<char_script_Elle>::ScoreControl();
+// FUNCTION: SHH 0x10911b30 ?ExecuteNavigation@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_death<char_script_Elle>::ExecuteNavigation(float);
+// FUNCTION: SHH 0x10911b50 ?ExecuteMoves@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_death<char_script_Elle>::ExecuteMoves(float);
+// FUNCTION: SHH 0x10911b80 ?DuringCommitted@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_death<char_script_Elle>::DuringCommitted(float);
 
 
 // FUNCTION: SHH 0x10911cf0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Elle@@@scripting@@UAEPAUTScriptCharacter@2@XZ
@@ -422,11 +441,17 @@ bool char_script_Elle::Script_ExecuteScript(const TIDString& ScriptName, void* _
 
 
 
-void char_script_Elle::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x1090e690
+void char_script_Elle::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1090e690
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-void char_script_Elle::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x1090e6e0
+void char_script_Elle::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1090e6e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
+	if (!bHandled)
+		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
 
@@ -517,9 +542,36 @@ template const char* scripting::TScriptStateImpl<char_script_Elle>::GetTypeName(
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10911bb0 ??_G?$TScriptState_interaction@Uchar_script_Elle@@@@UAEPAXI@Z
-// STUB: SHH 0x10911bf0 ??_E?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEPAXI@Z
-// STUB: SHH 0x10911c30 ??_E?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEPAXI@Z
-// STUB: SHH 0x10911c70 ??_E?$TScriptState_death@Uchar_script_Elle@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1090f0f0 ?Init@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_idle<char_script_Elle>::Init();
+// FUNCTION: SHH 0x1090f110 ?Enter@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_idle<char_script_Elle>::Enter();
+// FUNCTION: SHH 0x1090f150 ?Exit@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_idle<char_script_Elle>::Exit();
+// FUNCTION: SHH 0x1090f170 ?SetAnim@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_idle<char_script_Elle>::SetAnim();
+// FUNCTION: SHH 0x1090f1b0 ?ScoreControl@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAE_NXZ
+template bool TScriptState_elle_idle<char_script_Elle>::ScoreControl();
+// FUNCTION: SHH 0x109102c0 ?ExecuteMoves@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_elle_idle<char_script_Elle>::ExecuteMoves(float);
+// FUNCTION: SHH 0x109102e0 ?DuringCommitted@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_elle_idle<char_script_Elle>::DuringCommitted(float);
+// FUNCTION: SHH 0x10911bf0 ??_G?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEPAXI@Z
+template TScriptState_elle_idle<char_script_Elle>::TScriptState_elle_idle(char_script_Elle*);
+// FUNCTION: SHH 0x10910300 ?Init@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_navigation<char_script_Elle>::Init();
+// FUNCTION: SHH 0x10910320 ?Enter@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_navigation<char_script_Elle>::Enter();
+// FUNCTION: SHH 0x10910350 ?Exit@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_navigation<char_script_Elle>::Exit();
+// FUNCTION: SHH 0x109119c0 ?ExecuteMoves@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_elle_navigation<char_script_Elle>::ExecuteMoves(float);
+// FUNCTION: SHH 0x109119e0 ?DuringCommitted@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_elle_navigation<char_script_Elle>::DuringCommitted(float);
+// FUNCTION: SHH 0x10911c30 ??_G?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEPAXI@Z
+template TScriptState_elle_navigation<char_script_Elle>::TScriptState_elle_navigation(char_script_Elle*);
+// FUNCTION: SHH 0x10911c70 ??_G?$TScriptState_death@Uchar_script_Elle@@@@UAEPAXI@Z
+template TScriptState_death<char_script_Elle>::TScriptState_death(char_script_Elle*);
 // FUNCTION: SHH 0x10911cb0 ??_E?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Elle>::TScriptStateImpl(char_script_Elle*, const char*, unsigned int, int);
 template TScriptState_interaction<char_script_Elle>::TScriptState_interaction(char_script_Elle*);
