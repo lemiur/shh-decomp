@@ -501,18 +501,18 @@ void char_script_Elle::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-void char_script_Elle::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x1090e810
+void char_script_Elle::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1090e810
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
+
+
+	parent::ExecuteConditionalScripts(elapsed);
 
 
 
-	// statement
 
 
-
-
-
-	// statement
+	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 
 
 

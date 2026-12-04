@@ -47,7 +47,7 @@ struct TScriptState_swarm_death : public scripting::TScriptStateImpl<T>
 	virtual bool ScoreControl()
 	{
 		T& c = *this->m_character;
-		return c.bIsDeathStateAllowed && c.Health_GetPoints() <= 0.0f;
+		return c.bIsDeathStateAllowed && !(c.Health_GetPoints() > 0.0f);
 	}
 
 	virtual void ExecuteNavigation(float elapsed)
