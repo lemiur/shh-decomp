@@ -1698,6 +1698,15 @@ bool HavokAnimationAPI::THavokSkeletonData::GetBoneGroupTCBAnimTarget(const TIDS
 	return false;
 }
 
+// Descriptive name for the file-local Havok matrix conversion.
+static void HavokMatrixToSlayer(const float* matrix, TMatrix4& transform) // FUNCTION: SHH 0x10fbf240 static HavokMatrixToSlayer
+{
+	transform.rx.Set(matrix[0], matrix[1], matrix[2]);
+	transform.ry.Set(matrix[4], matrix[5], matrix[6]);
+	transform.rz.Set(matrix[8], matrix[9], matrix[10]);
+	transform.rl.Set(matrix[12], matrix[13], matrix[14]);
+}
+
 void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseS(int boneIndex, TVector& scale) // FUNCTION: SHH 0x10fc3020
 {
 	hkVector4& boneScale = m_pHKSkeleton->m_referencePose[boneIndex].m_scale;
@@ -1714,6 +1723,13 @@ void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseT(int boneIndex, TVect
 {
 	hkVector4& boneTranslation = m_pHKSkeleton->m_referencePose[boneIndex].m_translation;
 	translation.Set(boneTranslation(0), boneTranslation(1), boneTranslation(2));
+}
+
+void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseM(int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fc3200
+{
+	float matrix[16];
+	m_pHKSkeleton->m_referencePose[boneIndex].get4x4ColumnMajor(matrix);
+	HavokMatrixToSlayer(matrix, transform);
 }
 
 void HavokAnimationAPI::THavokSkeletonInst::MapHavokBones(int numBones, const char** boneNames, int numRenderBones, const char** renderBoneNames, const char* modelName, bool forceRemap) // FUNCTION: SHH 0x10fc3690
@@ -1766,6 +1782,16 @@ int HavokAnimationAPI::THavokAnimData::GetAnimationTrackCount() const // FUNCTIO
 	if (m_pHKAnimContainer->m_animations[0])
 		return m_pHKAnimContainer->m_animations[0]->m_numberOfTracks;
 	return 0;
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::UpdateLocalPose() // FUNCTION: SHH 0x10fc41d0
+{
+	m_pHKPose->syncLocalSpace();
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::UpdateModelPose() // FUNCTION: SHH 0x10fc41f0
+{
+	m_pHKPose->syncModelSpace();
 }
 
 hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseLocalSpace(int boneIndex) // FUNCTION: SHH 0x10fc68f0

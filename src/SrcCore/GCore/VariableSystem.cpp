@@ -932,10 +932,16 @@ template void TArray<TMap<unsigned __int64, TVariableDefinition>*>::Erase(TMap<u
 
 
 
+// FUNCTION: SHH 0x1025b5e0 ?Get@?$TMap@_KP6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QBE_NAB_KAAP6AXABUTIDString@@HABUTVariableDefinition@@2@Z@Z
+template bool TMap<unsigned __int64, void (*)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)>::Get(const unsigned __int64&, void (*&)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)) const;
 // FUNCTION: SHH 0x1025b6a0
 template void TMap<unsigned __int64, void (*)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)>::Set(const unsigned __int64&, void (*const&)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&));
+// FUNCTION: SHH 0x1025b770 ?Get@?$TMap@_KUTIDString@@@@QBE_NAB_KAAUTIDString@@@Z
+template bool TMap<unsigned __int64, TIDString>::Get(const unsigned __int64&, TIDString&) const;
 // FUNCTION: SHH 0x1025b830
 template void TMap<unsigned __int64, TIDString>::Set(const unsigned __int64&, const TIDString&);
+// FUNCTION: SHH 0x1025bb70 ?Get@?$TMap@IPAU?$TMap@_KUTVariableDefinition@@@@@@QBE_NABIAAPAU?$TMap@_KUTVariableDefinition@@@@@Z
+template bool TMap<unsigned int, TMap<unsigned __int64, TVariableDefinition>*>::Get(const unsigned int&, TMap<unsigned __int64, TVariableDefinition>*&) const;
 // FUNCTION: SHH 0x1025bc00
 template void TMap<unsigned int, TMap<unsigned __int64, TVariableDefinition>*>::Set(const unsigned int&, TMap<unsigned __int64, TVariableDefinition>* const&);
 
@@ -943,9 +949,12 @@ template void TMap<unsigned int, TMap<unsigned __int64, TVariableDefinition>*>::
 // FUNCTION: SHH 0x1025d4b0 ?Add@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEHABQ6AXABUTIDString@@HABUTVariableDefinition@@1@Z@Z
 // FUNCTION: SHH 0x1025ef50 ??$UninitializedCopy@PAUTVariableDefinition@@PAU1@@opt@@YAXPAUTVariableDefinition@@00@Z
 // FUNCTION: SHH 0x1025f010 ?At@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEAAP6AXABUTIDString@@HABUTVariableDefinition@@1@ZH@Z
+// FUNCTION: SHH 0x1025f100 ?At@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QBEABQ6AXABUTIDString@@HABUTVariableDefinition@@1@ZH@Z
 // FUNCTION: SHH 0x1025fe00 ??$Move@PAUTVariableDefinition@@PAU1@@opt@@YAXPAUTVariableDefinition@@00@Z
 // FUNCTION: SHH 0x10260080 ?Allocate@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@CAPAP6AXABUTIDString@@HABUTVariableDefinition@@1@ZH@Z
 // FUNCTION: SHH 0x10260720 ?Erase@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEXPAP6AXABUTIDString@@HABUTVariableDefinition@@1@Z2@Z
+
+template void (__cdecl* const& TArray<void (__cdecl*)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)>::At(int) const)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&);
 
 // FUNCTION: SHH 0x102608e0 ??$Serialize@UTXMLVariableList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLVariableList@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TXMLVariableList>(TXMLPropertyFormatter&, const char*, TXMLVariableList&, TArchive&);

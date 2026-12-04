@@ -382,27 +382,27 @@ void TPropertySystem::BuildCurrentNamespace() // FUNCTION: SHH 0x100d3e90
 }
 
 
-const char* TPropertySystem::GetDescription(const char* pszDesc) // STUB: SHH 0x100d9fc0 // Verify the sorted description table and local-static referents.
+const char* TPropertySystem::GetDescription(const char* pszDesc) // STUB: SHH 0x100d9fc0 // The string temporaries use different stack slots, changing the unwind record.
 {
-	const char* pszReturn = pszDesc;
 	TString& strCurrentNamespace = GetCurrentNamespace();
+
 	if (!strCurrentNamespace.IsEmpty())
 	{
 		static TArraySorted<TString, int> s_aSortedArray;
 		TString strName = strCurrentNamespace + TString(pszDesc);
 
-		pszReturn = *strName;
-		unsigned int nKey = reinterpret_cast<unsigned int>(pszReturn);
 
-		if (!s_aSortedArray.Contains(nKey))
+		if (!s_aSortedArray.Contains(reinterpret_cast<int>(*strName)))
 		{
-
-
-			s_aSortedArray.Add(nKey, strName);
+			s_aSortedArray.Add(reinterpret_cast<int>(*strName), strName);
 		}
+
+
+		return *strName;
 	}
-	return pszReturn;
+	return pszDesc;
 }
+
 
 TProperty* TPropertySystem::Prop_AddBool(const char* pFieldName, bool& field, unsigned short flags) // FUNCTION: SHH 0x100e0a60
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
