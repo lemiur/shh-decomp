@@ -163,7 +163,7 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 }
 
 
-void StdAudioConfiguration::Init() // STUB: SHH 0x10c22540 // Resolve the resource query's TFileName temporary and warning scope.
+void StdAudioConfiguration::Init() // FUNCTION: SHH 0x10c22540
 {
 	if (m_pConfigFileData)
 	{
@@ -174,7 +174,7 @@ void StdAudioConfiguration::Init() // STUB: SHH 0x10c22540 // Resolve the resour
 			if (!pDataFile->m_IsStreamed)
 			{
 
-				if (IStandard->base.pIF->pRes && !IStandard->base.pIF->pRes->QueryResourceExists(TFileName(pDataFile->m_pFileName, LOWERCASE), RESOURCETYPE_OGG_VORBIS))
+				if (IStandard->base.pIF->pRes && !IStandard->base.pIF->pRes->QueryResourceExists(pDataFile->m_pFileName, RESOURCETYPE_OGG_VORBIS))
 				{
 					Warning(WARNING_Audio, TErrorString("MISSING resource %s during pack creation. This will cause a crash when running in FINAL!", pDataFile->m_pFileName));
 					continue;
