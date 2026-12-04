@@ -52,7 +52,7 @@ struct IInvestigationFocusPoint : public IEntity
 	void SetAction(IInvestigationFocusPoint::TIPActionEnum action);
 	void HandleTakePlaceSerialize();
 	void PerformAction();
-	void SetInvestigationObject(IInvestigation* pObject) { m_pInvestigationObject = pObject; }
+	void SetInvestigationObject(IInvestigation* pObject);
 	bool CheckForExternalActions();
 	virtual void Trigger();
 	virtual void UnTrigger();
