@@ -139,18 +139,18 @@ TFXHandle* scripting::GetFXHandle(unsigned int& fx) // FUNCTION: SHH 0x105b61d0
 	fx = 0;
 	return 0;
 }
-// STUB: SHH 0x105b6210 ?FX_PreCache@TScriptCharacter@scripting@@QAE_NABUTIDString@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::FX_PreCache(const TIDString& fxId) // FUNCTION: SHH 0x105b6210
+{
+	if (!IFXHandleManager::PreCacheEffect(fxId))
+	{
+		if (!TGO::RunningEditor())
+		{
+			Warning(WARNING_FXArt, TString("Could not precache FX Event '%s'", fxId.ToCharPtr()));
+		}
+		return false;
+	}
+	return true;
+}
 
 bool scripting::TScriptCharacter::FX_SpawnTransient(unsigned int& fx, const TIDString& fxId) // FUNCTION: SHH 0x105b6310
 {
