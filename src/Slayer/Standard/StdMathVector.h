@@ -91,11 +91,6 @@ inline float TVector::operator^(const TVector& pSrc) const // FUNCTION: SHH 0x10
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
 }
 
-// Emitted out of line at 0x1007f0b0 (StdMathMatrix.obj).
-inline float TVector::Length() const
-{
-	return (float)sqrt(LengthSquared());
-}
 
 inline TVector TVector::operator-(const TVector& pSrc) const
 {
