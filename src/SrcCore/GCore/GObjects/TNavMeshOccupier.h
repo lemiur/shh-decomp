@@ -16,5 +16,6 @@ struct TNavMeshOccupier {
 	void UnregisterBlocker(); // tnavmeshoccupier.cpp:320
 	void Tick(IObject* pObj); // tnavmeshoccupier.cpp:867
 	void UnBlockNavMesh(IObject* pObj); // tnavmeshoccupier.cpp:694
+	void Reset(); // tnavmeshoccupier.cpp:286
 };
 #endif

@@ -23,10 +23,16 @@
 #include "DialogueEngine.h"
 #include "TNavMeshOccupier.h"
 #include "../../GMesh/GMMesh.h"
+#include "../../GMesh/GMAttachment.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "../../GHavokPhysics/HavokPhantom.h"
+#include "GPhysicsInterface.h"
+#include "ILetterBox.h"
+#include "ILevelProperties.h"
 
 struct TBindSectorChild
 {
@@ -47,12 +53,6 @@ enum
 
 // The nUpdateTypes bit for parent and child links (IsInstanceRef, UpdateInstanceRef, AccumulateInstanceRef, UpdateIDLinks).
 enum { UpdateHierarchy = 0x10000 };
-
-
-
-
-
-
 
 
 
@@ -512,29 +512,29 @@ bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 
 
 
+void IObject::InitInLevel() // FUNCTION: SHH 0x1033b0f0
+{
+	if (m_pCinematics) m_pCinematics->InitInLevel();
+
+	if (m_pNavMeshBlocker)
+	{
+
+
+		m_pNavMeshBlocker->Reset();
+
+		m_pNavMeshBlocker->Tick(this);
+	}
+	for (unsigned int i = 0, nEffects = m_dLightEffects.Length(); i < nEffects; i++)
+	{
 
 
 
 
+		m_dLightEffects[i].m_pObject = this;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_dLightEffects[i].Init();
+	}
+}
 
 void IObject::PreFirstFrame() // FUNCTION: SHH 0x1033b1e0
 {
@@ -776,30 +776,30 @@ void IObject::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1033c48
 
 
 
-
-
 	Mem_PopCategory("Serialized Properties");
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IObject::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x1033c500
+{
+	if (aArchive.version > 0x42004)
+	{
+		if (aArchive.IsReading())
+		{
+			aArchive << (TArray<int>&)m_dChildren;
+		}
+		else
+		{
+			TArray<int> aIDList;
+			for (int i = 0, n = m_dChildren.Length(); i < n; i++)
+			{
+				IObject* pChild = m_dChildren[i];
+				if (pChild)
+					aIDList.Add(pChild->GetID());
+			}
+			aArchive << aIDList;
+		}
+	}
+}
 
 
 
@@ -1026,24 +1026,24 @@ void IObject::AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsigne
 	IInstance::AccumulateInstanceRef(aInstanceArray, nUpdateTypes);
 }
 
+float IObject::QueryRenderAlpha(bool applyNearFade) // FUNCTION: SHH 0x1033cfb0
+{
+	float alpha = m_ambient.a;
+
+	if (!TGO::Cine_IsCutsceneRunning() && applyNearFade && !static_cast<ILetterBox*>(ILetterBox::GetSingleton())->IsClosed() && this == TGO::GetPlayer())
+		alpha = !IStandard->base.pIF->pDynamicParams->drawCharFade ? 1.0f : Render_ComputeAlphaFadeDistance(TGO::GetCamera()->Mtx_GetWorld());
+
+	ILevelProperties* pLevelProperties = ILevelProperties::GetGlobalInstance();
+
+	if (pLevelProperties && !pLevelProperties->m_allowCharFade)
+		alpha = 1.0f;
 
 
+	if (m_pCinematics && Cine_IsPlaying())
+		alpha = m_pCinematics->GetCurrentCinematic()->GetAlpha(m_pCinematics->GetTime());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return alpha;
+}
 float IObject::CinematicsAlpha() // FUNCTION: SHH 0x1033d0d0
 {
 	if (m_pCinematics != 0 && Cine_IsPlaying())
@@ -1607,21 +1607,21 @@ void IObject::Cine_ResetTime() // FUNCTION: SHH 0x1033e710
 
 
 
+void IObject::Cine_CalculateDeltaMatrix(TMatrix4* pDeltaMatrix, float fElapsed) // FUNCTION: SHH 0x1033e740
+{
+	if (m_pCinematics && m_pCinematics->IsTransformationApplicable())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		float fNewTime = m_pCinematics->GetTime() + m_pCinematics->GetTimeScale() * fElapsed;
+		TMatrix4 tmBefore = Mtx_GetKeyframeWorld();
+		TMatrix4 after = Mtx_GetKeyframeWorld(fNewTime);
+		TMatrix4 beforeInverse;
+		Matrix4Inverse(&beforeInverse, &tmBefore);
+		*pDeltaMatrix = beforeInverse * after;
+	}
+	else
+		pDeltaMatrix->Identity();
+}
 
 
 
@@ -2067,6 +2067,12 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTIO
 }
 
 
+void IObject::Event_Die(TEventParams_Die& params) // STUB: SHH 0x10340210 // Retail stores children.Length() in an unused temporary before the loop.
+{
+
+
+	if (m_pTriggerWhenDead)
+		SendTrigger(m_pTriggerWhenDead, false);
 
 
 
@@ -2079,21 +2085,15 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTIO
 
 
 
+	TArray<IInstancePtr<IObject> > children;
+	children.Add(m_dChildren);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TEventParams_LoseParent loseParentparams;
+	loseParentparams.m_pObject = this;
+	for (int i = 0; i < children.Length(); i++)
+		children[i]->Event_LoseParent(loseParentparams);
+}
 
 bool IObject::Event_GainParent(const TEventParams_GainParent& params) // FUNCTION: SHH 0x10340310
 {
@@ -2183,9 +2183,40 @@ const TMatrix4& IObject::Mtx_GetWorld() const // FUNCTION: SHH 0x10340490
 
 
 
+TMatrix4 IObject::Mtx_GetKeyframeWorld() const // FUNCTION: SHH 0x103404b0
+{
+	TMatrix4 hier;
 
 
 
+	if (m_pCinematics)
+	{
+		if (Mtx_GetKeyframeHierarchyRelative(hier))
+		{
+			if (m_pCinematics->IsLocalIdentity())
+				return m_pCinematics->Mtx_GetInitial() * hier;
+			else
+			{
+				TMatrix4 world = m_pCinematics->Mtx_GetInitial() * hier;
+				return Mtx_GetKeyframeLocal(0) * world;
+			}
+		}
+		else
+		{
+			if (m_pCinematics->IsLocalIdentity())
+				return m_pCinematics->Mtx_GetInitial();
+			else
+				return Mtx_GetKeyframeLocal(0) * m_pCinematics->Mtx_GetInitial();
+		}
+	}
+	else
+	{
+		if (Mtx_GetKeyframeHierarchyRelative(hier))
+			return m_matrix * hier;
+		else
+			return m_matrix;
+	}
+}
 
 
 
@@ -2206,51 +2237,20 @@ const TMatrix4& IObject::Mtx_GetWorld() const // FUNCTION: SHH 0x10340490
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TMatrix4 IObject::Mtx_GetKeyframeWorld(float fTime) const // FUNCTION: SHH 0x10340730
+{
+	if (m_pCinematics)
+	{
+		if (m_pCinematics->IsLocalIdentity())
+			return m_pCinematics->Mtx_GetInitial() * Mtx_GetKeyframeHierarchyRelative(fTime, 0);
+		else
+		{
+			TMatrix4 world = Mtx_GetKeyframeLocal(fTime, 0) * m_pCinematics->Mtx_GetInitial();
+			return world * Mtx_GetKeyframeHierarchyRelative(fTime, 0);
+		}
+	}
+	return m_matrix * Mtx_GetKeyframeHierarchyRelative(fTime, 0);
+}
 float IObject::Cine_GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x10340910
 {
 	if (m_pCinematics)
@@ -2357,10 +2357,7 @@ bool IObject::Mtx_GetKeyframeHierarchyRelative(TMatrix4& output) const // FUNCTI
 	{
 		IObject* pParent = Hier_GetParent();
 		if (pParent)
-		{
-
-			output = pParent->Mtx_GetKeyframeHierarchyRelative((TCinematic*)0);
-		}
+			output = pParent->Mtx_GetKeyframeHierarchyRelative(0);
 		else
 			return false;
 	}
@@ -2368,116 +2365,28 @@ bool IObject::Mtx_GetKeyframeHierarchyRelative(TMatrix4& output) const // FUNCTI
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Retail reserves eight additional bytes in the stack frame.
+TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const // FUNCTION: SHH 0x10340ca0
 {
-	AllocateTickData();
-	m_pObjectTickData->m_averagevelocity = v;
+	TMatrix4 matrix;
+
+	if (pCinematic)
+	{
+		matrix = pCinematic->Mtx_GetKeyframeRelative(pCinematic->GetTime());
+	}
+	else if (m_pCinematics)
+	{
+		matrix = m_pCinematics->Mtx_GetKeyframeRelative(m_pCinematics->GetTime());
+	}
+	else
+	{
+		IObject* pParent = Hier_GetParent();
+		if (pParent)
+			matrix = pParent->Mtx_GetKeyframeHierarchyRelative(0);
+		else
+			matrix.Identity();
+	}
+
+	return matrix;
 }
 
 
@@ -2498,6 +2407,97 @@ void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Re
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IObject::SynchronizeRigidBodies(const TMatrix4& mNewWorld, bool bTeleportBodies) // FUNCTION: SHH 0x10340f80
+{
+
+	if (m_physicsRep)
+	{
+		const TMatrix4& mCurMtx = Mtx_GetWorld();
+		TMatrix4 mCurMtxInv;
+		Matrix4Inverse(&mCurMtxInv, &mCurMtx);
+		const TArray<physics::TRigidBody*>& rigidBodies = GetPhysics()->GetRigidBodies();
+
+		for (int i = 0; i < rigidBodies.Length(); i++)
+		{
+			physics::TRigidBody* pBody = rigidBodies[i];
+
+			TMatrix4 mBodyMtxWorld = pBody->GetWorldTransform();
+
+
+			TMatrix4 mBodyMtxLocal = mBodyMtxWorld * mCurMtxInv;
+
+			TMatrix4 mBodyMtxWorldNew = mBodyMtxLocal * mNewWorld;
+
+
+			pBody->Teleport(mBodyMtxWorldNew);
+		}
+
+
+		const TArray<physics::TPhantom*>& phantoms = GetPhysics()->GetPhantoms();
+		for (int i = 0; i < phantoms.Length(); i++)
+		{
+			physics::TPhantom* pPhantom = phantoms[i];
+
+			pPhantom->Teleport(mCurMtx, false);
+		}
+	}
+}
+void IObject::SetVelocity(const TVector& incoming) // STUB: SHH 0x10341160 // Retail reserves 0x50 more bytes of frame; TVector::ValidNumbers is out of line here.
+{
+
+	if (!incoming.ValidNumbers())
+	{
+		Log(TString("Invalid Vector - < %f, %f, %f >", incoming.x, incoming.y, incoming.z));
+		ASSERTMSG((incoming).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", incoming.x, incoming.y, incoming.z, __LINE__, __FILE__));
+	}
+	else
+	{
+
+		m_velocity = incoming;
+	}
+}
+void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Retail reserves eight additional bytes in the stack frame.
+{
+	AllocateTickData();
+	m_pObjectTickData->m_averagevelocity = v;
+}
+
+void IObject::Mtx_SetRelative(const TMatrix4& relative) // FUNCTION: SHH 0x10341370
+{
+	if (m_pParent && m_pMatrixRelativeToParent)
+	{
+		TMatrix4 parentMatrix = m_pParent->Mtx_GetWorld();
+		MatrixNormalize(parentMatrix);
+		TMatrix4 target = *m_pMatrixRelativeToParent * parentMatrix;
+		Mtx_SetWorld(target, true);
+	}
+	else
+	{
+		TMatrix4 result = Mtx_GetWorld() * relative;
+
+		MatrixNormalize(result);
+
+		Mtx_SetWorld(result, true);
+	}
+}
 
 void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
 {
@@ -2525,17 +2525,17 @@ void IObject::Hier_SetParent(IObject* pParent) // FUNCTION: SHH 0x10341580
 	TGO::Hier_SetParent(pParent, this);
 }
 
+void IObject::Hier_Reorder(IObject* pObject, IObject* pAfter) // STUB: SHH 0x10341640 // Retail reserves 12 more bytes of frame.
+{
+	m_dChildren.RemoveItem(pObject);
+	m_dChildren.InsertAtIndex(m_dChildren.Idx(pAfter) + 1, pObject);
+}
 
-
-
-
-
-
-
-
-
-
-
+void IObject::Hier_ReorderLast(IObject* pObject) // STUB: SHH 0x10341770 // Retail reserves 12 more bytes of frame.
+{
+	m_dChildren.RemoveItem(pObject);
+	m_dChildren.InsertAtIndex(m_dChildren.Length(), pObject);
+}
 
 
 
@@ -2595,99 +2595,99 @@ void IObject::ObjWarning(TWarningCategory category, const TString& string) // FU
 }
 
 
+TGMAttachment* IObject::Attachment_Get(const TIDString& name, bool fCreateIfNotFound) // FUNCTION: SHH 0x10341ba0
+{
+	TGMMesh* pMesh = Mesh();
+	ASSERTMSG(pMesh, TErrorString("Attachment_Get called for object of type '%s', which doesn't have a mesh (attachment name %s!", GetScriptName(), name.ToCharPtr()));
+	if (!pMesh) return 0;
 
 
 
+	for (int i = 0; i < pMesh->m_dAttachment.Length(); i++)
+	{
+		if (pMesh->m_dAttachment[i] && pMesh->m_dAttachment[i]->GetName() == name)
+			return pMesh->m_dAttachment[i];
+	}
 
 
 
+	if (fCreateIfNotFound)
+	{
+		Log(TString("Object '%s' does not contain attachment '%s', creating with default values", GetScriptName(), name.ToCharPtr()));
+		return Attachment_Add(name, Mtx_GetWorld());
+	}
+	return 0;
+}
 
+int IObject::Attachment_GetIndex(const TIDString& name) // FUNCTION: SHH 0x10341e20
+{
+	TGMMesh* pMesh = Mesh();
+	ASSERTMSG(pMesh, TErrorString("Attachment_GetIndex called for object of type '%s', which doesn't have a mesh (attachment name %s!", GetScriptName(), name.ToCharPtr()));
 
+	for (int i = 0; i < pMesh->m_dAttachment.Length(); i++)
+	{
+		if (pMesh->m_dAttachment[i] && pMesh->m_dAttachment[i]->GetName() == name)
+			return i;
+	}
 
 
+	return -1;
+}
 
+TGMAttachment* IObject::Attachment_Add(const TIDString& strName, const TMatrix4& worldPosition) // FUNCTION: SHH 0x10341fd0
+{
+	TMatrix4 offset;
 
+	if (worldPosition == Mtx_GetWorld())
+		offset.Identity();
+	else
+	{
 
 
+		TMatrix4 matrix = Mtx_GetWorld();
+		TMatrix4 inverse;
+		Matrix4Inverse(&inverse, &matrix);
 
+		offset = worldPosition * inverse;
+	}
+	Mem_PushCategory("Attachment points", MEMORYGROUP_PROGRAMMING);
+	TGMAttachment* pAttach = new TGMAttachment(strName, offset, &Mtx_GetWorld(), false);
+	Mem_PopCategory("Attachment points");
 
+	pAttach->m_bDelete = true;
 
+	bool bFound = false;
+	for (int i = 0; i < Mesh()->m_dAttachment.Length(); i++)
+	{
+		if (!Mesh()->m_dAttachment[i])
+		{
+			Mesh()->m_dAttachment[i] = pAttach;
+			bFound = true;
+			break;
+		}
+	}
+	if (!bFound) Mesh()->m_dAttachment.Add(pAttach);
+	return pAttach;
+}
 
 
+void IObject::Attachment_Release(TGMAttachment* pAttachment) // FUNCTION: SHH 0x10342240
+{
+	if (!pAttachment || !pAttachment->m_bDelete) return;
 
 
 
+	TGMMesh* pMesh = Mesh();
 
+	for (int i = 0; i < pMesh->m_dAttachment.Length(); i++)
+	{
+		if (pMesh->m_dAttachment[i] == pAttachment)
+			pMesh->m_dAttachment[i] = 0;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete pAttachment;
+}
 
 
 
@@ -2878,29 +2878,29 @@ void IObject::SetDisabled(unsigned char state) // FUNCTION: SHH 0x10342a00
 	Set_TickDisabled();
 }
 
+void IObject::Set_TickDisabled() // FUNCTION: SHH 0x10342a40
+{
 
 
+	bool wasDisabled = m_tickDisabled;
 
+	m_tickDisabled = Ghosted() || m_disabled || (m_fPlayingCinematic && !m_fTickDuringStreamedCinematic) || m_waitingForDeletion;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!wasDisabled && m_tickDisabled)
+	{
+		if (managerFlags & MANAGERFLAG_UNK8)
+		{
+			SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+			m_WasTickingWhenDisabled = true;
+		}
+	}
+	else if (wasDisabled && !m_tickDisabled)
+	{
+		if (m_WasTickingWhenDisabled)
+			SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+		m_WasTickingWhenDisabled = false;
+	}
+}
 
 
 
@@ -2959,36 +2959,36 @@ void IObject::Event_CineEnd() // FUNCTION: SHH 0x10342b80
 
 
 
+bool IObject::Phys_GetAABB(TBoundBox& bound) // FUNCTION: SHH 0x10342bb0
+{
+
+	TGMMesh* pMesh = Mesh();
+	if (pMesh && pMesh->m_pModel.IsResourceValid())
+	{
+		pMesh->m_pModel->GetBoundBox(bound);
+
+
+		TVector corners[8];
+		bound.GenerateCornerVectors(corners);
+		bound.Reset();
 
 
 
+		for (int i = 0; i < 8; i++)
+		{
 
 
+			bound.AddPoint(m_matrix * corners[i]);
+		}
+
+		return true;
+	}
+	if (m_physicsRep && physics::helpers::GetObjectAABB(bound, this))
+		return true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 

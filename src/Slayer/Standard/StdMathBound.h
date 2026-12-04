@@ -32,6 +32,7 @@ struct TBoundBox
 	bool Contains2D_XZ(const TVector& vPoint, float fExtend) const;
 	void SplitOct(TBoundBox* box) const;
 	void Reset();
+	void GenerateCornerVectors(TVector* pDst) const;
 	float ClosestDistanceToPoint(const TVector& vPoint) const;
 };
 
@@ -39,6 +40,18 @@ inline void TBoundBox::Reset() // FUNCTION: SHH 0x10092ba0
 {
 	m_vMin.Set(1.0e38f, 1.0e38f, 1.0e38f);
 	m_vMax.Set(-1.0e38f, -1.0e38f, -1.0e38f);
+}
+
+inline void TBoundBox::GenerateCornerVectors(TVector* pDst) const // FUNCTION: SHH 0x10346be0
+{
+	pDst[0].Set(m_vMin.x, m_vMin.y, m_vMin.z);
+	pDst[1].Set(m_vMin.x, m_vMin.y, m_vMax.z);
+	pDst[2].Set(m_vMin.x, m_vMax.y, m_vMin.z);
+	pDst[3].Set(m_vMin.x, m_vMax.y, m_vMax.z);
+	pDst[4].Set(m_vMax.x, m_vMin.y, m_vMin.z);
+	pDst[5].Set(m_vMax.x, m_vMin.y, m_vMax.z);
+	pDst[6].Set(m_vMax.x, m_vMax.y, m_vMin.z);
+	pDst[7].Set(m_vMax.x, m_vMax.y, m_vMax.z);
 }
 
 struct TBoundSphere

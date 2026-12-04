@@ -44,7 +44,7 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 	bool m_allowInterEntityCollision;
 	TArray<TRigidBody*>& GetRigidBodies() { return m_rigidBodies; } // havokcollisionsystem.h:56
 	const TArray<TRigidBody*>& GetRigidBodies() const; // havokcollisionsystem.h:57
-	TArray<TPhantom*>& GetPhantoms(); // havokcollisionsystem.h:58
+	TArray<TPhantom*>& GetPhantoms() { return m_phantoms; } // havokcollisionsystem.h:58
 	const TArray<TPhantom*>& GetPhantoms() const;
 	TCharacterProxy* GetCharacterProxy(); // havokcollisionsystem.h:60
 	const TCharacterProxy* GetCharacterProxy() const;
