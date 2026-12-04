@@ -270,7 +270,7 @@ public:
 	static void GetGammaRamp(TRndGammaRamp& output); // rnddevicemanager.cpp:1440
 	static unsigned int GetRenderThreadID();
 
-	static bool CanSafelyDeleteRenderable(); // rnddevicemanager.h:240
+	static bool CanSafelyDeleteRenderable() { return s_bDoingSafeDelete; } // rnddevicemanager.h:240
 	static void NotifyForSafeRenderableDeletion(bool);
 	static void SetOwnerThread(); // rnddevicemanager.cpp:541
 	static unsigned int GetOwnerThread(); // rnddevicemanager.h:243

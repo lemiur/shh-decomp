@@ -9,6 +9,8 @@
 #include "../../../Standard/StdMathBound.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdIDString.hpp"
+#include "../system/rndDeviceManager.h"
+#include "../material/RndTextureProcedureManager.h"
 
 template <class T> struct TResource;
 struct TRndDynamicRenderable;
@@ -208,6 +210,74 @@ inline bool TRndRenderable::IsStatic() const
 	enum { STATIC_RENDERABLE = 0x10000 };
 	return (m_stateFlags & STATIC_RENDERABLE) != 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// The bodies below sit on their rndrenderable.h lines from the X360 PDB: the destructor's assert records line 258.
+// The constructor's sort flag 0x40 selects RND_RENDERPASS_DEFAULT (see GetRenderPassIndex).
+inline TRndRenderable::TRndRenderable()
+{
+
+	m_pTransformParent = 0;
+	m_pParent = 0;
+	m_pCommandBuffer = 0;
+	m_conditionalRenderID = 0xff;
+	m_renderListFlags = 0;
+	m_persistentListFlags = 0;
+	m_boneGroupID = 0xffffffff;
+	m_pReflectionPlane = 0;
+
+	m_synchronizeListState = 0;
+
+
+
+
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+	{
+		m_stateFlags[iThread] = 0x2000;
+		m_sortFlags[iThread] = 0x40;
+
+
+		m_visualHints[iThread].m_threadIndex = iThread;
+	}
+}
+
+inline void TRndRenderable::VisualHintSanityCheck()
+{
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+	{
+		TRndVisualHintQueue& tmpDestQueue = m_visualHints[iThread].m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY];
+
+		ASSERTMSG(tmpDestQueue.m_pNext == tmpDestQueue.m_pParent, TErrorString("Why were there temporary visual hints left (thread %d)???", iThread));
+	}
+}
+
+inline TRndRenderable::~TRndRenderable()
+{
+	ASSERTMSG(TRndDeviceManager::CanSafelyDeleteRenderable()||!TRndDisplayManager::IsRendering(), "Cannot delete during rendering!");
+
+	VisualHintSanityCheck();
+
+
+	TRndTextureProcedureManager::RemoveTextureProcedureList(this, 0);
+}
+
+
+
+inline void TRndRenderable::SetRenderableType(TRndRenderableType type) { m_type = type; }
 
 struct TRndStaticRenderable : public TRndRenderable
 {
