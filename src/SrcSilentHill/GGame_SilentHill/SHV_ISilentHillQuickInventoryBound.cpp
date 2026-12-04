@@ -284,3 +284,8 @@ template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateDe
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10d584a0 ??1IBound@@UAE@XZ
 // FUNCTION: SHH 0x10d59790 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTQuickInventoryBoundData@@@@UTQuickInventoryBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+
+// Template instances and helpers emitted by this object:
+// FUNCTION: SHH 0x10d58370 ?IsTypeOf@IBound@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10d5a010 ??$UninitializedCopy@PAUTQuickInventoryBoundData@@PAU1@@opt@@YAXPAUTQuickInventoryBoundData@@00@Z
+// FUNCTION: SHH 0x10d5a0f0 ??$MoveOpt@PAUTQuickInventoryBoundData@@PAU1@@detail@opt@@YAXPAUTQuickInventoryBoundData@@00U?$IsPODTag@$0A@@01@@Z

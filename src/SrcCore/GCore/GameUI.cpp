@@ -157,9 +157,9 @@ TGameInterface::TGameInterface() // STUB: SHH 0x1020ad80
 
 	// statement
 }
-TGameInterface::~TGameInterface() // STUB: SHH 0x1020aeb0
+TGameInterface::~TGameInterface() // FUNCTION: SHH 0x1020aeb0
 {
-	// statement
+	Reset();
 }
 
 void TGameInterface::OnMapUnload() // FUNCTION: SHH 0x1020af30
@@ -527,53 +527,53 @@ void TGameInterface::Render(bool drawHUD) // STUB: SHH 0x1020bbe0
 
 }
 
-bool TGameInterface::RemoveWatch(const void* pAddress) // STUB: SHH 0x1020c180
+bool TGameInterface::RemoveWatch(const void* pAddress) // FUNCTION: SHH 0x1020c180
 {
-	// statement
-	// statement
-	// statement
+	TWatch* pCur = pWatch;
+	TWatch* pPrev = 0;
+	while (pCur && pCur->pAddress != pAddress)
+	{
+		pPrev = pCur;
+		pCur = pCur->pNext;
+	}
 
-	// statement
-	// statement
+	if (!pCur) return false;
 
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	return false;
+	if (pPrev)
+		pPrev->pNext = pCur->pNext;
+	else
+		pWatch = pCur->pNext;
+	delete pCur;
+	return true;
 }
-void TGameInterface::AddReaction(const TReactionDesc& desc) // STUB: SHH 0x1020c230
+void TGameInterface::AddReaction(const TReactionDesc& desc) // FUNCTION: SHH 0x1020c230
 {
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
+	if (nReaction < 3)
+		dReaction[nReaction++] = desc;
+	else
+	{
+		for (int i = 0; i < 2; ++i)
+			dReaction[i] = dReaction[i + 1];
+		dReaction[2] = desc;
+	}
 }
 
 
 
-bool TGameInterface::InsertWatch(const void* address, int type, const TString& desc) // STUB: SHH 0x1020c2e0
+bool TGameInterface::InsertWatch(const void* address, int type, const TString& desc) // FUNCTION: SHH 0x1020c2e0
 {
-	// statement
+	for (TWatch* pCur = pWatch; pCur; pCur = pCur->pNext)
+		if (pCur->pAddress == address) return false;
+	TWatch* pNew = new TWatch;
+	pNew->type = type;
+	pNew->pAddress = (void*)address;
+	pNew->desc = desc;
+	pNew->pNext = pWatch;
+	pWatch = pNew;
+	return true;
 
-	// statement
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
-
-	return false;
 }
 void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
 {
@@ -701,14 +701,14 @@ void TGameInterface::Render_HUD() // FUNCTION: SHH 0x1020cd80
 }
 
 
-void TGameInterface::DeleteList(TMessage*& pList) // STUB: SHH 0x1020cd90
+void TGameInterface::DeleteList(TMessage*& pList) // FUNCTION: SHH 0x1020cd90
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-
+	while (pList)
+	{
+		TMessage* pNext = pList->pNext;
+		delete pList;
+		pList = pNext;
+	}
 }
 
 
@@ -1276,4 +1276,4 @@ void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, b
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10210390 ??1TReactionDescDetailed@@QAE@XZ
 // FUNCTION: SHH 0x10210490 ??1TReactionDesc@@QAE@XZ
-// STUB: SHH 0x10210540 ??4TReactionDesc@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10210540 ??4TReactionDesc@@QAEAAU0@ABU0@@Z

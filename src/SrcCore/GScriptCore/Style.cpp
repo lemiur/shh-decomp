@@ -715,10 +715,10 @@ void scripting::TStyle::InitializeMesh1Anim(TAnimPlayState* playstate, float twe
 }
 
 
-void scripting::TStyle::InitializeMesh1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b06a0
+void scripting::TStyle::InitializeMesh1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b06a0
 {
-	// statement
-	// statement
+	InitializeMesh1Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	playstate->m_entries[m_animIndex].m_additive = true;
 }
 
 
@@ -1528,3 +1528,5 @@ template TArray<scripting::TStyle>& TArray<scripting::TStyle>::operator=(TArray<
 template void TArray<scripting::TStyle>::Add<scripting::TStyle const*>(scripting::TStyle const*, scripting::TStyle const*);
 // FUNCTION: SHH 0x111b5a20 ?Reset@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEXXZ
 template void TArray<scripting::TStyle::TAnimRef>::Reset();
+// FUNCTION: SHH 0x111b5490 ??$UninitializedCopy@PAUTStyle@scripting@@PAU12@@opt@@YAXPAUTStyle@scripting@@00@Z
+// FUNCTION: SHH 0x111b5960 ??$MoveOpt@PAUTStyle@scripting@@PAU12@@detail@opt@@YAXPAUTStyle@scripting@@00U?$IsPODTag@$0A@@01@@Z

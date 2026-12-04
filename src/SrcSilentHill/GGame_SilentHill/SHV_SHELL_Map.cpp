@@ -39,7 +39,7 @@ struct TRTTI;
 
 
 
-_UI::TUIMapScript::TUIMapScript(TUISilentHillScriptInterface* pMasterScript) // STUB: SHH 0x10d99530 // The PC flag group is 0x10 bytes later than the current class layout.
+_UI::TUIMapScript::TUIMapScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d99530
 	: TUISilentHillScript(pMasterScript), m_pCurrentMapScreenItem(0), m_bZoomedIn(false), m_bActive(false), m_bRenderedLastFrame(false)
 {
 }
@@ -54,7 +54,7 @@ void _UI::TUIMapScript::Init() // FUNCTION: SHH 0x10d99640
 }
 
 
-void _UI::TUIMapScript::OnMapUnload() // STUB: SHH 0x10d99650 // The PC flag group is 0x10 bytes later than the current class layout.
+void _UI::TUIMapScript::OnMapUnload() // FUNCTION: SHH 0x10d99650
 {
 	if (IsActive())
 		Deactivate();

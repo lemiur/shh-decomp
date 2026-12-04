@@ -830,3 +830,9 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_Locati
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10e487b0 ??1TSilentHillRP_Mode@@QAE@XZ
 // FUNCTION: SHH 0x10e487d0 ??1TSilentHillRP_LocationEntry@@QAE@XZ
+
+// Template instances and helpers emitted by this object:
+// FUNCTION: SHH 0x10e4a120 ??$UninitializedCopy@PAUTSilentHillRP_LocationEntry@@PAU1@@opt@@YAXPAUTSilentHillRP_LocationEntry@@00@Z
+// FUNCTION: SHH 0x10e4a320 ??$UninitializedCopy@PAUTSilentHillRP_Mode@@PAU1@@opt@@YAXPAUTSilentHillRP_Mode@@00@Z
+// FUNCTION: SHH 0x10e4a750 ??$MoveOpt@PAUTSilentHillRP_LocationEntry@@PAU1@@detail@opt@@YAXPAUTSilentHillRP_LocationEntry@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10e4a840 ??$MoveOpt@PAUTSilentHillRP_Mode@@PAU1@@detail@opt@@YAXPAUTSilentHillRP_Mode@@00U?$IsPODTag@$0A@@01@@Z

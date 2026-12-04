@@ -658,3 +658,7 @@ template void ClearAndDelete<TArray<TFontCharacter*> >(TArray<TFontCharacter*>&)
 
 // FUNCTION: SHH 0x107e9120 ??$Serialize@UTFont@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFont@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TFont>(TXMLPropertyFormatter&, char const*, TFont&, TArchive&);
+
+// Template instances and helpers emitted by this object:
+// FUNCTION: SHH 0x107e70e0 ??$XML_ElementInstanceList@UTFontCharacter@@UTFontCharacterSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTFontCharacterSerializer@@AAU?$TArray@PAUTFontCharacter@@@@H@Z
+// FUNCTION: SHH 0x107e71d0 ??$XML_ElementInstanceList@UTFontCharacter@@UTFontCharacterSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTFontCharacterSerializer@@AAU?$TArray@PAUTFontCharacter@@@@H@Z
