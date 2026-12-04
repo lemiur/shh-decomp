@@ -1,5 +1,6 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
-#include <TPropertySystem.h>
+
 #include "ITriggerSequence.h"
 #include "InstanceManager.h"
 #include "ICharacter.h"
@@ -9,8 +10,7 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "IPoint.h"
 #include "IPickup.h"
-
-
+// include: c:\slayer\PC
 enum
 {
 	SEQUENCE_SEQUENTIAL,
@@ -779,7 +779,7 @@ template TSequenceControllerItem* TControllerItemInterface<TSequenceControllerIt
 template TAnimationEvent& TArray<TAnimationEvent>::At(int);
 // FUNCTION: SHH 0x104fa6d0 ?Sort@?$TArray@PBD@@QAEXHHP6AHPBQBD0@Z@Z
 template void TArray<char const*>::Sort(int, int, int (__cdecl*)(char const* const*, char const* const*));
-// STUB: SHH 0x104fa7e0 ??$Prop_AddGrpList__@UTAnimationEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAnimationEvent@@@@FG0H@Z // The assertion embeds the original TPropertySystem.h path spelling.
+// FUNCTION: SHH 0x104fa7e0 ??$Prop_AddGrpList__@UTAnimationEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAnimationEvent@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TAnimationEvent, TScriptDef>(const char*, TArray<TAnimationEvent>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x104fab30 ??1?$TProperty_GroupList@UTAnimationEvent@@@@UAE@XZ
 // FUNCTION: SHH 0x104fab50 ??1TAnimationEvent@@QAE@XZ

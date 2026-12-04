@@ -13,7 +13,7 @@ struct IEntity : public IObject /* +0x0 */ {
 	virtual ~IEntity(); // override, ientity.cpp:24
 	// PC only (the editor build); parameter names are not recorded.
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList);
-	virtual const char* SlayEd_QueryDrawSpriteID();
+	virtual const char* SlayEd_QueryDrawSpriteID() { return 0; }
 	virtual unsigned int SlayEd_GetPlacementDistance() { return 0; } // FUNCTION: SHH 0x10114150
 	virtual bool SlayEd_GetFlipState(bool&, bool&, bool&) { return false; } // FUNCTION: SHH 0x10114160
 	virtual void SlayEd_SetFlipState(bool, bool, bool) {} // FUNCTION: SHH 0x10114180

@@ -4,12 +4,12 @@
 #include "FXParticleEmitterObject.h"
 #include "StdArchive.h"
 #include "StdRandom.h"
-
+#include "TOptionsList.h"
 // These constants are used in the cylinder face weights and shell angle.
 #define FX_PI 3.14159274f
 #define FX_TWO_PI (2.0f * FX_PI)
 
-
+#include "TOption.h"
 
 
 
@@ -497,7 +497,10 @@ void TFXParticleEmitterObject::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x
 
 // STUB: SHH 0x10fec540 (no PDB evidence: ?GetFlagOptionsList@TFXParticleEmitterObject@@QAEXAAUTOptionsList@@@Z) // The options-list flags and entry layout are unresolved.
 
-// STUB: SHH 0x10fec710 (no PDB evidence: ?GetVelocityOptionsList@TFXParticleEmitterObject@@QAEXAAUTOptionsList@@@Z) // The velocity options-list entries and defaults are unresolved.
+void TFXParticleEmitterObject::GetVelocityOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10fec710
+{
+	aOptionsList.Opt_AddMod("Velocity", m_fVelocity, -1e38f, 1e38f, "%0.2f", 0)->SetHelpText("This is the speed at which a particle is emitted.  Once emitted, the velocity of an individual particle cannot be changed.  Seeing this means that Directly Control Velocity is disabled.");
+}
 
 
 // Compiler-generated in this object:

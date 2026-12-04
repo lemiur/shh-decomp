@@ -436,23 +436,23 @@ void TXMLSpecialFXManager::SerializeConsoleDbgInfo(TDbgXmlPropertyReader& f) // 
 	f.SerializeFXGroup(&m_effectsGroupMgr);
 }
 
-bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupName, const char* effectName) // STUB: SHH 0x108195b0
+bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupName, const char* effectName) // FUNCTION: SHH 0x108195b0
 {
-	int groupIdx;
+	int subGroupID;
 	if (triggerable)
-		groupIdx = GetEffectsGroup(TTriggerableEffectsList::XML_GetName(), m_effectsGroupMgr);
+		subGroupID = GetEffectsGroup(TTriggerableEffectsList::XML_GetName(), m_effectsGroupMgr);
 	else
-		groupIdx = GetEffectsGroup(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr);
+		subGroupID = GetEffectsGroup(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr);
 
 
 
 
-	if (groupIdx == -1)
+	if (subGroupID == -1)
 	{
 		return false;
 	}
 
-	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(subGroupID);
 
 
 	TArray<int> indices;
@@ -729,7 +729,7 @@ template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateDefaultInsta
 // FUNCTION: SHH 0x10820200 ?Tick@?$DisplayObjectBase@UTCinemaFilterDepthOfFieldFX@@@@UAE_NM@Z
 // FUNCTION: SHH 0x10820350 ?Reset@?$DisplayObjectBase@UTCinemaFilterDepthOfFieldFX@@@@UAEXXZ
 // FUNCTION: SHH 0x10820410 ?OnMapUnload@?$DisplayObjectBase@UTCinemaFilterDepthOfFieldFX@@@@UAEXXZ
-// STUB: SHH 0x10820490 ??1?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterGrainFX@@$00@@QAE@XZ
+// FUNCTION: SHH 0x10820490 ??1?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterGrainFX@@$00@@QAE@XZ
 // FUNCTION: SHH 0x108204c0 ?IsCurrentTarget@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterGrainFX@@$00@@UAE_NPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x108204e0 ?ClearChannel@?$DisplayObjectBase@UTCinemaFilterGrainFX@@@@UAEXH@Z
 // FUNCTION: SHH 0x10820590 ?PushNewState@?$DisplayObjectBase@UTCinemaFilterGrainFX@@@@UAEXPBUTXMLSpecialFX@@H@Z
@@ -749,7 +749,7 @@ template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateDefaultInsta
 // FUNCTION: SHH 0x10820fc0 ??1TCinemaFilterBloomFX@@UAE@XZ
 // FUNCTION: SHH 0x10820ff0 ??1?$DisplayObjectBase@UTCinemaFilterDepthOfFieldFX@@@@QAE@XZ
 // FUNCTION: SHH 0x108210d0 ??1TCinemaFilterDepthOfFieldFX@@UAE@XZ
-// STUB: SHH 0x10821100 ??1?$DisplayObjectBase@UTCinemaFilterGrainFX@@@@QAE@XZ
+// FUNCTION: SHH 0x10821100 ??1?$DisplayObjectBase@UTCinemaFilterGrainFX@@@@QAE@XZ
 // FUNCTION: SHH 0x108211a0 ?GetHightestEnabledChannel@?$DisplayObjectBase@UTWeatherFXTextures@@@@IAEHXZ
 // FUNCTION: SHH 0x10821250 ?EnableChannel@?$DisplayObjectBase@UTWeatherFXTextures@@@@IAEXH@Z
 // FUNCTION: SHH 0x108212e0 ?DisableChannel@?$DisplayObjectBase@UTWeatherFXTextures@@@@IAEXH@Z

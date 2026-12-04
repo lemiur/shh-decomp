@@ -1,11 +1,11 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include "../../../Slayer/standard/TPropertySystem.h"
-
 #include "ISequencer.h"
 #include "InstanceManager.h"
 #include "TInstRenderData.h"
 #include "GO.h"
 #include <StdDynArray.hpp>
-
+// include: c:\slayer\PC
 static const char* s_szSequencerModes[2] =
 {
 	"Normal",
@@ -226,7 +226,7 @@ template void TArray<ISequencer_x::TSeqReference>::OnHeapReset();
 template ISequencer_x::TSeqReference& TArray<ISequencer_x::TSeqReference>::At(int);
 // FUNCTION: SHH 0x104dc3d0 ??$Destroy@PAUTSeqReference@ISequencer_x@@@opt@@YAXPAUTSeqReference@ISequencer_x@@0@Z
 template void opt::Destroy<ISequencer_x::TSeqReference*>(ISequencer_x::TSeqReference*, ISequencer_x::TSeqReference*);
-// STUB: SHH 0x104dc480 ??$Prop_AddGrpList__@UTSeqReference@ISequencer_x@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSeqReference@ISequencer_x@@@@FG0H@Z // The property template embeds a different include path.
+// FUNCTION: SHH 0x104dc480 ??$Prop_AddGrpList__@UTSeqReference@ISequencer_x@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSeqReference@ISequencer_x@@@@FG0H@Z
 // FUNCTION: SHH 0x104dc970 ??1?$TProperty_GroupList@UTSeqReference@ISequencer_x@@@@UAE@XZ
 template TProperty_GroupList<ISequencer_x::TSeqReference>::~TProperty_GroupList();
 // FUNCTION: SHH 0x104dc990 ?GetTypeInfo@?$TProperty_GroupList@UTSeqReference@ISequencer_x@@@@UBE?AUTTypeInfoPrim@@XZ

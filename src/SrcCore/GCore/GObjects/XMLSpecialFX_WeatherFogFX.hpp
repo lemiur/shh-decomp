@@ -103,4 +103,69 @@ inline void TWeatherFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: 
 	Serialize(f);
 }
 
+
+inline bool TWeatherFogFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10367520
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TWeatherFogFX* pTarget = static_cast<TWeatherFogFX*>(pTargetFXState);
+	TWeatherFogFX* pPrev = static_cast<TWeatherFogFX*>(pPrevEntry);
+
+	m_Settings.m_WorldSpaceScrollSpeed = InterpolateValue(pPrev->m_Settings.m_WorldSpaceScrollSpeed, pTarget->m_Settings.m_WorldSpaceScrollSpeed, MixRatio);
+	m_Settings.m_Power = InterpolateValue(pPrev->m_Settings.m_Power, pTarget->m_Settings.m_Power, MixRatio);
+	m_Settings.m_Fade = InterpolateValue(pPrev->m_Settings.m_Fade, pTarget->m_Settings.m_Fade, MixRatio);
+	m_Settings.m_BlurAmount = InterpolateValue(pPrev->m_Settings.m_BlurAmount, pTarget->m_Settings.m_BlurAmount, MixRatio);
+	m_Settings.m_Color.r = InterpolateValue(pPrev->m_Settings.m_Color.r, pTarget->m_Settings.m_Color.r, MixRatio);
+	m_Settings.m_Color.g = InterpolateValue(pPrev->m_Settings.m_Color.g, pTarget->m_Settings.m_Color.g, MixRatio);
+	m_Settings.m_Color.b = InterpolateValue(pPrev->m_Settings.m_Color.b, pTarget->m_Settings.m_Color.b, MixRatio);
+
+	m_Settings.m_DepthNear = InterpolateValue(pPrev->m_Settings.m_DepthNear, pTarget->m_Settings.m_DepthNear, MixRatio);
+	m_Settings.m_DepthNearRange = InterpolateValue(pPrev->m_Settings.m_DepthNearRange, pTarget->m_Settings.m_DepthNearRange, MixRatio);
+	m_Settings.m_DepthNearMaxDensity = InterpolateValue(pPrev->m_Settings.m_DepthNearMaxDensity, pTarget->m_Settings.m_DepthNearMaxDensity, MixRatio);
+	m_Settings.m_DepthFar = InterpolateValue(pPrev->m_Settings.m_DepthFar, pTarget->m_Settings.m_DepthFar, MixRatio);
+	m_Settings.m_DepthFarRange = InterpolateValue(pPrev->m_Settings.m_DepthFarRange, pTarget->m_Settings.m_DepthFarRange, MixRatio);
+	m_Settings.m_DepthFarMinDensity = InterpolateValue(pPrev->m_Settings.m_DepthFarMinDensity, pTarget->m_Settings.m_DepthFarMinDensity, MixRatio);
+
+	m_Settings.m_HeightLowerBound = InterpolateValue(pPrev->m_Settings.m_HeightLowerBound, pTarget->m_Settings.m_HeightLowerBound, MixRatio);
+	m_Settings.m_HeightLowerDensity = InterpolateValue(pPrev->m_Settings.m_HeightLowerDensity, pTarget->m_Settings.m_HeightLowerDensity, MixRatio);
+	m_Settings.m_HeightUpperBound = InterpolateValue(pPrev->m_Settings.m_HeightUpperBound, pTarget->m_Settings.m_HeightUpperBound, MixRatio);
+	m_Settings.m_HeightUpperDensity = InterpolateValue(pPrev->m_Settings.m_HeightUpperDensity, pTarget->m_Settings.m_HeightUpperDensity, MixRatio);
+	m_Settings.m_WorldToUVWScale = InterpolateValue(pPrev->m_Settings.m_WorldToUVWScale, pTarget->m_Settings.m_WorldToUVWScale, MixRatio);
+	m_Settings.m_OctaveBlendWeightsSpeed = InterpolateValue(pPrev->m_Settings.m_OctaveBlendWeightsSpeed, pTarget->m_Settings.m_OctaveBlendWeightsSpeed, MixRatio);
+
+	for (int i = 0; i < 4; ++i)
+	{
+		m_Settings.m_TurbulanceSpeed[i] = InterpolateValue(pPrev->m_Settings.m_TurbulanceSpeed[i], pTarget->m_Settings.m_TurbulanceSpeed[i], MixRatio);
+		m_Settings.m_TurbulanceMagnitude[i] = InterpolateValue(pPrev->m_Settings.m_TurbulanceMagnitude[i], pTarget->m_Settings.m_TurbulanceMagnitude[i], MixRatio);
+		m_Settings.m_OctaveBlendWeightBases[i] = InterpolateValue(pPrev->m_Settings.m_OctaveBlendWeightBases[i], pTarget->m_Settings.m_OctaveBlendWeightBases[i], MixRatio);
+		m_Settings.m_OctaveBlendWeightMagnitudes[i] = InterpolateValue(pPrev->m_Settings.m_OctaveBlendWeightMagnitudes[i], pTarget->m_Settings.m_OctaveBlendWeightMagnitudes[i], MixRatio);
+	}
+
+	m_enable = pTarget->m_enable || pPrev->m_enable;
+	return true;
+}
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TWeatherFogFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10368240
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TWeatherFogFX& other = static_cast<const TWeatherFogFX&>(otherEffect);
+
+	m_Settings = other.m_Settings;
+
+	return *this;
+}
+
 #endif

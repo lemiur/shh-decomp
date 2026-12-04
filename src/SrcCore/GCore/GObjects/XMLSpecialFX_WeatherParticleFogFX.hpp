@@ -136,4 +136,84 @@ inline void TWeatherParticleFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FU
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TWeatherParticleFogFX::operator=(const TXMLSpecialFX& newEffect) // FUNCTION: SHH 0x10369a60
+{
+	AssertType(newEffect.GetType());
+	TXMLSpecialFX::operator=(newEffect);
+	const TWeatherParticleFogFX& other = static_cast<const TWeatherParticleFogFX&>(newEffect);
+
+	UnlockResources();
+	m_farFogParams = other.m_farFogParams;
+	m_textureFilename = other.m_textureFilename;
+	LockResources();
+
+	return *this;
+}
+
+inline bool TWeatherParticleFogFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10369070
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TWeatherParticleFogFX* pTarget = static_cast<TWeatherParticleFogFX*>(pTargetFXState);
+	TWeatherParticleFogFX* pPrev = static_cast<TWeatherParticleFogFX*>(pPrevEntry);
+
+	m_farFogParams.m_color = InterpolateValue(pPrev->m_farFogParams.m_color, pTarget->m_farFogParams.m_color, MixRatio);
+	m_farFogParams.m_minSize = InterpolateValue(pPrev->m_farFogParams.m_minSize, pTarget->m_farFogParams.m_minSize, MixRatio);
+	m_farFogParams.m_maxSize = InterpolateValue(pPrev->m_farFogParams.m_maxSize, pTarget->m_farFogParams.m_maxSize, MixRatio);
+	m_farFogParams.m_fadeInTime = InterpolateValue(pPrev->m_farFogParams.m_fadeInTime, pTarget->m_farFogParams.m_fadeInTime, MixRatio);
+	m_farFogParams.m_halfDistribSizeNear = InterpolateValue(pPrev->m_farFogParams.m_halfDistribSizeNear, pTarget->m_farFogParams.m_halfDistribSizeNear, MixRatio);
+	m_farFogParams.m_halfDistribSizeFar = InterpolateValue(pPrev->m_farFogParams.m_halfDistribSizeFar, pTarget->m_farFogParams.m_halfDistribSizeFar, MixRatio);
+
+	m_farFogParams.m_farFadeoutBegin = InterpolateValue(pPrev->m_farFogParams.m_farFadeoutBegin, pTarget->m_farFogParams.m_farFadeoutBegin, MixRatio);
+	m_farFogParams.m_farFadeoutDepth = InterpolateValue(pPrev->m_farFogParams.m_farFadeoutDepth, pTarget->m_farFogParams.m_farFadeoutDepth, MixRatio);
+	m_farFogParams.m_nearFadeoutBegin = InterpolateValue(pPrev->m_farFogParams.m_nearFadeoutBegin, pTarget->m_farFogParams.m_nearFadeoutBegin, MixRatio);
+	m_farFogParams.m_nearFadeoutDepth = InterpolateValue(pPrev->m_farFogParams.m_nearFadeoutDepth, pTarget->m_farFogParams.m_nearFadeoutDepth, MixRatio);
+	m_farFogParams.m_maxAlpha = InterpolateValue(pPrev->m_farFogParams.m_maxAlpha, pTarget->m_farFogParams.m_maxAlpha, MixRatio);
+	m_farFogParams.m_minRotSpeed = InterpolateValue(pPrev->m_farFogParams.m_minRotSpeed, pTarget->m_farFogParams.m_minRotSpeed, MixRatio);
+	m_farFogParams.m_maxRotSpeed = InterpolateValue(pPrev->m_farFogParams.m_maxRotSpeed, pTarget->m_farFogParams.m_maxRotSpeed, MixRatio);
+	m_farFogParams.m_minVel = InterpolateValue(pPrev->m_farFogParams.m_minVel, pTarget->m_farFogParams.m_minVel, MixRatio);
+	m_farFogParams.m_maxVel = InterpolateValue(pPrev->m_farFogParams.m_maxVel, pTarget->m_farFogParams.m_maxVel, MixRatio);
+
+	m_farFogParams.m_numParticles = InterpolateValue(pPrev->m_farFogParams.m_numParticles, pTarget->m_farFogParams.m_numParticles, MixRatio);
+	m_farFogParams.m_divisorBase = InterpolateValue(pPrev->m_farFogParams.m_divisorBase, pTarget->m_farFogParams.m_divisorBase, MixRatio);
+	m_farFogParams.m_divisorMult = InterpolateValue(pPrev->m_farFogParams.m_divisorMult, pTarget->m_farFogParams.m_divisorMult, MixRatio);
+	m_farFogParams.m_averageNumParts = InterpolateValue(pPrev->m_farFogParams.m_averageNumParts, pTarget->m_farFogParams.m_averageNumParts, MixRatio);
+	m_farFogParams.m_systemMaxAlpha = InterpolateValue(pPrev->m_farFogParams.m_systemMaxAlpha, pTarget->m_farFogParams.m_systemMaxAlpha, MixRatio);
+
+	m_enable = pTarget->m_enable || pPrev->m_enable;
+	m_rampTime = pTarget->m_rampTime;
+	TRndWeatherParticleFog::SetTexture(m_particleFogTexture);
+	return true;
+}
+
 #endif

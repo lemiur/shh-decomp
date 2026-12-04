@@ -21,9 +21,9 @@ enum { TRIGGER_BEHAVIOR_SEQUENTIAL = 1, TRIGGER_BEHAVIOR_RANDOM = 2, TRIGGER_BEH
 #include "GWatchState.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-
-
-
+#include "TInstRenderData.h"
+#include "StdMathTrig.h"
+static const double DEGREES_TO_RADIANS = 0.017453292f;
 
 
 
@@ -772,10 +772,20 @@ ITriggerBound::~ITriggerBound() // FUNCTION: SHH 0x104e0bc0
 }
 
 
+bool ITriggerBound::Init() // FUNCTION: SHH 0x104e0c20
+{
+	m_enableGravity = false;
+	if (!ITrigger::Init())
+		return false;
 
+	m_boundproperties.m_matrix.Set(Mtx_GetWorld());
+	m_boundproperties.CreateBounds(this);
 
 
+	m_fFacingDotCompare = MCos(static_cast<float>(m_fFacingDotCompare * DEGREES_TO_RADIANS));
 
+	return true;
+}
 
 
 
@@ -1033,42 +1043,32 @@ ITriggerBound::~ITriggerBound() // FUNCTION: SHH 0x104e0bc0
 
 
 
+void ITriggerBound::Prop_Serialize() // FUNCTION: SHH 0x104e1820
+{
+	Parent::Prop_Serialize();
 
+	const char* pDescBounds[] =
+	{
+		"Cylinder",
+		"Sphere",
+		"Box",
+		"NONE",
+		0
+	};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddFlt("Radius", m_boundproperties.m_radius, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Height", m_boundproperties.m_height, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Width", m_boundproperties.m_width, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Length", m_boundproperties.m_length, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddBool("Retest for Trigger After Wait", m_bRetestAfterWait, 0)->SetHelpText("If True, and if 'Wait Trigger Again' is not zero, then at the end of a wait interval this class will trigger if touching something that can activate it.");
+	GetClassScriptDef()->Prop_AddBool("Trigger upon exit?", m_triggerUponExit, 0);
+	GetClassScriptDef()->Prop_AddBool("UnTrigger upon exit?", m_untriggerUponExit, 0);
+	GetClassScriptDef()->Prop_AddBool("No trigger when occupied?", m_NoTriggerWhenOccupied, 0)->SetHelpText("If true no one can trigger an occupied bound until it becomes unoccupied.");
+	GetClassScriptDef()->Prop_AddBool("Trigger When Facing", m_bTriggerWhenFacing, 0)->SetHelpText("Trigger only when that character is facing withing 90 degrees of the facing direction of this object")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Facing Degree Threshold", m_fFacingDotCompare, 0, -1e38f, 1e38f)->SetHelpText("The degree threshold that determines if character is aligned to facing or not.");
+	GetClassScriptDef()->Prop_AddInstPtrList("Objects to trigger on exit.", m_dTriggerUponExitList, 32, 0)->SetHelpText("This list of objects will receive a trigger when exiting a bound.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddDrp("Bound Type", m_boundproperties.m_boundShape, 0, pDescBounds, 4)->SetHelpText("Determines what geometry to use as the trigger area.")->nSlayEdPropType = 2;
+}
 
 void ITriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104e1b00
 {
@@ -1421,19 +1421,19 @@ ITriggerVisible::~ITriggerVisible() // FUNCTION: SHH 0x104e27e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITriggerVisible::Prop_Serialize() // FUNCTION: SHH 0x104e3430
+{
+	Parent::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddFlt("Radius", m_radius, 0, 0.0f, 1.0e38f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Wait on enter timer", m_inViewportTimer, 0, 0.0f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddFlt("Wait on exit timer", m_outViewportTimer, 0, 0.0f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddFlt("Maximum Viewable Distance", m_maxViewableDistance, 0, 0.0f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddInt("Number Of Ray Casts", m_numberOfRayCasts, 0, 0, 10);
+	GetClassScriptDef()->Prop_AddBool("Trigger Continuously while in viewport?", m_bContinuous, 0);
+	GetClassScriptDef()->Prop_AddBool("UnTrigger On Exit?", m_bUnTriggerOnExit, 0);
+	GetClassScriptDef()->Prop_AddBool("Trigger On Exit?", m_bTriggerOnExit, 0);
+	GetClassScriptDef()->Prop_AddInt("Number Of Frames  Between Ray Casts", m_numberOfFramesBetweenRayCasts, 0, 1, INT_MAX);
+}
 
 
 
@@ -1477,11 +1477,11 @@ ITriggerAnimChanger::~ITriggerAnimChanger() // FUNCTION: SHH 0x104e3a70
 {
 }
 
-
-
-
-
-
+void ITriggerAnimChanger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e3ad0
+{
+	dList.Add(new TInstRenderDataSprite("AnimChanger", 32.0f));
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+}
 
 void ITriggerAnimChanger::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x104e3bf0
 {
@@ -1628,11 +1628,11 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 
 
 
-
-
-
-
-
+void IFilterCounter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e4580
+{
+	dList.Add(new TInstRenderDataSprite("Filter_Counter", 32.0f));
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+}
 
 
 bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104e46a0

@@ -95,4 +95,16 @@ inline void TCinemaFilterDepthOfFieldFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION:
 	pCF->SetDOFNearFarPlane(m_near, m_far);
 }
 
+inline TXMLSpecialFX& TCinemaFilterDepthOfFieldFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10364820
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TCinemaFilterDepthOfFieldFX& other = static_cast<const TCinemaFilterDepthOfFieldFX&>(otherEffect);
+
+	m_near = other.m_near;
+	m_far = other.m_far;
+
+	return *this;
+}
+
 #endif

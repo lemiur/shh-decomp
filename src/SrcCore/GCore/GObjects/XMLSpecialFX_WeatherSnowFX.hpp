@@ -122,4 +122,93 @@ inline void TWeatherSnowFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION:
 	CommonSerialize(f);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TWeatherSnowFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036b890
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TWeatherSnowFX& other = static_cast<const TWeatherSnowFX&>(otherEffect);
+
+	m_enableFog = other.m_enableFog;
+	m_intensity = other.m_intensity;
+	m_intensityMin = other.m_intensityMin;
+	m_changeTimeMin = other.m_changeTimeMin;
+	m_changeTimeMax = other.m_changeTimeMax;
+	m_windDirection = other.m_windDirection;
+	m_windMagnitude = other.m_windMagnitude;
+	m_windChangeMin = other.m_windChangeMin;
+	m_windChangeMax = other.m_windChangeMax;
+	m_weatherFogIntensity = other.m_weatherFogIntensity;
+	m_snowSizeMin = other.m_snowSizeMin;
+	m_snowSizeMax = other.m_snowSizeMax;
+	m_snowLifeSpanMin = other.m_snowLifeSpanMin;
+	m_snowLifeSpanMax = other.m_snowLifeSpanMax;
+	m_snowGravityMin = other.m_snowGravityMin;
+	m_snowGravityMax = other.m_snowGravityMax;
+	m_snowDensityMin = other.m_snowDensityMin;
+	m_snowDensityMax = other.m_snowDensityMax;
+	m_blockableByGeometry = other.m_blockableByGeometry;
+
+	return *this;
+}
+
+inline bool TWeatherSnowFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036b180
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TWeatherSnowFX* pTarget = static_cast<TWeatherSnowFX*>(pTargetFXState);
+	TWeatherSnowFX* pPrev = static_cast<TWeatherSnowFX*>(pPrevEntry);
+
+	m_intensity = InterpolateValue(pPrev->m_intensity, pTarget->m_intensity, MixRatio);
+	m_intensityMin = InterpolateValue(pPrev->m_intensityMin, pTarget->m_intensityMin, MixRatio);
+	m_changeTimeMin = InterpolateValue(pPrev->m_changeTimeMin, pTarget->m_changeTimeMin, MixRatio);
+	m_changeTimeMax = InterpolateValue(pPrev->m_changeTimeMax, pTarget->m_changeTimeMax, MixRatio);
+	m_windDirection = InterpolateValue(pPrev->m_windDirection, pTarget->m_windDirection, MixRatio);
+	m_windMagnitude = InterpolateValue(pPrev->m_windMagnitude, pTarget->m_windMagnitude, MixRatio);
+	m_windChangeMin = InterpolateValue(pPrev->m_windChangeMin, pTarget->m_windChangeMin, MixRatio);
+	m_windChangeMax = InterpolateValue(pPrev->m_windChangeMax, pTarget->m_windChangeMax, MixRatio);
+	m_weatherFogIntensity = InterpolateValue(pPrev->m_weatherFogIntensity, pTarget->m_weatherFogIntensity, MixRatio);
+
+	m_snowSizeMin = InterpolateValue(pPrev->m_snowSizeMin, pTarget->m_snowSizeMin, MixRatio);
+	m_snowSizeMax = InterpolateValue(pPrev->m_snowSizeMax, pTarget->m_snowSizeMax, MixRatio);
+	m_snowLifeSpanMin = InterpolateValue(pPrev->m_snowLifeSpanMin, pTarget->m_snowLifeSpanMin, MixRatio);
+	m_snowLifeSpanMax = InterpolateValue(pPrev->m_snowLifeSpanMax, pTarget->m_snowLifeSpanMax, MixRatio);
+	m_snowGravityMin = InterpolateValue(pPrev->m_snowGravityMin, pTarget->m_snowGravityMin, MixRatio);
+	m_snowGravityMax = InterpolateValue(pPrev->m_snowGravityMax, pTarget->m_snowGravityMax, MixRatio);
+	m_snowDensityMin = InterpolateValue(pPrev->m_snowDensityMin, pTarget->m_snowDensityMin, MixRatio);
+	m_snowDensityMax = InterpolateValue(pPrev->m_snowDensityMax, pTarget->m_snowDensityMax, MixRatio);
+
+	m_enableFog = pTarget->m_enableFog || pPrev->m_enableFog;
+	m_enable = pTarget->m_enable || pPrev->m_enable;
+	m_blockableByGeometry = pTarget->m_blockableByGeometry || pPrev->m_blockableByGeometry;
+	return true;
+}
+
 #endif

@@ -124,4 +124,16 @@ inline bool TCinemaFilterTintFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXML
 	return true;
 }
 
+inline TXMLSpecialFX& TCinemaFilterTintFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10365b30
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TCinemaFilterTintFX& other = static_cast<const TCinemaFilterTintFX&>(otherEffect);
+
+	m_tintAmount = other.m_tintAmount;
+	m_tintColor = other.m_tintColor;
+
+	return *this;
+}
+
 #endif

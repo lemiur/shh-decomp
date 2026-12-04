@@ -47,4 +47,39 @@ struct TParticlePage
 	TParticlePage() { Clear(); }
 };
 
+#include "../../../StdGlobal/StdGlobalResource.h"
+
+struct TRndTexture;
+struct TRndParticleGeom;
+
+struct TParticleRenderAttributes
+{
+	unsigned int m_AlignMode;
+	unsigned int m_BlendMode;
+	TResource<TRndTexture> m_TextureHandle;
+	TResource<TRndTexture> m_pNormalMap;
+	TResource<TRndTexture> m_pHeightMap;
+	int m_ParticleCount;
+	int m_nTexFrameCount;
+	unsigned char m_nTexFrameCountAcross;
+	unsigned char m_nTexFrameCountDown;
+	float m_fFadeMult;
+	TVector m_SpinCenter;
+	TRGB m_diffuseTint;
+	TRGB m_specularTint;
+	float m_specularPower;
+	float m_refractionScale;
+	unsigned int m_renderFlags;
+	TRndParticleGeom* m_pParticleGeom;
+
+	TParticleRenderAttributes()
+		: m_AlignMode(0), m_BlendMode(0), m_nTexFrameCount(1),
+		  m_diffuseTint(1.0f, 1.0f, 1.0f), m_specularTint(1.0f, 1.0f, 1.0f)
+	{
+		m_SpinCenter.Zero();
+		m_renderFlags = 0;
+		m_pParticleGeom = 0;
+	}
+};
+
 #endif

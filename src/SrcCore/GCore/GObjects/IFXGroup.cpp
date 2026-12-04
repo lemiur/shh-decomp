@@ -12,7 +12,7 @@
 #include "../../../Slayer/Engine/eGraphics/particles/FXMeshTemplate.h"
 #include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 #include "StdAssert.h"
-
+#include "TInstRenderData.h"
 // FUNCTION: SHH 0x107b9230 ??0?$TArray@PAUTMatrix4@@@@QAE@XZ
 // FUNCTION: SHH 0x107b92b0 ??1?$TArray@PAUTMatrix4@@@@UAE@XZ
 // FUNCTION: SHH 0x107b93a0 ?OnHeapSwitch@?$TArray@PAUTMatrix4@@@@UAEXXZ
@@ -34,13 +34,13 @@ template void TArray<TMatrix4*>::Expand(int);
 template void TArray<TMatrix4*>::SetAllocLength(int);
 template TMatrix4** TArray<TMatrix4*>::Allocate(int);
 
-
-
-
-
-
-
-
+struct TFXMeshInstance;
+struct TInstRenderDataMeshEffect : public TInstRenderDataMesh
+{
+	RTTI_DECLARE(TInstRenderDataMeshEffect, TInstRenderDataMesh) // FUNCTION: SHH 0x107b8e30 // FUNCTION: SHH 0x107b8e60 // FUNCTION: SHH 0x107b8ee0 // FUNCTION: SHH 0x107b8f10
+	TFXMeshInstance* pFXMesh;
+	TInstRenderDataMeshEffect(const char* path, const char* name, TFXMeshInstance* mesh);
+};
 INSTANCE_IMPLEMENT(IFXGroup, IGroupEntity) // FUNCTION: SHH 0x107b4780 // FUNCTION: SHH 0x107b4790 // FUNCTION: SHH 0x107b47a0 // FUNCTION: SHH 0x107b47b0 // FUNCTION: SHH 0x107b47c0
 
 IFXGroup::IFXGroup() // FUNCTION: SHH 0x107b4800
@@ -850,6 +850,14 @@ void IFXGroup::OnResourceReloaded() // FUNCTION: SHH 0x107b7e60
 
 // Compiler-generated and template instances in this object:
 // FUNCTION: SHH 0x107b8d20 ??_EIFXGroup@@UAEPAXI@Z
+
+TInstRenderDataMeshEffect::TInstRenderDataMeshEffect(const char* path, const char* name, TFXMeshInstance* mesh) // FUNCTION: SHH 0x107b8d60
+	: TInstRenderDataMesh(path, name, false, 0), pFXMesh(mesh)
+{
+	bCanBeBuffered = false;
+}
+
+// FUNCTION: SHH 0x107b8f30 ??_GTInstRenderDataMeshEffect@@UAEPAXI@Z
 // FUNCTION: SHH 0x107b8f70 ??C?$TResource@UTFXTemplate@@@@QAEPAUTFXTemplate@@XZ
 // FUNCTION: SHH 0x107b90d0 ??C?$TResource@UTFXMeshTemplate@@@@QAEPAUTFXMeshTemplate@@XZ
 // FUNCTION: SHH 0x107b9960 ?CreateInstance@?$TScriptDefTemplate@UIFXGroup@@@@UAEPAUIInstance@@XZ

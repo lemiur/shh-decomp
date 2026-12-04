@@ -1,20 +1,20 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "ILensFlare.h"
 #include "InstanceManager.h"
-#include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 #include "GO.h"
 #include "StdList.h"
 const unsigned int RENDEROPT_VIEW_ANGLE_FADE = 1;
 const double DEGREES_TO_RADIANS = 0.017453292f;
+// include: c:\slayer\PC
 
 
-
-
-
-
-
+namespace
+{
+	enum { PARTICLE_RENDER_LENS_FLARE = 1 << 2 }; // The flag's name is inferred from both lens flare paths.
+}
 
 
 
@@ -912,37 +912,37 @@ void TLensFlare::CountElements() // FUNCTION: SHH 0x10731410
 	}
 }
 
+void TLensFlare::GetRenderAttributes_Glow(TParticleRenderAttributes& aRenderAttribs) // FUNCTION: SHH 0x107314b0
+{
+	aRenderAttribs.m_AlignMode = 0;
+	aRenderAttribs.m_BlendMode = 0;
+	aRenderAttribs.m_nTexFrameCount = m_usGlowTxrCount;
+	aRenderAttribs.m_nTexFrameCountAcross = static_cast<unsigned char>(m_usGlowTxrCount);
+	aRenderAttribs.m_nTexFrameCountDown = 1;
+	aRenderAttribs.m_ParticleCount = m_usGlowCount;
+	aRenderAttribs.m_TextureHandle = m_hndGlowTxr;
+	aRenderAttribs.m_SpinCenter.Zero();
+	aRenderAttribs.m_renderFlags = PARTICLE_RENDER_LENS_FLARE;
+	aRenderAttribs.m_pParticleGeom = m_pGlowGeom;
+	aRenderAttribs.m_fFadeMult = m_fFadeValue;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TLensFlare::GetRenderAttributes_Reflections(TParticleRenderAttributes& aRenderAttribs) // FUNCTION: SHH 0x10731580
+{
+	aRenderAttribs.m_AlignMode = 0;
+	aRenderAttribs.m_BlendMode = 0;
+	aRenderAttribs.m_nTexFrameCount = m_usReflectTxrCount;
+	aRenderAttribs.m_nTexFrameCountAcross = static_cast<unsigned char>(m_usReflectTxrCount);
+	aRenderAttribs.m_nTexFrameCountDown = 1;
+	aRenderAttribs.m_ParticleCount = m_usReflectCount;
+	aRenderAttribs.m_TextureHandle = m_hndReflectionsTxr;
+	aRenderAttribs.m_SpinCenter.Zero();
+	aRenderAttribs.m_renderFlags = PARTICLE_RENDER_LENS_FLARE;
+	aRenderAttribs.m_pParticleGeom = m_pReflectionGeom;
+	aRenderAttribs.m_fFadeMult = m_fFadeValue;
+}
 
 
 
@@ -1071,14 +1071,14 @@ bool TLensFlare::GetFadeAngleData(float& fFadeBegin, float& fFadeEnd) // FUNCTIO
 	return false;
 }
 
-
-
-
-
-
-
-
-
+void TLensFlare::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x10731b90
+{
+	pPropertySystem->Prop_AddStr("Lensflare Name", m_strLensFlareName, 0)->SetHelpText("Name of the Lensflare");
+	pPropertySystem->Prop_AddIGrp_("Glow Properties", m_aGlow, 0, __FILE__, __LINE__);
+	pPropertySystem->Prop_AddIGrp_("Reflection Properties", m_aReflect, 0, __FILE__, __LINE__);
+	pPropertySystem->Prop_AddIGrp_("Render Options", m_aRenderOptions, 0, __FILE__, __LINE__);
+	pPropertySystem->Prop_AddTfm("CopiedWorldPosition", m_tmMatrix, 6);
+}
 
 
 
@@ -1523,11 +1523,8 @@ template IInstance* TScriptDefTemplate<ILensFlare>::CreateDefaultInstance();
 // STUB: SHH 0x10730400 ?UpdateLens@TLensFlare@@QAEXMABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
 
 
-// STUB: SHH 0x107314b0 ?GetRenderAttributes_Glow@TLensFlare@@QAEXAAUTParticleRenderAttributes@@@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
-// STUB: SHH 0x10731580 ?GetRenderAttributes_Reflections@TLensFlare@@QAEXAAUTParticleRenderAttributes@@@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
 // STUB: SHH 0x10731650 ?Render@TLensFlare@@QAEXABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x107317a0 ?Render@TLensFlare@@QAEXABUTMatrix4@@ABUTRGBA@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x10731b90 ?Prop_Serialize@TLensFlare@@UAEXPAUTPropertySystem@@@Z // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x10731c60 ?ResourceSerialize@TLensFlare@@SAPAXAAUTArchive@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10731e20 ??0ILensFlare@@QAE@XZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10732180 ?SlayEd_QueryDrawInfo@ILensFlare@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The native editor render-data constructor or caller has not been reconstructed.
@@ -1536,12 +1533,14 @@ template IInstance* TScriptDefTemplate<ILensFlare>::CreateDefaultInstance();
 // STUB: SHH 0x10732720 ?Prop_Serialize@ILensFlare@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x10733d30 ??4TLensFlare_RenderOpts@@QAEAAU0@ABU0@@Z // The native definition or the caller that emits it is still open.
 // STUB: SHH 0x10733e70 ?SetElementCount@TRndImmStream@@QAEXG@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
-// STUB: SHH 0x10733f50 ??0TParticleRenderAttributes@@QAE@XZ // The particle or immediate-stream implementation is needed to recover this renderer operation.
+// STUB: SHH 0x10733f50 ??0TParticleRenderAttributes@@QAE@XZ // The inline constructor is defined in RndParticle.h. The render caller that emits it remains open.
 // FUNCTION: SHH 0x10734220 ?GetIndex@?$TParticlePool@UTFXParticleBasic@@@@QAEHPAUTFXParticleBasic@@@Z
 // FUNCTION: SHH 0x107342b0 ?Allocate@?$TParticlePool@UTFXParticleBasic@@@@QAEPAUTFXParticleBasic@@XZ
 // FUNCTION: SHH 0x10734390 ?FreeChain@?$TParticlePool@UTFXParticleBasic@@@@QAEXPAUTFXParticleBasic@@@Z
-// STUB: SHH 0x10735640 ??$Prop_AddGrpList__@UTLens_GlowElement@@UTPropertySystem@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLens_GlowElement@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
-// STUB: SHH 0x10735a60 ??$Prop_AddGrpList__@UTLens_ReflectElement@@UTPropertySystem@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLens_ReflectElement@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+// FUNCTION: SHH 0x10735640 ??$Prop_AddGrpList__@UTLens_GlowElement@@UTPropertySystem@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLens_GlowElement@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<TLens_GlowElement, TPropertySystem>(const char*, TArray<TLens_GlowElement>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x10735a60 ??$Prop_AddGrpList__@UTLens_ReflectElement@@UTPropertySystem@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLens_ReflectElement@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<TLens_ReflectElement, TPropertySystem>(const char*, TArray<TLens_ReflectElement>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x10737170 ??4TLens_GlowElement@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10737200 ??_G?$TProperty_GroupList@UTLens_ReflectElement@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10737240 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLens_GlowElement@@@@UTLens_GlowElement@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z

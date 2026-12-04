@@ -9,20 +9,20 @@
 #include "TProperty.h"
 #include "StdMemory.h"
 
+#include "TInstRenderData.h"
+#include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 
+struct TInstRenderDataLightProjector : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataLightProjector, TInstRenderData) // FUNCTION: SHH 0x104afc00 // FUNCTION: SHH 0x104afc30 // FUNCTION: SHH 0x104afcb0 // FUNCTION: SHH 0x104afce0
 
+	TLightProjector* m_pProjectorProps;
 
-
-
-
-
-
-
-
-
-
-
-
+	TInstRenderDataLightProjector(TLightProjector* pProjectorProps)
+		: TInstRenderData(RENDER_DEFAULT), m_pProjectorProps(pProjectorProps)
+	{
+	}
+};
 
 
 
@@ -258,21 +258,21 @@ void ILightProjector::Prop_Serialize() // STUB: SHH 0x104ae720 // The property r
 }
 
 
+void ILightProjector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104aeb30
+{
+	dList.Add(new TInstRenderDataSprite("Light", 32.0f));
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_yNeg));
 
+	if (!m_aProjProps.m_strCustomTexture.IsEmpty())
+		m_aProjProps.m_hndTexture = TParticleSynthInterface::GetInterface()->Texture_Precache(*TString(*m_aProjProps.m_strCustomTexture), true);
+	else
+		m_aProjProps.m_hndTexture = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TInstRenderDataLightProjector* pLightProjector = new TInstRenderDataLightProjector(&m_aProjProps);
+	pLightProjector->m_nFilter = RENDER_LIGHT;
+	dList.Add(pLightProjector);
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -293,6 +293,7 @@ void ILightProjector::SlayEd_Init() // FUNCTION: SHH 0x104aef40 // The retail ed
 // FUNCTION: SHH 0x104afa40 ??4TLightProjector@@QAEAAU0@ABU0@@Z
 
 
+// FUNCTION: SHH 0x104afd00 ??_ETInstRenderDataLightProjector@@UAEPAXI@Z
 // FUNCTION: SHH 0x104afd40 ?CreateInstance@?$TScriptDefTemplate@UILightProjector@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ILightProjector>::CreateInstance();
 // FUNCTION: SHH 0x104afec0 ?GetTypeInfo@?$TScriptDefTemplate@UILightProjector@@@@UAE?AUTTypeInfoPrim@@XZ
