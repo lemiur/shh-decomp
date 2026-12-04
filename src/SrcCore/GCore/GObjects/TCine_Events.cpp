@@ -16,8 +16,8 @@ enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "../TGCoreInterface.h"
 #include "TCinematics.h"
 #include "TCinematic.h"
-
-
+#include "ICinematicsManager.h"
+#include "DialogueEngine.h"
 
 
 
@@ -332,7 +332,7 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-void TCine_Event::Init() // STUB: SHH 0x10777310
+void TCine_Event::Init() // STUB: SHH 0x10777310 // The persistent-data initialization inlines differently and changes the frame.
 {
 	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
 	if (TPersistentData<TCine_EventPersistent>::Init())
@@ -349,7 +349,7 @@ void TCine_Event::Init() // STUB: SHH 0x10777310
 
 
 
-void TCine_Event::Deinit() // STUB: SHH 0x107773a0
+void TCine_Event::Deinit() // STUB: SHH 0x107773a0 // The retail persistent-data deinitialization reserves a larger frame.
 {
 	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__);
 	TPersistentData<TCine_EventPersistent>::Deinit();
@@ -369,7 +369,7 @@ void TCine_Event::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x10777460
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Remove(pEvent->GetID());
 }
 
-TCine_Event* TCine_Event::FindEvent(int nID) // STUB: SHH 0x107774b0
+TCine_Event* TCine_Event::FindEvent(int nID) // STUB: SHH 0x107774b0 // The persistent hash lookup reserves additional stack storage in retail.
 {
 	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Find(nID);
 }
@@ -1066,6 +1066,40 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 	}
 }
 
+TString TCine_Trigger::GetValue() // FUNCTION: SHH 0x10779020
+{
+
+	if (m_dTriggerObjects.Length() > 0)
+	{
+		if (m_dTriggerObjects.Length() == 1)
+		{
+			return TString("%s (%d)%s", m_dTriggerObjects.At(0)->m_instanceName.ToCharPtr(), m_dTriggerObjects.At(0)->GetID(), m_bUntrigger ? " [Untrigger]" : "");
+		}
+		else
+			return TString("[%d objects] %s", m_dTriggerObjects.Length(), m_bUntrigger ? " [Untrigger]" : "");
+	}
+	else
+		return TString("Undefined (-1)");
+}
+
+bool TCine_Trigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779170
+{
+	if (m_dTriggerObjects.Length())
+	{
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			IObject* pObject = m_dTriggerObjects.At(i).GetPtr();
+			if (!pObject)
+				continue;
+
+			if (IStandard->base.pIF->pStaticParams)
+			{
+				if (!m_bDontTriggerWhenSkipping || !TGO::Cine_IsCutsceneSkipping())
+					IObject::GlobalSendTrigger(pObject, m_bUntrigger, pOwner, false, 0, false);
+			}
+			else if (TGO::RunningEditor() && !m_bUntrigger)
+				pObject->SlayEd_Trigger();
+		}
 
 
 
@@ -1073,48 +1107,14 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 
 
 
+		if (IStandard->base.pIF->pStaticParams && m_bUntriggerAtEndOfCutscene)
+			static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->AddCutsceneUntriggerItems(m_dTriggerObjects);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -1496,16 +1496,16 @@ bool TCine_AnimationTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
+void TCine_AnimationTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077a5f0
+{
+	TCine_Event::Prop_Serialize();
+	UpdateAnimationArray(0);
+	Prop_AddDataDrpStr("Animation Name", m_strAnimationName, 0, m_aAnimationArray)->SetHelpText("Name of animimation to play.");
+	Prop_AddFlt("Tween Time", m_fTweenSecs, 0, 0.0f, 100.0f)->SetHelpText("The time in seconds to merge into the next animation.");
+	Prop_AddInt("Skip Frames", m_nSkipFrames, 0, 0, INT_MAX);
+	Prop_AddFlt("Script Speed Scale", m_fScriptSpeedScale, 0, 0.01f, 50.0f);
+	Prop_AddBool("Disable Auto Speed Adjustment", m_bDisableAutomaticPlaybackSpeedAdjustment, 0);
+}
 
 
 void TCine_AnimationTrigger::UpdateAnimationArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a720
@@ -1587,25 +1587,25 @@ bool TCine_FacialTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH
 	return pTrigger ? StrICmp(*pTrigger->m_strFacialName, *m_strFacialName) == 0 && pTrigger->m_fTweenTime == m_fTweenTime && pTrigger->m_fDuration == m_fDuration : false;
 }
 
+void TCine_FacialTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077aa60
+{
+	TCine_Event::Prop_Serialize();
 
+	struct TInline
+	{
+		static int StringCompare(const char* const* pLeft, const char* const* pRight) // FUNCTION: SHH 0x1077ab80
+		{
+			return StrICmp(*pLeft, *pRight);
+		}
+	};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<const char*> names;
+	ICharacter::GetMeshAnimExpressionList(names);
+	names.Sort(TInline::StringCompare);
+	Prop_AddDrpStr("Facial Name", m_strFacialName, 0, names)->SetHelpText("The facial animation to play.");
+	Prop_AddFlt("Tween Time", m_fTweenTime, 0, 0.0f, 100.0f)->SetHelpText("The time in seconds to merge into the next facial animation.");
+	Prop_AddFlt("Duration", m_fDuration, 0, 0.0f, 100000.0f)->SetHelpText("The time in seconds to hold the facial animation.");
+}
 
 
 
@@ -1976,10 +1976,6 @@ void TCine_Dialog::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077bb00
 
 
 
-
-
-
-
 	if (aArchive.version > 0x42011)
 	{
 		aArchive << m_strType;
@@ -1993,6 +1989,86 @@ void TCine_Dialog::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077bb00
 		aArchive << m_bUseDialogueEngineCamera;
 	}
 }
+bool TCine_Dialog::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077bbc0
+{
+	if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping())
+	{
+		if (m_nPlayingThread && !TGO::Interface_DialogueEngine()->IsThreadPlaying(m_nPlayingThread))
+			m_nPlayingThread = 0;
+
+		if (!m_nPlayingThread)
+		{
+			TString temp;
+
+			m_nPlayingThread = TGO::Interface_DialogueEngine()->PlayDialog(0, m_strType, m_strLineTag, m_strListenerTag, m_strSpeakerTag, temp);
+
+
+
+
+			if (m_nPlayingThread)
+			{
+				enum { THREAD_FREEZE_CINEMATIC = 0x01000000, THREAD_CGC = 0x02000000 }; // Names inferred from the cinematic fields and IsCGCPlaying.
+				int nFlags = 0;
+				if (m_bFreezeCinematic)
+					nFlags |= THREAD_FREEZE_CINEMATIC;
+				if (m_bUseDialogueEngineCamera)
+					nFlags |= THREAD_CGC;
+				TGO::Interface_DialogueEngine()->SetThreadFlags(m_nPlayingThread, nFlags);
+			}
+		}
+	}
+
+
+
+
+
+
+	return false;
+}
+bool TCine_Dialog::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077bd00
+{
+	TCine_Dialog* pCineDialog = rtti_cast<TCine_Dialog>(pEvent);
+	return pCineDialog ? m_strType == pCineDialog->m_strType && m_strSpeakerTag == pCineDialog->m_strSpeakerTag && m_strListenerTag == pCineDialog->m_strListenerTag && m_strLineTag == pCineDialog->m_strLineTag : false;
+}
+
+
+TString TCine_Dialog::GetValue() // FUNCTION: SHH 0x1077be70
+{
+	TString strReturn;
+
+	if (!m_strType.IsEmpty())
+	{
+		strReturn.Append(TString("[%s] ", *m_strType));
+	}
+
+	if (!m_strSpeakerTag.IsEmpty())
+	{
+		strReturn.Append(TString("Speaker: %s", *m_strSpeakerTag));
+	}
+
+	if (!m_strLineTag.IsEmpty())
+	{
+		if (!strReturn.IsEmpty())
+		{
+			strReturn.Append(", ");
+		}
+		strReturn.Append(TString("Line: %s", *m_strLineTag));
+	}
+
+	if (!m_strListenerTag.IsEmpty())
+	{
+		if (!strReturn.IsEmpty())
+		{
+			strReturn.Append(", ");
+		}
+		strReturn.Append(TString("Listener: %s", *m_strListenerTag));
+	}
+
+
+	return strReturn;
+}
+
+
 
 
 void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x1077c520 // Retail retains more stack storage around the hash lookup.

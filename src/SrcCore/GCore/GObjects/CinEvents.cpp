@@ -13,9 +13,9 @@
 #include "XMLSpecialFXManager.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "ICinematicsPlayer.h"
-
-
-
+#include "ICutscene.h"
+#include "ILetterBox.h"
+#define LETTERBOX_DEFAULT_SIZE 0.217f
 
 
 
@@ -478,17 +478,17 @@ void TCinEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_TriggerFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b810
+{
+	for (int i = 0; PARTICLE_EVENT_NAMES[i]; ++i)
+	{
+		if (StrICmp(PARTICLE_EVENT_NAMES[i], *m_eventName) == 0)
+		{
+			m_event = static_cast<EParticleEventMsg>(i);
+			break;
+		}
+	}
+}
 
 
 void TCinEvent_TriggerFX::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b870
@@ -661,21 +661,21 @@ void TCinEvent_LetterBoxControl::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
+void TCinEvent_LetterBoxControl::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074bfe0
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_Enable)
+	{
+		ICutscene* pCutscene = ICutscene::GetCurrent();
+		if (pCutscene)
+			static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(true, m_Time, pCutscene->GetClosePercentage());
+		else
+			static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(true, m_Time, LETTERBOX_DEFAULT_SIZE);
+	}
+	else
+		static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(false, m_Time, LETTERBOX_DEFAULT_SIZE);
+}
 
 
 
@@ -1347,13 +1347,13 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
 // STUB: SHH 0x1074b610 ?Init@TCinEvent_PlaySound@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074b810 ?Init@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 
 
 
 // STUB: SHH 0x1074bd00 ?Event_Trigger@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074be20 ?Event_StopPlaying@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074bfe0 ?Event_Trigger@TCinEvent_LetterBoxControl@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 
 
 // STUB: SHH 0x1074c1c0 ?Event_Trigger@TCinEvent_ShowMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.

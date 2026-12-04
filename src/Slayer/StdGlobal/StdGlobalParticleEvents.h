@@ -2,7 +2,7 @@
 #define STDGLOBALPARTICLEEVENTS_H
 
 #include "../Engine/eGraphics/particles/FXEventMapper.h"
-
+extern const char* PARTICLE_EVENT_NAMES[18];
 struct TFXEvent
 {
 	TFXEvent(EParticleEventMsg msg) : m_msg(msg) {}

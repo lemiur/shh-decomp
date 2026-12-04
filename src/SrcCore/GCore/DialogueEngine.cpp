@@ -1698,30 +1698,30 @@ void TDialogueEngine::StopActorThreads(IObject* actor) // FUNCTION: SHH 0x101278
 
 
 
-// IObject* TDialogueEngine::GetActorFromTag(const TString& tag) // STUB: SHH 0x101278d0 // The retail body remains to reconstruct.
+
+
+IObject* TDialogueEngine::GetActorFromTag(const TString& tag) // FUNCTION: SHH 0x101278d0
+{
 
 
 
+	IObject* pObj = 0;
+	if (tag.Length() == 0 && CurrentLineIndex > 0)
+	{
+		int index = FindPlayingIndex(CurrentLineIndex);
+		if (index > -1)
+			pObj = Playing[index].Actor;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pObj)
+	{
+		TString temp;
+		pObj = GetSpeakerActor(tag, temp);
+	}
+	return pObj;
+}
 // IObject* TDialogueEngine::GetSpeakerActor(const TString& SpeakerTag, const TString& Tag) // STUB: SHH 0x10127990 // The retail body remains to reconstruct.
 
 

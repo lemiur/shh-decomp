@@ -8,9 +8,9 @@
 #include "StdMathInclude.h"
 #include "StdMathTrig.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "ICameraControl.h"
 
 
 
@@ -86,28 +86,28 @@ void TCineList::SerializeEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2d30
 }
 
 
+void TCineList::AddEvent(TCine_Event* pEvent) // STUB: SHH 0x107a2d50 // Retail emits larger iterator temporaries around the ordered event insertion.
+{
+	TCine_Event* pEventPrev = TCine_Event::FindEvent(pEvent->GetID());
+	if (pEvent->GetID() <= 0 || (pEventPrev && pEventPrev != pEvent))
+	{
+		pEvent->NewID();
+	}
+
+	m_iLastAccess = GetLastEvent(pEvent->m_fTime);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_iLastAccess != End())
+	{
+		++m_iLastAccess;
+		m_iLastAccess = Insert(m_iLastAccess, pEvent);
+	}
+	else
+		m_iLastAccess = Insert(GetFirstEvent(pEvent->m_fTime), pEvent);
+	TCine_Event::AddEvent(pEvent);
+}
 void TCineList::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2eb0
 {
 	RemoveEvent(pEvent, false);
@@ -846,21 +846,21 @@ void TCinePositionList::EnableSplineReset(bool bEnable) // FUNCTION: SHH 0x107a4
 
 
 
+bool TCineFOVList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a5350
+{
+	if (Length() > 0)
+	{
+		float fFOV = GetFOV(aCineElapse.m_aElapseZone.m_fEndTime);
 
 
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			TGO::Interface_MasterCamera()->SetTempFOV(fFOV);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 float TCineFOVList::GetFOV(float fTime) // FUNCTION: SHH 0x107a53e0
 {
@@ -981,21 +981,21 @@ float TCineAlphaList::GetAlpha(float fTime) // FUNCTION: SHH 0x107a5620
 
 
 
+void TCineFadeList::PausedTick() // FUNCTION: SHH 0x107a57b0
+{
+	TRGBA fadeColor(0.0f, 0.0f, 0.0f, 0.0f);
+	TEventInterp eventInterp;
+	if (GetInterpolation(0.0f, eventInterp))
+	{
+		TCine_Fade* pFadePrev = static_cast<TCine_Fade*>(eventInterp.m_pInterpPrev);
+		fadeColor = pFadePrev->GetFade();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		TRnd2DPrim::FullScreenRectangle(fadeColor, true, 0.0f, false, TRndScene::GetDefaultUI2DListID());
+	}
+}
 
 
 
@@ -2007,15 +2007,15 @@ bool TCinematic::SetTime(float fTime) // FUNCTION: SHH 0x107a9c50
 
 
 
-
-
-
-
-
-
-
-
-
+float TCinematic::GetElapseTime(float fTime) // FUNCTION: SHH 0x107aa220
+{
+	if (m_bLoop && fTime > GetLastEventTime())
+	{
+		fTime = MathWrapRangeFloat(fTime, GetFirstEventTime(), GetLastEventTime());
+	}
+	TCine_Event::AdjustTick(fTime, false);
+	return fTime;
+}
 void TCinematic::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107aa2e0
 {
 	m_vPivot = tm * m_vPivot;
@@ -2071,14 +2071,14 @@ TVector TCinematic::GetPosition(float fTime) // FUNCTION: SHH 0x107aa3c0
 
 
 
+TVector TCinematic::GetLocalRotation(float fTime) // FUNCTION: SHH 0x107aa5f0
+{
+	if (m_aCineLocalRotationList.Length() == 1)
+		return static_cast<TCine_Orientation*>(*m_aCineLocalRotationList.Begin())->GetOrientation();
 
-
-
-
-
-
-
-
+	TVector vReturn = m_aCineLocalRotationList.GetRotation(GetElapseTime(fTime));
+	return vReturn;
+}
 
 
 
@@ -2308,7 +2308,6 @@ template void TArray<TCine_Event*>::Add(TArray<TCine_Event*> const&);
 // FUNCTION: SHH 0x107af960 ??4?$TArray@PAUT_Keyframe@@@@QAEAAU0@ABU0@@Z
 template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*> const&);
 
-// STUB: SHH 0x107a2d50 ?AddEvent@TCineList@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 
 
 
@@ -2337,13 +2336,12 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107a4d50 ?GetRotation@TCineOrientationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a4fa0 ?GetRotation@TCineLocalRotationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a51f0 ?GetScale@TCineScaleList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a5350 ?Elapse@TCineFOVList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
 
 
 
 
 // STUB: SHH 0x107a56c0 ?Elapse@TCineFadeList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a57b0 ?PausedTick@TCineFadeList@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a5880 ?GetFade@TCineFadeList@@UAE?AUTRGBA@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a64a0 ??0TCinematic@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a6f10 ??1TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
@@ -2373,10 +2371,10 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107a9c70 ?Elapse@TCinematic@@IAE_NM_N@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a9e30 ?TriggerEvents@TCinematic@@QAE_NMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a9f70 ?GetElapseZones@TCinematic@@IAEHMMQAUTElapseZone@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107aa220 ?GetElapseTime@TCinematic@@IAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
 
 // STUB: SHH 0x107aa450 ?GetRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107aa5f0 ?GetLocalRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
 // STUB: SHH 0x107aa6f0 ?GetScale@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aaa20 ?GetParentMatrix@TCinematic@@IAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aab00 ?Mtx_GetLocal@TCinematic@@UAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.

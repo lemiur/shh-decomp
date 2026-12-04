@@ -11,7 +11,7 @@
 #include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "TProperty.h"
 #include "StdRTTI.h"
-struct TArchive;
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 struct TProperty;
 struct TRTTI;
 struct TMovieMesh;
@@ -462,15 +462,15 @@ void IMovieTrigger::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
+void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
+{
+	if (!IsMovieLoaded())
+	{
+		m_pMovieInterface = TRndPlaybackInterface::LoadMovie(*m_movieName, m_bFullScreen, m_bPlayBehindUI);
+		bool bSoundEnabled = !!TSoundAPI::GetSingleton()->GetContext();
+		m_pMovieInterface->SetSoundEnabled(bSoundEnabled);
+	}
+}
 
 
 

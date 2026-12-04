@@ -281,7 +281,7 @@ TCinematic* TCinematics::GetCinematic(int nIndex) // FUNCTION: SHH 0x107b1e90
 }
 
 
-
+// STUB: SHH 0x107b1ec0 ?Find@TCinematics@@QAEHPBD@Z // Retail compares the protected TString directly. Recover its original access path.
 
 
 
@@ -566,30 +566,30 @@ void TCinematics::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int 
 
 
 
+bool TCinematics::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x107b2da0
+{
+	bool bTag = aArchive.Tag("TCinematics");
+	ASSERTMSG(bTag, "Tag error with TCinematics when serializing save game");
+	if (!bTag)
+		return false;
 
+	aArchive << m_cinematicSpeed;
+	aArchive << m_bPositionLocked;
+	aArchive << m_bOrientationLocked;
+	aArchive << m_nCurrentCinematic;
+	aArchive << m_aCineEventData.m_fLastParentTime;
+	aArchive << m_aCineEventData.m_fTime;
+	aArchive << m_aCineEventData.m_fTimeScale;
+	m_aCineEventData.m_tmInitial.Serialize(aArchive);
 
+	// Keep the reserved vector field in the original save-game layout.
+	TVector dummy(0.0f, 0.0f, 0.0f);
+	aArchive << dummy;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int id = m_aCineEventData.m_pObject->GetID();
+	aArchive << id;
+	return true;
+}
 
 
 

@@ -1268,33 +1268,33 @@ void IDialogueTreeManager::ScanInput() // FUNCTION: SHH 0x10d43db0
 }
 
 
+ICharacterSilentHill* IDialogueTreeManager::FindBestCharacter() // FUNCTION: SHH 0x10d43e00
+{
+	TArray<ICharacterSilentHill*> dCharacterList;
+	FindCharacters(dCharacterList);
+	FilterCharacters(dCharacterList);
+
+	if (dCharacterList.Length() == 0)
+		return 0;
 
 
 
+	return dCharacterList[0];
+}
+
+IDialogueTreePoint* IDialogueTreeManager::FindBestDialoguePoint() // FUNCTION: SHH 0x10d43ea0
+{
+	TArray<IDialogueTreePoint*> dPointList;
+	FindDialoguePoints(dPointList);
+	FilterDialoguePoints(dPointList);
+
+	if (dPointList.Length() == 0)
+		return 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return dPointList[0];
+}
 
 
 
