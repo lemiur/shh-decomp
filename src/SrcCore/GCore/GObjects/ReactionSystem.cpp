@@ -1202,3 +1202,6 @@ void TReactionTable::Term() // FUNCTION: SHH 0x1070cc40
 }
 // FUNCTION: SHH 0x1070ece0 ??_GTReactionGenericTable@@UAEPAXI@Z
 // FUNCTION: SHH 0x1070ed30 ??_GTReactionTable@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10713410 ??$UninitializedCopy@PAUTReactionRule@@PAU1@@opt@@YAXPAUTReactionRule@@00@Z
+// FUNCTION: SHH 0x10713dc0 ??$Move@PAUTReactionRule@@PAU1@@opt@@YAXPAUTReactionRule@@00@Z

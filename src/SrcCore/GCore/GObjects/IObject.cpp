@@ -130,6 +130,13 @@ bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // 
 	return bIsRef || IInstance::IsInstanceRef(pInstance, nUpdateTypes);
 }
 
+float IObject::CinematicsAlpha() // FUNCTION: SHH 0x1033d0d0
+{
+	if (m_pCinematics != 0 && Cine_IsPlaying())
+		return m_pCinematics->GetCurrentCinematic()->GetAlpha(m_pCinematics->GetTime());
+	return 1.0f;
+}
+
 void IObject::Trigger() // FUNCTION: SHH 0x1033d140
 {
 }
@@ -171,6 +178,22 @@ void IObject::Sleep_Allow(bool bAllow) // FUNCTION: SHH 0x1033e570
 		m_sleepData.neverSleep = true;
 		Sleep_Set(false);
 	}
+}
+
+bool IObject::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1033e600
+{
+	switch (nType)
+	{
+	case 1001:
+	case 1002:
+	case 1005:
+	case 1008:
+	case 1009:
+	case 20001:
+	case 20002:
+		return true;
+	}
+	return false;
 }
 
 void IObject::Sleep_Set(bool bSleep) // FUNCTION: SHH 0x1033e5b0
@@ -241,6 +264,27 @@ float IObject::Cine_GetLastEventTime() // FUNCTION: SHH 0x1033f270
 	return fTime;
 }
 
+bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
+{
+	bool bFinished = true;
+	switch (m_nCineState)
+	{
+	case CINESTATE_PLAY:
+		if (m_pCinematics)
+			bFinished &= m_pCinematics->IsDone();
+		if (m_pParent.GetPtr() && m_pParent->m_pCinematics)
+			bFinished &= m_pParent->m_pCinematics->IsDone();
+		break;
+	case CINESTATE_STOP:
+		bFinished = true;
+		break;
+	case CINESTATE_DIRECTOR_PLAYING:
+		bFinished = false;
+		break;
+	}
+	return bFinished;
+}
+
 void IObject::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& output) // FUNCTION: SHH 0x103401c0
 {
 }
@@ -257,6 +301,12 @@ bool IObject::Event_GainParent(const TEventParams_GainParent& params) // FUNCTIO
 	if (m_pCinematics)
 		m_pCinematics->SetInitialParentPosition(params.m_pObject->Mtx_GetWorld().rl);
 	return true;
+}
+
+void IObject::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTION: SHH 0x10340350
+{
+	if (m_pCinematics)
+		m_pCinematics->SetInitialParentPosition(TVector(0.0f, 0.0f, 0.0f));
 }
 
 void IObject::Event_LoseChild(const TEventParams_LoseChild& loseChild) // FUNCTION: SHH 0x103403b0
@@ -276,6 +326,16 @@ const TMatrix4& IObject::Mtx_GetWorld() const // FUNCTION: SHH 0x10340490
 const char* IObject::Cine_GetScriptName() // FUNCTION: SHH 0x10340a00
 {
 	return "";
+}
+
+bool IObject::Mtx_GetKeyframeLocal(TMatrix4& output) const // STUB: SHH 0x10340a10
+{
+	if (m_pCinematics)
+	{
+		output = m_pCinematics->Mtx_GetLocal(m_pCinematics->GetTime());
+		return true;
+	}
+	return false;
 }
 
 void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Retail reserves eight additional bytes in the stack frame.

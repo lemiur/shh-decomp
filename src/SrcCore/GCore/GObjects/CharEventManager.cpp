@@ -16,12 +16,12 @@ struct TCharEventTree;
 #include <limits.h>
 #include "StdMem_Track.h"
 #include "../../GScriptCore/Scripting.h"
-
-
-
-
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+// GLOBAL: SHH 0x11aa0364
+TArray<TCharEventTree*> TCharEventTreeSerializer::m_treeCache;
+#include "XMLDataLoader.h"
+#include "StdFileName.h"
 
 
 
@@ -102,24 +102,45 @@ TString TCharEventTree::GetSourceName() const // FUNCTION: SHH 0x10715420
 	return m_name;
 }
 
+bool TCharEventTree::SerializeToXML() // STUB: SHH 0x10715460 // Retail reserves a larger frame around the filename and serializer call.
+{
+	if (!m_bUpdated)
+		return true;
 
+	const bool bSaved = TXMLDataLoader::XML_Serialize("AnimEventTree", *this, TFileName(m_name, LOWERCASE));
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bSaved)
+	{
+		m_bUpdated = false;
+		return true;
+	}
+	return false;
+}
 void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
 {
 	m_events.Add(pNode);
 	SetUpdated();
+}
+
+
+
+
+
+
+
+
+void TCharEventTreeSerializer::OnMapUnload() // FUNCTION: SHH 0x10715530
+{
+	int i = m_treeCache.Length();
+	while (i--)
+	{
+		TCharEventTree* pTree = m_treeCache.At(i);
+		if (!Mem_DataIsInGlobalHeap(pTree))
+		{
+			delete pTree;
+			m_treeCache.Remove(i);
+		}
+	}
 }
 
 
@@ -149,7 +170,14 @@ void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
 
 
 
+bool TCharEventTreeSerializer::SerializeTreesToXML() // FUNCTION: SHH 0x107157c0
+{
+	bool bSuccess = true;
+	for (int i = m_treeCache.Length() - 1; i >= 0; --i)
+		bSuccess &= m_treeCache[i]->SerializeToXML();
 
+	return bSuccess;
+}
 
 
 
@@ -164,57 +192,29 @@ void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
 
 
 
+bool TCharEventTreeSerializer::SerializeTreeToXML(const TString& fileName) // STUB: SHH 0x107158f0 // The inline string comparison and returned name use different stack slots.
+{
+	for (int i = m_treeCache.Length() - 1; i >= 0; --i)
+	{
+		const bool bSameName = m_treeCache[i]->GetSourceName() == fileName;
+		if (bSameName)
+			return m_treeCache[i]->SerializeToXML();
+	}
+	return false;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharEventManager::PreCache(const TFileName& resource) // FUNCTION: SHH 0x107159c0
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	IStandard->base.pIF->pRes->Push_DepartmentWarningCategory(WARNING_Scripting);
+	TCharEventTreeSerializer::Lock(resource);
+	IStandard->base.pIF->pRes->Pop_DepartmentWarningCategory();
+	Mem_PopCategory("CharEventSystem");
+}
 
 
 
@@ -420,6 +420,29 @@ void TCharEventManager::ExecuteFrame(int frame, const int slot) // FUNCTION: SHH
 
 
 
+void TCharEventManager::AddSound(GSound* pSound) // FUNCTION: SHH 0x10716420
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_soundByNameTable.Add(pSound->GetCueName().GetBufPtr(), pSound);
+	Mem_PopCategory("CharEventSystem");
+}
+void TCharEventManager::AddFX(const char* refID, TFXHandle* pFX) // FUNCTION: SHH 0x10716480
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_fxTable.Add(refID, pFX);
+	Mem_PopCategory("CharEventSystem");
+}
+
+
+
+
+void TCharEventManager::AddSequenceLink(const char* seqName, TCharEvent_Sequence* pSeqEvent) // FUNCTION: SHH 0x107164d0
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_sequenceTable.Add(seqName, pSeqEvent);
+	pSeqEvent->m_pParent = m_pEventTree;
+	Mem_PopCategory("CharEventSystem");
+}
 
 
 
@@ -427,36 +450,13 @@ void TCharEventManager::ExecuteFrame(int frame, const int slot) // FUNCTION: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharEventManager::AddAnimLink(const char* animName, TCharEvent_Sequence* pAnimEvent) // FUNCTION: SHH 0x10716530
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_animTable.Add(animName, pAnimEvent);
+	pAnimEvent->m_pParent = m_pEventTree;
+	Mem_PopCategory("CharEventSystem");
+}
 
 
 
@@ -850,3 +850,13 @@ inline TCharEventNode* TCharEventController::operator()(TXMLPropertyFormatter& f
 template void TXMLPropertyTextStreamWriter::Serialize<TCharEventTree>(TXMLPropertyFormatter&, char const*, TCharEventTree&, TArchive&);
 
 // FUNCTION: SHH 0x10717250 ??_ETCharEventTree@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10717300 ??1TLoadedSoundInfo@@QAE@XZ
+// STUB: SHH 0x1071a040 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyFormatter@@QAEXABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x1071dbb0 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z
+// FUNCTION: SHH 0x1071e5e0 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z
+// STUB: SHH 0x1071e700 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x1071e900 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x107204c0 ?AllocNode@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@IAEPAUTHashNode@1@XZ // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x10721b00 ??$UninitializedCopy@PAUTLoadedSoundInfo@@PAU1@@opt@@YAXPAUTLoadedSoundInfo@@00@Z
+// FUNCTION: SHH 0x10722d80 ??$MoveOpt@PAUTLoadedSoundInfo@@PAU1@@detail@opt@@YAXPAUTLoadedSoundInfo@@00U?$IsPODTag@$0A@@01@@Z

@@ -13,4 +13,55 @@ inline TRndMeshStatic* TRndModel::GetMesh(unsigned short meshIdx) const
 	return &m_pMeshes[meshIdx];
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TRndMeshEntry
+{
+	TIDString name;
+	unsigned short meshIndex;
+	unsigned short pad;
+};
+
+
+
+
+
+inline void TRndModel::GetMeshEntries(TArray<TRndMeshEntry>& dList) const
+{
+
+
+	TRndMeshStatic* pMesh = m_pMeshes;
+
+	for (unsigned short meshIndex = 0; meshIndex < m_numMeshes; ++meshIndex)
+
+	{
+		TRndMeshEntry value;
+		value.meshIndex = meshIndex;
+		value.name = TIDString(pMesh->m_pName);
+		dList.Add(value);
+		++pMesh;
+	}
+}
+
 #endif

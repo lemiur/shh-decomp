@@ -85,19 +85,19 @@ bool TAIStateStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d8580
 
 
 
-void TAIStateStalk::Uninitialize() // STUB: SHH 0x106d8650 // Needs the stalk direction, quadrant or path checks.
+void TAIStateStalk::Uninitialize() // FUNCTION: SHH 0x106d8650
 {
 	m_pAI->GetBrain()->Set_StalkMode(STALK_None);
 
-	EAIAttackQuadrant eQuadrant = TAITools::GetOccupiedQuadrant(TAITools::GetAIObjectID(m_pAI), m_pAI->GetBrain()->Get_TargetObject());
+	EAIAttackQuadrant occupiedQuadrant = TAITools::GetOccupiedQuadrant(TAITools::GetAIObjectID(m_pAI), m_pAI->GetBrain()->Get_TargetObject());
+
 
 	TAI* pTargetAI = TAITools::GetCharacterAI(m_pAI->GetBrain()->Get_TargetObject());
 
-	if (eQuadrant != QUADRANT_INVALID)
-
-		pTargetAI->GetBrain()->Set_AttackZoneTarget(eQuadrant, 0);
-
-
+	if (occupiedQuadrant != QUADRANT_INVALID)
+	{
+		pTargetAI->GetBrain()->Set_AttackZoneTarget(occupiedQuadrant, 0);
+	}
 	Parent::Uninitialize();
 }
 
@@ -410,7 +410,7 @@ void TAIStateStalk::StalkAttemptMove(EAIStalkMode dir, float fDistance, float fV
 
 
 
-void TAIStateStalk::StalkToQuadrant() // STUB: SHH 0x106d9570 // Needs the stalk direction, quadrant or path checks.
+void TAIStateStalk::StalkToQuadrant() // FUNCTION: SHH 0x106d9570
 {
 
 
@@ -419,18 +419,18 @@ void TAIStateStalk::StalkToQuadrant() // STUB: SHH 0x106d9570 // Needs the stalk
 
 
 
+	EAIStalkMode eStalkMode = m_pAI->GetBrain()->Get_StalkMode();
+
+	if (!SelectDir_QuadrantStalk(eStalkMode) && !SelectDir_Attacking(eStalkMode) && !SelectDir_RadiusLimits(eStalkMode))
+	{
+		SelectDir_IdleMovement(eStalkMode);
+	}
 
 
 
 
 
-
-
-
-
-
-
-
+	StalkAttemptMove(eStalkMode, 24.0f, 18.0f);
 }
 
 
@@ -442,22 +442,22 @@ void TAIStateStalk::StalkToQuadrant() // STUB: SHH 0x106d9570 // Needs the stalk
 
 
 
-void TAIStateStalk::StalkObject() // STUB: SHH 0x106d9600 // Needs the stalk direction, quadrant or path checks.
+void TAIStateStalk::StalkObject() // FUNCTION: SHH 0x106d9600
 {
 
 
 
 
 
+	EAIStalkMode eStalkMode = m_pAI->GetBrain()->Get_StalkMode();
+
+	if (!SelectDir_Attacking(eStalkMode) && !SelectDir_RadiusLimits(eStalkMode))
+	{
+		SelectDir_IdleMovement(eStalkMode);
+	}
 
 
-
-
-
-
-
-
-
+	StalkAttemptMove(eStalkMode, 24.0f, 18.0f);
 }
 
 
@@ -522,20 +522,20 @@ bool TAIStateStalk::SelectDir_QuadrantStalk(EAIStalkMode& eStalkMode) // STUB: S
 
 
 
-bool TAIStateStalk::SelectDir_RadiusLimits(EAIStalkMode& eStalkMode) // STUB: SHH 0x106d99c0 // Needs the stalk direction, quadrant or path checks.
+bool TAIStateStalk::SelectDir_RadiusLimits(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d99c0
 {
 
 
-
-
-
-
-
-
-
-
-
-
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() < m_fInnerRadius)
+	{
+		eStalkMode = STALK_Retreat;
+		return true;
+	}
+	else if (m_pAI->GetBrain()->Get_DistanceToEnemy() > m_fOuterRadius)
+	{
+		eStalkMode = STALK_Approach;
+		return true;
+	}
 
 	return false;
 }
@@ -649,16 +649,16 @@ bool TAIStateStalk::SelectDir_Attacking(EAIStalkMode& eStalkMode) // STUB: SHH 0
 
 
 
-bool TAIStateStalk::IsStalkDirectionValid(const TVector& origin, const TVector& dir, float height, float length) // STUB: SHH 0x106d9d00 // Needs the stalk direction, quadrant or path checks.
+bool TAIStateStalk::IsStalkDirectionValid(const TVector& origin, const TVector& dir, float height, float length) // FUNCTION: SHH 0x106d9d00
 {
 
+	TVector dest = origin + dir * length;
 
+	dest += TVector(m_pAI->GetOrientationPlane().n * height);
 
-
-
-
-
-	return false;
+	if (!m_pAI->IsWalkable(dest, 0, true, 0.0f))
+		return false;
+	return true;
 }
 
 

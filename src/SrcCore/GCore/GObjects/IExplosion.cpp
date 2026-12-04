@@ -490,6 +490,9 @@ template IExplosion* rtti_cast<IExplosion>(TRTTI*);
 #include "ICharacterCapsules.h"
 // FUNCTION: SHH 0x1035acb0 ??$rtti_cast@UICharacterCapsules@@@@YAPAUICharacterCapsules@@PAUTRTTI@@@Z
 template ICharacterCapsules* rtti_cast<ICharacterCapsules>(TRTTI*);
-// STUB: SHH 0x1035ad20 ??$rtti_cast@UIChunkSystemManager@ChunkSystem@@@@YAPAUIChunkSystemManager@ChunkSystem@@PAUTRTTI@@@Z // Requires the chunk-system manager type in its owning lane.
-// STUB: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z // Requires TRegisterCapsule from the character-capsule header in the physics-wrapper lane.
-// STUB: SHH 0x1035ae80 ??$Prop_AddGrp__@UGSound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUGSound@@G0H@Z // Requires the Prop_AddGrp__ template definition from the property lane.
+#include "ChunkSystem.h"
+// FUNCTION: SHH 0x1035ad20 ??$rtti_cast@UIChunkSystemManager@ChunkSystem@@@@YAPAUIChunkSystemManager@ChunkSystem@@PAUTRTTI@@@Z
+template ChunkSystem::IChunkSystemManager* rtti_cast<ChunkSystem::IChunkSystemManager>(TRTTI*);
+// FUNCTION: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z
+template TRegisterCapsule& TArray<TRegisterCapsule>::At(int);
+// STUB: SHH 0x1035ae80 ??$Prop_AddGrp__@UGSound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUGSound@@G0H@Z // The template calls GSound::Prop_Serialize(TScriptDef*), which GSound.h declares with a second argument.

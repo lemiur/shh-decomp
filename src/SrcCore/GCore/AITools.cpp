@@ -103,7 +103,7 @@ unsigned int TAITools::GetStringHash(const char* pString) // FUNCTION: SHH 0x106
 
 
 
-float TAITools::GetElapsedTime() // STUB: SHH 0x10612130
+float TAITools::GetElapsedTime() // FUNCTION: SHH 0x10612130
 {
 
 

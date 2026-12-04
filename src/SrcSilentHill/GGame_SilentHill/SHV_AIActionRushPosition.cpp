@@ -1,6 +1,6 @@
 #include "SHV_AIActionRushPosition.h"
-
-
+#include "AI.h"
+#include "../../SrcCore/GCore/AIStateBase.h"
 
 
 
@@ -160,16 +160,16 @@ bool TAIActionRushPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState
 
 
 
-bool TAIActionRushPosition::ValidateAction(TAI* pAI) // STUB: SHH 0x10e02bc0
+bool TAIActionRushPosition::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e02bc0
 {
-	// Pending the action's state transition and status checks.
-	return false;
+	if (!Parent::ValidateAction(pAI))
+		return false;
 
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
+	if (pState && pState->GetStatus() == STATESTATUS_Failed)
+		return false;
 
-
-
-
-
+	return true;
 
 
 
@@ -188,16 +188,16 @@ bool TAIActionRushPosition::ValidateAction(TAI* pAI) // STUB: SHH 0x10e02bc0
 
 
 
-bool TAIActionRushPosition::IsActionComplete(TAI* pAI) // STUB: SHH 0x10e02c10
+bool TAIActionRushPosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e02c10
 {
-	// Pending the action's state transition and status checks.
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
+	if (pState && pState->GetStatus() == STATESTATUS_Complete)
+		return true;
+
+	if (pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+		return true;
+
 	return false;
-
-
-
-
-
-
 
 
 
@@ -216,15 +216,15 @@ bool TAIActionRushPosition::IsActionComplete(TAI* pAI) // STUB: SHH 0x10e02c10
 
 
 
-void TAIActionRushPosition::DeactivateAction(TAI* pAI) // STUB: SHH 0x10e02c70
+void TAIActionRushPosition::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e02c70
 {
-	// Pending the state cleanup and movement controls.
+	Parent::DeactivateAction(pAI);
+	if (!pAI)
+		return;
 
-
-
-
-
-
+	pAI->GetBrain()->Set_HeadTrackTarget(false);
+	if (pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+		pAI->ClearState(STATE_Goto);
 
 
 

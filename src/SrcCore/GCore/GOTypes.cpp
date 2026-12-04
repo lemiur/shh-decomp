@@ -570,5 +570,5 @@ template TInstRenderDataSphere* rtti_cast<TInstRenderDataSphere>(TRTTI*);
 template TInstRenderDataBox* rtti_cast<TInstRenderDataBox>(TRTTI*);
 
 #include "StdRTTI.h"
-// STUB: SHH 0x102227e0 ??$rtti_cast@UTPhantom@physics@@@@YAPAUTPhantom@physics@@PAUTRTTI@@@Z // The shared TPhantom RTTI helper uses a different type-ID argument from retail.
+// FUNCTION: SHH 0x102227e0 ??$rtti_cast@UTPhantom@physics@@@@YAPAUTPhantom@physics@@PAUTRTTI@@@Z
 template physics::TPhantom* rtti_cast<physics::TPhantom>(TRTTI*);

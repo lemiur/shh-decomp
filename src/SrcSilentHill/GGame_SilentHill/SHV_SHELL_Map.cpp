@@ -3,7 +3,7 @@
 #include "../../SrcCore/GCore/UIControllers.h"
 #include "StdRTTI.h"
 struct TRTTI;
-
+#include "../../SrcCore/GCore/UIScreenItems.h"
 #include "SHV_SHELL_Map.h"
 
 
@@ -275,15 +275,15 @@ bool _UI::TUIMapScript::Call(TIDString) // FUNCTION: SHH 0x10d99680
 
 
 
+bool _UI::TUIMapScript::IsMapHorizontal() const // FUNCTION: SHH 0x10d9a640
+{
+	if (!m_pCurrentMapScreenItem)
+		return false;
 
-
-
-
-
-
-
-
-
+	if (m_pCurrentMapScreenItem->GetZRotation() == 0.0)
+		return true;
+	return false;
+}
 
 void _UI::TUIMapScript::ClearNotationList() // FUNCTION: SHH 0x10d9a690
 {

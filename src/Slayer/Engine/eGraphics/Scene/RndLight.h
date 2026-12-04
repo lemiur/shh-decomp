@@ -167,7 +167,7 @@ public:
 	}
 	void ScaleAtlasToViewport(const TRectangle& viewport, const TRndAtlas& srcAtlas);
 	bool SetResolution(int res);
-	void InvalidateStaticCache();
+	void InvalidateStaticCache() { m_previousResolution = 0xff; }
 	void NewFrame();
 };
 

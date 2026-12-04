@@ -5,14 +5,14 @@
 #include "StdRTTI.h"
 #include "TCine_Events.h"
 #include <limits.h>
+#include "Properties.h"
 
-
-
-
-
-
-
-
+enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
+#include "ICinematicsPlayer.h"
+#include "ICharacter.h"
+#include "GO.h"
+#include "StdMathTrig.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -114,16 +114,16 @@ TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
 
 
 
-
-
-
-
-
-
-
-
-
-
+bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
+{
+	// The family boundary names are reconstructed.
+	enum { InterpBegin = 1000, InterpEnd = 1010, PhaseBegin = 10000, PhaseEnd = 10002,
+		InstantBegin = 20000, InstantEnd = 20009, ScrollingTextureBegin = 30000, ScrollingTextureEnd = 30013 };
+	return (nEventType > InterpBegin && nEventType < InterpEnd) ||
+		(nEventType > PhaseBegin && nEventType < PhaseEnd) ||
+		(nEventType > InstantBegin && nEventType < InstantEnd) ||
+		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
+}
 
 
 
@@ -389,39 +389,39 @@ float TCine_Event::GetTickTime() // FUNCTION: SHH 0x10777570
 	return GetAdjustTickMul() * (1.0f / 60.0f);
 }
 
+void TCine_Event::AdjustTick(float& fTime, bool bMul) // FUNCTION: SHH 0x10777590
+{
+	if (TGO::RunningEditor())
+	{
+		static const float s_fTPS = 60.0f;
+
+		int nMul = bMul ? static_cast<int>(GetAdjustTickMul() + 0.001f) : 1;
+
+
+
+
+		fTime += fTime >= 0.0 ? 0.001f : -0.001f;
+		fTime *= s_fTPS;
+		fTime = static_cast<int>(fTime) / nMul * nMul;
+		fTime /= s_fTPS;
+	}
+}
 
 
 
 
 
 
+bool TCine_Event::IsValidTime(TCine_Event* pEvent) // STUB: SHH 0x10777680 // Retail reserves additional stack storage around the float validity and absolute-value helpers.
+{
+	return MValidFloat(pEvent->m_fTime) && MathAbs(pEvent->m_fTime) <= 60000.0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCine_Event::SetID(int nID) // FUNCTION: SHH 0x10777710
+{
+	m_nID = nID;
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID = MathMax(TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID, m_nID + 1);
+}
 
 void TCine_Event::NewID() // FUNCTION: SHH 0x107777b0
 {
@@ -450,28 +450,28 @@ void TCine_Event::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777800
 
 
 
+TArchive& operator<<(TArchive& aArchive, TCine_Event*& pEvent) // FUNCTION: SHH 0x10777880
+{
+	int nType;
 
+	if (aArchive.IsReading())
+	{
+		aArchive << nType;
+		pEvent = TCine_Event::NewEvent(nType);
+	}
+	else
+	{
+		nType = pEvent->GetEventType();
+		aArchive << nType;
+	}
 
+	if (pEvent)
+	{
+		pEvent->Serialize(aArchive);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return aArchive;
+}
 
 
 
@@ -556,7 +556,11 @@ const char* TCine_Interp::GetModeDesc(CINE_UPDATEMODE nMode) // FUNCTION: SHH 0x
 
 
 
+void TCine_Position::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777ac0
+{
+	TCine_Interp::Serialize(aArchive);
 
+	aArchive << m_vPosition;
 
 
 
@@ -565,12 +569,49 @@ const char* TCine_Interp::GetModeDesc(CINE_UPDATEMODE nMode) // FUNCTION: SHH 0x
 
 
 
+	if (aArchive.version <= 0x42007)
+	{
+		if (aArchive.version > 0x41002)
+		{
+			bool bSpline = false;
+			aArchive << bSpline;
+			m_fContinuity = bSpline ? 0.0f : -1.0f;
+		}
+	}
+	else
+	{
+		aArchive << m_fContinuity;
+		if (aArchive.version > 0x52003)
+		{
+			aArchive << m_nUpdateMode;
+		}
+	}
+	if (aArchive.IsReading() && aArchive.version < 0x90034)
+		m_fContinuity += 1.0;
+}
 
 
+TString TCine_Position::GetValue() // FUNCTION: SHH 0x10777bc0
+{
+	return TString("%s(%0.2f, %0.2f, %0.2f)%s %s", m_fContinuity != 0.0 ? "Spline" : "Linear", m_vPosition.x, m_vPosition.y, m_vPosition.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
+}
 
+bool TCine_Position::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10777c80
+{
+	bool bEqual = false;
 
 
 
+	if (TCine_Interp::IsEventDataEqual(pEvent))
+	{
+		TCine_Position* pOther = rtti_cast<TCine_Position>(pEvent);
+		if (pOther)
+		{
+			bEqual = pOther->m_vPosition == m_vPosition && pOther->m_bHoldToNextEvent == m_bHoldToNextEvent;
+		}
+	}
+	return bEqual;
+}
 
 
 
@@ -598,65 +639,24 @@ const char* TCine_Interp::GetModeDesc(CINE_UPDATEMODE nMode) // FUNCTION: SHH 0x
 
 
 
+TString TCine_Rotation::GetValue() // FUNCTION: SHH 0x10777ea0
+{
+	return TString("(%0.2f, %0.2f, %0.2f)%s %s", m_vRotation.x, m_vRotation.y, m_vRotation.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
+}
 
+bool TCine_Rotation::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10777f40
+{
+	bool bEqual = false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TCine_Interp::IsEventDataEqual(pEvent))
+	{
+		TCine_Rotation* pOther = rtti_cast<TCine_Rotation>(pEvent);
+		bEqual = pOther ? pOther->m_vRotation == m_vRotation : false;
+	}
+	return bEqual;
+}
 void TCine_Rotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778010
 {
 
@@ -696,24 +696,24 @@ void TCine_Rotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778010
 
 
 
+TString TCine_LocalRotation::GetValue() // FUNCTION: SHH 0x10778160
+{
+	return TString("(%0.2f, %0.2f, %0.2f)%s", m_vRotation.x, m_vRotation.y, m_vRotation.z, m_bHoldToNextEvent ? " [Hold]" : "");
+}
+
+bool TCine_LocalRotation::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x107781f0
+{
+	bool bEqual = false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TCine_Interp::IsEventDataEqual(pEvent))
+	{
+		TCine_LocalRotation* pOther = rtti_cast<TCine_LocalRotation>(pEvent);
+		bEqual = pOther ? pOther->m_vRotation == m_vRotation : false;
+	}
+	return bEqual;
+}
 
 void TCine_LocalRotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107782c0
 {
@@ -758,73 +758,73 @@ void TCine_LocalRotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10778480 // Retail retains more stack storage around the hash lookup.
+{
+
+
+	if (nRefType == ertiInstance)
+	{
+		if (m_bObjectPointerContainsID)
+		{
+
+			m_pLookAtObject = reinterpret_cast<IObject*>(aRefLinkHash.Find(reinterpret_cast<unsigned int>(m_pLookAtObject.GetPtr())));
+			m_bObjectPointerContainsID = false;
+		}
+	}
+}
+
+bool TCine_LookAt::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x10778510
+{
+	bool bIsRef = false;
+
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = reinterpret_cast<IInstance*>(nRef);
+		bIsRef = m_pLookAtObject.GetPtr() == pInstance;
+	}
+
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
+
+void TCine_LookAt::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10778570
+{
+
+
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = reinterpret_cast<IInstance*>(nRefOld);
+		IInstance* pInstanceNew = reinterpret_cast<IInstance*>(nRefNew);
+
+		if (m_pLookAtObject.GetPtr() == pInstanceOld)
+		{
+			m_pLookAtObject = rtti_cast<IObject>(pInstanceNew);
+		}
+	}
+}
+
+void TCine_LookAt::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107785f0
+{
+
+	if (nRefType == ertiInstance)
+	{
+		aRefArray.Add(InstToRefLinkCast(m_pLookAtObject.GetPtr()));
+	}
+}
+
+
+TString TCine_LookAt::GetValue() // FUNCTION: SHH 0x10778640
+{
+
+
+	if (m_pLookAtObject)
+	{
+		return TString("%s (%d)", m_pLookAtObject->m_instanceName.ToCharPtr(), m_pLookAtObject->GetID());
+	}
+	else
+	{
+		return TString("Undefined (-1)");
+	}
+}
 TVector TCine_LookAt::GetOrientation() // FUNCTION: SHH 0x107786f0
 {
 
@@ -862,6 +862,206 @@ void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 	{
 		int nUpdateMode = 0;
 		aArchive << nUpdateMode;
+	}
+}
+
+TString TCine_Scale::GetValue() // FUNCTION: SHH 0x10778830
+{
+	return TString("(%0.2f, %0.2f, %0.2f)%s", m_vScale.x, m_vScale.y, m_vScale.z, m_bHoldToNextEvent ? " [Hold]" : "");
+}
+
+bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x107788c0
+{
+	bool bEqual = false;
+
+
+
+	if (TCine_Interp::IsEventDataEqual(pEvent))
+	{
+		TCine_Scale* pOther = rtti_cast<TCine_Scale>(pEvent);
+		if (pOther)
+		{
+			bEqual = pOther->m_vScale == m_vScale && pOther->m_bHoldToNextEvent == m_bHoldToNextEvent;
+		}
+	}
+	return bEqual;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x10778fa0
+{
+
+
+	if (nRefType == ertiInstance)
+	{
+		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		{
+			aRefArray.Add(InstToRefLinkCast(m_dTriggerObjects.At(i).GetPtr()));
+		}
 	}
 }
 
@@ -938,30 +1138,129 @@ void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 
 
 
+void TCine_SequenceTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10779400
+{
+	TCine_Event::Serialize(aArchive);
 
+	if (aArchive.IsReading())
+	{
+		int nID;
+		aArchive << nID;
+		m_pTriggerObject = IInstancePtr<IObject>(nID);
+
+		if (aArchive.version < 0x42001)
+		{
+			bool bUntrigger;
+			aArchive << bUntrigger;
+		}
+
+
+
+
+
+		m_bObjectPointerContainsID = true;
+	}
+	else
+	{
+		int nID = m_pTriggerObject ? m_pTriggerObject->GetID() : -1;
+		aArchive << nID;
+	}
+	aArchive << m_strSequenceName;
+	if (aArchive.version > 0x4100a)
+	{
+		aArchive << m_bRelative;
+	}
+}
 
 
 
 
+void TCine_SequenceTrigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10779510 // Retail retains more stack storage around the hash lookup.
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		if (m_bObjectPointerContainsID)
+		{
 
+			m_pTriggerObject = reinterpret_cast<IObject*>(aRefLinkHash.Find(reinterpret_cast<unsigned int>(m_pTriggerObject.GetPtr())));
+			m_bObjectPointerContainsID = false;
+		}
+	}
+}
 
+bool TCine_SequenceTrigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107795a0
+{
+	bool bIsRef = false;
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = RefLinkToInstCast(nRef);
+		bIsRef = m_pTriggerObject.GetPtr() == pInstance;
+	}
 
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
 
+void TCine_SequenceTrigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10779610
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
+		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
 
+		if (m_pTriggerObject.GetPtr() == pInstanceOld)
+		{
+			m_pTriggerObject = rtti_cast<IObject>(pInstanceNew);
+		}
+	}
+}
 
+void TCine_SequenceTrigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107796a0
+{
 
+	if (nRefType == ertiInstance)
+	{
+		aRefArray.Add(InstToRefLinkCast(m_pTriggerObject.GetPtr()));
+	}
+}
 
 
+TString TCine_SequenceTrigger::GetValue() // FUNCTION: SHH 0x107796f0
+{
 
+	if (m_pTriggerObject)
+	{
+		return TString("%s (%d):'%s'", m_pTriggerObject->m_instanceName.ToCharPtr(), m_pTriggerObject->GetID(), *m_strSequenceName);
+	}
+	else
+	{
+		return TString("Undefined (-1)");
+	}
+}
 
+bool TCine_SequenceTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x107797b0
+{
+	if (m_pTriggerObject)
+	{
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			IObject::GlobalSendTrigger(m_pTriggerObject, false, m_pTriggerObject, true, &m_strSequenceName, m_bRelative);
+		}
+	}
 
+	return false;
+}
 
+bool TCine_SequenceTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10779830
+{
+	TCine_SequenceTrigger* pTrigger = rtti_cast<TCine_SequenceTrigger>(pEvent);
 
+	return pTrigger ? pTrigger->m_pTriggerObject == m_pTriggerObject && StrICmp(*pTrigger->m_strSequenceName, *m_strSequenceName) == 0 && pTrigger->m_bRelative == m_bRelative : false;
+}
 
 
 
@@ -979,11 +1278,36 @@ void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 
 
 
+void TCine_AnimationTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10779970
+{
+	TCine_Event::Serialize(aArchive);
 
+	aArchive << m_strAnimationName;
+	aArchive << m_fTweenSecs;
 
 
+	aArchive << m_nSkipFrames;
 
+	if (aArchive.version <= 0x51008)
+	{
+		m_nSkipFrames = -1;
+	}
+	if (aArchive.version > 0x42012)
+	{
+		aArchive << m_fScriptSpeedScale;
+	}
+	if (aArchive.version > 0x52007)
+	{
+		aArchive << m_bDisableAutomaticPlaybackSpeedAdjustment;
+	}
+}
+TString TCine_AnimationTrigger::GetValue() // FUNCTION: SHH 0x10779a20
+{
+	TString strValue;
+	strValue.Set("%s (%.2f) %.2fx ", *m_strAnimationName, m_fTweenSecs, m_fScriptSpeedScale);
 
+	return strValue;
+}
 
 
 
@@ -1101,336 +1425,12 @@ void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 
 
 
+bool TCine_AnimationTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077a150
+{
+	TCine_AnimationTrigger* pTrigger = rtti_cast<TCine_AnimationTrigger>(pEvent);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pTrigger ? StrICmp(*pTrigger->m_strAnimationName, *m_strAnimationName) == 0 && pTrigger->m_fTweenSecs == m_fTweenSecs && pTrigger->m_nSkipFrames == m_nSkipFrames && pTrigger->m_fScriptSpeedScale == m_fScriptSpeedScale : false;
+}
 
 
 
@@ -1553,38 +1553,38 @@ void TCine_FacialTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077a
 		aArchive << m_fDuration;
 	}
 }
+TString TCine_FacialTrigger::GetValue() // FUNCTION: SHH 0x1077a8c0
+{
+	TString strValue;
+	strValue.Set("%s (%.2f)", *m_strFacialName, m_fTweenTime);
 
+	return strValue;
+}
 
+bool TCine_FacialTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077a960
+{
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pOwner);
+		if (!pCharacter)
+		{
+			ICinematicsPlayer* pCinematicsPlayer = rtti_cast<ICinematicsPlayer>(pOwner);
+			if (pCinematicsPlayer)
+			{
+				// The PC build retains the player lookup from the facial playback path.
+				pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+			}
+		}
+	}
+	return false;
+}
 
+bool TCine_FacialTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077a9c0
+{
+	TCine_FacialTrigger* pTrigger = rtti_cast<TCine_FacialTrigger>(pEvent);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pTrigger ? StrICmp(*pTrigger->m_strFacialName, *m_strFacialName) == 0 && pTrigger->m_fTweenTime == m_fTweenTime && pTrigger->m_fDuration == m_fDuration : false;
+}
 
 
 
@@ -1690,6 +1690,16 @@ TCine_FacialTriggerExt::TCine_FacialTriggerExt() // STUB: SHH 0x1077aba0 // Bloc
 
 
 
+TString TCine_FacialTriggerExt::GetValue() // FUNCTION: SHH 0x1077b1a0
+{
+	TString strValue;
+	strValue.Set("%s %s %s %s", *m_strEyes, *m_strEyeballs, *m_strEyebrows, *m_strMouth);
+
+	return strValue;
+}
+
+bool TCine_FacialTriggerExt::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077b250
+{
 
 
 
@@ -1709,31 +1719,21 @@ TCine_FacialTriggerExt::TCine_FacialTriggerExt() // STUB: SHH 0x1077aba0 // Bloc
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pOwner);
+		if (!pCharacter)
+		{
+			ICinematicsPlayer* pCinematicsPlayer = rtti_cast<ICinematicsPlayer>(pOwner);
+			if (pCinematicsPlayer)
+			{
+				// The PC build retains the player lookup from the facial playback path.
+				pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+			}
+		}
+	}
+	return false;
+}
 
 
 
@@ -1908,6 +1908,12 @@ void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 	aArchive << m_rgbaColor;
 }
 
+void TCine_Fade::Prop_Serialize() // FUNCTION: SHH 0x1077ba10
+{
+	TCine_Interp::Prop_Serialize();
+	Prop_AddClr("Color", reinterpret_cast<TRGB&>(m_rgbaColor.r), 0);
+	Prop_AddFlt("Alpha", m_rgbaColor.a, 0, 0.0f, 1.0f);
+}
 
 
 
@@ -1922,10 +1928,30 @@ void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 
 
 
+bool TCine_CharInterpReset::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077ba70
+{
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pOwner);
+		if (!pCharacter)
+		{
+			ICinematicsPlayer* pCinematicsPlayer = rtti_cast<ICinematicsPlayer>(pOwner);
+			if (pCinematicsPlayer)
+			{
+				pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+			}
+		}
+		if (pCharacter)
+		{
+			pCharacter->Mtx_SnapInterpolation();
+		}
+	}
 
 
 
 
+	return false;
+}
 
 
 
@@ -1936,8 +1962,13 @@ void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 
 
 
+// GLOBAL: SHH 0x118e8c94
+bool TCine_Dialog::b_dummy_world_load = true;
 
 
+void TCine_Dialog::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077bb00
+{
+	TCine_Event::Serialize(aArchive);
 
 
 
@@ -1948,19 +1979,72 @@ void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 
 
 
+	if (aArchive.version > 0x42011)
+	{
+		aArchive << m_strType;
+		aArchive << m_strSpeakerTag;
+		aArchive << m_strListenerTag;
+		aArchive << m_strLineTag;
+	}
+	if (aArchive.version >= 0x50100 && (aArchive.version > 0x50101 || b_dummy_world_load))
+	{
+		aArchive << m_bFreezeCinematic;
+		aArchive << m_bUseDialogueEngineCamera;
+	}
+}
 
 
+void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x1077c520 // Retail retains more stack storage around the hash lookup.
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		if (m_bObjectPointerContainsID)
+		{
 
+			m_pEnabler = reinterpret_cast<IEnabler*>(aRefLinkHash.Find(reinterpret_cast<unsigned int>(m_pEnabler.GetPtr())));
+			m_bObjectPointerContainsID = false;
+		}
+	}
+}
+bool TCine_SequenceSwitch::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x1077c5b0
+{
+	bool bIsRef = false;
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = RefLinkToInstCast(nRef);
+		bIsRef = m_pEnabler.GetPtr() == pInstance;
+	}
 
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
+void TCine_SequenceSwitch::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x1077c620
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
+		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
 
+		if (m_pEnabler.GetPtr() == pInstanceOld)
+		{
+			m_pEnabler = rtti_cast<IEnabler>(pInstanceNew);
+		}
+	}
+}
 
 
+void TCine_SequenceSwitch::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x1077c6b0
+{
 
+	if (nRefType == ertiInstance)
+	{
+		aRefArray.Add(InstToRefLinkCast(m_pEnabler.GetPtr()));
+	}
+}
 
 
 
@@ -2003,98 +2087,14 @@ void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 
 
 
+TString TCine_Ghost::GetValue() // FUNCTION: SHH 0x1077c290
+{
+	TString strValue;
+	if (m_bUnghost)
+		strValue.Set("[Unghost]");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return strValue;
+}
 
 bool TCine_Ghost::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077c320
 {
@@ -2686,7 +2686,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10791fc0 ??_ETCine_EventRoot@@UAEPAXI@Z
 // FUNCTION: SHH 0x10792000 ??0?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@QAE@XZ
 // FUNCTION: SHH 0x10792190 ?GetTypeInfo@TCorePropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x107921c0 ?GetParentTypeInfo@TCorePropertyHandler@@UBE?AUTTypeInfoPrim@@XZ // Blocked: Existing TPropertyHandler::GetRTTI supplies a string ID; retail uses a zero ID.
+// FUNCTION: SHH 0x107921c0 ?GetParentTypeInfo@TCorePropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107921f0 ?GetTypeName@TCorePropertyHandler@@UAEPBDXZ
 // FUNCTION: SHH 0x10792210 ??_ETCine_Event@@UAEPAXI@Z
 // FUNCTION: SHH 0x10792350 ??0?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@QAE@ABU0@@Z
@@ -3457,4 +3457,96 @@ void TCine_SequenceTrigger::Prop_Serialize() // FUNCTION: SHH 0x107798f0
 	Prop_AddInstPtr("Object", m_pTriggerObject, 0)->SetHelpText("Pick the objects whose sequence will be triggered.");
 	Prop_AddStr("Sequence Name", m_strSequenceName, 0);
 	Prop_AddBool("Relative", m_bRelative, 0);
+}
+
+bool TCine_Ghost::DoEvent(IObject* pObject, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077c370
+{
+	if (IStandard->base.pIF->pStaticParams && pObject)
+	{
+		if (m_bUnghost)
+		{
+			pObject->UnGhost();
+		}
+		else
+		{
+			pObject->Ghost();
+		}
+	}
+	return false;
+}
+
+bool TCine_SequenceSwitch::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077c7e0
+{
+	bool bResult = false;
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		bool bSwitch = false;
+		if (TGO::Rand(1.0f) < m_fProbability || (m_pEnabler && m_pEnabler->EnabledState()))
+		{
+			bSwitch = true;
+		}
+		if (bSwitch)
+		{
+			IObject::GlobalSendTrigger(pOwner, false, pOwner, true, &m_strSequence, false);
+		}
+	}
+	return bResult;
+}
+
+void TCine_ScrollingTexturePosition::Prop_Serialize() // FUNCTION: SHH 0x1077cc00
+{
+	TCine_Interp::Prop_Serialize();
+	Prop_AddFlt("X", m_Position.x, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Y", m_Position.y, 0, -64000.0f, 64000.0f);
+}
+
+void TCine_ScrollingTextureScale::Prop_Serialize() // FUNCTION: SHH 0x1077ce40
+{
+	TCine_Interp::Prop_Serialize();
+	Prop_AddFlt("X", m_Scale.x, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Y", m_Scale.y, 0, -64000.0f, 64000.0f);
+}
+
+
+
+void TCine_Rotation::Prop_Serialize() // FUNCTION: SHH 0x10778060
+{
+	const char* modes[] = { "Free", "Relative", "Locked", 0 };
+	TCine_Interp::Prop_Serialize();
+	Prop_AddFlt("Pitch", m_vRotation.x, 0, -36000.0f, 36000.0f);
+	Prop_AddFlt("Yaw", m_vRotation.y, 0, -36000.0f, 36000.0f);
+	Prop_AddFlt("Roll", m_vRotation.z, 0, -36000.0f, 36000.0f);
+	Prop_AddDrp("Update Mode", m_nUpdateMode, 0, modes, CINE_UPDATEMODE_COUNT);
+}
+
+void TCine_LocalRotation::Prop_Serialize() // FUNCTION: SHH 0x107782f0
+{
+	TCine_Interp::Prop_Serialize();
+	Prop_AddFlt("Pitch", m_vRotation.x, 0, -36000.0f, 36000.0f);
+	Prop_AddFlt("Yaw", m_vRotation.y, 0, -36000.0f, 36000.0f);
+	Prop_AddFlt("Roll", m_vRotation.z, 0, -36000.0f, 36000.0f);
+}
+
+void TCine_Scale::Prop_Serialize() // FUNCTION: SHH 0x107789b0
+{
+	TCine_Interp::Prop_Serialize();
+	Prop_AddFlt("Width", m_vScale.x, 0, 0.0f, 100.0f);
+	Prop_AddFlt("Height", m_vScale.y, 0, 0.0f, 100.0f);
+	Prop_AddFlt("Depth", m_vScale.z, 0, 0.0f, 100.0f);
+}
+
+TString TCine_SequenceSwitch::GetValue() // FUNCTION: SHH 0x1077c700
+{
+	TString strEnabler;
+	if (m_pEnabler)
+		strEnabler.Set(" [%d]", m_pEnabler->GetID());
+
+	return TString("%s%s %.2f", *m_strSequence, *strEnabler, m_fProbability);
+}
+
+
+bool TCine_SequenceSwitch::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077c890
+{
+	TCine_SequenceSwitch* pSwitch = rtti_cast<TCine_SequenceSwitch>(pEvent);
+	return pSwitch && StrCmp(*m_strSequence, *pSwitch->m_strSequence) == 0 && m_pEnabler == pSwitch->m_pEnabler && m_fProbability == pSwitch->m_fProbability;
 }

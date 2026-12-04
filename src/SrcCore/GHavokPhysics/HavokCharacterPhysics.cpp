@@ -340,7 +340,7 @@ void physics::TBoundShape::SetUpBound(physics::TBoundShapeSetupData* pInitInfo) 
 	m_pSetupData = pInitInfo;
 }
 
-void physics::TBoundShape::UpdateBoundOffset(const TMatrix4& offset) // STUB: SHH 0x10f6efd0
+void physics::TBoundShape::UpdateBoundOffset(const TMatrix4& offset) // FUNCTION: SHH 0x10f6efd0
 {
 	ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName"));
 	if (offset == TMatrix4::IDENTITY)
@@ -875,13 +875,13 @@ hkpShape* physics::TBoundCapsuleCylinderSetupData::CreateShape() // STUB: SHH 0x
 
 }
 
-physics::TCharacterProxy::TCharacterProxy(IObject* owner, const physics::TCharacterProxyProps& props) // STUB: SHH 0x10f71210
-	: TCollisionRep(owner), m_props(props), m_startingProps(props), m_disabledProps(props), m_boundShapeManager(owner, this)
+physics::TCharacterProxy::TCharacterProxy(IObject* owner, const physics::TCharacterProxyProps& props) // STUB: SHH 0x10f71210 // Retail reserves one more constructor temporary, shifting the member and unwind slots.
+	: TCollisionRep(owner), m_props(props), m_startingProps(props), m_disabledProps(props), m_proxy(0),
+	  m_boundShapeManager(owner, 0), m_newOffset(TVector::ZERO), m_timer(1.0f), m_totalTime(0.0f),
+	  m_OffsetSmoothing(0.0f), m_pListener(0), m_bTranslationEnabled(true)
 {
-
-
-
-
+	SetEntityNodeData(this);
+	m_boundShapeManager.SetCharacerProxy(this);
 }
 
 physics::TCharacterProxy::~TCharacterProxy() // FUNCTION: SHH 0x10f713e0

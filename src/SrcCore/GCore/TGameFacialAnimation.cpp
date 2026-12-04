@@ -1024,11 +1024,11 @@ void TGameFacialAnimation::SetExpressionIndex(unsigned int index, float duration
 
 
 
-
-
-
-
-
+void TGameFacialAnimation::PlaySequence(TString strSequence, unsigned char iSpeed) // FUNCTION: SHH 0x10875e10
+{
+	if (m_pFacialAnimation && m_EmotionSystem.m_bInitialized)
+		m_CurrentMood.PlaySequence(m_EmotionSystem.GetSequenceByName(TIDString(strSequence)), iSpeed);
+}
 
 
 
@@ -1708,3 +1708,10 @@ void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNC
 	if (pDialogueEngine)
 		pDialogueEngine->GetExpressionList(names);
 }
+
+// FUNCTION: SHH 0x10879390 ??0TRGBA@@QAE@ABU0@@Z
+// STUB: SHH 0x1087e0d0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x1087e240 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x1087e6e0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x1087f4f0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x108828f0 ??1TEmotionSystem@@QAE@XZ

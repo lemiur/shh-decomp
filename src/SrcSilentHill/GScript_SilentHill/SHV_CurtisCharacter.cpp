@@ -14,3 +14,30 @@ template scripting::TScriptStateImpl<char_script_Curtis>::TScriptStateImpl(char_
 
 // FUNCTION: SHH 0x108fe950 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Curtis@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Curtis>::Construct();
+
+void char_script_Curtis::PreCache() // FUNCTION: SHH 0x108fc790
+{ parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
+
+void char_script_Curtis::InitInLevel() // FUNCTION: SHH 0x108fc9b0
+{ parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
+
+void char_script_Curtis::StartFX() // FUNCTION: SHH 0x108fc9d0
+{ parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
+
+void char_script_Curtis::StopFX() // FUNCTION: SHH 0x108fc9f0
+{ parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
+
+void char_script_Curtis::TickScript(float elapsed) // FUNCTION: SHH 0x108fca10
+{ parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
+
+bool char_script_Curtis::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x108fca40
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
+
+bool char_script_Curtis::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x108fcd90
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
+}
+
+// STUB: SHH 0x108fec40 ??_Gchar_script_Curtis@@UAEPAXI@Z

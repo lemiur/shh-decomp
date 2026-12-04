@@ -1555,27 +1555,27 @@ int ICameraControlManager::FindCamera(ICameraControl* pCamera) // FUNCTION: SHH 
 }
 
 
+void ICameraControlManager::RemoveCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x104942f0
+{
+	int i = FindCamera(pCamera);
+	if (i >= 0)
+	{
+		ICameraControl* pPrimary = GetPrimaryCamera();
 
+		m_dActiveCameras.Remove(i);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (s_bBlendToNewCamera)
+		{
+			SetBlending(pPrimary);
+		}
+		else
+		{
+			pPrimary->Event_BlendFinal(false);
+			pCamera->Event_BlendFinal(true);
+		}
+		GetPrimaryCamera()->Reset(0.0f);
+	}
+}
 
 
 
@@ -2023,15 +2023,15 @@ void ICameraControlManager::UnTriggerDefaultCamera(const char* queryName) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::PopDefaultCamera() // FUNCTION: SHH 0x104958f0
+{
+	ASSERT(!m_cameraStack.IsEmpty());
+	if (m_cameraStack.Top())
+	{
+		TriggerDefaultCamera(m_cameraStack.Top(), true, true);
+		m_cameraStack.Pop();
+	}
+}
 
 
 bool ICameraControlManager::IsDefaultCameraActive(const char* queryName) // FUNCTION: SHH 0x10495980
@@ -2411,16 +2411,16 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
+void ICameraControl::PreCache() // FUNCTION: SHH 0x10498a60
+{
 
 
-
-
-
-
-
-
-
-
+	for (int i = m_dComponentList.Length() - 1; i >= 0; --i)
+	{
+		if (m_dComponentList[i].GetData())
+			m_dComponentList[i].GetData()->PreCache(this);
+	}
+}
 
 
 
@@ -2597,26 +2597,26 @@ void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraCont
 
 
 
+void ICameraControl::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10499070
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		if (m_dComponentList[i].GetData())
+			m_dComponentList[i].GetData()->ReceiveMessage(MessageId, pScriptMessage);
+	}
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControl::AddDefaultPrimaryFocus() // FUNCTION: SHH 0x10499110
+{
+	TCamComPrimaryFocusList* pFocusList = rtti_cast<TCamComPrimaryFocusList>(AddComponent(1));
+	TPrimaryFocus foc;
+	foc.m_point.m_offset.m_v.y = 60.0f;
+	pFocusList->m_dFocusList.Add(foc);
+}
 
 
 
@@ -2845,11 +2845,11 @@ void ICameraControl::Event_BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10499e
 
 
 
-
-
-
-
-
+void ICameraControl::AddComponent(unsigned int Trait, TCameraControlComponentBase* pComponent) // FUNCTION: SHH 0x10499fa0
+{
+	m_dComponentList.Add(TCameraControlComponentController());
+	m_dComponentList.Back().SetData(Trait, pComponent);
+}
 
 
 

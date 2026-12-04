@@ -10,7 +10,7 @@
 #include "AIHintDefines.h"
 #include "IInstancePtr.hpp"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_types.h"
-
+#include "StdAssert.h"
 
 enum EAIAggressionLevel
 {
@@ -103,6 +103,8 @@ struct TAIBrain
 		m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f);
 	}
 	void Set_InvalidateTarget(bool bInvalidateTarget) { m_bInvalidateTarget = bInvalidateTarget; }
+	TIDString Get_AggressionLevelName();
+	int Get_ScriptedHint() const { return m_nScriptedHint; }
 	EAIAwareness Get_Awareness() const { return m_eAwareness; }
 	void Set_Awareness(EAIAwareness eAwareness) { m_eAwareness = eAwareness; }
 	void Set_SelectTarget(bool bSelect) { m_bSelectTarget = bSelect; }
@@ -158,7 +160,9 @@ struct TAIBrain
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
+	static void Script_Setup();
 	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
+	bool Get_TargetVisibleFromWeapon() const { return m_bTargetVisibleFromWeapon; }
 	struct TDebugLine
 	{
 		TRGB color; /* +0x000 */
@@ -166,7 +170,7 @@ struct TAIBrain
 		TVector v2; /* +0x020 */
 		void Set(TRGB, TVector&, TVector&);
 	}; // sizeof 0x30
-
+	bool Get_CanAttackRanged() const { return m_bCanAttackRanged; }
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
 	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }
@@ -301,5 +305,86 @@ public:
 	void Set_StalkMode(EAIStalkMode eStalkMode) { m_eStalkMode = eStalkMode; }
 	void Set_AttackZoneTarget(EAIAttackQuadrant quadrant, int target) { m_AttackZones[quadrant] = target; }
 	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
+	EAIStalkMode Get_StalkMode() const { return m_eStalkMode; }
+	void Set_DestPos(const TVector& vDest);
+
+	void Set_ScriptedHint(int nHint) { m_nScriptedHint = nHint; }
+	IAIHint* Get_DestinationHint() const { return m_pDestHint.GetPtr(); }
 }; // sizeof 0x2C0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TAIBrain::Set_DestPos(const TVector& vDest) { ASSERTMSG(vDest.ValidNumbers(), "Destination is invalid!"); m_vDest = vDest; } // STUB: SHH 0x106d6dd0 // The native assertion and assignment are recovered. The original frame reserves another 0x28 bytes.
 #endif

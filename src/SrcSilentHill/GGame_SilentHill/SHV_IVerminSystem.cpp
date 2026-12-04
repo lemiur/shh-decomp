@@ -353,9 +353,9 @@ void IVerminManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec
 
 
 
-IVerminManager::TVermin* IVerminManager::FindVermin(TIDString idsName) // STUB: SHH 0x10ec29b0 // Awaiting a byte comparison for the loop locals.
+IVerminManager::TVermin* IVerminManager::FindVermin(TIDString idsName) // FUNCTION: SHH 0x10ec29b0
 {
-	for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; i++)
 	{
 		TVermin& vermin = m_dVermin.At(i);
 		if (vermin.m_idsName == idsName)
@@ -365,7 +365,7 @@ IVerminManager::TVermin* IVerminManager::FindVermin(TIDString idsName) // STUB: 
 }
 
 
-IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TVermin* pVermin, TIDString idsName) // STUB: SHH 0x10ec2ae0 // Awaiting a byte comparison for the loop locals.
+IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TVermin* pVermin, TIDString idsName) // FUNCTION: SHH 0x10ec2ae0
 {
 	if (!pVermin)
 		return 0;
@@ -373,28 +373,28 @@ IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TVermin* pVermin, TIDSt
 	if (!m_bInited && !InitXML())
 		return 0;
 
-	for (unsigned int i = 0, n = pVermin->m_dMesh.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = pVermin->m_dMesh.Length(); i < numi; i++)
 	{
-		TVermin::TMesh& item = pVermin->m_dMesh.At(i);
-		if (item.m_idsName == idsName)
-			return &item;
+		TVermin::TMesh& mesh = pVermin->m_dMesh.At(i);
+		if (mesh.m_idsName == idsName)
+			return &mesh;
 	}
 	return 0;
 }
 
 
 
-IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TIDString idsVerminName, TIDString idsMeshName) // STUB: SHH 0x10ec2c70 // Awaiting a byte comparison for the nested loop locals.
+IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TIDString idsVerminName, TIDString idsMeshName) // FUNCTION: SHH 0x10ec2c70
 {
 	if (!m_bInited)
 		if (!InitXML())
 			return 0;
-	for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; i++)
 	{
 		TVermin& vermin = m_dVermin.At(i);
 		if (vermin.m_idsName == idsVerminName)
 		{
-			for (unsigned int j = 0, n = vermin.m_dMesh.Length(); j < n; j++)
+			for (unsigned int j = 0, numj = vermin.m_dMesh.Length(); j < numj; j++)
 			{
 				TVermin::TMesh& mesh = vermin.m_dMesh.At(j);
 				if (mesh.m_idsName == idsMeshName)
@@ -407,7 +407,7 @@ IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TIDString idsVerminName
 }
 
 
-IVerminManager::TVermin::TState* IVerminManager::FindState(TVermin* pVermin, TIDString idsName) // STUB: SHH 0x10ec2ec0 // Awaiting a byte comparison for the loop locals.
+IVerminManager::TVermin::TState* IVerminManager::FindState(TVermin* pVermin, TIDString idsName) // FUNCTION: SHH 0x10ec2ec0
 {
 	if (!pVermin)
 		return 0;
@@ -415,28 +415,28 @@ IVerminManager::TVermin::TState* IVerminManager::FindState(TVermin* pVermin, TID
 	if (!m_bInited && !InitXML())
 		return 0;
 
-	for (unsigned int i = 0, n = pVermin->m_dState.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = pVermin->m_dState.Length(); i < numi; i++)
 	{
-		TVermin::TState& item = pVermin->m_dState.At(i);
-		if (item.m_idsName == idsName)
-			return &item;
+		TVermin::TState& state = pVermin->m_dState.At(i);
+		if (state.m_idsName == idsName)
+			return &state;
 	}
 	return 0;
 }
 
 
 
-IVerminManager::TVermin::TState* IVerminManager::FindState(TIDString idsVerminName, TIDString idsStateName) // STUB: SHH 0x10ec3050 // Awaiting a byte comparison for the nested loop locals.
+IVerminManager::TVermin::TState* IVerminManager::FindState(TIDString idsVerminName, TIDString idsStateName) // FUNCTION: SHH 0x10ec3050
 {
 	if (!m_bInited)
 		if (!InitXML())
 			return 0;
-	for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; i++)
 	{
 		TVermin& vermin = m_dVermin.At(i);
 		if (vermin.m_idsName == idsVerminName)
 		{
-			for (unsigned int j = 0, n = vermin.m_dState.Length(); j < n; j++)
+			for (unsigned int j = 0, numj = vermin.m_dState.Length(); j < numj; j++)
 			{
 				TVermin::TState& state = vermin.m_dState.At(j);
 				if (state.m_idsName == idsStateName)
@@ -477,12 +477,12 @@ void IVerminManager::CleanupSingleton() // FUNCTION: SHH 0x10ec33f0
 }
 
 
-void IVerminManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10ec3400 // Awaiting a byte comparison for the loop locals.
+void IVerminManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10ec3400
 {
 	if (eEvent == MAPEVENT_Unload)
 	{
 
-		for (unsigned int i = 0, n = m_dVermin.Length(); i < n; i++)
+		for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; i++)
 			m_dVermin.At(i).Reset();
 	}
 }

@@ -25,7 +25,7 @@ struct TRndShadowMap
 struct TRndShadowMapResource;
 struct TRndShadowMapCache
 {
-private:
+private: friend struct TRndShadowMapAgent;
 	TRndShadowMapResource* m_pResource;
 	TRndShadowMap* m_pShadowMap[2];
 	TRectangle* m_pAtlasArea[2];

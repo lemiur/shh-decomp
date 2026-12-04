@@ -1,7 +1,7 @@
 #include "SHV_ElleCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_BaseState_Interaction.h"
-
+#include "AutoGenCharSeq.h"
 // FUNCTION: SHH 0x1090eda0 ?Init@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
 template void TScriptState_interaction<char_script_Elle>::Init();
 // FUNCTION: SHH 0x1090edc0 ?Enter@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
@@ -522,4 +522,14 @@ template const char* scripting::TScriptStateImpl<char_script_Elle>::GetTypeName(
 // STUB: SHH 0x10911c70 ??_E?$TScriptState_death@Uchar_script_Elle@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10911cb0 ??_E?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Elle>::TScriptStateImpl(char_script_Elle*, const char*, unsigned int, int);
+void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
+{
+	parent::InitLocals();
+	sOmni_NavF = sq_idx_Female_Omni_NavF;
+	sOmni_NavB = sq_idx_Female_Omni_NavB;
+	sTurnL = sq_idx_Female_TurnL;
+	sTurnR = sq_idx_Female_TurnR;
+	iTurnTimer = 0;
+}
+
 // STUB: SHH 0x10911fd0 ??_Echar_script_Elle@@UAEPAXI@Z

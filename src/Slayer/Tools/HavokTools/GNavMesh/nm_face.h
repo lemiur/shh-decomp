@@ -32,7 +32,7 @@ public:
 	~TNMFace();
 	void SetEnabled(bool bEnabled);
 	bool IsEnabled() { return (m_faceFlags & 4) == 0; }
-	unsigned int GetFaceFlags();
+	unsigned int GetFaceFlags() { return m_faceFlags; }
 	void SetFaceFlags(unsigned int flags);
 	void SetCenter(TVector& center);
 	const TVector& GetCenter();
