@@ -327,40 +327,40 @@ const TVector& scripting::TScriptCharacter::Phys_GetVelocity() // FUNCTION: SHH 
 
 
 
-void scripting::TScriptCharacter::Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength) // STUB: SHH 0x105cae50
+void scripting::TScriptCharacter::Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength) // FUNCTION: SHH 0x105cae50
 {
 
 
 	if (!m_scriptData->pCapsules || capIndex == -1)
 		return;
 
-	m_owner->pCapsules->m_dList.At(capIndex).radiusScale = relativeRadius;
-	m_owner->pCapsules->m_dList.At(capIndex).lengthScale = relativeLength;
+	m_owner->pCapsules->m_dList[capIndex].radiusScale = relativeRadius;
+	m_owner->pCapsules->m_dList[capIndex].lengthScale = relativeLength;
 
 }
-float scripting::TScriptCharacter::Coll_GetCapsuleRadius(int capIndex) // STUB: SHH 0x105caed0
+float scripting::TScriptCharacter::Coll_GetCapsuleRadius(int capIndex) // FUNCTION: SHH 0x105caed0
 {
 	if (!m_scriptData->pCapsules || capIndex == -1)
 		return -1.0f;
 
-	TArray<TRegisterCapsule>& capsules = m_owner->pCapsules->m_dList;
-	return capsules.At(capIndex).radiusScale;
+	return m_owner->pCapsules->m_dList[capIndex].radiusScale;
+
 }
-float scripting::TScriptCharacter::Coll_GetCapsuleLength(int capIndex) // STUB: SHH 0x105caf20
+float scripting::TScriptCharacter::Coll_GetCapsuleLength(int capIndex) // FUNCTION: SHH 0x105caf20
 {
 	if (!m_scriptData->pCapsules || capIndex == -1)
 		return -1.0f;
 
-	ICharacterCapsules* pCapsules = m_owner->pCapsules;
-	return pCapsules->m_dList.At(capIndex).lengthScale;
+	return m_owner->pCapsules->m_dList[capIndex].lengthScale;
+
 }
-void scripting::TScriptCharacter::Coll_CapsuleScaleReset(int capIndex) // STUB: SHH 0x105caf70
+void scripting::TScriptCharacter::Coll_CapsuleScaleReset(int capIndex) // FUNCTION: SHH 0x105caf70
 {
 	if (!m_scriptData->pCapsules || capIndex == -1)
 		return;
 
-	m_owner->pCapsules->m_dList.At(capIndex).radiusScale = 0.0f;
-	m_owner->pCapsules->m_dList.At(capIndex).lengthScale = 0.0f;
+	m_owner->pCapsules->m_dList[capIndex].radiusScale = 0.0f;
+	m_owner->pCapsules->m_dList[capIndex].lengthScale = 0.0f;
 
 }
 void scripting::TScriptCharacter::Coll_CapsuleScaleResetAll() // FUNCTION: SHH 0x105caff0
@@ -1347,10 +1347,10 @@ float scripting::TScriptCharacter::DistToCeiling(bool bTraceDebug, int* pOptiona
 
 
 
-void scripting::TScriptCharacter::PhysRagdoll_BoneGroupStart(int bonegroup, int ragdollTicks, int drivetoanimTicks) // STUB: SHH 0x105ce620 // Pending comparison with the retail body.
+void scripting::TScriptCharacter::PhysRagdoll_BoneGroupStart(int bonegroup, int ragdollTicks, int drivetoanimTicks) // FUNCTION: SHH 0x105ce620
 {
 
-	ASSERTMSG(FALSE, "Function Deprecated talk to Neal");
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 }
 
 
@@ -1374,11 +1374,11 @@ void scripting::TScriptCharacter::PhysRagdoll_BoneGroupStart(int bonegroup, int 
 
 
 
-void scripting::TScriptCharacter::PhysRagdoll_BoneGroupStop(int bonegroup, int drivetoanimTicks) // STUB: SHH 0x105ce6c0 // Pending comparison with the retail body.
+void scripting::TScriptCharacter::PhysRagdoll_BoneGroupStop(int bonegroup, int drivetoanimTicks) // FUNCTION: SHH 0x105ce6c0
 {
 
 
-	ASSERTMSG(FALSE, "Function Deprecated talk to Neal");
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 }
 
 
