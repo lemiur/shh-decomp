@@ -1479,7 +1479,7 @@ public:
 
 
 	void SetHordeManager(void* manager); // icharacter.h:1481
-	void HordeManage(bool bShutdown); // icharacter.h:1482
+	void HordeManage(bool bShutdown) { m_bHordeShutdown = bShutdown; } // icharacter.h:1482
 	bool IsHordeManaged() { return m_bHordeShutdown; } // icharacter.h:1483
 	void* GetHordeManager();
 	bool m_bHordeShutdown;
