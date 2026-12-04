@@ -5,8 +5,8 @@
 #include "../../GScriptCore/Scripting.h"
 #include "StdTimer.h"
 #include "ICharacter.h"
+#undef GetObject
 #include "GO.h"
-
 
 
 
@@ -2048,12 +2048,12 @@ void IPickup::Event_PutAway() // FUNCTION: SHH 0x10431720
 
 
 
-
-
-
-
-
-
+int IPickup::GetCollisionHandle() // FUNCTION: SHH 0x10431770
+{
+	// The PC routine leaves its collision handle at the default.
+	int handle = 0;
+	return handle;
+}
 
 
 
@@ -2704,14 +2704,14 @@ bool IPickup::HandlePickup(IPickup* pickedUpItem) // FUNCTION: SHH 0x10432b70
 
 
 
-ICharacter* IPickup::CharacterOwner() const // STUB: SHH 0x10432d40 // Awaiting byte comparison for the character-owner guard and lookup.
+ICharacter* IPickup::CharacterOwner() const // FUNCTION: SHH 0x10432d40
 {
 	if (!m_bCharacterOwner)
 		return 0;
 	return static_cast<ICharacter*>(TGO::GetObject(m_owner, false));
 }
 
-IObject* IPickup::Owner() const // STUB: SHH 0x10432d80 // Awaiting byte comparison for the owner lookup.
+IObject* IPickup::Owner() const // FUNCTION: SHH 0x10432d80
 {
 	return TGO::GetObject(m_owner, false);
 }

@@ -11,7 +11,7 @@
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 // include: c:\slayer\pc\srccore\gcore
 #include "XMLDataLoader.hpp"
-
+#include "GObjects/ICharacter.h"
 
 
 
@@ -1480,10 +1480,10 @@ bool TInGameSequenceEditor::SelectionDone() // FUNCTION: SHH 0x1085f130 // Verif
 	return GetSoundListGroup()->SelectionDone() || m_exitCommand.On(true);
 }
 
-
-
-
-
+const scripting::TScriptCharacter* TInGameSequenceEditor::GetSelectedCharacterScriptCharacter() // FUNCTION: SHH 0x1085f1e0
+{
+	return GetSelectedCharacter()->m_script;
+}
 
 
 
@@ -2068,7 +2068,7 @@ unsigned short TTimeScrubberSequenceEventBase::GetTick() const // FUNCTION: SHH 
 	return m_pEvent->GetTick();
 }
 
-void TTimeScrubberSequenceEventBase::SetUpdated() // STUB: SHH 0x108617f0
+void TTimeScrubberSequenceEventBase::SetUpdated() // FUNCTION: SHH 0x108617f0
 {
 	m_pParent->SetUpdated();
 }
@@ -3255,3 +3255,5 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEdi
 // STUB: SHH 0x10870a20 ??$SerializeMain@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
 // FUNCTION: SHH 0x10870c20 ??$Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // STUB: SHH 0x10870d80 ??$Deserialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyFormatter@@AAEXPBDAAUTInGameSequenceEditorXMLUserOptions@@PBUTXMLPropNodeLink@@@Z
+
+// FUNCTION: SHH 0x1086cb30 ??1TI_C_D_D_FieldTString@@UAE@XZ

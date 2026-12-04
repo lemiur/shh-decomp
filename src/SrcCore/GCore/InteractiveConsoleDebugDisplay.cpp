@@ -11,7 +11,7 @@
 #include <limits.h>
 #include <dinput.h>
 #include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
-
+#include "GObjects/IObject.h"
 template <class T> struct IInstancePtr;
 #include "GObjects/GO.h"
 bool TI_C_D_D_Base::sm_fieldUpdated;
@@ -2357,15 +2357,15 @@ void TI_C_D_D_ElementGroup::DeleteAllElements() // FUNCTION: SHH 0x1022b400
 
 
 
+void TI_C_D_D_ElementGroup::Tick() // FUNCTION: SHH 0x1022c120
+{
+	if (!m_bDrawThis || TickCollapsedOrNoElementsInput())
+		return;
 
-
-
-
-
-
-
-
-
+	TickDrawElements();
+	TickDoInput();
+	TickDoFilter();
+}
 
 void TI_C_D_D_ElementGroup::SetStandard(TI_C_D_D_ElementGroup* group, bool bUseController) // FUNCTION: SHH 0x1022c180
 {
@@ -2500,13 +2500,13 @@ TI_C_D_D_ElementGroup& TI_C_D_D_ElementGroup::operator=(TI_C_D_D_ElementGroup& o
 
 
 
+TI_C_D_D_Element* TI_C_D_D_ElementGroup::GetFocusElement() // FUNCTION: SHH 0x1022c8e0
+{
+	if (m_dpElements.Length() > 0 && ((m_bCollapsable && !m_bCollapsed) || !m_bCollapsable))
+		return m_dpElements[m_focus];
 
-
-
-
-
-
-
+	return 0;
+}
 
 void TI_C_D_D_ElementGroup::SetFocusElement(const TI_C_D_D_Element* pElement) // FUNCTION: SHH 0x1022c950
 {
@@ -3112,18 +3112,18 @@ TInteractiveConsoleDebugDisplay::TInteractiveConsoleDebugDisplay() : m_pMainGrou
 
 
 
+bool TInteractiveConsoleDebugDisplay::Init() // FUNCTION: SHH 0x1022ec30
+{
+	m_bInited = true;
+	m_dInputStreams.Clear();
 
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::GetPlayer())
+	{
+		m_playerInputStream = TGO::GetPlayer()->QueryInputStreamId();
+		m_dInputStreams.Add(m_playerInputStream);
+	}
+	return true;
+}
 
 void TInteractiveConsoleDebugDisplay::ErrorMessage(const TString& errorMessage, int numberOfTicks) // FUNCTION: SHH 0x1022ec90
 {
@@ -3592,11 +3592,11 @@ void TI_C_D_D_FieldUnit::ValueTickDown() // STUB: SHH 0x10228580
 // STUB: SHH 0x10229220 ?TickDoInput@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x10229d70 ?TickDrawFields@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
 
-void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // STUB: SHH 0x1022a740
+void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // FUNCTION: SHH 0x1022a740
 {
 	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
 	{
-		if (m_dUserFields[i]->GetFieldName() == fieldName)
+		if (fieldName == m_dUserFields[i]->GetFieldName())
 		{
 			delete m_dUserFields.At(i);
 			m_dUserFields.Remove(i);
@@ -3604,11 +3604,11 @@ void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // STUB: SHH 0x
 		}
 	}
 }
-void TI_C_D_D_ElementEdit::DeleteField(TI_C_D_D_Field* field) // STUB: SHH 0x1022a830
+void TI_C_D_D_ElementEdit::DeleteField(TI_C_D_D_Field* field) // FUNCTION: SHH 0x1022a830
 {
 	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
 	{
-		if (m_dUserFields[i] == field)
+		if (field == m_dUserFields[i])
 		{
 			delete m_dUserFields.At(i);
 			m_dUserFields.Remove(i);
@@ -3648,7 +3648,7 @@ void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 // STUB: SHH 0x1022b820 ?TickDrawElements@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022baf0 ?TickDoInput@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022bf60 ?TickDoFilter@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x1022c120 ?Tick@TI_C_D_D_ElementGroup@@UAEXXZ // Needs the retail frame update and state changes.
+
 
 void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // STUB: SHH 0x1022c1c0
 {
@@ -3710,12 +3710,12 @@ void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // 
 
 
 // STUB: SHH 0x1022c740 ?CopyThis@TI_C_D_D_ElementGroup@@MAEXPAUTI_C_D_D_Base@@@Z // Needs reconstruction of the retail body and its call sites.
-TI_C_D_D_Element* TI_C_D_D_ElementGroup::GetFocusElement() // STUB: SHH 0x1022c8e0
-{
-	if (m_dpElements.Length() > 0 && ((m_bCollapsable && !m_bCollapsed) || !m_bCollapsable))
-		return m_dpElements.At(m_focus);
-	return 0;
-}
+
+
+
+
+
+
 
 
 // STUB: SHH 0x1022cae0 ?Tick@TI_C_D_D_ElementToggle@@UAEXXZ // Needs the retail frame update and state changes.
@@ -3764,7 +3764,7 @@ void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggl
 // STUB: SHH 0x1022e6f0 ?Hide@TInteractiveConsoleDebugDisplay@@UAEXXZ // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1022e920 ?DrawLine@TInteractiveConsoleDebugDisplay@@IAE_NABUTString@@HABUTColor@@_N@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1022ea30 ?CreateMainGroup@TInteractiveConsoleDebugDisplay@@UAEXPAUTI_C_D_D_ElementGroup@@@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1022ec30 ?Init@TInteractiveConsoleDebugDisplay@@MAE_NXZ // Needs reconstruction of the retail body and its call sites.
+
 // STUB: SHH 0x1022ed10 ?DrawDebugInfoResizeThis@TInteractiveConsoleDebugDisplay@@MAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1022ee30 ?DrawDebugInfoResetParams@TInteractiveConsoleDebugDisplay@@MAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1022eed0 ?DrawDebugInfoLines@TInteractiveConsoleDebugDisplay@@MAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -3921,3 +3921,10 @@ void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggl
 // FUNCTION: SHH 0x10235ef0 ??1TI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@QAE@XZ
 // FUNCTION: SHH 0x10235f10 ??1TI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@QAE@XZ
 // FUNCTION: SHH 0x10235f30 ??1TI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@QAE@XZ
+
+// FUNCTION: SHH 0x1023a2f0 ??$UninitializedCopy@PAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@PAU12@@opt@@YAXPAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@00@Z
+// FUNCTION: SHH 0x1023a590 ??$UninitializedCopy@PAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@PAU12@@opt@@YAXPAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@00@Z
+// FUNCTION: SHH 0x1023a840 ??$UninitializedCopy@PAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@PAU12@@opt@@YAXPAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@00@Z
+// FUNCTION: SHH 0x1023abf0 ??$MoveOpt@PAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@PAU12@@detail@opt@@YAXPAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1023ace0 ??$MoveOpt@PAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@PAU12@@detail@opt@@YAXPAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1023add0 ??$MoveOpt@PAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@PAU12@@detail@opt@@YAXPAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@00U?$IsPODTag@$0A@@01@@Z
