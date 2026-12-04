@@ -1027,24 +1027,21 @@ bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTIO
 }
 
 
-void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // STUB: SHH 0x10778e80 // Retail resolves the destination array element before the RTTI cast.
+void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10778e80
 {
 
 	if (nRefType == ertiInstance)
 	{
 		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
 		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
-
-		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		for (int ii = 0, iTotal = m_dTriggerObjects.Length(); ii < iTotal; ++ii)
 		{
-			if (m_dTriggerObjects.At(i).GetPtr() == pInstanceOld)
+			if (m_dTriggerObjects[ii].GetPtr() == pInstanceOld)
 			{
-				m_dTriggerObjects.At(i) = rtti_cast<IObject>(pInstanceNew);
 
-				if (!m_dTriggerObjects.At(i))
-				{
-					m_dTriggerObjects.Remove(i);
-				}
+				m_dTriggerObjects[ii] = rtti_cast<IObject>(pInstanceNew);
+				if (!m_dTriggerObjects[ii])
+					m_dTriggerObjects.Remove(ii);
 				break;
 			}
 		}
@@ -3671,3 +3668,6 @@ void TCine_SequenceSwitch::UpdateSequenceArray(TCinematic* pCinematic) // FUNCTI
 		m_aSequenceArray.Sort(TInline::StringCompare);
 	}
 }
+
+// FUNCTION: SHH 0x107922b0 ??_ETCorePropertyHandler@@UAEPAXI@Z
+// FUNCTION: SHH 0x10792480 ??0TCorePropertyHandler@@QAE@ABU0@@Z

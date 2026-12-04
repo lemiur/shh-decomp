@@ -1,8 +1,8 @@
 
 #include "rndWeatherSnow.h"
 #include "rndWeatherMgr.h"
+#include "../Geometry/RndIMM.h"
 #include <math.h>
-
 #pragma intrinsic(exp)
 
 
@@ -499,15 +499,15 @@ TRndWeatherSnow::~TRndWeatherSnow() // FUNCTION: SHH 0x111895c0
 }
 
 
-void TRndWeatherSnow::OnMapUnload() // STUB: SHH 0x11189620 // The particle-material geometry reset requires the original material helper.
+void TRndWeatherSnow::OnMapUnload() // FUNCTION: SHH 0x11189620
 {
-	// The material geometry reset needs the recovered particle material helper.
-
-
-
-
-
-
+	if (m_pParticleMaterial->m_pRenderable)
+	{
+	    m_pParticleMaterial->m_pRenderable->MarkForDeletion();
+	    m_pParticleMaterial->m_pRenderable = 0;
+	    m_pParticleMaterial->Enable(false);
+	}
+	m_pOcclusionHint = 0;
 
 }
 

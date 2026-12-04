@@ -681,5 +681,5 @@ inline TRndCamera* ICameraControlManager::GetRenderCamera()
 {
 	return m_pRenderCamera;
 }
-
+extern const char* g_pPresetDesc[10];
 #endif

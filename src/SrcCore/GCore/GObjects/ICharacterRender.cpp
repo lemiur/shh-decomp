@@ -1,6 +1,6 @@
 #include "ICharacter.h"
 #include "StdDynArray.hpp"
-
+#include "IStreamedCinematicManager.h"
 
 // A completed sequence with this flag keeps its final alpha while it is the newest sequence.
 static const unsigned int FADE_SEQUENCE_HOLD_FINAL = 0x1;
@@ -97,19 +97,19 @@ void ICharacter::Render_InitiateFadeSequence(float from, float to, float duratio
 	m_dFadeSequence.Add(sequence);
 }
 
-// TVector ICharacter::Render_GetOffset() // STUB: SHH 0x10577140 // Needs the retail control flow and member operations.
-// {
+TVector ICharacter::Render_GetOffset() // FUNCTION: SHH 0x10577140
+{
+	if (IStreamedCinematicManager::IsStreamingCinePlaying())
+	{
+		return TVector(0.0f, 0.0f, 0.0f);
+	}
 
 
 
 
-
-
-
-
-
-// }
-
+	TVector unk1 = m_renderOffsetPosition + m_idleOffsetPositionCurrent + m_PhysicsOffset;
+	return unk1;
+}
 TVector ICharacter::Render_GetPosition() // FUNCTION: SHH 0x10577200
 {
 	return Mtx_GetPosition() + Render_GetOffset();

@@ -73,7 +73,7 @@ TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The sector initializer still
 
 
 
-TRndSector::~TRndSector() // STUB: SHH 0x110f5c80 // The sector data, bounds, or renderer ownership path is incomplete.
+TRndSector::~TRndSector() // STUB: SHH 0x110f5c80 // Reflection-plane array teardown is recovered. The remaining scene data teardown is incomplete.
 {
 
 
@@ -166,8 +166,8 @@ TRndSector::~TRndSector() // STUB: SHH 0x110f5c80 // The sector data, bounds, or
 
 
 
-
-
+	delete[] m_pReflectionPlanes;
+	m_pReflectionPlanes = 0;
 
 
 
@@ -1581,7 +1581,7 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // FUNCTION: SHH 0x110fca90 ??_GTRndSector@@UAEPAXI@Z
 // STUB: SHH 0x110fcad0 ??_ETRndPortal@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 // FUNCTION: SHH 0x110fcc10 ??_ETRndConvexHull@@QAEPAXI@Z
-// STUB: SHH 0x110fcca0 ??_ETRndReflectionPlane@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x110fcca0 ??_ETRndReflectionPlane@@QAEPAXI@Z
 // STUB: SHH 0x110fd870 ??_ETRndVolumetric@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 // STUB: SHH 0x110fe8d0 ??_ETRndProjectorLight@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 // FUNCTION: SHH 0x110fe980 ??_ETRndVertexLight@@UAEPAXI@Z
@@ -1590,7 +1590,7 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 
 // Additional functions owned by this object.
 // STUB: SHH 0x110fcb60 ??1TRndPortal@@QAE@XZ // The portal hull, sector visibility, or traversal path is incomplete.
-// STUB: SHH 0x110fcd50 ??1TRndReflectionPlane@@QAE@XZ // The sector data, bounds, or renderer ownership path is incomplete.
+
 // STUB: SHH 0x110fcd90 ??0TRndReflectionPlane@@QAE@XZ // The sector data, bounds, or renderer ownership path is incomplete.
 // STUB: SHH 0x110fce40 ?CommonInitialize@TRndReflectionPlane@@QAEXXZ // The sector data, bounds, or renderer ownership path is incomplete.
 // STUB: SHH 0x110fcfc0 ?LoadFromArchive@TRndReflectionPlane@@QAEXAAUTArchive@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.

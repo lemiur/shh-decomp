@@ -1635,23 +1635,23 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 
 
 
-bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x104e46a0
+bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104e46a0
 {
-	bool bResult = Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
-	if (mode == 0xc)
+	bool bReturn = Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
+	switch (mode)
 	{
-		TWatchText aText;
-		aText.string.Set("Filter Count = %d", filterCounter);
-		dList.Add(aText);
-		bResult = true;
+	case WATCHMODE_UNK12:
+		{
+			TWatchText aText;
+			aText.color.Set(0xffffffff);
+			aText.string.Set("Filter Count = %d", filterCounter);
+			dList.Add(aText);
+			bReturn = true;
+		}
+		break;
 	}
-	return bResult;
+	return bReturn;
 }
-
-
-
-
-
 
 
 

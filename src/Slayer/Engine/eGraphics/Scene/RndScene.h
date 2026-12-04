@@ -465,4 +465,14 @@ inline void TRndSceneLinkPairManager::RemoveLink(TRndSceneLinkPair* link)
 	}
 }
 
+
+
+
+
+inline TRndAgent* TRndScene::GetAgent(unsigned int group)
+{
+	ASSERT(group<RND_SCENE_MAX_LISTS);
+	return m_agentInput[group].m_pAgent;
+}
+
 #endif

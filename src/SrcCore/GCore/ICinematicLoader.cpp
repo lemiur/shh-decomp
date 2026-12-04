@@ -143,54 +143,54 @@ void ICinematicLoader::CleanupSingleton() // FUNCTION: SHH 0x10756d90
 
 
 
+void ICinematicLoader::EnsureLoaded(int cinematicIndex) // FUNCTION: SHH 0x107572e0
+{
+	if (cinematicIndex >= 0)
+	{
+
+		s_pLoadSync->WaitDone();
+
+
+		FinalizeAsyncLoad();
+
+
+
+		if (!m_Cinematics[cinematicIndex]->IsCinematicLoaded())
+
+
+			LoadNext(cinematicIndex, false);
+	}
+
+
+
+	ASSERTMSG(cinematicIndex < 0 || m_Cinematics[cinematicIndex]->IsCinematicLoaded(), "Cinematic didn't load, wtf!");
+}
 
 
 
 
+void ICinematicLoader::AsyncStreamFunc(const TIDString& jobID, void* pUserData) // FUNCTION: SHH 0x107573f0
+{
+	s_pLoadSync->WaitDone();
+	s_pLoadSync->Reset();
+	s_bWaitingOnStreamTask = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStreamedCinematicManager* pCinematic = static_cast<IStreamedCinematicManager*>(pUserData);
+	if (pCinematic)
+	{
+		ICinematicLoader* pStreamingLoader = static_cast<ICinematicLoader*>(GetSingleton());
+		TTrivialMemoryPool* pPool = pStreamingLoader->m_MemoryPool;
+		s_bAnimsAreLoading = true;
+		s_bAsyncLoadFailed = false;
+		TTrivialMemoryPool::PushMemoryPool(pPool);
+		bool bLoaded = pCinematic->LoadAnims();
+		TTrivialMemoryPool::PopMemoryPool();
+		s_pFinalizeCinematic = pCinematic;
+		s_bAnimsAreLoading = false;
+		s_bAsyncLoadFailed = !bLoaded;
+	}
+	s_pLoadSync->Set();
+}
 
 
 void ICinematicLoader::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10757490
@@ -220,12 +220,12 @@ void ICinematicLoader::FinalizeAsyncLoad() // FUNCTION: SHH 0x107574b0
 
 
 // STUB: SHH 0x10756e70 ?InitInLevel@ICinematicLoader@@UAEXXZ // Recover collection, ordering, and memory-pool setup.
-// STUB: SHH 0x107572e0 ?EnsureLoaded@ICinematicLoader@@QAEXH@Z // Recover the async load and retry branches.
-// STUB: SHH 0x107573f0 ?AsyncStreamFunc@ICinematicLoader@@CAXABUTIDString@@PAX@Z // Recover the worker's ownership and synchronization.
+
+
 
 // STUB: SHH 0x10757540 ?LoadNext@ICinematicLoader@@QAE_NH_N@Z // Recover the synchronous and asynchronous load paths.
 // STUB: SHH 0x10757770 ?CreateMemoryPool@ICinematicLoader@@AAE_NXZ // Recover the pool allocation and lifetime.
-// STUB: SHH 0x10757870 ?CalculatePoolSize@ICinematicLoader@@AAEXXZ // Recover peak memory sizing across cinematics.
+
 // FUNCTION: SHH 0x10757cf0 ?GetTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10757d20 ?IsTypeOf@ICinematicLoader@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10757db0 ?GetParentTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
@@ -256,3 +256,54 @@ template void TArray<IStreamedCinematicManager*>::Expand(int);
 template void TArray<IStreamedCinematicManager*>::MoveToNewBuffer();
 template void TArray<IStreamedCinematicManager*>::SetAllocLength(int);
 template IStreamedCinematicManager** TArray<IStreamedCinematicManager*>::Allocate(int);
+
+// GLOBAL: SHH 0x11aa12a0
+volatile bool ICinematicLoader::s_bAnimsAreLoading; // volatile: The PC map records flags shared with the streaming task.
+// GLOBAL: SHH 0x11aa12a1
+volatile bool ICinematicLoader::s_bAsyncLoadFailed; // volatile: The PC map records flags shared with the streaming task.
+// GLOBAL: SHH 0x11aa12a2
+volatile bool ICinematicLoader::s_bWaitingOnStreamTask; // volatile: The PC map records flags shared with the streaming task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICinematicLoader::CalculatePoolSize() // FUNCTION: SHH 0x10757870
+{
+	m_MemorySize = 0;
+	enum { CINEMATIC_POOL_OVERHEAD = 50 * 1024 };
+	m_MemorySize += CINEMATIC_POOL_OVERHEAD;
+
+	int largestCinematicSize = 0;
+	int currentCinematicSize = 0;
+	// The retail loop also accumulates the total size of all cinematics.
+	int totalSize = 0;
+	for (int i = 0; i < m_Cinematics.Length(); ++i)
+	{
+		currentCinematicSize = m_Cinematics[i]->GetAnimSize();
+		totalSize += currentCinematicSize;
+		if (currentCinematicSize > largestCinematicSize)
+			largestCinematicSize = currentCinematicSize;
+	}
+
+	m_MemorySize += largestCinematicSize;
+}

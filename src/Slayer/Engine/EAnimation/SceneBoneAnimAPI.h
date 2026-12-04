@@ -252,7 +252,7 @@ void Skel_RegisterCallback(void* pSkelInst, TAnimationCallback* pCallback);
 
 
 
-
+inline bool TAnimationAPI::TSkeletonState::GetDirtyFlag() const { return m_dirty; }
 
 
 
