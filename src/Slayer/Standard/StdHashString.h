@@ -624,4 +624,18 @@ inline void THashString<T, N>::OnMapUnload()
 	}
 }
 
+template<class T, int N>
+THashString<T, N>::THashString(bool copyStrings, int preallocate)
+{
+	m_iSize = N;
+	m_copyStrings = copyStrings;
+	MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
+	if (preallocate == 0)
+		m_pAllocator = 0;
+	else
+		m_pAllocator = new THashAllocator<T>(preallocate);
+	m_bDeleteAllocator = true;
+	m_hashPointersOnly = false;
+}
+
 #endif

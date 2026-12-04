@@ -81,7 +81,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // shv_iinvestigation.cpp:759
 	virtual void Ghost(); // override, shv_iinvestigation.cpp:801
 	virtual void UnGhost(); // override, shv_iinvestigation.cpp:806
-	virtual bool IsInventoryWheelAllowed(); // vtbl slot 156, shv_iinvestigation.h:55
+	virtual bool IsInventoryWheelAllowed() { return !m_PuzzleController; } // FUNCTION: SHH 0x10e5bcc0
 	void ActivateTick(); // shv_iinvestigation.cpp:833
 	void DeactivateTick(); // shv_iinvestigation.cpp:838
 	static IInvestigation* GetActiveInvestigation(); // shv_iinvestigation.cpp:63
@@ -97,13 +97,13 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	short GetSequenceIndex(int index); // shv_iinvestigation.cpp:2159
 	int GetSequenceTweenTicks(int index); // shv_iinvestigation.cpp:2170
 	void SetSequenceTweenTicks(int index, int tween); // shv_iinvestigation.cpp:2181
-	int CurrentIndex() const; // shv_iinvestigation.h:81
-	bool IsSequenceTransitionRequested(); // shv_iinvestigation.h:82
+	int CurrentIndex() const { return m_CurrentIndex; } // shv_iinvestigation.h:81
+	bool IsSequenceTransitionRequested() { bool bTransSeq = m_bTransSeq; m_bTransSeq = false; return bTransSeq; } // shv_iinvestigation.h:82
 	void PlayerInput_Action(); // shv_iinvestigation.cpp:1363
 	void PlayerInput_Action2(); // shv_iinvestigation.cpp:1373
 	void PlayerInput_Back(); // shv_iinvestigation.cpp:1383
 	void SystemInput_Interrupt(); // shv_iinvestigation.cpp:1514
-	bool InvitationActive(); // shv_iinvestigation.h:89
+	bool InvitationActive() { return m_eState == INVESTIGATION_STATE_INVITATION_STANDS; } // shv_iinvestigation.h:89
 	bool PreInvitationActive(); // shv_iinvestigation.h:90
 	bool IsInviting(); // shv_iinvestigation.h:91
 	bool InvitingOrOff(); // shv_iinvestigation.h:92
@@ -116,8 +116,8 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	bool IsGrabInitiated(); // shv_iinvestigation.cpp:1834
 	bool IsGrabDone(); // shv_iinvestigation.cpp:1852
 	bool IsSwipeInitiated(); // shv_iinvestigation.cpp:1866
-	bool IsInvitingToFocusPoint(); // shv_iinvestigation.h:105
-	bool IsOverInteractionTarget(); // shv_iinvestigation.h:107
+	bool IsInvitingToFocusPoint() { return m_eState == INVESTIGATION_STATE_INVITE_TO_ACTION_POINT || m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS; } // shv_iinvestigation.h:105
+	bool IsOverInteractionTarget() { return IsInvitingToFocusPoint() || m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION; } // shv_iinvestigation.h:107
 	bool IsPuzzleActive(); // shv_iinvestigation.h:110
 	void SetPerformAction(bool bPerformAction); // shv_iinvestigation.cpp:2192
 	virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // vtbl slot 157, shv_iinvestigation.cpp:2201

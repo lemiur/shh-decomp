@@ -1,9 +1,9 @@
 #include "ITriggerExecuteScript.h"
 #include "ICharacter.h"
 #include "InstanceManager.h"
-
-
-
+#include "GO.h"
+#include "StdAssert.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -42,30 +42,30 @@ void ITriggerExecuteScript::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 
 
 
-void ITriggerExecuteScript::Prop_Serialize() // STUB: SHH 0x1084c6d0 // Needs the script-name and character property metadata.
+void ITriggerExecuteScript::Prop_Serialize() // FUNCTION: SHH 0x1084c6d0
 {
-	// Needs the script-name and character property metadata.
+	Parent::Prop_Serialize();
 
-
-
-
-
+	GetScriptDef()->Prop_AddStr("ScriptName", m_ScriptName, 0);
+	TProperty* pProp = GetScriptDef()->Prop_AddInstPtr("Character", m_pCharacter, 0);
+	pProp->SetHelpText("Character to ExecuteScript on. Leave empty for the player.");
+	pProp->nSlayEdPropType = 2;
 }
 
 
 
 
 
-void ITriggerExecuteScript::Trigger() // STUB: SHH 0x1084c760 // Needs the character and script lookup and dispatch branches.
+void ITriggerExecuteScript::Trigger() // FUNCTION: SHH 0x1084c760
 {
-	// Needs the character and script lookup and dispatch branches.
+	ICharacter* pChar = m_pCharacter;
 
+	ASSERT(TGO::GetPlayer()->IsTypeOf( GETID( ICharacter ) ));
 
+	if (!pChar)
+		pChar = static_cast<ICharacter*>(TGO::GetPlayer());
 
-
-
-
-
+	pChar->ExecuteScript(TIDString(m_ScriptName), 0.0f, 0);
 }
 
 

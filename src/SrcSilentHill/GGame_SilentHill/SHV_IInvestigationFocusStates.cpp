@@ -1,5 +1,6 @@
 #include "SHV_IInvestigationFocusStates.h"
 #include "SHV_IInvestigationPuzzleController.h"
+#include "SHV_IInvestigationFocus.h"
 
 
 
@@ -32,13 +33,12 @@
 
 
 
+void IInvestigationFocusState::SendActivateFPTriggers() // FUNCTION: SHH 0x10e74720
+{
 
-
-
-
-
-
-
+	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
+		m_dSuccessActivateFPList.At(i)->Activate();
+}
 
 
 
@@ -169,6 +169,14 @@ void IInvestigationFocusState::PuzzleControllerMessage(TPuzzleControllerMessage*
 }
 
 // FUNCTION: SHH 0x10e75e60 ??$rtti_cast@UTFocusPointGridLocationMessage@@@@YAPAUTFocusPointGridLocationMessage@@PAUTRTTI@@@Z
+
+void IInvestigationFocusState::ReplicateTriggerList(TArray<IInstancePtr<IObject> >& dSrcTriggerList) // FUNCTION: SHH 0x10e75530
+{
+	m_dSuccessTriggerList.Clear();
+
+	for (int i = 0; i < dSrcTriggerList.Length(); ++i)
+		m_dSuccessTriggerList.Add(dSrcTriggerList.At(i));
+}
 
 #include "SHV_TBlurJitter.h"
 #include "StdDynArray.hpp"

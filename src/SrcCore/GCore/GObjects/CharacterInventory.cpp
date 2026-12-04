@@ -1,10 +1,10 @@
 #include "StdDynArray.hpp"
 #include "CharacterInventory.h"
 #include "IPickup.h"
+#include "ICharacter.h"
+#undef GetObject
 #include "GO.h"
-
-
-
+#include "GameCharState.h"
 
 
 
@@ -202,21 +202,21 @@ void TCharacterInventory::UnGhost() // FUNCTION: SHH 0x1050e760
 
 
 
+void TCharacterInventory::Remove(IPickup* pPickup) // FUNCTION: SHH 0x1050ea60
+{
+	if (pPickup == m_pHeldItem)
+		m_pHeldItem = 0;
 
+	if (pPickup == m_pPendingItem)
+		m_pPendingItem = 0;
 
+	if (pPickup == m_pRestoreItem)
+		m_pRestoreItem = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_dItems.Contains(pPickup))
+		return;
+	m_dItems.Remove(m_dItems.Idx(pPickup));
+}
 
 
 
@@ -587,25 +587,25 @@ void TCharacterInventory::CancelInteraction() // FUNCTION: SHH 0x1050f380
 
 
 
+IPickup* TCharacterInventory::ToggleableItem() const // FUNCTION: SHH 0x1050fb40
+{
+	if (IPickup* pHeld = m_pHeldItem)
+		return pHeld;
 
 
 
 
 
 
+	IPickup* pLastHeld = (IPickup*)TGO::GetObject(m_lastHeldItem, false);
+	if (pLastHeld && m_dItems.Contains(pLastHeld))
+		return pLastHeld;
 
 
 
 
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -634,16 +634,16 @@ int TCharacterInventory::HeldHand() const // FUNCTION: SHH 0x1050fba0
 
 
 
+bool TCharacterInventory::PreventEquip() // FUNCTION: SHH 0x1050fce0
+{
+	TCharState* unk1 = m_pCharacter->pState;
+	if (unk1->IsCurCategory(33))
+		return false;
+	if (m_pCharacter->pState->IsCurCategory(9, 10, 7, 2, 1))
+		return true;
+	return false;
 
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -809,15 +809,15 @@ void TCharacterInventory::FinishTakeOut() // FUNCTION: SHH 0x1050fff0
 
 
 
-
-
-
-
-
-
-
-
-
+void TCharacterInventory::FinishPutAway(bool bInTransition) // FUNCTION: SHH 0x105102c0
+{
+	if (HeldItem())
+		Pack(HeldItem());
+	if (m_pPendingItem)
+		TakeOut(m_pPendingItem, bInTransition, false);
+	else if (m_bDoInteract)
+		ExecuteInteract();
+}
 
 
 

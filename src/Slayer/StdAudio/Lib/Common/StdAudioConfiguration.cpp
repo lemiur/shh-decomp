@@ -852,11 +852,11 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c248d0 ??_G?$StdAudioKnobBase@H@StdAudio@@UAEPAXI@Z
 // STUB: SHH 0x10c24910 ??0StdAudioPatchFloat@StdAudio@@QAE@XZ // Resolve patch construction scratch slots and base constructor expansion.
 // FUNCTION: SHH 0x10c249a0 ?XML_GetInstName@StdAudioPatchFloat@StdAudio@@UBEPBDXZ
-// STUB: SHH 0x10c249c0 ??_EStdAudioPatchFloat@StdAudio@@UAEPAXI@Z // Resolve the typed patch deleting destructor's call and scratch frame.
+// FUNCTION: SHH 0x10c249c0 ??_EStdAudioPatchFloat@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c24a10 ?XML_GetInstName@StdAudioPatchInt16@StdAudio@@UBEPBDXZ
-// STUB: SHH 0x10c24a30 ??_GStdAudioPatchInt16@StdAudio@@UAEPAXI@Z // Resolve the typed patch deleting destructor's call and scratch frame.
+// FUNCTION: SHH 0x10c24a30 ??_GStdAudioPatchInt16@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c24a80 ?XML_GetInstName@StdAudioPatchByte@StdAudio@@UBEPBDXZ
-// STUB: SHH 0x10c24aa0 ??_GStdAudioPatchByte@StdAudio@@UAEPAXI@Z // Resolve the typed patch deleting destructor's call and scratch frame.
+// FUNCTION: SHH 0x10c24aa0 ??_GStdAudioPatchByte@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c24af0 ??0StdAudioOscillator@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c24b70 ?XML_GetInstName@StdAudioOscillator@StdAudio@@UBEPBDXZ
 // FUNCTION: SHH 0x10c24b90 ??_GStdAudioOscillator@StdAudio@@UAEPAXI@Z
@@ -893,11 +893,11 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c25ce0 ?Resize@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@I@Z
 // FUNCTION: SHH 0x10c25d90 ?EnableBuffer@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c25ed0 ?DisableBuffer@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
-// STUB: SHH 0x10c25f70 ?IsBufferEnabled@?$StdAudioPatchBase@M@StdAudio@@UAE_NXZ // Recover the extra VC8 frame slot around the safe-bool getter.
+// FUNCTION: SHH 0x10c25f70 ?IsBufferEnabled@?$StdAudioPatchBase@M@StdAudio@@UAE_NXZ
 // FUNCTION: SHH 0x10c25f90 ?Length@?$StdAudioPatchBase@M@StdAudio@@UAEIXZ
 // STUB: SHH 0x10c25fb0 ?Heartbeat@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover the typed buffer range, lock and processing loop.
 // FUNCTION: SHH 0x10c262d0 ?Purge@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
-// STUB: SHH 0x10c26300 ?ProcessEvent@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z // Resolve the start and stop event checks and virtual receiver temporaries.
+// FUNCTION: SHH 0x10c26300 ?ProcessEvent@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c263e0 ?Detach@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26430 ?XML_Serialize@?$StdAudioPatchBase@M@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 // STUB: SHH 0x10c26540 ??0?$StdAudioPatchBase@F@StdAudio@@QAE@XZ // Resolve base construction and safe-buffer initialization slots.
@@ -910,11 +910,11 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c26d60 ?Resize@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@I@Z
 // FUNCTION: SHH 0x10c26e10 ?EnableBuffer@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26f50 ?DisableBuffer@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
-// STUB: SHH 0x10c26ff0 ?IsBufferEnabled@?$StdAudioPatchBase@F@StdAudio@@UAE_NXZ // Recover the extra VC8 frame slot around the safe-bool getter.
+// FUNCTION: SHH 0x10c26ff0 ?IsBufferEnabled@?$StdAudioPatchBase@F@StdAudio@@UAE_NXZ
 // FUNCTION: SHH 0x10c27010 ?Length@?$StdAudioPatchBase@F@StdAudio@@UAEIXZ
 // STUB: SHH 0x10c27030 ?Heartbeat@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover the typed buffer range, lock and processing loop.
 // FUNCTION: SHH 0x10c27350 ?Purge@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
-// STUB: SHH 0x10c27380 ?ProcessEvent@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z // Resolve the start and stop event checks and virtual receiver temporaries.
+// FUNCTION: SHH 0x10c27380 ?ProcessEvent@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c27460 ?Detach@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c274b0 ?XML_Serialize@?$StdAudioPatchBase@F@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 // STUB: SHH 0x10c275c0 ??0?$StdAudioPatchBase@D@StdAudio@@QAE@XZ // Resolve base construction and safe-buffer initialization slots.
@@ -927,16 +927,16 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c27de0 ?Resize@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@I@Z
 // FUNCTION: SHH 0x10c27e90 ?EnableBuffer@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c27fd0 ?DisableBuffer@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
-// STUB: SHH 0x10c28070 ?IsBufferEnabled@?$StdAudioPatchBase@D@StdAudio@@UAE_NXZ // Recover the extra VC8 frame slot around the safe-bool getter.
+// FUNCTION: SHH 0x10c28070 ?IsBufferEnabled@?$StdAudioPatchBase@D@StdAudio@@UAE_NXZ
 // FUNCTION: SHH 0x10c28090 ?Length@?$StdAudioPatchBase@D@StdAudio@@UAEIXZ
 // STUB: SHH 0x10c280b0 ?Heartbeat@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover the typed buffer range, lock and processing loop.
 // FUNCTION: SHH 0x10c283c0 ?Purge@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
-// STUB: SHH 0x10c283f0 ?ProcessEvent@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z // Resolve the start and stop event checks and virtual receiver temporaries.
+// FUNCTION: SHH 0x10c283f0 ?ProcessEvent@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c284d0 ?Detach@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c28520 ?XML_Serialize@?$StdAudioPatchBase@D@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
-// STUB: SHH 0x10c28630 ??_E?$StdAudioPatchBase@M@StdAudio@@UAEPAXI@Z // Resolve the deleting destructor call and scratch slots.
-// STUB: SHH 0x10c28670 ??_E?$StdAudioPatchBase@F@StdAudio@@UAEPAXI@Z // Resolve the deleting destructor call and scratch slots.
-// STUB: SHH 0x10c286b0 ??_G?$StdAudioPatchBase@D@StdAudio@@UAEPAXI@Z // Resolve the deleting destructor call and scratch slots.
+// FUNCTION: SHH 0x10c28630 ??_E?$StdAudioPatchBase@M@StdAudio@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c28670 ??_E?$StdAudioPatchBase@F@StdAudio@@UAEPAXI@Z
+// FUNCTION: SHH 0x10c286b0 ??_G?$StdAudioPatchBase@D@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c286f0 ??0?$StdAudioBuffer@M@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c287e0 ??1?$StdAudioBuffer@M@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c28850 ?Resize@?$StdAudioBuffer@M@StdAudio@@QAEXI@Z

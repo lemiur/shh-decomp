@@ -12,7 +12,7 @@
 #include "GOTypes.h"
 #include "IFXHandleManager.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
-
+#include "CharacterInventory.h"
 
 
 
@@ -415,18 +415,18 @@ bool IPickup::CountsForMaximum(IPickup* pPickup) // FUNCTION: SHH 0x1042d1d0 // 
 
 
 
+bool IPickup::Sleep_AttemptToSleep() // FUNCTION: SHH 0x1042d5d0
+{
+	if (IsHeld())
+		return false;
 
+	if (!IObject::Sleep_AttemptToSleep())
+		return false;
 
-
-
-
-
-
-
-
-
-
-
+	if (mSoundCanPickup.IsPlaying())
+		mSoundCanPickup.Stop();
+	return true;
+}
 
 
 
@@ -840,16 +840,16 @@ bool IPickup::SetAnimation(TString, bool, float) // FUNCTION: SHH 0x1042dfc0
 
 
 
-
-
-
-
-
-
-
-
-
-
+void IPickup::Trigger() // FUNCTION: SHH 0x1042eaf0
+{
+	if (Owner() && !m_cinematicAttachmentPoint.IsEmpty())
+		BeDropped();
+	else
+	{
+		m_bWaitForTriggerToInitOwner = false;
+		IMesh::Trigger();
+	}
+}
 
 
 
@@ -866,32 +866,32 @@ void IPickup::Event_Used() // FUNCTION: SHH 0x1042eba0
 
 }
 
+void IPickup::FadeUp(float rate, int delayTicks) // FUNCTION: SHH 0x1042ebb0
+{
+	m_delayFadeTicks = delayTicks;
+	m_bFadingUp = true;
+	if (rate <= 0.0f)
+		SetFadePercent(0.0f);
+	m_fadeRate = rate;
+	ICharacter* pOwner = CharacterOwner();
+	if (pOwner)
+		pOwner->UpdateCarryRule(20, false);
 
 
 
 
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::FadeDown(float rate) // FUNCTION: SHH 0x1042ec40
+{
+	m_bFadingUp = false;
+	if (rate <= 0.0f)
+		SetFadePercent(1.0f);
+	m_fadeRate = rate;
+	ICharacter* pOwner = CharacterOwner();
+	if (pOwner)
+		pOwner->UpdateCarryRule(20, false);
+}
 
 
 
@@ -1706,12 +1706,12 @@ void IPickup::Event_ChangeSector(const ISectorInfo* pNewSector, const ISectorInf
 
 }
 
+void IPickup::Reset() // FUNCTION: SHH 0x10430530
+{
+	ASSERT(!Disabled());
 
-
-
-
-
-
+	SetCollision(false, false, true, false);
+}
 
 
 
@@ -2110,7 +2110,19 @@ bool IPickup::StraightToInventory(IPickup* pCurrentHeldItem) const // FUNCTION: 
 	return false;
 }
 
+bool IPickup::IsHeld() const // FUNCTION: SHH 0x10431930
+{
+	bool bHeld = false;
 
+	ICharacter* pOwner = CharacterOwner();
+	if (pOwner && pOwner->Inventory())
+	{
+		TCharacterInventory* pInventory = pOwner->Inventory();
+		IPickup* pHeldItem = pInventory->HeldItem();
+		bHeld = (this == pHeldItem);
+	}
+	return bHeld;
+}
 
 
 
@@ -2154,29 +2166,17 @@ bool IPickup::StraightToInventory(IPickup* pCurrentHeldItem) const // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTION: SHH 0x10431b90
+{
+	if (params.m_pObject && params.m_pObject->GetID() == m_owner)
+	{
+		m_owner = 0;
+		m_pAttachment = 0;
+		m_pAttachment2 = 0;
+	}
+	if (m_moveMode != 1)
+		IObject::Event_LoseParent(params);
+}
 
 
 
@@ -2277,22 +2277,22 @@ void IPickup::Event_PostPhysics(TEventParams_PostPhysics& physics) // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IPickup::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x10431e60
+{
+	{
+		TString unk1(GetName());
+		dList.Add(unk1);
+	}
+	return false;
+}
+bool IPickup::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x10431ed0
+{
+	{
+		TString unk1(GetName());
+		dList.Add(unk1);
+	}
+	return false;
+}
 
 
 
@@ -2362,14 +2362,14 @@ bool IPickup::Inventory_MeshGet(TGMMeshSpec*& _spec, TGMMesh*& _mesh) // FUNCTIO
 	return true;
 }
 
+bool IPickup::AutoGhostForGiveController() // FUNCTION: SHH 0x10432620
+{
+	if (!((!m_bInitToPlayerInventory && !m_pInitToThisInventory.GetPtr()) || m_bWaitForTriggerToInitOwner))
+		return false;
+	return true;
 
 
-
-
-
-
-
-
+}
 
 void IPickup::Inventory_Ghost() // FUNCTION: SHH 0x10432670
 {
@@ -2983,6 +2983,9 @@ void IPickup::BeOwned(ICharacter* pCharacter) // FUNCTION: SHH 0x10433320 // Awa
 
 
 
+void IPickup::Pack() // FUNCTION: SHH 0x10433d80
+{
+	Ghost();
 
 
 
@@ -2992,13 +2995,10 @@ void IPickup::BeOwned(ICharacter* pCharacter) // FUNCTION: SHH 0x10433320 // Awa
 
 
 
-
-
-
-
-
-
-
+	m_moveMode = 0;
+	ASSERT(!Disabled());
+	SetCollision(false, false, true, false);
+}
 
 
 

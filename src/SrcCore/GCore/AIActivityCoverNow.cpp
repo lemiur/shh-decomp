@@ -487,24 +487,24 @@ unsigned int TAIActivityCoverNow::ClearCompleted() // STUB: SHH 0x106df780 // Ne
 
 
 
-unsigned int TAIActivityCoverNow::GetCurrentCoverNode(TAI* pAI, bool bMustHaveArrived) // STUB: SHH 0x106dfac0 // Needs the brain's destination hint accessor.
+unsigned int TAIActivityCoverNow::GetCurrentCoverNode(TAI* pAI, bool bMustHaveArrived) // FUNCTION: SHH 0x106dfac0
 {
-	// Needs the brain's destination hint accessor.
+	if (!pAI)
+		return 0;
+
+
+
+	IAIHint* pHint = pAI->GetCurrentHint(false);
+	if (!bMustHaveArrived && !pHint)
+	{
+		pHint = pAI->GetBrain()->Get_DestinationHint();
+	}
+	if (pHint && pHint->IsCombatHint())
+	{
+		return pHint->GetID();
+	}
+
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -639,16 +639,17 @@ void TAIActivityCoverNow::ClearDeadMembers() // STUB: SHH 0x106dfe60 // Needs th
 
 
 
-void TAIActivityCoverNow::IgnoreMember(TAI* pAI) // STUB: SHH 0x106dff60 // Needs the cover-task selection, validation, or participant cleanup.
+void TAIActivityCoverNow::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106dff60
 {
 	Parent::IgnoreMember(pAI);
-	int iIndex = -1;
-	if (m_dCoveringAI.FindItem(pAI, iIndex))
-		m_dCoveringAI.Erase(m_dCoveringAI.Begin() + iIndex, m_dCoveringAI.Begin() + iIndex + 1);
 
 
 
-
+	int iAt = -1;
+	if (m_dCoveringAI.FindItem(pAI, iAt))
+	{
+		m_dCoveringAI.Erase(m_dCoveringAI.Begin() + iAt);
+	}
 
 }
 
@@ -680,19 +681,19 @@ void TAIActivityCoverNow::SetAllMembersAlert() // FUNCTION: SHH 0x106dffd0
 
 
 
-TAIWMFact* TAIActivityCoverNow::FindValidCoverFact(TAI* pAI, unsigned int hTarget) // STUB: SHH 0x106e0030 // Needs the strict and fallback cover fact filters.
+TAIWMFact* TAIActivityCoverNow::FindValidCoverFact(TAI* pAI, unsigned int hTarget) // FUNCTION: SHH 0x106e0030
 {
 	// Needs the strict and fallback cover fact filters.
-	return 0;
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindFactHintMax(pAI, HINTTYPE_CoverPoint, 0, TACTICS_Strict, 0);
+
+	if (!pFact)
+	{
 
 
+		pFact = pAI->GetWorkingMemory()->FindFactHintMax(pAI, HINTTYPE_CoverRegion, 0, TACTICS_Strict, 0);
+	}
 
-
-
-
-
-
-
+	return pFact;
 
 }
 

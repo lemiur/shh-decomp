@@ -3,7 +3,7 @@
 
 #include "SceneBoneAnimAPI.h"
 #include "../../Standard/StdMathMatrix.h"
-
+#include "../../Tools/HavokTools/HavokReflection.h"
 struct TAnimCameraInfo
 {
 	TString m_name;
@@ -272,5 +272,77 @@ inline int HavokAnimationAPI::THavokAnimData::GetNumAnimations() const
 {
 	return m_pHKAnimContainer->m_numAnimations;
 }
+
+template<class Enum, class Storage>
+class hkEnum
+{
+public:
+	hkEnum();
+	hkEnum(Enum value);
+	operator Enum() const;
+	hkBool operator==(Enum value) const;
+	hkBool operator!=(Enum value) const;
+
+private:
+	Storage m_storage;
+};
+
+class hkFinishLoadedObjectFlag;
+class hkaChunkCache;
+class hkaAnimatedReferenceFrame;
+class hkaAnnotationTrack;
+
+class hkaSkeletalAnimation : public hkReferencedObject
+{
+public:
+	enum AnimationType
+	{
+		HK_UNKNOWN_ANIMATION = 0,
+		HK_INTERLEAVED_ANIMATION = 1,
+		HK_DELTA_COMPRESSED_ANIMATION = 2,
+		HK_WAVELET_COMPRESSED_ANIMATION = 3,
+		HK_MIRRORED_ANIMATION = 4
+	};
+
+	struct DataChunk
+	{
+		const void* m_data;
+		unsigned int m_size;
+		unsigned char m_offset;
+
+		DataChunk();
+		void setDataChunkWith16ByteAlignmentCorrection(void* data, int size);
+	};
+
+	hkaSkeletalAnimation();
+	hkaSkeletalAnimation(hkFinishLoadedObjectFlag flag);
+	static const hkInternalClassMember Members[];
+	AnimationType getType() const;
+	virtual void sampleTracks(float time, hkQsTransform* tracksOut, hkaChunkCache* cache) const = 0;
+	virtual void samplePartialTracks(float time, unsigned int maxNumTracks, hkQsTransform* tracksOut, hkaChunkCache* cache) const;
+	virtual int getNumOriginalFrames() const = 0;
+	virtual int getNumDataChunks(float time) const;
+	virtual void getDataChunks(float time, DataChunk* dataChunks, int numDataChunks) const;
+	virtual int getMaxSizeOfCombinedDataChunks() const;
+	virtual void getExtractedMotionReferenceFrame(float time, hkQsTransform& motionOut) const;
+	virtual void getExtractedMotionDeltaReferenceFrame(float time, float nextTime, int loops, hkQsTransform& deltaMotionOut) const;
+	hkBool hasExtractedMotion() const;
+	void setExtractedMotion(const hkaAnimatedReferenceFrame* motion);
+	void getFrameAndDelta(float time, unsigned int& frameOut, float& deltaOut) const;
+
+protected:
+	hkEnum<AnimationType, int> m_type;
+
+public:
+	float m_duration;
+	int m_numberOfTracks;
+
+protected:
+	const hkaAnimatedReferenceFrame* m_extractedMotion;
+
+public:
+	hkaAnnotationTrack** m_annotationTracks;
+	int m_numAnnotationTracks;
+};
 
 #endif

@@ -2859,8 +2859,8 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // STUB: SHH 0x101134e0 ?Singleton_OnMapEvent@IObject@@UAEXPBDW4EMapEvent@1@I@Z
 // FUNCTION: SHH 0x10113630 ?IsTypeOf@IObject@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101136b0 ?IsTypeOf@IInstance@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x10113730 ?IsTypeOf@TPropertyHandler@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x101137b0 ?IsTypeOf@TDataInterface@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10113730 ?IsTypeOf@TPropertyHandler@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101137b0 ?IsTypeOf@TDataInterface@@UBE_NUTTypeInfoPrim@@@Z
 // STUB: SHH 0x10113bf0 ??0TCommandFrame@@QAE@XZ
 // STUB: SHH 0x10114150 ?SlayEd_GetPlacementDistance@IEntity@@UAEIXZ
 // STUB: SHH 0x10114160 ?SlayEd_GetFlipState@IEntity@@UAE_NAA_N00@Z

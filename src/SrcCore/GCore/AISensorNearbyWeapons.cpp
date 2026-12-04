@@ -1,5 +1,6 @@
 #include "AISensorNearbyWeapons.h"
 #include "AIWorldState.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -26,15 +27,14 @@
 
 
 
-
-TAISensorNearbyWeapons::TAISensorNearbyWeapons() // STUB: SHH 0x10692050
+TAISensorNearbyWeapons::TAISensorNearbyWeapons() // FUNCTION: SHH 0x10692050
 {
-	// Recover the retail control flow and call sites.
+
 }
 
-TAISensorNearbyWeapons::~TAISensorNearbyWeapons() // STUB: SHH 0x106920b0
+TAISensorNearbyWeapons::~TAISensorNearbyWeapons() // FUNCTION: SHH 0x106920b0
 {
-	// Recover member and base teardown.
+
 }
 
 

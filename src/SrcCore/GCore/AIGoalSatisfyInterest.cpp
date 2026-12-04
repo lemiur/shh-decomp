@@ -80,11 +80,11 @@ void TAIGoalSatisfyInterest::CalculateGoalRelevance() // STUB: SHH 0x10689f60
 
 
 
-void TAIGoalSatisfyInterest::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x1068a050 // Resolve the retail stack layout for the interest node property.
+void TAIGoalSatisfyInterest::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x1068a050
 {
 	TAI* pAI = m_pAI;
-	int nObjectID = TAITools::GetAIObjectID(pAI);
-	worldState.SetWSProp(WSK_UsingNode, nObjectID, WST_HObject, m_nBestHintID);
+	unsigned int subjectID = TAITools::GetAIObjectID(pAI);
+	worldState.SetWSProp(WSK_UsingNode, subjectID, WST_HObject, m_nBestHintID);
 }
 
 

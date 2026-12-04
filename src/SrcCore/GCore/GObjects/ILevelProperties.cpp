@@ -75,10 +75,10 @@ inline TLevelPropertiesPersistent::~TLevelPropertiesPersistent()
 {
 }
 
+// GLOBAL: SHH 0x11a95614
+TSystemsManagerItem<TLevelPropertiesData, TLevelPropertiesData> TLevelPropertiesData::sm_aSystemsManagerItem(esmtGame);
 
-
-
-
+inline TSystemsManagerItemBase* TLevelPropertiesData::GetSystemsManagerItemBase() { return &sm_aSystemsManagerItem; }
 
 
 
@@ -712,6 +712,10 @@ template void TArray<TXMLEffectsGroup*>::Add(TArray<TXMLEffectsGroup*> const&);
 // FUNCTION: SHH 0x103611a0 ??4?$TArray@PAUTXMLEffectsGroup@@@@QAEAAU0@ABU0@@Z
 template TArray<TXMLEffectsGroup*>& TArray<TXMLEffectsGroup*>::operator=(TArray<TXMLEffectsGroup*> const&);
 
+// FUNCTION: SHH 0x10371e30 ?SystemInit@?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@UAEXXZ
+// FUNCTION: SHH 0x10371e50 ?SystemDeinit@?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@UAEXXZ
+// FUNCTION: SHH 0x10371e70 ?GetInitAfter@?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@MAEPAUTSystemsManagerItemBase@@XZ
+// FUNCTION: SHH 0x10371e90 ??_E?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10371ed0 ?Init@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
 template bool TPersistentData<TLevelPropertiesPersistent>::Init();
 // FUNCTION: SHH 0x10371fb0 ?Deinit@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
@@ -780,6 +784,21 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036cb10 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterBrightnessFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036cc20 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterBrightnessFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036d8c0 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TDepthOfFieldFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036cd50 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterDepthOfFieldFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036cdd0 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterGrainFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036ce60 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterGrainFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// STUB: SHH 0x1036cf60 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterTintFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The XML formatter calls reserve different temporary stack slots.
+// FUNCTION: SHH 0x1036d130 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterTintFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// STUB: SHH 0x1036d9a0 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The formatter reserves a different frame around the tint element and attributes.
+// FUNCTION: SHH 0x1036da40 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// STUB: SHH 0x1036e710 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherFXTextures@@QAEXAAUTXMLPropertyFormatter@@@Z // The XML string-attribute expansion reserves a different frame.
+// FUNCTION: SHH 0x1036e7f0 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherFXTextures@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036f570 ??$SerializeCommon@UTXMLPropertyFormatter@@@TWeatherRainFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036f880 ??$SerializeCommon@UTDbgXmlPropertyReader@@@TWeatherRainFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036fd10 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherSnowFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x10370020 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherSnowFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// STUB: SHH 0x103704d0 ??$XML_Element@UTRGB@@@TXMLPropertyFormatter@@QAEXPBDAAUTRGB@@00@Z // The RGB element dispatcher expands different reader and writer paths.
+// STUB: SHH 0x10370f60 ??$XML_Element@UTRGB@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRGB@@11@Z // The text writer expands different node construction and attribute paths.
 // STUB: SHH 0x103707a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The text writer emits the same extent with different instructions.
 // STUB: SHH 0x103709a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The binary writer emits the same extent with different instructions.
 // STUB: SHH 0x10370ad0 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z // The binary reader emits the same extent with different instructions.
