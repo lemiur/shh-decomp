@@ -5,7 +5,7 @@
 #include "AIBrain.h"
 #include "AIDatabase.h"
 #include "AIWorkingMemory.h"
-
+#include "GObjects/ICharacter.h"
 
 
 
@@ -93,39 +93,39 @@ void TAIGoalInvestigate::CalculateGoalRelevance() // FUNCTION: SHH 0x10687720
 
 
 
-bool TAIGoalInvestigate::ReplanRequired() // STUB: SHH 0x10687780
+bool TAIGoalInvestigate::ReplanRequired() // FUNCTION: SHH 0x10687780
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (m_hTarget != m_pAI->GetBrain()->Get_TargetObject())
+	{
+		return true;
+	}
+
+
+
+	if (m_vDisturbancePos.IsNonZero())
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Disturbance, 1.0f);
+		factQuery.SetTargetObject(m_hTarget, 1.0f);
+		TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+		{
+			float fThreshold = m_pAI->GetCharacter()->GetPrimaryBoundRadius() * 2.0f;
+			fThreshold *= fThreshold;
+			float fDistSq = (pFact->GetPos() - m_vDisturbancePos).LengthSquared();
+			if (fDistSq > fThreshold)
+			{
+				return true;
+			}
+		}
+	}
+
+
+
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

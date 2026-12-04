@@ -5,7 +5,7 @@
 #include "AIBrain.h"
 #include "AIAttributes.h"
 #include "AIDatabase.h"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -107,32 +107,32 @@ bool TAIGoalSatisfyInterest::IsWSSatisfied(TAIWorldState& worldState) // FUNCTIO
 
 }
 
-bool TAIGoalSatisfyInterest::FindBestHint() // STUB: SHH 0x1068a0e0
+bool TAIGoalSatisfyInterest::FindBestHint() // FUNCTION: SHH 0x1068a0e0
 {
 
 
+	unsigned int hExclude = 0;
 
-
-	// Recover the retail control flow and call sites.
-	return false;
-
-
-
-
-
-
+	TAIWorldStateProperty* pProp = m_pAI->GetWorldState()->GetWSProp(WSK_AtNode);
+	if (pProp)
+	{
+		hExclude = pProp->m_hWSValue;
+	}
 
 
 
+	TAIWMFact* pInterestFact = m_pAI->GetWorkingMemory()->FindFactHintMax(m_pAI, HINTTYPE_InterestPoint, hExclude, TACTICS_Standard, 0);
+
+	if (!pInterestFact)
+	{
+
+		m_nBestHintID = 0;
+		return false;
+	}
 
 
-
-
-
-
-
-
-
+	m_nBestHintID = pInterestFact->GetTargetObject();
+	return true;
 }
 
 void TAIGoalSatisfyInterest::ActivateGoal() // FUNCTION: SHH 0x1068a170

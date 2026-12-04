@@ -155,23 +155,23 @@ void TAIGoalCover::ClearCoverDesire() // FUNCTION: SHH 0x106869c0
 	m_pAI->GetWorkingMemory()->ClearWMFacts(factDesire);
 }
 
-unsigned int TAIGoalCover::FindValidCoverHint() // STUB: SHH 0x10686a70
+unsigned int TAIGoalCover::FindValidCoverHint() // FUNCTION: SHH 0x10686a70
 {
 
 
-	// Recover the retail control flow and call sites.
+	TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindFactHintMax(m_pAI, HINTTYPE_CoverPoint, 0, TACTICS_Strict, 0);
+	if (!pFact)
+	{
+
+
+		pFact = m_pAI->GetWorkingMemory()->FindFactHintMax(m_pAI, HINTTYPE_CoverRegion, 0, TACTICS_Strict, 0);
+	}
+
+	if (pFact)
+	{
+		return pFact->GetTargetObject();
+	}
+
+
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
