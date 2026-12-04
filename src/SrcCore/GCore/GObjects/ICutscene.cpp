@@ -244,36 +244,36 @@ ICutscene::~ICutscene() // FUNCTION: SHH 0x1075e540
 
 
 
+bool ICutscene::Init() // FUNCTION: SHH 0x1075f1f0
+{
 
 
 
+	if (!m_pMapTrigger && m_nSkipMode == 1) // Load Level
+	{
+		for (int i = m_dTriggerUponSkip.Length() - 1; i >= 0; --i)
+		{
+			IMapTrigger* pMapTrigger = rtti_cast<IMapTrigger>(m_dTriggerUponSkip[i]);
+			if (pMapTrigger)
+			{
+				Log(TString("ICutscene(%d) : Moving map trigger from trigger list to my 'Map Trigger' property.", GetID()));
 
+				m_pMapTrigger = pMapTrigger;
+				m_dTriggerUponSkip.Remove(i);
+				break;
+			}
+		}
+	}
 
+	if (IEntity::Init())
+	{
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->RegisterCutscene(this);
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -426,17 +426,67 @@ void ICutscene::DoStart() // FUNCTION: SHH 0x1075fb30
 
 
 
+void ICutscene::DoStop(bool bStopUnderlyingCinematic) // STUB: SHH 0x1075fcd0 // Retail spills the interface pointer before Input(), 4 more frame bytes; the inline that does so is not recovered.
+{
+	if (m_bDelayStop)
+	{
+		m_nTicksUntilStop = 2;
+		return;
+	}
 
+	s_bAllowCombat = false;
 
 
+	unsigned int nSkipMode = m_nSkipMode;
+	if (IStandard->base.pIF->pDynamicParams->ffAllCinematics)
+	{
+		nSkipMode = CUTSCENE_SKIP_FAST_FORWARD;
+	}
+	if (m_nState == CUTSCENE_SKIPPING)
+	{
+		switch (nSkipMode)
+		{
+		case CUTSCENE_SKIP_FAST_FORWARD:
+			TGO::TimeScalePop(0);
+			break;
+		}
+	}
 
+	enum { CUTSCENE_HIDE_HUD = 0x1, CUTSCENE_USE_LETTERBOX = 0x2 };
+	if (m_aFlags & CUTSCENE_HIDE_HUD)
+		TGO::EnableHUD(true);
+	if (m_aFlags & CUTSCENE_USE_LETTERBOX)
+	{
+		static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(false, m_fLetterBoxOpenTime, 0.217f);
+	}
 
+	if (TCommandManager::GetSingleton())
+	{
 
+		TArray<IObject*> players;
+		TGCoreInterface::GetGCoreInterface()->Query_Players(players);
+		for (int i = 0; i < players.Length(); ++i)
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(players[i]);
+			if (pCharacter)
+			{
+				static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream(static_cast<unsigned char>(pCharacter->inputId), true);
+				static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(static_cast<unsigned char>(pCharacter->inputId), false, true);
+			}
+		}
+	}
 
+	m_nState = CUTSCENE_STOPPED;
 
 
 
+	if (bStopUnderlyingCinematic)
+	{
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Event_CutsceneStop(this);
+		s_pCurrent = 0;
+	}
 
+	UpdateHeldItem(false);
 
 
 
@@ -454,58 +504,8 @@ void ICutscene::DoStart() // FUNCTION: SHH 0x1075fb30
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->Input()->UnBlockAllDevices();
+}
 
 
 
