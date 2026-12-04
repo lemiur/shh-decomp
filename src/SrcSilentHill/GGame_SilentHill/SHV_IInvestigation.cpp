@@ -10,7 +10,7 @@ struct ICharacter;
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
 #include "StdRTTI.h"
-
+#include "ICameraControl.h"
 struct IInvestigationFocusPoint;
 struct IInvestigation;
 struct IInvestigationPuzzleController;
@@ -437,6 +437,24 @@ void IInvestigation::Prop_Serialize() // FUNCTION: SHH 0x10e52ee0
 }
 
 
+void IInvestigation::HasBeenUnTriggered() // FUNCTION: SHH 0x10e53900
+{
+	RemoveActiveInvestigation(this);
+	Character_ClearInvestigationBound();
+	RemoveInvitation();
+	m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+
+	if (m_eState != INVESTIGATION_STATE_EXIT)
+	{
+		RestoreCamera();
+		StopFlashlight();
+	}
+
+	m_eState = INVESTIGATION_STATE_OFF;
+	DeactivateTick();
+	Character_EndTween();
+}
+
 void IInvestigation::Ghost() // FUNCTION: SHH 0x10e54900
 {
 	IObject::Ghost();
@@ -467,6 +485,42 @@ bool IInvestigation::UpdateActiveFPAction() // FUNCTION: SHH 0x10e557a0
 	if (m_pActiveFocusPoint)
 		m_highlightedAction = m_pActiveFocusPoint->GetAction();
 	return m_highlightedAction != eSavedLastAction;
+}
+
+void IInvestigation::PlayerInput_Action() // FUNCTION: SHH 0x10e55aa0
+{
+	if (m_pItemQueuedForFP)
+		return;
+	if (m_fSelectionLockoutTimer > 0.0f)
+		return;
+
+	m_input = INPUT_ACTION;
+	if (GetActiveFocusPoint() && m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION)
+		GetActiveFocusPoint()->PlayerInput(m_input);
+}
+
+void IInvestigation::PlayerInput_Action2() // FUNCTION: SHH 0x10e55b20
+{
+	if (m_pItemQueuedForFP)
+		return;
+	if (m_fSelectionLockoutTimer > 0.0f)
+		return;
+
+	m_input = INPUT_ACTION2;
+	if (GetActiveFocusPoint() && m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION)
+		GetActiveFocusPoint()->PlayerInput(m_input);
+}
+
+void IInvestigation::PlayerInput_Back() // FUNCTION: SHH 0x10e55ba0
+{
+	if (m_pItemQueuedForFP)
+		return;
+	if (m_fSelectionLockoutTimer > 0.0f)
+		return;
+
+	m_input = INPUT_BACK;
+	if (GetActiveFocusPoint() && m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION)
+		GetActiveFocusPoint()->PlayerInput(m_input);
 }
 
 void IInvestigation::PlayerInput_SetLStickInputFromDirection(E_DIRECTION dir) // FUNCTION: SHH 0x10e55c20
@@ -576,6 +630,25 @@ IInvestigationFocusPoint::TIPActionEnum IInvestigation::GetActiveFocusPointActio
 	return IInvestigationFocusPoint::TYPE_NONE;
 }
 
+bool IInvestigation::IsGrabDone() // FUNCTION: SHH 0x10e581f0
+{
+	bool bGrabDone = false; // The original writes this initial value before assigning the result.
+	bGrabDone = m_eState == INVESTIGATION_STATE_INVITE_TO_ACTION_POINT &&
+		(m_highlightedAction == IInvestigationFocusPoint::TYPE_INSPECT ||
+		 m_highlightedAction == IInvestigationFocusPoint::TYPE_PLACE ||
+		 m_highlightedAction == IInvestigationFocusPoint::TYPE_PUZZLE_WIRE_SWAP ||
+		 m_highlightedAction == IInvestigationFocusPoint::TYPE_PUZZLE_LOCK_DIGIT ||
+		 m_highlightedAction == IInvestigationFocusPoint::TYPE_PUZZLE_BLOCK_SLIDER);
+	return bGrabDone;
+}
+
+bool IInvestigation::IsSwipeInitiated() // FUNCTION: SHH 0x10e58270
+{
+	return m_eState == INVESTIGATION_STATE_PERFORM_ACTION &&
+		(m_highlightedAction == IInvestigationFocusPoint::TYPE_TAKE ||
+		 m_highlightedAction == IInvestigationFocusPoint::TYPE_MOVE);
+}
+
 void IInvestigation::SendSurpriseTriggers() // FUNCTION: SHH 0x10e582c0
 {
 	for (int i = 0; i < m_dSurpriseTriggerList.Length(); ++i)
@@ -609,6 +682,18 @@ void IInvestigation::HideAllInvitations() // FUNCTION: SHH 0x10e58430
 void IInvestigation::RemoveInvitation() // FUNCTION: SHH 0x10e58500
 {
 	m_InvitationMgr.Pop();
+}
+
+void IInvestigation::RestoreCamera() // FUNCTION: SHH 0x10e58520
+{
+	TGO::GetCameraManager()->UnTriggerDefaultCamera("Investigation");
+}
+
+void IInvestigation::StartFirstPersonCamera() // FUNCTION: SHH 0x10e58540
+{
+	// The original looks up the camera before triggering it by name.
+	ICameraControl* pCamera = TGO::GetCameraManager()->FindDefaultCamera("Investigation");
+	TGO::GetCameraManager()->TriggerDefaultCamera("Investigation", false, true);
 }
 
 unsigned int IInvestigation::NumActiveFocusPoints() // FUNCTION: SHH 0x10e58760

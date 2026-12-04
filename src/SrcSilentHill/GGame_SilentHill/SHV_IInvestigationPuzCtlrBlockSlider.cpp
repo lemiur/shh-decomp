@@ -966,6 +966,44 @@ void TXMLBlockSliderPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e7ae90
 	m_dPuzzlePieces.Clear();
 }
 
+bool TXMLBlockSliderPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10e7a780
+{
+	if (TGO::RunningEngine())
+	{
+		if (!TXMLPuzzleControllerData::ValidatePuzzleData())
+			return false;
+
+		for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+		{
+			if (!m_dPuzzlePieces[i].ValidateXMLData())
+				return false;
+		}
+	}
+	return true;
+}
+
+void TXMLBlockSliderPuzzleControllerData::DisplayPieceDescription(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e7ac70
+{
+	RemovePieceDescription();
+	TXMLBlockSliderPiece* pPiece = GetPiece(location);
+	if (pPiece)
+	{
+		pPiece->Display_DescriptionTID();
+		m_lastHighlightLocation = location;
+	}
+}
+
+void TXMLBlockSliderPuzzleControllerData::RemovePieceDescription() // FUNCTION: SHH 0x10e7acd0
+{
+	if (m_lastHighlightLocation.IsValidLocation())
+	{
+		TXMLBlockSliderPiece* pPiece = GetPiece(m_lastHighlightLocation);
+		if (pPiece)
+			pPiece->Remove_DescriptionTID();
+
+		m_lastHighlightLocation.SetInvalidLocation();
+	}
+}
 // FUNCTION: SHH 0x10e7d080 ??_ETXMLBlockSliderPuzzleControllerData@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e7d0c0 ??1TXMLBlockSliderPuzzleControllerData@@UAE@XZ
 

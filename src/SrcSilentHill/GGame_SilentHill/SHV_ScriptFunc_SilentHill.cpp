@@ -42,11 +42,11 @@ struct TSortProspectsStalkStateSHV
 #include "SHV_TSilentHillLoadSaveInterface.h"
 #undef GetObject
 #include "SHV_AIEnumValues.h"
-
-
-
-
-
+#include "SHV_AIAttributesSHV.h"
+// Names inferred from the camera components' GetComponentId overrides.
+enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
+#include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 
 
 
@@ -451,13 +451,13 @@ const char* char_script_BaseCharacter::GetAIClassName() // FUNCTION: SHH 0x10ddb
 	return TAITools::CharClassNameFromEnum(GetOwner()->GetAI()->GetAttributes()->Get_CharClass());
 }
 
-// STUB: SHH 0x10ddb230 ?AI_GetAttributesSHV@char_script_BaseCharacter@@QAEAAUTAIAttributesSHV@@XZ // Retail body remains to be reconstructed.
+TAIAttributesSHV& char_script_BaseCharacter::AI_GetAttributesSHV() // FUNCTION: SHH 0x10ddb230
+{
+	TAIAttributesSHV* pAttribsSHV = static_cast<TAIAttributesSHV*>(m_owner->GetAI()->GetAttributes());
+	ASSERT(pAttribsSHV);
 
-
-
-
-
-
+	return *pAttribsSHV;
+}
 
 // STUB: SHH 0x10ddb290 ?AI_IsInFormation@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
@@ -810,7 +810,7 @@ void char_script_BaseCharacter::Sepulcher_Kill(int sepulcher) // FUNCTION: SHH 0
 
 
 
-// STUB: SHH 0x10ddbfb0 ?Siam_CanRetreat@char_script_BaseCharacter@@QAE_NM@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x10ddbfb0 ?Siam_CanRetreat@char_script_BaseCharacter@@QAE_NM@Z // Requires scripting::TScriptCharacter::AI_CanMoveInDirectionWorld in ScriptCharacter.h.
 
 
 
@@ -901,18 +901,18 @@ int char_script_BaseCharacter::GetCurrentDifficulty() // FUNCTION: SHH 0x10ddc30
 
 
 
-// STUB: SHH 0x10ddc430 ?SetTint@char_script_BaseCharacter@@QAEXHMABUTRGBA@@0_N@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::SetTint(int target, const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient) // STUB: SHH 0x10ddc430 // Retail reserves another 64 bytes of frame space. The calls and instructions otherwise agree.
+{
+	ICharacter* pCharacter = m_owner;
+	if (target > 0)
+		pCharacter = rtti_cast<ICharacter>(TGO::GetObject(target, false));
 
+	if (!pCharacter)
+		return;
 
-
-
-
-
-
-
-
-
-
+	if (pCharacter->m_pMesh->m_pModel.IsResourceValid())
+		pCharacter->m_pMesh->m_pModel->VisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient);
+}
 
 // STUB: SHH 0x10ddc4c0 ?Inventory_GetWeaponAimAnim@char_script_BaseCharacter@@QAEPBDXZ // Retail body remains to be reconstructed.
 
@@ -1416,12 +1416,12 @@ bool char_script_BaseCharacter::TwoHandWeaponIK_IsEnabled() // FUNCTION: SHH 0x1
 	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
 	return pCharacter->m_bTwoHandWeaponIKEnabled;
 }
-// STUB: SHH 0x10dde2b0 ?SetWeaponTargetStraightAhead@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
+void char_script_BaseCharacter::SetWeaponTargetStraightAhead(float numInches) // FUNCTION: SHH 0x10dde2b0
+{
+	ICharacter* pCharacter = m_owner;
+	pCharacter->m_weaponTarget = pCharacter->Mtx_GetWorld().rl + pCharacter->Mtx_GetWorld().rz * numInches;
+	pCharacter->m_weaponTarget.y += 60.0f;
+}
 
 
 
@@ -1475,12 +1475,15 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10dde560 ?StartRagdoll@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::StartRagdoll() // FUNCTION: SHH 0x10dde560
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
 
+}
 
 
 
@@ -1491,47 +1494,69 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+void char_script_BaseCharacter::StopRagdoll() // FUNCTION: SHH 0x10dde600
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
-// STUB: SHH 0x10dde600 ?StopRagdoll@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
 
 
+}
 
+void char_script_BaseCharacter::SetRagdollBlendPercent(float blendPercent, float timeToBlend) // FUNCTION: SHH 0x10dde6a0
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
 
+}
 
-// STUB: SHH 0x10dde6a0 ?SetRagdollBlendPercent@char_script_BaseCharacter@@QAEXMM@Z // Retail body remains to be reconstructed.
+float char_script_BaseCharacter::GetRagdollBlendPercent() // FUNCTION: SHH 0x10dde740
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
+	return 0.0f;
 
 
 
 
 
 
+}
 
+bool char_script_BaseCharacter::IsRagdolling() // FUNCTION: SHH 0x10dde7e0
+{
 
-// STUB: SHH 0x10dde740 ?GetRagdollBlendPercent@char_script_BaseCharacter@@QAEMXZ // Retail body remains to be reconstructed.
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
+	return false;
 
 
 
 
 
+}
 
+bool char_script_BaseCharacter::InitDeathPoseLibrary(int libraryIndex, const char* libraryAnim, int bone0, int bone1, int bone2) // FUNCTION: SHH 0x10dde880
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
 
 
-// STUB: SHH 0x10dde7e0 ?IsRagdolling@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
 
+	return false;
+}
 
+bool char_script_BaseCharacter::UseDeathPoseLibrary(int libraryIndex) // FUNCTION: SHH 0x10dde920
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1539,9 +1564,13 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10dde880 ?InitDeathPoseLibrary@char_script_BaseCharacter@@QAE_NHPBDHHH@Z // Retail body remains to be reconstructed.
+	return false;
+}
 
+void char_script_BaseCharacter::SetStartRagdollDeathFrame(int frame) // FUNCTION: SHH 0x10dde9c0
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1550,10 +1579,13 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
 
+void char_script_BaseCharacter::SetNumberOfFramesToSample(int numberOfFrames) // FUNCTION: SHH 0x10ddea60
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
-// STUB: SHH 0x10dde920 ?UseDeathPoseLibrary@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
 
 
 
@@ -1561,19 +1593,26 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
 
+void char_script_BaseCharacter::ApplyLinearImpulseToRagdollBone(const TVector& impulse, int boneIndex) // FUNCTION: SHH 0x10ddeb00
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
 
-// STUB: SHH 0x10dde9c0 ?SetStartRagdollDeathFrame@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
 
 
 
 
+}
 
+void char_script_BaseCharacter::ApplyLinearImpulseToRagdollBone(const TVector& impulse, const TIDString& boneName) // FUNCTION: SHH 0x10ddeba0
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1581,10 +1620,13 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10ddea60 ?SetNumberOfFramesToSample@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
 
+}
 
+void char_script_BaseCharacter::ApplyAngularImpulseToRagdollBone(const TVector& impulse, int boneIndex) // FUNCTION: SHH 0x10ddec40
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1593,9 +1635,12 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
 
+void char_script_BaseCharacter::ApplyAngularImpulseToRagdollBone(const TVector& impulse, const TIDString& boneName) // FUNCTION: SHH 0x10ddece0
+{
 
-// STUB: SHH 0x10ddeb00 ?ApplyLinearImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@H@Z // Retail body remains to be reconstructed.
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1604,30 +1649,40 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
 
+void char_script_BaseCharacter::ApplyModelSpaceLinearImpulseToRagdollBone(const TVector& impulse, int boneIndex) // FUNCTION: SHH 0x10dded80
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
-// STUB: SHH 0x10ddeba0 ?ApplyLinearImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@ABUTIDString@@@Z // Retail body remains to be reconstructed.
 
 
 
 
 
+}
 
+void char_script_BaseCharacter::ApplyModelSpaceLinearImpulseToRagdollBone(const TVector& impulse, const TIDString& boneName) // FUNCTION: SHH 0x10ddee20
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
 
 
 
-// STUB: SHH 0x10ddec40 ?ApplyAngularImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@H@Z // Retail body remains to be reconstructed.
 
 
+}
 
+void char_script_BaseCharacter::ApplyModelSpaceAngularImpulseToRagdollBone(const TVector& impulse, int boneIndex) // FUNCTION: SHH 0x10ddeec0
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1636,9 +1691,12 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
 
-// STUB: SHH 0x10ddece0 ?ApplyAngularImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@ABUTIDString@@@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::ApplyModelSpaceAngularImpulseToRagdollBone(const TVector& impulse, const TIDString& boneName) // FUNCTION: SHH 0x10ddef60
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1647,11 +1705,15 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
 
+int char_script_BaseCharacter::GetRagdollBoneIndex(const TIDString& name) // FUNCTION: SHH 0x10ddf000
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
+	return -1;
 
 
-// STUB: SHH 0x10dded80 ?ApplyModelSpaceLinearImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@H@Z // Retail body remains to be reconstructed.
 
 
 
@@ -1659,19 +1721,26 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
 
+void char_script_BaseCharacter::SetRagdollOnDeathAngularVelocityScale(float scale) // FUNCTION: SHH 0x10ddf0b0
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
 
-// STUB: SHH 0x10ddee20 ?ApplyModelSpaceLinearImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@ABUTIDString@@@Z // Retail body remains to be reconstructed.
 
 
 
 
+}
 
+void char_script_BaseCharacter::SetRagdollOnDeathLinearVelocityScale(float scale) // FUNCTION: SHH 0x10ddf150
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1679,10 +1748,13 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10ddeec0 ?ApplyModelSpaceAngularImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@H@Z // Retail body remains to be reconstructed.
 
+}
 
+void char_script_BaseCharacter::SetRagdollFriction(float friction) // FUNCTION: SHH 0x10ddf1f0
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1691,9 +1763,12 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
+void char_script_BaseCharacter::SetRagdollBoneFriction(float friction, int boneIndex) // FUNCTION: SHH 0x10ddf290
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
-// STUB: SHH 0x10ddef60 ?ApplyModelSpaceAngularImpulseToRagdollBone@char_script_BaseCharacter@@QAEXABUTVector@@ABUTIDString@@@Z // Retail body remains to be reconstructed.
 
 
 
@@ -1701,17 +1776,24 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
+void char_script_BaseCharacter::SetRagdollBoneFriction(float friction, const TIDString& boneName) // FUNCTION: SHH 0x10ddf330
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
 
 
-// STUB: SHH 0x10ddf000 ?GetRagdollBoneIndex@char_script_BaseCharacter@@QAEHABUTIDString@@@Z // Retail body remains to be reconstructed.
 
 
 
+}
+void char_script_BaseCharacter::SetRagdollBoneMass(float mass, int boneIndex) // FUNCTION: SHH 0x10ddf3d0
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
 
@@ -1720,27 +1802,32 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
+}
+void char_script_BaseCharacter::SetRagdollBoneMass(float mass, const TIDString& boneName) // FUNCTION: SHH 0x10ddf470
+{
 
+	ASSERTMSG(FALSE, TErrorString("Function Deprecated talk to Neal"));
 
 
-// STUB: SHH 0x10ddf0b0 ?SetRagdollOnDeathAngularVelocityScale@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
 
 
 
 
 
 
+}
 
 
 
+// STUB: SHH 0x10ddf510 ?GrappleCam_AddBehavior@char_script_BaseCharacter@@QAEXMW4TINTERPTYPE@@HIHHABUTIDString@@ABUTVector@@M@Z // Requires the declaration in SHV_BaseCharacter.h.
 
 
 
 
-// STUB: SHH 0x10ddf150 ?SetRagdollOnDeathLinearVelocityScale@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
 
 
 
+// STUB: SHH 0x10ddf5a0 ?GrappleCam_AddBehavior@char_script_BaseCharacter@@QAEXMW4TINTERPTYPE@@HIHHABUTIDString@@ABUTVector@@MHH12M@Z // Requires the declaration in SHV_BaseCharacter.h.
 
 
 
@@ -1748,94 +1835,7 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-
-
-
-// STUB: SHH 0x10ddf1f0 ?SetRagdollFriction@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddf290 ?SetRagdollBoneFriction@char_script_BaseCharacter@@QAEXMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddf330 ?SetRagdollBoneFriction@char_script_BaseCharacter@@QAEXMABUTIDString@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddf3d0 ?SetRagdollBoneMass@char_script_BaseCharacter@@QAEXMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddf470 ?SetRagdollBoneMass@char_script_BaseCharacter@@QAEXMABUTIDString@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddf510 ?GrappleCam_AddBehavior@char_script_BaseCharacter@@QAEXMW4TINTERPTYPE@@HIHHABUTIDString@@ABUTVector@@M@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddf5a0 ?GrappleCam_AddBehavior@char_script_BaseCharacter@@QAEXMW4TINTERPTYPE@@HIHHABUTIDString@@ABUTVector@@MHH12M@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddf650 ?GrappleCam_AddTranslateBehavior@char_script_BaseCharacter@@QAEXMMMHW4TINTERPTYPE@@HI@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x10ddf650 ?GrappleCam_AddTranslateBehavior@char_script_BaseCharacter@@QAEXMMMHW4TINTERPTYPE@@HI@Z // Requires the declaration in SHV_BaseCharacter.h.
 
 
 
@@ -1870,16 +1870,16 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10ddfa90 ?GrappleCam_ExecuteBestBehavior@char_script_BaseCharacter@@QAEX_N0@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::GrappleCam_ExecuteBestBehavior(bool sortByDistance, bool untriggerOnFail) // FUNCTION: SHH 0x10ddfa90
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+	{
+		if (!pCam->ExecuteBestBehavior(sortByDistance) && untriggerOnFail)
+			GrappleCam_UnTrigger();
+	}
 
-
-
-
-
-
-
-
-
+}
 
 
 void char_script_BaseCharacter::GrappleCam_Trigger() // FUNCTION: SHH 0x10ddfaf0
@@ -1895,13 +1895,13 @@ void char_script_BaseCharacter::GrappleCam_UnTrigger() // FUNCTION: SHH 0x10ddfb
 	ICameraControl* pCam = TGO::GetCameraManager()->FindDefaultCamera("Grapple");
 	if (pCam) pCam->UnTrigger();
 }
-// STUB: SHH 0x10ddfb70 ?GrappleCam_ClearBehaviors@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::GrappleCam_ClearBehaviors() // FUNCTION: SHH 0x10ddfb70
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->ClearBehaviors();
 
-
-
-
-
-
+}
 
 // STUB: SHH 0x10ddfbb0 ?IsCameraBlendingActive@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
@@ -1913,13 +1913,13 @@ void char_script_BaseCharacter::GrappleCam_UnTrigger() // FUNCTION: SHH 0x10ddfb
 
 
 
-// STUB: SHH 0x10ddfc10 ?AlignedMeleeCam_Move@char_script_BaseCharacter@@QAEXABUTVector@@M@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::AlignedMeleeCam_Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10ddfc10
+{
+	TCamComAlignedMelee* pCam = rtti_cast<TCamComAlignedMelee>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_ALIGNED_MELEE));
+	if (pCam)
+		pCam->Move(offset, seconds);
 
-
-
-
-
-
+}
 
 
 
@@ -2362,7 +2362,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0bd0 ?InvestigationTransitionRequested@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0bd0 ?InvestigationTransitionRequested@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2382,7 +2382,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0c30 ?InvestigationGetSequenceIdx@char_script_BaseCharacter@@QAEHXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0c30 ?InvestigationGetSequenceIdx@char_script_BaseCharacter@@QAEHXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2438,7 +2438,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0ca0 ?InvestigationInvitationActive@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0ca0 ?InvestigationInvitationActive@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2453,7 +2453,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0cf0 ?InvestigationNotActive@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0cf0 ?InvestigationNotActive@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2468,7 +2468,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0d40 ?InvestigationInterrupted@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0d40 ?InvestigationInterrupted@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2483,7 +2483,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0d80 ?InvestigationAction@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0d80 ?InvestigationAction@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2496,7 +2496,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0dc0 ?InvestigationAction2@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0dc0 ?InvestigationAction2@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2509,7 +2509,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0e00 ?InvestigationBack@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0e00 ?InvestigationBack@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2522,7 +2522,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0e40 ?InvestigationInput@char_script_BaseCharacter@@QAEXII@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0e40 ?InvestigationInput@char_script_BaseCharacter@@QAEXII@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2538,7 +2538,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0eb0 ?InvestigationGrabInitiated@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0eb0 ?InvestigationGrabInitiated@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2553,7 +2553,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0f00 ?InvestigationGrabDone@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0f00 ?InvestigationGrabDone@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2568,7 +2568,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0f50 ?InvestigationSwipeInitiated@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0f50 ?InvestigationSwipeInitiated@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2583,7 +2583,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0fa0 ?InvestigationOverTargetObject@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de0fa0 ?InvestigationOverTargetObject@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2598,7 +2598,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de1030 ?Investigation_PerformAction@char_script_BaseCharacter@@QAEX_N@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de1030 ?Investigation_PerformAction@char_script_BaseCharacter@@QAEX_N@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2612,7 +2612,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de1080 ?SendMessageToInvestigation@char_script_BaseCharacter@@QAEXHPAUTScriptMessage@@@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de1080 ?SendMessageToInvestigation@char_script_BaseCharacter@@QAEXHPAUTScriptMessage@@@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2625,7 +2625,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de10e0 ?Investigation_SetActionDelay@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de10e0 ?Investigation_SetActionDelay@char_script_BaseCharacter@@QAEXM@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2638,7 +2638,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de1130 ?Investigation_SetExitDelay@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de1130 ?Investigation_SetExitDelay@char_script_BaseCharacter@@QAEXM@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2651,7 +2651,7 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de1180 ?Investigation_GhostAllPlaceItems@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10de1180 ?Investigation_GhostAllPlaceItems@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
