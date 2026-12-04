@@ -86,4 +86,10 @@ public:
 inline TResource<TFXTemplate>& TFXInstance::GetTemplate() { return m_pTemplate; }
 inline const TResource<TFXTemplate>& TFXInstance::GetTemplate() const { return m_pTemplate; }
 
+inline void TFXInstance::Scale(float fScaleAmount, bool bAbsolute)
+{
+	m_fScale = bAbsolute ? fScaleAmount : m_fScale * fScaleAmount;
+	m_bPropUpdated = true;
+}
+
 #endif
