@@ -112,6 +112,12 @@ struct TAIBrain
 	void Set_SelectAction(bool bSelect) { m_bSelectAction = bSelect; }
 	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; }
 	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
+	float Get_AlphaDrive() const { return m_fAlphaDrive; }
+	float Get_BetaDrive() const { return m_fBetaDrive; }
+	float Get_GammaDrive() const { return m_fGammaDrive; }
+	void Set_AlphaDrive(float fDrive) { m_fAlphaDrive = fDrive; }
+	void Set_BetaDrive(float fDrive) { m_fBetaDrive = fDrive; }
+	void Set_GammaDrive(float fDrive) { m_fGammaDrive = fDrive; }
 	void Set_CurrentPlanStep(int iStep) { m_iCurrentPlanStep = iStep; }
 	void Set_AlarmLevel(unsigned int nAlarmLevel) { m_nAlarmLevel = nAlarmLevel; }
 	IContainmentRegion* Get_ContainmentRegion() const { return m_pContainmentRegion; }
@@ -328,12 +334,6 @@ public:
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 	float Get_LastHintUseTime() const { return m_fHintUseTime; }
 }; // sizeof 0x2C0
-
-
-
-
-
-
 
 
 
