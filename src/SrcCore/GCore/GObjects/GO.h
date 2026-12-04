@@ -13,7 +13,7 @@ struct SaveState {
 	bool Sound; /* +0x001 */
 	bool Dialog; /* +0x002 */
 	bool Music; /* +0x003 */
-	SaveState(bool game, bool sound, bool dialog, bool music); // go.h:168
+	SaveState(bool game, bool sound, bool dialog, bool music) : Game(game), Sound(sound), Dialog(dialog), Music(music) {} // go.h:168
 }; // sizeof 0x4
 
 
@@ -106,7 +106,10 @@ struct TProximity
 	TVector range;
 };
 struct TStreamCinematicStatus;
-struct TGO_Editor;
+struct TGO_Editor
+{
+	virtual IObject* GetObject(int) = 0;
+};
 struct TTriggerInfo;
 struct TFileName;
 struct TSaxXMLHandlerInterface;
