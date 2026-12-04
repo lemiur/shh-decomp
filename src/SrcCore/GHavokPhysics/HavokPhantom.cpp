@@ -6,11 +6,11 @@
 #include "HavokCharacterProxyApi.h"
 #include "HavokUtilities.h"
 
-
-
-
-
-
+namespace physics
+{
+// GLOBAL: SHH 0x11df510c
+TPhantomOverlapListener g_PhantomOverlapListener;
+}
 
 
 // STUB: SHH 0x10f947a0 // void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpCollidableAddedEvent& event). Body reconstruction is open.
@@ -152,15 +152,15 @@
 
 
 
-// STUB: SHH 0x10f92970 // physics::TPhantom::~TPhantom(). Body reconstruction is open.
 
-
-
-
-
-
-
-
+physics::TPhantom::~TPhantom() // FUNCTION: SHH 0x10f92970
+{
+	Disable();
+	TPhysicsManager::Instance()->UnregisterEntity(this);
+	m_phantom->removePhantomOverlapListener(&g_PhantomOverlapListener);
+	m_phantom->removeReference();
+	m_phantom = 0;
+}
 // STUB: SHH 0x10f92a50 // TMatrix4 physics::TPhantom::GetWorldTransform() const. Body reconstruction is open.
 
 
@@ -486,11 +486,11 @@ void physics::TPhantom::SetActive() // FUNCTION: SHH 0x10f93840
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10f93f00 ??_GTPhantom@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f93f00 ??_GTPhantom@physics@@UAEPAXI@Z
 // STUB: SHH 0x10f93f40 ??_EhkpCdBodyPairCollector@@UAEPAXI@Z
 // STUB: SHH 0x10f94060 ??_GhkpAllCdBodyPairCollector@@UAEPAXI@Z
-// STUB: SHH 0x10f94760 ??_EhkpPhantomOverlapListener@@UAEPAXI@Z
-// STUB: SHH 0x10f94a10 ??_GTPhantomOverlapListener@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f94760 ??_EhkpPhantomOverlapListener@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f94a10 ??_GTPhantomOverlapListener@physics@@UAEPAXI@Z
 
 
 struct TOverlapData;
@@ -507,12 +507,12 @@ template bool TArray<physics::TCollisionRep*>::Contains(physics::TCollisionRep* 
 
 // STUB: SHH 0x10f94210 ?Contains@?$TArray@UTOverlapData@@@@QBE_NABUTOverlapData@@@Z
 template bool TArray<TOverlapData>::Contains(TOverlapData const&)const ;
-// STUB: SHH 0x10f93dc0 ?GetTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ // Emits with the TPhantom vtable when its constructor or destructor is complete.
-// STUB: SHH 0x10f93df0 ?IsTypeOf@TPhantom@physics@@UBE_NUTTypeInfoPrim@@@Z // Emits with the TPhantom vtable when its constructor or destructor is complete.
-// STUB: SHH 0x10f93e70 ?GetParentTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ // Emits with the TPhantom vtable when its constructor or destructor is complete.
-// STUB: SHH 0x10f93ea0 ?GetTypeName@TPhantom@physics@@UAEPBDXZ // Emits with the TPhantom vtable when its constructor or destructor is complete.
-// STUB: SHH 0x10f93ec0 ?GetPhysClass@TPhantom@physics@@UBEIXZ // Emits with the TPhantom vtable when its constructor or destructor is complete.
-// STUB: SHH 0x10f93ee0 ?GetUserData@TPhantom@physics@@UBEPAXXZ // Emits with the TPhantom vtable when its constructor or destructor is complete.
+// FUNCTION: SHH 0x10f93dc0 ?GetTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10f93df0 ?IsTypeOf@TPhantom@physics@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x10f93e70 ?GetParentTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ // The shared TCollisionRep RTTI helper emits a type ID pointer where retail passes null.
+// FUNCTION: SHH 0x10f93ea0 ?GetTypeName@TPhantom@physics@@UAEPBDXZ
+// FUNCTION: SHH 0x10f93ec0 ?GetPhysClass@TPhantom@physics@@UBEIXZ
+// FUNCTION: SHH 0x10f93ee0 ?GetUserData@TPhantom@physics@@UBEPAXXZ
 // STUB: SHH 0x10f93fa0 ??1hkpCdBodyPairCollector@@UAE@XZ // Requires the Havok collector or inline array declaration and its original emitting caller.
 // STUB: SHH 0x10f93fc0 ??0hkpAllCdBodyPairCollector@@QAE@XZ // Requires the Havok collector or inline array declaration and its original emitting caller.
 // STUB: SHH 0x10f94120 ??1hkpAllCdBodyPairCollector@@UAE@XZ // Requires the Havok collector or inline array declaration and its original emitting caller.

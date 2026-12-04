@@ -1,11 +1,11 @@
 #include "GObjectBind.h"
 #include "GO.h"
 #include "IObject.h"
-
-
-
-
-
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "StdMathMatrix.h"
+#include "StdSimple.h"
+#include "../../GMesh/GMAttachment.h"
 
 
 
@@ -35,18 +35,18 @@ TGObjectBind::TGObjectBind(const TVector& position) // FUNCTION: SHH 0x1030ee60
 
 
 
-// TGObjectBind::TGObjectBind(int objectID, const TVector& offset) // STUB: SHH 0x1030ef10 // Needs the invalid-object assertion path.
-// {
-
-
-
-
-
-
-
-
-
-// }
+TGObjectBind::TGObjectBind(int objectID, const TVector& offset) // FUNCTION: SHH 0x1030ef10
+	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
+{
+	IObject* pObject = TGO::GetObject(objectID, false);
+	if (pObject)
+	{
+		m_objectID = objectID;
+		m_offset = offset;
+		m_bindType = BT_Object;
+	}
+	else Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
+}
 
 
 
@@ -223,73 +223,73 @@ bool TGObjectBind::HasAttachment(int objectId, const TIDString& attachmentName) 
 		return pObject->Attachment_Get(attachmentName, false) != 0;
 	return false;
 }
-// bool TGObjectBind::HasBone(int objectId, const TIDString& boneName) // STUB: SHH 0x1030ff90 // Needs the object and bone lookup predicate.
-// {
+bool TGObjectBind::HasBone(int objectId, const TIDString& boneName) // FUNCTION: SHH 0x1030ff90
+{
+	if (IObject* pObject = TGO::GetObject(objectId, false))
+	{
+		const TGMMesh* pMesh = pObject->Mesh();
+		if (pMesh && pMesh->GetSkelInst())
+			return TAnimationAPI::Skel_GetBoneIndex(pMesh->GetSkelInst(), boneName) != -1;
+	}
+	return false;
+}
+
+bool TGObjectBind::GetBindPosition(TVector& output) const // FUNCTION: SHH 0x10310010
+{
+	bool bResult = false;
+	TMatrix4 matrix(true);
+	if (m_objectID)
+	{
+		IObject* pObject = TGO::GetObject(m_objectID, false);
+		if (!pObject)
+			return false;
+		if (pObject->WaitingForDeletion())
+			return false;
+	}
+	switch (m_bindType)
+	{
+	case BT_Absolute:
+		matrix.GetTranslation() = m_offset;
+		bResult = true;
+		break;
+	case BT_Object:
+		bResult = GetObjectPos(matrix);
+		break;
+	case BT_Bone:
+		bResult = GetBonePos(matrix);
+		break;
+	case BT_Attachment:
+		bResult = GetAttachmentPos(matrix);
+		break;
+	}
+	output = matrix.rl;
+	return bResult;
+}
 
 
 
 
-
-// }
-
-
-
-// bool TGObjectBind::GetBindPosition(TVector& output) const // STUB: SHH 0x10310010 // Needs the bind-type dispatch and transform operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// bool TGObjectBind::GetBindPosition(TMatrix4& output) const // STUB: SHH 0x103101b0 // Needs the bind-type dispatch and matrix operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
+bool TGObjectBind::GetBindPosition(TMatrix4& output) const // FUNCTION: SHH 0x103101b0
+{
+	if (m_objectID)
+	{
+		IObject* pObject = TGO::GetObject(m_objectID, false);
+		if (!pObject)
+			return false;
+		if (pObject->WaitingForDeletion())
+			return false;
+	}
+	switch (m_bindType)
+	{
+	case BT_Absolute:
+		output.GetTranslation() = m_offset;
+		return true;
+	case BT_Object: return GetObjectPos(output);
+	case BT_Bone: return GetBonePos(output);
+	case BT_Attachment: return GetAttachmentPos(output);
+	}
+	return false;
+}
 
 bool TGObjectBind::GetBindPosition(const TAttachmentInfo& scriptInfo, TVector& output) // FUNCTION: SHH 0x103102d0
 {
@@ -315,47 +315,47 @@ bool TGObjectBind::GetBindPosition(const TAttachmentInfo& scriptInfo, TMatrix4& 
 
 
 
-// bool TGObjectBind::GetObjectPos(TMatrix4& output) const // STUB: SHH 0x103109a0 // Needs the object world-transform helper.
-// {
+bool TGObjectBind::GetObjectPos(TMatrix4& output) const // STUB: SHH 0x103109a0 // The calls and operands agree, but retail reserves a larger stack frame.
+{
+	const IObject* pObject = TGO::GetObject(m_objectID, false);
+	if (pObject)
+	{
+		output = pObject->Mtx_GetWorld();
+		Matrix4Transform(&output.GetTranslation(), &pObject->Mtx_GetWorld(), &m_offset);
+		return true;
+	}
+	return false;
+}
 
 
 
+bool TGObjectBind::GetBonePos(TMatrix4& output) const // FUNCTION: SHH 0x10310a20
+{
+	if (m_pMesh && m_pMesh->GetSkelInst())
+	{
+		TMatrix4 BoneMatrix;
+
+
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), m_boneIndex, BoneMatrix);
+		output = BoneMatrix;
+
+		Matrix4Transform(&output.GetTranslation(), &BoneMatrix, &m_offset); return true;
+	}
+
+	return false;
+}
 
 
 
-
-
-// }
-
-
-
-// bool TGObjectBind::GetBonePos(TMatrix4& output) const // STUB: SHH 0x10310a20 // Needs the bone world-transform helper.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
+inline bool TGObjectBind::GetAttachmentPos(TMatrix4& output) const
+{
+	if (m_pAttachment)
+	{
+		output = m_pAttachment->GetWorld();
+		return true;
+	}
+	return false;
+}
 
 TGObjectBind::EBindType TGObjectBind::GetType() const // FUNCTION: SHH 0x10310330
 { return m_bindType; }

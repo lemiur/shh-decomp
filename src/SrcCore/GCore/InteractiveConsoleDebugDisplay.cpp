@@ -3660,12 +3660,12 @@ void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* gro
 	group->SetElementIndent(5);
 }
 
-void TI_C_D_D_ElementGroup::UpdateIndent() // STUB: SHH 0x1022c370
+void TI_C_D_D_ElementGroup::UpdateIndent() // FUNCTION: SHH 0x1022c370
 {
 	if (m_bCollapsable)
 	{
-		m_indent = MathMax(m_focusPrefix.Length() + m_expandedPrefix.Length(), m_indent);
-		m_indent = MathMax(m_focusPrefix.Length() + m_collapsedPrefix.Length(), m_indent);
+		m_indent = MathMax(m_expandedPrefix.Length() + m_focusPrefix.Length(), m_indent);
+		m_indent = MathMax(m_collapsedPrefix.Length() + m_focusPrefix.Length(), m_indent);
 	}
 	else
 	{

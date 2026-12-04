@@ -242,7 +242,7 @@ struct TInGameSequenceEditor : public TInteractiveConsoleDebugDisplay
 	virtual void Hide(); // override, scriptsequenceeditor.cpp:945
 	static TInGameSequenceEditor* Instance(); // scriptsequenceeditor.cpp:1030
 	static void Cleanup(); // scriptsequenceeditor.cpp:1039
-	float GetTickTime(); // scriptsequenceeditor.h:606
+	float GetTickTime() { return m_tickTime; } // scriptsequenceeditor.h:606
 	int GetCurrentTick(); // scriptsequenceeditor.h:608
 	void SetAcceptingInput(bool);
 	void ExecuteConsoleCommand(); // scriptsequenceeditor.cpp:1403

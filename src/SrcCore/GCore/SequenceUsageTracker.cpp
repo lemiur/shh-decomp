@@ -170,3 +170,4 @@ template void ClearAndDelete<TArray<TSequenceUsageTracker::TSequenceUsageForMesh
 
 // FUNCTION: SHH 0x1024fc70 ??0TSequenceUsageForMesh@TSequenceUsageTracker@@QAE@XZ
 // STUB: SHH 0x102500e0 ?Insert@?$THashString@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@$0BB@@@QAEXPBDPAUTSequenceUsageForMesh@TSequenceUsageTracker@@@Z // The shared hash insert template still differs in the iterator path.
+// STUB: SHH 0x10250860 ?Allocate@?$THashAllocator@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@QAEPAU?$THashNode@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@XZ

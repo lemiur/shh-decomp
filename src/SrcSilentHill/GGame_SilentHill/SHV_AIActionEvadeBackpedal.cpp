@@ -1,5 +1,5 @@
 #include "SHV_AIActionEvadeBackpedal.h"
-
+#include "AI.h"
 
 
 
@@ -156,12 +156,12 @@ void TAIActionEvadeBackpedal::ActivateAction(TAI* pAI, TAIWorldState& worldState
 
 
 
-void TAIActionEvadeBackpedal::DeactivateAction(TAI* pAI) // STUB: SHH 0x10e01490
+void TAIActionEvadeBackpedal::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e01490
 {
-	// Pending the state cleanup and movement controls.
+	Parent::DeactivateAction(pAI);
 
-
-
+	pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_None);
+	pAI->GetBrain()->Set_FaceType(FACETYPE_None);
 }
 
 
@@ -172,10 +172,23 @@ void TAIActionEvadeBackpedal::DeactivateAction(TAI* pAI) // STUB: SHH 0x10e01490
 
 
 
-bool TAIActionEvadeBackpedal::ValidateAction(TAI* pAI) // STUB: SHH 0x10e014e0
+bool TAIActionEvadeBackpedal::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e014e0
 {
-	// Pending the action's state transition and status checks.
-	return false;
+	if (StateFailed(pAI, STATE_Goto))
+		return false;
+
+
+	if (!pAI->GetBrain()->Get_TargetObject())
+		return false;
+
+
+
+
+
+
+
+	if (!GetValidDangerFact(pAI))
+		return false;
 
 
 
@@ -184,20 +197,7 @@ bool TAIActionEvadeBackpedal::ValidateAction(TAI* pAI) // STUB: SHH 0x10e014e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 bool TAIActionEvadeBackpedal::UpdateAction(TAI* pAI, float fElapsed) // STUB: SHH 0x10e01540

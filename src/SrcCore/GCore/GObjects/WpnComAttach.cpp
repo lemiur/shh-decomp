@@ -135,14 +135,14 @@ bool TWeaponComponentAttach::SerializeSaveGame(TArchive& archive) // FUNCTION: S
 
 }
 
-// void TWeaponComponentAttach::Tick(const TGTickParams& params) // STUB: SHH 0x1045b010 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentAttach::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045b010
+{
+	if (GetInUse())
+		UpdateHeldPosition();
 
 
 
-
-
-// }
+}
 
 // TMatrix4 TWeaponComponentAttach::UpdateHeldPosition() // STUB: SHH 0x1045b050 // Needs the retail control flow and member operations.
 // {

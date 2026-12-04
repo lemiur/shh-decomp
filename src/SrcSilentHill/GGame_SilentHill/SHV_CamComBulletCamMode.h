@@ -10,8 +10,8 @@ struct TCamComBulletCamMode : public TCameraControlComponentBase /* +0x0 */, pub
 
 
 
-	RTTI_DECLARE(TCamComBulletCamMode, TCameraControlComponentBase) // STUB: SHH 0x10d02a10 // STUB: SHH 0x10d02a40 // STUB: SHH 0x10d02ac0 // STUB: SHH 0x10d02af0 // shv_camcombulletcammode.h:13 // Retail body needs reconstruction.
-    CAMERA_COMPONENT_XML_DECLARE("ComponentBulletCam") // override, shv_camcombulletcammode.h:14 // STUB: SHH 0x10d02b10 // Retail body needs reconstruction.
+	RTTI_DECLARE(TCamComBulletCamMode, TCameraControlComponentBase) // FUNCTION: SHH 0x10d02a10 // FUNCTION: SHH 0x10d02a40 // FUNCTION: SHH 0x10d02ac0 // FUNCTION: SHH 0x10d02af0 // shv_camcombulletcammode.h:13 // Retail body needs reconstruction.
+    CAMERA_COMPONENT_XML_DECLARE("ComponentBulletCam") // override, shv_camcombulletcammode.h:14 // FUNCTION: SHH 0x10d02b10 // Retail body needs reconstruction.
     TCamComBulletCamMode(); // shv_camcombulletcammode.cpp:22
     virtual void XML_Serialize(TXMLPropertyFormatter& f); // override, shv_camcombulletcammode.cpp:57
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime); // override, shv_camcombulletcammode.cpp:226
@@ -19,7 +19,7 @@ struct TCamComBulletCamMode : public TCameraControlComponentBase /* +0x0 */, pub
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcombulletcammode.cpp:335
     virtual void Trigger(); // override, shv_camcombulletcammode.cpp:67
     virtual void UnTrigger(); // override, shv_camcombulletcammode.cpp:72
-    virtual int GetComponentId() const { return 0x13; } // override, shv_camcombulletcammode.h:22 // STUB: SHH 0x10d02b30 // Retail body needs reconstruction.
+    virtual int GetComponentId() const { return 0x13; } // override, shv_camcombulletcammode.h:22 // FUNCTION: SHH 0x10d02b30 // Retail body needs reconstruction.
     void Setup(const char* pGoBackToCamera, int dyingCharacterObjID, const TVector& attackerPos, const TVector& bulletImpactPos, bool bForceWatch); // shv_camcombulletcammode.cpp:190
     TCameraInterpPFF m_camInterp; /* +0x010 */ // check alignment (holds TCameraPFF)
     float m_interpTime; /* +0x080 */
@@ -41,7 +41,7 @@ struct TCamComBulletCamMode : public TCameraControlComponentBase /* +0x0 */, pub
 
 
 
-        CAMERA_COMPONENT_XML_DECLARE("ComponentBulletCam") // vtbl slot 0, shv_camcombulletcammode.h:44
+        CAMERA_COMPONENT_XML_DECLARE("DeathCamPosition") // FUNCTION: SHH 0x10d02c00
     }; // sizeof 0x30
     bool ShouldTickProjectiles();
     TArray<TCamComBulletCamMode::TDeathCamPos *> m_deathCamPositions; /* +0x084 */
@@ -60,4 +60,11 @@ struct TCamComBulletCamMode : public TCameraControlComponentBase /* +0x0 */, pub
     TMatrix4 m_playerMatrix; /* +0x150 */ // check alignment
     void GotoState(TCamComBulletCamMode::BulletCamModeState newState); // shv_camcombulletcammode.cpp:76
 }; // sizeof 0x190
+struct TDeathCamPositionController
+{
+	explicit TDeathCamPositionController(TCamComBulletCamMode* pOwner) : m_pOwner(pOwner) {}
+	TCamComBulletCamMode::TDeathCamPos* operator()(TXMLPropertyFormatter& f, const char* name) const;
+	TCamComBulletCamMode* m_pOwner;
+};
+
 #endif

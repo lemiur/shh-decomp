@@ -50,30 +50,28 @@ void TAIActionCoverOut::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTIO
 }
 
 
-bool TAIActionCoverOut::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067a800
+bool TAIActionCoverOut::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067a800 // Frame slots: retail keeps the property pointer below the node pointer.
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	TAIWorldStateProperty* pProp = pAI->GetWorldState()->GetWSProp(WSK_UsingNode);
+	if (!pProp)
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
+	IObject* pUsingNode = TAITools::GetObject(pProp->m_hWSValue);
+	if (!pUsingNode)
+	{
+		return false;
+	}
 
 
 
@@ -110,6 +108,8 @@ bool TAIActionCoverOut::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wo
 
 
 
+
+	return true;
 }
 
 bool TAIActionCoverOut::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // FUNCTION: SHH 0x1067a870

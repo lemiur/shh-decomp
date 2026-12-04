@@ -64,9 +64,9 @@ struct TCharEventManager
 			const char* m_key;
 			T m_value;
 		};
-		THashTemplate();
+		THashTemplate() : m_pAllocator(0) {}
 		THashTemplate(const THashTemplate<T>&);
-		~THashTemplate();
+		~THashTemplate() {}
 		void Add(const char* key, T value) { m_pairs.Add(TPair(key, value)); }
 		void CreateHash();
 		const THashString<T,101>& GetHash() const { return m_table; }

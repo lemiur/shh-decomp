@@ -1055,7 +1055,7 @@ int TAIWorkingMemory::CountMatches(const TAIWMFact& factQuery) const // FUNCTION
 // GLOBAL: SHH 0x11a9d5d0
 TAI* ___pAI = 0;
 
-int CompareHints(const TAIWMFact** ppHint1, const TAIWMFact** ppHint2) // STUB: SHH 0x1061bf70
+int CompareHints(const TAIWMFact** ppHint1, const TAIWMFact** ppHint2) // FUNCTION: SHH 0x1061bf70
 {
 	if (!ppHint1 || !ppHint2)
 	{
@@ -1084,7 +1084,7 @@ int CompareHints(const TAIWMFact** ppHint1, const TAIWMFact** ppHint2) // STUB: 
 	{
 		return -1;
 	}
-	else if (fDist1 > fDist2)
+	else if (fDist2 < fDist1)
 	{
 		return 1;
 	}

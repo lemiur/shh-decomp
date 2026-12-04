@@ -13,7 +13,7 @@ struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
 		: TXMLSpecialFX(XML_SFX_WEATHER_PARTICLEFOG)
 	{}
 
-	virtual ~TWeatherParticleFogFX() // STUB: SHH 0x10369cf0
+	virtual ~TWeatherParticleFogFX() // FUNCTION: SHH 0x10369cf0
 	{
 		TWeatherFXTextures::Unlock(m_particleFogTexture, m_textureFilename);
 	}
@@ -29,7 +29,7 @@ struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual void LockResources();
 	virtual void PreCacheResources();
 	virtual void UnlockResources();
-
+	template <class T> void CommonSerialize(T& f);
 	TResource<TRndTexture> m_particleFogTexture; /* +0x014 */
 	TString m_textureFilename; /* +0x018 */
 	TRndWeatherParticleFog::TParams m_farFogParams; /* +0x020 */
@@ -44,6 +44,96 @@ inline TXMLSpecialFX* TWeatherParticleFogFX::CreateCopy() // FUNCTION: SHH 0x103
 	*pNewFx = *this;
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
+}
+
+inline void TWeatherParticleFogFX::LockResources() // STUB: SHH 0x10369b60 // Retail reserves additional stack space around the resource calls.
+{
+	if (m_textureFilename.IsEmpty())
+		return;
+	Mem_PushCategory("Weather Textures", MEMORYGROUP_FX_UI);
+	TWeatherFXTextures::Lock(m_particleFogTexture, m_textureFilename);
+	Mem_PopCategory("Weather Textures");
+}
+
+inline void TWeatherParticleFogFX::PreCacheResources() // STUB: SHH 0x10369c00 // Retail reserves additional stack space around the texture precache call.
+{
+	if (m_textureFilename.IsEmpty())
+		return;
+	TWeatherFXTextures::Precache(m_particleFogTexture, m_textureFilename);
+}
+
+inline void TWeatherParticleFogFX::UnlockResources() // FUNCTION: SHH 0x10369c80
+{
+	TWeatherFXTextures::Unlock(m_particleFogTexture, m_textureFilename);
+}
+
+template <class T>
+void TWeatherParticleFogFX::CommonSerialize(T& f)
+{
+	f.XML_Element("Color", m_farFogParams.m_color);
+
+	f.XML_Attr("HalfDistribSizeXNear", m_farFogParams.m_halfDistribSizeNear.x);
+	f.XML_Attr("HalfDistribSizeXFar", m_farFogParams.m_halfDistribSizeFar.x);
+
+	f.XML_Attr("HalfDistribSizeYNear", m_farFogParams.m_halfDistribSizeNear.y);
+	f.XML_Attr("HalfDistribSizeYFar", m_farFogParams.m_halfDistribSizeFar.y);
+
+	f.XML_Attr("HalfDistribSizeZ", m_farFogParams.m_halfDistribSizeNear.z);
+
+	f.XML_Attr("MinVelY", m_farFogParams.m_minVel.y);
+	f.XML_Attr("MaxVelY", m_farFogParams.m_maxVel.y);
+	f.XML_Attr("ConeRadius", m_farFogParams.m_coneRadius);
+	f.XML_Attr("ConeHeight", m_farFogParams.m_coneHeight);
+	f.XML_Attr("FrontConeDensityScale", m_farFogParams.m_frontCone.m_coneDensityScale);
+	f.XML_Attr("FrontConeDensityPower", m_farFogParams.m_frontCone.m_coneDensityPower);
+	f.XML_Attr("FrontConeDensityClamp", m_farFogParams.m_frontCone.m_coneDensityClamp);
+	f.XML_Attr("FrontConeAttenRange", m_farFogParams.m_frontCone.m_coneAttenRange);
+	f.XML_Attr("FrontConeAttenPower", m_farFogParams.m_frontCone.m_coneAttenPower);
+	f.XML_Attr("SideConeDensityScale", m_farFogParams.m_sideCone.m_coneDensityScale);
+	f.XML_Attr("SideConeDensityPower", m_farFogParams.m_sideCone.m_coneDensityPower);
+	f.XML_Attr("SideConeDensityClamp", m_farFogParams.m_sideCone.m_coneDensityClamp);
+	f.XML_Attr("SideConeAttenRange", m_farFogParams.m_sideCone.m_coneAttenRange);
+	f.XML_Attr("SideConeAttenPower", m_farFogParams.m_sideCone.m_coneAttenPower);
+	f.XML_Attr("WindDir", m_farFogParams.m_windDir);
+	f.XML_Attr("MinSpeed", m_farFogParams.m_minSpeed);
+	f.XML_Attr("MaxSpeed", m_farFogParams.m_maxSpeed);
+	f.XML_Attr("WorldYFadeoutBegin", m_farFogParams.m_worldYFadeoutBegin);
+	f.XML_Attr("WorldYFadeoutHeight", m_farFogParams.m_worldYFadeoutHeight);
+
+	f.XML_Attr("MinSize", m_farFogParams.m_minSize);
+	f.XML_Attr("MaxSize", m_farFogParams.m_maxSize);
+	f.XML_Attr("FadeInTime", m_farFogParams.m_fadeInTime);
+	f.XML_Attr("MinRotSpeed", m_farFogParams.m_minRotSpeed);
+	f.XML_Attr("MaxRotSpeed", m_farFogParams.m_maxRotSpeed);
+	f.XML_Attr("MaxAlpha", m_farFogParams.m_maxAlpha);
+	f.XML_Attr("NumParticles", m_farFogParams.m_numParticles);
+	f.XML_Attr("DivisorBase", m_farFogParams.m_divisorBase);
+	f.XML_Attr("DivisorMult", m_farFogParams.m_divisorMult);
+	f.XML_Attr("AverageNumParts", m_farFogParams.m_averageNumParts);
+	f.XML_Attr("SystemMaxAlpha", m_farFogParams.m_systemMaxAlpha);
+	f.XML_Attr("FarFadeoutBegin", m_farFogParams.m_farFadeoutBegin);
+	f.XML_Attr("FarFadeoutDepth", m_farFogParams.m_farFadeoutDepth);
+	f.XML_Attr("NearFadeoutBegin", m_farFogParams.m_nearFadeoutBegin);
+	f.XML_Attr("NearFadeoutDepth", m_farFogParams.m_nearFadeoutDepth);
+	f.XML_Attr("TextureFilename", m_textureFilename);
+}
+
+inline void TWeatherParticleFogFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10368fa0 // The formatter expansion reserves 0x48 bytes of stack, retail reserves 0x10.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	CommonSerialize(f);
+}
+
+inline void TWeatherParticleFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10368fd0
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+
+	TRndWeatherParticleFog::TParams defaultFarParams = m_farFogParams;
+	CommonSerialize(f);
+	if (f.IsCreating())
+	{
+		m_farFogParams = defaultFarParams;
+	}
 }
 
 #endif

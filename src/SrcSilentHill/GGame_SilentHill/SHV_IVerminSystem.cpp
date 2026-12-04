@@ -1,4 +1,4 @@
-#include <TPropertySystem.h>
+#include <standard\TPropertySystem.h>
 #include <InstanceManager.h>
 #include "SHV_IVerminSystem.h"
 #include "StdFileName.h"
@@ -8,7 +8,7 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
-struct TSplineCR;
+#include "SHV_IPointSpline.h"
 struct IPointSpline;
 #include "SHV_IBound.h"
 #include "XMLDataLoader.h"
@@ -22,15 +22,15 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
+// include: c:\slayer\PC\Slayer
 static inline TResourceManager* IResource()
 {
 	return IEngine()->pRes;
 }
 
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-
-
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "GO.h"
 
 
 
@@ -188,30 +188,30 @@ void IVerminManager::TVermin::TState::Reset() // FUNCTION: SHH 0x10ec1e50
 	m_bInited = false;
 }
 
-// STUB: SHH 0x10ec1e70 // Needs the Havok animation duration and distance accessors.
+bool IVerminManager::TVermin::TState::Init() // STUB: SHH 0x10ec1e70 // The resource-handle conversion and warning cleanup still differ from retail.
+{
+	if (m_bInited)
+		return true;
 
+	m_bInited = true;
+	bool bSuccess = true;
 
+	if (!m_idsAnimationName.IsEmpty())
+	{
+		m_AnimationHandle = IResource()->GetResource(m_idsAnimationName, RESOURCETYPE_SKELETON_ANIM);
 
+		IResource()->Lock(m_AnimationHandle.GetResourceBase(), 0);
+		if (!m_AnimationHandle.IsPtrValid())
+		{
+			Warning(WARNING_Scripting, TErrorString(TString("IVerminManager: State Animation '%s' Failed Init", m_idsAnimationName.ToCharPtr())));
+			bSuccess = false;
+		}
+		else
+			m_animationLength = TAnimationAPI::Anim_GetLength(m_AnimationHandle);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bSuccess;
+}
 
 
 
@@ -518,23 +518,23 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-// STUB: SHH 0x10ec3640 // Needs the mesh and allocated spline cleanup calls.
+IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The mesh loop and spline-delete cleanup still differ from retail.
+{
+	for (unsigned int i = 0, n = m_dpMesh.Length(); i < n; ++i)
+	{
+		delete m_dpMesh.At(i);
+		m_dpMesh.At(i) = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++i)
+	{
+		if (ISplineManager::GetSplineManager())
+			ISplineManager::GetSplineManager()->ReleaseSpline(m_dAllocatedSplines.At(i));
+		else
+			delete m_dAllocatedSplines.At(i);
+	}
+	m_dAllocatedSplines.Reset();
+}
 
 // STUB: SHH 0x10ec37f0 // Needs the PC spline, mesh and spawn-point setup.
 
@@ -1279,28 +1279,28 @@ void IVerminSystem::PreCache() // STUB: SHH 0x10ec88d0 // Awaiting a byte compar
 
 
 
-// STUB: SHH 0x10ec8f70 // Needs the reactivation logic and tick flag updates.
+void IVerminSystem::Trigger() // STUB: SHH 0x10ec8f70 // The loop counter and cached array length occupy different stack slots.
+{
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 
+	for (unsigned int i = 0, count = m_dVermin.Length(); i < count; ++i)
+	{
+		TVermin& vermin = m_dVermin.At(i);
+		vermin.m_bSkip = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (vermin.m_pTemplate->m_dpSplineCR.Length())
+		{
+			if (vermin.m_pTemplate->m_splineStart == 0)
+			{
+				vermin.m_rand = TGO::Rand(vermin.m_pTemplate->m_spawnTime);
+			}
+			else if (vermin.m_pTemplate->m_splineStart == 1)
+			{
+				vermin.m_pathTimer = TGO::Rand(static_cast<float>(vermin.m_pPathSpline->NumCombinedSegments()));
+			}
+		}
+	}
+}
 
 
 void IVerminSystem::UnTrigger() // FUNCTION: SHH 0x10ec9070
@@ -1706,7 +1706,7 @@ template TProperty* TProperty_GroupList<IVerminSystem::TVerminTemplate>::NewProp
 template void* TProperty_GroupList<IVerminSystem::TVerminTemplate>::GetPropertyDataPtrForItem(void* const, short)const ;
 // FUNCTION: SHH 0x10ed3220 ?GetValue@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UBEPAUTVerminTemplate@IVerminSystem@@QAXF@Z
 template IVerminSystem::TVerminTemplate* TProperty_GroupList<IVerminSystem::TVerminTemplate>::GetValue(void* const, short)const ;
-// STUB: SHH 0x10ed23c0 ??$Prop_AddGrpList__@UTVerminTemplate@IVerminSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTVerminTemplate@IVerminSystem@@@@FG0H@Z // Needs the retail TPropertySystem.h assertion path.
+// FUNCTION: SHH 0x10ed23c0 ??$Prop_AddGrpList__@UTVerminTemplate@IVerminSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTVerminTemplate@IVerminSystem@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<IVerminSystem::TVerminTemplate, TScriptDef>(const char*, TArray<IVerminSystem::TVerminTemplate>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x10ed32c0 ?SetValue@?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@UAEXPAXABQAUTVerminTemplate@IVerminSystem@@F@Z
 template void TProperty_GroupList<IVerminSystem::TVerminTemplate>::SetValue(void*, IVerminSystem::TVerminTemplate* const&, short);

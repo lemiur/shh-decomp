@@ -301,7 +301,7 @@ struct TCinematic : public TRefLinkBase
 	virtual void AccumulateRef(TArray<unsigned char *>& aRefArray, unsigned int nRefType);
 	virtual void SetName(const char* pszName) { m_strName = pszName; }
 	virtual const char* GetName() { return *m_strName; }
-	IObject* GetOwner();
+	IObject* GetOwner() { return m_pCineEventData->m_pObject; }
 	virtual int GetEventCount();
 	virtual int GetSingleEventCount();
 	virtual int GetEventLevel(TCine_Event* pEvent);

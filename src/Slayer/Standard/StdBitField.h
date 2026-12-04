@@ -33,8 +33,8 @@
 
 
 
-
-
+template <int N>
+TBitField<N>::TBitField(unsigned int a) { ASSERT(a != 0); MemSet(m_BitArray, 0, sizeof(m_BitArray)); Set(a); }
 
 
 
@@ -64,16 +64,16 @@ bool TBitField<N>::IsSet(unsigned int bit) const
 
 
 
-
-
-
-
-
-
-
-
-
-
+template <int N>
+inline bool TBitField<N>::IsSet(const TBitField& category) const
+{
+	for (unsigned int i = 0; i < GET_NUMBER_OF_ARRAY_ELEMENTS; ++i)
+	{
+		if (m_BitArray[i] & category.m_BitArray[i])
+			return true;
+	}
+	return false;
+}
 
 
 

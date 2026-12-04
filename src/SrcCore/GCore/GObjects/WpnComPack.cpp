@@ -1,6 +1,6 @@
 #include "WpnComPack.h"
 #include "TXMLPropertyFormatter.hpp"
-
+#include "StdSimple.h"
 
 
 
@@ -36,8 +36,23 @@ TWeaponComponentPack::~TWeaponComponentPack() // FUNCTION: SHH 0x10466970
 
 
 
-// bool TWeaponComponentPack::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x10466990 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentPack::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10466990
+{
+	if (actionToFulfill == WEAPON_ACTION_PACK)
+	{
+		if (GetOwner()->m_currentState != WEAPONSTATE_READY)
+		{
+			Log(TString("Weapon wasn't ready"));
+			return false;
+		}
+
+		SetInUse(true);
+		GetOwner()->ChangeState(WEAPONSTATE_BUSY);
+		GetOwner()->ChangeState(WEAPONSTATE_READY);
+		return true;
+	}
+
+	return true;
 
 
 
@@ -51,22 +66,7 @@ TWeaponComponentPack::~TWeaponComponentPack() // FUNCTION: SHH 0x10466970
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 // }
 

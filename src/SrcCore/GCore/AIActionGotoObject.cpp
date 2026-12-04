@@ -1,5 +1,5 @@
 #include "AIActionGotoObject.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -149,11 +149,11 @@ void TAIActionGotoObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) //
 
 
 
-void TAIActionGotoObject::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067c6e0
+void TAIActionGotoObject::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067c6e0
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
-
+	pAI->GetBrain()->Set_DestIsDynamic(false);
 }
 
 

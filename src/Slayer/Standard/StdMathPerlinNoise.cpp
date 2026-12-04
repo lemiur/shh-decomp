@@ -434,14 +434,14 @@ float TPerlinNoise::PerlinNoise1D(float _loc) // FUNCTION: SHH 0x100843b0
 
 }
 
-float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // STUB: SHH 0x10084620 // The translation reference and initial vector use different stack slots.
+float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // FUNCTION: SHH 0x10084620
 {
 	float sum = 0.0f;
 	float val;
 	int i;
 	float scale = 1.0f;
-	const TVector& translation = m_noiseSpec.m_matrix.rl;
-	TVector2 loc = TVector2(translation.x + noiseLoc.x, translation.y + noiseLoc.y) / m_noiseSpec.m_scale;
+	// The two-dimensional sampler uses the XY fields of the translation.
+	TVector2 loc = (reinterpret_cast<const TVector2&>(m_noiseSpec.m_matrix.GetTranslation()) + noiseLoc) / m_noiseSpec.m_scale;
 	if (m_noiseSpec.m_noiseType == 0)
 	{
 		for (i = 0; i < m_noiseSpec.m_iterations; ++i)

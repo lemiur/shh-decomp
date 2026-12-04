@@ -1009,27 +1009,27 @@ StdAudioProcess* StdAudioContext::ValidateProcess(const int id) // FUNCTION: SHH
 		return reinterpret_cast<StdAudioProcess*>(SA_ERROR_NOT_A_PROCESS);
 	return static_cast<StdAudioProcess*>(pItem);
 }
-SA_ERROR StdAudioContext::Play(const int id) // STUB: SHH 0x10c2b870 // Resolve fallback diagnostic TString temporary placement.
+
+
+SA_ERROR StdAudioContext::Play(const int id) // FUNCTION: SHH 0x10c2b870
 {
 	StdAudioProcess* pProcess = ValidateProcess(id);
+
 	if (IsError(pProcess))
 	{
-		STDAUDIO_DEBUG(TString("Invalid process ID for play request").GetBufPtr());
+		STDAUDIO_DEBUG(*TString("Invalid process ID for play request"));
 		return SA_ERROR_NOT_FOUND;
 	}
+
 	pProcess->Play();
 	pProcess->Unlock();
+
 	return SA_ERROR_OK;
 }
-
-
-
-
 SA_ERROR StdAudioContext::Play(const StdAudioString name) // FUNCTION: SHH 0x10c2b950
 {
 	return Play(Find(name));
 }
-
 SA_ERROR StdAudioContext::Pause(const int id) // FUNCTION: SHH 0x10c2b9c0
 {
 	StdAudioProcess* pProcess = ValidateProcess(id);

@@ -2827,3 +2827,5 @@ template TFXStripTracerTemplate* TResource<TFXStripTracerTemplate>::operator->()
 // FUNCTION: SHH 0x104cd650 ??1TAreaInformation@@QAE@XZ
 // FUNCTION: SHH 0x104cd6c0 ??0TAreaInformation@@QAE@XZ
 // FUNCTION: SHH 0x104d2cb0 ?IsTypeOf@IStripFX@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x104cd3e0 ??_GTProjectile@@UAEPAXI@Z
+// FUNCTION: SHH 0x104cd420 ??_GTWeaponProjectile@@UAEPAXI@Z

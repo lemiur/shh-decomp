@@ -365,10 +365,12 @@ static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
     char *lock = path_join(parent, ".shh-junction.lock");
     bool said = false;
     HANDLE h;
+    // The first to ask after a release gets the lock, so a process asks more often the longer it has waited.
+    ULONGLONG since = GetTickCount64();
     while ((h = CreateFileA(lock, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL)) ==
            INVALID_HANDLE_VALUE) {
         if (!said) { fprintf(stderr, "waiting for %s (another tool run is compiling through it)\n", p->orig_root); said = true; }
-        Sleep(250);
+        Sleep((DWORD)(5 + 245 / (1 + (GetTickCount64() - since) / 30000)));
     }
     // h stays open for the life of the process: that is the lock.
     char *src = project_path(p, "src");

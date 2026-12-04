@@ -6,7 +6,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/Engine/eShellManager/input/input.h"
 #include <dinput.h>
-
+#include "IMapTrigger.h"
 
 
 
@@ -42,8 +42,8 @@
 
 // GLOBAL: SHH 0x11debd40
 TManager_SilentHill* TManager_SilentHill::m_pInstance;
-
-
+// GLOBAL: SHH 0x11debd44
+bool TManager_SilentHill::s_bIsCinematicLevel;
 TManager_SilentHill::TManager_SilentHill() : TManager_Base(0) // FUNCTION: SHH 0x10dd90b0
 {
 	m_pInstance = this;
@@ -181,17 +181,17 @@ void TManager_SilentHill::Map_PostInitInLevel() // FUNCTION: SHH 0x10dd9420
 }
 
 
-
-void TManager_SilentHill::Map_PreInit() // STUB: SHH 0x10dd9430
+void TManager_SilentHill::Map_PreInit() // FUNCTION: SHH 0x10dd9430
 {
-	// Pending the player setup and character preload calls.
-
-
-
+	s_bIsCinematicLevel = false;
+	TString fullLevelName;
+	TGO::Map_QueryName(fullLevelName);
+	if (StrIStr(*fullLevelName, "m15_") || StrIStr(*fullLevelName, "m09_050a_town") || StrIStr(*fullLevelName, "m09_050b_lake")
+		|| StrIStr(*fullLevelName, "m03_030") || StrIStr(*fullLevelName, "m09_020") || StrIStr(*fullLevelName, "m14_049"))
+		s_bIsCinematicLevel = true;
+	if (TSilentHillPersistentDataManager::GetInstance())
+		TSilentHillPersistentDataManager::GetInstance()->DistributePersistentData();
 }
-
-
-
 void TManager_SilentHill::Map_PostInit() // FUNCTION: SHH 0x10dd9550
 {
 	TGO::EnableHUD(true);
@@ -232,26 +232,26 @@ void TManager_SilentHill::Map_Completed() // FUNCTION: SHH 0x10dd95a0
 
 
 
-void TManager_SilentHill::Map_Ended() // STUB: SHH 0x10dd95b0
+void TManager_SilentHill::Map_Ended() // FUNCTION: SHH 0x10dd95b0
 {
-	// Pending the map transition and persistent data handling.
+	if (TSilentHillPersistentDataManager::GetInstance())
+	{
+		TString fullLevelName;
+		TGO::Map_QueryName(fullLevelName);
 
 
+		if (StrICmp(*fullLevelName, "m14_lair") != 0)
+		{
 
+			if (IMapTrigger::MapWasCompleted())
+				TSilentHillPersistentDataManager::GetInstance()->SaveCheckpoint();
+			else
+				TSilentHillPersistentDataManager::GetInstance()->GatherSettings();
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TSilentHillPersistentDataManager::GetInstance()->WriteOutData();
+		TSilentHillPersistentDataManager::DestroyInstance();
+	}
 }
 
 
@@ -336,14 +336,14 @@ void TManager_SilentHill::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10dd9970
 
 
 
-void TManager_SilentHill::PlayOutroMovie(const char* outroMovie) // STUB: SHH 0x10dd9980
+void TManager_SilentHill::PlayOutroMovie(const char* outroMovie) // FUNCTION: SHH 0x10dd9980
 {
-	// Pending the movie playback and outro callback.
+	if (!IMapTrigger::MapWasCompleted())
+		return;
 
-
-
-
-
+	TString movie(outroMovie);
+	movie.Path_StripExt();
+	movie.Append(TString(".sfd"));
 
 
 

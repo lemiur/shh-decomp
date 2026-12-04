@@ -103,22 +103,22 @@
 // }
 
 
-// bool TWeaponComponentShootAuto::EndAction(const int actionFinished) // STUB: SHH 0x1046a3b0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootAuto::EndAction(const int actionFinished) // FUNCTION: SHH 0x1046a3b0
+{
+	switch (actionFinished)
+	{
+	case WEAPON_ACTION_SHOOT_AUTO:
+		if (GetInUse())
+		{
+			SetInUse(false);
+			GetOwner()->ChangeState(WEAPONSTATE_READY);
+		}
+		return true;
+	default:
+		return TWeaponComponentShoot::EndAction(actionFinished);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 void TWeaponComponentShootAuto::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1046a420

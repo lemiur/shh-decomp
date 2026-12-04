@@ -74,44 +74,44 @@ void _UI::TCombatWheelNode::SetupUpgrade(const TIDString& screenItemName, const 
 }
 
 
+void _UI::TCombatWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo) // STUB: SHH 0x10d85560
+{
+	// statement
+
+
+	// statement
+
+	// statement
 
 
 
 
+	// statement
+
+	// statement
+
+	// statement
+	// statement
 
 
+	// statement
+}
 
+void _UI::TCombatWheelNode::Clear() // STUB: SHH 0x10d85700
+{
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 void _UI::TCombatWheelNode::TurnOn() // FUNCTION: SHH 0x10d85880
 {
 	if (IsUpgraded())
@@ -288,52 +288,52 @@ void _UI::TUICombatWheelScript::Activate() // FUNCTION: SHH 0x10d86500
 
 
 
+bool _UI::TUICombatWheelScript::ShouldWheelTick() const // STUB: SHH 0x10d86520
+{
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	return false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -542,13 +542,22 @@ void _UI::TUICombatWheelScript::OnMapUnload() // FUNCTION: SHH 0x10d87210
 }
 
 
+void _UI::TUICombatWheelScript::EnterInspectionMode() // STUB: SHH 0x10d87250
+{
+	// statement
 
 
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
 
@@ -556,178 +565,169 @@ void _UI::TUICombatWheelScript::OnMapUnload() // FUNCTION: SHH 0x10d87210
 
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUICombatWheelScript::ClearInspectionMode() // STUB: SHH 0x10d876e0
+{
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUICombatWheelScript::UpdateCurrentItemTitle() // STUB: SHH 0x10d87840
+{
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
+}
 
+void _UI::TUICombatWheelScript::UpdateFlashlight() // STUB: SHH 0x10d87ac0
+{
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+}
 
+void _UI::TUICombatWheelScript::UpdateRadio() // STUB: SHH 0x10d87c50
+{
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+}
 
+void _UI::TUICombatWheelScript::ToggleFlashlight() // STUB: SHH 0x10d87dd0
+{
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUICombatWheelScript::ToggleRadio() // STUB: SHH 0x10d87e60
+{
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+}
 
+bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // STUB: SHH 0x10d87f20
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	return false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -922,89 +922,89 @@ void _UI::TUICombatWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCTION
 
 
 
+void _UI::TUICombatWheelScript::SendEquipMessageToScript(int nodeIndex, bool& bAlreadyEquipped) // STUB: SHH 0x10d88d70
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
 
+}
 
+void _UI::TUICombatWheelScript::IncrementCurrentWeapon() // STUB: SHH 0x10d88ea0
+{
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
 
 
+}
 
+void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // STUB: SHH 0x10d89010
+{
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1107,3 +1107,6 @@ template _UI::TUINonLocalizedTextScreenItem* rtti_cast<_UI::TUINonLocalizedTextS
 // FUNCTION: SHH 0x10d8c1a0 ??_GTUICombatWheelScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d8c1e0 ??1TCombatWheelNode@_UI@@QAE@XZ
 // FUNCTION: SHH 0x10d8c010 ??_ETUISilentHillScript@_UI@@UAEPAXI@Z
+
+// Compiler-generated in this object:
+// STUB: SHH 0x10d8c2f0 ??1IInvestigationFocusState@@QAE@XZ

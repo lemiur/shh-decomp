@@ -1,3 +1,9 @@
+#include "ChunkSystemHelpers.h"
+#include "Chunk.h"
+#include "ICharacter.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "StdMathMatrix.h"
 
 
 
@@ -10,19 +16,13 @@
 
 
 
-
-
-
-
-
-// void ChunkSystem::THelpers::AlignChunkToBone(ChunkSystem::TChunk* chunk, ICharacter* pCharacter, const TIDString& boneName) // STUB: SHH 0x1050cfb0 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-
-// }
+void ChunkSystem::THelpers::AlignChunkToBone(ChunkSystem::TChunk* chunk, ICharacter* pCharacter, const TIDString& boneName) // FUNCTION: SHH 0x1050cfb0
+{
+	short boneIndex = -1;
+	if (pCharacter->GetBoneIndex(boneName, boneIndex))
+	{
+		TMatrix4 M; TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pCharacter->m_pMesh->GetSkelInst(), boneIndex, M);
+		chunk->m_position = M.rl;
+		chunk->m_orientation.Set(M);
+	}
+}

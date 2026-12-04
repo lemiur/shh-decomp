@@ -4,7 +4,7 @@
 #include "GO.h"
 #include "StdAssert.h"
 #include "StdDynArray.hpp"
-
+#include "TInstRenderData.h"
 
 
 
@@ -30,12 +30,12 @@ ITriggerExecuteScript::ITriggerExecuteScript() : m_pCharacter(0) // FUNCTION: SH
 
 
 
-void ITriggerExecuteScript::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x1084c550 // Needs the character link and editor draw settings.
+void ITriggerExecuteScript::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1084c550
 {
-	// Needs the character link and editor draw settings.
+	Parent::SlayEd_QueryDrawInfo(dList);
 
-
-
+	if (m_pCharacter)
+		dList.Add(new TInstRenderDataLink(this, m_pCharacter, TRGB(1.0f, 1.0f, 1.0f), true, 1.0f, false));
 }
 
 

@@ -59,11 +59,11 @@ float TAIAStarNodeNavMesh::GetCost() // FUNCTION: SHH 0x105d91f0
 
 
 
-TAIAStarGoalNavMesh::TAIAStarGoalNavMesh() // STUB: SHH 0x105d9250
-	: m_pMap(0), m_destNodeID((unsigned int)-1)
+TAIAStarGoalNavMesh::TAIAStarGoalNavMesh() // FUNCTION: SHH 0x105d9250
 {
+	m_pMap = 0;
+	m_destNodeID = (unsigned int)-1;
 }
-
 
 TAIAStarGoalNavMesh::~TAIAStarGoalNavMesh() // FUNCTION: SHH 0x105d9280
 {

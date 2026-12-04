@@ -50,6 +50,13 @@ _UI::TUIOptionToggleScript::TUIOptionToggleScript(TUISilentHillScriptInterface* 
 _UI::TUIOptionToggleScript::~TUIOptionToggleScript() // FUNCTION: SHH 0x10dab7f0
 {
 }
+void _UI::TUIOptionToggleScript::Init() // STUB: SHH 0x10dab820
+{
+
+
+	// statement
+	// statement
+	// statement
 
 
 
@@ -57,53 +64,46 @@ _UI::TUIOptionToggleScript::~TUIOptionToggleScript() // FUNCTION: SHH 0x10dab7f0
 
 
 
+}
+
+bool _UI::TUIOptionToggleScript::Call(TIDString) // STUB: SHH 0x10dab9c0
+{
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
 
 
 
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void _UI::TUIOptionToggleScript::UpdateToggleList() // FUNCTION: SHH 0x10dabf50
 {
@@ -112,57 +112,57 @@ void _UI::TUIOptionToggleScript::UpdateToggleList() // FUNCTION: SHH 0x10dabf50
 	UpdateToggle(Toggle_Vibration, IStandard->base.pIF->pDynamicParams->rumble);
 }
 
+void _UI::TUIOptionToggleScript::UpdateToggle(_UI::EOptionsScreenToggleType eType, bool bOn) // STUB: SHH 0x10dabfc0
+{
+	// statement
+
+	// statement
 
 
 
 
 
 
+	// statement
+
+	// statement
+
+	// statement
+
+}
+
+void _UI::TUIOptionToggleScript::SwitchToggle(_UI::EOptionsScreenToggleType eType) // STUB: SHH 0x10dac150
+{
 
 
+	// statement
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+
+	// statement
 
 
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
 
 
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 
@@ -273,62 +273,62 @@ void _UI::TUIVideoScript::Tick(float elapsed) // FUNCTION: SHH 0x10daeb90
 {
 }
 
-void _UI::TUIVideoScript::SetToPreviousRefresh(unsigned int refreshRate) // FUNCTION: SHH 0x10daf910
+
+
+void _UI::TUIOptionSliderScript::UpdateSliderList() // STUB: SHH 0x10dad990
 {
-	TScreenMode& mode = m_screenModes[m_resolutionIndex];
-	m_refreshIndex = 0;
-	for (int i = 0; i < mode.m_refreshRates.Length(); ++i)
-	{
-		if (mode.m_refreshRates[i] == refreshRate)
-		{
-			m_refreshIndex = i;
-			break;
-		}
-	}
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
 }
 
-_UI::TUICursorScript::TUICursorScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dafcf0
-	: TUISilentHillScript(pMasterScript)
+void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eType, float percent) // STUB: SHH 0x10dae5f0
 {
+	// statement
+
+
+
+	// statement
+	// statement
 }
 
-_UI::TUICursorScript::~TUICursorScript() // FUNCTION: SHH 0x10dafd20
+void _UI::TUIOptionSliderScript::IncrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // STUB: SHH 0x10dae6b0
 {
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
 }
 
-void _UI::TUICursorScript::Init() // FUNCTION: SHH 0x10dafd50
+void _UI::TUIOptionSliderScript::DecrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // STUB: SHH 0x10dae770
 {
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
 }
 
-bool _UI::TUICursorScript::Call(TIDString message) // FUNCTION: SHH 0x10dafd60
-{
-	ParseScriptMessage(message);
-	return true;
-}
 
-void _UI::TUICursorScript::Tick(float elapsed) // FUNCTION: SHH 0x10dafdd0
-{
-}
 
-_UI::TUIControlsScript::TUIControlsScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10daff70
-	: TUISilentHillScript(pMasterScript)
-{
-}
-
-_UI::TUIControlsScript::~TUIControlsScript() // FUNCTION: SHH 0x10daffa0
-{
-}
-
-void _UI::TUIControlsScript::Init() // FUNCTION: SHH 0x10daffd0
-{
-	m_bPolling = false;
-}
-
-bool _UI::TUIControlsScript::Call(TIDString message) // FUNCTION: SHH 0x10dafff0
-{
-	ParseScriptMessage(message);
-	return true;
-}
 
 _UI::TUIStartScript::TUIStartScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10db2420
 	: TUISilentHillScript(pMasterScript)
@@ -406,3 +406,63 @@ template void TArray<_UI::TUIVideoScript::TScreenMode>::Erase(_UI::TUIVideoScrip
 
 // FUNCTION: SHH 0x10db5590 ??$UninitializedCopy@PAUTScreenMode@TUIVideoScript@_UI@@PAU123@@opt@@YAXPAUTScreenMode@TUIVideoScript@_UI@@00@Z
 // FUNCTION: SHH 0x10db5790 ??$MoveOpt@PAUTScreenMode@TUIVideoScript@_UI@@PAU123@@detail@opt@@YAXPAUTScreenMode@TUIVideoScript@_UI@@00U?$IsPODTag@$0A@@01@@Z
+
+void _UI::TUIVideoScript::SetToPreviousRefresh(unsigned int refreshRate) // FUNCTION: SHH 0x10daf910
+{
+	TScreenMode& mode = m_screenModes[m_resolutionIndex];
+	m_refreshIndex = 0;
+	for (int i = 0; i < mode.m_refreshRates.Length(); ++i)
+	{
+		if (mode.m_refreshRates[i] == refreshRate)
+		{
+			m_refreshIndex = i;
+			break;
+		}
+	}
+}
+
+_UI::TUICursorScript::TUICursorScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dafcf0
+	: TUISilentHillScript(pMasterScript)
+{
+}
+
+_UI::TUICursorScript::~TUICursorScript() // FUNCTION: SHH 0x10dafd20
+{
+}
+
+void _UI::TUICursorScript::Init() // FUNCTION: SHH 0x10dafd50
+{
+}
+
+bool _UI::TUICursorScript::Call(TIDString message) // FUNCTION: SHH 0x10dafd60
+{
+	ParseScriptMessage(message);
+	return true;
+}
+
+void _UI::TUICursorScript::Tick(float elapsed) // FUNCTION: SHH 0x10dafdd0
+{
+}
+
+_UI::TUIControlsScript::TUIControlsScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10daff70
+	: TUISilentHillScript(pMasterScript)
+{
+}
+
+_UI::TUIControlsScript::~TUIControlsScript() // FUNCTION: SHH 0x10daffa0
+{
+}
+
+void _UI::TUIControlsScript::Init() // FUNCTION: SHH 0x10daffd0
+{
+	m_bPolling = false;
+}
+
+bool _UI::TUIControlsScript::Call(TIDString message) // FUNCTION: SHH 0x10dafff0
+{
+	ParseScriptMessage(message);
+	return true;
+}
+
+// Compiler-generated in this object:
+// STUB: SHH 0x10db4400 ??1TPopupMessageData@@QAE@XZ

@@ -103,4 +103,32 @@ inline void THeatHazeFX::LockResources() // FUNCTION: SHH 0x1036c800
 		m_pHeatHazeEffect->Initialize();
 }
 
+inline bool THeatHazeFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036c650
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	// RULE-EXCEPTION: R17, the original retains the typed endpoints without interpolating their fields.
+	THeatHazeFX* pTarget = static_cast<THeatHazeFX*>(pTargetFXState);
+	THeatHazeFX* pPrev = static_cast<THeatHazeFX*>(pPrevEntry);
+	return true;
+}
+
+inline TXMLSpecialFX& THeatHazeFX::operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x1036c6b0 // The shared AssertType asserts at line 115, retail uses line 121.
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	THeatHazeFX heatHazeFX = static_cast<const THeatHazeFX&>(otherEffect);
+	m_distanceFalloffExponent = heatHazeFX.m_distanceFalloffExponent;
+	m_pixelDistortionRange = heatHazeFX.m_pixelDistortionRange;
+	m_speedMultiplier = heatHazeFX.m_speedMultiplier;
+	m_perlinUVScale = heatHazeFX.m_perlinUVScale;
+	m_skyboxBlendFactor = heatHazeFX.m_skyboxBlendFactor;
+	m_pHeatHazeEffect = heatHazeFX.m_pHeatHazeEffect;
+	return *this;
+}
+
 #endif

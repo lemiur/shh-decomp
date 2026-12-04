@@ -1,8 +1,8 @@
 #include "AIActionAttackExposed.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
+#include "AIWeaponTools.h"
+#include "AIAttributes.h"
 
 
 
@@ -82,17 +82,17 @@ void TAIActionAttackExposed::InitAction(TAIDB_ActionRecord* pActionRecord) // FU
 
 
 
-void TAIActionAttackExposed::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10677300
+void TAIActionAttackExposed::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10677300
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldState);
 
+	TAITools::HandleAIInCombat(pAI);
 
+	pAI->GetBrain()->Set_LastAttackTimeRanged(TAITools::GetElapsedTime());
 
+	pAI->LayerState(STATE_Sequence);
 
-
-
-
-
+	TAITools::OfferDialog(pAI, "HIT");
 
 
 
@@ -108,45 +108,43 @@ void TAIActionAttackExposed::ActivateAction(TAI* pAI, TAIWorldState& worldState)
 
 
 
-bool TAIActionAttackExposed::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10677370
+bool TAIActionAttackExposed::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10677370
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TAIWeaponTools::CanShoot(pAI))
+	{
+		return false;
+	}
 
 
 
 
-
-
-
-
+	if (pAI->GetBrain()->Get_DistanceToEnemy() < pAI->GetAttributes()->Get_MinDistForRangedAttacks())
+	{
+		return false;
+	}
 
 
 
@@ -155,6 +153,10 @@ bool TAIActionAttackExposed::ValidateContextPreconditions(TAI* pAI, TAIWorldStat
 
 
 
+
+	if (TooCloseToDestination(pAI))
+		return false;
+	return true;
 }
 
 
@@ -163,38 +165,34 @@ bool TAIActionAttackExposed::ValidateContextPreconditions(TAI* pAI, TAIWorldStat
 
 
 
-
-
-bool TAIActionAttackExposed::ValidateAction(TAI* pAI) // STUB: SHH 0x10677460
+bool TAIActionAttackExposed::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10677460
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
-
-
-
-
+	if (!pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+	{
+		return false;
+	}
 
 
 
 
+	if (pAI->GetBrain()->Get_DistanceToEnemy() < pAI->GetAttributes()->Get_MinDistForRangedAttacks())
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
+	if (!TAIWeaponTools::CanShoot(pAI))
+	{
+		return false;
+	}
 
 
 
@@ -205,12 +203,14 @@ bool TAIActionAttackExposed::ValidateAction(TAI* pAI) // STUB: SHH 0x10677460
 
 
 
+	if (TooCloseToDestination(pAI))
+	{
+		return false;
+	}
 
-
-
-
-
-
+	if (!TAIWeaponTools::CurrentWeaponHasAmmo(pAI))
+		return false;
+	return true;
 }
 
 

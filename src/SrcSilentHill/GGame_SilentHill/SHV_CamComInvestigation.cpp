@@ -2,9 +2,9 @@
 #include "StdDynArray.hpp"
 #include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
+#include "GO.h"
 #include <limits.h>
-
+#include "ICharacter.h"
 
 
 
@@ -89,11 +89,11 @@ TCamComInvestigation::~TCamComInvestigation() // FUNCTION: SHH 0x10d29640
 
 
 
-// STUB: SHH 0x10d297c0 ?Prop_Serialize@TCamComInvestigation@@UAEXPAUTScriptDef@@@Z // Property or editor behavior needs reconstruction.
 
-
-
-
+void TCamComInvestigation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d297c0
+{
+	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
+}
 
 // STUB: SHH 0x10d297e0 ?XML_Serialize@TCamComInvestigation@@UAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
 
@@ -237,33 +237,33 @@ TCamComInvestigation::~TCamComInvestigation() // FUNCTION: SHH 0x10d29640
 
 
 
-// STUB: SHH 0x10d2a080 ?ForceCharacterToRestore@TCamComInvestigation@@QAEXXZ // Retail body needs reconstruction.
+
+void TCamComInvestigation::ForceCharacterToRestore() // FUNCTION: SHH 0x10d2a080
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	pPlayer->Set_FadeOpacity(1.0f, 0);
+	RestoreMeshes();
+}
+
+
+const TVector TCamComInvestigation::GetAimSource() // FUNCTION: SHH 0x10d2a0c0
+{
+	return m_thirdEye.GetTranslation();
+}
+
+
+const TVector TCamComInvestigation::GetAimFocus() // STUB: SHH 0x10d2a100 // Retail calls the vector multiplication and addition out of line.
+{
+	return m_thirdEye.GetTranslation() + m_thirdEye.rz * 50.0f;
+}
 
 
 
 
-
-
-
-// STUB: SHH 0x10d2a0c0 ?GetAimSource@TCamComInvestigation@@UAE?BUTVector@@XZ // Retail body needs reconstruction.
-
-
-
-
-
-// STUB: SHH 0x10d2a100 ?GetAimFocus@TCamComInvestigation@@UAE?BUTVector@@XZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-// STUB: SHH 0x10d2a190 ?SetFOV@TCamComInvestigation@@UAEXMM@Z // Retail body needs reconstruction.
-
-
-
-
+void TCamComInvestigation::SetFOV(float fov, float filterRatio) // FUNCTION: SHH 0x10d2a190
+{
+	m_fFOVTarget = fov;
+}
 
 // STUB: SHH 0x10d2a1b0 ?RestoreFlashlight@TCamComInvestigation@@AAEXXZ // Retail body needs reconstruction.
 

@@ -1,12 +1,12 @@
+#include <standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "SHV_ILightFlickerController.h"
 #include "InstanceManager.h"
 #include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../../SrcCore/GCore/GObjects/GOTypes.h"
-
-
-
+#include "IDynamicLight.h"
+// include: c:\slayer\PC\Slayer
 
 
 
@@ -31,32 +31,32 @@ ILightFlickerController::~ILightFlickerController() // FUNCTION: SHH 0x10e29320
 }
 
 
+bool ILightFlickerController::Init() // STUB: SHH 0x10e29380 // The warning string temporaries and unwind cleanup still differ from retail.
+{
+	if (m_dFlickeringLights.Length() == 0)
+	{
+		Warning(WARNING_LevelDesign, TErrorString(TString("ILightFlickerController %d has no attached lights.", GetID())));
+		return false;
+	}
+
+	return IObject::Init();
+}
 
 
 
+void ILightFlickerController::InitInLevel() // STUB: SHH 0x10e29470 // The warning string temporaries and light loop still differ from retail.
+{
+	if (m_dFlickeringLights.Length() == 0)
+	{
+		Warning(WARNING_LevelDesign, TErrorString(TString("ILightFlickerController %d has no valid attached light.", GetID())));
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dFlickeringLights.Length()); ++i)
+	{
+		m_dFlickeringLights.At(i).InitInLevel(this);
+	}
+}
 
 
 
@@ -90,18 +90,18 @@ void ILightFlickerController::Tick(const TGTickParams& params) // STUB: SHH 0x10
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dFlickeringLights.Length()); ++i)
 	{
-		TFlickeringLight& light = m_dFlickeringLights[i];
-		light.Tick(params.elapsed);
+		m_dFlickeringLights.At(i).Tick(params.elapsed);
+
 	}
 }
+void ILightFlickerController::Prop_Serialize() // FUNCTION: SHH 0x10e296e0
+{
+	IObject::Prop_Serialize();
 
-
-
-
-
-
-
-
+	TProperty* pProperty = GetClassScriptDef()->Prop_AddGrpList_("Flickering Lights", m_dFlickeringLights, 16, 0, __FILE__, __LINE__);
+	pProperty->SetHelpText("Lights controlled by this ILightFlickerController.");
+	pProperty->nSlayEdPropType = 2;
+}
 
 void ILightFlickerController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x10e29750
 {
@@ -364,20 +364,20 @@ template IInstance* TScriptDefTemplate<ILightFlickerController>::CreateDefaultIn
 
 // Remaining functions owned by this object.
 
-// STUB: SHH 0x10e29380 ?Init@ILightFlickerController@@UAE_NXZ // The editor warning and base initialization control flow are open.
-// STUB: SHH 0x10e29470 ?InitInLevel@ILightFlickerController@@UAEXXZ // The editor warning and per-light initialization control flow are open.
-// STUB: SHH 0x10e296e0 ?Prop_Serialize@ILightFlickerController@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
+
+
+
 // STUB: SHH 0x10e297c0 ?SlayEd_QueryDrawInfo@TFlickeringLight@ILightFlickerController@@QAEXAAU?$TArray@PAUTInstRenderData@@@@PAU2@@Z // The per-light editor render-data construction is open.
 // STUB: SHH 0x10e29b50 ?Prop_Serialize@TFlickerPhase@ILightFlickerController@@QAEXPAUTScriptDef@@@Z // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x10e29ea0 ?InitInLevel@TFlickeringLight@ILightFlickerController@@QAEXPAU2@@Z // The initial light binding and startup phase selection are open.
-// STUB: SHH 0x10e2a0f0 ?Trigger@TFlickeringLight@ILightFlickerController@@QAEXXZ // Instanced-light activation and phase start are open.
-// STUB: SHH 0x10e2a180 ?UnTrigger@TFlickeringLight@ILightFlickerController@@QAEXXZ // Instanced-light deactivation and phase stop are open.
+
+
 // STUB: SHH 0x10e2a1e0 ?StartPhase@TFlickeringLight@ILightFlickerController@@IAEXI@Z // The strobe and ramp phase initialization paths are open.
 // STUB: SHH 0x10e2a370 ?Tick@TFlickeringLight@ILightFlickerController@@QAEXM@Z // The flicker phase transitions and timing are open.
 // STUB: SHH 0x10e2a5a0 ?SetLightIntensity@TFlickeringLight@ILightFlickerController@@IAEXM@Z // The instanced-light and raw renderer color update paths are open.
 // STUB: SHH 0x10e2a680 ?Prop_Serialize@TFlickeringLight@ILightFlickerController@@QAEXPAUTScriptDef@@@Z // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x10e2a7f0 ?Prop_Serialize@TControlledLightSimple@TFlickeringLight@ILightFlickerController@@QAEXPAUTScriptDef@@@Z // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x10e2b760 ??$Prop_AddGrpList__@UTFlickeringLight@ILightFlickerController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTFlickeringLight@ILightFlickerController@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+
+// FUNCTION: SHH 0x10e2b760 ??$Prop_AddGrpList__@UTFlickeringLight@ILightFlickerController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTFlickeringLight@ILightFlickerController@@@@FG0H@Z
 // STUB: SHH 0x10e2ba80 ??$Prop_AddGrpList__@UTFlickerPhase@ILightFlickerController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTFlickerPhase@ILightFlickerController@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // FUNCTION: SHH 0x10e2d340 ??4TFlickeringLight@ILightFlickerController@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10e2d470 ??_G?$TProperty_GroupList@UTFlickerPhase@ILightFlickerController@@@@UAEPAXI@Z
@@ -387,3 +387,71 @@ template IInstance* TScriptDefTemplate<ILightFlickerController>::CreateDefaultIn
 // FUNCTION: SHH 0x10e2ebd0 ??$UninitializedCopy@PAUTFlickeringLight@ILightFlickerController@@PAU12@@opt@@YAXPAUTFlickeringLight@ILightFlickerController@@00@Z
 // FUNCTION: SHH 0x10e2eca0 ??$MoveOpt@PAUTFlickeringLight@ILightFlickerController@@PAU12@@detail@opt@@YAXPAUTFlickeringLight@ILightFlickerController@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e2f0c0 ??_G?$TScriptDefTemplate@UILightFlickerController@@@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ILightFlickerController::TFlickeringLight::TControlledLightSimple::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e2a7f0
+{
+	TProperty* pProperty = 0; // The original initializes and then overwrites this local.
+	pProperty = pScriptDef->Prop_AddComp("Light", m_LightName, 0, esctLight)->SetHelpText("Environmental light to control.");
+	pProperty = pScriptDef->Prop_AddInstPtr("Instanced Light", m_LightInstance, 0)->SetHelpText("Light instance to control.");
+	pProperty->nSlayEdPropType = 2;
+}
+
+void ILightFlickerController::TFlickeringLight::UnTrigger() // FUNCTION: SHH 0x10e2a180
+{
+	if (m_dPhases.Length() == 0)
+		return;
+
+	if (m_light.m_LightInstance)
+	{
+		m_light.m_LightInstance->UnTrigger();
+	}
+	StartPhase(static_cast<unsigned int>(-1));
+}
+
+void ILightFlickerController::TFlickeringLight::Trigger() // FUNCTION: SHH 0x10e2a0f0
+{
+	if (m_dPhases.Length() == 0)
+		return;
+
+	ILightControl::LinkResources(m_light, m_pOwner, false);
+	if (m_light.m_LightInstance)
+	{
+		m_light.m_LightInstance->Trigger();
+	}
+	if (m_iCurrentPhase < 0)
+	{
+		StartPhase(0);
+	}
+}

@@ -5,7 +5,7 @@
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "StdTextReader.h"
-
+#include "CommandManager.h"
 
 
 
@@ -393,15 +393,15 @@ void IRumbleRecorder::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037bf
 
 
 
+float IRumbleRecorder::LeftMotorInput() // FUNCTION: SHH 0x1037c4c0
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandAmount(m_stream, 0x1e, true, 0); // command 0x1e: the id is not named in the evidence
+}
 
-
-
-
-
-
-
-
-
+float IRumbleRecorder::RightMotorInput() // FUNCTION: SHH 0x1037c4f0
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandAmount(m_stream, 0x1f, true, 0); // command 0x1f: the id is not named in the evidence
+}
 
 TRecordedRumble::TRecordedRumble() // FUNCTION: SHH 0x1037c520
 {
@@ -476,3 +476,9 @@ template TTypeInfoPrim TScriptDefTemplate<IRumbleRecorder>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IRumbleRecorder>::CreateDefaultInstance();
 // STUB: SHH 0x1037d110 ??C?$TResource@UTTextReader@@@@QAEPAUTTextReader@@XZ
 template TTextReader* TResource<TTextReader>::operator->();
+
+// IRumbleRecorder::StopRumble
+bool IRumbleRecorder::StopRumble(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1037bdf0
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StopRumble(stream, pName);
+}

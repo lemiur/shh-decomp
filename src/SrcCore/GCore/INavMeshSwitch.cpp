@@ -165,13 +165,13 @@ void INavMeshSwitch::InitInLevel() // STUB: SHH 0x106c56c0 // blocked: IAIHint.h
 
 
 
-void INavMeshSwitch::Prop_Serialize() // STUB: SHH 0x106c5bf0 // blocked: IAIHint.h is partial (owned by another lane), so m_dSwitchEvents and m_bTriggerOnStartup offsets differ
+void INavMeshSwitch::Prop_Serialize() // FUNCTION: SHH 0x106c5bf0
 {
 	Parent::Prop_Serialize();
-	GetClassScriptDef()->Prop_AddGrpList_("Events", m_dSwitchEvents, 256, 0, __FILE__, __LINE__)->SetHelpText("Events to occur when the INavMeshSwitch is Triggered/UnTriggered.")->nSlayEdPropType = 1;
+
+	GetClassScriptDef()->Prop_AddGrpList_("Events", m_dSwitchEvents, 256, 0, __FILE__, __LINE__)->SetHelpText("Events to occur when the INavMeshSwitch is triggered/untriggered.")->nSlayEdPropType = 1;
 	GetClassScriptDef()->Prop_AddBool("Trigger Events On Startup", m_bTriggerOnStartup, 0)->SetHelpText("Trigger events on level start.");
 }
-
 
 
 

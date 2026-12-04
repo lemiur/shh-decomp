@@ -3,7 +3,7 @@
 #include "StdDynArray.hpp"
 #include "StdTimer.h"
 #include "../../GScriptCore/ScriptCharacter.h"
-
+#include "StdBitField.h"
 struct TIDString;
 struct TProfiler;
 
@@ -540,10 +540,10 @@ void TCharState::RemoveAllCatOverridesFrom(scripting::TSequence* seq) // FUNCTIO
 
 
 
-
-
-
-
+bool TCharState::IsCategory(const scripting::TSequence* pSeqToExamine, const TBitField<96>& inCats) const // FUNCTION: SHH 0x10586b80
+{
+	return CategoryWithOverrides(pSeqToExamine).IsSet(inCats);
+}
 
 bool TCharState::IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int cat) const // FUNCTION: SHH 0x10586be0 // The category constructor call needs byte verification.
 {

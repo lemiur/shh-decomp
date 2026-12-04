@@ -1068,19 +1068,19 @@ bool TCommandManager::GetActive(unsigned char stream) // STUB: SHH 0x1010a0b0 //
 
 
 
-void TCommandManager::StopAllRumble() // STUB: SHH 0x1010cc60 // Verify effect deletion and motor shutdown per attached stream.
+void TCommandManager::StopAllRumble() // STUB: SHH 0x1010cc60 // The this spill and the input temporary take each other's slots.
 {
 	ClearAndDelete(m_dEffects);
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
 	{
 		if (m_InputStream[i])
-			IStandard->base.pIF->Input()->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+		{
+			TEInterface* pIF = IStandard->base.pIF;
+			TIF_Input* pInput = pIF->Input();
+			pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+		}
 	}
 }
-
-
-
-
 
 
 

@@ -22,13 +22,12 @@ TPoseBlendViewMapper::TPoseBlendViewMapper(ICharacter* pChar, int nBoneId, int n
 
 }
 
-
-void TPoseBlendViewMapper::SampleBonePosition(int x, int y) // STUB: SHH 0x10714210 // The subscript and skeleton calls agree. The inlined index uses a different frame slot.
+void TPoseBlendViewMapper::SampleBonePosition(int x, int y) // FUNCTION: SHH 0x10714210
 {
-	TAnimationAPI::Skel_GetBoneTransformInModelSpace(m_pMesh->GetSkelInst(), m_nBoneId, m_dPoseViewData[m_PoseCountX * y + x].mMat);
+
+	int unk1 = m_PoseCountX * y + x;
+	TAnimationAPI::Skel_GetBoneTransformInModelSpace(m_pMesh->GetSkelInst(), m_nBoneId, m_dPoseViewData[unk1].mMat);
 }
-
-
 
 void TPoseBlendViewMapper::GetNearestPoseFromTargetWorldPos(float& x, float& y, const TVector& TargetWorldPos) // STUB: SHH 0x10714270 // Needs the pose grid interpolation and closest-pose search.
 {

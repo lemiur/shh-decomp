@@ -1,7 +1,7 @@
 #include "SHV_AIAttributesSHV.h"
 #include "SHV_AIEnumValues.h"
 #include "StdDynArray.hpp"
-
+#include "InstanceManager.h"
 
 
 
@@ -212,20 +212,20 @@ void TAIAttributesSHV::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10e
 
 
 
-void TAIAttributesSHV::TGoalOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10e05fd0
+void TAIAttributesSHV::TGoalOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e05fd0
 {
-	// Pending property registration for goal relevance and enable state.
-
+	pScriptDef->Prop_AddBool("Disabled", bDisabled, 0)->SetHelpText("If TRUE, this goal will not be considered.");
+	pScriptDef->Prop_AddFlt("Relevance", fRelevanceOverride, 0, 0.0f, 1.0e38f)->SetHelpText("Allows overriding of goal relevance for this AI.  Be careful when changing this value as it may impact proper balancing of goals.");
 }
 
-void TAIAttributesSHV::TActivityOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10e06040
+void TAIAttributesSHV::TActivityOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e06040
 {
-	// Pending property registration for activity enable state.
+	pScriptDef->Prop_AddBool("Disabled", bDisabled, 0)->SetHelpText("If TRUE, this activity will not be considered.");
 }
 
-void TAIAttributesSHV::TActionOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10e06080
+void TAIAttributesSHV::TActionOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e06080
 {
-	// Pending property registration for action enable state.
+	pScriptDef->Prop_AddBool("Disabled", bDisabled, 0)->SetHelpText("If TRUE, this action will not be allowed.");
 }
 
 // Compiler-generated in this object:

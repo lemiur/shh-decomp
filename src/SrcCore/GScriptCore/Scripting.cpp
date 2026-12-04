@@ -37,36 +37,36 @@ TSequence* TSequence::m_sequenceList;
 
 
 
+// GLOBAL: SHH 0x11eb36a0
+TSequence** TSequenceTable::m_table;
+// GLOBAL: SHH 0x11eb36a4
+int TSequenceTable::m_numSequences;
+// GLOBAL: SHH 0x11eb36a8
+bool TSequenceTable::m_initted;
 
 
+void TSequenceTable::Init() // FUNCTION: SHH 0x111a52e0
+{
+	if (m_initted)
+		return;
+	m_initted = true;
+	int n = 0;
 
+	for (TSequence* seq = TSequence::GetSequenceList(); seq; seq = seq->GetNext())
+		++n;
 
+	m_numSequences = n;
+	m_table = new TSequence*[m_numSequences];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	n = 0;
+	for (TSequence* seq = TSequence::GetSequenceList(); seq; seq = seq->GetNext())
+	{
+		seq->m_seqIndex = static_cast<short>(n);
+		m_table[n] = seq;
+		++n;
+		seq->Init();
+	}
+}
 void TSequenceTable::Cleanup() // FUNCTION: SHH 0x111a53d0
 {
 	for (TSequence* seq = TSequence::GetSequenceList(); seq; seq = seq->GetNext())
