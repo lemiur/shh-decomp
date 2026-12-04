@@ -199,6 +199,21 @@ void unit_run_jobs(UnitJob *jobs, size_t n, int threads)
     free(h);
 }
 
+void unit_run_window(RunContext *c, const StrVec *units, size_t first, UnitRun *out)
+{
+    UnitJob jobs[UNIT_WINDOW];
+    size_t n = 0;
+    int threads = cpu_count();
+    for (; n < UNIT_WINDOW && first + n < units->len; n++) {
+        UnitJob j = {c, units->data[first + n], &out[n]};
+        jobs[n] = j;
+        // A unit named twice writes one object twice: not at the same time.
+        for (size_t k = 0; k < n; k++)
+            if (!_stricmp(jobs[k].unit, j.unit)) threads = 1;
+    }
+    unit_run_jobs(jobs, n, threads);
+}
+
 int cpu_count(void)
 {
     DWORD n = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
