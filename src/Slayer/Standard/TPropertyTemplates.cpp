@@ -4,7 +4,7 @@
 #include "StdMathTrig.h"
 #include <stdio.h>
 #include "StdMem_Track.h"
-
+static const int MAX_SERIALIZE_STRING_LENGTH = 256;
 
 
 
@@ -593,35 +593,35 @@ void TProperty_DropList::SerializeList(TArchive& aArchive, TArray<int>& aDataArr
 		SerializeItem(aArchive, aDataArray[i]);
 
 }
-// STUB: SHH 0x100ed4c0 ?SerializeItem@TProperty_DropList@@MAEXAAUTArchive@@AAH@Z
+void TProperty_DropList::SerializeItem(TArchive& aArchive, int& nData) // FUNCTION: SHH 0x100ed4c0
+{
+	if (aArchive.IsReading())
+	{
+		char szType[MAX_SERIALIZE_STRING_LENGTH];
 
+		int nLength;
+		aArchive << nLength;
 
+		ASSERTMSG(nLength < MAX_SERIALIZE_STRING_LENGTH, TString("Drop list property longer than 255 bytes!"));
 
+		aArchive.Serialize(szType, nLength);
+		szType[nLength] = '\0';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (int i = 0, nCount = dChoose.Length(); i < nCount; ++i)
+		{
+			if (StrCmp(dChoose[i], szType) == 0)
+			{
+				nData = i;
+				break;
+			}
+		}
+	}
+	else
+	{
+		TString strType(nData >= 0 ? dChoose[nData] : "{ Undefined }");
+		aArchive << strType;
+	}
+}
 
 // STUB: SHH 0x100ed710 ?ConstrainItemData@TProperty_DropList@@MAEXPAXAAH@Z
 
@@ -805,39 +805,39 @@ void TProperty_DropIDList::SerializeList(TArchive& aArchive, TArray<int>& aDataA
 		SerializeItem(aArchive, aDataArray[i]);
 
 }
-// STUB: SHH 0x100ee110 ?SerializeItem@TProperty_DropIDList@@MAEXAAUTArchive@@AAH@Z
+void TProperty_DropIDList::SerializeItem(TArchive& aArchive, int& nData) // FUNCTION: SHH 0x100ee110
+{
+	if (aArchive.IsReading())
+	{
+		char szType[MAX_SERIALIZE_STRING_LENGTH];
+
+		int nLength;
+		aArchive << nLength;
+
+		ASSERTMSG(nLength < MAX_SERIALIZE_STRING_LENGTH, TString("DropID list property longer than 255 bytes!"));
+
+		aArchive.Serialize(szType, nLength);
+		szType[nLength] = '\0';
+
+		TIDString strType(szType);
+
+		for (int i = 0, nCount = dChoose.Length(); i < nCount; ++i)
+		{
+			if (dChoose[i] == strType)
+			{
+				nData = i;
+				break;
+			}
+		}
+	}
+	else
+	{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TString strType(nData >= 0 ? dChoose[nData].ToString() : TString("{ Undefined }"));
+		aArchive << strType;
+	}
+}
 
 
 
@@ -1435,7 +1435,7 @@ bool& TProperty_FilterGroupBool::GetFilterData(void* const aPropertyDataPtr, sho
 	return *static_cast<bool*>(GetPropertyDataPtrForFilterIndex(aPropertyDataPtr, nArrayIndex));
 }
 
-int TProperty_FilterGroupBool::GetFilterIndex(void* const aPropertyDataPtr, short nArrayIndex) const // STUB: SHH 0x100f03f0
+int TProperty_FilterGroupBool::GetFilterIndex(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100f03f0
 {
 	bool bUninit = true;
 
@@ -1445,10 +1445,10 @@ int TProperty_FilterGroupBool::GetFilterIndex(void* const aPropertyDataPtr, shor
 			bUninit = false;
 	}
 
-	return bUninit ? 0 : int(GetFilterData(aPropertyDataPtr, nArrayIndex));
+
+
+	return bUninit ? 0 : (GetFilterData(aPropertyDataPtr, nArrayIndex) ? 1 : 0);
 }
-
-
 
 void TProperty_FilterGroupBool::SetFilterIndex(int nFilterIndex, void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100f0480
 {
