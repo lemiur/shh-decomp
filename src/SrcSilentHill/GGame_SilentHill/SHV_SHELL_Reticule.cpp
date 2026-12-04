@@ -2,8 +2,8 @@
 
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "GO.h"
-
-
+#include "../../SrcCore/GCore/UIControllers.h"
+#include "../../SrcCore/GCore/UIScreenItems.h"
 
 
 
@@ -134,41 +134,41 @@ void _UI::TUIReticuleScript::UpdateReticuleSize() // STUB: SHH 0x10dc0530 // Nee
 
 }
 
-void _UI::TUIReticuleScript::Activate() // STUB: SHH 0x10dc07e0 // Needs the UI controller, sizing and visibility logic.
+void _UI::TUIReticuleScript::Activate() // FUNCTION: SHH 0x10dc07e0
 {
+	if (IsActive())
+	{
 
+		return;
+	}
+	m_bActive = true;
 
+	UpdateReticuleSize();
 
-
-
-
-
-
-
-
-
+	TUIController* pController = GetReticuleTurnOnController();
+	if (pController) { pController->Trigger(0); }
 }
 
-void _UI::TUIReticuleScript::Deactivate() // STUB: SHH 0x10dc0840 // Needs the UI controller, sizing and visibility logic.
+void _UI::TUIReticuleScript::Deactivate() // FUNCTION: SHH 0x10dc0840
 {
+	if (!IsActive())
+	{
 
+		return;
+	}
+	m_bActive = false;
 
-
-
-
-
-
-
-
+	TUIController* pController = GetReticuleTurnOffController();
+	if (pController) { pController->Trigger(0); }
 }
 
-void _UI::TUIReticuleScript::SetColor(const TRGBA& color) // STUB: SHH 0x10dc0890 // Needs the UI controller, sizing and visibility logic.
+void _UI::TUIReticuleScript::SetColor(const TRGBA& color) // FUNCTION: SHH 0x10dc0890
 {
-
-
-
-
-
+	for (int i = 0; i < static_cast<int>(sizeof(m_dReticuleDataList) / sizeof(m_dReticuleDataList[0])); ++i)
+	{
+		if (m_dReticuleDataList[i].pScreenItem)
+			m_dReticuleDataList[i].pScreenItem->SetColor(TColor(color));
+	}
 }
 
 void _UI::TUIReticuleScript::SetupReticulePartList() // STUB: SHH 0x10dc0900 // Needs the UI controller, sizing and visibility logic.
