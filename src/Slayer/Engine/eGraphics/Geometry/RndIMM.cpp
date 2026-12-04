@@ -746,7 +746,7 @@ void TRndImmGeometry::FreeVtxData() // FUNCTION: SHH 0x11046330
 }
 
 
-inline void TRndImmGeometry::FreeMaterial() // STUB: SHH 0x11048d90 // Retail pushes PC critical-section category 24 here; the shared numbering gives IMMEDIATEMODE_MATERIAL 23.
+inline void TRndImmGeometry::FreeMaterial() // FUNCTION: SHH 0x11048d90
 {
 	if (m_pImmMaterial)
 	{

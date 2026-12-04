@@ -97,7 +97,7 @@ void TRndClothMeshInterface::RemoveClothMeshFromList(TRndClothMeshInterface* pCl
 
 
 
-void TRndClothMeshInterface::Init() // STUB: SHH 0x11030ef0 // The setup loop's frame and hash initialization expansion differ.
+void TRndClothMeshInterface::Init() // FUNCTION: SHH 0x11030ef0
 {
 	for (unsigned int i = 0; i < sizeof(m_bGlobalClothEnable) / sizeof(m_bGlobalClothEnable[0]); ++i)
 		m_bGlobalClothEnable[i] = true;
@@ -156,14 +156,14 @@ void TRndClothMeshInterface::SynchronizeAllForMultithreading() // STUB: SHH 0x11
 }
 
 
-void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDeleteOnRelease) // STUB: SHH 0x11031010 // The shared resource value constructor and hash insertion temporaries differ.
+void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDeleteOnRelease) // FUNCTION: SHH 0x11031010
 {
-	unsigned int key = reinterpret_cast<unsigned int>(pResource) >> 4;
-	if (!m_sharedResourcesHash.Contains(key))
-		m_sharedResourcesHash.Insert(key, TRndClothSharedResource(0, pResource, bDeleteOnRelease));
+	unsigned int hashKey = reinterpret_cast<unsigned int>(pResource) >> 4;
+	if (!m_sharedResourcesHash.Contains(hashKey))
+		m_sharedResourcesHash.Insert(hashKey, TRndClothSharedResource(0, pResource, bDeleteOnRelease));
 
-	TRndClothSharedResource& resource = m_sharedResourcesHash.Find(key)->GetRef();
-	++resource.m_refCount;
+	TRndClothSharedResource& sharedResource = m_sharedResourcesHash.Find(hashKey)->GetRef();
+	++sharedResource.m_refCount;
 	return pResource;
 }
 

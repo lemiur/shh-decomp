@@ -57,13 +57,13 @@ TResource<TRndMaterial> TRndFont::s_pMaterial;
 int TRndFont::s_currentRenderList = -1;
 
 
-bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // STUB: SHH 0x10fdee00 // The ASCII lookup loop and its diagnostic frame still differ.
+bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // FUNCTION: SHH 0x10fdee00
 {
 	std::fill(asciiMap, asciiMap + TRndFont::m_asciiMapSize, 0);
 	int count = 0;
-	for (int j = 0, nChars = m_map.Length(); j < nChars; ++j)
+	for (int recIdx = 0, nChars = m_map.Length(); recIdx < nChars; ++recIdx)
 	{
-		const TUnicodeMapRec& rec = m_map.At(j);
+		const TUnicodeMapRec& rec = m_map.At(recIdx);
 		if (rec.unicode < TRndFont::m_asciiMapSize)
 		{
 			unsigned short i = rec.index;

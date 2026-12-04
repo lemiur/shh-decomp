@@ -189,7 +189,7 @@ inline void THashMulti<T>::FreeNode(THashNodeMulti<T>* pNode)
 
 
 template <class T>
-void THashMulti<T>::SetDivisor(unsigned int divisor)
+inline void THashMulti<T>::SetDivisor(unsigned int divisor)
 {
 	ASSERTMSG(m_ppNodes==NULL, "Divisor already set");
 	m_divisor = divisor;
@@ -218,7 +218,7 @@ inline THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key) const
 
 
 template <class T>
-THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key, T object) const
+inline THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key, T object) const
 {
 	ASSERT(m_ppNodes);
 	unsigned int index = key % m_divisor;
@@ -325,7 +325,7 @@ void THashMulti<T>::Remove(THashNodeMulti<T>* item)
 
 
 template <class T>
-void THashMulti<T>::Insert(unsigned int key, T object)
+inline void THashMulti<T>::Insert(unsigned int key, T object)
 {
 	ASSERT(m_ppNodes);
 	unsigned int index = key % m_divisor;
