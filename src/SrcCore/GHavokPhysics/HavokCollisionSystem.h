@@ -42,7 +42,7 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 	void CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props); // havokcollisionsystem.cpp:332
 	void DeleteCollision(TCollisionRep* rep); // havokcollisionsystem.cpp:373
 	bool m_allowInterEntityCollision;
-	TArray<TRigidBody*>& GetRigidBodies(); // havokcollisionsystem.h:56
+	TArray<TRigidBody*>& GetRigidBodies() { return m_rigidBodies; } // havokcollisionsystem.h:56
 	const TArray<TRigidBody*>& GetRigidBodies() const; // havokcollisionsystem.h:57
 	TArray<TPhantom*>& GetPhantoms(); // havokcollisionsystem.h:58
 	const TArray<TPhantom*>& GetPhantoms() const;
@@ -52,6 +52,7 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 	unsigned int AddRigidBody(TRigidBody* body); // havokcollisionsystem.cpp:394
 	unsigned int AddPhantom(TPhantom* phantom); // havokcollisionsystem.cpp:414
 	void SetCharacterProxy(TCharacterProxy* proxy); // havokcollisionsystem.cpp:326
+	void DeactivateRigidBodies();
 private:
 	void PreStepSimulation(float invElapsed); // havokcollisionsystem.cpp:424
 	void PostStepSimulation(float elapsed); // havokcollisionsystem.cpp:429
@@ -67,5 +68,4 @@ private:
 	IObject* m_parent;
 };
 }
-
 #endif

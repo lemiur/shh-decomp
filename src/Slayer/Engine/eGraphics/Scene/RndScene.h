@@ -164,7 +164,7 @@ struct TRndSceneLinkPair
 	TRndSceneLinkType m_type;
 	TRndSceneLinkPair* m_pNext;
 	TRndSceneLinkPair** m_ppThis;
-	TRndSceneLinkPair();
+	TRndSceneLinkPair() { m_pNext = 0; m_ppThis = 0; m_pData2 = 0; }
 };
 
 struct TRndSceneLinkPairManager
@@ -301,7 +301,7 @@ public:
 	static void SetDefaultScreenFXListID(unsigned short id); // rndscene.h:519
 	static void SetLoadingScreenListID(unsigned short id); // rndscene.h:520
 	static short Get3DDebugList() { return m_debug3DList; } // rndscene.h:522
-	static short Get2DDebugList(); // rndscene.h:523
+	static short Get2DDebugList() { return m_debug2DList; } // rndscene.h:523
 	static unsigned short GetDefaultWorldListID() { return m_defaultWorldId; } // rndscene.h:524
 	static unsigned short GetDefaultUI2DListID() { return m_defaultUI2DId; } // rndscene.h:525
 	static unsigned short GetDefaultUI3DListID() { return m_defaultUI3DId; } // rndscene.h:526

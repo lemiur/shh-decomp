@@ -196,8 +196,8 @@ class TRndStructPool
 	TRndElement* m_pFree;
 	unsigned int m_numElements;
 	unsigned int m_flags;
-
 public:
+	T* New();
 	TRndStructPool() : m_pStack(0), m_pFree(0), m_numElements(0), m_flags(0) {}
 	~TRndStructPool() { Shutdown(); }
 	T* Alloc();
@@ -346,36 +346,36 @@ inline void TRndStructPool<T>::Free(T* pData)
 
 
 
+template <class T>
+inline T* TRndStructPool<T>::New()
+{
+	if (m_pFree)
+	{
+		TRndElement* pElement;
+
+		m_pFree->m_status = ELEMENTSTAT_ALIVE;
 
 
+		if (!(m_flags & RND_STRUCTPOOLFLAG_DEFER_CONSTRUCTION))
+		{
+			pElement = new (m_pFree) TRndElement;
 
+			if (!(m_flags & RND_STRUCTPOOLFLAG_SKIP_DESTRUCTION))
+			{
+				pElement->m_status |= ELEMENTSTAT_DESTRUCTABLE;
+			}
+		}
+		else
+		{
+			pElement = m_pFree;
+		}
+		m_pFree = m_pFree->m_pNext;
 
+		return &pElement->m_data;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 

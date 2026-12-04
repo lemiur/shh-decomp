@@ -2,10 +2,10 @@
 #include "SHV_SHELL_GameScript.h"
 #include "../../SrcCore/GCore/IUIManager.h"
 #include "../../Slayer/Engine/eGraphics/platform_specific/dx9/RndDriver_DX9.hpp"
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 namespace _UI
 {
-
 // PC command values used by the options screen.
 enum
 {
@@ -105,12 +105,12 @@ _UI::TUIOptionToggleScript::~TUIOptionToggleScript() // FUNCTION: SHH 0x10dab7f0
 
 
 
-
-
-
-
-
-
+void _UI::TUIOptionToggleScript::UpdateToggleList() // FUNCTION: SHH 0x10dabf50
+{
+	UpdateToggle(Toggle_InvertedAim, IStandard->base.pIF->pDynamicParams->cameraInvertFirstVert);
+	UpdateToggle(Toggle_Subtitles, IStandard->base.pIF->pDynamicParams->subTitles);
+	UpdateToggle(Toggle_Vibration, IStandard->base.pIF->pDynamicParams->rumble);
+}
 
 
 

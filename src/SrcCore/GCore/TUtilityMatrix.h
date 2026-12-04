@@ -39,7 +39,7 @@ struct TUtilityMatrix
 	bool IsUsingObject() const;
 	bool IsUsingWorldMtx() const;
 	void SetCurrentRelMtx(TMatrix4& wldMtx);
-	TMatrix4 GetCurrentRelMtx() const;
+	TMatrix4 GetCurrentRelMtx() const { return m_mtx; }
 	void StoreAsCharacterJointRelative(const TMatrix4& charJointRelMtx, const ICharacter* pChar, const int nJointID);
 	void StoreAsCharacterRelative(const TMatrix4& charRelMtx, const ICharacter* pChar);
 	void StoreAsCharacterRelativeWithCamPitch(const TMatrix4& camcharRelMtx, const ICharacter* pChar, const IObject* pCam);

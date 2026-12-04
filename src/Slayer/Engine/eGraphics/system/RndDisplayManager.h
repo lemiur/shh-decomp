@@ -70,7 +70,7 @@ struct TRndConditionalNode
 	bool m_bBegin;
 };
 class TRndRenderTargetGroup;
-
+struct TRndCamera;
 struct TRndDisplayManager
 {
 private:
@@ -139,6 +139,9 @@ public:
 	{
 		s_bRequestedBlurredBackBufferBands[0] = true;
 	}
+private:
+	static TRndCamera s_default2DCamera;
+	static TRndCamera s_defaultScreenFXCamera;
 };
 
 #endif

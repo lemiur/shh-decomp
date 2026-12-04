@@ -40,7 +40,7 @@ TTableField::~TTableField()
 
 
 // STUB: SHH 0x106f4b50 static ?InvalidTableEntry@@YAXABUTString@@@Z
-// blocked: static InvalidTableEntry: object reports no definition (tool MISSING)static InvalidTableEntry(const TString&)
+// The retail error formatting differs in length and referents.
 static void InvalidTableEntry(const TString& data)
 {
 	TString display;
@@ -195,8 +195,8 @@ void TItemUnit::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fbd80
-// blocked: TItemShort::Process 99.5% (203/203 bytes), one codegen difference
+// FUNCTION: SHH 0x106fbd80
+// The optional default bypasses the range check.
 void TItemShort::Process(void* pAddress, const char* source)
 {
 	int value;
@@ -211,8 +211,8 @@ void TItemShort::Process(void* pAddress, const char* source)
 	else
 	{
 		value = AToI(source);
+		RangeCheck(value, min, max);
 	}
-	RangeCheck(value, min, max);
 	*(short*)pAddress = value;
 }
 
@@ -1194,3 +1194,12 @@ template TAttackEntry* TArray<TAttackEntry>::Allocate(int);
 // FUNCTION: SHH 0x106ffef0 ?Erase@?$TArray@UTAttackEntry@@@@QAEXPAUTAttackEntry@@0@Z
 template void TArray<TAttackEntry>::Erase(TAttackEntry*, TAttackEntry*);
 // FUNCTION: SHH 0x106feaa0 ??_E?$TArray@UTAttackEntry@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x106fb430 ??1TGenericTable@@UAE@XZ
+// FUNCTION: SHH 0x106fb490 ??_GTAttackTable@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fdaa0 ??1TAttackEntry@@QAE@XZ
+// FUNCTION: SHH 0x106fdf00 ?Get@?$TMap@UTIDString@@H@@QBE_NABUTIDString@@AAH@Z
+// FUNCTION: SHH 0x106feae0 ??0TAttackEntry@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x106ffc60 ??$UninitializedCopy@PAUTAttackEntry@@PAU1@@opt@@YAXPAUTAttackEntry@@00@Z
+// FUNCTION: SHH 0x106ffff0 ??4TAttackEntry@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10700360 ??$MoveOpt@PAUTAttackEntry@@PAU1@@detail@opt@@YAXPAUTAttackEntry@@00U?$IsPODTag@$0A@@01@@Z

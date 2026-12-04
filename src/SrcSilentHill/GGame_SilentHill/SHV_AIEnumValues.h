@@ -46,4 +46,11 @@ enum EAIActionSHV
 	ACTIONTYPE_MAX_SHV = 62,
 };
 
+enum EAIWorldStatePropKeySHV
+{
+	WSK_BreakableDestroyed = 20,
+	WSK_AtRetreatPosition = 21,
+	WSK_MAX_SHV = 22,
+};
+
 #endif

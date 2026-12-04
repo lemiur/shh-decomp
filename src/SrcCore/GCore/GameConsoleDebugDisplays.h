@@ -9,7 +9,7 @@
 #include "../../Slayer/Standard/StdStatistics.h"
 #include "GObjects/GOTypes.h"
 #include "TCameraInterp.h"
-
+#include "StdMem_Track.h"
 struct TCharacterProfile;
 struct TProfRecord {
 	TCharacterProfile* prof; /* +0x000 */
@@ -232,7 +232,7 @@ struct TConsoleDebugDisplayDamage : public TConsoleDebugDisplay
 		char* pszDesc1; /* +0x004 */
 		char* pszDesc2; /* +0x008 */
 		TDamageInfo();
-		void Free();
+		void Free() { delete[] pszDesc1; delete[] pszDesc2; }
 	}; // sizeof 0xC
 	virtual ~TConsoleDebugDisplayDamage(); // override
 	virtual void DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent); // override

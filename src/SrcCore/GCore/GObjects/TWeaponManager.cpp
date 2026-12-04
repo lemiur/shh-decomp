@@ -3,6 +3,430 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
+#include "StdAssert.h"
+// GLOBAL: SHH 0x11a9845c
+TWeaponManager* TWeaponManager::m_instance;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TWeaponManager::TWeaponManager() : m_precachedAll(false) // FUNCTION: SHH 0x1044ed80
+{
+}
+
+
+TWeaponManager::TWeaponManager(const TWeaponManager& copyWpn) // FUNCTION: SHH 0x1044ee10
+{
+	// NOTE: Retail constructs fresh members and leaves m_precachedAll unset.
+}
+
+TWeaponManager::~TWeaponManager() // FUNCTION: SHH 0x1044ee90
+{
+}
+
+
+void TWeaponManager::CreateInstance() // FUNCTION: SHH 0x1044ef10
+{
+	ASSERT(!m_instance);
+	m_instance = new TWeaponManager;
+}
+
+
+TWeaponManager* TWeaponManager::GetInstance() // FUNCTION: SHH 0x1044efc0
+{
+	ASSERT(m_instance);
+	return m_instance;
+}
+
+
+void TWeaponManager::DeleteInstance() // FUNCTION: SHH 0x1044f000
+{
+	if (m_instance)
+	{
+		delete m_instance;
+		m_instance = 0;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TWeaponManager::PreCache(const char* weaponName) // FUNCTION: SHH 0x1044f1c0
+{
+	if (!weaponName)
+		return;
+
+	IWeapon::PreCache(weaponName);
+}
+
+
+
+
+
+
+
+void TWeaponManager::CleanupSingleton() // FUNCTION: SHH 0x1044f1f0
+{
+	m_CurrentLevelWeapons.Reset();
+	m_WeaponsFoundInDirScan.Reset();
+	m_CreatedWeapons.Reset();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TWeaponManager::IsWeaponLoaded(const TString& WeaponName) // FUNCTION: SHH 0x1044f8a0
+{
+	for (int i = 0; i < m_WeaponsFoundInDirScan.Length(); ++i)
+	{
+		if (StrICmp(*m_WeaponsFoundInDirScan[i], *WeaponName) == 0)
+			return true;
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TWeaponManager::GetWeaponEquipType(int idx) // FUNCTION: SHH 0x1044fa80
+{
+	if (idx == -1)
+		return 0;
+
+	if (idx < 0 || idx >= m_CurrentLevelWeapons.Length())
+		return 0;
+
+	return m_CurrentLevelWeapons[idx].m_equipType;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TPickupLoadRules::TLevelPickups::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Name", levelName);
+	f.XML_ChildValueList("PickupFile", dPickupFilenames);
+}
+
+
+
+
+
+inline void TPickupLoadRules::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_ElementList("Level", dLevelPickups, 256);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TWeaponManager::GetNumWeapons() const // FUNCTION: SHH 0x104503e0
+{
+	return m_CurrentLevelWeapons.Length();
+}
 
 // FUNCTION: SHH 0x10451cd0 ?Reset@?$TArray@UTWeaponAnimationData@@@@QAEXXZ
 template void TArray<TWeaponAnimationData>::Reset();
@@ -85,3 +509,16 @@ template void TArray<TPickupLoadRules::TLevelPickups>::MoveToNewBuffer();
 template void TArray<TPickupLoadRules::TLevelPickups>::Add<TPickupLoadRules::TLevelPickups const*>(TPickupLoadRules::TLevelPickups const*, TPickupLoadRules::TLevelPickups const*);
 // FUNCTION: SHH 0x10452d60 ??_G?$TArray@UTWeaponInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10452da0 ??_G?$TArray@UTLevelPickups@TPickupLoadRules@@@@UAEPAXI@Z
+
+// STUB: SHH 0x10455f30 ??$Serialize@UTPickupLoadRules@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPickupLoadRules@@AAUTArchive@@@Z // The inlined record serializer has different temporary slots.
+template void TXMLPropertyTextStreamWriter::Serialize<TPickupLoadRules>(TXMLPropertyFormatter&, char const*, TPickupLoadRules&, TArchive&);
+
+// FUNCTION: SHH 0x104514a0 ??1TWeaponInfo@@QAE@XZ
+// FUNCTION: SHH 0x10454880 ??$Move@PAUTWeaponInfo@@PAU1@@opt@@YAXPAUTWeaponInfo@@00@Z
+// FUNCTION: SHH 0x10454d90 ??1TLevelPickups@TPickupLoadRules@@QAE@XZ
+// FUNCTION: SHH 0x10455c90 ??$placement_new@UTWeaponInfo@@U1@@@YAPAUTWeaponInfo@@PAXABU0@@Z
+// FUNCTION: SHH 0x10455e50 ??$UninitializedCopy@PAUTLevelPickups@TPickupLoadRules@@PAU12@@opt@@YAXPAUTLevelPickups@TPickupLoadRules@@00@Z
+// FUNCTION: SHH 0x10456290 ??$MoveOpt@PAUTLevelPickups@TPickupLoadRules@@PAU12@@detail@opt@@YAXPAUTLevelPickups@TPickupLoadRules@@00U?$IsPODTag@$0A@@01@@Z
+
+// STUB: SHH 0x10455260 ??$XML_ElementList@UTLevelPickups@TPickupLoadRules@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTLevelPickups@TPickupLoadRules@@@@H@Z // The formatter dispatcher differs in its assertion path and frame.
+template void TXMLPropertyFormatter::XML_ElementList<TPickupLoadRules::TLevelPickups>(const char*, TArray<TPickupLoadRules::TLevelPickups>&, int);

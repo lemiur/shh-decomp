@@ -18,6 +18,7 @@
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "GObjects/GPhysicsData.h"
+#include "GObjects/ICutscene.h"
 
 float TGO::s_streamCinematicTime = 0.0f;
 bool TGO::s_hudEnabled = true;
@@ -89,7 +90,7 @@ void TGO::TimeScaleReset() // FUNCTION: SHH 0x10211c50
 	gGame->m_pManagerTime->ResetTimeScale();
 }
 
-void TGO::TimeScalePop(int nInterpTicks) // STUB: SHH 0x10211d50
+void TGO::TimeScalePop(int nInterpTicks) // STUB: SHH 0x10211d50 // The call sequence agrees, but the retail frame reserves additional storage.
 {
 	gGame->m_pManagerTime->TimeScalePop(nInterpTicks);
 }
@@ -397,6 +398,39 @@ bool TGO::ParticlesEnabled() // FUNCTION: SHH 0x10214800
 	return IStandard->base.pIF->pDynamicParams->conRenderOptions.particles;
 }
 
+namespace
+{
+	enum { MultiplayerClient = 1, MultiplayerServer = 2 };
+}
+
+bool TGO::MPServer() // STUB: SHH 0x10214830 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+{
+	if (RunningEditor())
+		return false;
+	return (IStandard->base.pIF->pStaticParams->multiplayerMode & MultiplayerServer) != 0;
+}
+
+bool TGO::MPClient() // STUB: SHH 0x10214860 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+{
+	if (RunningEditor())
+		return false;
+	return (IStandard->base.pIF->pStaticParams->multiplayerMode & MultiplayerClient) != 0;
+}
+
+bool TGO::MPDedicatedClient() // STUB: SHH 0x10214890 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+{
+	if (RunningEditor())
+		return false;
+	return IStandard->base.pIF->pStaticParams->multiplayerMode == MultiplayerClient;
+}
+
+bool TGO::MPDedicatedServer() // STUB: SHH 0x102148c0 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+{
+	if (RunningEditor())
+		return false;
+	return IStandard->base.pIF->pStaticParams->multiplayerMode == MultiplayerServer;
+}
+
 bool TGO::MPServerOrClient() // FUNCTION: SHH 0x102148f0
 {
 	if (RunningEditor())
@@ -411,6 +445,20 @@ bool TGO::MPServerAndClient() // FUNCTION: SHH 0x10214940
 	return MPClient() && MPServer();
 }
 
+bool TGO::DisableDefaultPlayerSpawn() // STUB: SHH 0x10214990 // The shared TStaticParams declaration places disableDefaultPlayerSpawn eight bytes before the retail field.
+{
+	if (IStandard->base.pIF->pStaticParams)
+		return IStandard->base.pIF->pStaticParams->disableDefaultPlayerSpawn;
+	return false;
+}
+
+bool TGO::ShouldLogPackets() // STUB: SHH 0x102149c0 // The shared TStaticParams declaration places logPackets eight bytes before the retail field.
+{
+	if (IStandard->base.pIF->pStaticParams)
+		return IStandard->base.pIF->pStaticParams->logPackets;
+	return false;
+}
+
 TNetworkManager* TGO::NetworkManager() // FUNCTION: SHH 0x102149f0
 {
 	return gGame->m_pNetworkManager;
@@ -421,7 +469,7 @@ bool TGO::GetWorldBoundBox(TBoundBox& aWorldBound) // FUNCTION: SHH 0x10214a00
 	return false;
 }
 
-bool TGO::InViewFrustum(const TBoundBox& box) // STUB: SHH 0x10214ac0
+bool TGO::InViewFrustum(const TBoundBox& box) // STUB: SHH 0x10214ac0 // The null-camera guard and visibility call reserve a different frame.
 {
 	if (!TRndCamera::GetCurrent())
 		return false;
@@ -432,6 +480,21 @@ bool TGO::InViewFrustum(const TBoundBox& box) // STUB: SHH 0x10214ac0
 void TGO::Cine_UserCutSceneRunning_Lock() // FUNCTION: SHH 0x10214d20
 {
 	s_userCineIsRunningLock++;
+}
+
+bool TGO::Cine_IsCutsceneSkipping() // FUNCTION: SHH 0x10214de0
+{
+	return ICutscene::IsCurrentSkipping();
+}
+
+bool TGO::Cine_IsCutsceneFastForwarding() // FUNCTION: SHH 0x10214df0
+{
+	return ICutscene::IsCurrentFastForwarding();
+}
+
+bool TGO::Cine_WasLastCutsceneSkipped() // FUNCTION: SHH 0x10214e00
+{
+	return ICutscene::WasLastCutsceneSkipped();
 }
 
 void TGO::Cine_SetStreamTime(float t) // FUNCTION: SHH 0x10214f30

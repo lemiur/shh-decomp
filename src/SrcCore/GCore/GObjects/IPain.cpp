@@ -3,7 +3,7 @@
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
 #include "GO.h"
-
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
 // macro expansion (lines 28-28): IPain::GetClassScriptDef, IPain::GetScriptDef, IPain::GetScriptSize, IPain::GetScriptName, IPain::GetSingleton
 INSTANCE_IMPLEMENT(IPain, IEntity) // FUNCTION: SHH 0x104d4ca0 // FUNCTION: SHH 0x104d4cb0 // FUNCTION: SHH 0x104d4cc0 // FUNCTION: SHH 0x104d4cd0 // FUNCTION: SHH 0x104d4ce0
 
@@ -25,8 +25,11 @@ bool IPain::InitModifyNetworkOn() // FUNCTION: SHH 0x104d50d0
 	return m_enabled && !Ghosted();
 }
 
-void IPain::InitInLevel() // STUB: SHH 0x104d5120 // blocked: physics::TObjectInterface::EnableAllCollision (no declaration on main)
+void IPain::InitInLevel() // FUNCTION: SHH 0x104d5120
 {
+	IObject::InitInLevel();
+	if (!m_enabled)
+		GetPhysics()->EnableAllCollision(false);
 }
 
 void IPain::Prop_Serialize() // STUB: SHH 0x104d5160
@@ -43,20 +46,53 @@ void IPain::Tick(const TGTickParams& params) // STUB: SHH 0x104d55a0
 {
 }
 
-void IPain::Trigger() // STUB: SHH 0x104d5e80
+void IPain::Trigger() // FUNCTION: SHH 0x104d5e80
 {
+	if (TGO::RunningEditor())
+		return;
+
+	if (m_AffectsTargetOnTrigger && m_pTargetOnTrigger)
+	{
+		SetState(true);
+		TEventParams_Touch Params; // The original trigger leaves the collision-representation pointers unset.
+		Params.m_pObject = m_pTargetOnTrigger;
+		Params.m_handle = 0;
+		Params.m_subIndex = 0;
+		Params.m_otherHandle = 0;
+		Params.m_otherSubIndex = 0;
+		Event_Touch(Params);
+	}
+	else if (!m_enabled || m_triggerToggles)
+		SetState(!m_enabled);
 }
 
-void IPain::UnTrigger() // STUB: SHH 0x104d5f60
+void IPain::UnTrigger() // FUNCTION: SHH 0x104d5f60
 {
+	if (TGO::RunningEditor())
+		return;
+
+	if (m_AffectsTargetOnTrigger && m_pTargetOnTrigger)
+	{
+		TEventParams_UnTouch Params; // The original trigger supplies only the object.
+		Params.m_pObject = m_pTargetOnTrigger;
+		Event_UnTouch(Params);
+	}
+
+	if (m_enabled)
+		SetState(false);
 }
 
-void IPain::SetState(bool bState) // STUB: SHH 0x104d5ff0 // blocked: physics::TObjectInterface::EnableAllCollision (no declaration on main)
+void IPain::SetState(bool bState) // FUNCTION: SHH 0x104d5ff0
 {
+	m_enabled = bState;
+	if (!Ghosted())
+		GetPhysics()->EnableAllCollision(m_enabled);
 }
 
-void IPain::Ghost() // STUB: SHH 0x104d6040 // blocked: physics::TObjectInterface::EnableAllCollision (no declaration on main)
+void IPain::Ghost() // FUNCTION: SHH 0x104d6040
 {
+	IObject::Ghost();
+	GetPhysics()->EnableAllCollision(false);
 }
 
 void IPain::UnGhost() // FUNCTION: SHH 0x104d6070
@@ -74,8 +110,19 @@ void IPain::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x104d60c
 {
 }
 
-void IPain::Event_UnTouch(const TEventParams_UnTouch& params) // STUB: SHH 0x104d6300
+void IPain::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x104d6300
 {
+	if (m_damageMode == DAMAGEMODE_INSTANTATTACK)
+		return;
+
+	for (int i = m_dDamaging.Length() - 1; i >= 0; --i)
+	{
+		if (m_dDamaging[i].m_object == params.m_pObject->GetID())
+		{
+			Object_Exit(params.m_pObject);
+			m_dDamaging.Remove(i);
+		}
+	}
 }
 
 void IPain::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104d63b0
@@ -97,9 +144,12 @@ bool IPain::Affects(IObject* pObject) // STUB: SHH 0x104d66c0 // frame: the PC l
 	return m_affectsEnemies;
 }
 
-float IPain::Multisample(IObject* pObject, int handle) // STUB: SHH 0x104d6770
+float IPain::Multisample(IObject* pObject, int handle) // FUNCTION: SHH 0x104d6770
 {
-	return 0.0f;
+	// Both retail paths use full damage.
+	if (!m_multisample)
+		return 1.0f;
+	return 1.0f;
 }
 
 // FUNCTION: SHH 0x104d6fb0 ??_EIPain@@UAEPAXI@Z

@@ -46,7 +46,7 @@ struct GSound {
 	TString& GetCueAndSoundBankName();
 	unsigned int GetSoundHandle() const; // gsound.h:135
 	TString& GetSoundBankName();
-	TString& GetCueName(); // gsound.h:140
+	TString& GetCueName() { return mszCueName; } // gsound.h:140
 	TString& GetSoundName(); // gsound.h:144
 private:
 	int mObjectId; /* +0x004 */

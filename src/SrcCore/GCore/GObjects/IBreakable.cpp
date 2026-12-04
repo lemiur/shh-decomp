@@ -99,15 +99,15 @@ void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the tempo
 
 
 
-void IBreakable::PreCache() // STUB: SHH 0x10353310 // Verify the resource-name temporary and exception cleanup.
+void IBreakable::PreCache() // STUB: SHH 0x10353310 // The file name is two bytes below its retail stack slot.
 {
 	Parent::PreCache();
-	IStandard->base.pIF->Res()->PreCache(TFileName(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
-
+	{
+		TFileName fileName(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
+	}
 	m_explosionProps.PreCache(this);
 }
-
-
 
 bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103533a0
 {
