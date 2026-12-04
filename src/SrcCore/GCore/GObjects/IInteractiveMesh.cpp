@@ -17,6 +17,7 @@
 #include "../../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
 #include "StdArchive.h"
 // path: SrcCore\GCore\gobjects\IInteractiveMesh.cpp
+// include: c:\slayer\PC
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "StdTimer.h"
 enum { MANAGERFLAG_UNK4000 = 0x4000, MANAGERFLAG_UNK80000 = 0x80000 };
@@ -57,7 +58,6 @@ struct IInteractiveMesh;
 INSTANCE_IMPLEMENT(IInteractiveMesh, IMesh) // FUNCTION: SHH 0x10383aa0 // FUNCTION: SHH 0x10383ab0 // FUNCTION: SHH 0x10383ac0 // FUNCTION: SHH 0x10383ad0 // FUNCTION: SHH 0x10383ae0
 INSTANCE_IMPLEMENT(IInteractiveMeshTrigger, IEntity) // FUNCTION: SHH 0x10383b20 // FUNCTION: SHH 0x10383b30 // FUNCTION: SHH 0x10383b40 // FUNCTION: SHH 0x10383b50 // FUNCTION: SHH 0x10383b60
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
-
 
 
 void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>& dCharacterClassNames) // FUNCTION: SHH 0x10383ba0
@@ -165,15 +165,15 @@ void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // STU
 		GetCharacterClasses(m_dDisallowCharClasses, m_dDisallowCharacterClassNames);
 }
 
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
-
-
-
-
-
-
-
-
+TInstRenderDataAttachmentHandler::TInstRenderDataAttachmentHandler() // FUNCTION: SHH 0x10384270
+	: m_pBound(0)
+{
+}
 
 
 
@@ -515,24 +515,24 @@ TInteractiveLinkedMesh::TInteractiveLinkedMesh() : m_bInited(false), m_bPreCache
 
 
 
-void TInteractiveLinkedMesh::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10386240
+void TInteractiveLinkedMesh::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10386240
 {
 	if (m_bPreCached)
 		return;
 	m_bPreCached = true;
 
 	if (!m_idsMeshAnimation.IsEmpty())
-		IStandard->base.pIF->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
+		IEngine()->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
 
 	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
 			m_dFX.At(i).PreCache();
 	}
 
 	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
 			m_dChunk.At(i).PreCache();
 	}
 }
@@ -1325,14 +1325,14 @@ TInteractiveChangeState::TInteractiveChangeState() : m_bInited(false), m_bPreCac
 
 
 
-void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x1038a720
+void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a720
 {
 	if (m_bPreCached)
 		return;
 	m_bPreCached = true;
 
 	if (!m_idsMeshAnimation.IsEmpty())
-		IStandard->base.pIF->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
+		IEngine()->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
 
 	if (!m_idsTypeOnChange.IsEmpty())
 	{
@@ -1343,13 +1343,13 @@ void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool 
 
 	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
 			m_dFX.At(i).PreCache();
 	}
 
 	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
 			m_dChunk.At(i).PreCache();
 	}
 }
@@ -2333,36 +2333,36 @@ TInteractiveMeshState::TInteractiveMeshState() : m_bInited(false), m_bPreCached(
 
 
 
-void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390190
+void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390190 // The frame has an extra slot between the attachment and change-state loops.
 {
 	if (m_bPreCached)
 		return;
 	m_bPreCached = true;
 
 	if (!m_idsMeshAnimation.IsEmpty())
-		IStandard->base.pIF->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
+		IEngine()->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
 
 	for (unsigned int i = 0, num = m_dMeshAttachment.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAttachment.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAttachment[i].m_dProfileName))
 			m_dMeshAttachment.At(i).PreCache(pInteractiveMesh, bForceLoad);
 	}
 
 	for (unsigned int i = 0, num = m_dChangeState.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChangeState.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChangeState[i].m_dProfileName))
 			m_dChangeState.At(i).PreCache(pInteractiveMesh, bForceLoad);
 	}
 
 	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
 			m_dFX.At(i).PreCache();
 	}
 
 	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
 			m_dChunk.At(i).PreCache();
 	}
 }
@@ -2510,7 +2510,7 @@ void TInteractiveMeshAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB:
 		m_dMeshAnimationHandle.SetLength(m_dMeshAnimationName.Length(), TResource<HavokAnimationAPI::THavokAnimData>());
 }
 
-void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390e70
+void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390e70
 {
 	if (m_bPreCached)
 		return;
@@ -2518,11 +2518,11 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 
 	for (unsigned int i = 0, num = m_dMeshAnimationName.Length(); i < num; ++i)
 	{
-		if (!bForceLoad && !pInteractiveMesh->IsProfile(m_dProfileName))
-			continue;
-		if (m_dMeshAnimationName.At(i).IsEmpty())
-			continue;
-		IStandard->base.pIF->Res()->PreCache(m_dMeshAnimationName.At(i), RESOURCETYPE_SKELETON_ANIM, 0);
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dProfileName))
+		{
+			if (!m_dMeshAnimationName.At(i).IsEmpty())
+				IEngine()->Res()->PreCache(m_dMeshAnimationName[i], RESOURCETYPE_SKELETON_ANIM, 0);
+		}
 	}
 }
 
@@ -2759,7 +2759,7 @@ TInteractiveMeshType::TInteractiveMeshType() : m_bInited(false), m_bPreCached(fa
 
 
 
-void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10392490
+void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10392490
 {
 	if (m_bPreCached)
 		return;
@@ -2767,19 +2767,19 @@ void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bFo
 
 	for (unsigned int i = 0, num = m_dMeshAnimation.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAnimation.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAnimation[i].m_dProfileName))
 			m_dMeshAnimation.At(i).PreCache(pInteractiveMesh, bForceLoad);
 	}
 
 	for (unsigned int i = 0, num = m_dScriptBind.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dScriptBind.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dScriptBind[i].m_dProfileName))
 			m_dScriptBind.At(i).PreCache(pInteractiveMesh, bForceLoad);
 	}
 
 	for (unsigned int i = 0, num = m_dMeshState.Length(); i < num; ++i)
 	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshState.At(i).m_dProfileName))
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshState[i].m_dProfileName))
 			m_dMeshState.At(i).PreCache(pInteractiveMesh, bForceLoad);
 	}
 }
@@ -2965,13 +2965,13 @@ bool TInteractiveMeshProfile::IsProfile(TIDString ProfileName) // FUNCTION: SHH 
 	return false;
 }
 
-bool TInteractiveMeshProfile::IsProfile(TArray<TIDString>& dProfileName) // STUB: SHH 0x10393650
+bool TInteractiveMeshProfile::IsProfile(TArray<TIDString>& dProfileName) // FUNCTION: SHH 0x10393650
 {
 	if (dProfileName.Length() == 0)
 		return true;
 	for (unsigned int i = 0, num = dProfileName.Length(); i < num; ++i)
 	{
-		if (IsProfile(dProfileName.At(i)))
+		if (IsProfile(dProfileName[i]))
 			return true;
 	}
 	return false;
@@ -3601,7 +3601,7 @@ TInteractiveMeshState* TInteractiveMeshManager::GetMeshState(const TIDString& me
 	return GetMeshState(GetMeshProfile(meshName), GetMeshType(meshName, typeName), stateName);
 }
 
-TInteractiveAttachment* TInteractiveMeshManager::GetMeshAttachment(TInteractiveMeshProfile* pProfile, TInteractiveMeshState* pState, const TIDString& attachmentName) // STUB: SHH 0x10395c80
+TInteractiveAttachment* TInteractiveMeshManager::GetMeshAttachment(TInteractiveMeshProfile* pProfile, TInteractiveMeshState* pState, const TIDString& attachmentName) // FUNCTION: SHH 0x10395c80
 {
 	if (!pState)
 		return 0;
@@ -3613,11 +3613,11 @@ TInteractiveAttachment* TInteractiveMeshManager::GetMeshAttachment(TInteractiveM
 
 		for (unsigned int j = 0, count = attachment.m_dAttachmentName.Length(); j < count; ++j)
 		{
-			if (attachment.m_dAttachmentName.At(j) == attachmentName)
-			{
+			const TIDString& name = attachment.m_dAttachmentName.At(j);
+			if (name == attachmentName)
+
 				if (pProfile->IsProfile(attachment.m_dProfileName))
 					return &attachment;
-			}
 		}
 	}
 	return 0;
@@ -3655,10 +3655,10 @@ TInteractiveMeshMount* TInteractiveMeshManager::GetMeshMount(const TIDString& me
 
 
 
-
-
-
-
+inline void TInteractiveMeshBindSystem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Element("ScriptBindListVersion1", m_BindList, 0, "id");
+}
 
 
 
@@ -5666,30 +5666,30 @@ void IInteractiveMesh::SlayEd_Init() // FUNCTION: SHH 0x103a25f0
 
 
 
-bool IInteractiveMesh::IsProfile(TIDString ProfileName) // STUB: SHH 0x103a3ba0
+bool IInteractiveMesh::IsProfile(TIDString ProfileName) // FUNCTION: SHH 0x103a3ba0
 {
 	if (m_pProfile->IsProfile(ProfileName))
 		return true;
-	if (m_dProfileName.Contains(ProfileName))
+	else if (m_dProfileName.Contains(ProfileName))
 		return true;
 	return false;
 }
 
 
-bool IInteractiveMesh::IsProfile(TArray<TIDString>& dProfileName) // STUB: SHH 0x103a3c70
+bool IInteractiveMesh::IsProfile(TArray<TIDString>& dProfileName) // FUNCTION: SHH 0x103a3c70
 {
 	if (m_pProfile->IsProfile(dProfileName))
 		return true;
-	for (unsigned int i = 0, num = dProfileName.Length(); i < num; ++i)
+	else
 	{
-		if (m_dProfileName.Contains(dProfileName.At(i)))
-			return true;
+		for (unsigned int i = 0, num = dProfileName.Length(); i < num; ++i)
+		{
+			if (m_dProfileName.Contains(dProfileName[i]))
+				return true;
+		}
 	}
 	return false;
 }
-
-
-
 
 
 
@@ -9708,13 +9708,13 @@ void IInteractiveMesh::StopAttachmentSounds() // FUNCTION: SHH 0x103b9840
 
 
 
-void IInteractiveMesh::StopLinkedMeshSounds() // STUB: SHH 0x103b9cb0
+void IInteractiveMesh::StopLinkedMeshSounds() // FUNCTION: SHH 0x103b9cb0
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 	for (unsigned int i = 0, num = m_ddLinkedMeshSoundState.Length(); i < num; ++i)
 	{
-		for (unsigned int j = 0, count = m_ddLinkedMeshSoundState.At(i).Length(); j < count; ++j)
-			pSoundAPI->StopSound(m_ddLinkedMeshSoundState.At(i).At(j).m_hSound, 0);
+		for (unsigned int j = 0, count = m_ddLinkedMeshSoundState[i].Length(); j < count; ++j)
+			pSoundAPI->StopSound(m_ddLinkedMeshSoundState[i][j].m_hSound, 0);
 	}
 }
 
@@ -14325,3 +14325,32 @@ template void TXMLPropertyTextStreamWriter::XML_Element<TBounds>(TXMLPropertyFor
 template void TXMLPropertyTextStreamWriter::XML_Element<TInteractiveRequiredItem>(TXMLPropertyFormatter&, char const*, TInteractiveRequiredItem&, char const*, char const*);
 // FUNCTION: SHH 0x104144a0 ??$UninitializedCopy@PAUTLinkedMeshMapEntry@@PAU1@@opt@@YAXPAUTLinkedMeshMapEntry@@00@Z
 template void opt::UninitializedCopy<TLinkedMeshMapEntry*, TLinkedMeshMapEntry*>(TLinkedMeshMapEntry*, TLinkedMeshMapEntry*, TLinkedMeshMapEntry*);
+
+#include "../../GScriptCore/Scripting.h"
+#include "../AIPathFinder.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "Slayer/standard/StdBitField.h"
+
+// FUNCTION: SHH 0x103d94e0 ?Set@?$TBitField@$0EA@@@QAEXI@Z
+template void TBitField<64>::Set(unsigned int);
+// FUNCTION: SHH 0x103df9d0 ??0?$TArray@UTAIPathNode@@@@QAE@XZ
+template TArray<TAIPathNode>::TArray();
+// FUNCTION: SHH 0x103dfa50 ??1?$TArray@UTAIPathNode@@@@UAE@XZ
+template TArray<TAIPathNode>::~TArray();
+// FUNCTION: SHH 0x103dfb60 ?OnHeapSwitch@?$TArray@UTAIPathNode@@@@UAEXXZ
+template void TArray<TAIPathNode>::OnHeapSwitch();
+// FUNCTION: SHH 0x103dfba0 ?OnHeapReset@?$TArray@UTAIPathNode@@@@UAEXXZ
+template void TArray<TAIPathNode>::OnHeapReset();
+// FUNCTION: SHH 0x103e5680 ??$rtti_cast@UTGMAnimMeshAHO@@@@YAPAUTGMAnimMeshAHO@@PAUTRTTI@@@Z
+template TGMAnimMeshAHO* rtti_cast<TGMAnimMeshAHO>(TRTTI*);
+// FUNCTION: SHH 0x103ead30 ?At@?$TArray@UTAIPathNode@@@@QAEAAUTAIPathNode@@H@Z
+template TAIPathNode& TArray<TAIPathNode>::At(int);
+// FUNCTION: SHH 0x1040da00 ??$Serialize@UTInteractiveMeshXML@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TInteractiveMeshXML>(TXMLPropertyFormatter&, char const*, TInteractiveMeshXML&, TArchive&);
+// FUNCTION: SHH 0x1040db60 ??$Serialize@UTInteractiveMeshBindSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveMeshBindSystem@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TInteractiveMeshBindSystem>(TXMLPropertyFormatter&, char const*, TInteractiveMeshBindSystem&, TArchive&);
+// FUNCTION: SHH 0x1040dcc0 ??$Serialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TInteractiveMeshScriptBindsXML>(TXMLPropertyFormatter&, char const*, TInteractiveMeshScriptBindsXML&, TArchive&);
+// FUNCTION: SHH 0x103e60c0 ??_G?$TArray@UTAIPathNode@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x103d8090 ??_GTInstRenderDataAttachmentHandler@@UAEPAXI@Z

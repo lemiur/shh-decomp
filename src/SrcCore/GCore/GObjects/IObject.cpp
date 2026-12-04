@@ -14,6 +14,12 @@
 #include "StdRTTI.h"
 #include "GO.h"
 #include "GOTypes.h"
+#include "TCinematics.h"
+#include "TCinematic.h"
+#include <InstanceProperties.hpp>
+#include "../gameexec.h"
+#include "../Manager_Object.h"
+#include "ICharacter.h"
 
 INSTANCE_IMPLEMENT(IObject, IInstance) // FUNCTION: SHH 0x10339370 // FUNCTION: SHH 0x10339380 // FUNCTION: SHH 0x10339390 // FUNCTION: SHH 0x103393a0 // FUNCTION: SHH 0x103393b0
 
@@ -68,6 +74,12 @@ TGMMesh* IObject::Mesh() // FUNCTION: SHH 0x1033a360
 	return mesh;
 }
 
+void IObject::SlayEd_Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x1033abb0
+{
+	if (m_bTransformCinematics && m_pCinematics)
+		m_pCinematics->Transform(tm);
+}
+
 bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 {
 	return Init();
@@ -76,6 +88,12 @@ bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 void IObject::ResetIntoNewLevel() // FUNCTION: SHH 0x1033b230
 {
 	m_dTouching.Clear();
+}
+
+void IObject::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // STUB: SHH 0x1033bbc0 // Retail reserves the frame for the inline AddProp template even though both calls remain out of line.
+{
+	t.AddProp("GravityScale", m_scaleGravity);
+	t.AddProp("CanSleep", m_bCanSleep);
 }
 
 void IObject::Script_Setup() // FUNCTION: SHH 0x1033bc00
@@ -155,13 +173,90 @@ void IObject::Sleep_Allow(bool bAllow) // FUNCTION: SHH 0x1033e570
 	}
 }
 
+void IObject::Sleep_Set(bool bSleep) // FUNCTION: SHH 0x1033e5b0
+{
+	// The PC build forces objects awake regardless of the requested sleep state.
+	bSleep = false;
+	if (bSleep == m_sleepData.asleep)
+		return;
+	m_sleepData.asleep = bSleep;
+	if (gGame)
+		gGame->m_pManagerObject->AddToDirtySectorList(this);
+}
+
+bool IObject::Cine_Select(const TString& desc) // FUNCTION: SHH 0x1033e660
+{
+	bool bSelected = false;
+	if (m_pCinematics)
+		bSelected = Cine_Select(m_pCinematics->Find(*desc));
+	return bSelected;
+}
+
+bool IObject::Cine_Select(int nIndex) // FUNCTION: SHH 0x1033e6b0
+{
+	bool bSelected = false;
+	if (m_pCinematics)
+	{
+		bSelected = m_pCinematics->IsCinematicValid(nIndex);
+		if (bSelected)
+			m_pCinematics->SetCurrentCinematic(nIndex);
+	}
+	return bSelected;
+}
+
+void IObject::Cine_ResetTime() // FUNCTION: SHH 0x1033e710
+{
+	if (m_pCinematics)
+		m_pCinematics->SetTime(0.0f);
+}
+
 bool IObject::Cine_IsPlaying() // FUNCTION: SHH 0x1033ee60
 {
 	return m_pCinematics != 0 && m_nCineState != 0;
 }
 
+bool IObject::Cine_IsOnSpline() // FUNCTION: SHH 0x1033eea0
+{
+	return Cine_IsPlaying() && m_pCinematics && m_pCinematics->IsTransformationApplicable();
+}
+
+float IObject::Cine_GetTimeScale() // FUNCTION: SHH 0x1033f080
+{
+	float fTimeScale = 0.0f;
+	if (m_pCinematics)
+		fTimeScale = m_pCinematics->GetTimeScale();
+	return fTimeScale;
+}
+
+float IObject::Cine_GetTime() // FUNCTION: SHH 0x1033f0c0
+{
+	return m_pCinematics ? m_pCinematics->GetTime() : 0.0f;
+}
+
+float IObject::Cine_GetLastEventTime() // FUNCTION: SHH 0x1033f270
+{
+	float fTime = 0.0f;
+	if (m_pCinematics)
+		fTime = m_pCinematics->GetCurrentCinematic()->GetLastEventTime();
+	return fTime;
+}
+
 void IObject::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& output) // FUNCTION: SHH 0x103401c0
 {
+}
+
+void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTION: SHH 0x103401d0
+{
+	m_isDeathInitiated = true;
+	if (TGO::GetPrimaryCharacter() == this && TGO::GodMode())
+		params.m_disallow = true;
+}
+
+bool IObject::Event_GainParent(const TEventParams_GainParent& params) // FUNCTION: SHH 0x10340310
+{
+	if (m_pCinematics)
+		m_pCinematics->SetInitialParentPosition(params.m_pObject->Mtx_GetWorld().rl);
+	return true;
 }
 
 void IObject::Event_LoseChild(const TEventParams_LoseChild& loseChild) // FUNCTION: SHH 0x103403b0
@@ -380,3 +475,17 @@ template TProperty* TScriptDef::Prop_AddInstPtr<IStreamGroup>(const char*, IInst
 template TProperty* TScriptDef::Prop_AddInstPtr<IEnabler>(const char*, IInstancePtr<IEnabler>&, unsigned short);
 // STUB: SHH 0x10349bd0 ??$Prop_AddGrpList__@UTLightEffectInfo@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInfo@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
 template TProperty* TPropertySystem::Prop_AddGrpList__<TLightEffectInfo, TScriptDef>(const char*, TArray<TLightEffectInfo>&, short, unsigned short, const char*, int);
+
+// STUB: SHH 0x10347d70 ??$AddProp@M@TXMLPropertyTemplate@InstanceTemplates@@QAEXPBDAAM@Z // The missing inline XML_ChildValueExists dispatcher changes the reserved frame.
+// STUB: SHH 0x103480c0 ??$AddProp@_N@TXMLPropertyTemplate@InstanceTemplates@@QAEXPBDAA_N@Z // The missing inline XML_ChildValueExists dispatcher changes the reserved frame.
+// STUB: SHH 0x10348760 ?XML_Serialize@?$TXMLPropertyChildValue@M@InstanceTemplates@@UAEXAAUTXMLPropertyFormatter@@@Z // The shared formatter is missing the inline XML_ChildValue dispatch body.
+// FUNCTION: SHH 0x103487a0 ?SetData@?$TXMLPropertyImpl@M@InstanceTemplates@@UBEXQAX@Z
+// FUNCTION: SHH 0x103487e0 ?SetDefault@?$TXMLPropertyImpl@M@InstanceTemplates@@UBEXQAX0@Z
+// FUNCTION: SHH 0x10348830 ?IsEqual@?$TXMLPropertyImpl@M@InstanceTemplates@@UBE_NQAX@Z
+// STUB: SHH 0x10348890 ?XML_Serialize@?$TXMLPropertyChildValue@_N@InstanceTemplates@@UAEXAAUTXMLPropertyFormatter@@@Z // The shared formatter is missing the inline XML_ChildValue dispatch body.
+// FUNCTION: SHH 0x103488d0 ?SetData@?$TXMLPropertyImpl@_N@InstanceTemplates@@UBEXQAX@Z
+// FUNCTION: SHH 0x10348910 ?SetDefault@?$TXMLPropertyImpl@_N@InstanceTemplates@@UBEXQAX0@Z
+// FUNCTION: SHH 0x10348960 ?IsEqual@?$TXMLPropertyImpl@_N@InstanceTemplates@@UBE_NQAX@Z
+
+// FUNCTION: SHH 0x1034abd0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectInfo@@@@UTLightEffectInfo@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1034b500 ??_G?$TScriptDefTemplate@UIObject@@@@UAEPAXI@Z

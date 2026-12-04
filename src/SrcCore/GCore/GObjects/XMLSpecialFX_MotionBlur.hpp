@@ -6,15 +6,15 @@
 #include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXMotionBlur.h"
 
 struct TMotionBlurFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x1036bcb0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036bcb0
 	static const char* XML_GetName() { return "MotionBlur"; }
 
-	TMotionBlurFX() // STUB: SHH 0x1036bc30
+	TMotionBlurFX() // FUNCTION: SHH 0x1036bc30
 		: TXMLSpecialFX(XML_SFX_MOTION_BLUR),
 		  m_CameraMultiplier(1.0f)
 	{}
 
-	virtual void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1036bcd0
+	virtual void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1036bcd0
 	{
 		TXMLSpecialFX::XML_Serialize(f);
 		f.XML_Attr("CameraMultiplier", m_CameraMultiplier);
@@ -22,7 +22,7 @@ struct TMotionBlurFX : public TXMLSpecialFX /* +0x0 */ {
 
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 
-	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // STUB: SHH 0x1036bd80
+	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036bd80
 	{
 		if (MixRatio > 1.0f)
 		{
@@ -37,20 +37,20 @@ struct TMotionBlurFX : public TXMLSpecialFX /* +0x0 */ {
 		return true;
 	}
 
-	virtual void SetRnDEffect(TRndVFX* pFX) // STUB: SHH 0x1036be60
+	virtual void SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x1036be60
 	{
 		TRndVFXMotionBlur::SetEnabled(m_enable);
 		TRndVFXMotionBlur::SetCameraBlurMultiplier(m_CameraMultiplier);
 	}
 
-	virtual void InitRnDEffect(TRndVFX* pFX) {} // STUB: SHH 0x1036bea0
+	virtual void InitRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x1036bea0
 
-	virtual void Release(TRndVFX* pFX) // STUB: SHH 0x1036beb0
+	virtual void Release(TRndVFX* pFX) // FUNCTION: SHH 0x1036beb0
 	{
 		TRndVFXMotionBlur::SetEnabled(false);
 	}
 
-	virtual TXMLSpecialFX* CreateCopy() // STUB: SHH 0x1036bed0
+	virtual TXMLSpecialFX* CreateCopy() // FUNCTION: SHH 0x1036bed0
 	{
 		Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
 		TMotionBlurFX* copy = new TMotionBlurFX;

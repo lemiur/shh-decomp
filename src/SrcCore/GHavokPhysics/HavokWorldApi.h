@@ -1,6 +1,6 @@
 #ifndef HAVOKWORLDAPI_H
 #define HAVOKWORLDAPI_H
-
+#include "HavokRigidBodyApi.h"
 class hkpCollisionListener;
 class hkpEntity;
 class hkpPhantom;
@@ -33,6 +33,8 @@ public:
 	hkBool removeConstraint(hkpConstraintInstance* constraint);
 	hkpStepResult stepDeltaTime(float elapsed);
 	void updateCollisionFilterOnPhantom(hkpPhantom* phantom, hkpUpdateCollectionFilterMode updateCollectionFilter);
-};
 
+	hkpEntity* addEntity(hkpEntity* entity, hkpEntityActivation activation);
+	hkBool removeEntity(hkpEntity* entity);
+};
 #endif

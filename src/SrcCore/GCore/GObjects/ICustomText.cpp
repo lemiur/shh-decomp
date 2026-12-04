@@ -1281,3 +1281,6 @@ template void TArray<TXMLFontGroup>::Add<TXMLFontGroup const*>(TXMLFontGroup con
 // FUNCTION: SHH 0x10294910 ??$MoveOpt@PAUTXMLFontGroup@@PAU1@@detail@opt@@YAXPAUTXMLFontGroup@@00U?$IsPODTag@$0A@@01@@Z
 
 // STUB: SHH 0x1028d6a0 ??$Prop_AddGrpList__@UTCustomText@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCustomText@@@@FG0H@Z // The assertion path for TPropertySystem.h has different casing and directory spelling.
+
+// STUB: SHH 0x10294120 ??$Serialize@UTXMLFont@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLFont@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TXMLFont>(TXMLPropertyFormatter&, char const*, TXMLFont&, TArchive&);

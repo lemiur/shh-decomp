@@ -1,5 +1,397 @@
+#include "ICollisionPrimitive.h"
+#include "InstanceManager.h"
 #include "GWatchState.h"
 #include "StdDynArray.hpp"
+#include "../../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "StdArchive.h"
+#include "StdMathMatrix.h"
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(ICollisionPrimitive, IEntity) // FUNCTION: SHH 0x10280110 // FUNCTION: SHH 0x10280120 // FUNCTION: SHH 0x10280130 // FUNCTION: SHH 0x10280140 // FUNCTION: SHH 0x10280150
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ICollisionPrimitive::ICollisionPrimitive() // FUNCTION: SHH 0x10280190
+	: m_Invulnerable(true)
+	, m_BoundRadius(16.0f)
+	, m_BoundWidth(64.0f)
+	, m_BoundDepth(64.0f)
+	, m_BoundHeight(64.0f)
+	, m_BoundType(BOUND_TYPE_CYLINDER)
+	, m_MyClassName(g_CollisionFilterMapName[PHYSICS_CLASS_SCENE])
+	, m_MyClass(PHYSICS_CLASS_SCENE)
+	, m_SurfaceMaterialName("Default")
+	, m_pSurfaceMaterial(0)
+{
+	managerFlags |= MANAGERFLAG_UNK40;
+	managerFlags |= MANAGERFLAG_UNK80;
+}
+
+
+
+
+const char* ICollisionPrimitive::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102802f0
+{
+	return "CollisionPrimitive";
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool ICollisionPrimitive::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10280670
+{
+	IEntity::SerializePersistentData(aArchive);
+
+	if (aArchive.IsReading())
+	{
+		TMatrix4 matrix;
+		matrix.Serialize(aArchive);
+		Mtx_SetWorld(matrix, true);
+	}
+	else
+	{
+		TMatrix4 matrix(Mtx_GetWorld());
+
+		switch (m_BoundType)
+		{
+		case BOUND_TYPE_SPHERE:
+			matrix.rl.y -= m_BoundRadius;
+			break;
+
+		case BOUND_TYPE_CYLINDER:
+			matrix.rl.y -= m_BoundHeight * 0.5f;
+			break;
+		}
+
+		matrix.Serialize(aArchive);
+	}
+
+	return aArchive.errorMessage == 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICollisionPrimitive::Ghost() // FUNCTION: SHH 0x102814c0
+{
+	IEntity::Ghost();
+	if (m_physicsRep)
+	{
+		GetPhysics()->EnableAllCollision(false);
+	}
+}
+
+
+
+
+
+void ICollisionPrimitive::UnGhost() // FUNCTION: SHH 0x10281500
+{
+	IEntity::UnGhost();
+	if (m_physicsRep)
+	{
+		GetPhysics()->EnableAllCollision(true);
+	}
+}
+
+
+
+
+
+void ICollisionPrimitive::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10281540
+{
+	IEntity::Event_Bump(params, output);
+
+	if (m_pTriggerWhenHit)
+		SendTrigger(m_pTriggerWhenHit, false);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10283b80 ?GetTypeInfo@ICollisionPrimitive@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10283bb0 ?IsTypeOf@ICollisionPrimitive@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10283c40 ?GetParentTypeInfo@ICollisionPrimitive@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10283c70 ?GetTypeName@ICollisionPrimitive@@UAEPBDXZ
+// FUNCTION: SHH 0x10283c90 ?IsEditorType@ICollisionPrimitive@@UBE_NXZ
+// FUNCTION: SHH 0x10283ca0 ??_EICollisionPrimitive@@UAEPAXI@Z
+
+
 
 struct TWatchText;
 
@@ -17,3 +409,8 @@ template int TArray<TWatchText>::Add(TWatchText const&);
 template void TArray<TWatchText>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10284150 ?SetAllocLength@?$TArray@UTWatchText@@@@QAEXH@Z
 template void TArray<TWatchText>::SetAllocLength(int);
+
+// FUNCTION: SHH 0x102845d0 ?CreateInstance@?$TScriptDefTemplate@UICollisionPrimitive@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10284750 ?GetTypeInfo@?$TScriptDefTemplate@UICollisionPrimitive@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10284780 ?CreateDefaultInstance@?$TScriptDefTemplate@UICollisionPrimitive@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10284920 ??_G?$TScriptDefTemplate@UICollisionPrimitive@@@@UAEPAXI@Z

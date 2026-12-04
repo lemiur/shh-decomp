@@ -755,22 +755,22 @@ bool TAITools::CharacterIsDead(const ICharacter* pCharacter) // STUB: SHH 0x1061
 	return false; // STUB: body not yet reconstructed
 }
 
-TAI* TAITools::GetCharacterAI(unsigned int hObject) // STUB: SHH 0x10612e90
+TAI* TAITools::GetCharacterAI(unsigned int hObject) // FUNCTION: SHH 0x10612e90
 {
+	if (hObject)
+	{
+		ICharacter* pCharacter = FastCharacterCast(TGO::GetObject(hObject, false));
+		if (!pCharacter)
+			return 0;
+
+		if (!pCharacter->Ghosted())
+		{
+			return pCharacter->GetAI();
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-	return 0; // STUB: body not yet reconstructed
+	return 0;
 }
 
 
@@ -1180,23 +1180,23 @@ bool TAITools::GetObjectEyePosition(unsigned int hObject, TVector& vPosition) //
 
 
 
-bool TAITools::GetObjectRotation(unsigned int hObject, TMatrix4& mRotation) // STUB: SHH 0x10613e60
+bool TAITools::GetObjectRotation(unsigned int hObject, TMatrix4& mRotation) // FUNCTION: SHH 0x10613e60
 {
 
 
+	IObject* pObject = GetObject(hObject);
+	if (!pObject)
+	{
+		return false;
+	}
 
+	TMatrix4 m(pObject->Mtx_GetWorld());
 
-
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	m.rl.x = 0.0f;
+	m.rl.y = 0.0f;
+	m.rl.z = 0.0f;
+	mRotation = m;
+	return true;
 }
 
 
@@ -1506,17 +1506,17 @@ int TAITools::GetNumWorldStateProps() // FUNCTION: SHH 0x10614a70
 
 
 
-bool TAITools::DistanceWithinThreshold(TAI* pAI, const TVector& vA, const TVector& vB, float fThreshold) // STUB: SHH 0x10614ab0
+bool TAITools::DistanceWithinThreshold(TAI* pAI, const TVector& vA, const TVector& vB, float fThreshold) // FUNCTION: SHH 0x10614ab0
 {
 
 
+	TVector vDelta = GetDistanceDelta(pAI, vA, vB);
+	if (vDelta.LengthSquared() > fThreshold * fThreshold)
+	{
+		return false;
+	}
 
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	return true;
 }
 
 
@@ -1559,18 +1559,18 @@ TVector TAITools::GetDistanceDelta(TAI* pAI, const TVector& vA, const TVector& v
 
 
 
-bool TAITools::ClaimHint(unsigned int hHint, TAI* pAI) // STUB: SHH 0x10614c90
+bool TAITools::ClaimHint(unsigned int hHint, TAI* pAI) // FUNCTION: SHH 0x10614c90
 {
+	IAIHint* pHint = static_cast<IAIHint*>(GetObject(hHint));
+	if (pHint)
+	{
+		if (pHint->ValidForCharacter(pAI->m_pCharacter))
+		{
+			return pHint->ClaimHint(pAI);
+		}
+	}
 
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	return false;
 }
 
 
@@ -2137,7 +2137,7 @@ bool TAITools::TargetVisibleFrom(TAI* pAI, const TVector* pvFromPos, const TVect
 	return false; // STUB: body not yet reconstructed
 }
 
-EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // STUB: SHH 0x10616bb0
+EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // STUB: SHH 0x10616bb0 // The database lookup inlining reserves one fewer stack slot than retail.
 {
 
 
@@ -2145,7 +2145,10 @@ EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // ST
 
 
 
-	return (EAIAggressionLevel)0; // STUB: body not yet reconstructed
+	int iIndex = -1;
+	if (TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->m_dAggressionLevels.FindItem(aggrName, iIndex))
+		return static_cast<EAIAggressionLevel>(iIndex);
+	return AGGRESSION_INVALID;
 }
 
 

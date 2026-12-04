@@ -424,4 +424,9 @@ private:
 	float m_lastEventTime;
 };
 
+inline float TCinematic::GetLastEventTime() const
+{
+	return m_lastEventTime;
+}
+
 #endif

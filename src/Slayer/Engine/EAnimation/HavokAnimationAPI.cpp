@@ -907,13 +907,13 @@ void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, const fl
 
 
 
+void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, int boneCount, const int* boneIndices, float weight) // FUNCTION: SHH 0x10fbd010
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 
-
-
-
-
-
-
+	ASSERT(hInst != NULL);
+	hInst->UpdateTrackMask(hBoneGroup, boneCount, boneIndices, weight);
+}
 
 
 
@@ -1054,11 +1054,11 @@ int Anim_GetNumTracks(TResource<HavokAnimationAPI::THavokAnimData> animHandle) /
 	return animHandle->GetAnimationTrackCount();
 }
 
-
-
-
-
-
+int Anim_GetNumCameraPaths(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd760
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->GetNumAnimations();
+}
 
 const char* Anim_GetTrackName(TResource<HavokAnimationAPI::THavokAnimData> animHandle, int trackIndex) // FUNCTION: SHH 0x10fbd7e0 // Verify the asserted handle and bone-name call.
 {
@@ -1436,18 +1436,20 @@ const char* HavokAnimationAPI::THavokAnimData::GetAnimCameraName(int index) cons
 	return 0;
 }
 
-int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) const // STUB: SHH 0x10fc1c10 // Open. The camera-name search still needs the retail inline string comparison and result placement.
+int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) const // FUNCTION: SHH 0x10fc1c10
 {
+	int result = -1;
 	int numCameras = m_dCameraInfoList.Length();
 	TString cameraName(name);
 	for (int i = 0; i < numCameras; ++i)
 	{
-		if (m_dCameraInfoList.At(i).m_name == cameraName)
+		if (cameraName == m_dCameraInfoList[i].m_name)
 		{
-			return m_dCameraInfoList.At(i).m_dataIndex;
+			result = m_dCameraInfoList.At(i).m_dataIndex;
+			break;
 		}
 	}
-	return -1;
+	return result;
 }
 
 void TAnimationAPI::ReleaseSkeletonInstance(void* hAnim) // FUNCTION: SHH 0x10fbcc60
@@ -1483,4 +1485,185 @@ TString TAnimationAPI::Skel_GetSkelName(void* hAnim) // FUNCTION: SHH 0x10fbccc0
 {
 	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
 	return instance->GetModelName();
+}
+
+// FUNCTION: SHH 0x10fca930 ??C?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QAEPAUTHavokAnimData@HavokAnimationAPI@@XZ
+template HavokAnimationAPI::THavokAnimData* TResource<HavokAnimationAPI::THavokAnimData>::operator->();
+// FUNCTION: SHH 0x10fcae50 ??C?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@QAEPBUTHavokSkeletonData@HavokAnimationAPI@@XZ
+template HavokAnimationAPI::THavokSkeletonData const* TResource<HavokAnimationAPI::THavokSkeletonData const >::operator->();
+
+void TAnimationAPI::AttachBoneGroup(const char* name, void* skeleton, const char* skeletonName) // FUNCTION: SHH 0x10fbf990
+{
+	AttachBoneGroup(TIDString(name), skeleton, TString(skeletonName));
+}
+
+void TAnimationAPI::AttachBoneGroup(const TString& name, void* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fbfa20
+{
+	AttachBoneGroup(TIDString(name), skeleton, skeletonName);
+}
+
+bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const char* name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfaf0
+{
+	return GetBoneGroupTCBoneAnimTarget(TIDString(name), skeleton, target);
+}
+
+bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const TString& name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfb60
+{
+	return GetBoneGroupTCBoneAnimTarget(TIDString(name), skeleton, target);
+}
+
+bool TAnimationAPI::BoneGroupExists(const char* name, void* skeleton) // FUNCTION: SHH 0x10fbfc30
+{
+	return BoneGroupExists(TIDString(name), skeleton);
+}
+
+bool TAnimationAPI::BoneGroupExists(const TString& name, void* skeleton) // FUNCTION: SHH 0x10fbfca0
+{
+	return BoneGroupExists(TIDString(name), skeleton);
+}
+
+void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const char* name, const char* skeletonName) // FUNCTION: SHH 0x10fc25f0
+{
+	AttachBoneGroup(TIDString(name), TString(skeletonName));
+}
+
+void HavokAnimationAPI::THavokSkeletonData::RegisterSkeletonWithBoneGroupManager(const char* skeletonName) // FUNCTION: SHH 0x10fc2860
+{
+	RegisterSkeletonWithBoneGroupManager(TString(skeletonName));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAnimationAPI::AttachBoneGroup(const TIDString& name, void* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fbfa90
+{
+	ASSERT(skeleton);
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
+	instance->GetSkeletonData()->AttachBoneGroup(name, skeletonName);
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const TIDString& name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfbd0
+{
+	ASSERT(skeleton);
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
+	return instance->GetSkeletonData()->GetBoneGroupTCBAnimTarget(name, target);
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAnimationAPI::BoneGroupExists(const TIDString& name, void* skeleton) // FUNCTION: SHH 0x10fbfd10
+{
+	ASSERT(skeleton);
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
+	return TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(name, instance->GetSkeletonData().GetPtr()) != -1;
+}
+
+const char* HavokAnimationAPI::THavokAnimData::GetBoneName(int boneIndex) const // FUNCTION: SHH 0x10fc1470
+{
+	return GetBoneName(boneIndex, m_pHKAnimContainer->m_animations[0]);
+}
+
+const char* HavokAnimationAPI::THavokAnimData::GetFacialBoneName(int boneIndex) const // FUNCTION: SHH 0x10fc14a0
+{
+	if (m_facialAnimIndex == -1)
+		return 0;
+	return GetBoneName(boneIndex, m_pHKAnimContainer->m_animations[m_facialAnimIndex]);
 }

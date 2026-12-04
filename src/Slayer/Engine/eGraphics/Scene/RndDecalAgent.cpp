@@ -1,7 +1,7 @@
 #include "RndDecalAgent.h"
 #include "../Geometry/RndGeometry.h"
 #include "../material/RndMaterial.h"
-#include "../../../Standard/StdMathTrig.h"
+#include "../../../Standard/StdMathInclude.h"
 #include "../../../Standard/StdMathPlane.h"
 struct DecalWorkData
 {
@@ -47,14 +47,14 @@ struct DecalWorkData
 
 
 
-float Max3(float a, float b, float c) // STUB: SHH 0x111029e0 // The nested maximum helper expands without the retail branch structure.
+float Max3(float a, float b, float c) // FUNCTION: SHH 0x111029e0
 {
-	return MMax(MMax(a, b), c);
+	return MathMax(MathMax(a, b), c);
 
 }
-float Min3(float a, float b, float c) // STUB: SHH 0x11102a40 // The nested minimum helper expands without the retail branch structure.
+float Min3(float a, float b, float c) // FUNCTION: SHH 0x11102a40
 {
-	return MMin(MMin(a, b), c);
+	return MathMin(MathMin(a, b), c);
 
 }
 bool SpheresIntersect(const TVector& v1, const TVector& v2, float r1, float r2) // FUNCTION: SHH 0x11102aa0

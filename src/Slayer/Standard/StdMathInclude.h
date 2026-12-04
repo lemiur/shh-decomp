@@ -65,4 +65,10 @@ inline T MathMin(const T t1, const U u2)
 
 
 
+template <class T, class U, class V>
+inline T MathRange(const T tMin, const U uValue, const V vMax)
+{
+	return MathMin(MathMax(tMin, uValue), vMax);
+}
+
 #endif

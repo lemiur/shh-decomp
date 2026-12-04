@@ -4,10 +4,10 @@
 #include "XMLSpecialFXObjects.h"
 
 struct TCinemaFilterToneMapFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10365dc0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10365dc0
 	static const char* XML_GetName() { return "CinemaFilterToneMap"; }
 
-	TCinemaFilterToneMapFX() // STUB: SHH 0x10365cf0
+	TCinemaFilterToneMapFX() // FUNCTION: SHH 0x10365cf0
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERTONEMAP),
 		  m_toneMappingDarkThreshold(0.0f),
 		  m_toneMappingDarkClamp(0.0f),

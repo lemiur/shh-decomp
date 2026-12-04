@@ -64,4 +64,49 @@ struct TTipIconSerializer
 
 } // namespace _UI
 
+#include "StdDynArray.hpp"
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "../../SrcCore/GCore/UIControllers.h"
+
+namespace _UI {
+
+struct TUITipScreenItem : public TUIWordWrappedTextScreenItem
+{
+	TUITipScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
+	virtual ~TUITipScreenItem();
+	UI_XML_DECLARE("Tip") // FUNCTION: SHH 0x10d6d200
+	RTTI_DECLARE(TUITipScreenItem, TUIWordWrappedTextScreenItem) // FUNCTION: SHH 0x10d6d220 // FUNCTION: SHH 0x10d6d250 // FUNCTION: SHH 0x10d6d2d0 // FUNCTION: SHH 0x10d6d300
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void Init();
+	virtual void Render();
+	virtual void PreCache();
+	virtual void FreeLevelData();
+	virtual void SetText(TIDString);
+	void Reset();
+protected:
+	virtual bool OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound);
+	void ClearImbeddedIcons() { ClearAndDelete(m_dImbeddedIcons); }
+	TTipIcon* GetCorrectTipIcon(unsigned short* pCommand) const;
+	void CreateImbeddedTipIcon(TTipIcon* pTipIcon, int lineWidth, int currentLine);
+	void RenderTipIcons();
+private:
+	TArray<TTipIcon*> m_dTipIcons;
+	TArray<TImbeddedTipIcon*> m_dImbeddedIcons;
+};
+
+struct TUIControllerButtonIconChanger : public TUIController
+{
+	TUIControllerButtonIconChanger(TUIController* pParent, TUIScreen* pScreen);
+	virtual ~TUIControllerButtonIconChanger();
+	UI_XML_DECLARE("IconChanger") // FUNCTION: SHH 0x10d6d360
+	RTTI_DECLARE(TUIControllerButtonIconChanger, TUIController) // FUNCTION: SHH 0x10d6d380 // FUNCTION: SHH 0x10d6d3b0 // FUNCTION: SHH 0x10d6d430 // FUNCTION: SHH 0x10d6d460
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	virtual void Trigger(TUIElement* pCaller);
+private:
+	TString m_commandString;
+	TIDString m_targetScreenItem;
+};
+
+} // namespace _UI
+
 #endif

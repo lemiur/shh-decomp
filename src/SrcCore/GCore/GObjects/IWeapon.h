@@ -318,8 +318,8 @@ public:
 	virtual void BePickedUp(ICharacter* pCharacter); // override, iweapon.cpp:477
 	virtual void BeOwned(ICharacter* pCharacter); // override, iweapon.cpp:470
 	virtual void BeDropped(); // override, iweapon.cpp:364
-	bool GlowDisabled() const; // iweapon.h:597
-	void GlowDisabled(bool val); // iweapon.h:598
+	bool GlowDisabled() const { return m_bGlowDisabled; } // iweapon.h:597
+	void GlowDisabled(bool val) { m_bGlowDisabled = val; } // iweapon.h:598
 protected:
 	static eShootFromMode sm_shootFromMode;
 	static float sm_shootFromModeParam;

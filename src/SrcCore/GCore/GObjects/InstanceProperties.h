@@ -29,8 +29,8 @@ private:
 	const InstanceTemplates::TXMLPropertyTemplate* m_parent; /* +0x01C */
 	TArray<InstanceTemplates::TXMLPropertyBase *> m_props; /* +0x020 */
 	static TXMLPropertyFormatter* m_formatter;
+public: template <class T> void AddProp(const char* name, T& value);
 }; // sizeof 0x40
-
 struct TXMLPropertyTemplateContainer {
 	TXMLPropertyTemplateContainer(); // instanceproperties.h:100
 	void SetInstance(IInstance* inst); // instanceproperties.h:101
@@ -41,6 +41,68 @@ struct TXMLPropertyTemplateContainer {
 	IInstance* m_instance; /* +0x000 */
 	TArray<InstanceTemplates::TXMLPropertyTemplate> m_templates; /* +0x004 */
 }; // sizeof 0x24
+}
+
+#include "TXMLPropertyFormatter.h"
+
+namespace InstanceTemplates
+{
+inline const TIDString& TXMLPropertyTemplate::GetName() const
+{
+	return m_name;
+}
+
+struct TXMLPropertyBase
+{
+	virtual void XML_Serialize(TXMLPropertyFormatter& f) = 0;
+	virtual void SetData(void* const dataPtr) const = 0;
+	virtual void SetDefault(void* const dataPtr, void* const defaultPtr) const = 0;
+	virtual bool IsEqual(void* const dataPtr) const = 0;
+
+	const char* GetName() const { return m_name; }
+	short GetOffset() const { return m_offset; }
+	void* GetDataField(void* const startPtr) const { return static_cast<char*>(startPtr) + GetOffset(); }
+
+protected:
+	TXMLPropertyBase(const char* name, short offset) : m_name(name), m_offset(offset) {}
+
+	const char* m_name;
+	short m_offset;
+};
+
+template <class T>
+struct TXMLPropertyImpl : public TXMLPropertyBase
+{
+	virtual void SetData(void* const dataPtr) const
+	{
+		*static_cast<T*>(GetDataField(dataPtr)) = m_data;
+	}
+
+	virtual void SetDefault(void* const dataPtr, void* const defaultPtr) const
+	{
+		*static_cast<T*>(GetDataField(dataPtr)) = *static_cast<T*>(GetDataField(defaultPtr));
+	}
+
+	virtual bool IsEqual(void* const dataPtr) const
+	{
+		return m_data == *static_cast<T*>(GetDataField(dataPtr));
+	}
+
+protected:
+	TXMLPropertyImpl(const char* name, short offset) : TXMLPropertyBase(name, offset) {}
+	T m_data;
+};
+
+template <class T>
+struct TXMLPropertyChildValue : public TXMLPropertyImpl<T>
+{
+	TXMLPropertyChildValue(const char* name, short offset) : TXMLPropertyImpl<T>(name, offset) {}
+
+	virtual void XML_Serialize(TXMLPropertyFormatter& f)
+	{
+		f.XML_ChildValue(this->m_name, this->m_data);
+	}
+};
 }
 
 #endif

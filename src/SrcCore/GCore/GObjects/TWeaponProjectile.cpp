@@ -254,13 +254,13 @@ TWeaponProjectile::~TWeaponProjectile() // FUNCTION: SHH 0x104c35b0
 
 
 
-
-
-
-
-
-
-
+void TWeaponProjectile::Detonate() // FUNCTION: SHH 0x104c3930
+{
+	if (m_proximityArmed || m_explosiveArmed)
+	{
+		m_templateData->m_RoundInfo.m_explosiveBehavior->BeginUpdate(this);
+	}
+}
 
 
 
@@ -333,13 +333,13 @@ void TWeaponProjectile::DoImpactMesh(ICharacter* pChar, TRegisterCapsule* capsul
 
 
 
-
-
-
-
-
-
-
+void TWeaponProjectile::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x104c3b00
+{
+	if (m_proximityArmed || m_explosiveArmed)
+	{
+		m_templateData->m_RoundInfo.m_explosiveBehavior->BeginUpdate(this);
+	}
+}
 
 
 
@@ -2814,3 +2814,16 @@ template TTypeInfoPrim TScriptDefTemplate<IBulletTracerStripFX>::GetTypeInfo();
 
 template IInstance* TScriptDefTemplate<IBulletTracerStripFX>::CreateDefaultInstance();
 // FUNCTION: SHH 0x104d2db0 ??_G?$TScriptDefTemplate@UIBulletTracerStripFX@@@@UAEPAXI@Z
+
+#include "TFXStripTracer.h"
+
+// STUB: SHH 0x104cd7d0 ??C?$TResource@UTFXStripTracerTemplate@@@@QAEPAUTFXStripTracerTemplate@@XZ // The resource assertion resolves to a different header path.
+template TFXStripTracerTemplate* TResource<TFXStripTracerTemplate>::operator->();
+
+// FUNCTION: SHH 0x104cd240 ??1TProjectileTemplate@@QAE@XZ
+// FUNCTION: SHH 0x104cd3c0 ?Render@TProjectile@@UAEXXZ
+// FUNCTION: SHH 0x104cd3d0 ?Render_Debug@TProjectile@@UAEXXZ
+// FUNCTION: SHH 0x104cd460 ??1TProjectile@@UAE@XZ
+// FUNCTION: SHH 0x104cd650 ??1TAreaInformation@@QAE@XZ
+// FUNCTION: SHH 0x104cd6c0 ??0TAreaInformation@@QAE@XZ
+// FUNCTION: SHH 0x104d2cb0 ?IsTypeOf@IStripFX@@UBE_NUTTypeInfoPrim@@@Z

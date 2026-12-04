@@ -1561,7 +1561,7 @@ bool IWeapon::Weapon_CanFastReload() // FUNCTION: SHH 0x1043e330 // Awaiting byt
 	return bCan;
 }
 
-bool IWeapon::Weapon_FireReady(int group, int mode) // STUB: SHH 0x1043e3b0 // Awaiting byte comparison for the component query and fire information.
+bool IWeapon::Weapon_FireReady(int group, int mode) // STUB: SHH 0x1043e3b0 // The fire query and result occupy different stack slots in retail.
 {
 	TWeaponFireQuestionInfo fireInfo;
 	bool ready = false;
@@ -1790,4 +1790,29 @@ TWeaponComponentBase* IWeapon::GetComponent(const char* componentName) const // 
 	}
 
 	return 0;
+}
+
+#include "CameraTools.h"
+#include "BreakProperties.h"
+#include "StdRTTI.h"
+
+// FUNCTION: SHH 0x10443410 ??1?$TSmoother@M@@QAE@XZ
+template TSmoother<float>::~TSmoother();
+// FUNCTION: SHH 0x104461d0 ??$rtti_cast@UTBreakChunkTrait@ChunkSystem@@@@YAPAUTBreakChunkTrait@ChunkSystem@@PAUTRTTI@@@Z
+template ChunkSystem::TBreakChunkTrait* rtti_cast<ChunkSystem::TBreakChunkTrait>(TRTTI*);
+// FUNCTION: SHH 0x1044cf20 ??$Serialize@UIWeapon@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUIWeapon@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<IWeapon>(TXMLPropertyFormatter&, char const*, IWeapon&, TArchive&);
+// STUB: SHH 0x1044d250 ??$Serialize@UTWeaponXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z // Verify the emitted template instance.
+template void TXMLPropertyTextStreamWriter::Serialize<TWeaponXMLPreCacher>(TXMLPropertyFormatter&, char const*, TWeaponXMLPreCacher&, TArchive&);
+
+
+// FUNCTION: SHH 0x10448fa0 ??1TWeaponAnimationData@@QAE@XZ
+// FUNCTION: SHH 0x1044b000 ??1TAnimation@TWeaponXMLPreCacher@@QAE@XZ
+// FUNCTION: SHH 0x1044c900 ??$Move@PAUTWeaponAnimationData@@PAU1@@opt@@YAXPAUTWeaponAnimationData@@00@Z
+// FUNCTION: SHH 0x1044d190 ??$UninitializedCopy@PAUTAnimation@TWeaponXMLPreCacher@@PAU12@@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@00@Z
+// FUNCTION: SHH 0x1044d590 ??$MoveOpt@PAUTAnimation@TWeaponXMLPreCacher@@PAU12@@detail@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@00U?$IsPODTag@$0A@@01@@Z
+
+void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10439610
+{
+	f.XML_Attr("Name", m_animationName);
 }

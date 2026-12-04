@@ -1033,4 +1033,24 @@ struct IInteractiveMeshTrigger : public IEntity
 	virtual void InitInLevel(); // override, iinteractivemesh.cpp:12171
 }; // sizeof 0x2C0 (X360: 0x250)
 
+#include "../../GScriptCore/ScriptBind.h"
+
+struct TInteractiveMeshBindSystem
+{
+	TScriptBindList m_BindList;
+
+	void XML_Serialize(TXMLPropertyFormatter& f);
+};
+
+
+#include "TInstRenderData.h"
+
+struct TInstRenderDataAttachmentHandler : public TInstRenderDataHandler
+{
+	TInstRenderDataAttachmentHandler();
+	TInstRenderDataAttachmentHandler(TInteractiveMeshBound* pBound);
+
+	TInteractiveMeshBound* m_pBound;
+};
+
 #endif
