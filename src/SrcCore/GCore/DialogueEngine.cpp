@@ -16,7 +16,7 @@ struct TTagList
 	unsigned int compare;
 	TArray<ICharacter*> dCharacter;
 };
-
+#include "StdPack.h"
 
 
 
@@ -1510,23 +1510,23 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-// bool TDialogueEngine::IsThreadPlaying(int _Thread) // STUB: SHH 0x10126fa0 // The retail body remains to reconstruct.
+bool TDialogueEngine::IsThreadPlaying(int _Thread) // FUNCTION: SHH 0x10126fa0
+{
+	enum { THREAD_ID_MASK = 0x00ffffff }; // Name inferred from the thread lookup.
+	int Thread = _Thread & THREAD_ID_MASK; // Local name reconstructed from its use.
+	for (int i = 0; i < Playing.Length(); ++i)
+	{
+		if ((Playing[i].Thread & THREAD_ID_MASK) == Thread)
+			return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int j = 0; j < Queued.Length(); ++j)
+	{
+		if ((Queued[j].Thread & THREAD_ID_MASK) == Thread)
+			return true;
+	}
+	return false;
+}
 enum { THREAD_CGC = 0x02000000 }; // Name inferred from IsCGCPlaying.
 bool TDialogueEngine::IsCGCPlaying() const // FUNCTION: SHH 0x10127060
 {
@@ -2632,17 +2632,17 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // STUB: SHH 0x1012b810 // The retail body remains to reconstruct.
+int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // FUNCTION: SHH 0x1012b810
+{
 
+	for (int i = 0; i < Types.Length(); ++i)
+	{
+		if (Types[i].m_name == type)
+			return i;
+	}
 
-
-
-
-
-
-
-
-
+	return -1;
+}
 
 
 
@@ -2966,23 +2966,23 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // STUB: SHH 0x1012d150 // The retail body remains to reconstruct.
+TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // FUNCTION: SHH 0x1012d150
+{
+
+	TPhonemeData* pData = 0; // Local name reconstructed from its use.
+	if (name)
+	{
 
 
+		if (m_genericPhonemeData.IsPtrValid())
+			pData = static_cast<TPhonemeData*>(m_genericPhonemeData->GetData(name));
 
+		if (!pData && m_specificPhonemeData.IsPtrValid())
+			pData = static_cast<TPhonemeData*>(m_specificPhonemeData->GetData(name));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return pData;
+}
 // TPhonemeData* TDialogueEngine::PlayPhonemeData(IObject* talker, const char* name, GSound* pSound) // STUB: SHH 0x1012d220 // The retail body remains to reconstruct.
 
 

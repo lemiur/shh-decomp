@@ -1612,10 +1612,10 @@ void TDialogueTreeTriggerChangeFirstConversation::XML_Serialize(TXMLPropertyForm
 	f.XML_Attr("NewFirstConversation", m_newFirstConversation);
 }
 
-
-
-
-
+void TDialogueTreeTriggerChangeFirstConversation::Trigger() // FUNCTION: SHH 0x10d44e50
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->ChangeFirstConversation(m_newFirstConversation);
+}
 
 
 
@@ -1630,10 +1630,10 @@ void TDialogueTreeTriggerChangeFirstTopic::XML_Serialize(TXMLPropertyFormatter& 
 	f.XML_Attr("NewFirstTopic", m_newFirstTopic);
 }
 
-
-
-
-
+void TDialogueTreeTriggerChangeFirstTopic::Trigger() // FUNCTION: SHH 0x10d44f70
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->ChangeFirstTopic(m_newFirstTopic);
+}
 
 
 

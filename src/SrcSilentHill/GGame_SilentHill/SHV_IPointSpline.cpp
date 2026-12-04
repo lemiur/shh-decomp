@@ -647,9 +647,9 @@ float TSplineCR::GetSplineTime() // FUNCTION: SHH 0x10eaef90
 	return fTime;
 }
 
-void TSplineCR::RemoveAll() // STUB: SHH 0x10eafea0
+void TSplineCR::RemoveAll() // FUNCTION: SHH 0x10eafea0
 {
-	for (unsigned int i = 0; i < (unsigned int)m_dpControlPoints.Length(); ++i)
+	for (unsigned int i = 0, nPoints = m_dpControlPoints.Length(); i < nPoints; ++i)
 	{
 		delete m_dpControlPoints.At(i);
 	}
@@ -663,7 +663,7 @@ void TSplineCR::RemoveAll() // STUB: SHH 0x10eafea0
 	m_numCombinedSegments = 0;
 }
 
-float TSplineCR::SegmentArcLength(unsigned int seg) // STUB: SHH 0x10eb0aa0
+float TSplineCR::SegmentArcLength(unsigned int seg) // FUNCTION: SHH 0x10eb0aa0
 {
 	if (!m_bInited && !Init())
 	{
@@ -675,7 +675,7 @@ float TSplineCR::SegmentArcLength(unsigned int seg) // STUB: SHH 0x10eb0aa0
 	}
 	if (seg < (unsigned int)(m_dpControlPoints.Length() - 3))
 	{
-		return m_dpControlPoints.At(seg + 1)->m_distanceToNextPoint;
+		return m_dpControlPoints[seg + 1]->m_distanceToNextPoint;
 	}
 	else if (m_pNextSpline)
 	{
@@ -721,9 +721,9 @@ unsigned int TSplineCR::CalculateNumCombinedSegments() // FUNCTION: SHH 0x10eb30
 	return m_numCombinedSegments;
 }
 
-TSplineCR::~TSplineCR() // STUB: SHH 0x10eb3ab0
+TSplineCR::~TSplineCR() // STUB: SHH 0x10eb3ab0 // The control-point cleanup still emits different instructions.
 {
-	for (unsigned int i = 0; i < (unsigned int)m_dpControlPoints.Length(); ++i)
+	for (unsigned int i = 0, nPoints = m_dpControlPoints.Length(); i < nPoints; ++i)
 	{
 		delete m_dpControlPoints.At(i);
 		m_dpControlPoints.At(i) = 0;
