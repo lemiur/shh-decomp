@@ -941,6 +941,7 @@ public:
 	static int GetCurrentlyEvaluatingSlot() { return s_currentSlot; }
 	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
 	float GetLengthModSpeed() { return m_lengthModSpeed; }
+	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; }
 };
 } // namespace scripting
 struct TAISquad;

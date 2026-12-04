@@ -769,4 +769,34 @@ inline void TI_C_D_D_ElementToggle::SetDisplayFieldValue(bool bDisplayFieldValue
 	m_bDisplayFieldValue = bDisplayFieldValue;
 }
 
+inline void TI_C_D_D_ElementGroup::SetCollapsed(bool collapse)
+{
+	m_bCollapsed = collapse;
+}
+
+inline void TInteractiveConsoleDebugDisplay::SetMainGroupCollapsed(bool bCollapsed)
+{
+	m_pMainGroup->SetCollapsed(bCollapsed);
+}
+
+inline void TInteractiveConsoleDebugDisplay::SetMainGroupCollapsable(bool bCollapsable)
+{
+	m_pMainGroup->SetCollapsable(bCollapsable);
+}
+
+inline void TInteractiveConsoleDebugDisplay::SetDrawSecondaryTitle(bool bDrawSecondaryTitle)
+{
+	m_bDrawSecondaryTitle = bDrawSecondaryTitle;
+}
+
+inline void TInteractiveConsoleDebugDisplay::SetDrawText(bool bDrawText)
+{
+	m_bDrawText = bDrawText;
+}
+
+inline bool TI_C_D_D_ElementEdit::Editing() const
+{
+	return m_bEditing;
+}
+
 #endif
