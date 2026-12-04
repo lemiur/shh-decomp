@@ -2,6 +2,8 @@
 #define SHV_SHERIFFCHARACTER_H
 
 #include "SHV_HumanCharacter.h"
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
+#include "../../SrcCore/GCore/AIBrain.h"
 
 struct TTypeInfoPrim;
 namespace scripting{ struct TScriptCharacterDef; }

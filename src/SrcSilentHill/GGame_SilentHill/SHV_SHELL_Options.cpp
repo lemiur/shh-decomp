@@ -4,6 +4,8 @@
 #include "../../Slayer/Engine/eGraphics/platform_specific/dx9/RndDriver_DX9.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "StdMathInclude.h"
 namespace _UI
 {
 // PC command values used by the options screen.
@@ -15,8 +17,6 @@ enum
 	COMMAND_Reload = 9,
 	COMMAND_Invalid = 93
 };
-
-
 
 
 
@@ -287,44 +287,44 @@ void _UI::TUIOptionSliderScript::UpdateSliderList() // STUB: SHH 0x10dad990
 	// statement
 }
 
-void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eType, float percent) // STUB: SHH 0x10dae5f0
+void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eType, float percent) // FUNCTION: SHH 0x10dae5f0
 {
-	// statement
+	percent = MathRange(percent, 0.0, 1.0);
 
 
 
-	// statement
-	// statement
+	float xCoordinate = percent * 294.0f + 221.0f;
+	if (m_dOptionSliderList[eType]) m_dOptionSliderList[eType]->SetBaseXCoordinate(xCoordinate);
 }
 
-void _UI::TUIOptionSliderScript::IncrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // STUB: SHH 0x10dae6b0
+void _UI::TUIOptionSliderScript::IncrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // FUNCTION: SHH 0x10dae6b0
 {
-	// statement
-	// statement
+	if (currentValue > maxValue)
+		currentValue = maxValue;
 
-	// statement
+	float increment = (maxValue - minValue) / 50.0f;
 
-	// statement
+	currentValue += increment;
 
-	// statement
-	// statement
+	if (currentValue > maxValue)
+		currentValue = maxValue;
 
-	// statement
+	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
 }
 
-void _UI::TUIOptionSliderScript::DecrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // STUB: SHH 0x10dae770
+void _UI::TUIOptionSliderScript::DecrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // FUNCTION: SHH 0x10dae770
 {
-	// statement
-	// statement
+	if (currentValue < minValue)
+		currentValue = minValue;
 
-	// statement
+	float decrement = (maxValue - minValue) / 50.0f;
 
-	// statement
+	currentValue -= decrement;
 
-	// statement
-	// statement
+	if (currentValue < minValue)
+		currentValue = minValue;
 
-	// statement
+	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
 }
 
 

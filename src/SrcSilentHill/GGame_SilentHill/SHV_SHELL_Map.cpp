@@ -5,10 +5,10 @@
 struct TRTTI;
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "SHV_SHELL_Map.h"
-
-
-
-
+#include "../../SrcCore/GCore/IUIManager.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -426,12 +426,12 @@ void _UI::TUIMapScript::UpdateNavigationArrows() // STUB: SHH 0x10d9b0b0
 
 }
 
-void _UI::TUIMapScript::ToggleZoomIn() // STUB: SHH 0x10d9b220
+void _UI::TUIMapScript::ToggleZoomIn() // FUNCTION: SHH 0x10d9b220
 {
-	// statement
+	if (m_bZoomedIn == true) m_bZoomedIn = false; else m_bZoomedIn = true;
 
-
-
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		if (m_bZoomedIn) IUIManager::Instance()->DisableCursor(); else IUIManager::Instance()->EnableCursor();
 }
 
 ICurrentMap* _UI::TUIMapScript::FindMapInLevel(const TIDString& mapName) // STUB: SHH 0x10d9b2a0
@@ -505,14 +505,14 @@ void _UI::TUIMapScript::UpdateCurrentMap() // STUB: SHH 0x10d9b480
 	// statement
 }
 
-TGMAttachment* _UI::TUIMapScript::GetUpperLeftCorner() const // STUB: SHH 0x10d9b850
+TGMAttachment* _UI::TUIMapScript::GetUpperLeftCorner() const // FUNCTION: SHH 0x10d9b850
 {
-	return 0;
+	return m_pCurrentMapScreenItem->GetAttachment(TIDStringLiteral("ATT_UpperLeftCorner"));
 }
 
-TGMAttachment* _UI::TUIMapScript::GetLowerRightCorner() const // STUB: SHH 0x10d9b8e0
+TGMAttachment* _UI::TUIMapScript::GetLowerRightCorner() const // FUNCTION: SHH 0x10d9b8e0
 {
-	return 0;
+	return m_pCurrentMapScreenItem->GetAttachment(TIDStringLiteral("ATT_LowerRightCorner"));
 }
 
 float _UI::TUIMapScript::GetMapWidth() const // STUB: SHH 0x10d9b970

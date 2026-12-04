@@ -26,7 +26,7 @@ struct TColor {
 	void Set(const TRGBA& pSrc); // stdcolor.h:349
 	void Set(const TColor&);
 	void Set(unsigned char pR, unsigned char pG, unsigned char pB) { a = 255; r = pR; g = pG; b = pB; } // stdcolor.h:44
-	void Set(unsigned char pA, unsigned char pR, unsigned char pG, unsigned char pB); // stdcolor.h:43
+	void Set(unsigned char pA, unsigned char pR, unsigned char pG, unsigned char pB) { a = pA; r = pR; g = pG; b = pB; } // stdcolor.h:43
 	bool operator==(const TColor& pSrc) const; // stdcolor.h:48
 	bool operator!=(const TColor& pSrc) const; // stdcolor.h:49
 	void SetTwoHighBytes(const unsigned short);
@@ -113,7 +113,7 @@ struct TRGBA {
 	void Cap();
 	void Clamp(); // stdcolor.h:221
 	unsigned int ToLong() const;
-	bool operator==(const TRGBA& other) const; // stdcolor.h:231
+	bool operator==(const TRGBA& other) const { return a == other.a && r == other.r && g == other.g && b == other.b; } // stdcolor.h:231
 	bool operator!=(const TRGBA& other) const; // stdcolor.h:232
 	TRGBA& operator+=(float);
 	TRGBA& operator+=(const TRGBA& rgbColor); // stdcolor.h:234

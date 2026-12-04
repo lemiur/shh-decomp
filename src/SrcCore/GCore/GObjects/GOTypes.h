@@ -23,6 +23,7 @@ enum CINESTATE {
 }; // sizeof 0x4
 
 struct IObject;
+struct TInstRenderData;
 namespace physics { struct TCollisionRep; }
 
 struct TGDamage;
@@ -73,7 +74,7 @@ struct TDListFields {
 	unsigned char listBack; /* +0x009 */
 	unsigned char pad[2]; /* +0x00A */
 	TDListFields(); // gotypes.h:550
-	void Reset(); // gotypes.h:551
+	void Reset() { pNext = pPrev = 0; inList = listBack = 0; } // gotypes.h:551
 }; // sizeof 0xC
 
 struct TNetworkInfo
@@ -224,6 +225,7 @@ struct TCollisionBound
 	void SetOwner(IObject* pObject) { m_pOwner = pObject; }
 	bool ContainsWorldPoint(const TVector& v) const;
 	bool ContainsPoint(const TVector& v) const;
+	void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int nRenderFilter); // PC only
 };
 
 namespace CollisionClass
@@ -419,9 +421,9 @@ struct TEventParams_Die
 
 struct TEventParams_Timer
 {
-	int handle;
-	int requestedDelay;
-	int actualDelay;
-};
+	int handle; /* +0x000 */
+	int requestedDelay; /* +0x004 */
+	int actualDelay; /* +0x008 */
+}; // sizeof 0xC
 
 #endif

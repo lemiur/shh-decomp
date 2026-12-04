@@ -7,7 +7,7 @@
 #include "StdMemory.h"
 #include "../system/RndMemory.h"
 #include <d3d9.h>
-
+#include "RndVtxFormat.h"
 enum eIMMBankType
 {
 	IMMBANKTYPE_VERTEX = 0,
@@ -103,42 +103,42 @@ bool TRndImmStream::s_bDiscardDynamicBuffer[RND_IMM_NUM_BUFFER_SETS];
 
 static unsigned int s_bankBufferIndex[RND_IMM_NUM_BUFFER_SETS];
 
+enum { RND_IMM_NUM_VTX_FORMATS = 7 };
+// GLOBAL: SHH 0x11dfda38
+TRndImmVtxFormat TRndImmGeometry::s_vtxFormats[RND_IMM_NUM_VTX_FORMATS];
+
+#define Int(value) static_cast<int>(value)
+
+enum { RND_IMM_CONSTRUCTED = 0x10 };
+enum { IMM_MAX_ORDINALS = 4 };
 
 
-
-
-
-
-
-
-
-
-TRndImmGeometryBatch::TRndImmGeometryBatch(unsigned int numHandles) // STUB: SHH 0x11044e80 // Handle-batch construction needs the original aligned allocation and public geometry constructor.
+TRndImmGeometryBatch::TRndImmGeometryBatch(unsigned int numHandles) // FUNCTION: SHH 0x11044e80
 {
+	m_pHandles = reinterpret_cast<TRndImmGeometry*>(new unsigned char[numHandles * sizeof(TRndImmGeometry)]);
+	if (m_pHandles)
+	{
+		m_numHandles = numHandles;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRndImmGeometry* pHandle = m_pHandles;
+		unsigned int numLinks = numHandles - 1;
+		while (numLinks--)
+		{
+			TRndImmGeometry* pNextHandle = pHandle + 1;
+			pHandle->m_flags = 0;
+			pHandle->m_pNextToDie = 0;
+			pHandle->m_pNextFree = pNextHandle;
+			pHandle = pNextHandle;
+		}
+		pHandle->m_flags = 0;
+		pHandle->m_pNextToDie = 0;
+		pHandle->m_pNextFree = 0;
+	}
+	else
+	{
+		m_numHandles = 0;
+	}
+	m_pNext = 0;
 
 
 
@@ -147,21 +147,21 @@ TRndImmGeometryBatch::TRndImmGeometryBatch(unsigned int numHandles) // STUB: SHH
 }
 
 
-TRndImmGeometryBatch::~TRndImmGeometryBatch() // STUB: SHH 0x11044f70 // Handle-batch destruction needs the public geometry destructor and array cleanup shape.
+TRndImmGeometryBatch::~TRndImmGeometryBatch() // FUNCTION: SHH 0x11044f70
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndImmGeometry* pHandle = m_pHandles;
+	while (m_numHandles--)
+	{
+		TRndImmGeometry* pNextHandle = pHandle + 1;
+		if (pHandle->m_flags & RND_IMM_CONSTRUCTED)
+		{
+			pHandle->m_flags &= ~RND_IMM_CONSTRUCTED;
+			delete pHandle;
+		}
+		pHandle = pNextHandle;
+	}
+	unsigned char* pBuffer = reinterpret_cast<unsigned char*>(m_pHandles);
+	delete[] pBuffer;
 
 
 
@@ -499,35 +499,35 @@ void TRndImmGeometry::Init(const int numHandles, const int numPreAllocHandles, c
 }
 
 
-void TRndImmGeometry::ShutDown() // STUB: SHH 0x11045bf0 // Geometry shutdown still needs the handle and material batch cleanup.
+void TRndImmGeometry::ShutDown() // FUNCTION: SHH 0x11045bf0
 {
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		TRndImmHandleCoordinator& coordinator = s_handleCoordinator[i];
 
+		TRndImmGeometryBatch* pGeomBatch = coordinator.m_pGeomHandleBatch;
+		while (pGeomBatch)
+		{
+			TRndImmGeometryBatch* pNextGeomBatch = pGeomBatch->m_pNext;
+			delete pGeomBatch;
+			pGeomBatch = pNextGeomBatch;
+		}
+		coordinator.m_pGeomHandleBatch = 0;
+		coordinator.m_pFreeHandle = 0;
 
+		TRndImmMaterialBatch* pBatch = coordinator.m_pMaterialBatch;
+		while (pBatch)
+		{
+			TRndImmMaterialBatch* pNextMaterialBatch = pBatch->m_pNext;
+			delete pBatch;
+			pBatch = pNextMaterialBatch;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < RND_IMM_NUM_VTX_FORMATS; ++i)
+	{
+		s_vtxFormats[i].Destroy();
+	}
 
 
 
@@ -782,49 +782,49 @@ void TRndImmStreamFormat::Clean() // FUNCTION: SHH 0x110463c0
 }
 
 
-void TRndImmStreamFormat::SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID) // STUB: SHH 0x11046420 // The stream-format decoder still needs the PC declaration usage mapping.
+void TRndImmStreamFormat::SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID) // FUNCTION: SHH 0x11046420
 {
+	if (pVtxFormat)
+	{
+		const TRndVtxAttribute* pAttrib = pVtxFormat->GetAttributes();
+		unsigned short numAttributes = pVtxFormat->GetNumAttributes();
+		unsigned short currentStream = 0;
+		unsigned short numElementOrdinals[RND_VTXATTRIBUTEUSAGE_NUMTYPES];
+		for (int i = 0; i < RND_VTXATTRIBUTEUSAGE_NUMTYPES; ++i)
+			numElementOrdinals[i] = 0;
+
+		while (numAttributes--)
+		{
+			if (pAttrib->m_usage == RND_VTXATTRIBUTEUSAGE_STREAMDELIMITER)
+			{
+				if (streamID == currentStream)
+				{
+					unsigned short offset = 0;
+					++pAttrib;
+					while (numAttributes > 0 && pAttrib->m_usage != RND_VTXATTRIBUTEUSAGE_STREAMDELIMITER)
+					{
+						unsigned short size = pAttrib->GetByteLengthOfVtxAttributeSize();
+						unsigned short ordinalIndex = numElementOrdinals[pAttrib->m_usage];
+						--numAttributes;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+						ASSERTMSG(ordinalIndex < IMM_MAX_ORDINALS, "Too many vertex attribute ordinals");
+						m_element[pAttrib->m_usage][ordinalIndex].m_offset = offset;
+						m_element[pAttrib->m_usage][ordinalIndex].m_size = size;
+						++numElementOrdinals[pAttrib->m_usage];
+						offset += size;
+						++pAttrib;
+					}
+					m_stride = offset;
+					return;
+				}
+				++currentStream;
+			}
+			++pAttrib;
+		}
+	}
 
 
 
@@ -838,16 +838,43 @@ void TRndImmStreamFormat::SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned sh
 }
 
 
-void TRndImmGeometry::SetVertexFormat(const TRndVtxFormat* pFormat) // STUB: SHH 0x11046610 // The vertex-format setter still needs its stream and fallback handling.
+void TRndImmGeometry::SetVertexFormat(const TRndVtxFormat* pFormat) // FUNCTION: SHH 0x11046610
 {
+	TRndVtxFormat* pVtxFormat = const_cast<TRndVtxFormat*>(pFormat);
+	TRndImmStream* pStreams = m_dataStream[m_renderBufferIndex];
+	pStreams[0].m_format.SetStreamFormat(pVtxFormat, 0);
+	pStreams[1].m_format.SetStreamFormat(pVtxFormat, 1);
+
+	m_pVtxFmt = pVtxFormat;
+
+	if (pStreams[1].m_format.m_stride)
+		pStreams[0].m_bIsIndexed = true;
 
 
 
 
 
+}
 
 
-
+void TRndImmGeometry::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x11046690
+{
+	if (m_coordSystem == RND3DCOORD)
+	{
+		if (pMatrix)
+		{
+			m_worldTransform[m_renderBufferIndex] = *pMatrix;
+			m_stateFlags[m_renderBufferIndex] += 0x10;
+			m_flags |= RND_IMM_HAS_WORLD_MATRIX;
+		}
+		else
+		{
+			m_worldTransform[m_renderBufferIndex].Identity();
+			m_stateFlags[m_renderBufferIndex] -= 0x10;
+			m_flags &= ~RND_IMM_HAS_WORLD_MATRIX;
+		}
+		m_stateFlags[m_renderBufferIndex] += 0x400008;
+	}
 
 
 
@@ -857,39 +884,12 @@ void TRndImmGeometry::SetVertexFormat(const TRndVtxFormat* pFormat) // STUB: SHH
 }
 
 
-void TRndImmGeometry::SetWorldMtx(const TMatrix4* pMatrix) // STUB: SHH 0x11046690 // The world-matrix setter still needs the coordinate-system and transform flags.
+void TRndImmGeometry::SetBound(const TBoundSphere& bound) // FUNCTION: SHH 0x110467a0
 {
+	m_boundSphere[m_renderBufferIndex] = bound;
+	m_stateFlags[m_renderBufferIndex] += 0x400000;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-void TRndImmGeometry::SetBound(const TBoundSphere& bound) // STUB: SHH 0x110467a0 // The bound setter still needs the plane-cache and state-flag operations.
-{
-
-
-
-
+	AddStateFlag(0x80, 0);
 
 }
 
@@ -1118,17 +1118,17 @@ void TRndImmGeometry::SetMaterial(const TResource<TRndMaterial>& pMaterial, TRnd
 	m_pMaterial->AttachToRenderable(this);
 	m_pImmMaterial = pImmMaterial;
 }
-
-
-void TRndImmGeometry::AddToRenderList(const int renderPipeID, const int numVerts) // STUB: SHH 0x11047110 // Render-list submission still needs the immediate-mode visibility and range checks.
+void TRndImmGeometry::AddToRenderList(const int renderPipeID, const int numVerts) // FUNCTION: SHH 0x11047110
 {
+	ASSERTMSG((renderPipeID > -1) && (renderPipeID < Int(TRndScene::GetNumActiveLists())), TString("Invalid render list!"));
+	ASSERTMSG(m_pMaterial.IsPtrValid(), TString("TRndImmGeometry::AddToRenderList::No material defined! You need to set a material for the ImmGeometry before rendering!"));
 
 
-
-
-
-
+	if (m_pMaterial.IsPtrValid())
+		TRndScene::GetSceneList(renderPipeID)->AddRenderable(this, 1);
 }
+
+
 
 
 void TRndImmGeometry::PrepareRender() // STUB: SHH 0x11047310 // The shared override declaration is private and retail emits a public PrepareRender symbol.
@@ -1213,20 +1213,20 @@ void TRndImmGeometry::SynchronizeForMultiThreading() // STUB: SHH 0x11047520 // 
 
 
 
-
-
-void TRndInstancedImmGeometry::AddToRenderList(const int renderPipeID) // STUB: SHH 0x11047530 // Instanced submission still needs the geometry flags and render-list operations.
+void TRndInstancedImmGeometry::AddToRenderList(const int renderPipeID) // FUNCTION: SHH 0x11047530
 {
+	ASSERTMSG((renderPipeID > -1) && (renderPipeID < Int(TRndScene::GetNumActiveLists())), TString("Invalid render list!"));
 
-
-
-
-
-
-
-
-
+	if (!(m_renderListFlags & (1 << renderPipeID)))
+	{
+		TRndScene::GetSceneList(renderPipeID)->AddRenderable(this, 1);
+		m_renderListFlags |= (1 << renderPipeID);
+	}
 }
+
+
+
+
 
 
 void TRndInstancedImmGeometry::Render() // FUNCTION: SHH 0x11047660

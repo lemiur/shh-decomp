@@ -60,7 +60,7 @@ struct TCachedChunkMesh
 	TMeshModelInterface* GetMeshIF() const;
 	const TGMMeshSpec& GetMeshSpec() const { return m_meshSpec; }
 	int GetSegment() const { return m_iSegment; }
-
+	friend struct TChunkMeshCache;
 	int m_refCount;
 
 private:

@@ -165,6 +165,21 @@ void char_script_Joshua::UpdateVariables(float elapsed) // STUB: SHH 0x1091f930
 	c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000);
 }
 
+void char_script_Joshua::InitLocals() // FUNCTION: SHH 0x10920da0
+{
+	parent::InitLocals();
+	sIdle = sq_idx_Josh_Idle;
+	sTurnL = sq_idx_Josh_TurnL_90;
+	sTurnR = sq_idx_Josh_TurnR_90;
+	sTurnL180 = sq_idx_Josh_TurnL_180;
+	sTurnR180 = sq_idx_Josh_TurnR_180;
+	sOmni_NavF = sq_idx_Josh_WalkF;
+	sOmni_Run = sq_idx_Josh_RunF;
+	bInTurn = false;
+	Run_Anim_Speed_Min = 0.5f;
+	Run_Anim_Speed_Max = 1.0f;
+}
+
 // STUB: SHH 0x10920e90 ??_Gchar_script_Joshua@@UAEPAXI@Z
 
 void char_script_Joshua::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1091fa00

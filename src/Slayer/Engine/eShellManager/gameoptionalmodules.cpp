@@ -87,7 +87,7 @@ static TRndWeatherManager* s_pWeatherManager;
 
 
 
-void GAMEMODULES::GameInitString(float& elapse, unsigned int& flags) // STUB: SHH 0x10f6b390 // The PC strLanguage member is four bytes beyond the offset in the shared TStaticParams declaration.
+void GAMEMODULES::GameInitString(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6b390
 {
 	switch (g_SelectedLanguage)
 	{

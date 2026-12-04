@@ -45,7 +45,7 @@ void TDebugGraph_Locator_Relative::CalcRelativePos() // STUB: SHH 0x10872aa0 // 
 
 }
 
-void TDebugGraph_Bar::RenderNormalizedValue(float value) // STUB: SHH 0x10872bf0 // Needs the graph locator or renderer geometry.
+void TDebugGraph_Bar::RenderNormalizedValue(float value) // FUNCTION: SHH 0x10872bf0
 {
 	value = MClamp(value, 0.0f, 1.0f);
 	RenderValue(value);

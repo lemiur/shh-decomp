@@ -123,4 +123,12 @@ struct TFragReport;
 
 bool G_GetMemoryStack(const char** descriptions, int& count, int maxCount);
 void Mem_EnableDualHeapScheme(); // stdmemory.cpp
+void Mem_ReportAndClearLevelHeapAllocations();
+// PC-only level-heap tracker defined in StdMemory.cpp; only the members other units call are declared here.
+class MemHeapTracker
+{
+public:
+	void ResetLevelHeap();
+};
+extern MemHeapTracker g_MemHeapTracker;
 #endif

@@ -14,9 +14,9 @@
 struct TRTTI;
 
 
-
-
-
+#include "../../SrcCore/GCore/GObjects/GameCharState.h"
+#include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 
 
 
@@ -92,51 +92,51 @@ void ISepulcher::Prop_Serialize() // FUNCTION: SHH 0x10cd7590
 
 
 
+void ISepulcher::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10cd76c0
+{
+	ICharacterSilentHill::Tick(params);
 
 
 
+	if (!pState->IsCurCategory(_sqcat_fullycommitted))
+	{
 
 
 
+		TMatrix4 origin(Mtx_GetWorld());
+		origin.rl.x = m_origin.x;
+		origin.rl.z = m_origin.z;
+		Teleport(origin, false, false, false, false, false, false);
+
+		if (m_pGlassAttack)
+		{
+			m_script->ExecuteTransition(m_pGlassAttack, m_nGlassAttackBlend, m_nGlassAttackSkip, 0, 6, 1.0f, false, false);
+			UnqueueGlassAttack();
+		}
+	}
+
+	if (m_idGlass)
+	{
+		TBossGlass* pGlass = rtti_cast<TBossGlass>(TGO::GetObject(m_idGlass, false));
+
+		ASSERT(pGlass != NULL);
 
 
+		if (pGlass && pGlass->GetHitTarget())
+		{
+			ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pScriptData->pState->pLocals->stalkTarget, false));
+
+			if (pTarget)
+			{
+				pTarget->ExecuteScript(TIDStringLiteral("HitByGlass"), 0.0f, 0);
+			}
 
 
+			pGlass->SetHitTarget(false);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

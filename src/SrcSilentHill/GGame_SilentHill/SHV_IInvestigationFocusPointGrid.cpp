@@ -5,8 +5,8 @@
 #include "StdSequenceOptimizers.hpp"
 #include <limits.h>
 #include "SHV_IInvestigationFocus.h"
-
-
+#include "SHV_IInvestigationPuzzleController.h"
+#include "SHV_IInvestigationFocusStates.h"
 void TXML2DGridLocation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e62500 // Open. The declined integer XML_Attr expansion leaves an extra stack slot and store in retail.
 {
 	f.XML_Attr("x", x); f.XML_Attr("y", y);
@@ -72,30 +72,30 @@ bool TXMLFocusPointref::ValidateData(int maxX, int maxY) // FUNCTION: SHH 0x10e6
 
 
 
+bool TXMLFocusPointref::CreateFocusPoints(EFocusPointTypes eFocusPointType, IInvestigation* pInvestigationObject, const TMatrix4& worldMat) // FUNCTION: SHH 0x10e62b90
+{
+	m_pFP = rtti_cast<IInvestigationFocusPoint>(TGO::Object_SpawnBegin(IInvestigationFocusPoint::GetClassScriptDef()));
+	ASSERT(m_pFP);
+	m_pFP->SetAction((IInvestigationFocusPoint::TIPActionEnum)eFocusPointType);
+	m_pFP->SetInvestigationObject(pInvestigationObject);
+
+	if (TGO::Object_SpawnEnd(m_pFP, 0, worldMat, true))
+	{
+		m_pFP->CreateStateMachine();
+		pInvestigationObject->AddFocusPoint(m_pFP);
 
 
+		TFocusPointGridLocationMessage message;
+		message.m_location = m_location;
+		m_pFP->GetState()->PuzzleControllerMessage(&message);
+	}
+	else
+	{
+		ASSERT(NULL);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void TXMLFocusPointref::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x10e62d40
 {
@@ -456,3 +456,7 @@ template void TArray<TXML2DGridLocation>::Add<TXML2DGridLocation const*>(TXML2DG
 
 // FUNCTION: SHH 0x10e64a90 ??$rtti_cast@UIInvestigationFocusPoint@@@@YAPAUIInvestigationFocusPoint@@PAUTRTTI@@@Z
 template IInvestigationFocusPoint* rtti_cast<IInvestigationFocusPoint>(TRTTI*);
+
+// FUNCTION: SHH 0x10e645b0 ??1TFocusPointGridLocationMessage@@UAE@XZ
+// FUNCTION: SHH 0x10e645d0 ??_GTFocusPointGridLocationMessage@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e64610 ??_GTPuzzleControllerMessage@@UAEPAXI@Z
