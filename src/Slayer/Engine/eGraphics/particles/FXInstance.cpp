@@ -172,4 +172,4 @@ TString TFXInstance::toString() const // FUNCTION: SHH 0x10ffa670
 
 // STUB: SHH 0x10ffa9d0 ?Allocate@?$TParticlePool@UTMatrix4Data@TMatrix4List@@@@QAEPAUTMatrix4Data@TMatrix4List@@XZ // The free-list Next expansion and local slots differ.
 // STUB: SHH 0x10ffaae0 ?Free@?$TParticlePool@UTMatrix4Data@TMatrix4List@@@@QAEPAUTMatrix4Data@TMatrix4List@@PAU23@@Z // The matrix-data Next expansion emits an extra branch.
-// STUB: SHH 0x10ffac20 ?GetIndex@?$TParticlePool@UTMatrix4Data@TMatrix4List@@@@QAEHPAUTMatrix4Data@TMatrix4List@@@Z
+// FUNCTION: SHH 0x10ffac20 ?GetIndex@?$TParticlePool@UTMatrix4Data@TMatrix4List@@@@QAEHPAUTMatrix4Data@TMatrix4List@@@Z

@@ -23,7 +23,7 @@ struct TParticle
 	unsigned short indexNext;
 
 	TParticle() : indexNext(0xffff) {} // FUNCTION: SHH 0x11009270
-	void SetNextIndex(unsigned short next);
+	void SetNextIndex(unsigned short next) { indexNext = next; }
 	unsigned short GetNextIndex();
 	virtual TParticle* Next() { return 0; }
 	virtual TParticle* GetPoolPointer() const { return 0; }
