@@ -276,28 +276,28 @@ bool TAIActionRushEnemy::TargetInMeleeRange(TAI* pAI) // STUB: SHH 0x1067ecd0
 
 
 
-bool TAIActionRushEnemy::ValidateAction(TAI* pAI) // STUB: SHH 0x1067ed90
+bool TAIActionRushEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067ed90
 {
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
-	return false;
-
-
-
-
-
-
-
-
-
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
+	if (pState && pState->GetStatus() == STATESTATUS_Failed)
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
-
-
-
+	return true;
 
 }
 

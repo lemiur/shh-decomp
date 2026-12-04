@@ -1,7 +1,7 @@
 #include "AIActionAttackFromCover.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
+#include "AIGoalBase.h"
 
 
 
@@ -91,22 +91,22 @@ void TAIActionAttackFromCover::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-void TAIActionAttackFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10677780
+void TAIActionAttackFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10677780
 {
 
 
-	// Recover the activation and state-machine calls.
+	RefreshHintFlags(pAI);
 
 
 
+	TAITools::HandleAIInCombat(pAI);
+	pAI->GetBrain()->Set_LastAttackTimeRanged(TAITools::GetElapsedTime());
 
 
 
+	pAI->SetState(STATE_Sequence);
 
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 }
 
 
@@ -183,32 +183,32 @@ bool TAIActionAttackFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-bool TAIActionAttackFromCover::ValidateAction(TAI* pAI) // STUB: SHH 0x106778f0
+bool TAIActionAttackFromCover::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106778f0
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
 
 
+	if (pAI->GetBrain()->Get_CurrentGoal()->GetGoalType() != GOALTYPE_Ambush && !pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		return false;
+	}
 
 
 
+	if (!AtValidCoverHint(pAI, pAI->GetBrain()->Get_HintUsageInfo().m_coverFlags, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
+	return true;
 }
 
 
