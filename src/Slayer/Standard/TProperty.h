@@ -14,7 +14,7 @@ struct TPropertySystem;
 struct TString;
 struct TArchive;
 struct TProperty : public TRTTI /* +0x0 */ {
-	RTTI_DECLARE(TProperty, TRTTI)
+	RTTI_DECLARE_NO_ID(TProperty, TRTTI)
 	short offset; /* +0x004 */
 	short maxItem; /* +0x006 */
 	const char* pszDesc; /* +0x008 */
@@ -78,13 +78,13 @@ struct TProperty_GroupInterface : public TProperty
 	bool m_bDestroyChildren;
 
 	TProperty_GroupInterface() { pCreatedFile = 0; nCreatedLine = 0; m_bDestroyChildren = false; } // FUNCTION: SHH 0x100f51e0 // The original-unit byte and referent check is pending.
-	TProperty_GroupInterface(const char* _file, int _line);
+	TProperty_GroupInterface(const char* _file, int _line) { pCreatedFile = _file; nCreatedLine = _line; m_bDestroyChildren = false; }
 	virtual ~TProperty_GroupInterface() { if (m_bDestroyChildren) ClearAndDelete(dChild); }
 	virtual void SetConstraints(const TArray<TProperty*>& aPropertyArray);
 	virtual void InitProperty(const TProperty* pProperty);
 	virtual int GetListLength(void* const aPropertyDataPtr) const;
 	virtual unsigned int GetPropType() const;
-	virtual const char* GetPropTypeName() const;
+	virtual const char* GetPropTypeName() const { return "Group"; }
 	virtual void SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex);
 	virtual TString GetString(void* const aPropertyDataPtr, short nArrayIndex) const;
 	virtual int GetValidChildCount(void* const aPropertyDataPtr, short nArrayIndex) const;
@@ -220,8 +220,8 @@ enum EPropType {
 	eptVector = 20,
 	eptTotal = 21,
 };
-
-
+inline unsigned int TProperty_GroupInterface::GetPropType() const { return eptGroup; }
+inline void TProperty_GroupInterface::SetString(const TString&, void* const, short) { Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s because it is a Group", pszDesc))); }
 
 
 

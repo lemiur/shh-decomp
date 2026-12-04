@@ -128,7 +128,7 @@ public:
 	void GetBonesFromSkeleton();
 	void RemoveReferences();
 	void CleanupLevelData();
-
+	const TCBoneAnimTarget& GetTCBoneAnimTarget() const;
 protected:
 	int m_iSkeletonData;
 	int m_iBoneGroup;

@@ -14,7 +14,7 @@ namespace physics
 {
 struct TPhantom : public TCollisionRep, public TEntityNode<TPhantom>
 {
-	RTTI_DECLARE(TPhantom, TCollisionRep)
+	RTTI_DECLARE_NO_ID(TPhantom, TCollisionRep)
 	TPhantom(IObject* owner, const TPhantomProps& props, hkpShape* shape); // havokphantom.cpp:95
 	virtual ~TPhantom(); // override, havokphantom.cpp:156
 	void Init(); // havokphantom.cpp:170
