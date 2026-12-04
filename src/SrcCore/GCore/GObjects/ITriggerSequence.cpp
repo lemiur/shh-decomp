@@ -146,10 +146,10 @@ void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 
 
-ICharacter* ITriggerSequence::GetCharacter() // STUB: SHH 0x104f6ef0 // Verify the spawn-player accessor and assertion frame.
+ICharacter* ITriggerSequence::GetCharacter() // FUNCTION: SHH 0x104f6ef0
 {
-	IPointSpawnPlayer* pSpawn = rtti_cast<IPointSpawnPlayer>(m_pCharacter.GetPtr());
-	if (pSpawn) return pSpawn->GetPlayer();
+	if (IPointSpawnPlayer* p = rtti_cast<IPointSpawnPlayer>(m_pCharacter.GetPtr()))
+		return p->GetPlayer();
 	ICharacter* pCharacter = static_cast<ICharacter*>(m_pCharacter ? m_pCharacter.GetPtr() : TGO::GetPlayer());
 	ASSERTMSG(pCharacter, "ITriggerSequence can't get character.");
 	return pCharacter;
