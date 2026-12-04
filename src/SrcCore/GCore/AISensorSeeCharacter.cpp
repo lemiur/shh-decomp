@@ -12,9 +12,9 @@ template bool const& TArray<bool>::At(int)const ;
 #include "AISensorMgr.h"
 #include "AIWorkingMemory.h"
 #include "GObjects/ICharacter.h"
-
-
-
+#include "AITriggers.h"
+#include "AITools.h"
+#include "AIEvents.h"
 
 
 
@@ -114,8 +114,26 @@ TAIWMFact* TAISensorSeeCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pSt
 
 float TAISensorSeeCharacter::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x10692b20
 {
-	// Blocked: retail inlines TAI::GetEvents with ASSERT(m_pEvents) at ai.h:162; the AI.h accessor has no assert.
-	return 0;
+
+
+	float fNewStim = Parent::IncreaseStimulation(fCurrentStim, fRateModifier, pStimRecord, pStimulus);
+
+
+
+
+	if (fCurrentStim < 1.0 && fNewStim >= 1.0 && TAITools::ShouldAttack(m_pAI, pStimRecord->m_hStimulusSource, false))
+	{
+		m_pAI->GetEvents()->HandleEvent(AIEVENT_NewThreatSpotted, (void*)pStimRecord->m_hStimulusSource);
+
+
+
+		m_pAI->GetBrain()->Set_Awareness(AWARE_Alert);
+
+
+
+		m_pAI->GetBrain()->Set_InvalidateTarget(true);
+		m_pAI->GetBrain()->Set_SelectAction(true);
+	}
 
 
 
@@ -126,25 +144,7 @@ float TAISensorSeeCharacter::IncreaseStimulation(float fCurrentStim, float fRate
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return fNewStim;
 
 }
 

@@ -57,4 +57,25 @@ protected:
 
 extern const char* s_AIEventNamesCore[];
 
+enum EAIEvent
+{
+	AIEVENT_INVALID = -1,
+	AIEVENT_FirstThreatDetected = 0,
+	AIEVENT_FirstThreatSpotted = 1,
+	AIEVENT_TookDamage = 2,
+	AIEVENT_SquadMemberTookDamage = 3,
+	AIEVENT_SquadMemberDied = 4,
+	AIEVENT_Suppressed = 5,
+	AIEVENT_HeardEnemy = 6,
+	AIEVENT_DamagedEnemy = 7,
+	AIEVENT_AttackedEnemyMelee = 8,
+	AIEVENT_WeaponAcquired = 9,
+	AIEVENT_NewThreatSpotted = 10,
+	AIEVENT_NewThreatDetected = 11,
+	AIEVENT_HeardNoise = 12,
+	AIEVENT_EveryFrame = 13,
+	AIEVENT_CantPathToEnemy = 14,
+	AIEVENT_MAX_CORE = 15,
+};
+
 #endif

@@ -145,6 +145,6 @@ private:
 	bool m_bStimulusCriticalSection; /* +0x01C */
 	TArray<TAI*> m_dSensing; /* +0x020 */
 	TSimplePool<TAIStimulusRecord> m_dStimulusPool; /* +0x040 */
+	friend struct TAIMgr;
 }; // sizeof 0x60
-
 #endif

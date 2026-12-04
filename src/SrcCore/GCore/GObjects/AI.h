@@ -66,7 +66,7 @@ struct TAI
 	IAIHint* GetCurrentHint(bool bMustBeUsing);
 	TAISquad* GetCurrentSquad();
 	TAINavigationMgr_NavMesh* GetNavigation() const { return m_pNavigationMgr; }
-	TAIEvents* GetEvents() const { return m_pEvents; }
+
 	TAIDialogMgr* GetDialogMgr() const { return m_pDialogMgr; }
 	TAIPathKnowledgeMgr* GetPathKnowledgeMgr() const { return m_pPathKnowledgeMgr; }
 	TAIWeaponMgr* GetWeaponMgr() const { return m_pWeaponMgr; }
@@ -159,6 +159,7 @@ public:
 	void Enable(bool bEnabled);
 	unsigned int GetCollisionFlags(bool bIncludeObjects) const;
 	ICharacter* GetCharacter() const { return m_pCharacter; }
+	TAIEvents* GetEvents() const { ASSERT(m_pEvents); return m_pEvents; }
 	ICharacter* m_pCharacter; /* +0x0F8 */
 	bool IsWalkable(const TVector& target, const TVector* pOptionalSource, bool bWalkTo, float clampMax);
 protected:

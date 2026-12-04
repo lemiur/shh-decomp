@@ -28,6 +28,6 @@ protected:
 	unsigned int m_iNextSquadToUpdate; /* +0x028 */
 	float m_fSquadRegenRate; /* +0x02C */
 	float m_fNextSquadRegenTime; /* +0x030 */
+	friend struct TAIMgr;
 }; // sizeof 0x34
-
 #endif
