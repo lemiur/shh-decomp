@@ -84,7 +84,7 @@ namespace scripting
 {
 struct TCollisionDef
 {
-	TCollisionDef(const TIDString& name, unsigned int zone);
+	TCollisionDef(const TIDString& name, unsigned int zone) : m_name(name), m_zone(zone) {}
 	TIDString m_name;
 	unsigned int m_zone;
 };
@@ -885,6 +885,8 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
+protected:
+	int DefineCollisionCapsule(const char* name, unsigned int zone);
 };
 } // namespace scripting
 struct TAISquad;

@@ -324,8 +324,9 @@ public:
 	bool Get_TargetIsWalkable() const { return m_bTargetIsWalkable; }
 	bool Get_CanAttackMelee() const { return m_bCanAttackMelee; }
 	void Set_IgnoreQuadrantToAttack(bool bIgnore) { m_bIgnoreAttackQuadrant = bIgnore; }
+	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
+	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
 }; // sizeof 0x2C0
-
 
 
 
