@@ -73,4 +73,6 @@ inline T MathAbs(const T t1)
 
 bool MValidFloat(float value);
 
+float MACos(const float value);
+
 #endif

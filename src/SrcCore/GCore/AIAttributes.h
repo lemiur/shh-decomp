@@ -170,7 +170,7 @@ struct TAIAttributes
 	void Set_OuterWaitRadius(float);
 	float Get_InnerWaitRadius(); // aiattributes.h:277
 	void Set_InnerWaitRadius(float);
-	bool Get_CanAttackRanged(); // aiattributes.h:280
+	bool Get_CanAttackRanged() { return m_Data.m_bCanAttackRanged; } // aiattributes.h:280
 	void Set_CanAttackRanged(bool);
 	float Get_EncroachmentAggression(); // aiattributes.h:283
 	void Set_EncroachmentAggression(float);
@@ -238,7 +238,7 @@ struct TAIAttributes
 	void Set_Nav_WithSplineTurnSpeedMin(float);
 	float Get_Nav_WithSplineTurnSpeedMax(); // aiattributes.h:380
 	void Set_Nav_WithSplineTurnSpeedMax(float);
-	float Get_Nav_IMSInteractDotCompare(); // aiattributes.h:382
+	float Get_Nav_IMSInteractDotCompare() { return m_Data.m_fNav_IMSInteractDotCompare; } // aiattributes.h:382
 	void Set_Nav_IMSInteractDotCompare(float);
 	float Get_Nav_CharAvoidanceDotCompare(); // aiattributes.h:384
 	void Set_Nav_CharAvoidanceDotCompare(float);

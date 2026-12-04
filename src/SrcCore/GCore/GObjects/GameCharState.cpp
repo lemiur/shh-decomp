@@ -342,15 +342,15 @@ void TCharState::SetPreviewModeAnim(short anim) // FUNCTION: SHH 0x10585e60
 
 
 
+void TCharState::AcceptTrans(int index) // FUNCTION: SHH 0x10586100
+{
+	TArray<TAITrans>& dTrans = m_bBuddyMode ? m_dBufferedBuddyAI : m_dBufferedAI;
 
+	for (int i = 0; i < dTrans.Length(); ++i)
+		dTrans.At(i).pass = false;
 
-
-
-
-
-
-
-
+	dTrans.At(index).pass = true;
+}
 
 void TCharState::Update() // FUNCTION: SHH 0x10586190
 {
@@ -503,12 +503,12 @@ void TCharState::RemoveCatOverrideFromSeq(scripting::TSequence* seq, unsigned in
 	AddOrRemoveOverride(false, false, seq, TBitField<96>(cat));
 }
 
-
-
-
-
-
-
+void TCharState::RemoveAllCatOverridesFrom(scripting::TSequence* seq) // FUNCTION: SHH 0x10586930
+{
+	TBitField<96> c;
+	c.SetAll();
+	AddOrRemoveOverride(false, false, seq, c);
+}
 
 
 

@@ -2023,15 +2023,15 @@ void ICameraControlManager::UnTriggerDefaultCamera(const char* queryName) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::PopDefaultCamera() // FUNCTION: SHH 0x104958f0
+{
+	ASSERT(!m_cameraStack.IsEmpty());
+	if (m_cameraStack.Top())
+	{
+		TriggerDefaultCamera(m_cameraStack.Top(), true, true);
+		m_cameraStack.Pop();
+	}
+}
 
 
 bool ICameraControlManager::IsDefaultCameraActive(const char* queryName) // FUNCTION: SHH 0x10495980
@@ -2411,16 +2411,16 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 
 
+void ICameraControl::PreCache() // FUNCTION: SHH 0x10498a60
+{
 
 
-
-
-
-
-
-
-
-
+	for (int i = m_dComponentList.Length() - 1; i >= 0; --i)
+	{
+		if (m_dComponentList[i].GetData())
+			m_dComponentList[i].GetData()->PreCache(this);
+	}
+}
 
 
 
@@ -2845,11 +2845,11 @@ void ICameraControl::Event_BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10499e
 
 
 
-
-
-
-
-
+void ICameraControl::AddComponent(unsigned int Trait, TCameraControlComponentBase* pComponent) // FUNCTION: SHH 0x10499fa0
+{
+	m_dComponentList.Add(TCameraControlComponentController());
+	m_dComponentList.Back().SetData(Trait, pComponent);
+}
 
 
 

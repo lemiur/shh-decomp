@@ -1,6 +1,6 @@
 #ifndef AIMGR_H
 #define AIMGR_H
-
+#include "StdAssert.h"
 #include "StdDynArray.h"
 
 struct TAI;
@@ -52,5 +52,92 @@ protected:
 	static TArray<TAI*>* s_pdRegisteredAIs;
 	static int s_iNextAIToProcess;
 };
+
+struct TAITimeMgr
+{
+protected:
+	TAITimeMgr();
+	~TAITimeMgr();
+
+public:
+	void Tick(float fElapsed);
+	float GetLastDelta() const { return m_fAILastDelta; }
+	float GetElapsedTime() const { return m_fAIElapsed; }
+
+protected:
+	float m_fAILastDelta;
+	float m_fAIElapsed;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline float TAIMgr::GetElapsedTime() // FUNCTION: SHH 0x105f6a70
+{
+	ASSERT(s_pTimeMgr);
+	return s_pTimeMgr->GetElapsedTime();
+}
 
 #endif

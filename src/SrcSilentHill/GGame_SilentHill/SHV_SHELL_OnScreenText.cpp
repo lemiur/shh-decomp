@@ -11,9 +11,9 @@
 #include "StdAssert.h"
 #include "GO.h"
 #include "SHV_ISilentHillGuiManager.h"
-
-
-
+#include "SHV_ICharacterSilentHill.h"
+#include "CharacterInventory.h"
+#include "IWeapon.h"
 
 
 
@@ -777,21 +777,21 @@ void _UI::TUIDialogueTreeScript::Deactivate() // FUNCTION: SHH 0x10da1150
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIDialogueTreeScript::AnimateResponse(int eCommand) // FUNCTION: SHH 0x10da1500
+{
+	for (int i = 0; i < m_dResponseDataList.Length(); ++i)
+	{
+		if (eCommand == m_dResponseDataList[i].m_eCommand)
+		{
+			TUIController* pAnimateController = m_dResponseDataList[i].m_pAnimateController;
+			if (pAnimateController)
+			{
+				pAnimateController->Trigger(0);
+				m_lastSelectedResponse = i;
+			}
+		}
+	}
+}
 
 
 
@@ -875,14 +875,14 @@ _UI::TUIAmmoCountScript::~TUIAmmoCountScript() // FUNCTION: SHH 0x10da1670
 
 
 
+IWeapon* _UI::TUIAmmoCountScript::GetPlayerHeldWeapon() const // FUNCTION: SHH 0x10da1d80
+{
+	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	if (!pPlayer)
+		return 0;
 
-
-
-
-
-
-
-
+	return rtti_cast<IWeapon>(pPlayer->Inventory()->HeldItem());
+}
 
 
 
@@ -995,14 +995,14 @@ void _UI::TUIAmmoCountScript::DeactivateAmmoCount() // FUNCTION: SHH 0x10da21d0
 
 
 
+void _UI::TUIAmmoCountScript::TurnOffInstantly() // FUNCTION: SHH 0x10da2210
+{
+	DeactivateAmmoCount();
 
-
-
-
-
-
-
-
+	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	if (pPlayer)
+		pPlayer->Inventory()->SetLastHeld(0);
+}
 
 
 

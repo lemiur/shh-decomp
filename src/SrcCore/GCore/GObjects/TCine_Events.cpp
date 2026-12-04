@@ -5,9 +5,9 @@
 #include "StdRTTI.h"
 #include "TCine_Events.h"
 #include <limits.h>
+#include "Properties.h"
 
-
-
+enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 
 
 
@@ -114,16 +114,16 @@ TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
 
 
 
-
-
-
-
-
-
-
-
-
-
+bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
+{
+	// The family boundary names are reconstructed.
+	enum { InterpBegin = 1000, InterpEnd = 1010, PhaseBegin = 10000, PhaseEnd = 10002,
+		InstantBegin = 20000, InstantEnd = 20009, ScrollingTextureBegin = 30000, ScrollingTextureEnd = 30013 };
+	return (nEventType > InterpBegin && nEventType < InterpEnd) ||
+		(nEventType > PhaseBegin && nEventType < PhaseEnd) ||
+		(nEventType > InstantBegin && nEventType < InstantEnd) ||
+		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
+}
 
 
 
@@ -758,58 +758,58 @@ void TCine_LocalRotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778
 
 
 
+void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10778480 // Retail retains more stack storage around the hash lookup.
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		if (m_bObjectPointerContainsID)
+		{
+
+			m_pLookAtObject = reinterpret_cast<IObject*>(aRefLinkHash.Find(reinterpret_cast<unsigned int>(m_pLookAtObject.GetPtr())));
+			m_bObjectPointerContainsID = false;
+		}
+	}
+}
+
+bool TCine_LookAt::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x10778510
+{
+	bool bIsRef = false;
+
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = reinterpret_cast<IInstance*>(nRef);
+		bIsRef = m_pLookAtObject.GetPtr() == pInstance;
+	}
+
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
+
+void TCine_LookAt::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10778570
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = reinterpret_cast<IInstance*>(nRefOld);
+		IInstance* pInstanceNew = reinterpret_cast<IInstance*>(nRefNew);
 
+		if (m_pLookAtObject.GetPtr() == pInstanceOld)
+		{
+			m_pLookAtObject = rtti_cast<IObject>(pInstanceNew);
+		}
+	}
+}
 
+void TCine_LookAt::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107785f0
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (nRefType == ertiInstance)
+	{
+		aRefArray.Add(InstToRefLinkCast(m_pLookAtObject.GetPtr()));
+	}
+}
 
 
 
@@ -1052,8 +1052,18 @@ void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 
 
 
+void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x10778fa0
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		{
+			aRefArray.Add(InstToRefLinkCast(m_dTriggerObjects.At(i).GetPtr()));
+		}
+	}
+}
 
 
 
@@ -1165,68 +1175,58 @@ void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 
 
 
+void TCine_SequenceTrigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10779510 // Retail retains more stack storage around the hash lookup.
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		if (m_bObjectPointerContainsID)
+		{
 
+			m_pTriggerObject = reinterpret_cast<IObject*>(aRefLinkHash.Find(reinterpret_cast<unsigned int>(m_pTriggerObject.GetPtr())));
+			m_bObjectPointerContainsID = false;
+		}
+	}
+}
 
+bool TCine_SequenceTrigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107795a0
+{
+	bool bIsRef = false;
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = RefLinkToInstCast(nRef);
+		bIsRef = m_pTriggerObject.GetPtr() == pInstance;
+	}
 
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
 
+void TCine_SequenceTrigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10779610
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
+		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
 
+		if (m_pTriggerObject.GetPtr() == pInstanceOld)
+		{
+			m_pTriggerObject = rtti_cast<IObject>(pInstanceNew);
+		}
+	}
+}
 
+void TCine_SequenceTrigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107796a0
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (nRefType == ertiInstance)
+	{
+		aRefArray.Add(InstToRefLinkCast(m_pTriggerObject.GetPtr()));
+	}
+}
 
 
 
@@ -1994,57 +1994,57 @@ void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 
 
 
+void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x1077c520 // Retail retains more stack storage around the hash lookup.
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		if (m_bObjectPointerContainsID)
+		{
+
+			m_pEnabler = reinterpret_cast<IEnabler*>(aRefLinkHash.Find(reinterpret_cast<unsigned int>(m_pEnabler.GetPtr())));
+			m_bObjectPointerContainsID = false;
+		}
+	}
+}
+bool TCine_SequenceSwitch::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x1077c5b0
+{
+	bool bIsRef = false;
+
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = RefLinkToInstCast(nRef);
+		bIsRef = m_pEnabler.GetPtr() == pInstance;
+	}
+
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
+void TCine_SequenceSwitch::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x1077c620
+{
 
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
+		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
+
+		if (m_pEnabler.GetPtr() == pInstanceOld)
+		{
+			m_pEnabler = rtti_cast<IEnabler>(pInstanceNew);
+		}
+	}
+}
 
 
+void TCine_SequenceSwitch::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x1077c6b0
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (nRefType == ertiInstance)
+	{
+		aRefArray.Add(InstToRefLinkCast(m_pEnabler.GetPtr()));
+	}
+}
 
 
 
