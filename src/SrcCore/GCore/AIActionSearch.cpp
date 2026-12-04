@@ -5,8 +5,8 @@
 #include "AITools.h"
 #include "AIWeaponTools.h"
 #include "AIWorkingMemory.h"
-#include "AISensorMgr.h"
-#include "AISensorSeeCharacter.h"
+
+
 
 
 
@@ -333,12 +333,12 @@ void TAIActionSearch::ClearSearchTask(TAI* pAI, TAIWMFact* pFact) // FUNCTION: S
 void TAIActionSearch::SetSearchTarget(TAI* pAI, unsigned int hTarget) // STUB: SHH 0x1067f980
 {
 
-	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+	// Recover the retail control flow and call sites.
 
-	if (pSensor)
-	{
-		pSensor->SetForceNoCacheObject(hTarget);
-	}
+
+
+
+
 }
 
 
