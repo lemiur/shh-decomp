@@ -53,26 +53,26 @@ _UI::TUIScreenItem::~TUIScreenItem() // FUNCTION: SHH 0x107facc0
 	ClearAndDelete(m_dChildren);
 }
 
+void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107fad40
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIScreenItem::GetOptions(TOptionsList& aOptionsList) // STUB: SHH 0x107fae10
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 void _UI::TUIScreenItem::PreCache() // FUNCTION: SHH 0x107fb010
 {
@@ -106,22 +106,22 @@ void _UI::TUIScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x107fb130
 	}
 }
 
+void _UI::TUIScreenItem::FreeLevelData() // STUB: SHH 0x107fb1a0
+{
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void _UI::TUIScreenItem::Render() // FUNCTION: SHH 0x107fb250
 {
@@ -175,27 +175,27 @@ _UI::TUIElement* _UI::TUIScreenItem::Find(const TIDString& name) // FUNCTION: SH
 
 
 
-
-
-
-void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107fb440
+void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bool bIncludeRoot) // STUB: SHH 0x107fb4a0
 {
-	TVector renderPosition;
-	GetRenderPosition(renderPosition);
-	bounds.x = renderPosition.x;
-	bounds.y = renderPosition.y;
-	bounds.width = 0.0f;
-	bounds.height = 0.0f;
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
 }
 
+_UI::TUIScreenItem* _UI::TUIScreenItem::GetChild(TIDString) const // STUB: SHH 0x107fb510
+{
+	// statement
+
+	// statement
+	// statement
 
 
-
-
-
-
-
-
+	return 0;
+}
 
 void _UI::TUIScreenItem::SetVisible(bool bVisible) // FUNCTION: SHH 0x107fb660
 {
@@ -243,18 +243,18 @@ void _UI::TUIScreenItem::AddComponent(TUIControllerComponent* pController) // FU
 	m_dComponents.Add(pController);
 	pController->OnComponentAdded(this);
 }
+void _UI::TUIScreenItem::RemoveComponent(_UI::TUIControllerComponent* pController) // STUB: SHH 0x107fb820
+{
+
+	// statement
 
 
 
 
 
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 
 
@@ -324,51 +324,51 @@ _UI::TUITextScreenItem::TUITextScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIS
 {
 }
 
-
-
-
-
-
+void _UI::TUITextScreenItem::SetText(TIDString) // STUB: SHH 0x107fb9d0
+{
+	// statement
+	// statement
+}
 
 void _UI::TUITextScreenItem::ClearText() // FUNCTION: SHH 0x107fba90
 {
 	m_pText = 0;
 }
 
+void _UI::TUITextScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107fbab0
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
+
+void _UI::TUITextScreenItem::GetOptions(TOptionsList& aOptionsList) // STUB: SHH 0x107fbba0
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
+
+void _UI::TUITextScreenItem::Init() // STUB: SHH 0x107fbca0
+{
+	// statement
 
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 TIDString _UI::TUITextScreenItem::GetFontName() const // FUNCTION: SHH 0x107fbd80
 {
@@ -465,24 +465,24 @@ float _UI::TUITextScreenItem::GetWidthScale() const // FUNCTION: SHH 0x107fbfd0
 
 
 
+void _UI::TUITextScreenItem::Clone(_UI::TUITextScreenItem* pScreenItem) // STUB: SHH 0x107fc5e0
+{
+	// statement
 
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 
 
@@ -538,12 +538,12 @@ void _UI::TUINonLocalizedTextScreenItem::GetOptions(TOptionsList& aOptionsList) 
 	aOptionsList.Opt_AddString("Text", m_text, 0);
 }
 
-
-
-
-
-
-
+void _UI::TUINonLocalizedTextScreenItem::SetNonLocalizedText(TString) // STUB: SHH 0x107fceb0
+{
+	// statement
+	// statement
+	// statement
+}
 
 void _UI::TUINonLocalizedTextScreenItem::Init() // FUNCTION: SHH 0x107fcf60
 {
@@ -589,14 +589,14 @@ void _UI::TUINonLocalizedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107f
 
 
 
-
-
-
-
-
-
-
-
+void _UI::TUIWordWrappedTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107fd1e0
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 
 
@@ -717,14 +717,27 @@ _UI::TUIWordWrappedTextScreenItem::~TUIWordWrappedTextScreenItem() // FUNCTION: 
 
 
 
+void _UI::TUIWordWrappedTextScreenItem::FreeLevelData() // STUB: SHH 0x107fda10
+{
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+}
 
+bool _UI::TUIWordWrappedTextScreenItem::OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound) // STUB: SHH 0x107fdab0
+{
+	// statement
 
+	// statement
 
+	// statement
 
 
 
@@ -732,11 +745,17 @@ _UI::TUIWordWrappedTextScreenItem::~TUIWordWrappedTextScreenItem() // FUNCTION: 
 
 
 
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
 
 
@@ -744,8 +763,11 @@ _UI::TUIWordWrappedTextScreenItem::~TUIWordWrappedTextScreenItem() // FUNCTION: 
 
 
 
+	// statement
 
 
+	return false;
+}
 
 
 
@@ -768,32 +790,10 @@ _UI::TUIWordWrappedTextScreenItem::~TUIWordWrappedTextScreenItem() // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int _UI::TUIWordWrappedTextScreenItem::GetLineWidth(int lineIndex) const // STUB: SHH 0x107fdcc0
+{
+	return 0;
+}
 
 
 
@@ -1078,27 +1078,53 @@ void _UI::TUITextureScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTI
 
 
 
+void _UI::TUITextureScreenItem::ClearTexture(bool bClearTextureName) // STUB: SHH 0x107fec50
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUITextureScreenItem::SetTextureFrame(unsigned int frameNumber) // STUB: SHH 0x107fecf0
+{
+	// statement
+	// statement
+}
 
 void _UI::TUITextureScreenItem::Init() // FUNCTION: SHH 0x107feae0
 {
 	TUIStreamingScreenItem::Init();
 	SetTexture(m_textureFileName);
+}
+
+
+
+void _UI::TUITextureScreenItem::Render() // STUB: SHH 0x107fede0
+{
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+}
+
+unsigned int _UI::TUITextureScreenItem::GetRenderFlags() const // FUNCTION: SHH 0x107fefb0
+{
+
+	unsigned int unk1 = 0x0c;
+	return unk1;
 }
 
 
@@ -1113,39 +1139,13 @@ void _UI::TUITextureScreenItem::Init() // FUNCTION: SHH 0x107feae0
 
 
 
+void _UI::TUITextureScreenItem::GetRenderParams(_UI::TUISimpleRenderParameters& params) const // STUB: SHH 0x107ff050
+{
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 
@@ -1182,33 +1182,33 @@ TResource<TRndTexture> _UI::TUITextureScreenItem::GetTexture() const // FUNCTION
 	return TResource<TRndTexture>();
 }
 
+void _UI::TUIHeavyTextureScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ff330
+{
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 
 
@@ -1308,17 +1308,17 @@ TRndTexture* _UI::TUIHeavyTextureScreenItem::GetTextureOverride() const // FUNCT
 
 
 
+void _UI::TUIHeavyTextureScreenItem::GetColor(TColor& color) const // STUB: SHH 0x107fff40
+{
+	// statement
+
+	// statement
+
+	// statement
 
 
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 
@@ -1536,161 +1536,161 @@ _UI::TUIMeshScreenItem::~TUIMeshScreenItem() // FUNCTION: SHH 0x10800850
 
 
 
+void _UI::TUIMeshScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10800b70
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
+void _UI::TUIMeshScreenItem::GetOptions(TOptionsList& aOptionsList) // STUB: SHH 0x10800c30
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
+TGMAttachment* _UI::TUIMeshScreenItem::GetAttachment(TIDString) const // STUB: SHH 0x10800e00
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+	return 0;
+}
 
+void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // STUB: SHH 0x10800f80
+{
 
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
+}
 
+void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowName) // STUB: SHH 0x10801340
+{
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
 
+	// statement
+}
 
 
 
 
 
 
+void _UI::TUIMeshScreenItem::GetMeshCenter() // STUB: SHH 0x108014e0
+{
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+}
 
+void _UI::TUIMeshScreenItem::AddModelToLights() // STUB: SHH 0x108015a0
+{
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1715,41 +1715,78 @@ void _UI::TUIMeshScreenItem::Release() // FUNCTION: SHH 0x108014c0
 
 
 
+void _UI::TUIMeshScreenItem::CreateLightList() // STUB: SHH 0x108018e0
+{
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
+	// statement
 
 
 
 
+}
 
+void _UI::TUIMeshScreenItem::Init() // STUB: SHH 0x10801a10
+{
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+}
 
+void _UI::TUIMeshScreenItem::FreeLevelData() // STUB: SHH 0x10801d80
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
 
 
+}
 
 
 
@@ -1765,54 +1802,17 @@ void _UI::TUIMeshScreenItem::Release() // FUNCTION: SHH 0x108014c0
 
 
 
+void _UI::TUIMeshScreenItem::Tick(float elapsed) // STUB: SHH 0x10801e50
+{
+	// statement
+	// statement
 
+	// statement
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 
@@ -1973,3 +1973,17 @@ template _UI::TUILightScreenItem* rtti_cast<_UI::TUILightScreenItem>(TRTTI*);
 // FUNCTION: SHH 0x10805900 ??_ETUIMeshScreenItem@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10805ab0 ??C?$TResource@UTRndTexture@@@@QBEPBUTRndTexture@@XZ
 template const TRndTexture* TResource<TRndTexture>::operator->() const;
+
+void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107fb440
+{
+	TVector renderPosition;
+	GetRenderPosition(renderPosition);
+	bounds.x = renderPosition.x;
+	bounds.y = renderPosition.y;
+	bounds.width = 0.0f;
+	bounds.height = 0.0f;
+}
+
+// Compiler-generated in this object:
+// STUB: SHH 0x10804b60 ??1TFontRenderParams@@QAE@XZ
+// FUNCTION: SHH 0x10804bd0 ??_ETTextModified@localization@@UAEPAXI@Z

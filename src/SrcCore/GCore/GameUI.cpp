@@ -116,3 +116,1164 @@ template void TArray<TMessage*>::Erase(TMessage**, TMessage**);
 #include "TargetFinder.h"
 // FUNCTION: SHH 0x10210b50 ?At@?$TArray@UTGTargetProspect@@@@QBEABUTGTargetProspect@@H@Z
 template TGTargetProspect const& TArray<TGTargetProspect>::At(int)const ;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TGameInterface::TGameInterface() // STUB: SHH 0x1020ad80
+{
+
+
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+}
+TGameInterface::~TGameInterface() // FUNCTION: SHH 0x1020aeb0
+{
+	Reset();
+}
+
+void TGameInterface::OnMapUnload() // FUNCTION: SHH 0x1020af30
+{
+	Reset();
+}
+
+void TGameInterface::Reset() // STUB: SHH 0x1020af50
+{
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameInterface::Message_Timed(const char* message, float time, const TRGBA& color, bool treatAsGameplay) // STUB: SHH 0x1020b0b0
+{
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+}
+
+
+
+
+void TGameInterface::Message_Warning(const char* message) // FUNCTION: SHH 0x1020b1d0
+{
+	TRGBA color(1.0f, 1.0f, 0.0f, 0.0f);
+	Message_Timed(message, 5.0f, color, false);
+}
+
+
+
+void TGameInterface::DrawStatusBar(const char* label, int position, float current, float max, const TStatusBarColorSet& color) // STUB: SHH 0x1020b230
+{
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+}
+
+void TGameInterface::DrawOverlayInfo() // STUB: SHH 0x1020b4c0
+{
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+}
+void TGameInterface::BeginFrame(float elapsed) // STUB: SHH 0x1020b6e0
+{
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+}
+
+void TGameInterface::Render(bool drawHUD) // STUB: SHH 0x1020bbe0
+{
+	// statement
+
+
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool TGameInterface::RemoveWatch(const void* pAddress) // FUNCTION: SHH 0x1020c180
+{
+	TWatch* pCur = pWatch;
+	TWatch* pPrev = 0;
+	while (pCur && pCur->pAddress != pAddress)
+	{
+		pPrev = pCur;
+		pCur = pCur->pNext;
+	}
+
+	if (!pCur) return false;
+
+	if (pPrev)
+		pPrev->pNext = pCur->pNext;
+	else
+		pWatch = pCur->pNext;
+	delete pCur;
+	return true;
+}
+void TGameInterface::AddReaction(const TReactionDesc& desc) // FUNCTION: SHH 0x1020c230
+{
+	if (nReaction < 3)
+		dReaction[nReaction++] = desc;
+	else
+	{
+		for (int i = 0; i < 2; ++i)
+			dReaction[i] = dReaction[i + 1];
+		dReaction[2] = desc;
+	}
+}
+
+
+
+bool TGameInterface::InsertWatch(const void* address, int type, const TString& desc) // FUNCTION: SHH 0x1020c2e0
+{
+	for (TWatch* pCur = pWatch; pCur; pCur = pCur->pNext)
+		if (pCur->pAddress == address) return false;
+	TWatch* pNew = new TWatch;
+	pNew->type = type;
+	pNew->pAddress = (void*)address;
+	pNew->desc = desc;
+	pNew->pNext = pWatch;
+	pWatch = pNew;
+	return true;
+
+
+
+}
+void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
+{
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+}
+void TGameInterface::Render_Watches() // STUB: SHH 0x1020ca90
+{
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+}
+
+void TGameInterface::Render_HUD() // FUNCTION: SHH 0x1020cd80
+{
+	// The PC build's body is empty.
+}
+
+
+void TGameInterface::DeleteList(TMessage*& pList) // FUNCTION: SHH 0x1020cd90
+{
+	while (pList)
+	{
+		TMessage* pNext = pList->pNext;
+		delete pList;
+		pList = pNext;
+	}
+}
+
+
+void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00
+{
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+}
+
+
+void TGameInterface::DrawBudgetWarnings() // STUB: SHH 0x1020dbe0
+{
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+}
+
+void TGameInterface::DrawOverlay_Gameplay(const char* string, TGameInterface::TOverlay& overlay) // STUB: SHH 0x1020df10
+{
+
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+	// statement
+
+}
+
+
+
+
+
+
+
+
+
+
+void TGameInterface::DrawOverlay_Misc(bool left, const TRGBA& color, TGameInterface::TOverlay& overlay) // STUB: SHH 0x1020e670
+{
+
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+
+}
+
+void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, bool leftSide, TGameInterface::TOverlay& overlay, int indent, bool large) // STUB: SHH 0x1020ec30
+{
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+	// statement
+
+}
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10210390 ??1TReactionDescDetailed@@QAE@XZ
+// FUNCTION: SHH 0x10210490 ??1TReactionDesc@@QAE@XZ
+// FUNCTION: SHH 0x10210540 ??4TReactionDesc@@QAEAAU0@ABU0@@Z

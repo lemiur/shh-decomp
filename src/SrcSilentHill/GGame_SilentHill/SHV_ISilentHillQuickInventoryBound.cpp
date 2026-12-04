@@ -32,6 +32,8 @@ TQuickInventoryBoundData::~TQuickInventoryBoundData() // FUNCTION: SHH 0x10d5779
 }
 
 
+void TQuickInventoryBoundData::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d577e0
+{
 
 
 
@@ -42,13 +44,11 @@ TQuickInventoryBoundData::~TQuickInventoryBoundData() // FUNCTION: SHH 0x10d5779
 
 
 
+	// statement
 
 
-
-
-
-
-
+	// statement
+}
 
 
 // GLOBAL: SHH 0x11de9dd0
@@ -62,50 +62,50 @@ bool ISilentHillQuickInventoryBound::CanUseItemNow() // FUNCTION: SHH 0x10d57900
 	return s_pActiveBound != 0;
 }
 
+bool ISilentHillQuickInventoryBound::UseItem(IWeapon* pWeapon) // STUB: SHH 0x10d57920
+{
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
 
 
 
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 ISilentHillQuickInventoryBound::ISilentHillQuickInventoryBound() // FUNCTION: SHH 0x10d57b90
 {
@@ -135,6 +135,9 @@ void ISilentHillQuickInventoryBound::Object_Remove() // FUNCTION: SHH 0x10d57ca0
 
 
 
+void ISilentHillQuickInventoryBound::Prop_Serialize() // STUB: SHH 0x10d57cd0
+{
+	// statement
 
 
 
@@ -148,27 +151,24 @@ void ISilentHillQuickInventoryBound::Object_Remove() // FUNCTION: SHH 0x10d57ca0
 
 
 
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
+}
 
+void ISilentHillQuickInventoryBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d57e70
+{
+	// statement
 
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void ISilentHillQuickInventoryBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d57ff0
 {
@@ -280,3 +280,12 @@ template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateIn
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillQuickInventoryBound>::GetTypeInfo();
 // STUB: SHH 0x10d5a390 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateDefaultInstance();
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10d584a0 ??1IBound@@UAE@XZ
+// FUNCTION: SHH 0x10d59790 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTQuickInventoryBoundData@@@@UTQuickInventoryBoundData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+
+// Template instances and helpers emitted by this object:
+// FUNCTION: SHH 0x10d58370 ?IsTypeOf@IBound@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10d5a010 ??$UninitializedCopy@PAUTQuickInventoryBoundData@@PAU1@@opt@@YAXPAUTQuickInventoryBoundData@@00@Z
+// FUNCTION: SHH 0x10d5a0f0 ??$MoveOpt@PAUTQuickInventoryBoundData@@PAU1@@detail@opt@@YAXPAUTQuickInventoryBoundData@@00U?$IsPODTag@$0A@@01@@Z
