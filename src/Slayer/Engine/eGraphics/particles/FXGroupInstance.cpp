@@ -1542,7 +1542,8 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // FUNCTION: SHH 0x10ff8210 ?OnHeapReset@?$TArray@PAUTFXInstance@@@@UAEXXZ
 // FUNCTION: SHH 0x10ff82d0 ?Add@?$TArray@PAUTFXInstance@@@@QAEHABQAUTFXInstance@@@Z
 // FUNCTION: SHH 0x10ff8430 ?Remove@?$TArray@PAUTFXInstance@@@@QAE_NH@Z
-// STUB: SHH 0x10ff84a0 // The original particle instance cast and its calling path are unrecovered. ??$rtti_cast@UTFXParticleInstance@@@@YAPAUTFXParticleInstance@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10ff84a0 ??$rtti_cast@UTFXParticleInstance@@@@YAPAUTFXParticleInstance@@PAUTRTTI@@@Z
+template TFXParticleInstance* rtti_cast<TFXParticleInstance>(TRTTI*);
 // FUNCTION: SHH 0x10ff8510 ??1?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAE@XZ
 template TArray<TParticleGroupAssetTrack::TEntryGroup*>::~TArray();
 // FUNCTION: SHH 0x10ff8600 ?OnHeapSwitch@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEXXZ

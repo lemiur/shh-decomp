@@ -208,7 +208,7 @@ struct TBitField
 			equal &= (m_BitArray[i] == m_BitArray[i]);
 		return equal;
 	}
-
+	bool IsSet(const TBitField& category) const;
 private:
 	unsigned int m_BitArray[(N + 31) / 32];
 };
@@ -413,7 +413,7 @@ struct TSequence
 	int GetBoneGroup();
 	int GetSlot();
 	void SetSlot(int slot);
-	const TArray<TString>& GetScriptBinds();
+	const TArray<TString>& GetScriptBinds() { return m_ScriptBinds; }
 	bool IsExcluded() const;
 	void Validate();
 	void SequenceEditorTick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
@@ -458,7 +458,7 @@ private:
 	TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> > m_frameEvents;
 	TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> > m_animEvents;
 	TArray<scripting::TLinkedSequence> m_linkedSequences;
-	short& m_seqIndex;
+	short& m_seqIndex; friend struct TSequenceTable;
 	TTypeInfoPrim m_ownerType;
 	TResource<HavokAnimationAPI::THavokAnimData> m_animRef;
 	scripting::TSequence* m_next;
@@ -479,7 +479,7 @@ protected:
 struct TSequenceTable
 {
 	static void Init();
-	static TSequence* GetSequence(short index);
+	static TSequence* GetSequence(short index) { return m_table[index]; }
 	static TSequence** GetSequences() { return m_table; }
 	static int GetNumSequences() { return m_numSequences; }
 	static void Cleanup();

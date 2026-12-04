@@ -1,6 +1,6 @@
 #include "SHV_ITriggerLookAt.h"
 #include "InstanceManager.h"
-
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 
 
 
@@ -282,9 +282,9 @@ const char* ICharHeadTracker::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e3
 // FUNCTION: SHH 0x10e3b430 ??_GICharHeadTracker@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e3b7c0 ??_G?$TScriptDefTemplate@UITriggerLookAt@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e3bb60 ??_E?$TScriptDefTemplate@UICharHeadTracker@@@@UAEPAXI@Z
-// STUB: SHH 0x10e3b470 ?CreateInstance@?$TScriptDefTemplate@UITriggerLookAt@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e3b470 ?CreateInstance@?$TScriptDefTemplate@UITriggerLookAt@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e3b5f0 ?GetTypeInfo@?$TScriptDefTemplate@UITriggerLookAt@@@@UAE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10e3b620 ?CreateDefaultInstance@?$TScriptDefTemplate@UITriggerLookAt@@@@MAEPAUIInstance@@XZ
-// STUB: SHH 0x10e3b810 ?CreateInstance@?$TScriptDefTemplate@UICharHeadTracker@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e3b620 ?CreateDefaultInstance@?$TScriptDefTemplate@UITriggerLookAt@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e3b810 ?CreateInstance@?$TScriptDefTemplate@UICharHeadTracker@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e3b990 ?GetTypeInfo@?$TScriptDefTemplate@UICharHeadTracker@@@@UAE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10e3b9c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharHeadTracker@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e3b9c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharHeadTracker@@@@MAEPAUIInstance@@XZ

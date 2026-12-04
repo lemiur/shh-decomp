@@ -96,12 +96,12 @@ void TSHVCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH
 }
 
 
-// STUB: SHH 0x10edd410 ?Init@TSHVCamComFirstPerson@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
-
-
-
-
-
+void TSHVCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10edd410
+{
+	m_fadeInDistanceSquared *= m_fadeInDistanceSquared;
+	m_fadeOutDistanceSquared *= m_fadeOutDistanceSquared;
+	Parent::Init(pOwner);
+}
 
 // STUB: SHH 0x10edd470 ?ModifyCameraData@TSHVCamComFirstPerson@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
 

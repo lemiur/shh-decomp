@@ -368,23 +368,42 @@ static char *make_env(const char *path, const char *include, const char *lib)
 int run_process(const char *cmdline, const char *cwd, const char *out_path, const char *env_path,
                 const char *env_include, const char *env_lib)
 {
-    STARTUPINFOA si = {sizeof(si)};
+    STARTUPINFOEXA si = {{sizeof(STARTUPINFOA)}};
     PROCESS_INFORMATION pi;
-    HANDLE hout = NULL;
+    HANDLE hout = NULL, inherit[2];
+    LPPROC_THREAD_ATTRIBUTE_LIST attrs = NULL;
     SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
     if (out_path) {
         hout = CreateFileA(out_path, GENERIC_WRITE, FILE_SHARE_READ, &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
         if (hout == INVALID_HANDLE_VALUE) die("cannot create %s", out_path);
-        si.dwFlags = STARTF_USESTDHANDLES;
-        si.hStdOutput = hout;
-        si.hStdError = hout;
-        si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+        HANDLE hin = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, NULL);
+        si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+        si.StartupInfo.hStdOutput = hout;
+        si.StartupInfo.hStdError = hout;
+        si.StartupInfo.hStdInput = hin;
+        // Only these two: a child started by another thread at the same time must not hold this log open.
+        inherit[0] = hout;
+        inherit[1] = hin;
+        SIZE_T size = 0;
+        InitializeProcThreadAttributeList(NULL, 1, 0, &size);
+        attrs = xmalloc(size);
+        if (!InitializeProcThreadAttributeList(attrs, 1, 0, &size) ||
+            !UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, sizeof(inherit), NULL, NULL))
+            die("cannot limit the handles of a child process");
+        si.lpAttributeList = attrs;
+        si.StartupInfo.cb = sizeof(si);
     }
     char *env = (env_path || env_include || env_lib) ? make_env(env_path, env_include, env_lib) : NULL;
     char *cl = xstrdup(cmdline);
-    BOOL ok = CreateProcessA(NULL, cl, NULL, NULL, TRUE, CREATE_NO_WINDOW, env, cwd, &si, &pi);
+    BOOL ok = CreateProcessA(NULL, cl, NULL, NULL, TRUE, CREATE_NO_WINDOW | (attrs ? EXTENDED_STARTUPINFO_PRESENT : 0), env, cwd,
+                             &si.StartupInfo, &pi);
     free(cl);
     free(env);
+    if (attrs) {
+        DeleteProcThreadAttributeList(attrs);
+        free(attrs);
+        CloseHandle(inherit[1]);
+    }
     if (!ok) {
         if (hout) CloseHandle(hout);
         return -1;

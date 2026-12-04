@@ -24,13 +24,13 @@ TCamComConstantBlur::~TCamComConstantBlur() // FUNCTION: SHH 0x10d22170
 
 
 
-// STUB: SHH 0x10d221d0 ?Prop_Serialize@TCamComConstantBlur@@UAEXPAUTScriptDef@@@Z // Property or editor behavior needs reconstruction.
-
-
-
-
-
-
+void TCamComConstantBlur::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d221d0 // Awaiting the project relocation comparison.
+{
+	pScriptDef->Prop_AddFlt("BlurAmount", m_maxBlur, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddStr("BlurTexture", m_textureName, 0);
+	pScriptDef->Prop_AddFlt("BlurFadeInTime", m_blurFadeInTime, 0, -1.0e38f, 1.0e38f);
+	Parent::Prop_Serialize(pScriptDef);
+}
 
 void TCamComConstantBlur::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10d22270 // XML helper locals, stack layout or inline boundaries differ from retail.
 {

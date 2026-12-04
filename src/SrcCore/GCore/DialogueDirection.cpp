@@ -35,7 +35,7 @@
 
 
 
-TString TDialogueEvent::Desc() // STUB: SHH 0x1011df90 // Compare the remaining switch and return-temporary differences.
+TString TDialogueEvent::Desc() // FUNCTION: SHH 0x1011df90
 {
 	TDialogueEngine* engine = TGO::Interface_DialogueEngine();
 
@@ -43,26 +43,26 @@ TString TDialogueEvent::Desc() // STUB: SHH 0x1011df90 // Compare the remaining 
 	TString head("Event - [%s] [time: %.2f  dur: %.2f  word: %d  index: %d  tag: %s] ", "---", m_startTime, m_duration, m_startAfterWord, m_index, *m_tag);
 	switch (m_type)
 	{
-
-
 	case DD_Camera:
-		return head + engine->DialogueDirections.m_cameraDirections[m_index].Desc();
-
-
-
+	{
+		TCameraDirection& direction = engine->DialogueDirections.m_cameraDirections[m_index];
+		return head + direction.Desc();
+	}
 	case DD_Animation:
-		return head + engine->DialogueDirections.m_animationDirections[m_index].Desc();
-
-
-
+	{
+		TAnimationDirection& direction = engine->DialogueDirections.m_animationDirections[m_index];
+		return head + direction.Desc();
+	}
 	case DD_Event:
-		return head + engine->DialogueDirections.m_eventDirections[m_index].Desc();
-
-
-
+	{
+		TEventDirection& direction = engine->DialogueDirections.m_eventDirections[m_index];
+		return head + direction.Desc();
+	}
 	case DD_Sound:
-		return head + engine->DialogueDirections.m_soundDirections[m_index].Desc();
-
+	{
+		TSoundDirection& direction = engine->DialogueDirections.m_soundDirections[m_index];
+		return head + direction.Desc();
+	}
 	default:
 		return head + TString("UNRECOGNIZED");
 	}

@@ -317,14 +317,50 @@ int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x104
 // STUB: SHH 0x1048aca0 ?Play@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x1048ada0 ?PlayLast@IAnimCamManager@@UAEHXZ // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x1048ae80 ?StopAll@IAnimCamManager@@UAEXXZ // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048af70 ?WhatQuadIsAnimCamInAtTime@IAnimCamManager@@QAEHHHM@Z // Needs the original animated-camera playback or resource management call sequence.
+int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // STUB: SHH 0x1048af70 // Awaiting the project relocation comparison.
+{
+	TMatrix4 outMtx;
+	float dummy_fov = 0.0f;
+	GetTimeData(cam, time, outMtx, dummy_fov, path);
+	return VectorToQuadrant(outMtx.GetTranslation());
+}
 // STUB: SHH 0x1048afd0 ?GetTimeData@IAnimCamManager@@UAE_NHMAAUTMatrix4@@AAMH@Z // Needs the animation resource and camera path sampling call chain.
 // STUB: SHH 0x1048b210 ?GetDuration@IAnimCamManager@@UAEMH@Z // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x1048b2c0 ?IsPlaying@IAnimCamManager@@UAE_NXZ // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048b330 ?IsObscured@IAnimCamManager@@QAE_NHHPAUICharacter@@MM@Z // Needs the original animated-camera playback or resource management call sequence.
+bool IAnimCamManager::IsObscured(int cam, int camAnimNdx, ICharacter* pCharacter, float obscureEpsilon, float rayLength) // STUB: SHH 0x1048b330 // Awaiting the project relocation comparison.
+{
+	return GetTotalObscuredTime(cam, camAnimNdx, pCharacter, rayLength) >= obscureEpsilon;
+}
 // STUB: SHH 0x1048b380 ?GetTotalObscuredTime@IAnimCamManager@@QAEMHHPAUICharacter@@M@Z // Needs the animation resource and camera path sampling call chain.
-// STUB: SHH 0x1048bb50 ?VectorToQuadrant@IAnimCamManager@@SAHABUTVector@@@Z // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048bbb0 ?GetCurrentCameraQuadrant@IAnimCamManager@@SAHXZ // Needs the original animated-camera playback or resource management call sequence.
+int IAnimCamManager::VectorToQuadrant(const TVector& fromVec) // STUB: SHH 0x1048bb50 // Awaiting the project relocation comparison.
+{
+	if (fromVec.x < 0.0)
+	{
+		if (fromVec.z > 0.0)
+			return 0;
+		else
+			return 2;
+	}
+	else
+	{
+		if (fromVec.z > 0.0)
+			return 1;
+		else
+			return 3;
+	}
+}
+int IAnimCamManager::GetCurrentCameraQuadrant() // STUB: SHH 0x1048bbb0 // The matrix and vector temporaries occupy different frame slots in retail.
+{
+	TMatrix4 playerMtx(TGO::GetPlayer()->Mtx_GetWorld());
+	playerMtx.rl.x = 0.0f;
+	playerMtx.rl.y = 0.0f;
+	playerMtx.rl.z = 0.0f;
+
+	TMatrix4 mtx;
+	Matrix4Inverse(&mtx, &playerMtx);
+
+	return VectorToQuadrant(*mtx.Get_Matrix3() * (TGO::GetCamera()->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()));
+}
 // STUB: SHH 0x1048bca0 ?GetNumPaths@IAnimCamManager@@QAEHH@Z // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x1048bd10 ?SetLooping@IAnimCamManager@@QAEX_N@Z // Needs the shared camera component state declaration.
 // STUB: SHH 0x1048c980 ??1TSortPathsList@?6??Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z@QAE@XZ // Needs the animation resource and camera path sampling call chain.

@@ -86,7 +86,7 @@ public:
 	void Reset(const T& toValue) { m_target = toValue; m_cur = m_target; TemplateZero(m_vel); }
 	void SetNewTarget(const T& newTarget) { m_target = newTarget; }
 	T GetTarget() const;
-	const T* GetCurPtr() const;
+	const T* GetCurPtr() const { return &m_cur; }
 
 	T GetCur() const { return m_cur; }
 	T GetAndUpdate(float elapsed) { Update(elapsed); return m_cur; }

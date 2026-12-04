@@ -3251,3 +3251,5 @@ template const TCapsuleDef& TArray<TCapsuleDef>::At(int) const ;
 
 // FUNCTION: SHH 0x10437de0 ?At@?$TArray@UTGlobalCue@@@@QAEAAUTGlobalCue@@H@Z
 template TGlobalCue& TArray<TGlobalCue>::At(int);
+// FUNCTION: SHH 0x10437b40 ??_GIPickup@@UAEPAXI@Z
+// FUNCTION: SHH 0x10438220 ??_G?$TScriptDefTemplate@UIPickup@@@@UAEPAXI@Z

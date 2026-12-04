@@ -1,6 +1,6 @@
 #include "AIActionTargetScripted.h"
-
-
+#include "GObjects/AI.h"
+#include "AITools.h"
 
 
 
@@ -177,31 +177,31 @@ void TAIActionTargetScripted::TargetObject(TAI* pAI, TAIWMFact* pFact) // STUB: 
 
 
 
-bool TAIActionTargetScripted::ValidateAction(TAI* pAI) // STUB: SHH 0x106829a0
+bool TAIActionTargetScripted::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106829a0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!pAI)
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_ScriptedTargetObject())
+	{
+		return false;
+	}
 
 
 
+	if (TAITools::ObjectIsDead(pAI->GetBrain()->Get_ScriptedTargetObject()))
+	{
+		return false;
+	}
 
 
-
-
-
-
-
-
-
+	return true;
 
 }
 

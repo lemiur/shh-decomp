@@ -121,7 +121,7 @@ void TInvitationManager::RemoveAll() // FUNCTION: SHH 0x10ea6df0
 }
 // FUNCTION: SHH 0x10ea7350 ??1TInvitation@@QAE@XZ
 
-// STUB: SHH 0x10ea7780
+// FUNCTION: SHH 0x10ea7780 ??0?$TArray@UTInvitation@@@@QAE@H@Z
 template TArray<TInvitation>::TArray(int);
 // FUNCTION: SHH 0x10ea8230
 // FUNCTION: SHH 0x10ea82c0

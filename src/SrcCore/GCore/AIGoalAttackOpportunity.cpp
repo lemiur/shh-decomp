@@ -1,6 +1,6 @@
 #include "AIGoalAttackOpportunity.h"
 #include "AIWorldState.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -121,11 +121,11 @@ void TAIGoalAttackOpportunity::ActivateGoal() // STUB: SHH 0x106851a0
 
 
 
-void TAIGoalAttackOpportunity::DeactivateGoal() // STUB: SHH 0x10685290
+void TAIGoalAttackOpportunity::DeactivateGoal() // FUNCTION: SHH 0x10685290
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateGoal();
 
-
+	m_pAI->GetBrain()->Set_ScriptedTargetObject(0);
 }
 
 

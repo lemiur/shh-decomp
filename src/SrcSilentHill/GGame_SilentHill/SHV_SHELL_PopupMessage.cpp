@@ -92,22 +92,22 @@ void _UI::TUIPopupMessageScript::OnMapUnload() // FUNCTION: SHH 0x10db6860
 // FUNCTION: SHH 0x10db8d30 ??$ClearAndDelete@U?$TArray@PAUTPopupMessageData@@@@@@YAXAAU?$TArray@PAUTPopupMessageData@@@@@Z
 template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageData*>&);
 
+TPopupMessageData* _UI::TUIPopupMessageScript::GetPopupMessage(TIDString) const // STUB: SHH 0x10db5bb0
+{
+	// statement
+
+	// statement
+	// statement
 
 
+	// statement
+
+	// statement
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 void _UI::TUIPopupMessageScript::TickCurrentPopupMessage(float elapsed) // FUNCTION: SHH 0x10db5da0
@@ -127,43 +127,43 @@ void _UI::TUIPopupMessageScript::TickCurrentPopupMessage(float elapsed) // FUNCT
 }
 
 
+void _UI::TUIPopupMessageScript::CheckCurrentPopupInput() // STUB: SHH 0x10db5e10
+{
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
 
 
 
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void _UI::TUIPopupMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10db6350
@@ -187,38 +187,79 @@ void _UI::TUIPopupMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10db6350
 }
 
 
+void _UI::TUIPopupMessageScript::ForceRender() // STUB: SHH 0x10db63d0
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+}
 
+void _UI::TUIPopupMessageScript::QueueMessage(const TPopupMessageData& popupData, bool bForceAsCurrent) // STUB: SHH 0x10db6490
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
 
 
+	// statement
+}
 
+void _UI::TUIPopupMessageScript::StartPopupMessage() // STUB: SHH 0x10db65b0
+{
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
+void _UI::TUIPopupMessageScript::RemoveMessage(TIDString) // STUB: SHH 0x10db6660
+{
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
+}
 
 
 
@@ -227,182 +268,141 @@ void _UI::TUIPopupMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10db6350
 
 
 
+void _UI::TUIPopupMessageScript::TurnOnPopupUI() // STUB: SHH 0x10db6880
+{
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+}
 
+void _UI::TUIPopupMessageScript::TurnOffPopupUI() // STUB: SHH 0x10db6a60
+{
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
+}
 
+void _UI::TUIPopupMessageScript::SendTriggers() // STUB: SHH 0x10db6b30
+{
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+}
 
+void _UI::TUIPopupMessageScript::EndCurrentPopupMessage(bool bIgnoreTriggers) // STUB: SHH 0x10db6e40
+{
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUIPopupMessageScript::AdjustMessageTime(TIDString, float) // STUB: SHH 0x10db6f20
+{
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 void _UI::TUIPopupMessageScript::ActivateDecisionContainer() // FUNCTION: SHH 0x10db6fa0
 {

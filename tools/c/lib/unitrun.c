@@ -80,6 +80,102 @@ static void add_func(UnitRun *u, RunContext *c, const Pending *pd, const StaticC
     VEC_PUSH(u->funcs, f);
 }
 
+// ---- reusing objects -----------------------------------------------------------------------------------------------
+// Beside an object, "<unit>.dep" records what it was built from: the flags, then size and write time of the object, the
+// source and every file cl included (/showIncludes).
+
+static const char k_include_note[] = "Note: including file:";
+
+static bool file_stamp(const char *path, char *out, size_t n, uint64_t *written)
+{
+    WIN32_FILE_ATTRIBUTE_DATA d;
+    if (!GetFileAttributesExA(path, GetFileExInfoStandard, &d)) return false;
+    uint64_t size = ((uint64_t)d.nFileSizeHigh << 32) | d.nFileSizeLow;
+    uint64_t when = ((uint64_t)d.ftLastWriteTime.dwHighDateTime << 32) | d.ftLastWriteTime.dwLowDateTime;
+    snprintf(out, n, "%llu %llu", (unsigned long long)size, (unsigned long long)when);
+    if (written) *written = when;
+    return true;
+}
+
+static char *dep_key(const RunContext *c)
+{
+    const Project *p = c->p;
+    return xsprintf("%s|%s|%d|%s|%s|%s|%s", p->cflags, c->extra_flags ? c->extra_flags : "", c->skip_unit_flags,
+                    p->vc8_dir, p->include_dirs, p->include_extra, p->orig_root);
+}
+
+static bool dep_fresh(const RunContext *c, const char *dep_path, const char *obj_path)
+{
+    char *text = (char *)read_file(dep_path, NULL), *key = dep_key(c);
+    if (!text) { free(key); return false; }
+    char *next = NULL, *line = strtok_s(text, "\n", &next);
+    bool fresh = line && !strcmp(line, key);
+    size_t n = 0;
+    for (; fresh && (line = strtok_s(NULL, "\n", &next)) != NULL; n++) {
+        char *path = strchr(line, '|'), now[48];
+        if (!path) { fresh = false; break; }
+        *path++ = 0;
+        fresh = file_stamp(n ? path : obj_path, now, sizeof(now), NULL) && !strcmp(now, line);
+    }
+    free(text);
+    free(key);
+    return fresh && n > 2;
+}
+
+// Takes the include notes out of the log, and writes the .dep file unless a file changed while cl ran.
+static void dep_write(const RunContext *c, const char *src, const char *obj_path, const char *log_path,
+                      const char *tmp_path, const char *dep_path, uint64_t started, bool compiled)
+{
+    char *log = (char *)read_file(log_path, NULL);
+    if (!log) return;
+    size_t len = strlen(log), root = strlen(c->p->orig_root), kept = 0;
+    char *key = dep_key(c), *src_root = project_path(c->p, "src"), stamp[48];
+    uint64_t when = 0;
+    bool ok = compiled && file_stamp(obj_path, stamp, sizeof(stamp), NULL);
+    char *dep = ok ? xsprintf("%s\n%s|object\n", key, stamp) : xstrdup("");
+    StrMap seen = {0};
+    StrVec files = {0};
+    VEC_PUSH(files, xstrdup(src));
+    for (char *s = log; s < log + len;) {
+        char *e = strchr(s, '\n');
+        size_t n = e ? (size_t)(e - s) + 1 : strlen(s);
+        if (!strncmp(s, k_include_note, sizeof(k_include_note) - 1)) {
+            char *line = xmalloc(n + 1);
+            memcpy(line, s, n);
+            line[n] = 0;
+            char *path = trim(line + sizeof(k_include_note) - 1);
+            // cl saw the checkout through the junction, which may point elsewhere by the next run.
+            char *real = root && !_strnicmp(path, c->p->orig_root, root) ? xsprintf("%s%s", src_root, path + root)
+                                                                         : xstrdup(path);
+            if (!strmap_get(&seen, real, NULL)) { strmap_put(&seen, real, 1); VEC_PUSH(files, real); }
+            else free(real);
+            free(line);
+        } else {
+            memmove(log + kept, s, n);
+            kept += n;
+        }
+        s += n;
+    }
+    write_file(log_path, log, kept);
+    ok = ok && files.len > 1;
+    size_t cap = strlen(dep) + 1;
+    for (size_t i = 0; i < files.len; i++) cap += strlen(files.data[i]) + 64;
+    dep = xrealloc(dep, cap);
+    size_t at = strlen(dep);
+    for (size_t i = 0; i < files.len; i++) {
+        ok = ok && file_stamp(files.data[i], stamp, sizeof(stamp), &when) && when < started;
+        if (ok) at += (size_t)snprintf(dep + at, cap - at, "%s|%s\n", stamp, files.data[i]);
+        free(files.data[i]);
+    }
+    if (!ok || !write_file(tmp_path, dep, at) || !publish_file(tmp_path, dep_path)) DeleteFileA(dep_path);
+    VEC_FREE(files);
+    strmap_free(&seen);
+    free(dep);
+    free(src_root);
+    free(key);
+    free(log);
+}
+
 void unit_run(RunContext *c, const char *unit, UnitRun *u)
 {
     memset(u, 0, sizeof(*u));
@@ -98,13 +194,36 @@ void unit_run(RunContext *c, const char *unit, UnitRun *u)
     char *obj_file = xsprintf("%s.obj", flat), *log_file = xsprintf("%s.log", flat);
     u->obj_path = path_join(dir, obj_file);
     u->log_path = path_join(dir, log_file);
-    u->compile_code = compile_unit(c->p, src, u->obj_path, u->log_path, c->extra_flags, !c->skip_unit_flags);
-    if (u->compile_code == 0) {
+    bool reused = false;
+    if (c->reuse && c->work_dir) {
+        char *dep_file = xsprintf("%s.dep", flat), *dep_pub = path_join(c->build_dir, dep_file);
+        char *dep_tmp = path_join(dir, dep_file), *obj_pub = path_join(c->build_dir, obj_file), err[512];
+        reused = dep_fresh(c, dep_pub, obj_pub) && coff_load(&u->obj, obj_pub, err, sizeof(err));
+        if (reused) {
+            free(u->obj_path);
+            free(u->log_path);
+            u->obj_path = xstrdup(obj_pub);
+            u->log_path = path_join(c->build_dir, log_file);
+        } else {
+            FILETIME t;
+            GetSystemTimeAsFileTime(&t);
+            char *flags = xsprintf("%s /showIncludes", c->extra_flags ? c->extra_flags : "");
+            u->compile_code = compile_unit(c->p, src, u->obj_path, u->log_path, flags, !c->skip_unit_flags);
+            dep_write(c, src, u->obj_path, u->log_path, dep_tmp, dep_pub,
+                      ((uint64_t)t.dwHighDateTime << 32) | t.dwLowDateTime, u->compile_code == 0);
+            free(flags);
+        }
+        free(dep_file);
+        free(dep_pub);
+        free(dep_tmp);
+        free(obj_pub);
+    } else u->compile_code = compile_unit(c->p, src, u->obj_path, u->log_path, c->extra_flags, !c->skip_unit_flags);
+    if (u->compile_code == 0 && !reused) {
         char err[512];
         if (!coff_load(&u->obj, u->obj_path, err, sizeof(err))) { fprintf(stderr, "%s\n", err); u->compile_code = 3; }
     }
     if (u->compile_code) u->log_text = (char *)read_file(u->log_path, NULL);
-    if (c->work_dir) {
+    if (c->work_dir && !reused) {
         // The object is in memory by now. A name that could not be replaced keeps the path in the run's folder.
         char *obj_pub = path_join(c->build_dir, obj_file), *log_pub = path_join(c->build_dir, log_file);
         if (u->compile_code == 0 && publish_file(u->obj_path, obj_pub)) { free(u->obj_path); u->obj_path = obj_pub; }

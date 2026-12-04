@@ -190,7 +190,7 @@ struct TScriptCharacter : public TRTTI
 	virtual ~TScriptCharacter();
 protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
 	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
-	virtual void InitCollision();
+	virtual void InitCollision(); void InitStates();
 	virtual void InitStickyCapsules();
 	virtual void TickScript(float elapsed);
 	virtual void AddState(scripting::TScriptState* state);
@@ -215,7 +215,7 @@ public:
 	virtual void PreCacheAnimations();
 	void Cleanup();
 	void OverrideSequence(short original, short override);
-	void OverrideSequence(short original, short override, short& overrideVar);
+	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
 	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
 	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const;
@@ -812,7 +812,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void Projectile_Delete(int ProjectileId);
 	bool IsSupported();
 	bool Inventory_Contains(const char* pName);
+	short GetDefaultSeqIndex(scripting::TSequence* seqPtr) const;
 };
 } // namespace scripting
-
 #endif

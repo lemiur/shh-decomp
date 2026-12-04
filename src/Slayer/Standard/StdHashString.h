@@ -57,7 +57,7 @@ template<class T, int N>
 struct THashString
 {
 	typedef THashNode<T> TNode;
-
+	void AccumulateData(TArray<T>& dData) const;
 	int m_iSize;
 	TNode* m_rglpNodes[N];
 	bool m_copyStrings;
@@ -472,19 +472,19 @@ inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+template<class T, int N>
+inline void THashString<T, N>::AccumulateData(TArray<T>& dData) const
+{
+	for (int i = 0; i < N; ++i)
+	{
+		TNode* pNode = m_rglpNodes[i];
+		while (pNode)
+		{
+			dData.Add(pNode->m_lpData);
+			pNode = pNode->m_lpNext;
+		}
+	}
+}
 
 
 

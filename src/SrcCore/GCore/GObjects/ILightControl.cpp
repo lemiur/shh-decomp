@@ -3,7 +3,7 @@
 #include "InstanceManager.h"
 #include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
-
+#include "IDynamicLight.h"
 #include "GO.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 
@@ -1122,7 +1122,8 @@ template IInstance* TScriptDefTemplate<ISectorControl>::CreateDefaultInstance();
 // STUB: SHH 0x102a20e0 ?UnTrigger@ISectorControl@@UAEXXZ // The sector ambient-light reset loop is open.
 // STUB: SHH 0x102a3030 ??HTRGB@@QBE?AU0@ABU0@@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
 // STUB: SHH 0x102a30e0 ??GTRGB@@QBE?AU0@ABU0@@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
-// STUB: SHH 0x102a3f80 ??$Prop_AddInstPtr@UIDynamicLight@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDynamicLight@@@@G@Z // Instantiation requires the complete IDynamicLight type.
+// FUNCTION: SHH 0x102a3f80 ??$Prop_AddInstPtr@UIDynamicLight@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDynamicLight@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<IDynamicLight>(const char*, IInstancePtr<IDynamicLight>&, unsigned short);
 // STUB: SHH 0x102a4840 ??$Prop_AddGrpList__@UTControlledLight@ILightControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTControlledLight@ILightControl@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // STUB: SHH 0x102a4b80 ??$Prop_AddGrpList__@UTControlledLightExclusion@ILightControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTControlledLightExclusion@ILightControl@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // STUB: SHH 0x102a4ed0 ??$Prop_AddGrpList__@UTSector@ISectorControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSector@ISectorControl@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.

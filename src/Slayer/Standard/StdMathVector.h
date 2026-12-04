@@ -145,7 +145,7 @@ struct TVectorP
 	TVectorP(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	TVectorP(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
 	TVectorP(const TVectorP& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
-	TVectorP Normal() const;
+	TVectorP Normal() const; float operator^(const TVectorP& pSrc) const;
 };
 inline TVectorP TVectorP::operator+(const TVectorP& pSrc) const // FUNCTION: SHH 0x100929d0
 {
@@ -206,7 +206,7 @@ __declspec(align(16)) struct TVector4
 	float y;
 	float z;
 	float w;
-
+	
 	void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{

@@ -59,7 +59,7 @@ struct TRndRenderable
 	virtual void MapUnloadCleanup();
 	void SetRenderableType(TRndRenderableType type);
 	void SetTransformParent(const TRndDynamicRenderable* pParent);
-	const TRndDynamicRenderable* GetTransformParent() const;
+	const TRndDynamicRenderable* GetTransformParent() const { return m_pTransformParent; }
 	void SetParent(const TRndStaticRenderable* pParent);
 	virtual void PrepareRender();
 	virtual void AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint);
@@ -209,7 +209,7 @@ protected:
 	unsigned int m_lodBitField;
 	float m_lodScale;
 	float m_lodBlendAmount;
-	friend struct TRndPortalHull;
+	friend struct TRndPortalHull; friend struct TRndPortalAgent;
 public:
 	TRndStaticRenderable();
 	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);

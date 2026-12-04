@@ -119,21 +119,21 @@ void TCamComGrapple::GetDebugStrings(TArray<TColorString>& strings) // FUNCTION:
 
 
 
-// STUB: SHH 0x10d255e0 ?AddTranslateToBehavior@TCamComGrapple@@QAEXHABUTIDString@@ABUTVector@@MW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
 
-
-
-
+void TCamComGrapple::AddTranslateToBehavior(int objectId, const TIDString& boneName, const TVector& boneOffset, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d255e0
+{
+	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_TranslateTo, objectId, boneName, boneOffset));
+}
 // STUB: SHH 0x10d25630 ?AddRotateBehavior@TCamComGrapple@@QAEXABUTVector@@MW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
 
 
 
 
-// STUB: SHH 0x10d256d0 ?AddFocusToBehavior@TCamComGrapple@@QAEXHABUTIDString@@ABUTVector@@MMW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
 
-
-
-
+void TCamComGrapple::AddFocusToBehavior(int objectId, const TIDString& boneName, const TVector& boneOffset, float roll, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d256d0
+{
+	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_FocusTo, objectId, boneName, boneOffset, roll));
+}
 // STUB: SHH 0x10d25720 ?AddTranslateToFocusToBehavior@TCamComGrapple@@QAEXHABUTIDString@@ABUTVector@@H01MMW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
 
 
@@ -207,12 +207,12 @@ void TCamComGrapple::GetDebugStrings(TArray<TColorString>& strings) // FUNCTION:
 
 
 
-// STUB: SHH 0x10d25b10 ?ClearBehaviors@TCamComGrapple@@QAEXXZ // Retail body needs reconstruction.
 
-
-
-
-
+void TCamComGrapple::ClearBehaviors() // FUNCTION: SHH 0x10d25b10
+{
+	for (int i = 0; i < MaxPriority; ++i)
+		m_behaviors[i].Clear();
+}
 void TCamComGrapple::Trigger() // FUNCTION: SHH 0x10d25b50
 {
 }
@@ -221,13 +221,13 @@ void TCamComGrapple::Trigger() // FUNCTION: SHH 0x10d25b50
 
 
 
-// STUB: SHH 0x10d25b60 ?UnTrigger@TCamComGrapple@@UAEXXZ // Retail body needs reconstruction.
 
-
-
-
-
-
+void TCamComGrapple::UnTrigger() // FUNCTION: SHH 0x10d25b60
+{
+	m_activeBehavior.Reset();
+	m_activeBehavior.m_slotFlags = -1;
+	ClearBehaviors();
+}
 
 
 

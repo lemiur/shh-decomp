@@ -5,7 +5,7 @@
 #include "../../Slayer/Standard/StdColor.h"
 #include "../../Slayer/Standard/StdDynArray.h"
 #include "../../Slayer/Standard/StdString.h"
-
+#include <limits.h>
 struct TSpecialFXConsoleDisplay;
 struct TSpecialFXDbgDisplay;
 struct TSpecialFXFieldDbgDisplay;
@@ -258,7 +258,7 @@ public:
 	TDbgXmlPropertyReader::TDbgSpecialFXGroupList* GetCurrentGroup();
 	bool IsCreating() const { return m_isCreating; }
 	bool XML_Attr(const char* attrName, bool& field);
-	bool XML_Attr(const char* attrName, int& field, int min, int max);
+	bool XML_Attr(const char* attrName, int& field, int min = INT_MIN + 2, int max = INT_MAX);
 	bool XML_Attr(const char* attrName, unsigned int& field, unsigned int min, unsigned int max);
 	bool XML_Attr(const char* attrName, float& field, float min = -1.0e38f, float max = 1.0e38f);
 	bool XML_Attr(const char* attrName, TString& field);

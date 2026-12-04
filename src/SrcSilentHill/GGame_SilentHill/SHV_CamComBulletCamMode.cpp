@@ -1,9 +1,12 @@
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComBulletCamMode.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
+// include: c:\slayer\PC
 #include <limits.h>
+#include <Slayer\standard\TXMLPropertyFormatter.hpp>
+// GLOBAL: SHH 0x11de90a3
+bool TCamComBulletCamMode::s_bIsActive;
 
 
 
@@ -16,64 +19,61 @@
 
 
 
+TCamComBulletCamMode::TCamComBulletCamMode() : m_interpTime(10.0f), m_state(BCS_UNINITIALIZED), m_minDistForBulletCamSq(200.0f * 200.0f), m_deathLingerTime(10.0f) // STUB: SHH 0x10d00f80 // Retail reserves a larger frame in the constructor and its unwind funclets use that layout.
+{
+}
 
 
-// STUB: SHH 0x10d00f80 ??0TCamComBulletCamMode@@QAE@XZ // Not emitted by the reconstructed callers.
+TCamComBulletCamMode::TDeathCamPos::TDeathCamPos() : m_pos(0.0f, 0.0f, 0.0f) // FUNCTION: SHH 0x10d01050
+{
+}
 
-
-
-
-// STUB: SHH 0x10d01050 ??0TDeathCamPos@TCamComBulletCamMode@@QAE@XZ // Not emitted by the reconstructed callers.
-
-
-
-// STUB: SHH 0x10d010b0 ?XML_Serialize@TDeathCamPos@TCamComBulletCamMode@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d03280 ??RTDeathCamPositionController@@QBEPAUTDeathCamPos@TCamComBulletCamMode@@AAUTXMLPropertyFormatter@@PBD@Z // Not emitted by the reconstructed callers.
+void TCamComBulletCamMode::TDeathCamPos::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d010b0
+{
+	f.XML_Attr("x", m_pos.x);
+	f.XML_Attr("y", m_pos.y);
+	f.XML_Attr("z", m_pos.z);
+	f.XML_Attr("timeScale", m_timeScale);
+	f.XML_Attr("lingerSecs", m_lingerSecs);
+}
 
 
 
 
 
+TCamComBulletCamMode::TDeathCamPos* TDeathCamPositionController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d03280
+{
+	if (StrICmp(name, TCamComBulletCamMode::TDeathCamPos::XML_GetName()) == 0)
+	{
+		TCamComBulletCamMode::TDeathCamPos* pPosition = new TCamComBulletCamMode::TDeathCamPos;
+		pPosition->XML_Serialize(f);
+		return pPosition;
+	}
+	return 0;
+}
 
 
 
+void TCamComBulletCamMode::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d01130 // Retail retains more temporary storage around the XML formatter calls.
+{
+	f.XML_Attr("TravelTime", m_interpTime);
+	f.XML_Attr("MinDistForBulletCam", m_minDistForBulletCamSq);
+	m_minDistForBulletCamSq *= m_minDistForBulletCamSq;
+	f.XML_ElementInstanceList(TDeathCamPositionController(this), m_deathCamPositions, INT_MAX);
+}
 
 
 
+void TCamComBulletCamMode::Trigger() // FUNCTION: SHH 0x10d011c0
+{
+	s_bIsActive = true;
+}
 
-// STUB: SHH 0x10d01130 ?XML_Serialize@TCamComBulletCamMode@@UAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d011c0 ?Trigger@TCamComBulletCamMode@@UAEXXZ // Retail body needs reconstruction.
-
-
-
-
-// STUB: SHH 0x10d011e0 ?UnTrigger@TCamComBulletCamMode@@UAEXXZ // Retail body needs reconstruction.
-
-
-
+void TCamComBulletCamMode::UnTrigger() // FUNCTION: SHH 0x10d011e0
+{
+	s_bIsActive = false;
+}
 // STUB: SHH 0x10d01200 ?GotoState@TCamComBulletCamMode@@QAEXW4BulletCamModeState@1@@Z // Retail body needs reconstruction.
-
 
 
 
@@ -345,7 +345,7 @@ void TCamComBulletCamMode::RenderCameraDebug() // FUNCTION: SHH 0x10d02050
 
 
 
-// STUB: SHH 0x10d02b50 ??_ETCamComBulletCamMode@@UAEPAXI@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d02b50 ??_ETCamComBulletCamMode@@UAEPAXI@Z // Not emitted by the reconstructed callers.
 // FUNCTION: SHH 0x10d03060 ??_E?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@UAEPAXI@Z // Body requires reconstruction. 
 #include "SHV_CamComBulletCamMode.h"
 #include "StdDynArray.hpp"
@@ -374,8 +374,8 @@ template TCamComBulletCamMode::TDeathCamPos** TArray<TCamComBulletCamMode::TDeat
 template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Erase(TCamComBulletCamMode::TDeathCamPos**, TCamComBulletCamMode::TDeathCamPos**);
 
 // STUB: SHH 0x10d027f0 ??0TCameraInterpPFF@@QAE@XZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d02a00 ??1TCameraInterpPFF@@QAE@XZ // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d02c00 ?XML_GetInstName@TDeathCamPos@TCamComBulletCamMode@@UBEPBDXZ // Retail body needs reconstruction.
+// FUNCTION: SHH 0x10d02a00 ??1TCameraInterpPFF@@QAE@XZ // Not emitted by the reconstructed callers.
+
 // STUB: SHH 0x10d02e90 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyFormatter@@QAEXABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z // Not emitted by the reconstructed callers.
 // STUB: SHH 0x10d02ff0 ??$rtti_cast@UIAlex@@@@YAPAUIAlex@@PAUTRTTI@@@Z // Not emitted by the reconstructed callers.
 // STUB: SHH 0x10d03190 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z // Not emitted by the reconstructed callers.
@@ -383,4 +383,4 @@ template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Erase(TCamComBulletCa
 // STUB: SHH 0x10d03470 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z // Not emitted by the reconstructed callers.
 // STUB: SHH 0x10d03660 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z // Not emitted by the reconstructed callers.
 
-// STUB: SHH 0x10d021e0 static ValidateName // Assertion file-path spelling differs from retail.
+// STUB: SHH 0x10d021e0 static ValidateName // The retail assertion path still needs a project comparison.

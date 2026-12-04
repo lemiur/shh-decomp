@@ -1561,10 +1561,10 @@ bool IWeapon::Weapon_CanFastReload() // FUNCTION: SHH 0x1043e330 // Awaiting byt
 	return bCan;
 }
 
-bool IWeapon::Weapon_FireReady(int group, int mode) // STUB: SHH 0x1043e3b0 // The fire query and result occupy different stack slots in retail.
+bool IWeapon::Weapon_FireReady(int group, int mode) // FUNCTION: SHH 0x1043e3b0
 {
 	TWeaponFireQuestionInfo fireInfo;
-	bool ready = false;
+	bool unk3 = false;
 	fireInfo.fireGroup = group;
 	fireInfo.fireMode = mode;
 
@@ -1572,12 +1572,12 @@ bool IWeapon::Weapon_FireReady(int group, int mode) // STUB: SHH 0x1043e3b0 // T
 	{
 		if (m_components[i]->Question(WEAPON_QUESTION_READYTOFIRE, &fireInfo))
 		{
-			ready = true;
+			unk3 = true;
 			break;
 		}
 	}
 
-	return ready;
+	return unk3;
 }
 
 void IWeapon::Weapon_GetAmmoAmount(int& ammoInClip, int& ammoLeft) // FUNCTION: SHH 0x1043e440 // Awaiting byte comparison for the component query.
@@ -1611,7 +1611,7 @@ void IWeapon::Weapon_GetAmmoPerShot(int& ammoPerShot) // FUNCTION: SHH 0x1043e56
 	}
 }
 
-int IWeapon::Weapon_GetReticuleType(int group, int mode) // STUB: SHH 0x1043e5d0 // Awaiting byte comparison for the component query.
+int IWeapon::Weapon_GetReticuleType(int group, int mode) // FUNCTION: SHH 0x1043e5d0
 {
 
 
@@ -1630,7 +1630,7 @@ int IWeapon::Weapon_GetReticuleType(int group, int mode) // STUB: SHH 0x1043e5d0
 	return reticuleTypeInfo.m_out_reticuleType;
 }
 
-float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // STUB: SHH 0x1043e670 // Awaiting byte comparison for the component query.
+float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // FUNCTION: SHH 0x1043e670
 {
 	TWeaponAccuracyQuestionInfo accuracyInfo;
 	accuracyInfo.accuracy = *m_accuracyMod.GetCurPtr();
@@ -1822,3 +1822,4 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 // FUNCTION: SHH 0x1044c000 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // STUB: SHH 0x1044c120 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // STUB: SHH 0x1044c320 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x1044d9b0 ??_G?$TScriptDefTemplate@UIWeapon@@@@UAEPAXI@Z

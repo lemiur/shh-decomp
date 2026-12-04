@@ -3,7 +3,7 @@
 #include "SHV_UIScript.h"
 #include "StdMem_Track.h"
 enum { MANAGERFLAG_UNK400 = 0x400 };
-
+#include "SHV_Main.h"
 
 
 
@@ -120,6 +120,11 @@ bool _UI::ISilentHillUIManager::Init() // FUNCTION: SHH 0x10d53890
 
 	return IUIManager::Init();
 }
+void _UI::ISilentHillUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d539d0
+{
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+		return;
+	IUIManager::Tick(params);
 
 
 
@@ -128,47 +133,42 @@ bool _UI::ISilentHillUIManager::Init() // FUNCTION: SHH 0x10d53890
 
 
 
+}
+
+
+void _UI::ISilentHillUIManager::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10d53a00
+{
+	// statement
 
 
 
 
+	// statement
+
+	// statement
+	// statement
 
 
+	// statement
+}
+
+void _UI::ISilentHillUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10d53b30
+{
+	// statement
+
+	// statement
+
+	// statement
 
 
+	// statement
+	// statement
+
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void _UI::ISilentHillUIManager::CleanupSingleton() // FUNCTION: SHH 0x10d53c20
 {
@@ -176,122 +176,76 @@ void _UI::ISilentHillUIManager::CleanupSingleton() // FUNCTION: SHH 0x10d53c20
 	IUIManager::CleanupSingleton();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-_UI::TUISilentHillScriptInterface* _UI::ISilentHillUIManager::GetSilentHillUIScript() const // FUNCTION: SHH 0x10d54530 // The retail body inlines IUIManager::GetScriptInterface.
+void _UI::ISilentHillUIManager::PreCacheFonts() // STUB: SHH 0x10d53c50
 {
-	TUIScriptInterface* pScriptInterface = m_pScriptInterface;
-	return rtti_cast<TUISilentHillScriptInterface>(pScriptInterface);
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+}
+
+void _UI::ISilentHillUIManager::InitializeFonts() // STUB: SHH 0x10d53e50
+{
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+}
+
+void _UI::ISilentHillUIManager::DestroyFonts() // STUB: SHH 0x10d53ef0
+{
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+}
+
+_UI::TUIController* _UI::ISilentHillUIManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d54020
+{
+	// statement
+	// statement
+	return 0;
+}
+
+_UI::TUIScreenItem* _UI::ISilentHillUIManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d54180
+{
+	// statement
+	return 0;
 }
 
 
@@ -312,84 +266,130 @@ _UI::TUISilentHillScriptInterface* _UI::ISilentHillUIManager::GetSilentHillUIScr
 
 
 
+bool _UI::ISilentHillUIManager::UntriggerTip(TIDString) // STUB: SHH 0x10d54320
+{
+	// statement
+	// statement
 
+	// statement
+	return false;
+}
 
+void _UI::ISilentHillUIManager::TriggerText(TIDString) // STUB: SHH 0x10d543d0
+{
+	// statement
+}
 
+void _UI::ISilentHillUIManager::UntriggerText(TIDString) // STUB: SHH 0x10d54490
+{
+	// statement
+	// statement
 
+	// statement
+}
 
+_UI::TUISilentHillScriptInterface* _UI::ISilentHillUIManager::GetSilentHillUIScript() const // FUNCTION: SHH 0x10d54530 // The retail body inlines IUIManager::GetScriptInterface.
+{
+	TUIScriptInterface* pScriptInterface = m_pScriptInterface;
+	return rtti_cast<TUISilentHillScriptInterface>(pScriptInterface);
+}
+bool _UI::ISilentHillUIManager::IsInspectionMeshActive() const // STUB: SHH 0x10d54560
+{
+	// statement
 
+	// statement
 
+	// statement
 
 
+	return false;
+}
 
+void _UI::ISilentHillUIManager::TriggerInspectionMesh(const TString& meshName) // STUB: SHH 0x10d54610
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+}
 
+void _UI::ISilentHillUIManager::UntriggerInspectionMesh() // STUB: SHH 0x10d546c0
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+}
 
+void _UI::ISilentHillUIManager::TriggerInspectionWeapon(const IWeapon* pWeapon, TIDString& glowName) // STUB: SHH 0x10d54770
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+}
 
 
+void _UI::ISilentHillUIManager::SetInspectionMeshOrientation(int xRotation, int yRotation, int zRotation) // STUB: SHH 0x10d54830
+{
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+}
 
+void _UI::ISilentHillUIManager::SetInspectionMeshDepth(float depth) // STUB: SHH 0x10d54910
+{
+	// statement
 
+	// statement
 
 
 
 
 
+	// statement
 
+}
 
+void _UI::ISilentHillUIManager::SetInspectionMeshOffset(TVector& offset) // STUB: SHH 0x10d54a20
+{
+	// statement
 
+	// statement
 
 
+	// statement
 
+}
 
 
+bool _UI::ISilentHillUIManager::IsHudScreenActive() const // STUB: SHH 0x10d54af0
+{
+	// statement
 
+	// statement
+	// statement
 
+	return false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -425,82 +425,82 @@ void _UI::ISilentHillShellManager::PreCache() // FUNCTION: SHH 0x10d54db0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void _UI::ISilentHillShellManager::InitInLevel() // STUB: SHH 0x10d54ef0 // The game-mode guard needs the canonical TManager_SilentHill declaration.
+void _UI::ISilentHillShellManager::PreCacheForLevelSpecificSingleton() // STUB: SHH 0x10d54dc0
 {
+	// statement
+
+
+
+	// statement
+	// statement
+}
+
+bool _UI::ISilentHillShellManager::Init() // STUB: SHH 0x10d54e40
+{
+
+
+	// statement
+	// statement
+
+
+	// statement
+
+
+	// statement
+	// statement
+
+	return false;
+}
+
+void _UI::ISilentHillShellManager::InitInLevel() // FUNCTION: SHH 0x10d54ef0
+{
+	if (TManager_SilentHill::GameMode() != GAMEMODE_Shell)
+		return;
 	IUIManager::InitInLevel();
 }
 
 
+void _UI::ISilentHillShellManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d54f10
+{
+	if (TManager_SilentHill::GameMode() != GAMEMODE_Shell)
+		return;
+	IUIManager::Tick(params);
+}
 
 
+void _UI::ISilentHillShellManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10d54f40
+{
+	if (TManager_SilentHill::GameMode() != GAMEMODE_Shell)
+		return;
+	IUIManager::RenderSetup(params);
+}
 
 
+void _UI::ISilentHillShellManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10d54f70
+{
+	// statement
 
 
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void _UI::ISilentHillShellManager::CleanupSingleton() // FUNCTION: SHH 0x10d55090
 {
@@ -508,77 +508,77 @@ void _UI::ISilentHillShellManager::CleanupSingleton() // FUNCTION: SHH 0x10d5509
 	IUIManager::CleanupSingleton();
 }
 
+void _UI::ISilentHillShellManager::PreCacheFonts() // STUB: SHH 0x10d550c0
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+}
 
+void _UI::ISilentHillShellManager::InitializeFonts() // STUB: SHH 0x10d552c0
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
 
+}
 
+void _UI::ISilentHillShellManager::DestroyFonts() // STUB: SHH 0x10d55360
+{
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
 
+}
 
+_UI::TUIController* _UI::ISilentHillShellManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d55490
+{
+	// statement
+	// statement
+	return 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+_UI::TUIScreenItem* _UI::ISilentHillShellManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d555f0
+{
+	// statement
+	return 0;
+}
 
 
 
@@ -647,61 +647,61 @@ _UI::TUIScriptInterface* _UI::ISilentHillLoadingScreenManager::CreateScriptInter
 	return new TUISilentHillLoadingScreenScriptInterface(this);
 }
 
+void _UI::ISilentHillLoadingScreenManager::PreCacheFonts() // STUB: SHH 0x10d55880
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+}
+
+void _UI::ISilentHillLoadingScreenManager::InitializeFonts() // STUB: SHH 0x10d55a80
+{
+	// statement
+
+	// statement
+
+	// statement
 
 
 
 
+	// statement
+
+	// statement
+
+
+}
+
+void _UI::ISilentHillLoadingScreenManager::DestroyFonts() // STUB: SHH 0x10d55b10
+{
+	// statement
+
+	// statement
+
+	// statement
 
 
 
 
+	// statement
+
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool _UI::ISilentHillLoadingScreenManager::LoadingScreen_Init() // FUNCTION: SHH 0x10d55c40
 {
@@ -713,24 +713,24 @@ bool _UI::ISilentHillLoadingScreenManager::LoadingScreen_Init() // FUNCTION: SHH
 
 
 
+void _UI::ISilentHillLoadingScreenManager::LoadingScreen_Disable() // STUB: SHH 0x10d55c70
+{
+
+	// statement
 
 
 
 
 
+	// statement
+
+	// statement
+	// statement
 
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
+}
 
 void _UI::ISilentHillLoadingScreenManager::LoadingScreen_Destroy() // FUNCTION: SHH 0x10d55d10
 {

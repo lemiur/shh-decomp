@@ -5,7 +5,9 @@
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../system/RndMemory.h"
-
+#include "RndShadowMapAgent.h"
+#include "RndLight.hpp"
+#include "../system/RndCameraState.hpp"
 TPlane* TRndPortalHull::s_pPlaneStack; // GLOBAL: SHH 0x11e55b84
 TPlane* TRndPortalHull::s_pPlaneStackBase; // GLOBAL: SHH 0x11e55b88
 TVector* TRndPortalHull::s_pPositionStack; // GLOBAL: SHH 0x11e55b8c
@@ -16,10 +18,8 @@ unsigned int TRndPortalAgent::s_validSectorCnt; // GLOBAL: SHH 0x11e55ba0
 bool TRndPortalAgent::s_sectorCacheValid; // GLOBAL: SHH 0x11e55ba4
 static const unsigned int NUM_PORTAL_PLANES = 12288;
 static const unsigned int NUM_PORTAL_POSITIONS = 8192;
-static const unsigned int NUM_PORTAL_HULLS = 256;
-
-
-
+static const unsigned int NUM_PORTAL_HULLS = 256, RND_PORTAL_STACK_DEPTH = 8;
+// path: Slayer\Engine\eGraphics\scene\RndPortalAgent.cpp
 static bool s_bCacheSunlightSectors = true; // GLOBAL: SHH 0x11900fd5
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55ba8
 static TRndSector* s_pDummyDynamicsSector; // GLOBAL: SHH 0x11e55bac
@@ -40,8 +40,8 @@ static const float PORTAL_NEGATIVE_QUARTER_TURN = -1.57079632679489661923f;
 // Visibility bits inferred from the impostor traversal.
 static const unsigned int SECTOR_VISIBILITY_IMPOSTOR_HIDDEN = 0x20, SECTOR_VISIBILITY_NO_IMPOSTOR = 0x40;
 static const unsigned int SECTOR_VISIBILITY_UNTESTED = 0x80, SECTOR_VISIBILITY_ALLOW_IMPOSTORS = 0x200;
-static const unsigned short PORTAL_HIDDEN_BY_IMPOSTOR = 0x10;
-
+static const unsigned short PORTAL_HIDDEN_BY_IMPOSTOR = 0x10, ANTIPORTAL_TEMPORARY_FLAG = 0x4;
+static const unsigned int SECTOR_VISIBILITY_TEMPORARY_FLAGS = 0x2a4b;
 struct TRndPortalClone
 {
 	TRndPortal* m_pPortal;
@@ -57,18 +57,18 @@ struct TRndPortalClone
 		m_numVertices = clone.m_numVertices;
 	}
 };
-
-
-
-
-
-
-
-
-
-
-
-
+struct TRndPortalCachedEyeData
+{
+	TVector m_camPos;
+	float m_yScale;
+	float m_farClip;
+	unsigned int m_bSectorVisibilityFlags;
+	unsigned int m_ignorePortals;
+	TMatrix4 m_viewMtx;
+	bool m_bCameraIsSun;
+	bool m_bCameraIsPointLight;
+	bool m_bCameraIsLight;
+};
 
 
 
@@ -255,7 +255,7 @@ inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSe
 }
 
 
-void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111ee80
+inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111ee80
 {
 
 	const unsigned int numPlanes = hull.NumPlanes();
@@ -355,47 +355,47 @@ TRndPortalAgent::~TRndPortalAgent() // FUNCTION: SHH 0x1110e3e0
 }
 
 
-void TRndPortalAgent::CleanHullStack(bool bClearStack) // STUB: SHH 0x1111eb80 // The portal hull, sector visibility, or traversal path is incomplete.
+inline void TRndPortalAgent::CleanHullStack(bool bClearStack) // FUNCTION: SHH 0x1111eb80
 {
 
+	for (unsigned int i = 0; i < s_sectorCnt; ++i)
+	{
+		TRndSector* pSector = s_pSector[i];
+
+		pSector->m_smFlags &= ~SECTOR_VISIBILITY_TEMPORARY_FLAGS;
 
 
 
+		TRndPortal* pPortals = pSector->m_pPortals;
+		unsigned int numPortals = pSector->m_numPortals;
+		for (unsigned int j = 0; j < numPortals; ++j)
+		{
+			pPortals[j].m_flags &= ~PORTAL_HIDDEN_BY_IMPOSTOR;
+		}
 
 
 
+		TRndPortal* pAntiPortals = pSector->m_pAntiPortals;
+		unsigned int numAntiPortals = pSector->m_numAntiPortals;
+		for (unsigned int j = 0; j < numAntiPortals; ++j)
+		{
+			pAntiPortals[j].m_flags &= ~ANTIPORTAL_TEMPORARY_FLAG;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < s_numSkyboxSectors; ++i)
+	{
+		s_pSkyBoxSectors[i]->m_smFlags &= ~SECTOR_VISIBILITY_TEMPORARY_FLAGS;
+	}
+	if (s_pDummyDynamicsSector)
+	{
+		s_pDummyDynamicsSector->m_smFlags &= ~SECTOR_VISIBILITY_TEMPORARY_FLAGS;
+	}
+	if (bClearStack)
+	{
+		TRndPortalHull::Reset();
+	}
 }
 
 
@@ -1480,55 +1480,55 @@ void TRndPortalAgent::InvalidateSunlightVisibility() // FUNCTION: SHH 0x11111a00
 }
 
 
-void TRndPortalAgent::CreateSunLight() // STUB: SHH 0x11111a10 // The light cache and batch association path is incomplete.
+void TRndPortalAgent::CreateSunLight() // STUB: SHH 0x11111a10 // The retained inline calls leave a four-byte difference in the caller frame.
 {
 
 
 
+	if (s_pSunLight)
+	{
+		TRndProjectorLight* pLightList[32];
+
+
+		unsigned int numLights = TRndShadowMapAgent::UpdateGridProjectors(TRndCameraState::GetCurrent(), s_pSunLight, pLightList, s_bCacheSunlightSectors);
+
+		ePlaneClipTest oldVisThresh = m_visibilityThreshold;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRndProjectorLight* pPreviousSunLight = s_pSunLight;
+		for (int i = 0; i < numLights; ++i)
+		{
+			CleanLightCache(pLightList[i]);
+		}
+		s_pSunLight = pPreviousSunLight;
+		for (int i = 0; i < numLights; ++i)
+		{
+			m_visibilityThreshold = VISIBILITY_NOT_INVISIBLE;
+			CleanHullStack(false);
+			AssociateLightWithSectorsAndEnvironmentGeometry(pLightList[i], 0);
+		}
+		m_visibilityThreshold = oldVisThresh;
+	}
+	else
+	{
+		TRndShadowMapAgent::UpdateGridProjectors(0, 0, 0, s_bCacheSunlightSectors);
+	}
 }
 
 
-void TRndPortalAgent::PushHullStack(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // STUB: SHH 0x11111b40 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::PushHullStack(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x11111b40
 {
 
 
 
 
-
-
-
-
-
-
+	ASSERTMSG(m_hullStackDepth < RND_PORTAL_STACK_DEPTH, "Hull stack too deep!");
+	m_hullIndexStack[m_hullStackDepth].m_hullIndex = m_hullIndex;
+	m_hullIndexStack[m_hullStackDepth].m_antiHullIndex = m_antiHullIndex;
+	++m_hullStackDepth;
+	++m_hullIndex;
+	m_pHullStack[m_hullIndex].Init(ppSector, numSectors, hull, sectorVisibilityFlags);
 
 }
 
@@ -1892,33 +1892,33 @@ int ClipPortal(TRndPortalHull& hullElement, unsigned int numPlanes, TRndPortalCl
 }
 
 
-int TRndPortalAgent::ClipPortals(TRndPortalHull& hullElement, const TVector& camPos, TRndPortalClone*& pInPortal, int numPortals, TRndPortalClone**& ppOutPortals) // STUB: SHH 0x11113110 // The projection or clipping math and its inline vector operations are incomplete.
+int TRndPortalAgent::ClipPortals(TRndPortalHull& hullElement, const TVector& camPos, TRndPortalClone*& pInPortal, int numPortals, TRndPortalClone**& ppOutPortals) // FUNCTION: SHH 0x11113110
 {
-	return 0;
 
 
+	int outPortalCount = 0;
+	unsigned int numPlanes = hullElement.m_hull.NumPlanes();
 
 
+	TRndPortalClone* pPortal = pInPortal;
+	TRndPortalClone** ppTail = ppOutPortals;
+
+	while (numPortals--)
+	{
 
 
+		TRndPortal* pParentPortal = pPortal->m_pPortal;
+		TVector eyeVector = pPortal->m_pVertices[0] - camPos;
+		float dp3 = pParentPortal->m_plane.n ^ eyeVector;
+		if (pParentPortal->m_bIsEnabled[0] && dp3 > 0.0)
+		{
+			ClipPortal(hullElement, numPlanes, pPortal, ppOutPortals, outPortalCount);
+		}
+		pPortal = pPortal->m_pNext;
+	}
+	pInPortal = *ppTail;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return outPortalCount;
 }
 
 
@@ -2234,21 +2234,21 @@ void TRndPortalAgent::FilterPortalsWithAntiPortals(TRndPortalHull& ourEyeHull, c
 }
 
 
-void TRndPortalAgent::GatherAntiPortalsAndPortalHulls(TRndCameraBase* pCamera, const float yProj, const bool bCameraIsSun, const unsigned int sectorVisibilityFlags, const unsigned int ignorePortals) // STUB: SHH 0x11114130 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::GatherAntiPortalsAndPortalHulls(TRndCameraBase* pCamera, const float yProj, const bool bCameraIsSun, const unsigned int sectorVisibilityFlags, const unsigned int ignorePortals) // FUNCTION: SHH 0x11114130
 {
 
+	TRndPortalCachedEyeData eyeData;
 
-
-
-
-
-
-
-
-
-
-
-
+	eyeData.m_camPos = pCamera->GetMatrix().GetTranslation();
+	eyeData.m_viewMtx = pCamera->GetViewMatrix();
+	eyeData.m_bCameraIsPointLight = pCamera->IsPointLight();
+	eyeData.m_bCameraIsSun = bCameraIsSun;
+	eyeData.m_bSectorVisibilityFlags = sectorVisibilityFlags;
+	eyeData.m_yScale = yProj;
+	eyeData.m_farClip = pCamera->GetFarClip();
+	eyeData.m_bCameraIsLight = pCamera->IsLight();
+	eyeData.m_ignorePortals = ignorePortals;
+	FilterPortalsWithAntiPortals(m_pHullStack[m_hullIndex], eyeData);
 }
 
 
@@ -3841,46 +3841,46 @@ void TRndPortalAgent::SetCameraOverride(TRndSector** ppCameraSectors, int numSec
 }
 
 
-void TRndPortalAgent::ClearVisibilityFlags() // STUB: SHH 0x1111add0 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::ClearVisibilityFlags() // FUNCTION: SHH 0x1111add0
 {
 
 
 
+	TRndSMData camIDMask(0);
+	camIDMask.SetBit(TRndCameraState::GetCurrentBase()->GetID());
 
 
 
 
 
+	camIDMask |= m_eyeMask;
+
+	TRndSceneLinkManager* outputLists[3];
+	outputLists[0] = &m_visibleDynamicRenderables;
+	outputLists[1] = &GetOutputList(RND_PORTALLIST_STATIC, 0)->m_renderableList;
+	outputLists[2] = &GetOutputList(RND_PORTALLIST_SKYBOX, 0)->m_renderableList;
+	for (unsigned int i = 0; i < 3; ++i)
+	{
+		TRndDynamicRenderable* pLastTransformParent = 0;
+
+		TRndSceneLink* runner = outputLists[i]->GetHead();
+		while (runner)
+		{
+
+			TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(runner->m_pData);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			TRndDynamicRenderable* pTransformParent = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());
+			if (pTransformParent && pTransformParent != pLastTransformParent)
+			{
+				pTransformParent->m_smFlags &= camIDMask;
+				pLastTransformParent = pTransformParent;
+			}
+			pRenderable->m_smFlags &= camIDMask;
+			runner = runner->m_pNext;
+		}
+	}
 }
-
 
 void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sector visibility, or traversal path is incomplete.
 {

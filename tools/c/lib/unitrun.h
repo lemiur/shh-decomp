@@ -31,6 +31,10 @@ typedef struct {
                             // build_dir then never write the same file.
     const char *extra_flags;
     bool skip_unit_flags;   // drop each unit's "// flags:" line (a flag sweep that replaces it)
+    bool reuse;             // take the object an earlier run left in build_dir when the unit, every file it included
+                            // and the flags are unchanged: no compile, and no wait for the original build paths. A new
+                            // header that an earlier include directory now provides goes unnoticed, so nothing that
+                            // banks a result (gate, report) sets it. Needs work_dir.
 } RunContext;
 
 // The PC map's object name for a source path (for example, GO.obj).

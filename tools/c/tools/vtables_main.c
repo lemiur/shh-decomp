@@ -96,6 +96,7 @@ int main(int argc, char **argv)
     runctx_init(&c, &p, &pe, &map, bdir);
     c.work_dir = run_dir(bdir); // this run's own folder: two runs on one unit do not collide
     c.extra_flags = flags;
+    c.reuse = true;
     int ok = 0, bad = 0, skipped = 0, compile_fail = 0;
     // A unit is named relative to the checkout; accept an absolute path under it.
     size_t rn = strlen(p.root);

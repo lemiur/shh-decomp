@@ -1,7 +1,7 @@
 #include "ITriggerInteract.h"
 #include "InstanceManager.h"
 #include "GO.h"
-
+#include "StdArchive.h"
 
 
 
@@ -247,10 +247,10 @@ void ITriggerInteract::Event_Delete() // FUNCTION: SHH 0x104f3500
 
 // }
 
-// TMatrix4 ITriggerInteract::GetMeshMatrix() // STUB: SHH 0x104f46d0 // Needs the owning type declarations and the retail body.
-// {
-
-// }
+TMatrix4 ITriggerInteract::GetMeshMatrix() // FUNCTION: SHH 0x104f46d0
+{
+	return m_meshToTriggerMat * Mtx_GetWorld();
+}
 
 // void ITriggerInteract::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104f4720 // Needs the owning type declarations and the retail body.
 // {
@@ -327,16 +327,16 @@ void ITriggerInteract::UnTrigger() // FUNCTION: SHH 0x104f49f0
 // }
 
 
-// bool ITriggerInteract::SerializeSaveGame(TArchive& aArchive) // STUB: SHH 0x104f4a60 // Needs the owning type declarations and the retail body.
-// {
+bool ITriggerInteract::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104f4a60
+{
+	if (!ITriggerActivate::SerializeSaveGame(aArchive))
+		return false;
 
-
-
-
-
-
-
-// }
+	int state = m_pingpongState;
+	aArchive << state;
+	m_pingpongState = static_cast<PingpongState>(state);
+	return true;
+}
 
 
 // Compiler-generated in this object:

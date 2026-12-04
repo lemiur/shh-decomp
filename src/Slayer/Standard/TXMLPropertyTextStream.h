@@ -27,8 +27,8 @@ struct TXMLPropertyTextStreamReader : public TXMLPropertyTextStream
 	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max);
 	template <class T, class Factory>
 	void XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& factory, TArray<T*>& items, int limit);
+	template <class T> void XML_ChildValue(TXMLPropertyFormatter& f, const char* elementName, T& data);
 };
-
 struct TXMLPropertyTextStreamWriter : public TXMLPropertyTextStream
 {
 	template <class T> void Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive);
@@ -41,6 +41,6 @@ struct TXMLPropertyTextStreamWriter : public TXMLPropertyTextStream
 	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max);
 	template <class T, class Factory>
 	void XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& factory, TArray<T*>& items, int limit);
+	template <class T> void XML_ChildValue(TXMLPropertyFormatter& f, const char* elementName, T& data);
 };
-
 #endif

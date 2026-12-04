@@ -16,7 +16,7 @@ inline TXMLPropNodeLink* TXMLPropertyTextStream::GetCurrentNode() { ASSERT(m_pCu
 inline const TXMLPropNodeLink* TXMLPropertyTextStream::GetCurrentNode() const { ASSERT(m_pCurrent); return m_pCurrent; }
 
 // Inline, but VC8 /Ob1 keeps the loop out of line; its callers reserve its locals.
-inline const TXMLPropNodeLink* TXMLPropertyTextStream::FindChild(const char* name, const char* attrName, const char* attrValue) const // STUB: SHH 0x101b2e50
+inline const TXMLPropNodeLink* TXMLPropertyTextStream::FindChild(const char* name, const char* attrName, const char* attrValue) const // FUNCTION: SHH 0x101b2e50
 {
 	for (const TXMLPropNodeLink* pChild = GetCurrentNode()->GetChild(); pChild; pChild = pChild->GetSibling())
 		if (pChild->MeetsCriteria(name, attrName, attrValue))
@@ -364,6 +364,24 @@ inline void TXMLPropertyTextStreamWriter::XML_ElementInstanceList(TXMLPropertyFo
 		XML_SerializationDelegate(*list[i], f);
 		m_pCurrent = pParent;
 	}
+}
+
+template <class T>
+inline void TXMLPropertyTextStreamReader::XML_ChildValue(TXMLPropertyFormatter& f, const char* elementName, T& data)
+{
+	const TXMLPropNodeLink* pNode = FindChild(elementName, 0, 0);
+	if (pNode)
+	{
+		pNode->DeserializeValue(data);
+	}
+}
+
+template <class T>
+inline void TXMLPropertyTextStreamWriter::XML_ChildValue(TXMLPropertyFormatter& f, const char* elementName, T& data)
+{
+	TXMLPropNodeLink* pNode = new TXMLPropNodeLink(elementName);
+	pNode->SerializeValue(data);
+	GetCurrentNode()->AddChild(pNode);
 }
 
 #endif

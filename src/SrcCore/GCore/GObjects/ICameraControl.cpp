@@ -3001,12 +3001,12 @@ bool ICameraControlHelper::Init() // FUNCTION: SHH 0x1049a9f0
     return IObject::Init();
 }
 
+void ICameraControlHelper::Prop_Serialize() // FUNCTION: SHH 0x1049aa20
+{
+	GetClassScriptDef()->Prop_AddGrp_("Helper Bound", m_helperBound, 0, __FILE__, __LINE__);
 
-
-
-
-
-
+	IObject::Prop_Serialize();
+}
 
 
 
@@ -3241,6 +3241,14 @@ bool ICameraControlTriggerBound::ValidTouch(IObject* pObject) // FUNCTION: SHH 0
 	return false;
 }
 
+void ICameraControlTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x1049afe0
+{
+	GetClassScriptDef()->Prop_AddInstPtr("Camera Control Object", m_pCameraControl, 0)->SetHelpText("Link this to a Camera Control Object");
+	GetClassScriptDef()->Prop_AddBool("Trigger Once Only?", m_bTriggerOnceOnly, 0)->SetHelpText("Whether this trigger bound can only be triggered once.");
+	m_bound.Prop_Serialize(GetClassScriptDef());
+	IObject::Prop_Serialize();
+}
+
 bool ICameraControlTriggerBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1049b070
 {
 	return IEntity::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -3366,3 +3374,13 @@ template void* TControllerItemInterface<TCamComOmniNavigation>::PropConstructor(
 // FUNCTION: SHH 0x104a9f70 ??$Move@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z
 // FUNCTION: SHH 0x104aa030 ??$Serialize@UICameraControl@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUICameraControl@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<ICameraControl>(TXMLPropertyFormatter&, const char*, ICameraControl&, TArchive&);
+
+
+#include "TInstRenderData.h"
+
+void ICameraControlHelper::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1049aae0
+{
+	dList.Add(new TInstRenderDataSprite("target", 32.0f));
+	m_helperBound.SlayEd_QueryDrawInfo(dList, 0);
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}

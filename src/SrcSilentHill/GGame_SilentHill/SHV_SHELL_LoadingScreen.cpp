@@ -43,140 +43,140 @@ void _UI::TUILoadingScreenScript::InitInLevel() // FUNCTION: SHH 0x10d96300
 }
 
 
+void _UI::TUILoadingScreenScript::GetTipListFromLevel(TArray<TIDString>& dPossibleTipList, const TString& levelName) // STUB: SHH 0x10d96310
+{
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
 
 
 
 
+	// statement
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void _UI::TUILoadingScreenScript::GetNextTip(TIDString& nextTip) // FUNCTION: SHH 0x10d972f0
@@ -200,3 +200,194 @@ template _UI::TUIControllerTextureSwitcher* rtti_cast<_UI::TUIControllerTextureS
 
 // FUNCTION: SHH 0x10d99310 ??1TUIScript@_UI@@UAE@XZ
 // FUNCTION: SHH 0x10d99480 ??_GTUILoadingScreenScript@_UI@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUILoadingScreenScript::LockAllTipsIntoMemoryPool() // STUB: SHH 0x10d97680
+{
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+}
+
+void _UI::TUILoadingScreenScript::LoadSplashScreenIntoMemoryPool() // STUB: SHH 0x10d97950
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+}
+
+void _UI::TUILoadingScreenScript::RemoveSplashScreenFromMemoryPool() // STUB: SHH 0x10d97b90
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+}
+
+void _UI::TUILoadingScreenScript::InitializeTips() // STUB: SHH 0x10d97dd0
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+}
+
+bool _UI::TUILoadingScreenScript::Call(TIDString) // STUB: SHH 0x10d97f00
+{
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+	// statement
+
+	return false;
+}

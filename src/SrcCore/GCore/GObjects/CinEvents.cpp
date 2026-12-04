@@ -320,11 +320,11 @@ void TCinEvent_LoadFX::Event_StopPlaying(IStreamedCinematicManager* pCine) // FU
 
 
 
-
-
-
-
-
+void TCinEvent_ControlWeapon::Init(IStreamedCinematicManager* pCine) // STUB: SHH 0x1074ae10 // Awaiting the project relocation comparison.
+{
+	TString strEmpty("");
+	pCine->ReserveMeshInstance(TIDString(m_meshName), false, strEmpty);
+}
 
 
 void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074aea0 // Needs the original XML formatter expansion and property call sequence.
@@ -478,23 +478,23 @@ void TCinEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
+void TCinEvent_TriggerFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b810
+{
+	for (int i = 0; PARTICLE_EVENT_NAMES[i]; ++i)
+	{
+		if (StrICmp(PARTICLE_EVENT_NAMES[i], *m_eventName) == 0)
+		{
+			m_event = static_cast<EParticleEventMsg>(i);
+			break;
+		}
+	}
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_TriggerFX::Event_Trigger(IStreamedCinematicManager* pCine) // STUB: SHH 0x1074b870 // Awaiting the project relocation comparison.
+{
+	pCine->TriggerFX(TIDString(m_meshName), *m_refID, m_event);
+}
 
 
 
@@ -1338,7 +1338,7 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x1074aa70 ?XML_Serialize@TCinEvent_LinkInstance@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
 // STUB: SHH 0x1074abd0 ?Event_StartPlaying@TCinEvent_LoadFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074ad10 ?XML_Serialize@TCinEvent_LoadFX@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
-// STUB: SHH 0x1074ae10 ?Init@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 // STUB: SHH 0x1074aef0 ?Event_StartPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074b350 ?Event_StopPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
@@ -1347,8 +1347,8 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
 // STUB: SHH 0x1074b610 ?Init@TCinEvent_PlaySound@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074b810 ?Init@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b870 ?Event_Trigger@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
+
 
 
 // STUB: SHH 0x1074bd00 ?Event_Trigger@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.

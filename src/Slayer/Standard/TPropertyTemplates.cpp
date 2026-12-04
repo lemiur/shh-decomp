@@ -1341,23 +1341,23 @@ bool TProperty_FilterGroupInterface::IsChildValid(int nIndex, void* const aPrope
 	return nIndex >= nFirst && nIndex < nLast;
 }
 
-// STUB: SHH 0x100efeb0 ?IsEqualItem@TProperty_FilterGroupInterface@@MAE_NPAXPAUTProperty@@00F@Z
 
+bool TProperty_FilterGroupInterface::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100efeb0
+{
+	bool bIsEqual = false;
 
+	TProperty_FilterGroupInterface* pFilterGroup = rtti_cast<TProperty_FilterGroupInterface>(pProperty2);
+	if (pFilterGroup)
+	{
+		if (GetFilterIndex(aPropertyDataPtr, nArrayIndex) == pFilterGroup->GetFilterIndex(aPropertyDataPtr2, nArrayIndex))
+		{
+			if (TProperty_GroupInterface::IsEqualItem(aPropertyDataPtr, pProperty2, aPropertyDataPtr2, aPropertyDataPtrDefault, nArrayIndex))
+				bIsEqual = true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bIsEqual;
+}
 
 // STUB: SHH 0x100eff40 ?Constrain@TProperty_FilterGroupInterface@@MAEXPAXF@Z
 
@@ -1542,29 +1542,29 @@ bool TProperty_FlagBit::Equals(const TProperty* pProperty, bool bCompareDesc) co
 	return TProperty::Equals(pProperty, bCompareDesc) && nMask == pSource->nMask;
 }
 
-// STUB: SHH 0x100f08f0 ?GetListLength@TProperty_FlagBit@@UBEHQAX@Z
+// FUNCTION: SHH 0x100f08f0
+int TProperty_FlagBit::GetListLength(void* const aPropertyDataPtr) const {
+	ASSERTMSG(false, TString("TProperty_FlagBit - not a list!"));
+	return 0;
+}
 
+// FUNCTION: SHH 0x100f09d0
+unsigned int TProperty_FlagBit::GetValue(void* const aPropertyDataPtr, short nArrayIndex) const {
+	ASSERTMSG(!maxItem, TString("TProperty_FlagBit - not a list!"));
+	return aPropertyDataPtr ? (GetData(aPropertyDataPtr) & nMask) : 0;
+}
 
+// FUNCTION: SHH 0x100f0ae0
+void TProperty_FlagBit::SetValue(void* aPropertyDataPtr, bool fOn, short nArrayIndex) const {
+	ASSERTMSG(!maxItem, TString("TProperty_FlagBit - not a list!"));
+	GetData(aPropertyDataPtr) = fOn ? GetData(aPropertyDataPtr) | nMask : GetData(aPropertyDataPtr) & ~nMask;
+}
 
-
-
-// STUB: SHH 0x100f09d0 ?GetValue@TProperty_FlagBit@@UBEIQAXF@Z
-
-
-
-
-
-// STUB: SHH 0x100f0ae0 ?SetValue@TProperty_FlagBit@@UBEXPAX_NF@Z
-
-
-
-
-
-// STUB: SHH 0x100f0c20 ?SetString@TProperty_FlagBit@@UAEXABUTString@@QAXF@Z
-
-
-
-
+// FUNCTION: SHH 0x100f0c20
+void TProperty_FlagBit::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) {
+	SetValue(aPropertyDataPtr, EqualsI(strValue.GetBufPtr(), "true") || EqualsI(strValue.GetBufPtr(), "on") || EqualsI(strValue.GetBufPtr(), "1"), nArrayIndex);
+	Constrain(aPropertyDataPtr, nArrayIndex);
+}
 
 TString TProperty_FlagBit::GetString(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100f0cf0
 {
