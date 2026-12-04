@@ -295,4 +295,14 @@ struct TCollisionResponseParams {
 	TCollisionResponseParams(const TVector&, const TVector&, const TRotation&);
 }; // sizeof 0x80
 
+struct TEventParams_TakeDamage
+{
+	IObject* m_pAttacker;
+	const TGDamage* m_pDamage;
+	const TGHealth* m_healthBefore;
+	TGHealth* m_healthAfter;
+	bool m_bDestroyObject;
+	const TVector* m_vImpactPoint;
+};
+
 #endif
