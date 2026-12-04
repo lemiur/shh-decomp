@@ -655,3 +655,6 @@ template TArray<TFontCharacter*>& TArray<TFontCharacter*>::operator=(TArray<TFon
 
 // FUNCTION: SHH 0x107e5900 ??$ClearAndDelete@U?$TArray@PAUTFontCharacter@@@@@@YAXAAU?$TArray@PAUTFontCharacter@@@@@Z
 template void ClearAndDelete<TArray<TFontCharacter*> >(TArray<TFontCharacter*>&);
+
+// FUNCTION: SHH 0x107e9120 ??$Serialize@UTFont@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFont@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TFont>(TXMLPropertyFormatter&, char const*, TFont&, TArchive&);
