@@ -387,6 +387,6 @@ inline const TVector& IObject::Mtx_GetPosition() const
 {
 	return m_matrix.rl;
 }
-
+inline float IObject::Get_FadeOpacity() { return m_fadeOpacity; }
 
 #endif

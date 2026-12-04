@@ -393,5 +393,5 @@ inline float TVector4::Normalize() // FUNCTION: SHH 0x107b3a40
 	w *= inverseLength;
 	return length;
 }
-
+extern const TVector g_vZero;
 #endif

@@ -323,11 +323,17 @@ protected:
 private:
 	static TParticlePool<TFXParticleBasic> s_MasterParticleList;
 	static TFontManager* m_spFontManager;
+public: template <class T> static T InterpolateArbitrary(const T& from, const T& to, float t);
 }; // sizeof 0x1
-
 inline TParticlePool<TFXParticleBasic>* TGO::ParticlePool()
 {
 	return &s_MasterParticleList;
+}
+
+template <class T>
+T TGO::InterpolateArbitrary(const T& from, const T& to, float t)
+{
+	return from * (1.0 - t) + to * t;
 }
 
 #endif

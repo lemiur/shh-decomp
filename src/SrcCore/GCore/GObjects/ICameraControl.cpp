@@ -490,33 +490,33 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 
 
 
+void ICameraControlManager::Debug_SetCameraLocked(bool Enable) // FUNCTION: SHH 0x1048efe0
+{
+	if (!m_Debug_IsCameraLocked && Enable)
+	{
+		m_Debug_LockedCameraMatrix = Mtx_GetWorld();
+	}
 
 
+	m_Debug_IsCameraLocked = Enable;
+	m_Debug_LockedInObjectCamera = false;
+	if (m_Debug_IsCameraLocked && m_CameraMode == 2)
+	{
+		m_Debug_LockedInObjectCamera = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		IObject* pObject = TGO::GetObject(m_Debug_ObjectCameraFocusId, false);
+		if (pObject)
+		{
+			TMatrix4 Inverse;
+			Matrix4Inverse(&Inverse, &pObject->Mtx_GetWorld());
+			m_Debug_LockedCameraMatrix *= Inverse;
+		}
+		else
+		{
+			m_Debug_LockedInObjectCamera = false;
+		}
+	}
+}
 
 
 
@@ -1127,33 +1127,33 @@ int ICameraControlManager::Debug_GetObjectCameraTarget() const // FUNCTION: SHH 
 
 
 
+void ICameraControlManager::SetCameraLocked(bool value) // FUNCTION: SHH 0x10492f90
+{
+	if (value && value != m_IsCameraLocked)
+	{
+		m_LockedCameraMatrix = Mtx_GetWorld();
+		m_LockedCameraFOV = m_camData.GetFov();
+	}
+	else
+	{
+		TMatrix4 cameraMatrix;
 
+		if (TCamComAnimatedCamera::AnimatedCameraPlaying(true) && m_maxPriority < CAM_PRIO_LD)
+		{
+			cameraMatrix = TCamComAnimatedCamera::GetAnimatedCameraMatrix();
+			m_camData.m_pos = cameraMatrix.rl;
 
+			m_camData.m_foc = cameraMatrix.rl + cameraMatrix.rz;
+		}
+		else
+		{
+			m_camData.GetMat(cameraMatrix);
+		}
+		Mtx_SetWorld(cameraMatrix, true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_IsCameraLocked = value;
+}
 
 
 
@@ -1936,49 +1936,49 @@ ICameraControl* ICameraControlManager::FindDefaultCamera(const char* queryName) 
 
 
 
+void ICameraControlManager::TriggerDefaultCamera(const char* queryName, bool shouldUntriggerAllOthers, bool bSmoothTransition) // FUNCTION: SHH 0x10495630
+{
+	if (mPendingUnTrigger && StrICmp(queryName, mPendingUnTriggerName) == 0)
+	{
+		mPendingUnTrigger = false;
+		return;
+	}
 
 
 
 
 
+	ICameraControl* pCamera = FindDefaultCamera(queryName);
+
+	s_bBlendToNewCamera = bSmoothTransition;
+
+	if (pCamera)
+		SendTrigger(pCamera, false);
+
+	if (shouldUntriggerAllOthers)
+	{
+		for (int i = 0, num = m_dDefaultCameras.Length(); i < num; ++i)
+		{
+			if (m_dDefaultCameras[i]->m_bTriggered && m_dDefaultCameras[i] != pCamera)
+			{
+				SendTrigger(m_dDefaultCameras[i], true);
+			}
+		}
+	}
+	else if (mPendingUnTrigger)
+	{
+
+		if (mPendingUnTriggerCamera)
+		{
+			SendTrigger(mPendingUnTriggerCamera, true);
+		}
+		mPendingUnTrigger = false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_bBlendToNewCamera = true;
+}
 
 
 
@@ -2001,25 +2001,25 @@ void ICameraControlManager::UnTriggerDefaultCamera(const char* queryName) // FUN
 
 
 
+void ICameraControlManager::PushDefaultCamera(const char* queryName) // FUNCTION: SHH 0x104957e0
+{
+	int numActive = 0;
+	for (int i = 0, num = m_dDefaultCameras.Length(); i < num; ++i)
+	{
+		if (m_dDefaultCameras[i]->m_bTriggered)
+		{
+			++numActive;
+			if (numActive == 1)
+			{
+				const char* cameraName = m_dDefaultCameras[i]->GetName();
+				m_cameraStack.Push(cameraName);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(numActive == 1);
+	TriggerDefaultCamera(queryName, true, true);
+}
 
 
 

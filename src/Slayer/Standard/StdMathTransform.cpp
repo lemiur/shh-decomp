@@ -638,7 +638,7 @@ TMatrix3 TRotation::ToMatrix() const // FUNCTION: SHH 0x10c8d9a0
 // FUNCTION: SHH 0x10c8cd30 ?Get_Matrix3@TMatrix4@@QAEPAUTMatrix3@@XZ
 // FUNCTION: SHH 0x10c8cd50 ??0TMatrix4x4@@QAE@XZ
 // FUNCTION: SHH 0x10c8dac0 ??0TMatrix4x4@@QAE@_N@Z
-// STUB: SHH 0x10c8d260 ?GetAppliedFlags@TTransform@@QBEIXZ // The inline accessor isn't emitted here yet.
+// FUNCTION: SHH 0x10c8d260 ?GetAppliedFlags@TTransform@@QBEIXZ
 
 inline TVector TVector::Abs() const // FUNCTION: SHH 0x10c8da30
 {
@@ -752,16 +752,16 @@ TQuat& TQuat::operator*=(const TQuat& q) // FUNCTION: SHH 0x10c8d1e0
 
 
 
-void TTransform::ApplyTransform(const TTransform& tt) // STUB: SHH 0x10c8e1a0 // Two SSE register operands differ in the first local-rotation addition.
+void TTransform::ApplyTransform(const TTransform& tt) // FUNCTION: SHH 0x10c8e1a0
 {
 	m_tm *= tt.m_tm;
 
-	if (tt.m_eAppliedFlags & appliedLocalRotation)
+	if (tt.GetAppliedFlags() & appliedLocalRotation)
 	{
 		ApplyLocalRotation(tt.m_vRotation);
 	}
 
-	if (tt.m_eAppliedFlags & appliedLocalScale)
+	if (tt.GetAppliedFlags() & appliedLocalScale)
 	{
 		ApplyLocalScale(tt.m_vScale);
 	}

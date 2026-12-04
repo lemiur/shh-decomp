@@ -71,7 +71,7 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData
 #include "StdTimer.h"
 #include "IPoint.h"
 #include "StdMathInclude.h"
-
+#include "../../GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -301,12 +301,12 @@ TObjectPoint* TCamComPrimaryFocusList::GetPrimaryFocusPoint() // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
+TCamComPositioning::TCamComPositioning() // FUNCTION: SHH 0x10472930
+{
+    m_type = 1; // Point preset.
+    m_helper = static_cast<ICameraControlHelper*>(0);
+    m_keyTime = 0.0f;
+}
 
 
 TCamComPositioning::~TCamComPositioning() // FUNCTION: SHH 0x104729f0
@@ -623,13 +623,13 @@ void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInpu
 
 
 
-
-
-
-
-
-
-
+TCamComConstrainRotation::TCamComConstrainRotation() // FUNCTION: SHH 0x104740c0
+{
+    m_maxPitch = 45.0f;
+    m_maxYaw = 45.0f;
+    m_bKeepPositionFixed = true;
+    m_helper = static_cast<ICameraControlHelper*>(0);
+}
 
 
 
@@ -811,20 +811,20 @@ void TCamComConstrainFOV::GetDebugStrings(TArray<TColorString>& dStrings) // FUN
     dStrings.Add(TColorString(TempString));
 }
 
+void TCamComConstrainFOV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10474f60
+{
+    if (!pScriptMessage)
+        return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    MessageId = pScriptMessage->m_MessageId;
+    switch (MessageId)
+    {
+    case SCRIPT_MESSAGE_SET_FOV:
+        TDualFloatMessage* pMessage = static_cast<TDualFloatMessage*>(pScriptMessage);
+        SetNewFOVLimits(pMessage->m_Value1, pMessage->m_Value2);
+        break;
+    }
+}
 
 
 
@@ -1922,10 +1922,10 @@ bool TPrimaryFocus::Init() // FUNCTION: SHH 0x10479710
 }
 
 
-
-
-
-
+TString TPrimaryFocus::GetDebugString() // FUNCTION: SHH 0x10479910
+{
+    return TString("%s Reject:%.2f Clamp:%.2f <%s>", m_bActive ? "[X]" : "[ ]", m_rejectDistance, m_clampDistance, *m_point.GetDebugString());
+}
 
 // GLOBAL: SHH 0x118e4ae0
 const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
@@ -2122,13 +2122,13 @@ TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
 
 
 
-
-
-
-
-
-
-
+void TControlInput::Interpolate(TControlInput& to, float t) // FUNCTION: SHH 0x1047ae80
+{
+    TVector moveInput = m_moveInput * (1.0 - t) + to.m_moveInput * t;
+    m_moveInput = moveInput;
+    m_rotInput = TGO::InterpolateArbitrary(m_rotInput, to.m_rotInput, t);
+    m_fovZoom = TGO::InterpolateArbitrary(m_fovZoom, to.m_fovZoom, t);
+}
 
 void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
 {
@@ -2516,84 +2516,84 @@ void TCameraControlComponentController::Prop_Serialize(TScriptDef* pScriptDef) /
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TCameraControlComponentController::SetData(unsigned int Trait, TCameraControlComponentBase* pInfo) // FUNCTION: SHH 0x1047bd50
 {
+
     m_nTrait = Trait;
     m_pData = pInfo;
 }
 
-// FUNCTION: SHH 0x104814c0 ??1?$TControllerInterface@IUTCameraControlComponentBase@@@@QAE@XZ
-template TControllerInterface<unsigned int, TCameraControlComponentBase>::~TControllerInterface();
-// FUNCTION: SHH 0x104814d0 ??0?$TArray@UTPrimaryFocus@@@@QAE@XZ
-template TArray<TPrimaryFocus>::TArray();
-// FUNCTION: SHH 0x10481550 ??1?$TArray@UTPrimaryFocus@@@@UAE@XZ
-template TArray<TPrimaryFocus>::~TArray();
-// FUNCTION: SHH 0x10481680 ?OnHeapSwitch@?$TArray@UTPrimaryFocus@@@@UAEXXZ
-template void TArray<TPrimaryFocus>::OnHeapSwitch();
-// FUNCTION: SHH 0x104816c0 ?OnHeapReset@?$TArray@UTPrimaryFocus@@@@UAEXXZ
-template void TArray<TPrimaryFocus>::OnHeapReset();
-// FUNCTION: SHH 0x104817c0 ?Remove@?$TArray@UTPrimaryFocus@@@@QAE_NH@Z
-template bool TArray<TPrimaryFocus>::Remove(int);
-// FUNCTION: SHH 0x10482ba0 ?At@?$TArray@UTPrimaryFocus@@@@QAEAAUTPrimaryFocus@@H@Z
-template TPrimaryFocus& TArray<TPrimaryFocus>::At(int);
-// FUNCTION: SHH 0x10482c90 ?Erase@?$TArray@UTPrimaryFocus@@@@QAEXPAUTPrimaryFocus@@0@Z
-template void TArray<TPrimaryFocus>::Erase(TPrimaryFocus*, TPrimaryFocus*);
-// FUNCTION: SHH 0x104836a0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TPrimaryFocus>(TXMLPropertyFormatter&, char const*, TArray<TPrimaryFocus>&, int);
-// FUNCTION: SHH 0x104838e0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TPrimaryFocus>(TXMLPropertyFormatter&, char const*, TArray<TPrimaryFocus>&, int);
-// FUNCTION: SHH 0x10483a70 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TPrimaryFocus>(TXMLPropertyFormatter&, char const*, TArray<TPrimaryFocus>&, int);
-// FUNCTION: SHH 0x10485120 ??1?$TProperty_GroupList@UTPrimaryFocus@@@@UAE@XZ
-template TProperty_GroupList<TPrimaryFocus>::~TProperty_GroupList();
-// FUNCTION: SHH 0x104852e0 ?GetTypeInfo@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TPrimaryFocus>::GetTypeInfo()const ;
-// FUNCTION: SHH 0x10485310 ?IsTypeOf@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE_NUTTypeInfoPrim@@@Z
-template bool TProperty_GroupList<TPrimaryFocus>::IsTypeOf(TTypeInfoPrim)const ;
-// FUNCTION: SHH 0x10485390 ?GetParentTypeInfo@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TPrimaryFocus>::GetParentTypeInfo()const ;
-// FUNCTION: SHH 0x104853c0 ?GetTypeName@?$TProperty_GroupList@UTPrimaryFocus@@@@UAEPBDXZ
-template char const* TProperty_GroupList<TPrimaryFocus>::GetTypeName();
-// FUNCTION: SHH 0x104853e0 ?NewProperty@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTProperty@@XZ
-template TProperty* TProperty_GroupList<TPrimaryFocus>::NewProperty()const ;
-// FUNCTION: SHH 0x104854c0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAXQAXF@Z
-template void* TProperty_GroupList<TPrimaryFocus>::GetPropertyDataPtrForItem(void* const, short)const ;
-// FUNCTION: SHH 0x104854f0 ?GetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTPrimaryFocus@@QAXF@Z
-template TPrimaryFocus* TProperty_GroupList<TPrimaryFocus>::GetValue(void* const, short)const ;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCameraUtility::Set_FadeOpacity(IObject* pObject, float opacity, float elapsed) // FUNCTION: SHH 0x1047c080
+{
+    static TArray<IObject*> s_dFadedObjects;
+    s_dFadedObjects.Clear();
+    if (TGO::Cine_IsCutsceneRunning())
+        pObject->Set_FadeOpacity(1.0f, &s_dFadedObjects);
+    else
+        pObject->Set_FadeOpacity(opacity, &s_dFadedObjects);
+}
+
+
+
+
+
+void TCameraUtility::AddFadingObject(float elapsed, IObject* pObject, float opacity) // FUNCTION: SHH 0x1047c130
+{
+    int objId = pObject->GetID();
+    if (!m_dFadedObjectIds.Contains(objId))
+        m_dFadedObjectIds.Add(objId);
+
+    Set_FadeOpacity(pObject, MathMax(opacity, static_cast<float>(pObject->Get_FadeOpacity() - elapsed * 4.0)), elapsed);
+}
+
+
+
+
+
+void TCameraUtility::ManageFadingObjects(float elapsed) // FUNCTION: SHH 0x1047c1e0
+{
+    for (int i = m_dFadedObjectIds.Length() - 1; i >= 0; --i)
+    {
+        IObject* pObject = TGO::GetObject(m_dFadedObjectIds[i], false);
+        if (!pObject)
+        {
+            m_dFadedObjectIds.Remove(i);
+        }
+        else
+        {
+            Set_FadeOpacity(pObject, MathMin(1.0f, static_cast<float>(pObject->Get_FadeOpacity() + elapsed * 2.0)), elapsed);
+            if (pObject->Get_FadeOpacity() == 1.0)
+                m_dFadedObjectIds.Remove(i);
+        }
+    }
+}
 // FUNCTION: SHH 0x10485590 ?SetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UAEXPAXABQAUTPrimaryFocus@@F@Z
 template void TProperty_GroupList<TPrimaryFocus>::SetValue(void*, TPrimaryFocus* const&, short);
 // FUNCTION: SHH 0x10485740 ?SerializeList@?$TProperty_GroupList@UTPrimaryFocus@@@@MAEXAAUTArchive@@PAX1@Z
@@ -2810,3 +2810,50 @@ void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << FIRST PERSON >>"));
 }
+
+
+// FUNCTION: SHH 0x10482660 ??$InterpolateArbitrary@UTVector2@@@TGO@@SA?AUTVector2@@ABU1@0M@Z
+
+// GLOBAL: SHH 0x11a98bb8
+TArray<int> TCameraUtility::m_dFadedObjectIds;
+
+
+
+// FUNCTION: SHH 0x104814c0 ??1?$TControllerInterface@IUTCameraControlComponentBase@@@@QAE@XZ
+template TControllerInterface<unsigned int, TCameraControlComponentBase>::~TControllerInterface();
+// FUNCTION: SHH 0x104814d0 ??0?$TArray@UTPrimaryFocus@@@@QAE@XZ
+template TArray<TPrimaryFocus>::TArray();
+// FUNCTION: SHH 0x10481550 ??1?$TArray@UTPrimaryFocus@@@@UAE@XZ
+template TArray<TPrimaryFocus>::~TArray();
+// FUNCTION: SHH 0x10481680 ?OnHeapSwitch@?$TArray@UTPrimaryFocus@@@@UAEXXZ
+template void TArray<TPrimaryFocus>::OnHeapSwitch();
+// FUNCTION: SHH 0x104816c0 ?OnHeapReset@?$TArray@UTPrimaryFocus@@@@UAEXXZ
+template void TArray<TPrimaryFocus>::OnHeapReset();
+// FUNCTION: SHH 0x104817c0 ?Remove@?$TArray@UTPrimaryFocus@@@@QAE_NH@Z
+template bool TArray<TPrimaryFocus>::Remove(int);
+// FUNCTION: SHH 0x10482ba0 ?At@?$TArray@UTPrimaryFocus@@@@QAEAAUTPrimaryFocus@@H@Z
+template TPrimaryFocus& TArray<TPrimaryFocus>::At(int);
+// FUNCTION: SHH 0x10482c90 ?Erase@?$TArray@UTPrimaryFocus@@@@QAEXPAUTPrimaryFocus@@0@Z
+template void TArray<TPrimaryFocus>::Erase(TPrimaryFocus*, TPrimaryFocus*);
+// FUNCTION: SHH 0x104836a0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TPrimaryFocus>(TXMLPropertyFormatter&, char const*, TArray<TPrimaryFocus>&, int);
+// FUNCTION: SHH 0x104838e0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TPrimaryFocus>(TXMLPropertyFormatter&, char const*, TArray<TPrimaryFocus>&, int);
+// FUNCTION: SHH 0x10483a70 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TPrimaryFocus>(TXMLPropertyFormatter&, char const*, TArray<TPrimaryFocus>&, int);
+// FUNCTION: SHH 0x10485120 ??1?$TProperty_GroupList@UTPrimaryFocus@@@@UAE@XZ
+template TProperty_GroupList<TPrimaryFocus>::~TProperty_GroupList();
+// FUNCTION: SHH 0x104852e0 ?GetTypeInfo@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TPrimaryFocus>::GetTypeInfo()const ;
+// FUNCTION: SHH 0x10485310 ?IsTypeOf@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE_NUTTypeInfoPrim@@@Z
+template bool TProperty_GroupList<TPrimaryFocus>::IsTypeOf(TTypeInfoPrim)const ;
+// FUNCTION: SHH 0x10485390 ?GetParentTypeInfo@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TProperty_GroupList<TPrimaryFocus>::GetParentTypeInfo()const ;
+// FUNCTION: SHH 0x104853c0 ?GetTypeName@?$TProperty_GroupList@UTPrimaryFocus@@@@UAEPBDXZ
+template char const* TProperty_GroupList<TPrimaryFocus>::GetTypeName();
+// FUNCTION: SHH 0x104853e0 ?NewProperty@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTProperty@@XZ
+template TProperty* TProperty_GroupList<TPrimaryFocus>::NewProperty()const ;
+// FUNCTION: SHH 0x104854c0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAXQAXF@Z
+template void* TProperty_GroupList<TPrimaryFocus>::GetPropertyDataPtrForItem(void* const, short)const ;
+// FUNCTION: SHH 0x104854f0 ?GetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTPrimaryFocus@@QAXF@Z
+template TPrimaryFocus* TProperty_GroupList<TPrimaryFocus>::GetValue(void* const, short)const ;

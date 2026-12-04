@@ -144,6 +144,32 @@ bool IPointSpline::Init() // FUNCTION: SHH 0x10eab880
 	return false;
 }
 
+int IPointSpline::SlayEd_Tick(float elapsed) // STUB: SHH 0x10eab8e0 // Retail reserves additional locals for the editor tick and matrix helpers.
+{
+	if (Mtx_GetWorld() != unk240)
+	{
+		unk231 = true;
+		unk240 = Mtx_GetWorld();
+	}
+	enum { SLAYED_UPDATE_DRAW_INFO = 2 };
+	bool bMoved = unk231;
+	if (m_bForceDraw && !unk231)
+	{
+		IPointSpline* pPoint = m_pNextPoint;
+		while (pPoint)
+		{
+			if (pPoint->unk231)
+				bMoved = true;
+			pPoint->unk231 = false;
+			pPoint = pPoint->m_pNextPoint;
+		}
+	}
+
+	if (bMoved)
+		return IInstance::SlayEd_Tick(elapsed) | SLAYED_UPDATE_DRAW_INFO;
+	return IInstance::SlayEd_Tick(elapsed);
+}
+
 ISplineManager* ISplineManager::s_pSplineManager = 0;
 
 INSTANCE_IMPLEMENT(ISplineManager, IObject) // FUNCTION: SHH 0x10eab9e0 // FUNCTION: SHH 0x10eab9f0 // FUNCTION: SHH 0x10eaba00 // FUNCTION: SHH 0x10eaba10 // FUNCTION: SHH 0x10eaba20
@@ -168,32 +194,6 @@ ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 }
 
 // Padding lines so ISplineManager::Prop_Serialize sits on its PDB line (387 = 0x183) for __LINE__.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1451,3 +1451,434 @@ bool TSplineCR::PrependControlPoint(TVector& Position, const TVector& Up, bool b
 // FUNCTION: SHH 0x10ec1440 ??_G?$TScriptDefTemplate@UIPointSpline@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ec1490 ?CreateInstance@?$TScriptDefTemplate@UISplineManager@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ec1610 ?GetTypeInfo@?$TScriptDefTemplate@UISplineManager@@@@UAE?AUTTypeInfoPrim@@XZ
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TSplineCR* TSplineCR::GenerateRandomSpline() // STUB: SHH 0x10eb37f0 // Retail reserves a smaller frame for allocation and the continuation link.
+{
+	TArray<TVector> dControlPoint;
+	TArray<TVector> dControlUp;
+	GenerateRandomSpline(dControlPoint, dControlUp);
+	TSplineCR* pNewSpline = new TSplineCR(dControlPoint, dControlUp, false, 0.0f, 0.0f, 0.0f, 0.0f);
+
+	if (m_pNextSpline)
+	{
+		TSplineCR* pNextSpline = m_pNextSpline->GenerateRandomSpline(dControlPoint[dControlPoint.Length() - 1]);
+		pNewSpline->m_nextSplineID = ISplineManager::GetSplineManager()->AddSpline(pNextSpline);
+		pNewSpline->m_pNextSpline = pNextSpline;
+	}
+	pNewSpline->Init();
+	return pNewSpline;
+}
+
+
+TSplineCR* TSplineCR::GenerateRandomSpline(TVector& startPoint) // STUB: SHH 0x10eb3950 // Retail reserves a smaller frame for allocation and the continuation link.
+{
+	TArray<TVector> dControlPoint;
+	TArray<TVector> dControlUp;
+	GenerateRandomSpline(dControlPoint, dControlUp, startPoint);
+	TSplineCR* pNewSpline = new TSplineCR(dControlPoint, dControlUp, false, 0.0f, 0.0f, 0.0f, 0.0f);
+
+	if (m_pNextSpline)
+	{
+		TSplineCR* pNextSpline = m_pNextSpline->GenerateRandomSpline(dControlPoint[dControlPoint.Length() - 1]);
+		pNewSpline->m_nextSplineID = ISplineManager::GetSplineManager()->AddSpline(pNextSpline);
+		pNewSpline->m_pNextSpline = pNextSpline;
+	}
+	pNewSpline->Init();
+	return pNewSpline;
+}

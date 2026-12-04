@@ -41,7 +41,7 @@ struct TObjectPoint {
     void InitObjects(); // cameracontrolcomponents.cpp:1760
     bool Update(); // cameracontrolcomponents.cpp:1773
     void GetPoint(TVector& point); // cameracontrolcomponents.h:109
-    float GetRadius(); // cameracontrolcomponents.h:110
+    float GetRadius() { return m_sphere.radius; } // cameracontrolcomponents.h:110
     void GetBoundBox(TBoundBox&);
     void GetBoundSphere(TSphere&);
     TString GetDebugString(); // cameracontrolcomponents.cpp:1835
@@ -139,7 +139,7 @@ struct TPrimaryFocus { // FUNCTION: SHH 0x10483690
 
 
     void GetFocalPoint(TVector& point) { point = m_focalPoint; } // cameracontrolcomponents.h:141
-    float GetRadius(); // cameracontrolcomponents.h:142
+    float GetRadius() { return m_point.GetRadius(); } // cameracontrolcomponents.h:142
     void GetBoundBox(TBoundBox&);
     void GetBoundSphere(TSphere& sphere); // cameracontrolcomponents.h:144
     bool IsActive(); // cameracontrolcomponents.h:145

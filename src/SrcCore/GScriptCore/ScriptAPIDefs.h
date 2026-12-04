@@ -79,4 +79,23 @@ struct TScriptData_FormationSector
 	void Continue();
 };
 
+#include "../../SrcSilentHill/GScript_SilentHill/SHV_ScriptMessage.h"
+
+enum CORE_SCRIPT_MESSAGES
+{
+	SCRIPT_MESSAGE_SET_FOV = 0,
+	CORE_SCRIPT_MESSAGES_MAX = 1,
+};
+
+struct TDualFloatMessage : public TScriptMessage
+{
+	float m_Value1;
+	float m_Value2;
+
+	TDualFloatMessage(int MessageId, float Value1, float Value2)
+		: TScriptMessage(MessageId, sizeof(TDualFloatMessage)), m_Value1(Value1), m_Value2(Value2)
+	{
+	}
+};
+
 #endif

@@ -5,12 +5,12 @@
 #include "InstanceManager.h"
 // include: c:\slayer\PC
 #include <limits.h>
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
 void TSHVCamComSepulcherBossCam::ResetVariables() // FUNCTION: SHH 0x10ede8b0
 {
 }
 
 // STUB: SHH 0x10ede8c0 ?ModifyCameraData@TSHVCamComSepulcherBossCam@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
 
 
 
@@ -68,40 +68,40 @@ TSHVCamComSepulcherBossCam::~TSHVCamComSepulcherBossCam() // FUNCTION: SHH 0x10e
 }
 
 
-// STUB: SHH 0x10edee50 ?ReceiveMessage@TSHVCamComSepulcherBossCam@@UAEXHPAUTScriptMessage@@@Z // Retail body needs reconstruction.
+void TSHVCamComSepulcherBossCam::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10edee50
+{
+	if (pScriptMessage)
+		MessageId = pScriptMessage->m_MessageId;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (MessageId)
+	{
+	case SCRIPT_MESSAGE_SEPULCHER_CAM_SET_CENTER: {
+		TVectorMessage* pMessage = static_cast<TVectorMessage*>(pScriptMessage);
+		m_center = pMessage->m_value;
+		break;
+	}
+	case SCRIPT_MESSAGE_SEPULCHER_CAM_SET_NEAR_OFFSET: {
+		TVectorMessage* pMessage = static_cast<TVectorMessage*>(pScriptMessage);
+		m_nearOffset = pMessage->m_value;
+		break;
+	}
+	case SCRIPT_MESSAGE_SEPULCHER_CAM_SET_NEAR_DISTANCE: {
+		TFloatMessage* pMessage = static_cast<TFloatMessage*>(pScriptMessage);
+		m_nearDistance = pMessage->m_Value;
+		break;
+	}
+	case SCRIPT_MESSAGE_SEPULCHER_CAM_SET_FAR_DISTANCE: {
+		TFloatMessage* pMessage = static_cast<TFloatMessage*>(pScriptMessage);
+		m_nearDistance = pMessage->m_Value; // Original quirk (R36): the far-distance message changes the near distance.
+		break;
+	}
+	case SCRIPT_MESSAGE_SEPULCHER_CAM_SET_FAR_OFFSET: {
+		TVectorMessage* pMessage = static_cast<TVectorMessage*>(pScriptMessage);
+		m_farOffset = pMessage->m_value;
+		break;
+	}
+	}
+}
 
 
 

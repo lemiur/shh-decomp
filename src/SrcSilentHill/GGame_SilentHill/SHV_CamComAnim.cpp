@@ -10,7 +10,7 @@
 // include: c:\slayer\PC
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 
@@ -297,27 +297,27 @@ void TCamComAnim::PlayAnimation(const TString& AnimationName) // FUNCTION: SHH 0
 
 
 
-// STUB: SHH 0x10cfce10 ?PlayAnimation@TCamComAnim@@QAEXH@Z // Retail body needs reconstruction.
+void TCamComAnim::PlayAnimation(int Index) // FUNCTION: SHH 0x10cfce10
+{
+	TCameraAnim& CamAnim = m_dAnimations[Index];
+	TResource<HavokAnimationAPI::THavokAnimData>& animHandle = CamAnim.m_AnimationHandle;
+	if (!animHandle.IsPtrValid())
+		return;
 
 
+	TCineCameraNode AnimationData;
+	if (!TAnimationAPI::Anim_GetCameraData(animHandle, 0.0f, AnimationData, 0))
+		return;
+
+	m_LastAnimationMatrix = m_AnimationMatrix;
+	m_LastFov = m_Fov;
+	m_CurrentAnimation = Index;
+	m_AnimationTweenTime = 0.0f;
+	m_AnimationTotalTweenTime = 0.5f;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ResetVariables();
+}
 
 
 

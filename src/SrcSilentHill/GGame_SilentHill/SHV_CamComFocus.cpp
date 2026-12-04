@@ -5,7 +5,7 @@
 #include "InstanceManager.h"
 // include: c:\slayer\PC
 #include <limits.h>
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -162,34 +162,34 @@ void TCamComFocus::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10d245d0 ?GetDebugStrings@TCamComFocus@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
+void TCamComFocus::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d245d0
+{
+
+
+	dStrings.Add(TColorString(g_colorCyan, "    << FOCUS >>"));
+
+	TString TempString("      %s", m_Focus.GetDebugString().GetBufPtr());
+	dStrings.Add(TColorString(TempString));
+
+
+}
 
 
 
 
 
+void TCamComFocus::RenderCameraDebug() // FUNCTION: SHH 0x10d24710
+{
+	TMatrix4 mat(true);
 
 
 
+	m_Focus.GetFocalPoint(mat.rl);
+	TRnd3DPrim::Sphere(mat, m_Focus.GetRadius(), g_colorYellow, 8, 8, true, false, -1);
 
 
 
-
-
-
-
-// STUB: SHH 0x10d24710 ?RenderCameraDebug@TCamComFocus@@UAEXXZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

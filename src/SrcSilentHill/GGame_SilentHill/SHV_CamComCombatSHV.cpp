@@ -12,7 +12,7 @@
 #include "GO.h"
 #include "ICharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
-
+#include <Slayer\standard\StdBitField.h>
 
 
 
@@ -308,50 +308,50 @@ void TCamComCombatSHV::TSHVCamComCombatPathSet::XML_Serialize(TXMLPropertyFormat
 
 
 
-// STUB: SHH 0x10d0e920 ?GetNearPathIndexByDistance@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEHMAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+int TCamComCombatSHV::TSHVCamComCombatPathSet::GetNearPathIndexByDistance(float distance, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e920 // Verify interval comparison order and the path-set assertion.
+{
+
+
+	ASSERT(m_bPathSetValid);
+	if (distance < m_dPaths[0].m_startDistanceToTarget)
+	{
+		return 0;
+	}
+
+	for (int i = 0, end = m_dPaths.Length() - 1; i < end; ++i)
+	{
+		if (distance < m_dPaths[i + 1].m_startDistanceToTarget && distance > m_dPaths[i].m_startDistanceToTarget)
+		{
+			return i;
+		}
+	}
+
+
+	return m_dPaths.Length() - 1;
+}
+int TCamComCombatSHV::TSHVCamComCombatPathSet::GetFarPathIndexByDistance(float distance, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0ea20
+{
+
+
+	ASSERT(m_bPathSetValid);
+	if (m_dPaths.Length() == 1 || distance >= m_dPaths[m_dPaths.Length() - 1].m_startDistanceToTarget)
+	{
+		return m_dPaths.Length() - 1;
+	}
+
+	for (int i = 0, end = m_dPaths.Length() - 1; i < end; ++i)
+	{
+		if (distance < m_dPaths[i + 1].m_startDistanceToTarget)
+		{
+			return i + 1;
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d0ea20 ?GetFarPathIndexByDistance@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEHMAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(FALSE);
+	return m_dPaths.Length() - 1;
+}
 
 
 
@@ -503,46 +503,46 @@ TCamComCombatSHV::TCombatTargetSequenceCategory::TCombatTargetSequenceCategory()
 
 
 
-// STUB: SHH 0x10d0f8a0 ?CheckCombatTargetSeqCat@TCombatTargetSequenceCategory@TCamComCombatSHV@@QAE_NABU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+bool TCamComCombatSHV::TCombatTargetSequenceCategory::CheckCombatTargetSeqCat(const TArray<TSHVCamComCombatPathSet>& dPaths) // FUNCTION: SHH 0x10d0f8a0
+{
+	for (int i = dPaths.Length() - 1; i >= 0; --i)
+	{
+		if (dPaths[i].m_name == m_pathSetName)
+		{
+			m_pathSetIndex = i;
+			return true;
+		}
+	}
+	return false;
+}
 
+TCamComCombatSHV::SEQUENCE_CATEGORY_PRIORITY TCamComCombatSHV::TCombatTargetSequenceCategory::CheckCategories(const TBitField<96>& playerCategory, const TBitField<96>& targetCategory) // FUNCTION: SHH 0x10d0f910 // Verify bitfield intersection and wildcard priority.
+{
+	if (m_playerCategory.IsSet(playerCategory))
+	{
+		if (m_targetCategory.IsSet(targetCategory))
+		{
+			return MATCHED_BOTH;
+		}
+		else if (m_targetCategory.IsSet(_SQCAT_SHV_MAX))
+		{
+			return MATCHED_PLAYER_CATEGORY;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d0f910 ?CheckCategories@TCombatTargetSequenceCategory@TCamComCombatSHV@@QAE?AW4SEQUENCE_CATEGORY_PRIORITY@2@ABU?$TBitField@$0GA@@@0@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_playerCategory.IsSet(_SQCAT_SHV_MAX))
+	{
+		if (m_targetCategory.IsSet(targetCategory))
+		{
+			return MATCHED_TARGET_CATEGORY;
+		}
+		else if (m_targetCategory.IsSet(_SQCAT_SHV_MAX))
+		{
+			return MATCHED_NONE;
+		}
+	}
+	return NO_MATCH;
+}
 
 TCamComCombatSHV::TCombatTarget::TCombatTarget() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_defaultPathSetName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_defaultCollisionTraceRadius(6.0f), m_currentCategoryIndex(-1) // FUNCTION: SHH 0x10d0fa50
 {
@@ -557,34 +557,34 @@ void TCamComCombatSHV::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) //
 	f.XML_Attr("DefaultCollisionTraceRadius", m_defaultCollisionTraceRadius);
 }
 
-// STUB: SHH 0x10d0fb60 ?CheckCombatTarget@TCombatTarget@TCamComCombatSHV@@QAE_NABU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+bool TCamComCombatSHV::TCombatTarget::CheckCombatTarget(const TArray<TSHVCamComCombatPathSet>& dPaths) // FUNCTION: SHH 0x10d0fb60 // Verify reverse traversal of default and category path sets.
+{
+	int pathIndex = -1;
+	for (int i = dPaths.Length() - 1; i >= 0; --i)
+	{
+		if (dPaths[i].m_name == m_defaultPathSetName)
+		{
+			pathIndex = i;
+			break;
+		}
+	}
+
+
+	if (pathIndex < 0)
+		return false;
+
+
+	for (int i = m_dCategoryOffsets.Length() - 1; i >= 0; --i)
+	{
+		if (!m_dCategoryOffsets[i].CheckCombatTargetSeqCat(dPaths))
+			return false;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 // STUB: SHH 0x10d0fc30 ?GetCurrentPath@TCombatTarget@TCamComCombatSHV@@QAE_NABU?$TBitField@$0GA@@@0AAUTIDString@@@Z // Not emitted by the reconstructed callers.
 

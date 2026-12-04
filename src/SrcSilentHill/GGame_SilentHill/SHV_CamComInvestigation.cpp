@@ -5,7 +5,7 @@
 #include "GO.h"
 #include <limits.h>
 #include "ICharacter.h"
-
+#include "../GScript_SilentHill/SHV_AlexCharacter.h"
 
 
 
@@ -265,13 +265,13 @@ void TCamComInvestigation::SetFOV(float fov, float filterRatio) // FUNCTION: SHH
 	m_fFOVTarget = fov;
 }
 
-// STUB: SHH 0x10d2a1b0 ?RestoreFlashlight@TCamComInvestigation@@AAEXXZ // Retail body needs reconstruction.
+void TCamComInvestigation::RestoreFlashlight() // FUNCTION: SHH 0x10d2a1b0
+{
+	char_script_Alex* pAlexScript = static_cast<char_script_Alex*>(static_cast<ICharacter*>(TGO::GetPlayer())->m_script);
 
 
-
-
-
-
+	pAlexScript->Flashlight_SetSourceAndTargetToDefault();
+}
 
 
 

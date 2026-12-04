@@ -1766,16 +1766,16 @@ float TEnemyFocus::GetRelDistance(const TVector& hub) // STUB: SHH 0x108314c0 //
 
 
 
+void TEnemyFocus::UpdateLocation(ICharacter* pCharacter, float latency) // FUNCTION: SHH 0x10831610
+{
+	TVector offset(g_vZero);
 
 
 
 
-
-
-
-
-
-
+	location = pCharacter->Mtx_GetPosition() + offset;
+	focus += (TGO::GetEyeLocation(pCharacter) + offset - focus) * latency;
+}
 
 
 
@@ -1855,20 +1855,20 @@ TVector TEnemyFocus::GetFocusOffset(const TVector& center) // FUNCTION: SHH 0x10
 
 
 
+bool TEnemyFocus::ShouldCameraTrack(ICharacter* pPlayer, const TProximity& range, const TProximity& bossRange, bool bCombatArena) // STUB: SHH 0x10831b10 // The proximity calls retain more inline stack storage in retail.
+{
+	ICharacter* pCharacter = GetChar();
+	if (!pCharacter)
+		return false;
 
+	if (!pCharacter || pPlayer->m_health.isDead) // Original quirk (R36): the player check repeats the focus validity guard.
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bCombatArena)
+		return bossRange.InProximity(location);
+	else
+		return range.InProximity(location);
+}
 
 
 

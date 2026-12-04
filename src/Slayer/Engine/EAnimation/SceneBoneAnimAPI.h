@@ -293,4 +293,7 @@ void* CreateNonNativeSkeletonData(TArchive& archive, int bytes, const TFileName&
 }
 namespace TAnimationAPI { int Anim_GetNumCameraPaths(TResource<HavokAnimationAPI::THavokAnimData> animHandle); }
 
+struct TCineCameraNode;
+namespace TAnimationAPI { bool Anim_GetCameraData(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TCineCameraNode& data, int index); }
+
 #endif

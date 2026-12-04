@@ -152,4 +152,9 @@ inline bool TCamComAnimatedCamera::IsPlaying() const
 	return sm_sharedState.m_cameraPlaying.m_isRunning;
 }
 
+inline const TMatrix4& TCamComAnimatedCamera::GetAnimatedCameraMatrix()
+{
+	return sm_sharedState.m_animatedCameraMatrix;
+}
+
 #endif

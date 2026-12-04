@@ -205,26 +205,26 @@ void TCameraDebugLogger::Add(const TString& str, const TRGBA& color) // FUNCTION
 	m_msgs.Add(TColorString(color, str));
 
 }
+void TCameraDebugLogger::Output(TArray<TColorString>& dStrings, int indentLevel) // FUNCTION: SHH 0x10488610
+{
+	TString indentStr;
+	for (int i = 0; i < indentLevel; ++i)
+		indentStr.Append(' ');
 
+	for (TColorString* pMsg = m_msgs.Begin(); pMsg != m_msgs.End(); ++pMsg)
+	{
+		if (indentLevel)
+		{
+			dStrings.Add(TColorString(pMsg->m_color, TString("%s%s", *indentStr, *pMsg->m_string)));
+		}
+		else
+		{
+			dStrings.Add(*pMsg);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Clear();
+}
 
 
 
@@ -343,3 +343,5 @@ float GetVectorAngleOnPlane(const TVector& _v1, const TVector& _v2, const TVecto
 
 // FUNCTION: SHH 0x104895c0 ?Clear@?$TArray@UTColorString@@@@QAEXXZ
 template void TArray<TColorString>::Clear();
+
+// FUNCTION: SHH 0x10489530 ??ZTVector@@QAEAAU0@ABU0@@Z

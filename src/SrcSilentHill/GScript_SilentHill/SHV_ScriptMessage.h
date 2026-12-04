@@ -1,6 +1,6 @@
 #ifndef SHV_SCRIPTMESSAGE_H
 #define SHV_SCRIPTMESSAGE_H
-
+#include "StdMathVector.h"
 struct TScriptMessage
 {
 	int m_MessageId;
@@ -52,6 +52,16 @@ struct TBoolMessage : public TScriptMessage
 {
 	bool m_Value;
 	TBoolMessage(int MessageId, bool Value) : TScriptMessage(MessageId, sizeof(TBoolMessage)), m_Value(Value) {}
+};
+
+struct TVectorMessage : public TScriptMessage
+{
+	TVector m_value;
+
+	TVectorMessage(int messageID, const TVector& value)
+		: TScriptMessage(messageID, sizeof(TVectorMessage)), m_value(value)
+	{
+	}
 };
 
 #endif
