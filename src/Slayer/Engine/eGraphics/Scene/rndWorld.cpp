@@ -841,7 +841,7 @@ void TRndWorld::SetReflectionPlaneMatrix(const TIDString& name, const TMatrix4& 
 
 
 
-TMatrix4 TRndWorld::GetReflectionPlaneMatrix(const TIDString& name) // STUB: SHH 0x11101700 // The sector search and identity fallback agree at source level, with a different frame layout.
+TMatrix4 TRndWorld::GetReflectionPlaneMatrix(const TIDString& name) // FUNCTION: SHH 0x11101700
 {
 	for (unsigned int i = 0; i < GetNumOfSectors(); ++i)
 	{

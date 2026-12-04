@@ -90,7 +90,7 @@ struct TBoundShapeSetupData : public TRTTI /* +0x0 */
 		: m_pOwner(pOwner), m_idsBoneOrAttachmentName(boneOrAttachmentName), m_pAttachment(0), m_offset(offset), m_boneIndex(-1), m_bBoundToAttachment(bBoundToAttachment), m_bStartBoundUpdate(bStartBoundUpdate), m_pShape(0), m_myClass(myClass), m_groupID(groupdID)
 	{
 	}
-	TBoundShapeSetupData(unsigned int groupdID, const TMatrix4& offset, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10573780
+	TBoundShapeSetupData(unsigned int groupdID, const TMatrix4& offset, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10573780
 		: m_pOwner(pOwner), m_idsBoneOrAttachmentName(TIDStringLiteral("THISISANINVALIDBOUNDNAME")), m_pAttachment(0), m_offset(offset), m_boneIndex(-1), m_bBoundToAttachment(false), m_bStartBoundUpdate(bStartBoundUpdate), m_pShape(0), m_myClass(myClass), m_groupID(groupdID)
 	{
 	}

@@ -275,7 +275,7 @@ void physics::TPhysicsManager::UnregisterEntity(physics::TCharacterProxy* proxy)
 	UnregisterRep(proxy);
 }
 
-void physics::TPhysicsManager::RegisterRep(physics::TCollisionRep* rep) // STUB: SHH 0x10f957a0 // The hash insertion call and static ID now agree. The inline expansion still reserves eight extra frame bytes.
+void physics::TPhysicsManager::RegisterRep(physics::TCollisionRep* rep) // FUNCTION: SHH 0x10f957a0
 {
 	static int nextId = 1;
 	rep->m_id = nextId;
@@ -378,7 +378,7 @@ namespace physics { struct TCollisionRep; }
 template THash<physics::TCollisionRep*>::~THash();
 // FUNCTION: SHH 0x10f965b0 ?SetDivisor@?$THash@PAUTCollisionRep@physics@@@@QAEXI@Z
 template void THash<physics::TCollisionRep*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10f96790 ?Insert@?$THash@PAUTCollisionRep@physics@@@@QAE_NIPAUTCollisionRep@physics@@@Z
+// FUNCTION: SHH 0x10f96790 ?Insert@?$THash@PAUTCollisionRep@physics@@@@QAE_NIPAUTCollisionRep@physics@@@Z
 template bool THash<physics::TCollisionRep*>::Insert(unsigned int, physics::TCollisionRep*);
 // FUNCTION: SHH 0x10f968b0 ?Remove@?$THash@PAUTCollisionRep@physics@@@@QAE_NI@Z
 template bool THash<physics::TCollisionRep*>::Remove(unsigned int);
@@ -406,7 +406,7 @@ template void TEntityNode<physics::TRigidBody>::RemoveFromList();
 // STUB: SHH 0x10f96820 ?Find@?$THash@PAUTCollisionRep@physics@@@@QAEPAUTCollisionRep@physics@@I@Z
 template physics::TCollisionRep* THash<physics::TCollisionRep*>::Find(unsigned int);
 
-// STUB: SHH 0x10f969b0 ?FindItem@?$THash@PAUTCollisionRep@physics@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x10f969b0 ?FindItem@?$THash@PAUTCollisionRep@physics@@@@QBE?AUiterator@1@I@Z
 template THash<physics::TCollisionRep*>::iterator THash<physics::TCollisionRep*>::FindItem(unsigned int) const;
-// STUB: SHH 0x10f96a70 ?AllocNode@?$THash@PAUTCollisionRep@physics@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x10f96a70 ?AllocNode@?$THash@PAUTCollisionRep@physics@@@@IAEPAUTHashNode@1@XZ
 template THash<physics::TCollisionRep*>::THashNode* THash<physics::TCollisionRep*>::AllocNode();

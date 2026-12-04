@@ -20,7 +20,7 @@ protected:
 		unsigned int key;
 		T object;
 
-		THashNode() : object() {}
+
 	};
 public:
 	struct iterator
@@ -29,16 +29,16 @@ public:
 		THashNode* pNode;
 		int nIndex;
 
-		iterator() : pHash(0), pNode(0), nIndex(-1) { (*this)++; }
-		iterator(const THash<T>* hash);
-		iterator(const THash<T>* _pHash, THashNode* _pNode, int _nIndex)
-			: pHash(_pHash), pNode(_pNode), nIndex(_nIndex) {}
-		iterator(const iterator& source)
-		{
-			pHash = source.pHash;
-			pNode = source.pNode;
-			nIndex = source.nIndex;
-		}
+		iterator(const THash<T>* _pHash = 0) : pHash(_pHash), pNode(0), nIndex(-1) { operator++(0); }
+		iterator(const THash<T>* _pHash, THashNode* _pNode, int _nIndex) : pHash(_pHash), pNode(_pNode), nIndex(_nIndex) {}
+		iterator(const iterator& i) : pHash(i.pHash), pNode(i.pNode), nIndex(i.nIndex) {}
+
+
+
+
+
+
+
 
 		unsigned int first() const { return pNode->key; }
 		T& second() const { return pNode->object; }
@@ -63,17 +63,17 @@ public:
 			return *this;
 		}
 
-		iterator operator++(int);
+		iterator operator++(int) { iterator i(*this); ++(*this); return i; }
 
-		bool operator==(const iterator& other) const
-		{
-			return pHash == other.pHash && pNode == other.pNode;
-		}
+		bool operator==(iterator i) const { return pHash == i.pHash && pNode == i.pNode; }
+		bool operator!=(iterator i) const { return pHash != i.pHash || pNode != i.pNode; }
 
-		bool operator!=(iterator other) const
-		{
-			return pHash != other.pHash || pNode != other.pNode;
-		}
+
+
+
+
+
+
 	};
 
 public:
@@ -100,7 +100,7 @@ public:
 	void SetDivisor(unsigned int _divisor);
 	unsigned int GetDivisor() const { return divisor; }
 	iterator begin() const { return iterator(this); }
-	iterator end() const { return iterator(); }
+	iterator end() const { return iterator(0); }
 	bool Contains(unsigned int key);
 	bool Find(T& object, unsigned int key);
 	T Find(unsigned int key);
@@ -173,8 +173,8 @@ protected:
 		}
 		if (m_pfnAllocate)
 			return static_cast<THashNode*>(m_pfnAllocate(sizeof(THashNode)));
-		THashNode* pNode = new THashNode;
-		return pNode;
+		return new THashNode;
+
 	}
 
 	void FreeNode(THashNode* pNode)
@@ -266,22 +266,22 @@ inline void THash<T>::SetDivisor(unsigned int _divisor)
 }
 
 
-template <class T>
-inline typename THash<T>::iterator THash<T>::iterator::operator++(int)
-{
-	iterator old(*this);
-	++(*this);
-	return old;
-}
 
-template <class T>
-THash<T>::iterator::iterator(const THash<T>* hash)
-{
-	pHash = hash;
-	pNode = 0;
-	nIndex = -1;
-	(*this)++;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template <class T, class Key>
 struct THashCustom
@@ -430,33 +430,33 @@ protected:
 template <class T>
 inline bool THash<T>::Contains(unsigned int key)
 {
-	return FindItem(key) != iterator(0);
+	return FindItem(key) != end();
 }
 
 template <class T>
 inline bool THash<T>::Find(T& object, unsigned int key)
 {
-	bool found = false;
-	iterator i = FindItem(key);
-	if (i != iterator(0))
+	bool bResult = false;
+	iterator iItem = FindItem(key);
+	if (iItem != end())
 	{
-		object = i.second();
-		found = true;
+		object = iItem.second();
+		bResult = true;
 	}
-	return found;
+	return bResult;
 }
 
 template <class T>
 inline typename THash<T>::iterator THash<T>::FindItem(unsigned int key) const
 {
-	iterator i(0);
+	iterator iItem = end();
 	unsigned int nIndex = key % divisor;
 	for (THashNode* pNode = ppNode[nIndex]; pNode; pNode = pNode->pNext)
 	{
 		if (pNode->key == key)
-			i = iterator(this, pNode, nIndex);
+			iItem = iterator(this, pNode, nIndex);
 	}
-	return i;
+	return iItem;
 }
 
 template <class T>
