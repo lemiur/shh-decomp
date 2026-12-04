@@ -145,6 +145,19 @@ inline const TMatrix4x4& TRndCamera::GetProjMatrix()
 	}
 	return m_projMatrix;
 }
+inline TRndConvexHull& TRndCameraBase::GetFrustumHull(const bool forceUpdate)
+{
+	if (m_bIsDirty || forceUpdate)
+		Update();
+	return m_frustumHull;
+}
+
+inline ePlaneClipTest TRndCameraBase::GetSphereVisibility(const TBoundSphere& sphere) // FUNCTION: SHH 0x1021be10
+{
+	unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+	return GetFrustumHull(false).TestSphere(sphere, coherency);
+}
 
 
 
@@ -153,25 +166,12 @@ inline const TMatrix4x4& TRndCamera::GetProjMatrix()
 
 
 
+inline ePlaneClipTest TRndCameraBase::GetBoxVisibility(const TBoundBox& box) // FUNCTION: SHH 0x1021be70
+{
+	unsigned char coherencyTest = RND_PLANECACHE_UNKNOWN_PLANE;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return GetFrustumHull(false).TestBox(box, coherencyTest);
+}
 
 
 

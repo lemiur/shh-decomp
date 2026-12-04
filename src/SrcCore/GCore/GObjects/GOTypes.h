@@ -23,6 +23,7 @@ enum CINESTATE {
 }; // sizeof 0x4
 
 struct IObject;
+struct TInstRenderData;
 namespace physics { struct TCollisionRep; }
 
 struct TGDamage;
@@ -224,6 +225,7 @@ struct TCollisionBound
 	void SetOwner(IObject* pObject) { m_pOwner = pObject; }
 	bool ContainsWorldPoint(const TVector& v) const;
 	bool ContainsPoint(const TVector& v) const;
+	void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int nRenderFilter); // PC only
 };
 
 namespace CollisionClass

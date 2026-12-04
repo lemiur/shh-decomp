@@ -306,6 +306,7 @@ public:
 	void Mtx_MeshVersionCorrect(); // iobject.cpp:2501
 	IObject* Hier_GetParent() const { return m_pParent.GetPtr(); } // iobject.h:498
 	int Hier_GetChildren(TArray<IInstancePtr<IObject> >& dList) { dList.Add(m_dChildren); return dList.Length(); } // iobject.h:502
+	int Hier_GetChildren(TArray<IInstancePtr<IObject> >& dList); // iobject.h:502
 	TArray<IInstancePtr<IObject> >& Hier_GetChildren() { return m_dChildren; } // iobject.h:500
 	const TArray<IInstancePtr<IObject> >& Hier_GetChildren() const;
 	bool Hier_HasChildren() const;
