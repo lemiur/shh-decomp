@@ -17,7 +17,7 @@ enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "ICinematicsManager.h"
 #include "TCinematics.h"
 #include "TCinematic.h"
-
+#include "../TGCoreInterface.h"
 
 
 
@@ -1507,32 +1507,32 @@ bool TCine_AnimationTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: 
 
 
 
+void TCine_AnimationTrigger::UpdateAnimationArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a720
+{
+
+	struct TInline
+	{
+		static int StringCompare(const TString* pLeft, const TString* pRight) // FUNCTION: SHH 0x1077a830
+		{
+			return StrICmp(**pLeft, **pRight);
+		}
+	};
+	TString strScriptName;
+
+	if (pCinematic && pCinematic->GetEventData() && pCinematic->GetOwner())
+	{
+		strScriptName = pCinematic->GetOwner()->Cine_GetScriptName();
+	}
+
+	if (strScriptName.IsEmpty())
+	{
+		TGCoreInterface::GetGCoreInterface()->GetDefaultPlayerScript(strScriptName);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_aAnimationArray.Clear();
+	m_aAnimationArray.Sort(TInline::StringCompare);
+}
 
 
 
