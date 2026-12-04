@@ -381,3 +381,11 @@ void TConstraint::Disable() // FUNCTION: SHH 0x10f85ad0
 		m_enabled = false;
 	}
 }
+
+void hkVector4::setSub4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f86760
+{
+	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] - b.m_quad.m128_f32[0];
+	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] - b.m_quad.m128_f32[1];
+	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] - b.m_quad.m128_f32[2];
+	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] - b.m_quad.m128_f32[3];
+}

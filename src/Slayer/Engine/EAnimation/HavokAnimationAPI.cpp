@@ -6,7 +6,7 @@
 #include "StdDynArray.hpp"
 #include "StdMathMatrix.h"
 #include "StdAssert.h"
-
+#include "StdTimer.h"
 class hkaAnimationBinding;
 #include "StdMathQuat.h"
 #include "../../../SrcCore/GHavokPhysics/HavokRigidBodyApi.h"
@@ -2689,44 +2689,44 @@ hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseModelSpace(i
 
 
 
+void HavokAnimationAPI::THavokSkeletonInst::Update(const TAnimationAPI::TSkeletonState& state) // FUNCTION: SHH 0x10fc3720
+{
+	const int numAnimations = state.GetNumAnimation();
+	if (numAnimations == 0)
+		return;
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_ANIMENGINE);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AnimControlUpdate");
+
+	if (state.GetDirtyFlag())
+		UpdateAnimControls(state);
+
+
+	TTimerManager::SetTimer("HavokSampleAnim");
+	UpdateAnimation();
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_ANIMENGINE);
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void HavokAnimationAPI::THavokSkeletonInst::PostAnimUpdate(const TAnimationAPI::TSkeletonState&) // FUNCTION: SHH 0x10fc37c0
+{
+	const int numEyes = m_pSkeletonData->GetNumEyeBones();
+	if (numEyes > 0)
+	{
+		for (int i = 0; i < numEyes; ++i)
+		{
+			const int boneID = m_pSkeletonData->GetEyeBoneId(i);
+			TVector translation;
+			GetBoneRefPoseT(boneID, translation);
+			const hkVector4 havokTranslation(translation.x, translation.y, translation.z, 0.0f);
+			m_pHKPose->accessBoneLocalSpace(boneID).m_translation = havokTranslation;
+		}
+		m_pHKPose->syncModelSpace();
+	}
+}
 
 
 
@@ -3501,6 +3501,11 @@ const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseModelSpac
 }
 
 
+void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex, const hkQsTransform& transform, int propagateOrNot) // STUB: SHH 0x10fc6990 // The SDK call agrees. The retail inline frame is larger.
+{
+	m_pHKPose->setBoneModelSpace(boneIndex, transform, static_cast<hkaPose::PropagateOrNot>(propagateOrNot));
+}
+
 void HavokAnimationAPI::THavokSkeletonInst::BubbleUpSortTrackMask(THavokTrackMask* pTrackMask) // FUNCTION: SHH 0x10fc69c0
 {
 	for (int i = 0; i < pTrackMask->m_NumTracks - 1; ++i)
@@ -3519,4 +3524,68 @@ void HavokAnimationAPI::THavokSkeletonInst::BubbleUpSortTrackMask(THavokTrackMas
 			}
 		}
 	}
+}
+
+void hkVector4::setMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10fc9c90
+{
+	const float s = r;
+	m_quad.m128_f32[0] = s * a.m_quad.m128_f32[0];
+	m_quad.m128_f32[1] = s * a.m_quad.m128_f32[1];
+	m_quad.m128_f32[2] = s * a.m_quad.m128_f32[2];
+	m_quad.m128_f32[3] = s * a.m_quad.m128_f32[3];
+}
+
+void hkVector4::setInterpolate4(const hkVector4& a, const hkVector4& b, float t) // STUB: SHH 0x10fc9d40 // The order of the interpolation temporaries still differs.
+{
+	const float tWeight = t;
+	const float sWeight = static_cast<float>(1.0 - tWeight);
+	hkVector4& interpolated = *this;
+	interpolated(0) = sWeight * a(0) + tWeight * b(0);
+	interpolated(1) = sWeight * a(1) + tWeight * b(1);
+	interpolated(2) = sWeight * a(2) + tWeight * b(2);
+	interpolated(3) = sWeight * a(3) + tWeight * b(3);
+}
+
+float hkVector4::dot4(const hkVector4& a) const // FUNCTION: SHH 0x10fc9ef0
+{
+	return m_quad.m128_f32[0] * a.m_quad.m128_f32[0]
+		+ m_quad.m128_f32[1] * a.m_quad.m128_f32[1]
+		+ m_quad.m128_f32[2] * a.m_quad.m128_f32[2]
+		+ m_quad.m128_f32[3] * a.m_quad.m128_f32[3];
+}
+
+void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) // STUB: SHH 0x10fca430 // The SDK calls and flag stores agree. The retail frame is larger.
+{
+	if (propagateOrNot == DONT_PROPAGATE)
+		makeFirstChildrenModelSpace(boneIdx);
+	else
+		makeAllChildrenLocalSpace(boneIdx);
+
+	m_modelPose[boneIdx] = transform;
+	m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY;
+	m_localInSync = false;
+}
+
+void hkaPose::makeFirstChildrenModelSpace(int boneIdx) const // FUNCTION: SHH 0x10fca4b0
+{
+	const int numBones = m_skeleton->m_numBones;
+	for (int childIdx = boneIdx + 1; childIdx < numBones; ++childIdx)
+	{
+		const short parentIdx = m_skeleton->m_parentIndices[childIdx];
+		if (parentIdx == boneIdx)
+		{
+			getBoneModelSpace(childIdx);
+			m_boneFlags[childIdx] = F_BONE_LOCAL_DIRTY;
+			m_localInSync = false;
+		}
+	}
+}
+
+void hkVector4::subMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10fca840
+{
+	const float s = r;
+	m_quad.m128_f32[0] -= s * a.m_quad.m128_f32[0];
+	m_quad.m128_f32[1] -= s * a.m_quad.m128_f32[1];
+	m_quad.m128_f32[2] -= s * a.m_quad.m128_f32[2];
+	m_quad.m128_f32[3] -= s * a.m_quad.m128_f32[3];
 }
