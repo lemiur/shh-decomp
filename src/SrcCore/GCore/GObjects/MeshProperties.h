@@ -30,6 +30,12 @@ struct TPropertiesBaseContainer : public TRTTI /* +0x0 */ {
 	TString m_name; /* +0x00C */
 	TString m_inherits; /* +0x010 */
 }; // sizeof 0x14
+
+struct TPropertyList {
+	void PostSerialize(); // meshproperties.cpp:318
+	void XML_Serialize(TXMLPropertyFormatter& f); // meshproperties.cpp:313
+	TArray<mesh::TPropertiesBaseContainer *> m_propList; /* +0x000 */
+}; // sizeof 0x20
 }
 
 #endif
