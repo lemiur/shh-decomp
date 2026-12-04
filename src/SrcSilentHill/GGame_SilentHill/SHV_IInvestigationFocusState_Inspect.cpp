@@ -281,7 +281,7 @@ void IInvestigationFocusState_Inspect::ResetRotation() // FUNCTION: SHH 0x10e693
 
 }
 
-void IInvestigationFocusState_Inspect::SaveObjTM() // STUB: SHH 0x10e693f0 // Lock-free bytes agree; not yet confirmed by a match run.
+void IInvestigationFocusState_Inspect::SaveObjTM() // FUNCTION: SHH 0x10e693f0
 {
 	if (!m_pObject)
 		return;
