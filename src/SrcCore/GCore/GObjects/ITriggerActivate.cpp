@@ -3,9 +3,12 @@
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
 #include "IPickup.h"
+#include "../IUIManager.h"
+#undef GetObject
 #include "GO.h"
 #include "../../GMesh/GMAnimMesh.h"
 #include "CharacterInventory.h"
+#include "StdArchive.h"
 INSTANCE_IMPLEMENT(ITriggerActivate, ITriggerBound) // FUNCTION: SHH 0x104ee110 // FUNCTION: SHH 0x104ee120 // FUNCTION: SHH 0x104ee130 // FUNCTION: SHH 0x104ee140 // FUNCTION: SHH 0x104ee150
 
 ITriggerActivate::ITriggerActivate() // STUB: SHH 0x104ee190
@@ -65,8 +68,18 @@ void ITriggerActivate::Event_Touch(const TEventParams_Touch& params) // STUB: SH
 {
 }
 
-void ITriggerActivate::Event_UnTouch(const TEventParams_UnTouch& params) // STUB: SHH 0x104f12b0
+void ITriggerActivate::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x104f12b0
 {
+	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	for (int i = 0; i < m_dTriggerWhenTouched.Length(); ++i)
+	{
+		GlobalSendTrigger(m_dTriggerWhenTouched[i], true, 0, false, 0, false);
+	}
+	if (!m_textMessageToDisplay.IsEmpty())
+	{
+		_UI::IUIManager::Instance()->UntriggerText(m_textMessageToDisplay);
+	}
+	ITriggerBound::Event_UnTouch(params);
 }
 
 scripting::TSequence* ITriggerActivate::GetSequence(ICharacter* pCharacter) // FUNCTION: SHH 0x104f17f0
@@ -80,8 +93,16 @@ void ITriggerActivate::GetAsTarget(TGTargetProspect& aProspect, const IObject* p
 {
 }
 
-bool ITriggerActivate::ValidTouch(IObject* pRequiredMatch) // STUB: SHH 0x104f02e0
+bool ITriggerActivate::ValidTouch(IObject* pRequiredMatch) // FUNCTION: SHH 0x104f02e0
 {
+	for (int i = 0; i < m_dTouching.Length(); ++i)
+	{
+		if (pRequiredMatch->GetID() == m_dTouching[i].objectId)
+		{
+			IObject* pObject = TGO::GetObject(m_dTouching[i].objectId, false);
+			return CanObjectCauseTrigger(pObject);
+		}
+	}
 	return false;
 }
 
@@ -113,13 +134,26 @@ IPickup* ITriggerActivate::RequireTakeOut(ICharacter* pCharacter) // FUNCTION: S
 	return pItemToEquip;
 }
 
-void ITriggerActivate::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // STUB: SHH 0x104eeb90
+void ITriggerActivate::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x104eeb90
 {
+	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
+	if (m_pMesh)
+	{
+		TMatrix4 baseMatrix = m_meshToTriggerMat * input;
+		m_pMesh->Update_Base(baseMatrix, 0.0f, Render_GetScale(), TVector::ZERO);
+	}
 }
 
-TString ITriggerActivate::GetSequenceName() // STUB: SHH 0x104f1670
+TString ITriggerActivate::GetSequenceName() // FUNCTION: SHH 0x104f1670
 {
-	return TString();
+	TString sequence;
+	if (m_bActivated && !m_bAlwaysActivate)
+		sequence = controllerDeactivate.GetSequence();
+	if (sequence.IsEmpty())
+		sequence = controller.GetSequence();
+	if (sequence.IsEmpty())
+		sequence = GetDefaultSequenceName();
+	return sequence;
 }
 
 void ITriggerActivate::RestoreItem(IPickup* pPickup) // FUNCTION: SHH 0x104f02b0
@@ -164,9 +198,17 @@ void ITriggerActivate::Event_Delete() // FUNCTION: SHH 0x104ee770
 	IObject::Event_Delete();
 }
 
-bool ITriggerActivate::SerializeSaveGame(TArchive& aArchive) // STUB: SHH 0x104f1cd0
+bool ITriggerActivate::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104f1cd0
 {
-	return false;
+	if (!ITrigger::SerializeSaveGame(aArchive))
+		return false;
+	aArchive << m_bGhostAfterTrigger;
+	aArchive << m_lastDistance;
+	aArchive << m_bActivated;
+	aArchive << m_restoreItemID;
+	aArchive << m_bRestoreOriginalItem;
+	aArchive << m_bUseUpItem;
+	return true;
 }
 
 bool ITriggerActivate::ShouldObjectRespondToTrigger() // STUB: SHH 0x104ef1e0
@@ -174,8 +216,13 @@ bool ITriggerActivate::ShouldObjectRespondToTrigger() // STUB: SHH 0x104ef1e0
 	return false;
 }
 
-void ITriggerActivate::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104eeae0
+void ITriggerActivate::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104eeae0
 {
+	if (!m_pMesh)
+		return;
+
+	TMatrix4 baseMatrix = m_meshToTriggerMat * Mtx_GetWorld();
+	m_pMesh->Update_Base(baseMatrix, params.elapsed, 1.0f, TVector::ZERO);
 }
 
 const char* ITriggerActivate::GetIconName() // FUNCTION: SHH 0x104f1d90
@@ -192,8 +239,14 @@ IPickup* ITriggerActivate::ItemToEquip(ICharacter* pCharacter) // STUB: SHH 0x10
 	return 0;
 }
 
-bool ITriggerActivate::EquipItem(ICharacter* pCharacter) // STUB: SHH 0x104f0210
+bool ITriggerActivate::EquipItem(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0210
 {
+	IPickup* pItemToEquip = ItemToEquip(pCharacter);
+	if (pItemToEquip && pItemToEquip->CanEquip() && !pCharacter->Inventory()->IsHeld(pItemToEquip))
+	{
+		pCharacter->Inventory()->Equip(pItemToEquip, false, false);
+		return true;
+	}
 	return false;
 }
 

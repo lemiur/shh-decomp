@@ -107,9 +107,9 @@ inline void TRndParticleGroup::Render() {} // FUNCTION: SHH 0x10ff6f40
 inline void TRndParticleGroup::PrepareRender() {} // FUNCTION: SHH 0x10ff6f50
 inline TRndParticleGroup::~TRndParticleGroup() {}
 
-inline void TRndParticleGroup::SetLength(unsigned int length) // STUB: SHH 0x10ff7000 // The group initializer that reserves particle geometry storage is unrecovered.
+inline void TRndParticleGroup::SetLength(unsigned int length) // FUNCTION: SHH 0x10ff7000
 {
-	for (int i = 0; i < sizeof(m_particle) / sizeof(m_particle[0]); ++i)
+	for (int i = 0; i < static_cast<int>(sizeof(m_particle) / sizeof(m_particle[0])); ++i)
 		m_particle[i].SetAllocLength(length);
 }
 
