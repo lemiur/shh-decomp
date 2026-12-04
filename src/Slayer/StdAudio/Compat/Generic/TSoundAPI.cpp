@@ -500,7 +500,7 @@ void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // ST
 
 
 
-void TSoundAPI::RemoveConfiguration(StdAudio::StdAudioConfiguration* pConfig) // STUB: SHH 0x10c80a50 // The hash lookup and array removal still assign different stack slots.
+void TSoundAPI::RemoveConfiguration(StdAudio::StdAudioConfiguration* pConfig) // FUNCTION: SHH 0x10c80a50
 {
 	int nConfigIndex;
 	if (m_Configurations.FindItem(pConfig, nConfigIndex))
@@ -562,7 +562,7 @@ void TSoundAPI::DisplayMemoryUsage() // FUNCTION: SHH 0x10c80cd0
 
 
 
-bool TSoundAPI::IsValidCueName(const TString& szCueName) // STUB: SHH 0x10c80ce0 // The cue-hash Contains helper expands a different lookup frame.
+bool TSoundAPI::IsValidCueName(const TString& szCueName) // FUNCTION: SHH 0x10c80ce0
 {
 	unsigned int crc = stricrc32(szCueName.GetBufPtr());
 	ConfigCueInfo info;
@@ -1836,9 +1836,9 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // FUNCTION: SHH 0x10c85930 ?Add@?$TArray@PAUTResource_Base@@@@QAEHABQAUTResource_Base@@@Z
 // FUNCTION: SHH 0x10c85a90 ??1?$THash@UConfigCueInfo@TSoundAPI@@@@QAE@XZ
 // FUNCTION: SHH 0x10c85ae0 ?SetDivisor@?$THash@UConfigCueInfo@TSoundAPI@@@@QAEXI@Z
-// STUB: SHH 0x10c85cc0 ?Insert@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NIUConfigCueInfo@TSoundAPI@@@Z // Pool allocation and hash-node insertion use different stack slots.
-// STUB: SHH 0x10c85d50 ?Contains@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NI@Z // The shared hash iterator end comparison expands differently.
-// STUB: SHH 0x10c85dd0 ?Find@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NAAUConfigCueInfo@TSoundAPI@@I@Z // The shared hash iterator end comparison expands differently.
+// FUNCTION: SHH 0x10c85cc0 ?Insert@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NIUConfigCueInfo@TSoundAPI@@@Z
+// FUNCTION: SHH 0x10c85d50 ?Contains@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NI@Z
+// FUNCTION: SHH 0x10c85dd0 ?Find@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NAAUConfigCueInfo@TSoundAPI@@I@Z
 // FUNCTION: SHH 0x10c85e60 ?Remove@?$THash@UConfigCueInfo@TSoundAPI@@@@QAE_NI@Z
 // STUB: SHH 0x10c85f20 ??$XML_Deserialize@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SA_NPBDAAUStdAudioHierarchy@StdAudio@@ABUTFileName@@_N@Z // Hierarchy XML resource selection and archive dispatch are unresolved.
 // FUNCTION: SHH 0x10c86ce0 ??0?$TArray@PAUStdAudioCue@StdAudio@@@@QAE@XZ
@@ -1857,8 +1857,8 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // FUNCTION: SHH 0x10c873e0 ?MoveToNewBuffer@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@AAEXXZ
 // FUNCTION: SHH 0x10c87490 ?Expand@?$TArray@PAUTResource_Base@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c87530 ?MoveToNewBuffer@?$TArray@PAUTResource_Base@@@@AAEXXZ
-// STUB: SHH 0x10c875e0 ?FindItem@?$THash@UConfigCueInfo@TSoundAPI@@@@QBE?AUiterator@1@I@Z // The hash iterator and bucket locals use different stack slots.
-// STUB: SHH 0x10c876a0 ?AllocNode@?$THash@UConfigCueInfo@TSoundAPI@@@@IAEPAUTHashNode@1@XZ // The retail node-pool allocation path differs from the shared helper.
+// FUNCTION: SHH 0x10c875e0 ?FindItem@?$THash@UConfigCueInfo@TSoundAPI@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x10c876a0 ?AllocNode@?$THash@UConfigCueInfo@TSoundAPI@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x10c87720 ?FreeNode@?$THash@UConfigCueInfo@TSoundAPI@@@@IAEXPAUTHashNode@1@@Z
 // STUB: SHH 0x10c877b0 ??$Res_DeserializeBinary@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The hierarchy binary resource callback needs the archive reader.
 // STUB: SHH 0x10c87950 ??$XML_DeserializeDelegate@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SA_NPBDAAUStdAudioHierarchy@StdAudio@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // Hierarchy resource lookup and binary fallback are unresolved.

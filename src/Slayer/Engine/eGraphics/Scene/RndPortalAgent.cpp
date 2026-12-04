@@ -2352,33 +2352,33 @@ void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundSphe
 }
 
 
-void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // STUB: SHH 0x11115930 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // STUB: SHH 0x11115930 // The inline calls reserve four fewer bytes in the caller frame.
 {
 
+	// The PC build reads both camera values before traversing the list.
+	TRndCamera* pCamera = TRndCameraState::GetCurrent();
+	const TMatrix4& camMtx = pCamera->GetViewMatrix();
+	const float yProj = pCamera->GetProjMatrix().ry.y;
+	TRndSceneList* pOutputList = GetOutputList(RND_PORTALLIST_ALLDYNAMIC, 0);
 
 
 
 
+	TRndSceneLink* runner = m_pInputLists[0]->m_renderableList.GetHead();
 
+	while (runner)
+	{
+		TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(runner->m_pData);
+		TRndDynamicRenderable* pTransformParent = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());
 
+		if (pTransformParent && !pTransformParent->IsStatic())
+		{
 
+			pOutputList->AddRenderable(pTransformParent, 1);
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		runner = runner->m_pNext;
+	}
 
 
 }

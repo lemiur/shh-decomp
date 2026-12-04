@@ -1,4 +1,5 @@
 #include "WpnComShootBurst.h"
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -30,10 +31,9 @@
 
 
 
-
-// TWeaponComponentShootBurst::TWeaponComponentShootBurst() // STUB: SHH 0x1046abf0 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentShootBurst::TWeaponComponentShootBurst() : m_BurstFireRate(0.0f), m_ElapsedSinceLastBurst(0.0f), m_BurstRounds(0), m_AmmoInQueue(0), m_immediateBurst(false), m_BurstAccuracy(1.0f), m_RapidShotPenalty(0.0f), m_RapidShotRate(0.0f), BurstsPerSec(1) // FUNCTION: SHH 0x1046abf0
+{
+}
 
 TWeaponComponentShootBurst::~TWeaponComponentShootBurst() // FUNCTION: SHH 0x1046aca0
 {
@@ -132,23 +132,23 @@ void TWeaponComponentShootBurst::Event_Bump(const TEventParams_Bump& params, TEv
 }
 
 
-// bool TWeaponComponentShootBurst::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x1046af90 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootBurst::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1046af90
+{
+	if (actionToFulfill == WEAPON_ACTION_SHOOT_BURST)
+	{
+		if (actionData)
+		{
+			const int fireGroup = *static_cast<const int*>(actionData);
+			if (fireGroup == GetFireGroup())
+				return true;
+			else
+				return false;
+		}
+		return true;
+	}
+	return TWeaponComponentShoot::HasActionAvailable(actionToFulfill, actionData);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -294,20 +294,20 @@ void TWeaponComponentShootBurst::WeaponStateExiting() // FUNCTION: SHH 0x1046b3c
 }
 
 
-// void TWeaponComponentShootBurst::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1046b3d0 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentShootBurst::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1046b3d0
+{
+	f.XML_Attr("BurstFireRate", BurstsPerSec);
+	if (f.XML_IsReading())
+	{
+		m_BurstFireRate = 1.0f / static_cast<float>(BurstsPerSec);
+	}
+	f.XML_Attr("RoundsToBurst", m_BurstRounds);
+	f.XML_Attr("RapidShotPenalty", m_RapidShotPenalty);
+	f.XML_Attr("RapidShotRate", m_RapidShotRate);
+	f.XML_Attr("AccuracyOfBurst", m_BurstAccuracy);
+	f.XML_Attr("ImmediateBurst", m_immediateBurst);
+	TWeaponComponentShoot::XML_Serialize(f);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+}

@@ -36,12 +36,12 @@ TLightFanFlare* TLightEffectTemplate::GetLightEffect() // FUNCTION: SHH 0x107ba6
 {
 	return &m_aLightEffect;
 }
-void TLightEffectTemplate::PreCache() // STUB: SHH 0x107ba630 // The temporary filenames and resource-manager calls use different lifetimes and stack slots.
+void TLightEffectTemplate::PreCache() // FUNCTION: SHH 0x107ba630
 {
 	m_aLightEffect.PreCache();
-	bool bExists = IStandard->base.pIF->pRes->QueryResourceExists(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL);
+	bool bExists = IStandard->base.pIF->pRes->QueryResourceExists(static_cast<const TFileName&>(m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
 	if (bExists)
-		IStandard->base.pIF->pRes->PreCache(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+		IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL, 0);
 }
 
 
@@ -1593,7 +1593,7 @@ template void TArray<TLightEffectTemplate>::SetLength(int, TLightEffectTemplate 
 template int TArray<TLightEffectTemplate>::Add(TLightEffectTemplate const&);
 // FUNCTION: SHH 0x107c7020 ?Remove@?$TArray@UTLightEffectTemplate@@@@QAE_NH@Z
 template bool TArray<TLightEffectTemplate>::Remove(int);
-// STUB: SHH 0x107c7090 ?SetLength@?$TArray@UTLightEffectInstance@@@@QAEXHABUTLightEffectInstance@@@Z // The array growth cleanup funclet uses a different stack slot.
+// FUNCTION: SHH 0x107c7090 ?SetLength@?$TArray@UTLightEffectInstance@@@@QAEXHABUTLightEffectInstance@@@Z
 template void TArray<TLightEffectInstance>::SetLength(int, TLightEffectInstance const&);
 // STUB: SHH 0x107c72f0 ?MoveToNewBuffer@?$TArray@UTLightEffectInstance@@@@AAEXXZ // The existing reallocation template gives this instance a smaller stack frame.
 template void TArray<TLightEffectInstance>::MoveToNewBuffer();
@@ -1677,7 +1677,7 @@ template TProperty* TScriptDef::Prop_AddInstPtr<ILightEffectsManager>(const char
 // STUB: SHH 0x107c3400 ??$Prop_AddGrpList__@UTLightEffectTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectTemplate@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // STUB: SHH 0x107c37c0 ??$Prop_AddGrpList__@UTLightEffectInstance@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInstance@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // STUB: SHH 0x107c3b80 ??$Prop_AddGrpList__@UTLensFlareStripped@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLensFlareStripped@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
-// STUB: SHH 0x107c3f30 ??0TLightEffectInstance@@QAE@ABU0@@Z // The implicit copy emits differently around member construction and cleanup.
+// FUNCTION: SHH 0x107c3f30 ??0TLightEffectInstance@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x107c4230 ??4TLightEffectInstance@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x107c6860 ??4TLightEffectTemplate@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x107c6930 ??_G?$TProperty_GroupList@UTLensFlareStripped@@@@UAEPAXI@Z

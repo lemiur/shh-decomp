@@ -15,7 +15,7 @@ struct TMatrix4 {
 	TVector rl; /* +0x030 */
 	TMatrix4() {}
 	TMatrix4(bool bIdentity) { if (bIdentity) Identity(); }
-	TMatrix4(const TMatrix4& src);
+	TMatrix4(const TMatrix4& src) : rx(src.rx), ry(src.ry), rz(src.rz), rl(src.rl) {}
 	TMatrix4(const TMatrix4x4& src);
 	TMatrix4(const TVector& pX, const TVector& pY, const TVector& pZ, const TVector& pL)
 	{
@@ -82,9 +82,9 @@ struct TMatrix3
 	TVector ry;
 	TVector rz;
 	void Identity();
-	TMatrix3(); TMatrix3(bool bIdentity) { if (bIdentity) Identity(); }
-	TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3);
-	TMatrix3(const TMatrix3& pMat);
+	TMatrix3() {} TMatrix3(bool bIdentity) { if (bIdentity) Identity(); }
+	TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3) { rx = p1; ry = p2; rz = p3; }
+	TMatrix3(const TMatrix3& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; }
 	void Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2);
 	TMatrix3& operator*=(const TMatrix3& p);
 	TVector operator*(const TVector& p) const;

@@ -115,7 +115,7 @@ template unsigned int THashString<TClassType*, 71>::HashKey(char const*)const ;
 template void THashString<TClassType*, 71>::Clear();
 // FUNCTION: SHH 0x1024a0b0 ??1?$THashAllocator@PAUTClassType@@@@QAE@XZ
 template THashAllocator<TClassType*>::~THashAllocator();
-// STUB: SHH 0x1024acd0 ?Insert@?$THash@PAUIObject@@@@QAE_NIPAUIObject@@@Z
+// FUNCTION: SHH 0x1024acd0 ?Insert@?$THash@PAUIObject@@@@QAE_NIPAUIObject@@@Z
 template bool THash<IObject*>::Insert(unsigned int, IObject*);
 // FUNCTION: SHH 0x1024afd0 ??0?$TArray@UTObjectInitting@TManager_Object@@@@QAE@XZ
 template TArray<TManager_Object::TObjectInitting>::TArray();

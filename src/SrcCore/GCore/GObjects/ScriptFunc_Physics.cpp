@@ -64,7 +64,7 @@ const TVector& scripting::TScriptCharacter::GetCharacterPosition(int iOptionalID
 	}
 	return pCharacter->Mtx_GetPosition();
 }
-TMatrix4 scripting::TScriptCharacter::GetCharacterMatrix(int iOptionalID) // STUB: SHH 0x105c9f50 // Retail uses a larger frame around the same matrix copy and character lookup.
+TMatrix4 scripting::TScriptCharacter::GetCharacterMatrix(int iOptionalID) // FUNCTION: SHH 0x105c9f50
 {
 
 

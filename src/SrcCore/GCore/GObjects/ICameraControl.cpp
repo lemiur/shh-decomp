@@ -89,8 +89,8 @@ template IInstancePtr<IScreenShake>* TArray<IInstancePtr<IScreenShake> >::Alloca
 template void TArray<TCameraControlComponentBase*>::Add(TArray<TCameraControlComponentBase*> const&);
 // FUNCTION: SHH 0x104a7820 ??4?$TArray@PAUTCameraControlComponentBase@@@@QAEAAU0@ABU0@@Z
 template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBase*>::operator=(TArray<TCameraControlComponentBase*> const&);
-
-
+// FUNCTION: SHH 0x104a4e30 ??0?$TArray@PBD@@QAE@H@Z
+template TArray<const char*>::TArray(int);
 
 
 
@@ -3155,6 +3155,7 @@ template void TArray<TActiveCameraControl>::Expand(int);
 template void TArray<TActiveCameraControl>::MoveToNewBuffer();
 // FUNCTION: SHH 0x104a4970 ??$Destroy@PAUTActiveCameraControl@@@opt@@YAXPAUTActiveCameraControl@@0@Z
 template void opt::Destroy<TActiveCameraControl*>(TActiveCameraControl*, TActiveCameraControl*);
+// STUB: SHH 0x104a49d0 ??$MoveBackwards@PAUTActiveCameraControl@@PAU1@@opt@@YAXPAUTActiveCameraControl@@00@Z // Retail decrements the destination before the source in the sequence helper.
 // FUNCTION: SHH 0x104a6f70 ?SetAllocLength@?$TArray@UTActiveCameraControl@@@@QAEXH@Z
 template void TArray<TActiveCameraControl>::SetAllocLength(int);
 // FUNCTION: SHH 0x104a70d0 ?Allocate@?$TArray@UTActiveCameraControl@@@@CAPAUTActiveCameraControl@@H@Z

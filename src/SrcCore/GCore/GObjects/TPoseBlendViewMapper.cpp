@@ -177,7 +177,7 @@ template TArray<TPoseInformation>::~TArray();
 template void TArray<TPoseInformation>::OnHeapSwitch();
 // FUNCTION: SHH 0x10714890 ?OnHeapReset@?$TArray@UTPoseInformation@@@@UAEXXZ
 template void TArray<TPoseInformation>::OnHeapReset();
-// STUB: SHH 0x10714970 ?SetLength@?$TArray@UTPoseInformation@@@@QAEXHABUTPoseInformation@@@Z // Needs the pose sampling and interpolation, or the original array helper emission.
+// FUNCTION: SHH 0x10714970 ?SetLength@?$TArray@UTPoseInformation@@@@QAEXHABUTPoseInformation@@@Z
 template void TArray<TPoseInformation>::SetLength(int, TPoseInformation const&);
 // FUNCTION: SHH 0x10714b00 ?At@?$TArray@UTPoseInformation@@@@QAEAAUTPoseInformation@@H@Z
 template TPoseInformation& TArray<TPoseInformation>::At(int);
@@ -190,5 +190,5 @@ template void TArray<TPoseInformation>::Expand(int);
 // FUNCTION: SHH 0x10714f40 ?Allocate@?$TArray@UTPoseInformation@@@@CAPAUTPoseInformation@@H@Z
 template TPoseInformation* TArray<TPoseInformation>::Allocate(int);
 
-// STUB: SHH 0x10714f90 ??$UninitializedCopy@PAUTPoseInformation@@PAU1@@opt@@YAXPAUTPoseInformation@@00@Z // Needs the pose sampling and interpolation, or the original array helper emission.
-// STUB: SHH 0x10715050 ??$Move@PAUTPoseInformation@@PAU1@@opt@@YAXPAUTPoseInformation@@00@Z // Needs the pose sampling and interpolation, or the original array helper emission.
+// FUNCTION: SHH 0x10714f90 ??$UninitializedCopy@PAUTPoseInformation@@PAU1@@opt@@YAXPAUTPoseInformation@@00@Z
+// FUNCTION: SHH 0x10715050 ??$Move@PAUTPoseInformation@@PAU1@@opt@@YAXPAUTPoseInformation@@00@Z

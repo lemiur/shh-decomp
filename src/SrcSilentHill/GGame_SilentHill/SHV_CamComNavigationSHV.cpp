@@ -2,10 +2,11 @@
 #include "StdDynArray.hpp"
 #include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
+#include "GO.h"
 #include <limits.h>
-
-
+#include "StdMathTrig.h"
+#include "IObject.h"
+static const double RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846);
 
 
 
@@ -398,12 +399,11 @@ TCamComNavigationSHV::~TCamComNavigationSHV() // FUNCTION: SHH 0x10d2ac80
 
 
 
-// STUB: SHH 0x10d2c8e0 ?Trigger@TCamComNavigationSHV@@UAEXXZ // Retail body needs reconstruction.
-
-
-
-
-
+void TCamComNavigationSHV::Trigger() // STUB: SHH 0x10d2c8e0 // The angle conversion leaves a larger stack frame in retail.
+{
+	m_Pitch = MASin(TGO::GetCamera()->Mtx_GetWorld().rz.y) * RADIANS_TO_DEGREES;
+	ResetVariables();
+}
 
 
 

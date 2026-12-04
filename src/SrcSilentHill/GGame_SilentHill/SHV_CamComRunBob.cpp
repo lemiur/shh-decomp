@@ -46,26 +46,26 @@ void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d31
 
 
 
-// STUB: SHH 0x10d31c80 ?GetDebugStrings@TCamComRunBob@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComRunBob::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d31c80
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << RUNBOB >>"));
+	{
+		TString TempString("      Period: %.3f  Amplitude: %.3f", m_period, m_amplitude);
+		dStrings.Add(TColorString(g_colorWhite, TempString));
+	}
+	{
+		TString TempString("      Cumulative: %.3f", m_cumulative);
+		dStrings.Add(TColorString(g_colorWhite, TempString));
+	}
+	{
+		TString TempString("      Height Adj: %.3f", m_curHeight);
+		dStrings.Add(TColorString(g_colorWhite, TempString));
+	}
+	{
+		TString TempString("      CtrlSpeed: %.3f", m_ctrlSpeed);
+		dStrings.Add(TColorString(g_colorWhite, TempString));
+	}
+}
 
 
 

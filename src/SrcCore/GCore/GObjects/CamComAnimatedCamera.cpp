@@ -1,7 +1,7 @@
 #include "CamComAnimatedCamera.h"
 
-
-
+// GLOBAL: SHH 0x11a989f0
+TCamComAnimatedCameraState TCamComAnimatedCamera::sm_sharedState;
 
 
 
@@ -300,23 +300,23 @@ void TCamComAnimatedCamera::UnTrigger() // FUNCTION: SHH 0x10470050
 
 // }
 
-// void TCamComAnimatedCamera::Stop(bool bTweenOut) // STUB: SHH 0x10470a20 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TCamComAnimatedCamera::Stop(bool bTweenOut) // FUNCTION: SHH 0x10470a20
+{
+	sm_sharedState.m_bLooping = false;
+	sm_sharedState.m_bFirstTime = true;
+	if (bTweenOut)
+	{
+		float tweenOutDuration = sm_sharedState.m_cameraPlaying.m_tweenOutEndAt -
+			sm_sharedState.m_cameraPlaying.m_tweenOutStartAt;
+		sm_sharedState.m_cameraPlaying.m_tweenOutStartAt = sm_sharedState.m_cameraPlaying.m_elapsedTime;
+		sm_sharedState.m_cameraPlaying.m_tweenOutEndAt = sm_sharedState.m_cameraPlaying.m_elapsedTime + tweenOutDuration;
+	}
+	else
+	{
+		sm_sharedState.m_cameraPlaying.m_isRunning = false;
+		sm_sharedState.m_tweenFromAnimCamMat = sm_sharedState.m_animatedCameraMatrix;
+	}
+}
 
 void TCamComAnimatedCamera::GotoState(eCamComAnimatedCameraState newState) // FUNCTION: SHH 0x10470ab0
 {
@@ -413,8 +413,9 @@ void TCamComAnimatedCamera::GotoState(eCamComAnimatedCameraState newState) // FU
 
 // }
 
-// bool TCamComAnimatedCamera::AnimatedCameraPlaying(bool bCallFromCameraManager) // STUB: SHH 0x104712c0 // Needs the retail control flow and member operations.
-// {
+bool TCamComAnimatedCamera::AnimatedCameraPlaying(bool bCallFromCameraManager) // FUNCTION: SHH 0x104712c0
+{
+	return sm_sharedState.m_cameraPlaying.m_isRunning || sm_sharedState.m_bKeepHackingTillThisWorks;
 
 
 
@@ -425,8 +426,7 @@ void TCamComAnimatedCamera::GotoState(eCamComAnimatedCameraState newState) // FU
 
 
 
-
-// }
+}
 
 
 // void TCamComAnimatedCamera::AnimatedCamera_ExecuteTransition(int slot, ICharacter* pCharacter) // STUB: SHH 0x10471300 // Needs the retail control flow and member operations.
@@ -470,5 +470,5 @@ void TCamComAnimatedCamera::GotoState(eCamComAnimatedCameraState newState) // FU
 
 // STUB: SHH 0x10471ad0 ??1TInterpTime@@QAE@XZ // Needs the corresponding declaration, inline body or caller.
 // STUB: SHH 0x10471ae0 ?Interpolate@TGO@@SA?AUTVector@@ABU2@0M@Z // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x10471b50 ??0TCamComAnimatedCameraState@@QAE@XZ // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x10471cc0 ??0TCameraPlaying@@QAE@XZ // Needs the corresponding declaration, inline body or caller.
+// STUB: SHH 0x10471b50 ??0TCamComAnimatedCameraState@@QAE@XZ // The emitted body agrees apart from a four-byte frame difference with the camera-playing constructor only declared.
+// STUB: SHH 0x10471cc0 ??0TCameraPlaying@@QAE@XZ // The inline camera-playing constructor belongs in ICameraAnim.h, owned by the camera lane.

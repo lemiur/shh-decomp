@@ -156,7 +156,30 @@ protected:
 		bool m_isLoaded;
 	};
 	TArray<IAnimCamManager::TCamAnim> m_camAnims;
-	bool ValidHandle(int hnd);
+	bool ValidHandle(int hnd) { return hnd >= 0 && hnd < m_camAnims.Length(); }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TResource<HavokAnimationAPI::THavokAnimData> IAnimCamManager::TCamAnim::GetHandle() const { ASSERT(m_isLoaded); return m_animHandle; }
 
 #endif

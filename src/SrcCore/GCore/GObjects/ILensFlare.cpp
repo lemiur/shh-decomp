@@ -4,10 +4,10 @@
 #include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
 #include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
-
+#include "GO.h"
+#include "StdList.h"
 const unsigned int RENDEROPT_VIEW_ANGLE_FADE = 1;
 const double DEGREES_TO_RADIANS = 0.017453292f;
-
 
 
 
@@ -1161,46 +1161,46 @@ void ILensFlare::SetLensFlare(TLensFlare* pLensFlare) // FUNCTION: SHH 0x1073205
 
 
 
+bool ILensFlare::Init_Pool(TFXParticleBasic*& pPool, int nCount) // FUNCTION: SHH 0x107320a0
+{
+	bool bSuccess = false;
+	int nCreated = 0;
+	if (pPool)
+	{
+		TGO::ParticlePool()->FreeChain(pPool);
+		pPool = 0;
+	}
 
 
 
+	TFXParticleBasic* pNewParticle = 0;
+	for (int ii = 0; ii < nCount; ++ii)
+	{
+
+		pNewParticle = TGO::ParticlePool()->Allocate();
+		if (pNewParticle)
+		{
+			pNewParticle->SetNextIndex(TGO::ParticlePool()->GetIndex(pPool));
+			pPool = pNewParticle;
+			++nCreated;
+		}
+		else
+			break;
+	}
 
 
+	if (nCreated == nCount)
 
+		bSuccess = true;
 
+	else
+	{
+		TGO::ParticlePool()->FreeChain(pPool);
+		pPool = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bSuccess;
+}
 
 
 void ILensFlare::SlayEd_Init() // FUNCTION: SHH 0x10732170
@@ -1274,6 +1274,68 @@ bool ILensFlare::Init() // FUNCTION: SHH 0x107325b0
 
 	if (m_pLensFlare)
 		return m_pLensFlare->Init();
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ILensFlare::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107325f0
+{
+
+	if (m_pLensFlare)
+	{
+		TMatrix4 tmCamera = TGO::GetCamera()->Mtx_GetWorld();
+		m_pLensFlare->UpdatePosition(Mtx_GetWorld());
+		if (m_pLensFlare->Apply_ScreenEdgeFade())
+		{
+			m_pLensFlare->UpdateLens(params.elapsed, tmCamera);
+			m_pLensFlare->Render(tmCamera, m_washOutColor);
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+}
+
+
+bool ILensFlare::Render_Init() // FUNCTION: SHH 0x107326a0
+{
+	m_boundSphere.m_center = Mtx_GetPosition();
+	m_boundSphere.m_radius = m_pLensFlare->m_aRenderOptions.m_fBoundSphere;
+
+
+
+
+
+
+
+
+
+
 
 	return true;
 }
@@ -1468,18 +1530,16 @@ template IInstance* TScriptDefTemplate<ILensFlare>::CreateDefaultInstance();
 // STUB: SHH 0x10731b90 ?Prop_Serialize@TLensFlare@@UAEXPAUTPropertySystem@@@Z // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x10731c60 ?ResourceSerialize@TLensFlare@@SAPAXAAUTArchive@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10731e20 ??0ILensFlare@@QAE@XZ // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x107320a0 ?Init_Pool@ILensFlare@@SA_NAAPAUTFXParticleBasic@@H@Z // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10732180 ?SlayEd_QueryDrawInfo@ILensFlare@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The native editor render-data constructor or caller has not been reconstructed.
 // STUB: SHH 0x10732400 ?GetInterpolatedMatrix@ILensFlare@@QAE?AUTMatrix4@@H@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x107325f0 ?RenderSetup@ILensFlare@@UAEXABUTGTickParams@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x107326a0 ?Render_Init@ILensFlare@@UAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
+
 // STUB: SHH 0x10732720 ?Prop_Serialize@ILensFlare@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x10733d30 ??4TLensFlare_RenderOpts@@QAEAAU0@ABU0@@Z // The native definition or the caller that emits it is still open.
 // STUB: SHH 0x10733e70 ?SetElementCount@TRndImmStream@@QAEXG@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
 // STUB: SHH 0x10733f50 ??0TParticleRenderAttributes@@QAE@XZ // The particle or immediate-stream implementation is needed to recover this renderer operation.
-// STUB: SHH 0x10734220 ?GetIndex@?$TParticlePool@UTFXParticleBasic@@@@QAEHPAUTFXParticleBasic@@@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
-// STUB: SHH 0x107342b0 ?Allocate@?$TParticlePool@UTFXParticleBasic@@@@QAEPAUTFXParticleBasic@@XZ // The particle or immediate-stream implementation is needed to recover this renderer operation.
-// STUB: SHH 0x10734390 ?FreeChain@?$TParticlePool@UTFXParticleBasic@@@@QAEXPAUTFXParticleBasic@@@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
+// FUNCTION: SHH 0x10734220 ?GetIndex@?$TParticlePool@UTFXParticleBasic@@@@QAEHPAUTFXParticleBasic@@@Z
+// FUNCTION: SHH 0x107342b0 ?Allocate@?$TParticlePool@UTFXParticleBasic@@@@QAEPAUTFXParticleBasic@@XZ
+// FUNCTION: SHH 0x10734390 ?FreeChain@?$TParticlePool@UTFXParticleBasic@@@@QAEXPAUTFXParticleBasic@@@Z
 // STUB: SHH 0x10735640 ??$Prop_AddGrpList__@UTLens_GlowElement@@UTPropertySystem@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLens_GlowElement@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // STUB: SHH 0x10735a60 ??$Prop_AddGrpList__@UTLens_ReflectElement@@UTPropertySystem@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLens_ReflectElement@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // FUNCTION: SHH 0x10737170 ??4TLens_GlowElement@@QAEAAU0@ABU0@@Z

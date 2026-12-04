@@ -117,7 +117,7 @@ inline bool THeatHazeFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialF
 	return true;
 }
 
-inline TXMLSpecialFX& THeatHazeFX::operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x1036c6b0 // The shared AssertType asserts at line 115, retail uses line 121.
+inline TXMLSpecialFX& THeatHazeFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036c6b0
 {
 	AssertType(otherEffect.GetType());
 	TXMLSpecialFX::operator=(otherEffect);
