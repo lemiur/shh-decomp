@@ -2,8 +2,8 @@
 #include "GObjects/AI.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
-
-
+#include "AIStateGoto.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -138,35 +138,35 @@ bool TAIActionObeyMoveOrder::ValidateContextPreconditions(TAI* pAI, TAIWorldStat
 
 
 
-void TAIActionObeyMoveOrder::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067dcc0
+void TAIActionObeyMoveOrder::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067dcc0
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldState);
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Desire, 1.0f);
+	factQuery.SetDesireType(DESIRE_Move, 1.0f);
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
 
 
 
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+	if (pGoto)
+	{
+		pGoto->SetDestPosition(m_vCacheDest, TVector::ZERO, false);
+		pGoto->SetDistanceThreshold(pAI->GetCharacter()->GetPrimaryBoundRadius());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Index))
+		{
+			pAI->GetBrain()->Set_MovementUrgency((EAIMoveUrgency)pFact->GetIndex());
+		}
+		else
+		{
+			pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Jog);
+		}
+	}
 }
 
 
