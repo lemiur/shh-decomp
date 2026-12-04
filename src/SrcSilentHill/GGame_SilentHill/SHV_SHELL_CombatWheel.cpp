@@ -251,12 +251,14 @@ _UI::TUICombatWheelScript::TUICombatWheelScript(TUISilentHillScriptInterface* pM
 {
 }
 
-
-
-
-
-
-
+_UI::TUICombatWheelScript::~TUICombatWheelScript() // STUB: SHH 0x10d862e0
+{
+	if (m_pInspectItem)
+	{
+		delete m_pInspectItem;
+		m_pInspectItem = NULL;
+	}
+}
 
 void _UI::TUICombatWheelScript::InitInLevel() // FUNCTION: SHH 0x10d863d0
 {
@@ -272,10 +274,10 @@ void _UI::TUICombatWheelScript::DisableWheel(bool bDisable) // FUNCTION: SHH 0x1
 		--m_wheelDisabledCounter;
 
 	if (m_wheelDisabledCounter < 0)
-	{
 		Log(TString("UIError: Input Disable Count reduced below 0"));
-	}
+
 }
+
 bool _UI::TUICombatWheelScript::IsWheelDisabled() const // FUNCTION: SHH 0x10d864e0
 {
 	return m_wheelDisabledCounter > 0;
@@ -285,8 +287,6 @@ void _UI::TUICombatWheelScript::Activate() // FUNCTION: SHH 0x10d86500
 {
 	TurnOnWheel(true);
 }
-
-
 
 bool _UI::TUICombatWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10d86520
 {
@@ -1110,3 +1110,6 @@ template _UI::TUINonLocalizedTextScreenItem* rtti_cast<_UI::TUINonLocalizedTextS
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10d8c2f0 ??1IInvestigationFocusState@@QAE@XZ
+// STUB: SHH 0x10d8c560 ?GetTitleTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// STUB: SHH 0x10d8c5b0 ?GetDescriptionTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// STUB: SHH 0x10d8cb20 ??$rtti_cast@UTWeaponComponentSHVInfo@@@@YAPAUTWeaponComponentSHVInfo@@PAUTRTTI@@@Z
