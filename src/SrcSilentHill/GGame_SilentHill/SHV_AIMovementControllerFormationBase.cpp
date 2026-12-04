@@ -867,52 +867,52 @@ TVector TAIMovementControllerFormationBase::GetSectorWorldPosition(unsigned int 
 }
 
 
+TVector TAIMovementControllerFormationBase::GetSectorLocalPosition(unsigned int hRelativeTo, short iSector, ESectorPosition ePos) const // FUNCTION: SHH 0x10e09620
+{
 
 
 
 
+	TFormationSector sector = m_dFormationSectors.At(iSector);
+	const TVector& vCenter = sector.m_vCenter;
+	float fWidth = sector.m_fSectorWidth;
+	float fLength = sector.m_fSectorLength;
+	float fXOffset;
+	float fZOffset;
+	switch (ePos)
+	{
+	case Corner_TopLeft:
+		fXOffset = vCenter.x - fWidth * 0.5f;
+		fZOffset = vCenter.z + fLength * 0.5f;
+		break;
+	case Corner_TopRight:
+		fXOffset = vCenter.x + fWidth * 0.5f;
+		fZOffset = vCenter.z + fLength * 0.5f;
+		break;
+	case Corner_BottomLeft:
+		fXOffset = vCenter.x - fWidth * 0.5f;
+		fZOffset = vCenter.z - fLength * 0.5f;
+		break;
+	case Corner_BottomRight:
+		fXOffset = vCenter.x + fWidth * 0.5f;
+		fZOffset = vCenter.z - fLength * 0.5f;
+		break;
+	case Center:
+		fXOffset = vCenter.x;
+		fZOffset = vCenter.z;
+		break;
+	case Center_Top:
+		fXOffset = vCenter.x;
+		fZOffset = vCenter.z + fLength * 0.5f;
+		break;
+	case Center_Bottom:
+		fXOffset = vCenter.x;
+		fZOffset = vCenter.z - fLength * 0.5f;
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return TVector(fXOffset, 0.0f, fZOffset);
+}
 
 
 
@@ -1028,6 +1028,212 @@ void TAIMovementControllerFormationBase::ResetConfiguration() // FUNCTION: SHH 0
 
 
 	m_dCharactersInFormation.Clear();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TAIMovementControllerFormationBase::ParticipantSort_NearestToPoint(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // FUNCTION: SHH 0x10e0aa20
+{
+	ASSERT(ppParticipant1 && ppParticipant2);
+
+	TVector vPos1 = (*ppParticipant1)->GetPosition();
+	TVector vPos2 = (*ppParticipant2)->GetPosition();
+
+
+
+	vPos1 += s_sortRef_NearestToPoint.vShiftDelta;
+	vPos2 += s_sortRef_NearestToPoint.vShiftDelta;
+
+
+
+	float fDistSq1 = (s_sortRef_NearestToPoint.vPointWorld - vPos1).LengthSquared();
+	float fDistSq2 = (s_sortRef_NearestToPoint.vPointWorld - vPos2).LengthSquared();
+
+	if (fDistSq1 < fDistSq2)
+		return -1;
+	else
+		return 1;
 }
 
 // FUNCTION: SHH 0x10e0ba40 ??_ETAIMovementControllerFormationBase@@UAEPAXI@Z
