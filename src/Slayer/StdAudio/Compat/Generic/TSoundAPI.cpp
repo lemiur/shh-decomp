@@ -428,7 +428,7 @@ void TSoundAPI::UnloadConfigurations() // FUNCTION: SHH 0x10c80660
 
 
 
-void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // STUB: SHH 0x10c806e0 // Configuration cue-hash insertion and array growth use different temporaries.
+void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // STUB: SHH 0x10c806e0 // About 20 bytes of unaccessed frame from a declined inline callee (cue-hash or array helpers).
 {
 	if (Mem_DataIsInGlobalHeap(pConfig))
 	{
@@ -438,9 +438,9 @@ void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // ST
 			m_pGlobalConfiguration = pConfig;
 	}
 
+
 	int nConfig;
-	StdAudioConfiguration* pEmpty = NULL;
-	if (m_Configurations.FindItem(pEmpty, nConfig))
+	if (m_Configurations.FindItem(NULL, nConfig))
 		m_Configurations[nConfig] = pConfig;
 	else
 		nConfig = m_Configurations.Add(pConfig);
@@ -842,7 +842,7 @@ bool TSoundAPI::IsSoundEnabled() const // FUNCTION: SHH 0x10c81b10
 
 
 
-void TSoundAPI::Debug_QueryActiveSounds(TArray<TString>& dList) // STUB: SHH 0x10c81b20 // The active-cue list and unwind frame use different stack slots.
+void TSoundAPI::Debug_QueryActiveSounds(TArray<TString>& dList) // FUNCTION: SHH 0x10c81b20
 {
 	if (!m_pContext)
 		return;
@@ -855,11 +855,11 @@ void TSoundAPI::Debug_QueryActiveSounds(TArray<TString>& dList) // STUB: SHH 0x1
 	{
 		dList.Reserve(nNumCues);
 		for (int i = 0; i < nNumCues; ++i)
-			dList.Add(TString(*cueList.At(i)->GetName()));
+		{
+			StdAudioCue* pCue = cueList.At(i);
+			dList.Add(TString(*pCue->GetName()));
+		}
 	}
-
-
-
 
 
 }
@@ -1117,7 +1117,7 @@ bool TSoundAPI::Play(unsigned int& handle, const TString& szCueName, float fVolu
 }
 
 
-bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fVolume) // STUB: SHH 0x10c825f0 // Replay position clamping and the locked cue path still differ.
+bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fVolume) // FUNCTION: SHH 0x10c825f0
 {
 	if (!m_pContext)
 		return false;
@@ -1129,13 +1129,14 @@ bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fV
 		bPlaying = pCue->IsPlaying();
 		if (bPlaying)
 		{
-			StdAudioPitchGain* pPitchGain = m_pContext->LockTurn<StdAudioPitchGain>(pCue->GetPitchGain());
+			int idPitchGain = pCue->GetPitchGain();
+			StdAudioPitchGain* pPitchGain = m_pContext->LockTurn<StdAudioPitchGain>(idPitchGain);
 			if (!IsError(pPitchGain))
 			{
-				if (fVolume > 1.0)
-					fVolume = 1.0f;
 				if (fVolume < 0.0)
 					fVolume = 0.0f;
+				if (fVolume > 1.0)
+					fVolume = 1.0f;
 				pPitchGain->SetVolumeScalar(fVolume);
 				pPitchGain->Unlock();
 			}
@@ -1157,9 +1158,8 @@ bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fV
 	SetSoundVolume(handle, fVolume);
 	if (!IsError(m_pContext->Play(handle)))
 		return true;
-	return false;
-
-
+	else
+		return false;
 
 
 
