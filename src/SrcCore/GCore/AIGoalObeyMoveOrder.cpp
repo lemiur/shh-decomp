@@ -1,6 +1,9 @@
 #include "AIGoalObeyMoveOrder.h"
 #include "AIWorldState.h"
 #include "AITools.h"
+#include "GObjects/AI.h"
+#include "AIWorkingMemory.h"
+#include "AIAttributes.h"
 
 
 
@@ -21,23 +24,20 @@
 
 
 
-
-
-
-void TAIGoalObeyMoveOrder::CalculateGoalRelevance() // STUB: SHH 0x106880b0
+void TAIGoalObeyMoveOrder::CalculateGoalRelevance() // FUNCTION: SHH 0x106880b0
 {
 
 
-	// Recover the relevance checks and thresholds.
+	TAIWMFact factDesireQuery;
+	factDesireQuery.SetFactType(FACT_Desire, 1.0f);
+	factDesireQuery.SetDesireType(DESIRE_Move, 1.0f);
+	if (m_pAI->GetWorkingMemory()->FindWMFact(factDesireQuery))
+	{
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_eGoalType);
+		return;
+	}
 
-
-
-
-
-
-
-
-
+	ClearGoalRelevance();
 }
 
 
@@ -61,14 +61,14 @@ void TAIGoalObeyMoveOrder::SetWSSatisfaction(TAIWorldState& worldState) // FUNCT
 
 
 
-void TAIGoalObeyMoveOrder::HandleBuildPlanFailure() // STUB: SHH 0x10688200
+void TAIGoalObeyMoveOrder::HandleBuildPlanFailure() // FUNCTION: SHH 0x10688200
 {
 
 
+	ClearGoalRelevance();
 
-
-	// Recover the retail control flow and call sites.
-
-
-
+	TAIWMFact factDelete;
+	factDelete.SetFactType(FACT_Desire, 1.0f);
+	factDelete.SetDesireType(DESIRE_Move, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFact(factDelete);
 }

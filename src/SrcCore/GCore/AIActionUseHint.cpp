@@ -1,8 +1,8 @@
 #include "AIActionUseHint.h"
 #include "GObjects/AI.h"
-
-
-
+#include "AITools.h"
+#include "IAIHint.h"
+#include "AIWorldState.h"
 
 
 
@@ -52,26 +52,26 @@ void TAIActionUseHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION
 	m_worldStateEffects.SetWSProp(WSK_UsingNode, 0, WST_Variable, WSK_UsingNode);
 }
 
-void TAIActionUseHint::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x10683620
+void TAIActionUseHint::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10683620
 {
-	// Recover the retail control flow and call sites.
+	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
+
+	TAIWorldStateProperty* pProp = worldStateGoal.GetWSProp(WSK_AtNode, TAITools::GetAIObjectID(pAI));
+	if (pProp && pProp->m_hWSValue)
+	{
+
+
+		IAIHint* pHint = (IAIHint*)TAITools::GetObject(pProp->m_hWSValue);
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pHint && pHint->RequiresArmedWeapon())
+		{
+			m_dynWorldStatePreconditions.SetWSProp(WSK_WeaponArmed, TAITools::GetAIObjectID(pAI), WST_Int, 1);
+		}
+	}
 
 }
 

@@ -1,7 +1,7 @@
 #include "AIActionObeyMoveOrder.h"
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -177,18 +177,18 @@ void TAIActionObeyMoveOrder::ActivateAction(TAI* pAI, TAIWorldState& worldState)
 
 
 
-void TAIActionObeyMoveOrder::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067de50
+void TAIActionObeyMoveOrder::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067de50
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
 
 
+	TAIWMFact factDelete;
+	factDelete.SetFactType(FACT_Desire, 1.0f);
+	factDelete.SetDesireType(DESIRE_Move, 1.0f);
+	pAI->GetWorkingMemory()->ClearWMFact(factDelete);
 
-
-
-
-
-
+	pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_None);
 }
 
 
