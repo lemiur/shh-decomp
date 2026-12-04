@@ -196,3 +196,11 @@ template void opt::detail::MoveOpt<TMovementControllerEntry*, TMovementControlle
 // FUNCTION: SHH 0x105f2a10 ??1TMovementControllerEntry@@QAE@XZ
 // FUNCTION: SHH 0x105f3240 ??1TXMLCustomField@@QAE@XZ
 // FUNCTION: SHH 0x105f3cc0 ??_GTXMLCustomField@@QAEPAXI@Z
+
+// Compiler-generated in this object (no PDB lines):
+// FUNCTION: SHH 0x105f24e0 ??0TEventConfidenceEffect@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x105f2590 ??4TEventConfidenceEffect@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x105f25f0 ??0TMovementControllerEntry@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x105f2ae0 ??4TMovementControllerEntry@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x105f32b0 ??0TXMLCustomField@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x105f46c0 ??4TXMLCustomField@@QAEAAU0@ABU0@@Z

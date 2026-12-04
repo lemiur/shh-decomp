@@ -54,6 +54,14 @@ template TAI** TArray<TAI*>::Allocate(int);
 
 
 
+TAITimeMgr::TAITimeMgr() // FUNCTION: SHH 0x10605510
+{
+	m_fAILastDelta = 0.0f;
+	m_fAIElapsed = 0.0f;
+}
+TAITimeMgr::~TAITimeMgr() // FUNCTION: SHH 0x10605540
+{
+}
 
 
 
@@ -64,19 +72,11 @@ template TAI** TArray<TAI*>::Allocate(int);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAITimeMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605550
+{
+	m_fAIElapsed += fElapsed;
+	m_fAILastDelta = fElapsed;
+}
 
 
 

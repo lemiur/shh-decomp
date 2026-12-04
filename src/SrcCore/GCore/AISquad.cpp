@@ -1,7 +1,7 @@
 #include "AISquad.h"
 #include "AIActivity.h"
 #include "StdDynArray.hpp"
-
+#include "GObjects/AI.h"
 
 
 
@@ -102,20 +102,20 @@ int TAISquad::CompareActivities(const TAIActivity** ppActivity1, const TAIActivi
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TAISquad::Initialize(unsigned int squadID, EAICharClass eCharClass) // STUB: SHH 0x106e20a0
+{
+	m_squadID = squadID;
+	m_eCharClass = eCharClass;
+	m_bTestedAllActivities = true;
+	m_pCurrentActivity = 0;
+	m_iNextActivityToTest = 0;
+	ClearMembers();
+	for (int unk1 = 0; unk1 < m_dActivityList.Length(); unk1++)
+	{
+		m_dActivityList.At(unk1)->SetParentSquad(this);
+	}
+	return true;
+}
 
 
 
@@ -272,17 +272,17 @@ void TAISquad::ClearMembers() // FUNCTION: SHH 0x106e2340
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+void TAISquad::InitActivities() // FUNCTION: SHH 0x106e2410
+{
+	for (int unk1 = 0; unk1 < m_dActivityList.Length(); unk1++)
+	{
+		TAIActivity* unk2 = m_dActivityList.At(unk1);
+		if (unk2)
+		{
+			unk2->InitializeSquad();
+		}
+	}
+}
 
 
 
@@ -383,49 +383,49 @@ void TAISquad::Reset() // FUNCTION: SHH 0x106e2470
 
 
 
+bool TAISquad::HasTarget(EAITargetType eTargetType) // FUNCTION: SHH 0x106e2790
+{
+	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
+	{
+		TAI* unk2 = m_dSquadMembers.At(unk1);
+		if (unk2->GetBrain()->Get_TargetType() & eTargetType)
+		{
+			if (unk2->GetBrain()->Get_TargetObject())
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+bool TAISquad::SquadCanSeeTarget(EAITargetType eTargetType, unsigned int hTarget) // FUNCTION: SHH 0x106e2820
+{
+	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
+	{
+		TAI* unk2 = m_dSquadMembers.At(unk1);
+		if ((unk2->GetBrain()->Get_TargetType() & eTargetType) && unk2->GetBrain()->Get_TargetVisibleFromEye() && (hTarget == 0 || hTarget == unk2->GetBrain()->Get_TargetObject()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TAISquad::SquadRecentlySawTarget(EAITargetType eTargetType, unsigned int hTarget) // FUNCTION: SHH 0x106e28d0
+{
+	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
+	{
+		TAI* unk2 = m_dSquadMembers.At(unk1);
+		if ((unk2->GetBrain()->Get_TargetType() & eTargetType) && unk2->GetBrain()->Get_TargetVisibleRecently() && (hTarget == 0 || hTarget == unk2->GetBrain()->Get_TargetObject()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
 
 
 
