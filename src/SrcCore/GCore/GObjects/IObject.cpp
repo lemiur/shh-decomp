@@ -20,31 +20,33 @@
 #include "../gameexec.h"
 #include "../Manager_Object.h"
 #include "ICharacter.h"
+#include "DialogueEngine.h"
+#include "TNavMeshOccupier.h"
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
 
+struct TBindSectorChild
+{
+	TArray<IObject*> dChild;
+};
 
+// IObject::m_triggerFlags bits; the names follow the "Trigger Flags" property labels in Prop_Serialize.
+enum
+{
+	TriggerToggles = 0x1,
+	TriggerOnlyOnce = 0x2,
+	IgnoreUnTriggers = 0x4,
+	ApplyUnTrigger = 0x8,
+	CinematicTrigger = 0x10,
+	TriggerAtStartup = 0x20,
+	IgnoreTriggerLoops = 0x40,
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// The nUpdateTypes bit for parent and child links (IsInstanceRef, UpdateInstanceRef, AccumulateInstanceRef, UpdateIDLinks).
+enum { UpdateHierarchy = 0x10000 };
 
 
 
@@ -245,76 +247,76 @@ TObjectTickData::TObjectTickData() // FUNCTION: SHH 0x10339ca0
 	m_oldLocation.x = 1.0e38f;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IObject::~IObject() // FUNCTION: SHH 0x10339d60
+{
+	GetScriptDef()->Object_Remove(this);
+
+	delete m_bindSector;
+
+	if (TGO::GetObject(id, false))
+	{
+		TGO::Hier_FreeChildren(this);
+
+		TGO::Hier_SetParent(0, this);
+	}
+
+	if (!TGO::RunningEditor())
+	{
+		TDialogueEngine* pDialogueEngine = TGO::Interface_DialogueEngine();
+		if (pDialogueEngine)
+		{
+			pDialogueEngine->NoteActorDestroyed(this);
+		}
+	}
+
+	if (m_pCinematics)
+	{
+		if (TGO::RunningEditor() || this != TGO::GetPlayer())
+		{
+			delete m_pCinematics;
+			m_pCinematics = 0;
+		}
+	}
+
+	delete m_pObjectTickData;
+
+	delete m_pMatrixRelativeToParent;
+	m_pMatrixRelativeToParent = 0;
+
+	if (m_pNavMeshBlocker)
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Unblock");
+
+		m_pNavMeshBlocker->UnBlockNavMesh(this);
+		m_pNavMeshBlocker->UnregisterBlocker();
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		delete m_pNavMeshBlocker;
+		m_pNavMeshBlocker = 0;
+	}
+}
+
+
+void IObject::Set_FadeOpacity(float opacity, TArray<IObject *>* pdLinkedObjects) // FUNCTION: SHH 0x1033a100
+{
+	if (pdLinkedObjects)
+	{
+
+		for (unsigned int i = 0, nObjects = m_dLinkedFadingObjects.Length(); i < nObjects; i++)
+		{
+
+			IObject* pObject = TGO::GetObject((int)m_dLinkedFadingObjects[i].GetPtr(), false);
+			if (pObject && !pdLinkedObjects->Contains(pObject))
+			{
+				pdLinkedObjects->Add(pObject);
+
+
+				pObject->Set_FadeOpacity(opacity, pdLinkedObjects);
+			}
+		}
+	}
+
+	m_fadeOpacity = opacity;
+}
 
 void IObject::Object_Add() // FUNCTION: SHH 0x1033a1c0
 {
@@ -344,11 +346,11 @@ void IObject::Object_QueryList(TArray<IObject*>& aObjectList, TTypeInfoPrim runT
 	}
 	pDef->Object_QueryList(aObjectList, bIncludeChildren);
 }
-
-
-
-
-
+void IObject::Object_QueryList(TArray<IObject *>& aObjectList, TScriptDef* pDef, bool bIncludeChildren) // FUNCTION: SHH 0x1033a2e0
+{
+	ASSERT(pDef);
+	pDef->Object_QueryList(aObjectList, bIncludeChildren);
+}
 
 void IObject::SetManagerFlags(unsigned int newManagerFlags) // FUNCTION: SHH 0x1033a330
 {
@@ -534,10 +536,10 @@ bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 
 
 
-
-
-
-
+void IObject::PreFirstFrame() // FUNCTION: SHH 0x1033b1e0
+{
+	if ((m_triggerFlags & TriggerAtStartup) && IStandard->base.pIF->pStaticParams->checkpoint == -1) SendTrigger(this, false);
+}
 
 
 void IObject::ResetIntoNewLevel() // FUNCTION: SHH 0x1033b230
@@ -757,6 +759,16 @@ void IObject::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1033c440
 
 
 
+void IObject::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1033c480
+{
+	Mem_PushCategory("Serialized Properties", MEMORYGROUP_PROGRAMMING);
+
+	IInstance::SerializeProperties(aArchive);
+
+	if (aArchive.version >= 0x42002 && aArchive.IsReading() && m_pCinematics)
+	{
+		m_pCinematics->Init(this);
+	}
 
 
 
@@ -766,18 +778,8 @@ void IObject::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1033c440
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("Serialized Properties");
+}
 
 
 
@@ -968,7 +970,6 @@ void IObject::FixupInstancePtrs() // FUNCTION: SHH 0x1033cae0
 
 bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // STUB: SHH 0x1033cd10 // Retail initializes another local before testing the hierarchy.
 {
-	enum { UpdateHierarchy = 0x10000 };
 	bool bIsRef = false;
 	if (nUpdateTypes & UpdateHierarchy)
 	{
@@ -982,47 +983,48 @@ bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // 
 
 
 
+void IObject::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cda0
+{
+	if (nUpdateTypes & UpdateHierarchy)
+	{
+		for (int i = m_dChildren.Length() - 1; i >= 0; i--)
+		{
+			if (m_dChildren[i] == pInstanceOld)
+			{
+				ASSERT(rtti_cast<IObject>(pInstanceOld));
+				rtti_cast<IObject>(pInstanceOld)->Hier_SetParent(0);
 
+				if (pInstanceNew)
+				{
+					ASSERT(rtti_cast<IObject>(pInstanceNew));
+					rtti_cast<IObject>(pInstanceNew)->Hier_SetParent(this);
+				}
+			}
+		}
 
+		if (m_pParent == pInstanceOld)
+		{
+			Hier_SetParent(rtti_cast<IObject>(pInstanceNew));
+		}
+	}
 
+	IInstance::UpdateInstanceRef(pInstanceOld, pInstanceNew, nUpdateTypes);
+}
 
+void IObject::AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cf00
+{
+	if (nUpdateTypes & UpdateHierarchy)
+	{
+		for (int i = 0, n = m_dChildren.Length(); i < n; i++)
+		{
+			aInstanceArray.Add(m_dChildren[i]);
+		}
 
+		aInstanceArray.Add(m_pParent);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IInstance::AccumulateInstanceRef(aInstanceArray, nUpdateTypes);
+}
 
 
 
@@ -1206,57 +1208,57 @@ void IObject::UnTrigger() // FUNCTION: SHH 0x1033d150
 
 
 
+void IObject::Ghost() // FUNCTION: SHH 0x1033d6a0
+{
+	if (Ghosted()) return;
+
+
+
+
+	if (m_physicsRep)
+		GetPhysics()->EnableAllCollision(false);
+
+	m_ghosted = true;
+
+	SetRenderEnabled(false);
+
+	Set_TickDisabled();
+
+	for (unsigned int i = 0, nEffects = m_dLightEffects.Length(); i < nEffects; i++)
+		m_dLightEffects[i].Ghost();
+
+	if (m_pNavMeshBlocker)
+		m_pNavMeshBlocker->UnBlockNavMesh(this);
+}
+
+void IObject::UnGhost() // FUNCTION: SHH 0x1033d770
+{
+	if (!Ghosted()) return;
 
 
 
 
 
 
+	m_ghosted = false;
+	if (m_physicsRep && !(managerFlags & MANAGERFLAG_UNK100))
+	{
+
+		GetPhysics()->EnableAllCollision(true);
+	}
+	if (IStandard->base.pIF->pStaticParams)
+		SetRenderEnabled(TGO::RenderEnabled(this));
+	else
+		SetRenderEnabled(true);
+
+	Set_TickDisabled();
 
 
+	SetupNavMeshOccupier();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, nEffects = m_dLightEffects.Length(); i < nEffects; i++)
+		m_dLightEffects[i].UnGhost();
+}
 
 
 
@@ -1489,16 +1491,16 @@ void IObject::UnTrigger() // FUNCTION: SHH 0x1033d150
 
 bool IObject::SendTrigger(IObject* pObject, bool unTrigger) // FUNCTION: SHH 0x1033e470
 {
-	enum { CinematicTrigger = 0x10 };
-
-	if (!pObject)
-	{
-		return false;
-	}
+	if (!pObject) return false;
 	return GlobalSendTrigger(pObject, unTrigger, this, (m_triggerFlags & CinematicTrigger) != 0,
 		&m_strTargetCinematicSequence, m_bCinematicTriggerRelative);
 }
 
+
+bool IObject::EnablerEnabled() const // FUNCTION: SHH 0x1033e4c0
+{
+	return !m_pEnabler || m_pEnabler->EnabledState();
+}
 
 
 
@@ -2136,6 +2138,12 @@ void IObject::Event_LoseChild(const TEventParams_LoseChild& loseChild) // FUNCTI
 
 
 
+void IObject::Event_Delete() // FUNCTION: SHH 0x103403c0
+{
+
+
+	if (Cine_IsPlaying())
+		Cine_Play(CINESTATE_STOP, false);
 
 
 
@@ -2147,22 +2155,16 @@ void IObject::Event_LoseChild(const TEventParams_LoseChild& loseChild) // FUNCTI
 
 
 
+	if (TGO::GetObject(id, false))
+	{
+		TGO::Hier_FreeChildren(this);
+		TGO::Hier_SetParent(0, this);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, nEffects = m_dLightEffects.Length(); i < nEffects; i++)
+		m_dLightEffects[i].Event_Delete();
+}
 
 
 
@@ -2249,41 +2251,41 @@ const TMatrix4& IObject::Mtx_GetWorld() const // FUNCTION: SHH 0x10340490
 
 
 
+float IObject::Cine_GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x10340910
+{
+	if (m_pCinematics)
+	{
+		TCinematic* pCinematic = m_pCinematics->GetCurrentCinematic();
+		if (pCinematic)
+		{
 
 
 
 
 
 
+			TVector p = pos - m_pCinematics->Mtx_GetInitial().rl;
+
+			return pCinematic->GetTimeFromClosestPosition(p);
+		}
+	}
+	return 0.0f;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float IObject::Cine_GetTimeFromClosestPosition(const TVector& pos, float SearchPasses) // FUNCTION: SHH 0x10340980
+{
+	if (m_pCinematics)
+	{
+		TCinematic* pCinematic = m_pCinematics->GetCurrentCinematic();
+		if (pCinematic)
+		{
+			TVector p = pos - m_pCinematics->Mtx_GetInitial().rl;
+			return pCinematic->GetTimeFromClosestPosition(p, SearchPasses);
+		}
+	}
+	return 0.0f;
+}
 
 const char* IObject::Cine_GetScriptName() // FUNCTION: SHH 0x10340a00
 {
@@ -2305,66 +2307,66 @@ bool IObject::Mtx_GetKeyframeLocal(TMatrix4& output) const // FUNCTION: SHH 0x10
 }
 
 
+TMatrix4 IObject::Mtx_GetKeyframeLocal(TCinematic* pCinematic) const // FUNCTION: SHH 0x10340a70
+{
+	TMatrix4 matrix;
 
+	if (pCinematic)
+	{
+		matrix = pCinematic->Mtx_GetLocal(pCinematic->GetTime());
+	}
+	else if (m_pCinematics)
+	{
+		matrix = m_pCinematics->Mtx_GetLocal(m_pCinematics->GetTime());
+	}
+	else
+	{
+		matrix.Identity();
+	}
 
+	return matrix;
+}
 
+TMatrix4 IObject::Mtx_GetKeyframeLocal(float fTime, TCinematic* pCinematic) const // FUNCTION: SHH 0x10340b40
+{
+	TMatrix4 matrix;
 
+	if (pCinematic)
+	{
+		matrix = pCinematic->Mtx_GetLocal(fTime);
+	}
+	else if (m_pCinematics)
+	{
+		matrix = m_pCinematics->Mtx_GetLocal(fTime);
+	}
+	else
+	{
+		matrix.Identity();
+	}
 
+	return matrix;
+}
 
+bool IObject::Mtx_GetKeyframeHierarchyRelative(TMatrix4& output) const // FUNCTION: SHH 0x10340bf0
+{
+	if (m_pCinematics)
+	{
+		output = m_pCinematics->Mtx_GetKeyframeRelative(m_pCinematics->GetTime());
+	}
+	else
+	{
+		IObject* pParent = Hier_GetParent();
+		if (pParent)
+		{
 
+			output = pParent->Mtx_GetKeyframeHierarchyRelative((TCinematic*)0);
+		}
+		else
+			return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2500,8 +2502,28 @@ void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Re
 void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
 {
 }
+void IObject::MatrixNormalize(TMatrix4& matrix) // FUNCTION: SHH 0x103414f0
+{
+	matrix.rx.Normalize();
+	TVector vZ = matrix.rx % matrix.ry;
+	matrix.rz = vZ; matrix.rz.Normalize();
+	TVector vY = matrix.rz % matrix.rx;
+	matrix.ry = vY;
+}
+void IObject::Hier_SetParent(IObject* pParent) // FUNCTION: SHH 0x10341580
+{
+	if (pParent)
+	{
+		if (!m_pMatrixRelativeToParent)
+			m_pMatrixRelativeToParent = new TMatrix4;
 
+		TMatrix4 parentInverse;
+		Matrix4Inverse(&parentInverse, &pParent->Mtx_GetWorld());
+		Matrix4Mul(m_pMatrixRelativeToParent, &Mtx_GetWorld(), &parentInverse);
+	}
 
+	TGO::Hier_SetParent(pParent, this);
+}
 
 
 
@@ -2552,6 +2574,11 @@ void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
 
 
 
+void IObject::ObjLog(const TString& string) // FUNCTION: SHH 0x10341a60
+{
+	m_LogCount++;
+	Log(string);
+}
 
 
 
@@ -2561,6 +2588,11 @@ void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
 
 
 
+void IObject::ObjWarning(TWarningCategory category, const TString& string) // FUNCTION: SHH 0x10341af0
+{
+	m_WarningCount++;
+	Warning(category, string);
+}
 
 
 
@@ -2743,7 +2775,18 @@ void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
 
 
 
+void IObject::RelinkChildren() // FUNCTION: SHH 0x103427f0
+{
+	for (int i = 0, n = m_dChildren.Length(); i < n; i++)
+	{
+		IObject* pChild = m_dChildren[i];
 
+		if (pChild && (!pChild->m_pParent || !pChild->m_pMatrixRelativeToParent))
+		{
+			pChild->Hier_SetParent(this);
+		}
+	}
+}
 
 
 
@@ -2771,92 +2814,51 @@ void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
 
 
 
+bool IObject::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10342890
+{
+	aArchive << m_ghosted;
 
+	if (m_pCinematics)
+	{
+		m_pCinematics->SerializePersistentData(aArchive);
+	}
 
+	if (aArchive.IsReading())
+		RelinkChildren();
 
+	return aArchive.errorMessage == 0;
+}
 
 
 
 
 
+bool IObject::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x10342900
+{
 
+	if (aArchive.IsReading())
+	{
+		bool bGhosted;
+		aArchive << bGhosted;
+		if (bGhosted)
+			Ghost();
+		else
+			UnGhost();
+	}
+	else
+	{
+		bool bGhosted = Ghosted();
+		aArchive << bGhosted;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pCinematics)
+	{
+		if (!m_pCinematics->SerializeSaveGame(aArchive))
+			return false;
+	}
+	return true;
+}
 
 void IObject::SetPlayingCinematic(bool bPlaying) // FUNCTION: SHH 0x103429b0
 {
@@ -3010,12 +3012,157 @@ const TMatrix4& IObject::GetSoundPosition(const TMatrix4& m4Camera, GSound* pGSo
 	return Mtx_GetWorld();
 }
 
+bool IObject::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10343080
+{
+	TGMMesh* pMesh = Mesh();
 
-// STUB: SHH 0x10345d90 ?GetTypeInfo@IObject@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10345dc0 ?GetParentTypeInfo@IObject@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10345df0 ?GetTypeName@IObject@@UAEPBDXZ
-// STUB: SHH 0x10345e10 ?IsEditorType@IObject@@UBE_NXZ
-// STUB: SHH 0x10345e20 ??_EIObject@@UAEPAXI@Z
+	if (pMesh && pMesh->m_pModel.IsPtrValid())
+	{
+		if (pLight && !IsLightExcluded(pLight))
+		{
+			pMesh->m_pModel->m_dExclusionLights.Add(pLight);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool IObject::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10343120
+{
+	TGMMesh* pMesh = Mesh();
+
+	if (pMesh && pMesh->m_pModel.IsPtrValid())
+	{
+		for (TRndLight** it = pMesh->m_pModel->m_dExclusionLights.Begin(); it != pMesh->m_pModel->m_dExclusionLights.End(); ++it)
+		{
+			if (*it == pLight)
+			{
+				pMesh->m_pModel->m_dExclusionLights.Erase(it);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+bool IObject::RemoveAllExclusions() // FUNCTION: SHH 0x10343210
+{
+	TGMMesh* pMesh = Mesh();
+
+	if (pMesh && pMesh->m_pModel.IsPtrValid())
+	{
+		pMesh->m_pModel->m_dExclusionLights.Clear();
+		return true;
+	}
+	return false;
+}
+
+bool IObject::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x10343290
+{
+	if (!pObj) return false;
+	TGMMesh* pMesh = pObj->Mesh();
+
+	if (pMesh && pMesh->m_pModel.IsPtrValid())
+	{
+		for (int i = 0; i < pMesh->m_pModel->m_dExclusionLights.Length(); i++)
+		{
+			AddLightExclusion(pMesh->m_pModel->m_dExclusionLights[i]);
+		}
+		return true;
+	}
+	return false;
+}
+
+
+bool IObject::IsLightExcluded(TRndLight* pLight) // FUNCTION: SHH 0x10343380
+{
+	TGMMesh* pMesh = Mesh();
+
+	if (pMesh && pMesh->m_pModel.IsPtrValid())
+	{
+		for (int i = 0; i < pMesh->m_pModel->m_dExclusionLights.Length(); i++)
+		{
+			if (pMesh->m_pModel->m_dExclusionLights.At(i) == pLight) return true;
+		}
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10345d90 ?GetTypeInfo@IObject@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10345dc0 ?GetParentTypeInfo@IObject@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10345df0 ?GetTypeName@IObject@@UAEPBDXZ
+// FUNCTION: SHH 0x10345e10 ?IsEditorType@IObject@@UBE_NXZ
+// FUNCTION: SHH 0x10345e20 ??_EIObject@@UAEPAXI@Z
 struct TArchive;
 struct TProperty;
 struct TRTTI;
