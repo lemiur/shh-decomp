@@ -70,9 +70,9 @@ struct TSequenceMapping
 	bool IsValid() const { return m_sequence != 0; }
 	TIDString GetName() const { return m_name; } // FUNCTION: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
-	void SetSequence(scripting::TSequence* seq);
+	void SetSequence(scripting::TSequence* seq) { m_sequence = seq; }
 	int GetBaseIndex() const;
-	void SetBaseIndex(int index);
+	void SetBaseIndex(int index) { m_baseIndex = index; }
 private:
 	TIDString m_name;
 	scripting::TSequence* m_sequence;
@@ -217,7 +217,7 @@ public:
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
-	scripting::TSequence* FindSequence(const char* seqName) const;
+	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
 	int FindSequenceIndex(const char* seqName) const;
 private:
 	bool LoadAnimations();
