@@ -7,7 +7,7 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "StdMathBound.h"
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 INSTANCE_IMPLEMENT(IAnimatedMesh, IMesh) // FUNCTION: SHH 0x1034b550 // FUNCTION: SHH 0x1034b560 // FUNCTION: SHH 0x1034b570 // FUNCTION: SHH 0x1034b580 // FUNCTION: SHH 0x1034b590
 
 IAnimatedMesh::~IAnimatedMesh() // FUNCTION: SHH 0x1034b710
@@ -376,3 +376,215 @@ template TGMAnimMesh* rtti_cast<TGMAnimMesh>(TRTTI*);
 // FUNCTION: SHH 0x103513d0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_HitReaction@@@@UTMesh_HitReaction@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10351410 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_Sequence@@@@UTMesh_Sequence@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10352d00 ??_E?$TScriptDefTemplate@UIAnimatedMesh@@@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
+
+
+
+
+TMesh_Sequence::TMesh_Sequence() : m_Tween(3), m_Skip(0), m_LoopAmount(1), m_LoopCounter(0), m_AnimationIndex(-1), m_AnimationTime(0.0f), m_AnimationLength(0.0f), m_Speed(1.0f), m_pManager(NULL), m_pTriggerOnStart(NULL), m_pTriggerOnLoop(NULL), m_pTriggerOnStartOnce(NULL), m_pTriggerOnLoopOnce(NULL), m_RandomStartFrame(false) // FUNCTION: SHH 0x1034ca60
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TMesh_Sequence::OnStart() // FUNCTION: SHH 0x1034cdf0
+{
+	if (m_pTriggerOnStart)
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStart, false);
+
+	if (m_pTriggerOnStartOnce)
+	{
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStartOnce, false);
+		m_pTriggerOnStartOnce = NULL;
+	}
+}
+
+
+
+
+void TMesh_Sequence::OnLoop() // FUNCTION: SHH 0x1034ced0
+{
+	if (m_pTriggerOnLoop)
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoop, false);
+
+	if (m_pTriggerOnLoopOnce)
+	{
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoopOnce, false);
+		m_pTriggerOnLoopOnce = NULL;
+	}
+}
+
+
+
+
+void TMesh_Sequence::PreCache() // STUB: SHH 0x1034cfb0 // Retail builds the filename before the resource-manager temps, as an implicit conversion would; the explicit temporary copies it and the bare TString is ambiguous.
+{
+	IEngine()->Res()->PreCache(TFileName(m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM, 0);
+}
+
+
+
+
+void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // STUB: SHH 0x1034d020 // Retail evaluates the resource manager before the TIDString argument and ends the filename lifetime before Lock.
+{
+	TFileName fileName(m_AnimationName);
+	m_AnimationHandle.m_pResBase = IEngine()->Res()->GetResource(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_ANIM);
+
+	IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, NULL);
+
+	if (m_AnimationHandle.IsPtrValid())
+		Warning(WARNING_LevelDesign, TString("Missing animation %s for Mesh Sequence %s", *m_AnimationName, *m_SequenceName));
+
+	m_AnimationLength = TAnimationAPI::Anim_GetLength(m_AnimationHandle);
+	m_pManager = pManager;
+}
