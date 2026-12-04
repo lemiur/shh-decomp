@@ -1541,7 +1541,7 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10dee0f0 ??_ETGSilentHillInterface@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dee130 ??1TGCoreInterface@@QAE@XZ
 // FUNCTION: SHH 0x10dee640 ??_E?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAXI@Z
-// STUB: SHH 0x10dee920 ?XML_Serialize@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x10dee920 ?XML_Serialize@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x10dee970 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEHXZ
 // FUNCTION: SHH 0x10dee990 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
 
@@ -1582,7 +1582,7 @@ void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 // STUB: SHH 0x10dee8e0 ??_GTAIMovementControllerFormationScript@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x10def040 ??$?6UILevelProperties@@@@YAAAUTArchive@@AAU0@AAPAUILevelProperties@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x10def2f0 ??$?6PAUIInstance@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUIInstance@@@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x10def410 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
+// FUNCTION: SHH 0x10def410 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
 // FUNCTION: SHH 0x10def700 ?Insert@?$TArray@PAUIInstance@@@@QAEPAPAUIInstance@@PAPAU2@ABQAU2@@Z
 // STUB: SHH 0x10defb40 ??$WriteArrayHeader@PAUIInstance@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUIInstance@@@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10df0190 ??1TAIDB_AttributeSetRecordSHV@@QAE@XZ // Needs the retail record serializer or its remaining special-member expansion.

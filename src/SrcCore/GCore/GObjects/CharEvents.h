@@ -114,7 +114,7 @@ struct TCharEvent_Footstep : public TCharEvent_TickEvent, public TCharEventPool<
 	TCharEvent_Footstep();
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
-	const char* GetType();
+	const char* GetType() { return m_type.GetBufPtr(); }
 private:
 	float m_volume;
 	float m_pitchVariation;

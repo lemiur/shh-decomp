@@ -218,7 +218,7 @@ struct IPickup : public IMesh /* +0x0 */ {
 	virtual bool IsRootRelForced() { return m_bRootRelForced; } // vtbl slot 297, ipickup.h:297 // FUNCTION: SHH 0x10437a50
 	virtual void SetRootRelForced(bool bForced) { m_bRootRelForced = bForced; } // vtbl slot 298, ipickup.h:298 // FUNCTION: SHH 0x10437a70
 	virtual bool IsWorn() { return m_bUseWearAttachment; } // vtbl slot 299, ipickup.h:299 // FUNCTION: SHH 0x10437a90
-	static void ApplyAccuracy(TVector& vDir, float fAccuracy); // ipickup.cpp:3296
+	void ApplyAccuracy(TVector& vDir, float fAccuracy); // ipickup.cpp:3296
 	virtual void Inventory_Ghost(); // vtbl slot 300, ipickup.cpp:2375
 	virtual void Inventory_UnGhost(); // vtbl slot 301, ipickup.cpp:2384
 	virtual TRule_PickupRule* GetPickupRules() { return m_pPickupRules; } // vtbl slot 302, ipickup.h:304 // FUNCTION: SHH 0x10437ab0

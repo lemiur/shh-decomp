@@ -1,10 +1,10 @@
 #include "SceneFacialAnimation.h"
 #include "../../Standard/StdAssert.h"
 #include "../../Standard/StdDynArray.hpp"
-
+#include "../../Standard/StdMathTrig.h"
 enum { FACIAL_ANIMATION_GROUP_MAX = 5 };
 
-
+#define HALF_PI 1.5707964f
 
 
 
@@ -92,9 +92,30 @@ TFacialAnimationGroup::TFacialAnimationGroup() // FUNCTION: SHH 0x10fd2660
 {
 }
 
-void TFacialAnimationGroup::Set(unsigned int frame, float interpTime, float maxWeight, bool bIsViseme) // STUB: SHH 0x10fd2770
+void TFacialAnimationGroup::Set(unsigned int frame, float interpTime, float maxWeight, bool bIsViseme) // FUNCTION: SHH 0x10fd2770
 {
-	// Pending frame-transition weights and the same-frame viseme behavior.
+	m_fOldMaxWeight = m_interp;
+	if (frame != m_frame)
+	{
+		m_oldInterp = m_interp;
+		m_fDiff = maxWeight;
+		m_interp = 0.0f;
+		m_bDecreaseOldInterp = !bIsViseme;
+		if (m_bVisemePlaying)
+			m_fOldMaxWeight = 0.0f;
+	}
+	else
+	{
+		m_fDiff = maxWeight - m_interp;
+		m_bDecreaseOldInterp = false;
+		m_oldInterp = 0.0f;
+	}
+	m_oldFrame = m_frame;
+	m_frame = frame;
+	m_interpTime = interpTime;
+	m_fPreInterp = 0.0f;
+	m_fMaxWeight = maxWeight;
+	m_isDirty = true;
 }
 
 void TFacialAnimationGroup::SetAEtoAEFInterp(float interp, float time) // FUNCTION: SHH 0x10fd2870
@@ -109,52 +130,31 @@ void TFacialAnimationGroup::SetAEtoAEFInterp(float interp, float time) // FUNCTI
 	}
 }
 
-void TFacialAnimationGroup::Tick(float elapsed) // STUB: SHH 0x10fd28d0
+void TFacialAnimationGroup::Tick(float elapsed) // STUB: SHH 0x10fd28d0 // The body matches except that the two MathMin temporaries take swapped stack slots.
 {
-	// Pending weight interpolation and frame timer updates.
+	const float oldAEtoFAEInterp = m_AEtoFAEInterp;
+	const float oldInterp = m_interp;
+
+	m_AEtoFAEInterp = MathMin<float>(m_AEtoFAEInterp + (m_AEtoFAEInterpTime != 0.0 ? elapsed / m_AEtoFAEInterpTime : 1.0), 1.0f);
+	m_currentAEtoFAEInterp = m_oldAEtoFAEInterp + (m_desiredAEtoFAEInterp - m_oldAEtoFAEInterp) * m_AEtoFAEInterp;
+
+	m_fPreInterp = MathMin<float>(m_fPreInterp + (m_interpTime != 0.0 ? elapsed / m_interpTime : 1.0), 1.0f);
+	const float blend = MSin(m_fPreInterp * HALF_PI);
+	if (m_bDecreaseOldInterp)
+	{
+		m_interp = blend * m_fDiff;
+		m_oldInterp = (1.0f - blend) * m_fOldMaxWeight;
+	}
+	else
+	{
+		m_interp = m_fOldMaxWeight + blend * m_fDiff;
+	}
+	if (m_oldInterp < 0.0)
+		m_oldInterp = 0.0f;
+
+	if (oldAEtoFAEInterp != m_AEtoFAEInterp || oldInterp != m_interp)
+		m_isDirty = true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

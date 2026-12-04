@@ -9,8 +9,8 @@ struct TRTTI;
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
+#include "../../SrcCore/GMesh/GMAttachment.h"
+#include "StdMathTrig.h"
 
 
 
@@ -515,38 +515,38 @@ TGMAttachment* _UI::TUIMapScript::GetLowerRightCorner() const // FUNCTION: SHH 0
 	return m_pCurrentMapScreenItem->GetAttachment(TIDStringLiteral("ATT_LowerRightCorner"));
 }
 
-float _UI::TUIMapScript::GetMapWidth() const // STUB: SHH 0x10d9b970
+float _UI::TUIMapScript::GetMapWidth() const // FUNCTION: SHH 0x10d9b970
 {
-	// statement
-	// statement
+	TGMAttachment* pUpperLeft = GetUpperLeftCorner();
+	TGMAttachment* pLowerRight = GetLowerRightCorner();
 
-	// statement
-	// statement
+	if (!pUpperLeft)
+		return 0.0f;
 
-	// statement
-	// statement
+	if (!pLowerRight)
+		return 0.0f;
 
-	// statement
-	// statement
+	TVector upperLeft = pUpperLeft->GetWorld().GetTranslation();
+	TVector lowerRight = pLowerRight->GetWorld().GetTranslation();
 
-	return 0.0f;
+	return MathAbs(upperLeft.x - lowerRight.x);
 }
 
-float _UI::TUIMapScript::GetMapHeight() const // STUB: SHH 0x10d9bad0
+float _UI::TUIMapScript::GetMapHeight() const // FUNCTION: SHH 0x10d9bad0
 {
-	// statement
-	// statement
+	TGMAttachment* pUpperLeft = GetUpperLeftCorner();
+	TGMAttachment* pLowerRight = GetLowerRightCorner();
 
-	// statement
-	// statement
+	if (!pUpperLeft)
+		return 0.0f;
 
-	// statement
-	// statement
+	if (!pLowerRight)
+		return 0.0f;
 
-	// statement
-	// statement
+	TVector upperLeft = pUpperLeft->GetWorld().GetTranslation();
+	TVector lowerRight = pLowerRight->GetWorld().GetTranslation();
 
-	return 0.0f;
+	return MathAbs(upperLeft.y - lowerRight.y);
 }
 
 void _UI::TUIMapScript::UpdatePlayerArrow(float elapsed) // STUB: SHH 0x10d9bc30
@@ -605,19 +605,19 @@ bool _UI::TUIMapScript::GetObjectPosition(IInstancePtr<IObject>, TVector&) // ST
 	return false;
 }
 
-bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject>, const TVector&, float&) // STUB: SHH 0x10d9c200
+bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) // FUNCTION: SHH 0x10d9c200
 {
-	// statement
+	if (!m_pCurrentMapEntity)
+		return false;
 
+	m_pCurrentMapEntity->GetObjectRotation(pObject, initialOrientation, rotation);
 
-	// statement
+	if (IsMapHorizontal())
+	{
+		rotation += 90.0f;
+	}
 
-	// statement
-
-	// statement
-
-
-	return false;
+	return true;
 }
 
 bool _UI::TUIMapScript::IncrementCurrentIndex() // STUB: SHH 0x10d9c2b0

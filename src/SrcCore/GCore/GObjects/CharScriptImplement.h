@@ -192,7 +192,7 @@ struct TRule_Magnet;
 struct TRule_PickupRule;
 struct TTargetFinder;
 struct TTargetHomer;
-struct TAIBranch;
+struct TAIBranch { scripting::TSequence* pSequence; float weight; TAIBranch(scripting::TSequence* pSeq, float fWeight) : pSequence(pSeq), weight(fWeight) {} };
 
 struct TIKRule
 {

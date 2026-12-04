@@ -313,8 +313,8 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Setup3AnimBlend(float ratio); void Setup4AnimAndCenterBlend(float movex, float movey, float& lastx, float& lasty, float innerRadius, float elapsed, float smoothness);
 	void SetIMSReturnSeq(short retSeq);
 	short GetIMSReturnSeq();
-	int GetAnimTick(int slot) const;
-	int GetTweenTick(int slot) const;
+	int GetAnimTick(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(m_frameManagers[slot].GetFrame())); }
+	int GetTweenTick(int slot) const { if (m_frameManagers[slot].IsTweening() && m_frameManagers[slot].GetTweenAnimSpeed() == 0.0f) return static_cast<int>(static_cast<double>(static_cast<float>(TTickTime::m_tps)) * static_cast<float>(m_frameManagers[slot].GetTween() - m_frameManagers[slot].GetTweenLength())); else return static_cast<int>(m_frameManagers[slot].GetFrame()); }
 	int Sequence_GetTweenTick(int slot);
 	float Sequence_GetTime(int slot);
 	float Sequence_GetTotalElapsed(int slot);
@@ -483,7 +483,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	int GetTargetLeft(int excludeTarget);
 	int GetTargetRight(int excludeTarget);
 	void ForceTransParameters(int forceTween, int forceSkip, float forceAnimSpeed);
-	int Target_GetLastReactionPowerLevel(int optionalID);
+	int Target_GetLastReactionPowerLevel(int optionalID); int Target_Sequence_GetTick(int optionalID, int slot);
 	bool Target_IsInCameraFrustum(int target);
 	const TVector& GetCharacterPosition(int iOptionalID);
 	TMatrix4 GetCharacterMatrix(int iOptionalID);
@@ -692,7 +692,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void GetPositionOfTarget(int id, TVector* vec);
 	void Rotate_TowardsFacing(const TVector& facing, float speed, bool forceLeftTurn, bool forceRightTurn);
 	int Target_Get();
-	bool IsLayeredSequencePlaying(int slot, bool bIgnoreTweeningOut, short optionalSequenceMatchIndex);
+	bool IsLayeredSequencePlaying(int slot, bool bIgnoreTweeningOut, short optionalSequenceMatchIndex); bool IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, TSequence* seqPtrMatchIndex);
 	bool Target_FindProspects();
 	bool Target_FindCharacterProspects();
 	void Grapple_GrabTarget(int target, bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
@@ -853,7 +853,6 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	TVector ConvertAngleToFacing(float angle);
 	bool CinematicMode();
 	float Target_DistanceSquared(int TargetId, float dx, float dy, float dz);
-	int Target_Sequence_GetTick(int optionalID, int slot);
 	bool InPlayerFOV(float angleRange, int facing, bool bUseHeadAlignment);
 	void GetFeetPositionOfTarget(int id, TVector* vec);
 	void L_SetupHomingFromAttack(THoming& homing, int idTarget, const TAttackEntry* pInfo, int boneIndex);
@@ -881,10 +880,67 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void SetFootstepState(const char* state);
 	bool IsHeadTracking();
 	bool IsHeadTrackingOutOfAngleRange();
-	bool IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, scripting::TSequence* seqPtrMatchIndex);
+	void Mesh_Scale(float scaleFactor, int ticksToInterp);
+	void Mesh_HideMaterial(const char* name);
+	void Mesh_ShowMaterial(const char* name);
+	int IMS_GetEquipEventPickupID();
+	void IMS_Ghost(bool bEnable);
+	bool Mesh_RenderLink(const TIDString& name);
+	bool IMS_IsInGrappleOfCharacterInIMS(TIDString& idsIMSTypeName);
+	void CharEventManager_OverrideAnimation(const char* animName, int slot);
+	void CharEventManager_OverrideSequenceAndAnimation(const char* sequenceName, const char* animName, int slot);
+	float Stun_GetTargetCurrent();
+	void RotateFacing(float rDegrees);
+	void Mesh_Hide(const char* name);
+	void Mesh_Show(const char* name);
+	float TargetHealth_GetPercentage();
+	void Stun_SetTargetDamageMultiplier(float multi, int optionalTargetID);
+	float VectorWorldFacingAngle(const TVector& v);
+	bool UseTrigger();
+	void L_SetupHomingFromInteraction(THoming& out, const TGCharInteraction* pRec);
+	void AddHomingBone(TIDString boneID);
+	float Target_GetVertDistanceToTarget(int targetId);
+	bool Target_CurSequence_IsSeqIndex(short seqIndex, int optionalID);
+	bool MoveSafe(float x, float z, bool bCheckGround);
+	void TransByName(const char* name, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	bool IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle);
+	float IntendedFacingDirAngle();
+	float WorldFacingAngle();
+	void Debug_DisplayTrace(TVector& vPoint1, TVector& vPoint2, const TRGB rgbPoint1, const TRGB rgbPoint2, const TRGB rgbLine);
+	bool Target_IsInFOV(float fov, int target);
+	float AngleDifference(float a, float b);
+	void IMS_LinkedMeshAnimation(const char* MountName, bool bPlayBackward);
+	void GetFacingToTarget(int id, TVector* pDir);
+	void RumbleConstant(float rMagnitude, unsigned int ulDuration, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime);
+	void RumbleRamp(float rStart, float rEnd, unsigned int ulDuration, unsigned int ulSamplePeriod);
+	void RumblePeriodic(unsigned int ulType, float rMagnitude, unsigned int ulDuration, unsigned int ulPeriod, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime);
+	bool AI_IsMovementOverriden();
+	bool AI_HintTasksComplete();
+	bool AI_IsPausedAtHint();
+	bool AI_Counter_Valid();
+	bool AI_EnRouteToCover();
+	void AI_Declare_Branch(scripting::TSequence* pSequence, float weight);
+	float Target_GetDist(int target);
+	void Teleport(const TVector& vPosWorld);
+	const TVector& GetBonePos(TIDString boneID);
+	const TVector& grCtrlFacingDir_CharRel(float X, float Z);
+	const TVector& grCtrlFacingDir_CamRel(float X, float Z);
+	const TVector& grCtrlFacingDir(float X, float Z);
+	const TVector& grCtrlFacingDir2(float X, float Y, float Z);
+	void RotateIntendedFacingDir(float radians);
+	float grFacingAngle(const TVector& facing);
+	float SmoothInput(float input, float desiredInput, float& velocity, float smoothing, float maxSpeed);
+	void Phys_ScaleVeloc(float x, float y, float z);
+	void IMS_GhostLinkedMesh(const char* MountName, bool bGhost);
+	void ConvertStickInputToCamRel(float& rNavX, float& rNavZ);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
+public:
+	static int GetCurrentlyEvaluatingSlot() { return s_currentSlot; }
+	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
+	float GetLengthModSpeed() { return m_lengthModSpeed; }
+	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; }
 };
 } // namespace scripting
 struct TAISquad;

@@ -18,7 +18,8 @@ inline int MMin(const int x, const int y) // FUNCTION: SHH 0x100f6d90
 
 inline int MMax(const int x, const int y) // FUNCTION: SHH 0x100f6db0
 {
-	return x > y ? x : y;
+	if (x > y) return x;
+	else return y;
 }
 
 inline int MClamp(const int value, const int min, const int max) // FUNCTION: SHH 0x100f6dd0

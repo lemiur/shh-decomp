@@ -86,7 +86,7 @@ inline void TRndParticleMaterial::Destroy() // STUB: SHH 0x110c4df0 // The PC re
 
 
 
-inline void TRndParticleMaterialGroup::Destroy() // STUB: SHH 0x110c4d50 // The PC particle-case destruction loop uses a larger frame.
+inline void TRndParticleMaterialGroup::Destroy() // FUNCTION: SHH 0x110c4d50
 {
 	for (unsigned int depth = 0; depth < RND_PARTICLE_DEPTH_NUM_CASES; ++depth)
 	{
@@ -255,7 +255,7 @@ void TRndParticleMaterialGroup::Create(const TRndMaterialType matType) // STUB: 
 
 
 
-void TRndMaterial_Particle::ShutDown() // STUB: SHH 0x110c3370 // The original loop frame and destruction call embedding still differ.
+void TRndMaterial_Particle::ShutDown() // FUNCTION: SHH 0x110c3370
 {
 	for (unsigned int i = 0; i < RND_MATERIAL_NUMTYPES; ++i)
 	{

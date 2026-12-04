@@ -75,4 +75,6 @@ public:
 	virtual void Singleton_OnMapEvent(const char* szMapName, EMapEvent eEvent, unsigned int flags);
 };
 
+extern const char* BULLET_IMPACT_SOUND_BANK;
+
 #endif

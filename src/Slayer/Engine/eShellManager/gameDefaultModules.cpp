@@ -13,10 +13,10 @@
 #include "input/input.h"
 #include "../../StdGlobal/StdGlobalShell.h"
 #include "../../../SrcCore/GCore/gameexec.h"
-
-
-
-
+#include "../../Standard/StdTimer.h"
+#include "../eGraphics/particles/rndParticleSynthImplement.h"
+#include "../../Tools/HavokTools/HavokSerialization.h"
+#include "../../../SrcCore/GScriptCore/ScriptBind.h"
 
 
 
@@ -692,7 +692,31 @@ void GAMEMODULES::GameInitConsole(float& elapse, unsigned int& flags) // FUNCTIO
 }
 
 
-// STUB: SHH 0x10f67fe0 // Particle synthesis setup needs the concrete interface layout. (void GAMEMODULES::GameInitSystemComponent(float& elapse, unsigned int& flags))
+void GAMEMODULES::GameInitSystemComponent(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67fe0
+{
+
+
+
+	TTimerManager::SetTimer("GameInit");
+
+
+
+
+
+
+
+
+	IStandard->base.pIF->pParticleSynth = new TParticleSynthSlayerInterface;
+
+	physics::import::Init();
+
+
+	TScriptBindSystem::GetSingleton()->Deserialize();
+}
+
+
+void GAMEMODULES::GameUnInitSystemComponent(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f68080
+{
 
 
 
@@ -703,35 +727,11 @@ void GAMEMODULES::GameInitConsole(float& elapse, unsigned int& flags) // FUNCTIO
 
 
 
+	delete IStandard->base.pIF->pParticleSynth;
+	IStandard->base.pIF->pParticleSynth = 0;
 
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f68080 // Particle synthesis teardown needs the owning interface's destructor slot. (void GAMEMODULES::GameUnInitSystemComponent(float& elapse, unsigned int& flags))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void GAMEMODULES::GameInitFirstMap(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f680d0

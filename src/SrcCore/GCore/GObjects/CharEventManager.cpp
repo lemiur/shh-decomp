@@ -873,3 +873,26 @@ template TCharEventManager::THashTemplate<GSound*>::~THashTemplate();
 template TCharEventManager::THashTemplate<TFXHandle*>::THashTemplate();
 // FUNCTION: SHH 0x10717b10 ??1?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@QAE@XZ
 template TCharEventManager::THashTemplate<TFXHandle*>::~THashTemplate();
+// STUB: SHH 0x1071ea30 ??$XML_SerializeBinary@UTCharEventTree@@@TXMLDataLoader@@SA_NAAUTCharEventTree@@ABUTFileName@@@Z
+#include "XMLDataLoader.hpp"
+template bool TXMLDataLoader::XML_SerializeBinary<TCharEventTree>(TCharEventTree&, TFileName const&);
+// STUB: SHH 0x1071ec20 ??$XML_SerializeText@UTCharEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCharEventTree@@ABUTFileName@@PAX@Z
+template bool TXMLDataLoader::XML_SerializeText<TCharEventTree>(char const*, TCharEventTree&, TFileName const&, void*);
+// FUNCTION: SHH 0x1071eea0 ??$Res_DeserializeBinary@UTCharEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TCharEventTree>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1071f3b0 ??$Res_DeserializeText@UTCharEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TCharEventTree>(TArchive&, int, TFileName const&, void*);
+// STUB: SHH 0x107211c0 ??$XML_SerializeBinary@UTCharEventTree@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCharEventTree@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TCharEventTree>(TCharEventTree&, TArchive&);
+// STUB: SHH 0x107212c0 ??$XML_DeserializeBinary@UTCharEventTree@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCharEventTree@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TCharEventTree>(TCharEventTree&, TArchive&);
+// FUNCTION: SHH 0x10721510 ??$XML_DeserializeText@UTCharEventTree@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCharEventTree@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCharEventTree>(char const*, TCharEventTree&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10722300 ??$Serialize@UTCharEventTree@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharEventTree@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TCharEventTree>(char const*, TCharEventTree&, TArchive&);
+// STUB: SHH 0x10722410 ??$SerializeMain@UTCharEventTree@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTCharEventTree@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::SerializeMain<TCharEventTree>(char const*, TCharEventTree&, TString const&, TFileName const&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10722610 ??$XML_DeserializeText@UTCharEventTree@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCharEventTree@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCharEventTree>(char const*, TCharEventTree&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10722ba0 ??$Deserialize@UTCharEventTree@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharEventTree@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TCharEventTree>(char const*, TCharEventTree&, TXMLPropNodeLink const*);

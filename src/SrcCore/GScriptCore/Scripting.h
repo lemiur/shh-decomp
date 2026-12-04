@@ -15,11 +15,11 @@ struct TAnimFrameManager
 	void Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed);
 	bool Tick(float& elapsed, bool& looped, float speed, int nextEventFrame);
 	bool IsTweening() const { return m_tweenLength > 0.0f; }
-	float GetTween() const;
-	float GetTweenLength() const;
+	float GetTween() const { return m_tween; }
+	float GetTweenLength() const { return m_tweenLength; }
 	float GetTweenWeight() const;
 	int GetTweenDoneFrame() const;
-	float GetTweenAnimSpeed() const;
+	float GetTweenAnimSpeed() const { return m_tweenAnimSpeed; }
 	bool IsTweeningOut() const { return m_tweenOutLength > 0.0f; }
 	float GetTweenOut() const;
 	float GetDefaultTweenOutLength() const;
@@ -266,7 +266,7 @@ struct TFrameRangeCondition
 	void SetMiniTween(bool t);
 	bool IsMiniTween() const { return m_miniTween; }
 	void SetLinker(bool t);
-	bool IsLinker() const;
+	bool IsLinker() const { return m_linker; }
 	void SetupBounds();
 	int m_durationFrame;
 	float m_duration;
@@ -384,14 +384,14 @@ struct TSequence
 	const char* GetAnimName() const { return m_animName; }
 	const TBitField<96>& GetDefaultSequenceCategory() const;
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const { return m_animRef; }
-	float GetDefaultSpeed() const;
-	int GetMinAnimFrame() const;
-	int GetMaxAnimFrame() const;
+	float GetDefaultSpeed() const { return m_speed; }
+	int GetMinAnimFrame() const { return m_minFrame; }
+	int GetMaxAnimFrame() const { return m_maxFrame; }
 	int GetFirstAnimFrame() const;
 	int GetLastAnimFrame() const;
 	float GetAnimDuration() const { return m_animDuration; }
 	int GetAnimTicks() const;
-	float GetSequenceDuration() const;
+	float GetSequenceDuration() const { return TTickTime::TicksToTime(m_sequenceTicks); }
 	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;
 	const TTypeInfoPrim& GetOwnerType() const { return m_ownerType; }
@@ -413,9 +413,9 @@ struct TSequence
 	float GetRemappedAnimationFrame(float seqFrame) const;
 	float GetMiniTweenWeight(float seqFrame) const;
 	void SetLengthModBegin(int b);
-	int GetLengthModBegin();
+	int GetLengthModBegin() { return m_lengthModBegin; }
 	void SetLengthModEnd(int e);
-	int GetLengthModEnd();
+	int GetLengthModEnd() { return m_lengthModEnd; }
 	void SetLengthModMin(int m);
 	int GetLengthModMin();
 	static scripting::TSequence* GetSequenceList() { return m_sequenceList; }
@@ -427,7 +427,7 @@ struct TSequence
 	bool IsExcluded() const { return m_bExcluded; }
 	void Validate();
 	void SequenceEditorTick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
-	void SetLooping(bool bLooping);
+	void SetLooping(bool bLooping) { m_bLooping = bLooping; }
 protected:
 	int GetEventBlockAtAnimFrame(int animFrame) const;
 	int GetEventBlockAtAnimTime(float animTime) const;
@@ -593,6 +593,8 @@ enum
 	_sqcat_leftAttack = 44,
 	_sqcat_rightAttack = 45,
 };
+
+inline bool scripting::TSequence::IsLoopingByDefault() const { return m_defaultCategory.IsSet(_sqcat_looped); }
 
 #define SCRIPT_SEQUENCE(Sequence, Character, Name, Index) \
 	namespace Sequence##_namespace \

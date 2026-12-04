@@ -463,7 +463,7 @@ template <class T>
 inline T THash<T>::Find(unsigned int key)
 {
 	iterator iter = FindItem(key);
-	return iter == iterator(static_cast<const THash*>(0)) ? T() : iter.second();
+	return iter == end() ? T() : iter.second();
 }
 
 template <class T>

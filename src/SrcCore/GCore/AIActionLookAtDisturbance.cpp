@@ -1,8 +1,8 @@
 #include "AIActionLookAtDisturbance.h"
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIWorkingMemory.h"
+#include "AIStateBase.h"
 
 
 
@@ -101,53 +101,53 @@ bool TAIActionLookAtDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106
 }
 
 
-void TAIActionLookAtDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067d0a0
+void TAIActionLookAtDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067d0a0
 {
 
 
 
 
-	// Recover the activation and state-machine calls.
+	unsigned int hDisturbance = 0;
+	TAIWMFact* pDisturbanceFact;
+	if (pAI->GetBrain()->Get_TargetType() == TARGET_Disturbance)
+	{
+		hDisturbance = pAI->GetBrain()->Get_TargetObject();
+	}
+	else
+	{
+		pDisturbanceFact = pAI->GetWorkingMemory()->FindFactDisturbanceMax();
+
+
+
+		if (!pDisturbanceFact)
+			return;
+
+
+
+		hDisturbance = pDisturbanceFact->GetTargetObject();
+	}
+
+	pAI->SetState(STATE_Sequence);
+
+
+
+
+	Parent::ActivateAction(pAI, worldStateGoal);
 
 
 
 
 
+	pAI->GetBrain()->Set_FaceObject(0);
+	pAI->GetBrain()->Set_FaceType(FACETYPE_None);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TAIStateBase* pActiveState = pAI->GetActiveState(STATE_Goto);
+	if (!pActiveState || pActiveState->GetStatus() != STATESTATUS_Ready)
+	{
+		pAI->GetBrain()->Set_FaceObject(hDisturbance);
+		pAI->GetBrain()->Set_FaceType(FACETYPE_Object);
+	}
 }
-
 bool TAIActionLookAtDisturbance::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067d1b0
 {
 	if (StateComplete(pAI, STATE_Sequence))
