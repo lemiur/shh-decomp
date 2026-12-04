@@ -3,7 +3,7 @@
 #include "SHV_NightmareState_Death.h"
 #include "SHV_LurkerState_Idle.h"
 #include "SHV_LurkerState_Nav.h"
-
+#include "AutoGenCharSeq.h"
 // FUNCTION: SHH 0x109b0560 ?Init@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXXZ
 template void TScriptState_nightmare_death<char_script_Lurker>::Init();
 // FUNCTION: SHH 0x109b0580 ?Enter@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXXZ
@@ -348,18 +348,18 @@ void char_script_Lurker::HandleWoundDamageType(bool& bHandled, EAICharClass& att
 
 
 
-void char_script_Lurker::TickStateManager(float elapsed) // STUB: SHH 0x109ad230
+void char_script_Lurker::TickStateManager(float elapsed) // FUNCTION: SHH 0x109ad230
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 
 }
 
@@ -442,13 +442,13 @@ void char_script_Lurker::UpdateVariables(float elapsed) // STUB: SHH 0x109ad2b0
 
 
 
-void char_script_Lurker::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x109ad5a0
+void char_script_Lurker::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x109ad5a0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
 
 
-
-	// statement
-	// statement
+	parent::ExecuteFirstScriptTick(elapsed);
+	c.vLastKnownPosition = c.GetCharacterPosition(-1);
 }
 
 
@@ -558,51 +558,51 @@ void char_script_Lurker::UpdateLurkerFacing(float fDegsToFacing) // STUB: SHH 0x
 
 }
 
-short char_script_Lurker::SelectLurkerAmbientSequence() // STUB: SHH 0x109ae320
+short char_script_Lurker::SelectLurkerAmbientSequence() // FUNCTION: SHH 0x109ae320
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	short sAmbientSequence;
+	int iRand = giRandom(0, 1);
+	switch (iRand)
+	{
+	case 0:
+		sAmbientSequence = sq_idx_Lurker_Roar;
+		break;
+	case 1:
+		sAmbientSequence = sq_idx_Lurker_Roar;
+		break;
+	default:
+		sAmbientSequence = sq_idx_Lurker_Roar;
+		break;
+	}
 
 
-	// statement
 
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	return sAmbientSequence;
 }
 
 
-short char_script_Lurker::RandomLurkerCrawlSequence() // STUB: SHH 0x109ae380
+short char_script_Lurker::RandomLurkerCrawlSequence() // FUNCTION: SHH 0x109ae380
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	short sCrawlSequence;
+	int iRandom = giRandom(0, 1);
+	switch (iRandom)
+	{
+	case 0:
+		sCrawlSequence = c.sCrawl;
+		break;
+	case 1:
+		sCrawlSequence = c.sCrawl_V2;
+		break;
+	default:
+		sCrawlSequence = c.sCrawl;
+		break;
+	}
 
 
-	// statement
 
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	return sCrawlSequence;
 }
 
 bool char_script_Lurker::LurkerSplashEffect(TString, TString, bool) // STUB: SHH 0x109ae3f0
@@ -657,33 +657,33 @@ void char_script_Lurker::LurkerPlayNavSound() // STUB: SHH 0x109ae5c0
 
 }
 
-bool char_script_Lurker::LurkerFakeDeath() // STUB: SHH 0x109ae670
+bool char_script_Lurker::LurkerFakeDeath() // FUNCTION: SHH 0x109ae670
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	int iRandom = c.giRandom(1, 4);
+	if (c.bCanFakeDeath && !c.bLurkerHeadless && iRandom == 1)
+	{
+		c.bCanFakeDeath = false;
+		c.bDeathFaked = true;
+		c.Blend(c.sFakeDeath, 0, 10, false);
+		return true;
+	}
+	else
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+		return false;
 }
 
-void char_script_Lurker::LurkerTauntAttempt() // STUB: SHH 0x109ae6f0
+void char_script_Lurker::LurkerTauntAttempt() // FUNCTION: SHH 0x109ae6f0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	short sTauntSequence = sq_idx_Lurker_Roar;
+	if (!c.Health_Critical() && !c.bLurkerHeadless)
+		c.Blend(sTauntSequence, 0, 10, false);
+	else
 
 
-	// statement
 
-	// statement
-
-	// statement
-	// statement
-
+		c.BlendFromCommittedState(-1, -1);
 }
 
 
@@ -703,6 +703,8 @@ template void TScriptState_lurker_idle<char_script_Lurker>::Init();
 template void TScriptState_lurker_idle<char_script_Lurker>::Enter();
 // FUNCTION: SHH 0x109af720 ?Exit@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ
 template void TScriptState_lurker_idle<char_script_Lurker>::Exit();
+// STUB: SHH 0x109af750 ?SetAnim@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ // retail reserves 0xc per declined IsCurSequence, ours 8
+template void TScriptState_lurker_idle<char_script_Lurker>::SetAnim();
 // FUNCTION: SHH 0x109af810 ?ScoreControl@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAE_NXZ
 template bool TScriptState_lurker_idle<char_script_Lurker>::ScoreControl();
 // FUNCTION: SHH 0x109afae0 ?ExecuteMoves@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXM@Z
@@ -717,6 +719,8 @@ template void TScriptState_lurker_navigation<char_script_Lurker>::Init();
 template void TScriptState_lurker_navigation<char_script_Lurker>::Enter();
 // FUNCTION: SHH 0x109afc70 ?Exit@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXXZ
 template void TScriptState_lurker_navigation<char_script_Lurker>::Exit();
+// FUNCTION: SHH 0x109afcb0 ?SetAnim@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXXZ
+template void TScriptState_lurker_navigation<char_script_Lurker>::SetAnim();
 // FUNCTION: SHH 0x109b0520 ?ExecuteMoves@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXM@Z
 template void TScriptState_lurker_navigation<char_script_Lurker>::ExecuteMoves(float);
 // FUNCTION: SHH 0x109b0540 ?DuringCommitted@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXM@Z
@@ -726,5 +730,56 @@ template TScriptState_lurker_navigation<char_script_Lurker>::TScriptState_lurker
 // FUNCTION: SHH 0x109b0790 ??_E?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109b07d0 ??_E?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Lurker>::TScriptStateImpl(char_script_Lurker*, const char*, unsigned int, int);
+void char_script_Lurker::InitLocals() // FUNCTION: SHH 0x109b0b40
+{
+	parent::InitLocals();
+	sfxWaterSplash = 0;
+	sfxLurkerVocal02 = 0;
+	sfxLurkerVocal04 = 0;
+	sfxLurkerVocal07 = 0;
+	sfxLurkerAttack3 = 0;
+	fxDrool = 0; // The generated script clears fxDrool where fxWaterSplash is expected.
+	fxDecapFount = 0;
+	fxDustCloud = 0;
+	fxDrool = 0;
+	tAttackTimer = 0;
+	tLeapTimer = 0x7fffffff;
+	tHeadlessTimer = 0;
+	tBoundIncreaseTimer = 0;
+	sDeath = sq_idx_Lurker_Death_Raised;
+	sFakeDeath = sq_idx_Lurker_FakeDeath_Raised;
+	sCrawl = sq_idx_Lurker_Crawl;
+	sCrawl_V2 = sq_idx_Lurker_Crawl_V2;
+	sScurry = sq_idx_Lurker_Scurry;
+	sSlither = sq_idx_Lurker_Slither;
+	sIdle = sq_idx_Lurker_Idle_Raised;
+	sIdleDown = sq_idx_Lurker_Idle_Down;
+	sTurnL = sq_idx_Lurker_Turn_L90_Raised;
+	sTurnR = sq_idx_Lurker_Turn_R90_Raised;
+	sTurnLDown = sq_idx_Lurker_Turn_L90_Down;
+	sTurnRDown = sq_idx_Lurker_Turn_R90_Down;
+	sTurnL180 = sq_idx_Lurker_Turn_L180_Raised;
+	sTurnR180 = sq_idx_Lurker_Turn_R180_Raised;
+	sTurnL180Down = sq_idx_Lurker_Turn_L180_Down;
+	sTurnR180Down = sq_idx_Lurker_Turn_R180_Down;
+	rBrainDistToEnemy = 0.0f;
+	bEnemyReached = false;
+	bLurkerTurning = false;
+	bLurkerAmbient = false;
+	bLurkerMidCrawlCycle = false;
+	bLurkerStealthing = true;
+	bLurkerHeadless = false;
+	bNeedToBeRunning = false;
+	bShouldTaunt = false;
+	bCanFakeDeath = false;
+	bDeathFaked = false;
+	iTicksSinceLastEmerge = 0;
+	iTicksSpentTargetMoving = 0;
+	iTicksSpentTargetStopped = 0;
+	iTicksDead = 0;
+	iLongestHealthRun = -2147483646;
+	iPrevHealthLevel = -2147483646;
+	iTicksSinceLastHealthDrop = -1;
+}
 // FUNCTION: SHH 0x109b0eb0 ??_Echar_script_Lurker@@UAEPAXI@Z
 template TScriptState_nightmare_death<char_script_Lurker>::TScriptState_nightmare_death(char_script_Lurker*);

@@ -52,7 +52,7 @@ protected:
 	float m_targetTimeScale; /* +0x080 */
 }; // sizeof 0x88
 
-inline void TManager_Time::TimeScalePop(int nTicks)
+inline void TManager_Time::TimeScalePop(int nTicks) // FUNCTION: SHH 0x1021ba30
 {
 	if (isTimeModified)
 	{
@@ -81,6 +81,19 @@ inline void TManager_Time::TimeScalePop(int nTicks)
 		m_scaleDynamicCur = 1.0f;
 		m_scaleDynamicTicks = 0;
 	}
+}
+
+inline void TManager_Time::TimeScalePush(int nTicks, float scale) // FUNCTION: SHH 0x1021b9a0
+{
+	if (m_timeToPop > 0.0)
+		ClearTimedTimeScale();
+
+	isTimeModified = true;
+	m_dScales.Add(m_scaleDynamicTarget);
+	m_scaleDynamicTarget = scale;
+	m_scaleDynamicTicks = nTicks;
+	if (!nTicks)
+		m_scaleDynamicCur = scale;
 }
 
 #endif

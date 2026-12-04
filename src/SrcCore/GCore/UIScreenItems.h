@@ -139,7 +139,7 @@ struct TUITextScreenItem : public TUIScreenItem
 	TIDString GetColorName() const { return m_colorName; } // FUNCTION: SHH 0x10804b10
 	TIDString GetTextTag() const { return m_textTag; } // STUB: SHH 0x10804b80 // No current caller emits the out-of-line accessor.
 
-	const unsigned short* GetText() const;
+	const unsigned short* GetText() const { return m_pText; }
 	void GetColor(TColor& color) const;
 
 

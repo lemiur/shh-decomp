@@ -630,9 +630,9 @@ TTrivialMemoryPool::TAllocationNode* TTrivialMemoryPool::FindFreeListPeg(TTrivia
 
 
 
-void TTrivialMemoryPool::ConsolidateFreeNode(TTrivialMemoryPool::TAllocationNode* pFreeNode) // STUB: SHH 0x101010c0 // The insertion peg and its neighbors use different stack slots.
+void TTrivialMemoryPool::ConsolidateFreeNode(TTrivialMemoryPool::TAllocationNode* pFreeNode) // FUNCTION: SHH 0x101010c0
 {
-	TAllocationNode* peg = FindFreeListPeg(pFreeNode);
+	TAllocationNode* pPeg = FindFreeListPeg(pFreeNode);
 
 	if (pFreeNode->m_pNext)
 		pFreeNode->m_pNext->m_pPrev = pFreeNode->m_pPrev;
@@ -646,13 +646,13 @@ void TTrivialMemoryPool::ConsolidateFreeNode(TTrivialMemoryPool::TAllocationNode
 			m_pAllocList->m_pPrev = 0;
 	}
 
-	if (peg)
+	if (pPeg)
 	{
-		pFreeNode->m_pNext = peg->m_pNext;
+		pFreeNode->m_pNext = pPeg->m_pNext;
 		if (pFreeNode->m_pNext)
 			pFreeNode->m_pNext->m_pPrev = pFreeNode;
-		peg->m_pNext = pFreeNode;
-		pFreeNode->m_pPrev = peg;
+		pPeg->m_pNext = pFreeNode;
+		pFreeNode->m_pPrev = pPeg;
 	}
 	else
 	{
@@ -671,26 +671,26 @@ void TTrivialMemoryPool::ConsolidateFreeNode(TTrivialMemoryPool::TAllocationNode
 	pFreeNode->m_flags &= ~FLAG_InUse;
 	pFreeNode->m_flags |= FLAG_Free;
 	pFreeNode->m_alignment = 0;
-	TAllocationNode* pPrev = pFreeNode->m_pPrev;
-	TAllocationNode* pNext = pFreeNode->m_pNext;
+	TAllocationNode* pPrevNode = pFreeNode->m_pPrev;
+	TAllocationNode* pNextNode = pFreeNode->m_pNext;
 
-	if (pPrev && (pPrev->m_flags & FLAG_Free) &&
-		reinterpret_cast<char*>(pPrev) + pPrev->m_size + sizeof(TAllocationNode) == reinterpret_cast<char*>(pFreeNode))
+	if (pPrevNode && (pPrevNode->m_flags & FLAG_Free) &&
+		reinterpret_cast<char*>(pPrevNode) + pPrevNode->m_size + sizeof(TAllocationNode) == reinterpret_cast<char*>(pFreeNode))
 	{
-		pPrev->m_size = pFreeNode->m_size + pPrev->m_size + sizeof(TAllocationNode);
-		pPrev->m_pNext = pFreeNode->m_pNext;
+		pPrevNode->m_size = pFreeNode->m_size + pPrevNode->m_size + sizeof(TAllocationNode);
+		pPrevNode->m_pNext = pFreeNode->m_pNext;
 		if (pFreeNode->m_pNext)
-			pFreeNode->m_pNext->m_pPrev = pPrev;
-		pFreeNode = pPrev;
-		pNext = pPrev->m_pNext;
+			pFreeNode->m_pNext->m_pPrev = pPrevNode;
+		pFreeNode = pPrevNode;
+		pNextNode = pPrevNode->m_pNext;
 		--m_overview.m_nodeCount;
 	}
 
-	if (pNext && (pNext->m_flags & FLAG_Free) &&
-		reinterpret_cast<char*>(pFreeNode) + pFreeNode->m_size + sizeof(TAllocationNode) == reinterpret_cast<char*>(pNext))
+	if (pNextNode && (pNextNode->m_flags & FLAG_Free) &&
+		reinterpret_cast<char*>(pFreeNode) + pFreeNode->m_size + sizeof(TAllocationNode) == reinterpret_cast<char*>(pNextNode))
 	{
-		pFreeNode->m_size = pNext->m_size + pFreeNode->m_size + sizeof(TAllocationNode);
-		pFreeNode->m_pNext = pNext->m_pNext;
+		pFreeNode->m_size = pNextNode->m_size + pFreeNode->m_size + sizeof(TAllocationNode);
+		pFreeNode->m_pNext = pNextNode->m_pNext;
 		if (pFreeNode->m_pNext)
 			pFreeNode->m_pNext->m_pPrev = pFreeNode;
 		--m_overview.m_nodeCount;

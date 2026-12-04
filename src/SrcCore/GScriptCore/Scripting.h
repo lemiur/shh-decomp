@@ -14,13 +14,13 @@ struct TAnimFrameManager
 {
 	void Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed);
 	bool Tick(float& elapsed, bool& looped, float speed, int nextEventFrame);
-	bool IsTweening() const;
+	bool IsTweening() const { return m_tweenLength > 0.0f; }
 	float GetTween() const;
 	float GetTweenLength() const;
 	float GetTweenWeight() const;
 	int GetTweenDoneFrame() const;
 	float GetTweenAnimSpeed() const;
-	bool IsTweeningOut() const;
+	bool IsTweeningOut() const { return m_tweenOutLength > 0.0f; }
 	float GetTweenOut() const;
 	float GetDefaultTweenOutLength() const;
 	float GetTweenOutLength() const;
@@ -37,7 +37,7 @@ struct TAnimFrameManager
 	bool IsLooping() const;
 	float GetEffectiveSpeed() const;
 	float GetSpeed() const { return m_speed; }
-	void SetSpeed(float speed);
+	void SetSpeed(float speed) { m_speed = speed; }
 	void UpdateTime(float time);
 	float GetTotalElapsed() const { return m_totalElapsed; }
 	void CloneExecutionState(const scripting::TAnimFrameManager& fm);
@@ -194,6 +194,16 @@ struct TBitField
 		MemSet(m_BitArray, 0, sizeof(m_BitArray));
 		Set(a);
 		Set(b);
+	}
+	TBitField(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e, unsigned int f)
+	{
+		MemSet(m_BitArray, 0, sizeof(m_BitArray));
+		Set(a);
+		Set(b);
+		Set(c);
+		Set(d);
+		Set(e);
+		Set(f);
 	}
 	void Set(unsigned int bit);
 	void Set(unsigned int a, unsigned int b) { Set(a); Set(b); }
@@ -384,7 +394,7 @@ struct TSequence
 	float GetSequenceDuration() const;
 	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;
-	const TTypeInfoPrim& GetOwnerType() const;
+	const TTypeInfoPrim& GetOwnerType() const { return m_ownerType; }
 	short GetSeqIndex() const { return m_seqIndex; }
 	void SetAnim(TResource<HavokAnimationAPI::THavokAnimData>);
 	void SetupStyle();
@@ -414,7 +424,7 @@ struct TSequence
 	int GetSlot();
 	void SetSlot(int slot);
 	const TArray<TString>& GetScriptBinds() { return m_ScriptBinds; }
-	bool IsExcluded() const;
+	bool IsExcluded() const { return m_bExcluded; }
 	void Validate();
 	void SequenceEditorTick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
 	void SetLooping(bool bLooping);

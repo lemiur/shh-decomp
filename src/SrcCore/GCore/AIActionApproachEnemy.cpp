@@ -1,10 +1,10 @@
 #include "AIActionApproachEnemy.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
-
-
+#include "AIStateGoto.h"
+#include "AIBrain.h"
+#include "AITools.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -82,31 +82,31 @@ void TAIActionApproachEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FU
 
 
 
-void TAIActionApproachEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10676140
+void TAIActionApproachEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10676140
 {
-	// Recover the activation and state-machine calls.
+	pAI->UpdateStalkTarget(pAI->GetBrain()->Get_TargetObject());
+
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+
+	if (pGoto)
+	{
+
+
+
+		pGoto->SetDestObject(pAI->GetBrain()->Get_TargetObject(), TVector::ZERO);
 
 
 
 
+		float fThreshold = pAI->GetCharacter()->GetPrimaryBoundRadius() * 2.0f;
 
+		pGoto->SetDistanceThreshold(fThreshold);
+		pAI->GetBrain()->Set_DestIsDynamic(true);
+		pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Jog);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 }
 
 
@@ -121,7 +121,7 @@ bool TAIActionApproachEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldStat
 {
 
 
-	// Recover the condition checks and early returns.
+	// Needs a TAIPathFinder declaration (HasPath) in AIPathFinder.h.
 
 	return false;
 
@@ -187,26 +187,26 @@ bool TAIActionApproachEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldStat
 
 
 
-bool TAIActionApproachEnemy::TargetInMeleeRange(TAI* pAI) // STUB: SHH 0x10676370
+bool TAIActionApproachEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x10676370
 {
 
-	// Recover the retail control flow and call sites.
+	float fRange = pAI->GetCharacter()->GetPrimaryBoundRadius() * 2.0f;
 
 
 
-	return false;
+	if (pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		ICharacter* pTarget = TAITools::FastCharacterCast(pAI->GetBrain()->Get_TargetObject());
+		if (pTarget)
+			fRange += pTarget->GetPrimaryBoundRadius() * 2.0f;
+	}
 
+	if (pAI->GetBrain()->Get_DistanceToEnemy() > fRange)
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -217,43 +217,43 @@ bool TAIActionApproachEnemy::TargetInMeleeRange(TAI* pAI) // STUB: SHH 0x1067637
 
 
 
-bool TAIActionApproachEnemy::ValidateAction(TAI* pAI) // STUB: SHH 0x10676440
+bool TAIActionApproachEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10676440
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
+
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
+	if (pState && pState->GetStatus() == STATESTATUS_Failed)
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetVisibleRecently())
+	{
+		return false;
+	}
 
 
 
+	if (TargetInMeleeRange(pAI) && pAI->GetBrain()->Get_TargetIsWalkable())
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 

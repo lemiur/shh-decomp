@@ -2,6 +2,7 @@
 #define STDMATHTRIG_H
 
 #include <math.h>
+#include "StdMathInclude.h"
 
 inline void MSinCos(const float radAngle, float* pSin, float* pCos)
 {
@@ -37,24 +38,22 @@ inline float MMax(float x, float y)
 
 inline float MClamp(const float value, const float min, const float max)
 {
-	float v = value;
-	return MMin(MMax(v, min), max);
-}
-
-template <class T, class U>
-inline T MathMax(const T t1, const U u2)
-{
-	if (t1 > u2) return t1;
-	else return (T)u2;
+	return MathMin(MathMax(value, min), max);
 }
 
 inline float MAbs(float value) { return value < 0.0f ? -value : value; }
 inline double MAbs(double value) { return value < 0.0 ? -value : value; }
 inline int MAbs(const int value)
 {
-	int neg = -value;
-	int mask = -static_cast<int>((value & 0x80000000) >> 31);
-	return (neg & mask) | (~mask & value);
+	int valNegated = -value;
+	int negMask = -static_cast<int>((value & 0x80000000) >> 31);
+	return (valNegated & negMask) | (~negMask & value);
+}
+inline short MAbs(const short value)
+{
+	short valNegated = -value;
+	short negMask = -(short)((value & 0x8000) >> 15);
+	return (valNegated & negMask) | (value & ~negMask);
 }
 inline float MSqrt(float value) { return sqrtf(value); }
 inline float MSin(float radAngle) { return sinf(radAngle); }
@@ -73,8 +72,14 @@ inline T MathAbs(const T t1)
 
 bool MValidFloat(float value);
 
-float MACos(const float value);
-float MASin(const float value);
+inline float MACos(const float value)
+{
+	return acosf(MClamp(value, -1.0f, 1.0f));
+}
+inline float MASin(const float value)
+{
+	return asinf(MClamp(value, -1.0f, 1.0f));
+}
 inline float MATan(const float pX, const float pY)
 {
 	float angle = atan2f(pY, pX);

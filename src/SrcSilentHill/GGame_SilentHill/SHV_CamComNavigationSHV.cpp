@@ -399,7 +399,7 @@ TCamComNavigationSHV::~TCamComNavigationSHV() // FUNCTION: SHH 0x10d2ac80
 
 
 
-void TCamComNavigationSHV::Trigger() // STUB: SHH 0x10d2c8e0 // The angle conversion leaves a larger stack frame in retail.
+void TCamComNavigationSHV::Trigger() // FUNCTION: SHH 0x10d2c8e0
 {
 	m_Pitch = MASin(TGO::GetCamera()->Mtx_GetWorld().rz.y) * RADIANS_TO_DEGREES;
 	ResetVariables();

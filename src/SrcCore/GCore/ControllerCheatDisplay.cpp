@@ -751,3 +751,6 @@ template ICameraControlManager* rtti_cast<ICameraControlManager>(TRTTI*);
 // FUNCTION: SHH 0x1011c090 ??1TGlobalAudioCues@@QAE@XZ
 // FUNCTION: SHH 0x1011c230 ??_ETCameraCheatDisplay@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011c5f0 ??_GTCameraCheatDisplayEditElement@TCameraCheatDisplay@@UAEPAXI@Z
+// FUNCTION: SHH 0x1011c400 ?IsTypeOf@TI_C_D_D_ElementEdit@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1011c480 ?IsTypeOf@TI_C_D_D_Element@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1011c500 ?IsTypeOf@TI_C_D_D_Base@@UBE_NUTTypeInfoPrim@@@Z

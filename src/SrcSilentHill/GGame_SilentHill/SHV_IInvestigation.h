@@ -255,5 +255,7 @@ public:
 	TGMMesh* m_pRigMesh; /* +0x564 */
 }; // sizeof 0x570
 
+inline void IInvestigationFocusPoint::SetInvestigationObject(IInvestigation* pObject) { m_pInvestigationObject = pObject; }
+
 #endif
 #endif

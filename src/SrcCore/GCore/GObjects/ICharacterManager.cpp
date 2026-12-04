@@ -2295,26 +2295,26 @@ void ICharacterManager::UnGhost() // FUNCTION: SHH 0x1026a0a0
 
 
 
-// STUB: SHH 0x1026a120 ?ShutdownList@ICharacterManager@@QAEXXZ // Identify the ICharacter shutdown flag at the retail PC offset.
+void ICharacterManager::ShutdownList() // FUNCTION: SHH 0x1026a120
+{
+	for (int i = 0, num = m_dManagedCharacters.Length(); i < num; ++i)
+	{
+		bool bShutdown = false;
+		TManagedCharacter& managedChar = m_dManagedCharacters[i];
 
+		if (i >= m_maxActiveCount)
+		{
+			bShutdown = true;
+		}
+		else
+		if (i >= m_minActiveCount)
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			bShutdown = managedChar.m_score > 0.0;
+		}
+		managedChar.m_pCharacter->HordeManage(bShutdown);
+	}
+}
 
 
 

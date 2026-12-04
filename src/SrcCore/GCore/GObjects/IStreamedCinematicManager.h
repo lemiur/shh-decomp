@@ -117,7 +117,7 @@ struct IStreamedCinematicManager : public IEntity
 	void CinObjects_Elapse(float& startFrameShotElapsed, float thisFrameElapsed, float thisTickOnly);
 	void ElapseCamera(int iShotIndex, float fElapsed);
 	TResource<HavokAnimationAPI::THavokAnimData> QueryObjectTargetMatrix(int iObjectIndex, int iShotIndex, float time, bool isSkinned, TMatrix4& matrix);
-	bool HasCinematic() const;
+	bool HasCinematic() const { return !m_strCinematicStream.IsEmpty(); } // istreamedcinematicmanager.h:124
 	bool IsCinematicLoaded() const;
 	void Pre_ElapseDirector();
 	void InitializeObjects();
@@ -128,7 +128,7 @@ struct IStreamedCinematicManager : public IEntity
 	virtual void StopStreamedCinematic(bool skipAll, bool allowLoop, bool bDeleting);
 	virtual void Event_CineEnd();
 	void SetCameraTransformOffset(const TMatrix4& offset);
-	bool IsPlaying() const;
+	bool IsPlaying() const { return m_isPlaying; } // istreamedcinematicmanager.h:143
 	void GetPlayInfo(TStreamCinematicStatus& status);
 	static IStreamedCinematicManager* IsStreamingCinePlaying();
 	static bool IsSubtitleActive();

@@ -159,8 +159,22 @@ void GSound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& __formal) // FUNCTI
 }
 
 
-// void GSound::Update(float fElapsed) // STUB: SHH 0x104b1b40 // Needs the retail control flow and member operations.
-// {
+void GSound::Update(float fElapsed) // FUNCTION: SHH 0x104b1b40
+{
+
+	if (m_pFadeCtrl &&
+
+		m_pFadeCtrl->GetState() != TSoundFadeCtrl::FCS_READY &&
+
+		IsPlaying())
+	{
+		if (m_pFadeCtrl->Update(fElapsed) == TSoundFadeCtrl::FCS_FADED_OUT)
+		{
+			Stop();
+			m_pFadeCtrl->Reset();
+		}
+		else
+		{
 
 
 
@@ -168,33 +182,19 @@ void GSound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& __formal) // FUNCTI
 
 
 
+			SetVolume(m_pFadeCtrl->GetVolume());
+		}
+	}
+	if (mbIs3D && mbSoundMoves && IsPlaying() && mObjectId)
+	{
+		IObject* pObject = TGO::GetObject(mObjectId, false);
+		if (pObject)
+		{
+			TSoundAPI::GetSingleton()->SetSoundEmitterPosition(mHandle, pObject->GetSoundPosition(TSoundAPI::GetSingleton()->GetListenerMatrix(), this));
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 void GSound::GetDebugVolumeString(TString& str) // FUNCTION: SHH 0x104b1c50
@@ -217,122 +217,122 @@ void GSound::GetDebugVolumeString(TString& str) // FUNCTION: SHH 0x104b1c50
 }
 
 
-// bool GSound::Play() // STUB: SHH 0x104b1cf0 // Needs the retail control flow and member operations.
-// {
+bool GSound::Play() // FUNCTION: SHH 0x104b1cf0
+{
+	if (IsValid() &&
 
+		TSoundAPI::GetSingleton()->Play(mHandle, mszSoundBankName, mszCueName, 0, true))
+	{
+		if (Is3D())
+		{
 
+			if (mObjectId)
+			{
+				IObject* pObject = TGO::GetObject(mObjectId, false);
+				if (pObject)
+				{
+					TSoundAPI::GetSingleton()->SetSoundEmitterPosition(mHandle, pObject->GetSoundPosition(TSoundAPI::GetSingleton()->GetListenerMatrix(), this));
+					TSoundAPI::GetSingleton()->SetSoundEmitterParams(mHandle, m_EmitterParams);
+				}
+			}
 
 
 
 
+			else if (!mbPositionInitialised)
+			{
+				Warning(WARNING_Audio, TString("<SOUND> ERROR trying to play 3d sound with no position"));
+				return false;
+			}
+		}
 
 
 
+		if (m_pFadeCtrl)
+			SetVolume(m_pFadeCtrl->GetVolume());
 
+		return true;
+	}
 
 
+	return false;
+}
 
 
 
 
 
+bool GSound::Play(float fVolume) // FUNCTION: SHH 0x104b1ed0
+{
+	if (IsValid())
+	{
+		if (Is3D())
+		{
+			if (mObjectId)
+			{
+				IObject* pObject = TGO::GetObject(mObjectId, false);
+				if (pObject)
+				{
+					TSoundAPI::GetSingleton()->Play(mHandle, mszCueName, &pObject->GetSoundPosition(TSoundAPI::GetSingleton()->GetListenerMatrix(), this), fVolume);
+				}
+			}
+			else TSoundAPI::GetSingleton()->Play(mHandle, mszCueName, fVolume);
 
 
 
+		}
+		else
+		{
+			TSoundAPI::GetSingleton()->Play(mHandle, mszCueName, fVolume);
+		}
 
+		if (m_pFadeCtrl && TSoundAPI::GetSingleton()->IsValidSoundHandle(mHandle))
+			SetVolume(m_pFadeCtrl->GetVolume());
 
+		return true;
+	}
 
+	return false;
+}
 
 
+bool GSound::Restart(float fVolume) // FUNCTION: SHH 0x104b2010
+{
+	if (TSoundAPI::GetSingleton()->Restart(mHandle, mszCueName, fVolume))
+	{
+		if (Is3D())
+		{
 
+			if (mObjectId)
+			{
+				IObject* pObject = TGO::GetObject(mObjectId, false);
+				if (pObject)
+				{
+					TSoundAPI::GetSingleton()->SetSoundEmitterPosition(mHandle, pObject->GetSoundPosition(TSoundAPI::GetSingleton()->GetListenerMatrix(), this));
+					TSoundAPI::GetSingleton()->SetSoundEmitterParams(mHandle, m_EmitterParams);
+				}
+			}
 
 
 
 
+			else if (!mbPositionInitialised)
+			{
+				Warning(WARNING_Audio, TString("<SOUND> ERROR trying to play 3d sound with no position"));
+				return false;
+			}
+		}
 
 
 
+		if (m_pFadeCtrl)
+			SetVolume(m_pFadeCtrl->GetVolume());
 
+		return true;
+	}
 
-
-
-// }
-
-
-
-
-
-// bool GSound::Play(float fVolume) // STUB: SHH 0x104b1ed0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// bool GSound::Restart(float fVolume) // STUB: SHH 0x104b2010 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 void GSound::Set3D(const bool bIs3D) // FUNCTION: SHH 0x104b21d0
 {
@@ -345,13 +345,13 @@ void GSound::Set3D(const bool bIs3D) // FUNCTION: SHH 0x104b21d0
 }
 
 
-void GSound::Set3DPosition(const TMatrix4& position) // STUB: SHH 0x104b2210 // The warning expression emits a different set of temporaries.
+void GSound::Set3DPosition(const TMatrix4& position) // FUNCTION: SHH 0x104b2210 // The warning expression emits a different set of temporaries.
 {
 	if (TSoundAPI::GetSingleton()->IsValidSoundHandle(mHandle))
 	{
 		if (mObjectId)
 		{
-			Warning(WARNING_Audio, TErrorString(TString("<SOUND> WARNING Trying to set the 3d position of a GSound object linked to an IObject")));
+			Warning(WARNING_Audio, TString("<SOUND> WARNING Trying to set the 3d position of a GSound object linked to an IObject"));
 		}
 		else
 		{

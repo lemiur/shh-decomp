@@ -749,21 +749,21 @@ void char_script_BaseCharacter::ExecuteCommonMoves(float elapsed) // FUNCTION: S
 { SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
 }
 
-bool char_script_BaseCharacter::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // STUB: SHH 0x10ac2a00
+bool char_script_BaseCharacter::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10ac2a00
 {
-
-
-	return false; // STUB placeholder: the body is not reconstructed yet
-}
-void char_script_BaseCharacter::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x10ac2a30
-{
-
-
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 
 }
-
+void char_script_BaseCharacter::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10ac2a30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID: switch (event) { default: break; } break;
+	default: parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted); break;
+	}
+}
 bool char_script_BaseCharacter::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x10ac2a90
 {
 
@@ -1623,13 +1623,13 @@ short char_script_BaseCharacter::CurSequence_GetIndex() // FUNCTION: SHH 0x10ac9
 
 
 
-bool char_script_BaseCharacter::AI_ScriptBuddyTrans(float direction, float angle, const char* iSeqName, int iStartFrame, int iTransFrames, float bias, float distance, float rTweenAnimSpeed) // STUB: SHH 0x10ac9950
+bool char_script_BaseCharacter::AI_ScriptBuddyTrans(float direction, float angle, const char* iSeqName, int iStartFrame, int iTransFrames, float bias, float distance, float rTweenAnimSpeed) // FUNCTION: SHH 0x10ac9950
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
 
+	return c.AI_BuddyTrans(direction, angle, iSeqName, iTransFrames, iStartFrame, distance, bias, rTweenAnimSpeed);
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
