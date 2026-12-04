@@ -114,14 +114,14 @@ void TBossGlass::SetDropDirection(const TVector& direction, float velocity) // F
 
 void TBossGlass::SetTargetPos(const TVector& targetPos) // STUB: SHH 0x10e4b030
 {
-	// Pending the fall-time calculation and target position update.
+	// Pending TVector::Length out of line: retail calls it, StdMathVector.h inlines it.
+	m_targetPos = targetPos;
+	ASSERT(m_velocity > 0.0f);
 
 
-
-
-
+	m_fallDuration = (m_targetPos - Mtx_GetPosition()).Length() / m_velocity;
+	m_curDuration = 0.0f;
 }
-
 
 
 void TBossGlass::SetProjectileRadius(float radius) // FUNCTION: SHH 0x10e4b0f0
