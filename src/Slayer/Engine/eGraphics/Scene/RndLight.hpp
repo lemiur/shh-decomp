@@ -40,49 +40,49 @@ public:
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERVERTEX; } // FUNCTION: SHH 0x110ed290
 };
 
-struct TArchive;
-struct TVector;
-struct TRndPixelLight : public TRndLight, public TRndCameraBase
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool TRndLight::AddToRenderList(unsigned int groupBitVector) // STUB: SHH 0x102977c0 // Re-laid on the retail assert line; needs a match run over the includers.
 {
-protected:
-	TPlane m_clipPlanes[6];
-	virtual void Update();
-	void Constructor(TRndLightType ltype);
-	float m_innerAngle;
-	float m_cosInnerAngle;
-	float m_cosOuterAngle;
-public:
-	void LoadFromArchive(TArchive& archive);
-	virtual void SyncFromRenderer();
-	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
-	void SynchronizeForMultiThreading();
-	virtual TRndLight* CloneAndSynchronize();
-	virtual ~TRndPixelLight();
-	unsigned int m_shaderLightKey;
-	TVector4 m_shaderLightInfo1Constants;
-	TVector4 m_shaderLightInfo2Constants;
-public:
-	void InitializeShaderConstants();
-	unsigned int GetShaderLightKey();
-public:
-	TRndPixelLight();
-	TRndPixelLight(TRndLightType ltype);
-	void SetLightType(TRndLightType);
-	virtual unsigned int GetLightID() { return GetID(); } // FUNCTION: SHH 0x110ed4b0
-	void SetPosition(const TVector& p);
-	void SetDirection(const TVector& p);
-	void SetRange(float r);
-	void SetOuter(float r);
-	void SetInner(float r);
-	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
-	const TVector& GetPosition();
-	const TVector& GetDirection();
-	float GetRange();
-	float GetOuter();
-	float GetInner();
-	virtual void MarkForDeletion();
-	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERPIXEL; } // FUNCTION: SHH 0x110ed500
-};
+	ASSERTMSG((m_flags & RND_LIGHT_FLAG_LIMITED_ACCESS)==0, "Can not add a static sector light to the render list!");
+	return _AddToRenderList(groupBitVector, false);
+}
 
 struct TRndTexture;
 struct TRndProjectorLightShaderConstants;
@@ -188,11 +188,6 @@ inline void TRndVertexLight::SetRange(float r)
 	SetFarClip(r);
 }
 
-inline void TRndPixelLight::SetRange(float r)
-{
-	SetFarClip(r);
-}
-
 inline void TRndVertexLight::SetOuter(float r) // FUNCTION: SHH 0x110ed0e0
 {
 	SetFOV(r);
@@ -231,6 +226,55 @@ inline void TRndProjectorLight::SetTextureViewport(const TRectangle& dimensions)
 	TRndCamera::SetTextureViewport(dimensions);
 }
 
+struct TArchive;
+struct TVector;
+struct TRndPixelLight : public TRndLight, public TRndCameraBase
+{
+protected:
+	TPlane m_clipPlanes[6];
+	virtual void Update();
+	void Constructor(TRndLightType ltype);
+	float m_innerAngle;
+	float m_cosInnerAngle;
+	float m_cosOuterAngle;
+public:
+	void LoadFromArchive(TArchive& archive);
+	virtual void SyncFromRenderer();
+	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
+	void SynchronizeForMultiThreading();
+	virtual TRndLight* CloneAndSynchronize();
+	virtual ~TRndPixelLight();
+	unsigned int m_shaderLightKey;
+	TVector4 m_shaderLightInfo1Constants;
+	TVector4 m_shaderLightInfo2Constants;
+public:
+	void InitializeShaderConstants();
+	unsigned int GetShaderLightKey();
+public:
+	TRndPixelLight();
+	TRndPixelLight(TRndLightType ltype);
+	void SetLightType(TRndLightType);
+	virtual unsigned int GetLightID() { return GetID(); } // FUNCTION: SHH 0x110ed4b0
+	void SetPosition(const TVector& p);
+	void SetDirection(const TVector& p);
+	void SetRange(float r);
+	void SetOuter(float r);
+	void SetInner(float r);
+	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
+	const TVector& GetPosition();
+	const TVector& GetDirection();
+	float GetRange();
+	float GetOuter();
+	float GetInner();
+	virtual void MarkForDeletion();
+	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERPIXEL; } // FUNCTION: SHH 0x110ed500
+};
+
+inline void TRndPixelLight::SetRange(float r)
+{
+	SetFarClip(r);
+}
+
 // rndcolor.h:24; TRGB is complete here, through RndCamera.hpp.
 inline TRndColorConvert::TRndColorConvert(const TRGB& col)
 {
@@ -238,14 +282,6 @@ inline TRndColorConvert::TRndColorConvert(const TRGB& col)
 	g = col.g;
 	b = col.b;
 	a = 1.0f;
-}
-
-// The retail copy asserts on rndlight.hpp line 83; this header keeps struct definitions on those lines.
-inline bool TRndLight::AddToRenderList(unsigned int groupBitVector) // STUB: SHH 0x102977c0
-{
-	ASSERTMSG((m_flags & RND_LIGHT_FLAG_LIMITED_ACCESS)==0, "Can not add a static sector light to the render list!");
-
-	return _AddToRenderList(groupBitVector, false);
 }
 
 #endif
