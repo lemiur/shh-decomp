@@ -44,7 +44,7 @@ private:
 	void RemapLowerToUpperCase();
 };
 
-const int TRndFont::m_asciiMapSize = 128;
+
 // GLOBAL: SHH 0x11dfc7d0
 TRndFont* TRndFont::s_defaultFont;
 // GLOBAL: SHH 0x11dfc7d4
