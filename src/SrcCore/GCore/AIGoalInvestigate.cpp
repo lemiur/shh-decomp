@@ -93,7 +93,7 @@ void TAIGoalInvestigate::CalculateGoalRelevance() // FUNCTION: SHH 0x10687720
 
 
 
-bool TAIGoalInvestigate::ReplanRequired() // STUB: SHH 0x10687780
+bool TAIGoalInvestigate::ReplanRequired() // FUNCTION: SHH 0x10687780
 {
 
 

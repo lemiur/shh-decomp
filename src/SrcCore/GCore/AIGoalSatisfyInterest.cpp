@@ -107,7 +107,7 @@ bool TAIGoalSatisfyInterest::IsWSSatisfied(TAIWorldState& worldState) // FUNCTIO
 
 }
 
-bool TAIGoalSatisfyInterest::FindBestHint() // STUB: SHH 0x1068a0e0
+bool TAIGoalSatisfyInterest::FindBestHint() // FUNCTION: SHH 0x1068a0e0
 {
 
 

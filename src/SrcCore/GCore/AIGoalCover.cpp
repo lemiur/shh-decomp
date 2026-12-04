@@ -155,7 +155,7 @@ void TAIGoalCover::ClearCoverDesire() // FUNCTION: SHH 0x106869c0
 	m_pAI->GetWorkingMemory()->ClearWMFacts(factDesire);
 }
 
-unsigned int TAIGoalCover::FindValidCoverHint() // STUB: SHH 0x10686a70
+unsigned int TAIGoalCover::FindValidCoverHint() // FUNCTION: SHH 0x10686a70
 {
 
 
