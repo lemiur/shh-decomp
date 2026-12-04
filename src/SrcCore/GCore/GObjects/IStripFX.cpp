@@ -19,13 +19,13 @@
 INSTANCE_IMPLEMENT(IStripFX, IEntity) // FUNCTION: SHH 0x1073b240 // FUNCTION: SHH 0x1073b250 // FUNCTION: SHH 0x1073b260 // FUNCTION: SHH 0x1073b270 // FUNCTION: SHH 0x1073b280
 
 
-IStripFX::IStripFX() // STUB: SHH 0x1073b2c0 // The packed tick state written by the constructor still needs reconstruction.
+IStripFX::IStripFX() // FUNCTION: SHH 0x1073b2c0
 {
-	// The packed tick state written by the constructor still needs reconstruction.
+
 	m_pInstance = 0;
 	managerFlags |= MANAGERFLAG_UNK8;
+	m_timerGroup = 0x0e;
 	Sleep_Allow(false);
-
 
 
 

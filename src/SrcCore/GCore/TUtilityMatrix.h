@@ -25,8 +25,8 @@ struct IObject;
 struct ICharacter;
 struct TUtilityMatrix
 {
-	TUtilityMatrix();
-	~TUtilityMatrix();
+	TUtilityMatrix() : m_mtx(true), m_eMode(WORLD_MTX), m_pObj(0), m_pChar(0), m_pRootMtx(0), m_nJointID(-1), m_ePitchComponent(GET_PITCH_WITH_CAM_Y_VECTOR) {}
+	~TUtilityMatrix() {}
 	void SetObject(const IObject* pNewObj);
 	void SetCharacter(const ICharacter* pNewChar);
 	void SetObjectAndCharacter(const IObject* pNewObj, const ICharacter* pNewChar);

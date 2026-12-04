@@ -2,8 +2,8 @@
 #include "ICharacter.h"
 #include "AI.h"
 #include "StdAssert.h"
-
-
+#include "CharScriptImplement.h"
+#include "GCharGrappling.h"
 
 
 
@@ -388,12 +388,12 @@ ICharacter* TTargetFinder::GetCharacterTarget() const // FUNCTION: SHH 0x106eb57
 	return rtti_cast<ICharacter>(TGO::GetObject(m_idTarget, false));
 }
 
-int TTargetFinder::GetTarget() const // STUB: SHH 0x106eb5a0 // Needs the player grapple manager accessors.
+int TTargetFinder::GetTarget() const // FUNCTION: SHH 0x106eb5a0
 {
-	// Needs the player grapple manager accessors.
+	if (m_pMe->pScriptData->m_grappleManager->IsGrappling())
+		if (ICharacter* pPartner = m_pMe->pScriptData->m_grappleManager->GetPartner(0))
+			return pPartner->GetID();
 	return m_idTarget;
-
-
 }
 
 void TTargetFinder::Tick(float elapsed) // FUNCTION: SHH 0x106eb610

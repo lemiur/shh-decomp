@@ -4,15 +4,15 @@
 #include "ICharacter.h"
 #include "TCinematics.h"
 
-
+#include "../SequenceUsageTracker.h"
 
 
 INSTANCE_IMPLEMENT(ICinematicsPlayer, IEntity) // FUNCTION: SHH 0x1075cfe0 // FUNCTION: SHH 0x1075cff0 // FUNCTION: SHH 0x1075d000 // FUNCTION: SHH 0x1075d010 // FUNCTION: SHH 0x1075d020
 
-ICinematicsPlayer::ICinematicsPlayer() // STUB: SHH 0x1075d060 // Needs the preview render, player state, or sequence metadata.
+ICinematicsPlayer::ICinematicsPlayer() // FUNCTION: SHH 0x1075d060
 {
-	const unsigned int MANAGERFLAG_UNK80000 = 0x80000;
-	managerFlags |= MANAGERFLAG_UNK8 | MANAGERFLAG_UNK80 | MANAGERFLAG_UNK80000;
+
+	managerFlags |= MANAGERFLAG_UNK8 | MANAGERFLAG_UNK80 | 0x80000;
 	m_applyAutoMinTween = true;
 	m_saveMinTween = true;
 
@@ -52,10 +52,10 @@ bool ICinematicsPlayer::Init() // FUNCTION: SHH 0x1075d1b0
 
 
 
-bool ICinematicsPlayer::Cine_IsEventTypeSupported(int nType) // STUB: SHH 0x1075d3f0 // Needs the event type restriction and actor delegation.
+bool ICinematicsPlayer::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1075d3f0
 {
-	// Needs the event type restriction and actor delegation.
-	return false;
+
+	return nType == 0x4e27 || nType == 0x4e25 || nType == 0x4e24 || nType == 0x4e23 || nType == 0x4e26 || nType == 0x2711 || IObject::Cine_IsEventTypeSupported(nType);
 
 }
 
@@ -139,15 +139,15 @@ bool ICinematicsPlayer::Cine_IsPlaying() // FUNCTION: SHH 0x1075dba0
 	return m_pPlayer ? m_pPlayer->Cine_IsPlaying() : 0;
 }
 
-void ICinematicsPlayer::GatherSequences(TSequenceUsageTracker* pSequences) // STUB: SHH 0x1075d6c0 // Needs the preview render, player state, or sequence metadata.
+void ICinematicsPlayer::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x1075d6c0
 {
-
-
-
-
-
-
-
+	IObject::GatherSequences(pSequences);
+	if (m_pCinematics && TGO::GetPlayer())
+	{
+		pSequences->Mesh_Begin((ICharacter*)TGO::GetPlayer());
+		m_pCinematics->GatherSequences(pSequences);
+		pSequences->Mesh_End();
+	}
 
 }
 
