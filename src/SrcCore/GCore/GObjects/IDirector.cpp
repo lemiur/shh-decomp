@@ -6,16 +6,16 @@
 #include "InstanceManager.h"
 #include "StdTime.h"
 #include "StdString.h"
-
-
-
-
-
-
-
-
-
-
+#include "IObject.h"
+#include "TCinematics.h"
+#include "TCinematic.h"
+#include "GO.h"
+#include "StdRTTI.h"
+#include "StdAssert.h"
+#include "StdIDString.hpp"
+#include "StdMathTrig.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 
 
 int TDirectorItem::TItemList::ChildIdx(IObject* pObject, const char* pszName) // FUNCTION: SHH 0x10761b90
@@ -104,28 +104,83 @@ TDirectorItem::~TDirectorItem() // FUNCTION: SHH 0x10761f70
 {
 	ClearAndDelete(m_aItemList);
 }
+void TDirectorItem::Init() // FUNCTION: SHH 0x10761ff0
+{
+	if (m_pObject && m_pObject->m_pCinematics)
+	{
+		m_nCinematicIndex = m_pObject->m_pCinematics->Find(*m_strName);
+		ASSERTMSG(-1 != m_nCinematicIndex, TErrorString("IDirector %s could not find cinematic %s, or cinematic is unnamed.", *m_pObject->m_instanceName.ToString(), *m_strName));
+		if (m_nCinematicIndex != -1)
+			m_pCinematic = m_pObject->m_pCinematics->GetCinematic(m_nCinematicIndex);
+	}
+}
 
+TCinematic* TDirectorItem::GetCinematic() // FUNCTION: SHH 0x10762180
+{
 
 
+	TCinematic* pCinematic = 0;
 
+	if (m_pObject)
+	{
+		if (TGO::RunningEditor())
+		{
+			if (m_pObject->m_pCinematics)
+			{
 
 
 
+				pCinematic = m_pObject->m_pCinematics->GetCinematic(m_pObject->m_pCinematics->Find(*m_strName));
+			}
+		}
+		else
+			pCinematic = m_pCinematic;
+	}
+	return pCinematic;
+}
+void TDirectorItem::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10762240
+{
+	int nID;
+	if (!aArchive.IsReading())
+	{
+		nID = m_pObject ? m_pObject->GetID() : -1;
+	}
 
+	aArchive << nID;
 
+	if (aArchive.IsReading())
+	{
+		m_pObject = IInstancePtr<IObject>(nID);
+	}
 
+	aArchive << m_strName;
 
+	if (aArchive.IsReading())
+	{
+		ClearAndDelete(m_aItemList);
+	}
 
+	aArchive << m_aItemList;
+}
 
+bool TDirectorItem::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRefType) // STUB: SHH 0x10762340 // Retail reserves 4 more frame bytes: the declined inline THash<T>::Find (StdHash.h) has another local in retail; that shared body is itself a STUB.
+{
+	bool bReturn = false;
 
+	if (nRefType == 1) // ertiInstance
+	{
 
 
+		bReturn = true;
 
 
 
 
 
 
+		if (m_pObject != reinterpret_cast<IObject*>(-1))
+		{
+			unsigned char* pRef = aRefLinkHash.Find(m_pObject.GetInternalData());
 
 
 
@@ -133,34 +188,133 @@ TDirectorItem::~TDirectorItem() // FUNCTION: SHH 0x10761f70
 
 
 
+			if (pRef)
+			{
+				m_pObject = IInstancePtr<IObject>(reinterpret_cast<int>(pRef));
+			}
+			else
+			{
+				bReturn = false;
+			}
+		}
+		else
+		{
+			m_pObject = NULL;
+		}
+		if (bReturn)
+		{
+			for (int ii = m_aItemList.Length() - 1; ii >= 0; --ii)
+			{
+				if (!m_aItemList[ii]->UpdateRefLinks(aRefLinkHash, nRefType))
+					m_aItemList.RemoveChild(ii);
+			}
+		}
+	}
+	return bReturn;
+}
 
+bool TDirectorItem::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x10762470
+{
+	bool bReturn = false;
 
+	if (nRefType == 1) // ertiInstance
+	{
 
 
+		IObject* pObject = reinterpret_cast<IObject*>(nRef);
 
+		if (m_pObject == pObject)
+		{
+			bReturn = true;
+		}
+		else
+		{
+			for (int ii = 0, nTotal = m_aItemList.Length(); ii < nTotal; ++ii)
+			{
+				if (m_aItemList[ii]->IsRef(nRef, nRefType))
+				{
+					bReturn = true;
+					break;
+				}
+			}
+		}
+	}
+	return bReturn;
+}
 
+bool TDirectorItem::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // STUB: SHH 0x10762520 // Retail stores 0 to an unnamed slot at entry and reserves 12 more frame bytes; no source local explains it yet.
+{
 
 
+	bool bReturn = false;
 
 
 
 
 
+	if (nRefType == 1) // ertiInstance
+	{
+		bReturn = true;
 
+		IObject* pObjectOld = reinterpret_cast<IObject*>(nRefOld);
 
+		IInstance* pInstanceNew = reinterpret_cast<IInstance*>(nRefNew);
 
+		if (m_pObject && m_pObject == pObjectOld)
+		{
 
 
 
+			m_pObject = rtti_cast<IObject>(pInstanceNew);
 
+			if (!m_pObject)
+			{
+				bReturn = false;
+			}
+		}
+		if (bReturn)
+		{
+			for (int ii = m_aItemList.Length() - 1; ii >= 0; --ii)
+			{
+				IObject* pChild = m_aItemList[ii]->m_pObject;
+				if ((m_pObject && pChild && pObjectOld == pChild && !m_pObject->Hier_IsChild(rtti_cast<IObject>(pInstanceNew))) || !m_aItemList[ii]->UpdateRef(nRefOld, nRefNew, nRefType))
+					m_aItemList.RemoveChild(ii);
+			}
+		}
+	}
+	return bReturn;
+}
 
 
+void TDirectorItem::AccumulateRef(TArray<unsigned char *>& aRefArray, int nRefType) // FUNCTION: SHH 0x107626f0
+{
+	if (nRefType == 1) // ertiInstance
+	{
+		if (m_pObject)
+		{
+			aRefArray.Add(reinterpret_cast<unsigned char*>(m_pObject.GetPtr()));
+		}
 
+		for (int ii = 0, nTotal = m_aItemList.Length(); ii < nTotal; ++ii)
+		{
+			aRefArray.Add(reinterpret_cast<unsigned char*>(m_aItemList[ii]->m_pObject.GetPtr()));
+			m_aItemList[ii]->AccumulateRef(aRefArray, nRefType);
+		}
+	}
+}
 
+void TDirectorItem::UpdateCinematicTree() // FUNCTION: SHH 0x107627d0
+{
+	if (m_pObject)
+	{
+		TArray<IInstancePtr<IObject> > aObjectList;
 
+		m_pObject->Hier_GetChildren(aObjectList);
 
 
 
+		for (int ii = m_aItemList.Length() - 1; ii >= 0; --ii)
+		{
 
 
 
@@ -168,214 +322,60 @@ TDirectorItem::~TDirectorItem() // FUNCTION: SHH 0x10761f70
 
 
 
+			TDirectorItem* pItem = m_aItemList[ii];
 
+			if (!pItem->m_pObject)
+			{
+				m_aItemList.RemoveChild(ii);
+			}
+		}
 
+		if (TCinematics* pCinematics = m_pObject->m_pCinematics)
+		{
 
 
+			if (!m_strName.IsEmpty() && pCinematics->Find(*m_strName) < 0)
+			{
+				m_strName = "";
+			}
+		}
+	}
+	for (int ii = m_aItemList.Length() - 1; ii >= 0; --ii)
+	{
+		m_aItemList[ii]->UpdateCinematicTree();
+	}
+}
 
 
 
+void TDirectorItem::Run(float fTime) // FUNCTION: SHH 0x107629b0
+{
+	IObject* pObject = m_pObject;
+	float fCurrentTime = pObject->Cine_GetTime();
+	float fLastEventTime = pObject->Cine_GetLastEventTime();
 
+	if (pObject->m_pCinematics && pObject->m_pCinematics->GetCurrentCinematic() && pObject->m_pCinematics->GetCurrentCinematic()->IsLooping() && fTime >= fLastEventTime)
+	{
+		fTime = MathWrapFloat(fTime, fLastEventTime);
 
+		if (fTime < fCurrentTime)
+		{
+			pObject->Cine_Tick(fLastEventTime - fCurrentTime);
+			pObject->Cine_SetTime(0.0f);
+			fCurrentTime = 0.0f;
+		}
+	}
+	float fElapsed = fTime - fCurrentTime;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (fElapsed > 0.0f)
+	{
+		pObject->Cine_Tick(fElapsed);
+	}
+	else
+	{
+		pObject->Cine_SetTime(fTime);
+	}
+}
 
 
 
@@ -505,22 +505,22 @@ IDirector::~IDirector() // FUNCTION: SHH 0x107631e0
 	ClearAndDelete(m_aItemList);
 }
 
+bool IDirector::Init() // FUNCTION: SHH 0x107632c0
+{
+	UpdateCinematicTree();
+
+	m_aRuntimeList.Clear();
+	m_aItemList.Init(m_aRuntimeList);
+
+	if (!IStreamedCinematicManager::Init())
+		return false;
 
 
+	if (!m_strCinematicStream.IsEmpty() && !ContainsCameraData())
+		m_bFadeOnEnd = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -611,13 +611,13 @@ void IDirector::UnTrigger() // FUNCTION: SHH 0x10763cb0
 	Cine_Play(m_eStateWhenUntriggered, false);
 }
 
+void IDirector::StartRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION: SHH 0x10763ce0
+{
+	fSplitTime = MathMax(pItem->GetObject()->Cine_GetTime(), fSplitTime);
 
-
-
-
-
-
-
+	pItem->GetObject()->Cine_Select(pItem->m_nCinematicIndex);
+	pItem->GetObject()->Cine_SetTime(fSplitTime);
+}
 
 void IDirector::StopRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION: SHH 0x10763d80
 {
@@ -745,10 +745,20 @@ float IDirector::GetLastEventTime() // FUNCTION: SHH 0x107642c0 (x87 divide oper
 	return TTickTime::TicksToTime(GetStreamedCinematicLength());
 }
 
+void IDirector::ElapseToEnd() // FUNCTION: SHH 0x107642f0
+{
 
 
+	m_skipStream = true;
 
+	if (m_bDirectChildren)
+	{
 
+		m_bElapseToEndNextTick = true;
+	}
+	if (m_pStreamingCinToSkipIfSkipped)
+		m_pStreamingCinToSkipIfSkipped->m_abortedCinematicByPredecessor = true;
+}
 
 
 
@@ -790,93 +800,83 @@ float IDirector::GetLastEventTime() // FUNCTION: SHH 0x107642c0 (x87 divide oper
 
 
 
+void IDirector::Event_CineEnd() // FUNCTION: SHH 0x10764560
+{
+	if (m_bDirectChildren)
+	{
+		StopStreamedCinematic(false, false, false);
+		float fTime = Cine_GetTime(); // R36: the original reads the time here and never uses it
 
+		if (!IStandard->base.pIF->pRes->IsGameReinitializing())
+		{
 
 
+			for (int ii = 0; ii < m_dTriggerWhenDone.Length(); ++ii)
+			{
+				SendTrigger(m_dTriggerWhenDone[ii], false);
+			}
+		}
+		for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+		{
+			m_aRuntimeList[ii]->GetObject()->Cine_Play(CINESTATE_STOP, false);
+		}
 
 
+		IStreamedCinematicManager::Event_CineEnd();
+	}
 
+	m_isPlaying = false;
+}
 
+bool IDirector::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x107646a0
+{
+	bool bReturn = false;
 
+	switch (nType)
+	{
+	case 1003:
+	case 1004:
+	case 1006:
+	case 20001:
+	case 20002:
+	case 20005:
 
+		bReturn = true;
+		break;
+	}
 
 
 
+	return bReturn;
+}
 
+bool IDirector::Cine_IsFinished() // FUNCTION: SHH 0x10764700
+{
 
 
+	bool bReturn = false;
 
+	if (m_bDirectChildren)
+	{
+		if (!m_pCinematics->GetCurrentCinematic()->IsLooping() && GetLastEventTime() <= Cine_GetTime() && IObject::Cine_IsFinished())
+		{
+			for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+			{
+				StopRunning(m_aRuntimeList[ii], Cine_GetTime());
+			}
 
+			bReturn = true;
+		}
+	}
+	else
+	{
 
 
+		bReturn = IObject::Cine_IsFinished();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bReturn;
+}
 
 
 
@@ -899,15 +899,15 @@ TDirectorItem::TItemList& IDirector::GetItemList(TDirectorItem* pItem) // FUNCTI
 	return pItem ? pItem->GetItemList() : m_aItemList;
 }
 
+TDirectorItem* IDirector::AddCinematicItem(TDirectorItem* pItem, const char* pszName, IObject* pObject, TDirectorItem* pItemAfter) // STUB: SHH 0x107648c0 // Retail reserves 12 unused frame bytes, as in TItemList::Reorder: likely a declined inline Idx or InsertAtIndex in the shared TArray.
+{
+	TDirectorItem* pReturn = new TDirectorItem(pObject, pszName);
+	TDirectorItem::TItemList& aList = GetItemList(pItem);
 
+	aList.InsertAtIndex(aList.Idx(pItemAfter) + 1, pReturn);
 
-
-
-
-
-
-
-
+	return pReturn;
+}
 
 void IDirector::RemoveCinematicItem(TDirectorItem* pItemParent, TDirectorItem* pItem) // FUNCTION: SHH 0x10764980
 {
