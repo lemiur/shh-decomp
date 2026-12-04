@@ -2,8 +2,8 @@
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
-#include "TXMLPropertyFormatter.h"
+#include "InstanceManager.h"
+#include "TXMLPropertyFormatter.hpp"
 #include "StdDynArray.hpp"
 #include "StdMem_Track.h"
 #include <limits.h>
@@ -36,7 +36,7 @@ namespace _UI { struct TImbeddedTipIcon; }
 // FUNCTION: SHH 0x10d6eea0 ?SetAllocLength@?$TArray@PAUTTipIcon@_UI@@@@QAEXH@Z
 // FUNCTION: SHH 0x10d6f050 ?Allocate@?$TArray@PAUTTipIcon@_UI@@@@CAPAPAUTTipIcon@_UI@@H@Z
 // FUNCTION: SHH 0x10d6f0a0 ?Erase@?$TArray@PAUTTipIcon@_UI@@@@QAEXPAPAUTTipIcon@_UI@@0@Z
-
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 template TArray<_UI::TTipIcon*>::TArray();
 template TArray<_UI::TTipIcon*>::~TArray();
 template void TArray<_UI::TTipIcon*>::OnHeapSwitch();
@@ -95,7 +95,7 @@ _UI::TTipIcon::~TTipIcon() // STUB: SHH 0x10d6b470
 	m_pIconTexture = TResource<TRndTexture>();
 }
 
-void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6b530
+void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6b530
 {
 	f.XML_Attr("IconFileName", m_IconFileName);
 	f.XML_Attr("IconXOFfset", m_xOffset);
@@ -378,7 +378,7 @@ _UI::TUIControllerButtonIconChanger::~TUIControllerButtonIconChanger() // FUNCTI
 }
 
 
-void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6c730 // Recover the formatter expansion and its literal relocation offsets.
+void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6c730
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("Command", m_commandString);
@@ -423,7 +423,7 @@ template void ClearAndDelete<TArray<_UI::TTipIcon*> >(TArray<_UI::TTipIcon*>&);
 // FUNCTION: SHH 0x10d6d130 ?GetTypeName@ITip@@UAEPBDXZ
 // FUNCTION: SHH 0x10d6d150 ?IsEditorType@ITip@@UBE_NXZ
 // FUNCTION: SHH 0x10d6d160 ??_GITip@@UAEPAXI@Z
-// STUB: SHH 0x10d6f180 ?CreateInstance@?$TScriptDefTemplate@UITip@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d6f180 ?CreateInstance@?$TScriptDefTemplate@UITip@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10d6f300 ?GetTypeInfo@?$TScriptDefTemplate@UITip@@@@UAE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10d6f330 ?CreateDefaultInstance@?$TScriptDefTemplate@UITip@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d6f330 ?CreateDefaultInstance@?$TScriptDefTemplate@UITip@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10d6f4d0 ??_E?$TScriptDefTemplate@UITip@@@@UAEPAXI@Z
