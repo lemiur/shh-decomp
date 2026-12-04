@@ -484,7 +484,7 @@ void TAnimFrameManager::CloneExecutionState(const TAnimFrameManager& fm) // FUNC
 
 
 
-int TSequence::GetEventBlockAtTime(float seqTime) const // STUB: SHH 0x111a62d0 // Verify iterator and frame-range branch codegen.
+int TSequence::GetEventBlockAtTime(float seqTime) const // FUNCTION: SHH 0x111a62d0
 {
 	int i = 0;
 	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
@@ -492,13 +492,13 @@ int TSequence::GetEventBlockAtTime(float seqTime) const // STUB: SHH 0x111a62d0 
 		if (seqTime >= e->m_condition.m_seqStart && seqTime <= e->m_condition.m_seqEnd)
 		{
 			return i;
+			break; // Retail retains this break after the return.
 		}
 	}
-
 	return -1;
 }
 
-int TSequence::GetEventBlockAtFrame(int seqFrame) const // STUB: SHH 0x111a6360 // Verify iterator and frame-range branch codegen.
+int TSequence::GetEventBlockAtFrame(int seqFrame) const // FUNCTION: SHH 0x111a6360
 {
 	int i = 0;
 	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
@@ -506,9 +506,9 @@ int TSequence::GetEventBlockAtFrame(int seqFrame) const // STUB: SHH 0x111a6360 
 		if (seqFrame >= e->m_condition.m_seqStartFrame && seqFrame <= e->m_condition.m_seqEndFrame)
 		{
 			return i;
+			break; // Retail retains this break after the return.
 		}
 	}
-
 	return -1;
 }
 
