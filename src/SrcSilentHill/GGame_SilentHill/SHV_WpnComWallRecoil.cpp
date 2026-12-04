@@ -5,6 +5,9 @@
 
 struct TWeaponRecoilData;
 struct TXMLPropertyFormatter;
+#include "ICharacterCapsules.h"
+#include "IBreakable.h"
+#include "IAnimatedMesh.h"
 
 // FUNCTION: SHH 0x10ee9830 ??0?$TArray@UTWeaponRecoilData@@@@QAE@XZ
 template TArray<TWeaponRecoilData>::TArray();
@@ -41,3 +44,28 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TWeaponRecoilData>(T
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponRecoilData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponRecoilData>&, int);
 // FUNCTION: SHH 0x10eea1b0 ??$XML_ElementList@UTWeaponRecoilData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponRecoilData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponRecoilData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponRecoilData>&, int);
+
+TWeaponComponentWallRecoil::TWeaponComponentWallRecoil() // FUNCTION: SHH 0x10ee8c30
+{
+}
+
+TWeaponComponentWallRecoil::~TWeaponComponentWallRecoil() // FUNCTION: SHH 0x10ee8c90
+{
+}
+
+bool TWeaponComponentWallRecoil::IgnoreRecoilOnObject(IObject* pHitObject) // FUNCTION: SHH 0x10ee8cf0
+{
+	if (rtti_cast<ICharacterCapsules>(pHitObject))
+		return true;
+	if (rtti_cast<IBreakable>(pHitObject))
+		return true;
+	if (rtti_cast<IAnimatedMesh>(pHitObject))
+		return true;
+	return false;
+}
+
+void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee8bf0
+{
+	f.XML_Attr("SurfaceMaterial", m_surfaceMaterial);
+	f.XML_Attr("EnvironmentAttackName", m_environmentAttackName);
+}

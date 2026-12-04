@@ -410,4 +410,11 @@ struct TReactionDescDetailed
 	const TGenericTable* skipAttacker_table;
 };
 
+struct TEventParams_Die
+{
+	IObject* m_pKilledBy;
+	bool m_allowDeath;
+	const TGDamage* m_pDamage;
+};
+
 #endif

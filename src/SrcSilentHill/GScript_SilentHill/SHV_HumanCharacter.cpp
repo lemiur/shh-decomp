@@ -3,6 +3,7 @@
 #include "SHV_HumanCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "AutoGenCharSeq.h"
+#include "SHV_SequenceCategories.h"
 #include "SHV_HumanState_Idle.h"
 #include "SHV_HumanState_Death.h"
 #include "SHV_HumanState_Nav.h"
@@ -198,4 +199,24 @@ bool char_script_Human::Item_IsAiming() // FUNCTION: SHH 0x10af3410
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	return c.IV.IsEquipped && !c.IV.Firing && c.IV.FireTimer == 0 && !c.IV.Equipping && !c.IV.Packing && !c.SlotIsTweening(0) && !c.SlotIsTweening(1) && !c.SlotIsTweening(7);
+}
+
+bool char_script_Human::Item_IsFiring() // FUNCTION: SHH 0x10af34b0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	return c.IsSqCat(_sqcat_recoil, -1) || c.IsSqCat(_sqcat_recoil, 1);
+}
+
+bool char_script_Human::Item_Is1HTempSelected() // FUNCTION: SHH 0x10af35e0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	int unk3 = c.IV.Selected_PickupID;
+	return c.IV.pMe->Weapon_GetEquipType(unk3) == 5;
+}
+
+bool char_script_Human::Item_Is2HTempSelected() // FUNCTION: SHH 0x10af3620
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	int unk3 = c.IV.Selected_PickupID;
+	return c.IV.pMe->Weapon_GetEquipType(unk3) == 6;
 }
