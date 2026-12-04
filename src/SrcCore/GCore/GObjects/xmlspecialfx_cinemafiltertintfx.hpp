@@ -13,7 +13,7 @@ struct TCinemaFilterTintFX : public TXMLSpecialFX /* +0x0 */ {
 		  m_tintAmount(0.0f),
 		  m_tintColor(0.0f, 0.0f, 0.0f)
 	{}
-
+	template <class T> void XML_SerializeCommon(T& f);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual void SetRnDEffect(TRndVFX* pFX);
@@ -54,6 +54,74 @@ inline TXMLSpecialFX* TCinemaFilterTintFX::CreateCopy() // FUNCTION: SHH 0x10365
 	*pNewFx = *this;
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
+}
+
+template <class T>
+void TCinemaFilterTintFX::XML_SerializeCommon(T& f)
+{
+	enum { MAX_TINT_COMPONENT = 32768 };
+
+	f.XML_Attr("TintAmount", m_tintAmount);
+	f.XML_Element("TintColor", m_tintColor);
+
+	if (m_tintAmount < 0.0)
+		m_tintAmount = 0.0f;
+	else if (m_tintAmount > 1.0)
+		m_tintAmount = 1.0f;
+
+	if (m_tintColor.r < 0.0)
+		m_tintColor.r = 0.0f;
+	else if (m_tintColor.r > static_cast<double>(MAX_TINT_COMPONENT))
+		m_tintColor.r = MAX_TINT_COMPONENT;
+
+	if (m_tintColor.g < 0.0)
+		m_tintColor.g = 0.0f;
+	else if (m_tintColor.g > static_cast<double>(MAX_TINT_COMPONENT))
+		m_tintColor.g = MAX_TINT_COMPONENT;
+
+	if (m_tintColor.b < 0.0)
+		m_tintColor.b = 0.0f;
+	else if (m_tintColor.b > static_cast<double>(MAX_TINT_COMPONENT))
+		m_tintColor.b = MAX_TINT_COMPONENT;
+}
+
+inline void TCinemaFilterTintFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103655e0 // Retail initializes an extra formatter temporary before the two calls.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TCinemaFilterTintFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10365620
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TCinemaFilterTintFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10365650
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->SetActiveTint(m_enable);
+	pCF->SetTintAmount(m_tintAmount);
+	pCF->SetTintColor(m_tintColor.r / 255.0, m_tintColor.g / 255.0, m_tintColor.b / 255.0);
+}
+
+inline bool TCinemaFilterTintFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x103657b0
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TCinemaFilterTintFX* pTarget = static_cast<TCinemaFilterTintFX*>(pTargetFXState);
+	TCinemaFilterTintFX* pPrev = static_cast<TCinemaFilterTintFX*>(pPrevEntry);
+	m_tintAmount = InterpolateValue(pPrev->m_tintAmount, pTarget->m_tintAmount, MixRatio);
+	if (pPrev->m_enable && !m_enable)
+		m_tintColor = pPrev->m_tintColor;
+	else
+		m_tintColor = InterpolateValue(pPrev->m_tintColor, pTarget->m_tintColor, MixRatio);
+	m_enable = pPrev->m_enable || pTarget->m_enable;
+	return true;
 }
 
 #endif
