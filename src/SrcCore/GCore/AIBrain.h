@@ -314,8 +314,8 @@ public:
 	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
 	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
+	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
 }; // sizeof 0x2C0
-
 
 
 

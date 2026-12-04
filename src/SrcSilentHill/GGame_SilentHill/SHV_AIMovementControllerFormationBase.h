@@ -149,7 +149,7 @@ protected:
 
 
 
-	const TMatrix4& GetFormationAlignmentMatrix(unsigned int hRelativeTo) const;
+	const TMatrix4& GetFormationAlignmentMatrix(unsigned int hRelativeTo) const { return m_formationMtx; }
 	virtual void UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp);
 	static int FormationSectorSort_DotToAlignment(const unsigned short* pSectorIdx1, const unsigned short* pSectorIdx2);
 	static int ParticipantSort_DotToAlignment(TAI* const* ppParticipant1, TAI* const* ppParticipant2);
