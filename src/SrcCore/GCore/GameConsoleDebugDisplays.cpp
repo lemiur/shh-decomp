@@ -1070,17 +1070,17 @@ TConsoleDebugDisplayActiveFX::TConsoleDebugDisplayActiveFX() // FUNCTION: SHH 0x
 
 
 
-int TConsoleDebugDisplayGOAP::MessageSortFunction(const TAIDebugMsg** p1, const TAIDebugMsg** p2) // STUB: SHH 0x1015c540 // Verify the saved message and timestamp locals.
+int TConsoleDebugDisplayGOAP::MessageSortFunction(const TAIDebugMsg** p1, const TAIDebugMsg** p2) // FUNCTION: SHH 0x1015c540 // Verify the saved message and timestamp locals.
 {
 
-	const TAIDebugMsg* pMessage1 = *p1;
-	const TAIDebugMsg* pMessage2 = *p2;
-	float fTime1 = pMessage1->m_fTime;
-	float fTime2 = pMessage2->m_fTime;
+	const TAIDebugMsg* pMsg1 = *p1;
+	const TAIDebugMsg* pMsg2 = *p2;
+	float fMsgTime1 = pMsg1->m_fTime;
+	float fMsgTime2 = pMsg2->m_fTime;
 
-	if (fTime1 < fTime2)
+	if (fMsgTime1 < fMsgTime2)
 		return 1;
-	else if (fTime1 > fTime2)
+	else if (fMsgTime1 > fMsgTime2)
 		return -1;
 	else
 		return 0;
@@ -5278,6 +5278,12 @@ TTriggerInfo* TConsoleDebugDisplayTrigger::GetTriggerEvent(unsigned int nEventID
 }
 
 
+void TConsoleDebugDisplayTrigger::GetTriggerInfoString(const TTriggerInfo& aInfo, TString& strInfo) // FUNCTION: SHH 0x10174530
+{
+	char pszDepthSpaces[65];
+	MemSet(pszDepthSpaces, 0, sizeof(pszDepthSpaces));
+	for (int i = 0; i < aInfo.nTriggerStackDepth; i++)
+		pszDepthSpaces[i] = '-';
 
 
 
@@ -5287,17 +5293,11 @@ TTriggerInfo* TConsoleDebugDisplayTrigger::GetTriggerEvent(unsigned int nEventID
 
 
 
+	strInfo.Set("%d %c%c%c %s%-35s -> %-35s", aInfo.nEventID, aInfo.bResult ? ' ' : 'F', aInfo.bUntrigger ? 'U' : ' ', aInfo.bCinematicsTrigger ? 'C' : ' ', pszDepthSpaces, *aInfo.strSource, *aInfo.strDest);
 
-
-
-
-
-
-
-
-
-
-
+	if (aInfo.bCinematicsTrigger)
+		strInfo.Append(TString(" : %s", *aInfo.strSequence));
+}
 
 void TConsoleDebugDisplayTrigger::Tick(float fElapsed) // FUNCTION: SHH 0x10174660
 {
@@ -8294,19 +8294,19 @@ TAnimCamTraceCollPt& TConsoleDebugDisplayAnimatedCamera::GetNextTraceCollPt() //
 
 
 
+void TInteractiveConsoleDisplay::TElement::AddLine(const TString& line, const TColor& color, DBGALIGN align) // FUNCTION: SHH 0x10181dd0
+{
+	TString spaces;
+	for (unsigned int i = 0; i < ms_indent; i++)
+		spaces.Append(' ');
 
+	TString prefix("   ");
+	if (ms_curElementHasFocus)
+		prefix = "-> ";
 
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->lpConsole->DrawDebugString(ms_hDbgWnd, (spaces + prefix + line).GetBufPtr(), ms_textPosition, color, align);
+	ms_textPosition.y += ms_textExtent.y;
+}
 
 
 
@@ -8657,19 +8657,19 @@ void TInteractiveConsoleDisplay::TElementVarEdit_TString::TickAndDraw(bool hasFo
 }
 
 
-
-
-
-
-
-
-
-
-
-
-void TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TickAndDraw(bool hasFocus) // STUB: SHH 0x101833d0 // The clamp expansion still assigns its results to different temporary slots.
+TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TElementVarEdit_TRGB(TString& title, TRGB& var) : m_var(var), m_userChangedText(false) // FUNCTION: SHH 0x101830a0
 {
-	m_focus = MMin(MathMax((int)m_focus, 1), 3);
+	m_canHaveFocus = true;
+	m_elements.Add(new TElementText(title, TString("")));
+	m_elements.Add(new TElementVarEdit_Float(TString("R"), m_var.r));
+	m_elements.Add(new TElementVarEdit_Float(TString("G"), m_var.g));
+	m_elements.Add(new TElementVarEdit_Float(TString("B"), m_var.b));
+}
+
+
+void TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x101833d0
+{
+	m_focus = MathRange((int)m_focus, 1, 3);
 	TElementGroup::TickAndDraw(hasFocus);
 	m_userChangedText = false;
 	for (int i = m_elements.Length() - 1; i >= 1; --i)
@@ -8799,37 +8799,37 @@ void TInteractiveConsoleDisplay::TElementGroup::DeleteElements() // FUNCTION: SH
 
 
 
+void TInteractiveConsoleDisplay::TElementGroup::GainedFocus(bool fromTop) // FUNCTION: SHH 0x10183e90
+{
+	m_focus = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (fromTop)
+	{
+		for (int i = 0; i < m_elements.Length(); i++)
+		{
+			if (m_elements[i]->m_canHaveFocus)
+			{
+				m_focus = i;
+				if (m_elements[i] != this)
+					m_elements[i]->GainedFocus(fromTop);
+				break;
+			}
+		}
+	}
+	else
+	{
+		for (int i = m_elements.Length() - 1; i >= 0; i--)
+		{
+			if (m_elements[i]->m_canHaveFocus)
+			{
+				m_focus = i;
+				if (m_elements[i] != this)
+					m_elements[i]->GainedFocus(fromTop);
+				break;
+			}
+		}
+	}
+}
 
 
 
@@ -9551,15 +9551,15 @@ void TConsoleDebugDisplaySound::Show() // FUNCTION: SHH 0x10186570
 
 
 
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplaySound::InitMainMenu() // FUNCTION: SHH 0x10186c10
+{
+	m_pMainGroup = new TSoundDebugScrollableGroupElement();
+	m_pMainGroup->AddElement(new TSoundDebugGeneralElement());
+	m_pMainGroup->AddElement(new TSoundDebugPreviewElement());
+	m_pMainGroup->AddElement(new TSoundDebugReverbElement());
+	m_pMainGroup->AddElement(new TSoundDebugVUMeterElement());
+	m_pMainGroup->OnIncrement();
+}
 
 
 void TConsoleDebugDisplaySound::ShutdownMainMenu() // FUNCTION: SHH 0x10186e10
@@ -9569,18 +9569,18 @@ void TConsoleDebugDisplaySound::ShutdownMainMenu() // FUNCTION: SHH 0x10186e10
 }
 
 
+void TConsoleDebugDisplaySound::InitGeneralMenu() // FUNCTION: SHH 0x10186e60
+{
+	m_pGeneralGroup = new TSoundDebugScrollableGroupElement();
+	m_pGeneralGroup->AddElement(new TSoundDebugSettingsElement("Settings:"));
 
+	m_pGeneralGroup->AddElement(new TSoundDebugTextElement("---------------"));
+	m_pGeneralGroup->AddElement(new TSoundDebugConfigurationsElement("Configurations:"));
 
-
-
-
-
-
-
-
-
-
-
+	m_pGeneralGroup->AddElement(new TSoundDebugTextElement("---------------"));
+	m_pGeneralGroup->AddElement(new TSoundDebugActiveSoundsElement("Playing sounds:"));
+	m_pGeneralGroup->OnIncrement();
+}
 
 
 void TConsoleDebugDisplaySound::ShutdownGeneralMenu() // FUNCTION: SHH 0x101870e0
@@ -9600,16 +9600,16 @@ void TConsoleDebugDisplaySound::ActivateGeneralMenu() // FUNCTION: SHH 0x1018713
 
 
 
+void TConsoleDebugDisplaySound::InitPreviewMenu() // FUNCTION: SHH 0x10187180
+{
+	m_pSoundGroup = new TSoundDebugScrollableGroupElement();
+	m_pHierarchyGroup = new TSoundDebugScrollableGroupElement();
+	const StdAudio::StdAudioHierarchy& hierarchy = TSoundAPI::GetSingleton()->GetGlobalHierarchy();
+	AddHierarchy(m_pHierarchyGroup, &hierarchy);
+	m_pHierarchyGroup->SortElements();
 
-
-
-
-
-
-
-
-
-
+	m_pHierarchyGroup->OnIncrement();
+}
 
 
 void TConsoleDebugDisplaySound::ShutdownPreviewMenu() // FUNCTION: SHH 0x10187290
@@ -9648,36 +9648,36 @@ void TConsoleDebugDisplaySound::ActivateVUMeterMenu() // FUNCTION: SHH 0x1018739
 {
 }
 
+void TConsoleDebugDisplaySound::SetPreviewHierarchy(const StdAudio::StdAudioHierarchy* pHierarchy) // FUNCTION: SHH 0x101873a0
+{
+	m_pSoundGroup->DeleteElements();
+	for (int i = 0, nChildren = pHierarchy->m_Children.Length(); i < nChildren; i++)
+	{
+		const StdAudio::StdAudioHierarchy& child = pHierarchy->m_Children.At(i);
+		if (!child.m_bIsGroup)
+			m_pSoundGroup->AddElement(new TSoundDebugCueElement(&child));
+	}
+
+	m_pSoundGroup->SortElements();
+	m_pSoundGroup->OnIncrement();
+	m_pSoundGroup->m_nLineOffset = 0;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplaySound::AddHierarchy(TConsoleDebugDisplaySound::TSoundDebugGroupElement* pGroup, const StdAudio::StdAudioHierarchy* pHierarchy) // FUNCTION: SHH 0x101874b0
+{
+	for (int i = 0, nChildren = pHierarchy->m_Children.Length(); i < nChildren; i++)
+	{
+		const StdAudio::StdAudioHierarchy& child = pHierarchy->m_Children.At(i);
+		if (child.m_bIsGroup)
+		{
+			TSoundDebugHierarchyElement* pChildGroup = new TSoundDebugHierarchyElement(&child);
+			AddHierarchy(pChildGroup, &child);
+			pChildGroup->SortElements();
+			pGroup->AddElement(pChildGroup);
+		}
+	}
+}
 
 
 void TConsoleDebugDisplaySound::PreviewSound(const TString& strCueName) // FUNCTION: SHH 0x101875a0
@@ -9713,30 +9713,30 @@ void TConsoleDebugDisplaySound::OnMapUnload() // FUNCTION: SHH 0x10187680 // Ver
 
 
 
+void TConsoleDebugDisplaySound::InitReverbMenu() // FUNCTION: SHH 0x101876c0
+{
+	m_pReverbListGroup = new TSoundDebugScrollableGroupElement();
+	m_pReverbGroup = new TSoundDebugScrollableGroupElement();
 
 
+	const char** ppPresetNames = TSoundAPI::GetSingleton()->GetReverbPresetNameStrings();
+	if (ppPresetNames)
+	{
 
+		const char** ppName = ppPresetNames;
+		while (*ppName)
+		{
+			m_pReverbListGroup->AddElement(new TSoundDebugReverbPresetElement(*ppName));
+			ppName++;
+		}
+	}
 
+	m_pReverbGroup->AddElement(new TSoundDebugCurrentReverbPresetElement());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pReverbListGroup->SortElements();
+	m_pReverbListGroup->OnIncrement();
+	m_pReverbGroup->OnIncrement();
+}
 
 
 void TConsoleDebugDisplaySound::ShutdownReverbMenu() // FUNCTION: SHH 0x101878b0
@@ -10322,19 +10322,19 @@ TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::TSoundDebugVUMeterElement(
 
 
 
+void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawFullCircle(const TVector2& center, float width, float height, int lineSegsTimes4, const TRGBA& color) // FUNCTION: SHH 0x10189650
+{
+	TArray<TVector2> points;
+	points.SetLength(lineSegsTimes4 * 4, TVector2());
 
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < lineSegsTimes4 * 4; i++)
+	{
+		float fSin, fCos;
+		MSinCos(i / (lineSegsTimes4 * 4.0f) * 6.2831853f, &fSin, &fCos);
+		points[i].Set(center.x + fCos * width, center.y + fSin * height);
+	}
+	TRnd2DPrim::Polygon(points, TColor(color), 0.0f, false, -1, RND2DCOORD_ABSOLUTE);
+}
 
 
 
@@ -10564,13 +10564,13 @@ TConsoleDebugDisplaySound::TSoundDebugSettingsElement::TSoundDebugSettingsElemen
 {
 }
 
-
-
-
-
-
-
-
+void TConsoleDebugDisplaySound::TSoundDebugSettingsElement::GetList(TArray<TString>& dList) const // FUNCTION: SHH 0x1018ae40
+{
+	dList.Add(TString("MasterVolume: %.2f", IStandard->base.pIF->pDynamicParams->soundVolume));
+	dList.Add(TString("SFX Volume: %.2f", IStandard->base.pIF->pDynamicParams->soundVolumeFX));
+	dList.Add(TString("Music Volume: %.2f", IStandard->base.pIF->pDynamicParams->soundVolumeMusic));
+	dList.Add(TString("Dialogue Volume: %.2f", IStandard->base.pIF->pDynamicParams->soundVolumeVoice));
+}
 
 
 
@@ -11295,7 +11295,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10174200 ?AddNewTriggerEvent@TConsoleDebugDisplayTrigger@@SAIABUTTriggerInfo@@@Z // Needs reconstruction of the retail body and its call sites.
 
 
-// STUB: SHH 0x10174530 ?GetTriggerInfoString@TConsoleDebugDisplayTrigger@@SAXABUTTriggerInfo@@AAUTString@@@Z // Needs reconstruction of the retail body and its call sites.
+
 
 // STUB: SHH 0x10174730 ?DrawDebugInfo@TConsoleDebugDisplayCameraControl@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10174860 ?DrawDebugInfo@TConsoleDebugDisplayCharacterManager@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -11352,7 +11352,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 // STUB: SHH 0x1017fa90 ?Tick@TConsoleDebugDisplayStreaming@@SAXM@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x1017ff50 ?DrawDebugInfo@TConsoleDebugDisplayAnimatedCamera@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10181340 ?Tick@TConsoleDebugDisplayAnimatedCamera@@SAXM@Z // Needs the retail frame update and state changes.
-// STUB: SHH 0x10181dd0 ?AddLine@TElement@TInteractiveConsoleDisplay@@QAEXABUTString@@ABUTColor@@W4DBGALIGN@@@Z // Needs reconstruction of the retail body and its call sites.
+
 void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10181f30
 {
 }
@@ -11369,14 +11369,14 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 
-// STUB: SHH 0x101830a0 ??0TElementVarEdit_TRGB@TInteractiveConsoleDisplay@@QAE@AAUTString@@AAUTRGB@@@Z // Needs the original member initializers and construction order.
+
 
 
 // STUB: SHH 0x10183570 ?TickAndDraw@TElementList@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 
 
 // STUB: SHH 0x101839b0 ?TickAndDraw@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
-// STUB: SHH 0x10183e90 ?GainedFocus@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs reconstruction of the retail body and its call sites.
+
 
 // STUB: SHH 0x10184130 ?TickAndDraw@TElementCollapsibleGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x10184560 ?DrawDebugInfo@TInteractiveConsoleDisplay@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -11391,20 +11391,20 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 	Shutdown();
 }
 // STUB: SHH 0x101865d0 ?DrawDebugInfo@TConsoleDebugDisplaySound@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10186c10 ?InitMainMenu@TConsoleDebugDisplaySound@@QAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-
-// STUB: SHH 0x10186e60 ?InitGeneralMenu@TConsoleDebugDisplaySound@@QAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-
-
-// STUB: SHH 0x10187180 ?InitPreviewMenu@TConsoleDebugDisplaySound@@QAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-
-
-// STUB: SHH 0x101873a0 ?SetPreviewHierarchy@TConsoleDebugDisplaySound@@QAEXPBUStdAudioHierarchy@StdAudio@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x101874b0 ?AddHierarchy@TConsoleDebugDisplaySound@@AAEXPAUTSoundDebugGroupElement@1@PBUStdAudioHierarchy@StdAudio@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 
 
 
-// STUB: SHH 0x101876c0 ?InitReverbMenu@TConsoleDebugDisplaySound@@QAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -11441,7 +11441,7 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 // STUB: SHH 0x101890b0 ?DrawVU@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXMMABUTRGBA@@0MABUTString@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10189650 ?DrawFullCircle@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXABUTVector2@@MMHABUTRGBA@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 // STUB: SHH 0x101897c0 ?DrawLevels@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
 void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018a970
 {
@@ -11460,7 +11460,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, co
 
 
 
-// STUB: SHH 0x1018ae40 ?GetList@TSoundDebugSettingsElement@TConsoleDebugDisplaySound@@UBEXAAU?$TArray@UTString@@@@@Z // Needs the template instantiation or its original call site.
+
 
 void TConsoleDebugDisplaySound::TSoundDebugConfigurationsElement::GetList(TArray<TString>& dList) const // FUNCTION: SHH 0x1018b000
 {
@@ -11556,7 +11556,7 @@ void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<T
 // FUNCTION: SHH 0x10199340 ??_GTElementVarEdit_TString@TInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
 // FUNCTION: SHH 0x10199390 ??1TElementGroup@TInteractiveConsoleDisplay@@UAE@XZ // Needs the original member lifetime and teardown.
 // FUNCTION: SHH 0x10199410 ??_GTElementGroup@TInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
-// STUB: SHH 0x101994b0 ??_ETElementVarEdit_TRGB@TInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
+// FUNCTION: SHH 0x101994b0 ??_ETElementVarEdit_TRGB@TInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
 // FUNCTION: SHH 0x10199560 ??_ETElementList@TInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
 // FUNCTION: SHH 0x101995a0 ??1TElementList@TInteractiveConsoleDisplay@@UAE@XZ // Needs the original member lifetime and teardown.
 // FUNCTION: SHH 0x10199650 ??_GTElementCollapsibleGroup@TInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
