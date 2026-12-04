@@ -458,15 +458,15 @@ void ISilentHillTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5bba0
 	// statement
 }
 
-void ISilentHillTextMessageBound::ReturnPlayerControl() // STUB: SHH 0x10d5bcc0
+void ISilentHillTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5bcc0
 {
 	if (!m_bImmobilizePlayer) return;
 
 
 	TGO::Interface_MasterCamera()->SetCameraInputLocked(false);
 
-	unsigned char unk1 = IStandard->base.pIF->pDynamicParams->inputstream;
-	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(unk1, false, false);
+	unsigned char nInputStream = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(nInputStream, false, false);
 }
 
 void ISilentHillTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5bd20
@@ -1325,15 +1325,15 @@ void TTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5e8a0
 	// statement
 }
 
-void TTextMessageBound::ReturnPlayerControl() // STUB: SHH 0x10d5e9c0
+void TTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5e9c0
 {
 	if (!m_bImmobilizePlayer) return;
 
 
 	TGO::Interface_MasterCamera()->SetCameraInputLocked(false);
 
-	unsigned char unk1 = IStandard->base.pIF->pDynamicParams->inputstream;
-	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(unk1, false, false);
+	unsigned char nInputStream = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(nInputStream, false, false);
 }
 
 void TTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5ea20
