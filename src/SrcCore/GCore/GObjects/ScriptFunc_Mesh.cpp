@@ -179,19 +179,19 @@ TIDString scripting::TScriptCharacter::GetCharacterVariationName(int targetID) /
 	return pChar->m_idsVariationName;
 }
 
-// STUB: SHH 0x105c5570 ?SetCharacterVariation@TScriptCharacter@scripting@@QAE_NUTIDString@@H@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::SetCharacterVariation(TIDString sCharacterVariationName, int targetID) // FUNCTION: SHH 0x105c5570
+{
+	ICharacter* pChar = m_owner;
 
+	if (targetID > 0)
+		pChar = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+	pChar->m_idsVariationName = sCharacterVariationName;
+	if (pChar->m_idsVariationName.IsEmpty())
+		pChar->m_idsVariationName = TIDStringLiteral("Default");
 
-
-
-
-
-
-
-
-
-
+	return static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(pChar);
+}
 
 
 
