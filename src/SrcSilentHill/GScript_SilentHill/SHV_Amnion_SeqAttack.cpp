@@ -894,7 +894,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHandTurn) // FUNCTION: SHH 0x10a96eb0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(80, 80, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a97e60
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(81, -1, -1), ) // FUNCTION: SHH 0x10a97f50
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a97f70
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a97f70 // 91.8% same length in match.exe; lf.ps1 cannot compile this unit (/D flag), diff not inspected
 	int iAnimTick = c.Anim_GetTick(0);
 	if (iAnimTick > 57)
 		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
@@ -1013,7 +1013,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHandTurn) // FUNCTION: SHH 0x10a98e50
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(77, 77, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a99a90
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(78, -1, -1), ) // FUNCTION: SHH 0x10a99b80
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a99ba0
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a99ba0 // 91.8% same length in match.exe; lf.ps1 cannot compile this unit (/D flag), diff not inspected
 	int iAnimTick = c.Anim_GetTick(0);
 	if (iAnimTick > 57)
 		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
