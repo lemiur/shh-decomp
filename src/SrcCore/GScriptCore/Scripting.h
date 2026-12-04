@@ -480,8 +480,8 @@ struct TSequenceTable
 {
 	static void Init();
 	static TSequence* GetSequence(short index);
-	static TSequence** GetSequences();
-	static int GetNumSequences();
+	static TSequence** GetSequences() { return m_table; }
+	static int GetNumSequences() { return m_numSequences; }
 	static void Cleanup();
 
 private:
