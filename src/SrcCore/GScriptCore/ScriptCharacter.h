@@ -655,7 +655,7 @@ public:
 	void FX_SetProgram(unsigned int& fx, int programIndex, float value);
 private:
 	void FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude);
-public:
+public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	const char* Nav_ParentType();
 	bool Nav_IsSlipping();
 	bool Nav_HitWall();

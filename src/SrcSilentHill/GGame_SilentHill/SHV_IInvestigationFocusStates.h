@@ -16,7 +16,7 @@ struct TBlurJitter;
 
 struct IInvestigationFocusState
 {
-	inline IInvestigationFocusState(); // STUB: SHH 0x10e614d0 // Open. The PC invitation string array and owning member cleanup still produce different EH referents.
+	inline IInvestigationFocusState(); // FUNCTION: SHH 0x10e614d0
 	TIDString* GetInvitationTID();
 	void SetInvitationTID(TIDString);
 	void SetFocusPoint(IInvestigationFocusPoint* pFP);
@@ -79,9 +79,9 @@ struct IInvestigationFocusState
 };
 
 inline IInvestigationFocusState::IInvestigationFocusState()
-	: m_pFP(0), m_bDeactivateSelf(false), m_tidInvitation(""), m_fDelayTimer(0.0f),
+	: m_pFP(0), m_pObject(0), m_bDeactivateSelf(false), m_tidInvitation(""), m_fDelayTimer(0.0f),
 	  m_bPerformAction(true), m_bDelayPaused(false), m_fActionDelay(0.0f), m_fExitDelay(0.0f),
-	  m_idsAttachPntName("")
+	  m_pAttachTo(0), m_idsAttachPntName("")
 {
 }
 
