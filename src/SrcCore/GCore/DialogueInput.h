@@ -21,5 +21,5 @@ struct TTalker
 
 extern float gOldVelLen;
 extern float gNewVelLen;
-
+extern ICharacter* gPlayer;
 #endif

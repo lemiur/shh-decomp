@@ -316,17 +316,17 @@ void IStreamedCinematicManager::InitInLevel() // FUNCTION: SHH 0x107695d0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::CleanData() // FUNCTION: SHH 0x10769600
+{
+	if (m_assetData.IsPtrValid())
+	{
+		if (IStandard->base.pIF->pRes)
+		{
+			IStandard->base.pIF->Res()->Unlock(m_assetData.m_pResBase, false, false);
+			m_assetData = 0;
+		}
+	}
+}
 
 
 
@@ -2151,7 +2151,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x10768f10 ?PreCache@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107691f0 ?PreCacheStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769300 ?Init@IStreamedCinematicManager@@UAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10769600 ?CleanData@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 // STUB: SHH 0x10769690 ?LoadAnims@IStreamedCinematicManager@@AAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769750 ?FreeAnims@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769800 ?SetDependencyFlags@IStreamedCinematicManager@@AAEXPAUTResource_Base@@I@Z // Needs the streaming, asset, or audio state updates and their original calls.

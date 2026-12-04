@@ -29,10 +29,10 @@
 
 
 
-
-
-
-
+// GLOBAL: SHH 0x118f8538
+const char* DIALOGUE_TREE_COMMANDS[] = { "Up", "Right", "Down", "Left", 0 };
+// GLOBAL: SHH 0x118f854c
+const char* NEW_DIALOGUE_TREE_COMMANDS[] = { "Y", "X", "A", "B", 0 };
 struct TDialogueTreeResponseSerializer
 {
 	TDialogueTreeResponseSerializer();
@@ -203,16 +203,16 @@ TDialogueTreeResponse::~TDialogueTreeResponse() // FUNCTION: SHH 0x10d400f0
 	ClearAndDelete(m_dTriggerList);
 }
 
-
-
-
-
-
-
-
-
-
-
+void TDialogueTreeResponse::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d40170 // The formatter calls agree, but the XML template expansions reserve a larger frame.
+{
+	f.XML_Attr("StartGhosted", m_bGhosted);
+	f.XML_Attr("IsExitResponse", m_bIsExitResponse);
+	f.XML_Attr("Name", m_responseName);
+	f.XML_Attr("TextTag", m_textTag);
+	f.XML_EnumAttr("Command", reinterpret_cast<int&>(m_eCommand), DIALOGUE_TREE_COMMANDS);
+	f.XML_EnumAttr("Button", reinterpret_cast<int&>(m_eCommand), NEW_DIALOGUE_TREE_COMMANDS);
+	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
+}
 
 void TDialogueTreeResponse::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d40220
 {
@@ -399,33 +399,33 @@ void TDialogueTreeTopic::UpdateResponses() // FUNCTION: SHH 0x10d40a40
 	}
 }
 
+TDialogueTreeResponse* TDialogueTreeTopic::GetNextAvailableResponse(TDialogueTreeCommand eCommand) const // FUNCTION: SHH 0x10d40ab0
+{
+	for (int i = 0, maxLength = m_dResponseList.Length(); i < maxLength; ++i)
+	{
+		if (m_dResponseList[i]->IsGhosted() == true)
+			continue;
 
+		if (m_dResponseList[i]->GetCommand() != eCommand)
+			continue;
 
+		bool bAlreadyUsed = false;
 
+		for (int j = 0; j < DTC_Count; ++j)
+		{
+			if (m_dResponseList[i] == m_dCurrentResponseList[j])
+			{
+				bAlreadyUsed = true;
+			}
+		}
 
+		if (bAlreadyUsed)
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		return m_dResponseList[i];
+	}
+	return 0;
+}
 
 
 
@@ -546,22 +546,22 @@ void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 
 
 
+void TDialogueTreeData::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d415b0
+{
+	m_firstTopic.Serialize(archive);
+	m_firstConversation.Serialize(archive);
+	archive << m_bDisabled;
 
+	for (int i = 0; i < m_dTopicList.Length(); ++i)
+	{
+		m_dTopicList[i]->SerializePersistentData(archive);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_dConversationList.Length(); ++i)
+	{
+		m_dConversationList[i]->SerializePersistentData(archive);
+	}
+}
 
 void TDialogueTreeData::Tick(float elapsed) // FUNCTION: SHH 0x10d41680
 {
@@ -621,22 +621,22 @@ bool TDialogueTreeData::IsDisabled() const // FUNCTION: SHH 0x10d417b0
 }
 
 
+void TDialogueTreeData::PlayRefusal() // FUNCTION: SHH 0x10d41800
+{
+	IObject* pSpeaker = TGO::Interface_DialogueEngine()->GetActorFromTag(m_refusalSpeakerTag);
 
 
+	if (m_refusalSpeakerTag.IsEmpty())
+	{
+		TGO::Interface_DialogueEngine()->SetDialogueTreeActive(true);
+	}
 
+	m_refusalThread = TGO::Interface_DialogueEngine()->PlayDialog(pSpeaker, m_refusalDialogueType, m_refusalDialogueTag,
+		m_refusalListenerTag, m_refusalSpeakerTag, m_refusalLineID);
 
+	TGO::Interface_DialogueEngine()->SetDialogueTreeActive(false);
 
-
-
-
-
-
-
-
-
-
-
-
+}
 bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 {
 	if (TGO::Interface_DialogueEngine()->IsThreadPlaying(m_refusalThread))

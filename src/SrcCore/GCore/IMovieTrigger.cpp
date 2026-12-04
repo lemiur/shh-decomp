@@ -24,7 +24,7 @@ TArray<TString> s_MovieNames;
 // FUNCTION: SHH 0x103782a0 ?OnHeapReset@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10378680 ?At@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEAAUTLineEntry@TMovieSubtitleManager@@H@Z
 // FUNCTION: SHH 0x10378770 ??$Destroy@PAUTLineEntry@TMovieSubtitleManager@@@opt@@YAXPAUTLineEntry@TMovieSubtitleManager@@0@Z
-
+#include "GObjects/CommandManager.h"
 template TArray<TMovieSubtitleManager::TLineEntry>::TArray();
 template TArray<TMovieSubtitleManager::TLineEntry>::~TArray();
 template void TArray<TMovieSubtitleManager::TLineEntry>::Clear();
@@ -550,7 +550,11 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 
 
 
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
+void IMovieTrigger::StopMovie() // STUB: SHH 0x10375ca0 // The scene calls agree. The stack slot for the memory-retention check still differs.
+{
+	m_stoppedOnce = true;
 
 
 
@@ -558,7 +562,23 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 
 
 
+	if (m_bSceneStateChanged)
+	{
 
+		TRndScene::RestoreAllActiveLists();
+		TRndScene::SetActive(TRndScene::Get3DDebugList(), true);
+		TRndScene::SetActive(TRndScene::Get2DDebugList(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI2DListID(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI3DListID(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI2DPost3DListID(), true);
+		m_bSceneStateChanged = false;
+		TGO::ResumeFreezeState();
+	}
+	if (!IsKeptInMemory())
+	{
+		UnloadMovie();
+	}
+}
 
 
 
@@ -607,54 +627,34 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 
 
 
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
+bool IMovieTrigger::CheckUserInput() const // FUNCTION: SHH 0x10375eb0
+{
 
+	if (!m_bAllowSkipMovie)
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bIsFadingOnEnd)
+	{
+		return false;
+	}
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+	// Command IDs from the Xbox 360 symbols.
+	enum { COMMAND_SKIP_CUTSCENE = 0x45, COMMAND_UI_START = 0x30 };
+	if (TGO::GetButton(COMMAND_SKIP_CUTSCENE, inputStream, false))
+	{
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, COMMAND_UI_START, true);
+		return true;
+	}
+
+	return false;
+}
 
 
 

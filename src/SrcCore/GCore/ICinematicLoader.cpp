@@ -11,17 +11,17 @@ IStreamedCinematicManager* ICinematicLoader::s_pFinalizeCinematic;
 // GLOBAL: SHH 0x11aa12a8
 TSynchronizationEvent* ICinematicLoader::s_pLoadSync;
 
-
-
-
-
-
-
-
-
-
-
-
+// Equal order values follow the same return branch as greater values.
+int CompareCinematics(const IStreamedCinematicManager** ppCine1, const IStreamedCinematicManager** ppCine2) // FUNCTION: SHH 0x10756a80
+{
+	int order1 = (*ppCine1)->GetCinematicOrder();
+	int order2 = (*ppCine2)->GetCinematicOrder();
+	if (order1 >= order2)
+	{
+		return 1;
+	}
+	return -1;
+}
 
 INSTANCE_IMPLEMENT(ICinematicLoader, IEntity) // FUNCTION: SHH 0x10756ac0 // FUNCTION: SHH 0x10756ad0 // FUNCTION: SHH 0x10756ae0 // FUNCTION: SHH 0x10756af0 // FUNCTION: SHH 0x10756b00
 
@@ -218,7 +218,7 @@ template void TArray<IStreamedCinematicManager*>::MoveToNewBuffer();
 template void TArray<IStreamedCinematicManager*>::SetAllocLength(int);
 template IStreamedCinematicManager** TArray<IStreamedCinematicManager*>::Allocate(int);
 
-// STUB: SHH 0x10756a80 ?CompareCinematics@@YAHPAPBUIStreamedCinematicManager@@0@Z // Recover the inline cinematic order accessor.
+
 // STUB: SHH 0x10756e70 ?InitInLevel@ICinematicLoader@@UAEXXZ // Recover collection, ordering, and memory-pool setup.
 // STUB: SHH 0x107572e0 ?EnsureLoaded@ICinematicLoader@@QAEXH@Z // Recover the async load and retry branches.
 // STUB: SHH 0x107573f0 ?AsyncStreamFunc@ICinematicLoader@@CAXABUTIDString@@PAX@Z // Recover the worker's ownership and synchronization.

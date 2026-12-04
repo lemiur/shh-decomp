@@ -49,7 +49,7 @@ struct IMovieTrigger : public ITrigger /* +0x0 */ {
 	bool IsLooping() const;
 	bool IsFullScreen() const; // imovietrigger.h:54
 	bool PlayBehindUI() const;
-	bool IsKeptInMemory() const; // imovietrigger.h:56
+	bool IsKeptInMemory() const { return m_bKeepMovieInMemory; } // imovietrigger.h:56
 protected:
 	void LoadMovie(); // imovietrigger.cpp:465
 	void UnloadMovie(); // imovietrigger.cpp:482

@@ -12,7 +12,7 @@
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "XMLSpecialFXManager.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
+#include "ICinematicsPlayer.h"
 
 
 
@@ -1388,7 +1388,8 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x107514c0 ??$XML_Attr@E@TXMLPropertyFormatter@@QAE_NPBDAAE@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x107517b0 ??$XML_Attr@G@TXMLPropertyFormatter@@QAE_NPBDAAG@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10751930 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x10751b10 ??$rtti_cast@UICinematicsPlayer@@@@YAPAUICinematicsPlayer@@PAUTRTTI@@@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10751b10 ??$rtti_cast@UICinematicsPlayer@@@@YAPAUICinematicsPlayer@@PAUTRTTI@@@Z
+template ICinematicsPlayer* rtti_cast<ICinematicsPlayer>(TRTTI*);
 // STUB: SHH 0x10751b80 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10751d60 ??$XML_Attr@E@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAE@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10752080 ??$XML_Attr@G@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAG@Z // Needs the original template body or its instantiating caller.

@@ -737,27 +737,27 @@ void TCine_LocalRotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778
 
 
 
+void TCine_LookAt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107783a0
+{
+	TCine_Interp::Serialize(aArchive);
+
+	if (aArchive.IsReading())
+	{
 
 
+		int nID;
+		aArchive << nID;
 
+		m_pLookAtObject = reinterpret_cast<IObject*>(nID);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_bObjectPointerContainsID = true;
+	}
+	else
+	{
+		int nID = m_pLookAtObject.GetPtr() ? m_pLookAtObject.GetPtr()->GetID() : -1;
+		aArchive << nID;
+	}
+}
 void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10778480 // Retail retains more stack storage around the hash lookup.
 {
 
@@ -1005,26 +1005,26 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10778
 
 
 
+bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x10778de0
+{
+	bool bIsRef = false;
 
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstance = RefLinkToInstCast(nRef);
 
+		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		{
+			if (m_dTriggerObjects.At(i).GetPtr() == pInstance)
+			{
+				bIsRef = true;
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
+}
 
 
 
@@ -1118,21 +1118,21 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 
 
 
+bool TCine_Trigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10779290
+{
+	TCine_Trigger* pOther = rtti_cast<TCine_Trigger>(pEvent);
+	// The original requires both end-of-cutscene flags to be set.
+	return pOther ? pOther->m_bObjectArrayContainsIDs == m_bObjectArrayContainsIDs && m_dTriggerObjects == pOther->m_dTriggerObjects && pOther->m_bUntrigger == m_bUntrigger && pOther->m_bDontTriggerWhenSkipping == m_bDontTriggerWhenSkipping && pOther->m_bUntriggerAtEndOfCutscene && m_bUntriggerAtEndOfCutscene : false;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCine_Trigger::Prop_Serialize() // FUNCTION: SHH 0x10779350
+{
+	TCine_Event::Prop_Serialize();
+	Prop_AddInstPtrList("Objects", m_dTriggerObjects, 16, 0)->SetHelpText("Pick the objects to trigger.");
+	Prop_AddBool("Untrigger", m_bUntrigger, 0)->SetHelpText("True mean it will untrigger.  False means it will trigger.");
+	Prop_AddBool("Don't Trigger When Skipping", m_bDontTriggerWhenSkipping, 0);
+	Prop_AddBool("Untrigger At End Of Cutscene", m_bUntriggerAtEndOfCutscene, 0);
+}
 
 
 

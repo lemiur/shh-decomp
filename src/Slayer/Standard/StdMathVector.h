@@ -206,7 +206,7 @@ __declspec(align(16)) struct TVector4
 	float y;
 	float z;
 	float w;
-
+	float Normalize();
 	void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{
@@ -377,6 +377,21 @@ inline TVector4P::TVector4P(const TVector4P& pSrc)
 	y = pSrc.y;
 	z = pSrc.z;
 	w = pSrc.w;
+}
+
+inline float TVector4::Normalize() // FUNCTION: SHH 0x107b3a40
+{
+	float length = (float)sqrt(x * x + y * y + z * z + w * w);
+	if (length == 0.0f)
+	{
+		return 0.0f;
+	}
+	float inverseLength = 1.0f / length;
+	x *= inverseLength;
+	y *= inverseLength;
+	z *= inverseLength;
+	w *= inverseLength;
+	return length;
 }
 
 #endif

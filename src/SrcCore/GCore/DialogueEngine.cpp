@@ -19,7 +19,7 @@ struct TTagList
 	TArray<ICharacter*> dCharacter;
 };
 #include "StdPack.h"
-
+#include "IStreamedCinematicManager.h"
 
 
 
@@ -1089,17 +1089,17 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-// bool TDialogueEngine::HasCinematicElapsed(float time) // STUB: SHH 0x101252c0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c0
+{
+	IStreamedCinematicManager* pCinematic = IStreamedCinematicManager::IsStreamingCinePlaying();
+	if (pCinematic && !m_bSkipping)
+	{
+		time -= m_audioLatency + 0.1f;
+		float elapsed = pCinematic->GetTickCount();
+		return time <= elapsed;
+	}
+	return true;
+}
 
 
 
@@ -1563,19 +1563,19 @@ bool TDialogueEngine::IsTypePlaying(const char* Type) // FUNCTION: SHH 0x1012713
 	return false;
 }
 
-// bool TDialogueEngine::IsLineSpecial(int Index) // STUB: SHH 0x101271c0 // The retail body remains to reconstruct.
+bool TDialogueEngine::IsLineSpecial(int Index) // FUNCTION: SHH 0x101271c0
+{
 
-
-
-
-
-
-
-
-
-
-
-
+	if (Index >= 0 &&
+		Lines[Index].PlayedCount == 0 &&
+		AToI(*Lines[Index].Name.Mid(9, 3)) < 800 &&
+		((Lines[Index].Tag != "" && StrLen(*Lines[Index].Tag) != 3) ||
+			Lines[Index].Conditional.Length() > 0))
+	{
+		return true;
+	}
+	return false;
+}
 
 int TDialogueEngine::IsObjectTalking(IObject* pObject) // FUNCTION: SHH 0x10127350
 {

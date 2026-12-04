@@ -7,10 +7,10 @@
 static const double DIALOGUE_HEAVY_HIT_DAMAGE = 35.0;
 #include "GObjects/AI.h"
 #include "GObjects/GO.h"
-
+#include "StdCollision.h"
 float gOldVelLen; // GLOBAL: SHH 0x11a729e8
 float gNewVelLen; // GLOBAL: SHH 0x11a729f4
-
+ICharacter* gPlayer; // GLOBAL: SHH 0x11a729fc
 
 
 
@@ -864,11 +864,11 @@ bool TDialogueEngine::EBL(ICharacter* p) // FUNCTION: SHH 0x10147240
 
 
 
-
-
-
-
-
+bool TDialogueEngine::PawnSeesPlayer(ICharacter* p) // FUNCTION: SHH 0x101473d0
+{
+	TCollision first;
+	return !TGO::TestCollision_LineTrace(first, TGO::GetEyeLocation(p), TGO::GetEyeLocation(gPlayer), 0.0f, 0x0c, 0, 0);
+}
 
 
 
