@@ -8,7 +8,7 @@
 
 namespace TAnimationAPI { struct TSkeletonState; }
 struct TGMAnimMesh;
-
+#define MAX_SLOT_ANIM 32
 struct TAnimPlayState {
 	TAnimPlayState() { Reset(); }
 	TAnimPlayState& operator=(const TAnimPlayState& in); // gmanimmesh.cpp:42

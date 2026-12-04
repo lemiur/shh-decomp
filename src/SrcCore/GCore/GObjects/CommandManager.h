@@ -196,6 +196,7 @@ inline TInputStream::TInputStream() // STUB: SHH 0x10113a30 // Needs the binding
 
 struct TRumble
 {
+	friend struct TCommandManager; // PlayRumble binds an effect to its stream and device.
 protected:
 	INPUT_DEVICE m_device;
 	unsigned char m_bDevID;
@@ -376,6 +377,8 @@ public:
 	const char* InputDeviceToString(unsigned char eDevice); // commandmanager.cpp:2123
 	const char* CommandToString(unsigned char cmd); // commandmanager.cpp:2146
 	const char* BindTargetToString(unsigned char eObject, unsigned char bBind); // commandmanager.cpp:2207
+	const char* GetObjectBindString(unsigned char eObject, unsigned char bBinding); // PC only
+	const char* GetPrettyObjectBindString(unsigned char eObject, unsigned char bBinding); // PC only
 	bool CommandWasOn(unsigned char stream, unsigned char Command, bool Buffered, unsigned int BackTicks); // commandmanager.cpp:1652
 	unsigned int CommandOn(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks); // commandmanager.cpp:1517
 	bool IsMouseMovingLeft();
@@ -407,6 +410,15 @@ public:
 	static void SetDeadZone(void* pFloat); // commandmanager.cpp:2551
 	const TInputData& GetInputFrameData(unsigned char, int) const;
 	void ClearLockedInputStream();
+	bool IsAnyMouseButtonDown();
+	unsigned char GetMouseButtonDown(unsigned char& bDevID);
+	bool IsAnyControllerButtonDown();
+	unsigned char GetControllerButtonDown(unsigned char& bDevID);
+	bool IsAnyControllerAxisMoving();
+	unsigned char GetControllerAxisMoving(unsigned char& bDevID);
+	bool IsKeyBoardKeyDown(unsigned char key);
+	bool IsAnyKeyboardKeyDown();
+	unsigned char GetKeyboardKeyDown(unsigned char& bDevID);
 }; // sizeof 0x9B0
 struct IToggleCharacterInputDisable : public IEntity
 {

@@ -74,7 +74,7 @@ inline TVector TMatrix4::operator*(const TVector& vec) const
 	Matrix4Transform(&result, this, &vec);
 	return result;
 }
-
+void Matrix3Mul(TMatrix3* pDst, const TMatrix3* pMat1, const TMatrix3* pMat2);
 struct TMatrix3
 {
 	void RetrieveScale(TVector* scale) const;
@@ -87,6 +87,7 @@ struct TMatrix3
 	TMatrix3(const TMatrix3& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; }
 	void Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2);
 	TMatrix3& operator*=(const TMatrix3& p);
+	TMatrix3 operator*(const TMatrix3& p) const { TMatrix3 result; Matrix3Mul(&result, this, &p); return result; }
 	TVector operator*(const TVector& p) const;
 	void ExtractScale(TVector* pDst);
 	void InsertScale(const TVector& vSrc);

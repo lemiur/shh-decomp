@@ -215,12 +215,12 @@ void char_script_Smog::TickScript(float elapsed) // FUNCTION: SHH 0x109d95f0
 
 
 
-bool char_script_Smog::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x109d9620
+bool char_script_Smog::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109d9620
 {
-
-	// statement
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_Smog); bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
+	if (moveCondition & 0x1000000) pass &= c.tImmuneToShotgunTime > 0;
+	return pass;
 }
 
 
@@ -408,18 +408,18 @@ void char_script_Smog::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-void char_script_Smog::TickStateManager(float elapsed) // STUB: SHH 0x109d9e90
+void char_script_Smog::TickStateManager(float elapsed) // FUNCTION: SHH 0x109d9e90
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

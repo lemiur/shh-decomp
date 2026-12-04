@@ -85,7 +85,7 @@ struct IInstance : public TPropertyHandler /* +0x0 */ {
 	static int GetNextID(); // iinstance.h:148
 	static void SetCameraTransform(const TMatrix4* pCameraTransform); // iinstance.h:150
 	static const TMatrix4* GetCameraTransform(); // iinstance.h:151
-	static void SetPlayerTransform(const TMatrix4* pPlayerTransform); // iinstance.h:153
+	static void SetPlayerTransform(const TMatrix4* pPlayerTransform) { sm_pPlayerTransform = pPlayerTransform; } // iinstance.h:153
 	static const TMatrix4* GetPlayerTransform(); // iinstance.h:154
 	static void SetSceneArchiveVersion(unsigned int ver); // iinstance.h:156
 	static unsigned int GetSceneArchiveVersion();
@@ -118,5 +118,7 @@ inline bool IInstance::IsExportable() const
 {
 	return false;
 }
+
+TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance); // iinstance.cpp:429
 
 #endif

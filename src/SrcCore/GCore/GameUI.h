@@ -65,7 +65,7 @@ struct TGameInterface
 	void AddReaction(const TReactionDesc& desc);
 	void AddComboDisplay(const TString&);
 	void ClearComboDisplays();
-	TReactionDescDetailed& GetDetailedReaction();
+	TReactionDescDetailed& GetDetailedReaction() { return m_detailedReaction; } // gameui.h:124
 	void Reset();
 	void OnMapUnload();
 

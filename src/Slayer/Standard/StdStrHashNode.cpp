@@ -156,7 +156,7 @@ namespace StringsManager
 
 		void* AllocateRawMemoryForStrHashNode(int length) // FUNCTION: SHH 0x10c97140
 		{
-			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_RENDER));
+			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STRINGHASHNODEMODIFY));
 			if (!s_bBlocksAllocated)
 				SetupMemoryPool();
 
@@ -170,7 +170,7 @@ namespace StringsManager
 
 		void FreeRawMemoryForStrHashNode(void* p, int length) // FUNCTION: SHH 0x10c971f0
 		{
-			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_RENDER));
+			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STRINGHASHNODEMODIFY));
 			unsigned int size = TStrHashNode::ComputeRawMemorySize(length);
 			Deallocate(p, size);
 		}

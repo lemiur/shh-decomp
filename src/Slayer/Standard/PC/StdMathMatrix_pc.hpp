@@ -6,7 +6,7 @@
 #include "../StdAssert.h"
 #include "../Standard.h"
 #include <xmmintrin.h>
-
+#include "StdMathVector_pc.hpp"
 
 
 

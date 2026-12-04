@@ -29,6 +29,7 @@ __declspec(align(16)) struct TVector {
 	bool IsZero() const { return x == 0.0 && y == 0.0 && z == 0.0; } bool IsNonZero() const { return !(x == 0.0 && y == 0.0 && z == 0.0); }
 	void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007b9a0
 	TVector operator+(const TVector& pSrc) const; // stdmathvector_x360.hpp:109
+	TVector operator+(float pAdd) const; // stdmathvector_x360.hpp
 	static const TVector UNITY;
 	static const TVector ZERO;
 	TVector operator-() const;
@@ -55,6 +56,11 @@ __declspec(align(16)) struct TVector {
 inline TVector TVector::operator-() const
 {
 	return TVector(-x, -y, -z);
+}
+
+inline TVector TVector::operator+(float pAdd) const // FUNCTION: SHH 0x10cd8b40
+{
+	return TVector(x + pAdd, y + pAdd, z + pAdd);
 }
 
 // Emitted out of line at 0x1007c500 (StdMathInterpolator.obj).
@@ -91,11 +97,6 @@ inline float TVector::operator^(const TVector& pSrc) const // FUNCTION: SHH 0x10
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
 }
 
-// Emitted out of line at 0x1007f0b0 (StdMathMatrix.obj).
-inline float TVector::Length() const
-{
-	return (float)sqrt(LengthSquared());
-}
 
 inline TVector TVector::operator-(const TVector& pSrc) const
 {

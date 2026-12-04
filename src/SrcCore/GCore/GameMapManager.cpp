@@ -1662,7 +1662,7 @@ TSurfacePropsPreCacher::~TSurfacePropsPreCacher() // FUNCTION: SHH 0x101f51a0
 	ClearAndDelete(tempArray);
 }
 
-bool TGameMapManager::IncludePreCacheStep() // STUB: SHH 0x101f2c60 // Verify the PC static-parameter offset.
+bool TGameMapManager::IncludePreCacheStep() // FUNCTION: SHH 0x101f2c60
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache)
 		return false;

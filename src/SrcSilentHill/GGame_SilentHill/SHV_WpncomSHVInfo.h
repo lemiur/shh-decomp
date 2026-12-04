@@ -58,7 +58,7 @@ public:
 	virtual bool EndAction(const int actionToFinish); // override, shv_wpncomshvinfo.cpp:144
 	ePickupType GetPickupType() const;
 	void GetSmallIconTexture(TResource<TRndTexture>& pTexture); // shv_wpncomshvinfo.cpp:83
-	const char* GetSmallIconFileName() const; // shv_wpncomshvinfo.h:78
+	const char* GetSmallIconFileName() const { return *m_smallIconFileName; } // shv_wpncomshvinfo.h:78
 	TIDString GetTitleTextTag() const; // shv_wpncomshvinfo.h:80
 	TIDString GetDescriptionTextTag() const; // shv_wpncomshvinfo.h:81
 	TIDString GetPickupTextTag() const; // shv_wpncomshvinfo.h:82

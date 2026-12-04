@@ -70,11 +70,11 @@ public:
 	void PreCacheSecondaryModel(const char* modelName);
 	void LoadSecondaryModel(const char* modelName);
 	void SwapForSecondaryModel();
-	bool IsUsingSecondaryModel();
+	bool IsUsingSecondaryModel() { return m_bSecondaryModelSet; }
 	void PreCacheTertiaryModel(const char* modelName);
 	void LoadTertiaryModel(const char* modelName);
 	void SwapForTertiaryModel();
-	bool IsUsingTertiaryModel();
+	bool IsUsingTertiaryModel() { return m_bTertiaryModelSet; }
 	virtual bool Load_Mesh();
 	void Replace_Mesh(int meshIndex);
 
@@ -88,6 +88,11 @@ public:
 	float m_additionalHeadYawDegOrig;
 	float m_additionalHeadCountdown;
 	float m_additionalHeadCountdownOrig;
+	bool unk2378; // PC only, cleared by the constructor
+	bool unk2379; // PC only, read by char_script_Alex::IsRadioVisible and IsFlashLightVisible
+	bool unk237A; // PC only, read by char_script_Alex::IsRadioVisible
+	bool unk237B; // PC only, read by char_script_Alex::IsFlashLightVisible
+	bool unk237C; // PC only, set by char_script_Alex::SetPlayerDied
 };
 
 #endif

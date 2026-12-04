@@ -107,16 +107,16 @@ bool TInputDeviceXboxController::CanUnblock(TInputData& data) // FUNCTION: SHH 0
 
 
 
-void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbstickValueY, float& thumbstickValueXOut, float& thumbstickValueYOut) // STUB: SHH 0x10f47e20 // The recovered clamp and dead zones have the retail extent, with different local slots and floating-point evaluation order.
+void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbstickValueY, float& thumbstickValueXOut, float& thumbstickValueYOut) // STUB: SHH 0x10f47e20 // Slots match retail; retail evaluates the x*x term before magnitude*magnitude in the ySquared subtraction.
 {
 
 	float axisX = static_cast<float>(sThumbstickValueX) * kThumbstickScale;
 	float y = static_cast<float>(sThumbstickValueY) * kThumbstickScale;
-	float radius = sqrtf(axisX * axisX + y * y);
+	float magnitude = sqrtf(axisX * axisX + y * y);
 
-	radius -= kThumbstickDeadZone;
+	magnitude -= kThumbstickDeadZone;
 
-	if (radius <= 0.0f)
+	if (magnitude <= 0.0f)
 	{
 		thumbstickValueXOut = 0.0f;
 		thumbstickValueYOut = 0.0f;
@@ -124,15 +124,15 @@ void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbsti
 	}
 
 
-	radius /= kThumbstickSaturation - kThumbstickDeadZone;
+	magnitude /= kThumbstickSaturation - kThumbstickDeadZone;
 
-	if (radius > 1.0f)
-		radius = 1.0f;
+	if (magnitude > 1.0f)
+		magnitude = 1.0f;
 
 
-	float ratio = y / axisX;
-	thumbstickValueXOut = sqrtf(radius * radius / (ratio * ratio + 1.0f));
-	float ySquared = radius * radius - thumbstickValueXOut * thumbstickValueXOut;
+	float tangent = y / axisX;
+	thumbstickValueXOut = sqrtf(magnitude * magnitude / (tangent * tangent + 1.0f));
+	float ySquared = magnitude * magnitude - thumbstickValueXOut * thumbstickValueXOut;
 	thumbstickValueYOut = sqrtf(ySquared < 0.0f ? -ySquared : ySquared);
 
 	if (axisX < 0.0f)

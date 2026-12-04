@@ -1254,7 +1254,7 @@ public:
 
 
 
-	bool Health_Critical(); // icharacter.h:1257
+	bool Health_Critical() { return m_fCriticalHealth + 0.001f >= m_health.current; } // icharacter.h:1257
 	float Health_GetMax() const; // icharacter.cpp:7065
 	void Health_SetMax(float max); // icharacter.cpp:7070
 	void Health_SetAmount(float amt); // icharacter.cpp:7075
@@ -1479,7 +1479,7 @@ public:
 
 
 	void SetHordeManager(void* manager); // icharacter.h:1481
-	void HordeManage(bool bShutdown); // icharacter.h:1482
+	void HordeManage(bool bShutdown) { m_bHordeShutdown = bShutdown; } // icharacter.h:1482
 	bool IsHordeManaged() { return m_bHordeShutdown; } // icharacter.h:1483
 	void* GetHordeManager();
 	bool m_bHordeShutdown;
