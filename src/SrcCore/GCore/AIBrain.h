@@ -307,7 +307,7 @@ public:
 	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
 	EAIStalkMode Get_StalkMode() const { return m_eStalkMode; }
 	void Set_DestPos(const TVector& vDest);
-
+	void Set_ScriptedTargetObject(unsigned int hObject) { m_hScriptedTargetObject = hObject; }
 	void Set_ScriptedHint(int nHint) { m_nScriptedHint = nHint; }
 	IAIHint* Get_DestinationHint() const { return m_pDestHint.GetPtr(); }
 	void Set_LastAttackTimeRanged(float fTime) { m_fLastAttackTimeRanged = fTime; }
