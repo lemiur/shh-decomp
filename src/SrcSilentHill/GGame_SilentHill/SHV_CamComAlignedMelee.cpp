@@ -212,15 +212,15 @@ void TCamComAlignedMelee::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 
 
 
-// STUB: SHH 0x10cf9350 ?Move@TCamComAlignedMelee@@QAEXABUTVector@@M@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
+void TCamComAlignedMelee::Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10cf9350
+{
+	if (m_scriptedOffsetInterpSecs != 0.0)
+	{
+		m_lastScriptedOffset = m_scriptedOffset;
+	}
+	m_scriptedOffset = offset;
+	m_scriptedOffsetInterpSecs = seconds;
+}
 
 void TCamComAlignedMelee::LockTo(int objectID) // FUNCTION: SHH 0x10cf93d0
 {

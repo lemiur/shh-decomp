@@ -1,3 +1,4 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComAnim.h"
 #include "InstanceManager.h"
@@ -8,8 +9,7 @@
 #include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 // include: c:\slayer\PC
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -73,58 +73,58 @@ void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfbd1
 
 
 
-// STUB: SHH 0x10cfbd40 ?Init@TCamComAnim@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
+
+void TCamComAnim::Init(ICameraControl* pOwner) // STUB: SHH 0x10cfbd40 // File-name construction and the warning path use different temporary lifetimes.
+{
+	TCameraControlComponentBase::Init(pOwner);
+
+	for (int i = 0, Count = m_dAnimations.Length(); i < Count; ++i)
+	{
+		TCameraAnim& CamAnim = m_dAnimations.At(i);
 
 
+		if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(CamAnim.m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM))
+		{
+			TResource<HavokAnimationAPI::THavokAnimData> animHandle;
+			animHandle = IStandard->base.pIF->Res()->GetResource(TFileName(CamAnim.m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM);
+
+			IStandard->base.pIF->Res()->Lock(animHandle.GetResourceBase(), 0);
+
+			if (animHandle.IsPtrValid())
+			{
+				CamAnim.m_AnimationHandle = animHandle;
+			}
+			else
+			{
+				Warning(WARNING_Cinematics, TString("TCamComAnim: Corrupt camera animation file %s", CamAnim.m_AnimationName.GetBufPtr()));
+			}
+		}
+		else
+		{
+			Warning(WARNING_Cinematics, TString("TCamComAnim: resource \"%s\" doesn't exist.", CamAnim.m_AnimationName.GetBufPtr()));
+		}
+	}
+
+}
 
 
+void TCamComAnim::PreCache(ICameraControl* pOwner) // STUB: SHH 0x10cfc0c0 // The file-name overload and query temporary still expand differently.
+{
 
 
+	for (int i = 0, Count = m_dAnimations.Length(); i < Count; ++i)
+	{
+		TCameraAnim& CamAnim = m_dAnimations.At(i);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cfc0c0 ?PreCache@TCamComAnim@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(CamAnim.m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM))
+		{
+			TResource<HavokAnimationAPI::THavokAnimData> animHandle;
+			animHandle = IStandard->base.pIF->Res()->PreCache( // The original discards the precached handle.
+				TIDString(TFileName(CamAnim.m_AnimationName, LOWERCASE).GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_ANIM, 0);
+		}
+	}
+}
 
 
 // STUB: SHH 0x10cfc220 ?ModifyCameraData@TCamComAnim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
@@ -281,17 +281,17 @@ void TCamComAnim::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) 
 
 
 
-// STUB: SHH 0x10cfcd70 ?PlayAnimation@TCamComAnim@@QAEXABUTString@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
+void TCamComAnim::PlayAnimation(const TString& AnimationName) // FUNCTION: SHH 0x10cfcd70
+{
+	for (int i = 0, Count = m_dAnimations.Length(); i < Count; ++i)
+	{
+		if (m_dAnimations[i].m_AnimationName == AnimationName)
+		{
+			PlayAnimation(i);
+			break;
+		}
+	}
+}
 
 
 
@@ -591,7 +591,7 @@ template TCamComAnim::TCameraAnim* TArray<TCamComAnim::TCameraAnim>::Allocate(in
 // FUNCTION: SHH 0x10cfee30 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cfefc0 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cff0e0 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // Awaiting the owning inline or template body.
-// STUB: SHH 0x10cff2b0 ??$Prop_AddGrpList__@UTCameraAnim@TCamComAnim@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@FG0H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cff2b0 ??$Prop_AddGrpList__@UTCameraAnim@TCamComAnim@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@FG0H@Z
 // FUNCTION: SHH 0x10cff610 ?GetTypeInfo@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE?AUTTypeInfoPrim@@XZ // Not emitted by the reconstructed callers.
 // FUNCTION: SHH 0x10cff640 ?IsTypeOf@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE_NUTTypeInfoPrim@@@Z // Not emitted by the reconstructed callers.
 // FUNCTION: SHH 0x10cff6c0 ?GetParentTypeInfo@?$TProperty_GroupList@UTCameraAnim@TCamComAnim@@@@UBE?AUTTypeInfoPrim@@XZ // Not emitted by the reconstructed callers.

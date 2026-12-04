@@ -2,7 +2,7 @@
 #define CAMCOMANIMATEDCAMERA_H
 
 #include "CameraControlComponents.h"
-
+#include "ICameraAnim.h"
 struct ICharacter;
 struct TCameraPlaying;
 struct TCamComAnimatedCameraState;
@@ -110,5 +110,39 @@ public:
 
 	static void SetLooping(bool bLooping);
 };
+
+struct TCamComAnimatedCameraState
+{
+	TCamComAnimatedCameraState();
+	TCameraPlaying m_cameraPlaying;
+	eCamComAnimatedCameraState m_state;
+	TVector m_lastPos;
+	TVector m_lastFoc;
+	float m_lastFOV;
+	float m_animTotal;
+	float m_animToDurRatio;
+	float m_animElapsed;
+	float m_animUnit;
+	float m_tweenUnit;
+	float m_animTime;
+	bool m_bLooping;
+	bool m_bFirstTime;
+	TMatrix4 m_animatedCameraMatrix;
+	bool m_bTweenFromAnimCam;
+	TMatrix4 m_tweenFromAnimCamMat;
+	bool m_bDoExtraFrame;
+	float m_previousTime;
+	bool m_bKeepHackingTillThisWorks;
+};
+
+inline void TCamComAnimatedCamera::SetLooping(bool bLooping)
+{
+	sm_sharedState.m_bLooping = bLooping;
+}
+
+inline bool TCamComAnimatedCamera::IsPlaying() const
+{
+	return sm_sharedState.m_cameraPlaying.m_isRunning;
+}
 
 #endif

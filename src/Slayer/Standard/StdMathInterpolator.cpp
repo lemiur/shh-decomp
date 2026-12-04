@@ -256,7 +256,7 @@ TTrajectory::~TTrajectory() // FUNCTION: SHH 0x1007d280
 	m_dDeltas.Clear();
 }
 
-void TTrajectory::GenerateQuadraticTrajectory(const TVector& initialPosition, const TVector& velocity, int tickCount, float gravity) // STUB: SHH 0x1007d5e0 // The sample loop has a different floating-point schedule and delta temporaries.
+void TTrajectory::GenerateQuadraticTrajectory(const TVector& initialPosition, const TVector& velocity, int tickCount, float gravity) // FUNCTION: SHH 0x1007d5e0
 {
 	TArray<TVector> deltas;
 	TVector currentPosition(initialPosition);
@@ -277,8 +277,14 @@ void TTrajectory::GenerateQuadraticTrajectory(const TVector& initialPosition, co
 		lastPosition = currentPosition;
 		time += tickTime;
 	}
-	for (int i = deltas.Length(); i > 0; --i)
-		m_dDeltas.Push(deltas.Pop());
+	if (deltas.Length() > 0)
+	{
+		int deltaLength = deltas.Length();
+		do
+		{
+			m_dDeltas.Push(deltas.Pop());
+		} while (--deltaLength);
+	}
 }
 
 bool TTrajectory::Tick(TVector& delta) // FUNCTION: SHH 0x1007d3d0

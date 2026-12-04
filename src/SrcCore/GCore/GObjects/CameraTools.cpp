@@ -1,7 +1,7 @@
 #include "CameraTools.h"
 #include "StdDynArray.hpp"
 #include "StdMathVector.h"
-
+#include "StdMathTrig.h"
 
 
 static const double kPi = 3.14159265358979323846f;
@@ -173,23 +173,23 @@ template <> void TemplateZero<TVector>(TVector& vel) { vel.x = 0.0f; vel.y = 0.0
 template <> void TemplateZero<TVector2>(TVector2& vel) { vel.x = 0.0f; vel.y = 0.0f; } // FUNCTION: SHH 0x10488440
 template <> void TemplateZero<float>(float& vel) { vel = 0.0f; } // FUNCTION: SHH 0x10488470
 
-float ConvertFOV(float horizAngle) // STUB: SHH 0x10488490 // Retail inlines MATan with different local storage and a separate return path.
+float ConvertFOV(float horizAngle) // FUNCTION: SHH 0x10488490
 {
-	float halfAngle = horizAngle * 0.5f * (3.14159265358979323846f / 180.0f);
-
-
-
-
-
-
-
-
-
+	float radians = horizAngle * 0.5f * (3.14159265358979323846f / 180.0f);
 	float ratio = 9.0f / 16.0f;
-	float tangent = tanf(halfAngle);
-	float angle = atan2f(tangent * ratio, 1.0f);
-	float verticalAngle = angle < 0.0f ? static_cast<float>(angle + kTwoPi) : angle;
-	return verticalAngle * 2.0 * static_cast<float>(180.0 / 3.14159265358979323846);
+	float vertFOVradians = MATan(1.0f, tanf(radians) * ratio);
+	float vertFOV = vertFOVradians * 2.0 * static_cast<float>(180.0 / 3.14159265358979323846);
+	return vertFOV;
+
+
+
+
+
+
+
+
+
+
 }
 
 void TCameraDebugLogger::Clear() // FUNCTION: SHH 0x10488550

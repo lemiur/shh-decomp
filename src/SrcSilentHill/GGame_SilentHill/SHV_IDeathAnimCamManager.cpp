@@ -1,9 +1,9 @@
 #include "SHV_IDeathAnimCamManager.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
-
-
-
+#include "ICharacter.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "../../SrcCore/GScriptCore/Scripting.h"
 
 
 
@@ -100,7 +100,10 @@ template void TArray<TDeathCamSpecification*>::OnHeapReset();
 // STUB: SHH 0x10d32e70 ?Init@IDeathCamAnimManager@@UAE_NXZ // Recover the camera table and animation loader.
 // STUB: SHH 0x10d33070 ?IsObscured@TAvailableCamera@TDeathCamSpecification@@QAE_NPAUICharacter@@@Z // Recover the camera collision and visibility tests.
 // STUB: SHH 0x10d339d0 ?Play@TDeathCamSpecification@@QAE_NPAUICharacter@@@Z // Recover selection of an unobscured camera.
-// STUB: SHH 0x10d33af0 ?L_GetAnimNameFromCharacter@@YA?AUTIDString@@PAUICharacter@@@Z // Recover the current death animation lookup.
+TIDString L_GetAnimNameFromCharacter(ICharacter* lpCharacter) // FUNCTION: SHH 0x10d33af0
+{
+	return TIDStringLiteral(lpCharacter->m_script->GetPrimarySequence()->GetAnimName());
+}
 // STUB: SHH 0x10d33b40 ?PlayAppropriateCam@IDeathCamAnimManager@@QAE_NPAUICharacter@@@Z // Recover the death animation dispatch.
 // FUNCTION: SHH 0x10d34160 ?GetTypeInfo@IDeathCamAnimManager@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10d34190 ?IsTypeOf@IDeathCamAnimManager@@UBE_NUTTypeInfoPrim@@@Z
