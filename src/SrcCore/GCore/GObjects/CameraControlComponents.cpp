@@ -1,3 +1,4 @@
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "TInstRenderData.h"
 #include "CameraControlComponents.h"
@@ -12,7 +13,6 @@
 // FUNCTION: SHH 0x10481df0 ?OnHeapReset@?$TArray@PAUTCameraControlComponentBase@@@@UAEXXZ
 // FUNCTION: SHH 0x10482b60 ??_E?$TArray@PAUTCameraControlComponentBase@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104831f0 ?At@?$TArray@PAUTCameraControlComponentBase@@@@QAEAAPAUTCameraControlComponentBase@@H@Z
-
 template TArray<TCameraControlComponentBase*>::TArray();
 template TArray<TCameraControlComponentBase*>::~TArray();
 template void TArray<TCameraControlComponentBase*>::OnHeapSwitch();
@@ -22,11 +22,11 @@ template TCameraControlComponentBase*& TArray<TCameraControlComponentBase*>::At(
 template IInstancePtr<ICameraControlHelper>::~IInstancePtr();
 // FUNCTION: SHH 0x10483120 ??1?$IInstancePtr@UICameraControl@@@@QAE@XZ
 template IInstancePtr<ICameraControl>::~IInstancePtr();
-
-
-
-
-
+// include: c:\slayer\PC
+// FUNCTION: SHH 0x104832e0 ??$Prop_AddGrpList__@UTPrimaryFocus@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTPrimaryFocus@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<TPrimaryFocus, TScriptDef>(const char*, TArray<TPrimaryFocus>&, short, unsigned short, const char*, int);
+// FUNCTION: SHH 0x10483c40 ??$Prop_AddGrpList__@UTCameraControlBlenderData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@FG0H@Z
+template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData, TScriptDef>(const char*, TArray<TCameraControlBlenderData>&, short, unsigned short, const char*, int);
 
 
 
@@ -180,17 +180,17 @@ TCamComPrimaryFocusList::~TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471f80
 }
 
 
+void TCamComPrimaryFocusList::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10471fe0
+{
 
+	TCameraControlComponentBase::Init(pOwner);
 
-
-
-
-
-
-
-
-
-
+	for (int i = m_dFocusList.Length() - 1; i >= 0; --i)
+	{
+		TPrimaryFocus& focus = m_dFocusList.At(i);
+		if (!focus.Init()) { m_dFocusList.Remove(i); }
+	}
+}
 
 
 
@@ -1534,9 +1534,9 @@ void TCamComLookAhead::Reset(TCamData& camData, float resetTime) // FUNCTION: SH
 
 
 
-
-
-
+TCamComFirstPerson::TCamComFirstPerson() // FUNCTION: SHH 0x10478420
+{
+}
 
 
 
@@ -1672,10 +1672,10 @@ void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
-
-
-
-
+TString TPropVector::GetDebugString() // FUNCTION: SHH 0x10478c20
+{
+	return TString("<X:%.2f Y:%.2f Z:%.2f>", m_v.x, m_v.y, m_v.z);
+}
 
 
 
@@ -2330,13 +2330,13 @@ inline TCameraControlBlenderData::TCameraControlBlenderData() // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
+void TFullscreenEffect::Set(TFullscreenEffectData& effect) // FUNCTION: SHH 0x1047b7e0
+{
+	m_data.Toggle(false);
+	m_elapsed = 0.0f;
+	m_data = effect;
+	m_bActive = m_data.Toggle(true);
+}
 
 
 
@@ -2622,7 +2622,7 @@ template TArray<TPrimaryFocus>& TPropertyTemplateBase<TProperty_GroupList<TPrima
 template TPrimaryFocus& TPropertyTemplateBase<TProperty_GroupList<TPrimaryFocus>, TPrimaryFocus, TProperty_GroupInterface, TPrimaryFocus*>::GetData(void* const, short)const ;
 // FUNCTION: SHH 0x10485e30 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
 template bool TPropertyTemplateBase<TProperty_GroupList<TPrimaryFocus>, TPrimaryFocus, TProperty_GroupInterface, TPrimaryFocus*>::IsEqualItem(void*, TProperty*, void*, void*, short);
-// STUB: SHH 0x10486ac0 ?SetLength@?$TArray@UTPrimaryFocus@@@@QAEXHABUTPrimaryFocus@@@Z // The TPrimaryFocus array unwind funclet differs.
+// FUNCTION: SHH 0x10486ac0 ?SetLength@?$TArray@UTPrimaryFocus@@@@QAEXHABUTPrimaryFocus@@@Z
 template void TArray<TPrimaryFocus>::SetLength(int, TPrimaryFocus const&);
 // FUNCTION: SHH 0x10486c00 ?Add@?$TArray@UTPrimaryFocus@@@@QAEHABUTPrimaryFocus@@@Z
 template int TArray<TPrimaryFocus>::Add(TPrimaryFocus const&);
@@ -2632,7 +2632,7 @@ template TProperty_GroupList<TPrimaryFocus>* rtti_cast<TProperty_GroupList<TPrim
 template void TArray<TPrimaryFocus>::SetAllocLength(int);
 // FUNCTION: SHH 0x10487890 ?Expand@?$TArray@UTPrimaryFocus@@@@AAEXH@Z
 template void TArray<TPrimaryFocus>::Expand(int);
-// STUB: SHH 0x10487930 ?MoveToNewBuffer@?$TArray@UTPrimaryFocus@@@@AAEXXZ // The TPrimaryFocus buffer movement path differs.
+// FUNCTION: SHH 0x10487930 ?MoveToNewBuffer@?$TArray@UTPrimaryFocus@@@@AAEXXZ
 template void TArray<TPrimaryFocus>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10487ad0 ?Allocate@?$TArray@UTPrimaryFocus@@@@CAPAUTPrimaryFocus@@H@Z
 template TPrimaryFocus* TArray<TPrimaryFocus>::Allocate(int);
@@ -2777,8 +2777,8 @@ template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControl>(const char*, IIn
 // FUNCTION: SHH 0x104856c0 ??4TPrimaryFocus@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10486a40 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10487210 ??$MoveOpt@PAUTCameraControlBlenderData@@PAU1@@detail@opt@@YAXPAUTCameraControlBlenderData@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10487400 ??0TPrimaryFocus@@QAE@ABU0@@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10487400 ??0TPrimaryFocus@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104874a0 ??0TCameraControlBlenderData@@QAE@ABU0@@Z
-// STUB: SHH 0x104875c0 ??0TObjectPoint@@QAE@ABU0@@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10487b20 ??$UninitializedCopy@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10487be0 ??$Move@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104875c0 ??0TObjectPoint@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10487b20 ??$UninitializedCopy@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z
+// FUNCTION: SHH 0x10487be0 ??$Move@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z
