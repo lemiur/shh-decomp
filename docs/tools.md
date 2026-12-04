@@ -123,6 +123,8 @@ Exit status: 1 when a unit fails to compile (its log is printed) or when `--diff
 rename the object and log onto the usual names when done, so several runs on one checkout don't collide. A killed
 run's folder is removed by the next run. Runs on `src` units still wait for each other on the junction lock
 (AGENTS.md, "Original build paths"); only scratch units run truly in parallel. `gate` builds into `build\gate`.
+`match`, `vtables` and `gate` compile their units on every processor, so a run over many units holds that lock
+only briefly.
 
 **File-static functions.** The map lists no statics, so a static is claimed with its name after the VA:
 `// FUNCTION: SHH 0x10099080 static STD_UNIQUEID_MD4::Permute` (or `STUB`). The name is the decorated name, the
