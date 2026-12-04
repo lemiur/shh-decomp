@@ -417,7 +417,7 @@ void IChunkSystemManager::StreamingCallbackUnload(TResource_Base* pMasterResourc
 	Mem_PopCategory("Stream_ChunkUnload");
 }
 
-void TXMLChunk::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1050ac90 // The XML element calls agree and retail reserves four more bytes of stack.
+void TXMLChunk::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1050ac90
 {
 	f.XML_Element("chunk:ChunkMeshTemplate", m_template, 0, "id");
 	f.XML_Element("chunk:ChunkPhysicsProperties", m_physicsProps, 0, "id");
@@ -486,9 +486,9 @@ template TTypeInfoPrim TScriptDefTemplate<ChunkSystem::IChunkSystemManager>::Get
 template IInstance* TScriptDefTemplate<ChunkSystem::IChunkSystemManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x1050cf60 ??_E?$TScriptDefTemplate@UIChunkSystemManager@ChunkSystem@@@@UAEPAXI@Z // The original-unit byte and referent check is pending.
 
-// STUB: SHH 0x1050bb10 ??$XML_Element@UTChunkMeshTemplate@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkMeshTemplate@ChunkSystem@@00@Z // Compare formatter switch and assertion referents.
-// STUB: SHH 0x1050bc50 ??$XML_Element@UTPhysicsProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTPhysicsProperties@ChunkSystem@@00@Z // Compare formatter switch and assertion referents.
-// STUB: SHH 0x1050bd90 ??$XML_Element@UTSharedPhysicsProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTSharedPhysicsProperties@ChunkSystem@@00@Z // Compare formatter switch and assertion referents.
-// STUB: SHH 0x1050c150 ??$XML_Element@UTChunkMeshTemplate@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkMeshTemplate@ChunkSystem@@11@Z // Compare formatter switch and assertion referents.
-// STUB: SHH 0x1050c3f0 ??$XML_Element@UTPhysicsProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPhysicsProperties@ChunkSystem@@11@Z // Compare formatter switch and assertion referents.
-// STUB: SHH 0x1050c690 ??$XML_Element@UTSharedPhysicsProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSharedPhysicsProperties@ChunkSystem@@11@Z // Compare formatter switch and assertion referents.
+// FUNCTION: SHH 0x1050bb10 ??$XML_Element@UTChunkMeshTemplate@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkMeshTemplate@ChunkSystem@@00@Z
+// FUNCTION: SHH 0x1050bc50 ??$XML_Element@UTPhysicsProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTPhysicsProperties@ChunkSystem@@00@Z
+// FUNCTION: SHH 0x1050bd90 ??$XML_Element@UTSharedPhysicsProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTSharedPhysicsProperties@ChunkSystem@@00@Z
+// FUNCTION: SHH 0x1050c150 ??$XML_Element@UTChunkMeshTemplate@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkMeshTemplate@ChunkSystem@@11@Z
+// FUNCTION: SHH 0x1050c3f0 ??$XML_Element@UTPhysicsProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPhysicsProperties@ChunkSystem@@11@Z
+// FUNCTION: SHH 0x1050c690 ??$XML_Element@UTSharedPhysicsProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSharedPhysicsProperties@ChunkSystem@@11@Z

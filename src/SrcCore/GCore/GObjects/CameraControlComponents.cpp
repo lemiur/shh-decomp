@@ -27,8 +27,8 @@ template IInstancePtr<ICameraControl>::~IInstancePtr();
 template TProperty* TPropertySystem::Prop_AddGrpList__<TPrimaryFocus, TScriptDef>(const char*, TArray<TPrimaryFocus>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x10483c40 ??$Prop_AddGrpList__@UTCameraControlBlenderData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData, TScriptDef>(const char*, TArray<TCameraControlBlenderData>&, short, unsigned short, const char*, int);
-// STUB: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z // The text-reader dispatch retains different temporaries.
-// STUB: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z // Text-writer dispatch and temporary layout differ.
+// FUNCTION: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z
+// FUNCTION: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z
 // FUNCTION: SHH 0x10486a80 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // GLOBAL: SHH 0x118e4b08
 const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
@@ -1381,7 +1381,7 @@ void TCamComBlending::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 
 
 
-void TCamComBlending::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10477ae0 // The XML list template must reproduce the retained reader temporaries.
+void TCamComBlending::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477ae0
 {
 	enum { MAX_CAMERA_BLENDERS = 6 };
 
@@ -1571,7 +1571,7 @@ void TCamComFirstPerson::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 
 
 
-void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104785a0 // The inline formatter state differs.
+void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104785a0
 {
     formatter.XML_Element("Focus", m_Focus, 0, "id");
 }
@@ -2767,10 +2767,10 @@ template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControl>(const char*, IIn
 
 // Template instances and compiler-generated functions emitted by the recovered code.
 // STUB: SHH 0x10481eb0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTPrimaryFocus@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x104821e0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x104823e0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryFocus@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104821e0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
+// FUNCTION: SHH 0x104823e0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryFocus@@00@Z
 // FUNCTION: SHH 0x10483130 ??$UninitializedCopy@PAUTCameraControlBlenderData@@PAU1@@opt@@YAXPAUTCameraControlBlenderData@@00@Z
-// STUB: SHH 0x104845d0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPrimaryFocus@@11@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104845d0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPrimaryFocus@@11@Z
 // FUNCTION: SHH 0x10485050 ??4TCameraControlBlenderData@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10485160 ??1TCameraControlBlenderData@@QAE@XZ
 // FUNCTION: SHH 0x104851e0 ??4TObjectPoint@@QAEAAU0@ABU0@@Z
@@ -2857,3 +2857,12 @@ template TProperty* TProperty_GroupList<TPrimaryFocus>::NewProperty()const ;
 template void* TProperty_GroupList<TPrimaryFocus>::GetPropertyDataPtrForItem(void* const, short)const ;
 // FUNCTION: SHH 0x104854f0 ?GetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTPrimaryFocus@@QAXF@Z
 template TPrimaryFocus* TProperty_GroupList<TPrimaryFocus>::GetValue(void* const, short)const ;
+// STUB: SHH 0x10482860 ??$XML_Element@UTInterpTime@@@TXMLPropertyFormatter@@QAEXPBDAAUTInterpTime@@00@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_Element<TInterpTime>(char const*, TInterpTime&, char const*, char const*);
+// FUNCTION: SHH 0x104829a0 ??$XML_Element@UTFullscreenEffectData@@@TXMLPropertyFormatter@@QAEXPBDAAUTFullscreenEffectData@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TFullscreenEffectData>(char const*, TFullscreenEffectData&, char const*, char const*);
+// FUNCTION: SHH 0x10484b10 ??$XML_Element@UTInterpTime@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInterpTime@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TInterpTime>(TXMLPropertyFormatter&, char const*, TInterpTime&, char const*, char const*);
+// FUNCTION: SHH 0x10484db0 ??$XML_Element@UTFullscreenEffectData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFullscreenEffectData@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TFullscreenEffectData>(TXMLPropertyFormatter&, char const*, TFullscreenEffectData&, char const*, char const*);

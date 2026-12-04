@@ -73,7 +73,7 @@ static void AssertFXGroup(const char* groupName, const char* ownerTypeName, int 
 
 
 
-void TObjectVerificationNode::Validate() // FUNCTION: SHH 0x1072d690
+inline void TObjectVerificationNode::Validate() // FUNCTION: SHH 0x1072d690
 {
 	m_validated = false;
 	IObject* pObj = TGO::GetObject(m_objectID, false);
@@ -164,7 +164,7 @@ inline void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION:
 	}
 }
 
-void TObjectVerificationList::Remove(TObjectVerificationNode* pNode) // FUNCTION: SHH 0x1072d980
+inline void TObjectVerificationList::Remove(TObjectVerificationNode* pNode) // FUNCTION: SHH 0x1072d980
 {
 	if (pNode->m_pPrev)
 		pNode->m_pPrev->m_pNext = pNode->m_pNext;
@@ -454,7 +454,7 @@ bool IFXHandleManager::Init() // FUNCTION: SHH 0x1072bc10
 	return true;
 }
 
-void IFXHandleManager::Tick(const TGTickParams& params) // STUB: SHH 0x1072bcb0
+void IFXHandleManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1072bcb0
 {
 	m_pVerificationList->Validate();
 
@@ -545,11 +545,11 @@ void IFXHandleManager::ReleaseOwnedHandles(int ownerId) // FUNCTION: SHH 0x1072b
 
 
 
-TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // STUB: SHH 0x1072bf80
+TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // STUB: SHH 0x1072bf80 // Ours reserves 12 more frame bytes between the strings and the group-pointer temporary.
 {
 	TFXHandle* handle = static_cast<IFXHandleManager*>(GetSingleton())->m_activeFXTable.Find(id);
 	if (handle)
-		ASSERTMSG(handle->GetFXGroup(), TString("Handle does not have an FX group associated with it! Tell Dave. (%s)", handle->m_ownerTypeName, handle->GetID()));
+		ASSERTMSG(handle->GetFXGroup(), TString("Handle does not have an FX group associated with it! Tell Dave. (%s)", handle->m_ownerTypeName, handle->m_id));
 	return handle;
 }
 
@@ -745,7 +745,7 @@ TFXHandle* IFXHandleManager::AllocateHandle() // FUNCTION: SHH 0x1072c5f0
 	return pHandle;
 }
 
-void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // STUB: SHH 0x1072c710
+void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072c710
 {
 	if (pHandle->m_state == FX_STATE_ACTIVE)
 	{
@@ -855,7 +855,7 @@ template int TArray<TFXHandle*>::Idx(TFXHandle* const&)const ;
 template bool THash<TFXHandle*>::Remove(unsigned int);
 
 // FUNCTION: SHH 0x1072d650 ??_GIFXHandleManager@@UAEPAXI@Z
-// STUB: SHH 0x1072db60 ?Find@?$THash@PAUTFXHandle@@@@QAEPAUTFXHandle@@I@Z // The shared THash expansion differs from this retail instance.
+// FUNCTION: SHH 0x1072db60 ?Find@?$THash@PAUTFXHandle@@@@QAEPAUTFXHandle@@I@Z
 template TFXHandle* THash<TFXHandle*>::Find(unsigned int);
 
 // FUNCTION: SHH 0x1072de90 ?CreateInstance@?$TScriptDefTemplate@UIFXHandleManager@@@@UAEPAUIInstance@@XZ

@@ -35,7 +35,7 @@ struct TAIStateBase;
 struct TVector;
 struct IEntity;
 struct IPatrolPath;
-namespace scripting { struct TSequence; }
+namespace scripting { struct TSequence; struct TScriptCharacter; }
 struct TAttackInfo;
 struct IObject;
 struct TDodgeEntry;
@@ -44,7 +44,7 @@ template <int N0> struct TBitField;
 
 struct TAI
 {
-	friend struct TAIAttackMgr;
+	friend struct TAIAttackMgr; friend struct scripting::TScriptCharacter;
 
 	void TickGoap(float fElapsed);
 	void UpdateNavMeshPoly();

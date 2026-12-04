@@ -960,7 +960,7 @@ public:
 
 
 	IInteractiveMesh* GetInteractiveMesh() { return m_pInteractiveMesh; } // icharacter.h:962
-	IInteractiveMesh* GetLastInteractiveMesh(); // icharacter.h:963
+	IInteractiveMesh* GetLastInteractiveMesh() { return m_pLastInteractiveMesh; } // icharacter.h:963
 	IWoundManager::TWounds m_wounds;
 	TIDString m_idsVariationName;
 	TArray<TIDString> m_dVariationNames;
@@ -1478,7 +1478,7 @@ public:
 
 
 
-	void SetHordeManager(void* manager); // icharacter.h:1481
+	void SetHordeManager(void* manager) { m_pHordeManager = manager; } // icharacter.h:1481
 	void HordeManage(bool bShutdown) { m_bHordeShutdown = bShutdown; } // icharacter.h:1482
 	bool IsHordeManaged() { return m_bHordeShutdown; } // icharacter.h:1483
 	void* GetHordeManager();

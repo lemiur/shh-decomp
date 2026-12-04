@@ -1,11 +1,11 @@
 #include "AIGoalInvestigate.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIDatabase.h"
+#include "AIWorkingMemory.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -70,19 +70,19 @@ void TAIGoalInvestigate::Load() // FUNCTION: SHH 0x10687710
 
 
 
-void TAIGoalInvestigate::CalculateGoalRelevance() // STUB: SHH 0x10687720
+void TAIGoalInvestigate::CalculateGoalRelevance() // FUNCTION: SHH 0x10687720
 {
 
 
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetBrain()->Get_TargetType() == TARGET_Disturbance)
+	{
+		m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
+		return;
+	}
 
-
-
-
-
-
-
+	m_hTarget = 0;
+	ClearGoalRelevance();
 }
 
 
@@ -93,39 +93,39 @@ void TAIGoalInvestigate::CalculateGoalRelevance() // STUB: SHH 0x10687720
 
 
 
-bool TAIGoalInvestigate::ReplanRequired() // STUB: SHH 0x10687780
+bool TAIGoalInvestigate::ReplanRequired() // FUNCTION: SHH 0x10687780
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (m_hTarget != m_pAI->GetBrain()->Get_TargetObject())
+	{
+		return true;
+	}
+
+
+
+	if (m_vDisturbancePos.IsNonZero())
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Disturbance, 1.0f);
+		factQuery.SetTargetObject(m_hTarget, 1.0f);
+		TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+		{
+			float fThreshold = m_pAI->GetCharacter()->GetPrimaryBoundRadius() * 2.0f;
+			fThreshold *= fThreshold;
+			float fDistSq = (pFact->GetPos() - m_vDisturbancePos).LengthSquared();
+			if (fDistSq > fThreshold)
+			{
+				return true;
+			}
+		}
+	}
+
+
+
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -136,28 +136,28 @@ bool TAIGoalInvestigate::ReplanRequired() // STUB: SHH 0x10687780
 
 
 
-void TAIGoalInvestigate::ActivateGoal() // STUB: SHH 0x10687a80
+void TAIGoalInvestigate::ActivateGoal() // FUNCTION: SHH 0x10687a80
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateGoal();
+
+	m_hTarget = m_pAI->GetBrain()->Get_TargetObject();
 
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Disturbance, 1.0f);
+	factQuery.SetTargetObject(m_hTarget, 1.0f);
+	TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+	m_vDisturbancePos.Set(0.0f, 0.0f, 0.0f);
+	if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+	{
+		m_vDisturbancePos = pFact->GetPos();
+	}
 }
 
 

@@ -1064,23 +1064,23 @@ void TAINavigationMgr_NavMesh::SetupDirectMovement() // FUNCTION: SHH 0x106a37c0
 
 
 
+void TAINavigationMgr_NavMesh::MoveToNodeInCurrentPath(unsigned int iCurrentIndex) // FUNCTION: SHH 0x106a3900
+{
 
 
+	if (iCurrentIndex >= m_currentPath.dPathNodes.Length())
+	{
+		m_pAI->GetMovement()->ClearMovement();
+	}
+	else
+	{
 
 
+		m_pAI->GetMovement()->SetMovementDest(m_currentPath.dPathNodes[iCurrentIndex].vUsePos, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
+		m_iPrevNode = iCurrentIndex;
+	}
+}
 
 
 
@@ -1157,3 +1157,50 @@ bool TAINavigationMgr_NavMesh::SlideComplete() // FUNCTION: SHH 0x106a3a60
 
 // FUNCTION: SHH 0x106a49f0 ?Erase@?$TArray@UTAIPathNode@@@@QAEXPAUTAIPathNode@@0@Z
 template void TArray<TAIPathNode>::Erase(TAIPathNode*, TAIPathNode*);
+
+
+
+
+
+void TAINavigationMgr_NavMesh::HeatPath(TAIPath& path) // STUB: SHH 0x106a3a70 // Retail reserves 4 more frame bytes above the length temporary; the instructions match.
+{
+	float fHeat = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fPathHeatInitial;
+	for (unsigned int i = 0; i < path.dPathNodes.Length(); ++i)
+		path.dPathNodes[i].pPathNode->m_fHeat += fHeat;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAINavigationMgr_NavMesh::ClearHeat(TAIPath& path) // FUNCTION: SHH 0x106a3bd0
+{
+	for (unsigned int i = 0; i < path.dPathNodes.Length(); ++i)
+		path.dPathNodes[i].pPathNode->m_fHeat = 0.0f;
+}

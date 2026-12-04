@@ -167,19 +167,19 @@ void TRndDriver::RenderStates_PopAll() // STUB: SHH 0x1114e8d0 // Pop calls are 
 }
 
 
-TRndGammaRamp::TRndGammaRamp(float gamma) // STUB: SHH 0x1114e930 // The gamma ramp values are recovered, with VC8 allocating the loop temporaries in a different order.
+TRndGammaRamp::TRndGammaRamp(float gamma) // FUNCTION: SHH 0x1114e930
 {
 	const float step = 1.0f / 128.0f;
 	for (int i = 0; i < 128; ++i)
 	{
 		float x = static_cast<float>(i) * step;
-		float y = powf(x, 1.0f / gamma);
-		unsigned short base = static_cast<unsigned short>(y * 65535.0f);
+		float fY = powf(x, 1.0f / gamma);
+		unsigned short base = static_cast<unsigned short>(fY * 65535.0f);
 		m_red[i].m_base = base;
 		m_green[i].m_base = base;
 		m_blue[i].m_base = base;
 		float next = powf((i + 1) * step, 1.0f / gamma);
-		unsigned short delta = static_cast<unsigned short>((next - y) * 65535.0f);
+		unsigned short delta = static_cast<unsigned short>((next - fY) * 65535.0f);
 		m_red[i].m_delta = delta;
 		m_green[i].m_delta = delta;
 		m_blue[i].m_delta = delta;

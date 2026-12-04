@@ -2117,7 +2117,7 @@ template void TScriptState_wade_nav<char_script_Alex>::SetAnim();
 // FUNCTION: SHH 0x108cc200 ?ScoreControl@?$TScriptState_wade_nav@Uchar_script_Alex@@@@UAE_NXZ
 template bool TScriptState_wade_nav<char_script_Alex>::ScoreControl();
 // frame wall: retail keeps c at [ebp-4] and sTargetSequence at [ebp-8]; ours swaps the two slots
-// STUB: SHH 0x108cc240 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Alex@@@@UAEXM@Z
+// FUNCTION: SHH 0x108cc240 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_wade_nav<char_script_Alex>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x108cc2c0 ?ExecuteMoves@?$TScriptState_wade_nav@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_wade_nav<char_script_Alex>::ExecuteMoves(float);

@@ -3,8 +3,8 @@
 #include "AIBrain.h"
 #include "StdMem_Helper.h"
 #include "StdDynArray.hpp"
-
-
+#include "AITools.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -347,28 +347,28 @@ bool TAIActivityBrawl::ValidParticipantsRemain() // FUNCTION: SHH 0x106dddf0
 
 
 
-
-void TAIActivityBrawl::ClearDeadMembers() // STUB: SHH 0x106dde10 // Needs the squad participant and fight-owner policy.
+void TAIActivityBrawl::ClearDeadMembers() // STUB: SHH 0x106dde10 // Needs the PC ICharacter bool at +0x213 (unmodelled IObject/IEntity tail); retail also copies the iterator into the Erase(T*) parameter slot.
 {
 
+	for (TArray<TAI*>::iterator it = m_dBrawlingAIs.Begin(); it != m_dBrawlingAIs.End(); ++it)
+	{
+		TAI* pAI = *it;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (TAITools::CharacterIsDead(pAI->m_pCharacter))
+		{
+			ClearOwner(pAI);
+			m_dBrawlingAIs.Erase(it);
+			--it;
+		}
+		else if (pAI->m_pCharacter->IsHordeManaged())
+		{
+			m_dBrawlingAIs.Erase(it);
+			--it;
+		}
+	}
 }
-
 
 
 

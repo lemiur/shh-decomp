@@ -2,7 +2,7 @@
 #include "AI.h"
 #include "AIBrain.h"
 #include "StdDynArray.hpp"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -515,13 +515,13 @@ unsigned int TAIActivityCoverNow::GetCurrentCoverNode(TAI* pAI, bool bMustHaveAr
 
 
 
-void TAIActivityCoverNow::ClearCoverTasks(TAI* pAI) // STUB: SHH 0x106dfb40 // Needs the cover-task selection, validation, or participant cleanup.
+void TAIActivityCoverNow::ClearCoverTasks(TAI* pAI) // FUNCTION: SHH 0x106dfb40
 {
-
-
-
-
-
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_UseHint, 1.0f);
+	factQuery.SetHintType(HINTTYPE_CoverPoint, 1.0f);
+	pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }
 
 
@@ -704,24 +704,24 @@ TAIWMFact* TAIActivityCoverNow::FindValidCoverFact(TAI* pAI, unsigned int hTarge
 
 
 
-
-unsigned int TAIActivityCoverNow::EnRouteToCover(TAI* pAI) // STUB: SHH 0x106e0090 // Needs the in-flight cover task checks.
+unsigned int TAIActivityCoverNow::EnRouteToCover(TAI* pAI) // FUNCTION: SHH 0x106e0090
 {
-	// Needs the in-flight cover task checks.
+	if (!pAI)
+		return 0;
+
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_UseHint, 1.0f);
+	factQuery.SetHintType(HINTTYPE_CoverPoint, 1.0f);
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	if (pFact)
+	{
+		return pFact->GetTargetObject();
+	}
+
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
 
 
 

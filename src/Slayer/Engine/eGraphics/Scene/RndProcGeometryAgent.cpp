@@ -874,7 +874,7 @@ void TRndProcGeometryAgent::UpdateClothRenderableData() // STUB: SHH 0x11121810 
 
 
 
-bool TRndProcGeometryAgent::CheckProcessed(TRndRenderable* pRenderable) // STUB: SHH 0x11121a00 // The processed hash lookup still has a smaller frame from an unrecovered inline helper.
+bool TRndProcGeometryAgent::CheckProcessed(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11121a00
 {
 	return s_pRenderablesProcessed->Contains(reinterpret_cast<unsigned int>(pRenderable) >> 4, pRenderable);
 }

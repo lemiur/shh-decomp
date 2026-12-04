@@ -508,7 +508,7 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
-void TAI::UpdateOrientationPlane() // STUB: SHH 0x10600ee0 // TVector::Length is inline in StdMathVector.h; retail calls it out of line.
+void TAI::UpdateOrientationPlane() // FUNCTION: SHH 0x10600ee0
 {
 
 
@@ -529,7 +529,7 @@ void TAI::UpdateOrientationPlane() // STUB: SHH 0x10600ee0 // TVector::Length is
 
 
 
-void TAI::UpdateConfidence(float fElapsed) // STUB: SHH 0x10600fd0 // Set_Confidence needs the MathMin(MathMax()) clamp; the frame is still 4 bytes short.
+void TAI::UpdateConfidence(float fElapsed) // STUB: SHH 0x10600fd0 // Needs MClamp(float) as MathMin(MathMax(value, min), max) (StdMathTrig.h); a probe of that shape fixes the slot order, 4 frame bytes still short.
 {
 	int nAggression = GetBrain()->Get_AggressionLevel();
 	float fConfidence = GetBrain()->Get_Confidence();

@@ -280,7 +280,7 @@ void TFunctionProfiler::Output() // FUNCTION: SHH 0x10095750
 
 // FUNCTION: SHH 0x10095e80 ?Find@?$THashString@H$0GF@@@QBE_NAAHPBD@Z
 
-// STUB: SHH 0x10095f40 ?Insert@?$THashString@H$0GF@@@QAEXPBDH@Z // THashString::Insert in the shared header stages node and exception cleanup temporaries differently.
+// FUNCTION: SHH 0x10095f40 ?Insert@?$THashString@H$0GF@@@QAEXPBDH@Z
 
 // FUNCTION: SHH 0x10096140 ?HashKey@?$THashString@H$0GF@@@QBEIPBD@Z
 
@@ -288,7 +288,7 @@ void TFunctionProfiler::Output() // FUNCTION: SHH 0x10095750
 
 // FUNCTION: SHH 0x10096360 ??1?$THashAllocator@H@@QAE@XZ
 
-// STUB: SHH 0x100963c0 ?Allocate@?$THashAllocator@H@@QAEPAU?$THashNode@H@@XZ // The shared THashAllocator::Allocate body differs at the assertion and free-list update.
+// FUNCTION: SHH 0x100963c0 ?Allocate@?$THashAllocator@H@@QAEPAU?$THashNode@H@@XZ
 
 // FUNCTION: SHH 0x10096480 ?Free@?$THashAllocator@H@@QAEPAU?$THashNode@H@@PAU2@@Z
 

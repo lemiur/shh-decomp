@@ -4,9 +4,9 @@
 
 #include "../Geometry/RndRenderable.h"
 // STUB: SHH 0x110cffb0 ?ProcessVisualHints@TRndMaterial_SingleTexture@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
-
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "../system/RndDisplayManager.h"
+#include "RndMaterial.hpp"
 
 
 
@@ -68,38 +68,38 @@ void TRndMaterial_SingleTexture::LoadFromArchive(TArchive& archive, bool ignoreT
 
 
 
-// STUB: SHH 0x110cf610 ?Enable@TRndMaterial_SingleTexture@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
+void TRndMaterial_SingleTexture::Enable() // STUB: SHH 0x110cf610 // Frame 88 vs 124: retail also declines SetTexture2D and PrepareForShadowMappingRender (RndMaterial.hpp inlines not yet written).
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL)
+	{
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_pTextures)
+		{
+			s_pLastTexture = m_pTextures[0].GetPtr();
+			if (s_pLastTexture)
+				SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+			else
+				SetTexture2D(0, TRndDisplayManager::m_pWhiteTexture.GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		}
+		else if (!m_pTextures)
+		{
+			s_pLastTexture = 0;
+			SetTexture2D(0, TRndDisplayManager::m_pWhiteTexture.GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+		}
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 

@@ -399,13 +399,13 @@ void TAISensorBaseStimulatable::DestimulateSensor() // STUB: SHH 0x1068d400
 {
 
 
+
+
 	if (!m_pAI)
 	{
 		ASSERTMSG(0, "TAISensorBaseStimulatable::DestimulateSensor(): Invalid AI ptr.");
 		return;
 	}
-
-
 
 
 

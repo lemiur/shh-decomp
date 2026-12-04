@@ -1,7 +1,7 @@
 #include "RndMaterial_Particle_PointSprite.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../Geometry/RndVtxFormat.h"
-
+#include "../Geometry/RndIMM.h"
 
 
 
@@ -90,15 +90,15 @@ void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool 
 
 
 
-// STUB: SHH 0x110c7160 ?AttachToRenderable@TRndMaterial_Particle_PointSprite@@UAEXPAUTRndRenderable@@@Z // Needs the TRndImmGeometry inheritance and vertex-format accessor.
-
-
-
-
-
-
-
-
+void TRndMaterial_Particle_PointSprite::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c7160
+{
+	AttachCommonToRenderable(pRenderable);
+	if (pRenderable->GetRenderableType() == RND_RENDERABLE_IMMBATCH)
+	{
+		TRndImmGeometry* pImm = static_cast<TRndImmGeometry*>(pRenderable);
+		pImm->SetVertexFormat(m_pVtxFormat);
+	}
+}
 
 
 

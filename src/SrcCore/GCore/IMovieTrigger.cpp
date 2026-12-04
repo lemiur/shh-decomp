@@ -284,19 +284,19 @@ void IMovieTrigger::UnTrigger() // FUNCTION: SHH 0x103748e0
 
 
 
+bool IMovieTrigger::Init() // FUNCTION: SHH 0x10374690
+{
+	if (!Parent::Init())
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IsKeptInMemory())
+	{
+		if (IsFullScreen())
+			Warning(WARNING_LevelDesign, TString("IMovieTrigger with ID: %d is set as Full Screen and Kept in Memory.  This could be wasting a lot of memory.", GetID()));
+		LoadMovie();
+	}
+	return true;
+}
 
 
 
@@ -674,27 +674,27 @@ bool IMovieTrigger::CheckUserInput() const // FUNCTION: SHH 0x10375eb0
 
 
 
+#include "../../Slayer/StdOS/PC/pcStdFile.h"
+
+void IMovieTrigger::SlayEd_Init() // STUB: SHH 0x103760f0 // bytes identical (294/294), a relocation referent differs
+{
 
 
+	s_MovieNames.Clear();
 
+	TString movieFolder("Movies\*.bik");
+	TArray<TRefFile *> refs;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (Dir_Find(refs, movieFolder, true, false, false) == true)
+	{
+		for (int i = 0, numRefs = refs.Length(); i < numRefs; ++i)
+		{
+			TString movieName(refs[i]->name);
+			movieName.Path_StripExt();
+			s_MovieNames.Add(movieName);
+		}
+	}
+}
 
 
 
@@ -760,7 +760,7 @@ const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac
 	return "movieplayer";
 }
 
-// STUB: SHH 0x10377740 ?WaitTriggerDelayEnded@ITrigger@@UAEXXZ
+// FUNCTION: SHH 0x10377740 ?WaitTriggerDelayEnded@ITrigger@@UAEXXZ
 // FUNCTION: SHH 0x10377750 ?GetTypeInfo@IMovieTrigger@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10377780 ?IsTypeOf@IMovieTrigger@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10377820 ?GetParentTypeInfo@IMovieTrigger@@UBE?AUTTypeInfoPrim@@XZ

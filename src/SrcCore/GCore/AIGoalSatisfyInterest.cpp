@@ -1,11 +1,11 @@
 #include "AIGoalSatisfyInterest.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "AIDatabase.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -50,26 +50,26 @@ TAIGoalSatisfyInterest::~TAIGoalSatisfyInterest() // FUNCTION: SHH 0x10689f40
 
 
 
-void TAIGoalSatisfyInterest::CalculateGoalRelevance() // STUB: SHH 0x10689f60
+void TAIGoalSatisfyInterest::CalculateGoalRelevance() // FUNCTION: SHH 0x10689f60
 {
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetBrain()->Get_CurrentGoal() == this && m_nBestHintID != -1 && m_nBestHintID != m_pAI->GetWorldState()->GetWSProp(WSK_AtNode)->m_hWSValue)
+	{
+
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		return;
+	}
+	m_nBestHintID = -1;
+	if (!FindBestHint())
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
 }
 
 
@@ -107,32 +107,32 @@ bool TAIGoalSatisfyInterest::IsWSSatisfied(TAIWorldState& worldState) // FUNCTIO
 
 }
 
-bool TAIGoalSatisfyInterest::FindBestHint() // STUB: SHH 0x1068a0e0
+bool TAIGoalSatisfyInterest::FindBestHint() // FUNCTION: SHH 0x1068a0e0
 {
 
 
+	unsigned int hExclude = 0;
 
-
-	// Recover the retail control flow and call sites.
-	return false;
-
-
-
-
-
-
+	TAIWorldStateProperty* pProp = m_pAI->GetWorldState()->GetWSProp(WSK_AtNode);
+	if (pProp)
+	{
+		hExclude = pProp->m_hWSValue;
+	}
 
 
 
+	TAIWMFact* pInterestFact = m_pAI->GetWorkingMemory()->FindFactHintMax(m_pAI, HINTTYPE_InterestPoint, hExclude, TACTICS_Standard, 0);
+
+	if (!pInterestFact)
+	{
+
+		m_nBestHintID = 0;
+		return false;
+	}
 
 
-
-
-
-
-
-
-
+	m_nBestHintID = pInterestFact->GetTargetObject();
+	return true;
 }
 
 void TAIGoalSatisfyInterest::ActivateGoal() // FUNCTION: SHH 0x1068a170
