@@ -17,9 +17,9 @@ namespace _UI { struct TUILightScreenItem; }
 #include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
-
-
+#include "GO.h"
+#include "TFontManager.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -158,22 +158,22 @@ _UI::TUIElement* _UI::TUIScreenItem::Find(const TIDString& name) // FUNCTION: SH
 	return 0;
 }
 
+void _UI::TUIScreenItem::GetRenderPosition(TVector& renderPosition) const // FUNCTION: SHH 0x107fb370
+{
+	renderPosition = m_position;
 
+	for (int i = 0, nComponents = m_dComponents.Length(); i < nComponents; ++i)
+	{
+		m_dComponents[i]->AdjustPosition(renderPosition);
+	}
 
+	if (!m_pParent)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector parentPosition;
+	m_pParent->GetRenderPosition(parentPosition);
+	renderPosition += parentPosition;
+}
 
 void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bool bIncludeRoot) // STUB: SHH 0x107fb4a0
 {
@@ -393,10 +393,10 @@ void _UI::TUITextScreenItem::GetColor(TColor& color) const // FUNCTION: SHH 0x10
 }
 
 
-
-
-
-
+int _UI::TUITextScreenItem::GetWidth() const // FUNCTION: SHH 0x107fbea0
+{
+	return (int)TGO::GetFontManager()->GetStringWidth(GetFontName(), GetText());
+}
 
 
 
@@ -1429,13 +1429,13 @@ void _UI::TUIHeavyTextureScreenItem::SetUV(float minU, float maxU, float minV, f
 	m_lowerRightV = maxV;
 }
 
+void _UI::ScaleForResolution(TVector& screenPositon) // FUNCTION: SHH 0x108002c0
+{
+	float scale = (float)IStandard->base.pIF->pDynamicParams->unk1FC / 1280.0;
 
-
-
-
-
-
-
+	screenPositon.x *= scale;
+	screenPositon.y *= scale;
+}
 
 
 
@@ -1499,21 +1499,21 @@ void _UI::TUILightScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION
 
 
 
+void _UI::TUILightScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x10800690
+{
+	TUIScreenItem::Tick(elapsed);
 
+	TVector renderPosition;
+	GetRenderPosition(renderPosition);
+	ScaleForResolution(renderPosition);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector2 meshScreen;
+	meshScreen.x = renderPosition.x;
+	meshScreen.y = renderPosition.y;
+	TMatrix4 meshWorld;
+	IUIManager::Instance()->GetCamera()->ProjectScreenToWorld(meshWorld.rl, meshScreen, false, renderPosition.z);
+	m_pLight->SetPosition(meshWorld.rl);
+}
 
 
 _UI::TUIMeshScreenItem::TUIMeshScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10800740

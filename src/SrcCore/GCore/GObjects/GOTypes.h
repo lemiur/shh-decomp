@@ -417,4 +417,11 @@ struct TEventParams_Die
 	const TGDamage* m_pDamage;
 };
 
+struct TEventParams_Timer
+{
+	int handle;
+	int requestedDelay;
+	int actualDelay;
+};
+
 #endif

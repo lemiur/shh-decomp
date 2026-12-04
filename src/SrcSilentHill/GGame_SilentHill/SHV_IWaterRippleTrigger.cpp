@@ -378,3 +378,6 @@ void IWaterRippleTrigger::UnTrigger() // FUNCTION: SHH 0x10e3d560
 	ShutdownSimulation();
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10e44220 ??_G?$TScriptDefTemplate@UIWaterRipplePoint@@@@UAEPAXI@Z

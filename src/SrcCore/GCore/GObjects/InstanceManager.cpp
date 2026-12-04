@@ -20,8 +20,8 @@ struct TGMMeshSpec;
 struct TTypeInfoPrim;
 struct TProperty_FlagBit;
 struct IInstance;
-
-
+#include "StdFile.h"
+#include "IObject.h"
 
 
 
@@ -70,164 +70,164 @@ IInstance* TInstanceManager::DuplicateInstance(IInstance* pInstance) { // FUNCTI
 	return pDuplicate;
 }
 
+unsigned char* TInstanceManager::GetInstanceData(IInstance* pInstance, int& nSize) // FUNCTION: SHH 0x10310b90
+{
 
 
+	unsigned char* pReturn = 0;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
 
+	if (!StdFile::GetError(fileHandle))
+	{
+		TArchiveWriteFile aArchive(fileHandle, false);
+		pInstance->Serialize(aArchive);
 
+		nSize = StdFile::Length(fileHandle);
 
+		StdFile::MemoryFileGetData(fileHandle, pReturn, (unsigned int&)nSize);
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return pReturn;
+}
 
+bool TInstanceManager::SetInstanceData(IInstance* pInstance, unsigned char* pData, int nSize) // FUNCTION: SHH 0x10310c60
+{
 
 
+	bool bSuccess = false;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(ReadAccess, pData, nSize);
 
+	if (!StdFile::GetError(fileHandle))
+	{
+		TArchiveReadFile aArchive(fileHandle, false);
 
 
+		pInstance->Serialize(aArchive);
 
 
+		bSuccess = true;
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return bSuccess;
+}
 
+unsigned char* TInstanceManager::GetInstanceDataForTransmission(IInstance* pInstance, int& nSize) // FUNCTION: SHH 0x10310d10
+{
 
 
+	unsigned char* pReturn = 0;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
 
+	if (!StdFile::GetError(fileHandle))
+	{
+		TArchiveWriteFile aArchive(fileHandle, false);
+		aArchive << pInstance;
 
+		nSize = StdFile::Length(fileHandle);
 
+		StdFile::MemoryFileGetData(fileHandle, pReturn, (unsigned int&)nSize);
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return pReturn;
+}
 
+IInstance* TInstanceManager::CreateInstanceFromTransmissionData(unsigned char* pData, int nSize) // FUNCTION: SHH 0x10310de0
+{
 
 
+	IInstance* pNewInst = 0;
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(ReadAccess, pData, nSize);
 
+	if (!StdFile::GetError(fileHandle))
+	{
 
 
 
 
+		TArchiveReadFile aArchive(fileHandle, false);
 
+		aArchive << pNewInst;
+		StdFile::MemoryFileClose(fileHandle);
+	}
+	return pNewInst;
+}
 
 
+IInstance* TInstanceManager::CreateInstance(const char* pszScript) // FUNCTION: SHH 0x10310e90
+{
 
+	IInstance* pInstance = 0;
+	TScriptDef* pScriptDef = FindScriptDef(pszScript);
 
+	if (pScriptDef)
+		pInstance = pScriptDef->CreateInstance();
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to create IInstance - unknown type: %s", pszScript));
+	}
 
+	return pInstance;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IInstance* TInstanceManager::CreateInstance(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x10310f90
+{
+
+	IInstance* pInstance = 0;
+	TScriptDef* pScriptDef = FindScriptDef(nRuntimeID);
+
+	if (pScriptDef)
+	{
+		pInstance = pScriptDef->CreateInstance();
+	}
+	else if (nRuntimeID != TTypeInfoPrim())
+	{
+		Warning(WARNING_Programming, TString("Unable to create IInstance - unknown runtime ID: %d", nRuntimeID));
+	}
+
+
+	return pInstance;
+}
+
+
+IInstance* TInstanceManager::CreateInstance(TScriptDef* pDef) // FUNCTION: SHH 0x103110d0
+{
+	if (pDef)
+		return pDef->CreateInstance();
+	else
+	{
+		if (pDef->GetTypeInfo() != TTypeInfoPrim())
+		{
+			Warning(WARNING_Programming, TString("Unable to create IInstance - unknown runtime ID: %d", pDef->GetTypeInfo()));
+		}
+	}
+
+	return 0;
+}
+
+
+static bool S_GatherAll(TScriptDef* pDef, int depth, void* pAppData) // FUNCTION: SHH 0x10311350 static S_GatherAll
+{
+	TArray<TScriptDef*>& dAll = *(TArray<TScriptDef*>*)pAppData;
+	dAll.Add(pDef);
+	return true;
+}
+
+TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // STUB: SHH 0x10311210 // Frame 4 bytes short: the inline THashString members (StdHashString.h) reserve fewer locals than retail.
+{
+	if (!sm_scriptDefStringLookup)
+	{
+		TArray<TScriptDef*> dAll;
+		TScriptDef::ForEachScriptDef(S_GatherAll, &dAll, 0, 0);
+
+		sm_scriptDefStringLookup = new THashString<TScriptDef*, 237>(false, dAll.Length());
+		for (int i = 0; i < dAll.Length(); ++i)
+
+			sm_scriptDefStringLookup->Insert(dAll[i]->m_szScript, dAll[i]);
+
+	}
+
+	return sm_scriptDefStringLookup->Find(pszScript);
+}
 
 
 TScriptDef* TInstanceManager::FindEstimatedScriptDef(const char* pszScript, const TArray<TTypeInfoPrim>& dTypes) // FUNCTION: SHH 0x10311370
@@ -268,12 +268,26 @@ void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // FUNCTION: SHH 0x
 		}
 	}
 }
+TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID) // STUB: SHH 0x103114f0 // Frame 4 bytes short: THash<T>::Find (StdHash.h) is not retail's body (retail calls the iterator constructor).
+{
+	if (nRuntimeID != TTypeInfoPrim())
+	{
 
+		if (!sm_scriptDefLookup)
+			BuildScriptDefLookup();
 
 
+		TScriptDef* pRetVal = sm_scriptDefLookup->Find(reinterpret_cast<unsigned int>(nRuntimeID.m_nID));
 
+		if (pRetVal)
+			return pRetVal;
 
 
+		ASSERTMSG(pRetVal != NULL, TErrorString("Unable to create IInstance - unknown runtime ID: %d", nRuntimeID));
+		return 0;
+	}
+	return 0;
+}
 
 
 
@@ -316,44 +330,30 @@ void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // FUNCTION: SHH 0x
 
 
 
+void TInstanceManager::InsertScriptDef(TScriptDef*& pScriptDefFirst, TScriptDef* pScriptDef) // FUNCTION: SHH 0x10311800
+{
+	pScriptDef->m_pScriptDefNextSibling = 0;
 
+	TScriptDef* pPrev = 0;
 
+	for (TScriptDef* pCur = pScriptDefFirst; pCur; pPrev = pCur, pCur = pCur->m_pScriptDefNextSibling)
+	{
+		if (StrICmp(pScriptDef->m_szScript, pCur->m_szScript) < 0)
+		{
+			pScriptDef->m_pScriptDefNextSibling = pCur;
+			break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pPrev)
+	{
+		pPrev->m_pScriptDefNextSibling = pScriptDef;
+	}
+	else
+	{
+		pScriptDefFirst = pScriptDef;
+	}
+}
 
 
 
@@ -391,40 +391,40 @@ void TInstanceManager::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 
 		sm_pScriptDefRoot->ClearDefaultInstances(forceDelete);
 	}
 }
+void TInstanceManager::OnMapUnload() // FUNCTION: SHH 0x10311a10
+{
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefRoot->OnMapUnload(true);
+	}
+	if (sm_property && !Mem_DataIsInGlobalHeap(sm_property))
+	{
+		delete sm_property;
+		sm_property = 0;
+	}
+
+	else if (sm_property)
+	{
+		sm_property->OnMapUnload();
+	}
+
+	if (sm_scriptDefLookup && !Mem_DataIsInGlobalHeap(sm_scriptDefLookup))
+	{
+		delete sm_scriptDefLookup;
+		sm_scriptDefLookup = 0;
+	}
+
+	else if (sm_scriptDefLookup)
+	{
+		sm_scriptDefLookup->OnMapUnload();
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TInstanceManager::RemoveNonPersistentData() { // FUNCTION: SHH 0x10311b10
@@ -573,6 +573,8 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+TScriptDef::~TScriptDef() // FUNCTION: SHH 0x10311f00
+{
 
 
 
@@ -588,6 +590,7 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+}
 
 
 
@@ -773,15 +776,26 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+void TScriptDef::RemoveNonPersistentData() // FUNCTION: SHH 0x103131d0
+{
+	if (!m_bIsPersistent)
 
+		ClearProperties(false);
 
 
+	if (m_pScriptDefNextSibling)
 
+		m_pScriptDefNextSibling->RemoveNonPersistentData();
 
 
+	if (m_pScriptDefChild)
 
+		m_pScriptDefChild->RemoveNonPersistentData();
 
 
+	delete sm_property;
+	sm_property = 0;
+}
 
 
 
@@ -827,8 +841,22 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+TScriptDef* TScriptDef::Find(const char* pszScript) // FUNCTION: SHH 0x10313500
+{
 
+	for (TScriptDef* pDef = this; pDef; pDef = pDef->m_pScriptDefNextSibling)
+	{
+		if (StrICmp(pDef->m_szScript, pszScript) == 0)
+			return pDef;
 
+		if (pDef->m_pScriptDefChild)
+		{
+			TScriptDef* pFound = pDef->m_pScriptDefChild->Find(pszScript);
+			if (pFound)
+				return pFound;
+		}
+	}
+	return 0;
 
 
 
@@ -851,9 +879,24 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+}
 
+TScriptDef* TScriptDef::Find(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x10313590
+{
 
+	for (TScriptDef* pDef = this; pDef; pDef = pDef->m_pScriptDefNextSibling)
+	{
+		if (pDef->GetTypeInfo() == nRuntimeID)
+			return pDef;
 
+		if (pDef->m_pScriptDefChild)
+		{
+			TScriptDef* pFound = pDef->m_pScriptDefChild->Find(nRuntimeID);
+			if (pFound)
+				return pFound;
+		}
+	}
+	return 0;
 
 
 
@@ -874,50 +917,7 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
@@ -1003,67 +1003,67 @@ int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
 
 
 
+void TScriptDef::OnMapUnload(bool bRecursive) // FUNCTION: SHH 0x103138a0
+{
+	if (m_pInstanceDefault->GetScriptDef() != this)
+
+		ClearProperties(bRecursive);
 
 
+	if (bRecursive)
+	{
+
+		if (m_pScriptDefNextSibling)
+
+			m_pScriptDefNextSibling->OnMapUnload(bRecursive);
 
 
+		if (m_pScriptDefChild)
+
+			m_pScriptDefChild->OnMapUnload(bRecursive);
+	}
+
+}
+
+void TScriptDef::ClearProperties(bool bRecursive) // FUNCTION: SHH 0x10313950
+{
+	m_aPropertyStack.Reset();
+	TProperty::UnregisterPropertyArray(m_aPropertyArray);
+	m_aPropertyArray.Reset();
+
+	if (bRecursive)
+	{
+
+		if (m_pScriptDefNextSibling)
+
+			m_pScriptDefNextSibling->ClearProperties(true);
 
 
+		if (m_pScriptDefChild)
+
+			m_pScriptDefChild->ClearProperties(true);
+	}
+
+}
+void TScriptDef::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 0x103139f0
+{
+	if (forceDelete || (!m_bIsPersistent && m_pInstanceDefault && !(m_pInstanceDefault->managerFlags & MANAGERFLAG_SINGLETON)))
+	{
+		delete m_pInstanceDefault;
+		m_pInstanceDefault = 0;
+	}
 
 
+	if (m_pScriptDefNextSibling)
+
+		m_pScriptDefNextSibling->ClearDefaultInstances(forceDelete);
 
 
+	if (m_pScriptDefChild)
 
+		m_pScriptDefChild->ClearDefaultInstances(forceDelete);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 IInstance* TScriptDef::GetDefaultInstance() { // FUNCTION: SHH 0x10313ad0
@@ -1084,51 +1084,51 @@ void TScriptDef::ClearAllProperties() // FUNCTION: SHH 0x10313af0
 	}
 }
 
+void TScriptDef::Object_Add(IObject* pObject) // FUNCTION: SHH 0x10313b40
+{
 
 
+	ASSERT(!pObject->m_pObjectPrev);
+	ASSERT(!pObject->m_pObjectNext);
 
+	if (!m_pObjectFirst)
+		m_pObjectFirst = pObject;
 
+	if (m_pObjectLast)
+	{
+		m_pObjectLast->m_pObjectNext = pObject;
+		pObject->m_pObjectPrev = m_pObjectLast;
+	}
 
+	m_pObjectLast = pObject;
+}
 
+void TScriptDef::Object_Remove(IObject* pObject) // FUNCTION: SHH 0x10313c10
+{
 
+	if (m_pObjectFirst == pObject)
+	{
+		m_pObjectFirst = pObject->m_pObjectNext;
+	}
 
+	if (m_pObjectLast == pObject)
+	{
+		m_pObjectLast = pObject->m_pObjectPrev;
+	}
 
+	if (pObject->m_pObjectNext)
+	{
+		pObject->m_pObjectNext->m_pObjectPrev = pObject->m_pObjectPrev;
+	}
 
+	if (pObject->m_pObjectPrev)
+	{
+		pObject->m_pObjectPrev->m_pObjectNext = pObject->m_pObjectNext;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pObject->m_pObjectNext = 0;
+	pObject->m_pObjectPrev = 0;
+}
 
 
 
@@ -1238,21 +1238,21 @@ TProperty* TScriptDef::DuplicateProperty(TProperty* pProperty) { // FUNCTION: SH
 	return ShareProperty(pProperty);
 }
 
+bool TScriptDef::Prop_StandardPropertyAddData(TProperty*& pProperty, void* pItemData) // FUNCTION: SHH 0x103140b0
+{
+	switch (pProperty->GetPropType())
+	{
+	case 0x17: // the Instance property type (TInstancePropertyTemplate.h)
+
+		GetWorkingScriptDef()->m_bMayContainPropertyInstances = true;
+		break;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	sm_nPropertyCount++;
+	return TPropertySystem::Prop_StandardPropertyAddData(pProperty, pItemData);
+}
 
 
 TScriptDef* TScriptDef::GetWorkingScriptDef() { // FUNCTION: SHH 0x10314120
@@ -2098,7 +2098,7 @@ template TInstanceProperty_PathNodeGroups* rtti_cast<TInstanceProperty_PathNodeG
 template TInstanceProperty_Component* rtti_cast<TInstanceProperty_Component>(TRTTI*);
 // STUB: SHH 0x10320580 ?SetAllocLength@?$TArray@UTGMMeshSpec@@@@QAEXH@Z
 template void TArray<TGMMeshSpec>::SetAllocLength(int);
-// STUB: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z
+// FUNCTION: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z
 
 // FUNCTION: SHH 0x10320320 ??$WriteArrayHeader@UTTypeInfoPrim@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTTypeInfoPrim@@@@@Z
 // FUNCTION: SHH 0x103203e0 ??$WriteArrayHeader@UTGMMeshSpec@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTGMMeshSpec@@@@@Z
@@ -2110,3 +2110,4 @@ template TProperty_Controller const* rtti_cast<TProperty_Controller const >(TRTT
 
 // FUNCTION: SHH 0x1031c790 ?OnMapUnload@?$THashString@PAUTProperty@@$0FOJ@@@QAEXXZ
 template void THashString<TProperty*, 1513>::OnMapUnload();
+// FUNCTION: SHH 0x10317a60 ??_GTScriptDef@@UAEPAXI@Z

@@ -90,7 +90,7 @@ namespace physics { namespace tests { struct TWorldTraceOutput; } }
 struct TProximity
 {
 	TProximity() { ignoreProximity = true; } // go.h:108
-	TProximity(const TVector& _location, float _radius); // go.h:110
+	TProximity(const TVector& _location, float _radius) { type = PROX_SPHERE; ignoreProximity = false; location = _location; range.x = _radius; } // go.h:110
 	TProximity(const TVector& _location, float _cylinderRadius, float _cylinderHeight) { type = PROX_CYLINDER; ignoreProximity = false; location = _location; range.x = _cylinderRadius; range.y = _cylinderHeight; } // go.h:112
 	TProximity(const TVector&, float, float, float);
 	bool InProximity(const TVector& pos) const; // go.h:121
@@ -240,7 +240,7 @@ struct TGO {
 	static bool DisableDefaultPlayerSpawn(); // go.cpp:1420
 	static bool ShouldLogPackets(); // go.cpp:1426
 	static TNetworkManager* NetworkManager(); // go.cpp:1432
-	static TFontManager* GetFontManager(); // go.h:488
+	static TFontManager* GetFontManager() { return m_spFontManager; } // go.h:488
 	static bool GetWorldBoundBox(TBoundBox& aWorldBound); // go.cpp:1437
 	static bool InViewFrustum(const TBoundBox& box); // go.cpp:1458
 	static bool InViewFrustum(const TVector& position, float radius); // go.cpp:1446
