@@ -20,7 +20,7 @@ private:
 		m_current[2] = flag;
 		m_current[3] = flag;
 	}
-
+	friend struct TRndShadowMapAgent;
 public:
 	TRndSMData();
 	TRndSMData(unsigned int flag);
@@ -204,5 +204,22 @@ public:
 	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&);
 	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&, unsigned char&);
 };
+
+inline TRndSMData& TRndSMData::operator|=(unsigned int flag)
+{
+	m_current[0] |= flag;
+	return *this;
+}
+
+inline unsigned int TRndSMData::operator&(unsigned int flag) const
+{
+	return m_current[0] & flag;
+}
+
+inline TRndSMData& TRndSMData::operator&=(unsigned int flag)
+{
+	m_current[0] &= flag;
+	return *this;
+}
 
 #endif

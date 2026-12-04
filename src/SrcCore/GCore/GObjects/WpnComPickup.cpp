@@ -40,9 +40,9 @@
 
 // }
 
-// TWeaponComponentPickup::~TWeaponComponentPickup() // STUB: SHH 0x10466e40 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentPickup::~TWeaponComponentPickup() // FUNCTION: SHH 0x10466e40
+{
+}
 
 
 
@@ -110,24 +110,24 @@
 // }
 
 
-// bool TWeaponComponentPickup::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x10466f40 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentPickup::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10466f40
+{
+	if (actionToFulfill == WEAPON_ACTION_PICKUP)
+		return true;
+	return false;
+
+}
+
+
+bool TWeaponComponentPickup::Init(IWeapon* owner) // FUNCTION: SHH 0x10466f60
+{
+	TWeaponComponentBase::Init(owner);
+	return true;
 
 
 
 
-// }
-
-
-// bool TWeaponComponentPickup::Init(IWeapon* owner) // STUB: SHH 0x10466f60 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-// }
+}
 
 void TWeaponComponentPickup::InitInLevel() // FUNCTION: SHH 0x10466f80
 {

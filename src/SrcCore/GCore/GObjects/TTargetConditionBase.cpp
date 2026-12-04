@@ -130,19 +130,20 @@ void TTC_DialogDirectorControl::UpdateCondition(ICharacter* pChar, float elapsed
 
 }
 
-bool TTC_DialogDirectorControl::IsConditionGood() // STUB: SHH 0x106f09a0 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+bool TTC_DialogDirectorControl::IsConditionGood() // FUNCTION: SHH 0x106f09a0
 {
-	return m_pTarget != 0;
+	if (m_pTarget)
+		return true;
 
-
-
+	return false;
 }
 
-IObject* TTC_DialogDirectorControl::GetTarget(ICharacter* pChar) // STUB: SHH 0x106f09c0 // Needs the tracking range and dialog-tree checks.
+IObject* TTC_DialogDirectorControl::GetTarget(ICharacter* pChar) // FUNCTION: SHH 0x106f09c0
 {
-	// Needs the tracking range and dialog-tree checks.
-	return 0;
+	if (m_bBlocked || m_pTarget == pChar || !TargetInTrackingRange(pChar, m_pTarget) || !TargetInFOV(pChar, m_pTarget))
+		return 0;
 
+	return m_pTarget;
 
 }
 
@@ -161,10 +162,10 @@ void TTC_DialogDirectorControl::TurnOn(IObject* pTarget) // FUNCTION: SHH 0x106f
 	m_pTarget = pTarget;
 }
 
-void TTC_DialogDirectorControl::TurnOff() // STUB: SHH 0x106f0a90 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTC_DialogDirectorControl::TurnOff() // FUNCTION: SHH 0x106f0a90
 {
 	m_bBlocked = false;
-	m_fBlockedTimer = 0.0f;
+	m_fBlockedTimer = 1.0e38f;
 	m_pTarget = 0;
 	m_bDialogTree = false;
 }
@@ -235,13 +236,13 @@ bool TTC_DialogDirectorControl::TargetInFOV(IObject* pPlayer, IObject* pTarget) 
 
 
 
-void TTC_DialogTalkerListener::Reset() // STUB: SHH 0x106f0de0 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTC_DialogTalkerListener::Reset() // FUNCTION: SHH 0x106f0de0
 {
-
-
-
-
-
+	m_state.Reset();
+	m_lastState.Reset();
+	m_bCurHeadTargetIsTalker = false;
+	m_pCurHeadTarget = 0;
+	m_DelayReleaseTarget = 2.0f;
 
 
 }
@@ -425,9 +426,10 @@ IObject* TTC_DialogTalkerListener::GetTarget(ICharacter* pChar) // STUB: SHH 0x1
 
 }
 
-void TTC_DialogTalkerListener::ActiveConditionChanged(TTargetConditionBase* pCondition) // STUB: SHH 0x106f15d0 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTC_DialogTalkerListener::ActiveConditionChanged(TTargetConditionBase* pCondition) // FUNCTION: SHH 0x106f15d0
 {
-
+	if (pCondition != this)
+		ClearTarget();
 }
 
 
@@ -497,7 +499,7 @@ bool TTC_DialogTalkerListener::TargetInFOV(IObject* pChar, IObject* pTarget) // 
 
 
 }
-// STUB: SHH 0x106f1fb0 ?Reset@TTalkerState@TTC_DialogTalkerListener@@QAEXXZ // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+// FUNCTION: SHH 0x106f1fb0 ?Reset@TTalkerState@TTC_DialogTalkerListener@@QAEXXZ
 
 // STUB: SHH 0x106f1e70 ?Set@TRotator@@QAEXPBUTVector@@@Z // Needs the dialog targeting lifecycle, visibility, or debug helpers.
 // STUB: SHH 0x106f1f10 ??0TUtilityMatrix@@QAE@XZ // Needs the dialog targeting lifecycle, visibility, or debug helpers.

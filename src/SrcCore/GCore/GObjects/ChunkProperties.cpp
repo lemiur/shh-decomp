@@ -1,7 +1,7 @@
 #include "ChunkProperties.h"
 #include "GPhysicsData.h"
 #include "InstanceManager.h"
-
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -72,12 +72,12 @@ void ChunkSystem::TPhysicsProperties::Prop_Serialize(TScriptDef* pScriptDef) // 
 	pScriptDef->Prop_AddFlt("Mass", m_mass, 0, 0.0f, 1.0e38f);
 }
 
-// void ChunkSystem::TPhysicsProperties::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10505520 // Needs the retail control flow and member operations.
-// {
+void ChunkSystem::TPhysicsProperties::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10505520 // The XML attribute path emits a different frame and extent.
+{
+	f.XML_Attr("Mass", m_mass);
 
 
-
-// }
+}
 
 // void ChunkSystem::TChunkEffectProperties::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10505590 // Needs the retail control flow and member operations.
 // {
@@ -100,11 +100,11 @@ void ChunkSystem::TPhysicsProperties::Prop_Serialize(TScriptDef* pScriptDef) // 
 
 // }
 
-// void ChunkSystem::TChunkEffectProperties::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10505770 // Needs the retail control flow and member operations.
-// {
-
-
-// }
+void ChunkSystem::TChunkEffectProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10505770
+{
+	f.XML_Attr("FX", m_fxId);
+	f.XML_Attr("FXLifeTime", m_lifetime);
+}
 
 
 

@@ -2034,20 +2034,20 @@ void ICharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // STUB
 
 }
 
-void ICharacter::ResetCombatBound() // STUB: SHH 0x1056eb80
+void ICharacter::ResetCombatBound() // FUNCTION: SHH 0x1056eb80
 {
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bUsingSecondaryCombatHandle)
+	{
+		RemoveBoundFromWorld(m_combatBoundSecondaryHandle);
+		DestroyBound(m_combatBoundSecondaryHandle);
+		AddBoundToWorld(m_combatBoundHandle);
+		m_bUsingSecondaryCombatHandle = false;
+	}
 }
 
 void ICharacter::SetPrimaryBoundRadius(float radius) // STUB: SHH 0x1056ec50
@@ -2164,20 +2164,20 @@ void ICharacter::SetPrimaryBound(float height, float radius, bool useOldRadius) 
 
 }
 
-void ICharacter::ResetPrimaryBound() // STUB: SHH 0x1056f3d0
+void ICharacter::ResetPrimaryBound() // FUNCTION: SHH 0x1056f3d0
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	// The original tests the secondary combat bound before restoring the primary bound.
+	if (!m_worldCollisionRep ||
+		(m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_characterBoundHandle)))
+		return;
+	if (m_bUsingSecondaryCharacterHandle)
+	{
+		RemoveBoundFromWorld(m_characterBoundSecondaryHandle);
+		DestroyBound(m_characterBoundSecondaryHandle);
+		AddBoundToWorld(m_characterBoundHandle);
+		m_bUsingSecondaryCharacterHandle = false;
+	}
 }
 
 void ICharacter::PrimaryBound_Scale(float scaleRadius, float scaleHeight) // STUB: SHH 0x1056f490

@@ -287,7 +287,7 @@ SA_ERROR StdAudioContext::SetPreCaching(bool bIsPreCaching) // FUNCTION: SHH 0x1
 	return SA_ERROR_OK;
 }
 
-bool StdAudioContext::GetPreCaching() // STUB: SHH 0x10c29ca0 // Recover the extra VC8 frame slot around the safe-bool getter.
+bool StdAudioContext::GetPreCaching() // FUNCTION: SHH 0x10c29ca0
 {
 	return m_bIsPreCaching.Get();
 }
@@ -715,7 +715,7 @@ SA_ERROR StdAudioContext::FindAll(const StdAudioString& nameToFind, StdAudioArra
 
 
 
-int StdAudioContext::FindUnusedID() // STUB: SHH 0x10c2b030 // Recover the exact counter-scan loop and RAII lock scope.
+int StdAudioContext::FindUnusedID() // FUNCTION: SHH 0x10c2b030
 {
 	StdAudioLockAuto lock(m_IdLock);
 	while (m_ItemHash.Contains(++m_NextAvailableId))

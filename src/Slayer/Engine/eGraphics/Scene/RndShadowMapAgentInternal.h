@@ -124,19 +124,19 @@ struct TRndProjListGroup
 		TRndProjListGroup::TRndProjListLOD::TRndProjList m_projList[4];
 		unsigned int m_budget;
 		unsigned int m_max;
-		TRndProjListLOD()
+		TRndProjListLOD() // FUNCTION: SHH 0x11137c60
 		{
 			m_budget = 0;
 			m_max = 0;
 		}
-		~TRndProjListLOD()
+		~TRndProjListLOD() // FUNCTION: SHH 0x11137b80
 		{
 			TRndStackPool::Pop();
 			TRndStackPool::Pop();
 			TRndStackPool::Pop();
 			TRndStackPool::Pop();
 		}
-		void SetInitialBudget(unsigned int budget)
+		void SetInitialBudget(unsigned int budget) // FUNCTION: SHH 0x11137cd0
 		{
 			m_budget = budget;
 			m_max = budget;
@@ -148,7 +148,7 @@ struct TRndProjListGroup
 		bool Add(TRndProjectorLight* pProjector, unsigned int originalIndex);
 	};
 	TRndProjListGroup::TRndProjListLOD m_projList[4];
-	TRndProjListGroup()
+	TRndProjListGroup() // FUNCTION: SHH 0x11137bb0
 	{
 		m_projList[0].SetInitialBudget(3);
 		m_projList[1].SetInitialBudget(12);

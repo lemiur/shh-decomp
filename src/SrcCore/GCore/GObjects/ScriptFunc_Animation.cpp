@@ -14,9 +14,9 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 
-
-
-
+#include "GCharGrappling.h"
+#include "../AIBrain.h"
+#include "AI.h"
 
 
 
@@ -1882,15 +1882,15 @@ void scripting::TScriptCharacter::UpdateCharacters() // FUNCTION: SHH 0x105a7a40
 
 
 
-// STUB: SHH 0x105a7cc0 ?Target_Get@TScriptCharacter@scripting@@QAEHXZ // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
+int scripting::TScriptCharacter::Target_Get() // FUNCTION: SHH 0x105a7cc0 ?Target_Get@TScriptCharacter@scripting@@QAEHXZ
+{
+	if (m_owner->IsAIControlled())
+	{
+		TAI* unk2 = m_owner->GetAI(); TAIBrain* unk1 = unk2->GetBrain();
+		return unk1->Get_TargetObject();
+	}
+	return m_scriptData->m_pTargetFinder->GetTarget();
+}
 
 int scripting::TScriptCharacter::GetMyID() // FUNCTION: SHH 0x105a7d20
 {
@@ -2061,40 +2061,40 @@ bool scripting::TScriptCharacter::StopHoming() // FUNCTION: SHH 0x105a8070 // Ve
 
 
 
-// STUB: SHH 0x105a8480 ?Grapple_Target@TScriptCharacter@scripting@@QAEHXZ // The retail branch, member or helper accesses still need reconstruction.
+int scripting::TScriptCharacter::Grapple_Target() // FUNCTION: SHH 0x105a8480 ?Grapple_Target@TScriptCharacter@scripting@@QAEHXZ
+{
+	ICharacter* unk1 = m_scriptData->m_grappleManager->GetPartner(0);
+	if (unk1)
+		return unk1->GetID();
+	return 0;
+}
+void scripting::TScriptCharacter::Grapple_Grab(bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY) // FUNCTION: SHH 0x105a84c0 ?Grapple_Grab@TScriptCharacter@scripting@@QAEX_N00@Z
+{
 
 
+	m_scriptData->m_grappleManager->GrabTarget(bKeepAtSameHeight, bDontAllowAttakerMovement, bSetMinimumY, false);
+}
+
+void scripting::TScriptCharacter::Grapple_GrabTarget(int target, bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY) // FUNCTION: SHH 0x105a84f0 ?Grapple_GrabTarget@TScriptCharacter@scripting@@QAEXH_N00@Z
+{
 
 
+	m_scriptData->m_grappleManager->Grab(target, bKeepAtSameHeight, bDontAllowAttakerMovement, bSetMinimumY, false);
+}
+
+void scripting::TScriptCharacter::Grapple_Release() // FUNCTION: SHH 0x105a8520 ?Grapple_Release@TScriptCharacter@scripting@@QAEXXZ
+{
 
 
-// STUB: SHH 0x105a84c0 ?Grapple_Grab@TScriptCharacter@scripting@@QAEX_N00@Z // The retail branch, member or helper accesses still need reconstruction.
+	m_scriptData->m_grappleManager->Release();
+}
+
+void scripting::TScriptCharacter::Grapple_FlipAttackerAndDefender() // FUNCTION: SHH 0x105a8540 ?Grapple_FlipAttackerAndDefender@TScriptCharacter@scripting@@QAEXXZ
+{
 
 
-
-
-
-
-// STUB: SHH 0x105a84f0 ?Grapple_GrabTarget@TScriptCharacter@scripting@@QAEXH_N00@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-// STUB: SHH 0x105a8520 ?Grapple_Release@TScriptCharacter@scripting@@QAEXXZ // Requires TGrappleManager from the character grappling lane.
-
-
-
-
-
-
-// STUB: SHH 0x105a8540 ?Grapple_FlipAttackerAndDefender@TScriptCharacter@scripting@@QAEXXZ // Requires TGrappleManager from the character grappling lane.
-
-
-
-
-
+	m_scriptData->m_grappleManager->FlipAttackerAndDefender();
+}
 void scripting::TScriptCharacter::Target_SetTarget(int id) // FUNCTION: SHH 0x105a8560 // Pending comparison with the retail body.
 {
 	m_scriptData->m_pTargetFinder->SetTarget(id);
