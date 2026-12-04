@@ -52,9 +52,10 @@ int main(int argc, char **argv)
     StrMap seen = {0};
     int red = 0, pending = 0;
     uint64_t bytes = 0;
+    static UnitRun runs[UNIT_WINDOW];
     for (size_t i = 0; i < units.len; i++) {
-        UnitRun u;
-        unit_run(&c, units.data[i], &u);
+        if (i % UNIT_WINDOW == 0) unit_run_window(&c, &units, i, runs);
+        UnitRun u = runs[i % UNIT_WINDOW];
         if (u.compile_code) { printf("RED compile error: %s (log %s)\n", u.unit, u.log_path); red++; }
         for (size_t k = 0; k < u.funcs.len; k++) {
             UnitFunc *f = &u.funcs.data[k];
