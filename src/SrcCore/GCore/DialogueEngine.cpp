@@ -1686,15 +1686,14 @@ void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // 
 	}
 }
 
-// void TDialogueEngine::StopActorThreads(IObject* actor) // STUB: SHH 0x10127850 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void TDialogueEngine::StopActorThreads(IObject* actor) // FUNCTION: SHH 0x10127850
+{
+	for (int i = Playing.Length() - 1; i >= 0; --i)
+	{
+		if (Playing[i].Actor == actor)
+			StopDialogLine(Playing[i].Thread, true);
+	}
+}
 
 
 
@@ -1873,14 +1872,14 @@ void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // 
 
 
 
-int TDialogueEngine::GetNextThread(int idx) // STUB: SHH 0x101284c0 // Verify the thread counter and HUD flag test.
+int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 {
 	enum { THREAD_ID_MASK = 0x00ffffff, THREAD_HUD = 0x08000000 }; // Names inferred from the thread allocation and HUD test.
 	int thread = NextThread & THREAD_ID_MASK;
 	++NextThread;
 	if (!thread)
 		++thread;
-	if (!m_bOverideHudType && StrNCmp(Lines[idx].Name.GetBufPtr(), "HUD", 3) == 0)
+	if (m_bOverideHudType || StrNCmp(Lines[idx].Name.GetBufPtr(), "HUD", 3) == 0)
 		thread |= THREAD_HUD;
 
 	return thread;
@@ -3037,15 +3036,16 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// void TDialogueEngine::GetExpressionList(TArray<char const *>& names) // STUB: SHH 0x1012d2e0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void TDialogueEngine::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x1012d2e0
+{
+	names.Clear();
+	unsigned int i = 0;
+	for (unsigned int length = Expressions.Length(); i < length; ++i)
+	{
+		const char* name = Expressions[i].Name.GetBufPtr();
+		names.Add(name);
+	}
+}
 const char* TDialogueEngine::GetExpressionName(unsigned int index) // FUNCTION: SHH 0x1012d360 // The emitted instructions still differ from retail.
 {
 	unsigned int count = ExpressionData.Length();
@@ -3899,6 +3899,8 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
+// STUB: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ // The resource assertion names a different header path in retail.
+template TPackFile* TResource<TPackFile>::operator->();
 // FUNCTION: SHH 0x10133990 ??0?$TArray@PAUIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x10133a10 ??1?$TArray@PAUIObject@@@@UAE@XZ
 // FUNCTION: SHH 0x10133b00 ?Reset@?$TArray@PAUIObject@@@@QAEXXZ

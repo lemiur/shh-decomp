@@ -1,10 +1,10 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComPlayerOpacity.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
 #include <limits.h>
-
 
 
 
@@ -85,4 +85,4 @@ void TCamComPlayerOpacity::UnTrigger() // FUNCTION: SHH 0x10d315f0
 
 // FUNCTION: SHH 0x10d319d0 ??_GTCamComPlayerOpacity@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d316b0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d316b0 static ValidateName

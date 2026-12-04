@@ -1,10 +1,10 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComUnroller.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
 #include <limits.h>
-
 
 
 
@@ -52,4 +52,4 @@ void TCamComUnroller::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d
 
 // FUNCTION: SHH 0x10d32c50 ??_GTCamComUnroller@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d328c0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d328c0 static ValidateName
