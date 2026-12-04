@@ -21,7 +21,7 @@ struct TTypeInfoPrim;
 struct TProperty_FlagBit;
 struct IInstance;
 #include "StdFile.h"
-
+#include "IObject.h"
 
 
 
@@ -330,30 +330,30 @@ TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID) // STUB: S
 
 
 
+void TInstanceManager::InsertScriptDef(TScriptDef*& pScriptDefFirst, TScriptDef* pScriptDef) // FUNCTION: SHH 0x10311800
+{
+	pScriptDef->m_pScriptDefNextSibling = 0;
 
+	TScriptDef* pPrev = 0;
 
+	for (TScriptDef* pCur = pScriptDefFirst; pCur; pPrev = pCur, pCur = pCur->m_pScriptDefNextSibling)
+	{
+		if (StrICmp(pScriptDef->m_szScript, pCur->m_szScript) < 0)
+		{
+			pScriptDef->m_pScriptDefNextSibling = pCur;
+			break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pPrev)
+	{
+		pPrev->m_pScriptDefNextSibling = pScriptDef;
+	}
+	else
+	{
+		pScriptDefFirst = pScriptDef;
+	}
+}
 
 
 
@@ -573,6 +573,8 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+TScriptDef::~TScriptDef() // FUNCTION: SHH 0x10311f00
+{
 
 
 
@@ -588,6 +590,7 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+}
 
 
 
@@ -838,8 +841,22 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+TScriptDef* TScriptDef::Find(const char* pszScript) // FUNCTION: SHH 0x10313500
+{
 
+	for (TScriptDef* pDef = this; pDef; pDef = pDef->m_pScriptDefNextSibling)
+	{
+		if (StrICmp(pDef->m_szScript, pszScript) == 0)
+			return pDef;
 
+		if (pDef->m_pScriptDefChild)
+		{
+			TScriptDef* pFound = pDef->m_pScriptDefChild->Find(pszScript);
+			if (pFound)
+				return pFound;
+		}
+	}
+	return 0;
 
 
 
@@ -862,9 +879,24 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
+}
 
+TScriptDef* TScriptDef::Find(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x10313590
+{
 
+	for (TScriptDef* pDef = this; pDef; pDef = pDef->m_pScriptDefNextSibling)
+	{
+		if (pDef->GetTypeInfo() == nRuntimeID)
+			return pDef;
 
+		if (pDef->m_pScriptDefChild)
+		{
+			TScriptDef* pFound = pDef->m_pScriptDefChild->Find(nRuntimeID);
+			if (pFound)
+				return pFound;
+		}
+	}
+	return 0;
 
 
 
@@ -885,39 +917,7 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
@@ -1003,67 +1003,67 @@ int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
 
 
 
+void TScriptDef::OnMapUnload(bool bRecursive) // FUNCTION: SHH 0x103138a0
+{
+	if (m_pInstanceDefault->GetScriptDef() != this)
+
+		ClearProperties(bRecursive);
 
 
+	if (bRecursive)
+	{
+
+		if (m_pScriptDefNextSibling)
+
+			m_pScriptDefNextSibling->OnMapUnload(bRecursive);
 
 
+		if (m_pScriptDefChild)
+
+			m_pScriptDefChild->OnMapUnload(bRecursive);
+	}
+
+}
+
+void TScriptDef::ClearProperties(bool bRecursive) // FUNCTION: SHH 0x10313950
+{
+	m_aPropertyStack.Reset();
+	TProperty::UnregisterPropertyArray(m_aPropertyArray);
+	m_aPropertyArray.Reset();
+
+	if (bRecursive)
+	{
+
+		if (m_pScriptDefNextSibling)
+
+			m_pScriptDefNextSibling->ClearProperties(true);
 
 
+		if (m_pScriptDefChild)
+
+			m_pScriptDefChild->ClearProperties(true);
+	}
+
+}
+void TScriptDef::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 0x103139f0
+{
+	if (forceDelete || (!m_bIsPersistent && m_pInstanceDefault && !(m_pInstanceDefault->managerFlags & MANAGERFLAG_SINGLETON)))
+	{
+		delete m_pInstanceDefault;
+		m_pInstanceDefault = 0;
+	}
 
 
+	if (m_pScriptDefNextSibling)
+
+		m_pScriptDefNextSibling->ClearDefaultInstances(forceDelete);
 
 
+	if (m_pScriptDefChild)
 
+		m_pScriptDefChild->ClearDefaultInstances(forceDelete);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 IInstance* TScriptDef::GetDefaultInstance() { // FUNCTION: SHH 0x10313ad0
@@ -1084,51 +1084,51 @@ void TScriptDef::ClearAllProperties() // FUNCTION: SHH 0x10313af0
 	}
 }
 
+void TScriptDef::Object_Add(IObject* pObject) // FUNCTION: SHH 0x10313b40
+{
 
 
+	ASSERT(!pObject->m_pObjectPrev);
+	ASSERT(!pObject->m_pObjectNext);
 
+	if (!m_pObjectFirst)
+		m_pObjectFirst = pObject;
 
+	if (m_pObjectLast)
+	{
+		m_pObjectLast->m_pObjectNext = pObject;
+		pObject->m_pObjectPrev = m_pObjectLast;
+	}
 
+	m_pObjectLast = pObject;
+}
 
+void TScriptDef::Object_Remove(IObject* pObject) // FUNCTION: SHH 0x10313c10
+{
 
+	if (m_pObjectFirst == pObject)
+	{
+		m_pObjectFirst = pObject->m_pObjectNext;
+	}
 
+	if (m_pObjectLast == pObject)
+	{
+		m_pObjectLast = pObject->m_pObjectPrev;
+	}
 
+	if (pObject->m_pObjectNext)
+	{
+		pObject->m_pObjectNext->m_pObjectPrev = pObject->m_pObjectPrev;
+	}
 
+	if (pObject->m_pObjectPrev)
+	{
+		pObject->m_pObjectPrev->m_pObjectNext = pObject->m_pObjectNext;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pObject->m_pObjectNext = 0;
+	pObject->m_pObjectPrev = 0;
+}
 
 
 
@@ -1238,21 +1238,21 @@ TProperty* TScriptDef::DuplicateProperty(TProperty* pProperty) { // FUNCTION: SH
 	return ShareProperty(pProperty);
 }
 
+bool TScriptDef::Prop_StandardPropertyAddData(TProperty*& pProperty, void* pItemData) // FUNCTION: SHH 0x103140b0
+{
+	switch (pProperty->GetPropType())
+	{
+	case 0x17: // the Instance property type (TInstancePropertyTemplate.h)
+
+		GetWorkingScriptDef()->m_bMayContainPropertyInstances = true;
+		break;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	sm_nPropertyCount++;
+	return TPropertySystem::Prop_StandardPropertyAddData(pProperty, pItemData);
+}
 
 
 TScriptDef* TScriptDef::GetWorkingScriptDef() { // FUNCTION: SHH 0x10314120
@@ -2110,3 +2110,4 @@ template TProperty_Controller const* rtti_cast<TProperty_Controller const >(TRTT
 
 // FUNCTION: SHH 0x1031c790 ?OnMapUnload@?$THashString@PAUTProperty@@$0FOJ@@@QAEXXZ
 template void THashString<TProperty*, 1513>::OnMapUnload();
+// FUNCTION: SHH 0x10317a60 ??_GTScriptDef@@UAEPAXI@Z
