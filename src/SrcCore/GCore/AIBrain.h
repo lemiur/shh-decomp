@@ -326,6 +326,9 @@ public:
 	void Set_IgnoreQuadrantToAttack(bool bIgnore) { m_bIgnoreAttackQuadrant = bIgnore; }
 	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
+	const TVector& Get_MovementDir() const { return m_vMoveDir; }
+	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
+	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 }; // sizeof 0x2C0
 
 

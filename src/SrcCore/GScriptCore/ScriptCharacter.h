@@ -214,6 +214,7 @@ public:
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void PreCacheAnimations();
 	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire(); const scripting::TScriptCharacterInfo* GetClassInfo() const { return m_classInfo; } const TArray<TString>& GetClassificationList() const { return m_classifications; } bool ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
+	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire(); bool SetCharacterVariation(TIDString variationName, int targetID);
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
@@ -293,8 +294,8 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	bool DoCategoryCheck(ICharacter* target, const TBitField<96>& categories, int slot);
 	TSequence* GetSeqPtrAtSlot(int slot) const { return slot < 0 ? 0 : m_sequences[slot]; }
 	bool CurSequence_IsCategory(unsigned int category, int slot);
-	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards);
-	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards);
+	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards); bool AI_BuddyTrans(float direction, float angle, const char* sequenceName, int tween, int skip, float distance, float bias, float tweenAnimSpeed);
+	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards); void AI_DisallowFightOwnership(float fSeconds); bool AI_InvalidateFightOwner(); void NameAIState(EAIState eState, TIDString stateName);
 	bool AI_IsSuppressed(float fSuppressionTimeOverride);
 	void RemoveBoundFromWorld(int boundHandle);
 	void AddBoundToWorld(int boundHandle);
@@ -619,7 +620,7 @@ public:
 	int Self();
 	void StopDialogLine(int Thread, bool bImmediatelyStopAudio);
 	bool SoundPlayOnce(const char* name);
-	void SoundPreCache(const char* name);
+	void SoundPreCache(const char* name); bool FX_PreCache(const TIDString& fxId);
 	bool SoundIsPlaying(GSound* pSound);
 	void SoundStop(GSound* pSound);
 	void SoundRelease(GSound* pSound);
