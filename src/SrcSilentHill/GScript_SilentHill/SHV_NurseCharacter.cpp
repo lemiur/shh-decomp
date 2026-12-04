@@ -72,9 +72,9 @@ void char_script_Nurse::InitCollision() // STUB: SHH 0x10a1d880
 	// statement
 
 }
-void char_script_Nurse::PreCache() // STUB: SHH 0x10a1d9c0
+void char_script_Nurse::PreCache() // FUNCTION: SHH 0x10a1d9c0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
-	SoundPreCache("nurse");
+	c.SoundPreCache("nurse");
 }
 void char_script_Nurse::InitScript() // STUB: SHH 0x10a1d9f0
 {
