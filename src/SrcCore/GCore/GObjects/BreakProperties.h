@@ -97,7 +97,7 @@ struct TBreakController : public TControllerInterface<TBreakTrait::TType, TBreak
 	bool Breakable() const;
 	void SetTrait(TBreakTrait::TType trait);
 	TGDamage CreateBreakDamage(IObject* parent, IObject* instigator) const;
-	float GetDamageThreshold() const;
+	float GetDamageThreshold() const { return m_damageThreshold; } // breakproperties.h:121
 	void Cleanup();
 	void SetTriggerDamage(float);
 	bool m_broken;
