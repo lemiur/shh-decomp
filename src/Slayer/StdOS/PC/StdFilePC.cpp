@@ -619,10 +619,9 @@ bool StdOSFile::IsEOF(void* fileHandle) // FUNCTION: SHH 0x10cbe6e0
 
 
 
-int StdOSFile::ReadFileIntoBuffer(const char* pName, void* pData, int size) // STUB: SHH 0x10cbe720 // The open-error and read-count locals occupy different stack slots.
+int StdOSFile::ReadFileIntoBuffer(const char* pName, void* pData, int size) // FUNCTION: SHH 0x10cbe720
 {
 	int result = 0;
-	DWORD bytesRead;
 	HANDLE fileHandle = CreateFileA(pName, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 	if (fileHandle == INVALID_HANDLE_VALUE)
 	{
@@ -631,7 +630,8 @@ int StdOSFile::ReadFileIntoBuffer(const char* pName, void* pData, int size) // S
 	}
 	else
 	{
-		BOOL didRead = ReadFile(fileHandle, pData, size, &bytesRead, 0);
+		DWORD nRead;
+		BOOL didRead = ReadFile(fileHandle, pData, size, &nRead, 0);
 		if (didRead)
 			result = 0;
 		else

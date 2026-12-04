@@ -10,5 +10,12 @@ struct TNavMeshOccupier {
 	bool m_bFloodFillBlocking; /* +0x003 */
 	void UpdateOnce() { m_bNMUpdateOnce = true; } // tnavmeshoccupier.h:57
 	static float GetObjectMass(IObject* pObject);
+	TNavMeshOccupier(); // tnavmeshoccupier.cpp:274
+	~TNavMeshOccupier(); // tnavmeshoccupier.cpp:280
+	void RegisterObject(IObject* pObj); // tnavmeshoccupier.cpp:294
+	void UnregisterBlocker(); // tnavmeshoccupier.cpp:320
+	void Tick(IObject* pObj); // tnavmeshoccupier.cpp:867
+	void UnBlockNavMesh(IObject* pObj); // tnavmeshoccupier.cpp:694
+	void Reset(); // tnavmeshoccupier.cpp:286
 };
 #endif

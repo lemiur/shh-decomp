@@ -8,6 +8,10 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "InstanceManager.h"
+#include "AI.h"
+#include "AITools.h"
+#include "AIBrain.h"
+#include "AIWorkingMemory.h"
 
 struct ICharacter;
 struct TAIHintDependency;
@@ -67,6 +71,87 @@ void IAIHint::HandleUseBegin(TAI* pAI) // FUNCTION: SHH 0x106aeed0
 const TVector& IAIHint::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x106af0d0
 {
 	return Mtx_GetPosition();
+}
+
+bool IAIHint::IsClaimedBy(TAI* pAI) // FUNCTION: SHH 0x106af0f0
+{
+	return m_dCharactersUsingNode.Contains(pAI->m_pCharacter->GetID());
+}
+
+bool IAIHint::ClaimHint(TAI* pAI) // FUNCTION: SHH 0x106af140
+{
+	if (!ValidForCharacter(pAI->m_pCharacter))
+		return false;
+	if (!IsClaimedBy(pAI))
+		m_dCharactersUsingNode.Add(pAI->m_pCharacter->GetID());
+	return true;
+}
+
+void IAIHint::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106af1d0
+{
+	int index = 0;
+	if (m_dCharactersUsingNode.FindItem(pAI->m_pCharacter->GetID(), index))
+		m_dCharactersUsingNode.Erase(m_dCharactersUsingNode.Begin() + index);
+}
+
+void IAIHint::Trigger() // FUNCTION: SHH 0x106b1140
+{
+	IObject::Trigger();
+	if (m_bTriggerOnce && m_bTriggered)
+		return;
+	for (unsigned int i = 0; i < m_dTaskCharacters.Length(); i++)
+	{
+		ICharacter* pCharacter = TAITools::FastCharacterCast(m_dTaskCharacters[i].GetPtr());
+		TriggerCharacter(pCharacter);
+	}
+	m_bTriggered = true;
+}
+
+void IAIHint::UnTrigger() // FUNCTION: SHH 0x106b1270
+{
+	IObject::UnTrigger();
+	for (unsigned int i = 0; i < m_dTaskCharacters.Length(); i++)
+	{
+		ICharacter* pCharacter = TAITools::FastCharacterCast(m_dTaskCharacters[i].GetPtr());
+		UnTriggerCharacter(pCharacter);
+	}
+}
+
+void IAIHint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106ae090
+{
+	IObject::Tick(params);
+	for (unsigned int* it = m_dCharactersUsingNode.Begin(); it != m_dCharactersUsingNode.End(); it++)
+	{
+		unsigned int characterID = *it;
+		ICharacter* pCharacter = TAITools::FastCharacterCast(characterID);
+		if (pCharacter)
+			m_driveVars.UpdateVariables_Tick(pCharacter->GetAI(), params.elapsed);
+	}
+}
+
+bool IAIHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response) // FUNCTION: SHH 0x106aecb0
+{
+	TVector vPosition = GetHintUsePosition(pAI);
+	response.m_coverFlags = 0;
+	response.m_coverSlot = 0;
+	response.m_vPosition = vPosition;
+	response.m_fOffset = m_fOffset;
+	return true;
+}
+
+void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b1300
+{
+	if (pCharacter)
+	{
+		TAI* pAI = pCharacter->GetAI();
+		if (pAI->GetBrain()->Get_ScriptedHint() == GetID())
+		{
+			TAIWMFact fact;
+			fact.SetFactType(FACT_Task, 1.0f);
+			fact.SetTargetObject(GetID(), 1.0f);
+			pAI->GetWorkingMemory()->ClearWMFact(fact);
+		}
+	}
 }
 
 bool IAIHint::VariableConditionsMet(TAI* pAI) // STUB: SHH 0x106af560 // The condition loop reserves four fewer stack bytes than retail.

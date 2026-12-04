@@ -136,17 +136,18 @@ void TOctTreeNode::ComputeExplicitBoundingVolumes(const TVector& cubeOffset, TOc
 
 
 
-bool TOctTreeNode::InsertObjectIntoTree(TOctTreeNode* pNode, TOctTreeDataInterface* pObject, TOctTreeObjectAllocator* pAllocator) // STUB: SHH 0x1009f5c0 // The child-selection block and the object-array constructor unwind sequence still differ.
+bool TOctTreeNode::InsertObjectIntoTree(TOctTreeNode* pNode, TOctTreeDataInterface* pObject, TOctTreeObjectAllocator* pAllocator) // FUNCTION: SHH 0x1009f5c0
 {
 	if (pAllocator->ObjectBelongsInChildNode(pNode, pObject))
 	{
-		TVector center = pObject->GetOctTreeBoundingBox().GetCenter();
+		TBoundBox objectBB = pObject->GetOctTreeBoundingBox();
+		TVector center = objectBB.GetCenter();
 		CreateAllChildNodes(pNode, pAllocator);
-		unsigned int indxX = pNode->m_cubeBound.GetCenter().x >= center.x ? 0 : 1;
-		unsigned int indxY = pNode->m_cubeBound.GetCenter().y >= center.y ? 0 : 1;
-		unsigned int indxZ = pNode->m_cubeBound.GetCenter().z >= center.z ? 0 : 1;
+		unsigned int indxX = center.x <= pNode->m_cubeBound.GetCenter().x ? 0 : 1;
+		unsigned int indxY = center.y <= pNode->m_cubeBound.GetCenter().y ? 0 : 1;
+		unsigned int indxZ = center.z <= pNode->m_cubeBound.GetCenter().z ? 0 : 1;
 		TOctTreeNode* pChild = CreateChild(pNode, indxX, indxY, indxZ, pAllocator);
-		if (pChild->m_cubeBound.Contains(center, 0.0f))
+		if (pChild->m_cubeBound.Contains(objectBB, 0.0f))
 		{
 			unsigned int index = L_IndexMapper(indxX, indxY, indxZ);
 			return InsertObjectIntoTree(pNode->m_children[index], pObject, pAllocator);
@@ -162,7 +163,6 @@ bool TOctTreeNode::InsertObjectIntoTree(TOctTreeNode* pNode, TOctTreeDataInterfa
 	pNode->m_rootedObjects = pNode->m_numObjects;
 	return true;
 }
-
 
 
 
@@ -604,7 +604,7 @@ template const TOctTreeNode** TArray<const TOctTreeNode*>::Allocate(int);
 template void TArray<const TOctTreeNode*>::MoveToNewBuffer();
 template void TArray<const TOctTreeNode*>::SetAllocLength(int);
 
-// STUB: SHH 0x100a1020 ?Contains@TBoundBox@@QBE_NABU1@M@Z // The shared Contains body compiles in its existing owner. This unit's separate retail copy is not emitted.
+
 // STUB: SHH 0x100a1140 ?GetMaxRadius@TBoundBox@@QBEMXZ // The two maximum comparisons use different temporary slots and branch joins.
 // FUNCTION: SHH 0x100a1240 ??1TOctTreeQueryFilter@@UAE@XZ
 // FUNCTION: SHH 0x100a1260 ?ProcessNode@TOctTreeQueryFilter@@UAE_NPBUTOctTreeNode@@W4EOctFilterResult@1@@Z

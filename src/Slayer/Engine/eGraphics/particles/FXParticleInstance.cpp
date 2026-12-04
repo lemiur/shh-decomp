@@ -170,35 +170,35 @@ TParticle* TParticlePageManager::AddParticle(TParticlePage** ppPage) // FUNCTION
 
 
 
-void TParticlePageManager::DeleteParticle(TParticlePage* pPage, TParticle* pParticle) // STUB: SHH 0x1100a700 // The deletion and page compaction path still needs the typed particle-copy behavior.
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TParticlePageManager::DeleteParticle(TParticlePage* pPage, TParticle* pParticle) // FUNCTION: SHH 0x1100a700
 {
+	ASSERTMSG(pPage && pParticle, "Eh?");
 
+	TParticle* pParticleList = pPage->m_particles;
+	int nActive = pPage->m_numActive - 1;
+	TParticle* pLastParticle = &pParticleList[nActive];
 
+	ASSERTMSG(pParticle >= pParticleList && pParticle <= pLastParticle, "Particle is not a member of this page!");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pParticle != pLastParticle)
+		*pParticle = *pLastParticle;
+	pPage->m_numActive = nActive;
+	if (nActive == 0)
+		FreePage(pPage);
 }
-
-
-
-
-
-
-
 
 
 
@@ -1133,17 +1133,18 @@ int TFXParticleInstance::Process_ModBehavior_PingPong(TParticlePage* pParticleLi
 
 }
 
-void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // STUB: SHH 0x1100a160 // Retail advances an unused particle cursor. Its authored loop or macro boundary is unresolved.
+void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a160
 {
+	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
 	if (first)
 	{
-		for (int i = 0; i < particleCount; ++i)
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
 			resultList[i] = valueList[i] + 1.0f;
 	}
 	else
 	{
-		for (int i = 0; i < particleCount; ++i)
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
 			resultList[i] += valueList[i];
 	}
 
@@ -1151,20 +1152,20 @@ void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, float* 
 
 
 
-
 }
 
-void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // STUB: SHH 0x1100a250 // Retail advances an unused particle cursor. Its authored loop or macro boundary is unresolved.
+void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a250
 {
+	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
 	if (first)
 	{
-		for (int i = 0; i < particleCount; ++i)
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
 			resultList[i] = valueList[i];
 	}
 	else
 	{
-		for (int i = 0; i < particleCount; ++i)
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
 			resultList[i] *= valueList[i];
 	}
 
@@ -1172,23 +1173,22 @@ void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList, float*
 
 
 
-
 }
 
-void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // STUB: SHH 0x1100a330 // Retail advances an unused particle cursor. Its authored loop or macro boundary is unresolved.
+void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a330
 {
+	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
 	if (first)
 	{
-		for (int i = 0; i < particleCount; ++i)
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
 			resultList[i] = 1.0f - valueList[i];
 	}
 	else
 	{
-		for (int i = 0; i < particleCount; ++i)
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
 			resultList[i] -= valueList[i];
 	}
-
 
 
 
@@ -2455,7 +2455,7 @@ inline void TParticlePageManager::Reset() // FUNCTION: SHH 0x11009520
 // FUNCTION: SHH 0x11009440 ??_ETFXParticleInstance@@UAEPAXI@Z
 // STUB: SHH 0x1100a510 ??0TFXParticleEmitterObject@@QAE@ABV0@@Z // The emitter-object copy is owned by the unrecovered emitter-copy path.
 // STUB: SHH 0x1100a610 ??0TFXParticleEmitter@@QAE@ABU0@@Z // The base emitter copy is owned by the unrecovered emitter-copy path.
-// STUB: SHH 0x1100a950 ??4TParticle@@QAEAAU0@ABU0@@Z // The page compaction path has yet to emit the compiler-generated particle assignment.
+// FUNCTION: SHH 0x1100a950 ??4TParticle@@QAEAAU0@ABU0@@Z
 
 inline void TParticlePageManager::ClearList(TParticlePage** ppFirstPage)
 {

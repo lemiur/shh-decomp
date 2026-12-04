@@ -24,7 +24,7 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "ILetterBox.h"
 #include "ICameraControl.h"
 #include "XMLSpecialFXManager.h"
-
+#include "StdTimer.h"
 
 
 
@@ -369,20 +369,39 @@ void IStreamedCinematicManager::CleanData() // FUNCTION: SHH 0x10769600
 
 
 
+bool IStreamedCinematicManager::LoadAnims() // FUNCTION: SHH 0x10769690
+{
+	if (m_assetData.IsPtrValid())
+	{
+		Mem_PushCategory("CinematicAnims", MEMORYGROUP_CINEMATIC);
+		TTimerManager::PushTimer(__FILE__, __LINE__, "LoadCinematicAnims");
+
+		bool loaded = m_assetData->LoadAnims();
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		Mem_PopCategory("CinematicAnims");
+		if (!loaded)
+			return false;
+
+		m_isCinematicLoaded = true;
+	}
+	return true;
+}
 
 
+void IStreamedCinematicManager::FreeAnims() // FUNCTION: SHH 0x10769750
+{
+	if (m_assetData.IsPtrValid())
+	{
+		Mem_PushCategory("CinematicAnims", MEMORYGROUP_CINEMATIC);
+		TTimerManager::PushTimer(__FILE__, __LINE__, "FreeCinematicAnims");
+		m_assetData->FreeAnims();
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		Mem_PopCategory("CinematicAnims");
 
-
-
-
-
-
-
-
-
-
-
-
+		m_isCinematicLoaded = false;
+	}
+}
 
 
 
@@ -396,25 +415,6 @@ bool IStreamedCinematicManager::InitFinal() // FUNCTION: SHH 0x10769930
 	InitializeObjects();
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IStreamedCinematicManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10769a60
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -2152,8 +2152,8 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x107691f0 ?PreCacheStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769300 ?Init@IStreamedCinematicManager@@UAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 
-// STUB: SHH 0x10769690 ?LoadAnims@IStreamedCinematicManager@@AAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10769750 ?FreeAnims@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
+
 // STUB: SHH 0x10769800 ?SetDependencyFlags@IStreamedCinematicManager@@AAEXPAUTResource_Base@@I@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769950 ?InitCinematic@IStreamedCinematicManager@@AAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769b60 ?InitializeObjects@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.

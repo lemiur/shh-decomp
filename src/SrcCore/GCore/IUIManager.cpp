@@ -24,9 +24,9 @@ namespace _UI { struct TUIFont; }
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
-
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "GO.h"
+#include "TFontManager.h"
 
 
 
@@ -606,16 +606,16 @@ _UI::IUIManager* _UI::TUIScreen::GetManager() const // FUNCTION: SHH 0x107cd280
 	return m_pScreenList->GetManager();
 }
 
-void _UI::TUIScreen::SetInputFocus(TIDString) // STUB: SHH 0x107cd2a0
+void _UI::TUIScreen::SetInputFocus(TIDString newFocusName) // FUNCTION: SHH 0x107cd2a0
 {
-	// statement
-	// statement
-	// statement
+	TUIControllerInputListener* pNewFocus = rtti_cast<TUIControllerInputListener>(GetController(newFocusName));
+	if (pNewFocus)
+		m_currentFocus = pNewFocus->GetName();
 }
 
-void _UI::TUIScreen::ChangeInputFocus(TIDString, bool) // STUB: SHH 0x107cd340
+void _UI::TUIScreen::ChangeInputFocus(TIDString newFocusName, bool bForceRefresh) // FUNCTION: SHH 0x107cd340
 {
-	// statement
+	ChangeInputFocus(rtti_cast<TUIControllerInputListener>(GetController(newFocusName)), bForceRefresh);
 }
 
 void _UI::TUIScreen::ChangeInputFocus(_UI::TUIControllerInputListener* pNewFocus, bool bForceRefresh) // STUB: SHH 0x107cd3b0
@@ -788,12 +788,12 @@ void _UI::TUIScreenList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 	f.XML_Attr("BackgroundScreen", m_backgroundScreen);
 }
 
-void _UI::TUIScreenList::InitializeFonts() // STUB: SHH 0x107cda30
+void _UI::TUIScreenList::InitializeFonts() // FUNCTION: SHH 0x107cda30
 {
-	// statement
-
-	// statement
-
+	for (int i = 0; i < m_dFonts.Length(); ++i)
+	{
+		TGO::GetFontManager()->LoadFont(m_dFonts[i]->GetFontName());
+	}
 }
 
 void _UI::TUIScreenList::LoadScreens() // STUB: SHH 0x107cda90
@@ -950,28 +950,28 @@ void _UI::TUIScreenList::ChangeCurrentScreen(_UI::TUIScreen* pScreen) // STUB: S
 	// statement
 }
 
-_UI::TUIScreen* _UI::TUIScreenList::GetScreen(const TIDString& name) const // STUB: SHH 0x107ce3a0
+_UI::TUIScreen* _UI::TUIScreenList::GetScreen(const TIDString& name) const // FUNCTION: SHH 0x107ce3a0
 {
 
 
-	// statement
+	int count = m_dScreenList.Length();
 
-	// statement
-	// statement
-
+	for (int i = 0; i < count; ++i)
+		if (m_dScreenList[i]->GetName() == name)
+			return m_dScreenList[i];
 
 	return 0;
 }
 
-_UI::TUITextColor* _UI::TUIScreenList::GetTextColor(const TIDString& name) const // STUB: SHH 0x107ce4a0
+_UI::TUITextColor* _UI::TUIScreenList::GetTextColor(const TIDString& name) const // FUNCTION: SHH 0x107ce4a0
 {
 
 
-	// statement
+	int count = m_dTextColors.Length();
 
-	// statement
-	// statement
-
+	for (int i = 0; i < count; ++i)
+		if (m_dTextColors[i]->GetName() == name)
+			return m_dTextColors[i];
 
 	return 0;
 }
@@ -1020,43 +1020,43 @@ _UI::TUIController* _UI::TUIScreenList::GetController(const TIDString& name) con
 }
 
 
-void _UI::TUIScreenList::TriggerController(const TIDString& name, _UI::TUIController* pCaller) // STUB: SHH 0x107ce6c0
+void _UI::TUIScreenList::TriggerController(const TIDString& name, _UI::TUIController* pCaller) // FUNCTION: SHH 0x107ce6c0
 {
-	// statement
+	if (name.IsEmpty())
+		return;
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Trigger(pCaller);
+		return;
+	}
+	else
+	{
+		Log(TString("UIError: Attempting to Trigger Controller that does not exist"));
+	}
 
 
 
 
 }
 
-void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUIController* pCaller) // STUB: SHH 0x107ce7c0
+void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUIController* pCaller) // FUNCTION: SHH 0x107ce7c0
 {
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
+	if (name.IsEmpty())
+		return;
 
 
 
-	// statement
-
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Untrigger();
+		return;
+	}
+	else
+		Log(TString("UIError: Attempting to Untrigger Controller that does not exist"));
 }
 
 
@@ -1264,26 +1264,26 @@ int _UI::IUIManager::GetUIStreamingBucketSize() const // FUNCTION: SHH 0x107cefd
 	return 2;
 }
 
-
-
-
-
-
-
-
-void _UI::IUIManager::CreateUIDefaultStreamGroup() // STUB: SHH 0x107cf100
+void _UI::IUIManager::CreateUIStreamingBucket() // FUNCTION: SHH 0x107cefe0
 {
-	// statement
-	// statement
+	if (!m_streamingBucketName.IsEmpty())
+		return;
+	m_streamingBucketName = TIDStringLiteral("UIBucket");
+	m_streamingBucketIndex = IStandard->base.pIF->pStreamMgr == 0 ? -1 : IStandard->base.pIF->pStreamMgr->RegisterStreamBucket(m_streamingBucketName, GetUIStreamingBucketSize(), MEMORYGROUP_FX_UI);
+}
+void _UI::IUIManager::CreateUIDefaultStreamGroup() // FUNCTION: SHH 0x107cf100
+{
+	m_streamingGroupName = TIDStringLiteral("UIDefaultStreamGroup");
+	m_streamingGroupIndex = IStandard->base.pIF->pStreamMgr == 0 ? -1 : IStandard->base.pIF->pStreamMgr->RegisterStreamGroup(m_streamingGroupName, m_streamingBucketName, 4);
 }
 
-void _UI::IUIManager::CreateUICamera() // STUB: SHH 0x107cf1f0
+void _UI::IUIManager::CreateUICamera() // FUNCTION: SHH 0x107cf1f0
 {
-	// statement
-
-
-	// statement
-
+	if (!m_pUICamera)
+	{
+		delete m_pUICamera; // NOTE: the original deletes the camera inside its own null check, so this never runs
+		m_pUICamera = new TUICamera;
+	}
 }
 
 
@@ -1292,10 +1292,10 @@ void _UI::IUIManager::SetInputEnabled(bool bEnabled) // FUNCTION: SHH 0x107cf2b0
 {
 	TUIControllerInputListener::DisableInput(!bEnabled);
 }
-
-
-
-
+bool _UI::IUIManager::IsInputEnabled() const // FUNCTION: SHH 0x107cf2d0
+{
+	return !TUIControllerInputListener::IsInputDisabled();
+}
 void _UI::IUIManager::PreCache() // FUNCTION: SHH 0x107cf300
 {
 	CreateUIStreamingBucket();
@@ -1342,12 +1342,22 @@ void _UI::IUIManager::InitInLevel() // FUNCTION: SHH 0x107cf3c0
 	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->ResetPosition();
 }
 
+void _UI::IUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107cf410
+{
+	IEntity::Tick(params);
 
 
+	if (IStandard->base.pIF->pDynamicParams->drawHUD == 0.0)
+		return;
 
+	if (!IsManagerEnabled())
+		return;
 
 
+	if (params.elapsed == 0.0)
+		return;
 
+	m_pUICamera->Tick(params.elapsed);
 
 
 
@@ -1397,20 +1407,10 @@ void _UI::IUIManager::InitInLevel() // FUNCTION: SHH 0x107cf3c0
 
 
 
+	m_pScreenList->Tick(params.elapsed);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	HandleEvent(UIEvent_Tick);
+}
 
 void _UI::IUIManager::RenderSetup(const TGTickParams& params) // STUB: SHH 0x107cf4c0
 {
@@ -1441,13 +1441,13 @@ void _UI::IUIManager::HandleEvent(UIEventType eEventType) // FUNCTION: SHH 0x107
 	if (m_pScriptInterface)
 		m_pScriptInterface->ReceiveEvent(eEventType);
 }
+bool _UI::IUIManager::TriggerScript(TIDString scriptName, TIDString scriptMessage) // FUNCTION: SHH 0x107cf590
+{
+	if (m_pScriptInterface)
+		return m_pScriptInterface->CallScript(scriptName, scriptMessage);
 
-
-
-
-
-
-
+	return false;
+}
 bool _UI::IUIManager::TriggerUIController(TIDString) // STUB: SHH 0x107cf660
 {
 
@@ -1797,11 +1797,11 @@ void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) //
 
 
 
-
-
-
-
-
+void _UI::IUIManager::DisableCursor() // FUNCTION: SHH 0x107d29f0
+{
+	GetController(TIDStringLiteral("HideCursor"))->Trigger(0);
+	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->EnableCursor(false);
+}
 
 
 
@@ -2271,7 +2271,7 @@ void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // STUB: SHH 0x107d34a0
 	// statement
 }
 
-int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // STUB: SHH 0x107d35a0
+int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d35a0
 {
 	return TRndScene::GetLoadingScreenListID();
 }

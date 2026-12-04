@@ -4,13 +4,13 @@
 #include "../Geometry/RndIMM.h"
 #include <math.h>
 #pragma intrinsic(exp)
+#include "../material/RndMaterial_Particle.h"
+#include "../Scene/RndScene.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include "../../../Standard/StdMem_Track.h"
 
-
-
-
-
-
-
+// GLOBAL: SHH 0x11ea2e2c
+TSnowParticleSystem* g_pSnowParticleSystem;
 
 
 
@@ -528,32 +528,32 @@ void TRndWeatherSnow::OnMapLoad() // STUB: SHH 0x11189680 // Snow immediate-geom
 }
 
 
-void TRndWeatherSnow::Release() // STUB: SHH 0x11189870 // Snow texture ownership and shutdown sequencing remain incomplete.
+void TRndWeatherSnow::Release() // FUNCTION: SHH 0x11189870
 {
-	// The snow texture ownership and shutdown sequence need recovery.
-
-
-
-
-
-
-
-
+	m_enable = false;
+	m_pMaterial.m_pResBase = 0;
+	if (m_texHandle.IsPtrValid())
+	{
+		IStandard->base.pIF->Res()->Unlock(m_texHandle.m_pResBase, false, false);
+		m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
+	}
+	delete g_pSnowParticleSystem;
+	g_pSnowParticleSystem = 0;
 
 
 }
 
 
-bool TRndWeatherSnow::Init() // STUB: SHH 0x11189930 // Snow particle-system allocation and material registration remain incomplete.
+bool TRndWeatherSnow::Init() // FUNCTION: SHH 0x11189930
 {
-	// Snow particle system allocation and material registration need recovery.
-	return false;
+	enum { MAX_SNOW_PARTICLES = 1000 };
 
-
-
-
-
-
+	InitVolume();
+	g_pSnowParticleSystem = new TSnowParticleSystem(MAX_SNOW_PARTICLES);
+	m_pMaterial = TRndMaterial_Particle::GetMaterial(RND_MATERIAL_PARTICLE_SNOW,
+		RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_AVERAGE, RND_PARTICLE_SHADER_NORMAL);
+	m_pParticleMaterial = g_pSnowParticleSystem->RegisterMaterial(m_pMaterial, 0, TRndScene::GetDefaultWorldListID());
+	return true;
 
 
 
@@ -696,18 +696,18 @@ bool TRndWeatherSnow::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // S
 
 }
 
-void TRndWeatherSnow::SetSnowTexture(TResource<TRndTexture>& texture) // STUB: SHH 0x11189eb0 // The snow texture assignment and particle-material update path remain incomplete.
+void TRndWeatherSnow::SetSnowTexture(TResource<TRndTexture>& texture) // FUNCTION: SHH 0x11189eb0
 {
-	// The snow texture assignment and material update path need recovery.
+	m_texHandle = texture;
+	if (m_pMaterial.IsPtrValid())
+		m_pMaterial->SetTexture(0, texture);
+	else
+		Warning(WARNING_Programming, "trying to set snow texture without snow having been initialized");
 
-
-
-
-
-
-
-
-
+	if (m_pParticleMaterial)
+		m_pParticleMaterial->m_pTexture = m_texHandle;
+	else
+		Warning(WARNING_Programming, "trying to set snow texture without snow having been initialized");
 
 
 

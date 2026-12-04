@@ -115,6 +115,8 @@ names.Add("Alex"); names.Add("Human"); names.Add("BaseCharacter"); names.Add("ba
 	bool bLStickRightLast;
 	ScriptTimer tSwarmAttachmentTimer;
 	GSound* sfxRadioSwitch;
+	bool unk16F0; // PC-only: cleared by InitLocals, not in the X360 build
+	bool unk16F1; // PC-only: cleared by InitLocals, not in the X360 build
 	GSound* sfxTortureChairDrilling;
 	GSound* sfxTortureChairStanding;
 	unsigned int fxLegBlood;

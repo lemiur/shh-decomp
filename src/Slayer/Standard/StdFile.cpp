@@ -1132,15 +1132,15 @@ bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100aafc0
 	return m_requiresEndianSwap;
 }
 
-void TArchiveReadFile::MarkPushLocation() // STUB: SHH 0x100aafd0 // The assert embeds lowercase StdFile.h at line 182.
-{
-	ASSERT(FALSE);
-}
 
-void TArchiveReadFile::MarkPopLocation() // STUB: SHH 0x100ab000 // The assert embeds lowercase StdFile.h at line 183.
-{
-	ASSERT(FALSE);
-}
+
+
+
+
+
+
+
+
 
 void TArchiveWriteFile::SetRequiresEndianSwap(bool requiresSwap) // FUNCTION: SHH 0x100ab160
 {
@@ -1157,10 +1157,10 @@ void TArchiveWriteFile::BeginEIFFMode() // FUNCTION: SHH 0x100ab180
 	BeginEIFFMode(Version_GetTech());
 }
 
-void TArchiveWriteFile::MarkSkip(bool __formal) // STUB: SHH 0x100ab1a0 // The assert embeds lowercase StdFile.h at line 295.
-{
-	ASSERT(FALSE);
-}
+
+
+
+
 
 // FUNCTION: SHH 0x100a8090 ??_ETArchive@@UAEPAXI@Z
 // FUNCTION: SHH 0x100a9640 ?Length@?$TArray@I@@QBEHXZ

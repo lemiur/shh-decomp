@@ -373,9 +373,9 @@ const char* StringsManager::RegisterString(const char* str) // STUB: SHH 0x10c98
 
 
 
-void StringsManager::AddStringRef(char* str) // STUB: SHH 0x10c985d0 // The critical-section guard occupies a different unwind slot.
+void StringsManager::AddStringRef(char* str) // FUNCTION: SHH 0x10c985d0
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	TStrHashNode* n = TStrHashNode::CastFromCharPtr(str);
 	if (n->IsRegistered())
 		n->AddRef();

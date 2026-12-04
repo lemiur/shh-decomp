@@ -85,6 +85,21 @@ public:
 
 extern TRndWeatherManager* g_pRndWeatherMgr;
 
+inline float TRndWeatherManager::RandInRange(float min, float max) // FUNCTION: SHH 0x1117e250
+{
+	if (min == max)
+	{
+		return min;
+	}
+	if (min > max)
+	{
+		const float temp = min;
+		min = max;
+		max = temp;
+	}
+	return (rand() & RAND_MAX) * double(1.0f / RAND_MAX) * (max - min) + min;
+}
+
 inline TVector2 TRndWeatherManager::RandInUnitCircle() // FUNCTION: SHH 0x1118ba00
 {
 	TVector2 ret;

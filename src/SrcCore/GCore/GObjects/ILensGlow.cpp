@@ -147,31 +147,31 @@ void ILensGlow::PreCache() // FUNCTION: SHH 0x10738e10
 {
 	m_aGlowData.PreCache();
 }
+#include "../../../Slayer/Engine/eGraphics/material/RndMaterial_Particle.h"
 
+bool ILensGlow::Init() // STUB: SHH 0x10738e90 // Retail reserves 4 more bytes: the locals of TRndImmStream::SetElementCount, an inline declined from RndImm.hpp, which the tree lacks.
+{
+	if (!IEntity::Init())
+		return false;
 
+	if (!Init_Pool(m_pParticleList, m_nNumberOfGlows))
+		return false;
 
+	m_aGlowData.Init();
+	m_aGlowData.m_vPosition = Mtx_GetPosition();
+	TFXParticleBasic* pParticle = m_pParticleList;
+	while (pParticle)
+	{
+		m_aGlowData.InitParticle(pParticle);
+		pParticle = pParticle->Next();
+	}
 
+	TResource<TRndMaterial> pMaterial = TRndMaterial_Particle::GetMaterial(RND_MATERIAL_PARTICLE_BILLBOARD, RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_AVERAGE, RND_PARTICLE_SHADER_NORMAL);
+	m_pGeom = TRndParticleGeom::Create(pMaterial, false, true);
+	m_pGeom->SetParticleCount(m_nNumberOfGlows);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void ILensGlow::SlayEd_Init() // FUNCTION: SHH 0x10738fd0 // The retail editor hook is empty. Compile verification pending.
 {
@@ -180,46 +180,46 @@ void ILensGlow::SlayEd_Init() // FUNCTION: SHH 0x10738fd0 // The retail editor h
 
 
 
+bool ILensGlow::Init_Pool(TFXParticleBasic*& pPool, int nCount) // FUNCTION: SHH 0x10738fe0
+{
+	bool bSuccess = false;
+	int nCreated = 0;
+	if (pPool)
+	{
+		TGO::ParticlePool()->FreeChain(pPool);
+		pPool = 0;
+	}
 
 
 
+	TFXParticleBasic* pNewParticle = 0;
+	for (int ii = 0; ii < nCount; ++ii)
+	{
+
+		pNewParticle = TGO::ParticlePool()->Allocate();
+		if (pNewParticle)
+		{
+			pNewParticle->SetNextIndex(TGO::ParticlePool()->GetIndex(pPool));
+			pPool = pNewParticle;
+			++nCreated;
+		}
+		else
+			break;
+	}
 
 
+	if (nCreated == nCount)
 
+		bSuccess = true;
 
+	else
+	{
+		TGO::ParticlePool()->FreeChain(pPool);
+		pPool = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bSuccess;
+}
 
 void ILensGlow::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x107390b0
 {
