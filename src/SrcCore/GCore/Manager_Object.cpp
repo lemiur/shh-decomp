@@ -16,6 +16,7 @@ struct TRTTI;
 struct TSectorStatus;
 struct TWatchText;
 
+#include "gameexec.h"
 
 
 
@@ -58,21 +59,20 @@ struct TWatchText;
 
 
 
+static int L_GetLowestBitIndex(unsigned int v, int startAtIndex) // FUNCTION: SHH 0x10241180 static L_GetLowestBitIndex
+{
+	if (!v)
+		return -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int mask = 1 << startAtIndex;
+	int index = startAtIndex;
+	while (!(v & mask))
+	{
+		mask <<= 1;
+		index++;
+	}
+	return index;
+}
 
 
 
@@ -933,12 +933,21 @@ void TManager_Object::Startup(TStartupParameters& params) // FUNCTION: SHH 0x102
 
 
 
+bool TManager_Object::ReAdd_Persistent(IObject* pObject) // FUNCTION: SHH 0x10241dd0
+{
 
 
+	pObject->id = -1;
 
 
 
 
+	pObject->m_lPrioritized_Tick.Reset();
+	pObject->m_lInSector.Reset();
+	if (!Add_Persistent(pObject, false, true))
+		return false;
+	return true;
+}
 
 
 
@@ -979,26 +988,17 @@ void TManager_Object::Startup(TStartupParameters& params) // FUNCTION: SHH 0x102
 
 
 
+bool TManager_Object::Add_Static(IObject* pObject) // FUNCTION: SHH 0x10242020
+{
+	ASSERT(pObject->id != -1);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pObject->spawnCategory = SPAWNCATEGORY_STATIC;
+	QueueAddObject(pObject, true);
+	dUncheckedInstanceLinks.Add(pObject);
+	return true;
+}
 
 
 
@@ -1391,29 +1391,29 @@ void TManager_Object::CreateDeathTimer(IObject* pObject, int milisecondDelay, co
 	TCallbackTimer* pTimer = CreateObjectTimer(pObject, -1, milisecondDelay, false);
 	pTimer->damage = damage;
 }
+bool TManager_Object::DestroyObjectTimer(IObject* pObject, int handle) // FUNCTION: SHH 0x102430a0
+{
+	TCallbackTimer* pPrev = 0;
+	TCallbackTimer* pTimer = gGame->m_pManagerObject->m_pAllCallbackTimer;
+	while (pTimer)
+	{
+		if (pTimer->pObject == pObject && pTimer->handle == handle)
+		{
+			if (pPrev)
+				pPrev->pNext = pTimer->pNext;
+			else
+				gGame->m_pManagerObject->m_pAllCallbackTimer = pTimer->pNext;
 
+			delete pTimer;
+			return true;
+		}
 
+		pPrev = pTimer;
+		pTimer = pTimer->pNext;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObject) // FUNCTION: SHH 0x10243140 // Awaiting comparison of the archive and ID lookup calls.
 {
@@ -1453,29 +1453,29 @@ void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObj
 
 
 
+bool TManager_Object::DestroyObjectTimers(IObject* pObject) // FUNCTION: SHH 0x102433c0
+{
+	TCallbackTimer* pPrev = 0;
+	TCallbackTimer* pTimer = gGame->m_pManagerObject->m_pAllCallbackTimer;
+	while (pTimer)
+	{
+		if (pTimer->pObject == pObject)
+		{
+			if (pPrev)
+				pPrev->pNext = pTimer->pNext;
+			else
+				gGame->m_pManagerObject->m_pAllCallbackTimer = pTimer->pNext;
 
+			delete pTimer;
+			return true;
+		}
 
+		pPrev = pTimer;
+		pTimer = pTimer->pNext;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -1867,6 +1867,11 @@ void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiti
 
 
 
+TArray<IObject *>& TManager_Object::QueryGroup(unsigned int managerFlag) // FUNCTION: SHH 0x102448a0
+{
+	ASSERT(managerFlag);
+	return dGroupByManagerFlag[L_GetLowestBitIndex(managerFlag, 0)].dObject;
+}
 
 
 
@@ -1974,23 +1979,18 @@ void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiti
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::RenderEntities() // FUNCTION: SHH 0x102453d0
+{
+	for (int i = 0; i < dObject.dObject.Length(); i++)
+	{
+		IEntity* pEntity = rtti_cast<IEntity>(dObject.dObject[i]);
+		if (!pEntity)
+			continue;
+		if (!pEntity->IsEditorType())
+			continue;
+		RenderSingleEntity(pEntity);
+	}
+}
 
 
 
@@ -2418,23 +2418,23 @@ float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 
 
 
+void TManager_Object::Physics_Init() // FUNCTION: SHH 0x10246bc0
+{
+	TArray<IObject *>& dObjects = QueryGroup(MANAGERFLAG_UNK40);
+	for (int i = 0; i < dObjects.Length(); i++)
+		Physics_InitObject(dObjects[i]);
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::Physics_Term() // FUNCTION: SHH 0x10246c20
+{
+	TArray<IObject *>& dObjects = QueryGroup(MANAGERFLAG_UNK40);
+	for (int i = 0; i < dObjects.Length(); i++)
+		Physics_TermObject(dObjects[i]);
+}
 
 
 
