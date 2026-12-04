@@ -2,7 +2,7 @@
 #include "RndDynamicTextureManager.h"
 #include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdMem_Track.h"
-
+#include "../../../Standard/TXMLPropertyFormatter.h"
 
 
 
@@ -92,33 +92,34 @@ TRndTextureProcedure* TRndTextureProcedure_Damage::CreateInstance() const // STU
 
 
 
-TRndTextureProcedure_Damage::BlitMethod TRndTextureProcedure_Damage::GetBlitTypeFromString(const char* pString) const // STUB: SHH 0x110780a0 // The blit-name table and diagnostic need reconstruction.
+TRndTextureProcedure_Damage::BlitMethod TRndTextureProcedure_Damage::GetBlitTypeFromString(const char* pString) const // FUNCTION: SHH 0x110780a0
 {
 
+	static const char* pBlitStrings[] =
+	{
+		"ALPHA_DAMAGE_METHOD",
+		"DIFFUSE_DAMAGE_METHOD",
+		"$$NULL$$"
+	};
+	TString str(pString);
+	for (unsigned int i = 0; i < DAMAGE_PROCEDURE_NUM_BLIT_TYPES; ++i)
+	{
+		if (str == pBlitStrings[i])
+			return static_cast<BlitMethod>(i);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(FALSE, "Invalid blit type specified!");
 	return DAMAGE_PROCEDURE_NUM_BLIT_TYPES;
 }
 
 
-void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x110781b0 // The palette and destination texture XML fields need reconstruction.
+void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x110781b0 // The palette and destination texture XML paths are recovered. The retail inline stack frame still differs.
 {
 
 
 
 
+	TRndTextureProcedure::XML_Serialize(f);
 
 
 
@@ -127,38 +128,37 @@ void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // STU
 
 
 
+	f.XML_ChildValue("BlitMethod", readString1);
+	if (f.XML_IsReading())
+		m_BlitMethod = GetBlitTypeFromString(*readString1);
+
+	f.XML_ChildValueList("SplatTexture", textureNames);
 
 
 
+	if (f.XML_IsReading())
+	{
+		m_NumOfSplatTextures = textureNames.Length();
+		m_ppSplatTexturePalette = new TRndDynamicTexture*[m_NumOfSplatTextures];
+		for (unsigned int i = 0; i < m_NumOfSplatTextures; ++i)
+
+			m_ppSplatTexturePalette[i] = TRndDynamicTextureManager::LoadExternalTexture(*textureNames[i]);
+	}
 
 
 
+	f.XML_ChildValue("DestinationTexture", readString2);
+	if (f.XML_IsReading())
+		m_pOriginalDestinationTexture = TRndDynamicTextureManager::LoadExternalTexture(*readString2);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_ChildValue("DestinationMaskTextureChannelIndex", readUint);
+	ASSERTMSG(( 0 <= readUint ) && ( readUint < 4 ), "Invalid channel index! This should be between 0 - 3, representing R=0 G=1 B=2 A=3");
+	if (f.XML_IsReading())
+	{
+		m_OriginalDestinationTextureChannel = static_cast<TRndDynamicTextureMaskChannel>(readUint);
+		m_pResultRenderTarget = m_pOriginalDestinationTexture;
+		ClearSplats();
+	}
 
 
 

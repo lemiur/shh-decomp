@@ -156,7 +156,7 @@ bool TKeyframe::GetDeltas(int nIndex, TVector& vDeltaPosition, TVector& vDeltaAn
 }
 
 
-void TKeyframe::GetKeyframeData(TKeyData& aKeyData, float fTime) // STUB: SHH 0x10328fa0 // Verify key selection, interpolation helpers and local lifetimes.
+void TKeyframe::GetKeyframeData(TKeyData& aKeyData, float fTime) // FUNCTION: SHH 0x10328fa0
 {	int nIndex = GetCurrentKeyIndex(fTime);
 
 	m_refKeyFrom = m_refKeyTo;
@@ -171,7 +171,7 @@ void TKeyframe::GetKeyframeData(TKeyData& aKeyData, float fTime) // STUB: SHH 0x
 		aKeyData.Init();
 	}
 
-	if (aKeyData.m_fTime == m_fTime)
+	if (aKeyData.m_fTime != m_fTime)
 	{
 		aKeyData.m_nTriggerID = -1;
 	}
