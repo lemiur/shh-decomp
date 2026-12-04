@@ -52,7 +52,7 @@ struct TFeedbackEngine
 	TArray<TFeedbackEngine::TFeedbackEntry> m_dEntries;
 }; // sizeof 0x20
 
-
+extern TFeedbackEngine g_feedbackEngine;
 
 
 

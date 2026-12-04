@@ -1027,24 +1027,21 @@ bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTIO
 }
 
 
-void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // STUB: SHH 0x10778e80 // Retail resolves the destination array element before the RTTI cast.
+void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10778e80
 {
 
 	if (nRefType == ertiInstance)
 	{
 		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
 		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
-
-		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		for (int ii = 0, iTotal = m_dTriggerObjects.Length(); ii < iTotal; ++ii)
 		{
-			if (m_dTriggerObjects.At(i).GetPtr() == pInstanceOld)
+			if (m_dTriggerObjects[ii].GetPtr() == pInstanceOld)
 			{
-				m_dTriggerObjects.At(i) = rtti_cast<IObject>(pInstanceNew);
 
-				if (!m_dTriggerObjects.At(i))
-				{
-					m_dTriggerObjects.Remove(i);
-				}
+				m_dTriggerObjects[ii] = rtti_cast<IObject>(pInstanceNew);
+				if (!m_dTriggerObjects[ii])
+					m_dTriggerObjects.Remove(ii);
 				break;
 			}
 		}
@@ -3671,3 +3668,30 @@ void TCine_SequenceSwitch::UpdateSequenceArray(TCinematic* pCinematic) // FUNCTI
 		m_aSequenceArray.Sort(TInline::StringCompare);
 	}
 }
+// FUNCTION: SHH 0x1077f7c0 ??0?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@QAE@XZ
+// FUNCTION: SHH 0x1077fda0 ??_ETCine_Interp@@UAEPAXI@Z
+// FUNCTION: SHH 0x1077ffa0 ??1TCine_Interp@@UAE@XZ
+// FUNCTION: SHH 0x10780020 ??1?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@UAE@XZ
+// FUNCTION: SHH 0x10780160 ??1TCine_Event@@UAE@XZ
+// FUNCTION: SHH 0x107801e0 ?ClearProperties@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@UAEXXZ
+// FUNCTION: SHH 0x10780270 ?GetPropertyStack@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
+// FUNCTION: SHH 0x107802b0 ?GetPropertyArray@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@UAEAAU?$TArray@PAUTProperty@@@@XZ
+// FUNCTION: SHH 0x107802f0 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@UAEPAXXZ
+// FUNCTION: SHH 0x10780310 ?GetFirstProperty@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@MAEPAUTProperty@@XZ
+// FUNCTION: SHH 0x10780350 ?SetFirstProperty@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@MAEXPAUTProperty@@@Z
+// FUNCTION: SHH 0x107803a0 ??0?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@QAE@XZ
+// FUNCTION: SHH 0x10780460 ?ClearProperties@?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@UAEXXZ
+// FUNCTION: SHH 0x107804f0 ?GetPropertyStack@?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
+// FUNCTION: SHH 0x10780530 ?GetPropertyArray@?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@UAEAAU?$TArray@PAUTProperty@@@@XZ
+// FUNCTION: SHH 0x10780570 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@UAEPAXXZ
+// FUNCTION: SHH 0x10780590 ?GetFirstProperty@?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@MAEPAUTProperty@@XZ
+// FUNCTION: SHH 0x107805d0 ?SetFirstProperty@?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@MAEXPAUTProperty@@@Z
+// FUNCTION: SHH 0x10780620 ??0?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10780710 ??0?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x107807e0 ??1?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@UAE@XZ
+// FUNCTION: SHH 0x107808a0 ?ClearProperties@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@UAEXXZ
+// FUNCTION: SHH 0x10780930 ?GetPropertyStack@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
+// FUNCTION: SHH 0x10780970 ?GetPropertyArray@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@UAEAAU?$TArray@PAUTProperty@@@@XZ
+
+// FUNCTION: SHH 0x107922b0 ??_ETCorePropertyHandler@@UAEPAXI@Z
+// FUNCTION: SHH 0x10792480 ??0TCorePropertyHandler@@QAE@ABU0@@Z

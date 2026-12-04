@@ -32,5 +32,5 @@ private:
 	void UpdateHeadPosition(ICharacter* pChar); // tcharacterheadtracker.cpp:107
 	static int nDebugLine;
 };
-
+extern bool g_bHackStickyHeadTracking;
 #endif

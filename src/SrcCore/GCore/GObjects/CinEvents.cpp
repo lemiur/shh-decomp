@@ -1082,16 +1082,16 @@ void TCinEvent_SetFacialMood::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_TriggerDepthOfField::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074dd60
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("Far", m_Far);
+	f.XML_Attr("FocusPoint", m_FocusPoint);
+	f.XML_Attr("Near", m_Near);
+	f.XML_Attr("Power", m_Power);
+	f.XML_Attr("RampTime", m_rampTime);
+	f.XML_Attr("Enabled", m_bEnable);
+}
 
 void TCinEvent_TriggerDepthOfField::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074de00
 {
@@ -1176,19 +1176,19 @@ void TCinEvent_TriggerDepthOfField::Event_Trigger(IStreamedCinematicManager*) //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_PlayFootStep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074e9d0
+{
+	TCinEventNode::XML_Serialize(f);
+	f.XML_Attr("MeshName", m_linkedMeshName);
+	f.XML_Attr("Type", m_type);
+	f.XML_Attr("Option", m_option);
+	f.XML_Attr("LoopID", m_loopID);
+	f.XML_Attr("BoneName", m_boneName);
+	f.XML_Attr("Volume", m_volume);
+	f.XML_Attr("PitchVariation", m_pitchVariation);
+	f.XML_Attr("Range", m_range);
+	f.XML_ElementList("Frame", m_dFrames, INT_MAX);
+}
 
 
 
@@ -1368,10 +1368,10 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x1074d8f0 ?Event_Trigger@TCinEvent_TriggerFacialSequence@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 // STUB: SHH 0x1074db90 ?Event_Trigger@TCinEvent_SetFacialMood@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074dd60 ?XML_Serialize@TCinEvent_TriggerDepthOfField@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074de60 ?Init@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074e140 ?Event_Trigger@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074e9d0 ?XML_Serialize@TCinEvent_PlayFootStep@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074eab0 ??1TCinEvent_PlayFootStep@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
 
 // FUNCTION: SHH 0x10750350 ??_GTCinEvent_LinkInstance@@UAEPAXI@Z

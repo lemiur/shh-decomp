@@ -34,6 +34,7 @@ private:
 	int m_CurrentCinematic; /* +0x230 */
 	unsigned int m_MemorySize; /* +0x234 */
 	TTrivialMemoryPool* m_MemoryPool; /* +0x238 */
+	static volatile bool s_bWaitingOnStreamTask; // volatile: The PC map records this flag shared with the streaming task.
 }; // PC members follow the larger IEntity base.
 ICinematicLoader* GetCinematicLoader();
 #endif

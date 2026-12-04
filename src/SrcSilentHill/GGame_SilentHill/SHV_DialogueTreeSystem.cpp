@@ -9,8 +9,8 @@
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
 #include "ICameraControl.h"
-
-
+#include "TCharacterHeadTracker.h"
+#include "../../SrcCore/GMesh/GMAnimMesh.h"
 
 
 // The PDB records each trigger factory branch on one line. The macro name is unrecorded.
@@ -949,10 +949,10 @@ bool IDialogueTree::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d42c20
 
 
 
-void IDialogueTree::UnTrigger() // STUB: SHH 0x10d42e10 // The head-tracking and facial-animation flags live in TCharacterHeadTracker and GMAnimMesh.
+void IDialogueTree::UnTrigger() // FUNCTION: SHH 0x10d42e10
 {
-
-
+	g_bHackStickyHeadTracking = false;
+	g_bHackForceProceduralFacial = false;
 	IObject::UnTrigger();
 	CloseTree();
 }
@@ -1971,3 +1971,9 @@ template TProperty* TScriptDef::Prop_AddInstPtr<IEntity>(const char*, IInstanceP
 // FUNCTION: SHH 0x10d4e260 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
 // FUNCTION: SHH 0x10d52760 ??$Serialize@UTDialogueTreeData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDialogueTreeData@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TDialogueTreeData>(TXMLPropertyFormatter&, const char*, TDialogueTreeData&, TArchive&);
+
+// FUNCTION: SHH 0x10d4ca00 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
+// FUNCTION: SHH 0x10d4d0a0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
+// FUNCTION: SHH 0x10d4d910 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
+// FUNCTION: SHH 0x10d4de30 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
+// FUNCTION: SHH 0x10d4e350 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
