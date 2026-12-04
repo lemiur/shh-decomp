@@ -232,31 +232,31 @@ bool TCharacterInventory::CanAdd(IPickup* pPickup) const // FUNCTION: SHH 0x1050
 	return true;
 }
 
+bool TCharacterInventory::Grab(IPickup* pPickup, bool bMessages, bool UseSecondary) // FUNCTION: SHH 0x1050ebc0
+{
+	ASSERTMSG(pPickup, TErrorString("TCharacterInventory::Grab() - pPickup = NULL"));
 
 
+	if (!CanAdd(pPickup))
+		return false;
 
+	bool bPacked = Pack(pPickup);
 
+	pPickup->Event_Grabbed(m_pCharacter, bMessages);
 
+	if (!bPacked)
+		return false;
 
+	if (ToHand(pPickup))
+	{
+		if (!HeldItem())
+			Equip(pPickup, false, false);
+		else if (UseSecondary)
+			Equip(pPickup, false, true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 bool TCharacterInventory::ToHand(IPickup* pPickup) // FUNCTION: SHH 0x1050ed10

@@ -709,7 +709,7 @@ void TCinEvent_ShowMaterial::PreCache(IStreamedCinematicManager* pCine) // FUNCT
 
 
 
-void TCinEvent_ShowMaterial::Event_Trigger(IStreamedCinematicManager* __formal) // STUB: SHH 0x1074c1c0
+void TCinEvent_ShowMaterial::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074c1c0
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
 	if (!pObject)
@@ -1098,29 +1098,29 @@ void TCinEvent_TriggerDepthOfField::Event_Trigger(IStreamedCinematicManager*) //
 	enum { CINEMATIC_DOF_CHANNEL = 6 };
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SHVDOFHackFunction(m_Near, m_FocusPoint, m_Far, m_Power, m_bEnable, m_rampTime, CINEMATIC_DOF_CHANNEL);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_PlayFootStep::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074de60
+{
+	if (m_linkedMeshName.IsEmpty())
+	{
+		Warning(WARNING_Cinematics, TErrorString("Empty mesh name trying to link footsteps"));
+	}
+	m_pObject = pCine->FindObject(TIDString(m_linkedMeshName))->m_pObject;
+	if (!m_pObject)
+	{
+		Warning(WARNING_Cinematics, TErrorString("Mesh Instance %s is not linked cannot associate footsteps", *m_linkedMeshName));
+	}
+	ICharacter* pCharacter = rtti_cast<ICharacter>(m_pObject);
+	if (pCharacter)
+	{
+		m_pFootstepManager = pCharacter->m_pFootstepManager;
+	}
+	else
+	{
+		m_pFootstepManager = new TFootstepManager(m_pObject, TString(""));
+		m_bCreatedFootstepManager = true;
+	}
+	ASSERTMSG(m_pFootstepManager, TErrorString("NULL footstep manager for cinematic character %s talk to Neal", *m_linkedMeshName));
+}
 
 
 
@@ -1355,7 +1355,6 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
 
 
-// STUB: SHH 0x1074de60 ?Init@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074e140 ?Event_Trigger@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 
