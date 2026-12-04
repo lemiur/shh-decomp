@@ -137,25 +137,25 @@ extern IDirect3DDevice9* gpD3DDevice;
 
 
 
+// The Direct3D sampler of each vertex texture stage.
+static unsigned int s_vertexTextureSamplers[4] = { D3DVERTEXTEXTURESAMPLER0, D3DVERTEXTEXTURESAMPLER1, D3DVERTEXTEXTURESAMPLER2, D3DVERTEXTEXTURESAMPLER3 };
 
+inline void TRndDriver::DisableTexture(unsigned int stage)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16 };
+	unsigned int samplerIndex = stage;
+	if (stage & VERTEX_TEXTURE_STAGE)
+	{
+		samplerIndex = stage & ~VERTEX_TEXTURE_STAGE;
+		samplerIndex += NUM_PIXEL_TEXTURE_STAGES;
+	}
+	TRndPlatformDriver::m_samplers[samplerIndex].m_pTexture = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int d3dSampler = stage;
+	if (stage & VERTEX_TEXTURE_STAGE)
+		d3dSampler = s_vertexTextureSamplers[stage & ~VERTEX_TEXTURE_STAGE];
+	gpD3DDevice->SetTexture(d3dSampler, 0);
+}
 
 
 
@@ -178,7 +178,7 @@ inline void TRndDriver::SetPixelShaderConstant(const unsigned int registerID, co
 	gpD3DDevice->SetPixelShaderConstantF(registerID + registerOffset, pConstantData, registerCount);
 }
 
-inline void TRndDriver::EndScene() // STUB: SHH 0x11145bc0 // The emitted body differs in the amount of stack space reserved by the retail frame.
+inline void TRndDriver::EndScene() // STUB: SHH 0x11145bc0 // Lock-free SAME with the DisableTexture inline; needs a match run.
 {
 	if (--TRndPlatformDriver::m_sceneDepth == 0)
 	{
