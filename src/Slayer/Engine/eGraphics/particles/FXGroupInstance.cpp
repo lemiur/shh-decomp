@@ -79,9 +79,10 @@ TFXGroupInstance::~TFXGroupInstance() // FUNCTION: SHH 0x10fee6a0
 
 }
 
-void TFXGroupInstance::Clear() // STUB: SHH 0x10fee750 // The instance-array access and clearing call sequence still differs.
+void TFXGroupInstance::Clear() // FUNCTION: SHH 0x10fee750
 {
-	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
+	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
+
 	{
 		if (m_dInstanceArray[i])
 		{
@@ -90,32 +91,31 @@ void TFXGroupInstance::Clear() // STUB: SHH 0x10fee750 // The instance-array acc
 		}
 	}
 	Reset();
+
 	m_dInstanceArray.Clear();
 	if (m_pFxGroup)
 		m_pFxGroup->Clear();
-
-
 }
 
-void TFXGroupInstance::Reset() // STUB: SHH 0x10fee800 // Reset's matrix and template-array helper lifetimes still differ.
+void TFXGroupInstance::Reset() // FUNCTION: SHH 0x10fee800
 {
 	m_aState = PEM_NONE;
-	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+
+	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
 	{
 		if (m_dInstanceArray[i])
 		{
-			TMatrix4 tmIdentity;
-			tmIdentity.Identity();
-			m_dInstanceArray[i]->Reset(tmIdentity);
+			TMatrix4 tmReset(false); // R36: The original skips initializing the matrix passed to Reset.
+			m_dInstanceArray[i]->Reset(tmReset);
 		}
 	}
-	for (int i = 0; i < sizeof(m_fProgramMod) / sizeof(m_fProgramMod[0]); ++i)
-		m_fProgramMod[i] = 0.0f;
+
+	for (int i = 0; i < int(sizeof(m_fProgramMod) / sizeof(m_fProgramMod[0])); ++i)
+		m_fProgramMod[i] = 1.0f;
+
+
 	m_Age = 0.0f;
 	m_OldAge = 0.0f;
-
-
-
 }
 
 void TFXGroupInstance::PreCache() // STUB: SHH 0x10fee900 // The temporary filename and resource-manager helper frame still differ.
@@ -174,11 +174,11 @@ void TFXGroupInstance::PreCache() // STUB: SHH 0x10fee900 // The temporary filen
 
 
 
-void TFXGroupInstance::KillParticles() // STUB: SHH 0x10feecc0 // The resource guard and instance traversal use different inlined array state.
+void TFXGroupInstance::KillParticles() // FUNCTION: SHH 0x10feecc0
 {
 	if (GetGroupTemplate().IsPtrValid() && m_bHasLivingParticles)
 	{
-		for (int i = 0, n = GetInstanceCount(); i < n; ++i)
+		for (int i = 0; i < m_dInstanceArray.Length(); ++i)
 		{
 			if (m_dInstanceArray[i])
 				m_dInstanceArray[i]->FreeDependents();
@@ -239,41 +239,41 @@ void TFXGroupInstance::PreTick(float fElapsed, int nCount, const TMatrix4& ptmPa
 
 }
 
-void TFXGroupInstance::Instance_Release() // STUB: SHH 0x10feee70 // The instance-array, matrix reset and state-bit helper frames still differ.
+void TFXGroupInstance::Instance_Release() // FUNCTION: SHH 0x10feee70
 {
 	ClearInstanceState();
-	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
+	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
 	{
 		if (m_dInstanceArray[i])
 		{
 			SetInstanceState(i);
-			TMatrix4 tmIdentity;
-			tmIdentity.Identity();
-			m_dInstanceArray[i]->Reset(tmIdentity);
+			TMatrix4 tmReset(false); // R36: The original skips initializing the matrix passed to Reset.
+			m_dInstanceArray[i]->Reset(tmReset);
 			TFXEffectsInstanceManager::FreeDynamicInstance(m_dInstanceArray[i]);
 			m_dInstanceArray[i] = 0;
+
 		}
 	}
 }
-void TFXGroupInstance::Instance_Restore() // STUB: SHH 0x10feef80 // The mapper resource guard and array access frame still differ.
+void TFXGroupInstance::Instance_Restore() // FUNCTION: SHH 0x10feef80
 {
-	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
+	TFXEventMapper* pEventMap;
+
+	for (int ii = 0, iTotal = m_dInstanceArray.Length(); ii < iTotal; ++ii)
 	{
-		if (!m_dInstanceArray[i] && IsInstanceState(i))
+		if (!m_dInstanceArray[ii] && IsInstanceState(ii))
 		{
-			TFXEventMapper* pEventMap = GetGroupTemplate()->GetEventMapper(i);
+			pEventMap = GetGroupTemplate()->GetEventMapper(ii);
 			if (pEventMap && pEventMap->m_pTemplate.IsPtrValid())
 			{
-				m_dInstanceArray[i] = TFXEffectsInstanceManager::AllocDynamicInstance(pEventMap->m_pTemplate);
-				Update_DynamicInstance(m_dInstanceArray[i], pEventMap);
+				m_dInstanceArray[ii] = TFXEffectsInstanceManager::AllocDynamicInstance(pEventMap->m_pTemplate);
+				Update_DynamicInstance(m_dInstanceArray[ii], pEventMap);
 			}
 		}
 	}
+
 	ClearInstanceState();
 }
-
-
-
 
 
 void TFXGroupInstance::SetMatrixSeries(TMatrix4* pMatrixList, int numMatrices) // FUNCTION: SHH 0x10fef0b0
@@ -773,12 +773,12 @@ void TFXGroupInstance::SendEvent_Reset() // STUB: SHH 0x10ff0920 // The aligned 
 
 
 
-bool TFXGroupInstance::IsFinished() // STUB: SHH 0x10ff1120 // The resource guard and array iteration frame still differ.
+bool TFXGroupInstance::IsFinished() // FUNCTION: SHH 0x10ff1120
 {
 	bool bFinished = true;
 	if (!GetGroupTemplate().IsPtrValid())
 		return bFinished;
-	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
+	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
 	{
 		if (m_dInstanceArray[i])
 			bFinished = m_dInstanceArray[i]->IsFinished();

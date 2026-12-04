@@ -122,11 +122,11 @@ struct TRndSector : public TRndStaticRenderable
 	static void Resource_UnloadStreaming(void* pData);
 	static void Resource_InitStreaming(void* pData);
 	static void Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies);
-	int GetNumProjectors();
+	int GetNumProjectors() { return m_numProjectorLights; }
 	TRndProjectorLight* GetProjectorLight(const int index);
 	TRndProjectorLight* GetProjectorLight(const TIDString& name);
 	TRndProjectorLight* GetProjectorLights();
-	int GetNumPixelLights();
+	int GetNumPixelLights() { return m_numPixelLights; }
 	TRndPixelLight* GetPixelLight(const int index);
 	TRndPixelLight* GetPixelLight(const TIDString& name);
 	TRndPixelLight* GetPixelLights();
