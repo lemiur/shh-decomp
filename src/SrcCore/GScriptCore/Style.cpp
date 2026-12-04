@@ -181,59 +181,59 @@ void scripting::TStyle::AddAnimRef(const TAnimRef& animref) // FUNCTION: SHH 0x1
 
 
 
-void scripting::TStyle::SetSpeed(TAnimPlayState* playstate, float speed) // STUB: SHH 0x111adee0
+void scripting::TStyle::SetSpeed(TAnimPlayState* playstate, float speed) // FUNCTION: SHH 0x111adee0
 {
-	// statement
+	if (m_animIndex >= 0)
+	{
+		playstate->m_entries[m_animIndex].m_speed = speed;
+	}
 
-	// statement
+	switch (m_type)
+	{
+	case SEQ_STYLE_5ANIM:
+	case SEQ_STYLE_N_ANIM:
 
+		m_children.At(0).SetSpeed(playstate, speed);
+		break;
+	default:
+		for (int i = 0; i < m_children.Length(); ++i)
 
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
+			m_children.At(i).SetSpeed(playstate, speed);
+		break;
+	}
 
 }
 
-void scripting::TStyle::SetSyncToDriver(TAnimPlayState* playstate, bool sync) // STUB: SHH 0x111adf90
+void scripting::TStyle::SetSyncToDriver(TAnimPlayState* playstate, bool sync) // FUNCTION: SHH 0x111adf90
 {
-	// statement
+	if (m_animIndex >= 0)
+	{
+		playstate->m_entries[m_animIndex].m_syncToDriver = sync;
+	}
 
-	// statement
+	switch (m_type)
+	{
+	case SEQ_STYLE_1ANIM_AND_1ADDITIVE:
+	case SEQ_STYLE_5ANIM:
+	case SEQ_STYLE_N_ANIM:
 
+		m_children.At(0).SetSyncToDriver(playstate, sync);
+		break;
+	case SEQ_STYLE_4ANIM_AND_CENTER:
+	case SEQ_STYLE_20ANIM_AND_CENTER:
 
-	// statement
+		for (int i = 0; i < m_children.Length() - 1; ++i)
 
+			m_children.At(i).SetSyncToDriver(playstate, sync);
 
+		m_children.At(m_children.Length() - 1).SetSyncToDriver(playstate, false);
+		break;
+	default:
+		for (int i = 0; i < m_children.Length(); ++i)
 
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
+			m_children.At(i).SetSyncToDriver(playstate, sync);
+		break;
+	}
 
 }
 
@@ -252,18 +252,18 @@ float scripting::TStyle::GetLength() // FUNCTION: SHH 0x111ae0e0
 
 
 
-void scripting::TStyle::SetTime(TAnimPlayState* playstate, float time) // STUB: SHH 0x111ae150
+void scripting::TStyle::SetTime(TAnimPlayState* playstate, float time) // FUNCTION: SHH 0x111ae150
 {
-	// statement
+	if (m_animIndex >= 0)
+	{
+		ASSERT(time >= 0.0f && time <= GetLength());
+		float clampedTime = MathRange(time, 0.0f, GetLength());
+		playstate->m_entries[m_animIndex].m_time = clampedTime;
+	}
 
-	// statement
-	// statement
-	// statement
+	for (int i = 0; i < m_children.Length(); ++i)
 
-
-	// statement
-
-	// statement
+		m_children.At(i).SetTime(playstate, time);
 
 }
 
@@ -397,77 +397,77 @@ void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // STUB: SHH 0x111ae5
 }
 
 
-void scripting::TStyle::InitializeStyle2Anim() // STUB: SHH 0x111ae840
+void scripting::TStyle::InitializeStyle2Anim() // FUNCTION: SHH 0x111ae840
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 2);
+	m_children.Reserve(2);
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
+	for (int i = 0; i < 2; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 }
 
-void scripting::TStyle::InitializeStyle3Anim() // STUB: SHH 0x111ae9f0
+void scripting::TStyle::InitializeStyle3Anim() // FUNCTION: SHH 0x111ae9f0
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 3);
+	m_children.Reserve(3);
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-}
-
-
-void scripting::TStyle::InitializeStyle4Anim() // STUB: SHH 0x111aeba0
-{
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
+	for (int i = 0; i < 3; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 }
 
 
-void scripting::TStyle::InitializeStyle4AnimAndCenter() // STUB: SHH 0x111aed50
+void scripting::TStyle::InitializeStyle4Anim() // FUNCTION: SHH 0x111aeba0
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 4);
+	m_children.Reserve(4);
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
+	for (int i = 0; i < 4; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 }
 
 
-void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // STUB: SHH 0x111aef00
+void scripting::TStyle::InitializeStyle4AnimAndCenter() // FUNCTION: SHH 0x111aed50
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 5);
+	m_children.Reserve(5);
 
-	// statement
+	for (int i = 0; i < 5; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
+}
 
-	// statement
-	// statement
-	// statement
-	// statement
 
+void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // FUNCTION: SHH 0x111aef00
+{
+	ASSERT(m_animRef.Length() == 5);
+	m_children.Reserve(5);
+
+	for (int i = 0; i < 5; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_1ADDITIVE);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 }
 
 
@@ -498,131 +498,131 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
-void scripting::TStyle::InitializeStyle8Anim() // STUB: SHH 0x111af3c0
+void scripting::TStyle::InitializeStyle8Anim() // FUNCTION: SHH 0x111af3c0
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 8);
+	m_children.Reserve(2);
 
-	// statement
+	for (int i = 0; i < 2; ++i)
+	{
+		m_children.Add(TStyle());
 
-	// statement
+		for (int j = 0; j < 4; ++j)
+			m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i * 4 + j]);
 
-
-	// statement
-
-	// statement
-	// statement
-
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_4ANIM);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 
 }
 
 
 
-void scripting::TStyle::InitializeStyle8AnimAndCenter() // STUB: SHH 0x111af590
+void scripting::TStyle::InitializeStyle8AnimAndCenter() // FUNCTION: SHH 0x111af590
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 10);
+	m_children.Reserve(2);
 
-	// statement
+	for (int i = 0; i < 2; ++i)
+	{
+		m_children.Add(TStyle());
 
-	// statement
+		for (int j = 0; j < 5; ++j)
+			m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i * 5 + j]);
+
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_4ANIM_AND_CENTER);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
+}
 
 
-	// statement
 
-	// statement
-	// statement
+void scripting::TStyle::InitializeStyle8AnimAndCenterAdditive() // FUNCTION: SHH 0x111af760
+{
+	ASSERT(m_animRef.Length() == 10);
+	m_children.Reserve(2);
+
+	for (int i = 0; i < 2; ++i)
+	{
+		m_children.Add(TStyle());
+
+		for (int j = 0; j < 5; ++j)
+			m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i * 5 + j]);
+
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_4ANIM_AND_CENTER_ADDITIVE);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
+}
+
+
+
+void scripting::TStyle::InitializeStyle15Anim() // FUNCTION: SHH 0x111af930
+{
+	ASSERT(m_animRef.Length() == 6);
+	m_children.Reserve(3);
+
+	for (int i = 0; i < 3; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i + 3]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_5ANIM);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 
 }
 
 
 
-void scripting::TStyle::InitializeStyle8AnimAndCenterAdditive() // STUB: SHH 0x111af760
+void scripting::TStyle::InitializeStyle20Anim() // FUNCTION: SHH 0x111afb20
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 8);
+	m_children.Reserve(4);
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
+	for (int i = 0; i < 4; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i + 4]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_5ANIM);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 
 }
 
 
 
-void scripting::TStyle::InitializeStyle15Anim() // STUB: SHH 0x111af930
+void scripting::TStyle::InitializeStyle20AnimAndCenter() // FUNCTION: SHH 0x111afd10
 {
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 10);
+	m_children.Reserve(5);
 
 
+	for (int i = 0; i < 5; ++i)
+	{
+		m_children.Add(TStyle());
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i]);
+		m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i + 5]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_5ANIM);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 }
 
 
 
-void scripting::TStyle::InitializeStyle20Anim() // STUB: SHH 0x111afb20
+void scripting::TStyle::InitializeStyle40AnimAndCenter() // FUNCTION: SHH 0x111aff00
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 20);
+	m_children.Reserve(2);
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-}
-
-
-
-void scripting::TStyle::InitializeStyle20AnimAndCenter() // STUB: SHH 0x111afd10
-{
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-}
-
-
-
-void scripting::TStyle::InitializeStyle40AnimAndCenter() // STUB: SHH 0x111aff00
-{
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
+	for (int i = 0; i < 2; ++i)
+	{
+		m_children.Add(TStyle());
+		for (int j = 0; j < 10; ++j)
+			m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[i * 10 + j]);
+		m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_20ANIM_AND_CENTER);
+		m_children.At(m_children.Length() - 1).InitializeStyle();
+	}
 }
 
 
@@ -745,210 +745,210 @@ void scripting::TStyle::InitializeMesh1AnimAnd1Additive(TAnimPlayState* playstat
 }
 
 
-void scripting::TStyle::InitializeMesh2Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0840
+void scripting::TStyle::InitializeMesh2Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0840
 {
-	// statement
+	ASSERT(m_animRef.Length() == 2);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
+	for (int i = 0; i < 2; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
 
 
 
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	float mainLength = m_children[0].GetLength();
+	float syncLength = m_children[1].GetLength();
+	ASSERT(playstate->m_entries[0].m_speed == 1.0f);
+	m_children.At(1).SetSpeed(playstate, syncLength / mainLength);
+	m_children.At(1).SetSyncToDriver(playstate, true);
 
 }
 
-void scripting::TStyle::InitializeMesh3Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b09c0
+void scripting::TStyle::InitializeMesh3Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b09c0
 {
-	// statement
+	ASSERT(m_animRef.Length() == 3);
 
 
 
-	// statement
-
-	// statement
-	// statement
-	// statement
+	for (int i = 0; i < 3; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	m_children.At(1).SetSyncToDriver(playstate, true);
+	m_children.At(2).SetSyncToDriver(playstate, true);
+	ASSERT(m_children.Length() == 3);
 }
 
 
-void scripting::TStyle::InitializeMesh4Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0ad0
+void scripting::TStyle::InitializeMesh4Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0ad0
 {
-	// statement
+	ASSERT(m_animRef.Length() == 4);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
+	for (int i = 0; i < 4; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	m_children.At(1).SetSyncToDriver(playstate, true);
+	m_children.At(2).SetSyncToDriver(playstate, true);
+	m_children.At(3).SetSyncToDriver(playstate, true);
+	ASSERT(m_children.Length() == 4);
 }
 
 
-void scripting::TStyle::InitializeMesh4AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0c10
+void scripting::TStyle::InitializeMesh4AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0c10
 {
-	// statement
+	ASSERT(m_animRef.Length() == 5);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
+	for (int i = 0; i < 5; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	m_children.At(1).SetSyncToDriver(playstate, true);
+	m_children.At(2).SetSyncToDriver(playstate, true);
+	m_children.At(3).SetSyncToDriver(playstate, true);
 
 
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
+	ASSERT(m_children.Length() == 5);
 }
 
 
-void scripting::TStyle::InitializeMesh5Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0d50
+void scripting::TStyle::InitializeMesh5Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0d50
 {
 
-	// statement
+	ASSERT(m_animRef.Length() == 2);
 
 
-	// statement
+	m_children.At(0).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
 
-	// statement
-	// statement
+	m_children.At(1).InitializeMesh(playstate, tweenTicks, skipTicks, 0.0f, -1.0f, looping);
+	m_children.At(1).SetSpeed(playstate, 0.0f);
 
-	// statement
-
-}
-
-
-void scripting::TStyle::InitializeMeshNAnim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0e60
-{
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	ASSERT(m_children.Length() == 2);
 
 }
 
 
-
-void scripting::TStyle::InitializeMesh8Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0f70
+void scripting::TStyle::InitializeMeshNAnim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0e60
 {
-	// statement
+
+	ASSERT(m_animRef.Length() == 2);
 
 
+	m_children.At(0).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
 
+	m_children.At(1).InitializeMesh(playstate, tweenTicks, skipTicks, 0.0f, -1.0f, looping);
+	m_children.At(1).SetSpeed(playstate, 0.0f);
 
-
-
-
-	// statement
-
-	// statement
+	ASSERT(m_children.Length() == 2);
 
 }
 
 
 
-void scripting::TStyle::InitializeMesh8AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1040
+void scripting::TStyle::InitializeMesh8Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0f70
 {
-	// statement
+	ASSERT(m_animRef.Length() == 8);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
-
-
-
-	// statement
-
-	// statement
+	for (int i = 0; i < 2; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	m_children.At(1).SetSyncToDriver(playstate, true);
 
 }
 
 
 
-void scripting::TStyle::InitializeMesh15Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1110
+void scripting::TStyle::InitializeMesh8AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1040
 {
-	// statement
+	ASSERT(m_animRef.Length() == 10);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
-
-
-
-	// statement
-
-	// statement
-	// statement
+	for (int i = 0; i < 2; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	m_children.At(1).SetSyncToDriver(playstate, true);
 
 }
 
 
 
-void scripting::TStyle::InitializeMesh20Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1200
+void scripting::TStyle::InitializeMesh15Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1110
 {
-	// statement
+	ASSERT(m_animRef.Length() == 6);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
+	for (int i = 0; i < 3; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	m_children.At(1).SetSyncToDriver(playstate, true);
+	m_children.At(2).SetSyncToDriver(playstate, true);
 
 }
 
 
 
-void scripting::TStyle::InitializeMesh20AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1310
+void scripting::TStyle::InitializeMesh20Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1200
+{
+	ASSERT(m_animRef.Length() == 8);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
+
+
+
+
+	for (int i = 0; i < 4; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	m_children.At(1).SetSyncToDriver(playstate, true);
+	m_children.At(2).SetSyncToDriver(playstate, true);
+	m_children.At(3).SetSyncToDriver(playstate, true);
+
+}
+
+
+
+void scripting::TStyle::InitializeMesh20AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1310
 {
 
-	// statement
+	ASSERT(m_animRef.Length() == 10);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
 
+	for (int i = 0; i < 5; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
 
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
+	m_children.At(1).SetSyncToDriver(playstate, true);
+	m_children.At(2).SetSyncToDriver(playstate, true);
+	m_children.At(3).SetSyncToDriver(playstate, true);
 
 
 
@@ -956,28 +956,28 @@ void scripting::TStyle::InitializeMesh20AnimAndCenter(TAnimPlayState* playstate,
 
 
 
-void scripting::TStyle::InitializeMesh40AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1420
+void scripting::TStyle::InitializeMesh40AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1420
 {
 
-	// statement
+	ASSERT(m_animRef.Length() == 20);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
 
 
+	for (int i = 0; i < 2; ++i)
+		m_children.At(i).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+
+	m_children.At(1).SetSyncToDriver(playstate, true);
 
 
 
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
+	float mainLength = m_children[0].GetLength();
+	float syncLength = m_children[1].GetLength();
+	ASSERT(playstate->m_entries[0].m_speed == 1.0f);
+	m_children.At(1).SetSpeed(playstate, syncLength / mainLength);
 }
 
 

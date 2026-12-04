@@ -46,7 +46,7 @@ struct TStyle
 
 
 
-	TStyle() { Reset(true); } // STUB: SHH 0x111b42a0 // The inline default constructor needs a reconstructed style initialization caller to emit it.
+	TStyle() { Reset(true); } // FUNCTION: SHH 0x111b42a0
 	~TStyle();
 	void Reset(bool clearrefs);
 	void LoadAnimations(const char* names);
@@ -190,7 +190,7 @@ public:
 
 
 
-	void SetType(int t);
+	void SetType(int t) { m_type = t; }
 	int GetType();
 	int m_type;
 	bool m_additive;
