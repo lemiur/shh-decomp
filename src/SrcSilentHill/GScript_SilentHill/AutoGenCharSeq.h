@@ -387,6 +387,8 @@ extern short sq_idx_Human_StunRecover_3;
 extern short sq_idx_Human_Stunned_2;
 extern short sq_idx_Human_Stunned_3;
 extern short sq_idx_Human_Stunned_4;
+extern short sq_idx_Melee_AimBlend;
+extern short sq_idx_Pistol_Aim_OmniNav;
 extern short sq_idx_IMS_Alex_Chair_Straps_Reverse_GA;
 extern short sq_idx_IMS_Alex_Losing_GA;
 extern short sq_idx_IMS_Alex_Losing_Reverse_GA;

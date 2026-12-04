@@ -479,7 +479,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void AI_ClearCurrentTransList();
 	int Target_GetID();
 	void UpdateCharacters();
-	int GetCharacterTarget(bool indexNext);
+	int GetCharacterTarget(bool indexNext); int GetStalkTarget(bool indexNext);
 	int GetTargetLeft(int excludeTarget);
 	int GetTargetRight(int excludeTarget);
 	void ForceTransParameters(int forceTween, int forceSkip, float forceAnimSpeed);
