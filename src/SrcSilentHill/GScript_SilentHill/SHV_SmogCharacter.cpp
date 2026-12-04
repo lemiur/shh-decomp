@@ -25,24 +25,24 @@ template void TScriptState_nightmare_death<char_script_Smog>::DuringCommitted(fl
 
 namespace scripting { struct TScriptCharacter; }
 
-// macro expansion (lines 9-34): char_script_Smog::SetupClassInfo, char_script_Smog::InitClassInfo // STUB: SHH 0x109d8830 // STUB: SHH 0x109d88b0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Smog) // FUNCTION: SHH 0x109d8830 // FUNCTION: SHH 0x109d88b0
+	m_classInfo->m_attackTable.Add("a_Smog");
+	m_classInfo->m_reactionTable.Add("r_Smog");
+	m_classInfo->m_bodyTable = "b_smog";
+	m_classInfo->m_soundTable = "s_Smog";
+	m_classInfo->m_charType1 = "Nightmare";
+	m_classInfo->m_charType2 = "Smog";
+	m_classInfo->m_categories.Add("Smog");
+	RegisterBoneGroup(14, "head");
+	RegisterBoneGroup(5, "lHand");
+	RegisterBoneGroup(6, "rHand");
+	RegisterBoneGroup(3, "lArm");
+	RegisterBoneGroup(4, "rArm");
+	RegisterBoneGroup(1, "upperBody");
+	RegisterBoneGroup(2, "lowerBody");
+	RegisterBoneGroup(7, "fullBody");
+	RegisterBoneGroup(23, "lumpsNBumps");
+}
 
 
 
@@ -708,7 +708,7 @@ template const char* scripting::TScriptStateImpl<char_script_Smog>::GetTypeName(
 // Compiler-generated in this object:
 // STUB: SHH 0x109dbae0 ??_G?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEPAXI@Z
 // STUB: SHH 0x109dbb20 ??_E?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEPAXI@Z
-// STUB: SHH 0x109dbb60 ??_G?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x109dbb60 ??_G?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109dbba0 ??_G?$TScriptStateImpl@Uchar_script_Smog@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Smog>::TScriptStateImpl(char_script_Smog*, const char*, unsigned int, int);
 // FUNCTION: SHH 0x109dc070 ??_E?$TArray@PAUTScriptCharacter@scripting@@@@UAEPAXI@Z
@@ -738,3 +738,4 @@ template scripting::TScriptCharacter** TArray<scripting::TScriptCharacter*>::All
 
 // FUNCTION: SHH 0x109dc2d0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Smog@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Smog>::Construct();
+template TScriptState_nightmare_death<char_script_Smog>::TScriptState_nightmare_death(char_script_Smog*);
