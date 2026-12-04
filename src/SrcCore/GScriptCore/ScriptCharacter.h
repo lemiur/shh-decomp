@@ -213,7 +213,7 @@ public:
 	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void PreCacheAnimations();
-	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire();
+	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire(); const scripting::TScriptCharacterInfo* GetClassInfo() const { return m_classInfo; } const TArray<TString>& GetClassificationList() const { return m_classifications; } bool ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;

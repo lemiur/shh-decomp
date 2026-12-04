@@ -30,12 +30,12 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData
 // STUB: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z // The text-reader dispatch retains different temporaries.
 // STUB: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z // Text-writer dispatch and temporary layout differ.
 // FUNCTION: SHH 0x10486a80 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
-
-
-
-
-
-
+// GLOBAL: SHH 0x118e4b08
+const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
+// GLOBAL: SHH 0x118e4b20
+const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
+// GLOBAL: SHH 0x118e4a54
+const char* g_pOffsetType[3] = { "Object Relative", "World Relative", 0 };
 
 
 
@@ -549,14 +549,14 @@ void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 
 
 
+void TCamComConstrainDistance::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473af0
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << CONSTRAIN DISTANCE >>"));
+	TString TempString("      Min:%.2f  Max:%.2f", m_min, m_max);
+	dStrings.Add(TColorString(TempString));
 
-
-
-
-
-
-
+}
 
 
 
@@ -1214,14 +1214,14 @@ void TCamComSmoothing::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTI
 
 
 
+void TCamComSmoothing::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10476fa0
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << SMOOTHING >>"));
+	TString TempString("      Focus:%.2f  Position:%.2f  FOV:%.2f", m_focusSmoothing, m_positionSmoothing, m_fovSmoothing);
+	dStrings.Add(TColorString(TempString));
 
-
-
-
-
-
-
+}
 
 
 
@@ -1337,14 +1337,14 @@ void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICa
 
 
 
+void TCamComFraming::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477860
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << FRAMING >>"));
+	TString TempString("      Frame Size:%.2f  Def FOV:%.2f  DistVsFOV:%.2f", m_frameSize, m_defaultFov, m_distVsFov);
+	dStrings.Add(TColorString(TempString));
 
-
-
-
-
-
-
+}
 
 
 
@@ -1522,14 +1522,14 @@ void TCamComLookAhead::Reset(TCamData& camData, float resetTime) // FUNCTION: SH
 
 
 
+void TCamComLookAhead::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104782f0
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << LOOK AHEAD >>"));
+	TString TempString("      Angle:%.2f  Min Player Vel:%.2f", m_lookAngle, m_minPlayerVelocity);
+	dStrings.Add(TColorString(TempString));
 
-
-
-
-
-
-
+}
 
 
 
@@ -1702,13 +1702,13 @@ TPropVector::TPropVector() // FUNCTION: SHH 0x10478b20
 
 
 
-
-
-
-
-
-
-
+void TObjectPoint::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10478e10
+{
+	pScriptDef->Prop_AddBool("Use Player?", m_bUsePlayer, 0)->SetHelpText("Set the player as the object. Either this or 'object' must be set.");
+	pScriptDef->Prop_AddInstPtr("Object", m_pObject, 0)->SetHelpText("Set this to use a world object or character. If the object is a IPointSpawnPlayer (or derivative) the spawned player is used. Either this or 'Use Player' must be set.");
+	pScriptDef->Prop_AddGrp_("Offset", m_offset, 0, __FILE__, __LINE__)->SetHelpText("Offset from objects origin to required point in space");
+	pScriptDef->Prop_AddDrp("Offset Type", m_objectOrWorldRelative, 0, g_pOffsetType, 2)->SetHelpText("Whether offset is relative to the object or the world");
+}
 
 
 
@@ -1863,12 +1863,12 @@ void TObjectPoint::InitObjects() // FUNCTION: SHH 0x10479110
 
 
 
-
-
-
-
-
-
+void TPrimaryFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104795d0
+{
+	pScriptDef->Prop_AddGrp_("Focal Point", m_point, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddFlt("Reject Distance", m_rejectDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before releasing (0.0f = never release)");
+	pScriptDef->Prop_AddFlt("Clamp Distance", m_clampDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before clamping (0.0f = never clamp)");
+}
 
 
 
@@ -1956,14 +1956,14 @@ const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 
 
 
 
-
-
-
-
-
-
-
-
+void THelperBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10479a70
+{
+	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddFlt("Height", m_height, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddFlt("Width", m_width, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddFlt("Length", m_length, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddDrp("Bound Type", reinterpret_cast<unsigned int&>(m_type), 0, g_pDescBounds, 5)->SetHelpText("Determines what geometry to use as the bounding area.")->nSlayEdPropType = 2;
+}
 
 
 
@@ -2363,12 +2363,12 @@ void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
 }
 
 
-
-
-
-
-
-
+void TFullscreenEffectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047b860
+{
+	pScriptDef->Prop_AddDrp("Type", reinterpret_cast<unsigned int&>(m_type), 0, g_pDescFullscreenEffectType, 5)->SetHelpText("The type of effect to use");
+	pScriptDef->Prop_AddDrp("Wipe Direction", reinterpret_cast<unsigned int&>(m_dir), 0, g_pDescWipeDirection, 4)->SetHelpText("The direction of the wipe if using the wipe effect");
+	pScriptDef->Prop_AddStr("Effect Name", m_EffectName, 0)->SetHelpText("The name of the effect to use for radial blurs or sequences.");
+}
 
 
 
