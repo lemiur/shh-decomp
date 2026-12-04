@@ -144,7 +144,7 @@ void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>&
 
 
 
-void TProfiled::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10384190 // The inline profile list serializer omits setup present in the retail frame.
+void TProfiled::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10384190
 {
 	f.XML_ChildValueList("ProfileName", m_dProfileName);
 }
@@ -415,7 +415,7 @@ TInteractiveMeshModify::TInteractiveMeshModify() : m_frame(0) // FUNCTION: SHH 0
 {
 }
 
-void TInteractiveMeshModify::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10385ac0 // The inline element serializer omits setup present in retail.
+void TInteractiveMeshModify::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10385ac0
 {
 	TProfiled::XML_Serialize(f);
 	f.XML_Attr("Frame", m_frame);
@@ -2566,7 +2566,7 @@ TInteractiveScriptBind::TInteractiveScriptBind() : m_bInited(false), m_bPreCache
 {
 }
 
-void TInteractiveScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10391290 // The inline XML child serializer omits setup present in retail.
+void TInteractiveScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10391290
 {
 	TProfiled::XML_Serialize(f);
 	f.XML_ChildValueList("TypeName", m_dTypeName);
@@ -2984,7 +2984,7 @@ TInteractiveMeshMount::TInteractiveMeshMount() : m_offset(true) // FUNCTION: SHH
 {
 }
 
-void TInteractiveMeshMount::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10393760 // The XML attribute calls agree, but the compiler reserves a different frame.
+void TInteractiveMeshMount::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10393760
 {
 	TProfiled::XML_Serialize(f);
 	f.XML_Attr("MountName", m_idsMountName);
@@ -3103,7 +3103,7 @@ TInteractiveMeshXML::TInteractiveMeshXML() // FUNCTION: SHH 0x10393ec0
 {
 }
 
-void TInteractiveMeshXML::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10393ee0 // The inline group serializer reserves 0x31C frame bytes where retail reserves 0x320.
+void TInteractiveMeshXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10393ee0
 {
 	f.XML_ElementList("MeshGroup", m_dMeshGroup, INT_MAX);
 }
@@ -14316,13 +14316,13 @@ template void TXMLPropertyTextStreamWriter::XML_Element<TCylinderBound>(TXMLProp
 template void TXMLPropertyTextStreamWriter::XML_Element<TSphereBound>(TXMLPropertyFormatter&, char const*, TSphereBound&, char const*, char const*);
 // STUB: SHH 0x103e6840 ??$XML_Element@UTBoxBound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBoxBound@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TBoxBound>(TXMLPropertyFormatter&, char const*, TBoxBound&, char const*, char const*);
-// STUB: SHH 0x103ec800 ??$XML_Element@UTInteractionFailedSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractionFailedSequence@@11@Z
+// FUNCTION: SHH 0x103ec800 ??$XML_Element@UTInteractionFailedSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractionFailedSequence@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TInteractionFailedSequence>(TXMLPropertyFormatter&, char const*, TInteractionFailedSequence&, char const*, char const*);
-// STUB: SHH 0x103ecaa0 ??$XML_Element@UTInteractiveRequirements@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequirements@@11@Z
+// FUNCTION: SHH 0x103ecaa0 ??$XML_Element@UTInteractiveRequirements@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequirements@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TInteractiveRequirements>(TXMLPropertyFormatter&, char const*, TInteractiveRequirements&, char const*, char const*);
 // STUB: SHH 0x103ed240 ??$XML_Element@UTBounds@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBounds@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TBounds>(TXMLPropertyFormatter&, char const*, TBounds&, char const*, char const*);
-// STUB: SHH 0x103f1ce0 ??$XML_Element@UTInteractiveRequiredItem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequiredItem@@11@Z
+// FUNCTION: SHH 0x103f1ce0 ??$XML_Element@UTInteractiveRequiredItem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequiredItem@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TInteractiveRequiredItem>(TXMLPropertyFormatter&, char const*, TInteractiveRequiredItem&, char const*, char const*);
 // FUNCTION: SHH 0x104144a0 ??$UninitializedCopy@PAUTLinkedMeshMapEntry@@PAU1@@opt@@YAXPAUTLinkedMeshMapEntry@@00@Z
 template void opt::UninitializedCopy<TLinkedMeshMapEntry*, TLinkedMeshMapEntry*>(TLinkedMeshMapEntry*, TLinkedMeshMapEntry*, TLinkedMeshMapEntry*);

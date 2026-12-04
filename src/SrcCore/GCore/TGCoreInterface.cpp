@@ -874,7 +874,7 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // FUNCTION: SHH 0x1088b270 ??_E?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1088c050 ??0TAIDB_ConstantsRecord@@QAE@XZ
 // STUB: SHH 0x1088c1d0 ?XML_Serialize@TAIDB_ConstantsRecord@@UAEXAAUTXMLPropertyFormatter@@@Z
-// STUB: SHH 0x1088c440 ?XML_Serialize@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1088c440 ?XML_Serialize@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1088c490 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEHXZ
 // FUNCTION: SHH 0x1088c4b0 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
 // FUNCTION: SHH 0x10891860 ??0TAIDB_AttributeSetRecord@@QAE@ABU0@@Z
@@ -917,8 +917,8 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // STUB: SHH 0x1088b0b0 ??_ETAISensorInfoBounds@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x1088b0f0 ??_ETAIActivityOrderlySearch@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // STUB: SHH 0x1088b490 ?XML_Serialize@TAIDB_AttributeSetRecord@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the retail record serializer or its remaining special-member expansion.
-// STUB: SHH 0x1088c8e0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
-// STUB: SHH 0x1088ca40 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
+// FUNCTION: SHH 0x1088c8e0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
+// FUNCTION: SHH 0x1088ca40 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
 // STUB: SHH 0x1088cba0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLAttributeSetStanceList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088cd40 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088cea0 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyFormatter@@QAEXPBDAAUTEventConfidenceEffectList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
@@ -927,7 +927,7 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // FUNCTION: SHH 0x1088d560 ?SetLength@?$TArray@UTCBoneAnimTarget@@@@QAEXHABUTCBoneAnimTarget@@@Z
 template void TArray<TCBoneAnimTarget>::SetLength(int, const TCBoneAnimTarget&);
 // FUNCTION: SHH 0x1088d6a0 ??0TCBoneAnimTarget@@QAE@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x1088db00 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
+// FUNCTION: SHH 0x1088db00 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
 // STUB: SHH 0x1088e670 ?At@?$TArray@W4EAIStance@@@@QAEAAW4EAIStance@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088f3a0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetStanceList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088f670 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEventConfidenceEffectList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.

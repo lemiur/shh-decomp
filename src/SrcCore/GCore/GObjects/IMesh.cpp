@@ -475,20 +475,20 @@ template void TArray<IMeshVariationManager::TXML::TMesh::TVariation>::OnHeapRese
 template void opt::Destroy<IMeshVariationManager::TXML::TMesh::TVariation*>(IMeshVariationManager::TXML::TMesh::TVariation*, IMeshVariationManager::TXML::TMesh::TVariation*);
 // FUNCTION: SHH 0x104256d0 ??4?$TArray@UTMesh@TXML@IMeshVariationManager@@@@QAEAAU0@ABU0@@Z
 template TArray<IMeshVariationManager::TXML::TMesh>& TArray<IMeshVariationManager::TXML::TMesh>::operator=(TArray<IMeshVariationManager::TXML::TMesh> const&);
-// STUB: SHH 0x10426290 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426290 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
 // STUB: SHH 0x10426690 ?XML_Serialize@TVariation@TMesh@TXML@IMeshVariationManager@@QAEXAAUTXMLPropertyFormatter@@@Z
-// STUB: SHH 0x10426720 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426720 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh::TVariation>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh::TVariation>&, int);
-// STUB: SHH 0x104268f0 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x104268f0 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh::TVariation>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh::TVariation>&, int);
 // STUB: SHH 0x10426a50 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<IMeshVariationManager::TXML::TMesh::TVariation>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh::TVariation>&, int);
-// STUB: SHH 0x10426c40 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426c40 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
 // STUB: SHH 0x10426dd0 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
-// STUB: SHH 0x10426ff0 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426ff0 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
 // FUNCTION: SHH 0x104270c0 ??0TVariation@TMesh@TXML@IMeshVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x10427150 ??1TMesh@TXML@IMeshVariationManager@@QAE@XZ

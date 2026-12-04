@@ -269,7 +269,7 @@ TCharacterBoneInfo::~TCharacterBoneInfo() // FUNCTION: SHH 0x10512840
 {
 }
 
-void TCharacterBoneInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105128d0 // The XML child-value helpers still need their inline definitions.
+void TCharacterBoneInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105128d0
 {
 	f.XML_ChildValue("HeadBone", m_headBoneName);
 	f.XML_ChildValue("ChestBone", m_chestBoneName);
@@ -726,7 +726,7 @@ void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRen
 
 
 
-void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10513dd0 // The shared XML formatter templates account for a different temporary frame.
+void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513dd0
 {
 	f.XML_ElementList("Character", m_dCharacter, INT_MAX);
 	f.XML_ElementList("CharacterBoneMap", m_dBoneMap, INT_MAX);
@@ -751,7 +751,7 @@ void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) /
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10513ef0 // The shared XML formatter templates account for a different temporary frame.
+void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513ef0
 {
 	f.XML_Attr("Name", m_idsCharacterName);
 	f.XML_Element("SharedCharacterVariation", m_sharedVariation, 0, "id");
@@ -8954,25 +8954,25 @@ template void THashString<TCharacterBoneInfo const*, 37>::Insert(const char*, TC
 template THashNode<TCharacterLoadInfo const*>* THashAllocator<TCharacterLoadInfo const*>::Allocate();
 // STUB: SHH 0x1053d050 ?Allocate@?$THashAllocator@PBUTCharacterBoneInfo@@@@QAEPAU?$THashNode@PBUTCharacterBoneInfo@@@@XZ // The shared THashAllocator allocation path differs from the retail instance.
 template THashNode<TCharacterBoneInfo const*>* THashAllocator<TCharacterBoneInfo const*>::Allocate();
-// STUB: SHH 0x10541b80 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10541b80 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter>&, int);
-// STUB: SHH 0x10541d80 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10541d80 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TBoneMap>&, int);
-// STUB: SHH 0x10541f80 ??$XML_Element@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTIKTuningParameters@TXML@ICharacterVariationManager@@00@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10541f80 ??$XML_Element@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTIKTuningParameters@TXML@ICharacterVariationManager@@00@Z
 template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TIKTuningParameters&, const char*, const char*);
-// STUB: SHH 0x105420c0 ??$XML_Element@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x105420c0 ??$XML_Element@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
 template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TCharacter::TVariation&, const char*, const char*);
-// STUB: SHH 0x10542200 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542200 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
 // STUB: SHH 0x10542400 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
-// STUB: SHH 0x10542600 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542600 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
-// STUB: SHH 0x10542800 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542800 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>&, int);
-// STUB: SHH 0x10542a00 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542a00 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>&, int);
-// STUB: SHH 0x10542c00 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542c00 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>&, int);
 // FUNCTION: SHH 0x10548c80 ??$Prop_AddGrpList__@UTCharacterModification@IModifyCharacter@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCharacterModification@IModifyCharacter@@@@FG0H@Z
 // FUNCTION: SHH 0x1055c580 ??0?$TDataCache@UTCharacterLoadInfo@@@@QAE@XZ

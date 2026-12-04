@@ -22,7 +22,7 @@ IParticleSynthTemplate::IParticleSynthTemplate() // STUB: SHH 0x10740f90 // The 
 	m_templateResource.Allocate(&m_template, RESOURCETYPE_PARTICLE_TEMPLATE);
 }
 
-IParticleSynthTemplate::~IParticleSynthTemplate() // STUB: SHH 0x10741070 // The emitter update and member exception cleanup still generate different code.
+IParticleSynthTemplate::~IParticleSynthTemplate() // FUNCTION: SHH 0x10741070
 {
 	m_instance.UpdateEmitter(TResource<TFXParticleTemplate>::Null);
 	m_templateResource.Free(true);
@@ -123,7 +123,7 @@ void IParticleSynthSystemParams::Prop_Serialize() // FUNCTION: SHH 0x10741640
 }
 
 // STUB: SHH 0x10741d00 (no PDB evidence: ?Allocate@?$TResource@UTFXParticleTemplate@@@@QAE_NPAUTFXParticleTemplate@@W4RESOURCETYPE@@@Z)
-// STUB: SHH 0x10741e40 (no PDB evidence: ?Free@?$TResource@UTFXParticleTemplate@@@@QAE_N_N@Z)
+// FUNCTION: SHH 0x10741e40 (no PDB evidence: ?Free@?$TResource@UTFXParticleTemplate@@@@QAE_N_N@Z)
 // FUNCTION: SHH 0x107420e0 ?CreateInstance@?$TScriptDefTemplate@UIParticleSynthTemplate@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10742260 ?GetTypeInfo@?$TScriptDefTemplate@UIParticleSynthTemplate@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10742290 ?CreateDefaultInstance@?$TScriptDefTemplate@UIParticleSynthTemplate@@@@MAEPAUIInstance@@XZ

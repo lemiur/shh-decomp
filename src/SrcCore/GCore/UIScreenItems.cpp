@@ -53,7 +53,7 @@ _UI::TUIScreenItem::~TUIScreenItem() // FUNCTION: SHH 0x107facc0
 	ClearAndDelete(m_dChildren);
 }
 
-void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107fad40
+void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fad40
 {
 	TUIElement::XML_Serialize(f);
 	f.XML_Attr("X", m_position.x);

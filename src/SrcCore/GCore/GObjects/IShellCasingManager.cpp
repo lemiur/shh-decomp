@@ -60,7 +60,7 @@ void TShellCasing::Init(int ndxInCasingsArray, TResource<TRndModel>& pModelTempl
 	m_deathTime = deathTime;
 	m_stopTime = stopTime;
 }
-void TShellCasing::UnInit() // STUB: SHH 0x1023b310 // The visible resource API lacks the inline Free body needed for the retail stack frame.
+void TShellCasing::UnInit() // FUNCTION: SHH 0x1023b310
 {
 
 	m_age = 0.0f;

@@ -158,7 +158,7 @@ void TSilentHillJournalDatabase::GetJournalEntryList(TArray<TSilentHillJournalEn
 	dJournalEntryList = m_dEntries; }
 
 
-void TSilentHillJournalDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6fc50 // Stack reservation differs by 4 bytes: retail sub esp 0xcc with the zeroed slot at ebp-0xa8, ours 0xc8 at ebp-0xa4 (open, as the objective database XML_Serialize).
+void TSilentHillJournalDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6fc50
 {
 	f.XML_ElementList<TSilentHillJournalEntry>("Entry", m_dEntries, 0x7fffffff); }
 

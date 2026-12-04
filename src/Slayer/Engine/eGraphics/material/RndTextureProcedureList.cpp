@@ -104,7 +104,7 @@ void TRndTextureProcedureList::ClearList() // FUNCTION: SHH 0x1106ec80
 
 
 
-void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1106ece0 // Recover the typed property dispatch for the procedure list.
+void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1106ece0
 {
 
 

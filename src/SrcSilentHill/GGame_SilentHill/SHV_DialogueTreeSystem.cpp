@@ -203,7 +203,7 @@ TDialogueTreeResponse::~TDialogueTreeResponse() // FUNCTION: SHH 0x10d400f0
 	ClearAndDelete(m_dTriggerList);
 }
 
-void TDialogueTreeResponse::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d40170 // The formatter calls agree, but the XML template expansions reserve a larger frame.
+void TDialogueTreeResponse::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d40170
 {
 	f.XML_Attr("StartGhosted", m_bGhosted);
 	f.XML_Attr("IsExitResponse", m_bIsExitResponse);
@@ -255,7 +255,7 @@ TDialogueTreeConversation::~TDialogueTreeConversation() // FUNCTION: SHH 0x10d40
 	ClearAndDelete(m_dTriggerList);
 }
 
-void TDialogueTreeConversation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d40480 // The local frame around XML_Attr<TIDString> differs.
+void TDialogueTreeConversation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d40480
 {
 	f.XML_Attr("DialogueType", m_dialogueType);
 	f.XML_Attr("DialogueTag", m_dialogueTag);

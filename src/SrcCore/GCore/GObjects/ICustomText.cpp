@@ -1169,9 +1169,9 @@ template void TArray<TXMLFontGroup>::Erase(TXMLFontGroup*, TXMLFontGroup*);
 template void TArray<TXMLFontGroup>::SetAllocLength(int);
 // FUNCTION: SHH 0x10290970 ?Expand@?$TArray@UTXMLFontGroup@@@@AAEXH@Z
 template void TArray<TXMLFontGroup>::Expand(int);
-// STUB: SHH 0x10290ce0 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
+// FUNCTION: SHH 0x10290ce0 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
-// STUB: SHH 0x10291050 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
+// FUNCTION: SHH 0x10291050 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLFontTexture>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontTexture>&, int);
 // STUB: SHH 0x102914e0 ??$XML_ElementList@UTXMLCharacter@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLCharacter@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLCharacter>(TXMLPropertyFormatter&, char const*, TArray<TXMLCharacter>&, int);
@@ -1179,17 +1179,17 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLCharacter>(TXMLP
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLCharacter>(TXMLPropertyFormatter&, char const*, TArray<TXMLCharacter>&, int);
 // STUB: SHH 0x10291790 ??$XML_ElementList@UTXMLCharacter@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLCharacter@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLCharacter>(TXMLPropertyFormatter&, char const*, TArray<TXMLCharacter>&, int);
-// STUB: SHH 0x10291960 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
+// FUNCTION: SHH 0x10291960 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLFontTexture>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontTexture>&, int);
 // STUB: SHH 0x10291af0 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLFontTexture>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontTexture>&, int);
-// STUB: SHH 0x10291d10 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
+// FUNCTION: SHH 0x10291d10 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLFontTexture>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontTexture>&, int);
-// STUB: SHH 0x10291de0 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
+// FUNCTION: SHH 0x10291de0 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
 // STUB: SHH 0x10291f70 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
-// STUB: SHH 0x10292190 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
+// FUNCTION: SHH 0x10292190 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
 // FUNCTION: SHH 0x102922e0 ??0?$TArray@UTXMLCharacter@@@@QAE@XZ
 template TArray<TXMLCharacter>::TArray();

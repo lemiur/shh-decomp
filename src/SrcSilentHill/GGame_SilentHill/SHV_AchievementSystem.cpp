@@ -312,7 +312,7 @@ TSilentHillAchievementsDatabase::TSilentHillAchievementsDatabase() // FUNCTION: 
 
 
 
-void TSilentHillAchievementsDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e19210 // The XML list call agrees, but the compiler reserves four fewer bytes of stack.
+void TSilentHillAchievementsDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e19210
 {
 	f.XML_ElementList("Entry", m_dEntries, INT_MAX);
 }

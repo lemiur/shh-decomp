@@ -102,7 +102,7 @@ void TRndDynamicTextureManager::AllocatePools() // FUNCTION: SHH 0x1106b080
 
 
 
-void TRndDynamicTextureManager::DeallocatePools() // STUB: SHH 0x1106b180 // Recover pool deletion and the clearing sequence.
+void TRndDynamicTextureManager::DeallocatePools() // FUNCTION: SHH 0x1106b180
 {
 
 	ASSERT(m_bPoolsInitialized == TRUE);
@@ -284,7 +284,7 @@ void TRndDynamicTextureManager::ReleaseTexture(TRndDynamicTexture* pProcTexture)
 
 
 
-void TRndDynamicTextureManager::OnMapUnload() // STUB: SHH 0x1106b7e0 // The pool access loop has a different retail inline stack frame.
+void TRndDynamicTextureManager::OnMapUnload() // FUNCTION: SHH 0x1106b7e0
 {
 	for (int i = 0; i < RND_PROCTEXTURE_FORMAT_NUMTYPES; ++i)
 	{
@@ -299,10 +299,10 @@ void TRndDynamicTextureManager::OnMapUnload() // STUB: SHH 0x1106b7e0 // The poo
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1106bb00 ??_G?$THash@PAUTRndDynamicTexture@@@@QAEPAXI@Z
-// STUB: SHH 0x1106bde0 ??_GTRndDynamicTexturePool@@QAEPAXI@Z // Recover array element destruction and allocation flags.
-// STUB: SHH 0x1106baa0 ??1TRndDynamicTexture@@AAE@XZ // Recover the destructor's inline resource release stack frame.
+// FUNCTION: SHH 0x1106bde0 ??_GTRndDynamicTexturePool@@QAEPAXI@Z
+// FUNCTION: SHH 0x1106baa0 ??1TRndDynamicTexture@@AAE@XZ
 // FUNCTION: SHH 0x1106bb70 ??0TRndDynamicTexturePool@@QAE@W4TRndDynamicTextureFormat@@_NI@Z
-// STUB: SHH 0x1106bd20 ??1TProcTextureNode@@QAE@XZ // Recover the texture-node destructor's release and unwind frame.
+// FUNCTION: SHH 0x1106bd20 ??1TProcTextureNode@@QAE@XZ
 // STUB: SHH 0x1106bea0 ?Deallocate@TRndDynamicTexturePool@@QAEXXZ // Recover pool-node teardown and framebuffer ownership.
 // FUNCTION: SHH 0x1106c0a0 ?RemoveFromFreeList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@@Z
 // FUNCTION: SHH 0x1106c120 ?RemoveFromList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@@Z
@@ -314,7 +314,7 @@ void TRndDynamicTextureManager::OnMapUnload() // STUB: SHH 0x1106b7e0 // The poo
 // STUB: SHH 0x1106c840 ??0TProcTextureNode@@QAE@PAUTRndTexture@@_NW4TRndDynamicTextureMaskChannel@@@Z // Recover mask-channel initialization and node resource lifetime.
 // FUNCTION: SHH 0x1106c970 ?AddToList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@0@Z
 // FUNCTION: SHH 0x1106ca40 ?ReleaseTexture@TRndDynamicTexturePool@@QAEXPAUTRndDynamicTexture@@@Z
-// STUB: SHH 0x1106cb30 ?OnMapUnload@TRndDynamicTexturePool@@QAEXXZ // Recover map-scoped pool traversal and reclamation order.
+// FUNCTION: SHH 0x1106cb30 ?OnMapUnload@TRndDynamicTexturePool@@QAEXXZ
 // FUNCTION: SHH 0x1106cd50 ??Eiterator@?$THash@PAUTRndDynamicTexture@@@@QAEAAU01@XZ
 // FUNCTION: SHH 0x1106ce20 ??0iterator@?$THash@PAUTRndDynamicTexture@@@@QAE@PBU1@@Z
 // FUNCTION: SHH 0x1106ce70 ??Eiterator@?$THash@PAUTRndDynamicTexture@@@@QAE?AU01@H@Z

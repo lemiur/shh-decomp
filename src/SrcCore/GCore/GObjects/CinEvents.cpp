@@ -41,7 +41,7 @@ void TCinEvent_TickEvent::FrameTick(int tick, IStreamedCinematicManager* pCine) 
 
 
 
-void TCinEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10749ae0 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10749ae0
 {
 	TCinEventNode::XML_Serialize(formatter);
 	formatter.XML_Attr("Frame", m_tick);
@@ -1209,7 +1209,7 @@ void TCinEvent_PlayFootStep::FrameTick(int tick, IStreamedCinematicManager* pCin
 	}
 }
 
-void TCinEvent_PlayFootStep::TFootstepFrame::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074ec20 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_PlayFootStep::TFootstepFrame::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074ec20
 {
 	f.XML_Attr("Number", m_frameNumber);
 }
@@ -1385,14 +1385,14 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // FUNCTION: SHH 0x107510c0 ??_GTCinEvent_EnableCulling@@UAEPAXI@Z
 // FUNCTION: SHH 0x10751260 ??_GTCinEvent_TriggerFacialSequence@@UAEPAXI@Z
 // FUNCTION: SHH 0x10751420 ??_GTCinEvent_SetFacialMood@@UAEPAXI@Z
-// STUB: SHH 0x107514c0 ??$XML_Attr@E@TXMLPropertyFormatter@@QAE_NPBDAAE@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107517b0 ??$XML_Attr@G@TXMLPropertyFormatter@@QAE_NPBDAAG@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x10751930 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x107514c0 ??$XML_Attr@E@TXMLPropertyFormatter@@QAE_NPBDAAE@Z
+// FUNCTION: SHH 0x107517b0 ??$XML_Attr@G@TXMLPropertyFormatter@@QAE_NPBDAAG@Z
+// FUNCTION: SHH 0x10751930 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z
 // FUNCTION: SHH 0x10751b10 ??$rtti_cast@UICinematicsPlayer@@@@YAPAUICinematicsPlayer@@PAUTRTTI@@@Z
 template ICinematicsPlayer* rtti_cast<ICinematicsPlayer>(TRTTI*);
 // STUB: SHH 0x10751b80 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x10751d60 ??$XML_Attr@E@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAE@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x10752080 ??$XML_Attr@G@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAG@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10751d60 ??$XML_Attr@E@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAE@Z
+// FUNCTION: SHH 0x10752080 ??$XML_Attr@G@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAG@Z
 // FUNCTION: SHH 0x10752130 ??$GetIntValue@G@@YAXAAGABUTString@@@Z
 // FUNCTION: SHH 0x10752a20 ??1TCinMeshRenderLink@@QAE@XZ
 // STUB: SHH 0x10752a40 ??$SerializeAttribute@E@TXMLPropNodeLink@@QAEXPBDABE@Z // Needs the original template body or its instantiating caller.

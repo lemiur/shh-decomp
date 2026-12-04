@@ -916,7 +916,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 
 // STUB: SHH 0x10fdf9e0 // The texture slot construction or slot initialization frame still differs. ?SetNumTextures@TRndMaterial@@QAEXG@Z
 // STUB: SHH 0x10fdfbc0 // The font material resource ownership path that emits this specialization is incomplete. ?Allocate@?$TResource@UTRndMaterial@@@@QAE_NPAUTRndMaterial@@W4RESOURCETYPE@@@Z
-// STUB: SHH 0x10fdfd00 // The font material resource ownership path that emits this specialization is incomplete. ?Free@?$TResource@UTRndMaterial@@@@QAE_N_N@Z
+// FUNCTION: SHH 0x10fdfd00
 // FUNCTION: SHH 0x10fdffa0 ??0?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAE@XZ
 // FUNCTION: SHH 0x10fe0020 ??1?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAE@XZ
 // FUNCTION: SHH 0x10fe0130 ?OnHeapSwitch@?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEXXZ

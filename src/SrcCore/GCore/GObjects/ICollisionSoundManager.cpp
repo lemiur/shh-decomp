@@ -71,7 +71,7 @@ void TCollisionSound::DetermineSoundName(TString& soundBankName, TString& soundC
 
 
 
-void TCollisionEvent::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1083b540 // The shared XML formatter helpers leave different inline stack reservations.
+void TCollisionEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b540
 {
 	f.XML_EnumAttr("EventName", reinterpret_cast<int&>(m_eEventType), COLLISION_EVENT_TYPES);
 	f.XML_ElementList("CollisionSound", m_dSoundList, 0x7fffffff);
@@ -86,7 +86,7 @@ void TCollisionEvent::DetermineSoundName(TString& soundBankName, TString& soundC
 
 
 
-void TCollisionMaterial::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1083b5f0 // The shared XML formatter helpers leave different inline stack reservations.
+void TCollisionMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b5f0
 {
 	f.XML_Attr("MaterialName", m_materialName);
 	f.XML_ElementList("CollisionEvent", m_dEventList, 0x7fffffff);
@@ -104,7 +104,7 @@ void TCollisionMaterial::DetermineSoundName(TCollisionEventType eEventType, TStr
 
 
 
-void TCollisionSoundEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1083b6b0 // The shared XML formatter helpers leave different inline stack reservations.
+void TCollisionSoundEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b6b0
 {
 	f.XML_ElementList("CollisionMaterial", m_dMaterialList, 0x7fffffff);
 }

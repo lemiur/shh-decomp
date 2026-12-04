@@ -429,7 +429,7 @@ TCamComCombatFixed::TCombatTargetOffset::TCombatTargetOffset() : m_PositionOffse
 
 
 
-void TCamComCombatFixed::TCombatTargetOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d08190 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComCombatFixed::TCombatTargetOffset::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d08190
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_Element("PositionOffset", m_PositionOffset, 0, "id");

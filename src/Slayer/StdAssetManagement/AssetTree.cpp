@@ -503,7 +503,7 @@ void TAssetTree::TSubdirectory::SerializeBinary(TArchive& archive, TAssetTree* p
 }
 
 
-void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd0ca0 // The fixed-array XML formatter and temporary layout differ from retail.
+void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd0ca0
 {
 	if (formatter.XML_IsReading())
 	{

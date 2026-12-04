@@ -249,7 +249,7 @@ TSilentHillRichPresenceDatabase::TSilentHillRichPresenceDatabase() // FUNCTION: 
 	m_dMode.Clear();
 }
 
-void TSilentHillRichPresenceDatabase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e44ef0
+void TSilentHillRichPresenceDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e44ef0
 {
 	f.XML_ElementList("Presence", m_dMode, INT_MAX);
 	f.XML_ElementList("Location", m_dLocation, INT_MAX);

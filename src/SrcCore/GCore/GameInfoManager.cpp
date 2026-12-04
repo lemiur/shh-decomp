@@ -10,7 +10,7 @@ void TGlobalCue::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION
 	propFormatter.XML_Attr("Path", mPath);
 }
 
-void TGlobalAudioCues::XML_Serialize(TXMLPropertyFormatter& propFormatter) // STUB: SHH 0x10836770 // The list dispatch initializes its inlined local in a different stack slot.
+void TGlobalAudioCues::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION: SHH 0x10836770
 {
 	propFormatter.XML_ElementList("Cue", m_GlobalSounds, INT_MAX);
 }
@@ -67,7 +67,7 @@ TGameInfoManager::TGameInfoManager() // STUB: SHH 0x108367b0 // The recovered bo
 	propFormatter.XML_Attr((tag), CommandName); \
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(reinterpret_cast<unsigned char*>(&(command)), CommandName.GetBufPtr())
 
-void TGameInfoManager::XML_Serialize(TXMLPropertyFormatter& propFormatter) // STUB: SHH 0x10836a10 // Verify the formatter template expansions and the command conversions.
+void TGameInfoManager::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION: SHH 0x10836a10
 {
 	propFormatter.XML_Element("StdAudio", Audio, 0, "id");
 	propFormatter.XML_Element("GlobalCues", GlobalAudioCues, 0, "id");
@@ -142,15 +142,15 @@ template void TArray<TGlobalCue>::Add<TGlobalCue const*>(TGlobalCue const*, TGlo
 // FUNCTION: SHH 0x1083adf0 ??$UninitializedCopy@PAUTGlobalCue@@PAU1@@opt@@YAXPAUTGlobalCue@@00@Z
 template void opt::UninitializedCopy<TGlobalCue*, TGlobalCue*>(TGlobalCue*, TGlobalCue*, TGlobalCue*);
 
-// STUB: SHH 0x10837380 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTGlobalCue@@@@H@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x10837380 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTGlobalCue@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TGlobalCue>(const char*, TArray<TGlobalCue>&, int);
-// STUB: SHH 0x10838320 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioInfo@@00@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x10838320 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioInfo@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TGlobalAudioInfo>(const char*, TGlobalAudioInfo&, const char*, const char*);
-// STUB: SHH 0x108384d0 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioCues@@00@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x108384d0 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioCues@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TGlobalAudioCues>(const char*, TGlobalAudioCues&, const char*, const char*);
 // STUB: SHH 0x10839580 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioInfo@@11@Z // The explicit instance still needs a completed retail byte comparison.
 template void TXMLPropertyTextStreamWriter::XML_Element<TGlobalAudioInfo>(TXMLPropertyFormatter&, const char*, TGlobalAudioInfo&, const char*, const char*);
-// STUB: SHH 0x10839840 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioCues@@11@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x10839840 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioCues@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TGlobalAudioCues>(TXMLPropertyFormatter&, const char*, TGlobalAudioCues&, const char*, const char*);
 // FUNCTION: SHH 0x1083aed0 ??$Serialize@UTGameInfoManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGameInfoManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TGameInfoManager>(TXMLPropertyFormatter&, char const*, TGameInfoManager&, TArchive&);
