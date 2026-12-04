@@ -4,7 +4,7 @@
 #include "../../../Standard/StdMathBound.h"
 #include "../Scene/RndPortal.h"
 #include "../../../Standard/StdDynArray.h"
-
+#include "../Scene/RndLight.hpp"
 
 
 
@@ -241,17 +241,17 @@ void TRndDebug::DrawBoundBox(const TBoundBox& box, const TRGBA& debugCol) // FUN
 
 
 
-void TRndDebug::DrawVertexLight(const TRndVertexLight* pRndVertexLight) // STUB: SHH 0x11028cf0 // The light-type dispatch needs the PC vertex-light type definition.
+void TRndDebug::DrawVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x11028cf0
 {
-
-
-
-
-
-
-
-
-
+	switch (pRndVertexLight->m_type)
+	{
+	case RND_LIGHT_OMNI:
+	    DrawOmniVertexLight(pRndVertexLight);
+	    break;
+	case RND_LIGHT_SPOT:
+	    DrawSpotVertexLight(pRndVertexLight);
+	    break;
+	}
 }
 
 

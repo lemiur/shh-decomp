@@ -6,7 +6,7 @@
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../Standard/StdMathBound.h"
-
+#include "../../../Standard/StdMem_Track.h"
 struct TRndSector;
 struct TRndTexture;
 struct TArchive;
@@ -41,6 +41,16 @@ struct TRndReflectionPlane
 inline TIDString TRndReflectionPlane::Name() // FUNCTION: SHH 0x110fd950
 {
 	return TIDString(m_pName);
+}
+
+inline TRndReflectionPlane::~TRndReflectionPlane() // FUNCTION: SHH 0x110fcd50
+{
+	if (m_pName)
+	{
+		char* pName = m_pName; // Name inferred from its role.
+		Mem_Free(pName);
+		m_pName = 0;
+	}
 }
 
 #endif
