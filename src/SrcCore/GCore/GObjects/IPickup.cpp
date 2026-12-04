@@ -13,11 +13,11 @@
 #include "IFXHandleManager.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "CharacterInventory.h"
-
-
-
-
-
+#include "TargetFinder.h"
+#include "../../GMesh/GMMesh.h"
+#include "IFXGroup.h"
+#include "StdMathInclude.h"
+#include "StdMemory.h"
 
 
 
@@ -409,11 +409,11 @@ bool IPickup::CountsForMaximum(IPickup* pPickup) // FUNCTION: SHH 0x1042d1d0 // 
 
 
 
-
-
-
-
-
+bool IPickup::Condition(int type) // FUNCTION: SHH 0x1042d530
+{
+	ASSERTMSG(FALSE, "Condition is not understood.");
+	return false;
+}
 
 bool IPickup::Sleep_AttemptToSleep() // FUNCTION: SHH 0x1042d5d0
 {
@@ -600,17 +600,17 @@ void IPickup::InitInLevel() // FUNCTION: SHH 0x1042dcd0
 
 
 
+void IPickup::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1042de50
+{
+	IMesh::StreamingCallbackLoad(pMasterResource, pThisInstance, pData);
 
+	Mem_PushCategory("Stream_PickupLoad", MEMORYGROUP_PROGRAMMING);
 
-
-
-
-
-
-
-
-
-
+	IPickup* pPickup = static_cast<IPickup*>(pThisInstance);
+	if (pPickup && pPickup->m_pMesh)
+		pPickup->m_pMesh->GetLocalBounds(0, pPickup->m_bbLocal);
+	Mem_PopCategory("Stream_PickupLoad");
+}
 
 void IPickup::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1042ded0
 {
@@ -641,23 +641,23 @@ void IPickup::UpdateMeshFX(const TMatrix4& tmWorld) // FUNCTION: SHH 0x1042df30
 
 
 
+bool IPickup::SpawnParticleEventProcessor(const TIDString&, const TIDString& strAttachment) // FUNCTION: SHH 0x1042df60
+{
 
+	bool bSpawned = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TFXHandle* pHandle = GetEventProcessor();
+	if (pHandle)
+	{
+		IFXGroup* pGroup = pHandle->GetFXGroup();
+		if (pGroup)
+		{
+			pGroup->Attach_Attachment(GetID(), strAttachment);
+			bSpawned = true;
+		}
+	}
+	return bSpawned;
+}
 bool IPickup::SetAnimation(TString, bool, float) // FUNCTION: SHH 0x1042dfc0
 {
 
@@ -897,6 +897,12 @@ void IPickup::FadeDown(float rate) // FUNCTION: SHH 0x1042ec40
 
 
 
+void IPickup::SetFadePercent(float percent) // FUNCTION: SHH 0x1042ecc0
+{
+	float fPreviousPercent = m_fadePercent;
+	m_fadePercent = percent;
+	m_fadePercent = MathRange(m_fadePercent, 0.0f, 1.0f);
+}
 
 
 
@@ -1013,16 +1019,10 @@ void IPickup::FadeDown(float rate) // FUNCTION: SHH 0x1042ec40
 
 
 
-
-
-
-
-
-
-
-
-
-
+void IPickup::Event_NoRoomInInventory() // FUNCTION: SHH 0x1042f710
+{
+	Log("No room in inventory - add a UI message for your game or set m_maxPack to be 0 ( infinite pickups allowed ).");
+}
 
 
 
@@ -1282,11 +1282,11 @@ void IPickup::SpecialTickCases() // FUNCTION: SHH 0x1042fbd0
 
 
 
-
-
-
-
-
+void IPickup::AlignToVelocity() // FUNCTION: SHH 0x104301c0
+{
+	TVector vVelocity = GetVelocity();
+	vVelocity.y = 0.0f;
+}
 
 
 void IPickup::InitBounds() // FUNCTION: SHH 0x10430220
@@ -1576,12 +1576,12 @@ void IPickup::CapsuleScale(float scaleRadius, float scaleLength) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
+void IPickup::Event_MakeNoise(const TEventParams_Bump* pBumpParams) // FUNCTION: SHH 0x10430250
+{
+	IObject* pThrower = TGO::GetObject(m_dIgnoreObjects[0], false);
+	if (pThrower)
+		TGO::MakeNoise(pThrower, Mtx_GetPosition(), 1.0f, STIMTYPE_ObjectImpactSound, 0);
+}
 
 
 
@@ -1906,11 +1906,11 @@ TReactionTable* IPickup::UseReactionTable() // FUNCTION: SHH 0x10430e10
 
 
 
-
-
-
-
-
+void IPickup::AdjustStickPoint(ICharacter* pCharacter, TMatrix4& stickPoint) // FUNCTION: SHH 0x10430fa0
+{
+	TMatrix4 tmStickPoint(stickPoint);
+	tmStickPoint.rl.Zero();
+}
 
 
 
@@ -2124,23 +2124,23 @@ bool IPickup::IsHeld() const // FUNCTION: SHH 0x10431930
 	return bHeld;
 }
 
+void IPickup::Event_ComeToRest(IObject* pRestUponObject) // FUNCTION: SHH 0x104319a0
+{
+
+	IObject* pParent = 0;
+
+
+	if (pRestUponObject && !Hier_IsChild(pRestUponObject))
+
+		Hier_SetParent(pRestUponObject);
 
 
 
+	if (m_pFXEvent)
 
+		m_pFXEvent->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -2217,30 +2217,30 @@ void IPickup::Event_PostPhysics(TEventParams_PostPhysics& physics) // FUNCTION: 
 }
 
 
+void IPickup::Event_BumpOther(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10431cd0
+{
+	if (Ignores(params.m_pTouched))
+		return;
+
+
+	IMesh* pMesh = rtti_cast<IMesh>(params.m_pTouched);
+
+
+	if (pMesh)
+		Event_BumpEnv(params, output);
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::GetCollisionResponseParams(const TEventParams_Bump& bumpParams, TCollisionResponseParams& aParams) // FUNCTION: SHH 0x10431d30
+{
+	aParams.vCenterOfMass = Mtx_GetWorld().rl;
+	aParams.vCollisionPoint = Mtx_GetWorld().rl;
+	aParams.fElasticity = 0.25f;
+	aParams.fRandomness = 0.25f;
+}
 
 
 
@@ -2314,11 +2314,11 @@ bool IPickup::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: S
 
 
 
-
-
-
-
-
+bool IPickup::Reaction_Handle(const TReactionExt& reaction, const TAttackCollision* pAttackCollision) // FUNCTION: SHH 0x104321d0
+{
+	ASSERTMSG(0, "No handler for item reacting to getting hit!");
+	return false;
+}
 
 
 
@@ -2832,27 +2832,27 @@ void IPickup::BeOwned(ICharacter* pCharacter) // FUNCTION: SHH 0x10433320 // Awa
 	SetOwner(pCharacter);
 }
 
+void IPickup::BeWorn() // FUNCTION: SHH 0x10433350
+{
+	Sleep_Allow(false);
 
+	m_bUseWearAttachment = true;
 
+	m_moveMode = 2;
+	ASSERT(!Disabled());
+	SetCollision(false, false, true, false);
 
+	Position();
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IPickup::UseSameWearAttachment(IPickup* pCompare) // FUNCTION: SHH 0x104333f0
+{
+	if (pCompare)
+		if (!m_wearAttachmentPoint.IsEmpty())
+			if (pCompare->m_wearAttachmentPoint == m_wearAttachmentPoint)
+				return true;
+	return false;
+}
 
 
 
@@ -3000,25 +3000,25 @@ void IPickup::Pack() // FUNCTION: SHH 0x10433d80
 	SetCollision(false, false, true, false);
 }
 
+void IPickup::SetVisible(bool bState) // FUNCTION: SHH 0x10433e00
+{
 
 
+	m_bVisible = bState;
 
+	if (bState)
 
+		UnGhost();
+	else
+	{
+		Ghost();
+		m_ambient.a = 0.0f;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pOwner = CharacterOwner();
+	if (pOwner)
+		pOwner->UpdateCarryRule(5, false);
+}
 void IPickup::SetGravity() // FUNCTION: SHH 0x10433e90
 {
 	m_enableGravity = true;
@@ -3082,18 +3082,18 @@ void IPickup::PrepareCollisionForPhysicsMode() // FUNCTION: SHH 0x10433f70
 
 }
 
+void IPickup::PrepareCollisionForNonPhysicsMode() // FUNCTION: SHH 0x10433f80
+{
+	if (m_hSphereBound >= 0)
+	{
+
+		ASSERT(!Disabled());
+		SetCollision(true, false, true, false);
 
 
-
-
-
-
-
-
-
-
-
-
+		ASSERT(!Disabled());
+	}
+}
 
 
 
@@ -3136,17 +3136,17 @@ bool IPickup::CanPack(ICharacter* pCharacter) const // FUNCTION: SHH 0x10434030
 
 
 
+void IPickup::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x104341f0
+{
+	if (!IsHeld())
+	{
+		IMesh::GetAsTarget(aProspect, pTriggerer, aTransform);
 
+		if (CanPickup(rtti_cast<ICharacter>(const_cast<IObject*>(pTriggerer))))
 
-
-
-
-
-
-
-
-
-
+			aProspect.type |= GTARGETTYPE_PICKUP;
+	}
+}
 
 
 
