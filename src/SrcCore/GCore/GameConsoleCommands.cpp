@@ -18,8 +18,8 @@
 #include "StdIDString.hpp"
 #include "TWeaponManager.h"
 #include "ICharacter.h"
-
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "NetworkManager.h"
 
 
 
@@ -736,21 +736,21 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b760
+{
+	if (dArgs.Length() > 1)
+	{
+		float fScale = dArgs[1].ToFloat();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fScale > 1.0f)
+			fScale = 1.0f;
+		else if (fScale < 0.0f)
+			fScale = 0.0f;
+		IStandard->base.pIF->pDynamicParams->rumbleScale = fScale;
+	}
+	IStandard->base.pIF->lpConsole->printf(TString("Rumble scale: %f", IStandard->base.pIF->pDynamicParams->rumbleScale));
+	return true;
+}
 
 
 
@@ -1179,6 +1179,24 @@ bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014
 
 
 
+bool TConsoleCommandVideo::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014da10
+{
+	bool bShowUsage = false;
+	if (dArgs.Length() == 2)
+	{
+		// Retail compiles no code for the single-argument form.
+	}
+	else if (dArgs.Length() == 3)
+	{
+		int nWidth = dArgs[1].ToInt();
+		int nHeight = dArgs[2].ToInt();
+		if (nWidth > 0 && nHeight > 0)
+			IStandard->base.pIF->lpConsole->printf(TString("   Failed to switch to window mode resolution %d x %d", nWidth, nHeight));
+	}
+	else
+		bShowUsage = true;
+	return true;
+}
 
 
 
@@ -1280,33 +1298,15 @@ bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014
 
 
 
+bool TConsoleCommandGod::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e010
+{
+	if (dArgs.Length() > 1)
+		IStandard->base.pIF->pDynamicParams->godMode = dArgs[1].ToInt() != 0;
 
+	IStandard->base.pIF->lpConsole->printf(TString("God mode : %d", IStandard->base.pIF->pDynamicParams->godMode ? "on" : "off"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2354,15 +2354,16 @@ bool TConsoleCommandNetSimulator::Execute(const TArray<TString>& args) // FUNCTI
 
 	return true;
 }
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandNetChat::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x101537f0
+{
+	if (args.Length() != 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Broadcast a chat message.");
+		return true;
+	}
+	TGO::NetworkManager()->Chat(TString(*args[1]));
+	return true;
+}
 bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // STUB: SHH 0x101538c0 // The recovered body still needs a completed retail byte comparison.
 {
 	if (dParams.Length() <= 1)
@@ -2371,7 +2372,6 @@ bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // S
 		TVariableSystem::GetInstance()->SaveVariableDefinitions(dParams[1].GetBufPtr());
 	return true;
 }
-
 
 bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10153920
 {
@@ -2505,21 +2505,21 @@ bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // F
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandIMSInterrupt::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10154e50
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		IInteractiveMesh* pIMS = pPlayer->GetInteractiveMesh();
+		if (pIMS)
+		{
+			pIMS->Interrupt();
+			pPlayer->ExecuteScript(TIDStringLiteral("CallBlendFromCommittedState"), 0.0f, NULL);
+			return true;
+		}
+	}
+	return false;
+}
 
 // TConsoleCommandIMSGenScriptBind::Execute
 bool TConsoleCommandIMSGenScriptBind::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10154f00

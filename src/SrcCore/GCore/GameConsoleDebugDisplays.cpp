@@ -5205,53 +5205,53 @@ TConsoleDebugDisplayTrigger::TConsoleDebugDisplayTrigger() // FUNCTION: SHH 0x10
 
 
 
+unsigned int TConsoleDebugDisplayTrigger::AddNewTriggerEvent(const TTriggerInfo& aInfo) // STUB: SHH 0x10174200 // One unused 4-byte frame slot more than retail between the two Length temporaries.
+{
+	if (m_FilterToDisplay != -1 && m_FilterToDisplay != aInfo.m_TriggerFilter)
+		return aInfo.nEventID;
+
+	int nIndex = GetIndexFromEventID(aInfo.nEventID);
+
+
+	if (nIndex < 0)
+	{
+		m_dTriggers.Add(aInfo);
+		m_nLastEventID++;
+
+		m_dTriggers.At(m_dTriggers.Length() - 1).nEventID = m_nLastEventID;
+
+
+		if (m_dTriggers.Length() > 24)
+
+			m_dTriggers.Remove(0);
 
 
 
 
+		if (IStandard->base.pIF->pDynamicParams->bLogTriggers)
+		{
+			TString strInfo;
+			GetTriggerInfoString(aInfo, strInfo);
+			TString strLog("%.2f @T ID=%d %s", TGO::TimeGetTotalElapsed(), aInfo.nEventID, *strInfo);
+			Log(strLog);
+		}
+		return m_nLastEventID;
+	}
+	else
+	{
+		m_dTriggers.At(nIndex) = aInfo;
+		if (IStandard->base.pIF->pDynamicParams->bLogTriggers)
+		{
+			TString strInfo;
+			GetTriggerInfoString(aInfo, strInfo);
+			TString strLog("%.2f @T ID=%d UPDATE %s", TGO::TimeGetTotalElapsed(), aInfo.nEventID, *strInfo);
+			Log(strLog);
+		}
+		return aInfo.nEventID;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 int TConsoleDebugDisplayTrigger::GetIndexFromEventID(unsigned int nEventID) // FUNCTION: SHH 0x10174490
 {
@@ -7664,45 +7664,45 @@ void TConsoleDebugDisplayStreaming::PostRender() // FUNCTION: SHH 0x1017ed80
 		meter.color.a = 0.0f;
 	}
 }
+void TConsoleDebugDisplayStreaming::DisplayWarning(const TString& str) // FUNCTION: SHH 0x1017ee10
+{
+	s_forceRender = true;
 
+	TMessage* pPrev = NULL;
+	for (TMessage* pMsg = m_pMessage; pMsg; pMsg = pMsg->pNext)
+	{
+		if (pMsg->message == str)
+		{
+			if (pPrev)
+			{
+				pPrev->pNext = pMsg->pNext;
+				pMsg->pNext = m_pMessage;
+				m_pMessage = pMsg;
+			}
+			pMsg->timeShown = 0.0f;
+			return;
+		}
+		pPrev = pMsg;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TMessage* pNewMessage;
+	if (m_nMessage == 3)
+	{
+		pNewMessage = m_pMessage->pNext->pNext;
+		m_pMessage->pNext->pNext = NULL;
+		pNewMessage->pNext = m_pMessage;
+		m_pMessage = pNewMessage;
+	}
+	else
+	{
+		pNewMessage = new TMessage;
+		pNewMessage->pNext = m_pMessage;
+		m_pMessage = pNewMessage;
+		m_nMessage++;
+	}
+	pNewMessage->message = str;
+	pNewMessage->timeShown = 0.0f;
+}
 
 
 
@@ -11292,7 +11292,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10171f40 ?DrawDebugInfo@TConsoleDebugInput@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10173590 ?DrawDebugInfo@TConsoleDebugDisplayCinematics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10173ba0 ?DrawDebugInfo@TConsoleDebugDisplayTrigger@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10174200 ?AddNewTriggerEvent@TConsoleDebugDisplayTrigger@@SAIABUTTriggerInfo@@@Z // Needs reconstruction of the retail body and its call sites.
+
 
 
 
@@ -11346,7 +11346,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 // STUB: SHH 0x1017ea20 ?DrawLineString@TConsoleDebugDisplayStreaming@@IAEXAAUTVector2@@ABU2@ABUTRGBA@@ABUTString@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
-// STUB: SHH 0x1017ee10 ?DisplayWarning@TConsoleDebugDisplayStreaming@@QAEXABUTString@@@Z // Needs reconstruction of the retail body and its call sites.
+
 // STUB: SHH 0x1017efc0 ?AddSizeMeter@TConsoleDebugDisplayStreaming@@SAXHMMM_N@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1017f210 ?DrawDebugInfo@TConsoleDebugDisplayStreaming@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1017fa90 ?Tick@TConsoleDebugDisplayStreaming@@SAXM@Z // Needs the retail frame update and state changes.
