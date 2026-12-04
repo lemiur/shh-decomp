@@ -701,3 +701,10 @@ template void TArray<TAIConditionProps>::SetAllocLength(int);
 template TAIConditionProps* TArray<TAIConditionProps>::Allocate(int);
 // FUNCTION: SHH 0x105fdc10 ??$Add@PBUTAIConditionProps@@@?$TArray@UTAIConditionProps@@@@QAEXPBUTAIConditionProps@@0@Z
 template void TArray<TAIConditionProps>::Add<TAIConditionProps const*>(TAIConditionProps const*, TAIConditionProps const*);
+
+// FUNCTION: SHH 0x105fd770 ??$UninitializedCopy@PAUTAIEventHandler@@PAU1@@opt@@YAXPAUTAIEventHandler@@00@Z
+// FUNCTION: SHH 0x105fdc50 ??$UninitializedCopy@PAUTAIConditionProps@@PAU1@@opt@@YAXPAUTAIConditionProps@@00@Z
+// FUNCTION: SHH 0x105fdd00 ??$Move@PAUTAITriggerBase@@PAU1@@opt@@YAXPAUTAITriggerBase@@00@Z
+// FUNCTION: SHH 0x105fdd80 ??$Move@PAUTAIConditionProps@@PAU1@@opt@@YAXPAUTAIConditionProps@@00@Z
+// FUNCTION: SHH 0x105fde40 ??$MoveOpt@PAUTAIEventHandler@@PAU1@@detail@opt@@YAXPAUTAIEventHandler@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x105fdf30 ??$placement_new@UTAITriggerBase@@U1@@@YAPAUTAITriggerBase@@PAXABU0@@Z

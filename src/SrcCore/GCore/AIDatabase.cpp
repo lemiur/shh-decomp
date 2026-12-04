@@ -2372,3 +2372,12 @@ template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLStimulusList>(TXMLPr
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLSensorList>(TXMLPropertyFormatter&, char const*, TAIXMLSensorList&, TArchive&);
 // STUB: SHH 0x1066cf00 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(TXMLPropertyFormatter&, char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
+
+// STUB: SHH 0x1065c940 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x1065e280 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x1065fbc0 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x10661500 ??$XML_ElementList@UTAIXMLActivity@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivity@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x10662090 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoal@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x10663dd0 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAction@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x10664db0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x106665b0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensor@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
