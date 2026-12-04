@@ -251,7 +251,7 @@ const TVector& scripting::TScriptCharacter::Phys_GetVelocity() // FUNCTION: SHH 
 	return m_owner->GetVelocity();
 }
 
-void scripting::TScriptCharacter::Phys_SetVeloc(float x, float y, float z) // STUB: SHH 0x105ca6d0
+void scripting::TScriptCharacter::Phys_SetVeloc(float x, float y, float z) // FUNCTION: SHH 0x105ca6d0
 {
 	if (ScriptFunc_GetStreamMode())
 		return;
@@ -270,7 +270,7 @@ void scripting::TScriptCharacter::Phys_SetVeloc(float x, float y, float z) // ST
 	ASSERTMSG((m_owner->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", m_owner->GetVelocity().x, m_owner->GetVelocity().y, m_owner->GetVelocity().z, __LINE__, __FILE__));
 }
 
-void scripting::TScriptCharacter::Phys_AddVeloc(float x, float y, float z) // STUB: SHH 0x105ca880
+void scripting::TScriptCharacter::Phys_AddVeloc(float x, float y, float z) // FUNCTION: SHH 0x105ca880
 {
 	if (ScriptFunc_GetStreamMode())
 		return;
@@ -289,7 +289,7 @@ void scripting::TScriptCharacter::Phys_AddVeloc(float x, float y, float z) // ST
 	ASSERTMSG((m_owner->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", m_owner->GetVelocity().x, m_owner->GetVelocity().y, m_owner->GetVelocity().z, __LINE__, __FILE__));
 }
 
-void scripting::TScriptCharacter::Phys_ScaleVeloc(float x, float y, float z) // STUB: SHH 0x105caa30
+void scripting::TScriptCharacter::Phys_ScaleVeloc(float x, float y, float z) // FUNCTION: SHH 0x105caa30
 {
 	if (ScriptFunc_GetStreamMode())
 		return;
@@ -313,7 +313,7 @@ void scripting::TScriptCharacter::Phys_ScaleVeloc(float x, float y, float z) // 
 }
 
 
-void scripting::TScriptCharacter::Phys_Nudge(float x, float y, float z) // STUB: SHH 0x105cac10
+void scripting::TScriptCharacter::Phys_Nudge(float x, float y, float z) // FUNCTION: SHH 0x105cac10
 {
 	if (ScriptFunc_GetStreamMode())
 		return;
