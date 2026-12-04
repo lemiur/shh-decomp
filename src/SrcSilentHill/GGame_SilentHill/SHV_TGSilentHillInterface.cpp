@@ -1583,7 +1583,7 @@ void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 // STUB: SHH 0x10def040 ??$?6UILevelProperties@@@@YAAAUTArchive@@AAU0@AAPAUILevelProperties@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x10def2f0 ??$?6PAUIInstance@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUIInstance@@@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x10def410 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
-// STUB: SHH 0x10def700 ?Insert@?$TArray@PAUIInstance@@@@QAEPAPAUIInstance@@PAPAU2@ABQAU2@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x10def700 ?Insert@?$TArray@PAUIInstance@@@@QAEPAPAUIInstance@@PAPAU2@ABQAU2@@Z
 // STUB: SHH 0x10defb40 ??$WriteArrayHeader@PAUIInstance@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUIInstance@@@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10df0190 ??1TAIDB_AttributeSetRecordSHV@@QAE@XZ // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10df0ac0 ??$UninitializedCopy@PAUTAIDB_AttributeSetRecordSHV@@PAU1@@opt@@YAXPAUTAIDB_AttributeSetRecordSHV@@00@Z // Needs the retail record serializer or its remaining special-member expansion.

@@ -54,7 +54,7 @@ private:
 	TRndLink** m_ppTail;
 public:
 	bool IsEmpty();
-	void Clear();
+	void Clear() { m_pHead = 0; m_ppTail = &m_pHead; }
 	TRndLinkManager() { m_pHead = 0; m_ppTail = &m_pHead; }
 	void AddLink(TRndLink* link);
 	void CreateAndAddLink(const void*);
@@ -174,7 +174,7 @@ private:
 	TRndSceneLinkPair** m_ppTail;
 public:
 	bool IsEmpty();
-	void Clear();
+	void Clear() { m_pHead = 0; m_ppTail = &m_pHead; }
 	TRndSceneLinkPairManager();
 	void AddLink(TRndSceneLinkPair* link)
 	{
@@ -184,7 +184,7 @@ public:
 	}
 	void CreateAndAddLink(const void* pData1, const void* pData2, TRndSceneLinkType type);
 	void RemoveLink(TRndSceneLinkPair* link);
-	TRndSceneLinkPair* GetHead();
+	TRndSceneLinkPair* GetHead() { return m_pHead; }
 	TRndSceneLinkPairManager& operator=(TRndSceneLinkPairManager& other);
 	TRndSceneLinkPairManager& operator+=(TRndSceneLinkPairManager& other);
 };
@@ -307,7 +307,7 @@ public:
 	static unsigned short GetDefaultUI3DListID() { return m_defaultUI3DId; } // rndscene.h:526
 	static unsigned short GetDefaultUI2DPost3DListID() { return m_defaultUI2DPost3DId; } // rndscene.h:527
 	static unsigned short GetDefaultScreenFXListID(); // rndscene.h:528
-	static unsigned short GetLoadingScreenListID(); // rndscene.h:529
+	static unsigned short GetLoadingScreenListID() { return m_loadingScreenId; } // rndscene.h:529
 }; // sizeof 0x1
 
 inline unsigned short TRndScene::GetNumActiveLists()
@@ -448,6 +448,21 @@ inline bool TRndScene::IsListOwnedByThisThread(unsigned int group) // FUNCTION: 
 		return false;
 	}
 	return m_agentInput[group].m_ownerID == Threading_GetCurrentThreadId();
+}
+
+inline void TRndSceneLinkPairManager::RemoveLink(TRndSceneLinkPair* link)
+{
+	TRndSceneLinkPair* pNextLink = link->m_pNext;
+	TRndSceneLinkPair** ppLink = link->m_ppThis;
+	*link->m_ppThis = pNextLink;
+	if (pNextLink)
+	{
+		pNextLink->m_ppThis = ppLink;
+	}
+	else
+	{
+		m_ppTail = ppLink;
+	}
 }
 
 #endif

@@ -80,12 +80,12 @@ const char* ICollisionPrimitive::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1
 
 
 
+void ICollisionPrimitive::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10280300
+{
+	dList.Add(new TCollisionPrimitiveShapeHandler(this));
 
-
-
-
-
-
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 

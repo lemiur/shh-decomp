@@ -5,23 +5,23 @@
 #include "StdDynArray.hpp"
 #include "StdTrivialMemoryPool.h"
 #include "../../Slayer/StdOS/PC/StdThreading_PCXbox.h"
+#include "StdTimer.h"
 #include "../../Slayer/StdOS/StdThreading.h"
 // GLOBAL: SHH 0x11aa12a4
 IStreamedCinematicManager* ICinematicLoader::s_pFinalizeCinematic;
 // GLOBAL: SHH 0x11aa12a8
 TSynchronizationEvent* ICinematicLoader::s_pLoadSync;
-#include "StdTimer.h"
-#define RunningFromMainThread (Threading_GetCurrentThreadIndex() == 0)
-
-int CompareCinematics(const IStreamedCinematicManager** ppCine1, const IStreamedCinematicManager** ppCine2) // STUB: SHH 0x10756a80 // Awaiting the project relocation comparison.
+// Equal order values follow the same return branch as greater values.
+int CompareCinematics(const IStreamedCinematicManager** ppCine1, const IStreamedCinematicManager** ppCine2) // FUNCTION: SHH 0x10756a80
 {
-	int nFirstOrder = (*ppCine1)->GetCinematicOrder();
-	int nSecondOrder = (*ppCine2)->GetCinematicOrder();
-	if (nFirstOrder >= nSecondOrder)
+	int order1 = (*ppCine1)->GetCinematicOrder();
+	int order2 = (*ppCine2)->GetCinematicOrder();
+	if (order1 >= order2)
+	{
 		return 1;
+	}
 	return -1;
 }
-
 
 INSTANCE_IMPLEMENT(ICinematicLoader, IEntity) // FUNCTION: SHH 0x10756ac0 // FUNCTION: SHH 0x10756ad0 // FUNCTION: SHH 0x10756ae0 // FUNCTION: SHH 0x10756af0 // FUNCTION: SHH 0x10756b00
 
@@ -198,12 +198,12 @@ void ICinematicLoader::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10757
 	FinalizeAsyncLoad();
 }
 
+#define RunningFromMainThread (Threading_GetCurrentThreadIndex() == 0)
 
 
 
 
-
-void ICinematicLoader::FinalizeAsyncLoad() // STUB: SHH 0x107574b0 // Awaiting the project relocation comparison.
+void ICinematicLoader::FinalizeAsyncLoad() // FUNCTION: SHH 0x107574b0
 {
 	ASSERT(RunningFromMainThread);
 	if (s_pFinalizeCinematic)
@@ -216,7 +216,7 @@ void ICinematicLoader::FinalizeAsyncLoad() // STUB: SHH 0x107574b0 // Awaiting t
 }
 
 
-
+#undef RunningFromMainThread
 
 
 // STUB: SHH 0x10756e70 ?InitInLevel@ICinematicLoader@@UAEXXZ // Recover collection, ordering, and memory-pool setup.
@@ -232,6 +232,11 @@ void ICinematicLoader::FinalizeAsyncLoad() // STUB: SHH 0x107574b0 // Awaiting t
 // FUNCTION: SHH 0x10757de0 ?GetTypeName@ICinematicLoader@@UAEPBDXZ
 // FUNCTION: SHH 0x10757e00 ?IsEditorType@ICinematicLoader@@UBE_NXZ
 // FUNCTION: SHH 0x10757e10 ??_EICinematicLoader@@UAEPAXI@Z
+// FUNCTION: SHH 0x10758570 ?CreateInstance@?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x107586f0 ?GetTypeInfo@?$TScriptDefTemplate@UICinematicLoader@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10758720 ?CreateDefaultInstance@?$TScriptDefTemplate@UICinematicLoader@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x107588c0 ??_G?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAXI@Z
+
 // FUNCTION: SHH 0x10757e50 ?Clear@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10757ed0 ?Reset@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10757f80 ?Add@?$TArray@PAUIStreamedCinematicManager@@@@QAEHABQAUIStreamedCinematicManager@@@Z
@@ -251,8 +256,3 @@ template void TArray<IStreamedCinematicManager*>::Expand(int);
 template void TArray<IStreamedCinematicManager*>::MoveToNewBuffer();
 template void TArray<IStreamedCinematicManager*>::SetAllocLength(int);
 template IStreamedCinematicManager** TArray<IStreamedCinematicManager*>::Allocate(int);
-
-// FUNCTION: SHH 0x10758570 ?CreateInstance@?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x107586f0 ?GetTypeInfo@?$TScriptDefTemplate@UICinematicLoader@@@@UAE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10758720 ?CreateDefaultInstance@?$TScriptDefTemplate@UICinematicLoader@@@@MAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x107588c0 ??_G?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAXI@Z

@@ -18,8 +18,8 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdMathTrig.h"
-
-
+#include "IFXHandleManager.h"
+#include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 
 
 
@@ -316,17 +316,17 @@ void IStreamedCinematicManager::InitInLevel() // FUNCTION: SHH 0x107695d0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::CleanData() // FUNCTION: SHH 0x10769600
+{
+	if (m_assetData.IsPtrValid())
+	{
+		if (IStandard->base.pIF->pRes)
+		{
+			IStandard->base.pIF->Res()->Unlock(m_assetData.m_pResBase, false, false);
+			m_assetData = 0;
+		}
+	}
+}
 
 
 
@@ -852,21 +852,21 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::TriggerFX(const TIDString& meshName, const char* refID, EParticleEventMsg msg) // FUNCTION: SHH 0x1076c0b0
+{
+	TStreamedCinematicObject* pObject = FindObject(meshName);
+	if (pObject)
+	{
+		for (int i = 0, count = pObject->m_fxList.Length(); i < count; ++i)
+		{
+			if (StrICmp(*pObject->m_fxList[i].m_refID, refID) == 0)
+			{
+				pObject->m_fxList[i].m_pFX->ProcEvent(TFXEvent(msg));
+				break;
+			}
+		}
+	}
+}
 
 bool IStreamedCinematicManager::ContainsCameraData() // FUNCTION: SHH 0x1076c170 // Verify expansion of the cinematic's camera predicate.
 {
@@ -1973,12 +1973,12 @@ void TCineMusic::Stop() // FUNCTION: SHH 0x10770590 // Verify the stream-skip fl
 }
 
 
-void TCineMusic::StoreVolume() // STUB: SHH 0x107705e0 // Verify the volume comparison and temporary layout.
+void TCineMusic::StoreVolume() // STUB: SHH 0x107705e0 // The expanded maximum helper uses different stack homes in retail.
 {
 
 	m_fSavedVolumeMusic = IStandard->base.pIF->pDynamicParams->soundVolumeMusic;
 	TSoundAPI::GetSingleton()->SetMasterVolume(0.0f);
-	IStandard->base.pIF->pDynamicParams->soundVolumeMusic = MMax(IStandard->base.pIF->pDynamicParams->soundVolumeFX, m_fSavedVolumeMusic);
+	IStandard->base.pIF->pDynamicParams->soundVolumeMusic = MathMax(IStandard->base.pIF->pDynamicParams->soundVolumeFX, m_fSavedVolumeMusic);
 }
 
 
@@ -2151,7 +2151,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x10768f10 ?PreCache@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107691f0 ?PreCacheStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769300 ?Init@IStreamedCinematicManager@@UAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10769600 ?CleanData@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 // STUB: SHH 0x10769690 ?LoadAnims@IStreamedCinematicManager@@AAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769750 ?FreeAnims@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10769800 ?SetDependencyFlags@IStreamedCinematicManager@@AAEXPAUTResource_Base@@I@Z // Needs the streaming, asset, or audio state updates and their original calls.
@@ -2163,7 +2163,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x1076aba0 ?LoadMesh@IStreamedCinematicManager@@QAE_NABUTIDString@@PBD11_NABU?$TArray@UTCinMeshRenderLink@@@@2222UTString@@@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x1076b840 ?L_SetOffset@@YAXPAUIFXGroup@@ABUTVector@@1@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076bc60 ?LoadFX@IStreamedCinematicManager@@QAEXABUTIDString@@PAUTFXHandle@@PBDABUTVector@@30@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076c0b0 ?TriggerFX@IStreamedCinematicManager@@QAEXABUTIDString@@PBDW4EParticleEventMsg@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+
 
 // STUB: SHH 0x1076c270 ?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076c950 ?QueryObjectTargetMatrix@IStreamedCinematicManager@@QAE?AU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@HHM_NAAUTMatrix4@@@Z // Needs the animation resource and camera path sampling call chain.
@@ -2177,7 +2177,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x1076ed00 ?PlayStreamedCinematic@IStreamedCinematicManager@@QAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076f7c0 ?StopStreamedCinematic@IStreamedCinematicManager@@UAEX_N00@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076fd10 ?Event_CineEnd@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076fe30 ?GetPlayInfo@IStreamedCinematicManager@@QAEXAAUTStreamCinematicStatus@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+// STUB: SHH 0x1076fe30 ?GetPlayInfo@IStreamedCinematicManager@@QAEXAAUTStreamCinematicStatus@@@Z // Needs the TAnimatedCinematicData layout and inline accessors from StdCinematics.h.
 // STUB: SHH 0x107701e0 ?UpdateStreamCheck@IStreamedCinematicManager@@MAEXM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10770430 ?Init@TCineMusic@@QAEXPAUIStreamedCinematicManager@@PBD_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107706c0 ?AdjustElapsed@TCineMusic@@QAEXMAAM0@Z // Needs the streaming, asset, or audio state updates and their original calls.

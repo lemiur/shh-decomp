@@ -19,7 +19,7 @@ struct IInvestigationFocusState
 	inline IInvestigationFocusState(); // FUNCTION: SHH 0x10e614d0
 	TIDString* GetInvitationTID();
 	void SetInvitationTID(TIDString);
-	void SetFocusPoint(IInvestigationFocusPoint* pFP);
+	void SetFocusPoint(IInvestigationFocusPoint* pFP) { m_pFP = pFP; }
 	void SetObject(IObject* pObj);
 	IObject* GetObject();
 	bool HasObjectAttached() { return m_pObject.GetPtr() != 0; }

@@ -4,10 +4,10 @@
 #include "TInstRenderData.h"
 #include "GO.h"
 #include "StdDynArray.hpp"
+#include "AI.h"
+#include "../AIBrain.h"
 
-
-
-
+#include "../AITools.h"
 
 
 
@@ -43,58 +43,58 @@ bool ITriggerForceTarget::Init() // FUNCTION: SHH 0x106d3b40
 	return true;
 }
 
-void ITriggerForceTarget::TriggerCharacter(ICharacter* pCharacter) // STUB: SHH 0x106d3bc0
+void ITriggerForceTarget::TriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106d3bc0
 {
-	// Requires the character AI's forced-target setter.
-
-
-
+	if (pCharacter && m_pForcedTarget)
+	{
+		pCharacter->GetAI()->GetBrain()->Set_ScriptedTargetObject(m_pForcedTarget->GetID());
+	}
 }
 
-void ITriggerForceTarget::UnTriggerCharacter(ICharacter* pCharacter) // STUB: SHH 0x106d3c40
+void ITriggerForceTarget::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106d3c40
 {
-	// Requires the character AI's forced-target setter.
-
-
-
+	if (pCharacter)
+	{
+		pCharacter->GetAI()->GetBrain()->Set_ScriptedTargetObject(0);
+	}
 }
 
-void ITriggerForceTarget::Trigger() // STUB: SHH 0x106d3c80
+void ITriggerForceTarget::Trigger() // STUB: SHH 0x106d3c80 // The smart-pointer guard still emits a different boolean conversion.
 {
-	// Requires the character AI's target and update setters.
 
 
 
 
 
 
+	if (static_cast<bool>(m_pForcedTarget))
+	{
 
-
-
-
-
-
-
-
-
-
-
-
+		for (IInstancePtr<ICharacter>* it = m_dForceTargetForCharacters.Begin(); it != m_dForceTargetForCharacters.End(); ++it)
+		{
+			ICharacter* pChar = *it;
+			if (pChar && pChar->GetAI())
+			{
+				pChar->GetAI()->GetBrain()->Set_ScriptedTargetObject(m_pForcedTarget->GetID());
+				pChar->GetAI()->GetBrain()->Set_InvalidateTarget(true);
+			}
+		}
+	}
 }
 
-void ITriggerForceTarget::UnTrigger() // STUB: SHH 0x106d3d90
+void ITriggerForceTarget::UnTrigger() // FUNCTION: SHH 0x106d3d90
 {
-	// Requires the character AI's forced-target setter.
 
 
 
-
-
-
-
-
-
-
+	for (IInstancePtr<ICharacter>* it = m_dForceTargetForCharacters.Begin(); it != m_dForceTargetForCharacters.End(); ++it)
+	{
+		ICharacter* pChar = *it;
+		if (pChar && pChar->GetAI())
+		{
+			pChar->GetAI()->GetBrain()->Set_ScriptedTargetObject(0);
+		}
+	}
 }
 
 void ITriggerForceTarget::Prop_Serialize() // FUNCTION: SHH 0x106d3e30
@@ -125,13 +125,13 @@ void ITriggerForceTarget::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 
 
 
-void ITriggerForceTarget::Tick(const TGTickParams& params) // STUB: SHH 0x106d4200
+void ITriggerForceTarget::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106d4200
 {
 
-	// Requires TAITools::ObjectIsDead before clearing the trigger.
-
-
-
+	if (m_pForcedTarget && TAITools::ObjectIsDead(m_pForcedTarget->GetID()))
+	{
+		UnTrigger();
+	}
 }
 
 

@@ -59,7 +59,7 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../SrcCore/GCore/AIWorldState.h"
 #include <float.h>
-
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -1819,57 +1819,57 @@ void char_script_BaseCharacter::SetRagdollBoneMass(float mass, const TIDString& 
 
 
 
-// STUB: SHH 0x10ddf510 ?GrappleCam_AddBehavior@char_script_BaseCharacter@@QAEXMW4TINTERPTYPE@@HIHHABUTIDString@@ABUTVector@@M@Z // Requires the declaration in SHV_BaseCharacter.h.
+
+void char_script_BaseCharacter::GrappleCam_AddBehavior(float tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags, int behaviorType, int objectID, const TIDString& boneName, const TVector& vector, float roll) // FUNCTION: SHH 0x10ddf510
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->AddBehavior(tweenFrames * (1.0f / 60.0f), interpolation, priority, slotFlags, TCamComGrapple::TBehaviorData(static_cast<TCamComGrapple::TBehaviorType>(behaviorType), objectID, boneName, vector, roll));
+}
 
 
+void char_script_BaseCharacter::GrappleCam_AddBehavior(float tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags, int behaviorType, int objectID, const TIDString& boneName, const TVector& vector, float roll, int behaviorType2, int objectID2, const TIDString& boneName2, const TVector& vector2, float roll2) // FUNCTION: SHH 0x10ddf5a0
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->AddBehavior(tweenFrames * (1.0f / 60.0f), interpolation, priority, slotFlags, TCamComGrapple::TBehaviorData(static_cast<TCamComGrapple::TBehaviorType>(behaviorType), objectID, boneName, vector, roll), TCamComGrapple::TBehaviorData(static_cast<TCamComGrapple::TBehaviorType>(behaviorType2), objectID2, boneName2, vector2, roll2));
+}
 
 
+void char_script_BaseCharacter::GrappleCam_AddTranslateBehavior(float deltaX, float deltaY, float deltaZ, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10ddf650
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->AddTranslateBehavior(TVector(deltaX, deltaY, deltaZ), static_cast<float>(tweenFrames) * (1.0f / 60.0f), interpolation, priority, slotFlags);
+}
 
+void char_script_BaseCharacter::GrappleCam_AddTranslateToBehavior(const TAttachmentInfo& att, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10ddf6f0
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->AddTranslateToBehavior(att.GetObjectID(), att.GetBoneName(), att.GetOffset(), static_cast<float>(tweenFrames) * (1.0f / 60.0f), interpolation, priority, slotFlags);
+}
 
+void char_script_BaseCharacter::GrappleCam_AddFocusToBehavior(const TAttachmentInfo& att, float roll, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10ddf7c0
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->AddFocusToBehavior(att.GetObjectID(), att.GetBoneName(), att.GetOffset(), roll * RADIANS_PER_DEGREE, static_cast<float>(tweenFrames) * (1.0f / 60.0f), interpolation, priority, slotFlags);
+}
 
-// STUB: SHH 0x10ddf5a0 ?GrappleCam_AddBehavior@char_script_BaseCharacter@@QAEXMW4TINTERPTYPE@@HIHHABUTIDString@@ABUTVector@@MHH12M@Z // Requires the declaration in SHV_BaseCharacter.h.
+void char_script_BaseCharacter::GrappleCam_AddTranslateToFocusToBehavior(const TAttachmentInfo& pos, const TAttachmentInfo& foc, float roll, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10ddf8a0
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->AddTranslateToFocusToBehavior(pos.GetObjectID(), pos.GetBoneName(), pos.GetOffset(), foc.GetObjectID(), foc.GetBoneName(), foc.GetOffset(), roll * RADIANS_PER_DEGREE, static_cast<float>(tweenFrames) * (1.0f / 60.0f), interpolation, priority, slotFlags);
+}
 
-
-
-
-
-
-
-// STUB: SHH 0x10ddf650 ?GrappleCam_AddTranslateBehavior@char_script_BaseCharacter@@QAEXMMMHW4TINTERPTYPE@@HI@Z // Requires the declaration in SHV_BaseCharacter.h.
-
-
-
-
-
-
-// STUB: SHH 0x10ddf6f0 ?GrappleCam_AddTranslateToBehavior@char_script_BaseCharacter@@QAEXABUTAttachmentInfo@@HW4TINTERPTYPE@@HI@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10ddf7c0 ?GrappleCam_AddFocusToBehavior@char_script_BaseCharacter@@QAEXABUTAttachmentInfo@@MHW4TINTERPTYPE@@HI@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10ddf8a0 ?GrappleCam_AddTranslateToFocusToBehavior@char_script_BaseCharacter@@QAEXABUTAttachmentInfo@@0MHW4TINTERPTYPE@@HI@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x10ddf9d0 ?GrappleCam_AddRotateBehavior@char_script_BaseCharacter@@QAEXMMMHW4TINTERPTYPE@@HI@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
+void char_script_BaseCharacter::GrappleCam_AddRotateBehavior(float pitch, float yaw, float roll, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10ddf9d0
+{
+	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));
+	if (pCam)
+		pCam->AddRotateBehavior(TVector(pitch * RADIANS_PER_DEGREE, yaw * RADIANS_PER_DEGREE, roll * RADIANS_PER_DEGREE), static_cast<float>(tweenFrames) * (1.0f / 60.0f), interpolation, priority, slotFlags);
+}
 void char_script_BaseCharacter::GrappleCam_ExecuteBestBehavior(bool sortByDistance, bool untriggerOnFail) // FUNCTION: SHH 0x10ddfa90
 {
 	TCamComGrapple* pCam = rtti_cast<TCamComGrapple>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_GRAPPLE));

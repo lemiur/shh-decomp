@@ -39,29 +39,29 @@ struct IInstance : public TPropertyHandler /* +0x0 */ {
 	IInstance(); // iinstance.cpp:52
 	virtual ~IInstance(); // override, iinstance.cpp:63
 	void SetManagerFlags(unsigned int newManagerFlags); // iinstance.cpp:67
-	virtual void Prop_ConstructDefaults(); // override, iinstance.h:74
+	virtual void Prop_ConstructDefaults() {} // override, iinstance.h:74 // FUNCTION: SHH 0x101130a0
 	virtual void Prop_Serialize(); // override, iinstance.cpp:125
-	virtual void XML_ConstructDefaults(); // vtbl slot 20, iinstance.h:76
+	virtual void XML_ConstructDefaults() {} // vtbl slot 20, iinstance.h:76 // FUNCTION: SHH 0x101130b0
 	virtual void XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t); // vtbl slot 21, iinstance.h:77
 	virtual void Script_Setup(); // vtbl slot 22, iinstance.h:78
 	virtual void* Prop_GetPropertyDataPtr(); // override, iinstance.cpp:73
 	virtual void* Prop_GetPropertyDataPtrDefault(); // override, iinstance.cpp:78
 	virtual TArray<TProperty *>& Prop_GetPropertyArray(); // override, iinstance.cpp:83
 	virtual TProperty* Prop_FindProperty(const char* pszDesc); // override, iinstance.cpp:88
-	virtual void PreCache(); // vtbl slot 23, iinstance.h:86
-	virtual void PreCacheForLevelSpecificSingleton(); // vtbl slot 24, iinstance.h:87
+	virtual void PreCache() {} // vtbl slot 23, iinstance.h:86 // FUNCTION: SHH 0x101130c0
+	virtual void PreCacheForLevelSpecificSingleton() {} // vtbl slot 24, iinstance.h:87 // FUNCTION: SHH 0x101130d0
 	virtual bool Init(); // vtbl slot 25, iinstance.h:89
-	virtual void InitLevelLoaded(); // vtbl slot 26, iinstance.h:90
+	virtual void InitLevelLoaded() {} // vtbl slot 26, iinstance.h:90 // FUNCTION: SHH 0x101130e0
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // iinstance.cpp:565
-	virtual void SlayEd_Init(); // iinstance.h:93
+	virtual void SlayEd_Init() {} // iinstance.h:93 // FUNCTION: SHH 0x101130f0
 	virtual int SlayEd_Tick(float fElapsed); // iinstance.cpp:546
-	virtual void SlayEd_Trigger();
-	virtual void SlayEd_Select(bool bSelected); // iinstance.h:96
+	virtual void SlayEd_Trigger() {} // FUNCTION: SHH 0x10113100
+	virtual void SlayEd_Select(bool bSelected) {} // iinstance.h:96 // FUNCTION: SHH 0x10113110
 	virtual void SlayEd_PropertyChanged(unsigned int propType); // iinstance.cpp:551
-	virtual TScriptDef* GetDuplicationScriptDef(); // vtbl slot 27, iinstance.h:100
+	virtual TScriptDef* GetDuplicationScriptDef() { return GetScriptDef(); } // vtbl slot 27, iinstance.h:100 // FUNCTION: SHH 0x10113120
 	virtual bool IsExportable() const;
 	virtual int NewID(); // vtbl slot 28, iinstance.cpp:93
-	virtual int GetID() const; // vtbl slot 29, iinstance.h:105
+	virtual int GetID() const { return id; } // vtbl slot 29, iinstance.h:105 // FUNCTION: SHH 0x10113140
 	virtual void SetID(int nID); // vtbl slot 30, iinstance.cpp:101
 	virtual void ResetNameToDefault(); // vtbl slot 31, iinstance.cpp:111
 	virtual TIDString GetDefaultName(); // vtbl slot 32, iinstance.cpp:116
@@ -71,7 +71,7 @@ struct IInstance : public TPropertyHandler /* +0x0 */ {
 	virtual void SerializeProperties(TArchive& aArchive); // override, iinstance.cpp:226
 	virtual void SerializeHierarchy(TArchive& aArchive); // vtbl slot 35, iinstance.cpp:245
 	virtual IInstance* Duplicate(); // vtbl slot 36, iinstance.cpp:249
-	virtual int QueryInputStreamId(); // vtbl slot 37, iinstance.h:118
+	virtual int QueryInputStreamId() { return -1; } // vtbl slot 37, iinstance.h:118 // FUNCTION: SHH 0x10113160
 	const InstanceTemplates::TXMLPropertyTemplate* FindPropertyTemplate(const TIDString& name); // iinstance.cpp:198
 	virtual bool IsDefaultTemplateProperty(const TProperty* prop); // override, iinstance.cpp:211
 	void AssignTemplateProperties(); // iinstance.cpp:184

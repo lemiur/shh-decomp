@@ -18,7 +18,7 @@ struct TRndShadowMap
 	TRndTexture* m_texture;
 	unsigned int m_refCount;
 	TRndShadowMap();
-	~TRndShadowMap();
+	~TRndShadowMap() { m_refCount = 0; }
 	void CopyBuffer(TRndShadowMap* pBuffer, eRndSurfaceUsage destUsage, eRndSurfaceUsage srcUsage, TRectangle* pSrcArea, TRectangle* pDestArea);
 };
 

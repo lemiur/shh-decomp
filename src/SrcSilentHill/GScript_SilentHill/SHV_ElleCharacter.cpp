@@ -25,27 +25,27 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 
 
 
-// macro expansion (lines 9-44): char_script_Elle::SetupClassInfo, char_script_Elle::InitClassInfo // STUB: SHH 0x1090d2e0 // STUB: SHH 0x1090d360
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Elle) // FUNCTION: SHH 0x1090d2e0 // FUNCTION: SHH 0x1090d360
+	m_classInfo->m_reactionTable.Add("r_projectile");
+	m_classInfo->m_bodyTable = "b_HumanFemale";
+	m_classInfo->m_soundTable = "s_HumanFemale";
+	m_classInfo->m_charType2 = "Elle";
+	m_classInfo->m_categories.Add("HumanFemale");
+	RegisterBoneGroup(1, "upperBody");
+	RegisterBoneGroup(2, "lowerBody");
+	RegisterBoneGroup(14, "face_head");
+	RegisterBoneGroup(3, "lArm");
+	RegisterBoneGroup(4, "rArm");
+	RegisterBoneGroup(5, "lHand");
+	RegisterBoneGroup(6, "rHand");
+	RegisterBoneGroup(7, "fullBody");
+	RegisterBoneGroup(10, "face_eyeballs");
+	RegisterBoneGroup(11, "face_brows");
+	RegisterBoneGroup(12, "face_eyelids");
+	RegisterBoneGroup(13, "face_mouth");
+	FacialAnimation_Setup("elle_meshanim_eyeballs", "elle_meshanim_eyebrows", "elle_meshanim_eyes", "elle_meshanim_mouth", "elle_MeshAnim_Head");
+	FacialAnimation_SetupHeadTracking("bind_spine2", "bind_head", "", "");
+}
 
 
 
@@ -516,12 +516,13 @@ template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Elle>::GetParentT
 template const char* scripting::TScriptStateImpl<char_script_Elle>::GetTypeName();
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10911bb0 ??_G?$TScriptState_interaction@Uchar_script_Elle@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10911bb0 ??_G?$TScriptState_interaction@Uchar_script_Elle@@@@UAEPAXI@Z
 // STUB: SHH 0x10911bf0 ??_E?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEPAXI@Z
 // STUB: SHH 0x10911c30 ??_E?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEPAXI@Z
 // STUB: SHH 0x10911c70 ??_E?$TScriptState_death@Uchar_script_Elle@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10911cb0 ??_E?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Elle>::TScriptStateImpl(char_script_Elle*, const char*, unsigned int, int);
+template TScriptState_interaction<char_script_Elle>::TScriptState_interaction(char_script_Elle*);
 void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 {
 	parent::InitLocals();

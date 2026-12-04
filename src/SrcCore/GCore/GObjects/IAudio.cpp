@@ -4,9 +4,9 @@
 #include "../IAudioManager.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
-
-
-
+#include "../IAudioBound.h"
+#include "StdRTTI.h"
+#include "ILevelProperties.h"
 
 
 
@@ -61,51 +61,51 @@ IAudio::~IAudio() // FUNCTION: SHH 0x104b3160
 	}
 }
 
-// STUB: SHH 0x104b3230 // Resolve the bound instances and initialize the sound category and trigger state.
+bool IAudio::Init() // FUNCTION: SHH 0x104b3230
+{
+
+	if (mSound.Init())
+	{
+
+		if (mSound.Is3D())
+		{
+			mSound.LinkToObject(GetID());
+		}
 
 
+		if (m_fFadeInTime > 0.0 || m_fFadeOutTime > 0.0)
+		{
+			mSound.SetFadeControl(&m_FadeCtrl);
+		}
+		if (IObject::Init())
+		{
+			IAudioManager::GetSingleton()->Register(this);
 
+			if (m_triggerType == ATT_BOUND_TRIGGERED)
+			{
+				for (unsigned int i = 0; i < mBoundList.Length(); ++i)
+				{
+					IAudioBound* pAudioBound = rtti_cast<IAudioBound>(mBoundList.At(i).GetPtr());
+					if (pAudioBound)
+					{
+						mAudioBoundList.Add(pAudioBound);
+					}
+				}
+			}
+			return true;
+		}
+	}
+	return false;
+}
 
+void IAudio::SlayEd_Init() // FUNCTION: SHH 0x104b33e0
+{
 
+	Init();
 
+	ILevelProperties::GetGlobalInstance()->GetSoundCategory(mSound.GetSoundBankName(), mSound.GetCueName(), m_soundCategory);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x104b33e0 // Recover the PC sound category lookup through the GSound name accessors.
-
-
-
-
-
-
-
+}
 
 
 // STUB: SHH 0x104b3420 // Recover the audio, trigger, and fade property descriptors.
@@ -129,60 +129,60 @@ IAudio::~IAudio() // FUNCTION: SHH 0x104b3160
 
 
 
-// STUB: SHH 0x104b3590 // Recover sound playback and fade-in control.
+void IAudio::Trigger() // FUNCTION: SHH 0x104b3590
+{
+	if (!m_bIsTriggered)
+	{
+		m_bIsTriggered = true;
+
+
+
+		if (m_fFadeInTime > 0.0)
+		{
+
+			m_FadeCtrl.BeginFade(m_fFadeInTime, static_cast<TSoundFadeCtrl::FadeType>(m_FadeInType), false);
+		}
 
 
 
 
+		if (!mSound.IsPlaying())
+		{
+			if (m_fFadeInTime > 0.0)
+			{
+				m_FadeCtrl.m_fMultiplier = m_fVolume;
+				mSound.Play(0.0f);
+			}
+			else
+			{
+				mSound.Play(m_fVolume);
+			}
+		}
+	}
+	else { mSound.Restart(m_fVolume); }
+}
 
 
+void IAudio::UnTrigger() // FUNCTION: SHH 0x104b3680
+{
 
+	if (m_bIsTriggered)
+	{
+		m_bIsTriggered = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x104b3680 // Recover sound shutdown and fade-out control.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (mSound.IsPlaying())
+		{
+			if (m_fFadeOutTime > 0.0)
+			{
+				m_FadeCtrl.BeginFade(m_fFadeOutTime, static_cast<TSoundFadeCtrl::FadeType>(m_FadeOutType), true);
+			}
+			else
+			{
+				mSound.Stop();
+			}
+		}
+	}
+}
 void IAudio::Ghost() // FUNCTION: SHH 0x104b3710
 {
 	IObject::Ghost();
@@ -334,6 +334,8 @@ template void TArray<IInstancePtr<IAudioBound> >::OnHeapSwitch();
 template void TArray<IInstancePtr<IAudioBound> >::OnHeapReset();
 // FUNCTION: SHH 0x104b46e0 ??1?$IInstancePtr@UIAudioBound@@@@QAE@XZ
 template IInstancePtr<IAudioBound>::~IInstancePtr();
+// FUNCTION: SHH 0x104b46f0 ??$rtti_cast@UIAudioBound@@@@YAPAUIAudioBound@@PAUTRTTI@@@Z
+template IAudioBound* rtti_cast<IAudioBound>(TRTTI*);
 // FUNCTION: SHH 0x104b47a0 ?At@?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@QAEAAU?$IInstancePtr@UIAudioBound@@@@H@Z
 template IInstancePtr<IAudioBound>& TArray<IInstancePtr<IAudioBound> >::At(int);
 // FUNCTION: SHH 0x104b4890 ?Expand@?$TArray@U?$IInstancePtr@UIAudioBound@@@@@@AAEXH@Z

@@ -1,5 +1,5 @@
 #include "SHV_AIGoalFollow.h"
-
+#include "../../SrcCore/GCore/AIWorldState.h"
 
 
 
@@ -77,9 +77,9 @@ void TAIGoalFollow::NotifyDatabaseRefreshed() // STUB: SHH 0x10e04b00
 
 
 
-void TAIGoalFollow::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x10e04ee0
+void TAIGoalFollow::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10e04ee0
 {
-	// Set the follow partner in the goal world state.
+	worldState.SetWSProp(WSK_AtObjectPos, 0, WST_HObject, m_hFollowPartner);
 }
 
 

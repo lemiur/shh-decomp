@@ -142,11 +142,11 @@ const char* TVariableDefinition::VarTypeEnumToName(EVariableType eType) // FUNCT
 }
 // FUNCTION: SHH 0x10253600 ??$XML_Attr@M@TXMLPropertyFormatter@@QAE_NPBDAAM@Z
 template bool TXMLPropertyFormatter::XML_Attr<float>(char const*, float&);
-// STUB: SHH 0x10253780 ??$XML_Attr@H@TXMLPropertyFormatter@@QAE_NPBDAAH@Z // The emitted integer XML formatter specialization differs in its referents or instruction operands.
+// STUB: SHH 0x10253780 ??$XML_Attr@H@TXMLPropertyFormatter@@QAE_NPBDAAH@Z // VC8 reserves eight fewer stack bytes than retail.
 template bool TXMLPropertyFormatter::XML_Attr<int>(char const*, int&);
 // FUNCTION: SHH 0x10253900 ??$XML_Attr@M@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAM@Z
 template bool TXMLPropertyTextStreamReader::XML_Attr<float>(TXMLPropertyFormatter&, char const*, float&);
-// STUB: SHH 0x102539a0 ??$XML_Attr@H@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAH@Z // The emitted integer XML reader specialization differs in its referents or instruction operands.
+// STUB: SHH 0x102539a0 ??$XML_Attr@H@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAH@Z // VC8 reserves eight fewer stack bytes than retail.
 template bool TXMLPropertyTextStreamReader::XML_Attr<int>(TXMLPropertyFormatter&, char const*, int&);
 // FUNCTION: SHH 0x10253a50 ??$GetIntValue@H@@YAXAAHABUTString@@@Z // Needs the GetIntValue template declaration and definition.
 // FUNCTION: SHH 0x10253ae0 ??$SerializeAttribute@M@TXMLPropNodeLink@@QAEXPBDABM@Z // Needs the XML node attribute serialization template.

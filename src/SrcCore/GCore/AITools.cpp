@@ -8,8 +8,8 @@
 #include "GObjects/AI.h"
 #include "GObjects/ICharacter.h"
 #include "../GScriptCore/ScriptCharacter.h"
-
-
+#include "GObjects/ICutscene.h"
+#include "IContainmentRegion.h"
 
 
 
@@ -1579,16 +1579,16 @@ void TAITools::ScriptSendActionMsg(TAI* pAI, EAIActionType eActionType, EAIScrip
 	pAI->m_pCharacter->m_script->HandleAction(eActionType, eEvent, fTimeInAction, fElapsedFrame, brain, bInterrupted);
 }
 
-void TAITools::HandleAIInCombat(TAI* pAI) // STUB: SHH 0x10614d40
+void TAITools::HandleAIInCombat(TAI* pAI) // STUB: SHH 0x10614d40 // Same instructions as retail; the temps take -4,-8,-0xc,-0x10 where retail has -8,-0xc,-0x10,-4.
 {
 
 
+	if (pAI->GetBrain()->Get_ContainmentRegion())
+	{
 
-
-
+		pAI->GetBrain()->Get_ContainmentRegion()->NotifyAIInCombat(pAI);
+	}
 }
-
-
 
 void TAITools::HandleDeadAI(TAI* pAI, bool bCharacterDeleted) // STUB: SHH 0x10614d90
 {
@@ -2027,16 +2027,16 @@ bool TAITools::AllowCover(TAI* pAI) // STUB: SHH 0x10616710
 	return false; // STUB: body not yet reconstructed
 }
 
-bool TAITools::CanAttackMelee(TAI* pAI) // STUB: SHH 0x10616890
+bool TAITools::CanAttackMelee(TAI* pAI) // FUNCTION: SHH 0x10616890
 {
 
 
+	if (TGO::Cine_IsCutsceneRunning() && !ICutscene::IsCurrentAllowCombat())
+	{
+		return false;
+	}
 
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	return true;
 }
 
 bool TAITools::DestinationTooRisky(TAI* pAI, const TVector& vToPos) // FUNCTION: SHH 0x106168c0

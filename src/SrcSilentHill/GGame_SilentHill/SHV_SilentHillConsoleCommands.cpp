@@ -17,3 +17,16 @@ template TArray<TDialogueTreeResponse*>& TArray<TDialogueTreeResponse*>::operato
 
 // FUNCTION: SHH 0x10df7350 ??$rtti_cast@UIDialogueTree@@@@YAPAUIDialogueTree@@PAUTRTTI@@@Z
 template IDialogueTree* rtti_cast<IDialogueTree>(TRTTI*);
+
+#include "SHV_SilentHillConsoleCommands.h"
+#include "../../SrcCore/GCore/GOPhysics.h"
+
+bool TConsoleCommandPhysicsSnapshot::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6350
+{
+	return physics::debug::SnapshotWorld();
+}
+
+bool TConsoleCommandCreateMapScreenshots::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6370
+{
+	return true;
+}

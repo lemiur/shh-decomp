@@ -474,3 +474,14 @@ void TAnimationAPI::Shutdown() // FUNCTION: SHH 0x10fd0330
 {
 	HavokAnimationAPI::Shutdown();
 }
+
+#include "../../StdGlobal/EGInterface.h"
+#include "../../StdGlobal/StdGlobalParams.h"
+
+void* TAnimationAPI::Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void*) // STUB: SHH 0x10fd0340 // The packed-mode TString accessor still emits a stack temporary before dispatch.
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->createPakMode.GetBufPtr())
+		return CreateNativeSkeletonData(archive, bytes, filename);
+	else
+		return CreateNonNativeSkeletonData(archive, bytes, filename);
+}

@@ -35,8 +35,8 @@ template void TScriptState_nightmare_death<char_script_Meatsack>::ExecuteNavigat
 template void TScriptState_nightmare_death<char_script_Meatsack>::ExecuteMoves(float);
 // FUNCTION: SHH 0x10abeca0 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_Meatsack@@@@UAEXM@Z
 template void TScriptState_nightmare_death<char_script_Meatsack>::DuringCommitted(float);
-
-
+// FUNCTION: SHH 0x10abecd0 ??_G?$TScriptState_nightmare_idle@Uchar_script_Meatsack@@@@UAEPAXI@Z
+template TScriptState_nightmare_idle<char_script_Meatsack>::TScriptState_nightmare_idle(char_script_Meatsack*);
 // FUNCTION: SHH 0x10abea20 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Meatsack@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Meatsack>::GetTypeInfo() const;
 // FUNCTION: SHH 0x10abea50 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Meatsack@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
@@ -47,7 +47,7 @@ template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Meatsack>::GetPar
 template const char* scripting::TScriptStateImpl<char_script_Meatsack>::GetTypeName();
 // FUNCTION: SHH 0x10abed50 ??_G?$TScriptStateImpl@Uchar_script_Meatsack@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Meatsack>::TScriptStateImpl(char_script_Meatsack*, const char*, unsigned int, int);
-
+template TScriptState_nightmare_death<char_script_Meatsack>::TScriptState_nightmare_death(char_script_Meatsack*); // FUNCTION: SHH 0x10abed10 ??_E?$TScriptState_nightmare_death@Uchar_script_Meatsack@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10abed90 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Meatsack@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Meatsack>::Construct();
 

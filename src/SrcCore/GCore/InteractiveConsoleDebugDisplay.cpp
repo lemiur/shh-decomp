@@ -690,23 +690,23 @@ void TI_C_D_D_Field::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102265c0
 }
 
 
+void TI_C_D_D_Field::RemoveTrailingZeros(TString& number) // FUNCTION: SHH 0x10226630
+{
+	// Trailing zeros go. After a point, one zero stays, as the original kept it.
+	int i;
+	for (i = number.Length() - 1; i > 0; --i)
+	{
+		if (number[i] != '0')
+		{
+			if (number[i] == '.')
+				++i;
+			break;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	number.Remove(i + 1, number.Length() - i - 1);
+}
 
 void TI_C_D_D_Field::ValueTickUp() // FUNCTION: SHH 0x102266b0
 {
@@ -1397,11 +1397,11 @@ void TI_C_D_D_FieldUnit::GetFieldToString(TString& fieldValue) const // FUNCTION
 	RemoveTrailingZeros(fieldValue);
 }
 
-
-
-
-
-
+void TI_C_D_D_FieldUnit::SetField(const TString& fieldValue) // STUB: SHH 0x10228380 // Frame wall: retail's MClamp temporaries sit in other slots (145 of 149 bytes).
+{
+	m_field = fieldValue.ToFloat();
+	m_field = MClamp(m_field, 0.0f, 1.0f);
+}
 
 TI_C_D_D_FieldUnit& TI_C_D_D_FieldUnit::operator=(TI_C_D_D_FieldUnit& other) // FUNCTION: SHH 0x10228420
 {
@@ -3576,8 +3576,8 @@ void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // FUN
 }
 
 
-// STUB: SHH 0x10226630 ?RemoveTrailingZeros@TI_C_D_D_Field@@SAXAAUTString@@@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x10228380 ?SetField@TI_C_D_D_FieldUnit@@UAEXABUTString@@@Z // Needs reconstruction of the retail body and its call sites.
+
+
 void TI_C_D_D_FieldUnit::ValueTickUp() // STUB: SHH 0x102284d0
 {
 	m_field += m_valueTick;

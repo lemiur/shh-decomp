@@ -2,7 +2,7 @@
 #define ICOLLISIONPRIMITIVE_H
 
 #include "IEntity.h"
-
+#include "TInstRenderData.h"
 struct ICollisionPrimitive : public IEntity
 {
 	INSTANCE_DECLARE(ICollisionPrimitive, IEntity, true)
@@ -45,6 +45,16 @@ private:
 	IInstancePtr<IObject> m_pTriggerWhenHit;
 	IInstancePtr<IObject> m_pTriggerWhenTakeDamage;
 	IInstancePtr<IObject> m_pTriggerWhenDie;
+};
+
+struct TCollisionPrimitiveShapeHandler : public TInstRenderDataHandler
+{
+private:
+	ICollisionPrimitive* m_pBound;
+
+public:
+	TCollisionPrimitiveShapeHandler(ICollisionPrimitive* pBound);
+	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData);
 };
 
 #endif

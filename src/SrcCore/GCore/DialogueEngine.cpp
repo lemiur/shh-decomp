@@ -19,8 +19,8 @@ struct TTagList
 	TArray<ICharacter*> dCharacter;
 };
 #include "StdPack.h"
-
 #include "IStreamedCinematicManager.h"
+#include "ICharacter.h"
 
 
 
@@ -1089,14 +1089,14 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-
 bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c0
 {
-	IStreamedCinematicManager* pCine = IStreamedCinematicManager::IsStreamingCinePlaying();
-	if (pCine && !m_bSkipping)
+	IStreamedCinematicManager* pCinematic = IStreamedCinematicManager::IsStreamingCinePlaying();
+	if (pCinematic && !m_bSkipping)
 	{
 		time -= m_audioLatency + 0.1f;
-		return time <= pCine->GetTickCount();
+		float elapsed = pCinematic->GetTickCount();
+		return time <= elapsed;
 	}
 	return true;
 }
@@ -1563,19 +1563,19 @@ bool TDialogueEngine::IsTypePlaying(const char* Type) // FUNCTION: SHH 0x1012713
 	return false;
 }
 
-// bool TDialogueEngine::IsLineSpecial(int Index) // STUB: SHH 0x101271c0 // The retail body remains to reconstruct.
+bool TDialogueEngine::IsLineSpecial(int Index) // FUNCTION: SHH 0x101271c0
+{
 
-
-
-
-
-
-
-
-
-
-
-
+	if (Index >= 0 &&
+		Lines[Index].PlayedCount == 0 &&
+		AToI(*Lines[Index].Name.Mid(9, 3)) < 800 &&
+		((Lines[Index].Tag != "" && StrLen(*Lines[Index].Tag) != 3) ||
+			Lines[Index].Conditional.Length() > 0))
+	{
+		return true;
+	}
+	return false;
+}
 
 int TDialogueEngine::IsObjectTalking(IObject* pObject) // FUNCTION: SHH 0x10127350
 {
@@ -2570,32 +2570,32 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// void TDialogueEngine::SetPlayedTimers(IObject* pObject, int index) // STUB: SHH 0x1012b400 // The retail body remains to reconstruct.
 
+void TDialogueEngine::SetPlayedTimers(IObject* pObject, int index) // FUNCTION: SHH 0x1012b400
+{
+	float time = GetDialogueTime(false);
 
+	TDialogueLine& l = Lines[index];
+	TDialogueType& t = Types[l.TypeIndex];
 
+	l.LastTimePlayed = time;
+	t.m_lastSpokenTime = time;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+	if (pCharacter)
+	{
+		pCharacter->DLG.LastAttemptedSpeakTime = time;
+		pCharacter->DLG.LastSpeakTime = time;
+		pCharacter->DLG.LastSpokenLine = index;
+		if (VerifyCharacterTypeTableExists(pCharacter))
+		{
+			TDialogueCharTable& ct = pCharacter->DLG.m_charTable[l.TypeIndex];
+			ct.m_lastLineSpoken = index;
+			ct.m_lastTimeSpoken = time;
+			ct.m_lastTimeAttempted = time;
+		}
+	}
+}
 
 // bool TDialogueEngine::WillPlayingLineBlock(const IObject* pObject, const TDialogueType& t) // STUB: SHH 0x1012b500 // The retail body remains to reconstruct.
 
@@ -2649,41 +2649,41 @@ int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // FUNCTI
 
 
 
-// bool TDialogueEngine::CanCharacterPlayType(ICharacter* pCharacter, const TString& type) // STUB: SHH 0x1012b8b0 // The retail body remains to reconstruct.
+
+bool TDialogueEngine::CanCharacterPlayType(ICharacter* pCharacter, const TString& type) // FUNCTION: SHH 0x1012b8b0
+{
+	if (pCharacter->m_health.isDead && type != "DIE")
+		return false;
+
+	if (VerifyCharacterTypeTableExists(pCharacter))
+	{
+		int index = GetTypeIndex(type, -1);
+		if (index >= 0)
+			return CanCharacterPlayTypeIndex(pCharacter, index, true);
+	}
+	return false;
+}
 
 
 
 
+bool TDialogueEngine::VerifyCharacterTypeTableExists(ICharacter* pCharacter) // FUNCTION: SHH 0x1012b930
+{
 
+	if (!pCharacter->DLG.m_charTable && Types.Length() > 0)
+	{
+		pCharacter->DLG.m_charTable = new TDialogueCharTable[Types.Length()];
 
-
-
-
-
-
-
-
-
-
-
-// bool TDialogueEngine::VerifyCharacterTypeTableExists(ICharacter* pCharacter) // STUB: SHH 0x1012b930 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TDialogueCharTable* pCT = pCharacter->DLG.m_charTable;
+		TDialogueType* pT = &Types[0];
+		for (int i = 0; i < Types.Length(); ++i, ++pCT, ++pT)
+		{
+			if (!pT->m_bPlayerSays)
+				pCT->m_lastTimeAttempted = TGO::Rand(0.5f) * pT->m_minTimeChar;
+		}
+	}
+	return pCharacter->DLG.m_charTable != 0;
+}
 
 
 // bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // STUB: SHH 0x1012bab0 // The retail body remains to reconstruct.
@@ -2733,24 +2733,24 @@ int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // FUNCTI
 
 
 
-// void TDialogueEngine::ClearTypeTimer(ICharacter* pCharacter, const TString& type) // STUB: SHH 0x1012bd70 // The retail body remains to reconstruct.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::ClearTypeTimer(ICharacter* pCharacter, const TString& type) // FUNCTION: SHH 0x1012bd70
+{
+	int index = GetTypeIndex(type, -1);
+	if (index >= 0)
+	{
+		TDialogueType& t = Types[index];
+		t.m_lastSpokenTime = 0.0f;
+		TDialogueCharTable* pCT = pCharacter->DLG.m_charTable;
+		if (pCT)
+		{
+			TDialogueCharTable& ct = pCT[index];
+			ct.m_lastLineSpoken = -1;
+			ct.m_lastTimeSpoken = 0.0f;
+			ct.m_lastTimeAttempted = 0.0f;
+		}
+	}
+}
 
 
 // bool TDialogueEngine::InitializeSpeakerTag(ICharacter* pCharacter) // STUB: SHH 0x1012be10 // The retail body remains to reconstruct.
@@ -3316,28 +3316,28 @@ void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrow
 
 
 
-// int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const *>& dCondition, bool bInvert, TDialogueType* pType) // STUB: SHH 0x1012e010 // The retail body remains to reconstruct.
+int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const*>& dCondition, bool bInvert, TDialogueType* pType) // FUNCTION: SHH 0x1012e010
+{
+	if (!dCondition.Length())
+		return -1;
 
+	if (dCondition[0][0] == '!')
+	{
+		bInvert = true;
+		++dCondition[0];
+	}
 
+	int result = TestCondition(pObject, dCondition, pType);
+	if (bInvert)
+	{
+		if (result == 1)
+			result = 0;
+		else if (result == 0)
+			result = 1;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return result;
+}
 
 
 

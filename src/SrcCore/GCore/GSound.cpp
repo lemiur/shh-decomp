@@ -7,7 +7,7 @@
 #define FADE_HALF_PI 1.57079632679489661923f
 #include "GObjects/GO.h"
 #include "GObjects/IObject.h"
-
+#include "StdMathTrig.h"
 
 
 
@@ -58,24 +58,24 @@ bool GSound::Init(TScriptDef* pObjectScriptDef, const char* szCueName) // FUNCTI
 }
 
 
-// bool GSound::Init(TScriptDef* pObjectScriptDef, const TString& szCueName) // STUB: SHH 0x104b1350 // Needs the retail control flow and member operations.
-// {
+bool GSound::Init(TScriptDef* pObjectScriptDef, const TString& szCueName) // FUNCTION: SHH 0x104b1350
+{
+	if (!pObjectScriptDef || szCueName.IsEmpty())
+		return false;
+	TString szSoundBankName;
+	return Init(*szSoundBankName, *szCueName);
+
+}
 
 
+bool GSound::Init(const TString& szCueName) // FUNCTION: SHH 0x104b1400
+{
+	if (szCueName.IsEmpty())
+		return false;
+	TString szSoundBankName;
+	return Init(*szSoundBankName, *szCueName);
 
-
-
-// }
-
-
-// bool GSound::Init(const TString& szCueName) // STUB: SHH 0x104b1400 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-// }
+}
 
 
 // bool GSound::Init() // STUB: SHH 0x104b14b0 // Needs the retail control flow and member operations.
@@ -537,45 +537,45 @@ TSoundFadeCtrl::FadeCtrlState TSoundFadeCtrl::Update(float fTimeElapsed) // FUNC
 
 
 
-// void TSoundFadeCtrl::CalcFadeInTimeOffset() // STUB: SHH 0x104b27e0 // Needs the retail control flow and member operations.
-// {
+void TSoundFadeCtrl::CalcFadeInTimeOffset() // STUB: SHH 0x104b27e0 // VC8 reserves eight fewer stack bytes than retail.
+{
+	float fFadeAmount;
+
+	switch (m_Type)
+	{
+
+	case FT_EQUALPOWER:
+		fFadeAmount = MASin(m_fVolume) / static_cast<double>(FADE_HALF_PI);
+		break;
+
+
+	default:
+		fFadeAmount = m_fVolume;
+	}
+
+	m_fElapsed = static_cast<double>(fFadeAmount) * m_fDuration;
+}
 
 
 
+void TSoundFadeCtrl::CalcFadeOutTimeOffset() // STUB: SHH 0x104b2850 // VC8 reserves eight fewer stack bytes than retail.
+{
+	float fFadeAmount;
+
+	switch (m_Type)
+	{
+
+	case FT_EQUALPOWER:
+		fFadeAmount = MACos(m_fVolume) / static_cast<double>(FADE_HALF_PI);
+		break;
 
 
+	default:
+		fFadeAmount = 1.0 - m_fVolume;
+	}
 
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// void TSoundFadeCtrl::CalcFadeOutTimeOffset() // STUB: SHH 0x104b2850 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_fElapsed = static_cast<double>(fFadeAmount) * m_fDuration;
+}
 
 
 

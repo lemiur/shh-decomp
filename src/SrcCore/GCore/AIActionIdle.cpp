@@ -1,5 +1,5 @@
 #include "AIActionIdle.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -115,14 +115,14 @@ bool TAIActionIdle::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldS
 
 
 
-bool TAIActionIdle::UpdateAction(TAI* pAI, float fElapsed) // STUB: SHH 0x1067ca50
+bool TAIActionIdle::UpdateAction(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x1067ca50
 {
-	// Recover the update calls and state transitions.
+	Parent::UpdateAction(pAI, fElapsed);
+	TAITools::OfferDialog(pAI, "AMB");
+	if (pAI->GetBrain()->Get_TargetType() == TARGET_Character)
+		pAI->GetBrain()->Set_SelectAction(true);
 
-
-
-
-	return false;
+	return true;
 
 
 }

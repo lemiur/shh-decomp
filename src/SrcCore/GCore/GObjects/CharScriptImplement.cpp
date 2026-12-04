@@ -50,12 +50,12 @@ TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TIDString& name) // FUNCT
 		m_index = m_pCapsule->index;
 }
 
-
-
-
-
-
-
+TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TCapsuleRef& copy) // STUB: SHH 0x10588970 // retail reserves an unused dword at [ebp-4]; ours has it at [ebp-0x10] (DIFF 94.3%)
+{
+	int unk1 = copy.m_index; TArray<TRegisterCapsule>& unk2 = pCharacter->pCapsules->m_dList; TRegisterCapsule& unk3 = unk2.At(unk1);
+	m_pCapsule = Find(pCharacter, unk3.pCreatedFrom->m_name);
+	if (m_pCapsule) m_index = m_pCapsule->index;
+}
 
 TCapsuleRef::TCapsuleRef(TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x105889e0
 {

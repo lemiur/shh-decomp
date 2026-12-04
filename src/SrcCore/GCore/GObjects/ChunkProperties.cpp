@@ -72,7 +72,7 @@ void ChunkSystem::TPhysicsProperties::Prop_Serialize(TScriptDef* pScriptDef) // 
 	pScriptDef->Prop_AddFlt("Mass", m_mass, 0, 0.0f, 1.0e38f);
 }
 
-void ChunkSystem::TPhysicsProperties::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10505520 // Verify the read-only mass clamp and formatter call frame.
+void ChunkSystem::TPhysicsProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10505520
 {
 	f.XML_Attr("Mass", m_mass);
 	if (f.XML_IsReading() && m_mass < 0.0)

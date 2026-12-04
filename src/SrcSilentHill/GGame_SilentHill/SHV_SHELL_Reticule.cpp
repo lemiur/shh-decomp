@@ -5,7 +5,7 @@
 #include "../../SrcCore/GCore/UIControllers.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 
-
+#include "SHV_ICharacterSilentHill.h"
 
 
 
@@ -53,11 +53,11 @@ bool _UI::TUIReticuleScript::ShouldOuterCircleBeActive() const // STUB: SHH 0x10
 
 }
 
-float _UI::TUIReticuleScript::GetAccuracy() const // STUB: SHH 0x10dc0410 // Needs the Silent Hill player accuracy accessor.
+float _UI::TUIReticuleScript::GetAccuracy() const // FUNCTION: SHH 0x10dc0410
 {
-	// Needs the Silent Hill player accuracy accessor.
-	return 0.0f;
-
+	ICharacterSilentHill* unk1 = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	if (unk1) return unk1->m_accuracy;
+	return 1.0f;
 
 
 

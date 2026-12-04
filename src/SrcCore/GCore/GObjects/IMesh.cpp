@@ -150,7 +150,7 @@ void IMesh::Trigger() // FUNCTION: SHH 0x1041e340
 	}
 }
 
-// STUB: SHH 0x10422240 ??_EIMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x10422240 ??_GIMesh@@UAEPAXI@Z
 // FUNCTION: SHH 0x10429390 ??_G?$TScriptDefTemplate@UIMesh@@@@UAEPAXI@Z
 
 struct TGMMesh;

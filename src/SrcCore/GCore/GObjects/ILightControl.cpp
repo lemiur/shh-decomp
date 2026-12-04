@@ -6,8 +6,8 @@
 #include "IDynamicLight.h"
 #include "GO.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
-
-
+#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 
 
 
@@ -140,12 +140,12 @@ void ILightControl::InitInLevel() // FUNCTION: SHH 0x1029f430
 
 
 
-void ILightControl::LinkSectors() // STUB: SHH 0x1029f450 // The cached light count and loop index occupy different stack slots.
+void ILightControl::LinkSectors() // FUNCTION: SHH 0x1029f450
 {
-	for (int iLight = 0, nLights = m_dLights.Length(); iLight < nLights; iLight++)
+	for (int i = 0, Count = m_dLights.Length(); i < Count; i++)
 	{
-		TControlledLight& light = m_dLights[iLight];
-		LinkSectors(light, this);
+		TControlledLight& Light = m_dLights[i];
+		LinkSectors(Light, this);
 	}
 }
 
@@ -212,12 +212,12 @@ void ILightControl::LinkSectors() // STUB: SHH 0x1029f450 // The cached light co
 
 
 
-void ILightControl::LinkResources() // STUB: SHH 0x1029fa50 // The cached light count and loop index occupy different stack slots.
+void ILightControl::LinkResources() // FUNCTION: SHH 0x1029fa50
 {
-	for (int iLight = 0, nLights = m_dLights.Length(); iLight < nLights; iLight++)
+	for (int i = 0, Count = m_dLights.Length(); i < Count; i++)
 	{
-		TControlledLight& light = m_dLights[iLight];
-		LinkResources(light, this, true);
+		TControlledLight& Light = m_dLights[i];
+		LinkResources(Light, this, true);
 	}
 }
 
@@ -407,37 +407,37 @@ void ILightControl::LinkResources() // STUB: SHH 0x1029fa50 // The cached light 
 
 
 
+TRndLight* ILightControl::GetLight(const TIDString& LightName, TRndSector* pSector) // FUNCTION: SHH 0x102a0930
+{
+	TRndLight* pRndLight = 0;
 
+	for (int j = 0, CountJ = pSector->GetNumProjectors(); j < CountJ; ++j)
+	{
+		TRndProjectorLight* pLight = pSector->GetProjectorLight(j);
 
+		if (LightName == pLight->Name())
+		{
+			pRndLight = pLight;
+			break;
+		}
+	}
 
+	if (!pRndLight)
+	{
+		for (int j = 0, CountJ = pSector->GetNumPixelLights(); j < CountJ; ++j)
+		{
+			TRndPixelLight* pLight = pSector->GetPixelLight(j);
 
+			if (LightName == pLight->Name())
+			{
+				pRndLight = pLight;
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pRndLight;
+}
 
 
 
@@ -1109,7 +1109,7 @@ template IInstance* TScriptDefTemplate<ISectorControl>::CreateDefaultInstance();
 // STUB: SHH 0x1029fab0 ?LinkResources@ILightControl@@SAXAAUTControlledLight@1@PAUIObject@@_N@Z // The renderer resource and instanced-light binding logic is open.
 // STUB: SHH 0x1029fdd0 ?ProcessLightExclusion@ILightControl@@IAEXXZ // The exclusion traversal over sectors, meshes, and objects is open.
 // STUB: SHH 0x102a06c0 ?GetMesh@ILightControl@@IAEPAUTRndMeshStatic@@ABUTString@@@Z // The renderer mesh lookup traversal is open.
-// STUB: SHH 0x102a0930 ?GetLight@ILightControl@@KAPAUTRndLight@@ABUTIDString@@PAUTRndSector@@@Z // The in-sector renderer light lookup is open.
+
 // STUB: SHH 0x102a0a00 ?GetLight@ILightControl@@KAPAUTRndLight@@ABUTString@@@Z // The world-wide renderer light lookup is open.
 // STUB: SHH 0x102a0df0 ?Tick@ILightControl@@UAEXABUTGTickParams@@@Z // The light interpolation and activation paths are open.
 // STUB: SHH 0x102a1450 ?Trigger@ILightControl@@UAEXXZ // The forward color and intensity transition body is open.

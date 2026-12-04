@@ -63,25 +63,25 @@ void TAIActionMoveInCoverRegion::InitAction(TAIDB_ActionRecord* pActionRecord) /
 
 }
 
-bool TAIActionMoveInCoverRegion::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067d310
+bool TAIActionMoveInCoverRegion::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067d310
 {
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
+	if (!(pAI->GetBrain()->Get_HintUsageInfo().m_coverFlags & COVERFLAG_MoveLeft)
+		&& !(pAI->GetBrain()->Get_HintUsageInfo().m_coverFlags & COVERFLAG_MoveRight))
+	{
+		return false;
+	}
 
-	// Recover the condition checks and early returns.
+	if (!AtValidHint(pAI, 0, HINTTYPE_CoverRegion, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 
 

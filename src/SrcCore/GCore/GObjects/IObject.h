@@ -189,8 +189,8 @@ public:
 	virtual void CinematicsTrigger(const TString& strSequence, bool bRelative, CINESTATE eCineState); // vtbl slot 46, iobject.cpp:1187
 	virtual void Ghost(); // vtbl slot 47, iobject.cpp:1210
 	virtual void UnGhost(); // vtbl slot 48, iobject.cpp:1233
-	virtual void Event_Sleep(); // vtbl slot 49, iobject.h:337
-	virtual void Event_Wake(); // vtbl slot 50, iobject.h:338
+	virtual void Event_Sleep() {} // vtbl slot 49, iobject.h:337 // FUNCTION: SHH 0x10113180
+	virtual void Event_Wake() {} // vtbl slot 50, iobject.h:338 // FUNCTION: SHH 0x10113190
 	bool Ghosted() const { return m_ghosted; } // iobject.h:339
 	unsigned char Disabled() const { return m_disabled; } // iobject.h:340
 	bool WaitingForDeletion() { return m_waitingForDeletion; } // iobject.h:341
@@ -201,8 +201,8 @@ public:
 	void SetDisabled(unsigned char state); // iobject.cpp:2872
 	static bool GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom, bool _bCinematicsTrigger, const TString* pCinematicName, bool bRelative); // iobject.cpp:1262
 	virtual bool SendTrigger(IObject* pObject, bool unTrigger); // vtbl slot 51, iobject.cpp:1491
-	virtual void ReceiveMessage(TTriggerMessage* pMessage); // vtbl slot 52, iobject.h:350
-	virtual void QueryMessages(TArray<TString>& dMessageList); // vtbl slot 53, iobject.h:351
+	virtual void ReceiveMessage(TTriggerMessage* pMessage) {} // vtbl slot 52, iobject.h:350 // FUNCTION: SHH 0x101131a0
+	virtual void QueryMessages(TArray<TString>& dMessageList) {} // vtbl slot 53, iobject.h:351 // FUNCTION: SHH 0x101131b0
 	virtual void InstantKill(IObject* pKilledBy); // vtbl slot 54, iobject.cpp:1524
 	bool EnablerEnabled() const; // iobject.cpp:1499
 	virtual bool Sleep_AttemptToSleep(); // vtbl slot 55, iobject.cpp:1528
@@ -228,7 +228,7 @@ public:
 	float Cine_GetTimeFromClosestPosition(const TVector& pos); // iobject.cpp:2253
 	virtual const char* Cine_GetScriptName(); // vtbl slot 65, iobject.cpp:2289
 	virtual void Tick(const TGTickParams& params); // vtbl slot 66, iobject.cpp:1860
-	virtual void RenderSetup(const TGTickParams& params); // vtbl slot 67, iobject.h:388
+	virtual void RenderSetup(const TGTickParams& params) {} // vtbl slot 67, iobject.h:388 // FUNCTION: SHH 0x101131c0
 	void SetRenderEnabled(bool value); // iobject.cpp:506
 	virtual void Render_Debug(const TDebugDrawOptions& options); // vtbl slot 68, iobject.cpp:1988
 	virtual void Render_DebugAttachments(const TDebugDrawOptions& options); // vtbl slot 69, iobject.cpp:1964
@@ -236,54 +236,54 @@ public:
 	float Render_GetScale() const { return m_objectScale; } // iobject.h:395
 	void Render_SetScale(float value); // iobject.h:396
 	virtual TRGBA Render_QueryDebugColor() const; // vtbl slot 71, iobject.h:397
-	virtual bool Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh); // vtbl slot 72, iobject.h:398
+	virtual bool Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) { return false; } // vtbl slot 72, iobject.h:398 // FUNCTION: SHH 0x10113240
 	virtual TGMMesh* Mesh(); // vtbl slot 73, iobject.cpp:361
-	virtual bool UpdateCamera(TMatrix4& matrix); // vtbl slot 74, iobject.h:401
+	virtual bool UpdateCamera(TMatrix4& matrix) { return false; } // vtbl slot 74, iobject.h:401 // FUNCTION: SHH 0x10113260
 	void SetManagerFlags(unsigned int newManagerFlags); // iobject.cpp:354
 	void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // iobject.cpp:369
-	virtual void SlayEd_Link(IInstance*);
-	virtual bool SlayEd_IsChainable() const;
-	virtual bool SlayEd_IsLinkable() const;
-	virtual bool SlayEd_AlignToGround() const;
-	virtual bool SlayEd_QueryIsCamera() const;
+	virtual void SlayEd_Link(IInstance*) {} // FUNCTION: SHH 0x10113280
+	virtual bool SlayEd_IsChainable() const { return false; } // FUNCTION: SHH 0x10113290
+	virtual bool SlayEd_IsLinkable() const { return SlayEd_IsChainable(); } // FUNCTION: SHH 0x101132a0
+	virtual bool SlayEd_AlignToGround() const { return false; } // FUNCTION: SHH 0x101132d0
+	virtual bool SlayEd_QueryIsCamera() const { return false; } // FUNCTION: SHH 0x101132e0
 	virtual void SlayEd_Transform(TMatrix4x4& tm); // iobject.cpp:391
-	virtual bool SlayEd_BorrowData(IObject* pObject); // iobject.h:412
-	virtual void SlayEd_ManagerFinishStripping();
-	virtual bool SlayEd_CanBeStreamed(); // vtbl slot 75, iobject.h:414
+	virtual bool SlayEd_BorrowData(IObject* pObject) { return false; } // iobject.h:412 // FUNCTION: SHH 0x101132f0
+	virtual void SlayEd_ManagerFinishStripping() {} // FUNCTION: SHH 0x10113310
+	virtual bool SlayEd_CanBeStreamed() { return false; } // vtbl slot 75, iobject.h:414 // FUNCTION: SHH 0x10113320
 	virtual const char* GetName() const; // vtbl slot 76, iobject.h:416
 	virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // vtbl slot 77, iobject.cpp:558
 	virtual void GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const; // vtbl slot 78, iobject.cpp:2539
-	virtual ICharacter* GetAttackOwningCharacter() const; // vtbl slot 79, iobject.h:421
-	virtual bool QueryReactionClassify(TArray<TString>& dList) const; // vtbl slot 80, iobject.h:423
-	virtual bool QueryAttackerClassify(TArray<TString>& dList) const; // vtbl slot 81, iobject.h:424
+	virtual ICharacter* GetAttackOwningCharacter() const { return 0; } // vtbl slot 79, iobject.h:421 // FUNCTION: SHH 0x10113360
+	virtual bool QueryReactionClassify(TArray<TString>& dList) const { return false; } // vtbl slot 80, iobject.h:423 // FUNCTION: SHH 0x10113370
+	virtual bool QueryAttackerClassify(TArray<TString>& dList) const { return false; } // vtbl slot 81, iobject.h:424 // FUNCTION: SHH 0x10113390
 	virtual bool Phys_GetAABB(TBoundBox& bound); // vtbl slot 82, iobject.cpp:2961
 	virtual bool Phys_GetOBB(TBoundBox& bound); // vtbl slot 83, iobject.cpp:2991
-	virtual void Event_HearNoise(TEventParams_HearNoise& params); // vtbl slot 84, iobject.h:436
-	virtual void Event_TakeDamage(TEventParams_TakeDamage& params); // vtbl slot 85, iobject.h:437
+	virtual void Event_HearNoise(TEventParams_HearNoise& params) {} // vtbl slot 84, iobject.h:436 // FUNCTION: SHH 0x101133b0
+	virtual void Event_TakeDamage(TEventParams_TakeDamage& params) {} // vtbl slot 85, iobject.h:437 // FUNCTION: SHH 0x101133c0
 	virtual void Event_InitiateDeath(TEventParams_InitiateDeath& params); // vtbl slot 86, iobject.cpp:2061
 	virtual void Event_Die(TEventParams_Die& params); // vtbl slot 87, iobject.cpp:2069
-	virtual void Event_ObjectRemoved(); // vtbl slot 88, iobject.h:440
-	virtual bool Event_Timer(const TEventParams_Timer& timer); // vtbl slot 89, iobject.h:441
+	virtual void Event_ObjectRemoved() {} // vtbl slot 88, iobject.h:440 // FUNCTION: SHH 0x101133d0
+	virtual bool Event_Timer(const TEventParams_Timer& timer) { return true; } // vtbl slot 89, iobject.h:441 // FUNCTION: SHH 0x101133e0
 	virtual bool Event_GainParent(const TEventParams_GainParent& params); // vtbl slot 90, iobject.cpp:2097
 	virtual void Event_LoseParent(const TEventParams_LoseParent& params); // vtbl slot 91, iobject.cpp:2107
-	virtual void Event_GainChild(const TEventParams_GainChild& params); // vtbl slot 92, iobject.h:444
+	virtual void Event_GainChild(const TEventParams_GainChild& params) {} // vtbl slot 92, iobject.h:444 // FUNCTION: SHH 0x10113400
 	virtual void Event_LoseChild(const TEventParams_LoseChild& params); // vtbl slot 93, iobject.cpp:2115
-	virtual void Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamage& params); // vtbl slot 94, iobject.h:446
-	virtual void Event_ChangeSector(const ISectorInfo* pNewSector, const ISectorInfo* pOldSector); // vtbl slot 95, iobject.h:447
-	virtual void Event_PostPhysics(TEventParams_PostPhysics& physics); // vtbl slot 96, iobject.h:448
+	virtual void Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamage& params) {} // vtbl slot 94, iobject.h:446 // FUNCTION: SHH 0x10113410
+	virtual void Event_ChangeSector(const ISectorInfo* pNewSector, const ISectorInfo* pOldSector) {} // vtbl slot 95, iobject.h:447 // FUNCTION: SHH 0x10113420
+	virtual void Event_PostPhysics(TEventParams_PostPhysics& physics) {} // vtbl slot 96, iobject.h:448 // FUNCTION: SHH 0x10113430
 	virtual void Event_Delete(); // vtbl slot 97, iobject.cpp:2140
 	virtual void Event_CineStart(IStreamedCinematicManager* pStreamedCinematicManager); // vtbl slot 98, iobject.cpp:2907
 	virtual void Event_CineEnd(); // vtbl slot 99, iobject.cpp:2917
 	bool IsDeathInitiated() { return m_isDeathInitiated; } // iobject.h:453
 	virtual void Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output); // vtbl slot 100, iobject.cpp:2056
-	virtual void Event_ActivatedByPhysics(); // vtbl slot 101, iobject.h:458
-	virtual void Event_DeactivatedByPhysics(); // vtbl slot 102, iobject.h:459
-	virtual void Event_Touch(const TEventParams_Touch& params); // vtbl slot 103, iobject.h:461
-	virtual void Event_UnTouch(const TEventParams_UnTouch& params); // vtbl slot 104, iobject.h:462
-	virtual void Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input); // vtbl slot 105, iobject.h:464
-	virtual void Event_ProxyObjectInteraction(const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output); // vtbl slot 106, iobject.h:465
-	virtual void Event_PostProxyPhysics(float elapsed, TVector& pos); // vtbl slot 107, iobject.h:466
-	virtual void Event_PreProxyPhysics(float elapsed, TVector& additionalVelocity, TVector& additionalLinearDelta); // vtbl slot 108, iobject.h:467
+	virtual void Event_ActivatedByPhysics() {} // vtbl slot 101, iobject.h:458 // FUNCTION: SHH 0x10113440
+	virtual void Event_DeactivatedByPhysics() {} // vtbl slot 102, iobject.h:459 // FUNCTION: SHH 0x10113450
+	virtual void Event_Touch(const TEventParams_Touch& params) {} // vtbl slot 103, iobject.h:461 // FUNCTION: SHH 0x10113460
+	virtual void Event_UnTouch(const TEventParams_UnTouch& params) {} // vtbl slot 104, iobject.h:462 // FUNCTION: SHH 0x10113470
+	virtual void Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) {} // vtbl slot 105, iobject.h:464 // FUNCTION: SHH 0x10113480
+	virtual void Event_ProxyObjectInteraction(const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output) {} // vtbl slot 106, iobject.h:465 // FUNCTION: SHH 0x10113490
+	virtual void Event_PostProxyPhysics(float elapsed, TVector& pos) {} // vtbl slot 107, iobject.h:466 // FUNCTION: SHH 0x101134a0
+	virtual void Event_PreProxyPhysics(float elapsed, TVector& additionalVelocity, TVector& additionalLinearDelta) {} // vtbl slot 108, iobject.h:467 // FUNCTION: SHH 0x101134b0
 	virtual TGMAttachment* Attachment_Get(const TIDString& name, bool fCreateIfNotFound); // vtbl slot 109, iobject.cpp:2597
 	int Attachment_GetIndex(const TIDString& name); // iobject.cpp:2621
 	TGMAttachment* Attachment_Add(const TMatrix4&, short);
@@ -321,7 +321,7 @@ public:
 	virtual void Object_QueryList(TArray<IObject *>& aObjectList, bool bIncludeChildren); // vtbl slot 114, iobject.cpp:334
 	IObject(); // iobject.cpp:168
 	virtual ~IObject(); // override, iobject.cpp:249
-	bool IsExportable() const;
+	bool IsExportable() const { return true; } // FUNCTION: SHH 0x101134c0
 	virtual bool Init(); // override, iobject.cpp:432
 	virtual bool InitRequest(); // vtbl slot 115, iobject.cpp:427
 	virtual void InitInLevel(); // vtbl slot 116, iobject.cpp:514
@@ -347,7 +347,7 @@ public:
 	void ObjWarning(TWarningCategory category, const TString& string); // iobject.cpp:2590
 	void ObjBug(const TString&, bool);
 	const TMatrix4& GetSoundPosition(const TMatrix4& listenerMatrix, GSound* pSound); // iobject.cpp:3009
-	virtual void CleanupSingleton(); // vtbl slot 122, iobject.h:560
+	virtual void CleanupSingleton() {} // vtbl slot 122, iobject.h:560 // FUNCTION: SHH 0x101134d0
 	const TVector& GetAverageVelocity(); // iobject.h:564
 	void SetAverageVelocity(const TVector& v); // iobject.cpp:2476
 	const TVector& GetOldLocation(); // iobject.h:566
@@ -370,7 +370,7 @@ public:
 		MAPFLAG_NONE = 0,
 		MAPFLAG_FIRSTMAP = 1,
 	}; // sizeof 0x4
-	virtual void Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags); // vtbl slot 128, iobject.h:593
+	virtual void Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) {} // vtbl slot 128, iobject.h:593 // FUNCTION: SHH 0x101134e0
 protected:
 	static void MatrixNormalize(TMatrix4& matrix); // iobject.cpp:2504
 	void Set_TickDisabled(); // iobject.cpp:2880

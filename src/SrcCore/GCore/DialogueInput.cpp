@@ -7,9 +7,10 @@
 static const double DIALOGUE_HEAVY_HIT_DAMAGE = 35.0;
 #include "GObjects/AI.h"
 #include "GObjects/GO.h"
-
+#include "StdCollision.h"
 float gOldVelLen; // GLOBAL: SHH 0x11a729e8
 float gNewVelLen; // GLOBAL: SHH 0x11a729f4
+ICharacter* gPlayer; // GLOBAL: SHH 0x11a729fc
 
 
 
@@ -70,29 +71,28 @@ float gNewVelLen; // GLOBAL: SHH 0x11a729f4
 
 
 
+TTalker::TTalker(ICharacter* p, ICharacter* player) // STUB: SHH 0x10145230 // Retail calls TVector::Length out of line.
+{
+	m_pCharacter = p;
+	m_offset = p->Mtx_GetPosition() - player->Mtx_GetPosition();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (p != player)
+	{
+		static const float degreesPerRadian = 57.29578f;
+		m_distance = m_offset.Length();
+		m_offsetNormal = m_offset / m_distance;
+		m_facingAngle = MACos(p->Mtx_GetWorld().rz ^ -m_offsetNormal) * degreesPerRadian;
+		m_playerFacingAngle = MACos(player->Mtx_GetWorld().rz ^ m_offsetNormal) * degreesPerRadian;
+		m_score = m_distance + m_facingAngle * 2.0 + m_playerFacingAngle * 2.0;
+	}
+	else
+	{
+		m_distance = 0.0f;
+		m_facingAngle = 0.0f;
+		m_playerFacingAngle = 0.0f;
+		m_score = 0.0f;
+	}
+}
 
 bool TTalker::Valid(ICharacter* p, ICharacter* player) // FUNCTION: SHH 0x10145440
 {
@@ -864,11 +864,11 @@ bool TDialogueEngine::EBL(ICharacter* p) // FUNCTION: SHH 0x10147240
 
 
 
-
-
-
-
-
+bool TDialogueEngine::PawnSeesPlayer(ICharacter* p) // FUNCTION: SHH 0x101473d0
+{
+	TCollision first;
+	return !TGO::TestCollision_LineTrace(first, TGO::GetEyeLocation(p), TGO::GetEyeLocation(gPlayer), 0.0f, 0x0c, 0, 0);
+}
 
 
 
@@ -902,7 +902,7 @@ template void TArray<TTalker>::SetAllocLength(int);
 template TTalker* TArray<TTalker>::Allocate(int);
 // FUNCTION: SHH 0x10148a60 ?Erase@?$TArray@UTTalker@@@@QAEXPAUTTalker@@0@Z
 template void TArray<TTalker>::Erase(TTalker*, TTalker*);
-// STUB: SHH 0x101481c0 ?Insert@?$TArray@UTTalker@@@@QAEPAUTTalker@@PAU2@ABU2@@Z
+// FUNCTION: SHH 0x101481c0 ?Insert@?$TArray@UTTalker@@@@QAEPAUTTalker@@PAU2@ABU2@@Z
 template TTalker* TArray<TTalker>::Insert(TTalker*, const TTalker&);
 // STUB: SHH 0x10148730 ??$MoveBackwards@PAUTTalker@@PAU1@@opt@@YAXPAUTTalker@@00@Z
 template void opt::MoveBackwards<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker*);

@@ -22,10 +22,10 @@ struct TCineElapse
 	TElapseZone m_aElapseZone;
 	bool m_bJog;
 };
-
 struct TCineList : public TDList<TCine_Event *>
 {
 	typedef TDList<TCine_Event *> TBase;
+	typedef TBase::iterator TEventIterator;
 	TCineList() { m_iLastAccess = End(); }
 	TCineList(const TCineList&);
 	virtual ~TCineList();
@@ -428,5 +428,4 @@ inline float TCinematic::GetLastEventTime() const
 {
 	return m_lastEventTime;
 }
-
 #endif

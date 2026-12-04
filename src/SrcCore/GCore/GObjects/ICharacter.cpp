@@ -4873,10 +4873,10 @@ scripting::TSequence* ICharacter::FindSequence(const TIDString name) const // FU
 	return m_script->FindSequence(name);
 }
 
-
-
-
-
+bool ICharacter::IsInSequence(const TIDString name) const // STUB: SHH 0x10526360 // retail reserves 0x20 bytes of frame with unused slots; ours is 0x8 (DIFF 97.3%)
+{
+	return pState->IsInSequence(name);
+}
 
 
 
@@ -8709,6 +8709,33 @@ void ICharacter::DisableFootstepsHACK() // FUNCTION: SHH 0x10531530
 		m_pFootstepManager->DisableHACK();
 }
 
+#include "IPickup.h"
+bool ICharacter::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10531560
+{
+	if (IObject::AddLightExclusion(pLight))
+	{
+		TCharacterInventory* unk1 = Inventory();
+		IPickup* unk2 = unk1->HeldItem();
+		if (unk2)
+			unk2->AddLightExclusion(pLight);
+		return true;
+	}
+	return false;
+}
+
+bool ICharacter::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x105315c0
+{
+	if (IObject::RemoveLightExclusion(pLight))
+	{
+		TCharacterInventory* unk1 = Inventory();
+		IPickup* unk2 = unk1->HeldItem();
+		if (unk2)
+			unk2->RemoveLightExclusion(pLight);
+		return true;
+	}
+	return false;
+}
+
 TGCharConditionChecker::~TGCharConditionChecker()
 {
 }
@@ -8727,6 +8754,23 @@ int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 TGameFacialAnimation& ICharacter::GetFA() // FUNCTION: SHH 0x10531620
 {
 	return m_pMesh->m_facialAnimation;
+}
+
+void ICharacter::Event_IMSBegin(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10531730
+{
+	m_pLastInteractiveMesh = pInteractiveMesh;
+	m_pInteractiveMesh = pInteractiveMesh;
+	ExecuteScript(TIDStringLiteral("IMS_Begin"), 0.0f, 0);
+}
+
+void ICharacter::Event_IMSInterrupt() // FUNCTION: SHH 0x105317c0
+{
+	ExecuteScript(TIDStringLiteral("IMS_Interrupt"), 0.0f, 0);
+}
+
+void ICharacter::Event_IMSEquip() // FUNCTION: SHH 0x105318e0
+{
+	ExecuteScript(TIDStringLiteral("IMS_EquipEvent"), 0.0f, 0);
 }
 
 void ICharacter::EnableAllIK(bool bEnable) // FUNCTION: SHH 0x10531950

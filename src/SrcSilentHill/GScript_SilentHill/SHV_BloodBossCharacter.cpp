@@ -7,7 +7,7 @@
 #include "SHV_NightmareState_Death.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
 #include "../../SrcCore/GScriptCore/Scripting.h"
-
+// flags: /D GCORE_IMPORT
 // FUNCTION: SHH 0x10942d40 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_BloodBoss@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 static scripting::TScriptCharacterDefImpl<char_script_BloodBoss> tmp_cs_BloodBoss_("BloodBoss");
 bool char_script_BloodBoss::m_unDeadStripped;
@@ -1368,8 +1368,8 @@ void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // STUB: SH
 // FUNCTION: SHH 0x10941b30 ?Init@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
 // FUNCTION: SHH 0x10941b50 ?Enter@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
 // FUNCTION: SHH 0x10941b70 ?Exit@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
-// STUB: SHH 0x10941b90 ?SetAnim@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
-// STUB: SHH 0x10941c70 ?ScoreControl@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAE_NXZ
+// FUNCTION: SHH 0x10941b90 ?SetAnim@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10941c70 ?ScoreControl@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAE_NXZ
 // FUNCTION: SHH 0x10941e90 ?ExecuteNavigation@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x109420b0 ?ExecuteMoves@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x109420d0 ?DuringCommitted@?$TScriptState_bloodboss_nav@Uchar_script_BloodBoss@@@@UAEXM@Z
@@ -1382,7 +1382,7 @@ void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // STUB: SH
 // FUNCTION: SHH 0x10942300 ?ExecuteMoves@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x10942320 ?DuringCommitted@?$TScriptState_bloodboss_stalk@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x10942360 ?Init@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
-// STUB: SHH 0x10942380 ?Enter@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
+// FUNCTION: SHH 0x10942380 ?Enter@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
 // FUNCTION: SHH 0x10942510 ?Exit@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
 // FUNCTION: SHH 0x109425d0 ?SetAnim@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXXZ
 // FUNCTION: SHH 0x10942690 ?ScoreControl@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAE_NXZ

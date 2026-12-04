@@ -362,18 +362,18 @@ void ICinematicsManager::RemoveObject(IObject* pObject) // FUNCTION: SHH 0x10759
 
 
 
+void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) // STUB: SHH 0x10759b80 // Retail reserves an extra stack slot around the sorted-array lookup.
+{
+	dObjects.Clear();
 
+	for (int i = m_dInfo.Length() - 1; i >= 0; --i)
+	{
+		IObject* pObject;
+		m_dInfo.Get(i, pObject);
 
-
-
-
-
-
-
-
-
-
-
+		dObjects.Add(pObject);
+	}
+}
 
 
 
@@ -405,21 +405,21 @@ bool ICinematicsManager::Pause(bool bPause) // FUNCTION: SHH 0x10759de0
 	return bWasPaused;
 }
 
-bool ICinematicsManager::IsPaused(IObject* pObject) // STUB: SHH 0x10759e10 // Awaiting the project relocation comparison.
+bool ICinematicsManager::IsPaused(IObject* pObject) // FUNCTION: SHH 0x10759e10
 {
-	bool bResult = false;
+	bool bReturn = false;
+
 	if (m_bPaused)
 	{
-		TCinematicInfo info;
-		if (m_dInfo.Get(pObject, info))
-			bResult = !info.bRunningBeforeCurrentCutscene;
+		TCinematicInfo aInfo;
+		if (m_dInfo.Get(pObject, aInfo))
+		{
+			bReturn = !aInfo.bRunningBeforeCurrentCutscene;
+		}
 	}
-	return bResult;
+
+	return bReturn;
 }
-
-
-
-
 
 void ICinematicsManager::AddCutsceneUntriggerItems(TArray<IInstancePtr<IObject> >& dObjects) // FUNCTION: SHH 0x10759e90
 {
@@ -608,7 +608,7 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 // STUB: SHH 0x10758d70 ?Tick@ICinematicsManager@@UAEXABUTGTickParams@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
 // STUB: SHH 0x10759770 ?Event_CutsceneStart@ICinematicsManager@@UAEXPAUICutscene@@@Z // Needs the cutscene layout and the original event or transition calls.
 // STUB: SHH 0x10759980 ?Event_CutsceneStop@ICinematicsManager@@UAEXPAUICutscene@@@Z // Needs the cutscene layout and the original event or transition calls.
-// STUB: SHH 0x10759b80 ?GetActiveCinematicObjects@ICinematicsManager@@UAEXAAU?$TArray@PAUIObject@@@@@Z // Needs the original template body or its instantiating caller.
+
 // STUB: SHH 0x10759bf0 ?CleanupSingleton@ICinematicsManager@@UAEXXZ // Needs the original cutscene transition, logging, or event queue implementation.
 
 // STUB: SHH 0x10759f20 ?_LogEvent@ICinematicsManager@@UAEXPAUTCine_Event@@PBUTCineElapse@@@Z // Needs the original cutscene transition, logging, or event queue implementation.

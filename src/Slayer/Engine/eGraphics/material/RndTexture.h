@@ -47,7 +47,7 @@ struct TRndTexture
 	static TResource<TRndTexture> CreateFromAsset(const char* assetName); // rndtexture.cpp:319
 	void SetAutoplay(bool bAuto);
 	void SetFrame(unsigned int frame);
-
+	void CalculateCurrentFrame();
 	TRndTexture();
 	virtual ~TRndTexture();
 	unsigned short Width() const { return m_width; }
@@ -81,7 +81,7 @@ struct TRndTexture
 	static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice);
 private:
 	friend struct TRndPlatformDriver; friend struct TRndMoviePlayerPlatformSpecificData;
-
+	friend struct TRndShadowMapAgent;
 	char m_pName[32];
 	unsigned int m_flags;
 	unsigned short m_width;

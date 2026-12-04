@@ -198,3 +198,6 @@ template void TArray<TAIConditionControllerBase::TAIConditionArg>::MoveToNewBuff
 template void TArray<TAIConditionControllerBase::TAIConditionArg>::SetAllocLength(int);
 // FUNCTION: SHH 0x106289b0 ?Allocate@?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@CAPAUTAIConditionArg@TAIConditionControllerBase@@H@Z
 template TAIConditionControllerBase::TAIConditionArg* TArray<TAIConditionControllerBase::TAIConditionArg>::Allocate(int);
+
+// FUNCTION: SHH 0x10628a00 ??$UninitializedCopy@PAUTAIConditionArg@TAIConditionControllerBase@@PAU12@@opt@@YAXPAUTAIConditionArg@TAIConditionControllerBase@@00@Z
+// FUNCTION: SHH 0x10628ac0 ??$MoveOpt@PAUTAIConditionArg@TAIConditionControllerBase@@PAU12@@detail@opt@@YAXPAUTAIConditionArg@TAIConditionControllerBase@@00U?$IsPODTag@$0A@@01@@Z

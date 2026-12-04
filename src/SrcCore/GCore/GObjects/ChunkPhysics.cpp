@@ -25,10 +25,10 @@
 
 
 
-// ChunkSystem::TPhysicsBody::TPhysicsBody() // STUB: SHH 0x1050d0a0 // Needs the retail control flow and member operations.
-// {
-
-// }
+ChunkSystem::TPhysicsBody::TPhysicsBody() // FUNCTION: SHH 0x1050d0a0
+{
+	Reset();
+}
 
 // void ChunkSystem::TPhysicsBody::Reset() // STUB: SHH 0x1050d190 // Needs the retail control flow and member operations.
 // {
@@ -50,12 +50,12 @@
 
 // }
 
-// void ChunkSystem::TPhysicsBody::SetupSimulation(IObject* owner) // STUB: SHH 0x1050d430 // Needs the retail control flow and member operations.
-// {
-
-
-
-// }
+void ChunkSystem::TPhysicsBody::SetupSimulation(IObject* owner) // FUNCTION: SHH 0x1050d430
+{
+	m_owner = owner;
+	if (m_radius == 0.0)
+		m_radius = ((m_localBound.m_vMax - m_localBound.m_vMin) * 0.5f).Length();
+}
 
 void ChunkSystem::TPhysicsBody::DeleteSimulation() // FUNCTION: SHH 0x1050d4b0
 {

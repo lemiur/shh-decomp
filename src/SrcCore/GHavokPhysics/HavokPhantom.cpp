@@ -509,7 +509,7 @@ template bool TArray<physics::TCollisionRep*>::Contains(physics::TCollisionRep* 
 template bool TArray<TOverlapData>::Contains(TOverlapData const&)const ;
 // FUNCTION: SHH 0x10f93dc0 ?GetTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10f93df0 ?IsTypeOf@TPhantom@physics@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x10f93e70 ?GetParentTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ // The shared TCollisionRep RTTI helper emits a type ID pointer where retail passes null.
+// FUNCTION: SHH 0x10f93e70 ?GetParentTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10f93ea0 ?GetTypeName@TPhantom@physics@@UAEPBDXZ
 // FUNCTION: SHH 0x10f93ec0 ?GetPhysClass@TPhantom@physics@@UBEIXZ
 // FUNCTION: SHH 0x10f93ee0 ?GetUserData@TPhantom@physics@@UBEPAXXZ

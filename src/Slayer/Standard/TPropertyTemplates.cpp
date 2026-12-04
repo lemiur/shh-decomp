@@ -82,13 +82,13 @@ TString TProperty_Integer::GetConstraintsString() const // FUNCTION: SHH 0x100ea
 	return TString("min: %d, max: %d %s", nMin, nMax, TProperty::GetConstraintsString().GetBufPtr());
 }
 
-void TProperty_Integer::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100eafd0
+void TProperty_Integer::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100eafd0 // The warning conversion matches the retail frame. The integer clamp still emits two extra bytes.
 {
 	if (nData < nMin || nData > nMax)
 	{
 		int oldValue = nData;
 		nData = MClamp(nData, nMin, nMax);
-		Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s to %d.  Constraining to %d", pszDesc, oldValue, nData)));
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to %d.  Constraining to %d", pszDesc, oldValue, nData));
 	}
 }
 
@@ -177,10 +177,10 @@ TString TProperty_Float::GetString(void* const pCurrent, short nArrayIndex) cons
 	return GetValueString(GetValue(pCurrent, nArrayIndex));
 }
 
-TString TProperty_Float::GetConstraintsString() const // STUB: SHH 0x100eb680 // Two argument temporaries take each other's stack slots; the original argument spelling is open.
+TString TProperty_Float::GetConstraintsString() const // FUNCTION: SHH 0x100eb680
 {
 	TString str;
-	str.Set("min: %s, max: %s %s", *GetValueString(fMin), *GetValueString(fMax), TProperty::GetConstraintsString().GetBufPtr());
+	str.Set("min: %s, max: %s %s", *GetValueString(fMin), *GetValueString(fMax), *TProperty::GetConstraintsString());
 	return str;
 }
 
@@ -225,15 +225,15 @@ TString TProperty_Color::GetString(void* const pCurrent, short nArrayIndex) cons
 	return TString("r: %0.3f, g: %0.3f, b: %0.3f", rgb.r, rgb.g, rgb.b);
 }
 
-void TProperty_Color::ConstrainItemData(void* aPropertyDataPtr, TRGB& rgbData) // STUB: SHH 0x100ebb60
+void TProperty_Color::ConstrainItemData(void* aPropertyDataPtr, TRGB& rgbData) // STUB: SHH 0x100ebb60 // The warning call and extent agree. The RGB checks and argument setup still differ.
 {
 	if (rgbData.r < 0.0 || rgbData.r > 1.0 || rgbData.g < 0.0 || rgbData.g > 1.0 || rgbData.b < 0.0 || rgbData.b > 1.0)
 	{
 		TRGB rgbOld = rgbData;
 		rgbData.Clamp();
-		Warning(WARNING_LevelDesign, TErrorString(TString(
+		Warning(WARNING_LevelDesign, TString(
 			"Unable to set property %s to RGB(%0.3f, %0.3f, %0.3f).  Constraining to RGB(%0.3f, %0.3f, %0.3f)",
-			pszDesc, rgbOld.r, rgbOld.g, rgbOld.b, rgbData.r, rgbData.g, rgbData.b)));
+			pszDesc, rgbOld.r, rgbOld.g, rgbOld.b, rgbData.r, rgbData.g, rgbData.b));
 	}
 }
 
@@ -242,9 +242,9 @@ void TProperty_Color::ConstrainItemData(void* aPropertyDataPtr, TRGB& rgbData) /
 
 
 
-void TProperty_ColorModel::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100ebd30
+void TProperty_ColorModel::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100ebd30
 {
-	Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s because it is a ColorModel", pszDesc)));
+	Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a ColorModel", pszDesc));
 }
 
 TString TProperty_ColorModel::GetString(void* const pCurrent, short nArrayIndex) const // STUB: SHH 0x100ebe00
@@ -300,16 +300,16 @@ TString TProperty_String::GetConstraintsString() const // FUNCTION: SHH 0x100ec0
 	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
 }
 
-// STUB: SHH 0x100ec1a0 ?ConstrainItemData@TProperty_String@@MAEXPAXAAUTString@@@Z
+void TProperty_String::ConstrainItemData(void* aPropertyDataPtr, TString& strData) // FUNCTION: SHH 0x100ec1a0
+{
+	if (strData.Length() > maxLength)
+	{
+		TString strTemp(strData);
 
-
-
-
-
-
-
-
-
+		strData.SetLength(maxLength);
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to \"%s\"", pszDesc, *strTemp, *strData));
+	}
+}
 
 
 
@@ -354,16 +354,16 @@ TString TProperty_LongString::GetConstraintsString() const // FUNCTION: SHH 0x10
 	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
 }
 
-// STUB: SHH 0x100ec5b0 ?ConstrainItemData@TProperty_LongString@@MAEXPAXAAUTString@@@Z
+void TProperty_LongString::ConstrainItemData(void* aPropertyDataPtr, TString& strData) // FUNCTION: SHH 0x100ec5b0
+{
+	if (strData.Length() > maxLength)
+	{
+		TString strTemp(strData);
 
-
-
-
-
-
-
-
-
+		strData.SetLength(maxLength);
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to \"%s\"", pszDesc, *strTemp, *strData));
+	}
+}
 
 
 
@@ -412,27 +412,27 @@ TString TProperty_IDString::GetString(void* const pCurrent, short nArrayIndex) c
 
 
 
-TString TProperty_IDString::GetConstraintsString() const // STUB: SHH 0x100ec900 // Two argument temporaries take each other's stack slots; the original argument spelling is open.
+TString TProperty_IDString::GetConstraintsString() const // FUNCTION: SHH 0x100ec900
 {
-	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
+	return maxLength ? TString("max length: %d %s", maxLength, *TProperty::GetConstraintsString()) : TProperty::GetConstraintsString();
 }
 
-// STUB: SHH 0x100eca50 ?ConstrainItemData@TProperty_IDString@@MAEXPAXAAUTIDString@@@Z
+void TProperty_IDString::ConstrainItemData(void* aPropertyDataPtr, TIDString& strData) // FUNCTION: SHH 0x100eca50
+{
 
+	TString strTemp = strData.ToString();
 
+	if (strTemp.Length() > maxLength)
+	{
+		TString strPrev(strTemp);
 
+		strTemp.SetLength(maxLength);
+		strData = TIDString(strTemp);
 
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to \"%s\"", pszDesc, *strPrev, *strTemp));
+	}
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -481,27 +481,27 @@ TString TProperty_LongIDString::GetString(void* const pCurrent, short nArrayInde
 
 
 
-TString TProperty_LongIDString::GetConstraintsString() const // STUB: SHH 0x100ecdf0 // Two argument temporaries take each other's stack slots; the original argument spelling is open.
+TString TProperty_LongIDString::GetConstraintsString() const // FUNCTION: SHH 0x100ecdf0
 {
-	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
+	return maxLength ? TString("max length: %d %s", maxLength, *TProperty::GetConstraintsString()) : TProperty::GetConstraintsString();
 }
 
-// STUB: SHH 0x100ecf40 ?ConstrainItemData@TProperty_LongIDString@@MAEXPAXAAUTIDString@@@Z
+void TProperty_LongIDString::ConstrainItemData(void* aPropertyDataPtr, TIDString& strData) // FUNCTION: SHH 0x100ecf40
+{
 
+	TString strTemp = strData.ToString();
 
+	if (strTemp.Length() > maxLength)
+	{
+		TString strPrev(strTemp);
 
+		strTemp.SetLength(maxLength);
+		strData = TIDString(strTemp);
 
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to \"%s\"", pszDesc, *strPrev, *strTemp));
+	}
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -562,12 +562,12 @@ void TProperty_DropList::SetString(const TString& strValue, void* const aPropert
 
 
 
-// STUB: SHH 0x100ed280 ?GetString@TProperty_DropList@@UBE?AUTString@@QAXF@Z
-
-
-
-
-
+TString TProperty_DropList::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100ed280
+{
+	int nIndex = GetValue(pCurrent, nArrayIndex);
+	ASSERTMSG(nIndex < dChoose.Length(), TString("A class has a drop list of property '%s' value of %d, and there are only %d entries in the list!", pszDesc, nIndex, dChoose.Length()));
+	return nIndex >= 0 ? dChoose.At(nIndex) : "{ Undefined }";
+}
 
 void TProperty_DropList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // FUNCTION: SHH 0x100ed3e0 // Verify the growth loop and virtual item serialization.
 
@@ -769,17 +769,17 @@ void TProperty_DropIDList::SetString(const TString& strValue, void* const aPrope
 
 
 
-// STUB: SHH 0x100ede50 ?GetString@TProperty_DropIDList@@UBE?AUTString@@QAXF@Z
+TString TProperty_DropIDList::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100ede50
+{
 
 
 
 
+	int nIndex = GetValue(pCurrent, nArrayIndex);
+	ASSERTMSG(nIndex < dChoose.Length(), TString("A class has a drop list of property '%s' value of %d, and there are only %d entries in the list!", pszDesc, nIndex, dChoose.Length()));
+	return nIndex >= 0 ? dChoose[nIndex].ToString() : TString("{ Undefined }");
 
-
-
-
-
-
+}
 
 void TProperty_DropIDList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // FUNCTION: SHH 0x100ee030 // Verify the growth loop and virtual item serialization.
 
@@ -2084,9 +2084,9 @@ TString TProperty_Resource::GetString(void* const pCurrent, short nArrayIndex) c
 	return GetValue(pCurrent, nArrayIndex);
 }
 
-TString TProperty_Resource::GetConstraintsString() const // STUB: SHH 0x100f2a70
+TString TProperty_Resource::GetConstraintsString() const // FUNCTION: SHH 0x100f2a70
 {
-	return TString("Path: %s %s", !*pszPath ? "{}" : pszPath, TProperty::GetConstraintsString().GetBufPtr());
+	return TString("Path: %s %s", !*pszPath ? "{}" : pszPath, *TProperty::GetConstraintsString());
 }
 
 
