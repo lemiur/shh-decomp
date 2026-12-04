@@ -97,13 +97,13 @@ bool TXMLFocusPointref::ValidateData(int maxX, int maxY) // FUNCTION: SHH 0x10e6
 
 
 
+void TXMLFocusPointref::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x10e62d40
+{
+	if (!m_pFP)
+		return;
 
-
-
-
-
-
-
+	m_pFP->SetInvitation(invitation);
+}
 
 
 

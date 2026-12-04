@@ -1,7 +1,7 @@
 #include "SHV_IInvestigationFocus.h"
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "InstanceManager.h"
-
+#include "SHV_IInvestigation.h"
 
 
 
@@ -87,13 +87,13 @@ IInvestigationFocusPoint::IInvestigationFocusPoint() // FUNCTION: SHH 0x10e5f600
 
 
 
+void IInvestigationFocusPoint::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e5fa30
+{
+	IObject::Serialize(aArchive);
 
-
-
-
-
-
-
+	if (aArchive.IsReading())
+		CreateStateMachine();
+}
 
 
 
@@ -358,15 +358,15 @@ void IInvestigationFocusPoint::Ghost() // FUNCTION: SHH 0x10e604c0
 {
 	Deactivate();
 }
+void IInvestigationFocusPoint::UnGhost() // FUNCTION: SHH 0x10e604e0
+{
+	Activate();
 
-
-
-
-
-
-
-
-
+	if (m_pInvestigationObject.GetPtr())
+	{
+		m_pInvestigationObject->UnGhost();
+	}
+}
 
 
 void IInvestigationFocusPoint::Deactivate() // FUNCTION: SHH 0x10e60530
@@ -528,12 +528,12 @@ void IInvestigationFocusPoint::SetAction(TIPActionEnum action) // FUNCTION: SHH 
 {
 	m_eAction = action;
 }
-
-
-
-
-
-
+void IInvestigationFocusPoint::HandleTakePlaceSerialize() // FUNCTION: SHH 0x10e60a70
+{
+	m_eAction = TYPE_PLACE;
+	m_pStateMachine = &m_PlacementStateMachine;
+	ConvertToAction(TYPE_TAKE, true);
+}
 
 
 
@@ -580,15 +580,15 @@ void IInvestigationFocusPoint::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned 
 {
 	Parent::UpdateIDLinks(aIDLinkHash, nUpdateTypes);
 }
-
-
-
-
-
-
-
-
-
+void IInvestigationFocusPoint::InitInLevel() // FUNCTION: SHH 0x10e60e10
+{
+	IObject::InitInLevel();
+	if (m_pStateMachine)
+	{
+		m_pStateMachine->SetFocusPoint(this);
+		m_pStateMachine->Init();
+	}
+}
 
 
 void IInvestigationFocusPoint::DisplayInvitation() // FUNCTION: SHH 0x10e60e60
