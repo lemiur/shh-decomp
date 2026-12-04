@@ -230,14 +230,14 @@ public:
 	int m_numReferencePose; /* +0x018 */
 };
 class hkaPose {
-public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE };
-	void syncLocalSpace() const;
-	void syncModelSpace() const;
+public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_MODEL_DIRTY = 2 }; int isFlagOn(int boneIdx, signed char flag) const; public:
+	void syncLocalSpace() const; const hkQsTransform& getBoneModelSpace(int boneIdx) const;
+	void syncModelSpace() const; void setToReferencePose(); private: const hkQsTransform& calculateBoneModelSpace(int boneIdx) const; public:
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	const hkArray<hkQsTransform>& getPoseLocalSpace() const; const hkArray<hkQsTransform>& getPoseModelSpace() const;
 	hkQsTransform& accessBoneLocalSpace(int boneIdx); hkQsTransform& accessBoneModelSpace(int boneIdx, PropagateOrNot propagateOrNot);
-};
+private: mutable hkArray<hkQsTransform> m_localPose, m_modelPose; mutable hkArray<signed char> m_boneFlags; mutable hkBool m_modelInSync, m_localInSync; };
 class hkaRagdollInstance : public hkReferencedObject
 {
 public:
@@ -274,6 +274,19 @@ hkTransform ToHavokTransform(const TMatrix4& tm);
 TVector ToSlayerVector(const hkVector4& v);
 hkVector4 ToHavokVector(const TVector& v);
 hkVector4 ToHavokVector(const TRotation& rot);
+}
+
+inline int hkaPose::isFlagOn(int boneIdx, signed char flag) const
+{
+	return m_boneFlags[boneIdx] & flag;
+}
+
+inline const hkQsTransform& hkaPose::getBoneModelSpace(int boneIdx) const
+{
+	if (!isFlagOn(boneIdx, F_BONE_MODEL_DIRTY))
+		return m_modelPose[boneIdx];
+	else
+		return calculateBoneModelSpace(boneIdx);
 }
 
 #endif

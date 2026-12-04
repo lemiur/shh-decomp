@@ -658,9 +658,9 @@ inline void* TProperty::GetPropertyDataPtr(void* const aPropertyDataPtr) const /
 	return static_cast<char*>(aPropertyDataPtr) + offset;
 }
 
-inline bool TProperty::IsPropertyReadOnly() // STUB: SHH 0x100c7ab0 // The compiler emits a wider flags test than the retail byte test.
+inline bool TProperty::IsPropertyReadOnly() // FUNCTION: SHH 0x100c7ab0
 {
-	return (static_cast<unsigned char>(flags) & PROPERTY_READ_ONLY_MASK) != 0;
+	return (flags & PROPERTY_READ_ONLY_MASK) ? true : false;
 }
 
 inline void TProperty::UpdateRefLinks(void* const, THash<unsigned char*>&, int) {} // FUNCTION: SHH 0x100c7ac0

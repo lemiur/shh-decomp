@@ -163,7 +163,7 @@ void Skel_GetBoneTransformInModelSpace(void* hAnim, int boneIndex, TMatrix4& tra
 void Skel_ProcessCallbacks(void* hAnim, float elapsed);
 void ReleaseBoneGroup(void* boneGroup);
 }
-
+namespace TAnimationAPI { void Skel_SetToRefPose(void* hAnim); }
 
 namespace TAnimationAPI
 {
@@ -284,5 +284,12 @@ void Initialize();
 void Shutdown();
 }
 namespace TAnimationAPI { void Initialize(); void Shutdown(); }
+
+namespace TAnimationAPI
+{
+void* Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void* pExtendedData);
+void* CreateNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
+void* CreateNonNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
+}
 
 #endif

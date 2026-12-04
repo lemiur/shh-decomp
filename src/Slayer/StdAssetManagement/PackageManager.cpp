@@ -2,12 +2,12 @@
 #include "PackageUtilities.h"
 #include "../Standard/StdAssert.h"
 #include "../Standard/StdDynArray.hpp"
-#include "../Standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.h>
+#include "TXMLPropertyFormatter.hpp"
 #include <algorithm>
 #include <limits.h>
-
+// include: c:\slayer\PC\Slayer\Standard
 using namespace PackageSystem;
-
 // GLOBAL: SHH 0x11b7a35b
 bool TPackage::m_InToolMode;
 
@@ -611,4 +611,4 @@ TStrTable& TStrTable::operator=(const TStrTable& other)
 	m_trackNullString = other.m_trackNullString;
 	return *this;
 }
-// STUB: SHH 0x10be66d0 static ValidateName // The assertion header path has different capitalization.
+// FUNCTION: SHH 0x10be66d0 static ValidateName
