@@ -8,11 +8,11 @@ struct TScriptState_wade_nav : public scripting::TScriptStateImpl<T>
 {
 	enum
 	{
-		score = 0,
+		score = 4,
 	};
 
 	TScriptState_wade_nav(T* owner)
-		: scripting::TScriptStateImpl<T>(owner, "wade_nav", 1, score)
+		: scripting::TScriptStateImpl<T>(owner, "wade_nav", 4, score)
 	{
 	}
 

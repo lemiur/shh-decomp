@@ -195,6 +195,16 @@ struct TBitField
 		Set(a);
 		Set(b);
 	}
+	TBitField(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e, unsigned int f)
+	{
+		MemSet(m_BitArray, 0, sizeof(m_BitArray));
+		Set(a);
+		Set(b);
+		Set(c);
+		Set(d);
+		Set(e);
+		Set(f);
+	}
 	void Set(unsigned int bit);
 	void Set(unsigned int a, unsigned int b) { Set(a); Set(b); }
 	bool IsSet(unsigned int bit) const;
@@ -384,7 +394,7 @@ struct TSequence
 	float GetSequenceDuration() const;
 	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;
-	const TTypeInfoPrim& GetOwnerType() const;
+	const TTypeInfoPrim& GetOwnerType() const { return m_ownerType; }
 	short GetSeqIndex() const { return m_seqIndex; }
 	void SetAnim(TResource<HavokAnimationAPI::THavokAnimData>);
 	void SetupStyle();
@@ -414,7 +424,7 @@ struct TSequence
 	int GetSlot();
 	void SetSlot(int slot);
 	const TArray<TString>& GetScriptBinds() { return m_ScriptBinds; }
-	bool IsExcluded() const;
+	bool IsExcluded() const { return m_bExcluded; }
 	void Validate();
 	void SequenceEditorTick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
 	void SetLooping(bool bLooping);
@@ -499,7 +509,7 @@ namespace scripting
 {
 struct TScriptState : public TRTTI
 {
-	SCRIPT_RTTI_DECLARE(TScriptState, TRTTI)
+	SCRIPT_RTTI_DECLARE(TScriptState, TRTTI) // FUNCTION: SHH 0x108cbdf0 // FUNCTION: SHH 0x108cbe20 // FUNCTION: SHH 0x108cbec0 // FUNCTION: SHH 0x108cbef0
 	TScriptState(const char* name, unsigned int stateId, int score)
 		: m_name(name), m_score(score), m_StateId(stateId)
 	{

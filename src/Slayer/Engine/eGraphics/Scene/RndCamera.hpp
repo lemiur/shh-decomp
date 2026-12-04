@@ -110,7 +110,7 @@ public:
 	const TMatrix4x4& GetViewProjMatrix();
 	const TMatrix4x4& GetTransViewProjMatrix();
 	const TMatrix4x4& GetShaderTextureMatrix();
-	bool GetViewport(TRectangle& vp);
+	bool GetViewport(TRectangle& vp) { if (!(m_dependencyFlags & 2)) return false; vp = m_viewport; return true; }
 	TRndTexture* GetRenderTarget();
 	float GetDepthBias() const;
 	float GetSlopeBias() const;

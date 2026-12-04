@@ -37,7 +37,7 @@
 
 
 
-void char_script_Alex::InitCharacterSpecific() // STUB: SHH 0x10de5990 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::InitCharacterSpecific() // FUNCTION: SHH 0x10de5990
 {
 	m_pAlex = rtti_cast<IAlex>(m_owner);
 }
@@ -234,7 +234,7 @@ bool char_script_Alex::Flashlight_IsOn() // FUNCTION: SHH 0x10de6140 // Pending 
 }
 
 
-void char_script_Alex::Flashlight_Snap() // STUB: SHH 0x10de6150 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Flashlight_Snap() // FUNCTION: SHH 0x10de6150
 {
 	m_pAlex->m_LightFlashlight.SnapInterpToTarget();
 }
@@ -303,7 +303,7 @@ void char_script_Alex::Flashlight_Log(char* message) // FUNCTION: SHH 0x10de6490
 
 
 
-void char_script_Alex::Flashlight_SetFOV(float rNewFOV) // STUB: SHH 0x10de6620 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Flashlight_SetFOV(float rNewFOV) // FUNCTION: SHH 0x10de6620
 {
 	TFlashlightProperties* pProperties = m_pAlex->m_LightFlashlight.GetProperties();
 	if (pProperties) {
@@ -312,7 +312,7 @@ void char_script_Alex::Flashlight_SetFOV(float rNewFOV) // STUB: SHH 0x10de6620 
 	}
 }
 
-void char_script_Alex::Flashlight_EnableFlicker(bool bEnable) // STUB: SHH 0x10de6670 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Flashlight_EnableFlicker(bool bEnable) // FUNCTION: SHH 0x10de6670
 {
 	TFlashlightProperties* pProperties = m_pAlex->m_LightFlashlight.GetProperties();
 	if (pProperties) {
@@ -321,17 +321,17 @@ void char_script_Alex::Flashlight_EnableFlicker(bool bEnable) // STUB: SHH 0x10d
 	}
 }
 
-void char_script_Alex::Flashlight_EnableDebug(bool bEnable) // STUB: SHH 0x10de66c0 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Flashlight_EnableDebug(bool bEnable) // FUNCTION: SHH 0x10de66c0
 {
 	m_pAlex->m_LightFlashlight.SetDebugEnabled(bEnable);
 }
 
-void char_script_Alex::Flashlight_SetLightTargetLocation(TVector& pos) // STUB: SHH 0x10de66f0 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Flashlight_SetLightTargetLocation(TVector& pos) // FUNCTION: SHH 0x10de66f0
 {
 	m_pAlex->m_LightFlashlight.SetTargetTrackWorldPos(pos);
 }
 
-void char_script_Alex::Flashlight_SetLightOriginMatrix(TMatrix4& mat) // STUB: SHH 0x10de6720 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Flashlight_SetLightOriginMatrix(TMatrix4& mat) // FUNCTION: SHH 0x10de6720
 {
 	m_pAlex->m_LightFlashlight.SetSourceTrackWorldMtx(mat);
 }
@@ -370,17 +370,17 @@ void char_script_Alex::Flashlight_UnlockRelativeToChar() // FUNCTION: SHH 0x10de
 
 
 
-void char_script_Alex::Flashlight_LockoutCinematicOverride(bool bLockout) // STUB: SHH 0x10de6930 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Flashlight_LockoutCinematicOverride(bool bLockout) // FUNCTION: SHH 0x10de6930
 {
 	m_pAlex->m_LightFlashlight.LockoutCinematicOverride(bLockout);
 }
 
-void char_script_Alex::Inventory_Restore() // STUB: SHH 0x10de6960 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::Inventory_Restore() // FUNCTION: SHH 0x10de6960
 {
 	m_pAlex->RestoreInventroy();
 }
 
-void char_script_Alex::InventoryItem_Restore(const TString& sWeaponName) // STUB: SHH 0x10de6980 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::InventoryItem_Restore(const TString& sWeaponName) // FUNCTION: SHH 0x10de6980
 {
 	m_pAlex->RestoreInventoryItem(sWeaponName);
 }
@@ -449,44 +449,44 @@ void char_script_Alex::InventoryItem_Restore(const TString& sWeaponName) // STUB
 
 
 
-void char_script_Alex::PreCacheSecondaryModel(const char* modelName) // STUB: SHH 0x10de6a60 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::PreCacheSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10de6a60
 {
 	m_pAlex->PreCacheSecondaryModel(modelName);
 }
 
-void char_script_Alex::LoadSecondaryModel(const char* modelName) // STUB: SHH 0x10de6a80 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::LoadSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10de6a80
 {
 	m_pAlex->LoadSecondaryModel(modelName);
 }
 
-void char_script_Alex::SwapForSecondaryModel() // STUB: SHH 0x10de6aa0 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::SwapForSecondaryModel() // FUNCTION: SHH 0x10de6aa0
 {
 	m_pAlex->SwapForSecondaryModel();
 }
-// STUB: SHH 0x10de6ac0 ?IsUsingSecondaryModel@char_script_Alex@@QAE_NXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
+bool char_script_Alex::IsUsingSecondaryModel() // FUNCTION: SHH 0x10de6ac0
+{
+	return m_pAlex->IsUsingSecondaryModel();
+}
 
 
-
-
-
-void char_script_Alex::PreCacheTertiaryModel(const char* modelName) // STUB: SHH 0x10de6af0 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::PreCacheTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10de6af0
 {
 	m_pAlex->PreCacheTertiaryModel(modelName);
 }
 
-void char_script_Alex::LoadTertiaryModel(const char* modelName) // STUB: SHH 0x10de6b10 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::LoadTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10de6b10
 {
 	m_pAlex->LoadTertiaryModel(modelName);
 }
 
-void char_script_Alex::SwapForTertiaryModel() // STUB: SHH 0x10de6b30 // Retail places char_script_Alex::m_pAlex at +0x1700; the shared class layout places it at +0x16FC.
+void char_script_Alex::SwapForTertiaryModel() // FUNCTION: SHH 0x10de6b30
 {
 	m_pAlex->SwapForTertiaryModel();
 }
-// STUB: SHH 0x10de6b50 ?IsUsingTertiaryModel@char_script_Alex@@QAE_NXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-
-
-struct TRTTI;
+bool char_script_Alex::IsUsingTertiaryModel() // FUNCTION: SHH 0x10de6b50
+{
+	return m_pAlex->IsUsingTertiaryModel();
+}
 
 // FUNCTION: SHH 0x10de70f0 ??$rtti_cast@UTCamComInvestigation@@@@YAPAUTCamComInvestigation@@PAUTRTTI@@@Z
 template TCamComInvestigation* rtti_cast<TCamComInvestigation>(TRTTI*);
