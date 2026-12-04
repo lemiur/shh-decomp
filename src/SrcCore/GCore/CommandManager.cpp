@@ -473,28 +473,28 @@ bool TCommandManager::GetActive(unsigned char stream) // FUNCTION: SHH 0x1010a0b
 }
 
 
+void TCommandManager::LockInputStream(unsigned char stream, bool fLock, bool fFlushDevice) // FUNCTION: SHH 0x10109ec0
+{
+	if (stream >= 0 && stream < INPUT_STREAM_COUNT && m_InputStream[stream] && m_InputStream[stream]->m_pConsumer)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(m_InputStream[stream]->m_pConsumer);
+		if (pCharacter)
+		{
+			if (fLock)
+			{
+				pCharacter->pScriptData->lCommandLockCount++;
+			}
+			else if (pCharacter->pScriptData->lCommandLockCount > 0)
+			{
+				pCharacter->pScriptData->lCommandLockCount--;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				// Optionally ignore buttons held through the lock until they are released.
+				if (fFlushDevice)
+					IEngine()->Input()->BlockAllDevicesUntilRelease(INPUT_DEVICE_COUNT);
+			}
+		}
+	}
+}
 
 
 
@@ -935,32 +935,32 @@ bool TCommandManager::IsAnyControllerButtonDown() // FUNCTION: SHH 0x1010b140
 	return false;
 }
 
+unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) // STUB: SHH 0x1010b250 // Retail tests the threshold through a bool temporary and keeps the button value in another slot, as if through an inline helper taking the float; the rest matches.
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
+	if (!numDevices)
+		return false;
 
+	if (!m_rgFrames)
+		return false;
 
+	bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, bDevID);
+		if (!pDevice)
+			continue;
 
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
+		for (unsigned char button = 0; button < CONTROLLER_BUTTONS; button++)
+		{
+			if (MAbs(data.GetControllerButtonValue(button)) > 0.0001f)
+				return button;
+		}
+	} while (bDevID++ < numDevices);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0xFF;
+}
 
 
 bool TCommandManager::IsAnyControllerAxisMoving() // STUB: SHH 0x1010b3d0 // MAbs(int) in StdMathTrig.h gives neg and mask each other's slots; the rest matches.
