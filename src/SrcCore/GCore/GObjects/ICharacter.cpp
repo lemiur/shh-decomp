@@ -52,9 +52,9 @@ ICharacterParams ICharacter::m_characterParams;
 #include "../ScriptSequenceEditor.h"
 #include "ICharacterPhysics.h"
 #undef GetClassInfo
-
-
-
+#include "IPickup.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokCharacterPhysics.h"
 
 
 
@@ -4775,26 +4775,26 @@ void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
 
 
 
+void ICharacter::Ghost() // FUNCTION: SHH 0x10525f10
+{
+	if (Ghosted())
+		return;
 
+	if (m_script)
+		m_script->StopFX();
 
+	IObject::Ghost();
 
+	if (pCapsules)
+		pCapsules->Ghost();
 
+	if (Inventory())
+		Inventory()->Ghost();
+	SetCombatBoundsEnabled(false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_worldCollisionRep)
+		m_worldCollisionRep->Disable();
+}
 
 
 
@@ -6842,90 +6842,90 @@ bool ICharacter::GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& 
 	return GetBoneWorldMatrixByIndex(index, m);
 }
 
+bool ICharacter::GetBoneWorldMatrixByIndex(short index, TMatrix4& m) // STUB: SHH 0x1052e120 // The retail frame reserves four more bytes.
+{
+	if (!m_pMesh || !m_pMesh->m_pModel.IsResourceValid())
+	{
+		m = Mtx_GetWorld();
+		return false;
+	}
 
 
 
+	int boneCount = 0;
 
 
+	boneCount = TAnimationAPI::Skel_GetBoneCount(m_pMesh->GetSkelInst());
 
+	if (index < 0 || index >= boneCount)
+	{
+		m = Mtx_GetWorld();
+		return false;
+	}
 
+	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), index, m);
 
 
 
 
+	return true;
+}
+bool ICharacter::GetHeadBoneWorldMatrix(TMatrix4& m) // STUB: SHH 0x1052e200 // The retail frame reserves four more bytes.
+{
 
+	short headBone = m_headtrackmgr.HeadBoneIndex();
+	if (headBone >= 0 && m_pMesh && m_pMesh->m_pModel.IsResourceValid())
+	{
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), headBone, m);
+		return true;
+	}
+	else
+	{
 
+		m = Mtx_GetWorld();
+		m.rl.y += m_primaryBoundHeight;
+	}
 
 
 
 
 
 
+	return false;
+}
+bool ICharacter::GetChestBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e2c0
+{
 
+	if (m_chestBoneIndex >= 0 && m_pMesh && m_pMesh->m_pModel.IsResourceValid())
+	{
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), m_chestBoneIndex, m);
+		return true;
+	}
+	else
+	{
 
+		m = Mtx_GetWorld();
+		m.rl = TGO::GetEyeLocation(this);
+	}
 
+	return false;
+}
+bool ICharacter::GetTargetingBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e390
+{
+	if (m_pMesh && m_idTargetingBone >= 0 && m_pMesh->m_pModel.IsResourceValid())
+	{
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), m_idTargetingBone, m);
+		return true;
+	}
+	else
+	{
 
+		m = Mtx_GetWorld();
+		m.rl = TGO::GetEyeLocation(this);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -7363,21 +7363,21 @@ bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
 }
 
 
+void ICharacter::ExecuteScript(const TIDString& ScriptName, float delayTime, void* pData) // FUNCTION: SHH 0x1052f1f0
+{
+	if (ScriptName.IsEmpty())
+		return;
 
+	if (delayTime > 0.0f)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_dDelayedScripts.Add(TDelayedScript(ScriptName, delayTime));
+	}
+	else
+	{
+		pState->ExecuteScript(ScriptName, pData);
+	}
+}
 
 int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0x1052f2c0
 {
@@ -7851,9 +7851,9 @@ void ICharacter::DisableFootstepsHACK() // FUNCTION: SHH 0x10531530
 
 
 
-#include "IPickup.h"
-#include "../../GHavokPhysics/HavokCollisionSystem.h"
-#include "../../GHavokPhysics/HavokCharacterPhysics.h"
+
+
+
 
 bool ICharacter::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10531560
 {
