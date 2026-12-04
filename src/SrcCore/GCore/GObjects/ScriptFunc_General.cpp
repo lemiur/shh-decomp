@@ -547,11 +547,11 @@ void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks,
 
 
 
-
-
-
-
-// STUB: SHH 0x105b9110 ?SetLabel@TScriptCharacter@scripting@@QAE_NPBD@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::SetLabel(const char* label) // FUNCTION: SHH 0x105b9110
+{
+	m_scriptData->pState->m_label = TString("(") + TString(label) + TString(")");
+	return true;
+}
 
 
 
