@@ -775,16 +775,18 @@ void TRndProjectorLight::ClearShaderConstantsList() // FUNCTION: SHH 0x110ea340
 
 
 
-void TRndProjectorLight::DefaultConstructor() // STUB: SHH 0x110ea350 // The null material handle assignment uses a different operand order.
+void TRndProjectorLight::DefaultConstructor() // FUNCTION: SHH 0x110ea350
 {
 	m_flags |= RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC;
 	m_frustumHull.m_planeFlags |= 2;
 	m_technique = RND_LIGHT_TECHNIQUE_PROJECTOR;
 	m_colorSourceType = RND_LIGHT_COLORSOURCE_TEXTURE;
 	m_pTexture = TRndDisplayManager::m_pWhiteTexture;
-	m_pMaterial = TResource<TRndMaterial>();
+	unsigned int i;
+	TResource<TRndMaterial> emptyMaterial;
+	m_pMaterial = emptyMaterial;
 	m_pSubLight[0] = this;
-	for (unsigned int i = 1; i < sizeof(m_pSubLight) / sizeof(m_pSubLight[0]); ++i)
+	for (i = 1; i < sizeof(m_pSubLight) / sizeof(m_pSubLight[0]); ++i)
 	{
 		m_pSubLight[i] = 0;
 	}
@@ -807,7 +809,6 @@ void TRndProjectorLight::DefaultConstructor() // STUB: SHH 0x110ea350 // The nul
 	m_flags &= ~RND_LIGHT_AFFECTS_PARTICLES;
 	m_pShaderConstants[0] = 0;
 	m_pShaderConstants[1] = 0;
-
 
 
 
