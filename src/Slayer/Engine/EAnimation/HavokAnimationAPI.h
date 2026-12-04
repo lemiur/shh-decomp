@@ -61,8 +61,8 @@ struct THavokSkeletonData
 	int* GetParentIndices() const;
 	int GetNumFacialWeightBones() const;
 	unsigned short GetFacialWeightBoneId(int) const;
-	int GetNumEyeBones() const;
-	unsigned short GetEyeBoneId(int) const;
+	int GetNumEyeBones() const { return m_eyeBoneIndices.Length(); }
+	unsigned short GetEyeBoneId(int eyeIndex) const { return m_eyeBoneIndices[eyeIndex]; }
 	int GetNumBlendShapes() const;
 	unsigned short GetBlendShapeId(int) const;
 	unsigned short GetMappedPSDDriverId(int) const;

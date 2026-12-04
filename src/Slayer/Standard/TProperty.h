@@ -262,11 +262,11 @@ inline void TProperty_GroupInterface::SetString(const TString&, void* const, sho
 
 
 
-
-
-
-
-
+inline int TProperty::AddItem(void* const, void* const) // FUNCTION: SHH 0x100c79b0
+{
+	ASSERTMSG(false, TString("TProperty - not a list!"));
+	return -1;
+}
 
 
 

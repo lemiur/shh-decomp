@@ -332,24 +332,24 @@ public:
 
 class hkVector4
 {
-public:
-	hkVector4() {}
-	hkVector4(float a, float b, float c, float d)
+public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.m128_f32[0] = m_quad.m128_f32[1] = m_quad.m128_f32[2] = m_quad.m128_f32[3] = 0.0f; } void setSub4(const hkVector4&, const hkVector4&);
+	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&);
+	hkVector4(const hkVector4& v); hkVector4(float a, float b, float c, float d)
 	{
 		m_quad.m128_f32[0] = a;
 		m_quad.m128_f32[1] = b;
 		m_quad.m128_f32[2] = c;
 		m_quad.m128_f32[3] = d;
 	}
-	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const;
-	__m128 m_quad;
+	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const; float dot4(const hkVector4&) const; float dot3(const hkVector4&) const;
+	void setMul4(float r, const hkVector4& a); void subMul4(float r, const hkVector4& a); void setInterpolate4(const hkVector4& a, const hkVector4& b, float t); void addMul4(float, const hkVector4&); void addMul4(const hkVector4&, const hkVector4&); void operator=(const hkVector4& v); __m128 m_quad;
 	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); }
 };
 inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[i]; }
 class hkMatrix3
 {
 public:
-	void getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const;
+	void getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const; void setZero(); void setIdentity(); hkVector4& getColumn(int i) { return (&m_col0)[i]; } float& operator()(int row, int col) { return getColumn(col)(row); }
 
 protected:
 	hkVector4 m_col0;
@@ -423,4 +423,20 @@ inline hkThreadMemory& hkThreadMemory::getInstance()
 {
 	return *getInstancePtr();
 }
+inline hkVector4::hkVector4(const hkVector4& v)
+{
+	m_quad.m128_f32[0] = v.m_quad.m128_f32[0];
+	m_quad.m128_f32[1] = v.m_quad.m128_f32[1];
+	m_quad.m128_f32[2] = v.m_quad.m128_f32[2];
+	m_quad.m128_f32[3] = v.m_quad.m128_f32[3];
+}
+
+inline void hkVector4::operator=(const hkVector4& v)
+{
+	m_quad.m128_f32[0] = v.m_quad.m128_f32[0];
+	m_quad.m128_f32[1] = v.m_quad.m128_f32[1];
+	m_quad.m128_f32[2] = v.m_quad.m128_f32[2];
+	m_quad.m128_f32[3] = v.m_quad.m128_f32[3];
+}
+
 #endif

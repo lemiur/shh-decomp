@@ -196,7 +196,7 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	void get4x4ColumnMajor(float* matrix) const;
+	void get4x4ColumnMajor(float* matrix) const; hkQsTransform& operator=(const hkQsTransform& transform);
 	hkVector4 m_translation; /* +0x000 */
 	hkVector4 m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
@@ -230,8 +230,8 @@ public:
 	int m_numReferencePose; /* +0x018 */
 };
 class hkaPose {
-public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_MODEL_DIRTY = 2 }; int isFlagOn(int boneIdx, signed char flag) const; public:
-	void syncLocalSpace() const; const hkQsTransform& getBoneModelSpace(int boneIdx) const;
+public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_LOCAL_DIRTY = 1, F_BONE_MODEL_DIRTY = 2 }; int isFlagOn(int boneIdx, signed char flag) const; void makeAllChildrenLocalSpace(int boneIdx) const; void makeFirstChildrenModelSpace(int boneIdx) const; public:
+	void syncLocalSpace() const; const hkQsTransform& getBoneModelSpace(int boneIdx) const; void setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot);
 	void syncModelSpace() const; void setToReferencePose(); private: const hkQsTransform& calculateBoneModelSpace(int boneIdx) const; public:
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
@@ -271,7 +271,7 @@ void SetAllocationMark(int mark);
 void ClearAllocationMark();
 TMatrix4 ToSlayerTransform(const hkTransform& tm);
 hkTransform ToHavokTransform(const TMatrix4& tm);
-TVector ToSlayerVector(const hkVector4& v);
+TVector ToSlayerVector(const hkVector4& v); TVector CastVector(const hkVector4& v);
 hkVector4 ToHavokVector(const TVector& v);
 hkVector4 ToHavokVector(const TRotation& rot);
 }
