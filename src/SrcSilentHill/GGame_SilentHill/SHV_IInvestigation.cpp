@@ -160,10 +160,10 @@ void TInvestigationAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUN
 	m_controller.Prop_SerializeSequenceController(pScriptDef, "Animation", "m_controller");
 	pScriptDef->Prop_AddFlt("Tween", m_TweenValue, 0, -1e38f, 1e38f);
 }
-
-
+#include "../../SrcCore/GCore/GObjects/IWeapon.h"
+#include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
 TSList<IInvestigation*> IInvestigation::s_m_dActiveInvestigations;
-
+#undef GetObject
 INSTANCE_IMPLEMENT(IInvestigation, ITriggerBound) // FUNCTION: SHH 0x10e51ce0 // FUNCTION: SHH 0x10e51cf0 // FUNCTION: SHH 0x10e51d00 // FUNCTION: SHH 0x10e51d10 // FUNCTION: SHH 0x10e51d20
 
 IInvestigation* IInvestigation::GetActiveInvestigation() // FUNCTION: SHH 0x10e51d60
@@ -243,119 +243,119 @@ void IInvestigation::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x
 	IObject::SerializeProperties(aArchive);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IInvestigation::CanUseItemNow() // FUNCTION: SHH 0x10e52220
+{
+	IInvestigation* pInvestigation = GetActiveInvestigation();
+	if (!pInvestigation)
+		return false;
+	if (pInvestigation->m_eState != INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS && pInvestigation->m_eState != INVESTIGATION_STATE_INVITE_TO_ACTION_POINT
+		&& pInvestigation->m_eState != INVESTIGATION_STATE_WAIT_FOR_ACTION && pInvestigation->m_eState != INVESTIGATION_STATE_INVITATION_STANDS)
+		return false;
+	IInvestigationFocusPoint* pFP = pInvestigation->GetActiveFocusPoint();
+	if (!pFP)
+		return false;
+	if (pInvestigation->m_highlightedAction == IInvestigationFocusPoint::TYPE_PLACE)
+		return !pFP->GetState()->HasObjectAttached();
+	return false;
+}
+
+bool IInvestigation::UseItemExternally(IWeapon* pItem) // FUNCTION: SHH 0x10e522d0
+{
+	IInvestigation* pInvestigation = GetActiveInvestigation();
+	if (pInvestigation)
+	{
+		if (!pInvestigation->IsInvitingToFocusPoint())
+		{
+			return pInvestigation->UseItemOnAllFP(pItem);
+		}
+		else
+		{
+			if (pInvestigation->GetActiveFocusPoint()->GetAction() != IInvestigationFocusPoint::TYPE_PLACE)
+				return false;
+			IInvestigationFocusState_Place* pPlaceState = static_cast<IInvestigationFocusState_Place*>(pInvestigation->GetActiveFocusPoint()->GetState());
+			if (pPlaceState->m_pObject.GetPtr())
+				return false;
+			return pPlaceState->PlaceItemImmediate(pItem);
+		}
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+bool IInvestigation::PlaceItem(IWeapon* pItem) // FUNCTION: SHH 0x10e52810
+{
+	IInvestigation* pInvestigation = GetActiveInvestigation();
+	if (pInvestigation && !pInvestigation->m_pItemQueuedForFP)
+	{
+		IInvestigationFocusPoint* pFP = pInvestigation->GetActiveFocusPoint();
+		ASSERT(pFP);
+		if (CanUseItemNow() && pInvestigation->CharWithinAcceptableAngle())
+		{
+			IInvestigationFocusState_Place* pPlaceState = static_cast<IInvestigationFocusState_Place*>(pFP->GetState());
+			bool bPlaced = pPlaceState->PlaceItem(pItem);
+			if (!bPlaced && pInvestigation->m_pItemQueuedForFP)
+			{
+				pInvestigation->m_eState = INVESTIGATION_STATE_PERFORM_ACTION;
+				ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+				if (pPlayer)
+				{
+					pInvestigation->m_pItemQueuedForFP->SetOwner(0);
+					pPlayer->Inventory()->Pack(pInvestigation->m_pItemQueuedForFP);
+				}
+				pInvestigation->m_pItemQueuedForFP = 0;
+			}
+			return bPlaced;
+		}
+	}
+	return false;
+}
+
+bool IInvestigation::UseItem(IWeapon* pItem) // FUNCTION: SHH 0x10e526a0
+{
+	IInvestigation* pInvestigation = GetActiveInvestigation();
+	if (pInvestigation && !pInvestigation->m_pItemQueuedForFP)
+	{
+		IInvestigationFocusPoint* pFP = pInvestigation->GetActiveFocusPoint();
+		if (pFP)
+		{
+			if (CanUseItemNow() && pInvestigation->CharWithinAcceptableAngle())
+			{
+				if (pInvestigation->m_eState == INVESTIGATION_STATE_INVITATION_STANDS || (pInvestigation->m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS && !pInvestigation->m_pItemQueuedForFP))
+				{
+					pInvestigation->QueueItemForFP(pItem);
+					return true;
+				}
+				return PlaceItem(pItem);
+			}
+		}
+		else if (pInvestigation->FindActiveFocusPoint(false))
+		{
+			pFP = pInvestigation->GetActiveFocusPoint();
+			if (pFP && pFP->GetAction() == IInvestigationFocusPoint::TYPE_PLACE && CanUseItemNow())
+			{
+				return UseItem(pItem);
+			}
+			else if (pInvestigation->IsInviting() && pInvestigation->CharWithinAcceptableAngle())
+			{
+				pInvestigation->QueueItemForFP(pItem);
+				return true;
+			}
+			else if (pInvestigation->InvitationActive() && pInvestigation->CharWithinAcceptableAngle())
+			{
+				pInvestigation->QueueItemForFP(pItem);
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 
 
@@ -802,32 +802,32 @@ template void TSList<IInvestigation*>::Clear();
 
 // FUNCTION: SHH 0x10e5d480 ??1TInvestigationAnimationEvent@@QAE@XZ
 
+void IInvestigation::UnGhost() // FUNCTION: SHH 0x10e54920
+{
+	if (Ghosted())
+		IObject::UnGhost();
 
+	if (!(managerFlags & MANAGERFLAG_UNK8))
+	{
+		ActivateTick();
 
+		IObject* pPlayer = TGO::GetPlayer();
+		bool bInBound = false;
 
+		for (int i = 0; i < pPlayer->m_dTouching.Length(); i++)
+		{
+			TOverlapData& overlap = pPlayer->m_dTouching.At(i);
+			if (overlap.objectId == id)
+				bInBound = true;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (bInBound)
+		{
+			SetActiveInvestigation(this);
+			m_eState = INVESTIGATION_STATE_INVITE;
+		}
+	}
+}
 
 
 
@@ -1976,34 +1976,34 @@ void IInvestigation::DisplayInvitation(IInvestigation::TInvestigationMessageEnum
 
 
 
+void IInvestigation::StartFlashlight() // FUNCTION: SHH 0x10e58580
+{
+	if (m_bFlashlightStateSaved)
+		return;
 
+	IAlex* pAlex = static_cast<IAlex*>(TGO::GetPlayer());
 
+	m_bPrevFlashlightState = TFlashlight::m_bOn;
+	TFlashlightProperties* pLightProps = pAlex->m_LightFlashlight.GetProperties();
+	m_SavedLightProps = *pLightProps;
 
+	if (m_nLightBrightness > 0 && !m_bPrevFlashlightState)
+	{
+		TFlashlight::m_bOn = true;
+		pAlex->m_LightFlashlight.SnapInterpToTarget();
+	}
+	else if (m_nLightBrightness == 0 && m_bPrevFlashlightState)
+	{
+		TFlashlight::m_bOn = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_nLightBrightness > 0 && m_nLightBrightness <= 100)
+	{
+		pLightProps->m_rgbColor *= static_cast<float>(m_nLightBrightness) * 0.01;
+		pAlex->m_LightFlashlight.UpdateProjectorProperties();
+	}
+	m_bFlashlightStateSaved = true;
+}
 
 
 
@@ -2347,4 +2347,11 @@ bool IInvestigation::CharacterStatePreventsEntry() // FUNCTION: SHH 0x10e594c0
 			return true;
 	}
 	return false;
+}
+
+void IInvestigation::GhostAllPlacedItems() // FUNCTION: SHH 0x10e59570
+{
+	for (int i = 0; i < m_dPointsOfFocus.Length(); i++)
+		if (m_dPointsOfFocus.At(i)->GetState()->HasObjectAttached())
+			m_dPointsOfFocus.At(i)->GetState()->GetObject()->Ghost();
 }

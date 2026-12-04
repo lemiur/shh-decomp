@@ -11,8 +11,8 @@
 #include "ICameraControl.h"
 #include "TCharacterHeadTracker.h"
 #include "../../SrcCore/GMesh/GMAnimMesh.h"
-
-
+#include "SHV_ICharacterSilentHill.h"
+#include "XMLDataLoader.h"
 // The PDB records each trigger factory branch on one line. The macro name is unrecorded.
 #define DESERIALIZE_DIALOGUE_TRIGGER(TriggerType) \
 	if (StrICmp(name, TriggerType::XML_GetName()) == 0) \
@@ -21,7 +21,7 @@
 		pTrigger->XML_Serialize(f); \
 		return pTrigger; \
 	}
-
+#include "SHV_Swarm.h"
 
 
 
@@ -936,18 +936,18 @@ bool IDialogueTree::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d42c20
 	return this == IDialogueTreeManager::Instance()->GetActiveTree();
 }
 
+void IDialogueTree::Trigger() // FUNCTION: SHH 0x10d42c50
+{
+	IObject::Trigger();
 
 
+	bool bInvitationShown = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(GetTreeData()->GetInvitationTextTag()) || static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsInQueue(GetTreeData()->GetInvitationTextTag());
+
+	if (bInvitationShown) static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(GetTreeData()->GetInvitationTextTag());
 
 
-
-
-
-
-
-
-
-
+	OpenTree();
+}
 
 void IDialogueTree::UnTrigger() // FUNCTION: SHH 0x10d42e10
 {
@@ -957,17 +957,17 @@ void IDialogueTree::UnTrigger() // FUNCTION: SHH 0x10d42e10
 	CloseTree();
 }
 
+void IDialogueTree::LoadDialogueTreeFromXML() // FUNCTION: SHH 0x10d42e40
+{
+	m_pTree = new TDialogueTreeData;
 
+	TXMLDataLoader::XML_Deserialize("DialogueTree", *m_pTree, TFileName(m_treeFileName), true);
 
-
-
-
-
-
-
-
-
-
+	if (m_pTree->GetTreeName().IsEmpty())
+	{
+		Warning(WARNING_LevelDesign, TString("Invalid Dialogue Tree setup in Dialogue Tree %d with file name %s", GetID(), m_treeFileName.GetBufPtr()));
+	}
+}
 
 void IDialogueTree::UnloadDialogueTree() // FUNCTION: SHH 0x10d43040
 {
@@ -981,34 +981,34 @@ void IDialogueTree::UnloadDialogueTree() // FUNCTION: SHH 0x10d43040
 	delete m_pTree;
 	m_pTree = 0;
 }
+void IDialogueTree::OpenTree() // FUNCTION: SHH 0x10d430d0
+{
+	if (IDialogueTreeManager::Instance()->GetActiveTree())
+	{
+
+		return;
+	}
 
 
 
+	IDialogueTreeManager::m_spInstance->SetActiveTree(this);
+	g_bHackStickyHeadTracking = true;
+	g_bHackForceProceduralFacial = true;
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_DisableWheel(true);
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_DisableWheel(true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pTree->Open())
+	{
+		if (m_pTriggerOnOpenTree.GetPtr())
+			IObject::GlobalSendTrigger(m_pTriggerOnOpenTree, false, 0, 0, 0, 0);
+	}
+	else
+	{
+		IDialogueTreeManager::m_spInstance->ClearCurrentTree();
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_DisableWheel(false);
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_DisableWheel(false);
+	}
+}
 
 
 
@@ -1209,6 +1209,36 @@ void IDialogueTreeManager::ForceUpdateBestMatch() // FUNCTION: SHH 0x10d43b00
 	UpdateBestMatch();
 }
 
+void IDialogueTreeManager::UpdateBestMatch() // FUNCTION: SHH 0x10d43b20
+{
+
+
+
+	IDialogueTree* pLastMatch = m_pCurrentBestMatch;
+
+	m_elapsedSinceLastUpdate = 0.0f;
+	m_pCurrentBestMatch = 0;
+
+	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+
+
+
+	if (pPlayer && (pPlayer->GetSwarmAttachmentManager()->IsAnyAttachmentPointOccupied() || pPlayer->m_script->GetCurrentState()->GetScore() == 5))
+	{
+		// Retail keeps an empty branch here: no dialogue is offered while the player is held.
+	}
+	else
+	{
+		ICharacterSilentHill* pBestCharacter = FindBestCharacter();
+		IDialogueTreePoint* pBestPoint = FindBestDialoguePoint();
+		if (pBestCharacter)
+			m_pCurrentBestMatch = pBestCharacter->Dialogue_GetLinkedTree();
+		else if (pBestPoint)
+			m_pCurrentBestMatch = pBestPoint->Dialogue_GetLinkedTree();
+	}
+
+	if (!TGO::Cine_IsCutsceneRunning())
+	{
 
 
 
@@ -1217,46 +1247,16 @@ void IDialogueTreeManager::ForceUpdateBestMatch() // FUNCTION: SHH 0x10d43b00
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!pLastMatch && m_pCurrentBestMatch)
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_pCurrentBestMatch->GetTreeData()->GetInvitationTextTag(), TIDStringLiteral("White"), 0.0f, 1, 3, false);
+		}
+		else if (pLastMatch && !m_pCurrentBestMatch)
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(pLastMatch->GetTreeData()->GetInvitationTextTag());
+		}
+	}
+}
 
 void IDialogueTreeManager::ScanInput() // FUNCTION: SHH 0x10d43db0
 {

@@ -94,53 +94,53 @@ IAlex::~IAlex() // STUB: SHH 0x10cc9310
 
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../SrcCore/GCore/GObjects/TWeaponManager.h"
+#include "../../Slayer/StdGlobal/StdSlayEdStreamingCache.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
+{
+	ICharacter::PreCache();
 
+	TSlayEdStreamingCacheManager* pCacheManager = 0;
+	if (TGO::RunningEditor())
+		pCacheManager = IStandard->base.pIF->pRes->GetSlayEdStreamingCacheManager();
+	if (pCacheManager)
+		pCacheManager->PushArtificialGroup("Alex Inventory");
 
+	PrecachePickupsFromRelaunch();
 
+	TWeaponManager::GetInstance()->PreCache("barehands");
+	TWeaponManager::GetInstance()->PreCache("largeknife");
+	TWeaponManager::GetInstance()->PreCache("ceremonialdagger");
+	TWeaponManager::GetInstance()->PreCache("pipe");
+	TWeaponManager::GetInstance()->PreCache("crowbar");
+	TWeaponManager::GetInstance()->PreCache("axe");
+	TWeaponManager::GetInstance()->PreCache("pulaskiaxe");
+	TWeaponManager::GetInstance()->PreCache("saw");
+	TWeaponManager::GetInstance()->PreCache("upgrade_pistol");
+	TWeaponManager::GetInstance()->PreCache("upgrade_shotgun");
+	TWeaponManager::GetInstance()->PreCache("upgrade_rifle");
+	TWeaponManager::GetInstance()->PreCache("pistol");
+	TWeaponManager::GetInstance()->PreCache("shotgun");
+	TWeaponManager::GetInstance()->PreCache("rifle");
+	TWeaponManager::GetInstance()->PreCache("laser");
+	TWeaponManager::GetInstance()->PreCache("beef_jerky");
+	TWeaponManager::GetInstance()->PreCache("M01_Bunny");
+	TWeaponManager::GetInstance()->PreCache("M05_SpecialKey");
 
+	if (TGO::RunningEditor())
+	{
+		if (pCacheManager)
+			pCacheManager->PopArtificialGroup();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TSlayEdStreamingCacheManager* pLevelCacheManager = IStandard->base.pIF->pRes->GetSlayEdStreamingCacheManager();
+		if (pLevelCacheManager)
+			pLevelCacheManager->PushArtificialGroup("Level-Specific Pickups");
+		TWeaponManager::GetInstance()->PreCache();
+		if (pLevelCacheManager)
+			pLevelCacheManager->PopArtificialGroup();
+	}
+}
 
 
 
