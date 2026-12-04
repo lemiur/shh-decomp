@@ -497,7 +497,7 @@ template bool TArray<TKeyData>::Remove(int);
 template void TArray<TKeyData>::SetLength(int, TKeyData const&);
 // FUNCTION: SHH 0x1032bf00 ?At@?$TArray@UTKeyData@@@@QAEAAUTKeyData@@H@Z
 template TKeyData& TArray<TKeyData>::At(int);
-// STUB: SHH 0x1032bff0 ?Insert@?$TArray@UTKeyData@@@@QAEPAUTKeyData@@PAU2@ABU2@@Z // Verify insertion and placement construction.
+// FUNCTION: SHH 0x1032bff0 ?Insert@?$TArray@UTKeyData@@@@QAEPAUTKeyData@@PAU2@ABU2@@Z
 template TKeyData* TArray<TKeyData>::Insert(TKeyData*, const TKeyData&);
 // FUNCTION: SHH 0x1032c3c0 ?Erase@?$TArray@UTKeyData@@@@QAEXPAUTKeyData@@0@Z
 template void TArray<TKeyData>::Erase(TKeyData*, TKeyData*);

@@ -137,14 +137,14 @@ inline const TMatrix4& TRndCameraBase::GetViewMatrix()
 	return m_viewMatrix;
 }
 
-
-
-
-
-
-
-
-
+inline const TMatrix4x4& TRndCamera::GetProjMatrix()
+{
+	if (m_bIsDirty)
+	{
+		Update();
+	}
+	return m_projMatrix;
+}
 
 
 
