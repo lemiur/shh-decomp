@@ -8,7 +8,7 @@
 #include "StdDynArray.hpp"
 #include "StdSortedArray.h"
 #include <limits.h>
-// Descriptive names for the property flag masks.
+#include "GOTypes.h"
 enum { PROPERTY_READ_ONLY = 1, PROPERTY_HIDDEN = 2, PROPERTY_READ_ONLY_EDITOR = 0x10, PROPERTY_STATIC = 0x8000 };
 typedef TArray<TProperty*> TPropertyArray;
 TPropertySystem::TPropertySystem() // FUNCTION: SHH 0x100ca5b0
@@ -1006,41 +1006,41 @@ void TPropertySystem::Prop_AddFlg_End() // FUNCTION: SHH 0x100da120
 	GetPropertyStack().Pop();
 }
 
-// STUB: SHH 0x100e9ea0 ?Prop_AddIGrp_@TPropertySystem@@UAEPAUTProperty@@PBDAAUTPropertyGroupInterface@@G0H@Z // Property template or concrete property definition is pending.
+TProperty* TPropertySystem::Prop_AddIGrp_(const char* pFieldName, TPropertyGroupInterface& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100e9ea0
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+
+	TProperty_IGroup aProperty(pFile, line);
 
 
+	TProperty_IGroup* pProperty = &aProperty;
+
+	if (Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0))
+	{
+		GetPropertyStack().Push(TPropertyInstanceInfo(pProperty, Prop_GetBeginOffset()));
+		field.Prop_Serialize(this);
+		GetPropertyStack().Pop();
+	}
+	return pProperty;
+}
+TProperty* TPropertySystem::Prop_AddIGrpPtr_(const char* pFieldName, TPropertyGroupInterface*& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100ea0a0
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	ASSERTMSG(field, TString("Prop_AddIGrpPtr's \"field\" cannot be NULL!"));
+
+	TProperty_IGroupPtr aProperty(pFile, line);
 
 
+	TProperty_IGroupPtr* pProperty = &aProperty;
 
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100ea0a0 ?Prop_AddIGrpPtr_@TPropertySystem@@UAEPAUTProperty@@PBDAAPAUTPropertyGroupInterface@@G0H@Z // Property template or concrete property definition is pending.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// TPropertySystem::Prop_AddGrpBegin_
+	if (Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0))
+	{
+		GetPropertyStack().Push(TPropertyInstanceInfo(pProperty, field));
+		field->Prop_Serialize(this);
+		GetPropertyStack().Pop();
+	}
+	return pProperty;
+}
 TProperty* TPropertySystem::Prop_AddGrpBegin_(void* aPropertyDataPtr, const char* pFieldName, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100cafa0
 {
 	bool bShared = true;
@@ -1183,55 +1183,55 @@ void TPropertySystem::Prop_Controller_End() // FUNCTION: SHH 0x100da5b0 // Verif
 	}
 }
 
-// STUB: SHH 0x100da660 ?Prop_AddFltrGrpBegin_@TPropertySystem@@UAEPAUTProperty@@PBDAAHG0H@Z // Property template or concrete property definition is pending.
+TProperty* TPropertySystem::Prop_AddFltrGrpBegin_(const char* pFieldName, int& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100da660
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+
+	TProperty_FilterGroup aProperty(pFile, line);
 
 
+	TProperty_FilterGroup* pProperty = &aProperty;
+
+	if (Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0))
+	{
+		Prop_Group_Begin__(pProperty);
+	}
+	else
+	{
+		pProperty = 0;
+	}
+	return pProperty;
+}
+TProperty* TPropertySystem::Prop_AddFltrGrpBegin_(const char* pFieldName, bool& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100da840
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+
+	TProperty_FilterGroupBool aProperty(pFile, line);
 
 
+	TProperty_FilterGroupBool* pProperty = &aProperty;
 
+	if (Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0))
+	{
+		Prop_Group_Begin__(pProperty);
+	}
+	else
+	{
+		pProperty = 0;
+	}
+	return pProperty;
+}
+void TPropertySystem::Prop_AddFltrGrp_Label(const char* strLabel) // FUNCTION: SHH 0x100e5b70
+{
+	TPropertyInstanceInfo aPropertyInstanceInfo = GetPropertyStack().Back();
+	TProperty_FilterGroupInterface* pPropertyFilterGroup = rtti_cast<TProperty_FilterGroupInterface>(aPropertyInstanceInfo.pParent);
 
+	ASSERTMSG(pPropertyFilterGroup, TString("Prop_AddFltrGrp_Label can only be called within a TProperty_FilterGroupInterface"));
+	ASSERTMSG(pPropertyFilterGroup->GetMaxLabelCount() + 1 > pPropertyFilterGroup->m_aDropStringArray.Length(), TString("Too many Prop_AddFltrGrp_Label for the current TProperty_FilterGroupInterface"));
 
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100da840 ?Prop_AddFltrGrpBegin_@TPropertySystem@@UAEPAUTProperty@@PBDAA_NG0H@Z // Property template or concrete property definition is pending.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100e5b70 ?Prop_AddFltrGrp_Label@TPropertySystem@@UAEXPBD@Z // Property template or concrete property definition is pending.
-
-
-
-
-
-
-
-
-
-
+	pPropertyFilterGroup->m_aFilterIndexArray.Add(pPropertyFilterGroup->dChild.Length());
+	pPropertyFilterGroup->m_aDropStringArray.Add(strLabel);
+}
 // TPropertySystem::Prop_AddFltrGrp_End
 void TPropertySystem::Prop_AddFltrGrp_End() // FUNCTION: SHH 0x100cb010
 {
@@ -1239,7 +1239,7 @@ void TPropertySystem::Prop_AddFltrGrp_End() // FUNCTION: SHH 0x100cb010
 	Prop_Group_End__();
 }
 
-
+#include "StdMathInclude.h"
 #include "StdColor.h"
 #include "StdIDString.hpp"
 #include "StdMathMatrix.h"
@@ -1271,7 +1271,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100ca1b0 ??1?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@UAE@XZ
 // FUNCTION: SHH 0x100ca1c0 ??1?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@UAE@XZ
 // FUNCTION: SHH 0x100ca1d0 ?GetRTTI@TProperty_Group@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100ca1f0 ?GetRTTI@TProperty_FilterGroupInterface@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100ca1f0 ?GetRTTI@TProperty_FilterGroupInterface@@SA?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x100ca210 ?GetRTTI@TProperty_FlagBit@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ca230 ??0TProperty_FlagBit@@QAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100ca250 ?GetTypeInfo@TProperty_FlagBit@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
@@ -1469,7 +1469,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cdc60 ??$verify_cast@UTProperty_GroupInterface@@@@YAPAUTProperty_GroupInterface@@PAUTRTTI@@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cdcd0 ?Length@?$TArray@U?$TControllerInterface@HX@@@@QBEHXZ // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100cdce0 ??$rtti_cast@UTProperty_Controller@@@@YAPAUTProperty_Controller@@PAUTRTTI@@@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cdd20 ??$rtti_cast@UTProperty_FilterGroupInterface@@@@YAPAUTProperty_FilterGroupInterface@@PAUTRTTI@@@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100cdd20 ??$rtti_cast@UTProperty_FilterGroupInterface@@@@YAPAUTProperty_FilterGroupInterface@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x100cdd60 ??$rtti_cast@UTProperty_Bool@@@@YAPAUTProperty_Bool@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x100cdda0 ??$rtti_cast@UTProperty_Integer@@@@YAPAUTProperty_Integer@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x100cdde0 ??$rtti_cast@UTProperty_ShortInteger@@@@YAPAUTProperty_ShortInteger@@PAUTRTTI@@@Z
@@ -2074,49 +2074,49 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d9300 ?GetTypeName@TProperty_Group@@UAEPBDXZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d9310 ??1TProperty_Group@@UAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d9320 ??_ETProperty_Group@@UAEPAXI@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9350 ??0TProperty_FilterGroupInterface@@QAE@PBDH@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9420 ?GetTypeInfo@TProperty_FilterGroupInterface@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9450 ?IsTypeOf@TProperty_FilterGroupInterface@@UBE_NUTTypeInfoPrim@@@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d94c0 ?GetParentTypeInfo@TProperty_FilterGroupInterface@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d94f0 ?GetTypeName@TProperty_FilterGroupInterface@@UAEPBDXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9500 ?GetMaxLabelCount@TProperty_FilterGroupInterface@@UBEIXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9510 ?GetPropType@TProperty_FilterGroupInterface@@UBEIXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9520 ?GetPropTypeName@TProperty_FilterGroupInterface@@UBEPBDXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9530 ??1TProperty_FilterGroupInterface@@UAE@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d95b0 ??_ETProperty_FilterGroupInterface@@UAEPAXI@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d95e0 ??0TProperty_FilterGroup@@QAE@PBDH@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9610 ?GetRTTI@TProperty_FilterGroup@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9630 ?GetTypeInfo@TProperty_FilterGroup@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9660 ?IsTypeOf@TProperty_FilterGroup@@UBE_NUTTypeInfoPrim@@@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d96d0 ?GetParentTypeInfo@TProperty_FilterGroup@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9700 ?GetTypeName@TProperty_FilterGroup@@UAEPBDXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9710 ??1TProperty_FilterGroup@@UAE@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9720 ??_GTProperty_FilterGroup@@UAEPAXI@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9750 ??0TProperty_FilterGroupBool@@QAE@PBDH@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9780 ?GetRTTI@TProperty_FilterGroupBool@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d97a0 ?GetTypeInfo@TProperty_FilterGroupBool@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d97d0 ?IsTypeOf@TProperty_FilterGroupBool@@UBE_NUTTypeInfoPrim@@@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9840 ?GetParentTypeInfo@TProperty_FilterGroupBool@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9870 ?GetTypeName@TProperty_FilterGroupBool@@UAEPBDXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9880 ?GetMaxLabelCount@TProperty_FilterGroupBool@@UBEIXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9890 ??1TProperty_FilterGroupBool@@UAE@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d98a0 ??_GTProperty_FilterGroupBool@@UAEPAXI@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d98d0 ??0TProperty_IGroup@@QAE@PBDH@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9900 ?GetRTTI@TProperty_IGroup@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9920 ?GetTypeInfo@TProperty_IGroup@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9950 ?IsTypeOf@TProperty_IGroup@@UBE_NUTTypeInfoPrim@@@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d99c0 ?GetParentTypeInfo@TProperty_IGroup@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d99f0 ?GetTypeName@TProperty_IGroup@@UAEPBDXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9a00 ??1TProperty_IGroup@@UAE@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9a10 ??_GTProperty_IGroup@@UAEPAXI@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9a40 ??0TProperty_IGroupPtr@@QAE@PBDH@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9a70 ?GetRTTI@TProperty_IGroupPtr@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9a90 ?GetTypeInfo@TProperty_IGroupPtr@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9ac0 ?IsTypeOf@TProperty_IGroupPtr@@UBE_NUTTypeInfoPrim@@@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9b30 ?GetParentTypeInfo@TProperty_IGroupPtr@@UBE?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9b60 ?GetTypeName@TProperty_IGroupPtr@@UAEPBDXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9b70 ??1TProperty_IGroupPtr@@UAE@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d9b80 ??_ETProperty_IGroupPtr@@UAEPAXI@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100d9350 ??0TProperty_FilterGroupInterface@@QAE@PBDH@Z
+// FUNCTION: SHH 0x100d9420 ?GetTypeInfo@TProperty_FilterGroupInterface@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9450 ?IsTypeOf@TProperty_FilterGroupInterface@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x100d94c0 ?GetParentTypeInfo@TProperty_FilterGroupInterface@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d94f0 ?GetTypeName@TProperty_FilterGroupInterface@@UAEPBDXZ
+// FUNCTION: SHH 0x100d9500 ?GetMaxLabelCount@TProperty_FilterGroupInterface@@UBEIXZ
+// FUNCTION: SHH 0x100d9510 ?GetPropType@TProperty_FilterGroupInterface@@UBEIXZ
+// FUNCTION: SHH 0x100d9520 ?GetPropTypeName@TProperty_FilterGroupInterface@@UBEPBDXZ
+// FUNCTION: SHH 0x100d9530 ??1TProperty_FilterGroupInterface@@UAE@XZ
+// FUNCTION: SHH 0x100d95b0 ??_ETProperty_FilterGroupInterface@@UAEPAXI@Z
+// FUNCTION: SHH 0x100d95e0 ??0TProperty_FilterGroup@@QAE@PBDH@Z
+// FUNCTION: SHH 0x100d9610 ?GetRTTI@TProperty_FilterGroup@@SA?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9630 ?GetTypeInfo@TProperty_FilterGroup@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9660 ?IsTypeOf@TProperty_FilterGroup@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x100d96d0 ?GetParentTypeInfo@TProperty_FilterGroup@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9700 ?GetTypeName@TProperty_FilterGroup@@UAEPBDXZ
+// FUNCTION: SHH 0x100d9710 ??1TProperty_FilterGroup@@UAE@XZ
+// FUNCTION: SHH 0x100d9720 ??_GTProperty_FilterGroup@@UAEPAXI@Z
+// FUNCTION: SHH 0x100d9750 ??0TProperty_FilterGroupBool@@QAE@PBDH@Z
+// FUNCTION: SHH 0x100d9780 ?GetRTTI@TProperty_FilterGroupBool@@SA?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d97a0 ?GetTypeInfo@TProperty_FilterGroupBool@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d97d0 ?IsTypeOf@TProperty_FilterGroupBool@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x100d9840 ?GetParentTypeInfo@TProperty_FilterGroupBool@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9870 ?GetTypeName@TProperty_FilterGroupBool@@UAEPBDXZ
+// FUNCTION: SHH 0x100d9880 ?GetMaxLabelCount@TProperty_FilterGroupBool@@UBEIXZ
+// FUNCTION: SHH 0x100d9890 ??1TProperty_FilterGroupBool@@UAE@XZ
+// FUNCTION: SHH 0x100d98a0 ??_GTProperty_FilterGroupBool@@UAEPAXI@Z
+// FUNCTION: SHH 0x100d98d0 ??0TProperty_IGroup@@QAE@PBDH@Z
+// FUNCTION: SHH 0x100d9900 ?GetRTTI@TProperty_IGroup@@SA?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9920 ?GetTypeInfo@TProperty_IGroup@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9950 ?IsTypeOf@TProperty_IGroup@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x100d99c0 ?GetParentTypeInfo@TProperty_IGroup@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d99f0 ?GetTypeName@TProperty_IGroup@@UAEPBDXZ
+// FUNCTION: SHH 0x100d9a00 ??1TProperty_IGroup@@UAE@XZ
+// FUNCTION: SHH 0x100d9a10 ??_GTProperty_IGroup@@UAEPAXI@Z
+// FUNCTION: SHH 0x100d9a40 ??0TProperty_IGroupPtr@@QAE@PBDH@Z
+// FUNCTION: SHH 0x100d9a70 ?GetRTTI@TProperty_IGroupPtr@@SA?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9a90 ?GetTypeInfo@TProperty_IGroupPtr@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9ac0 ?IsTypeOf@TProperty_IGroupPtr@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x100d9b30 ?GetParentTypeInfo@TProperty_IGroupPtr@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100d9b60 ?GetTypeName@TProperty_IGroupPtr@@UAEPBDXZ
+// FUNCTION: SHH 0x100d9b70 ??1TProperty_IGroupPtr@@UAE@XZ
+// FUNCTION: SHH 0x100d9b80 ??_ETProperty_IGroupPtr@@UAEPAXI@Z
 // FUNCTION: SHH 0x100d9bb0 ??0?$TPropertyTemplate@UTProperty_Flags@@IUTProperty@@I@@QAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d9bd0 ??1?$TPropertyTemplate@UTProperty_Flags@@IUTProperty@@I@@UAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d9be0 ??_G?$TPropertyTemplate@UTProperty_Flags@@IUTProperty@@I@@UAEPAXI@Z // Property template or concrete property definition is pending.
@@ -2209,7 +2209,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dc780 ?GetTypeName@TProperty_Float@@UAEPBDXZ
 // FUNCTION: SHH 0x100dc790 ?GetPropType@TProperty_Float@@UBEIXZ
 // FUNCTION: SHH 0x100dc7a0 ?GetPropTypeName@TProperty_Float@@UBEPBDXZ
-// STUB: SHH 0x100dc7b0 ??$MathRange@MMM@@YAMMMM@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100dc7b0 ??$MathRange@MMM@@YAMMMM@Z // Supporting template or compiler-generated code is pending.
 // STUB: SHH 0x100dc810 ?GetUninitValue@TProperty_Float@@UBEMXZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100dc860 ??1TProperty_Float@@UAE@XZ
 // FUNCTION: SHH 0x100dc870 ??_GTProperty_Float@@UAEPAXI@Z
@@ -3306,3 +3306,10 @@ template void TPropertySerializeTemplate<TProperty_DataDropList, TString, TPrope
 template void TPropertySerializeTemplate<TProperty_ResourceString, TString, TPropertyTemplateBase<TProperty_ResourceString, TString, TProperty_Resource, TString> >::SerializeList(TArchive&, TArray<TString>&);
 // FUNCTION: SHH 0x100eac10 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTColorModel@@@@@Z
 template void TPropertySerializeTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateBase<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::SerializeList(TArchive&, TArray<TColorModel>&);
+
+TProperty_FilterGroupInterface::TProperty_FilterGroupInterface(const char* _file, int _line)
+	: TProperty_Group(_file, _line)
+{
+}
+
+template float MathRange<float, float, float>(float, float, float);

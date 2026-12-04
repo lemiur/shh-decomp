@@ -6,10 +6,10 @@
 struct TRndVFXHeatHaze;
 
 struct THeatHazeFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x1036c240
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036c240
 	static const char* XML_GetName() { return "HeatHaze"; }
 
-	THeatHazeFX() // STUB: SHH 0x1036c160
+	THeatHazeFX() // FUNCTION: SHH 0x1036c160
 		: TXMLSpecialFX(XML_SFX_HEAT_HAZE),
 		  m_pHeatHazeEffect(0),
 		  m_distanceFalloffExponent(1.6f),

@@ -390,3 +390,6 @@ template IInstance* TScriptDefTemplate<ISilentHillTriggerJournalScreen>::CreateI
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillTriggerJournalScreen>::GetTypeInfo();
 // FUNCTION: SHH 0x10d752f0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillTriggerJournalScreen@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillTriggerJournalScreen>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x10d74580 ??$Serialize@UTSilentHillJournalDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillJournalDatabase@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillJournalDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillJournalDatabase&, TArchive&);

@@ -677,4 +677,9 @@ struct ICameraControlTriggerBound : public IEntity
 	unsigned int m_triggerCount;
 }; // sizeof 0x250 (X360: 0x240)
 
+inline TRndCamera* ICameraControlManager::GetRenderCamera()
+{
+	return m_pRenderCamera;
+}
+
 #endif

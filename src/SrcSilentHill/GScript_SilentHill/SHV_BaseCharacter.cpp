@@ -3,6 +3,25 @@
 #include "SHV_HumanCharacter.h"
 #include "SHV_BaseCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
+#include "SHV_BaseState_Interaction.h"
+
+// FUNCTION: SHH 0x10ada300 ?Init@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
+template void TScriptState_interaction<char_script_BaseCharacter>::Init();
+// FUNCTION: SHH 0x10ada320 ?Enter@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
+template void TScriptState_interaction<char_script_BaseCharacter>::Enter();
+// FUNCTION: SHH 0x10ada390 ?Exit@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
+template void TScriptState_interaction<char_script_BaseCharacter>::Exit();
+// FUNCTION: SHH 0x10ada3f0 ?SetAnim@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
+template void TScriptState_interaction<char_script_BaseCharacter>::SetAnim();
+// FUNCTION: SHH 0x10ada410 ?ScoreControl@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAE_NXZ
+template bool TScriptState_interaction<char_script_BaseCharacter>::ScoreControl();
+// FUNCTION: SHH 0x10ada430 ?ExecuteNavigation@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXM@Z
+template void TScriptState_interaction<char_script_BaseCharacter>::ExecuteNavigation(float);
+// FUNCTION: SHH 0x10ada4b0 ?ExecuteMoves@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXM@Z
+template void TScriptState_interaction<char_script_BaseCharacter>::ExecuteMoves(float);
+// FUNCTION: SHH 0x10ada4d0 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXM@Z
+template void TScriptState_interaction<char_script_BaseCharacter>::DuringCommitted(float);
+
 
 struct TRTTI;
 
@@ -699,11 +718,13 @@ void char_script_BaseCharacter::InitInLevel() // STUB: SHH 0x10ac2700
 
 }
 
-void char_script_BaseCharacter::StartFX() // STUB: SHH 0x10ac28c0
+void char_script_BaseCharacter::StartFX() // FUNCTION: SHH 0x10ac28c0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
 }
-void char_script_BaseCharacter::StopFX() // STUB: SHH 0x10ac28e0
+void char_script_BaseCharacter::StopFX() // FUNCTION: SHH 0x10ac28e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
 }
 
 void char_script_BaseCharacter::TickScript(float elapsed) // STUB: SHH 0x10ac2900
@@ -1532,10 +1553,10 @@ void char_script_BaseCharacter::SetSqCat(const TBitField<96>& categories, bool b
 
 
 
-void char_script_BaseCharacter::Target_SetSqCat(unsigned int category, bool bAdd) // STUB: SHH 0x10ac9820
+void char_script_BaseCharacter::Target_SetSqCat(unsigned int category, bool bAdd) // FUNCTION: SHH 0x10ac9820
 {
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.Target_CurSequence_SetCategory(category, bAdd, 0, -1);
 }
 
 
@@ -1592,12 +1613,10 @@ short char_script_BaseCharacter::GetBaseSeqIndex(scripting::TSequence* pSequence
 
 
 
-short char_script_BaseCharacter::CurSequence_GetIndex() // STUB: SHH 0x10ac9920
+short char_script_BaseCharacter::CurSequence_GetIndex() // FUNCTION: SHH 0x10ac9920
 {
-
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.GetSeqIndex(c.CurSequence_Get(0));
 }
 
 
@@ -2217,35 +2236,33 @@ float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // STUB: SHH 0x1
 
 
 
-float char_script_BaseCharacter::GetTurnSpeed() // STUB: SHH 0x10acacf0
+float char_script_BaseCharacter::GetTurnSpeed() // FUNCTION: SHH 0x10acacf0
 {
-
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.turnSpeed;
 }
 
 
 
 
-float char_script_BaseCharacter::SetTurnScale(float rTurnScale) // STUB: SHH 0x10acad10
+float char_script_BaseCharacter::SetTurnScale(float rTurnScale) // FUNCTION: SHH 0x10acad10
 {
-
-
-	// statement
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (rTurnScale < 0.0)
+	{
+		rTurnScale = 0.0f;
+	}
+	c.turnScale = rTurnScale;
+	return rTurnScale;
 }
 
 
 
 
-float char_script_BaseCharacter::GetTurnScale() // STUB: SHH 0x10acad60
+float char_script_BaseCharacter::GetTurnScale() // FUNCTION: SHH 0x10acad60
 {
-
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.turnScale;
 }
 
 
@@ -2569,10 +2586,10 @@ void char_script_BaseCharacter::React_ClearBumpParameters() // STUB: SHH 0x10acc
 
 
 
-void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // STUB: SHH 0x10acca90
+void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // FUNCTION: SHH 0x10acca90
 {
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.EnableFootLeveling(bEnable);
 }
 
 
@@ -4526,6 +4543,16 @@ const char* char_script_BaseCharacter::RandomBloodDecalStringID() // STUB: SHH 0
 }
 
 
+// FUNCTION: SHH 0x10ada550 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim scripting::TScriptStateImpl<char_script_BaseCharacter>::GetTypeInfo() const;
+// FUNCTION: SHH 0x10ada580 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
+template bool scripting::TScriptStateImpl<char_script_BaseCharacter>::IsTypeOf(TTypeInfoPrim) const;
+// FUNCTION: SHH 0x10ada600 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim scripting::TScriptStateImpl<char_script_BaseCharacter>::GetParentTypeInfo() const;
+// FUNCTION: SHH 0x10ada630 ?GetTypeName@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPBDXZ
+template const char* scripting::TScriptStateImpl<char_script_BaseCharacter>::GetTypeName();
+
 // Compiler-generated in this object:
 // STUB: SHH 0x10ada650 ??_E?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEPAXI@Z
-// STUB: SHH 0x10ada690 ??_E?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPAXI@Z
+// FUNCTION: SHH 0x10ada690 ??_E?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPAXI@Z
+template scripting::TScriptStateImpl<char_script_BaseCharacter>::TScriptStateImpl(char_script_BaseCharacter*, const char*, unsigned int, int);

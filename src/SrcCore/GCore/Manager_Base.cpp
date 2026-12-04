@@ -158,19 +158,19 @@ void TStandardPersistent::Singleton_OnMapEvent(const char* szMapName, unsigned i
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TStandardPersistent::GetPersistedEntities(TArray<IObject*>& dPersistentEntities) // FUNCTION: SHH 0x1023d040
+{
+	enum { SPAWNCATEGORY_PERSISTENT = 1 };
+	TArray<IObject*>& dObjects = gGame->m_pManagerObject->QueryObjects();
+	for (unsigned int i = 0; i < dObjects.Length(); ++i)
+	{
+		IObject* pObj = dObjects.At(i);
+		if (pObj->managerFlags & MANAGERFLAG_SINGLETON)
+			continue;
+		if (pObj && pObj->spawnCategory == SPAWNCATEGORY_PERSISTENT)
+			dPersistentEntities.Add(pObj);
+	}
+}
 
 
 

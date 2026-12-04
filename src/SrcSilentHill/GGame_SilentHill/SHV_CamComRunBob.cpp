@@ -1,10 +1,10 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComRunBob.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
 #include <limits.h>
-
 
 
 
@@ -77,4 +77,4 @@ void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d31
 
 // FUNCTION: SHH 0x10d32510 ??_GTCamComRunBob@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d320b0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d320b0 static ValidateName

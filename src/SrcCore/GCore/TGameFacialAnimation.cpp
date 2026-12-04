@@ -6,15 +6,15 @@
 #include "StdPhoneme.h"
 #include "StdIDString.hpp"
 #include "StdMap.h"
-
+#include "StdEmotion.h"
+#include "GObjects/DialogueEngine.h"
+#include "GObjects/GO.h"
 
 // GLOBAL: SHH 0x11aa4be8
 TEmotionSystem TGameFacialAnimation::m_EmotionSystem;
 enum { FACIAL_GROUP_MOUTH = 3, FACIAL_GROUP_HEAD = 4 };
 // GLOBAL: SHH 0x11aa3be0
 TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
-
-
 
 
 
@@ -1696,3 +1696,15 @@ template void TArray<TEmotionSystem_FacialMood>::OnHeapReset();
 
 // FUNCTION: SHH 0x108822f0 ??1?$TMap@UTIDString@@G@@QAE@XZ
 template TMap<TIDString, unsigned short>::~TMap();
+
+// FUNCTION: SHH 0x1087c7c0 ??4?$TMap@UTIDString@@G@@QAEAAU0@ABU0@@Z
+template TMap<TIDString, unsigned short>& TMap<TIDString, unsigned short>::operator=(TMap<TIDString, unsigned short> const&);
+// STUB: SHH 0x10881590 ??$Serialize@UTEmotionSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@AAUTArchive@@@Z // Compare the XML writer stack frame.
+template void TXMLPropertyTextStreamWriter::Serialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TArchive&);
+
+void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x10876340
+{
+	TDialogueEngine* pDialogueEngine = TGO::Interface_DialogueEngine();
+	if (pDialogueEngine)
+		pDialogueEngine->GetExpressionList(names);
+}

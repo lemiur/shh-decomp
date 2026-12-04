@@ -4,7 +4,7 @@
 #include "XMLSpecialFXObjects.h"
 
 struct TCinemaFilterBrightnessFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10363e50
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10363e50
 	static const char* XML_GetName() { return "CinemaFilterBrightness"; }
 
 	TCinemaFilterBrightnessFX() // STUB: SHH 0x103641c0
