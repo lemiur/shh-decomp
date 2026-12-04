@@ -466,65 +466,65 @@ void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks,
 
 
 
-// STUB: SHH 0x105b8c20 ?SetTargetingBone@TScriptCharacter@scripting@@QAE_NHH@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::SetTargetingBone(int BoneIndex, int targetID) // FUNCTION: SHH 0x105b8c20
+{
+	ASSERTMSG(targetID, "Trying to set the targeting bone for an invalid target!");
 
+	ICharacter* pTarget = NULL;
 
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
 
+	return pTarget->SetTargetingBone(BoneIndex);
+}
 
+bool scripting::TScriptCharacter::SetTargetingBone(const char* name, int targetID) // FUNCTION: SHH 0x105b8d30
+{
+	ASSERTMSG(targetID, "Trying to set the targeting bone for an invalid target!");
 
+	ICharacter* pTarget = NULL;
 
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
 
+	return pTarget->SetTargetingBone(name);
+}
 
+void scripting::TScriptCharacter::ResetTargetingBone(int targetID) // FUNCTION: SHH 0x105b8e40
+{
+	ASSERTMSG(targetID, "Trying to reset the targeting bone for an invalid target!");
 
+	ICharacter* pTarget = NULL;
 
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
 
-
-
-
-
-
-// STUB: SHH 0x105b8d30 ?SetTargetingBone@TScriptCharacter@scripting@@QAE_NPBDH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105b8e40 ?ResetTargetingBone@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pTarget->ResetTargetingBone();
+}
 
 // STUB: SHH 0x105b8f50 ?GetBoneIndex@TScriptCharacter@scripting@@QAEHPBDH@Z // Retail body remains to be reconstructed.
 
