@@ -83,7 +83,7 @@ void TFlashlightOmniProperties::RemoveFromRenderLists() // FUNCTION: SHH 0x10e4b
 	SynchronizeOmniRenderState(false);
 }
 
-TFlashlight::TFlashlight() // STUB: SHH 0x10e4bf80 // the EH unwind funclet differs
+TFlashlight::TFlashlight() // FUNCTION: SHH 0x10e4bf80
 	: m_IterpMtx(0.2f), m_partFogHighlightingInterpTime(0.5f), m_partFogHighlighting(true), m_partFogHighlightFactor(1.0f),
 	m_pLight(0), m_pSpotLight(0), m_bInterpTarget(false), m_bExcluded(false), m_TargetingBeamRadius(8.0f),
 	m_pObjectInLight(0), m_fObjectInLightTime(0.0f), m_vContactPoint(0.0f, 0.0f, 0.0f), m_vContactNormal(0.0f, 0.0f, 0.0f),
