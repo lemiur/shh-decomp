@@ -431,13 +431,13 @@ void ISilentHillCreditsTrigger::Tick(const TGTickParams& params) // FUNCTION: SH
 
 
 
+void ISilentHillCreditsTrigger::FinishCredits() // FUNCTION: SHH 0x10e19700
+{
+	m_sCurrentCreditsTrigger = 0;
 
-
-
-
-
-
-
+	if (m_pTriggerWhenFinished.GetPtr())
+		GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, false, 0, false);
+}
 
 
 
@@ -497,13 +497,13 @@ void ISilentHillTriggerSavePrompt::Prop_Serialize() // STUB: SHH 0x10e19790 // P
 
 
 
+void ISilentHillTriggerSavePrompt::FinishSavePrompt() // FUNCTION: SHH 0x10e19ac0
+{
+	m_sCurrentTriggerSavePrompt = 0;
 
-
-
-
-
-
-
+	if (m_pTriggerWhenFinished.GetPtr())
+		GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, false, 0, false);
+}
 
 
 
@@ -624,3 +624,6 @@ template IInstance* TScriptDefTemplate<ISilentHillSubtitleTrigger>::CreateInstan
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillSubtitleTrigger>::GetTypeInfo();
 // FUNCTION: SHH 0x10e1f890 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillSubtitleTrigger@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillSubtitleTrigger>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x10e1e430 ??$Serialize@UTSilentHillAchievementsDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillAchievementsDatabase@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillAchievementsDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillAchievementsDatabase&, TArchive&);

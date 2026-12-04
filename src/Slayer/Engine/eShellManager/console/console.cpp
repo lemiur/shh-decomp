@@ -32,7 +32,7 @@ TConsoleInterface* g_lpConsole;
 
 
 
-
+#include "../../eGraphics/Helpers/Rnd2DPrim.h"
 
 
 
@@ -793,13 +793,13 @@ void TConsoleBase::ReloadVariables() // FUNCTION: SHH 0x10f4e9e0
 
 
 
+// GLOBAL: SHH 0x11df4d68
+static bool done;
 
-
-
-// STUB: SHH 0x10f4e9f0 ?FileCallback@@YAXXZ
-
-
-
+void FileCallback() // FUNCTION: SHH 0x10f4e9f0
+{
+	done = true;
+}
 
 // STUB: SHH 0x10f4ea00 ?SavePreferences@TConsoleBase@@UAEXXZ
 
@@ -920,46 +920,46 @@ bool Vars_Verify() // FUNCTION: SHH 0x10f4ebd0
 
 
 
-// STUB: SHH 0x10f4ece0 ?GetCommandStrings@CommandImpl@TConsole@@UBEXAAU?$TArray@UTString@@@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // STUB: SHH 0x10f4eea0
+void TConsole::CommandImpl::GetCommandStrings(TArray<TString>& outStrings) const // FUNCTION: SHH 0x10f4ece0
 {
-	outArray.Clear();
-
-	for (int i = 0; i < m_Commands.m_iSize; ++i)
+	for (unsigned int i = 0; i < Count(); ++i)
 	{
-		const TCommandNode* lpNode = m_Commands.m_rglpNodes[i];
+
+		TCommandNode* lpNode = m_Commands.m_rglpNodes[i];
+
 		while (lpNode)
 		{
-			const char* lpszCmd = static_cast<TConsole*>(g_lpConsole)->m_szCmd;
-			int iLength = strlen(lpszCmd);
-			if (!StrNICmp(lpNode->m_lpszKey, lpszCmd, iLength))
+			TString cmdHelp("%-18s", lpNode->m_lpszKey);
+			const char* desc = lpNode->m_lpData->GetDescription();
+			const TString& usage = *lpNode->m_lpData->GetUsage();
+			if (desc)
+				cmdHelp.Append(TString(" - %s", desc));
+			if (!usage.IsEmpty())
+				cmdHelp.Append(TString(" : %s", *usage));
+			outStrings.Add(cmdHelp);
+			lpNode = lpNode->m_lpNext;
+		}
+	}
+}
+
+
+
+
+
+
+
+void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // FUNCTION: SHH 0x10f4eea0
+{
+	outArray.Clear();
+	TCommandNode* lpNode;
+	for (int i = 0; i < m_Commands.m_iSize; ++i)
+	{
+		lpNode = m_Commands.m_rglpNodes[i];
+		while (lpNode)
+		{
+			const char* testString = static_cast<TConsole*>(g_lpConsole)->m_szCmd;
+			unsigned int length = strlen(testString);
+			if (!StrNICmp(lpNode->m_lpszKey, testString, length))
 			{
 				TString str(lpNode->m_lpszKey);
 				outArray.Add(str);
@@ -977,23 +977,23 @@ void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // S
 
 
 
-// STUB: SHH 0x10f4eff0 ?GetList@VariableImpl@TConsole@@UBEXAAU?$TArray@UTString@@@@@Z
+void TConsole::VariableImpl::GetList(TArray<TString>& outList) const // FUNCTION: SHH 0x10f4eff0
+{
+	outList.Reserve(Count());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, len = Count(); i < len; ++i)
+	{
+		for (const TVariableNode* walk = m_Variables.m_rglpNodes[i]; walk; walk = walk->m_lpNext)
+		{
+			TString varHelp("%-23s", walk->m_lpszKey);
+			if (const char* type = walk->m_lpData->GetType())
+				varHelp.Append(TString("%-10s", *TString("[%s]", type)));
+			if (const char* desc = walk->m_lpData->m_description)
+				varHelp.Append(TString(" - %s", desc));
+			outList.Add(varHelp);
+		}
+	}
+}
 
 void TConsole::VariableImpl::GetByPattern(const char* const pattern, TArray<TString>& outList) // FUNCTION: SHH 0x10f4f1b0
 {
@@ -1146,60 +1146,60 @@ void TConsole::Shutdown() // FUNCTION: SHH 0x10f4faa0
 
 
 
-// STUB: SHH 0x10f4fad0 ?BestFitWindow@TConsole@@AAEXPAUTConsoleWindow@@ABUTVector2@@1@Z
+void TConsole::BestFitWindow(TConsoleWindow* lpWindow, const TVector2& vCanvasOffset, const TVector2& vCanvasExtent) // FUNCTION: SHH 0x10f4fad0
+{
+
+	TVector2 vOffset, vExtent;
+
+
+	vOffset = lpWindow->GetOffset();
+	vExtent = lpWindow->GetExtent();
+
+
+	if (vExtent.y > vCanvasExtent.y)
+		vExtent.y = vCanvasExtent.y;
+	if (vExtent.x > vCanvasExtent.x)
+		vExtent.x = vCanvasExtent.x;
+
+
+	if (vOffset.x + vExtent.x > float(vCanvasOffset.x + vCanvasExtent.x) || vOffset.x < vCanvasOffset.x)
+		vOffset.x = vCanvasOffset.x;
+	if (vOffset.y + vExtent.y > float(vCanvasOffset.y + vCanvasExtent.y) || vOffset.y < vCanvasOffset.y)
+		vOffset.y = vCanvasOffset.y;
+
+	lpWindow->SetOffset(int(vOffset.x), int(vOffset.y));
+	lpWindow->SetExtent(int(vExtent.x), int(vExtent.y));
+
+}
+
+void TConsole::BestFitWindows() // FUNCTION: SHH 0x10f4fc20
+{
 
 
 
 
 
 
+	TVector2 vCanvasExtent;
+	TVector2 vCanvasOffset(0.0f, 0.0f);
 
 
+	TRndDeviceManager::GetCanvasResolution(vCanvasExtent.x, vCanvasExtent.y, 0);
 
+	vCanvasOffset.x = float(vCanvasExtent.x * double(0.075f));
+	vCanvasOffset.y = float(vCanvasExtent.y * double(0.075f));
+	vCanvasExtent.x = float(vCanvasExtent.x * double(0.925f));
+	vCanvasExtent.y = float(vCanvasExtent.y * double(0.925f));
+	SetExtent(int(vCanvasExtent.x), int(vCanvasExtent.y * double(0.6f)));
 
+	SetOffset(0, int(double(vCanvasExtent.y) - m_vExtent.y));
 
+	BestFitWindow(this, vCanvasOffset, vCanvasExtent);
 
+	for (int i = 0; i < m_dWindows.Length(); ++i)
+		BestFitWindow(m_dWindows[i], vCanvasOffset, vCanvasExtent);
 
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f4fc20 ?BestFitWindows@TConsole@@AAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TConsole::OnMapUnload() // STUB: SHH 0x10f4fd60
 {
@@ -1415,45 +1415,45 @@ void TConsole::DoCopy() // FUNCTION: SHH 0x10f505e0 // Verify the clipboard text
 	}
 }
 
-// STUB: SHH 0x10f50660 ?DoPaste@TConsole@@AAEXXZ
+void TConsole::DoPaste() // FUNCTION: SHH 0x10f50660
+{
+	TString strCmd;
+
+	if (m_strClipboard.IsEmpty())
+	{
+		return;
+	}
 
 
 
+	if (strlen(m_szCmd) + m_strClipboard.Length() - (m_iHiEnd - m_iHiStart) >= sizeof(m_szCmd))
+	{
+		return;
+	}
 
 
+	if (m_iHiEnd)
+	{
 
+		m_szCmd[m_iHiStart] = '\0';
+		strCmd.Set("%s%s%s", m_szCmd, m_strClipboard.GetBufPtr(), m_szCmd + m_iHiEnd);
 
+		strcpy(m_szCmd, strCmd.GetBufPtr());
 
+		m_lpszPos = m_szCmd + m_iHiStart + m_strClipboard.Length();
+		m_iHiStart = 0;
+		m_iHiEnd = 0;
+	}
+	else
+	{
+		char c = *m_lpszPos;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		*m_lpszPos = '\0';
+		strCmd.Set("%s%s%c%s", m_szCmd, m_strClipboard.GetBufPtr(), c, m_lpszPos + 1);
+		strcpy(m_szCmd, strCmd.GetBufPtr());
+		m_lpszPos += m_strClipboard.Length();
+	}
+}
 
 // STUB: SHH 0x10f50920 ?ProcessInput@TConsole@@UAEXXZ
 
@@ -2257,7 +2257,40 @@ void TConsole::DoCopy() // FUNCTION: SHH 0x10f505e0 // Verify the clipboard text
 
 
 
-// STUB: SHH 0x10f54530 ?RenderCursor@TConsole@@AAEXUTRectangle@@@Z
+void TConsole::RenderCursor(TRectangle rcArea) // FUNCTION: SHH 0x10f54530
+{
+
+
+
+	TRectangle rect;
+	rect.x = rcArea.x;
+	rect.y = rcArea.y;
+	rect.width = 1.0f;
+	rect.height = float(int(m_vTextExtent.y) - 1);
+
+	TRnd2DPrim::Rectangle(rect, true, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, 0.0f, false, -1);
+
+}
+
+void TConsole::RenderSeparator(TRectangle rcArea) // FUNCTION: SHH 0x10f545e0
+{
+	int iNumChars;
+	float rLineHeight = float(m_vTextExtent.y * 1.25); // RULE-EXCEPTION: R17, the original computes this line height without using it.
+
+
+
+
+	if (m_iHistOffset)
+	{
+
+
+
+
+		iNumChars = int(float(rcArea.width - 10.0) / m_vTextExtent.x);
+		char szTmp[256];
+		int i;
+		for (i = 0; i < iNumChars; ++i)
+			szTmp[i] = (i & 3) ? ' ' : '^';
 
 
 
@@ -2267,54 +2300,21 @@ void TConsole::DoCopy() // FUNCTION: SHH 0x10f505e0 // Verify the clipboard text
 
 
 
+		szTmp[i] = '\0';
 
-
-
-
-
-// STUB: SHH 0x10f545e0 ?RenderSeparator@TConsole@@AAEXUTRectangle@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRndFont::DrawASCIIString(rcArea.x + 5.0, rcArea.y + rcArea.height - m_vTextExtent.y * 1.5,
+			szTmp, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), m_vScale.x, m_vScale.y, -1, -1);
+	}
+	else
+	{
+		TRectangle rect;
+		rect.x = float(rcArea.x + 5.0);
+		rect.y = float(int(rcArea.y + rcArea.height - m_vTextExtent.y - 1.0));
+		rect.width = float(rcArea.width - 10.0);
+		rect.height = 1.0f;
+		TRnd2DPrim::Rectangle(rect, true, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, 0.0f, false, -1);
+	}
+}
 
 // STUB: SHH 0x10f54860 ?RenderHistory@TConsole@@AAEXUTRectangle@@@Z
 

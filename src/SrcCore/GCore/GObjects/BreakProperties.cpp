@@ -466,3 +466,6 @@ template void TControllerItemInterface<ChunkSystem::TMultiStageBreakChunkTrait>:
 template void* TControllerItemInterface<ChunkSystem::TBreakChunkTrait>::PropConstructor();
 // FUNCTION: SHH 0x104ff220 ?PropConstructor@?$TControllerItemInterface@UTMultiStageBreakChunkTrait@ChunkSystem@@@@SAPAXXZ
 template void* TControllerItemInterface<ChunkSystem::TMultiStageBreakChunkTrait>::PropConstructor();
+
+// FUNCTION: SHH 0x104fea00 ??0TGDamage@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10500740 ??$UninitializedCopy@PAUTChunkMeshTemplate@ChunkSystem@@PAU12@@opt@@YAXPAUTChunkMeshTemplate@ChunkSystem@@00@Z

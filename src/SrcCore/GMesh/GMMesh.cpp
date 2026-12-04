@@ -22,37 +22,41 @@
 
 
 
+template <class T, unsigned int ResourceType, int Flags>
+inline TResource<T> TResourceCache<T, ResourceType, Flags>::Lock(const char* fileName)
+{
+	resource entry;
+	if (m_cache.Find(entry, fileName))
+		return entry;
 
+	TString file(fileName);
+	resource res;
+	{
+		TFileName name(file, LOWERCASE);
+		res.m_pResBase = IStandard->base.pIF->Res()->GetResource(name, ResourceType);
+	}
+	IStandard->base.pIF->Res()->Lock(res.m_pResBase, 0);
+	m_cache.Insert(*file, res);
+	return res;
+}
 
+template <class T, unsigned int ResourceType, int Flags>
+inline void TResourceCache<T, ResourceType, Flags>::OnMapUnload()
+{
+	m_cache.Clear();
+	m_cache.OnMapUnload();
+}
 
+// GLOBAL: SHH 0x11b7a648
+TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_CAP, 0> g_capsuleInfoCache;
+// GLOBAL: SHH 0x11b7a5a0
+TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_BINARY_CAP, 0> g_binaryCapsuleInfoCache;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGMMesh::OnMapUnload() // FUNCTION: SHH 0x10c06400
+{
+	g_capsuleInfoCache.OnMapUnload();
+	g_binaryCapsuleInfoCache.OnMapUnload();
+}
 
 
 
@@ -908,3 +912,11 @@ template TGMMesh::TAccumulatedMatrixData& TArray<TGMMesh::TAccumulatedMatrixData
 // FUNCTION: SHH 0x10c0a650 ??C?$TResource@UTMeshCapsuleInfo@@@@QAEPAUTMeshCapsuleInfo@@XZ
 template TMeshAttachmentInfo* TResource<TMeshAttachmentInfo>::operator->();
 template TMeshCapsuleInfo* TResource<TMeshCapsuleInfo>::operator->();
+
+// STUB: SHH 0x10c0a330 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z // The TFileName and TIDString temporaries have different lifetimes and unwind state.
+template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_CAP, 0>::Lock(const char*);
+// STUB: SHH 0x10c0a4c0 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0CL@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z // The TFileName and TIDString temporaries have different lifetimes and unwind state.
+template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_BINARY_CAP, 0>::Lock(const char*);
+// FUNCTION: SHH 0x10c0a7b0 ?OnMapUnload@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXXZ
+// FUNCTION: SHH 0x10c0c5c0 ??0?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE@XZ
+// FUNCTION: SHH 0x10c0c7a0 ??0?$TResourceCache@UTMeshCapsuleInfo@@$0CL@$0A@@@QAE@XZ

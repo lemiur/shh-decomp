@@ -164,7 +164,7 @@ struct TRndSceneLinkPair
 	TRndSceneLinkType m_type;
 	TRndSceneLinkPair* m_pNext;
 	TRndSceneLinkPair** m_ppThis;
-	TRndSceneLinkPair();
+	TRndSceneLinkPair() { m_pNext = 0; m_ppThis = 0; m_pData2 = 0; }
 };
 
 struct TRndSceneLinkPairManager

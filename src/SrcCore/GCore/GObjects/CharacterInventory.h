@@ -37,7 +37,7 @@ struct TCharacterInventory
 	virtual void PutAway(IPickup* pPickup, bool bSuperFast, IPickup* pItemWeWillGrab); // vtbl slot 11, characterinventory.cpp:782
 	bool AddUpgrade(int sourceID, int upgradeID); // characterinventory.cpp:620
 	int HeldHand() const; // characterinventory.cpp:613
-	IPickup* HeldItem() const; // characterinventory.h:54
+	IPickup* HeldItem() const { return m_pHeldItem; } // characterinventory.h:54
 	IPickup* ToggleableItem() const; // characterinventory.cpp:591
 	virtual void DropAll(); // vtbl slot 12, characterinventory.cpp:360
 	int Count(const IPickup* pPickup) const; // characterinventory.cpp:271
@@ -100,10 +100,5 @@ protected:
 	bool m_bActiveLayer; /* +0x053 */
 	bool m_bIsLoading; /* +0x054 */
 }; // sizeof 0x58
-
-inline IPickup* TCharacterInventory::HeldItem() const
-{
-	return m_pHeldItem;
-}
 
 #endif

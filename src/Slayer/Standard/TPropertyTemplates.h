@@ -975,7 +975,7 @@ PROPERTY_TEMPLATE_RTTI(TProperty_Flags)
 PROPERTY_TEMPLATE_RTTI(TProperty_Group)
 PROPERTY_TEMPLATE_RTTI(TProperty_Controller)
 
-#undef PROPERTY_TEMPLATE_RTTI
+
 
 inline TProperty_Bool::TProperty_Bool() {}
 inline TProperty_Bool::~TProperty_Bool() {}
@@ -1163,5 +1163,36 @@ inline TProperty_Controller::~TProperty_Controller()
 
 inline unsigned int TProperty_Controller::GetPropType() const { return eptController; }
 inline const char* TProperty_Controller::GetPropTypeName() const { return "Controller"; }
+
+PROPERTY_TEMPLATE_RTTI(TProperty_FilterGroupInterface)
+PROPERTY_TEMPLATE_RTTI(TProperty_FilterGroup)
+PROPERTY_TEMPLATE_RTTI(TProperty_FilterGroupBool)
+PROPERTY_TEMPLATE_RTTI(TProperty_IGroup)
+PROPERTY_TEMPLATE_RTTI(TProperty_IGroupPtr)
+
+#undef PROPERTY_TEMPLATE_RTTI
+
+inline TProperty_FilterGroupInterface::~TProperty_FilterGroupInterface() {}
+inline unsigned int TProperty_FilterGroupInterface::GetMaxLabelCount() const { return 256; }
+inline unsigned int TProperty_FilterGroupInterface::GetPropType() const { return eptFilterGroup; }
+inline const char* TProperty_FilterGroupInterface::GetPropTypeName() const { return "Filter Group"; }
+
+inline TProperty_FilterGroup::~TProperty_FilterGroup() {}
+inline TProperty_FilterGroupBool::~TProperty_FilterGroupBool() {}
+inline unsigned int TProperty_FilterGroupBool::GetMaxLabelCount() const { return 2; }
+
+inline TProperty_IGroup::TProperty_IGroup(const char* _file, int _line)
+	: TProperty_GroupInterface(_file, _line)
+{
+}
+
+inline TProperty_IGroup::~TProperty_IGroup() {}
+
+inline TProperty_IGroupPtr::TProperty_IGroupPtr(const char* _file, int _line)
+	: TProperty_GroupInterface(_file, _line)
+{
+}
+
+inline TProperty_IGroupPtr::~TProperty_IGroupPtr() {}
 
 #endif

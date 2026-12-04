@@ -763,12 +763,11 @@ void TNavMesh::AddSceneSectorForExport(const TArray<TVector>& vertices, TArray<T
 	m_AreaList.At(areaidx).BuildArea(areaidx, vertices, surfaceOptions, edgeOptions);
 }
 
-bool TNavMesh::HasValidData() // STUB: SHH 0x108a9170 // The area traversal differs in two instruction bytes.
+bool TNavMesh::HasValidData() // FUNCTION: SHH 0x108a9170
 {
 	for (int i = 0, nAreas = m_AreaList.Length(); i < nAreas; ++i)
-		{
-		TNMArea* pArea = &m_AreaList.At(i);
-		if (pArea->m_FaceList.Length() > 0)
+	{
+		if (m_AreaList[i].m_FaceList.Length() > 0)
 			return true;
 	}
 	return false;

@@ -45,10 +45,10 @@ void TAIAStarNodeNavMesh::Reset() // FUNCTION: SHH 0x105d91c0
 	m_Flags = 0;
 }
 
-
-float TAIAStarNodeNavMesh::GetCost() // STUB: SHH 0x105d91f0
+float TAIAStarNodeNavMesh::GetCost() // FUNCTION: SHH 0x105d91f0
 {
 	ASSERT(m_pPathNode);
+
 
 	return m_pPathNode->m_fCost + m_pPathNode->m_fHeat;
 }

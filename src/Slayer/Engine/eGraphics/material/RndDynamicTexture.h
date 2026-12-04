@@ -96,8 +96,8 @@ public:
 	TRndTexture* GetTexture(); // rnddynamictexture.h:166
 	TResource<TRndTexture>& GetTextureResourceHandle(); // rnddynamictexture.h:171
 	const char* GetName();
-	bool IsInternalTextureShared() const; // rnddynamictexture.h:182
-	TRndDynamicTextureMaskChannel GetMaskChannel() const; // rnddynamictexture.h:187
+	bool IsInternalTextureShared() const { return m_bInternalTextureShared; } // rnddynamictexture.h:182
+	TRndDynamicTextureMaskChannel GetMaskChannel() const { return m_TextureMaskChannel; } // rnddynamictexture.h:187
 	void SetMaskChannel(TRndDynamicTextureMaskChannel channel); // rnddynamictexture.h:192
 	static TRndPixelFormat GetInternalPixelFormat(TRndDynamicTextureFormat format); // rnddynamictexture.cpp:106
 	static bool IsInternallySharedFormat(TRndDynamicTextureFormat format); // rnddynamictexture.cpp:145

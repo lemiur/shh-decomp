@@ -156,6 +156,43 @@ struct TInstRenderDataCylinder : public TInstRenderData
 	virtual ~TInstRenderDataCylinder() {}
 };
 
+struct TInstHandleData : public TRTTI
+{
+	RTTI_DECLARE(TInstHandleData, TRTTI)
+
+	TInstHandleData();
+	virtual ~TInstHandleData();
+
+	int m_nHandleAxis;
+	float m_fScale;
+	bool m_bAxisAligned;
+};
+
+struct TInstRenderDataHandler : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataHandler, TInstRenderData)
+
+	TInstRenderDataHandler();
+	virtual ~TInstRenderDataHandler();
+	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData) { return false; }
+
+	TArray<TInstRenderData*> m_aInstRenderDataArray;
+	TArray<TInstHandleData*> m_aInstHandleDataArray;
+};
+
+inline TInstRenderDataHandler::~TInstRenderDataHandler()
+{
+	for (int i = 0, n = m_aInstHandleDataArray.Length(); i < n; ++i)
+	{
+		delete m_aInstHandleDataArray.At(i);
+	}
+
+	for (int i = 0, n = m_aInstRenderDataArray.Length(); i < n; ++i)
+	{
+		delete m_aInstRenderDataArray.At(i);
+	}
+}
+
 struct TLightFan;
 struct TLensFlare;
 struct TGlow;

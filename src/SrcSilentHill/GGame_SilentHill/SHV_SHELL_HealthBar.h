@@ -27,14 +27,14 @@ struct TUIHealthBarScript : public TUISilentHillScript
 {
 	TUIHealthBarScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIHealthBarScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIHealthBarScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("HealthBarScript"); } // FUNCTION: SHH 0x10d90f00
+	RTTI_DECLARE(TUIHealthBarScript, TUISilentHillScript) // FUNCTION: SHH 0x10d90f40 // FUNCTION: SHH 0x10d90f70 // FUNCTION: SHH 0x10d90ff0 // FUNCTION: SHH 0x10d91020
 	virtual void Init();
 	virtual void InitInLevel();
 	virtual void Tick(float elapsed);
 	void Activate(float activeTime);
 	void Deactivate();
-	bool IsActive() const;
+	bool IsActive() const { return m_bActive; }
 	void IncreaseMax();
 protected:
 	TUIController* GetHealthBarActivateController() const;
@@ -50,6 +50,8 @@ private:
 	float m_currentHealth;
 	int m_activeBarIndex;
 	bool m_bActive;
+public:
+	virtual void OnMapUnload();
 };
 
 }

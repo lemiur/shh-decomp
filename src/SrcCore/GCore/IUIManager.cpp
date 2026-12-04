@@ -20,8 +20,8 @@ namespace _UI { struct TUIFont; }
 #include "../../Slayer/StdOS/PC/StdThreading_PCXbox.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "MouseCursor.h"
-
-
+#include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 
 
 
@@ -251,45 +251,45 @@ void _UI::TUISimpleRenderParameters::AdjustRenderPosition(const TVector& renderP
 
 
 
+_UI::TUITextColorSerializer::TUITextColorSerializer(IUIManager* pManager) // FUNCTION: SHH 0x107cc1a0
+	: m_pManager(pManager)
+{
+}
 
+_UI::TUITextColor* _UI::TUITextColorSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc1c0
+{
+	TUIElement* pElement = m_pManager->ConstructCustomElements(f, name, true, 0);
+	TUITextColor* pTextColor = rtti_cast<TUITextColor>(pElement);
+	if (pTextColor)
+	{
+		return pTextColor;
+	}
+	else
+	{
+		delete pElement;
+	}
+	return 0;
+}
 
+_UI::TUIFontSerializer::TUIFontSerializer(IUIManager* pManager) // FUNCTION: SHH 0x107cc240
+	: m_pManager(pManager)
+{
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+_UI::TUIFont* _UI::TUIFontSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc260
+{
+	TUIElement* pElement = m_pManager->ConstructCustomElements(f, name, true, 0);
+	TUIFont* pFont = rtti_cast<TUIFont>(pElement);
+	if (pFont)
+	{
+		return pFont;
+	}
+	else
+	{
+		delete pElement;
+	}
+	return 0;
+}
 
 _UI::TUIControllerSerializer::TUIControllerSerializer(TUIController* pParent, TUIScreen* pScreen, IUIManager* pManager) // FUNCTION: SHH 0x107cc2e0
 	: m_pParent(pParent), m_pScreen(pScreen), m_pManager(pManager)
@@ -300,10 +300,10 @@ _UI::TUIControllerSerializer::TUIControllerSerializer(TUIController* pParent, TU
 
 
 
-
-
-
-
+_UI::TUIController* _UI::TUIControllerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc310
+{
+	return m_pManager->ConstructCustomControllers(f, name, m_pParent, m_pScreen, true);
+}
 
 
 
@@ -317,24 +317,24 @@ _UI::TUIScreenItemSerializer::TUIScreenItemSerializer(TUIScreenItem* pParent, TU
 
 
 
+_UI::TUIScreenItem* _UI::TUIScreenItemSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc380
+{
+	return m_pManager->ConstructCustomScreenItems(f, name, m_pParent, m_pScreen, true);
+}
 
 
 
 
+_UI::TUIScreenSerializer::TUIScreenSerializer(TUIScreenList* pScreenList, IUIManager* pManager) // FUNCTION: SHH 0x107cc3c0
+	: m_pScreenList(pScreenList), m_pManager(pManager)
+{
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+_UI::TUIScreen* _UI::TUIScreenSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc3f0
+{
+	return m_pManager->ConstructCustomScreens(f, name, m_pScreenList, true);
+}
 
 
 
@@ -345,20 +345,20 @@ _UI::TUIInputTriggerSerializer::TUIInputTriggerSerializer(TUIScreen* pScreen, IU
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+_UI::TUIInputTrigger* _UI::TUIInputTriggerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc460
+{
+	TUIElement* pElement = m_pManager->ConstructCustomElements(f, name, true, m_pScreen);
+	TUIInputTrigger* pInputTrigger = rtti_cast<TUIInputTrigger>(pElement);
+	if (pInputTrigger)
+	{
+		return pInputTrigger;
+	}
+	else
+	{
+		delete pElement;
+	}
+	return 0;
+}
 
 _UI::TUIElement::TUIElement() // FUNCTION: SHH 0x107cc4f0
 {
@@ -451,21 +451,21 @@ _UI::TUIScreen::~TUIScreen() // FUNCTION: SHH 0x107cc970
 	ClearAndDelete(m_dScreenItems);
 }
 
+void _UI::TUIScreen::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cca20 // Recover the XML formatter temporary layout and literal relocation offsets.
+{
+	TUIElement::XML_Serialize(f);
+	f.XML_Attr("FirstFocus", m_currentFocus);
+	f.XML_Attr("TriggerOnGainFocus", m_triggerOnGainFocus);
+	f.XML_ElementInstanceList(TUIScreenItemSerializer(0, this, GetManager()), m_dScreenItems, INT_MAX);
+	f.XML_ElementInstanceList(TUIControllerSerializer(0, this, GetManager()), m_dControllers, INT_MAX);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIScreen::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ccae0
+{
+	TUIElement::GetOptions(aOptionsList);
+	aOptionsList.Opt_AddIDString("FirstFocus", m_currentFocus, 0);
+	aOptionsList.Opt_AddIDString("TriggerOnGainFocus", m_triggerOnGainFocus, 0);
+}
 
 void _UI::TUIScreen::PreCache() // FUNCTION: SHH 0x107ccb50
 {
@@ -778,15 +778,15 @@ _UI::TUIScreenList::~TUIScreenList() // FUNCTION: SHH 0x107cd880
 	ClearAndDelete(m_dFonts);
 }
 
-
-
-
-
-
-
-
-
-
+void _UI::TUIScreenList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cd960 // Recover the four serializers and their formatter temporary layout.
+{
+	f.XML_ElementInstanceList(TUITextColorSerializer(m_pManager), m_dTextColors, INT_MAX);
+	f.XML_ElementInstanceList(TUIFontSerializer(m_pManager), m_dFonts, INT_MAX);
+	f.XML_ChildValueList("ScreenFileName", m_dScreenXMLFileList);
+	f.XML_Attr("FirstScreen", m_firstScreen);
+	f.XML_Attr("ForegroundScreen", m_foregroundScreen);
+	f.XML_Attr("BackgroundScreen", m_backgroundScreen);
+}
 
 
 
@@ -1161,26 +1161,26 @@ void _UI::TUIScreenList::ChangeCurrentScreen(TIDString screenName) // FUNCTION: 
 
 
 
+_UI::TUICamera::~TUICamera() // FUNCTION: SHH 0x107cea90
+{
+	m_pCamera->MarkForDeletion();
+	m_pCamera = 0;
+}
 
+void _UI::TUICamera::Tick(float elapsed) // FUNCTION: SHH 0x107ceac0
+{
+	m_pCamera->AddToRenderList(TRndScene::GetDefaultUI3DListID());
+}
 
+void _UI::TUICamera::ProjectScreenToWorld(TVector& outPoint, const TVector2& inPoint, bool clipNearDepth, float depth) // FUNCTION: SHH 0x107ceae0
+{
+	m_pCamera->ProjectScreen2World(outPoint, inPoint, clipNearDepth, depth);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool _UI::TUICamera::ProjectWorldToScreen(TVector2& outPoint, const TVector& inPoint) // FUNCTION: SHH 0x107ceb10
+{
+	return m_pCamera->ProjectWorld2Screen(outPoint, inPoint, false);
+}
 
 
 
@@ -1473,20 +1473,20 @@ void _UI::IUIManager::HandleEvent(UIEventType eEventType) // FUNCTION: SHH 0x107
 
 
 
-
-
-
-
+_UI::TUIScreenItem* _UI::IUIManager::GetScreenItem(const char* name) const // FUNCTION: SHH 0x107cf7b0
+{
+	return GetScreenItem(TIDStringLiteral(name));
+}
 
 _UI::TUIScreenItem* _UI::IUIManager::GetScreenItem(TIDString name) const // FUNCTION: SHH 0x107cf840
 {
 	return m_pScreenList->GetScreenItem(name);
 }
 
-
-
-
-
+_UI::TUIController* _UI::IUIManager::GetController(const char* name) const // FUNCTION: SHH 0x107cf8a0
+{
+	return GetController(TIDStringLiteral(name));
+}
 
 _UI::TUIController* _UI::IUIManager::GetController(TIDString name) const // FUNCTION: SHH 0x107cf930
 {
@@ -1530,16 +1530,16 @@ _UI::TUIController* _UI::IUIManager::GetController(TIDString name) const // FUNC
 
 
 
+void _UI::IUIManager::SetScriptInterface(TUIScriptInterface* pScript) // FUNCTION: SHH 0x107cfbc0
+{
+	if (m_pScriptInterface)
+	{
+		delete m_pScriptInterface;
+		m_pScriptInterface = 0;
+	}
 
-
-
-
-
-
-
-
-
-
+	m_pScriptInterface = pScript;
+}
 
 
 
@@ -2208,6 +2208,46 @@ void _UI::ILoadingScreenManager::LoadingScreen_Tick(float elapsed) // FUNCTION: 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::ILoadingScreenManager::LoadingScreen_Disable() // FUNCTION: SHH 0x107d32e0
+{
+	if (!m_bGameIsLoading)
+		return;
+
+	m_bGameIsLoading = false;
+	if (m_bLoadingScreenActive)
+	{
+		s_pLoadingThreadSync->WaitDone();
+		s_pLoadingThreadSync->Reset();
+	}
+	TRndDeviceManager::SetOwnerThread();
+	CleanupSingleton();
+}
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x107d6270 ??0?$TArray@PAUTUIController@_UI@@@@QAE@XZ
 // FUNCTION: SHH 0x107d62f0 ??1?$TArray@PAUTUIController@_UI@@@@UAE@XZ
 // FUNCTION: SHH 0x107d63e0 ?OnHeapSwitch@?$TArray@PAUTUIController@_UI@@@@UAEXXZ
@@ -2435,3 +2475,7 @@ template IInstance* TScriptDefTemplate<_UI::ILoadingScreenManager>::CreateInstan
 template TTypeInfoPrim TScriptDefTemplate<_UI::ILoadingScreenManager>::GetTypeInfo();
 // FUNCTION: SHH 0x107e0f80 ?CreateDefaultInstance@?$TScriptDefTemplate@UILoadingScreenManager@_UI@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<_UI::ILoadingScreenManager>::CreateDefaultInstance();
+// FUNCTION: SHH 0x107e03b0 ??$Serialize@UTUIScreen@_UI@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTUIScreen@_UI@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<_UI::TUIScreen>(TXMLPropertyFormatter&, char const*, _UI::TUIScreen&, TArchive&);
+// FUNCTION: SHH 0x107e06f0 ??$Serialize@UTUIScreenList@_UI@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTUIScreenList@_UI@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<_UI::TUIScreenList>(TXMLPropertyFormatter&, char const*, _UI::TUIScreenList&, TArchive&);

@@ -4,6 +4,7 @@
 #include "GMAnimMesh.h"
 #include "StdSequenceOptimizers.hpp"
 #include "StdMem_Track.h"
+#include "GMAttachment.h"
 #include "StdAssert.h"
 
 TAnimPlayState& TAnimPlayState::operator=(const TAnimPlayState& in) // FUNCTION: SHH 0x10bed460
@@ -181,6 +182,13 @@ void TAnimSlot::OnMapUnload() // FUNCTION: SHH 0x10bed920 // Awaiting byte verif
 			m_boneGroupFacial[i] = 0;
 		}
 	}
+}
+
+TGMAnimMesh::~TGMAnimMesh() // FUNCTION: SHH 0x10beef60
+{
+	delete m_pSkeletonState;
+	for (int i = 0; i < m_slots.Length(); ++i)
+		m_slots.At(i).Reset();
 }
 
 void TGMAnimMesh::FreeLevelData() // FUNCTION: SHH 0x10bef3f0 // Awaiting byte verification through the compile junction.
@@ -390,3 +398,27 @@ template TAnimSlot* TArray<TAnimSlot>::Allocate(int);
 // FUNCTION: SHH 0x10bfaad0 ??_E?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bfac10 ??_E?$TArray@UTCBoneAnimTarget@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bfac50 ??_G?$TArray@UTAnimSlot@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10bfbec0 ??$Move@PAUTAnimationRep@TAnimationAPI@@PAU12@@opt@@YAXPAUTAnimationRep@TAnimationAPI@@00@Z
+
+void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
+{
+	if (m_pSkeletonState)
+	{
+		void* pSkelInst = m_pSkeletonState->GetInstanceData();
+		if (pSkelInst)
+		{
+			for (int i = 0; i < m_dAttachment.Length(); ++i)
+				m_dAttachment[i]->SetupBone(pSkelInst);
+		}
+	}
+}
+
+// FUNCTION: SHH 0x10bf92b0 ?GetTypeInfo@TGMAnimMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10bf92e0 ?IsTypeOf@TGMAnimMesh@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10bf9360 ?IsTypeOf@TGMMesh@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10bf9400 ?GetParentTypeInfo@TGMAnimMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10bf9430 ?GetTypeName@TGMAnimMesh@@UAEPBDXZ
+// FUNCTION: SHH 0x10bf9450 ?GetSkelInst@TGMAnimMesh@@UBEPAXXZ
+// FUNCTION: SHH 0x10bf94a0 ?GetRagdollMgr@TGMAnimMesh@@UAEPAUTHavokRagdollManager@@XZ
+// FUNCTION: SHH 0x10bf94c0 ??_ETGMAnimMesh@@UAEPAXI@Z

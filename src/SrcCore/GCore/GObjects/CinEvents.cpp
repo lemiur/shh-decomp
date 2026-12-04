@@ -11,7 +11,7 @@
 #include "IFXHandleManager.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "XMLSpecialFXManager.h"
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -397,6 +397,19 @@ void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
+void TCinEvent_GhostObject::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b400
+{
+	pCine->HideObject(TIDString(m_meshName), m_hide);
+}
+
+
+
+void TCinEvent_GhostObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b470
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("MeshName", m_meshName);
+	f.XML_Attr("Hide", m_hide);
+}
 
 
 
@@ -413,26 +426,13 @@ void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_HideMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b5b0
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("MeshName", m_meshName);
+	f.XML_Attr("MaterialName", m_materialName);
+	f.XML_Attr("Hide", m_hide);
+}
 
 
 
@@ -466,6 +466,14 @@ void TCinEvent_PlaySound::Event_Trigger(IStreamedCinematicManager* pCine) // FUN
 
 
 
+void TCinEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b7a0
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("File", m_soundFile);
+	f.XML_Attr("Volume", m_volume);
+	f.XML_Attr("Pitch", m_pitch);
+	f.XML_Attr("Range", m_range);
+}
 
 
 
@@ -490,21 +498,13 @@ void TCinEvent_PlaySound::Event_Trigger(IStreamedCinematicManager* pCine) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b8f0
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("MeshName", m_meshName);
+	f.XML_Attr("RefID", m_refID);
+	f.XML_Attr("Event", m_eventName);
+}
 
 
 
@@ -522,13 +522,13 @@ void TCinEvent_TriggerIObject::Event_Trigger(IStreamedCinematicManager* pCine) /
 
 
 
+void TCinEvent_TriggerIObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b9b0
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
 
-
-
-
-
-
-
+	f.XML_Attr("ObjectID", m_id);
+	f.XML_Attr("Trigger", m_bTrigger);
+}
 
 
 
@@ -688,24 +688,24 @@ TCinEvent_ShowMaterial::TCinEvent_ShowMaterial() : m_ShowMaterial(true) // FUNCT
 
 
 
+void TCinEvent_ShowMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074c100
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("ShowMaterial", m_ShowMaterial);
+	f.XML_Attr("MaterialName", m_MaterialName);
+	f.XML_Attr("ObjectName", m_ObjectName);
+}
 
 
 
+void TCinEvent_ShowMaterial::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074c160
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_MaterialName.IsEmpty())
+	{
+		StdGetInterface()->base.pIF->pRes->PreCache(m_MaterialName, RESOURCETYPE_MATERIAL, 0);
+	}
+}
 
 
 
@@ -763,17 +763,17 @@ TCinEvent_TextureSwap::TCinEvent_TextureSwap() : m_TextureNdx(0), m_MaterialNdx(
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_TextureSwap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074c6c0
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("TextureName", m_TextureName);
+	f.XML_Attr("ObjectName", m_ObjectName);
+	f.XML_Attr("MeshIndex", m_MeshNdx);
+	f.XML_Attr("MeshName", m_meshName);
+	f.XML_Attr("MaterialIndex", m_MaterialNdx);
+	f.XML_Attr("MaterialName", m_materialName);
+	f.XML_Attr("TextureIndex", m_TextureNdx);
+}
 
 
 
@@ -896,13 +896,13 @@ TCinEvent_ShowSubMesh::TCinEvent_ShowSubMesh() : m_ShowSubMesh(true) // FUNCTION
 
 
 
-
-
-
-
-
-
-
+void TCinEvent_ShowSubMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074d0b0
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("ShowSubMesh", m_ShowSubMesh);
+	f.XML_Attr("SubMeshName", m_SubMeshName);
+	f.XML_Attr("ObjectName", m_ObjectName);
+}
 
 
 
@@ -1007,13 +1007,13 @@ TCinEvent_TriggerFacialSequence::TCinEvent_TriggerFacialSequence() : m_iSpeed(10
 
 
 
-
-
-
-
-
-
-
+void TCinEvent_TriggerFacialSequence::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074d890
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("InstanceName", m_strInstanceName);
+	f.XML_Attr("FacialSequence", m_strFacialSequence);
+	f.XML_Attr("Speed", m_iSpeed);
+}
 
 
 
@@ -1049,12 +1049,12 @@ TCinEvent_SetFacialMood::TCinEvent_SetFacialMood() // FUNCTION: SHH 0x1074dac0
 
 
 
-
-
-
-
-
-
+void TCinEvent_SetFacialMood::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074db40
+{
+	TCinEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("InstanceName", m_strInstanceName);
+	f.XML_Attr("FacialMood", m_strFacialMood);
+}
 
 
 
@@ -1198,16 +1198,16 @@ void TCinEvent_TriggerDepthOfField::Event_Trigger(IStreamedCinematicManager*) //
 
 
 
+void TCinEvent_PlayFootStep::FrameTick(int tick, IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ebb0
+{
+	int i = 0;
+	for (int count = m_dFrames.Length(); i < count; ++i)
+	{
 
-
-
-
-
-
-
-
-
-
+		if (tick == m_dFrames[i].m_frameNumber)
+			Event_Trigger(pCine);
+	}
+}
 
 void TCinEvent_PlayFootStep::TFootstepFrame::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074ec20 // Needs the original XML formatter expansion and property call sequence.
 {
@@ -1341,39 +1341,39 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x1074ae10 ?Init@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074aef0 ?Event_StartPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074b350 ?Event_StopPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b400 ?Event_Trigger@TCinEvent_GhostObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b470 ?XML_Serialize@TCinEvent_GhostObject@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
+
 // STUB: SHH 0x1074b4c0 ?Event_Trigger@TCinEvent_HideMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b5b0 ?XML_Serialize@TCinEvent_HideMaterial@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074b610 ?Init@TCinEvent_PlaySound@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b7a0 ?XML_Serialize@TCinEvent_PlaySound@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074b810 ?Init@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074b870 ?Event_Trigger@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b8f0 ?XML_Serialize@TCinEvent_TriggerFX@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
-// STUB: SHH 0x1074b9b0 ?XML_Serialize@TCinEvent_TriggerIObject@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
+
 // STUB: SHH 0x1074bd00 ?Event_Trigger@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074be20 ?Event_StopPlaying@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074bfe0 ?Event_Trigger@TCinEvent_LetterBoxControl@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074c100 ?XML_Serialize@TCinEvent_ShowMaterial@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
-// STUB: SHH 0x1074c160 ?PreCache@TCinEvent_ShowMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
+
 // STUB: SHH 0x1074c1c0 ?Event_Trigger@TCinEvent_ShowMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074c4e0 ?Init@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074c620 ?PreCache@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074c6c0 ?XML_Serialize@TCinEvent_TextureSwap@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074c770 ?Event_Trigger@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074d0b0 ?XML_Serialize@TCinEvent_ShowSubMesh@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074d110 ?Event_Trigger@TCinEvent_ShowSubMesh@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074d5f0 ?Event_Trigger@TCinEvent_EnableCulling@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074d890 ?XML_Serialize@TCinEvent_TriggerFacialSequence@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074d8f0 ?Event_Trigger@TCinEvent_TriggerFacialSequence@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074db40 ?XML_Serialize@TCinEvent_SetFacialMood@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074db90 ?Event_Trigger@TCinEvent_SetFacialMood@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074dd60 ?XML_Serialize@TCinEvent_TriggerDepthOfField@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
 // STUB: SHH 0x1074de60 ?Init@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074e140 ?Event_Trigger@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074e9d0 ?XML_Serialize@TCinEvent_PlayFootStep@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
 // STUB: SHH 0x1074eab0 ??1TCinEvent_PlayFootStep@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x1074ebb0 ?FrameTick@TCinEvent_PlayFootStep@@UAEXHPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 // FUNCTION: SHH 0x10750350 ??_GTCinEvent_LinkInstance@@UAEPAXI@Z
 // FUNCTION: SHH 0x10750540 ??_ETCinEvent_TriggerHUDMesh@@UAEPAXI@Z
 // FUNCTION: SHH 0x107506e0 ??_GTCinEvent_GhostPlayer@@UAEPAXI@Z
@@ -1392,9 +1392,9 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x10751b80 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10751d60 ??$XML_Attr@E@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAE@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10752080 ??$XML_Attr@G@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAG@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x10752130 ??$GetIntValue@G@@YAXAAGABUTString@@@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10752130 ??$GetIntValue@G@@YAXAAGABUTString@@@Z
 // FUNCTION: SHH 0x10752a20 ??1TCinMeshRenderLink@@QAE@XZ
 // STUB: SHH 0x10752a40 ??$SerializeAttribute@E@TXMLPropNodeLink@@QAEXPBDABE@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107530c0 ??$SerializeAttribute@G@TXMLPropNodeLink@@QAEXPBDABG@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x107530c0 ??$SerializeAttribute@G@TXMLPropNodeLink@@QAEXPBDABG@Z
 // FUNCTION: SHH 0x10753f00 ??$UninitializedCopy@PAUTCinMeshRenderLink@@PAU1@@opt@@YAXPAUTCinMeshRenderLink@@00@Z
 // FUNCTION: SHH 0x107540e0 ??$MoveOpt@PAUTCinMeshRenderLink@@PAU1@@detail@opt@@YAXPAUTCinMeshRenderLink@@00U?$IsPODTag@$0A@@01@@Z

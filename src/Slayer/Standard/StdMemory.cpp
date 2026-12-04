@@ -664,13 +664,13 @@ void Mem_PushCategory(const char* pBuffer, TMemoryGroup group) // FUNCTION: SHH 
 
 
 
-void Mem_PopCategory(const char* pBuffer) // STUB: SHH 0x100fe230 // Mismatch reporting, assertion cleanup and optimized branch layout still differ.
+void Mem_PopCategory(const char* pBuffer) // FUNCTION: SHH 0x100fe230
 {
 	TThreadMemCategoryStat* pThreadStats = GetThreadMemCategoryStatsPtr();
 	if (!pThreadStats)
 		return;
 
-	if (pThreadStats->nMemCategoryStack == 0)
+	if (pThreadStats->nMemCategoryStack <= 0)
 	{
 		Log(TErrorString("Memory category stack underflow by %s", pBuffer));
 		Mem_LogCategoryStack();
@@ -1430,28 +1430,30 @@ unsigned int Mem_GetAllocationSize(void* pData) // FUNCTION: SHH 0x100fd5d0
 	return (static_cast<TMemCategoryNode*>(pData) - 1)->size;
 }
 
-void Mem_QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short)) // STUB: SHH 0x100fd650 // Optimized filtered callback control flow and relocation placement differ.
+void Mem_QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short)) // FUNCTION: SHH 0x100fd650
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
 	for (TMemCategoryNode* pNode = pMemList; pNode; pNode = pNode->pNext)
 	{
 		if (pNode->refinementCategory >= minIndex && pNode->refinementCategory <= maxIndex)
 		{
-			if (!cbfn(pNode->size + pNode->padding, pNode->refinementCategory, s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].group))
+			TMemoryGroup group = s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].group;
+			if (!cbfn(pNode->size + pNode->padding, pNode->refinementCategory, group))
 				return;
 		}
 	}
 	StdSystemMemTracker::QueryRefinementCategory(minIndex, maxIndex, cbfn, 0);
 }
 
-void Mem_QueryRefinementCategory_Extended(short minIndex, short maxIndex, bool (*cbfn)(int, short, short, const char*, int)) // STUB: SHH 0x100fd740 // Optimized extended callback control flow and relocation placement differ.
+void Mem_QueryRefinementCategory_Extended(short minIndex, short maxIndex, bool (*cbfn)(int, short, short, const char*, int)) // FUNCTION: SHH 0x100fd740
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
 	for (TMemCategoryNode* pNode = pMemList; pNode; pNode = pNode->pNext)
 	{
 		if (pNode->refinementCategory >= minIndex && pNode->refinementCategory <= maxIndex)
 		{
-			if (!cbfn(pNode->size + pNode->padding, pNode->refinementCategory, s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].group, "?", 0))
+			TMemoryGroup group = s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].group;
+			if (!cbfn(pNode->size + pNode->padding, pNode->refinementCategory, group, "?", 0))
 				return;
 		}
 	}

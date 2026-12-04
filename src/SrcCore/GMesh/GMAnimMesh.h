@@ -173,4 +173,9 @@ protected:
 	THavokRagdollManager m_RagdollMgr; /* +0x7F4 */
 }; // sizeof 0x820
 
+inline void* TGMAnimMesh::GetSkelInst() const
+{
+	return m_pSkeletonState ? m_pSkeletonState->GetInstanceData() : 0;
+}
+
 #endif
