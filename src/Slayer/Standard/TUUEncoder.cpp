@@ -12,7 +12,7 @@ enum
 	UU_TRAILER_ALLOWANCE = 8
 };
 
-
+// Adapted from ATL's atlenc.h UUEncode and UUDecode; the local names follow it.
 
 
 int TUUEncoder::UUEncodeGetRequiredLength(int nSrcLen) // FUNCTION: SHH 0x10108150
