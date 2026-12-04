@@ -12,7 +12,7 @@ struct TVector2;
 
 struct TControllerCheatDisplay : public TInteractiveConsoleDebugDisplay
 {
-private:
+private: friend struct TPhysicsCheatDisplay;
 	TControllerCheatDisplay(); // controllercheatdisplay.cpp:19
 	virtual ~TControllerCheatDisplay(); // override, controllercheatdisplay.cpp:24
 	TI_C_D_D_CommandList m_displayCommand; /* +0x0AC */
