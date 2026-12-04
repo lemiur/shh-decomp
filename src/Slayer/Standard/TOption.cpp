@@ -468,12 +468,15 @@ void TOption_Double::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca
 	Data() = pHandler->GetNumeric(unk10, Data(), m_min, m_max);
 }
 
-TString TOption_Color::GetDataValue() const // STUB: SHH 0x10ca2ee0 // Recover the variadic color component evaluation.
+TString TOption_Color::GetDataValue() const // STUB: SHH 0x10ca2ee0 // Only the r and b slots are swapped; the names r, g, b give the opposite order
 {
-	return TString("r: %d, g: %d, b: %d", Data().r, Data().g, Data().b);
+	int r = Data().r;
+	int g = Data().g;
+	int b = Data().b;
+	return TString("r: %d, g: %d, b: %d", r, g, b);
 }
 
-void TOption_Color::SetDataValue(TString value) // STUB: SHH 0x10ca2ff0 // Resolve channel local placement and the inlined color store.
+void TOption_Color::SetDataValue(TString value) // STUB: SHH 0x10ca2ff0 // Only the r and b slots are swapped; the names r, g, b give the opposite order
 {
 	int r = 0;
 	int g = 0;
@@ -892,9 +895,6 @@ void TOption_IntDropList::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0
 {
 	Data() = pHandler->GetComboIndex();
 }
-
-
-
 
 
 
