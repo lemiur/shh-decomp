@@ -94,3 +94,11 @@ void TRagdollMapper::MapPoseRtoS(const hkQsTransform* poseAModel, const hkQsTran
 {
 	m_pSkeletonMapperRagToSkel->mapPose(poseAModel, poseBOriginalLocal, poseBModelInOut, hkaSkeletonMapper::NO_CONSTRAINTS);
 }
+
+unsigned int TRagdollMapper::MapSkelBoneToRagdollBone(unsigned int skelbone) // FUNCTION: SHH 0x10f91a90
+{
+	const hkaSkeletonMapperData::SimpleMapping* mapping = hkaSkeletonMapperUtils::findSimpleMapping(static_cast<short>(skelbone), *m_SkelToRag);
+	if (!mapping)
+		return -1;
+	return mapping->m_boneB;
+}

@@ -44,4 +44,22 @@ struct TAIDebugMgr
 	if ((TAIDebugMgr::m_nDebugLevelFlags & (level)) > 0) \
 		TAIDebugMgr::AddMessage((level), (pAI), (cat), (msg), __FILE__, __LINE__)
 
+#include "StdString.h"
+
+struct TAIDebugMsg
+{
+	TString m_debugMsg;
+	char* m_fileName;
+	char* m_category;
+	int m_lineNum;
+	int m_debugLevel;
+	TAI* m_pAI;
+	float m_fTime;
+	TAIDebugMsg* m_pNext;
+
+	TAIDebugMsg(int, TAI*, char*, char*, int);
+	TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char* msg, char* fileName, int lineNum);
+	TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum);
+	TAIDebugMsg& operator+(TString&);
+};
 #endif

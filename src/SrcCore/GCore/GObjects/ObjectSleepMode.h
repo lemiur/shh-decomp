@@ -6,7 +6,7 @@ struct TSleepMode {
 	bool Asleep() { return asleep; } // objectsleepmode.h:30
 	short inSector; /* +0x000 */
 	bool neverSleep; /* +0x002 */
-private:
+private: friend struct IObject;
 	bool asleep; /* +0x003 */
 }; // sizeof 0x4
 

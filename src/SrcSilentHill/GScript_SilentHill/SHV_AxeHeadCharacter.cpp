@@ -426,9 +426,9 @@ void char_script_AxeHead::ExecuteConditionalScripts(float elapsed) // STUB: SHH 
 
 
 
-void char_script_AxeHead::Bounds_Update() // STUB: SHH 0x10991260
+void char_script_AxeHead::Bounds_Update() // FUNCTION: SHH 0x10991260
 {
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); // NOTE: original declares c and never uses it
 
 
 

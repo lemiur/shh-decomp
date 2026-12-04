@@ -2099,3 +2099,14 @@ template TInstanceProperty_Component* rtti_cast<TInstanceProperty_Component>(TRT
 // STUB: SHH 0x10320580 ?SetAllocLength@?$TArray@UTGMMeshSpec@@@@QAEXH@Z
 template void TArray<TGMMeshSpec>::SetAllocLength(int);
 // STUB: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z
+
+// FUNCTION: SHH 0x10320320 ??$WriteArrayHeader@UTTypeInfoPrim@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTTypeInfoPrim@@@@@Z
+// FUNCTION: SHH 0x103203e0 ??$WriteArrayHeader@UTGMMeshSpec@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTGMMeshSpec@@@@@Z
+// FUNCTION: SHH 0x10320780 ??$UninitializedCopy@PAUTGMMeshSpec@@PAU1@@opt@@YAXPAUTGMMeshSpec@@00@Z
+// FUNCTION: SHH 0x10320b90 ??$MoveOpt@PAUTGMMeshSpec@@PAU1@@detail@opt@@YAXPAUTGMMeshSpec@@00U?$IsPODTag@$0A@@01@@Z
+#include "TPropertyTemplates.h"
+// FUNCTION: SHH 0x1031e600 ??$rtti_cast@$$CBUTProperty_Controller@@@@YAPBUTProperty_Controller@@PBUTRTTI@@@Z
+template TProperty_Controller const* rtti_cast<TProperty_Controller const >(TRTTI const*);
+
+// FUNCTION: SHH 0x1031c790 ?OnMapUnload@?$THashString@PAUTProperty@@$0FOJ@@@QAEXXZ
+template void THashString<TProperty*, 1513>::OnMapUnload();

@@ -60,7 +60,7 @@ struct TCamComGrapple : public TCameraControlComponentBase /* +0x0 */, public TC
 private:
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime); // override, shv_camcomgrapple.cpp:235
     virtual void GetDebugStrings(TArray<TColorString>& strings); // override, shv_camcomgrapple.cpp:40
-
+    friend struct TConsoleDebugDisplayGrappleCam;
 
 
 

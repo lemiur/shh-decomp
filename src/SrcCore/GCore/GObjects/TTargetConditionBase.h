@@ -39,8 +39,8 @@ struct TTC_BlockAllTargeting : public TTargetConditionBase {
 	virtual void Reset(); // override, ttargetconditionbase.h:60
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, ttargetconditionbase.h:61
 	virtual bool IsConditionGood(); // override, ttargetconditionbase.h:62
-	void Block(); // ttargetconditionbase.h:64
-	void Unblock(); // ttargetconditionbase.h:65
+	void Block() { m_bIsBlocked = true; } // ttargetconditionbase.h:64
+	void Unblock() { m_bIsBlocked = false; } // ttargetconditionbase.h:65
 	void SetBlocking(bool);
 private:
 	bool m_bIsBlocked;
@@ -228,5 +228,28 @@ inline bool TTC_NothingToLookAt::IsConditionGood()
 {
 	return true;
 }
+
+struct TTargetListBase;
+
+struct TTargetConditionTargetListBase : public TTargetConditionBase
+{
+	RTTI_DECLARE_NO_ID(TTargetConditionTargetListBase, TTargetConditionBase)
+	TTargetConditionTargetListBase(TTargetListBase* pTargetList);
+
+private:
+	TTargetListBase* m_pTargetList;
+};
+
+struct TTC_CinematicSelector : public TTargetConditionTargetListBase
+{
+	RTTI_DECLARE_NO_ID(TTC_CinematicSelector, TTargetConditionBase)
+	TTC_CinematicSelector(TTargetListBase* pTargetList);
+	virtual void Reset();
+	virtual void UpdateCondition(ICharacter* pChar, float elapsed);
+	virtual bool IsConditionGood();
+
+private:
+	bool m_bInCinematic;
+};
 
 #endif

@@ -535,7 +535,7 @@ struct TUIScreenList
 
 	IUIManager* GetManager() const { return m_pManager; }
 	TUIScreen* GetScreen(const TIDString& name) const;
-	TUIScreen* GetCurrentScreen() const;
+	TUIScreen* GetCurrentScreen() const { return m_pCurrentScreen; }
 	TUIScreen* GetForegroundScreen() const;
 	TUIScreen* GetBackgroundScreen() const;
 	TUITextColor* GetTextColor(const TIDString& name) const;
@@ -788,5 +788,33 @@ public:
 extern const char* UI_LANGUAGES[];
 
 } // namespace _UI
+
+namespace _UI
+{
+struct TUITextColorSerializer
+{
+	TUITextColorSerializer(IUIManager* pManager);
+	TUITextColor* operator()(TXMLPropertyFormatter& f, const char* name) const;
+private:
+	IUIManager* m_pManager;
+};
+
+struct TUIFontSerializer
+{
+	TUIFontSerializer(IUIManager* pManager);
+	TUIFont* operator()(TXMLPropertyFormatter& f, const char* name) const;
+private:
+	IUIManager* m_pManager;
+};
+
+struct TUIScreenSerializer
+{
+	TUIScreenSerializer(TUIScreenList* pScreenList, IUIManager* pManager);
+	TUIScreen* operator()(TXMLPropertyFormatter& f, const char* name) const;
+private:
+	TUIScreenList* m_pScreenList;
+	IUIManager* m_pManager;
+};
+}
 
 #endif

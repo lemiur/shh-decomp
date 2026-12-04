@@ -291,6 +291,15 @@ protected:
 	unsigned int m_nTargetSelectionActionSetID; /* +0x2B4 */
 	unsigned int m_nGoalSetID; /* +0x2B8 */
 	unsigned int m_nActivitySetID; /* +0x2BC */
+public:
+	void Set_MovementUrgency(EAIMoveUrgency eUrgency) { m_eMoveUrgency = eUrgency; }
+	void Set_DestIsDynamic(bool bDestIsDynamic) { m_bDestIsDynamic = bDestIsDynamic; }
+	void Set_DestinationHint(IAIHint* pHint) { m_pDestHint = pHint; }
+	void Set_DynamicRepathThreshold(float fThreshold) { m_fDynamicRepathThreshold = fThreshold; }
+	void Set_DestDistanceThreshold(float fThreshold) { m_fDestDistanceThreshold = fThreshold; }
+	EAITargetType Get_TargetType() const { return m_eTargetType; }
+	void Set_StalkMode(EAIStalkMode eStalkMode) { m_eStalkMode = eStalkMode; }
+	void Set_AttackZoneTarget(EAIAttackQuadrant quadrant, int target) { m_AttackZones[quadrant] = target; }
 }; // sizeof 0x2C0
 
 #endif

@@ -323,3 +323,6 @@ void TSilentHillRichPresenceDatabase::SlayEd_GetNameList(TArray<const char*>& dE
 // FUNCTION: SHH 0x10e4aab0 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillRichPresence@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e4aae0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillRichPresence@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e4ac80 ??_G?$TScriptDefTemplate@UISilentHillRichPresence@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10e4a410 ??$Serialize@UTSilentHillRichPresenceDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillRichPresenceDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillRichPresenceDatabase&, TArchive&);

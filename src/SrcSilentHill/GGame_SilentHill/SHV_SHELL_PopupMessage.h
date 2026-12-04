@@ -23,7 +23,7 @@ struct TUIPopupMessageScript : public TUIScript
 {
 	TUIPopupMessageScript(TUIScriptInterface* pMasterScript);
 	virtual ~TUIPopupMessageScript();
-	virtual TIDString GetScriptName();
+	virtual TIDString GetScriptName() { return TIDStringLiteral("PopupMessageScript"); } // FUNCTION: SHH 0x10db8510
 	RTTI_DECLARE(TUIPopupMessageScript, TUIScript) // FUNCTION: SHH 0x10db8550 // FUNCTION: SHH 0x10db8580 // FUNCTION: SHH 0x10db8600 // FUNCTION: SHH 0x10db8630
 	virtual void Tick(float elapsed);
 	virtual void OnMapUnload();

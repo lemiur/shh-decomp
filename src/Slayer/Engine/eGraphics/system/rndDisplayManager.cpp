@@ -8,10 +8,10 @@
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdSimple.h"
 #include <stdio.h>
-
-
-
-
+#include "rndDeviceManager.h"
+#include "../Scene/RndCamera.hpp"
+TRndCamera TRndDisplayManager::s_default2DCamera(RND_CAMERA_2D | 0x8); // GLOBAL: SHH 0x11e58e80
+TRndCamera TRndDisplayManager::s_defaultScreenFXCamera(RND_CAMERA_2D); // GLOBAL: SHH 0x11e58aa0
 TRndRenderTargetGroup* TRndDisplayManager::s_pRenderTargetGroup;
 TRndPShader* TRndDisplayManager::s_pBlurShader;
 TRndTexture* TRndDisplayManager::s_pQtrResBackbuffer;
@@ -87,14 +87,14 @@ TRndDisplayManager::~TRndDisplayManager() // FUNCTION: SHH 0x1114c0b0
 }
 
 
-void TRndDisplayManager::InitDefaultCameras() // STUB: SHH 0x1114c0e0 // The PC camera construction and default-camera setup are incomplete.
+void TRndDisplayManager::InitDefaultCameras() // FUNCTION: SHH 0x1114c0e0
 {
+	float screenWidth, screenHeight;
+	TRndDeviceManager::GetDisplayResolution(screenWidth, screenHeight, 0);
 
 
-
-
-
-
+	s_default2DCamera.SetAspectRatio(1.0f);
+	s_defaultScreenFXCamera.SetAspectRatio(screenHeight / screenWidth);
 
 }
 
