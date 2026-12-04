@@ -29,8 +29,8 @@ bool TLightEffectTemplate::Init() // FUNCTION: SHH 0x107ba4a0
 
 
 #include "TInstRenderData.h"
-
-
+#include "../../GMesh/GMAttachment.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 TLightFanFlare* TLightEffectTemplate::GetLightEffect() // FUNCTION: SHH 0x107ba610
 {
@@ -526,28 +526,28 @@ void TLightEffectInfo::GetInstanceWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc6
 		Matrix4Mul(&mat, &pManagerInstance->m_matOffset, &mat);
 }
 
+void TLightEffectInfo::GetParentWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc6b0
+{
+	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pInstance)
+	{
+		mat.Identity();
+	}
+	else if (pInstance->m_pAttachment)
+	{
+		mat = pInstance->m_pAttachment->GetWorld();
+	}
+	else if (pInstance->m_boneIndex != -1)
+	{
+		TGMMesh* pMesh = pInstance->m_pObject->Mesh();
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pMesh->GetSkelInst(), pInstance->m_boneIndex, mat);
+	}
+	else if (pInstance->m_pObject)
+	{
+		mat = pInstance->m_pObject->Mtx_GetWorld();
+	}
+}
 
 
 void TLightEffectInfo::SetInstanceWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc7e0 // Verify the inverse and multiplication result lifetimes.
@@ -1654,7 +1654,7 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 // STUB: SHH 0x107bbfc0 ?Init@TLightEffectInfo@@QAE_NXZ // The attachment, bone, and manager resolution path is open.
 
 
-// STUB: SHH 0x107bc6b0 ?GetParentWorld@TLightEffectInfo@@QAEXAAUTMatrix4@@@Z // The parent and attachment transform resolution is open.
+
 
 
 
@@ -1671,8 +1671,9 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 // STUB: SHH 0x107bf750 ?SlayEd_BorrowData@ILightEffectsManager@@UAE_NPAUIObject@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // FUNCTION: SHH 0x107c1870 ??_ETInstRenderDataLightFan@@UAEPAXI@Z
-// STUB: SHH 0x107c18b0 ?InterpColor@@YAXAAUTRGB@@ABU1@1ABM@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
-// STUB: SHH 0x107c2350 ??$Prop_AddInstPtr@UILightEffectsManager@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UILightEffectsManager@@@@G@Z // The native property-registration caller has not been reconstructed.
+
+// FUNCTION: SHH 0x107c2350 ??$Prop_AddInstPtr@UILightEffectsManager@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UILightEffectsManager@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<ILightEffectsManager>(const char*, IInstancePtr<ILightEffectsManager>&, unsigned short);
 // STUB: SHH 0x107c3400 ??$Prop_AddGrpList__@UTLightEffectTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectTemplate@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // STUB: SHH 0x107c37c0 ??$Prop_AddGrpList__@UTLightEffectInstance@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLightEffectInstance@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
 // STUB: SHH 0x107c3b80 ??$Prop_AddGrpList__@UTLensFlareStripped@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLensFlareStripped@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.

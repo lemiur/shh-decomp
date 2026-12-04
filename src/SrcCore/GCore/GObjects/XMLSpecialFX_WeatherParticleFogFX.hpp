@@ -13,7 +13,7 @@ struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
 		: TXMLSpecialFX(XML_SFX_WEATHER_PARTICLEFOG)
 	{}
 
-	virtual ~TWeatherParticleFogFX() // STUB: SHH 0x10369cf0
+	virtual ~TWeatherParticleFogFX() // FUNCTION: SHH 0x10369cf0
 	{
 		TWeatherFXTextures::Unlock(m_particleFogTexture, m_textureFilename);
 	}
@@ -44,6 +44,27 @@ inline TXMLSpecialFX* TWeatherParticleFogFX::CreateCopy() // FUNCTION: SHH 0x103
 	*pNewFx = *this;
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
+}
+
+inline void TWeatherParticleFogFX::LockResources() // STUB: SHH 0x10369b60 // Retail reserves additional stack space around the resource calls.
+{
+	if (m_textureFilename.IsEmpty())
+		return;
+	Mem_PushCategory("Weather Textures", MEMORYGROUP_FX_UI);
+	TWeatherFXTextures::Lock(m_particleFogTexture, m_textureFilename);
+	Mem_PopCategory("Weather Textures");
+}
+
+inline void TWeatherParticleFogFX::PreCacheResources() // STUB: SHH 0x10369c00 // Retail reserves additional stack space around the texture precache call.
+{
+	if (m_textureFilename.IsEmpty())
+		return;
+	TWeatherFXTextures::Precache(m_particleFogTexture, m_textureFilename);
+}
+
+inline void TWeatherParticleFogFX::UnlockResources() // FUNCTION: SHH 0x10369c80
+{
+	TWeatherFXTextures::Unlock(m_particleFogTexture, m_textureFilename);
 }
 
 #endif

@@ -51,12 +51,12 @@ TDecalSurfaceParams::TDecalSurfaceParams(const TDecalSurfaceParams& DecalSurface
 }
 
 
-TDecalSurfaceParams::~TDecalSurfaceParams() // STUB: SHH 0x101ac5b0
+TDecalSurfaceParams::~TDecalSurfaceParams() // FUNCTION: SHH 0x101ac5b0
 {
 	for (TResource<TRndMaterial>* pMaterial = m_materials.Begin(); pMaterial != m_materials.End(); ++pMaterial)
 	{
 		if (pMaterial->IsPtrValid() && IStandard->base.pIF->pRes)
-			IStandard->base.pIF->Res()->Unlock(pMaterial->GetResourceBase(), false, false);
+			IStandard->base.pIF->Res()->Unlock(pMaterial->m_pResBase, false, false);
 	}
 	m_materials.Clear();
 }

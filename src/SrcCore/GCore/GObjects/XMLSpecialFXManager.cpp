@@ -633,7 +633,7 @@ template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateDefaultInsta
 // STUB: SHH 0x1081b4c0 ??1?$DisplayObjectBase@UTWeatherFXTextures@@@@QAE@XZ
 // FUNCTION: SHH 0x1081b5b0 ??1?$DisplayObjectBase@UTWeatherFogFX@@@@QAE@XZ
 // FUNCTION: SHH 0x1081b6a0 ??1TWeatherFogFX@@UAE@XZ
-// STUB: SHH 0x1081b720 ??1?$DisplayObjectBase@UTWeatherParticleFogFX@@@@QAE@XZ
+// FUNCTION: SHH 0x1081b720 ??1?$DisplayObjectBase@UTWeatherParticleFogFX@@@@QAE@XZ
 // FUNCTION: SHH 0x1081b820 ??1?$DisplayObjectBase@UTWeatherRainFX@@@@QAE@XZ
 // FUNCTION: SHH 0x1081b950 ??1TWeatherRainFX@@UAE@XZ
 // FUNCTION: SHH 0x1081ba10 ??1?$DisplayObjectBase@UTWeatherSnowFX@@@@QAE@XZ
