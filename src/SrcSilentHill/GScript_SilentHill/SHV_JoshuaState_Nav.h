@@ -8,11 +8,11 @@ struct TScriptState_joshua_nav : public scripting::TScriptStateImpl<T>
 {
 	enum
 	{
-		score = 0,
+		score = 1,
 	};
 
 	TScriptState_joshua_nav(T* owner)
-		: scripting::TScriptStateImpl<T>(owner, "joshua_nav", 1, score)
+		: scripting::TScriptStateImpl<T>(owner, "joshua_nav", 0x10000000, score)
 	{
 	}
 

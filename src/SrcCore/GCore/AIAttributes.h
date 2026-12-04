@@ -215,7 +215,7 @@ struct TAIAttributes
 	float Get_MinDistForRangedAttacks(); // aiattributes.h:348
 	void Set_MinDistForRangedAttacks(float);
 	float Get_Accuracy(); // aiattributes.h:351
-	void Set_Accuracy(float fAccuracy); // aiattributes.h:352
+	void Set_Accuracy(float fAccuracy) { m_Data.m_fAccuracy = fAccuracy; } // aiattributes.h:352
 	float Get_SplineGen_TanOffsetInchesPerFootPerSecond(); // aiattributes.h:358
 	void Set_SplineGen_TanOffsetInchesPerFootPerSecond(float);
 	float Get_SplineGen_MaxTanDistance(); // aiattributes.h:360
