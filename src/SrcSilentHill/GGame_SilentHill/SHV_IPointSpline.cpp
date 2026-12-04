@@ -716,6 +716,69 @@ void TSplineCR::RemoveAll() // FUNCTION: SHH 0x10eafea0
 	m_numCombinedSegments = 0;
 }
 
+TVector TSplineCR::InterpVector(float time) // FUNCTION: SHH 0x10eaff40
+{
+	if (!m_bInited && !Init())
+		return TVector::ZERO;
+
+	if (time < 0.0)
+		time = 0.0f;
+
+	unsigned int numSegments = NumSegments();
+	if (time >= numSegments)
+	{
+		if (m_pNextSpline)
+			return m_pNextSpline->InterpVector(time - numSegments);
+
+		time = numSegments - (double)0.001f;
+	}
+
+	return SplineCRInterp(time, m_dpControlPoints);
+}
+
+
+TVector TSplineCR::FirstDerivative(float time) // FUNCTION: SHH 0x10eb0470
+{
+	if (!m_bInited && !Init())
+		return TVector::ZERO;
+
+	if (time < 0.0)
+		time = 0.0f;
+
+	unsigned int numSegments = NumSegments();
+	if (time >= numSegments)
+	{
+		if (m_pNextSpline)
+			return m_pNextSpline->FirstDerivative(time - numSegments);
+
+		time = numSegments - (double)0.001f;
+	}
+
+	return SplineCRFirstDerivative(time, m_dpControlPoints);
+}
+
+
+TVector TSplineCR::SecondDerivative(float time) // FUNCTION: SHH 0x10eb0620
+{
+	if (!m_bInited && !Init())
+		return TVector::ZERO;
+
+	if (time < 0.0)
+		time = 0.0f;
+
+	unsigned int numSegments = NumSegments();
+	if (time >= numSegments)
+	{
+		if (m_pNextSpline)
+			return m_pNextSpline->SecondDerivative(time - numSegments);
+
+		time = numSegments - (double)0.001f;
+	}
+
+	return SplineCRSecondDerivative(time, m_dpControlPoints);
+}
+
+
 float TSplineCR::ArcLength(float Time1, float Time2) // FUNCTION: SHH 0x10eb07d0
 {
 	if (!m_bInited && !Init())
@@ -806,6 +869,29 @@ void TSplineCR::SetRenderVolume(bool bEnable) // FUNCTION: SHH 0x10eb15c0
 	}
 }
 
+void TSplineCR::Deviation(float time, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft) // FUNCTION: SHH 0x10eb2e80
+{
+	if (!m_bInited && !Init())
+		return;
+
+	if (time < 0.0)
+		time = 0.0f;
+
+	unsigned int numSegments = NumSegments();
+	if (time >= numSegments)
+	{
+		if (m_pNextSpline)
+		{
+			m_pNextSpline->Deviation(time - numSegments, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
+			return;
+		}
+
+		time = numSegments - (double)0.001f;
+	}
+
+	SplineCRDeviation(time, m_dpControlPoints, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
+}
+
 unsigned int TSplineCR::CalculateNumCombinedSegments() // FUNCTION: SHH 0x10eb3000
 {
 	m_numCombinedSegments = 0;
@@ -824,6 +910,36 @@ unsigned int TSplineCR::CalculateNumCombinedSegments() // FUNCTION: SHH 0x10eb30
 	}
 	return m_numCombinedSegments;
 }
+
+TVector TSplineCR::GenerateRandomPoint(float time) // FUNCTION: SHH 0x10eb3070
+{
+	if (time < 0.0)
+		time = TGO::Rand(NumCombinedSegments());
+
+	float velocity;
+	TMatrix4 mat = InterpMatrix4(time, velocity);
+	float DeviationUp, DeviationDown, DeviationLeft, DeviationRight;
+	Deviation(time, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
+
+	return mat.rx * TGO::Rand(DeviationRight) - mat.rx * TGO::Rand(DeviationLeft)
+		+ mat.ry * TGO::Rand(DeviationUp) - mat.ry * TGO::Rand(DeviationDown);
+}
+
+TControlPoint TSplineCR::GenerateRandomControlPoint(float time) // FUNCTION: SHH 0x10eb31e0
+{
+	if (time < 0.0)
+		time = TGO::Rand(NumCombinedSegments());
+
+	float velocity;
+	TMatrix4 mat = InterpMatrix4(time, velocity);
+	TControlPoint ControlPoint;
+	ControlPoint.m_position = mat.rl;
+	ControlPoint.m_up = mat.ry;
+	Deviation(time, ControlPoint.m_deviationUp, ControlPoint.m_deviationDown, ControlPoint.m_deviationRight, ControlPoint.m_deviationLeft);
+	return ControlPoint;
+}
+
+// FUNCTION: SHH 0x10ebc1f0 ??0TControlPoint@@QAE@ABU0@@Z
 
 TSplineCR::~TSplineCR() // STUB: SHH 0x10eb3ab0 // The control-point cleanup still emits different instructions.
 {
