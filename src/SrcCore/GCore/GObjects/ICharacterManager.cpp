@@ -784,10 +784,10 @@ TSpawnLocation::~TSpawnLocation() // FUNCTION: SHH 0x10263a90
 
 
 
-float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // STUB: SHH 0x10264020 // Retail calls TVector subtraction and Length out of line. The existing shared inline forms expand in this caller.
+float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // FUNCTION: SHH 0x10264020
 {
 	m_distanceToPoint = (pos - m_mat.GetTranslation()).Length();
-	m_distanceToPoint *= TGO::Rand(1.0f) + 1.0f;
+	m_distanceToPoint *= 1.0f + TGO::Rand(1.0f);
 	return m_distanceToPoint;
 }
 
