@@ -1026,10 +1026,10 @@ void TCamComCombatSHV::UpdateTargetAndPathInfo() // FUNCTION: SHH 0x10d12ff0
 
 
 
-void TCamComCombatSHV::UpdatePathLocation(float pathDelta) // STUB: SHH 0x10d13760 // Verify division by path length and the float clamp.
+void TCamComCombatSHV::UpdatePathLocation(float pathDelta) // FUNCTION: SHH 0x10d13760
 {
 	m_t += pathDelta / m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths);
-	m_t = MClamp(m_t, 0.0f, 1.0f);
+	m_t = MathRange(m_t, 0.0f, 1.0f);
 }
 
 // STUB: SHH 0x10d13830 ?ResetVariables@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
@@ -1307,10 +1307,10 @@ int TCamComCombatSHV::GetCurrentStartPointIndex() // FUNCTION: SHH 0x10d15700
 	return -1;
 }
 
-void TCamComCombatSHV::AddToT(float t) // STUB: SHH 0x10d15790 // The min/max branches agree, but their stack temporaries differ.
+void TCamComCombatSHV::AddToT(float t) // FUNCTION: SHH 0x10d15790
 {
 	m_t += t;
-	m_t = MathMin(MathMax(m_t, 0.0f), 1.0f);
+	m_t = MathRange(m_t, 0.0f, 1.0f);
 }
 
 int TCamComCombatSHV::GetNumberOfPathPoints() // FUNCTION: SHH 0x10d15840

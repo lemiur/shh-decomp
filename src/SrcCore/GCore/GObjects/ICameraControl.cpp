@@ -98,8 +98,8 @@ template TArray<const char*>::TArray(int);
 #include "ICharacter.h"
 #undef GetObject
 #include "GO.h"
-
-
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
 
 
@@ -141,14 +141,14 @@ const char* g_pPresetDesc[10] =
 	"Rail Anim Tracking",
 	0
 };
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x118e4d28
+const char* ICameraControlManager::s_MASTERCAMERA_MODE_NAMES[4] =
+{
+	0,
+	"Slayed Camera",
+	"Object Camera",
+	0
+};
 #include "GOTypes.h"
 
 ICameraControlManager::ICameraControlManager() // STUB: SHH 0x1048da50 // Constructor unwind funclets differ.
@@ -718,10 +718,24 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 
 
 
+const char* ICameraControlManager::Debug_ObjectCameraUpdate_GetFocusMeshName() // FUNCTION: SHH 0x10490ce0
+{
+	if (!m_Debug_ObjectCameraFocusId)
+		return 0;
 
+	IObject* pObject = TGO::GetObject(m_Debug_ObjectCameraFocusId, false);
+	if (!pObject)
+		return 0;
 
+	TGMMesh* pMesh = pObject->Mesh();
+	if (!pMesh)
+		return 0;
 
+	if (!pMesh->m_pModel.IsPtrValid())
+		return 0;
 
+	return pMesh->m_pModel->GetName();
+}
 
 
 
@@ -928,39 +942,25 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 
 
 
+const char* ICameraControlManager::Debug_GetCameraModeName() // FUNCTION: SHH 0x10492880
+{
+	static TString CameraModeName;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (m_CameraMode)
+	{
+	case 2: // Object Camera
+	{
+		const char* pMeshName = Debug_ObjectCameraUpdate_GetFocusMeshName();
+		if (pMeshName)
+		{
+			CameraModeName.Set("%s Focus \"%s\"", s_MASTERCAMERA_MODE_NAMES[m_CameraMode], pMeshName);
+			return *CameraModeName;
+		}
+		break;
+	}
+	}
+	return s_MASTERCAMERA_MODE_NAMES[m_CameraMode];
+}
 
 
 
@@ -2375,41 +2375,41 @@ ICameraControl::~ICameraControl() // FUNCTION: SHH 0x104987e0
 
 }
 
+bool ICameraControl::Init() // FUNCTION: SHH 0x10498930
+{
+
+
+
+
+	bool bAddAnimatedCamera = true;
+
+	for (int i = m_dComponentList.Length() - 1; i >= 0; --i)
+	{
+		TCamComAnimatedCamera* pAnimatedCamera = rtti_cast<TCamComAnimatedCamera>(m_dComponentList[i].GetData());
+
+		if (pAnimatedCamera)
+		{
+			bAddAnimatedCamera = false;
+			break;
+		}
+	}
+	if (bAddAnimatedCamera)
+
+		AddComponent(0x10); // TCamComAnimatedCamera::GetComponentId
+
+
+
+	for (int i = m_dComponentList.Length() - 1; i >= 0; --i)
+	{
+		if (m_dComponentList[i].GetData())
+			m_dComponentList[i].GetData()->Init(this);
+		else
+			m_dComponentList.Remove(i);
+	}
+	return IEntity::Init();
+}
 
 // FUNCTION: SHH 0x1049f830 ??_EICameraControl@@UAEPAXI@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void ICameraControl::PreCache() // FUNCTION: SHH 0x10498a60
 {
@@ -2522,6 +2522,17 @@ void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraCont
 }
 
 
+void ICameraControl::Prop_Serialize() // FUNCTION: SHH 0x10498dd0
+{
+
+	GetClassScriptDef()->Prop_AddDrp("Preset", reinterpret_cast<unsigned int&>(m_preset), 0, g_pPresetDesc, 9)->SetHelpText("Switch to a preset (all current settings will be lost when you switch this)")->nSlayEdPropType = 0x102;
+
+
+	GetClassScriptDef()->Prop_ControllerList_Begin_("Component", reinterpret_cast<TArray<TControllerInterface<int, void> >&>(m_dComponentList), ICameraControlManager::GetCameraControlManager()->Prop_SerializeNumberOfControllerItems(), 0, __FILE__, __LINE__);
+	ICameraControlManager::GetCameraControlManager()->Prop_SerializeControllerItems(GetClassScriptDef());
+	GetClassScriptDef()->Prop_Controller_End();
+
+	IObject::Prop_Serialize();
 
 
 
@@ -2537,18 +2548,7 @@ void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraCont
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3240,6 +3240,31 @@ bool ICameraControlTriggerBound::ValidTouch(IObject* pObject) // FUNCTION: SHH 0
 			return true;
 	}
 	return false;
+}
+
+void ICameraControlTriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1049ae90
+{
+	static bool bBlockReentry = false;
+	if (!bBlockReentry && (!m_bTriggerOnceOnly || m_triggerCount == 0) && ValidTouch(params.m_pObject))
+	{
+		bBlockReentry = true;
+		++m_triggerCount;
+		m_pCameraControl->ControlledTrigger(this);
+		Resize(40.0f);
+		bBlockReentry = false;
+	}
+}
+
+void ICameraControlTriggerBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x1049af50
+{
+	static bool bBlockReentry = false;
+	if (!bBlockReentry && ValidTouch(params.m_pObject))
+	{
+		bBlockReentry = true;
+		m_pCameraControl->ControlledUnTrigger(this);
+		Resize(-40.0f);
+		bBlockReentry = false;
+	}
 }
 
 void ICameraControlTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x1049afe0

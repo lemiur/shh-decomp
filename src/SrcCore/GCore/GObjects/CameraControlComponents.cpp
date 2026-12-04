@@ -69,8 +69,8 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData
 #include "StdMathTrig.h"
 #include "ICharacter.h"
 #include "StdTimer.h"
-
-
+#include "IPoint.h"
+#include "StdMathInclude.h"
 
 
 
@@ -1549,16 +1549,16 @@ TCamComFirstPerson::~TCamComFirstPerson() // FUNCTION: SHH 0x10478480
 {
 }
 
-
 void TCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x104784b0
 {
     TCameraControlComponentBase::Init(pOwner);
     m_Focus.Init();
 }
-
-
-
-
+void TCamComFirstPerson::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104784e0
+{
+	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
+	pScriptDef->Prop_AddGrp_("Focus Object", m_Focus, 0, __FILE__, __LINE__)->SetHelpText("A focal object.");
+}
 
 
 
@@ -1666,12 +1666,12 @@ void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
-
-
-
-
-
-
+void TPropVector::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10478b60
+{
+	pScriptDef->Prop_AddFlt("X", m_v.x, 0, -1.0e38f, 1.0e38f)->SetHelpText("The X component (left (-x) to right (+x))");
+	pScriptDef->Prop_AddFlt("Y", m_v.y, 0, -1.0e38f, 1.0e38f)->SetHelpText("The Y component (down (-y) to up (+y))");
+	pScriptDef->Prop_AddFlt("Z", m_v.z, 0, -1.0e38f, 1.0e38f)->SetHelpText("The Z component (back (-z) to front (+z))");
+}
 TString TPropVector::GetDebugString() // FUNCTION: SHH 0x10478c20
 {
 	return TString("<X:%.2f Y:%.2f Z:%.2f>", m_v.x, m_v.y, m_v.z);
@@ -1743,30 +1743,30 @@ TPropVector::TPropVector() // FUNCTION: SHH 0x10478b20
 
 
 
+bool TObjectPoint::Init() // STUB: SHH 0x10479060 // Retail normalizes instance-pointer validity before the branch.
+{
+	if (m_bUsePlayer)
+		m_pObject = TGO::GetPlayer();
+
+	if (m_pObject)
+		m_objId = m_pObject->GetID();
+
+	return m_objId != 0;
+}
 
 
 
+void TObjectPoint::InitObjects() // FUNCTION: SHH 0x10479110
+{
+	IObject* pObject = GetObject();
+	IPointSpawnPlayer* pSpawnPlayer = rtti_cast<IPointSpawnPlayer>(pObject);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pSpawnPlayer)
+	{
+		m_pObject = pSpawnPlayer->GetPlayer();
+		m_objId = m_pObject->GetID();
+	}
+}
 
 
 
@@ -2130,13 +2130,13 @@ TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
 
 
 
-
-
-
-
-
-
-
+void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
+{
+	TControlInput input;
+	TGO::GetCameraManager()->GetCameraInput(m_bUsingMouse, input.m_moveInput, input.m_rotInput, input.m_fovZoom, false, !TGO::InTimeFreezeMode(), INPUT_STREAM_COUNT);
+	MathRange(smooth, 0.001f, 1.0f); // Original quirk (R36): the clamp result is discarded.
+	Interpolate(input, smooth);
+}
 
 
 

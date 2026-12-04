@@ -77,73 +77,73 @@ struct TControlPoint {
 	// The sums of consecutive eighths, from the front (the first eighth on) or from the back (the eighth
 	// before the last on): the addends in the order the original summed them (shv_ipointspline.h:139-181).
 	float FrontFirstOneEighthsDistance(); // shv_ipointspline.h:139
-	float FrontFirstTwoEighthsDistance(); // shv_ipointspline.h:140
-	float FrontFirstThreeEighthsDistance(); // shv_ipointspline.h:141
-	float FrontFirstFourEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance(); } // STUB: SHH 0x10ebc350 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:142
-	float FrontFirstFiveEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance(); } // STUB: SHH 0x10ebc3c0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:143
-	float FrontFirstSixEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // STUB: SHH 0x10ebc440 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:144
-	float FrontFirstSevenEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc4d0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:145
-	float FrontFirstEightEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebb1b0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:146
+	float FrontFirstTwoEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance(); } // shv_ipointspline.h:140
+	float FrontFirstThreeEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance(); } // shv_ipointspline.h:141
+	float FrontFirstFourEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance(); } // FUNCTION: SHH 0x10ebc350 // shv_ipointspline.h:142
+	float FrontFirstFiveEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance(); } // FUNCTION: SHH 0x10ebc3c0 // shv_ipointspline.h:143
+	float FrontFirstSixEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // FUNCTION: SHH 0x10ebc440 // shv_ipointspline.h:144
+	float FrontFirstSevenEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // FUNCTION: SHH 0x10ebc4d0 // shv_ipointspline.h:145
+	float FrontFirstEightEighthsDistance() { return FirstEighthDistance() + SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // FUNCTION: SHH 0x10ebb1b0 // shv_ipointspline.h:146
 	float FrontSecondOneEighthsDistance(); // shv_ipointspline.h:148
-	float FrontSecondTwoEighthsDistance(); // shv_ipointspline.h:149
-	float FrontSecondThreeEighthsDistance(); // shv_ipointspline.h:150
-	float FrontSecondFourEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance(); } // STUB: SHH 0x10ebc580 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:151
-	float FrontSecondFiveEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // STUB: SHH 0x10ebc5f0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:152
-	float FrontSecondSixEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc670 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:153
-	float FrontSecondSevenEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebc700 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:154
+	float FrontSecondTwoEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance(); } // shv_ipointspline.h:149
+	float FrontSecondThreeEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance(); } // shv_ipointspline.h:150
+	float FrontSecondFourEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance(); } // FUNCTION: SHH 0x10ebc580 // shv_ipointspline.h:151
+	float FrontSecondFiveEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // FUNCTION: SHH 0x10ebc5f0 // shv_ipointspline.h:152
+	float FrontSecondSixEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // FUNCTION: SHH 0x10ebc670 // shv_ipointspline.h:153
+	float FrontSecondSevenEighthsDistance() { return SecondEighthDistance() + ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // FUNCTION: SHH 0x10ebc700 // shv_ipointspline.h:154
 	float FrontThirdOneEighthsDistance(); // shv_ipointspline.h:156
-	float FrontThirdTwoEighthsDistance(); // shv_ipointspline.h:157
-	float FrontThirdThreeEighthsDistance(); // shv_ipointspline.h:158
-	float FrontThirdFourEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // STUB: SHH 0x10ebc7b0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:159
-	float FrontThirdFiveEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc820 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:160
-	float FrontThirdSixEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebc8a0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:161
+	float FrontThirdTwoEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance(); } // shv_ipointspline.h:157
+	float FrontThirdThreeEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance(); } // shv_ipointspline.h:158
+	float FrontThirdFourEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // FUNCTION: SHH 0x10ebc7b0 // shv_ipointspline.h:159
+	float FrontThirdFiveEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // FUNCTION: SHH 0x10ebc820 // shv_ipointspline.h:160
+	float FrontThirdSixEighthsDistance() { return ThirdEighthDistance() + FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // FUNCTION: SHH 0x10ebc8a0 // shv_ipointspline.h:161
 	float FrontFourthOneEighthsDistance(); // shv_ipointspline.h:163
-	float FrontFourthTwoEighthsDistance(); // shv_ipointspline.h:164
-	float FrontFourthThreeEighthsDistance(); // shv_ipointspline.h:165
-	float FrontFourthFourEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // STUB: SHH 0x10ebc930 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:166
-	float FrontFourthFiveEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebc9a0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:167
+	float FrontFourthTwoEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance(); } // shv_ipointspline.h:164
+	float FrontFourthThreeEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance(); } // shv_ipointspline.h:165
+	float FrontFourthFourEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // FUNCTION: SHH 0x10ebc930 // shv_ipointspline.h:166
+	float FrontFourthFiveEighthsDistance() { return FourthEighthDistance() + FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // FUNCTION: SHH 0x10ebc9a0 // shv_ipointspline.h:167
 	float FrontFifthOneEighthsDistance(); // shv_ipointspline.h:169
-	float FrontFifthTwoEighthsDistance(); // shv_ipointspline.h:170
-	float FrontFifthThreeEighthsDistance(); // shv_ipointspline.h:171
-	float FrontFifthFourEighthsDistance() { return FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // STUB: SHH 0x10ebca20 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:172
+	float FrontFifthTwoEighthsDistance() { return FifthEighthDistance() + SixthEighthDistance(); } // shv_ipointspline.h:170
+	float FrontFifthThreeEighthsDistance() { return FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance(); } // shv_ipointspline.h:171
+	float FrontFifthFourEighthsDistance() { return FifthEighthDistance() + SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // FUNCTION: SHH 0x10ebca20 // shv_ipointspline.h:172
 	float FrontSixthOneEighthsDistance(); // shv_ipointspline.h:174
-	float FrontSixthTwoEighthsDistance(); // shv_ipointspline.h:175
-	float FrontSixthThreeEighthsDistance(); // shv_ipointspline.h:176
+	float FrontSixthTwoEighthsDistance() { return SixthEighthDistance() + SeventhEighthDistance(); } // shv_ipointspline.h:175
+	float FrontSixthThreeEighthsDistance() { return SixthEighthDistance() + SeventhEighthDistance() + EighthEighthDistance(); } // shv_ipointspline.h:176
 	float FrontSeventhOneEighthsDistance(); // shv_ipointspline.h:178
-	float FrontSeventhTwoEighthsDistance(); // shv_ipointspline.h:179
+	float FrontSeventhTwoEighthsDistance() { return SeventhEighthDistance() + EighthEighthDistance(); } // shv_ipointspline.h:179
 	float FrontEighthOneEighthsDistance(); // shv_ipointspline.h:181
 	float BackFirstOneEighthsDistance(); // shv_ipointspline.h:183
-	float BackFirstTwoEighthsDistance(); // shv_ipointspline.h:184
-	float BackFirstThreeEighthsDistance(); // shv_ipointspline.h:185
-	float BackFirstFourEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance(); } // STUB: SHH 0x10ebca90 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:186
-	float BackFirstFiveEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance(); } // STUB: SHH 0x10ebcb00 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:187
-	float BackFirstSixEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // STUB: SHH 0x10ebcb80 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:188
-	float BackFirstSevenEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebcc10 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:189
+	float BackFirstTwoEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance(); } // shv_ipointspline.h:184
+	float BackFirstThreeEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance(); } // shv_ipointspline.h:185
+	float BackFirstFourEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance(); } // FUNCTION: SHH 0x10ebca90 // shv_ipointspline.h:186
+	float BackFirstFiveEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance(); } // FUNCTION: SHH 0x10ebcb00 // shv_ipointspline.h:187
+	float BackFirstSixEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // FUNCTION: SHH 0x10ebcb80 // shv_ipointspline.h:188
+	float BackFirstSevenEighthsDistance() { return EighthEighthDistance() + SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // FUNCTION: SHH 0x10ebcc10 // shv_ipointspline.h:189
 	float BackFirstEightEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 	float BackSecondOneEighthsDistance(); // shv_ipointspline.h:192
-	float BackSecondTwoEighthsDistance(); // shv_ipointspline.h:193
-	float BackSecondThreeEighthsDistance(); // shv_ipointspline.h:194
-	float BackSecondFourEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance(); } // STUB: SHH 0x10ebccc0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:195
-	float BackSecondFiveEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // STUB: SHH 0x10ebcd30 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:196
-	float BackSecondSixEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebcdb0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:197
+	float BackSecondTwoEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance(); } // shv_ipointspline.h:193
+	float BackSecondThreeEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance(); } // shv_ipointspline.h:194
+	float BackSecondFourEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance(); } // FUNCTION: SHH 0x10ebccc0 // shv_ipointspline.h:195
+	float BackSecondFiveEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // FUNCTION: SHH 0x10ebcd30 // shv_ipointspline.h:196
+	float BackSecondSixEighthsDistance() { return SeventhEighthDistance() + SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // FUNCTION: SHH 0x10ebcdb0 // shv_ipointspline.h:197
 	float BackSecondSevenEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 	float BackThirdOneEighthsDistance(); // shv_ipointspline.h:200
-	float BackThirdTwoEighthsDistance(); // shv_ipointspline.h:201
-	float BackThirdThreeEighthsDistance(); // shv_ipointspline.h:202
-	float BackThirdFourEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // STUB: SHH 0x10ebce40 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:203
-	float BackThirdFiveEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebceb0 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:204
+	float BackThirdTwoEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance(); } // shv_ipointspline.h:201
+	float BackThirdThreeEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance(); } // shv_ipointspline.h:202
+	float BackThirdFourEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // FUNCTION: SHH 0x10ebce40 // shv_ipointspline.h:203
+	float BackThirdFiveEighthsDistance() { return SixthEighthDistance() + FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // FUNCTION: SHH 0x10ebceb0 // shv_ipointspline.h:204
 	float BackThirdSixEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 	float BackFourthOneEighthsDistance(); // shv_ipointspline.h:207
-	float BackFourthTwoEighthsDistance(); // shv_ipointspline.h:208
-	float BackFourthThreeEighthsDistance(); // shv_ipointspline.h:209
-	float BackFourthFourEighthsDistance() { return FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // STUB: SHH 0x10ebcf30 // The control-point arc-length overload must emit this inline helper. // shv_ipointspline.h:210
+	float BackFourthTwoEighthsDistance() { return FifthEighthDistance() + FourthEighthDistance(); } // shv_ipointspline.h:208
+	float BackFourthThreeEighthsDistance() { return FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance(); } // shv_ipointspline.h:209
+	float BackFourthFourEighthsDistance() { return FifthEighthDistance() + FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // FUNCTION: SHH 0x10ebcf30 // shv_ipointspline.h:210
 	float BackFourthFiveEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 	float BackFifthOneEighthsDistance(); // shv_ipointspline.h:213
-	float BackFifthTwoEighthsDistance(); // shv_ipointspline.h:214
-	float BackFifthThreeEighthsDistance(); // shv_ipointspline.h:215
+	float BackFifthTwoEighthsDistance() { return FourthEighthDistance() + ThirdEighthDistance(); } // shv_ipointspline.h:214
+	float BackFifthThreeEighthsDistance() { return FourthEighthDistance() + ThirdEighthDistance() + SecondEighthDistance(); } // shv_ipointspline.h:215
 	float BackFifthFourEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 	float BackSixthOneEighthsDistance(); // shv_ipointspline.h:218
-	float BackSixthTwoEighthsDistance(); // shv_ipointspline.h:219
+	float BackSixthTwoEighthsDistance() { return ThirdEighthDistance() + SecondEighthDistance(); } // shv_ipointspline.h:219
 	float BackSixthThreeEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 	float BackSeventhOneEighthsDistance(); // shv_ipointspline.h:222
 	float BackSeventhTwoEighthsDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
@@ -411,6 +411,26 @@ inline void SplineCRDeviation(const float time, const TArray<TControlPoint*>& dp
 	float t = time - segment;
 
 	SplineCRDeviation(t, segment, dpControlPoints, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
+}
+
+inline float SplineCRArcLength(const float t1, const float t2, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const float Increment) // STUB: SHH 0x10ebb270 // Retail calls TVector::Length out of line.
+{
+	float length = 0.0f;
+	bool first = true;
+	TVector p1;
+	TVector p2;
+	float t = t1;
+	while (t <= t2)
+	{
+		p1 = SplineCRInterp(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3);
+		if (!first)
+			length += (p1 - p2).Length();
+		else
+			first = false;
+		p2 = p1;
+		t += Increment;
+	}
+	return length;
 }
 
 #endif

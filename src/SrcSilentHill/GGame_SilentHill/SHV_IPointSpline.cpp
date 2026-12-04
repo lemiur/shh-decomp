@@ -381,12 +381,12 @@ ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 
 
 
-
-void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10
+void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10 // Property group expansion reserves a smaller frame than retail.
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_StrippedIPointSplines", m_dSlayEdControlPoints, 1000, 6, __FILE__, __LINE__);
 }
+
 
 void ISplineManager::Event_Delete() // FUNCTION: SHH 0x10eac6e0
 {
@@ -983,6 +983,337 @@ TSplineCR* TSplineCR::Reverse(TSplineCR* pPrevSpline) // FUNCTION: SHH 0x10eb3b9
 		m_pNextSpline = 0;
 	}
 	return pReturnSpline;
+}
+
+float SplineCRArcLength(const float t1, const float t2, TControlPoint& ControlPoint0, TControlPoint& ControlPoint1, TControlPoint& ControlPoint2, TControlPoint& ControlPoint3, const float Increment) // STUB: SHH 0x10eb3c90 // Cached eighths and partial integration branch layout differ.
+{
+	if (t1 == 0.0)
+	{
+		if (t2 == 0.125)
+			return ControlPoint1.FirstEighthDistance();
+		else if (t2 == 0.25)
+			return ControlPoint1.FrontFirstTwoEighthsDistance();
+		else if (t2 == 0.375)
+			return ControlPoint1.FrontFirstThreeEighthsDistance();
+		else if (t2 == 0.5)
+			return ControlPoint1.FrontFirstFourEighthsDistance();
+		else if (t2 == 0.625)
+			return ControlPoint1.FrontFirstFiveEighthsDistance();
+		else if (t2 == 0.75)
+			return ControlPoint1.FrontFirstSixEighthsDistance();
+		else if (t2 == 0.875)
+			return ControlPoint1.FrontFirstSevenEighthsDistance();
+		else if (t2 == 1.0)
+			return ControlPoint1.FrontFirstEightEighthsDistance();
+	}
+	else if (t1 == 0.125)
+	{
+		if (t2 == 0.25)
+			return ControlPoint1.SecondEighthDistance();
+		else if (t2 == 0.375)
+			return ControlPoint1.FrontSecondTwoEighthsDistance();
+		else if (t2 == 0.5)
+			return ControlPoint1.FrontSecondThreeEighthsDistance();
+		else if (t2 == 0.625)
+			return ControlPoint1.FrontSecondFourEighthsDistance();
+		else if (t2 == 0.75)
+			return ControlPoint1.FrontSecondFiveEighthsDistance();
+		else if (t2 == 0.875)
+			return ControlPoint1.FrontSecondSixEighthsDistance();
+		else if (t2 == 1.0)
+			return ControlPoint1.FrontSecondSevenEighthsDistance();
+	}
+	else if (t1 == 0.25)
+	{
+		if (t2 == 0.375)
+			return ControlPoint1.ThirdEighthDistance();
+		else if (t2 == 0.5)
+			return ControlPoint1.FrontThirdTwoEighthsDistance();
+		else if (t2 == 0.625)
+			return ControlPoint1.FrontThirdThreeEighthsDistance();
+		else if (t2 == 0.75)
+			return ControlPoint1.FrontThirdFourEighthsDistance();
+		else if (t2 == 0.875)
+			return ControlPoint1.FrontThirdFiveEighthsDistance();
+		else if (t2 == 1.0)
+			return ControlPoint1.FrontThirdSixEighthsDistance();
+	}
+	else if (t1 == 0.375)
+	{
+		if (t2 == 0.5)
+			return ControlPoint1.FourthEighthDistance();
+		else if (t2 == 0.625)
+			return ControlPoint1.FrontFourthTwoEighthsDistance();
+		else if (t2 == 0.75)
+			return ControlPoint1.FrontFourthThreeEighthsDistance();
+		else if (t2 == 0.875)
+			return ControlPoint1.FrontFourthFourEighthsDistance();
+		else if (t2 == 1.0)
+			return ControlPoint1.FrontFourthFiveEighthsDistance();
+	}
+	else if (t1 == 0.5)
+	{
+		if (t2 == 0.625)
+			return ControlPoint1.FifthEighthDistance();
+		else if (t2 == 0.75)
+			return ControlPoint1.FrontFifthTwoEighthsDistance();
+		else if (t2 == 0.875)
+			return ControlPoint1.FrontFifthThreeEighthsDistance();
+		else if (t2 == 1.0)
+			return ControlPoint1.FrontFifthFourEighthsDistance();
+	}
+	else if (t1 == 0.625)
+	{
+		if (t2 == 0.75)
+			return ControlPoint1.SixthEighthDistance();
+		else if (t2 == 0.875)
+			return ControlPoint1.FrontSixthTwoEighthsDistance();
+		else if (t2 == 1.0)
+			return ControlPoint1.FrontSixthThreeEighthsDistance();
+	}
+	else if (t1 == 0.75)
+	{
+		if (t2 == 0.875)
+			return ControlPoint1.SeventhEighthDistance();
+		else if (t2 == 1.0)
+			return ControlPoint1.FrontSeventhTwoEighthsDistance();
+	}
+	else if (t1 == 0.875 && t2 == 1.0)
+		return ControlPoint1.EighthEighthDistance();
+
+	if (ControlPoint1.IsLinear())
+	{
+		TVector direction = ControlPoint1.m_position - ControlPoint3.m_position;
+		return (direction * t1 - direction * t2).Length();
+	}
+	else if (t1 > 0.875)
+		return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	else if (t1 > 0.75)
+	{
+		if (t2 > 0.875 && t2 == 1.0)
+			return SplineCRArcLength(t1, 0.875f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.EighthEighthDistance();
+		else
+			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	}
+	else if (t1 > 0.625)
+	{
+		if (t2 > 0.875)
+		{
+			if (t2 == 1.0)
+				return SplineCRArcLength(t1, 0.75f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFirstTwoEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.75f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.SeventhEighthDistance() + SplineCRArcLength(0.875f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.75)
+		{
+			if (t2 == 0.875)
+				return SplineCRArcLength(t1, 0.75f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.SeventhEighthDistance();
+			else
+				return SplineCRArcLength(t1, 0.75f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + SplineCRArcLength(0.75f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else
+			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	}
+	else if (t1 > 0.5)
+	{
+		if (t2 > 0.875)
+		{
+			if (t2 == 1.0)
+				return SplineCRArcLength(t1, 0.625f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFirstThreeEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.625f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondTwoEighthsDistance() + SplineCRArcLength(0.875f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.75)
+		{
+			if (t2 == 0.875)
+				return SplineCRArcLength(t1, 0.625f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondTwoEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.625f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.SixthEighthDistance() + SplineCRArcLength(0.75f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.625)
+		{
+			if (t2 == 0.75)
+				return SplineCRArcLength(t1, 0.625f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.SixthEighthDistance();
+			else
+				return SplineCRArcLength(t1, 0.625f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + SplineCRArcLength(0.625f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else
+			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	}
+	else if (t1 > 0.375)
+	{
+		if (t2 > 0.875)
+		{
+			if (t2 == 1.0)
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFirstFourEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondThreeEighthsDistance() + SplineCRArcLength(0.875f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.75)
+		{
+			if (t2 == 0.875)
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondThreeEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdTwoEighthsDistance() + SplineCRArcLength(0.75f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.625)
+		{
+			if (t2 == 0.75)
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdTwoEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.FifthEighthDistance() + SplineCRArcLength(0.625f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.5)
+		{
+			if (t2 == 0.625)
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.FifthEighthDistance();
+			else
+				return SplineCRArcLength(t1, 0.5f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + SplineCRArcLength(0.5f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else
+			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	}
+	else if (t1 > 0.25)
+	{
+		if (t2 > 0.875)
+		{
+			if (t2 == 1.0)
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFirstFiveEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondFourEighthsDistance() + SplineCRArcLength(0.875f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.75)
+		{
+			if (t2 == 0.875)
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondFourEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdThreeEighthsDistance() + SplineCRArcLength(0.75f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.625)
+		{
+			if (t2 == 0.75)
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdThreeEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFourthTwoEighthsDistance() + SplineCRArcLength(0.625f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.5)
+		{
+			if (t2 == 0.625)
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFourthTwoEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.FourthEighthDistance() + SplineCRArcLength(0.5f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.375)
+		{
+			if (t2 == 0.5)
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.FourthEighthDistance();
+			else
+				return SplineCRArcLength(t1, 0.375f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + SplineCRArcLength(0.375f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else
+			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	}
+	else if (t1 > 0.125)
+	{
+		if (t2 > 0.875)
+		{
+			if (t2 == 1.0)
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFirstSixEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondFiveEighthsDistance() + SplineCRArcLength(0.875f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.75)
+		{
+			if (t2 == 0.875)
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondFiveEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdFourEighthsDistance() + SplineCRArcLength(0.75f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.625)
+		{
+			if (t2 == 0.75)
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdFourEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFourthThreeEighthsDistance() + SplineCRArcLength(0.625f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.5)
+		{
+			if (t2 == 0.625)
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFourthThreeEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFifthTwoEighthsDistance() + SplineCRArcLength(0.5f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.375)
+		{
+			if (t2 == 0.5)
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFifthTwoEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.ThirdEighthDistance() + SplineCRArcLength(0.375f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.25)
+		{
+			if (t2 == 0.375)
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.ThirdEighthDistance();
+			else
+				return SplineCRArcLength(t1, 0.25f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + SplineCRArcLength(0.25f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else
+			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	}
+	else
+	{
+		if (t2 > 0.875)
+		{
+			if (t2 == 1.0)
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFirstSevenEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondSixEighthsDistance() + SplineCRArcLength(0.875f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.75)
+		{
+			if (t2 == 0.875)
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSecondSixEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdFiveEighthsDistance() + SplineCRArcLength(0.75f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.625)
+		{
+			if (t2 == 0.75)
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackThirdFiveEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFourthFourEighthsDistance() + SplineCRArcLength(0.625f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.5)
+		{
+			if (t2 == 0.625)
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFourthFourEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFifthThreeEighthsDistance() + SplineCRArcLength(0.5f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.375)
+		{
+			if (t2 == 0.5)
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackFifthThreeEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSixthTwoEighthsDistance() + SplineCRArcLength(0.375f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.25)
+		{
+			if (t2 == 0.375)
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.BackSixthTwoEighthsDistance();
+			else
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.SecondEighthDistance() + SplineCRArcLength(0.25f, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else if (t2 > 0.125)
+		{
+			if (t2 == 0.25)
+				return SplineCRArcLength(t1, 0.125f, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment) + ControlPoint1.SecondEighthDistance();
+			else
+				return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+		}
+		else
+			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
+	}
 }
 
 struct TStrippedIPointSpline;
