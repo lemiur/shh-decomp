@@ -260,7 +260,7 @@ public:
 	bool XML_Attr(const char* attrName, bool& field);
 	bool XML_Attr(const char* attrName, int& field, int min, int max);
 	bool XML_Attr(const char* attrName, unsigned int& field, unsigned int min, unsigned int max);
-	bool XML_Attr(const char* attrName, float& field, float min, float max);
+	bool XML_Attr(const char* attrName, float& field, float min = -1.0e38f, float max = 1.0e38f);
 	bool XML_Attr(const char* attrName, TString& field);
 	void XML_Element(const char* elementName, TRGB& field);
 	void SerializeFXGroup(TXMLEffectsGroupManager* groupManager);

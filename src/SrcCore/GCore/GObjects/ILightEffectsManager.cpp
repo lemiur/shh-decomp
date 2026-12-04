@@ -749,6 +749,18 @@ void ILightEffectsManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 
 
 
+void ILightEffectsManager::SlayEd_Init() // FUNCTION: SHH 0x107bd320
+{
+	for (TLightEffectTemplate* iter = m_dLightEffectTemplates.Begin(), *last = m_dLightEffectTemplates.End(); iter != last; iter++)
+	{
+		iter->Init();
+	}
+
+	for (TLightEffectInstance* iter = m_dLightEffectInstances.Begin(), *last = m_dLightEffectInstances.End(); iter != last; iter++)
+	{
+		iter->m_pTemplate = GetTemplate(*iter->m_templateName);
+	}
+}
 
 
 
@@ -756,33 +768,21 @@ void ILightEffectsManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int ILightEffectsManager::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107bd3f0
+{
+	int result = IInstance::SlayEd_Tick(fElapsed);
+	if (m_nRenderTemplateIndex >= 0 && m_nRenderTemplateIndex < m_dLightEffectTemplates.Length())
+	{
+		TLensFlare* pLensFlare = m_dLightEffectTemplates[m_nRenderTemplateIndex].m_aLightEffect.GetLensFlare();
+		if (pLensFlare)
+		{
+			pLensFlare->SetFade(1.0f);
+			pLensFlare->UpdatePosition(Mtx_GetWorld());
+			pLensFlare->UpdateLens(fElapsed, *sm_pCameraTransform);
+		}
+	}
+	return result;
+}
 
 
 
@@ -801,20 +801,20 @@ bool ILightEffectsManager::Init() // FUNCTION: SHH 0x107bd4e0 // The original-un
 	return IEntity::Init();
 }
 
+void ILightEffectsManager::PreCache() // FUNCTION: SHH 0x107bd550
+{
 
 
+	for (int i = m_dLightEffectTemplates.Length() - 1; i >= 0; --i)
+	{
+		m_dLightEffectTemplates.At(i).PreCache();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	for (TLightEffectTemplate* itor = m_dLightEffectTemplates.Begin(), *iEnd = m_dLightEffectTemplates.End(); itor != iEnd; ++itor)
+	{
+		itor->PreCache();
+	}
+}
 
 
 
@@ -1260,21 +1260,21 @@ void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // FUN
 
 
 
+void ILightEffectsManager::Ghost() // FUNCTION: SHH 0x107bf660
+{
+	IObject::Ghost();
 
+	unsigned int i = 0;
+	unsigned int num = m_dLightEffectInstances.Length();
+	for (; i < num; ++i)
+	{
+		if (m_dLightEffectInstances[i].m_pProjectorLight)
+		{
+			m_dLightEffectInstances[i].m_pProjectorLight->SetActive(false);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1659,9 +1659,9 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 
-// STUB: SHH 0x107bd320 ?SlayEd_Init@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bd3f0 ?SlayEd_Tick@ILightEffectsManager@@UAEHM@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bd550 ?PreCache@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
+
+
+
 // STUB: SHH 0x107bd5f0 ?InitInLevel@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bd730 ?Prop_Serialize@ILightEffectsManager@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x107bd880 ?Tick@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
@@ -1669,7 +1669,7 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 // STUB: SHH 0x107bee50 ?AddInstanceToAttachment@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bf130 ?AddInstanceToBone@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bf430 ?AddInstance@ILightEffectsManager@@UAE_NPAUIObject@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bf660 ?Ghost@ILightEffectsManager@@UAEXXZ // The complete TRndProjectorLight declaration is needed for the inlined renderer operation.
+
 // STUB: SHH 0x107bf750 ?SlayEd_BorrowData@ILightEffectsManager@@UAE_NPAUIObject@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // FUNCTION: SHH 0x107c1870 ??_ETInstRenderDataLightFan@@UAEPAXI@Z
 // STUB: SHH 0x107c18b0 ?InterpColor@@YAXAAUTRGB@@ABU1@1ABM@Z // The existing color declaration lacks the inlined arithmetic body used by this object.

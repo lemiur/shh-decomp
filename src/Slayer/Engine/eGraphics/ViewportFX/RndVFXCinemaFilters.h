@@ -75,4 +75,20 @@ public:
 	void SetFilmGrainParams(TResource<TRndTexture>& noiseTexture, float intensity, float xScale, float yScale, float frameRate);
 };
 
+inline void TRndVFXCinemaFilters::SetActiveBrightness(bool bEnable)
+{
+	m_enableBrightness = bEnable;
+	SetMasterActve();
+}
+
+inline void TRndVFXCinemaFilters::SetBrightness(float brightness)
+{
+	m_brightness = brightness;
+}
+
+inline void TRndVFXCinemaFilters::SetContrast(float contrast)
+{
+	m_contrast = contrast;
+}
+
 #endif

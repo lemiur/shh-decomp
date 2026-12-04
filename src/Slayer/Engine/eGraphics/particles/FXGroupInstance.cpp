@@ -619,9 +619,9 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 
 
 
-void TFXGroupInstance::SendEvent_Finish() // STUB: SHH 0x10ff08a0 // The repeated instance-array accessor expansion still differs.
+void TFXGroupInstance::SendEvent_Finish() // FUNCTION: SHH 0x10ff08a0
 {
-	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
+	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
 	{
 		if (m_dInstanceArray[i])
 			m_dInstanceArray[i]->Finish(0.0f);
