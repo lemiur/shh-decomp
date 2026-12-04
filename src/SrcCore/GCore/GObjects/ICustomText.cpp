@@ -449,7 +449,30 @@ bool ICustomTextPoint::Init() // FUNCTION: SHH 0x10285cf0
 
 
 
-// void ICustomTextPoint::CalculateSize(float& width, float& height) // STUB: SHH 0x10285d40 // The glyph width and font lookup logic remains to be reconstructed.
+void ICustomTextPoint::CalculateSize(float& width, float& height) // FUNCTION: SHH 0x10285d40
+{
+	width = 0.0f;
+	height = 0.0f;
+	TFontData* pFont = 0; // The retail code leaves the font unset.
+	if (pFont)
+	{
+		for (int i = 0; i < m_text.Length(); ++i)
+		{
+			char character = (*m_text)[i];
+			TCharacterData* pCharacter = pFont->m_charData[character];
+			if (!pCharacter)
+				pCharacter = pFont->m_charData[pFont->m_invalidChar];
+			if (!pCharacter)
+				continue;
+
+			width += pCharacter->m_width;
+		}
+
+		width *= m_height;
+		height = m_height;
+	}
+	else
+	{
 
 
 
@@ -457,33 +480,10 @@ bool ICustomTextPoint::Init() // FUNCTION: SHH 0x10285cf0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		width = m_height * m_text.Length();
+		height = m_height;
+	}
+}
 
 
 bool ICustomTextPoint::ValidString() // FUNCTION: SHH 0x10285e80
