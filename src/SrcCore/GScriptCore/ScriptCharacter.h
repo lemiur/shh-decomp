@@ -71,7 +71,7 @@ struct TSequenceMapping
 	TIDString GetName() const { return m_name; } // FUNCTION: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
 	void SetSequence(scripting::TSequence* seq) { m_sequence = seq; }
-	int GetBaseIndex() const;
+	int GetBaseIndex() const { return m_baseIndex; }
 	void SetBaseIndex(int index) { m_baseIndex = index; }
 private:
 	TIDString m_name;
@@ -162,7 +162,7 @@ struct TScriptCharacter : public TRTTI
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TScriptCharacter", sizeof("TScriptCharacter"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } // FUNCTION: SHH 0x1119d5d0
 	typedef TRTTI Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); }
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); } // FUNCTION: SHH 0x108d0670
 	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } // FUNCTION: SHH 0x1119d600
 	virtual const char* GetTypeName() { return "TScriptCharacter"; } // FUNCTION: SHH 0x1119d630
 	virtual void InitLevelSpecific() {} // FUNCTION: SHH 0x108d0090
@@ -813,6 +813,55 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool IsSupported();
 	bool Inventory_Contains(const char* pName);
 	short GetDefaultSeqIndex(scripting::TSequence* seqPtr) const;
+	bool Weapon_IsAbleToReload();
+	bool Weapon_HasMeleeComponent();
+	bool Weapon_HasRangedComponent();
+	bool Inventory_UseItem();
+	bool Inventory_UsePackedItem(int iPickupID);
+	bool Condition(int type);
+	bool Weapon_HasRangedComponent(int weaponID);
+	bool Weapon_HasMeleeComponent(int weaponID);
+	bool Inventory_IsHeldWeaponUpgraded(int target);
+	bool Inventory_Visible();
+	void Inventory_PackObject(int objectID);
+	IObject* Interact_GetObject();
+	IPickup* Interact_GetPickup();
+	ITriggerActivate* Interact_GetTriggerActivate();
+	bool Weapon_GetMaxAmmo(const char* weaponName, int& clipSize, int& maxAmmoUnloaded);
+	bool Weapon_GetCurrentAmmo(const char* weaponName, int& ammoInClip, int& ammoLeft);
+	void Inventory_Drop(bool dropAll, int pickupID, bool overrideCanDrop);
+	bool Weapon_Upgrade(const char* source, const char* upgrade);
+	bool AI_SafeToShoot();
+	int AI_GetNumSquadMembers();
+	bool AI_IsSquadLeader();
+	bool AI_IsRunningToCover();
+	int AI_GetBestKnownEnemy();
+	bool AI_StraightPathExistsTo(const TVector& vWorldPos, const TVector* pOptionalFrom);
+	void AI_Counter_Offer_Group(const char* key, bool bActive, float Radius, bool check360, int coolDownTicks, float overrideCounterRuleChance);
+	void AI_TriggerHint(int id, int pOptionalCharacter);
+	void AI_GetSquadPartnerID(int iPartnerIndex, int& nPartnerID);
+	bool AI_GetSquadLeaderInfo(int* id, int* charClass);
+	bool AI_GetPositionOfObjectByID(int id, TVector& position);
+	void AI_AddSquadConfidence(float change);
+	void AI_MultSquadConfidence(float change);
+	TVector AI_GetTargetAimPosition();
+	void AI_GetFacingToAimPosition(TVector& facing);
+	bool AI_ShouldAttack(int id, bool bAlsoCheckTheirStance);
+	void AI_DirCharRelToWorld(TVector& dir);
+	float AI_GetAngleBetweenFacings(const TVector& facing1, const TVector& facing2);
+	bool Target_DistanceBetween(float rMinThreshold, float rMaxThreshold, int TargetId);
+	TVector ConvertAngleToFacing(float angle);
+	bool CinematicMode();
+	float Target_DistanceSquared(int TargetId, float dx, float dy, float dz);
+	bool Init();
+	bool ExecuteTransition(short seqIndex, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
+	bool ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
+	void RestoreRemappedSequence(short seqIndex);
+private:
+	void FindDefaultSequence();
+	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
 };
 } // namespace scripting
+struct TAISquad;
+namespace scripting { TAISquad* AI_GetSquad(TScriptCharacter* pChar); }
 #endif

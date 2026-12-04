@@ -16,7 +16,7 @@ struct char_script_Human : public char_script_BaseCharacter
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Human", sizeof("char_script_Human"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const;
 	typedef char_script_BaseCharacter Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); }
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } // FUNCTION: SHH 0x108d26e0
 	virtual TTypeInfoPrim GetParentTypeInfo() const;
 	static const char* GetRTTIName();
 	virtual const char* GetTypeName() { return "char_script_Human"; } // FUNCTION: SHH 0x108d2790

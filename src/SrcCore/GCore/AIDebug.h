@@ -10,7 +10,7 @@ struct TAIDebugMsg;
 struct TAIObjectBase
 {
 	TAIObjectBase() {}
-	virtual ~TAIObjectBase() {}
+	virtual ~TAIObjectBase() {} // FUNCTION: SHH 0x105ffc60
 	virtual void NotifyDatabaseRefreshed() {} // FUNCTION: SHH 0x105d8260
 	virtual void RenderDebug(TAI* pAI) const {} // FUNCTION: SHH 0x105d8270
 	virtual void DebugText(TArray<TString>& text, TAI* pAI) const {} // FUNCTION: SHH 0x105d8280

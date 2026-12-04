@@ -18,7 +18,7 @@ struct TRectangle;
 struct TRndVFX
 {
 	friend struct TRndCamera;
-protected:
+public:
 	static TRndVFX* s_pFXList;
 	static TRndVFX** s_ppFXList;
 	static bool s_bRefreshAll;
@@ -27,17 +27,17 @@ protected:
 	TRndVFX** m_ppThis;
 	TRndVFXType m_type;
 	bool m_bIsEnabled;
+protected:
 	bool m_bRenderedThisFrame;
 	virtual void PreRenderUpdateState() {} // FUNCTION: SHH 0x1081b280
-	bool IsEnabled() { return m_bIsEnabled; }
 public:
+	bool IsEnabled() { return m_bIsEnabled; }
 	static TRndImmGeometry* GetQuadMesh();
 	static void CopyBuffer(TRndTexture* pSrc, TRndTexture* pDest, TRectangle* pSrcRect, TRectangle* pDestRect, unsigned int rtIdx);
 	static void DrawQuad(float minU, float minV, float maxU, float maxV);
 	static void DrawQuadArray(float minU, float minV, float maxU, float maxV);
 	static void InitCommon();
 	static void ReleaseCommon();
-protected:
 	void Register();
 	void UnRegister();
 	static void PrepareAllForRendering();
