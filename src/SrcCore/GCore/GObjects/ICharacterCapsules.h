@@ -49,7 +49,7 @@ struct ICharacterCapsules : public IObject /* +0x0 */ {
 	int GetCapsuleIndex(short BoneIndex); // icharactercapsules.cpp:706
 	TVector GetCapsuleCenter(int index) const; // icharactercapsules.cpp:723
 	physics::TRigidBody* GetCapsuleRigidBody(int capsuleIndex); // icharactercapsules.cpp:716
-	bool GetCameraShotLocation(TMatrix4& m) const; // icharactercapsules.h:79
+	bool GetCameraShotLocation(TMatrix4& m) const { return false; } // icharactercapsules.h:79
 	bool AnyOffensiveEnabled() const { return m_offensiveEnabled > 0; }
 	bool HasHomingCapsules() const { return m_homingEnabled > 0; }
 	int GetOffensiveEnabledCount() const { return m_offensiveEnabled; }

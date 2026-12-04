@@ -763,19 +763,19 @@ TCharEvent_AICounterOffer::TCharEvent_AICounterOffer() : m_activate(true) // FUN
 
 
 
-void TCharEvent_AICounterOffer::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10725310
+void TCharEvent_AICounterOffer::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10725310
 {
-	// statement
-	// statement
+	if (!m_key.IsEmpty())
+		pParent->GetCharacter()->OfferCounterToTarget(m_key.GetBufPtr(), m_activate, -1.0f, false);
 }
 
 
 
-void TCharEvent_AICounterOffer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10725390
+void TCharEvent_AICounterOffer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725390
 {
-	// statement
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("Key", m_key);
+	f.XML_Attr("Activate", m_activate);
 }
 
 
@@ -876,3 +876,13 @@ template TCharEvent_TickEvent** TArray<TCharEvent_TickEvent*>::Allocate(int);
 template bool TXMLPropertyFormatter::XML_Attr<short>(char const*, short&);
 // STUB: SHH 0x10729870 ??$XML_Attr@F@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAF@Z // The text reader stack frame still differs.
 template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatter&, char const*, short&);
+
+// STUB: SHH 0x10726d80 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyFormatter@@QAEXABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10727720 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10729410 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10729540 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// STUB: SHH 0x10729740 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x10729920 ??$GetIntValue@F@@YAXAAFABUTString@@@Z
+// FUNCTION: SHH 0x1072a3d0 ??$SerializeAttribute@F@TXMLPropNodeLink@@QAEXPBDABF@Z
+// FUNCTION: SHH 0x1072ac30 ??$UninitializedCopy@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00@Z
+// FUNCTION: SHH 0x1072acf0 ??$MoveOpt@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@detail@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00U?$IsPODTag@$0A@@01@@Z

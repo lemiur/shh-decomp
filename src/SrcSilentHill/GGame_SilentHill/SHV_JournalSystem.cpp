@@ -5,14 +5,14 @@
 #include "XMLDataLoader.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "GO.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
 
 const char* g_JournalStates[2] = { "Locked", "Unlocked" }; // GLOBAL: SHH 0x118f8ab4
 
 const char* g_JournalTypes[5] = { "Clue", "Note", "Combat", "Photo", "Drawing" }; // GLOBAL: SHH 0x118f8abc
 
 TSilentHillJournalDatabase* ISilentHillJournalManager::m_pDatabase; // GLOBAL: SHH 0x11dea428
-
-
 
 
 
@@ -70,12 +70,12 @@ void ISilentHillJournalTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d6f620
 	GetClassScriptDef()->Prop_AddBool("Show UI Element", m_bShowUIElement, 0)->SetHelpText("Should the UI Animation play when this object is triggered, to let the player know his journal has been updated.");
 }
 
-void ISilentHillJournalTrigger::Trigger() // STUB: SHH 0x10d6f750
+void ISilentHillJournalTrigger::Trigger() // FUNCTION: SHH 0x10d6f750
 {
-	// STUB: needs _UI::ISilentHillUIManager and TUISilentHillScriptInterface (no UI header under src).
+	if (m_bShowUIElement)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->JournalIcon_Activate();
 
-
-
+	static_cast<ISilentHillJournalManager*>(ISilentHillJournalManager::GetSingleton())->GetDatabase()->SetJournalEntryState(m_entryName, m_eJournalEntryState);
 
 }
 
@@ -290,10 +290,10 @@ ISilentHillTriggerJournalScreen::ISilentHillTriggerJournalScreen() // FUNCTION: 
 
 }
 
-void ISilentHillTriggerJournalScreen::Trigger() // STUB: SHH 0x10d703b0
+void ISilentHillTriggerJournalScreen::Trigger() // FUNCTION: SHH 0x10d703b0
 {
-	// STUB: needs _UI::ISilentHillUIManager and TUISilentHillScriptInterface (no UI header under src).
-
+	IObject::Trigger();
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->JournalScreen_Activate();
 }
 
 

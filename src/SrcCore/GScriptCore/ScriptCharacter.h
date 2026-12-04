@@ -70,9 +70,9 @@ struct TSequenceMapping
 	bool IsValid() const { return m_sequence != 0; }
 	TIDString GetName() const { return m_name; } // FUNCTION: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
-	void SetSequence(scripting::TSequence* seq);
+	void SetSequence(scripting::TSequence* seq) { m_sequence = seq; }
 	int GetBaseIndex() const;
-	void SetBaseIndex(int index);
+	void SetBaseIndex(int index) { m_baseIndex = index; }
 private:
 	TIDString m_name;
 	scripting::TSequence* m_sequence;
@@ -217,7 +217,7 @@ public:
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
-	scripting::TSequence* FindSequence(const char* seqName) const;
+	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
 	int FindSequenceIndex(const char* seqName) const;
 private:
 	bool LoadAnimations();
@@ -375,6 +375,34 @@ public:
 	bool IMS_IsUsingIMS(int CharID);
 	void IMS_NotifyCharacterTrans(const char* SequenceName);
 	void IMS_SwitchState(const char* StateName, const char* AttachmentName, bool bSurpressTriggers);
+	void IMS_Activate();
+	void IMS_Deactivate();
+	void IMS_StopStateSounds();
+	void IMS_StopAttachmentSounds();
+	void IMS_StopLinkedMeshSounds();
+	void IMS_StopChangeStateSounds();
+	void IMS_StopAllSounds();
+	void IMS_StopStateFX();
+	void IMS_StopAttachmentFX();
+	void IMS_StopLinkedMeshFX();
+	void IMS_StopChangeStateFX();
+	void IMS_StopAllFX();
+	void IMS_StopStateChunks();
+	void IMS_StopAttachmentChunks();
+	void IMS_StopLinkedMeshChunks();
+	void IMS_StopChangeStateChunks();
+	void IMS_StopAllChunks();
+	void IMS_FinishIMS();
+	void IMS_StopAllScrollingUVs();
+	void IMS_ResetAllUVs();
+	void IMS_SetScrollingUVRate(float xRate, float yRate, int channel);
+	void IMS_SetScrollingUV(float x, float y, int channel);
+	void IMS_EnablePhysics(bool bEnable);
+	bool InFallingDeath();
+	void DisableDialogue(bool bDisable);
+	bool Phys_IsActive();
+	bool IsPlayingDieDialog();
+	bool Inventory_ContainsID(const int PickupId);
 	void Immunity(int powerLevel, float immuneDamagePercent, float immuneMomentumPercent, const char* pScript, bool bPlayReaction, int options);
 	void ShiftAttackPowerLevel(int shift, bool bPermanent);
 	void ShiftDefensePowerLevel(int shift, bool bPermanent);

@@ -531,6 +531,14 @@ bool ISilentHillSubtitleTrigger::Init() // FUNCTION: SHH 0x10e19c00
 	if (!IEntity::Init()) return false;
 	return true;
 }
+
+void ISilentHillSubtitleTrigger::UnTrigger() // FUNCTION: SHH 0x10e19ca0
+{
+	IObject::UnTrigger();
+	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+}
+
+
 #include "SHV_AchievementSystem.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"

@@ -1,7 +1,90 @@
 #include "StdDynArray.hpp"
+#include "GameUI.h"
 
-struct TMessage;
-struct TString;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TMessage::TMessage(const char* pMessage) // FUNCTION: SHH 0x1020aa70
+{
+	StrNCpy(message, pMessage, sizeof(message) - 1);
+	treatAsGameplayText = false;
+}
+TMessage::~TMessage() // FUNCTION: SHH 0x1020aaf0
+{
+}
+
 
 // FUNCTION: SHH 0x10210650 ??1?$TArray@PAUTMessage@@@@UAE@XZ
 // FUNCTION: SHH 0x10210740 ?Clear@?$TArray@PAUTMessage@@@@QAEXXZ

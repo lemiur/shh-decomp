@@ -321,34 +321,34 @@ void _UI::TUIJournalScript::CreatePage() // FUNCTION: SHH 0x10d92910
 }
 
 
+bool _UI::TUIJournalScript::IncrementPage() // FUNCTION: SHH 0x10d929a0
+{
+	if (m_dPageList[m_currentPage].lastEntry >= m_dLocalJournalEntryList.Length() - 1)
+		return false;
+
+	++m_currentPage;
+
+	TUIController* pController = GetJournalIncrementController();
+	if (pController)
+		pController->Trigger(0);
+
+	return true;
+}
 
 
+bool _UI::TUIJournalScript::DecrementPage() // FUNCTION: SHH 0x10d92a20
+{
+	if (m_dPageList[m_currentPage].firstEntry <= 0)
+		return false;
 
+	--m_currentPage;
 
+	TUIController* pController = GetJournalDecrementController();
+	if (pController)
+		pController->Trigger(0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 

@@ -38,15 +38,15 @@ void scripting::TScriptCharacter::StopDialogLine(int Thread, bool bImmediatelySt
 	TGO::Interface_DialogueEngine()->StopDialogLine(Thread, bImmediatelyStopAudio);
 }
 
-// STUB: SHH 0x105cfb30 ?IsPlayingDieDialog@TScriptCharacter@scripting@@QAE_NXZ // The PC ICharacter vtable declaration is needed for IsPlayingDieDialog.
+bool scripting::TScriptCharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x105cfb30
+{
+	return m_owner->IsPlayingDieDialog();
+}
 
-
-
-
-// STUB: SHH 0x105cfb60 ?DisableDialogue@TScriptCharacter@scripting@@QAEX_N@Z // The dialogue flag belongs to the unrecovered PC ICharacter layout.
-
-
-
+void scripting::TScriptCharacter::DisableDialogue(bool bDisable) // FUNCTION: SHH 0x105cfb60
+{
+	m_owner->DLG.m_bDisabled = bDisable;
+}
 
 bool scripting::TScriptCharacter::SoundPlayOnce(const char* name) // FUNCTION: SHH 0x105cfb80
 {

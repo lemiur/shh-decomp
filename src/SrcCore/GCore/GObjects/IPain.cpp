@@ -46,12 +46,40 @@ void IPain::Tick(const TGTickParams& params) // STUB: SHH 0x104d55a0
 {
 }
 
-void IPain::Trigger() // STUB: SHH 0x104d5e80
+void IPain::Trigger() // FUNCTION: SHH 0x104d5e80
 {
+	if (TGO::RunningEditor())
+		return;
+
+	if (m_AffectsTargetOnTrigger && m_pTargetOnTrigger)
+	{
+		SetState(true);
+		TEventParams_Touch Params; // The original trigger leaves the collision-representation pointers unset.
+		Params.m_pObject = m_pTargetOnTrigger;
+		Params.m_handle = 0;
+		Params.m_subIndex = 0;
+		Params.m_otherHandle = 0;
+		Params.m_otherSubIndex = 0;
+		Event_Touch(Params);
+	}
+	else if (!m_enabled || m_triggerToggles)
+		SetState(!m_enabled);
 }
 
-void IPain::UnTrigger() // STUB: SHH 0x104d5f60
+void IPain::UnTrigger() // FUNCTION: SHH 0x104d5f60
 {
+	if (TGO::RunningEditor())
+		return;
+
+	if (m_AffectsTargetOnTrigger && m_pTargetOnTrigger)
+	{
+		TEventParams_UnTouch Params; // The original trigger supplies only the object.
+		Params.m_pObject = m_pTargetOnTrigger;
+		Event_UnTouch(Params);
+	}
+
+	if (m_enabled)
+		SetState(false);
 }
 
 void IPain::SetState(bool bState) // FUNCTION: SHH 0x104d5ff0
@@ -82,8 +110,19 @@ void IPain::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x104d60c
 {
 }
 
-void IPain::Event_UnTouch(const TEventParams_UnTouch& params) // STUB: SHH 0x104d6300
+void IPain::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x104d6300
 {
+	if (m_damageMode == DAMAGEMODE_INSTANTATTACK)
+		return;
+
+	for (int i = m_dDamaging.Length() - 1; i >= 0; --i)
+	{
+		if (m_dDamaging[i].m_object == params.m_pObject->GetID())
+		{
+			Object_Exit(params.m_pObject);
+			m_dDamaging.Remove(i);
+		}
+	}
 }
 
 void IPain::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104d63b0
