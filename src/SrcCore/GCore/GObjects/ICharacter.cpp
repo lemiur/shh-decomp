@@ -3927,28 +3927,28 @@ void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 
 
 
+void ICharacter::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10521f30
+{
+
+	if (TGO::MPServerOrClient())
+	{
+		Respawn(params);
+		return;
+	}
 
 
 
+	Phys_RemoveController();
 
+	m_health.isDead = true;
 
+	IObject::Event_Die(params);
 
+	ExecuteScript(TIDStringLiteral("Killed"), 0.0f, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::GetPlayer() == this && !TGO::GodMode())
+		DieAsPlayer(params);
+}
 void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 {
 
