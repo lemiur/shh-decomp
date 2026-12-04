@@ -859,10 +859,10 @@ TString TOption_IntDropList::GetDataValue() const // FUNCTION: SHH 0x10ca5ce0
 	return m_aDropStringArray[Data()];
 }
 
-void TOption_IntDropList::SetDataValue(TString value) // STUB: SHH 0x10ca5d70 // Resolve lookup loop local placement.
+void TOption_IntDropList::SetDataValue(TString value) // FUNCTION: SHH 0x10ca5d70
 {
 	Data() = 0;
-	for (int i = 0, nLength = m_aDropStringArray.Length(); i < nLength; ++i)
+	for (int i = 0, nCount = m_aDropStringArray.Length(); i < nCount; ++i)
 	{
 		if (value == m_aDropStringArray[i])
 		{
@@ -1067,10 +1067,10 @@ TString TOption_NamedValueDropList::GetDataValue() const // FUNCTION: SHH 0x10ca
 	return TString("%d", Data());
 }
 
-void TOption_NamedValueDropList::SetDataValue(TString value) // STUB: SHH 0x10ca6200 // Resolve lookup loop local placement.
+void TOption_NamedValueDropList::SetDataValue(TString value) // FUNCTION: SHH 0x10ca6200
 {
 	Data() = 0;
-	for (int i = 0, nLength = m_aDropStringArray.Length(); i < nLength; ++i)
+	for (int i = 0, nCount = m_aDropStringArray.Length(); i < nCount; ++i)
 	{
 		if (value == m_aDropStringArray[i])
 		{
@@ -1080,9 +1080,9 @@ void TOption_NamedValueDropList::SetDataValue(TString value) // STUB: SHH 0x10ca
 	}
 }
 
-TString TOption_NamedValueDropList::GetDisplayValue() const // STUB: SHH 0x10ca6370 // Resolve display lookup loop local placement and return construction.
+TString TOption_NamedValueDropList::GetDisplayValue() const // FUNCTION: SHH 0x10ca6370
 {
-	for (int i = 0; i < m_aValueArray.Length(); ++i)
+	for (int i = 0, nCount = m_aValueArray.Length(); i < nCount; ++i)
 	{
 		if (Data() == m_aValueArray[i])
 		{
@@ -1192,11 +1192,11 @@ void TOption_Password::SetDataValue(TString value) // FUNCTION: SHH 0x10ca6d30
 	Data() = value;
 }
 
-TString TOption_Password::GetDisplayValue() const // STUB: SHH 0x10ca6dc0 // Resolve masked string cleanup local placement.
+TString TOption_Password::GetDisplayValue() const // FUNCTION: SHH 0x10ca6dc0
 {
-	const TString& password = Data();
+	const TString& strPassword = Data();
 	TString strDisplay;
-	for (int i = 0, count = password.Length(); i < count; ++i)
+	for (int i = 0, count = strPassword.Length(); i < count; ++i)
 	{
 		strDisplay += "*";
 	}
@@ -1208,28 +1208,28 @@ TOption* TOption_Password::NewOption() // FUNCTION: SHH 0x10ca6ec0
 	return new TOption_Password;
 }
 
-TString TOption_Password::GetSerializeValue() // STUB: SHH 0x10ca6f70 // Recover encoding buffer and argument temporary lifetimes.
+TString TOption_Password::GetSerializeValue() // FUNCTION: SHH 0x10ca6f70
 {
 	int length = TUUEncoder::UUEncodeGetRequiredLength(GetDataValue().Length());
-	char* pBuffer = new char[length + 1];
+	char* pEncoded = new char[length + 1];
 	TUUEncoder::UUEncode(reinterpret_cast<const unsigned char*>(*GetDataValue()),
-		GetDataValue().Length(), pBuffer, &length);
-	pBuffer[length] = '\0';
-	TString result(pBuffer);
-	delete[] pBuffer;
-	return result;
+		GetDataValue().Length(), pEncoded, &length);
+	pEncoded[length] = '\0';
+	TString strResult(static_cast<const char*>(pEncoded)); // const char* selects TString(const char*), not the printf-style TString(char*, ...)
+	delete[] pEncoded;
+	return strResult;
 }
 
-void TOption_Password::SetSerializeValue(TString value) // STUB: SHH 0x10ca70e0 // Resolve decoding buffer and length local placement.
+void TOption_Password::SetSerializeValue(TString value) // FUNCTION: SHH 0x10ca70e0
 {
 	// The PC decoder sizes the buffer with the encode length.
 	int length = TUUEncoder::UUEncodeGetRequiredLength(value.Length());
-	unsigned char* pBuffer = new unsigned char[length + 1];
+	unsigned char* pDecoded = new unsigned char[length + 1];
 	TUUEncoder::UUDecode(reinterpret_cast<unsigned char*>(const_cast<char*>(*value)),
-		value.Length(), pBuffer, &length);
-	pBuffer[length] = '\0';
-	SetDataValue(TString(reinterpret_cast<const char*>(pBuffer)));
-	delete[] pBuffer;
+		value.Length(), pDecoded, &length);
+	pDecoded[length] = '\0';
+	SetDataValue(TString(reinterpret_cast<const char*>(pDecoded)));
+	delete[] pDecoded;
 }
 
 int TOption_Password::GetImageIndex() // FUNCTION: SHH 0x10ca71c0
