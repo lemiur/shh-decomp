@@ -236,8 +236,8 @@ public:
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	const hkArray<hkQsTransform>& getPoseLocalSpace() const;
+	hkQsTransform& accessBoneLocalSpace(int boneIdx);
 };
-
 class hkaRagdollInstance : public hkReferencedObject
 {
 public:
