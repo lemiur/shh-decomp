@@ -173,6 +173,9 @@ template <> void TemplateZero<TVector>(TVector& vel) { vel.x = 0.0f; vel.y = 0.0
 template <> void TemplateZero<TVector2>(TVector2& vel) { vel.x = 0.0f; vel.y = 0.0f; } // FUNCTION: SHH 0x10488440
 template <> void TemplateZero<float>(float& vel) { vel = 0.0f; } // FUNCTION: SHH 0x10488470
 
+float ConvertFOV(float horizAngle) // STUB: SHH 0x10488490 // Retail inlines MATan with different local storage and a separate return path.
+{
+	float halfAngle = horizAngle * 0.5f * (3.14159265358979323846f / 180.0f);
 
 
 
@@ -182,15 +185,12 @@ template <> void TemplateZero<float>(float& vel) { vel = 0.0f; } // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
+	float ratio = 9.0f / 16.0f;
+	float tangent = tanf(halfAngle);
+	float angle = atan2f(tangent * ratio, 1.0f);
+	float verticalAngle = angle < 0.0f ? static_cast<float>(angle + kTwoPi) : angle;
+	return verticalAngle * 2.0 * static_cast<float>(180.0 / 3.14159265358979323846);
+}
 
 void TCameraDebugLogger::Clear() // FUNCTION: SHH 0x10488550
 {
@@ -270,26 +270,26 @@ void TCameraDebugLogger::Add(const TString& str, const TRGBA& color) // FUNCTION
 
 
 
+void SpinViewAroundX(const float radians, TVector& v) // FUNCTION: SHH 0x104889c0
+{
+	float sine, cosine;
+	cosine = cosf(radians);
+	sine = sinf(radians);
+	v.Set(v.x, v.y * cosine + v.z * -sine, v.y * sine + v.z * cosine);
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void SpinViewAroundY(const float radians, TVector& v) // FUNCTION: SHH 0x10488a90
+{
+	float sine, cosine;
+	cosine = cosf(radians);
+	sine = sinf(radians);
+	v.Set(v.x * cosine + v.z * sine, v.y, v.x * -sine + v.z * cosine);
+}
 
 
 

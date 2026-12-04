@@ -1,3 +1,4 @@
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComAnim.h"
 #include "InstanceManager.h"
 #include "GO.h"
@@ -5,8 +6,7 @@
 #include "StdDynArray.hpp"
 #include <limits.h>
 #include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
-
-
+// include: c:\slayer\PC
 
 
 
@@ -618,4 +618,4 @@ template TCamComAnim::TCameraAnim* TArray<TCamComAnim::TCameraAnim>::Allocate(in
 // FUNCTION: SHH 0x10d00a90 ??$Move@PAUTCameraAnim@TCamComAnim@@PAU12@@opt@@YAXPAUTCameraAnim@TCamComAnim@@00@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d00b20 ??$placement_new@UTCameraAnim@TCamComAnim@@U12@@@YAPAUTCameraAnim@TCamComAnim@@PAXABU01@@Z // Awaiting the owning inline or template body.
 
-// STUB: SHH 0x10cfda40 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10cfda40 static ValidateName
