@@ -2,39 +2,39 @@
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "SHV_SHELL_GameScript.h"
+#include "../../SrcCore/GCore/IUIManager.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "GO.h"
 
-// FUNCTION: SHH 0x10db87f0 ??0?$TArray@PAUTPopupMessageData@@@@QAE@XZ
-// FUNCTION: SHH 0x10db8870 ??1?$TArray@PAUTPopupMessageData@@@@UAE@XZ
-// FUNCTION: SHH 0x10db8960 ?OnHeapSwitch@?$TArray@PAUTPopupMessageData@@@@UAEXXZ
-// FUNCTION: SHH 0x10db89a0 ?OnHeapReset@?$TArray@PAUTPopupMessageData@@@@UAEXXZ
-// FUNCTION: SHH 0x10db8a60 ?Add@?$TArray@PAUTPopupMessageData@@@@QAEHABQAUTPopupMessageData@@@Z
-// FUNCTION: SHH 0x10db8bc0 ?InsertAtIndex@?$TArray@PAUTPopupMessageData@@@@QAEXHABQAUTPopupMessageData@@@Z
-// FUNCTION: SHH 0x10db8cc0 ?Remove@?$TArray@PAUTPopupMessageData@@@@QAE_NH@Z
-// FUNCTION: SHH 0x10db8e10 ??_G?$TArray@PAUTPopupMessageData@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10db8e50 ?Clear@?$TArray@PAUTPopupMessageData@@@@QAEXXZ
-// FUNCTION: SHH 0x10db8ed0 ?At@?$TArray@PAUTPopupMessageData@@@@QAEAAPAUTPopupMessageData@@H@Z
-// FUNCTION: SHH 0x10db8fc0 ?At@?$TArray@PAUTPopupMessageData@@@@QBEABQAUTPopupMessageData@@H@Z
-// FUNCTION: SHH 0x10db9370 ?Erase@?$TArray@PAUTPopupMessageData@@@@QAEXPAPAUTPopupMessageData@@0@Z
-// FUNCTION: SHH 0x10db9450 ?Expand@?$TArray@PAUTPopupMessageData@@@@AAEXH@Z
-// FUNCTION: SHH 0x10db94f0 ?MoveToNewBuffer@?$TArray@PAUTPopupMessageData@@@@AAEXXZ
-// FUNCTION: SHH 0x10db95a0 ?SetAllocLength@?$TArray@PAUTPopupMessageData@@@@QAEXH@Z
-// FUNCTION: SHH 0x10db9750 ?Allocate@?$TArray@PAUTPopupMessageData@@@@CAPAPAUTPopupMessageData@@H@Z
 
-template TArray<TPopupMessageData*>::TArray();
-template TArray<TPopupMessageData*>::~TArray();
-template void TArray<TPopupMessageData*>::OnHeapSwitch();
-template void TArray<TPopupMessageData*>::OnHeapReset();
-template int TArray<TPopupMessageData*>::Add(TPopupMessageData* const&);
-template void TArray<TPopupMessageData*>::InsertAtIndex(int, TPopupMessageData* const&);
-template bool TArray<TPopupMessageData*>::Remove(int);
-template void TArray<TPopupMessageData*>::Clear();
-template TPopupMessageData*& TArray<TPopupMessageData*>::At(int);
-template TPopupMessageData* const& TArray<TPopupMessageData*>::At(int)const ;
-template void TArray<TPopupMessageData*>::Erase(TPopupMessageData**, TPopupMessageData**);
-template void TArray<TPopupMessageData*>::Expand(int);
-template void TArray<TPopupMessageData*>::MoveToNewBuffer();
-template void TArray<TPopupMessageData*>::SetAllocLength(int);
-template TPopupMessageData** TArray<TPopupMessageData*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 _UI::TUIPopupMessageScript::TUIPopupMessageScript(_UI::TUIScriptInterface* pScriptInterface) // FUNCTION: SHH 0x10db5880
 	: TUIScript(pScriptInterface), m_pCurrentMessageData(0), m_cooldownBetweenMessages(0.0f)
@@ -218,26 +218,26 @@ void _UI::TUIPopupMessageScript::QueueMessage(const TPopupMessageData& popupData
 	// statement
 }
 
-void _UI::TUIPopupMessageScript::StartPopupMessage() // STUB: SHH 0x10db65b0
+void _UI::TUIPopupMessageScript::StartPopupMessage() // FUNCTION: SHH 0x10db65b0
 {
-	// statement
+	TPopupMessageData* pPopupData = m_pCurrentMessageData;
 
 
-	// statement
-	// statement
+	if (pPopupData) return;
+	m_pCurrentMessageData = m_dPopupMessageDataList[0];
 
-	// statement
+	m_dPopupMessageDataList.Remove(0);
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
+	TurnOnPopupUI();
+	if (m_pCurrentMessageData->bDisableInput)
+	{
+		GetScriptInterface()->GetManager()->SetInputEnabled(false);
+	}
+	if (m_pCurrentMessageData->bPauseGame)
+		if (!TGO::IsGameFrozen())
+			TGO::OverrideFreezeState(true, true, true, false);
+		else
+			m_pCurrentMessageData->bPauseGame = false;
 }
 
 void _UI::TUIPopupMessageScript::RemoveMessage(TIDString) // STUB: SHH 0x10db6660
@@ -268,79 +268,79 @@ void _UI::TUIPopupMessageScript::RemoveMessage(TIDString) // STUB: SHH 0x10db666
 
 
 
-void _UI::TUIPopupMessageScript::TurnOnPopupUI() // STUB: SHH 0x10db6880
+void _UI::TUIPopupMessageScript::TurnOnPopupUI() // FUNCTION: SHH 0x10db6880
 {
-	// statement
+	TPopupMessageData* pPopupData = m_pCurrentMessageData;
 
-	// statement
+	if (!pPopupData)
+		return;
 
+	TUIController* pController = GetPopupActivateController();
 
-	// statement
+	if (pController)
+		pController->Trigger(0);
 
-	// statement
-	// statement
+	TUIWordWrappedTextScreenItem* pTextScreenItem = GetTextScreenItem();
 
-	// statement
+	if (pTextScreenItem)
+		pTextScreenItem->SetText(pPopupData->textTag);
 
-	// statement
-	// statement
+	TUITextScreenItem* pButtonTextScreenItem = GetButtonTextScreenItem();
 
-	// statement
+	if (pPopupData->eType == PopupType_Automatic)
+	{
+		DeactivateDecisionContainer();
+		DeactivateButtonPrompt();
+	}
+	else if (pPopupData->eType == PopupType_Confirmation)
+	{
+		DeactivateDecisionContainer();
+		ActivateButtonPrompt();
 
-	// statement
+		if (pButtonTextScreenItem)
+			pButtonTextScreenItem->SetText(TIDStringLiteral("IDS_SHELL_OK"));
+	}
+	else if (pPopupData->eType == PopupType_Decision)
+	{
+		ActivateDecisionContainer();
+		DeactivateButtonPrompt();
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+		if (pPopupData->eState == PopupState_Confirmed)
+			TurnYesOn();
+		else if (pPopupData->eState == PopupState_Denied)
+			TurnNoOn();
+	}
 
 
+	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && pPopupData->eType != PopupType_Automatic)
+	{
+		unk030 = static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled();
+		IUIManager::Instance()->EnableCursor();
+	}
 }
 
-void _UI::TUIPopupMessageScript::TurnOffPopupUI() // STUB: SHH 0x10db6a60
+void _UI::TUIPopupMessageScript::TurnOffPopupUI() // FUNCTION: SHH 0x10db6a60
 {
-	// statement
+	TPopupMessageData* pPopupData = m_pCurrentMessageData;
 
-	// statement
+	if (!pPopupData)
+		return;
+	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && pPopupData->eType != PopupType_Automatic && !unk030) IUIManager::Instance()->DisableCursor();
+	TUIController* pController = GetPopupDeactivateController();
 
+	if (pController)
+		pController->Trigger(0);
 
-	// statement
+	if (pPopupData->eState == PopupState_Confirmed)
+	{
+		TurnYesOff();
+	}
+	else if (pPopupData->eState == PopupState_Denied)
+	{
+		TurnNoOff();
+	}
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
+	m_cooldownBetweenMessages = 0.35f;
 }
 
 void _UI::TUIPopupMessageScript::SendTriggers() // STUB: SHH 0x10db6b30
@@ -371,29 +371,29 @@ void _UI::TUIPopupMessageScript::SendTriggers() // STUB: SHH 0x10db6b30
 	// statement
 }
 
-void _UI::TUIPopupMessageScript::EndCurrentPopupMessage(bool bIgnoreTriggers) // STUB: SHH 0x10db6e40
+void _UI::TUIPopupMessageScript::EndCurrentPopupMessage(bool bIgnoreTriggers) // FUNCTION: SHH 0x10db6e40
 {
 
 
-	// statement
+	TPopupMessageData* pPopupData = m_pCurrentMessageData;
 
 
-	// statement
+	if (!pPopupData)
+		return;
+	TurnOffPopupUI();
+	if (m_pCurrentMessageData->bDisableInput)
+		GetScriptInterface()->GetManager()->SetInputEnabled(true);
 
-	// statement
-	// statement
+	TUIControllerInputListener::SetTimeUntilNextScane(0.5f);
 
+	if (m_pCurrentMessageData->bPauseGame)
+		TGO::ResumeFreezeState();
 
-	// statement
+	if (!bIgnoreTriggers)
+		SendTriggers();
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+	delete m_pCurrentMessageData;
+	m_pCurrentMessageData = 0;
 }
 
 void _UI::TUIPopupMessageScript::AdjustMessageTime(TIDString textTag, float newTime) // FUNCTION: SHH 0x10db6f20
@@ -496,3 +496,36 @@ _UI::TUIController* _UI::TUIPopupMessageScript::GetPopupDeactivateController() c
 
 // FUNCTION: SHH 0x10db8650 ??_GTUIPopupMessageScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10db90b0 ?Insert@?$TArray@PAUTPopupMessageData@@@@QAEPAPAUTPopupMessageData@@PAPAU2@ABQAU2@@Z
+
+// FUNCTION: SHH 0x10db87f0 ??0?$TArray@PAUTPopupMessageData@@@@QAE@XZ
+// FUNCTION: SHH 0x10db8870 ??1?$TArray@PAUTPopupMessageData@@@@UAE@XZ
+// FUNCTION: SHH 0x10db8960 ?OnHeapSwitch@?$TArray@PAUTPopupMessageData@@@@UAEXXZ
+// FUNCTION: SHH 0x10db89a0 ?OnHeapReset@?$TArray@PAUTPopupMessageData@@@@UAEXXZ
+// FUNCTION: SHH 0x10db8a60 ?Add@?$TArray@PAUTPopupMessageData@@@@QAEHABQAUTPopupMessageData@@@Z
+// FUNCTION: SHH 0x10db8bc0 ?InsertAtIndex@?$TArray@PAUTPopupMessageData@@@@QAEXHABQAUTPopupMessageData@@@Z
+// FUNCTION: SHH 0x10db8cc0 ?Remove@?$TArray@PAUTPopupMessageData@@@@QAE_NH@Z
+// FUNCTION: SHH 0x10db8e10 ??_G?$TArray@PAUTPopupMessageData@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db8e50 ?Clear@?$TArray@PAUTPopupMessageData@@@@QAEXXZ
+// FUNCTION: SHH 0x10db8ed0 ?At@?$TArray@PAUTPopupMessageData@@@@QAEAAPAUTPopupMessageData@@H@Z
+// FUNCTION: SHH 0x10db8fc0 ?At@?$TArray@PAUTPopupMessageData@@@@QBEABQAUTPopupMessageData@@H@Z
+// FUNCTION: SHH 0x10db9370 ?Erase@?$TArray@PAUTPopupMessageData@@@@QAEXPAPAUTPopupMessageData@@0@Z
+// FUNCTION: SHH 0x10db9450 ?Expand@?$TArray@PAUTPopupMessageData@@@@AAEXH@Z
+// FUNCTION: SHH 0x10db94f0 ?MoveToNewBuffer@?$TArray@PAUTPopupMessageData@@@@AAEXXZ
+// FUNCTION: SHH 0x10db95a0 ?SetAllocLength@?$TArray@PAUTPopupMessageData@@@@QAEXH@Z
+// FUNCTION: SHH 0x10db9750 ?Allocate@?$TArray@PAUTPopupMessageData@@@@CAPAPAUTPopupMessageData@@H@Z
+
+template TArray<TPopupMessageData*>::TArray();
+template TArray<TPopupMessageData*>::~TArray();
+template void TArray<TPopupMessageData*>::OnHeapSwitch();
+template void TArray<TPopupMessageData*>::OnHeapReset();
+template int TArray<TPopupMessageData*>::Add(TPopupMessageData* const&);
+template void TArray<TPopupMessageData*>::InsertAtIndex(int, TPopupMessageData* const&);
+template bool TArray<TPopupMessageData*>::Remove(int);
+template void TArray<TPopupMessageData*>::Clear();
+template TPopupMessageData*& TArray<TPopupMessageData*>::At(int);
+template TPopupMessageData* const& TArray<TPopupMessageData*>::At(int)const ;
+template void TArray<TPopupMessageData*>::Erase(TPopupMessageData**, TPopupMessageData**);
+template void TArray<TPopupMessageData*>::Expand(int);
+template void TArray<TPopupMessageData*>::MoveToNewBuffer();
+template void TArray<TPopupMessageData*>::SetAllocLength(int);
+template TPopupMessageData** TArray<TPopupMessageData*>::Allocate(int);

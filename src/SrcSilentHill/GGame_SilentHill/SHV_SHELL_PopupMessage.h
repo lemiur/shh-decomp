@@ -61,6 +61,7 @@ private:
 	TArray<TPopupMessageData *> m_dPopupMessageDataList;
 	TPopupMessageData* m_pCurrentMessageData;
 	float m_cooldownBetweenMessages;
+	bool unk030; // PC-only: the cursor state TurnOnPopupUI saves for TurnOffPopupUI
 };
 
 struct TUIControllerPopupMessageTrigger : public _UI::TUIController /* +0x0 */ {
