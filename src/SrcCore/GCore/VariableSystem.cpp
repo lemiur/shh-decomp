@@ -945,7 +945,7 @@ template bool TMap<unsigned int, TMap<unsigned __int64, TVariableDefinition>*>::
 // FUNCTION: SHH 0x1025bc00
 template void TMap<unsigned int, TMap<unsigned __int64, TVariableDefinition>*>::Set(const unsigned int&, TMap<unsigned __int64, TVariableDefinition>* const&);
 
-// STUB: SHH 0x1025bcb0 ??$XML_ElementList@UTVariableDefinition@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariableDefinition@@@@H@Z // The shared XML element-list formatter emits a different frame.
+// FUNCTION: SHH 0x1025bcb0 ??$XML_ElementList@UTVariableDefinition@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariableDefinition@@@@H@Z
 // FUNCTION: SHH 0x1025d4b0 ?Add@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEHABQ6AXABUTIDString@@HABUTVariableDefinition@@1@Z@Z
 // FUNCTION: SHH 0x1025ef50 ??$UninitializedCopy@PAUTVariableDefinition@@PAU1@@opt@@YAXPAUTVariableDefinition@@00@Z
 // FUNCTION: SHH 0x1025f010 ?At@?$TArray@P6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAEAAP6AXABUTIDString@@HABUTVariableDefinition@@1@ZH@Z
@@ -958,3 +958,26 @@ template void (__cdecl* const& TArray<void (__cdecl*)(const TIDString&, int, con
 
 // FUNCTION: SHH 0x102608e0 ??$Serialize@UTXMLVariableList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLVariableList@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TXMLVariableList>(TXMLPropertyFormatter&, const char*, TXMLVariableList&, TArchive&);
+// STUB: SHH 0x1025dcb0 ??$Res_DeserializeBinary@UTXMLVariableList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+#include "XMLDataLoader.hpp"
+template void* TXMLDataLoader::Res_DeserializeBinary<TXMLVariableList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1025e1e0 ??$Res_DeserializeText@UTXMLVariableList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TXMLVariableList>(TArchive&, int, TFileName const&, void*);
+// STUB: SHH 0x1025e710 ??$XML_SerializeBinary@UTXMLVariableList@@@TXMLDataLoader@@SA_NAAUTXMLVariableList@@ABUTFileName@@@Z
+template bool TXMLDataLoader::XML_SerializeBinary<TXMLVariableList>(TXMLVariableList&, TFileName const&);
+// STUB: SHH 0x1025e900 ??$XML_SerializeText@UTXMLVariableList@@@TXMLDataLoader@@SA_NPBDAAUTXMLVariableList@@ABUTFileName@@PAX@Z
+template bool TXMLDataLoader::XML_SerializeText<TXMLVariableList>(char const*, TXMLVariableList&, TFileName const&, void*);
+// STUB: SHH 0x1025f670 ??$XML_DeserializeBinary@UTXMLVariableList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLVariableList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TXMLVariableList>(TXMLVariableList&, TArchive&);
+// FUNCTION: SHH 0x1025f8c0 ??$XML_DeserializeText@UTXMLVariableList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLVariableList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLVariableList>(char const*, TXMLVariableList&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x1025f9f0 ??$XML_SerializeBinary@UTXMLVariableList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLVariableList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TXMLVariableList>(TXMLVariableList&, TArchive&);
+// FUNCTION: SHH 0x102602d0 ??$Serialize@UTXMLVariableList@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLVariableList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TXMLVariableList>(char const*, TXMLVariableList&, TArchive&);
+// FUNCTION: SHH 0x102603f0 ??$XML_DeserializeText@UTXMLVariableList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLVariableList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLVariableList>(char const*, TXMLVariableList&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x102604e0 ??$SerializeMain@UTXMLVariableList@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTXMLVariableList@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::SerializeMain<TXMLVariableList>(char const*, TXMLVariableList&, TString const&, TFileName const&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10260a40 ??$Deserialize@UTXMLVariableList@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLVariableList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TXMLVariableList>(char const*, TXMLVariableList&, TXMLPropNodeLink const*);

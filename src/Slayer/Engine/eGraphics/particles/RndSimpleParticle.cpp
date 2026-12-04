@@ -2,7 +2,9 @@
 
 #include "RndSimpleParticle.h"
 #include "StdMem_Track.h"
-
+#include "../Geometry/RndIMM.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../Scene/RndCamera.hpp"
 // GLOBAL: SHH 0x11dfc838
 TSimpleParticleMaterial* TSimpleParticleSystem::s_pMaterialList;
 // GLOBAL: SHH 0x11dfc83c
@@ -16,25 +18,23 @@ TSimpleParticleSystem* TSimpleParticleSystem::s_pSystems;
 
 
 
+TSimpleParticleMaterial::~TSimpleParticleMaterial() // FUNCTION: SHH 0x10fea0d0
+{
+	m_pRenderable->MarkForDeletion();
+
+	Init(TResource<TRndMaterial>::Null, TResource<TRndTexture>::Null, 0, 0);
+}
 
 
-// STUB: SHH 0x10fea0d0 // TSimpleParticleMaterial::~TSimpleParticleMaterial() // The immediate geometry cleanup requires the typed renderer hierarchy.
+void TSimpleParticleMaterial::SetRenderable(TRndImmGeometry* pRenderable) // FUNCTION: SHH 0x10fea170
+{
 
 
+	m_pRenderable = pRenderable;
+	if (pRenderable)
+		pRenderable->SetMaterial(m_pMaterial);
 
-
-
-
-
-// STUB: SHH 0x10fea170 // void TSimpleParticleMaterial::SetRenderable(TRndImmGeometry* pRenderable) // The immediate geometry material setter and its layout are unresolved.
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -105,26 +105,26 @@ TSimpleParticleSystem::~TSimpleParticleSystem() // FUNCTION: SHH 0x10fea1f0
 
 }
 
-
-// STUB: SHH 0x10fea330 // TSimpleParticleMaterial* TSimpleParticleSystem::RegisterMaterial(TResource<TRndMaterial>& pMaterial, TRndImmGeometry* pGeometry, unsigned int renderList) // The immediate geometry constructor and resource helpers are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TSimpleParticleMaterial* TSimpleParticleSystem::RegisterMaterial(TResource<TRndMaterial>& pMaterial, TRndImmGeometry* pGeometry, unsigned int renderList) // FUNCTION: SHH 0x10fea330
+{
+	TSimpleParticleMaterial* pMat = s_pMaterialList;
+	TSimpleParticleMaterial** ppLink = &s_pMaterialList;
+	TSimpleParticleMaterial* pNext = 0;
+	while (pMat)
+	{
+		pNext = pMat->m_pNext;
+		if (pMat->m_pMaterial == pMaterial)
+			break;
+		ppLink = &pMat->m_pNext;
+		pMat = pNext;
+	}
+	pMat = new TSimpleParticleMaterial(pMaterial, pMaterial->GetTexture(0), pGeometry, renderList, this);
+	pMat->m_pNext = pNext;
+	if (pGeometry)
+		pGeometry->SetMaterial(pMaterial);
+	*ppLink = pMat;
+	return pMat;
+}
 
 
 
@@ -159,25 +159,25 @@ void TSimpleParticleSystem::ShutDown() // FUNCTION: SHH 0x10fea450
 	}
 	s_pMaterialList = 0;
 }
-// STUB: SHH 0x10fea520 // TSimpleParticle* TSimpleParticleMaterial::SpawnNewParticle() // The particle record layout and next link are unresolved.
 
+TSimpleParticle* TSimpleParticleMaterial::SpawnNewParticle() // FUNCTION: SHH 0x10fea520
+{
+	TSimpleParticle* pParticle = m_pSystem->m_vFreeHead;
 
+	if (!pParticle)
+		return 0;
 
+	m_pSystem->m_vFreeHead = pParticle->m_vNext;
 
+	pParticle->m_vNext = 0;
 
+	*m_ppUsedHead = pParticle;
+	m_ppUsedHead = &pParticle->m_vNext;
 
+	++m_vParticlesUsed;
 
-
-
-
-
-
-
-
-
-
-
-
+	return pParticle;
+}
 
 
 // TSimpleParticleSystem::GetNumParticlesUsed
@@ -207,7 +207,19 @@ void TSimpleParticleSystem::UpdateParticles(const float elapsedTime) // FUNCTION
 }
 
 
-// STUB: SHH 0x10fea610 // void TSimpleParticleSystem::RenderParticles(TRndCamera* camera) // The camera matrix and particle render callback state are unresolved.
+void TSimpleParticleSystem::RenderParticles(TRndCamera* camera) // FUNCTION: SHH 0x10fea610
+{
+	if (!camera)
+		return;
+	TSimpleParticleMaterial* pMaterial = s_pMaterialList;
+	TMatrix4 cameraMatrix(camera->GetMatrix());
+	while (pMaterial)
+	{
+		if (pMaterial->m_bEnabled && pMaterial->m_vParticlesUsed)
+			pMaterial->RenderFunc(pMaterial, camera);
+		pMaterial = pMaterial->m_pNext;
+	}
+}
 
 
 
@@ -225,32 +237,20 @@ void TSimpleParticleSystem::UpdateParticles(const float elapsedTime) // FUNCTION
 
 
 
+void TPointSpriteParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x10fea680
+{
+	pMaterial->m_pRenderable->VisualHint_Texture(pMaterial->m_pTexture, TResource<TRndMaterial>::Null, 0, false);
+	pMaterial->m_pRenderable->AddToRenderList(pMaterial->m_renderList, -1);
+}
 
 
 
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10fea680 // void TPointSpriteParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // The point sprite visual hint and immediate submission path are unresolved.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10fea740 // void TVelocitySpriteParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // The velocity sprite layout and immediate submission path are unresolved.
-
-
-
-
+void TVelocitySpriteParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x10fea740
+{
+	pMaterial->m_pRenderable->VisualHint_Texture(pMaterial->m_pTexture, TResource<TRndMaterial>::Null, 0, false);
+	pMaterial->m_pRenderable->AddToRenderList(pMaterial->m_renderList, -1);
+}
 
 
 // Compiler-generated in this object:

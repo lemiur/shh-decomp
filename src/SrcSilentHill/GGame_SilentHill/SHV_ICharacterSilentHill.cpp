@@ -716,7 +716,7 @@ void ICharacterSilentHill::Event_CineStart(IStreamedCinematicManager* cine) // F
 
 
 
-void ICharacterSilentHill::Event_CineEnd() // STUB: SHH 0x10cd42e0 // Lock-free SAME; awaiting a match run.
+void ICharacterSilentHill::Event_CineEnd() // FUNCTION: SHH 0x10cd42e0
 {
 	ICharacter::Event_CineEnd();
 

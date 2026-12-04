@@ -156,14 +156,14 @@ inline TRndDynamicTexture* TRndTextureProcedure::InputMapping::GetTexture()
 
 
 
-
-inline TRndTextureProcedure::InputMapping& TRndTextureProcedure::GetInputMapping(int index) // STUB: SHH 0x11079840 // The assertion needs the original lowercase include path in the compile driver.
+inline TRndTextureProcedure::InputMapping& TRndTextureProcedure::GetInputMapping(int index) // FUNCTION: SHH 0x11079840
 {
 	ASSERT(index < m_InputMapping.Length());
 	if (index >= m_InputMapping.Length())
 		return m_InputMapping.At(0);
 	return m_InputMapping.At(index);
 }
+
 
 inline TRndTextureProcedure::InputMapping::InputMapping() : procedure(0), outputSlot(0)
 {

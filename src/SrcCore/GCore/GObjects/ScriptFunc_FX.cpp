@@ -10,7 +10,7 @@ namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #undef GetObject
 #include "GO.h"
-
+#include "IScreenShake.h"
 
 
 
@@ -61,33 +61,33 @@ void scripting::TScriptCharacter::FX_ScreenShake(int type, float duration, float
 	FX_ScreenShake_common(duration, strength, radius, fallOff, false, zero, zero);
 }
 
-// STUB: SHH 0x105b5f20 ?FX_ScreenShake_common@TScriptCharacter@scripting@@AAEXMMMM_NABUTVector@@1@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude) // FUNCTION: SHH 0x105b5f20
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
+	IScreenShake* newShake = static_cast<IScreenShake*>(TGO::Object_Spawn(IScreenShake::GetClassScriptDef(), NULL, m_scriptData->pCharacter->Mtx_GetWorld()));
+	if (newShake)
+	{
+		newShake->m_fDuration = duration;
+		newShake->m_fMagnitude = strength;
+		newShake->m_bUseDirectionBias = useDirectionalBias;
+		newShake->m_directionBias = characterRelativeDirectionalBias;
+		newShake->m_directionMagnitude = characterRelativeDirectionalMagnitude;
+		newShake->m_directionBiasRotation = *m_scriptData->pCharacter->Mtx_GetWorld().Get_Matrix3();
+		newShake->m_fRadius = radius;
+		newShake->m_fFallOff = fallOff;
+		newShake->m_bSpawnedDynamically = true;
 
+		float rangeToPlayer = 0.0f;
+		if (TGO::GetPlayer())
+			rangeToPlayer = (m_scriptData->pCharacter->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()).Length();
 
+		newShake->m_bRumble = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		IObject::GlobalSendTrigger(newShake, false, m_scriptData->pCharacter, false, NULL, false);
+	}
+}
 
 
 
@@ -139,18 +139,18 @@ TFXHandle* scripting::GetFXHandle(unsigned int& fx) // FUNCTION: SHH 0x105b61d0
 	fx = 0;
 	return 0;
 }
-// STUB: SHH 0x105b6210 ?FX_PreCache@TScriptCharacter@scripting@@QAE_NABUTIDString@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::FX_PreCache(const TIDString& fxId) // FUNCTION: SHH 0x105b6210
+{
+	if (!IFXHandleManager::PreCacheEffect(fxId))
+	{
+		if (!TGO::RunningEditor())
+		{
+			Warning(WARNING_FXArt, TString("Could not precache FX Event '%s'", fxId.ToCharPtr()));
+		}
+		return false;
+	}
+	return true;
+}
 
 bool scripting::TScriptCharacter::FX_SpawnTransient(unsigned int& fx, const TIDString& fxId) // FUNCTION: SHH 0x105b6310
 {
@@ -233,34 +233,34 @@ void scripting::TScriptCharacter::FX_AttachMesh(unsigned int& fx, int objectId, 
 		}
 }
 
-// STUB: SHH 0x105b6550 ?FX_AttachBone@TScriptCharacter@scripting@@QAEXAAIABUTIDString@@_NH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_AttachBone(unsigned int& fx, const TIDString& boneName, bool boneOrientation, int relativeChar) // FUNCTION: SHH 0x105b6550
+{
 
 
+	if (TFXHandle* handle = GetFXHandle(fx))
+	{
+		if (IFXGroup* group = handle->GetFXGroup())
+		{
+
+			short boneIndex = 0;
+			ICharacter* pChar = relativeChar > 0 ? rtti_cast<ICharacter>(TGO::GetObject(relativeChar, false)) : m_owner;
+
+			if (pChar)
+			{
+				if (!pChar->GetBoneIndex(boneName, boneIndex))
+				{
+
+					ASSERTMSG(0, TErrorString("Model is missing the bone \"%s\"", boneName.ToCharPtr()));
 
 
+					return;
+				}
+				group->Attach_Bone(pChar->GetID(), boneIndex, boneOrientation);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void scripting::TScriptCharacter::FX_AttachAttachment(unsigned int& fx, int objectId, const TIDString& attachmentName) // FUNCTION: SHH 0x105b6690
 {
@@ -330,30 +330,30 @@ void scripting::TScriptCharacter::FX_SetProgram(unsigned int& fx, int programInd
 }
 
 
-// STUB: SHH 0x105b6d40 ?Death_Play@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Death_Play(int delayTicks) // FUNCTION: SHH 0x105b6d40
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
 
 
 
+	if (m_scriptData->pCharacter->m_bInvincible)
+		return;
+	if (m_scriptData->pCharacter->m_health.isDead)
+		return;
+
+	if (delayTicks >= 0 && m_scriptData->pCharacter->m_delayDestroy == 0.0f)
+		m_scriptData->pCharacter->m_delayDestroy = TTickTime::TicksToTime(delayTicks);
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_scriptData->pCharacter->InstantKill(NULL);
+}
 
 void scripting::TScriptCharacter::StripFX_PreCache(const char* texture) // FUNCTION: SHH 0x105b6e00
 {

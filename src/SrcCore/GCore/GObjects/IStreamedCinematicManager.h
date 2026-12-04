@@ -136,7 +136,7 @@ struct IStreamedCinematicManager : public IEntity
 	virtual bool Played() { return m_played; }
 	static void AddDeletableMesh(TGMMesh* pMesh);
 	TStreamedCinematicObject* FindObject(const TIDString& meshName) const;
-	void HideObject(const TIDString& meshName, bool hide);
+	void HideObject(const TIDString& meshName, bool hide); bool LoadMesh(const TIDString& meshName, const char* targetName, const char* subMesh, const char* textureSuffix, bool isMesh, const TArray<TCinMeshRenderLink>& renderLinks, bool startGhosted, bool startAnimGhosted, bool endGhosted, bool disableStreaming, TString); bool AssignMeshInstance(const TIDString& meshName, IObject* pInstance, bool endGhosted); bool SetMeshInstanceToFinalPosition(const TIDString& meshName, const TString& instanceName); void LoadFX(const TIDString& meshName, TFXHandle* pFX, const char* refID, const TVector& offset, const TVector& rotationDegrees, const TIDString& attachmentName);
 	bool ContainsCameraData();
 	int GetCineSize();
 	int GetCurrentTick() const;

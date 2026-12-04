@@ -50,11 +50,11 @@ void TRndTextureProcedure_TextureHint::SynchronizeForMultithreadingInternal() //
 void TRndTextureProcedure_TextureHint::ExecuteUpdate() // FUNCTION: SHH 0x1107dfe0
 {
 }
-void TRndTextureProcedure_TextureHint::ExecuteVisible(TRndRenderable* renderable) { // STUB: SHH 0x1107dff0 // The inlined TResource::SetPtr and temporary hint construction still differ.
+void TRndTextureProcedure_TextureHint::ExecuteVisible(TRndRenderable* renderable) { // FUNCTION: SHH 0x1107dff0
 	TRndDynamicTexture* pTexture = GetInputMapping(0).GetTexture();
 	if (pTexture) {
-		TRndVisualHintT_Texture* pHint = new TRndVisualHintT_Texture(pTexture->GetTextureResourceHandle(), m_SamplerIndex, m_OveridingVertexSampler);
-		renderable->AddVisualHintToMaterial(m_Material, pHint);
+		renderable->AddVisualHintToMaterial(m_Material,
+			new TRndVisualHintT_Texture(pTexture->GetTextureResourceHandle(), m_SamplerIndex, m_OveridingVertexSampler));
 	}
 }
 TRndTextureProcedure* TRndTextureProcedure_TextureHint::CreateInstance() const { // FUNCTION: SHH 0x1107e110

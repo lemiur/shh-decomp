@@ -38,7 +38,7 @@ void ISilentHillPersistentData::Prop_Serialize() // FUNCTION: SHH 0x10e2f1f0
 	GetClassScriptDef()->Prop_AddInstPtrList<IObject>("Persistent Object List", m_dPersistentDataList, 0x200, 0)->SetHelpText("The list of objects which have data to persist");
 }
 
-void ISilentHillPersistentData::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e2f240 // Lock-free SAME; awaiting a match run.
+void ISilentHillPersistentData::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e2f240
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 
@@ -99,7 +99,7 @@ void TSilentHillPersistentDataManager::SaveCheckpoint() // FUNCTION: SHH 0x10e2f
 	GatherPersistentData();
 }
 
-void TSilentHillPersistentDataManager::ClearCheckpoint() // STUB: SHH 0x10e2f670 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::ClearCheckpoint() // FUNCTION: SHH 0x10e2f670
 {
 	TVariableSystem::GetInstance()->ReloadVariableDefinitions(0);
 	IStandard->base.pIF->pStaticParams->savedPickups = "";
@@ -115,7 +115,7 @@ void TSilentHillPersistentDataManager::CopySaveGameDataIntoPersistentData(const 
 	m_bDataLoaded = true;
 }
 
-void TSilentHillPersistentDataManager::ReadInData() // STUB: SHH 0x10e2f730 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::ReadInData() // FUNCTION: SHH 0x10e2f730
 {
 	if (IStandard->base.pIF->pStaticParams->loadPersistentData)
 	{
@@ -128,7 +128,7 @@ void TSilentHillPersistentDataManager::ReadInData() // STUB: SHH 0x10e2f730 // L
 	}
 }
 
-void TSilentHillPersistentDataManager::WriteOutData() // STUB: SHH 0x10e2f780 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::WriteOutData() // FUNCTION: SHH 0x10e2f780
 {
 	IStandard->base.pIF->pStaticParams->loadPersistentData = true;
 	Temp_WriteDataFile();
@@ -157,7 +157,7 @@ void TSilentHillPersistentDataManager::WriteOutData() // STUB: SHH 0x10e2f780 //
 
 
 
-void TSilentHillPersistentDataManager::GatherPersistentData() // STUB: SHH 0x10e2f7b0 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::GatherPersistentData() // FUNCTION: SHH 0x10e2f7b0
 {
 
 
@@ -181,7 +181,7 @@ void TSilentHillPersistentDataManager::GatherPersistentData() // STUB: SHH 0x10e
 	StdFile::MemoryFileClose(fileHandle);
 }
 
-void TSilentHillPersistentDataManager::GatherSettings() // STUB: SHH 0x10e2f950 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::GatherSettings() // FUNCTION: SHH 0x10e2f950
 {
 	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
 
@@ -197,7 +197,7 @@ void TSilentHillPersistentDataManager::GatherSettings() // STUB: SHH 0x10e2f950 
 	StdFile::MemoryFileClose(fileHandle);
 }
 
-void TSilentHillPersistentDataManager::DistributePersistentData() // STUB: SHH 0x10e2faf0 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::DistributePersistentData() // FUNCTION: SHH 0x10e2faf0
 {
 	if (!m_bDataLoaded)
 	{
@@ -221,7 +221,7 @@ void TSilentHillPersistentDataManager::SerializeAllData(TArchive& archive) // FU
 	SerializeLevelData(archive);
 }
 
-void TSilentHillPersistentDataManager::SerializeSettings(TArchive& archive) // STUB: SHH 0x10e2fc10 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::SerializeSettings(TArchive& archive) // FUNCTION: SHH 0x10e2fc10
 {
 	archive << ISilentHillRadio::s_globalRadioVolume;
 	static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->SerializePersistentData(archive);
@@ -338,7 +338,7 @@ void TSilentHillPersistentDataManager::SerializeRelevantParams(TArchive& archive
 enum { MAX_INVENTORY_STRING_LENGTH = 2048 };
 enum { MAX_VARIABLESYSTEM_STRING_LENGTH = 4096 };
 
-void TSilentHillPersistentDataManager::SerializePlayerInventory(TArchive& archive) // STUB: SHH 0x10e30270 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::SerializePlayerInventory(TArchive& archive) // FUNCTION: SHH 0x10e30270
 {
 	char inventoryString[MAX_INVENTORY_STRING_LENGTH];
 
@@ -361,7 +361,7 @@ void TSilentHillPersistentDataManager::SerializePlayerInventory(TArchive& archiv
 	}
 }
 
-void TSilentHillPersistentDataManager::SerializePersistentSingletons(TArchive& archive) // STUB: SHH 0x10e30420 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::SerializePersistentSingletons(TArchive& archive) // FUNCTION: SHH 0x10e30420
 {
 	static_cast<ISilentHillObjectiveManager*>(ISilentHillObjectiveManager::GetSingleton())->SerializePersistentData(archive);
 	static_cast<ISilentHillJournalManager*>(ISilentHillJournalManager::GetSingleton())->SerializePersistentData(archive);
@@ -400,7 +400,7 @@ void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // STUB: SH
 {
 }
 
-void TSilentHillPersistentDataManager::Temp_ClearDataFile() // STUB: SHH 0x10e311a0 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::Temp_ClearDataFile() // FUNCTION: SHH 0x10e311a0
 {
 	// The PC build keeps the persistent data in memory, so the file is never deleted.
 	if (true)
@@ -409,7 +409,7 @@ void TSilentHillPersistentDataManager::Temp_ClearDataFile() // STUB: SHH 0x10e31
 	StdFile::Delete("persistentData.per");
 }
 
-bool TSilentHillPersistentDataManager::Temp_ReadDataFile() // STUB: SHH 0x10e311d0 // Lock-free SAME; awaiting a match run.
+bool TSilentHillPersistentDataManager::Temp_ReadDataFile() // FUNCTION: SHH 0x10e311d0
 {
 	bool bLoaded = false;
 
@@ -434,7 +434,7 @@ bool TSilentHillPersistentDataManager::Temp_ReadDataFile() // STUB: SHH 0x10e311
 	return bLoaded;
 }
 
-void TSilentHillPersistentDataManager::Temp_WriteDataFile() // STUB: SHH 0x10e31320 // Lock-free SAME; awaiting a match run.
+void TSilentHillPersistentDataManager::Temp_WriteDataFile() // FUNCTION: SHH 0x10e31320
 {
 	bool bSaved = false;
 

@@ -760,10 +760,10 @@ void TRnd3DPrim::RealLine(const TMatrix4& matrix, const TVector& p1, const TVect
 	if (pStream)
 	{
 		TRndImm::SetWorldMtx(&matrix);
-		pStream->SetPosition(p1.x, p1.y, p1.z);
+		pStream->SetPosition(p1);
 		pStream->SetColor(color);
 		pStream->Next();
-		pStream->SetPosition(p2.x, p2.y, p2.z);
+		pStream->SetPosition(p2);
 		pStream->SetColor(color);
 		pStream->Next();
 		TRndImm::End();
@@ -947,8 +947,8 @@ void TRnd3DPrim::QuadTextured(const TRndQuadPrim& aRndQuad, const TRGBA& color, 
 	{
 		static void SetPolyPoint(TRndImmStreamAPI* pStream, const TRndQuadPrim& aRndQuad, const TRGBA& color, int index) // STUB: SHH 0x10fd9fc0 // The quad and local vertex helper are recovered, but stream expansion and frame size still differ.
 		{
-			const TVector& vertex = aRndQuad.m_dVertex[index];
-			pStream->SetPosition(vertex.x, vertex.y, vertex.z);
+			pStream->SetPosition(aRndQuad.m_dVertex[index]);
+
 			pStream->SetUV(aRndQuad.m_dUV[index].x, aRndQuad.m_dUV[index].y);
 			pStream->SetColor(color);
 			pStream->Next();

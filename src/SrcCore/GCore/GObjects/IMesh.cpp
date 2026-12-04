@@ -19,6 +19,7 @@
 #include "TargetFinder.h"
 #include "IProjectileManager.h"
 #include "../../GScriptCore/ProjectileMacro.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
@@ -59,7 +60,7 @@ mesh::TPropertiesBaseContainer* IMesh::ConstructContainer(const char* name) // F
 	return 0;
 }
 
-IMesh::~IMesh() // STUB: SHH 0x1041a180
+IMesh::~IMesh() // FUNCTION: SHH 0x1041a180
 {
 	if (IStandard->base.pIF->pStreamMgr)
 	{
@@ -68,7 +69,7 @@ IMesh::~IMesh() // STUB: SHH 0x1041a180
 	DeleteMeshes();
 	delete m_pMesh;
 	m_pMesh = 0;
-	Mem_Free(m_pInitFailMessage);
+	delete[] m_pInitFailMessage;
 	m_pInitFailMessage = 0;
 }
 
@@ -130,6 +131,25 @@ void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, 
 	if (m_breakController.Breakable() && m_bAllowBreak)
 	{
 		aProspect.type |= GTARGETTYPE_BREAKABLE;
+	}
+}
+
+void IMesh::SetVisible(bool Enable) // STUB: SHH 0x1041b7c0 // Retail reserves 4 more frame bytes in the no-links branch; the slot's source is not recovered.
+{
+	if (!m_meshLinks.Length())
+	{
+		if (m_pMesh && m_pMesh->m_pModel.IsResourceValid())
+			m_pMesh->m_pModel->SetVisible(Enable);
+	}
+	else if (Enable)
+	{
+		for (int i = 0; i < m_meshLinks.Length(); ++i)
+			m_meshLinks[i].m_ref->ClearGhostingStateFlag();
+	}
+	else
+	{
+		for (int i = 0; i < m_meshLinks.Length(); ++i)
+			m_meshLinks[i].m_ref->SetGhostingStateFlag();
 	}
 }
 
@@ -455,20 +475,20 @@ template void TArray<IMeshVariationManager::TXML::TMesh::TVariation>::OnHeapRese
 template void opt::Destroy<IMeshVariationManager::TXML::TMesh::TVariation*>(IMeshVariationManager::TXML::TMesh::TVariation*, IMeshVariationManager::TXML::TMesh::TVariation*);
 // FUNCTION: SHH 0x104256d0 ??4?$TArray@UTMesh@TXML@IMeshVariationManager@@@@QAEAAU0@ABU0@@Z
 template TArray<IMeshVariationManager::TXML::TMesh>& TArray<IMeshVariationManager::TXML::TMesh>::operator=(TArray<IMeshVariationManager::TXML::TMesh> const&);
-// STUB: SHH 0x10426290 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426290 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
 // STUB: SHH 0x10426690 ?XML_Serialize@TVariation@TMesh@TXML@IMeshVariationManager@@QAEXAAUTXMLPropertyFormatter@@@Z
-// STUB: SHH 0x10426720 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426720 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh::TVariation>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh::TVariation>&, int);
-// STUB: SHH 0x104268f0 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x104268f0 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh::TVariation>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh::TVariation>&, int);
 // STUB: SHH 0x10426a50 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<IMeshVariationManager::TXML::TMesh::TVariation>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh::TVariation>&, int);
-// STUB: SHH 0x10426c40 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426c40 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
 // STUB: SHH 0x10426dd0 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
-// STUB: SHH 0x10426ff0 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
+// FUNCTION: SHH 0x10426ff0 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
 // FUNCTION: SHH 0x104270c0 ??0TVariation@TMesh@TXML@IMeshVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x10427150 ??1TMesh@TXML@IMeshVariationManager@@QAE@XZ
@@ -536,3 +556,26 @@ template IInstance* TScriptDefTemplate<IMeshVariationManager>::CreateDefaultInst
 // FUNCTION: SHH 0x10425640 ??1TVariation@TMesh@TXML@IMeshVariationManager@@QAE@XZ
 // STUB: SHH 0x10428460 ??$Serialize@UTXML@IMeshVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML@IMeshVariationManager@@AAUTArchive@@@Z // The generated serializer has different frame slots for the XML dispatch.
 template void TXMLPropertyTextStreamWriter::Serialize<IMeshVariationManager::TXML>(TXMLPropertyFormatter&, char const*, IMeshVariationManager::TXML&, TArchive&);
+// STUB: SHH 0x10423e70 ??$XML_SerializeBinary@UTXML@IMeshVariationManager@@@TXMLDataLoader@@SA_NAAUTXML@IMeshVariationManager@@ABUTFileName@@@Z
+#include "XMLDataLoader.hpp"
+template bool TXMLDataLoader::XML_SerializeBinary<IMeshVariationManager::TXML>(IMeshVariationManager::TXML&, TFileName const&);
+// FUNCTION: SHH 0x10424ae0 ??$Res_DeserializeBinary@UTXML@IMeshVariationManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<IMeshVariationManager::TXML>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10425000 ??$Res_DeserializeText@UTXML@IMeshVariationManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<IMeshVariationManager::TXML>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10425530 ??$XML_SerializeBinary@UTXML@IMeshVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXML@IMeshVariationManager@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<IMeshVariationManager::TXML>(IMeshVariationManager::TXML&, TArchive&);
+// FUNCTION: SHH 0x10425c30 ??$XML_DeserializeBinary@UTXML@IMeshVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXML@IMeshVariationManager@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<IMeshVariationManager::TXML>(IMeshVariationManager::TXML&, TArchive&);
+// FUNCTION: SHH 0x10425e90 ??$XML_DeserializeText@UTXML@IMeshVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXML@IMeshVariationManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IMeshVariationManager::TXML>(char const*, IMeshVariationManager::TXML&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10425fc0 ??$Serialize@UTXML@IMeshVariationManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXML@IMeshVariationManager@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<IMeshVariationManager::TXML>(char const*, IMeshVariationManager::TXML&, TArchive&);
+// FUNCTION: SHH 0x10426120 ??$XML_ElementList@UTMesh@TXML@IMeshVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMesh@TXML@IMeshVariationManager@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<IMeshVariationManager::TXML::TMesh>(char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
+// FUNCTION: SHH 0x10426490 ??$XML_ElementList@UTVariation@TMesh@TXML@IMeshVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<IMeshVariationManager::TXML::TMesh::TVariation>(char const*, TArray<IMeshVariationManager::TXML::TMesh::TVariation>&, int);
+// FUNCTION: SHH 0x10428370 ??$XML_DeserializeText@UTXML@IMeshVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXML@IMeshVariationManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IMeshVariationManager::TXML>(char const*, IMeshVariationManager::TXML&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10428b80 ??$Deserialize@UTXML@IMeshVariationManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXML@IMeshVariationManager@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<IMeshVariationManager::TXML>(char const*, IMeshVariationManager::TXML&, TXMLPropNodeLink const*);

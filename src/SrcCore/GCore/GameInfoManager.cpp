@@ -10,7 +10,7 @@ void TGlobalCue::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION
 	propFormatter.XML_Attr("Path", mPath);
 }
 
-void TGlobalAudioCues::XML_Serialize(TXMLPropertyFormatter& propFormatter) // STUB: SHH 0x10836770 // The list dispatch initializes its inlined local in a different stack slot.
+void TGlobalAudioCues::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION: SHH 0x10836770
 {
 	propFormatter.XML_ElementList("Cue", m_GlobalSounds, INT_MAX);
 }
@@ -67,7 +67,7 @@ TGameInfoManager::TGameInfoManager() // STUB: SHH 0x108367b0 // The recovered bo
 	propFormatter.XML_Attr((tag), CommandName); \
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(reinterpret_cast<unsigned char*>(&(command)), CommandName.GetBufPtr())
 
-void TGameInfoManager::XML_Serialize(TXMLPropertyFormatter& propFormatter) // STUB: SHH 0x10836a10 // Verify the formatter template expansions and the command conversions.
+void TGameInfoManager::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION: SHH 0x10836a10
 {
 	propFormatter.XML_Element("StdAudio", Audio, 0, "id");
 	propFormatter.XML_Element("GlobalCues", GlobalAudioCues, 0, "id");
@@ -142,15 +142,32 @@ template void TArray<TGlobalCue>::Add<TGlobalCue const*>(TGlobalCue const*, TGlo
 // FUNCTION: SHH 0x1083adf0 ??$UninitializedCopy@PAUTGlobalCue@@PAU1@@opt@@YAXPAUTGlobalCue@@00@Z
 template void opt::UninitializedCopy<TGlobalCue*, TGlobalCue*>(TGlobalCue*, TGlobalCue*, TGlobalCue*);
 
-// STUB: SHH 0x10837380 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTGlobalCue@@@@H@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x10837380 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTGlobalCue@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TGlobalCue>(const char*, TArray<TGlobalCue>&, int);
-// STUB: SHH 0x10838320 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioInfo@@00@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x10838320 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioInfo@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TGlobalAudioInfo>(const char*, TGlobalAudioInfo&, const char*, const char*);
-// STUB: SHH 0x108384d0 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioCues@@00@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x108384d0 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioCues@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TGlobalAudioCues>(const char*, TGlobalAudioCues&, const char*, const char*);
 // STUB: SHH 0x10839580 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioInfo@@11@Z // The explicit instance still needs a completed retail byte comparison.
 template void TXMLPropertyTextStreamWriter::XML_Element<TGlobalAudioInfo>(TXMLPropertyFormatter&, const char*, TGlobalAudioInfo&, const char*, const char*);
-// STUB: SHH 0x10839840 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioCues@@11@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x10839840 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioCues@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TGlobalAudioCues>(TXMLPropertyFormatter&, const char*, TGlobalAudioCues&, const char*, const char*);
 // FUNCTION: SHH 0x1083aed0 ??$Serialize@UTGameInfoManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGameInfoManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TGameInfoManager>(TXMLPropertyFormatter&, char const*, TGameInfoManager&, TArchive&);
+// STUB: SHH 0x10838b40 ??$Res_DeserializeBinary@UTGameInfoManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+#include "XMLDataLoader.hpp"
+template void* TXMLDataLoader::Res_DeserializeBinary<TGameInfoManager>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10839050 ??$Res_DeserializeText@UTGameInfoManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TGameInfoManager>(TArchive&, int, TFileName const&, void*);
+// STUB: SHH 0x10839fc0 ??$XML_DeserializeBinary@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTGameInfoManager@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TGameInfoManager>(TGameInfoManager&, TArchive&);
+// FUNCTION: SHH 0x1083a210 ??$XML_DeserializeText@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameInfoManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameInfoManager>(char const*, TGameInfoManager&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x1083a340 ??$XML_SerializeBinary@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTGameInfoManager@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TGameInfoManager>(TGameInfoManager&, TArchive&);
+// FUNCTION: SHH 0x1083aae0 ??$Serialize@UTGameInfoManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameInfoManager@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TGameInfoManager>(char const*, TGameInfoManager&, TArchive&);
+// FUNCTION: SHH 0x1083abf0 ??$XML_DeserializeText@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameInfoManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameInfoManager>(char const*, TGameInfoManager&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x1083b030 ??$Deserialize@UTGameInfoManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameInfoManager@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TGameInfoManager>(char const*, TGameInfoManager&, TXMLPropNodeLink const*);

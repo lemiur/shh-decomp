@@ -1,10 +1,10 @@
 #include "AIGoalReload.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIDatabase.h"
+#include "AIWeaponTools.h"
 
 
 
@@ -49,36 +49,36 @@ TAIGoalReload::~TAIGoalReload() // FUNCTION: SHH 0x10689c90
 
 
 
-void TAIGoalReload::CalculateGoalRelevance() // STUB: SHH 0x10689cb0
+void TAIGoalReload::CalculateGoalRelevance() // FUNCTION: SHH 0x10689cb0
 {
 
 
 
 
 
-	// Recover the relevance checks and thresholds.
+	if (!m_pAI->GetBrain()->Get_TargetObject() || m_pAI->GetBrain()->Get_TargetType() == TARGET_Disturbance)
+	{
+		ClearGoalRelevance();
+		return;
+	}
+
+	TAIWorldStateProperty* pProp = m_pAI->GetWorldState()->GetWSProp(WSK_WeaponLoaded);
+
+	if (pProp && pProp->m_nWSValue > 0)
+	{
+
+		ClearGoalRelevance();
+		return;
+	}
 
 
+	if (!TAIWeaponTools::HasRangedWeaponDrawn(m_pAI, false))
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ClearGoalRelevance();
+		return;
+	}
+	m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
 
 }
 

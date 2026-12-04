@@ -17,7 +17,7 @@
 
 
 
-void TMeshAttachmentInfo::TAttachment::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc590 // The shared XML formatter helpers leave different inline stack reservations.
+void TMeshAttachmentInfo::TAttachment::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc590
 {
 	f.XML_Attr("name", m_name);
 	f.XML_Attr("boneName", m_boneName);
@@ -34,7 +34,7 @@ void TMeshAttachmentInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0
 
 
 
-void TMeshCapsuleInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc650 // The shared XML formatter helpers leave different inline stack reservations.
+void TMeshCapsuleInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc650
 {
 	f.XML_Attr("name", m_name);
 	f.XML_Attr("boneName", m_boneName);
@@ -83,7 +83,7 @@ void TMeshBoundInfo::TSphere::Binary_Serialize(TArchive& archive) // FUNCTION: S
 
 
 
-void TMeshBoundInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc840 // The shared XML formatter helpers leave different inline stack reservations.
+void TMeshBoundInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc840
 {
 	TBound::XML_Serialize(f);
 	f.XML_Attr("radius", m_radius);
@@ -101,7 +101,7 @@ void TMeshBoundInfo::TCapsule::Binary_Serialize(TArchive& archive) // FUNCTION: 
 
 
 
-void TMeshBoundInfo::TCylinder::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc930 // The shared XML formatter helpers leave different inline stack reservations.
+void TMeshBoundInfo::TCylinder::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc930
 {
 	TBound::XML_Serialize(f);
 	f.XML_Attr("radius", m_radius);

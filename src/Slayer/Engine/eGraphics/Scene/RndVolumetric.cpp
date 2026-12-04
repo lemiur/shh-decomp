@@ -42,7 +42,7 @@ TRndVolumetric::TRndVolumetric() // STUB: SHH 0x110feac0 // The PC base construc
 
 
 
-TRndVolumetric::~TRndVolumetric() // STUB: SHH 0x110fecc0 // The destructor frame allocation differs despite matching cleanup calls and order.
+TRndVolumetric::~TRndVolumetric() // FUNCTION: SHH 0x110fecc0
 {
 	m_pIMMGeometry->MarkForDeletion();
 	m_pIMMGeometry = 0;

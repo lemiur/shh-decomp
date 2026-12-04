@@ -2,9 +2,9 @@
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "GObjects/AI.h"
-
-
-
+#include "AIWorkingMemory.h"
+#include "AIBrain.h"
+#include "AIDatabase.h"
 
 
 
@@ -78,40 +78,40 @@ void TAIGoalEscapeDanger::Load() // FUNCTION: SHH 0x10686cd0
 
 
 
-void TAIGoalEscapeDanger::CalculateGoalRelevance() // STUB: SHH 0x10686ce0
+void TAIGoalEscapeDanger::CalculateGoalRelevance() // FUNCTION: SHH 0x10686ce0
 {
 
 
 
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetBrain()->Get_DestinationHint() && !m_pAI->GetCurrentHint(true))
+	{
+
+		ClearGoalRelevance();
+		return;
+	}
+
+
+	TAIWorldStateProperty* pProp = m_pAI->GetWorldState()->GetWSProp(WSK_DisturbanceExists);
+	if (!pProp || pProp->m_nWSValue <= 0)
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Danger, 1.0f);
 
+	TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	if (!pFact)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ClearGoalRelevance();
+		return;
+	}
+	m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
 
 }
 
@@ -217,11 +217,11 @@ void TAIGoalEscapeDanger::HandleBuildPlanFailure() // FUNCTION: SHH 0x10686f60
 
 }
 
-void TAIGoalEscapeDanger::ClearDangerFacts() // STUB: SHH 0x10686f80
+void TAIGoalEscapeDanger::ClearDangerFacts() // FUNCTION: SHH 0x10686f80
 {
-	// Recover the retail control flow and call sites.
-
-
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Danger, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }
 
 

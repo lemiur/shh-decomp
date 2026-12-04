@@ -201,7 +201,7 @@ ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate(const ChunkSystem::TEmittedM
 	m_chunkProps.m_chunkFlags |= meshSettings.m_bRandomizeOrientation ? CHUNK_RANDOM_ORIENTATION : 0;
 }
 
-void ChunkSystem::TChunkMeshTemplate::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10503670 // The XML element calls still differ in inlining and emitted extent.
+void ChunkSystem::TChunkMeshTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10503670
 {
 	f.XML_Attr("ChunkMultiple", m_chunkMultiple);
 	f.XML_Element("mesh:MeshSpec", m_meshSpec, 0, "id");
@@ -225,7 +225,7 @@ template void TArray<TRndMeshEntry>::OnHeapReset();
 template int TArray<TRndMeshEntry>::Add(const TRndMeshEntry&);
 // STUB: SHH 0x10504100 ??$XML_Element@UTGMMeshSpec@@@TXMLPropertyFormatter@@QAEXPBDAAUTGMMeshSpec@@00@Z // Needs the corresponding declaration, inline body or caller.
 // STUB: SHH 0x10504240 ?XML_Serialize@TGMMeshSpec@@QAEXAAUTXMLPropertyFormatter@@@Z // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x10504360 ??$XML_Element@UTChunkSetupProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkSetupProperties@ChunkSystem@@00@Z // Needs the corresponding declaration, inline body or caller.
+// FUNCTION: SHH 0x10504360 ??$XML_Element@UTChunkSetupProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkSetupProperties@ChunkSystem@@00@Z
 // FUNCTION: SHH 0x105044e0 ?At@?$TArray@UTRndMeshEntry@@@@QAEAAUTRndMeshEntry@@H@Z
 template TRndMeshEntry& TArray<TRndMeshEntry>::At(int);
 // FUNCTION: SHH 0x105045d0 ?Expand@?$TArray@UTRndMeshEntry@@@@AAEXH@Z
@@ -234,7 +234,7 @@ template void TArray<TRndMeshEntry>::Expand(int);
 template void TArray<TRndMeshEntry>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10504760 ??$Destroy@PAUTRndMeshEntry@@@opt@@YAXPAUTRndMeshEntry@@0@Z
 // STUB: SHH 0x105047c0 ??$XML_Element@UTGMMeshSpec@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGMMeshSpec@@11@Z // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x10504a60 ??$XML_Element@UTChunkSetupProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkSetupProperties@ChunkSystem@@11@Z // Needs the corresponding declaration, inline body or caller.
+// FUNCTION: SHH 0x10504a60 ??$XML_Element@UTChunkSetupProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkSetupProperties@ChunkSystem@@11@Z
 // FUNCTION: SHH 0x10504d00 ?SetAllocLength@?$TArray@UTRndMeshEntry@@@@QAEXH@Z
 template void TArray<TRndMeshEntry>::SetAllocLength(int);
 // FUNCTION: SHH 0x10504ee0 ?Allocate@?$TArray@UTRndMeshEntry@@@@CAPAUTRndMeshEntry@@H@Z

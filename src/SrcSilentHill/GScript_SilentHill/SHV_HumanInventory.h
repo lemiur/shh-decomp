@@ -147,7 +147,7 @@ struct HumanInventoryVariables
 	bool Pickup_IsMelee(int iPickupID);
 	bool Pickup_IsTemp(int iPickupID);
 	int GetEquipType(int iPickupID);
-	void ResetEquipData();
+	void ResetEquipData() { EquipTemporary = false; EquipRanged = false; EquipMelee = false; ResetForceData(); }
 	void ResetForceData();
 	void ResetGrabData();
 	bool IsBusy();

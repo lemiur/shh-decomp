@@ -85,8 +85,8 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	void ActivateTick(); // shv_iinvestigation.cpp:833
 	void DeactivateTick(); // shv_iinvestigation.cpp:838
 	static IInvestigation* GetActiveInvestigation(); // shv_iinvestigation.cpp:63
-	static bool AnInvestigationIsActive(); // shv_iinvestigation.h:63
-	static bool IsCurrentInvestigationInviting(); // shv_iinvestigation.h:64
+	static bool AnInvestigationIsActive() { return s_m_dActiveInvestigations.Length() > 0; } // shv_iinvestigation.h:63
+	static bool IsCurrentInvestigationInviting() { if (s_m_dActiveInvestigations.Length() == 0) return false; return s_m_dActiveInvestigations.GetFirstItem()->InvitingOrOff(); } // shv_iinvestigation.h:64 // FUNCTION: SHH 0x10d8c410
 	static bool IsCurrentInvestigationEntering();
 	static bool DoesCurrentInvestigationAllowInventory(); // shv_iinvestigation.h:67
 	static bool CanUseItemNow(); // shv_iinvestigation.cpp:141
@@ -104,9 +104,9 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	void PlayerInput_Back(); // shv_iinvestigation.cpp:1383
 	void SystemInput_Interrupt(); // shv_iinvestigation.cpp:1514
 	bool InvitationActive() { return m_eState == INVESTIGATION_STATE_INVITATION_STANDS; } // shv_iinvestigation.h:89
-	bool PreInvitationActive(); // shv_iinvestigation.h:90
-	bool IsInviting() { return m_eState == INVESTIGATION_STATE_INVITE; } // shv_iinvestigation.h:91
-	bool InvitingOrOff(); // shv_iinvestigation.h:92
+	bool PreInvitationActive() { return m_eState == INVESTIGATION_STATE_INVITE; } // shv_iinvestigation.h:90
+	bool IsInviting() { return InvitationActive() || PreInvitationActive(); } // shv_iinvestigation.h:91
+	bool InvitingOrOff() { return IsInviting() || m_eState == INVESTIGATION_STATE_OFF || m_eState == INVESTIGATION_STATE_EXIT; } // shv_iinvestigation.h:92 // FUNCTION: SHH 0x10d8c480
 	bool IsEntering();
 	bool IsActingOnAction();
 	IInvestigationFocusPoint* GetActiveFocusPoint() { return m_pActiveFocusPoint; } // shv_iinvestigation.h:97

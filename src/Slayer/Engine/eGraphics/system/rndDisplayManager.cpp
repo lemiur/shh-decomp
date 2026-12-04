@@ -214,10 +214,10 @@ void TRndDisplayManager::SynchronizeForMultithreading() // FUNCTION: SHH 0x1114c
 }
 
 
-void TRndDisplayManager::CreateBlurredBackBufferBands() // STUB: SHH 0x1114c8b0 // The back-buffer band setup still differs in render-target flags and arithmetic.
+void TRndDisplayManager::CreateBlurredBackBufferBands() // FUNCTION: SHH 0x1114c8b0
 {
-	unsigned int width = GetBackBufferRenderTarget()->Width();
-	unsigned int height = GetBackBufferRenderTarget()->Height();
+	unsigned int rtWidth = GetBackBufferRenderTarget()->Width();
+	unsigned int rtHeight = GetBackBufferRenderTarget()->Height();
 	TRndPixelFormat format = m_pBackBufferRenderTarget->PixelFormat();
 	for (unsigned int band = 0; band < RND_MAX_BLURRED_BACKBUFFER_BANDS; ++band)
 	{
@@ -238,10 +238,10 @@ void TRndDisplayManager::CreateBlurredBackBufferBands() // STUB: SHH 0x1114c8b0 
 		ASSERT(m_pBlurredBackBufferBands[ band ] == NULL);
 		if (!m_pBlurredBackBufferBands[band])
 		{
-			unsigned int bandWidth = width / (2 << band);
-			unsigned int bandHeight = height / (2 << band);
+			unsigned int newWidth = rtWidth / (2 << band);
+			unsigned int newHeight = rtHeight / (2 << band);
 			m_pBlurredBackBufferBands[band] = new TRndTexture;
-			m_pBlurredBackBufferBands[band]->Allocate("BlurredBands", static_cast<unsigned short>(bandWidth), static_cast<unsigned short>(bandHeight), 0, ST_TEXTUREDIMENSION_2D, format, RND_TEXTUREUSAGE_RENDERTARGET | 1, 1);
+			m_pBlurredBackBufferBands[band]->Allocate("BlurredBands", static_cast<unsigned short>(newWidth), static_cast<unsigned short>(newHeight), 0, ST_TEXTUREDIMENSION_2D, format, RND_TEXTUREUSAGE_RENDERTARGET | 1, 1);
 		}
 	}
 }

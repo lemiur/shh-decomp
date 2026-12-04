@@ -10,7 +10,7 @@ struct TVariableSystem
 {
 	TVariableSystem();
 	~TVariableSystem();
-	static TVariableSystem* GetInstance() { if (!s_pVariableSystem) s_pVariableSystem = new TVariableSystem; return s_pVariableSystem; } // variablesystem.h:49
+	static TVariableSystem* GetInstance() { if (!s_pVariableSystem) s_pVariableSystem = new TVariableSystem(); return s_pVariableSystem; }
 	static void PreCache(const char* pFilename);
 	bool LoadVariableDefinitions(const char* pFilename);
 	bool ReloadVariableDefinitions(const char* pFilename);

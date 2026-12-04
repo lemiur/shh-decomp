@@ -72,7 +72,7 @@ public:
 	static void DebugText3D(TRndCamera* pCamera, int nMessages, const char** messages, const TVector& position, const TRGBA& color); // rndfont.cpp:833
 	static void DebugText3D(TRndCamera* pCamera, const char* message, const TVector& position, const TRGBA& color);
 private:
-	static const int m_asciiMapSize;
+	static const int m_asciiMapSize = 128;
 	TRndFont& operator=(const TRndFont&);
 	TResource<TRndTexture> m_pTexture;
 	float m_Kerning;

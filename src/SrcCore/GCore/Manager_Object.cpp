@@ -679,24 +679,24 @@ int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // FUNCTIO
 
 
 
+void TManager_Object::ReportInitFail(IObject* pObject) // FUNCTION: SHH 0x102407c0
+{
 
 
+	const char* pCategory[4] = { "Notadded", "Persistent", "Static", "Dynamic" };
 
 
+	TString owner;
+
+	if (pObject->m_ownership.parent)
+		owner.Append(TString(" [owned by class %s, id %d]", pObject->m_ownership.parent->GetScriptName(), pObject->m_ownership.parent->id));
 
 
+	if (pObject->m_pInitFailMessage)
+		owner.Append(TString(" {%s}", pObject->m_pInitFailMessage));
 
-
-
-
-
-
-
-
-
-
-
-
+	Warning(WARNING_LevelDesign, TString("[*** INITFAIL ***] (%s, %s, %d)%s", pObject->GetScriptName(), pCategory[pObject->spawnCategory], pObject->id, *owner));
+}
 
 
 void TManager_Object::SetSectorCount(int count) // FUNCTION: SHH 0x102409a0

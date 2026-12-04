@@ -342,7 +342,7 @@ bool IInvestigation::UseItem(IWeapon* pItem) // FUNCTION: SHH 0x10e526a0
 			{
 				return UseItem(pItem);
 			}
-			else if (pInvestigation->IsInviting() && pInvestigation->CharWithinAcceptableAngle())
+			else if (pInvestigation->PreInvitationActive() && pInvestigation->CharWithinAcceptableAngle())
 			{
 				pInvestigation->QueueItemForFP(pItem);
 				return true;

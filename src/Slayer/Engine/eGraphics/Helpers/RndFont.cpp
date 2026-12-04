@@ -44,7 +44,7 @@ private:
 	void RemapLowerToUpperCase();
 };
 
-const int TRndFont::m_asciiMapSize = 128;
+
 // GLOBAL: SHH 0x11dfc7d0
 TRndFont* TRndFont::s_defaultFont;
 // GLOBAL: SHH 0x11dfc7d4
@@ -57,13 +57,13 @@ TResource<TRndMaterial> TRndFont::s_pMaterial;
 int TRndFont::s_currentRenderList = -1;
 
 
-bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // STUB: SHH 0x10fdee00 // The ASCII lookup loop and its diagnostic frame still differ.
+bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // FUNCTION: SHH 0x10fdee00
 {
 	std::fill(asciiMap, asciiMap + TRndFont::m_asciiMapSize, 0);
 	int count = 0;
-	for (int j = 0, nChars = m_map.Length(); j < nChars; ++j)
+	for (int recIdx = 0, nChars = m_map.Length(); recIdx < nChars; ++recIdx)
 	{
-		const TUnicodeMapRec& rec = m_map.At(j);
+		const TUnicodeMapRec& rec = m_map.At(recIdx);
 		if (rec.unicode < TRndFont::m_asciiMapSize)
 		{
 			unsigned short i = rec.index;
@@ -760,7 +760,7 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 
 
 
-bool TRndFont::DrawString(float x, float y, const unsigned short* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // STUB: SHH 0x10fde0c0 // The inline glyph renderer contributes a different caller frame.
+bool TRndFont::DrawString(float x, float y, const unsigned short* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde0c0
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_VIRTUAL, renderList);
 }
@@ -777,7 +777,7 @@ bool TRndFont::DrawStringList(float x, float y, int yDelta, const unsigned short
 }
 
 
-bool TRndFont::DrawASCIIString(float x, float y, const char* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // STUB: SHH 0x10fde190 // The inline glyph renderer contributes a different caller frame.
+bool TRndFont::DrawASCIIString(float x, float y, const char* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde190
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_VIRTUAL, renderList);
 }
@@ -796,7 +796,7 @@ bool TRndFont::DrawASCIIStringList(float x, float y, int yDelta, const char** st
 
 
 
-bool TRndFont::DrawStringAbsolute(float x, float y, const unsigned short* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // STUB: SHH 0x10fde260 // The inline glyph renderer contributes a different caller frame.
+bool TRndFont::DrawStringAbsolute(float x, float y, const unsigned short* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde260
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_ABSOLUTE, renderList);
 }
@@ -813,7 +813,7 @@ bool TRndFont::DrawStringAbsoluteList(float x, float y, int yDelta, const unsign
 }
 
 
-bool TRndFont::DrawASCIIStringAbsolute(float x, float y, const char* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // STUB: SHH 0x10fde330 // The inline glyph renderer contributes a different caller frame.
+bool TRndFont::DrawASCIIStringAbsolute(float x, float y, const char* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde330
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_ABSOLUTE, renderList);
 }
@@ -916,7 +916,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 
 // STUB: SHH 0x10fdf9e0 // The texture slot construction or slot initialization frame still differs. ?SetNumTextures@TRndMaterial@@QAEXG@Z
 // STUB: SHH 0x10fdfbc0 // The font material resource ownership path that emits this specialization is incomplete. ?Allocate@?$TResource@UTRndMaterial@@@@QAE_NPAUTRndMaterial@@W4RESOURCETYPE@@@Z
-// STUB: SHH 0x10fdfd00 // The font material resource ownership path that emits this specialization is incomplete. ?Free@?$TResource@UTRndMaterial@@@@QAE_N_N@Z
+// FUNCTION: SHH 0x10fdfd00
 // FUNCTION: SHH 0x10fdffa0 ??0?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAE@XZ
 // FUNCTION: SHH 0x10fe0020 ??1?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAE@XZ
 // FUNCTION: SHH 0x10fe0130 ?OnHeapSwitch@?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEXXZ
