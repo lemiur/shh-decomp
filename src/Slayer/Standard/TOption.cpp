@@ -468,18 +468,21 @@ void TOption_Double::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca
 	Data() = pHandler->GetNumeric(unk10, Data(), m_min, m_max);
 }
 
-TString TOption_Color::GetDataValue() const // STUB: SHH 0x10ca2ee0 // Recover the variadic color component evaluation.
+TString TOption_Color::GetDataValue() const // STUB: SHH 0x10ca2ee0 // Lock-free SAME; awaiting a match run
 {
-	return TString("r: %d, g: %d, b: %d", Data().r, Data().g, Data().b);
+	int nRed = Data().r;
+	int nGreen = Data().g;
+	int nBlue = Data().b;
+	return TString("r: %d, g: %d, b: %d", nRed, nGreen, nBlue);
 }
 
-void TOption_Color::SetDataValue(TString value) // STUB: SHH 0x10ca2ff0 // Resolve channel local placement and the inlined color store.
+void TOption_Color::SetDataValue(TString value) // STUB: SHH 0x10ca2ff0 // Lock-free SAME; awaiting a match run
 {
-	int r = 0;
-	int g = 0;
-	int b = 0;
-	sscanf(*value, "r: %d, g: %d, b: %d", &r, &g, &b);
-	Data().Set(r, g, b);
+	int nRed = 0;
+	int nGreen = 0;
+	int nBlue = 0;
+	sscanf(*value, "r: %d, g: %d, b: %d", &nRed, &nGreen, &nBlue);
+	Data().Set(nRed, nGreen, nBlue);
 }
 
 TOption* TOption_Color::NewOption() // FUNCTION: SHH 0x10ca30e0
@@ -892,9 +895,6 @@ void TOption_IntDropList::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0
 {
 	Data() = pHandler->GetComboIndex();
 }
-
-
-
 
 
 

@@ -190,207 +190,207 @@ void TStringTable_Implementation::UnloadLanguageTable(int tableID) // FUNCTION: 
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
+
+namespace localization
+{
+namespace
+{
+TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsigned short* const lineEnd, const unsigned short*& textBegin, bool& bReplace);
+}
+
+void TTextTable::Append(TArchive& a, int length, const TFileName& fn) // STUB: SHH 0x10ef2430 // Instructions equal lock-free; the frame is 16 bytes larger (declined-inline reservation)
+{
+	ASSERT(a.IsReading());
+
+	// The table is UTF-16 text; a file without the byte-order mark is 8-bit text and is widened.
+	TArray<unsigned short> buffer;
+	unsigned short tag;
+	a << tag;
+
+	if (tag == 0xfeff)
+	{
+		if ((length -= 2) == 0)
+			return;
+		buffer.SetLength(length / 2, 0);
+		a.Serialize(&buffer[0], buffer.Length() * 2);
+	}
+	else
+	{
+		buffer.SetLength(length, 0);
+		TArray<unsigned char> tmp(length);
+		tmp[0] = static_cast<unsigned char>(tag & 0xff);
+		tmp[1] = static_cast<unsigned char>((tag >> 8) & 0xff);
+		a.Serialize(&tmp[2], length - 2);
+		for (int i = 0, end = tmp.Length(); i != end; ++i)
+		{
+			buffer[i] = tmp[i];
+		}
+	}
+
+	// First pass: count the records and the text they need.
+	int tableEntriesCount = 0;
+	int numBytes = 0;
+	{
+		const unsigned short* const end = buffer.End();
+		const unsigned short* lineBegin = buffer.Begin();
+		const unsigned short* lineEnd;
+		const unsigned short* nextLineBegin;
+		for (; lineBegin != end; lineBegin = nextLineBegin)
+		{
+			ParseLine(lineBegin, end, lineEnd, nextLineBegin);
+			SkipWhiteSpace(lineBegin, end);
+
+			// Skip blank lines and comments.
+			if (lineBegin == lineEnd)
+				continue;
+			if (*lineBegin == '#')
+				continue;
+
+			++tableEntriesCount;
+			bool bReplace = false;
+			const unsigned short* textBegin;
+			TIDString id = ParseTextTableEntry(lineBegin, lineEnd, textBegin, bReplace);
+			if (id.IsEmpty())
+				continue;
+			if (*textBegin == '#')
+				++textBegin;
+			++numBytes; // length
+			numBytes += lineEnd - textBegin;
+			++numBytes; // terminator
+		}
+	}
+
+	m_Text.Reserve(tableEntriesCount);
+	m_Data.Reserve(numBytes);
+
+	// Second pass: store the records.
+	int lineCounter = 0;
+	{
+		const unsigned short* const end = buffer.End();
+		const unsigned short* lineBegin = buffer.Begin();
+		const unsigned short* lineEnd;
+		const unsigned short* nextLineBegin;
+		for (; lineBegin != end; lineBegin = nextLineBegin, ++lineCounter)
+		{
+			ParseLine(lineBegin, end, lineEnd, nextLineBegin);
+			SkipWhiteSpace(lineBegin, end);
+
+			// Skip blank lines and comments.
+			if (lineBegin == lineEnd)
+				continue;
+			if (*lineBegin == '#')
+				continue;
+
+			bool bReplace = false;
+			const unsigned short* textBegin;
+			TIDString id = ParseTextTableEntry(lineBegin, lineEnd, textBegin, bReplace);
+			if (id.IsEmpty())
+			{
+				printf("bad tag at line %d\n", lineCounter + 1);
+				ASSERTMSG(0, TErrorString("Bad text table entry line %d, %s, %s", lineCounter + 1, TErrorString(lineEnd - lineBegin, reinterpret_cast<const char*>(lineBegin)).GetBuffer(), fn.GetAllComponents()));
+				continue;
+			}
+
+			if (*textBegin == '#')
+				++textBegin;
+
+			// For a repeated tag, a replacing entry overwrites the earlier record; otherwise the new record copies it.
+			TRecord record(id, m_Data.Length(), lineCounter);
+			for (int i = 0; i < m_Text.Length(); ++i)
+			{
+				if (m_Text[i].id == record.id)
+				{
+					if (bReplace)
+						m_Text[i] = record;
+					else
+						record = m_Text[i];
+					break;
+				}
+			}
+			m_Text.Add(record);
+			m_Data.Add(static_cast<unsigned short>(lineEnd - textBegin));
+			m_Data.Add(textBegin, lineEnd);
+			m_Data.Add(0);
+		}
+	}
+
+	m_Text.SetAllocLength(m_Text.Length());
+	m_Data.SetAllocLength(m_Data.Length());
+	std::sort(m_Text.Begin(), m_Text.End());
+}
 
 }
 namespace localization
 {
-TText TTextTable::operator[](const TIDString& id) const // STUB: SHH 0x10ef2eb0 // The lookup loop and inlined TIDString comparisons differ.
+TText TTextTable::operator[](const TIDString& id) const // STUB: SHH 0x10ef2eb0 // Lock-free SAME; awaiting a match run
 {
-	unsigned int last = m_Text.Length();
-	unsigned int first = 0;
-	for (; first < last; ++first)
+	unsigned int length = m_Text.Length();
+	unsigned int i = 0;
+	for (unsigned int i = 0; i < length; ++i)
 	{
-		const TRecord* record = &m_Text[first];
+		const TRecord* record = &m_Text[i];
 		if (record->id == id)
 			return TText(const_cast<unsigned short*>(&m_Data[record->text]));
 
-		unsigned int middle = (last - first) / 2 + first;
-		record = &m_Text[middle];
+		int half = (length - i) / 2 + i;
+		record = &m_Text[half];
 		if (record->id == id)
 			return TText(const_cast<unsigned short*>(&m_Data[record->text]));
 
-		if (record->id.ToUlong() < id.ToUlong())
-			first = middle;
+		if (record->id < id)
+			i = half;
 		else
-			last = middle;
+			length = half;
 	}
 	return TText();
 }
+namespace
+{
+// Reads the "[tag]" that starts a text table line. A tag ending in "_PC" replaces the entry of the plain tag.
+TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsigned short* const lineEnd, const unsigned short*& textBegin, bool& bReplace) // STUB: SHH 0x10ef2070 // Lock-free SAME apart from the anonymous-namespace name; awaiting a match run
+{
+	TIDString result;
+	if (*lineBegin != '[')
+		return TIDString();
+	const unsigned short* const idBegin = lineBegin + 1;
+	if (idBegin == lineEnd || *idBegin == ']')
+		return TIDString();
 
+	const unsigned short* i = idBegin;
+	while (*i != ']')
+	{
+		if (*i > 0xff || i == lineEnd)
+			return TIDString();
+		++i;
+	}
+	if (i - idBegin >= 256)
+		return TIDString();
+
+	char tag[256];
+	char* conv = tag;
+	for (const unsigned short* j = idBegin; j != i; ++j, ++conv)
+		*conv = static_cast<char>(*j);
+	*conv = 0;
+
+	bReplace = false;
+	char* pUnderscore = StrRChr(tag, '_');
+	if (pUnderscore && StrCmp(pUnderscore, "_PC") == 0)
+	{
+		*pUnderscore = 0;
+		bReplace = true;
+	}
+
+	++i;
+	SkipWhiteSpace(i, lineEnd);
+	textBegin = i;
+	result = TIDString(tag);
+	return result;
+}
+}
 }
 namespace
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -835,8 +835,8 @@ template void TArray<char>::Expand(int);
 template void TArray<char>::MoveToNewBuffer();
 template void TArray<char>::SetAllocLength(int);
 template char* TArray<char>::Allocate(int);
-// STUB: SHH 0x10ef2070 ?ParseTextTableEntry@?A0x04dfec78@localization@@YA?AUTIDString@@QBG0AAPBGAA_N@Z // The UTF-16 tag parser still needs its PC suffix and malformed-entry branches.
-// STUB: SHH 0x10ef2430 ?Append@TTextTable@localization@@QAEXAAUTArchive@@HABUTFileName@@@Z // The UTF-16 input normalization, record construction, and duplicate ordering remain open.
+
+
 // STUB: SHH 0x10ef46c0 ??1TRecord@TTextTable@localization@@QAE@XZ // The inline copy still needs its original emitting caller.
 // FUNCTION: SHH 0x10ef5100 ??1TEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@QAE@XZ
 // STUB: SHH 0x10ef53d0 ??D?$TResource@UTTextReader@@@@QAEAAUTTextReader@@XZ // The shared TResource dereference template still needs its canonical definition and PC assertion site.

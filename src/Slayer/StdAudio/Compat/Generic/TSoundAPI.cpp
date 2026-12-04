@@ -789,7 +789,7 @@ void TSoundAPI::Resource_UnloadConfiguration(void* pvData) // FUNCTION: SHH 0x10
 
 
 
-void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10c81810 // pFileName and dependency slots are swapped; the probe finds no evidence-based name pair that gives retail order
+void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10c81810 // Lock-free SAME; awaiting a match run
 {
 	StdAudioConfigFile header;
 	archive.Serialize(&header, sizeof(header));
@@ -805,18 +805,18 @@ void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive,
 		{
 			if (!pDataFile->m_IsStreamed)
 			{
-				const char* pFileName = pData + reinterpret_cast<unsigned long>(pDataFile->m_pFileName);
+				const char* pName = pData + reinterpret_cast<unsigned long>(pDataFile->m_pFileName);
 				if (IStandard->base.pIF->pRes &&
-					!IStandard->base.pIF->pRes->QueryResourceExists(pFileName, RESOURCETYPE_OGG_VORBIS))
+					!IStandard->base.pIF->pRes->QueryResourceExists(pName, RESOURCETYPE_OGG_VORBIS))
 				{
-					Warning(WARNING_Audio, TErrorString("MISSING resource %s during pack creation. This will cause a crash when running in FINAL!", pFileName));
+					Warning(WARNING_Audio, TErrorString("MISSING resource %s during pack creation. This will cause a crash when running in FINAL!", pName));
 					continue;
 				}
 
-				TFileDependency& dependency = fileDependencies.AddAndGet(TFileDependency());
-				dependency.m_strFileName = TIDString(pFileName);
-				dependency.m_iFileType = RESOURCETYPE_OGG_VORBIS;
-				dependency.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
+				TFileDependency& fileDep = fileDependencies.AddAndGet(TFileDependency());
+				fileDep.m_strFileName = TIDString(pName);
+				fileDep.m_iFileType = RESOURCETYPE_OGG_VORBIS;
+				fileDep.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
 			}
 		}
 		delete[] pData;
