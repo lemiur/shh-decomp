@@ -6,7 +6,7 @@
 #include "TargetFinder.h"
 #include "CharScriptImplement.h"
 #include "AI.h"
-
+#include "../../GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -126,22 +126,22 @@ float scripting::TScriptCharacter::TargetHealth_GetPoints(int optionalID) // FUN
 	}
 }
 
-// STUB: SHH 0x105bc2c0 ?Damage@TScriptCharacter@scripting@@QAEXMH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Damage(float amount, int optionalType) // FUNCTION: SHH 0x105bc2c0
+{
+	TScriptData_Damage dmg;
+	dmg.m_attackerID = 0;
+	dmg.m_damage = amount;
+	dmg.m_defenderCurrentHealth = m_owner->m_health.current;
+	dmg.m_defenderID = m_owner->GetID();
+	dmg.m_hitLocation = 0;
+	dmg.m_pAttackCollision = NULL;
+	dmg.m_willKill = m_owner->m_health.current - amount <= 0.0f;
+
+	m_owner->Health_Change(-amount, false, NULL);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_scriptData->pState->ExecuteScript(TIDStringLiteral("DamageReceived"), &dmg);
+}
 
 // STUB: SHH 0x105bc3f0 ?Damage_Target@TScriptCharacter@scripting@@QAEXMHH@Z // Retail body remains to be reconstructed.
 
