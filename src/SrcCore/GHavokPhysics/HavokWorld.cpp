@@ -792,7 +792,7 @@ template void ClearAndDelete<TArray<physics::TSectorShape*> >(TArray<physics::TS
 
 // STUB: SHH 0x10fa4230 ??C?$TResource@$$CBUTSectorCollisionData@physics@@@@QAEPBUTSectorCollisionData@physics@@XZ
 template const physics::TSectorCollisionData* TResource<const physics::TSectorCollisionData>::operator->();
-// STUB: SHH 0x10fa46e0 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@H@Z
+// FUNCTION: SHH 0x10fa46e0 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@H@Z
 template TArray<physics::TRigidBody*>::TArray(int);
 // STUB: SHH 0x10fa3cd0 ??1hkpWorldCinfo@@UAE@XZ // Requires the Havok world configuration or filter declaration and its original emitting caller.
 // STUB: SHH 0x10fa3d60 ??3hkpBroadPhaseBorder@@SAXPAX@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
