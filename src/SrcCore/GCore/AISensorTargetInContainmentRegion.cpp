@@ -71,22 +71,22 @@ void TAISensorTargetInContainmentRegion::Save() // FUNCTION: SHH 0x10695260
 
 
 
-bool TAISensorTargetInContainmentRegion::UpdateSensor() // STUB: SHH 0x10695270
+bool TAISensorTargetInContainmentRegion::UpdateSensor() // FUNCTION: SHH 0x10695270
 {
 
 
-	// Recover the update calls and state transitions.
-
-	return false;
-
-
-
+	if (!Parent::UpdateSensor())
+	{
+		return false;
+	}
 
 
+	bool bExpensive = UpdateTarget();
 
 
+	bExpensive = bExpensive || UpdateContainment();
 
-
+	return bExpensive;
 }
 
 

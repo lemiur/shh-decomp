@@ -2,7 +2,7 @@
 #include "ICharacter.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "StdDynArray.hpp"
-
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 
@@ -23,11 +23,11 @@ TPoseBlendViewMapper::TPoseBlendViewMapper(ICharacter* pChar, int nBoneId, int n
 }
 
 
-void TPoseBlendViewMapper::SampleBonePosition(int x, int y) // STUB: SHH 0x10714210 // Needs the animated mesh skeleton accessor.
+void TPoseBlendViewMapper::SampleBonePosition(int x, int y) // STUB: SHH 0x10714210 // The subscript and skeleton calls agree. The inlined index uses a different frame slot.
 {
-	// Needs the animated mesh skeleton accessor.
-
+	TAnimationAPI::Skel_GetBoneTransformInModelSpace(m_pMesh->GetSkelInst(), m_nBoneId, m_dPoseViewData[m_PoseCountX * y + x].mMat);
 }
+
 
 
 void TPoseBlendViewMapper::GetNearestPoseFromTargetWorldPos(float& x, float& y, const TVector& TargetWorldPos) // STUB: SHH 0x10714270 // Needs the pose grid interpolation and closest-pose search.

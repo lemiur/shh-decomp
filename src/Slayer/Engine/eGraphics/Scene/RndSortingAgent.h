@@ -161,7 +161,7 @@ public:
 	virtual ~TRndSortingAgent();
 	virtual void Execute();
 	void SetLightHint(TRndLight* pLight);
-	void SetExclusionFlags(const TRndSMData& flags);
+	void SetExclusionFlags(const TRndSMData& flags) { m_exclusionFlags = flags; }
 	static void Init(unsigned int nodes);
 };
 

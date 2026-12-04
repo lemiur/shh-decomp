@@ -180,75 +180,75 @@ bool TStandardTgaFormat::ReadPalletizedData(unsigned char* pixels, unsigned char
 	return true;
 }
 
-bool TStandardTgaFormat::ReadData(unsigned char* pixels) // STUB: SHH 0x101063c0 // Retail has an unexplained dead store before row conversion.
+bool TStandardTgaFormat::ReadData(unsigned char* pixels) // FUNCTION: SHH 0x101063c0
 {
-	int bytesPerPixel = m_pixelDepth >> 3;
-	int scanLineBytes = m_width * bytesPerPixel;
-	int imageBytes = m_height * scanLineBytes;
-	unsigned char* image = new unsigned char[imageBytes];
+	int pixelSize = m_pixelDepth >> 3;
+	int scanLineBytes = m_width * pixelSize;
+	unsigned char* image = new unsigned char[m_height * scanLineBytes];
 	unsigned char* scanLine = image;
 	for (int row = 0; row < m_height; ++row)
 	{
 		if (m_imageType > 0 && m_imageType < kRawTypeLimit)
 			fread(scanLine, 1, scanLineBytes, m_pFile);
-		else if (DecodeScanLine(scanLine, scanLineBytes, bytesPerPixel) < 0)
+		else if (DecodeScanLine(scanLine, scanLineBytes, pixelSize) < 0)
 			return false; // Retail leaves the scratch image allocated on this path.
 		scanLine += scanLineBytes;
 	}
 
-	char topOrigin = m_descriptor & kTopOrigin;
-	int firstRow, endRow, rowStep;
-	if (topOrigin)
+	int rowIndex = 0; // Retail initializes this local before choosing the row order and never reads it.
+	char isTop = m_descriptor & kTopOrigin;
+	int firstRow, endRow, iRowStep;
+	if (isTop)
 	{
 		firstRow = 0;
 		endRow = m_height;
-		rowStep = 1;
+		iRowStep = 1;
 	}
 	else
 	{
 		firstRow = m_height - 1;
 		endRow = -1;
-		rowStep = -1;
+		iRowStep = -1;
 	}
 
 	unsigned char* output = pixels;
-	unsigned char* source = image;
-	if (bytesPerPixel == kRgbaBytes)
+	unsigned char* sourcePixel = image;
+	if (pixelSize == kRgbaBytes)
 	{
-		for (int row = firstRow; row != endRow; row += rowStep)
+		for (int row = firstRow; row != endRow; row += iRowStep)
 		{
 			output = pixels + m_width * row * kRgbaBytes;
 			for (int column = 0; column < m_width; ++column)
 			{
-				*output++ = *source++;
-				*output++ = *source++;
-				*output++ = *source++;
-				*output++ = *source++;
+				*output++ = *sourcePixel++;
+				*output++ = *sourcePixel++;
+				*output++ = *sourcePixel++;
+				*output++ = *sourcePixel++;
 			}
 		}
 	}
-	else if (bytesPerPixel == kRgbBytes)
+	else if (pixelSize == kRgbBytes)
 	{
-		for (int row = firstRow; row != endRow; row += rowStep)
+		for (int row = firstRow; row != endRow; row += iRowStep)
 		{
 			output = pixels + m_width * row * kRgbaBytes;
 			for (int column = 0; column < m_width; ++column)
 			{
-				*output++ = *source++;
-				*output++ = *source++;
-				*output++ = *source++;
+				*output++ = *sourcePixel++;
+				*output++ = *sourcePixel++;
+				*output++ = *sourcePixel++;
 				*output++ = 0xff;
 			}
 		}
 	}
-	else if (bytesPerPixel == 1)
+	else if (pixelSize == 1)
 	{
-		for (int row = firstRow; row != endRow; row += rowStep)
+		for (int row = firstRow; row != endRow; row += iRowStep)
 		{
 			output = pixels + m_width * row * kRgbaBytes;
 			for (int column = 0; column < m_width; ++column)
 			{
-				unsigned char gray = *source++;
+				unsigned char gray = *sourcePixel++;
 				*output++ = gray;
 				*output++ = gray;
 				*output++ = gray;

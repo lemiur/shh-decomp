@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "ICharacter.h"
-
+#include "TCinematics.h"
 
 
 
@@ -20,10 +20,10 @@ ICinematicsPlayer::ICinematicsPlayer() // STUB: SHH 0x1075d060 // Needs the prev
 
 }
 
-ICinematicsPlayer::~ICinematicsPlayer() // STUB: SHH 0x1075d0e0 // Needs the preview render, player state, or sequence metadata.
+ICinematicsPlayer::~ICinematicsPlayer() // FUNCTION: SHH 0x1075d0e0
 {
-
-
+	delete m_pCinematics;
+	m_pCinematics = 0;
 
 }
 
@@ -59,13 +59,13 @@ bool ICinematicsPlayer::Cine_IsEventTypeSupported(int nType) // STUB: SHH 0x1075
 
 }
 
-void ICinematicsPlayer::Tick(const TGTickParams& params) // STUB: SHH 0x1075d460 // Needs the preview render, player state, or sequence metadata.
+void ICinematicsPlayer::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1075d460
 {
-
-
-
-
-
+	Parent::Tick(params);
+	if (m_pPlayer->Cine_GetState() == CINESTATE_STOP && m_pPlayer->m_pCinematics == m_pCinematics)
+	{
+		m_pPlayer->m_pCinematics = 0;
+	}
 
 }
 
@@ -122,17 +122,21 @@ CINESTATE ICinematicsPlayer::Cine_Play(CINESTATE nNewState, bool bRelative) // S
 
 }
 
-void ICinematicsPlayer::Cine_Tick(float fElapsed) // STUB: SHH 0x1075d630 // Needs the preview render, player state, or sequence metadata.
+void ICinematicsPlayer::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x1075d630
 {
-
-
-
+	if (m_pPlayer && m_pPlayer->m_pCinematics == m_pCinematics && m_pPlayer->Cine_GetState() == CINESTATE_DIRECTOR_PLAYING)
+	{
+		m_pPlayer->Cine_Tick(fElapsed);
+	}
+	else
+	{
+		Parent::Cine_Tick(fElapsed);
+	}
 }
 
-
-bool ICinematicsPlayer::Cine_IsPlaying() // STUB: SHH 0x1075dba0 // Needs the preview render, player state, or sequence metadata.
+bool ICinematicsPlayer::Cine_IsPlaying() // FUNCTION: SHH 0x1075dba0
 {
-	return m_pPlayer ? m_pPlayer->Cine_IsPlaying() : false;
+	return m_pPlayer ? m_pPlayer->Cine_IsPlaying() : 0;
 }
 
 void ICinematicsPlayer::GatherSequences(TSequenceUsageTracker* pSequences) // STUB: SHH 0x1075d6c0 // Needs the preview render, player state, or sequence metadata.

@@ -181,7 +181,7 @@ const char* IAmbushHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106bc230
 
 // FUNCTION: SHH 0x106bc580 ??_GIAmbushBound@@UAEPAXI@Z
 // FUNCTION: SHH 0x106bc610 ??1IInfoBound@@UAE@XZ
-// STUB: SHH 0x106bc630 ?GetAllowsStanding@ICoverHint@@UAE_NXZ // The inherited cover flag accessor uses a different comparison sequence.
+// FUNCTION: SHH 0x106bc630 ?GetAllowsStanding@ICoverHint@@UAE_NXZ
 // FUNCTION: SHH 0x106bc660 ?GetAllowAsFlank@ICoverHint@@UAE_NXZ
 // FUNCTION: SHH 0x106bc750 ?IsTypeOf@ICoverHint@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x106bc850 ??_GIAmbushHint@@UAEPAXI@Z

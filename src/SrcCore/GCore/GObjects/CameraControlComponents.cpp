@@ -67,7 +67,7 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TCameraControlBlenderData
 
 #include "InstanceManager.h"
 #include "StdMathTrig.h"
-
+#include "ICharacter.h"
 
 
 
@@ -1399,19 +1399,19 @@ void TCamComBlending::ModifyCameraData(TCamData& modified, TControlInput& input,
 
 
 
+void TCamComBlending::FindBestBlender(ICameraControl* from, ICameraControl* to, int& bestScore, TCameraControlBlenderData** bestBlender) // FUNCTION: SHH 0x10477bf0
+{
+	for (int i = 0, nBlenders = m_dBlenderList.Length(); i < nBlenders; ++i)
+	{
+		int score = m_dBlenderList[i].ScoreBlender(m_pOwner, from, to);
 
-
-
-
-
-
-
-
-
-
-
-
-
+		if (score >= bestScore)
+		{
+			bestScore = score;
+			*bestBlender = &m_dBlenderList[i];
+		}
+	}
+}
 
 
 
@@ -2782,3 +2782,25 @@ template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControl>(const char*, IIn
 // FUNCTION: SHH 0x104875c0 ??0TObjectPoint@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10487b20 ??$UninitializedCopy@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z
 // FUNCTION: SHH 0x10487be0 ??$Move@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z
+
+
+
+void TCamComFirstPerson::Trigger() // FUNCTION: SHH 0x104786c0
+{
+	IObject* pObject = m_Focus.m_point.GetObject();
+	if (pObject->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
+		pCharacter->Render_InitiateFadeSequence(1.0f, 0.0f, 0.4f, 1);
+	}
+}
+
+void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
+{
+	IObject* pObject = m_Focus.m_point.GetObject();
+	if (pObject->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
+		pCharacter->Render_InitiateFadeSequence(0.0f, 1.0f, 0.8f, 0);
+	}
+}

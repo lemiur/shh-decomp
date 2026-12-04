@@ -5,11 +5,14 @@
 
 struct char_script_Curtis : public char_script_Human
 {
-	SCRIPT_RTTI_DECLARE(char_script_Curtis, char_script_Human)
+	SCRIPT_RTTI_DECLARE(char_script_Curtis, char_script_Human) // FUNCTION: SHH 0x108fea30 // FUNCTION: SHH 0x108fea60 // FUNCTION: SHH 0x108feae0 // FUNCTION: SHH 0x108feb10
 	typedef char_script_Human parent;
 	char_script_Curtis(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
-	virtual const char* GetScriptName() const;
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual const char* GetScriptName() const { return "Curtis"; } // FUNCTION: SHH 0x108feb30
+	virtual void GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x108feb50
+	{
+		names.Add("Curtis"); names.Add("Human"); names.Add("BaseCharacter"); names.Add("base");
+	}
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

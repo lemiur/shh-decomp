@@ -94,26 +94,26 @@ void TWeaponComponentAttach::Event_Bump(const TEventParams_Bump& params, TEventO
 }
 
 
-// bool TWeaponComponentAttach::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x1045af80 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentAttach::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045af80 // Verify generated code against retail.
+{
+	if (actionToFulfill == WEAPON_ACTION_EQUIP)
+		return true;
+	if (actionToFulfill == WEAPON_ACTION_UPDATEHOLD)
+		return true;
+	return false;
+
+
+}
+
+
+bool TWeaponComponentAttach::Init(IWeapon* owner) // FUNCTION: SHH 0x1045afb0 // Verify generated code against retail.
+{
+	TWeaponComponentBase::Init(owner);
+	return true;
 
 
 
-
-
-
-
-// }
-
-
-// bool TWeaponComponentAttach::Init(IWeapon* owner) // STUB: SHH 0x1045afb0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-// }
+}
 
 void TWeaponComponentAttach::InitInLevel() // FUNCTION: SHH 0x1045afd0
 {

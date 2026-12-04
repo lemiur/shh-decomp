@@ -1,7 +1,7 @@
 #include "TInstancePropertyTemplate.h"
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
-
+#include "StdHash.h"
 
 
 
@@ -208,6 +208,12 @@ void TInstanceProperty_Instance::SetString(const TString& strValue, void* const 
 
 
 
+void TInstanceProperty_Instance::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // STUB: SHH 0x10325950 // Retail reserves a larger frame around the hash lookup and unwind data.
+{
+	if (nRefType == 1)
+	{
+		for (int i = 0, nCount = maxItem ? GetListLength(aPropertyDataPtr) : 1; i < nCount; ++i)
+		{
 
 
 
@@ -215,11 +221,20 @@ void TInstanceProperty_Instance::SetString(const TString& strValue, void* const 
 
 
 
+			ASSERT(!bKeepID);
+			IInstancePtr<IInstance> pIIOld = GetValue(aPropertyDataPtr, static_cast<short>(i));
+			int nNewId = reinterpret_cast<int>(aRefLinkHash.Find(pIIOld.GetInternalData()));
+			IInstancePtr<IInstance> pIINew(nNewId);
+			SetValue(aPropertyDataPtr, pIINew, static_cast<short>(i));
 
 
 
 
 
+		}
+		UpdateRef(aPropertyDataPtr, 0, 0, nRefType);
+	}
+}
 
 
 
@@ -302,31 +317,16 @@ void TInstanceProperty_Instance::SetString(const TString& strValue, void* const 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInstanceProperty_Instance::AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) // FUNCTION: SHH 0x10326000
+{
+	if (nRefType == 1)
+	{
+		for (int i = 0, nCount = maxItem ? GetListLength(aPropertyDataPtr) : 1; i < nCount; ++i)
+		{
+			aRefArray.Add(reinterpret_cast<unsigned char*>(GetValue(aPropertyDataPtr, static_cast<short>(i)).GetPtr()));
+		}
+	}
+}
 
 
 

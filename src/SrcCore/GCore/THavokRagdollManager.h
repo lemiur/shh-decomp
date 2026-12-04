@@ -16,9 +16,9 @@ struct THavokRagdollManager {
 	~THavokRagdollManager(); // thavokragdollmanager.cpp:32
 	void Tick(float elapsed, const TMatrix4& modelToWld); // thavokragdollmanager.cpp:41
 	void Load(const physics::TMeshCollisionData* pCollisionFileData, hkaSkeleton* pHkSkelChar); // thavokragdollmanager.cpp:49
-	physics::TRagdoll* GetRagdoll() const; // thavokragdollmanager.h:46
-	physics::TRagdollMapper* GetMapper() const; // thavokragdollmanager.h:47
-	bool HasRagdoll() const; // thavokragdollmanager.h:49
+	physics::TRagdoll* GetRagdoll() const { return m_pRagdoll; } // thavokragdollmanager.h:46
+	physics::TRagdollMapper* GetMapper() const { return m_pMapping; } // thavokragdollmanager.h:47
+	bool HasRagdoll() const { return m_pRagdoll != 0; } // thavokragdollmanager.h:49
 	bool NoRagdollOrAtRest() const; // thavokragdollmanager.cpp:133
 	TVector GetRenderOffset(); // thavokragdollmanager.cpp:79
 	bool FreezeTranslationOfRagdollBone(const TIDString& boneName); // thavokragdollmanager.cpp:98

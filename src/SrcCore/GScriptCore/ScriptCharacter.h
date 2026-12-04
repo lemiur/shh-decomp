@@ -12,7 +12,7 @@
 #include "../../Slayer/Standard/StdMathVector.h"
 #include "../../Slayer/Standard/StdString.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "../GCore/ScriptSystem.h"
 template <class T> struct TArray;
 struct TScrCollision;
 struct TScrScript;
@@ -188,8 +188,8 @@ struct TScriptCharacter : public TRTTI
 	TCharScriptData* m_scriptData;
 	static int s_currentSlot;
 	virtual ~TScriptCharacter();
-protected:
-	virtual void Setup(ICharacter* owner);
+protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
+	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
 	virtual void InitCollision();
 	virtual void InitStickyCapsules();
 	virtual void TickScript(float elapsed);
@@ -218,7 +218,7 @@ public:
 	void OverrideSequence(short original, short override, short& overrideVar);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
 	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
-	int FindSequenceIndex(const char* seqName) const;
+	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const;
 private:
 	bool LoadAnimations();
 	bool LoadScriptBoundAnimations();
@@ -322,7 +322,7 @@ public:
 	float Anim_GetSpeed(int slot);
 	int Sequence_GetTick(int slot);
 	void Grapple_Grab(bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
-	void Grapple_Release();
+	void Grapple_Release(); int Grapple_Target();
 	bool Inventory_EquipID(int PickupId, bool bInstantEquip, const char* meshName, bool secondary);
 	TSequence* CurSequence_Get(int slot);
 	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
@@ -526,7 +526,7 @@ public:
 	bool Phys_RestoreCollisions();
 	bool Phys_TurnOffAllCollisions();
 	void RemoveCombatBoundFromWorld();
-	void ResetCamera(float resetTime);
+	void ResetCamera(float resetTime); void SetCameraLocked(bool bCameraLocked);
 	void SetStickToGround(bool enabled);
 	void PhysRagdoll_BoneGroupStart(int bonegroup, int ragdollTicks, int drivetoanimTicks);
 	void PhysRagdoll_BoneGroupStop(int bonegroup, int drivetoanimTicks);
@@ -640,7 +640,7 @@ public:
 	int AI_GetCurrentActionID(int optionalID);
 	int AI_GetCurrentGoalID(int optionalID);
 	EAIHintType AI_GetCurrentHintType();
-	bool AI_DisableDefaultAnim();
+	bool AI_DisableDefaultAnim(); void AI_ResetGuardVars();
 	bool Mesh_Named(const char* name);
 	bool IsExecutingGoto();
 	bool Interact_FindNextNearby();
@@ -651,8 +651,8 @@ public:
 	bool gbCommand_IsHeld(int cmd, int heldTicks);
 	bool gbCommand_WasTapped(int cmd, int backTicks);
 	void FX_ScreenShake_directional(float duration, float strength, float radius, float fallOff, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude);
-	void FX_Destroy(unsigned int& fx);
-	void FX_SetProgram(unsigned int& fx, int programIndex, float value);
+	void FX_Destroy(unsigned int& fx); void FX_PushScreenLightBloom(float r, float g, float b, bool applyFullScreenBlooming, bool applyHighScaleBlooming, bool applyLuminosityCutoff, float luminosityCutoff, float tweenTime, float lifetime); void FX_PopScreenLightBloom(float tweenTime);
+	void FX_SetProgram(unsigned int& fx, int programIndex, float value); void FX_ScreenMotionBlur(float mag, bool instant); void FX_ScreenFocusBlur(float mag, bool instant);
 private:
 	void FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude);
 public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);

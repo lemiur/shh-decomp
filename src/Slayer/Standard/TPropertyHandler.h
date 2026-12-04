@@ -6,7 +6,7 @@
 
 struct TTypeInfoPrim;
 struct TDataInterface : public TRTTI /* +0x0 */ {
-	RTTI_DECLARE(TDataInterface, TRTTI)
+	RTTI_DECLARE_NO_ID(TDataInterface, TRTTI)
 	virtual unsigned char* GetData(int, unsigned int&) = 0; // vtbl slot 5
 	virtual bool SetData(int, unsigned char*, unsigned int, bool) = 0; // vtbl slot 6
 }; // sizeof 0x4
@@ -15,7 +15,7 @@ struct TTypeInfoPrim;
 struct TArchive;
 struct TProperty;
 struct TPropertyHandler : public TDataInterface /* +0x0 */ {
-	RTTI_DECLARE(TPropertyHandler, TDataInterface)
+	RTTI_DECLARE_NO_ID(TPropertyHandler, TDataInterface)
 	virtual unsigned char* GetData(int nDataType, unsigned int& nSize); // override, tpropertyhandler.cpp:13
 	virtual bool SetData(int nDataType, unsigned char* pData, unsigned int nSize, bool bArchiveDefaults); // override, tpropertyhandler.cpp:41
 	virtual void Serialize(TArchive& aArchive); // vtbl slot 7, tpropertyhandler.cpp:70

@@ -4,9 +4,9 @@
 #include "AI.h"
 #include "ICharacter.h"
 #include "../../GScriptCore/Scripting.h"
-
-
-
+#include "AITools.h"
+#include "AIMgr.h"
+// include: c:\slayer\PC\SrcCore\GCore
 
 
 
@@ -988,19 +988,19 @@ void TAI::PressMovement(const TVector& v, float speed) // FUNCTION: SHH 0x105d36
 
 
 
+void TAI::Event_Delete() // FUNCTION: SHH 0x105d3c80
+{
+	TAITools::HandleDeadAI(this, false);
+	if (m_bRegistered)
+	{
+		TAIMgr::UnregisterAI(this);
+		m_bRegistered = false;
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+void TAI::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105d64d0
+{
+}
 
 
 

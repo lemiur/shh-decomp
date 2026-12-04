@@ -2211,7 +2211,7 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // STUB: SHH 0x10662470 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLUseSensorsList@@00@Z // The generic XML template or its record serializer expands differently.
 // STUB: SHH 0x10662610 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
 // STUB: SHH 0x10662cb0 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLUseSensorsList@@11@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x10665340 ??$GetIntValue@E@@YAXAAEABUTString@@@Z
+// FUNCTION: SHH 0x10665340 ??$GetIntValue@E@@YAXAAEABUTString@@@Z
 template void GetIntValue<unsigned char>(unsigned char&, const TString&);
 // STUB: SHH 0x106653c0 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLVector2@@00@Z // The generic XML template or its record serializer expands differently.
 // STUB: SHH 0x10665700 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLVector2@@11@Z // The generic XML template or its record serializer expands differently.

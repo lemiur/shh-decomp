@@ -1,7 +1,7 @@
 #include "AIGoalAmbush.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -160,25 +160,25 @@ void TAIGoalAmbush::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SH
 
 
 
-bool TAIGoalAmbush::IsWSSatisfied(TAIWorldState& worldState) // STUB: SHH 0x10684da0
+bool TAIGoalAmbush::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10684da0
 {
-	// Recover the world-state satisfaction checks.
+	if (m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+	{
+		return true;
+	}
+
 	return false;
-
-
-
-
 
 }
 
-void TAIGoalAmbush::UpdateTaskStatus() // STUB: SHH 0x10684de0
+void TAIGoalAmbush::UpdateTaskStatus() // FUNCTION: SHH 0x10684de0
 {
 
 
-	// Recover the update calls and state transitions.
-
-
-
+	if (IsWSSatisfied(*m_pAI->GetWorldState()))
+	{
+		ClearTasks(false);
+	}
 }
 
 void TAIGoalAmbush::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684e20

@@ -9,7 +9,7 @@ namespace
 		MESH_HIDE_NORMAL_CAMERAS = 0x8000, MESH_HIDE_REFLECTION_CAMERAS = 0x10000 };
 	enum { HAS_VISUAL_HINTS = 0x200000, MESH_SEPARATE_VISIBILITY = 0x2, PC_CURRENT_CAMERA = 127 };
 }
-
+#include "RndClothMesh.h"
 
 TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // The existing static-renderable constructor access decorates differently from retail, with a separate exception frame difference.
 {
@@ -263,10 +263,10 @@ const TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) const // FUNCTION:
 
 
 
-// STUB: SHH 0x1104acd0 // The concrete cloth mesh and its interface hierarchy are still incomplete.
-
-
-
+TRndClothMeshInterface* TRndMesh::GetClothMeshInterface() // FUNCTION: SHH 0x1104acd0
+{
+	return m_pClothMesh;
+}
 
 
 
@@ -292,12 +292,12 @@ void TRndMeshDynamic::Render() // FUNCTION: SHH 0x1104ad70 // The material deref
 
 
 
-void TRndMeshRef::Render() // STUB: SHH 0x1104adf0 // The template material and geometry reference accessors change the loop frame.
+void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 {
-	for (unsigned int i = 0; i < m_pTemplate->GetNumGeometries(); ++i)
+	for (unsigned int i = 0; i < m_pTemplate->m_numGeometries; ++i)
 	{
-		m_pTemplate->GetMaterialList()[i]->Enable();
-		m_pTemplate->GetMaterialList()[i]->Render(&m_pGeometries[i]);
+		m_pTemplate->m_pMaterials[i]->Enable();
+		m_pTemplate->m_pMaterials[i]->Render(&m_pGeometries[i]);
 	}
 }
 

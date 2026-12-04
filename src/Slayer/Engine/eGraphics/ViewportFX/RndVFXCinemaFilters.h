@@ -91,4 +91,45 @@ inline void TRndVFXCinemaFilters::SetContrast(float contrast)
 	m_contrast = contrast;
 }
 
+inline void TRndVFXCinemaFilters::SetMasterActve() // FUNCTION: SHH 0x10363760
+{
+	SetActive(m_enableTint || m_enableBrightness || m_enableToneMap || m_enableBloom || m_enableDepthOfField || m_enableGrain);
+}
+
+inline void TRndVFXCinemaFilters::SetActiveDepthOfField(bool bEnable)
+{
+	m_enableDepthOfField = bEnable;
+	SetMasterActve();
+}
+
+inline void TRndVFXCinemaFilters::SetDOFNearFarPlane(float nearPlane, float farPlane)
+{
+	m_DOFNearPlane = nearPlane;
+	m_DOFFarPlane = farPlane;
+}
+
+inline void TRndVFXCinemaFilters::SetActiveGrain(bool bEnable)
+{
+	m_enableGrain = bEnable;
+	SetMasterActve();
+}
+
+inline void TRndVFXCinemaFilters::SetActiveTint(bool bEnable)
+{
+	m_enableTint = bEnable;
+	SetMasterActve();
+}
+
+inline void TRndVFXCinemaFilters::SetTintAmount(float amount)
+{
+	m_tintAmount = amount;
+}
+
+inline void TRndVFXCinemaFilters::SetTintColor(float r, float g, float b)
+{
+	m_tintColor.r = r;
+	m_tintColor.g = g;
+	m_tintColor.b = b;
+}
+
 #endif

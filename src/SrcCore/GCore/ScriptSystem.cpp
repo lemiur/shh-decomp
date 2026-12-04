@@ -1,20 +1,20 @@
 #include "ScriptSystem.h"
 #include "../GScriptCore/Scripting.h"
+#include "GObjects/ICharacter.h"
+#include "../GScriptCore/ScriptCharacter.h"
+#include "StdAssert.h"
+#include "GObjects/TMeshInfo.h"
+scripting::TScriptCharacter* scripting::CreateScript(ICharacter* owner) // FUNCTION: SHH 0x1024f1b0
+{
+	TSequenceTable::Init();
+	TScriptCharacter* script = TScriptCharacterDef::Construct(owner->pBaseInformation->m_ScriptName);
+	ASSERTMSG(script, TErrorString("Unable to create script '%s' for character '%s'", owner->pBaseInformation->m_ScriptName, owner->GetScriptName()));
 
-
-
-
-// scripting::TScriptCharacter* scripting::CreateScript(ICharacter* owner) // STUB: SHH 0x1024f1b0 // Needs the character class-name accessor and access to TScriptCharacter::Setup.
-// {
-
-
-
-
-
-
-
-// }
-
+	if (!script)
+		return 0;
+	script->Setup(owner);
+	return script;
+}
 void scripting::InitScript() // FUNCTION: SHH 0x1024f290
 {
 	TSequenceTable::Init();

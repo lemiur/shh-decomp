@@ -69,7 +69,7 @@ struct TRGB {
 	void Clamp(); // stdcolor.h:158
 	unsigned short ConvertToShort() const; // stdcolor.h:160
 	unsigned int ConvertToLong() const; // stdcolor.h:161
-	bool operator==(const TRGB& other) const; // stdcolor.h:163
+	bool operator==(const TRGB& other) const { return r == other.r && g == other.g && b == other.b; } // stdcolor.h:163
 	bool operator!=(const TRGB& other) const { return r != other.r || g != other.g || b != other.b; } // stdcolor.h:164
 	TRGB& operator+=(float);
 	TRGB& operator+=(const TRGB&);
@@ -314,7 +314,7 @@ inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 		b = 0.0f;
 }
 
-TArchive& operator<<(TArchive& aArchive, TRGB& rgbColor);
+inline TArchive& operator<<(TArchive& archive, TRGB& rgb) { archive << rgb.r << rgb.g << rgb.b; return archive; }
 TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor);
 
 // TColor stores one packed pixel in the order b, g, r, a.
@@ -336,8 +336,8 @@ inline TColor::TColor(const TColor& pSrc)
 namespace opt
 {
 	template <> struct IsPOD<TColor> : public detail::IsPODTrue {};
+	template <> struct IsPOD<TRGB> : public detail::IsPODTrue {};
 }
-
 inline TRGBA& TRGBA::operator+=(const TRGBA& rgbColor) // FUNCTION: SHH 0x1026c9a0
 {
 	a += rgbColor.a;

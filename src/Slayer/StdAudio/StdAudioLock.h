@@ -39,7 +39,7 @@ const T& StdAudioSafeBase<T>::Set(const T& newValue)
 }
 
 template <class T>
-T StdAudioSafeBase<T>::Get()
+inline T StdAudioSafeBase<T>::Get()
 {
 	while (IsError(Lock(reinterpret_cast<int>(this))))
 		StdAudioRest::Rest();

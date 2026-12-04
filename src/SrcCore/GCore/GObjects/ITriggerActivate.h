@@ -53,7 +53,7 @@ struct ITriggerActivate : public ITriggerBound /* +0x0 */ {
 	virtual void Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies); // override, itriggeractivate.cpp:196
 	virtual TString GetSequenceName(); // vtbl slot 160, itriggeractivate.cpp:751
 	virtual void RestoreItem(IPickup* pPickup); // vtbl slot 161, itriggeractivate.cpp:430
-	virtual TString GetDefaultSequenceName(); // vtbl slot 162, itriggeractivate.h:49
+	virtual TString GetDefaultSequenceName() { return ""; } // FUNCTION: SHH 0x104f2ee0
 	virtual void SetMeshToTriggerMat(const TMatrix4& input); // vtbl slot 163, itriggeractivate.cpp:139
 	virtual bool Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh); // override, itriggeractivate.cpp:144
 	virtual void SerializeProperties(TArchive& aArchive); // override, itriggeractivate.cpp:208

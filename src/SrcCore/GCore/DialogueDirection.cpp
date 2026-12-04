@@ -5,6 +5,7 @@
 #include "Slayer/standard/StdBitField.h"
 #include "StdMem_Helper.h"
 // include: c:\slayer\PC
+#include "GO.h"
 
 
 
@@ -34,39 +35,38 @@
 
 
 
-
-// TString TDialogueEvent::Desc() // STUB: SHH 0x1011df90 // Needs the event descriptions and direction-selection logic.
-// {
-// 	// statement
-
-
-// 	// statement
-// 	// statement
+TString TDialogueEvent::Desc() // STUB: SHH 0x1011df90 // Compare the remaining switch and return-temporary differences.
+{
+	TDialogueEngine* engine = TGO::Interface_DialogueEngine();
 
 
+	TString head("Event - [%s] [time: %.2f  dur: %.2f  word: %d  index: %d  tag: %s] ", "---", m_startTime, m_duration, m_startAfterWord, m_index, *m_tag);
+	switch (m_type)
+	{
 
-// 	// statement
-// 	// statement
 
-
-
-// 	// statement
-// 	// statement
+	case DD_Camera:
+		return head + engine->DialogueDirections.m_cameraDirections[m_index].Desc();
 
 
 
-// 	// statement
-// 	// statement
+	case DD_Animation:
+		return head + engine->DialogueDirections.m_animationDirections[m_index].Desc();
 
 
 
-// 	// statement
-// 	// statement
+	case DD_Event:
+		return head + engine->DialogueDirections.m_eventDirections[m_index].Desc();
 
 
-// 	// statement
 
-// }
+	case DD_Sound:
+		return head + engine->DialogueDirections.m_soundDirections[m_index].Desc();
+
+	default:
+		return head + TString("UNRECOGNIZED");
+	}
+}
 
 
 

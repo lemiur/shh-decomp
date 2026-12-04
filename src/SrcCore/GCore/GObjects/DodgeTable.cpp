@@ -1,8 +1,8 @@
 #include "DodgeTable.h"
 #include "StdDynArray.hpp"
 
-
-
+// GLOBAL: SHH 0x11a9fc5c
+static TDodgeTable* g_pDodgeTableList;
 
 
 
@@ -527,29 +527,34 @@ TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScrip
 
 }
 
-void TDodgeTable::Uncache(TDodgeTable* pTable, bool bDeleteIfNoRefs) // STUB: SHH 0x10702010 // Needs the table reference bookkeeping and unlinking.
+void TDodgeTable::Uncache(TDodgeTable* pTable, bool bDeleteIfNoRefs) // FUNCTION: SHH 0x10702010
 {
-	// Needs the table reference bookkeeping and unlinking.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pTable)
+	{
+		return;
+	}
+	if (pTable->pLockInfo->lockCount)
+	{
+		--pTable->pLockInfo->lockCount;
+	}
+	if (bDeleteIfNoRefs && pTable->pLockInfo->lockCount == 0)
+	{
+		if (pTable->pPrev)
+		{
+			pTable->pPrev->pNext = pTable->pNext;
+		}
+		else
+		{
+			g_pDodgeTableList = pTable->pNext;
+		}
+		if (pTable->pNext)
+		{
+			pTable->pNext->pPrev = pTable->pPrev;
+		}
+		delete pTable->pLockInfo;
+		pTable->pLockInfo = 0;
+		delete pTable;
+	}
 }
 
 TDodgeTable* TDodgeTable::LoadTable(const TString& fullPath) // STUB: SHH 0x10702120 // Needs the file parser and dodge entry allocation.

@@ -3,9 +3,9 @@
 #include "GO.h"
 #include "../../SrcCore/GCore/GObjects/GPhysicsInterface.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include <dinput.h>
 
 
 
@@ -60,33 +60,33 @@ TManager_SilentHill::~TManager_SilentHill() // FUNCTION: SHH 0x10dd9120
 	TAnimationAPI::Shutdown();
 }
 
-bool IntroMoviePlayingCallback() // STUB: SHH 0x10dd9170
+bool IntroMoviePlayingCallback() // STUB: SHH 0x10dd9170 // The input-interface inline chain still emits different temporary loads.
 {
-	// Pending the startup movie input and timing services.
-	return false;
+	TInputDevice* pKeyboard = IStandard->base.pIF->Input()->GetDevice(INPUT_DEVICE_KEYBOARD, 0);
+	if (pKeyboard)
+	{
+		IStandard->base.pIF->Input()->Poll();
+		IStandard->base.pIF->Input()->Update(10);
+		bool bSkipIntro = false;
+		TObjectState* pState;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pState = pKeyboard->GetObjectState(INPUT_OBJECT_KEY, DIK_BACK);
+		if (pState->m_lOn)
+			bSkipIntro = true;
+		pState = pKeyboard->GetObjectState(INPUT_OBJECT_KEY, DIK_ESCAPE);
+		if (pState->m_lOn)
+			bSkipIntro = true;
+		pState = pKeyboard->GetObjectState(INPUT_OBJECT_KEY, DIK_SPACE);
+		if (pState->m_lOn)
+			bSkipIntro = true;
+		pState = pKeyboard->GetObjectState(INPUT_OBJECT_KEY, DIK_RETURN);
+		if (pState->m_lOn)
+			bSkipIntro = true;
+		if (bSkipIntro)
+			return false;
+	}
+	return true;
 }
-
-
 void TManager_SilentHill::Startup(TStartupParameters& params) // STUB: SHH 0x10dd9280
 {
 

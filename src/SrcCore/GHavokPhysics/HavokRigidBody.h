@@ -18,7 +18,7 @@ namespace physics
 struct TConstraint;
 
 struct TRigidBody : public physics::TCollisionRep /* +0x0 */ {
-	RTTI_DECLARE_NO_ID(TRigidBody, physics::TCollisionRep) // FUNCTION: SHH 0x10f9db70 // FUNCTION: SHH 0x10f9dba0 // STUB: SHH 0x10f9dc20 // FUNCTION: SHH 0x10f9dc50
+	RTTI_DECLARE_NO_ID(TRigidBody, physics::TCollisionRep) // FUNCTION: SHH 0x10f9db70 // FUNCTION: SHH 0x10f9dba0 // FUNCTION: SHH 0x10f9dc20 // FUNCTION: SHH 0x10f9dc50
 	TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb); // havokrigidbody.cpp:208
 	TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape); // havokrigidbody.cpp:270
 	virtual ~TRigidBody(); // override, havokrigidbody.cpp:300

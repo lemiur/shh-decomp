@@ -49,15 +49,15 @@ struct TRndImmStream : public TRndImmStreamAPI
 {
 private:
 	void Clean();
-	void Destroy();
-	static void Init(int memoryAllowance);
+	void Destroy(); void Prepare(unsigned int buffType, bool bMultiStripped, unsigned int numVerts, const TRndImmStreamFormat* pFormat);
+	static void Init(int memoryAllowance); void RawUnlock();
 	static void ShutDown();
 	static void OnMapUnload();
 	static TRndImmBankPool s_bankPool[2][1];
 	static bool s_bDiscardDynamicBuffer[1];
 	friend struct TRndImmGeometry;
+public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream);
 };
-
 struct TRndImmGeometry : public TRndDynamicRenderable
 {
 private:
@@ -95,12 +95,12 @@ protected:
 	virtual ~TRndImmGeometry();
 
 public:
-	static void Init(int, int, int, int, int, int, int, int);
-	static void ShutDown();
-	static void OnMapUnload();
-	static void SwapBuffers();
-	void SetWorldMtx(const TMatrix4* pMatrix);
-	void SetBound(const TBoundSphere& bound);
+	static void Init(int, int, int, int, int, int, int, int); void SetCreateVertexBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**));
+	static void ShutDown(); void SetCreateControlBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**));
+	static void OnMapUnload(); void SetCreateIndexBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&));
+	static void SwapBuffers(); void SetDestroyVertexBufferCallback(void (*callBack)(void*, TRndPool*));
+	void SetWorldMtx(const TMatrix4* pMatrix); void SetDestroyControlBufferCallback(void (*callBack)(void*, TRndPool*));
+	void SetBound(const TBoundSphere& bound); void SetDestroyIndexBufferCallback(void (*callBack)(void*, TRndPool*));
 	void AddSquare(const TVector&, const TVector&, const TVector&, const TVector&, const TColor&, const TColor&, const TColor&, const TColor&, const TVector2&, const TVector2&, const TVector2&, const TVector2&);
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();

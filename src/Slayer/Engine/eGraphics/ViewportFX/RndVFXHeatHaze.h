@@ -36,4 +36,29 @@ private:
 	float m_skyboxBlendFactor;
 };
 
+inline void TRndVFXHeatHaze::SetDistanceFalloffExponent(float distanceFalloffExponent)
+{
+	m_distanceFalloffExponent = distanceFalloffExponent;
+}
+
+inline void TRndVFXHeatHaze::SetPixelDistortionRange(float pixelDistortionRange)
+{
+	m_pixelDistortionRange = pixelDistortionRange;
+}
+
+inline void TRndVFXHeatHaze::SetSpeedMultiplier(float speedMultiplier)
+{
+	m_speedMultiplier = speedMultiplier;
+}
+
+inline void TRndVFXHeatHaze::SetPerinUVScale(float perlinUVScale)
+{
+	m_PerlinUVScale = perlinUVScale;
+}
+
+inline void TRndVFXHeatHaze::SetSkyboxBlendFactor(float skyboxBlendFactor)
+{
+	m_skyboxBlendFactor = skyboxBlendFactor;
+}
+
 #endif
