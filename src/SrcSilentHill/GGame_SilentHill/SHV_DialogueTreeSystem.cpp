@@ -546,22 +546,22 @@ void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 
 
 
+void TDialogueTreeData::SerializePersistentData(TArchive& archive) // STUB: SHH 0x10d415b0 // Awaiting the project relocation comparison.
+{
+	m_firstTopic.Serialize(archive);
+	m_firstConversation.Serialize(archive);
+	archive << m_bDisabled;
 
+	for (int i = 0; i < m_dTopicList.Length(); ++i)
+	{
+		m_dTopicList[i]->SerializePersistentData(archive);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_dConversationList.Length(); ++i)
+	{
+		m_dConversationList[i]->SerializePersistentData(archive);
+	}
+}
 
 void TDialogueTreeData::Tick(float elapsed) // FUNCTION: SHH 0x10d41680
 {
@@ -772,8 +772,34 @@ void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41c
 
 
 
+void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // STUB: SHH 0x10d41d30 // Awaiting the project relocation comparison.
+{
+	ASSERT(pTopic);
 
-void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // STUB: SHH 0x10d41ef0 // The PC assertion is at line 804. The X360 line layout places it at 778.
+	if (pTopic->HasAvailableNonExitResponse())
+	{
+		m_pActiveTopic = pTopic;
+		m_pActiveTopic->Activate();
+	}
+	else if (IDialogueTreeManager::Instance()->GetActiveTree())
+	{
+		IObject::GlobalSendTrigger(IDialogueTreeManager::Instance()->GetActiveTree(), true, 0, false, 0, false);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // STUB: SHH 0x10d41ef0 // Awaiting the project relocation comparison.
 {
 	ASSERT(pConversation);
 	m_pActiveConversation = pConversation;
@@ -798,9 +824,6 @@ bool TDialogueTreeData::ScanTreeInput() // FUNCTION: SHH 0x10d41f70
 	return false;
 }
 
-
-
-
 TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: SHH 0x10d41fb0 // The name comparison and iteration produce a different temporary or stack layout.
 {
 	for (int i = 0, count = m_dTopicList.Length(); i < count; ++i)
@@ -811,7 +834,6 @@ TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: S
 	return 0;
 }
 
-
 TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) const // STUB: SHH 0x10d42100 // The name comparison and iteration produce a different temporary or stack layout.
 {
 	for (int i = 0, count = m_dConversationList.Length(); i < count; ++i)
@@ -821,28 +843,6 @@ TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) co
 	}
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1267,33 +1267,33 @@ void IDialogueTreeManager::ScanInput() // FUNCTION: SHH 0x10d43db0
 		m_elapsedSinceLastInput = 0.0f;
 }
 
+ICharacterSilentHill* IDialogueTreeManager::FindBestCharacter() // STUB: SHH 0x10d43e00 // Awaiting the project relocation comparison.
+{
+	TArray<ICharacterSilentHill*> dCharacterList;
+	FindCharacters(dCharacterList);
+	FilterCharacters(dCharacterList);
 
 
+	if (dCharacterList.Length() == 0)
+		return 0;
 
 
+	return dCharacterList.At(0);
+}
+
+IDialogueTreePoint* IDialogueTreeManager::FindBestDialoguePoint() // STUB: SHH 0x10d43ea0 // Awaiting the project relocation comparison.
+{
+	TArray<IDialogueTreePoint*> dPointList;
+	FindDialoguePoints(dPointList);
+	FilterDialoguePoints(dPointList);
 
 
+	if (dPointList.Length() == 0)
+		return 0;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return dPointList.At(0);
+}
 
 
 

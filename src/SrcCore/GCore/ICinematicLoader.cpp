@@ -5,19 +5,19 @@
 #include "StdDynArray.hpp"
 #include "StdTrivialMemoryPool.h"
 #include "../../Slayer/StdOS/PC/StdThreading_PCXbox.h"
-
+#include "../../Slayer/StdOS/StdThreading.h"
 // GLOBAL: SHH 0x11aa12a4
 IStreamedCinematicManager* ICinematicLoader::s_pFinalizeCinematic;
 // GLOBAL: SHH 0x11aa12a8
 TSynchronizationEvent* ICinematicLoader::s_pLoadSync;
+#include "StdTimer.h"
+#define RunningFromMainThread (Threading_GetCurrentThreadIndex() == 0)
 
-
-
-int CompareCinematics(const IStreamedCinematicManager** ppCine1, const IStreamedCinematicManager** ppCine2) // STUB: SHH 0x10756a80 // The two cinematic order locals occupy the opposite stack slots in retail.
+int CompareCinematics(const IStreamedCinematicManager** ppCine1, const IStreamedCinematicManager** ppCine2) // STUB: SHH 0x10756a80 // Awaiting the project relocation comparison.
 {
-	int nOrder = (*ppCine1)->GetCinematicOrder();
-	int nComparisonOrder = (*ppCine2)->GetCinematicOrder();
-	if (nOrder >= nComparisonOrder)
+	int nFirstOrder = (*ppCine1)->GetCinematicOrder();
+	int nSecondOrder = (*ppCine2)->GetCinematicOrder();
+	if (nFirstOrder >= nSecondOrder)
 		return 1;
 	return -1;
 }
@@ -198,6 +198,40 @@ void ICinematicLoader::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10757
 	FinalizeAsyncLoad();
 }
 
+
+
+
+
+
+void ICinematicLoader::FinalizeAsyncLoad() // STUB: SHH 0x107574b0 // Awaiting the project relocation comparison.
+{
+	ASSERT(RunningFromMainThread);
+	if (s_pFinalizeCinematic)
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "FinalizeStreamedCinematic");
+		s_pFinalizeCinematic->InitializeObjects();
+		s_pFinalizeCinematic = 0;
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+}
+
+
+
+
+
+// STUB: SHH 0x10756e70 ?InitInLevel@ICinematicLoader@@UAEXXZ // Recover collection, ordering, and memory-pool setup.
+// STUB: SHH 0x107572e0 ?EnsureLoaded@ICinematicLoader@@QAEXH@Z // Recover the async load and retry branches.
+// STUB: SHH 0x107573f0 ?AsyncStreamFunc@ICinematicLoader@@CAXABUTIDString@@PAX@Z // Recover the worker's ownership and synchronization.
+
+// STUB: SHH 0x10757540 ?LoadNext@ICinematicLoader@@QAE_NH_N@Z // Recover the synchronous and asynchronous load paths.
+// STUB: SHH 0x10757770 ?CreateMemoryPool@ICinematicLoader@@AAE_NXZ // Recover the pool allocation and lifetime.
+// STUB: SHH 0x10757870 ?CalculatePoolSize@ICinematicLoader@@AAEXXZ // Recover peak memory sizing across cinematics.
+// FUNCTION: SHH 0x10757cf0 ?GetTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10757d20 ?IsTypeOf@ICinematicLoader@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10757db0 ?GetParentTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10757de0 ?GetTypeName@ICinematicLoader@@UAEPBDXZ
+// FUNCTION: SHH 0x10757e00 ?IsEditorType@ICinematicLoader@@UBE_NXZ
+// FUNCTION: SHH 0x10757e10 ??_EICinematicLoader@@UAEPAXI@Z
 // FUNCTION: SHH 0x10757e50 ?Clear@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10757ed0 ?Reset@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10757f80 ?Add@?$TArray@PAUIStreamedCinematicManager@@@@QAEHABQAUIStreamedCinematicManager@@@Z
@@ -218,20 +252,6 @@ template void TArray<IStreamedCinematicManager*>::MoveToNewBuffer();
 template void TArray<IStreamedCinematicManager*>::SetAllocLength(int);
 template IStreamedCinematicManager** TArray<IStreamedCinematicManager*>::Allocate(int);
 
-
-// STUB: SHH 0x10756e70 ?InitInLevel@ICinematicLoader@@UAEXXZ // Recover collection, ordering, and memory-pool setup.
-// STUB: SHH 0x107572e0 ?EnsureLoaded@ICinematicLoader@@QAEXH@Z // Recover the async load and retry branches.
-// STUB: SHH 0x107573f0 ?AsyncStreamFunc@ICinematicLoader@@CAXABUTIDString@@PAX@Z // Recover the worker's ownership and synchronization.
-// STUB: SHH 0x107574b0 ?FinalizeAsyncLoad@ICinematicLoader@@AAEXXZ // Recover the main-thread assertion and profiling call sites.
-// STUB: SHH 0x10757540 ?LoadNext@ICinematicLoader@@QAE_NH_N@Z // Recover the synchronous and asynchronous load paths.
-// STUB: SHH 0x10757770 ?CreateMemoryPool@ICinematicLoader@@AAE_NXZ // Recover the pool allocation and lifetime.
-// STUB: SHH 0x10757870 ?CalculatePoolSize@ICinematicLoader@@AAEXXZ // Recover peak memory sizing across cinematics.
-// FUNCTION: SHH 0x10757cf0 ?GetTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10757d20 ?IsTypeOf@ICinematicLoader@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x10757db0 ?GetParentTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10757de0 ?GetTypeName@ICinematicLoader@@UAEPBDXZ
-// FUNCTION: SHH 0x10757e00 ?IsEditorType@ICinematicLoader@@UBE_NXZ
-// FUNCTION: SHH 0x10757e10 ??_EICinematicLoader@@UAEPAXI@Z
 // FUNCTION: SHH 0x10758570 ?CreateInstance@?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x107586f0 ?GetTypeInfo@?$TScriptDefTemplate@UICinematicLoader@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10758720 ?CreateDefaultInstance@?$TScriptDefTemplate@UICinematicLoader@@@@MAEPAUIInstance@@XZ

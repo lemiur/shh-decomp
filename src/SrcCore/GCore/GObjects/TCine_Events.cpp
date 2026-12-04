@@ -14,9 +14,9 @@ enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "StdMathTrig.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "DialogueEngine.h"
-
-
-
+#include "ICinematicsManager.h"
+#include "TCinematics.h"
+#include "TCinematic.h"
 
 
 
@@ -1081,33 +1081,33 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 
 
 
+bool TCine_Trigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779170
+{
+	if (m_dTriggerObjects.Length())
+	{
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			IObject* pTriggerObject = m_dTriggerObjects.At(i);
+			if (!pTriggerObject)
+				continue;
 
+			if (IStandard->base.pIF->pStaticParams)
+			{
+				if (!m_bDontTriggerWhenSkipping || !TGO::Cine_IsCutsceneSkipping())
+					IObject::GlobalSendTrigger(pTriggerObject, m_bUntrigger, pOwner, false, 0, false);
+			}
+			else if (TGO::RunningEditor() && !m_bUntrigger)
+			{
+				pTriggerObject->SlayEd_Trigger();
+			}
+		}
 
+		if (IStandard->base.pIF->pStaticParams && m_bUntriggerAtEndOfCutscene)
+			static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->AddCutsceneUntriggerItems(m_dTriggerObjects);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -3647,4 +3647,27 @@ void TCine_SequenceSwitch::Prop_Serialize() // FUNCTION: SHH 0x1077c940
 	Prop_AddFlt("Probability", m_fProbability, 0, 0.0f, 1.0f);
 	Prop_AddBool("Reset Spline Time", m_bResetSplineTime, 0);
 	Prop_AddInstPtr("Enabler", m_pEnabler, 0);
+}
+
+void TCine_SequenceSwitch::UpdateSequenceArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077ca10
+{
+	struct TInline
+	{
+		static int StringCompare(const TString* pLeft, const TString* pRight) // FUNCTION: SHH 0x1077cb00
+		{
+			return StrICmp(**pLeft, **pRight);
+		}
+	};
+
+	m_aSequenceArray.Clear();
+	if (pCinematic)
+	{
+		TCinematicList& aList = pCinematic->GetOwner()->m_pCinematics->GetCinematicList();
+		for (int i = 0, nCount = aList.Length(); i < nCount; ++i)
+		{
+			TString strSequenceName(aList[i]->GetName());
+			m_aSequenceArray.Add(strSequenceName);
+		}
+		m_aSequenceArray.Sort(TInline::StringCompare);
+	}
 }

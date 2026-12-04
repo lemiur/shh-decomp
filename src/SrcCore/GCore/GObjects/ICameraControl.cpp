@@ -3241,6 +3241,14 @@ bool ICameraControlTriggerBound::ValidTouch(IObject* pObject) // FUNCTION: SHH 0
 	return false;
 }
 
+void ICameraControlTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x1049afe0
+{
+	GetClassScriptDef()->Prop_AddInstPtr("Camera Control Object", m_pCameraControl, 0)->SetHelpText("Link this to a Camera Control Object");
+	GetClassScriptDef()->Prop_AddBool("Trigger Once Only?", m_bTriggerOnceOnly, 0)->SetHelpText("Whether this trigger bound can only be triggered once.");
+	m_bound.Prop_Serialize(GetClassScriptDef());
+	IObject::Prop_Serialize();
+}
+
 bool ICameraControlTriggerBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1049b070
 {
 	return IEntity::GetDebugWatchInfo(dList, mode, worldOrigin);

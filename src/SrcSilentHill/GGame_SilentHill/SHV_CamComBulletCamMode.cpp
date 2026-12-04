@@ -1,10 +1,10 @@
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComBulletCamMode.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
+// include: c:\slayer\PC
 #include <limits.h>
-
+#include <Slayer\standard\TXMLPropertyFormatter.hpp>
 // GLOBAL: SHH 0x11de90a3
 bool TCamComBulletCamMode::s_bIsActive;
 
@@ -383,4 +383,4 @@ template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Erase(TCamComBulletCa
 // STUB: SHH 0x10d03470 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z // Not emitted by the reconstructed callers.
 // STUB: SHH 0x10d03660 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z // Not emitted by the reconstructed callers.
 
-// STUB: SHH 0x10d021e0 static ValidateName // Assertion file-path spelling differs from retail.
+// STUB: SHH 0x10d021e0 static ValidateName // The retail assertion path still needs a project comparison.

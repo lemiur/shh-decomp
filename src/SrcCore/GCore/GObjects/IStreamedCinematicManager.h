@@ -225,6 +225,10 @@ private:
 	void InitCinematic();
 	bool LoadAnims();
 	void SetDependencyFlags(TResource_Base* resource, unsigned int flags);
+
+public:
+	bool ReserveMeshInstance(const TIDString& meshName, bool setPositionAtStartup, const TString& instanceName);
+	void TriggerFX(const TIDString& meshName, const char* refID, EParticleEventMsg msg);
 };
 
 #endif

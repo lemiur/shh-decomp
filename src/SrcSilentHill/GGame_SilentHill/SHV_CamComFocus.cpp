@@ -80,14 +80,14 @@ TCamComFocus::~TCamComFocus() // FUNCTION: SHH 0x10d23ca0
 
 
 
-// STUB: SHH 0x10d23f50 ?Init@TCamComFocus@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
+void TCamComFocus::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d23f50
+{
+	Parent::Init(pOwner);
 
-
-
-
-
-
-
+	m_Focus.Init();
+	m_Focus.Update(0);
+	m_Focus.GetFocalPoint(m_FocusPoint);
+}
 
 
 

@@ -76,11 +76,11 @@ void TCamComInterpPosOverride::Trigger() // FUNCTION: SHH 0x10d29020
 {
 }
 
-// STUB: SHH 0x10d29030 ?UnTrigger@TCamComInterpPosOverride@@UAEXXZ // Retail body needs reconstruction.
-
-
-
-
+void TCamComInterpPosOverride::UnTrigger() // STUB: SHH 0x10d29030 // Awaiting the project relocation comparison.
+{
+	m_startPos.Set(0.0f, 0.0f, 0.0f);
+	m_startFoc.Set(0.0f, 0.0f, 0.0f);
+}
 
 
 

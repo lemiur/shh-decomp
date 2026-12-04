@@ -74,12 +74,12 @@ void TCamComPlayerOpacity::UnTrigger() // FUNCTION: SHH 0x10d315f0
 
 
 
-// STUB: SHH 0x10d31600 ?GetDebugStrings@TCamComPlayerOpacity@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
+void TCamComPlayerOpacity::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10d31600 // Awaiting the project relocation comparison.
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << PLAYER OPACITY >>"));
 
-
-
-
+}
 
 
 
