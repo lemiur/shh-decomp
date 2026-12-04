@@ -77,9 +77,9 @@ struct TRndTexture
 	TImageCompressionType GetCompressionType() { return m_compressionType; }
 	void CopyBuffer(TRndTexture* pBuffer, TRectangle* pSrcArea, TRectangle* pDestArea);
 	void SetAutoFlush(const bool isEnabled);
+	static void CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture* pVolumeTexture);
+	static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice);
 private:
-	friend struct TRndPlatformDriver;
-	static void CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture* pVolumeTexture); static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice); private:
 	friend struct TRndPlatformDriver; friend struct TRndMoviePlayerPlatformSpecificData;
 
 	char m_pName[32];

@@ -343,7 +343,7 @@ public:
 
 struct TCharacterProxy : public physics::TCollisionRep /* +0x0 */, public TEntityNode<physics::TCharacterProxy> /* +0x1C */
 {
-	RTTI_DECLARE_NO_ID(TCharacterProxy, physics::TCollisionRep) // FUNCTION: SHH 0x10f76510 // FUNCTION: SHH 0x10f76540 // STUB: SHH 0x10f765c0 // FUNCTION: SHH 0x10f765f0
+	RTTI_DECLARE_NO_ID(TCharacterProxy, physics::TCollisionRep) // FUNCTION: SHH 0x10f76510 // FUNCTION: SHH 0x10f76540 // FUNCTION: SHH 0x10f765c0 // FUNCTION: SHH 0x10f765f0
 	TCharacterProxy(IObject* owner, const physics::TCharacterProxyProps& props); // havokcharacterphysics.cpp:797
 	virtual ~TCharacterProxy(); // override, havokcharacterphysics.cpp:804
 	void Init(); // havokcharacterphysics.cpp:1096

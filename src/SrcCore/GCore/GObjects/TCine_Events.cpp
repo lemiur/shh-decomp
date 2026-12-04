@@ -2686,7 +2686,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10791fc0 ??_ETCine_EventRoot@@UAEPAXI@Z
 // FUNCTION: SHH 0x10792000 ??0?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@QAE@XZ
 // FUNCTION: SHH 0x10792190 ?GetTypeInfo@TCorePropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x107921c0 ?GetParentTypeInfo@TCorePropertyHandler@@UBE?AUTTypeInfoPrim@@XZ // Blocked: Existing TPropertyHandler::GetRTTI supplies a string ID; retail uses a zero ID.
+// FUNCTION: SHH 0x107921c0 ?GetParentTypeInfo@TCorePropertyHandler@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107921f0 ?GetTypeName@TCorePropertyHandler@@UAEPBDXZ
 // FUNCTION: SHH 0x10792210 ??_ETCine_Event@@UAEPAXI@Z
 // FUNCTION: SHH 0x10792350 ??0?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@QAE@ABU0@@Z
