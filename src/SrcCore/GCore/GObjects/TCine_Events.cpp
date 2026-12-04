@@ -1027,20 +1027,20 @@ bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTIO
 }
 
 
-void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // STUB: SHH 0x10778e80 // The trigger reference and inlined GetPtr use different stack slots in retail.
+void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10778e80
 {
 	if (nRefType == ertiInstance)
 	{
 		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
 		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
-		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		for (int ii = 0, iTotal = m_dTriggerObjects.Length(); ii < iTotal; ++ii)
 		{
-			if (m_dTriggerObjects.At(i).GetPtr() == pInstanceOld)
+			if (m_dTriggerObjects[ii].GetPtr() == pInstanceOld)
 			{
-				IInstancePtr<IObject>& trigger = m_dTriggerObjects.At(i);
-				trigger = rtti_cast<IObject>(pInstanceNew);
-				if (!m_dTriggerObjects.At(i))
-					m_dTriggerObjects.Remove(i);
+
+				m_dTriggerObjects[ii] = rtti_cast<IObject>(pInstanceNew);
+				if (!m_dTriggerObjects[ii])
+					m_dTriggerObjects.Remove(ii);
 				break;
 			}
 		}
@@ -3612,3 +3612,6 @@ template void THash<TCine_Event*>::OnMapUnload();
 // FUNCTION: SHH 0x107808a0 ?ClearProperties@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@UAEXXZ
 // FUNCTION: SHH 0x10780930 ?GetPropertyStack@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
 // FUNCTION: SHH 0x10780970 ?GetPropertyArray@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@UAEAAU?$TArray@PAUTProperty@@@@XZ
+
+// FUNCTION: SHH 0x107922b0 ??_ETCorePropertyHandler@@UAEPAXI@Z
+// FUNCTION: SHH 0x10792480 ??0TCorePropertyHandler@@QAE@ABU0@@Z

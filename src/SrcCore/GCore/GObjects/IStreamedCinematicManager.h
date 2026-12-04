@@ -220,7 +220,7 @@ protected:
 	bool m_cameraControlledCine;
 	static int m_cameraControlledCineCount;
 	static int s_numToInitialize;
-private:
+private: friend struct ICinematicLoader;
 	static TArray<TGMMesh*> s_dpMeshesToDelete;
 	void InitCinematic();
 	bool LoadAnims();

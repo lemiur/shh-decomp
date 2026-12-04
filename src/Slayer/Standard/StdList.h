@@ -2225,4 +2225,17 @@ inline typename TDList<T>::iterator TDList<T>::Remove(const T& item)
 	return Remove(GetNodeOf(item));
 }
 
+template <class T>
+inline int TDList<T>::GetIndex(const T& item) const
+{
+	int index = 0;
+	for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+	{
+		if (pNode->item == item)
+			return index;
+		++index;
+	}
+	return -1;
+}
+
 #endif

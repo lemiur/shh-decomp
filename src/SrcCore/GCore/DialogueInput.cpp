@@ -910,3 +910,5 @@ template void opt::MoveBackwards<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker
 template void opt::UninitializedCopy<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker*);
 // FUNCTION: SHH 0x10148b60 ??$Move@PAUTTalker@@PAU1@@opt@@YAXPAUTTalker@@00@Z
 template void opt::Move<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker*);
+
+// FUNCTION: SHH 0x10147cb0 ??0TCollision@@QAE@XZ
