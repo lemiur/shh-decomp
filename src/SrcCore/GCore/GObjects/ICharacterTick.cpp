@@ -407,7 +407,7 @@ bool ICharacter::TickCheckForEarlyExit(const TGTickParams& params) // FUNCTION: 
 
 
 
-bool ICharacter::EnableGrowingBound(bool bEnable, int boundSet, float speed) // STUB: SHH 0x10580110
+bool ICharacter::EnableGrowingBound(bool bEnable, int boundSet, float speed) // FUNCTION: SHH 0x10580110
 {
 	if (boundSet >= m_ddGrowingBound.Length() || boundSet < 0)
 		return false;

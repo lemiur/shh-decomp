@@ -182,7 +182,7 @@ void ICollisionSoundManager::PreCacheSoundEntry(const TString& entryName) // STU
 	m_dEntryList.Add(pSoundEntry);
 }
 
-bool ICollisionSoundManager::LoadCollisionEntryList() // STUB: SHH 0x1083bdd0
+bool ICollisionSoundManager::LoadCollisionEntryList() // FUNCTION: SHH 0x1083bdd0
 {
 	for (int i = 0, num = m_dEntryList.Length(); i < num; ++i)
 	{
