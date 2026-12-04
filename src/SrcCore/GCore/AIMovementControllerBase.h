@@ -31,11 +31,6 @@ struct TAIMovementControllerBase : public TAIObjectBase
 	virtual ~TAIMovementControllerBase();
 
 	TMovementControllerEntry& GetXmlData() { return m_xmlData; }
-	EAIMovementControllerBehavior GetBehavior();
-	virtual bool Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement);
-	virtual unsigned int Evaluate(bool bControllersBypassed) = 0;
-	virtual void NotifyBypassed();
-	TMovementControllerEntry& GetXmlData() { return m_xmlData; }
 	EAIMovementControllerBehavior GetBehavior() { return m_eControllerBehavior; }
 	virtual bool Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement);
 	virtual unsigned int Evaluate(bool bControllersBypassed) = 0;
