@@ -54,3 +54,9 @@ typedef struct {
 void unit_run_jobs(UnitJob *jobs, size_t n, int threads);
 // The number of logical processors: the default thread count.
 int cpu_count(void);
+
+// For a tool that reports its units in order: compiles up to UNIT_WINDOW units from `first` on, on every processor,
+// with only that window's objects in memory. A run holds the lock on the original build paths until it exits, so a
+// parallel compile also shortens the wait of every other checkout's tools.
+enum { UNIT_WINDOW = 96 };
+void unit_run_window(RunContext *c, const StrVec *units, size_t first, UnitRun *out);
