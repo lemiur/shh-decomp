@@ -624,6 +624,34 @@ void TShellCasingsFX::Setup(const TIDString& shellCasingFXId, const TIDString& s
 	m_shellCasingAttachmentId = shellCasingAttachmentId;
 }
 
+void TShellCasingsFX::Init(IObject* owner) // FUNCTION: SHH 0x10468b30
+{
+	if (!m_shellCasingFXId.IsEmpty())
+	{
+		if (IFXHandleManager::PreCacheEffect(m_shellCasingFXId))
+			m_shellCasingAttachmentPoint = owner->Attachment_Get(m_shellCasingAttachmentId, true);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct TFXHandle;
 struct TShootRangeInformation;
 struct TXMLPropertyFormatter;
