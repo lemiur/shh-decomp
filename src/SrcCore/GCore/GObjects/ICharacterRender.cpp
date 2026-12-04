@@ -1,7 +1,7 @@
 #include "ICharacter.h"
 #include "StdDynArray.hpp"
 #include "IStreamedCinematicManager.h"
-
+#include "ICharacterProfile.h"
 // A completed sequence with this flag keeps its final alpha while it is the newest sequence.
 static const unsigned int FADE_SEQUENCE_HOLD_FINAL = 0x1;
 
@@ -922,4 +922,4 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 // FUNCTION: SHH 0x1057ee80 ?Allocate@?$TArray@UTFadeSequence@ICharacter@@@@CAPAUTFadeSequence@ICharacter@@H@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
-// STUB: SHH 0x1057e730 ??1TActiveProfilerGuard@@QAE@XZ // Needs the corresponding declaration, inline body or caller.
+TActiveProfilerGuard::~TActiveProfilerGuard() { m_pCharacter->m_profile->End(m_type); } // FUNCTION: SHH 0x1057e730

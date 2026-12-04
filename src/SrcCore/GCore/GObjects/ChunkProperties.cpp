@@ -2,7 +2,7 @@
 #include "GPhysicsData.h"
 #include "InstanceManager.h"
 #include "TXMLPropertyFormatter.hpp"
-
+#include "IFXHandleManager.h"
 
 
 
@@ -78,11 +78,11 @@ void ChunkSystem::TPhysicsProperties::XML_Serialize(TXMLPropertyFormatter& f) //
 	if (f.XML_IsReading() && m_mass < 0.0)
 		m_mass = 0.0f;
 }
-
-// void ChunkSystem::TChunkEffectProperties::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10505590 // Needs the retail control flow and member operations.
-// {
-
-
+void ChunkSystem::TChunkEffectProperties::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10505590
+{
+	pScriptDef->Prop_AddDrpIDStr("FX ID", m_fxId, 0, IFXHandleManager::GetStringTable()->GetIDList())->SetHelpText("This refers to a group with the IDS_FX key in the fx_strings file.")->nSlayEdPropType = 3;
+	pScriptDef->Prop_AddFlt("Lifetime", m_lifetime, 0, 0.0f, 1.0e38f)->SetHelpText("Time the effect will last. 0 = until the chunk dies");
+}
 // }
 
 // void ChunkSystem::TChunkEffectProperties::PreCache() // STUB: SHH 0x10505620 // Needs the retail control flow and member operations.

@@ -2,10 +2,10 @@
 #include "InstanceManager.h"
 #include "GOTypes.h"
 #include "StdMem_Track.h"
-
-
-
-
+#include "GO.h"
+#include "ICameraControl.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../TGCoreInterface.h"
 
 
 
@@ -186,25 +186,25 @@ void IScreenShake::Prop_Serialize() // FUNCTION: SHH 0x104ab6e0
 
 // }
 
-// void IScreenShake::UnTrigger() // STUB: SHH 0x104abd50 // Needs the owning type declarations and the retail body.
-// {
+void IScreenShake::UnTrigger() // FUNCTION: SHH 0x104abd50
+{
+	m_bPlaying = false;
+	mSound.Stop();
+	IObject* pCamera = TGO::GetCamera();
+	if (pCamera)
+	{
+		ICameraControlManager* unk1 = rtti_cast<ICameraControlManager>(pCamera);
+		if (unk1)
+			unk1->RemoveScreenShake(this);
+	}
+	if (m_bRumble && IStandard->base.pIF->pStaticParams)
+		TGCoreInterface::GetGCoreInterface()->StopGlobalRumble("ScreenShake");
+	SetManagerFlags(managerFlags & ~8);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 void IScreenShake::SlayEd_Trigger() // FUNCTION: SHH 0x104abe00
 {

@@ -2,8 +2,8 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "StdArchive.h"
-
-
+#include "ICharacter.h"
+#include "GameCharState.h"
 
 
 
@@ -31,22 +31,22 @@
 INSTANCE_IMPLEMENT(ITriggerInteract, ITriggerActivate) // FUNCTION: SHH 0x104f3390 // FUNCTION: SHH 0x104f33a0 // FUNCTION: SHH 0x104f33b0 // FUNCTION: SHH 0x104f33c0 // FUNCTION: SHH 0x104f33d0
 
 
-// ITriggerInteract::ITriggerInteract() // STUB: SHH 0x104f3410 // Needs the owning type declarations and the retail body.
-// {
+ITriggerInteract::ITriggerInteract() // FUNCTION: SHH 0x104f3410
+{
+	m_SlideTime = 1.0f;
+	m_bImediateSequenceTrans = true;
+	m_vMeshOffset.Zero();
+	m_fSlideTimer = 0.0f;
+	m_bPingpongMode = false;
+	m_bStartAtPong = false;
+	m_pingpongState = STAY_PING;
+	m_bHasCollision = true;
+	m_pCollisionContainer = 0;
 
 
 
 
-
-
-
-
-
-
-
-
-
-// }
+}
 
 ITriggerInteract::~ITriggerInteract() // FUNCTION: SHH 0x104f34e0
 {
@@ -313,19 +313,19 @@ void ITriggerInteract::UnTrigger() // FUNCTION: SHH 0x104f49f0
 
 }
 
-// bool ITriggerInteract::CanApplyTo(ICharacter* pCharacter) // STUB: SHH 0x104f4a00 // Needs the owning type declarations and the retail body.
-// {
+bool ITriggerInteract::CanApplyTo(ICharacter* pCharacter) // FUNCTION: SHH 0x104f4a00
+{
 
 
+	if (m_bPingpongMode && m_pingpongState != STAY_PING)
+		return false;
 
 
+	if (!pCharacter->pState->IsCurCategory(12))
+		return false;
 
-
-
-
-
-// }
-
+	return ITriggerActivate::CanApplyTo(pCharacter);
+}
 
 bool ITriggerInteract::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104f4a60
 {
