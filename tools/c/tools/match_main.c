@@ -62,9 +62,10 @@ int main(int argc, char **argv)
     uint32_t diff_va = 0;
     bool diff_by_va = diff && parse_hex_u32(diff, &diff_va) && (diff[0] == '0');
     int counts[4] = {0}, claimed = 0, claimed_match = 0, compile_fail = 0, hits = 0;
+    static UnitRun runs[UNIT_WINDOW];
     for (size_t i = 0; i < units.len; i++) {
-        UnitRun u;
-        unit_run(&c, units.data[i], &u);
+        if (i % UNIT_WINDOW == 0) unit_run_window(&c, &units, i, runs);
+        UnitRun u = runs[i % UNIT_WINDOW];
         if (u.compile_code) {
             compile_fail++;
             printf("COMPILE-ERROR %s (log %s)\n", u.unit, u.log_path);
