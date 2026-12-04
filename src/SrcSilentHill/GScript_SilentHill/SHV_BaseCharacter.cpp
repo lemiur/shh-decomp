@@ -94,10 +94,10 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 
 
 
-// macro expansion (lines 78-87): char_script_BaseCharacter::SetupClassInfo, char_script_BaseCharacter::InitClassInfo // STUB: SHH 0x10abfcc0 // STUB: SHH 0x10abfd40
-
-
-
+void char_script_BaseCharacter::SetupClassInfo() // FUNCTION: SHH 0x10abfcc0
+{ static scripting::TScriptCharacterInfo classInfo; m_classInfo = &classInfo; }
+void char_script_BaseCharacter::InitClassInfo() // FUNCTION: SHH 0x10abfd40
+{ m_classInfo->m_initialized = true; SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); m_classInfo->m_animPackages.Add("Obsolete"); m_classInfo->m_animPackages.Add("Grapple"); m_classInfo->m_animPackages.Add("Reaction"); m_classInfo->m_soundDir1 = "Common"; m_classInfo->m_soundDir2 = "Common"; }
 
 
 
@@ -4553,6 +4553,7 @@ template TTypeInfoPrim scripting::TScriptStateImpl<char_script_BaseCharacter>::G
 template const char* scripting::TScriptStateImpl<char_script_BaseCharacter>::GetTypeName();
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10ada650 ??_E?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10ada650 ??_E?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ada690 ??_E?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_BaseCharacter>::TScriptStateImpl(char_script_BaseCharacter*, const char*, unsigned int, int);
+template TScriptState_interaction<char_script_BaseCharacter>::TScriptState_interaction(char_script_BaseCharacter*);
