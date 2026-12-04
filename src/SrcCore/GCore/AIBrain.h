@@ -102,7 +102,7 @@ struct TAIBrain
 		m_fConfidence += fChange;
 		m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f);
 	}
-
+	void Set_InvalidateTarget(bool bInvalidateTarget) { m_bInvalidateTarget = bInvalidateTarget; }
 	EAIAwareness Get_Awareness() const { return m_eAwareness; }
 	void Set_Awareness(EAIAwareness eAwareness) { m_eAwareness = eAwareness; }
 	void Set_SelectTarget(bool bSelect) { m_bSelectTarget = bSelect; }
@@ -169,7 +169,7 @@ struct TAIBrain
 
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
-
+	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }
 protected:
 	TAI* m_pAI; /* +0x030 */
 	TAIGoalBase* m_pGoalBase; /* +0x034 */
