@@ -1555,27 +1555,27 @@ int ICameraControlManager::FindCamera(ICameraControl* pCamera) // FUNCTION: SHH 
 }
 
 
+void ICameraControlManager::RemoveCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x104942f0
+{
+	int i = FindCamera(pCamera);
+	if (i >= 0)
+	{
+		ICameraControl* pPrimary = GetPrimaryCamera();
 
+		m_dActiveCameras.Remove(i);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (s_bBlendToNewCamera)
+		{
+			SetBlending(pPrimary);
+		}
+		else
+		{
+			pPrimary->Event_BlendFinal(false);
+			pCamera->Event_BlendFinal(true);
+		}
+		GetPrimaryCamera()->Reset(0.0f);
+	}
+}
 
 
 
@@ -2597,26 +2597,26 @@ void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraCont
 
 
 
+void ICameraControl::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10499070
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		if (m_dComponentList[i].GetData())
+			m_dComponentList[i].GetData()->ReceiveMessage(MessageId, pScriptMessage);
+	}
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControl::AddDefaultPrimaryFocus() // FUNCTION: SHH 0x10499110
+{
+	TCamComPrimaryFocusList* pFocusList = rtti_cast<TCamComPrimaryFocusList>(AddComponent(1));
+	TPrimaryFocus foc;
+	foc.m_point.m_offset.m_v.y = 60.0f;
+	pFocusList->m_dFocusList.Add(foc);
+}
 
 
 

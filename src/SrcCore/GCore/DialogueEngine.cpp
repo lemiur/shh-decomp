@@ -1,3 +1,5 @@
+// include: c:\slayer\pc
+#include <slayer\stdglobal\StdGlobalResource.h>
 #include "DialogueEngine.h"
 #include "DialogueInput.h"
 #include "GOTypes.h"
@@ -17,8 +19,6 @@ struct TTagList
 	TArray<ICharacter*> dCharacter;
 };
 #include "StdPack.h"
-
-
 
 
 
@@ -3899,7 +3899,7 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
-// STUB: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ // The resource assertion names a different header path in retail.
+// FUNCTION: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ
 template TPackFile* TResource<TPackFile>::operator->();
 // FUNCTION: SHH 0x10133990 ??0?$TArray@PAUIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x10133a10 ??1?$TArray@PAUIObject@@@@UAE@XZ
