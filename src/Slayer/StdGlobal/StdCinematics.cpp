@@ -400,60 +400,73 @@ void TAnimatedCinematicData::Resource_Unload(void* pData) // FUNCTION: SHH 0x10e
 	delete pCinematic;
 }
 
-void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10eecfe0 // Dependency parser token branches and their temporary lifetimes differ.
+void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10eecfe0 // pNextShot and dependency slots are swapped; only guessed names reorder them
 {
 	TTextReader reader(archive, archive.Length(), TTextReaderParams(" ", "'\"", " \t", "#"));
 	TString filename(archive.GetName());
 	int scanIndex = 0;
 
-	S_GetNext(TFileName(filename, LOWERCASE), "Version", reader, scanIndex);
-	S_GetNext_Int(TFileName(filename, LOWERCASE), reader, scanIndex);
-	S_GetNext(TFileName(filename, LOWERCASE), "Time", reader, scanIndex);
-	S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
+	S_GetNext(filename, "Version", reader, scanIndex);
+	S_GetNext_Int(filename, reader, scanIndex);
+	S_GetNext(filename, "Time", reader, scanIndex);
+	S_GetNext_Float(filename, reader, scanIndex);
 
-	if (S_IsNext(TFileName(filename, LOWERCASE), "Nextsegment", reader, scanIndex))
+	if (S_IsNext(filename, "Nextsegment", reader, scanIndex))
 	{
-		const char* pNextShot = S_GetNext_String(TFileName(filename, LOWERCASE), reader, scanIndex);
-		TFileDependency& dependency = fileDependencies[fileDependencies.Add(TFileDependency())];
+		const char* pNextShot = S_GetNext_String(filename, reader, scanIndex);
+		TFileDependency& dependency = fileDependencies.AddAndGet(TFileDependency());
 		dependency.m_strFileName = TIDString(pNextShot);
 		dependency.m_iFileType = RESOURCETYPE_CINEMATIC;
-		dependency.m_iStreamGroup = IStandard->base.pIF->Res()->QueryStreamingGroup();
+		dependency.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
 	}
 
-	while (static_cast<unsigned int>(scanIndex) != reader.nStrings)
+	for (;;)
 	{
-		TString strAnim(S_GetNext_String(TFileName(filename, LOWERCASE), reader, scanIndex));
+		if (static_cast<unsigned int>(scanIndex) == reader.nStrings)
+			break;
+
+		TString strAnim(S_GetNext_String(filename, reader, scanIndex));
 
 		if (strAnim.Length())
 		{
-			TFileDependency& dependency = fileDependencies[fileDependencies.Add(TFileDependency())];
+			TFileDependency& dependency = fileDependencies.AddAndGet(TFileDependency());
 			strAnim.Path_StripExt();
 			dependency.m_strFileName = TIDString(strAnim);
 			dependency.m_iFileType = RESOURCETYPE_SKELETON_ANIM;
-			dependency.m_iStreamGroup = IStandard->base.pIF->Res()->QueryStreamingGroup();
+			dependency.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
 		}
 
-		S_GetNext(TFileName(filename, LOWERCASE), ":", reader, scanIndex);
-		TString strModel(S_GetNext_String(TFileName(filename, LOWERCASE), reader, scanIndex));
-		S_GetNext(TFileName(filename, LOWERCASE), ":", reader, scanIndex);
+		S_GetNext(filename, ":", reader, scanIndex);
+		TString strModel(S_GetNext_String(filename, reader, scanIndex));
+		S_GetNext(filename, ":", reader, scanIndex);
 
-		bool bCamera = S_IsNext(TFileName(filename, LOWERCASE), "camera", reader, scanIndex);
-		if (!bCamera && !S_IsNext(TFileName(filename, LOWERCASE), "skinned", reader, scanIndex)
-			&& !S_IsNext(TFileName(filename, LOWERCASE), "unskinned", reader, scanIndex))
+		bool bCamera = false;
+		if (S_IsNext(filename, "camera", reader, scanIndex))
 		{
-			Abort(TErrorString("Cinematic %s, object name %s is given a type of '%s', but the only valid values are skinned, unskinned, and camera", *filename, *strAnim, S_GetNext_String(TFileName(filename, LOWERCASE), reader, scanIndex)));
+			bCamera = true;
+		}
+		else if (S_IsNext(filename, "skinned", reader, scanIndex))
+		{
+			// Valid object types; they add no dependency.
+		}
+		else if (S_IsNext(filename, "unskinned", reader, scanIndex))
+		{
+		}
+		else
+		{
+			Abort(TErrorString("Cinematic %s, object name %s is given a type of '%s', but the only valid values are skinned, unskinned, and camera", filename, strAnim, S_GetNext_String(filename, reader, scanIndex)));
 		}
 
 		if (!bCamera)
 		{
-			S_GetNext(TFileName(filename, LOWERCASE), ":", reader, scanIndex);
-			S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
-			S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
-			S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
-			S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
-			S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
-			S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
-			S_GetNext_Float(TFileName(filename, LOWERCASE), reader, scanIndex);
+			S_GetNext(filename, ":", reader, scanIndex);
+			S_GetNext_Float(filename, reader, scanIndex);
+			S_GetNext_Float(filename, reader, scanIndex);
+			S_GetNext_Float(filename, reader, scanIndex);
+			S_GetNext_Float(filename, reader, scanIndex);
+			S_GetNext_Float(filename, reader, scanIndex);
+			S_GetNext_Float(filename, reader, scanIndex);
+			S_GetNext_Float(filename, reader, scanIndex);
 		}
 	}
 }
