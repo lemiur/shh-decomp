@@ -11,13 +11,52 @@
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "GO.h"
 #include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
+#include "../THavokRagdollManager.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+
 #include "TargetFinder.h"
+#include "IProjectileManager.h"
+#include "../../GScriptCore/ProjectileMacro.h"
 
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
+
+void IMesh::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10419070
+{
+	if (TGO::RunningEngine())
+	{
+		m_MyClassName.Set(GetCollisionFilterMapName(m_myClass));
+	}
+	else if (m_MyClassName.IsEmpty())
+	{
+		m_MyClassName.Set(GetCollisionFilterMapName(m_myClass));
+	}
+
+	IObject::SerializeProperties(aArchive);
+}
+
+void IMesh::InitBounds() // FUNCTION: SHH 0x10419400
+{
+	if (m_bHasCollision)
+	{
+		if (!m_pMesh->GetRagdollMgr() || !m_pMesh->GetRagdollMgr()->GetRagdoll())
+		{
+			InitBounds(this, m_pMesh, m_myClass, 3, false, m_AutoGenerateBounds);
+		}
+	}
+}
 
 bool IMesh::UsesPropertyType(mesh::TPropertiesBaseContainer* container) const // FUNCTION: SHH 0x1041a0c0
 {
 	return StrICmp(container->GetTypeName(), "TPropertiesBaseContainer") == 0;
+}
+
+mesh::TPropertiesBaseContainer* IMesh::ConstructContainer(const char* name) // FUNCTION: SHH 0x1041a0f0
+{
+	if (StrICmp(name, "TPropertiesBaseContainer") == 0)
+		return new mesh::TPropertiesBaseContainer;
+	return 0;
 }
 
 IMesh::~IMesh() // STUB: SHH 0x1041a180
@@ -67,11 +106,24 @@ float IMesh::GetInitialHealth() // FUNCTION: SHH 0x1041a4f0
 	return m_health.max;
 }
 
+void IMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1041a510
+{
+	TMatrix4 temp(input);
+	TMatrix4 scaleMat(true);
+	TVector offset = temp.rl;
+
+	temp.rl = TVector::ZERO;
+	temp = scaleMat * temp;
+	temp.rl = offset;
+
+	IObject::Mtx_SetWorld(temp, bUpdateRigidBodies);
+}
+
 void IMesh::PostLoadMesh() // FUNCTION: SHH 0x1041aae0
 {
 }
 
-void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // STUB: SHH 0x1041aaf0 // Retail reserves two unused dwords ahead of this (frame 0xC); no declaration here explains them yet.
+void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1041aaf0
 {
 	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
 
@@ -108,6 +160,40 @@ void IMesh::DeleteMeshes() // FUNCTION: SHH 0x1041c820 // Awaiting comparison of
 	}
 }
 
+void IMesh::UpdateMeshes() // FUNCTION: SHH 0x1041c890
+{
+	for (int i = 0; i < m_meshLinks.Length(); ++i)
+	{
+		IMesh::TSubMeshLink& link = m_meshLinks[i];
+
+		if (link.m_physicsRep)
+		{
+			TMatrix4 world;
+			link.m_physicsRep->CreateWorldTransform(world);
+			link.m_ref->SetWorldTransform(world, TVector::ZERO);
+		}
+		else
+		{
+			link.m_ref->SetWorldTransform(Mtx_GetWorld(), TVector::ZERO);
+		}
+	}
+}
+
+void IMesh::SetMeshProperties(int index) // FUNCTION: SHH 0x1041c940
+{
+	m_props = mesh::TPropertiesBase();
+
+	if (index >= 0)
+	{
+		const mesh::TPropertiesBaseContainer* pContainer = rtti_cast<const mesh::TPropertiesBaseContainer>(m_meshProperties.m_propList[index]);
+
+		if (pContainer)
+		{
+			m_props = pContainer->m_props;
+		}
+	}
+}
+
 void IMesh::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x1041cba0
 {
 	IObject::XML_Serialize(t);
@@ -122,6 +208,34 @@ void IMesh::SlayEd_SetFlipState(bool bFlipX, bool bFlipY, bool bFlipZ) // FUNCTI
 {
 }
 
+bool IMesh::SlayEd_InitPhysics() // FUNCTION: SHH 0x1041ccf0
+{
+	if (!m_pMesh)
+	{
+		m_pMesh = new TGMMesh;
+		m_pMesh->SlayEd_Load(mesh);
+	}
+	return true;
+}
+
+bool IMesh::SlayEd_DeInitPhysics() // FUNCTION: SHH 0x1041cda0
+{
+	if (m_physicsRep)
+	{
+		GetPhysics()->EnableAllCollision(false);
+		delete m_physicsRep;
+		m_physicsRep = 0;
+
+		if (m_pMesh)
+		{
+			delete m_pMesh;
+			m_pMesh = 0;
+		}
+		return true;
+	}
+	return false;
+}
+
 TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
 {
 	return TRGBA(0.3f, 0.25f, 0.75f, 1.0f);
@@ -130,6 +244,25 @@ TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
 TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
 {
 	return TRGB(0.8f, 0.8f, 0.8f);
+}
+
+void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041db50
+{
+	if (m_bAllowBreak && m_breakController.Breakable() && params.m_pDamage->damage >= m_breakController.GetDamageThreshold())
+	{
+		params.m_healthAfter->current += m_breakController.GetDamageThreshold();
+
+		if (params.m_healthAfter->current > 0.0f)
+		{
+			params.m_healthAfter->isDead = false;
+			params.m_bDestroyObject = false;
+		}
+	}
+	else
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+	}
 }
 
 void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
@@ -167,11 +300,19 @@ bool IMesh::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1041e180
 	return IObject::Cine_IsEventTypeSupported(nType) || nType == 0x3ef;
 }
 
+void IMesh::SpawnExplosion(unsigned int eExplosion) // FUNCTION: SHH 0x1041e1c0
+{
+	if (TProjectileManager::GetInstance())
+	{
+		TProjectileManager::GetInstance()->Spawn(eExplosion, this, TProjectileInfo(0.0f, 0.0f, 0.0f, 0), this, TProjectileInfo(0.0f, 0.0f, 0.0f, 0), 1, 0, 0);
+	}
+}
+
 // FUNCTION: SHH 0x104221b0 ?GetTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x104221e0 ?GetParentTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10422210 ?GetTypeName@IMesh@@UAEPBDXZ
 // FUNCTION: SHH 0x10422230 ?IsEditorType@IMesh@@UBE_NXZ
-bool IMesh::Breakable() // STUB: SHH 0x1041e2f0
+bool IMesh::Breakable() // FUNCTION: SHH 0x1041e2f0
 {
 	return m_breakController.Breakable() && m_bAllowBreak;
 }
@@ -274,6 +415,11 @@ bool IMeshVariationManager::Init() // FUNCTION: SHH 0x1041f120
 
 void IMeshVariationManager::SlayEd_SetVariation(IMesh* pIMesh, TInstRenderDataMesh* pMesh, TIDString variationName) // FUNCTION: SHH 0x1041fa50
 {
+}
+
+void IMesh::Teleport(const TMatrix4& mWorld) // FUNCTION: SHH 0x10420110
+{
+	Mtx_SetWorld(mWorld, true);
 }
 
 // FUNCTION: SHH 0x10422680 ?GetTypeInfo@IMeshVariationManager@@UBE?AUTTypeInfoPrim@@XZ

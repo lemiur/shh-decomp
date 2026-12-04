@@ -72,7 +72,7 @@ void TCriticalSection::Exit() // FUNCTION: SHH 0x10cbcfb0
 
 
 
-TCriticalSection& TCriticalSection::StdCriticalSection(STD_CRITSEC_CATEGORY eCategory) // STUB: SHH 0x10cbcfe0 // Open. The retail category table has one more entry than the shared enum describes.
+TCriticalSection& TCriticalSection::StdCriticalSection(STD_CRITSEC_CATEGORY eCategory) // FUNCTION: SHH 0x10cbcfe0
 {
 	static TCriticalSection s_aCriticalSection[STD_CRITSEC_NUMCATEGORIES];
 	ASSERT(eCategory >= STD_CRITSEC_GLOBAL && eCategory < STD_CRITSEC_NUMCATEGORIES);

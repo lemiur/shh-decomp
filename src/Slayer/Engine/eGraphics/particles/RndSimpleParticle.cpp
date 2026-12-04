@@ -47,7 +47,7 @@ TSimpleParticleSystem::TSimpleParticleSystem() : m_pMaterials(0), m_vFreeHead(0)
 }
 
 // TSimpleParticleSystem::~TSimpleParticleSystem
-TSimpleParticleSystem::~TSimpleParticleSystem() // STUB: SHH 0x10fea1f0 // The unlink and delete paths use different scopes.
+TSimpleParticleSystem::~TSimpleParticleSystem() // FUNCTION: SHH 0x10fea1f0
 {
 	TSimpleParticleSystem* pSystem = s_pSystems;
 	TSimpleParticleSystem** ppSystem = &s_pSystems;
@@ -66,26 +66,26 @@ TSimpleParticleSystem::~TSimpleParticleSystem() // STUB: SHH 0x10fea1f0 // The u
 	{
 		TSimpleParticleMaterial* pNextInSystem = m_pMaterials->m_pNextInSystem;
 		TSimpleParticleMaterial* pMaterial = s_pMaterialList;
-		TSimpleParticleMaterial** ppMaterial = &s_pMaterialList;
-		TSimpleParticleMaterial* pNext = 0;
+		TSimpleParticleMaterial** ppLink = &s_pMaterialList;
+		TSimpleParticleMaterial* pNextMaterial = 0;
 		while (pMaterial)
 		{
-			pNext = pMaterial->m_pNext;
+			pNextMaterial = pMaterial->m_pNext;
 			if (pMaterial == m_pMaterials)
 			{
-				*ppMaterial = pNext;
+				*ppLink = pNextMaterial;
 				delete m_pMaterials;
 				break;
 			}
-			ppMaterial = &pMaterial->m_pNext;
-			pMaterial = pNext;
+			ppLink = &pMaterial->m_pNext;
+			pMaterial = pNextMaterial;
 		}
 		m_pMaterials = pNextInSystem;
 	}
 	Mem_Free(m_pParticlesBase);
 	m_pParticlesBase = 0;
-
-
+	m_pParticles = 0;
+	m_vFreeHead = 0;
 
 
 
@@ -141,24 +141,24 @@ TSimpleParticleSystem::~TSimpleParticleSystem() // STUB: SHH 0x10fea1f0 // The u
 
 
 // TSimpleParticleSystem::ShutDown
-void TSimpleParticleSystem::ShutDown() // STUB: SHH 0x10fea450 // The system successor and material pointer occupy different slots.
+void TSimpleParticleSystem::ShutDown() // FUNCTION: SHH 0x10fea450
 {
-	for (TSimpleParticleSystem* pSystem = s_pSystems; pSystem;)
+	TSimpleParticleSystem* pSimpleSystem = s_pSystems;
+	while (pSimpleSystem)
 	{
-		TSimpleParticleSystem* pNextSystem = pSystem->m_pNext;
-		delete pSystem;
-		pSystem = pNextSystem;
+		TSimpleParticleSystem* pNextSystem = pSimpleSystem->m_pNext;
+		delete pSimpleSystem;
+		pSimpleSystem = pNextSystem;
 	}
-	for (TSimpleParticleMaterial* pParticleMaterial = s_pMaterialList; pParticleMaterial;)
+	TSimpleParticleMaterial* pMaterial = s_pMaterialList;
+	while (pMaterial)
 	{
-		TSimpleParticleMaterial* pNextMaterial = pParticleMaterial->m_pNext;
-		delete pParticleMaterial;
-		pParticleMaterial = pNextMaterial;
+		TSimpleParticleMaterial* pNextMaterial = pMaterial->m_pNext;
+		delete pMaterial;
+		pMaterial = pNextMaterial;
 	}
 	s_pMaterialList = 0;
 }
-
-
 // STUB: SHH 0x10fea520 // TSimpleParticle* TSimpleParticleMaterial::SpawnNewParticle() // The particle record layout and next link are unresolved.
 
 

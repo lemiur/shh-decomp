@@ -10,7 +10,7 @@ namespace
 	const float ATTRACT_MODE_COUNTDOWN = 30.0f;
 	const float TIME_UNTIL_CAN_END_ATTRACT = 2.0f;
 }
-
+// include: c:\slayer\PC\Slayer\StdOs
 void GetTextTagNameFromLevelName(TIDString& textTag, const TString& levelName) // FUNCTION: SHH 0x10dc1920
 {
 	if (StrICmp(levelName.GetBufPtr(), "M01_Nightmare") == 0)
@@ -749,16 +749,16 @@ void _UI::TUISaveGameScript::OnSaveGameSuccess() // STUB: SHH 0x10dc7f70
 	// statement
 	// statement
 }
-
-void _UI::TUISaveGameScript::GetMapNameToLaunch(int slotIndex, TString& mapToLaunch) // STUB: SHH 0x10dc8210
+#include "SHV_TSilentHillLoadSaveInterface.h"
+void _UI::TUISaveGameScript::GetMapNameToLaunch(int slotIndex, TString& mapToLaunch) // FUNCTION: SHH 0x10dc8210
 {
-	// statement
-	// statement
+	TArray<TString> dSlotLevelNameList;
+	Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->GetSlotLevelNameList(dSlotLevelNameList);
 
-	// statement
-	// statement
+	if (slotIndex < dSlotLevelNameList.Length())
+		mapToLaunch = dSlotLevelNameList[slotIndex];
 }
-
+#include "SHV_IPersistentData.h"
 void _UI::TUISaveGameScript::LaunchGame(int slotIndex) // STUB: SHH 0x10dc82a0
 {
 	// statement
@@ -799,22 +799,22 @@ bool _UI::TUISaveGameScript::CopyCurrentDataToSlot(int slotIndex, bool bVerified
 
 	return false;
 }
-
-bool _UI::TUISaveGameScript::CopySlotToCurrentData(int slotIndex) // STUB: SHH 0x10dc88b0
+#include "SHV_ControllerRemap.h"
+bool _UI::TUISaveGameScript::CopySlotToCurrentData(int slotIndex) // FUNCTION: SHH 0x10dc88b0
 {
-	// statement
-	// statement
+	if (Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->IsSlotEmpty(slotIndex))
+		return false;
 
-	// statement
+	const unsigned char* pSlotData = Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->GetSlotData(slotIndex);
 
-	// statement
+	static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->ResetAllCommandsToDefault();
 
-	// statement
-	// statement
+	TSilentHillPersistentDataManager::GetInstance()->CopySaveGameDataIntoPersistentData(pSlotData);
+	TSilentHillPersistentDataManager::GetInstance()->DistributePersistentData();
 
-	// statement
+	static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->UpdateManager();
 
-	return false;
+	return true;
 }
 
 

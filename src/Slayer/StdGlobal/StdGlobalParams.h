@@ -5,6 +5,10 @@
 
 struct TIF_Math;
 struct TEngineGameDataShare;
+// The PC layout. The PC build adds the members named after their TGameManager::AddConstants strings (relaunch,
+// the reload* video settings, ignoreAborts, GoToLauncherOnCrash, ExitAfterLoad, the totallySweetHack_Cam* flags);
+// those names are taken from the constant strings, not recorded. The X360 prototype's vidRes and
+// autoDownResTextures are not in the PC struct (autoDownResTextures moved to TDynamicParams::AutoDownResTextures).
 struct TStaticParams {
 	TString rootDir; /* +0x000 */
 	TString rpeCopyDir; /* +0x004 */
@@ -19,182 +23,188 @@ struct TStaticParams {
 	TString strLoadingScreenXmlName; /* +0x028 */
 	TString strLoadingScreenTip; /* +0x02C */
 	bool strippedGraphics; /* +0x030 */
-	TString globalVariables; /* +0x034 */
-	TString savedPickups; /* +0x038 */
-	TString equippedPickup; /* +0x03C */
-	float playerHealth; /* +0x040 */
-	bool remoteDebug; /* +0x044 */
-	bool disableMoviePlayer; /* +0x045 */
-	bool killMovieWhenLoadingDone; /* +0x046 */
-	bool allowUserSkipMovie; /* +0x047 */
-	bool allowGameSkipMovie; /* +0x048 */
-	TString movie_listPlayed; /* +0x04C */
-	bool movie_firstTime; /* +0x050 */
-	bool playLicenseMovie; /* +0x051 */
-	bool detectDirectLaunch; /* +0x052 */
-	bool logStaticManagerMeshes; /* +0x053 */
-	bool disableKatmai; /* +0x054 */
-	bool fullScreen; /* +0x055 */
-	bool soundEnabled; /* +0x056 */
-	bool audioDiagnosticsEnabled; /* +0x057 */
-	bool dialogueEnabled; /* +0x058 */
-	int antiAlias; /* +0x05C */
-	int costumeIndex; /* +0x060 */
-	bool quit; /* +0x064 */
-	bool vsync; /* +0x065 */
-	bool logBones; /* +0x066 */
-	bool secretSwitch; /* +0x067 */
-	bool forceBumpMapping; /* +0x068 */
-	bool forceVolumeTextures; /* +0x069 */
-	bool noLog; /* +0x06A */
-	bool logLock; /* +0x06B */
-	bool logAnims; /* +0x06C */
-	bool logResourceLocks; /* +0x06D */
-	bool logSounds; /* +0x06E */
-	bool genBinaryXML; /* +0x06F */
-	bool forceGenBinaryXML; /* +0x070 */
-	bool enableBinaryXML; /* +0x071 */
-	bool rebootBetweenLevels; /* +0x072 */
-	bool debugAnims; /* +0x073 */
-	bool disableMemoryImages; /* +0x074 */
-	bool enableStreaming; /* +0x075 */
-	bool emulateStreaming; /* +0x076 */
-	bool testLoadAllStreamGroups; /* +0x077 */
-	bool measureStreamingUsage; /* +0x078 */
-	float streamingMemoryScale; /* +0x07C */
-	float streamingGlobalBudget; /* +0x080 */
-	int vidRes; /* +0x084 */
-	bool useLetterbox; /* +0x088 */
-	bool useWidescreen; /* +0x089 */
-	bool stepVisemes; /* +0x08A */
-	bool disableFacialAnimation; /* +0x08B */
-	bool disableSunlight; /* +0x08C */
-	bool disableBlendShapes; /* +0x08D */
-	int skipFirstTextureMIP; /* +0x090 */
-	int autoDownResTextures; /* +0x094 */
-	bool convertTriStripsIntoTriLists; /* +0x098 */
-	int highResolutionScreenshotScale; /* +0x09C */
-	bool disableVSync; /* +0x0A0 */
-	int multiplayerMode; /* +0x0A4 */
-	bool disableDefaultPlayerSpawn; /* +0x0A8 */
-	bool logPackets; /* +0x0A9 */
-	// The PC build has 8 more bytes above screenFadeColor than the X360 prototype. Where they sit is not
-	// pinned; the offsets in the comments from here on are the X360 ones.
-	char unkAC[8];
-	TString screenFadeColor; /* +0x0AC, PC +0x0B4 */
-	float screenFadeTime; /* +0x0B0 */
-	TString gameName; /* +0x0B4 */
-	int spawnIndex; /* +0x0B8 */
-	int playerMesh; /* +0x0BC */
-	int preferredWindowRes; /* +0x0C0 */
-	int preferredFullscreenRes; /* +0x0C4 */
-	int preferredBitDepth; /* +0x0C8 */
-	int idxMemoryUnit; /* +0x0CC */
-	int idxController; /* +0x0D0 */
-	int variations; /* +0x0D4 */
-	int cheatsEnabled; /* +0x0D8 */
-	int resurrected; /* +0x0DC */
-	int maxActiveCharacter; /* +0x0E0 */
-	int checkpoint; /* +0x0E4 */
-	int fullAmmo; /* +0x0E8 */
-	int SpecialDemoMode; /* +0x0EC */
-	float timeSinceInput; /* +0x0F0 */
-	TString levelName; /* +0x0F4 */
-	TString toolDesc; /* +0x0F8 */
-	TString toolData; /* +0x0FC */
-	TString strPlayerName; /* +0x100 */
-	TString sessionName; /* +0x104 */
-	TString objective; /* +0x108 */
-	TString strPreviousLevelName; /* +0x10C */
-	TString resourceManagerLoad; /* +0x110 */
-	TString packfileName; /* +0x114 */
-	TString display; /* +0x118 */
-	bool loadPersistentData; /* +0x11C */
-	bool bLoadInventory; /* +0x11D */
-	bool bResetHealth; /* +0x11E */
-	bool inToolMode; /* +0x11F */
-	bool disableNPC; /* +0x120 */
-	bool cutScene; /* +0x121 */
-	bool minimizeWarnings; /* +0x122 */
-	bool warnCategories[11]; /* +0x123 */
-	bool logLoad; /* +0x12E */
-	bool logClassUsage; /* +0x12F */
-	int precacheCharacters; /* +0x130 */
-	int precacheWeapons; /* +0x134 */
-	bool delayInit; /* +0x138 */
-	bool assertScriptErrors; /* +0x139 */
-	bool dumpStrings; /* +0x13A */
-	bool makePrecacheItemsList; /* +0x13B */
-	bool usePrecacheItemsList; /* +0x13C */
-	bool dumpData; /* +0x13D */
-	bool logTransitions; /* +0x13E */
-	bool bindAllAnims; /* +0x13F */
-	bool optionalSequences; /* +0x140 */
-	bool logMemory; /* +0x141 */
-	bool logFramerate; /* +0x142 */
-	bool logPS2emissionMesh; /* +0x143 */
-	bool logXML; /* +0x144 */
-	bool logMaterialDescriptors; /* +0x145 */
-	bool preserveLogFile; /* +0x146 */
-	bool noControl; /* +0x147 */
-	bool cinematicCaptureMode; /* +0x148 */
-	float cinematicCaptureFrameTime; /* +0x14C */
-	int cinematicCaptureScreenHeight; /* +0x150 */
-	int nextmap; /* +0x154 */
-	TIF_Math* pMathLib; /* +0x158 */
-	TEngineGameDataShare* pDataShare; /* +0x15C */
-	bool preserveBackBuffer; /* +0x160 */
-	bool allowSkippableLevelIntroMovies; /* +0x161 */
-	bool useSelectScreen; /* +0x162 */
-	bool logMusic; /* +0x163 */
-	TString spawnEntities; /* +0x164 */
-	TString strLanguage; /* +0x168 */
-	int debugInputStream1; /* +0x16C */
-	int debugInputStream2; /* +0x170 */
-	int setPackMode; /* +0x174 */
-	TString createPakMode; /* +0x178 */
-	bool createGlobalPak; /* +0x17C */
-	bool exitBeforePaks; /* +0x17D */
-	const char* pVersion_Name; /* +0x180 */
-	const char* pVersion_SubString; /* +0x184 */
-	int version_major; /* +0x188 */
-	int version_minor; /* +0x18C */
-	float attractTriggerTime; /* +0x190 */
-	float demoTimeout; /* +0x194 */
-	float demoTimeTotal; /* +0x198 */
-	bool autoSave; /* +0x19C */
-	bool toShellWhenDone; /* +0x19D */
-	unsigned int restrictorSeed; /* +0x1A0 */
-	TString loadScreenPrefix; /* +0x1A4 */
-	bool useDirectInputAPI; /* +0x1A8 */
-	bool useLiveMode; /* +0x1A9 */
-	float objRampLow; /* +0x1AC */
-	float objRampHigh; /* +0x1B0 */
-	float tileRampLow; /* +0x1B4 */
-	float tileRampHigh; /* +0x1B8 */
-	float objLightFactor; /* +0x1BC */
-	float tileLightFactor; /* +0x1C0 */
-	int minFileSizeforCompression; /* +0x1C4 */
-	bool soundCompensation; /* +0x1C8 */
-	int vsyncInterval; /* +0x1CC */
-	bool startPaused; /* +0x1D0 */
-	TString precacheMusic; /* +0x1D4 */
-	int restrictorGroup; /* +0x1D8 */
-	bool milesSound; /* +0x1DC */
-	bool funcTimer; /* +0x1DD */
-	int funcTimerFrames; /* +0x1E0 */
-	TString strDebugPrecacheResource; /* +0x1E4 */
-	TString strDebugLoadResource; /* +0x1E8 */
-	TString strLooseAssetFiles; /* +0x1EC */
-	TString completedMapNames; /* +0x1F0 */
-	TString selectableMapNames; /* +0x1F4 */
-	TString startingLoadout; /* +0x1F8 */
-	bool bDisablePrecache; /* +0x1FC */
-	TString strLevelAudioConfig; /* +0x200 */
-	bool bEnterButtonIsX; /* +0x204 */
+	bool relaunch; /* +0x031 */
+	int reloadVidResWidth; /* +0x034 */
+	int reloadVidResHeight; /* +0x038 */
+	int reloadRefresh; /* +0x03C */
+	bool reloadFullScreen; /* +0x040 */
+	bool reloadLowQualityShaders; /* +0x041 */
+	TString globalVariables; /* +0x044 */
+	TString savedPickups; /* +0x048 */
+	TString equippedPickup; /* +0x04C */
+	float playerHealth; /* +0x050 */
+	bool remoteDebug; /* +0x054 */
+	bool disableMoviePlayer; /* +0x055 */
+	bool killMovieWhenLoadingDone; /* +0x056 */
+	bool allowUserSkipMovie; /* +0x057 */
+	bool allowGameSkipMovie; /* +0x058 */
+	TString movie_listPlayed; /* +0x05C */
+	bool movie_firstTime; /* +0x060 */
+	bool playLicenseMovie; /* +0x061 */
+	bool detectDirectLaunch; /* +0x062 */
+	bool logStaticManagerMeshes; /* +0x063 */
+	bool disableKatmai; /* +0x064 */
+	bool fullScreen; /* +0x065 */
+	bool soundEnabled; /* +0x066 */
+	bool audioDiagnosticsEnabled; /* +0x067 */
+	bool dialogueEnabled; /* +0x068 */
+	int antiAlias; /* +0x06C */
+	int costumeIndex; /* +0x070 */
+	bool quit; /* +0x074 */
+	bool vsync; /* +0x075 */
+	bool logBones; /* +0x076 */
+	bool secretSwitch; /* +0x077 */
+	bool forceBumpMapping; /* +0x078 */
+	bool forceVolumeTextures; /* +0x079 */
+	bool noLog; /* +0x07A */
+	bool logLock; /* +0x07B */
+	bool logAnims; /* +0x07C */
+	bool logResourceLocks; /* +0x07D */
+	bool logSounds; /* +0x07E */
+	bool genBinaryXML; /* +0x07F */
+	bool forceGenBinaryXML; /* +0x080 */
+	bool enableBinaryXML; /* +0x081 */
+	bool rebootBetweenLevels; /* +0x082 */
+	bool debugAnims; /* +0x083 */
+	bool disableMemoryImages; /* +0x084 */
+	bool enableStreaming; /* +0x085 */
+	bool emulateStreaming; /* +0x086 */
+	bool testLoadAllStreamGroups; /* +0x087 */
+	bool measureStreamingUsage; /* +0x088 */
+	float streamingMemoryScale; /* +0x08C */
+	float streamingGlobalBudget; /* +0x090 */
+	bool useLetterbox; /* +0x094 */
+	bool useWidescreen; /* +0x095 */
+	bool stepVisemes; /* +0x096 */
+	bool disableFacialAnimation; /* +0x097 */
+	bool disableSunlight; /* +0x098 */
+	bool disableBlendShapes; /* +0x099 */
+	int skipFirstTextureMIP; /* +0x09C */
+	bool convertTriStripsIntoTriLists; /* +0x0A0 */
+	int highResolutionScreenshotScale; /* +0x0A4 */
+	bool disableVSync; /* +0x0A8 */
+	int multiplayerMode; /* +0x0AC */
+	bool disableDefaultPlayerSpawn; /* +0x0B0 */
+	bool logPackets; /* +0x0B1 */
+	TString screenFadeColor; /* +0x0B4 */
+	float screenFadeTime; /* +0x0B8 */
+	TString gameName; /* +0x0BC */
+	int spawnIndex; /* +0x0C0 */
+	int playerMesh; /* +0x0C4 */
+	int preferredWindowRes; /* +0x0C8 */
+	int preferredFullscreenRes; /* +0x0CC */
+	int preferredBitDepth; /* +0x0D0 */
+	int idxMemoryUnit; /* +0x0D4 */
+	int idxController; /* +0x0D8 */
+	int variations; /* +0x0DC */
+	int cheatsEnabled; /* +0x0E0 */
+	int resurrected; /* +0x0E4 */
+	int maxActiveCharacter; /* +0x0E8 */
+	int checkpoint; /* +0x0EC */
+	int fullAmmo; /* +0x0F0 */
+	int SpecialDemoMode; /* +0x0F4 */
+	float timeSinceInput; /* +0x0F8 */
+	TString levelName; /* +0x0FC */
+	TString toolDesc; /* +0x100 */
+	TString toolData; /* +0x104 */
+	TString strPlayerName; /* +0x108 */
+	TString sessionName; /* +0x10C */
+	TString objective; /* +0x110 */
+	TString strPreviousLevelName; /* +0x114 */
+	TString resourceManagerLoad; /* +0x118 */
+	TString packfileName; /* +0x11C */
+	TString display; /* +0x120 */
+	bool loadPersistentData; /* +0x124 */
+	bool bLoadInventory; /* +0x125 */
+	bool bResetHealth; /* +0x126 */
+	bool inToolMode; /* +0x127 */
+	bool disableNPC; /* +0x128 */
+	bool cutScene; /* +0x129 */
+	bool minimizeWarnings; /* +0x12A */
+	bool ignoreAborts; /* +0x12B */
+	bool warnCategories[11]; /* +0x12C */
+	bool logLoad; /* +0x137 */
+	bool logClassUsage; /* +0x138 */
+	int precacheCharacters; /* +0x13C */
+	int precacheWeapons; /* +0x140 */
+	bool delayInit; /* +0x144 */
+	bool assertScriptErrors; /* +0x145 */
+	bool dumpStrings; /* +0x146 */
+	bool makePrecacheItemsList; /* +0x147 */
+	bool usePrecacheItemsList; /* +0x148 */
+	bool dumpData; /* +0x149 */
+	bool logTransitions; /* +0x14A */
+	bool bindAllAnims; /* +0x14B */
+	bool optionalSequences; /* +0x14C */
+	bool logMemory; /* +0x14D */
+	bool logFramerate; /* +0x14E */
+	bool logPS2emissionMesh; /* +0x14F */
+	bool logXML; /* +0x150, the "logmemorystats" constant */
+	bool logMaterialDescriptors; /* +0x151 */
+	bool preserveLogFile; /* +0x152 */
+	bool GoToLauncherOnCrash; /* +0x153 */
+	bool noControl; /* +0x154 */
+	bool cinematicCaptureMode; /* +0x155 */
+	bool ExitAfterLoad; /* +0x156 */
+	float cinematicCaptureFrameTime; /* +0x158 */
+	int cinematicCaptureScreenHeight; /* +0x15C */
+	int nextmap; /* +0x160 */
+	TIF_Math* pMathLib; /* +0x164 */
+	TEngineGameDataShare* pDataShare; /* +0x168 */
+	bool preserveBackBuffer; /* +0x16C */
+	bool allowSkippableLevelIntroMovies; /* +0x16D */
+	bool useSelectScreen; /* +0x16E */
+	bool logMusic; /* +0x16F */
+	TString spawnEntities; /* +0x170 */
+	TString strLanguage; /* +0x174 */
+	int debugInputStream1; /* +0x178 */
+	int debugInputStream2; /* +0x17C */
+	int setPackMode; /* +0x180 */
+	TString createPakMode; /* +0x184 */
+	bool createGlobalPak; /* +0x188 */
+	bool exitBeforePaks; /* +0x189 */
+	const char* pVersion_Name; /* +0x18C */
+	const char* pVersion_SubString; /* +0x190 */
+	int version_major; /* +0x194 */
+	int version_minor; /* +0x198 */
+	float attractTriggerTime; /* +0x19C */
+	float demoTimeout; /* +0x1A0 */
+	float demoTimeTotal; /* +0x1A4 */
+	bool autoSave; /* +0x1A8 */
+	bool toShellWhenDone; /* +0x1A9 */
+	unsigned int restrictorSeed; /* +0x1AC */
+	TString loadScreenPrefix; /* +0x1B0 */
+	bool useDirectInputAPI; /* +0x1B4 */
+	bool useLiveMode; /* +0x1B5 */
+	float objRampLow; /* +0x1B8 */
+	float objRampHigh; /* +0x1BC */
+	float tileRampLow; /* +0x1C0 */
+	float tileRampHigh; /* +0x1C4 */
+	float objLightFactor; /* +0x1C8 */
+	float tileLightFactor; /* +0x1CC */
+	int minFileSizeforCompression; /* +0x1D0 */
+	bool soundCompensation; /* +0x1D4 */
+	int vsyncInterval; /* +0x1D8 */
+	bool startPaused; /* +0x1DC */
+	TString precacheMusic; /* +0x1E0 */
+	int restrictorGroup; /* +0x1E4 */
+	bool milesSound; /* +0x1E8 */
+	bool funcTimer; /* +0x1E9 */
+	int funcTimerFrames; /* +0x1EC */
+	TString strDebugPrecacheResource; /* +0x1F0 */
+	TString strDebugLoadResource; /* +0x1F4 */
+	TString strLooseAssetFiles; /* +0x1F8 */
+	TString completedMapNames; /* +0x1FC */
+	TString selectableMapNames; /* +0x200 */
+	TString startingLoadout; /* +0x204 */
+	bool bDisablePrecache; /* +0x208 */
+	TString strLevelAudioConfig; /* +0x20C */
+	bool bEnterButtonIsX; /* +0x210 */
+	bool totallySweetHack_CamX; /* +0x211 */
+	bool totallySweetHack_CamY; /* +0x212 */
 	TStaticParams(); // stdglobalparams.h:672
 	~TStaticParams(); // stdglobalparams.h:688
-}; // sizeof 0x208
+}; // sizeof 0x214
 
 struct TDebugDrawOptions {
 	float drawGrid; /* +0x000 */
@@ -455,12 +465,13 @@ struct TDynamicParams {
 	bool interactiveMesh; /* +0x1F8 */
 	bool woundmanager; /* +0x1F9 */
 	bool headTracking; /* +0x1FA */
-	int unk1FC;
-	int unk200;
-	int unk204;
-	bool unk208;
-	bool unk209;
-	int unk20C;
+	// PC only; the names are the console variables InitConsole registers for them, not recorded member names.
+	int ScreenResWidth; /* +0x1FC */
+	int ScreenResHeight; /* +0x200 */
+	int ScreenRefresh; /* +0x204 */
+	bool FullScreen; /* +0x208 */
+	bool LowQualityShaders; /* +0x209 */
+	int AutoDownResTextures; /* +0x20C */
 
 protected:
 	friend struct TGameManager;
@@ -468,7 +479,7 @@ protected:
 	~TDynamicParams(); // stdglobalparams.h:428
 	void Defaults(); // stdglobalparams.cpp:337
 	void InitConsole(); // stdglobalparams.cpp:99
-}; // sizeof 0x1FC
+}; // sizeof 0x210
 
 inline TDynamicParams::~TDynamicParams()
 {

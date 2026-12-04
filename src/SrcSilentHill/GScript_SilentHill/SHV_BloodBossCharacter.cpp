@@ -1220,48 +1220,48 @@ void char_script_BloodBoss::HandleWoundDamageType(bool& bHandled, EAICharClass& 
 
 
 
-void char_script_BloodBoss::TickStateManager(float elapsed) // STUB: SHH 0x1093fcd0
+void char_script_BloodBoss::TickStateManager(float elapsed) // FUNCTION: SHH 0x1093fcd0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 
 
 
-void char_script_BloodBoss::UpdateVariables(float elapsed) // STUB: SHH 0x1093fd50
+void char_script_BloodBoss::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1093fd50
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
 
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
+	parent::UpdateVariables(elapsed);
 
 
 
 
-	// statement
+	if (!c.bIsBiped)
+	{
+		if (CurSequence_IsCategory(_sqcat_ceiling, -1))
+			c.ResetTargetingBone(-1);
+		else
+			c.SetTargetingBone("bind_torsoHeart", -1);
+	}
+	c.UpdateBBAmbientFX();
+
+
+	c.Stun_Change(1000.0f);
+
+
+
+
+
 }
 
 

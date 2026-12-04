@@ -527,32 +527,32 @@ void scripting::TScriptCharacter::IMS_ResetAllUVs() // FUNCTION: SHH 0x105c6590
 }
 
 
-// STUB: SHH 0x105c65c0 ?IMS_MeshName@TScriptCharacter@scripting@@QAE?AUTIDString@@XZ // Retail body remains to be reconstructed.
+TIDString scripting::TScriptCharacter::IMS_MeshName() // FUNCTION: SHH 0x105c65c0
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return TIDString();
 
+	return TIDString(pIMS->mesh.m_file.GetFile(REMOVE_EXT));
+}
 
+TIDString scripting::TScriptCharacter::IMS_TypeName() // FUNCTION: SHH 0x105c6630
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return TIDString();
 
+	return pIMS->m_pType->m_idsTypeName;
+}
 
+TIDString scripting::TScriptCharacter::IMS_StateName() // FUNCTION: SHH 0x105c66a0
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return TIDString();
 
-
-
-
-// STUB: SHH 0x105c6630 ?IMS_TypeName@TScriptCharacter@scripting@@QAE?AUTIDString@@XZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c66a0 ?IMS_StateName@TScriptCharacter@scripting@@QAE?AUTIDString@@XZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+	return pIMS->m_pState->m_idsStateName;
+}
 
 // STUB: SHH 0x105c6710 ?IMS_AttachmentName@TScriptCharacter@scripting@@QAE?AUTIDString@@XZ // Retail body remains to be reconstructed.
 

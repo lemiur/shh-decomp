@@ -7,6 +7,7 @@
 #include "../../GMesh/GMMesh.h"
 #include "../THavokRagdollManager.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "GO.h"
 
 INSTANCE_IMPLEMENT(IDynamicMesh, IMesh) // FUNCTION: SHH 0x10298970 // FUNCTION: SHH 0x10298980 // FUNCTION: SHH 0x10298990 // FUNCTION: SHH 0x102989a0 // FUNCTION: SHH 0x102989b0
 INSTANCE_IMPLEMENT(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
@@ -118,6 +119,20 @@ void IRagdollAttachment::Prop_Serialize() // FUNCTION: SHH 0x10299690
 	GetClassScriptDef()->Prop_AddIDStr("Bone Name", m_idsBoneName, 0);
 }
 
+void IRagdollAttachment::InitInLevel() // FUNCTION: SHH 0x102996f0
+{
+	if (!m_pDynamicMesh)
+	{
+		Warning(WARNING_LevelDesign, TErrorString("IRagdollAttachment is not linked to a mesh"));
+		TGO::Object_Delete(this);
+	}
+	else
+	{
+		FreezeRagdollBone();
+		IObject::InitInLevel();
+	}
+}
+
 void IRagdollAttachment::Trigger() // FUNCTION: SHH 0x10299870
 {
 	UnfreezeRagdollBone();
@@ -127,6 +142,18 @@ void IRagdollAttachment::Trigger() // FUNCTION: SHH 0x10299870
 void IRagdollAttachment::UnTrigger() // FUNCTION: SHH 0x10299890
 {
 	IObject::UnTrigger();
+}
+
+bool IRagdollAttachment::FreezeRagdollBone() // FUNCTION: SHH 0x102998b0
+{
+	m_pDynamicMesh->Mtx_SetWorld(Mtx_GetWorld(), true);
+	if (!m_pDynamicMesh->FreezeTranslationOnRagdollBone(m_idsBoneName))
+	{
+		Warning(WARNING_LevelDesign, TErrorString("IRagdollAttachment does not have a valid bone name"));
+		return false;
+	}
+	m_pDynamicMesh->SetTranslationOfFrozenRagdollBone(m_idsBoneName, Mtx_GetWorld(), false);
+	return true;
 }
 
 bool IRagdollAttachment::UnfreezeRagdollBone() // FUNCTION: SHH 0x102999e0
