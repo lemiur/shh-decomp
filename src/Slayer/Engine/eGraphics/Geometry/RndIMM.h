@@ -12,6 +12,7 @@ struct TRndImmHandleCoordinator;
 struct TRndInstancedImmGeometry;
 enum eRndCoordSystem;
 struct TRndVtxFormat;
+enum eIMMStream { IMMSTREAM_VERTEX = 0, IMMSTREAM_CONTROL = 1, IMMSTREAM_MAX = 2 };
 
 struct TRndImmVtxElementData
 {
@@ -56,7 +57,7 @@ private:
 	static TRndImmBankPool s_bankPool[2][1];
 	static bool s_bDiscardDynamicBuffer[1];
 	friend struct TRndImmGeometry;
-public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream);
+public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream); void SetElementCount(const unsigned short num); // rndimm.hpp:243
 };
 struct TRndImmGeometry : public TRndDynamicRenderable
 {
@@ -106,6 +107,7 @@ public:
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
 	unsigned int GetPrimType() { return m_primType; }
+	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
 	void AddToRenderList(int renderList, int sortGroup);
 };
 
