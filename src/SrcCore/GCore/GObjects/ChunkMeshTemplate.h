@@ -39,4 +39,26 @@ struct TChunkMeshTemplate
 
 }
 
+namespace ChunkSystem
+{
+struct TEmittedMeshSettings
+{
+	TEmittedMeshSettings();
+	void Prop_Serialize(TScriptDef* pScriptDef);
+
+	TGMMeshSpec m_aMeshSpec;
+	int m_nSpawnPriority;
+	float m_fEffectProbability;
+	TArray<int> m_dMeshHandle;
+	bool m_addBlendMode;
+	float m_fLifespan;
+	float m_fLifespanDeviation;
+	float m_fSpeed;
+	float m_fSpeedDeviation;
+	bool m_bRandomizeOrientation;
+	float m_fFadeTime;
+	float m_fFadeTimeDeviation;
+};
+}
+
 #endif

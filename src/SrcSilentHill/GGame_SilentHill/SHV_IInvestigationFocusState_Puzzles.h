@@ -37,10 +37,10 @@ public:
 	virtual bool IsThisInputConsumed(TInvestigationInputEnum input);
 	virtual bool DoesThisInputActivateThisFocusPoint();
 	virtual bool IsCursorInBounds(int player);
-	TInvestigationFocusState_PuzzleDigitLock() // STUB: SHH 0x10e61720 // Open. The base-state call, invitation temporary or constructor unwind frame differs from retail.
+	TInvestigationFocusState_PuzzleDigitLock() // FUNCTION: SHH 0x10e61720
 		: m_numberOfSlots(0), m_successSlot(0), m_myID(-1), m_currentSlot(0), m_bLeftRight(true),
 		  m_timer(0.0f), unk120(m_timer), m_fTargetRotation(0.0f), m_fCurrentRotation(0.0f),
-		  m_eInput(INPUT_NONE), m_turnSound(""), unk1A4(false)
+		  m_eInput(INPUT_NONE), m_turnSound(""), m_bUpdateInitialOrientation(false)
 	{
 		m_tidInvitation = TIDStringLiteral("IDS_INVESTIGATION_INVITE_ROT_LOCK");
 	}
@@ -48,8 +48,8 @@ protected:
 	void TurnLockMechanism(bool bForward);
 	void UpdateLockMechanism(float elapsed);
 private:
+	int unk1A0; // PC only
 	bool m_bUpdateInitialOrientation;
-	bool unk1A4;
 };
 
 struct TInvestigationFocusState_PuzzleKeyPad : public IInvestigationFocusState

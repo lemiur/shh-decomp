@@ -43,7 +43,7 @@ private:
 
 struct TXMLPropNodeLink
 {
-
+	template <class T> void SerializeValue(const T& data);
 	TXMLPropNodeLink(const TString&);
 
 	virtual ~TXMLPropNodeLink();
@@ -74,8 +74,8 @@ private:
 	TArray<TXMLPropAttrLink *> m_attrList;
 	TXMLPropValueLink* m_pValue;
 	static bool sm_bAttrsOnSeparateLines;
-
-
+public:
+	template <class T> bool DeserializeValue(T& data) const;
 };
 
 inline TXMLPropDataLink::TXMLPropDataLink(const TString& value) : m_value(value)
@@ -134,6 +134,28 @@ inline bool TXMLPropNodeLink::DeserializeAttribute(const char* attrName, T& data
 	if (pAttr)
 	{
 		XML_DeserializationDelegate(data, pAttr->GetValue());
+		return true;
+	}
+	return false;
+}
+
+template <class T>
+inline void TXMLPropNodeLink::SerializeValue(const T& data)
+{
+	TString value;
+	XML_SerializationDelegate(value, data);
+	if (!value.IsEmpty())
+	{
+		m_pValue = new TXMLPropValueLink(value);
+	}
+}
+
+template <class T>
+inline bool TXMLPropNodeLink::DeserializeValue(T& data) const
+{
+	if (m_pValue)
+	{
+		XML_DeserializationDelegate(data, m_pValue->GetValue());
 		return true;
 	}
 	return false;

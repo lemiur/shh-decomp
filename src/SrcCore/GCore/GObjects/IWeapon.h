@@ -85,7 +85,7 @@ struct TWeaponFireQuestionInfo {
 }; // sizeof 0x8
 
 struct TWeaponReticuleTypeQuestionInfo : public TWeaponFireQuestionInfo /* +0x0 */ {
-	TWeaponReticuleTypeQuestionInfo() : m_out_reticuleType(0) { fireGroup = 0; fireMode = 0; }
+	TWeaponReticuleTypeQuestionInfo() : TWeaponFireQuestionInfo(), m_out_reticuleType(0) {}
 	int m_out_reticuleType; /* +0x008 */
 }; // sizeof 0xC
 

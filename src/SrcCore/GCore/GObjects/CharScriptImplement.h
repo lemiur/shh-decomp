@@ -566,4 +566,17 @@ inline TCharScript_Navigation::TRule_WallSplat::TRule_WallSplat(scripting::TSequ
 	m_script = pScript;
 }
 
+struct TCharScript_LocalHealth_EventHandler
+{
+protected:
+	ICharacter* m_pHandledCharacter;
+
+public:
+	TCharScript_LocalHealth_EventHandler(ICharacter* pCharacter);
+	virtual ~TCharScript_LocalHealth_EventHandler();
+	virtual void Event_GroupHitPointModified(const TIDString& groupName, const TIDString& boneName);
+	virtual void Event_GroupDestroyed(const TIDString& groupName, const TIDString& boneName);
+	ICharacter* GetHandledCharacter() const;
+};
+
 #endif

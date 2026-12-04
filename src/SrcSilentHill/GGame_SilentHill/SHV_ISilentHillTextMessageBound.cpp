@@ -51,14 +51,14 @@ TTextMessageBoundData::TTextMessageBoundData() // FUNCTION: SHH 0x10d5a580
 	TimeToDisplay = -1.0f;
 }
 
-
-
-
-
-
-
-
-
+void TTextMessageBoundData::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5a640
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 
 
@@ -111,69 +111,91 @@ void ISilentHillTextMessageBound::Object_Remove() // FUNCTION: SHH 0x10d5a9a0
 
 
 
+void ISilentHillTextMessageBound::Prop_Serialize() // STUB: SHH 0x10d5aa20
+{
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 const char* ISilentHillTextMessageBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10d5af10
 {
 	return "text";
 }
 
+void ISilentHillTextMessageBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d5af20
+{
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+}
 
+void ISilentHillTextMessageBound::Tick(const TGTickParams& params) // STUB: SHH 0x10d5b210
+{
+	// statement
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
 
+	// statement
 
 
 
@@ -182,100 +204,78 @@ const char* ISilentHillTextMessageBound::SlayEd_QueryDrawSpriteID() // FUNCTION:
 
 
 
+	// statement
 
+	// statement
 
 
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void ISilentHillTextMessageBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d5b540
 {
@@ -326,6 +326,39 @@ void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 	Deactivate();
 	DisableMessageTick();
 }
+void ISilentHillTextMessageBound::Activate() // STUB: SHH 0x10d5b670
+{
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+
+
+	// statement
 
 
 
@@ -333,58 +366,25 @@ void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 
 
 
+	// statement
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 void ISilentHillTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5b920
@@ -410,32 +410,32 @@ void ISilentHillTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5b920
 		GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
 }
 
+void ISilentHillTextMessageBound::SetupInspectItem() // STUB: SHH 0x10d5b9e0
+{
+	// statement
 
 
+	// statement
+
+	// statement
 
 
+	// statement
+
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void ISilentHillTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5bb60
 {
@@ -447,27 +447,27 @@ void ISilentHillTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5bb60
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 }
 
+void ISilentHillTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5bba0
+{
+	// statement
 
 
+	// statement
+
+	// statement
+	// statement
+}
+
+void ISilentHillTextMessageBound::ReturnPlayerControl() // STUB: SHH 0x10d5bcc0
+{
+	// statement
 
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 void ISilentHillTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5bd20
 {
@@ -495,19 +495,19 @@ void ISilentHillTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5bd
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
 
+void ISilentHillTextMessageBound::EnableActionPrompt() // STUB: SHH 0x10d5bdd0
+{
+	// statement
 
 
+	// statement
 
 
+	// statement
 
 
-
-
-
-
-
-
-
+	// statement
+}
 
 
 void ISilentHillTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5bef0
@@ -517,27 +517,27 @@ void ISilentHillTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5b
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
 }
 
+bool ISilentHillTextMessageBound::IsActionPromptDisplaying() // STUB: SHH 0x10d5bf70
+{
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	return false;
 
 
 
+}
+
+void ISilentHillTextMessageBound::QueueTextMessage() // STUB: SHH 0x10d5c030
+{
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void ISilentHillTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5c140
 {
@@ -559,69 +559,69 @@ void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: S
 		GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
 }
 
+void ISilentHillTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5c250
+{
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
 
 
 
 
 
 
+	// statement
+
+	// statement
+
+	// statement
+}
+
+void ISilentHillTextMessageBound::DecrementCurrentIndex() // STUB: SHH 0x10d5c340
+{
+
+	// statement
+
+
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void ISilentHillTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5c3f0
 {
 	m_currentIndex = 0;
 }
 
+void ISilentHillTextMessageBound::EnableHelpButtons() // STUB: SHH 0x10d5c410
+{
+
+	// statement
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void ISilentHillTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5c5f0
 {
@@ -685,43 +685,43 @@ bool ISilentHillTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5c7f0
 
 
 
+void ISilentHillTextMessageBound::HandleStickInput() // STUB: SHH 0x10d5c860
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+}
 
+bool ISilentHillTextMessageBound::CheckOrientation() // STUB: SHH 0x10d5c910
+{
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 INSTANCE_IMPLEMENT(ISHTextMessageBoundManager, IEntity) // FUNCTION: SHH 0x10d5ca50 // FUNCTION: SHH 0x10d5ca60 // FUNCTION: SHH 0x10d5ca70 // FUNCTION: SHH 0x10d5ca80 // FUNCTION: SHH 0x10d5ca90
 
@@ -732,44 +732,90 @@ ISHTextMessageBoundManager::ISHTextMessageBoundManager() // FUNCTION: SHH 0x10d5
 	m_timerGroup = 23;
 }
 
+void ISHTextMessageBoundManager::Prop_Serialize() // STUB: SHH 0x10d5cb70
+{
+	// statement
+	// statement
+	// statement
+}
 
+bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // STUB: SHH 0x10d5cc00
+{
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
 
 
 
 
 
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
 
 
+	return false;
 
 
 
+}
 
+void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // STUB: SHH 0x10d5d1a0
+{
+	// statement
+	// statement
+	// statement
 
 
 
+	// statement
+	// statement
+	// statement
 
 
 
@@ -803,148 +849,102 @@ ISHTextMessageBoundManager::ISHTextMessageBoundManager() // FUNCTION: SHH 0x10d5
 
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
+	// statement
 
 
 
 
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
 
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
 
 
 
+	// statement
+	// statement
 
 
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
+	// statement
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 {
@@ -998,42 +998,86 @@ void TTextMessageBound::Init() // FUNCTION: SHH 0x10d5dae0
 	m_bound.Init();
 }
 
+void TTextMessageBound::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5db00
+{
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+}
 
+void TTextMessageBound::Tick(const TMatrix4& playerMatrix) // STUB: SHH 0x10d5dee0
+{
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
 
+	// statement
 
 
 
@@ -1042,122 +1086,78 @@ void TTextMessageBound::Init() // FUNCTION: SHH 0x10d5dae0
 
 
 
+	// statement
 
+	// statement
 
 
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
 
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TTextMessageBound::Event_Touch() // FUNCTION: SHH 0x10d5e2f0
@@ -1201,6 +1201,39 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 }
 
 
+void TTextMessageBound::Activate() // STUB: SHH 0x10d5e3c0
+{
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+
+
+	// statement
 
 
 
@@ -1208,53 +1241,20 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 
 void TTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5e630
@@ -1277,32 +1277,32 @@ void TTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5e630
 		IObject::GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
 }
 
+void TTextMessageBound::SetupInspectItem() // STUB: SHH 0x10d5e6e0
+{
+	// statement
 
 
+	// statement
+
+	// statement
 
 
+	// statement
+
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void TTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5e860
 {
@@ -1314,27 +1314,27 @@ void TTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5e860
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 }
 
+void TTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5e8a0
+{
+	// statement
 
 
+	// statement
+
+	// statement
+	// statement
+}
+
+void TTextMessageBound::ReturnPlayerControl() // STUB: SHH 0x10d5e9c0
+{
+	// statement
 
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 void TTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5ea20
 {
@@ -1352,19 +1352,19 @@ void TTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5ea60
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
 }
 
+void TTextMessageBound::EnableActionPrompt() // STUB: SHH 0x10d5ea90
+{
+	// statement
 
 
+	// statement
 
 
+	// statement
 
 
-
-
-
-
-
-
-
+	// statement
+}
 
 
 void TTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5ebb0
@@ -1374,27 +1374,27 @@ void TTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5ebb0
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
 }
 
+bool TTextMessageBound::IsActionPromptDisplaying() // STUB: SHH 0x10d5ec30
+{
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+	return false;
 
 
 
+}
+
+void TTextMessageBound::QueueTextMessage() // STUB: SHH 0x10d5ecf0
+{
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void TTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5edf0
 {
@@ -1413,69 +1413,69 @@ void TTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5e
 		IObject::GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
 }
 
+void TTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5eee0
+{
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
 
 
 
 
 
 
+	// statement
+
+	// statement
+
+	// statement
+}
+
+void TTextMessageBound::DecrementCurrentIndex() // STUB: SHH 0x10d5efd0
+{
+
+	// statement
+
+
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void TTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5f080
 {
 	m_currentIndex = 0;
 }
 
+void TTextMessageBound::EnableHelpButtons() // STUB: SHH 0x10d5f0a0
+{
+
+	// statement
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void TTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5f280
 {
@@ -1539,27 +1539,55 @@ bool TTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5f480
 
 
 
+void TTextMessageBound::HandleStickInput() // STUB: SHH 0x10d5f4f0
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+}
 
+bool TTextMessageBound::CheckOrientation(const TMatrix4& playerMatrix) // STUB: SHH 0x10d5f5a0
+{
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	return false;
+}
 
+void TTextMessageBound::SetData(ISilentHillTextMessageBound* pBound) // STUB: SHH 0x10d5f6d0
+{
+	// statement
 
 
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
 
@@ -1581,101 +1609,73 @@ bool TTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5f480
 
 
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
+}
 
+bool TBoundInfo::PointInBound(const TVector& point) // STUB: SHH 0x10d5f910
+{
 
 
 
+	// statement
 
 
 
+	// statement
+	// statement
 
 
 
+	// statement
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
 
 
 
 
+	// statement
 
+	// statement
 
 
 
 
 
+	// statement
 
+	return false;
 
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TBoundInfo::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5fda0
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 void TBoundInfo::Init() // FUNCTION: SHH 0x10d5feb0
 {
@@ -2104,3 +2104,7 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundSector, 
 template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBound, TScriptDef>(const char*, TArray<TTextMessageBound>&, short, unsigned short, const char*, int);
 // STUB: SHH 0x10d64bb0 ??$Prop_AddGrpList__@UTTextMessageBoundHull@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundHull@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
 template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundHull, TScriptDef>(const char*, TArray<TTextMessageBoundHull>&, short, unsigned short, const char*, int);
+
+// Compiler-generated in this object:
+// STUB: SHH 0x10d64ed0 ??0TTextMessageBound@@QAE@ABU0@@Z
+// STUB: SHH 0x10d651f0 ??0TBoundInfo@@QAE@ABU0@@Z

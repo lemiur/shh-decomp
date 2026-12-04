@@ -18,8 +18,9 @@ struct ITriggerAIGoalEnabled : public IEntity /* +0x0 */ {
 	virtual void Prop_Serialize(); // override, shv_itriggeraigoalenabled.cpp:35
 	void SlayEd_Init(); // shv_itriggeraigoalenabled.cpp:76
 	void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // shv_itriggeraigoalenabled.cpp:83
-public:
+protected:
 	void CheckGoalNamesLoaded(); // shv_itriggeraigoalenabled.cpp:107
+public:
 	TArray<IInstancePtr<ICharacter> > m_dCharacters; /* +0x220 (PC; X360 PDB +0x210) */
 	struct TGoalSwitch {
 		unsigned int m_eGoalType; /* +0x000 */

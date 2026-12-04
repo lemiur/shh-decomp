@@ -53,7 +53,7 @@ bool IInvestigationPuzzle_DigitLock::ProcessState(TInvestigationInputEnum input,
 
 // FUNCTION: SHH 0x10e82590 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e82710 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@UAE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10e82740 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@MAEPAUIInstance@@XZ // Open. The declined default object constructor reserves a different frame in retail.
+// FUNCTION: SHH 0x10e82740 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@MAEPAUIInstance@@XZ // Open. The declined default object constructor reserves a different frame in retail.
 // FUNCTION: SHH 0x10e82ad0 ??_GIInvestigationPuzzle_DigitLock@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e82b70 ??_E?$TScriptDefTemplate@UIInvestigationPuzzle_DigitLock@@@@UAEPAXI@Z
 

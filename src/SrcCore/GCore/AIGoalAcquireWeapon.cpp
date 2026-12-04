@@ -97,16 +97,16 @@ bool TAIGoalAcquireWeapon::ReplanRequired() // FUNCTION: SHH 0x10684180
 	return false;
 }
 
-void TAIGoalAcquireWeapon::ActivateGoal() // STUB: SHH 0x106841b0
+void TAIGoalAcquireWeapon::ActivateGoal() // FUNCTION: SHH 0x106841b0
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateGoal();
 
 
+	m_pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
 
-
-
+	m_pAI->GetBrain()->Set_DestDistanceThreshold(24.0f);
+	ClaimWeapon(m_hWeaponToPickup);
 }
-
 void TAIGoalAcquireWeapon::DeactivateGoal() // FUNCTION: SHH 0x10684210
 {
 	Parent::DeactivateGoal();

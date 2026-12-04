@@ -10247,11 +10247,11 @@ TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::TSoundDebugCollap
 
 
 
-void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::AddElement(TSoundDebugTextElement* pElement) // STUB: SHH 0x10188f30 // The length check still differs in its register operands.
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::AddElement(TSoundDebugTextElement* pElement) // FUNCTION: SHH 0x10188f30
 {
 
 	if (m_ElementList.Length() == 0)
-		m_Prefix = "*";
+		m_Prefix = "+";
 	TSoundDebugGroupElement::AddElement(pElement);
 }
 

@@ -3,13 +3,13 @@
 #include "StdHash.h"
 #include "GPhysicsData.h"
 #include "HavokPhantom.h"
+#include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
+#include "../GCore/GObjects/GO.h"
+#include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
+#include "StdMem_Track.h"
+inline hkMonitorStream& hkMonitorStream::getInstance() { return *hkMonitorStream__m_instance.getData(); }
 namespace physics
 {
-
-
-
-
-
 
 
 
@@ -570,6 +570,21 @@ void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
 
 
 
+bool CheckMonitorStream() // FUNCTION: SHH 0x10f89f70
+{
+	static bool monitorStreamResized = false;
+	if (!monitorStreamResized)
+	{
+		hkMonitorStream& stream = hkMonitorStream::getInstance();
+		enum { MonitorBufferSize = 2 * 1024 * 1024 };
+		const int bufferSize = stream.getCapacity() - stream.getStart();
+		if (bufferSize < MonitorBufferSize)
+			stream.resize(MonitorBufferSize);
+		stream.reset();
+		monitorStreamResized = true;
+	}
+	return true;
+}
 
 
 
@@ -584,11 +599,23 @@ void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
 
 
 
+TConsoleDebugDisplayHavokPerf::TConsoleDebugDisplayHavokPerf() // FUNCTION: SHH 0x10f89fe0
+	: m_statsTree(0), m_activeNode(0)
+{
+}
 
+void TConsoleDebugDisplayHavokPerf::Show() // FUNCTION: SHH 0x10f8a060
+{
 
+	if (!TGO::FullFrameHasElapsed() || !CheckMonitorStream())
+		static_cast<TConsoleWindow*>(m_hDbgWnd)->SetVisible(false);
 
+}
 
 
+void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
+{
+}
 
 
 
@@ -656,40 +683,13 @@ void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
 
 
 
+TConsoleDebugDisplay* CreatePerformanceDebugDisplay() // FUNCTION: SHH 0x10f8a6c0
+{
+	return new TConsoleDebugDisplayHavokPerf;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// STUB: SHH 0x10f8a0b0 // TConsoleDebugDisplayHavokPerf::DrawDebugInfo needs the monitor analyzer's node traversal.
+// FUNCTION: SHH 0x10f8b900 ??_ETConsoleDebugDisplayHavokPerf@physics@@UAEPAXI@Z
 
 
 TConsoleDebugDisplay* CreateMemoryDebugDisplay() // FUNCTION: SHH 0x10f8a730

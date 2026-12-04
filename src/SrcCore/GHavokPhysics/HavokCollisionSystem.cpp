@@ -431,18 +431,18 @@ void physics::TObjectInterface::PostStepSimulation(float elapsed) // FUNCTION: S
 }
 
 
+bool physics::TObjectInterface::RequiresSimulationUpdate() const // FUNCTION: SHH 0x10f7ad20
+{
+	if (!m_phantoms.IsEmpty() || m_characterProxy)
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_rigidBodies.Length(); ++i)
+	{
+		if (m_rigidBodies[i]->GetProps().m_motionType != TRigidBodyProps::Fixed)
+			return true;
+	}
+	return false;
+}
 void physics::TObjectInterface::NotifyUpdate() // FUNCTION: SHH 0x10f7ada0
 {
 	TPhysicsManager::Instance()->NotifyEntityAdded(this);

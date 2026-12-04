@@ -276,9 +276,12 @@ bool TAIActionGotoHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067c250
 
 
 
-void TAIActionGotoHint::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067c290
+void TAIActionGotoHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067c290 // MATCH-PENDING: R17, empty then-branch: the retail code branches around an empty block; its source is not recorded
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
+
+	if (!pAI)
+	{
 
 
 
@@ -286,14 +289,11 @@ void TAIActionGotoHint::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067c290
 
 
 
-
-
-
-
-
-
-
-
+	}
+	else
+	{
+		pAI->GetBrain()->Set_SlideToFinalDest(false);
+	}
 }
 
 IAIHint* TAIActionGotoHint::GetWorldStateHint(TAIWorldState& worldStateGoal) // STUB: SHH 0x1067c2d0

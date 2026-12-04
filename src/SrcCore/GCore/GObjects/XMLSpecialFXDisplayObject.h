@@ -69,7 +69,7 @@ private:
 struct TXML_SFX_WeatherParticleFog_DisplayObj : public DisplayObjectBase<TWeatherParticleFogFX>
 {
 	TXML_SFX_WeatherParticleFog_DisplayObj() : m_bAddedToCamera(false) {}
-	~TXML_SFX_WeatherParticleFog_DisplayObj() {} // STUB: SHH 0x1081b6d0
+	~TXML_SFX_WeatherParticleFog_DisplayObj() {} // FUNCTION: SHH 0x1081b6d0
 	virtual void Init(const TXMLSpecialFX* pInitialState);
 	virtual void PushNewState(const TXMLSpecialFX* pNewState, int channel);
 	virtual bool IsCurrentTarget(const TXMLSpecialFX* pTestTarget) { return false; } // FUNCTION: SHH 0x1081b700

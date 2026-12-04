@@ -1,11 +1,11 @@
 #include "HavokConstraints.h"
 #include "HavokConstraintApi.h"
-
+#include <HavokPhysicsManager.h>
+#include "HavokWorldApi.h"
+#include "HavokRigidBody.h"
+#include "HavokWorld.h"
 using namespace physics;
-
-
-
-
+// include: c:\slayer\pc\srccore\ghavokphysics
 
 
 
@@ -336,7 +336,7 @@ TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData
 }
 
 
-TConstraint::~TConstraint() // STUB: SHH 0x10f85900
+TConstraint::~TConstraint() // STUB: SHH 0x10f85900 // Retail reserves additional stack space around constraint teardown.
 {
 	Disable();
 	if (m_data)
@@ -354,4 +354,30 @@ void TConstraint::RemoveReference(TRigidBody* body) // FUNCTION: SHH 0x10f85940
 	Disable();
 	if (!m_body1 && !m_body2)
 		delete this;
+}
+
+
+
+void TConstraint::Enable() // FUNCTION: SHH 0x10f859e0
+{
+	if (!m_enabled && m_body1 && m_body2 && m_body1->IsEnabled() && m_body2->IsEnabled())
+	{
+		if (!m_instance->getOwner() && !TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->addConstraint(m_instance))
+			m_enabled = false;
+		else
+			m_enabled = true;
+	}
+}
+
+
+
+
+void TConstraint::Disable() // FUNCTION: SHH 0x10f85ad0
+{
+	if (m_enabled)
+	{
+		if (m_instance->getOwner())
+			TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->removeConstraint(m_instance);
+		m_enabled = false;
+	}
 }

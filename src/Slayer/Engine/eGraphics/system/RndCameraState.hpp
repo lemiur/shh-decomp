@@ -98,7 +98,7 @@ public:
 	static void Init();
 	static void Clean();
 	static void ShutDown();
-	static TRndCameraBase* GetCurrentBase();
+	static TRndCameraBase* GetCurrentBase() { return s_pCurrentCamera; }
 	static TRndCamera* GetCurrent();
 	static void PushCurrent(TRndCameraBase* pCamera);
 	static void PopCurrent();

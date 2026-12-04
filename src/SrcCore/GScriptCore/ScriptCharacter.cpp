@@ -211,15 +211,15 @@ scripting::TScriptCharacter::~TScriptCharacter() // FUNCTION: SHH 0x11198f80
 
 
 
+void scripting::TScriptCharacter::InitStates() // FUNCTION: SHH 0x11199340
+{
+	ASSERT(m_states.Length() > 0);
+	for (int i = 0; i < m_states.Length(); ++i)
+	{
+		m_states[i]->Init();
+	}
 
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -823,11 +823,11 @@ void scripting::TScriptCharacter::OverrideSequence(short original, short overrid
 }
 
 
-
-
-
-
-
+void scripting::TScriptCharacter::RestoreOverriddenSequence(short seqIndex) // FUNCTION: SHH 0x1119ba30
+{
+	m_mySequences[seqIndex].SetSequence(TSequenceTable::GetSequence(seqIndex));
+	m_mySequences[seqIndex].SetBaseIndex(-1);
+}
 
 
 

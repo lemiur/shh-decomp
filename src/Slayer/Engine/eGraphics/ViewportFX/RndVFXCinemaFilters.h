@@ -132,4 +132,50 @@ inline void TRndVFXCinemaFilters::SetTintColor(float r, float g, float b)
 	m_tintColor.b = b;
 }
 
+inline void TRndVFXCinemaFilters::SetActiveToneMap(bool bEnable)
+{
+	m_enableToneMap = bEnable;
+	SetMasterActve();
+}
+
+inline void TRndVFXCinemaFilters::SetToneMappingDarkThreshold(float dark, float clamp)
+{
+	m_toneMappingDarkThreshold = dark;
+	m_toneMappingDarkThresholdClamp = clamp;
+}
+
+inline void TRndVFXCinemaFilters::SetToneMappingBrightThreshold(float bright, float clamp)
+{
+	m_toneMappingBrightThreshold = bright;
+	m_toneMappingBrightThresholdClamp = clamp;
+}
+
+inline void TRndVFXCinemaFilters::SetToneMappingDampening(float dampeningFactor)
+{
+	m_toneMappingDampeningFactor = dampeningFactor;
+}
+
+inline void TRndVFXCinemaFilters::SetActiveBloom(bool bEnable)
+{
+	m_enableBloom = bEnable;
+	SetMasterActve();
+}
+
+inline void TRndVFXCinemaFilters::SetBloomBand1(unsigned int id, float intensity)
+{
+	m_bloomBand1ID = id;
+	m_bloomBand1Intensity = intensity;
+}
+
+inline void TRndVFXCinemaFilters::SetBloomBand2(unsigned int id, float intensity)
+{
+	m_bloomBand2ID = id;
+	m_bloomBand2Intensity = intensity;
+}
+
+inline void TRndVFXCinemaFilters::SetBloomLuminanceThreshold(float luminanceThreshold)
+{
+	m_bloomLuminanceThreshold = luminanceThreshold;
+}
+
 #endif

@@ -21,7 +21,7 @@
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
 #undef GetObject
-
+#include "SHV_IMasterCameraSilentHill.h"
 struct TResource_Base;
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
 void* SlayEdScene_Serialize(TArchive& archive, int resourceType, const TFileName& name, void* data);
@@ -742,6 +742,10 @@ void TGSilentHillInterface::InstanceInit() // FUNCTION: SHH 0x10de8ef0
 {
 	TGCoreInterface::InstanceInit();
 }
+ICameraControlManager* TGSilentHillInterface::CreateCameraManager() // FUNCTION: SHH 0x10de8f10
+{
+	return new ICameraControlManagerSilentHill;
+}
 
 
 
@@ -789,14 +793,10 @@ void TGSilentHillInterface::InstanceInit() // FUNCTION: SHH 0x10de8ef0
 
 
 
-
-
-
-
-
-
-
-
+_UI::ILoadingScreenManager* TGSilentHillInterface::CreateLoadingScreen() // FUNCTION: SHH 0x10de93e0
+{
+	return new _UI::ISilentHillLoadingScreenManager;
+}
 
 
 
@@ -1554,9 +1554,9 @@ void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_ClearAll();
 }
 
-// STUB: SHH 0x10de8f10 ?CreateCameraManager@TGSilentHillInterface@@UAEPAUICameraControlManager@@XZ // Needs the camera lane's camera-manager class and singleton helpers.
+
 // STUB: SHH 0x10de8f90 ?CreateCharacter@TGSilentHillInterface@@UAEPAUICharacter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10de93e0 ?CreateLoadingScreen@TGSilentHillInterface@@UAEPAUILoadingScreenManager@_UI@@XZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
+
 // STUB: SHH 0x10de9460 ?DisplayDialogText@TGSilentHillInterface@@UAEXHUTText@localization@@0PAUIObject@@HPBDM@Z // Needs the dialogue engine declarations and retail dispatch.
 
 // STUB: SHH 0x10de96e0 ?SpawnWeapon@TGSilentHillInterface@@SAPAUIWeapon@@PBD@Z // Needs reconstruction of the retail body and its call sequence.

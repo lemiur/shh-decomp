@@ -30,7 +30,7 @@ struct TXMLEffectsGroup;
 #include <limits.h>
 #include "ICameraControl.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
-
+#include "XMLDataLoader.hpp"
 
 
 
@@ -761,6 +761,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 
 // FUNCTION: SHH 0x10363200 ??_ETXMLSpecialFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x10363c50 ??_ETCinemaFilterBloomFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10363d50 ??0TCinemaFilterBloomFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10363dd0 ??0TXMLSpecialFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10364320 ??_GTCinemaFilterBrightnessFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x103648f0 ??_GTCinemaFilterDepthOfFieldFX@@UAEPAXI@Z
@@ -771,11 +772,15 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x10366bd0 ??0TDepthOfFieldFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x103673a0 ??_GTFogFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x10368310 ??_GTWeatherFogFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10368c60 ??_ETWeatherFXTextures@@UAEPAXI@Z
+// FUNCTION: SHH 0x10369cb0 ??_ETWeatherParticleFogFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10369d90 ??0TParams@TRndWeatherParticleFog@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x1036ad20 ??_GTWeatherRainFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036ba60 ??_GTWeatherSnowFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036c0a0 ??_GTMotionBlurFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036c0f0 ??4TMotionBlurFX@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1036c830 ??_GTHeatHazeFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1036c940 ??0THeatHazeFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1036c9d0 ??$XML_Serialize_Common@UTXMLPropertyFormatter@@@TXMLSpecialFX@@AAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036d840 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TDepthOfFieldFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x10364370 ??4TCinemaFilterBrightnessFX@@QAEAAU0@ABU0@@Z
@@ -789,10 +794,16 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036ce60 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterGrainFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // STUB: SHH 0x1036cf60 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterTintFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The XML formatter calls reserve different temporary stack slots.
 // FUNCTION: SHH 0x1036d130 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterTintFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036d300 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterToneMapFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036d560 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterToneMapFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // STUB: SHH 0x1036d9a0 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The formatter reserves a different frame around the tint element and attributes.
 // FUNCTION: SHH 0x1036da40 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036db00 ??$Serialize@UTXMLPropertyFormatter@@@TWeatherFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036df20 ??$Serialize@UTDbgXmlPropertyReader@@@TWeatherFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // STUB: SHH 0x1036e710 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherFXTextures@@QAEXAAUTXMLPropertyFormatter@@@Z // The XML string-attribute expansion reserves a different frame.
 // FUNCTION: SHH 0x1036e7f0 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherFXTextures@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// STUB: SHH 0x1036e8d0 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherParticleFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The formatter expansion reserves 0x4C bytes of stack, retail reserves 0x48.
+// FUNCTION: SHH 0x1036ed40 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherParticleFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036f570 ??$SerializeCommon@UTXMLPropertyFormatter@@@TWeatherRainFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036f880 ??$SerializeCommon@UTDbgXmlPropertyReader@@@TWeatherRainFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036fd10 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherSnowFX@@QAEXAAUTXMLPropertyFormatter@@@Z
@@ -818,3 +829,16 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036adb0 ??4TWeatherRainFX@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1036bab0 ??4TWeatherSnowFX@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1036c880 ??4THeatHazeFX@@QAEAAU0@ABU0@@Z
+
+// STUB: SHH 0x10360760 ??$Res_DeserializeBinary@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The binary resource callback expands to a shorter body than retail.
+template void* TXMLDataLoader::Res_DeserializeBinary<TXMLEffectsGroupManager>(TArchive&, int, const TFileName&, void*);
+// STUB: SHH 0x103613e0 ??$XML_DeserializeBinary@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The binary reader expands to a shorter body than retail.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, TArchive&);
+// STUB: SHH 0x10361770 ??$XML_SerializeBinary@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The archive-format setup emits a shorter body than retail.
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, TArchive&);
+// STUB: SHH 0x10361be0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The archive-format dispatch emits less code than retail.
+template void TXMLPropertyFormatter::Serialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, TArchive&);
+// STUB: SHH 0x103714b0 ??$XML_DeserializeText@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLEffectsGroupManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The text reader differs despite agreeing in extent.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x10371b70 ??$Deserialize@UTXMLEffectsGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLEffectsGroupManager@@PBUTXMLPropNodeLink@@@Z // The node-format dispatch emits a shorter body than retail.
+template void TXMLPropertyFormatter::Deserialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TXMLPropNodeLink*);

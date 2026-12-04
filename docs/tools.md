@@ -90,7 +90,7 @@ name (`#include "StdHashMulti.h"` with `// include: c:\slayer\PC\Slayer\Standard
 ## match
 
 ```
-match <src\...cpp>... | --all   [--diff <name-substring|0xVA>] [--summary] [--flags="..."]
+match <src\...cpp>... | --all   [--diff <name-substring|0xVA>] [--summary] [--fresh] [--flags="..."]
 ```
 
 Compiles each unit with VC8 into `build\match\`, then compares every `FUNCTION` and `STUB` function annotated in
@@ -123,6 +123,10 @@ Exit status: 1 when a unit fails to compile (its log is printed) or when `--diff
 rename the object and log onto the usual names when done, so several runs on one checkout don't collide. A killed
 run's folder is removed by the next run. Runs on `src` units still wait for each other on the junction lock
 (AGENTS.md, "Original build paths"); only scratch units run truly in parallel. `gate` builds into `build\gate`.
+`match`, `vtables` and `gate` compile their units on every processor, so a run over many units holds that lock
+only briefly. `match` and `vtables` also reuse an earlier run's object while the unit, every file it included and
+the flags are unchanged; a run that finds all its objects that way never takes the lock. `match --fresh` compiles
+everything (needed only when a new header now hides one found in a later include directory).
 
 **File-static functions.** The map lists no statics, so a static is claimed with its name after the VA:
 `// FUNCTION: SHH 0x10099080 static STD_UNIQUEID_MD4::Permute` (or `STUB`). The name is the decorated name, the

@@ -96,14 +96,17 @@ int main(int argc, char **argv)
     runctx_init(&c, &p, &pe, &map, bdir);
     c.work_dir = run_dir(bdir); // this run's own folder: two runs on one unit do not collide
     c.extra_flags = flags;
+    c.reuse = true;
     int ok = 0, bad = 0, skipped = 0, compile_fail = 0;
+    // A unit is named relative to the checkout; accept an absolute path under it.
+    size_t rn = strlen(p.root);
+    for (size_t i = 0; i < units.len; i++)
+        if (!_strnicmp(units.data[i], p.root, rn) && units.data[i][rn] == '\\') units.data[i] += rn + 1;
+    static UnitRun runs[UNIT_WINDOW];
     for (size_t i = 0; i < units.len; i++) {
-        // A unit is named relative to the checkout; accept an absolute path under it.
         const char *unit = units.data[i];
-        size_t rn = strlen(p.root);
-        if (!_strnicmp(unit, p.root, rn) && unit[rn] == '\\') unit += rn + 1;
-        UnitRun u;
-        unit_run(&c, unit, &u);
+        if (i % UNIT_WINDOW == 0) unit_run_window(&c, &units, i, runs);
+        UnitRun u = runs[i % UNIT_WINDOW];
         if (u.compile_code) {
             compile_fail++;
             printf("COMPILE-ERROR %s (log %s)\n", u.unit, u.log_path);

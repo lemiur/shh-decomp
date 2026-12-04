@@ -109,22 +109,22 @@ TWeaponComponentShootBurst::~TWeaponComponentShootBurst() // FUNCTION: SHH 0x104
 // }
 
 
-// bool TWeaponComponentShootBurst::EndAction(const int actionFinished) // STUB: SHH 0x1046af10 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootBurst::EndAction(const int actionFinished) // FUNCTION: SHH 0x1046af10
+{
+	switch (actionFinished)
+	{
+	case WEAPON_ACTION_SHOOT_BURST:
+		if (GetInUse())
+		{
+			SetInUse(false);
+			GetOwner()->ChangeState(WEAPONSTATE_READY);
+		}
+		return true;
+	default:
+		return TWeaponComponentShoot::EndAction(actionFinished);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 void TWeaponComponentShootBurst::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1046af80

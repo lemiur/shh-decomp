@@ -4,7 +4,7 @@
 #include "StdAssert.h"
 #include <math.h>
 #include "StdSimple.h"
-static const float kFadeHalfPi = 1.57079632679489661923f;
+#define FADE_HALF_PI 1.57079632679489661923f
 #include "GObjects/GO.h"
 #include "GObjects/IObject.h"
 
@@ -584,12 +584,12 @@ TSoundFadeCtrl::FadeCtrlState TSoundFadeCtrl::Update(float fTimeElapsed) // FUNC
 
 
 
-void TSoundFadeCtrl::CalcFadeInVolume(float fFadeAmount) // STUB: SHH 0x104b28d0 // The equal-power expression emits a different intrinsic and temporary sequence.
+void TSoundFadeCtrl::CalcFadeInVolume(float fFadeAmount) // FUNCTION: SHH 0x104b28d0
 {
 	switch (m_Type)
 	{
 	case FT_EQUALPOWER:
-		m_fVolume = sinf(fFadeAmount * kFadeHalfPi);
+		m_fVolume = sin(fFadeAmount * FADE_HALF_PI);
 		break;
 	default:
 		m_fVolume = fFadeAmount;
@@ -602,12 +602,12 @@ void TSoundFadeCtrl::CalcFadeInVolume(float fFadeAmount) // STUB: SHH 0x104b28d0
 
 
 
-void TSoundFadeCtrl::CalcFadeOutVolume(float fFadeAmount) // STUB: SHH 0x104b2920 // The equal-power expression emits a different intrinsic and temporary sequence.
+void TSoundFadeCtrl::CalcFadeOutVolume(float fFadeAmount) // FUNCTION: SHH 0x104b2920
 {
 	switch (m_Type)
 	{
 	case FT_EQUALPOWER:
-		m_fVolume = cosf(fFadeAmount * kFadeHalfPi);
+		m_fVolume = cos(fFadeAmount * FADE_HALF_PI);
 		break;
 	default:
 		m_fVolume = 1.0f - fFadeAmount;

@@ -829,7 +829,7 @@ template void TArray<TMXLFocusPointBlock>::Add<TMXLFocusPointBlock const*>(TMXLF
 // FUNCTION: SHH 0x10e80e50 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e80e80 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e81020 ??_G?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAEPAXI@Z
-
+// FUNCTION: SHH 0x10e7cc40 ??_GIInvestigationPuzzleController@@UAEPAXI@Z // Base-class deleting destructor emitted by the inline constructor.
 // FUNCTION: SHH 0x10e7d750 ??0?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAE@XZ
 template TArray<IInvestigationPuzzleController::TMeshMovementData>::TArray();
 // FUNCTION: SHH 0x10e7d7d0 ??1?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAE@XZ
@@ -907,15 +907,15 @@ void IInvestigationPuzzle_BlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderDa
 	TGO::RunningEngine();
 }
 
-IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPiece(0), m_nDisplayState(0) // STUB: SHH 0x10e78ec0
+IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPiece(0), m_nDisplayState(0) // STUB: SHH 0x10e78ec0 // The inline frame and puzzle-data temporaries still differ from retail.
 {
 	m_pXMLData = new TXMLBlockSliderPuzzleControllerData();
-	m_puzzleXMLDirectory.Set("CoffinPuzzle");
+	m_puzzleXMLFile.Set("CoffinPuzzle");
 	GetPuzzleControllerData()->SetFocusPointType(TYPE_PUZZLE_BLOCK_SLIDER);
 	m_pDebugInfo = new TBlockSliderDebugInfo(this);
 }
 
-void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e7a3e0
+void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e7a3e0 // The XML formatter expansion still differs from retail.
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
 	f.XML_Attr("MovementTime", m_movementTime);

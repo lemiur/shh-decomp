@@ -15,7 +15,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 		: TXMLSpecialFX(XML_SFX_WEATHER_TEXTURES)
 	{}
 
-	virtual ~TWeatherFXTextures() // STUB: SHH 0x10368ca0
+	virtual ~TWeatherFXTextures() // FUNCTION: SHH 0x10368ca0
 	{
 		ToAllTextures(Unlock);
 	}
@@ -31,12 +31,12 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 	static void Lock(TResource<TRndTexture>& res, TString& name);
 	static void Precache(TResource<TRndTexture>& res, TString& name);
 
-	static void Unlock(TResource<TRndTexture>& res, TString& name) // STUB: SHH 0x10368be0
+	static void Unlock(TResource<TRndTexture>& res, TString& name) // FUNCTION: SHH 0x10368be0
 	{
 		if (res.IsPtrValid())
 		{
 			TResourceManager* pRM = IStandard->base.pIF->pRes;
-			pRM->Unlock(res.GetResourceBase(), false, false);
+			pRM->Unlock(res.m_pResBase, false, false);
 			res = TResource<TRndTexture>::Null;
 		}
 	}
@@ -103,6 +103,45 @@ inline void TWeatherFXTextures::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCT
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
 	CommonSerialize(f);
+}
+
+inline void TWeatherFXTextures::Lock(TResource<TRndTexture>& res, TString& name) // STUB: SHH 0x10368870 // The filename temporary and resource accessor occupy different slots.
+{
+	if (!name.IsEmpty() && !res.IsPtrValid())
+	{
+		const TFileName filename(*name, LOWERCASE);
+		res.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->Res()->Lock(res.m_pResBase, 0);
+	}
+}
+
+inline void TWeatherFXTextures::Precache(TResource<TRndTexture>& res, TString& name) // STUB: SHH 0x10368ac0 // The filename temporary and resource accessor occupy different slots.
+{
+	if (!name.IsEmpty())
+	{
+		const TFileName filename(name, LOWERCASE);
+		res.m_pResBase = IStandard->base.pIF->Res()->PreCache(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+	}
+}
+
+inline void TWeatherFXTextures::LockResources() // STUB: SHH 0x10368820 // Retail reserves more stack space around the texture-lock calls.
+{
+	Mem_PushCategory("Weather Textures", MEMORYGROUP_FX_UI);
+	ToAllTextures(Lock);
+	Mem_PopCategory("Weather Textures");
+}
+
+#include "../../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
+
+inline void TWeatherFXTextures::PreCacheResources() // STUB: SHH 0x10368a70 // Retail reserves more stack space around the texture and fog precache calls.
+{
+	ToAllTextures(Precache);
+	g_pRndWeatherMgr->GetFogManager().PreCache();
+}
+
+inline void TWeatherFXTextures::UnlockResources() // FUNCTION: SHH 0x10368bc0
+{
+	ToAllTextures(Unlock);
 }
 
 #endif

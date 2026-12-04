@@ -1,7 +1,7 @@
 #include "AIActionPeekFromHint.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
+#include "AIDatabase.h"
 
 
 
@@ -131,23 +131,23 @@ bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState
 
 
 
-bool TAIActionPeekFromHint::ValidateAction(TAI* pAI) // STUB: SHH 0x1067e390
+bool TAIActionPeekFromHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067e390
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!AtValidHint(pAI, 0, m_pActionRecord->eHintType, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 

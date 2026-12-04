@@ -315,3 +315,7 @@ template IInstance* TScriptDefTemplate<ISilentHillObjectiveManager>::CreateDefau
 
 // FUNCTION: SHH 0x10d847f0 ??$Serialize@UTSilentHillObjectiveDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillObjectiveDatabase@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillObjectiveDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillObjectiveDatabase&, TArchive&);
+
+// Template instances and helpers emitted by this object:
+// FUNCTION: SHH 0x10d84510 ??$UninitializedCopy@PAUTSilentHillObjective@@PAU1@@opt@@YAXPAUTSilentHillObjective@@00@Z
+// FUNCTION: SHH 0x10d84b30 ??$MoveOpt@PAUTSilentHillObjective@@PAU1@@detail@opt@@YAXPAUTSilentHillObjective@@00U?$IsPODTag@$0A@@01@@Z

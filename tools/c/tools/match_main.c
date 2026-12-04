@@ -1,5 +1,6 @@
 // match -- the inner loop: compile units and compare their annotated functions with the retail DLL.
-//   match <unit>... | --all   [--diff <name|0xVA>] [--summary] [--flags="..."]
+//   match <unit>... | --all   [--diff <name|0xVA>] [--summary] [--fresh] [--flags="..."]
+// A unit whose sources and flags have not changed since the last run is not compiled again; --fresh compiles all.
 // Output per function: STATUS  VA  ours/retail bytes  score  name  [note]. A function claimed by a "static" marker
 // (not in the map; found in the object by the marker's name) is tagged [static]. With --diff only the selected
 // function is printed, with its side-by-side disassembly. Exit 1 when a unit fails to compile, or when --diff
@@ -12,7 +13,7 @@
 
 static void usage(void)
 {
-    fprintf(stderr, "usage: match <src\\...cpp>... | --all  [--diff <name|0xVA>] [--summary] [--flags=\"...\"]\n");
+    fprintf(stderr, "usage: match <src\\...cpp>... | --all  [--diff <name|0xVA>] [--summary] [--fresh] [--flags=\"...\"]\n");
     exit(2);
 }
 
@@ -35,10 +36,11 @@ int main(int argc, char **argv)
     set_tool_name("match");
     StrVec units = {0};
     const char *diff = NULL, *flags = NULL;
-    bool all = false, summary = false;
+    bool all = false, summary = false, fresh = false;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--all")) all = true;
         else if (!strcmp(argv[i], "--summary")) summary = true;
+        else if (!strcmp(argv[i], "--fresh")) fresh = true;
         else if (!strcmp(argv[i], "--diff") && i + 1 < argc) diff = argv[++i];
         else if (starts_with(argv[i], "--flags=")) check_flags("--flags", flags = argv[i] + 8);
         else if (argv[i][0] == '-') usage();
@@ -59,12 +61,14 @@ int main(int argc, char **argv)
     runctx_init(&c, &p, &pe, &map, bdir);
     c.work_dir = run_dir(bdir);
     c.extra_flags = flags;
+    c.reuse = !fresh;
     uint32_t diff_va = 0;
     bool diff_by_va = diff && parse_hex_u32(diff, &diff_va) && (diff[0] == '0');
     int counts[4] = {0}, claimed = 0, claimed_match = 0, compile_fail = 0, hits = 0;
+    static UnitRun runs[UNIT_WINDOW];
     for (size_t i = 0; i < units.len; i++) {
-        UnitRun u;
-        unit_run(&c, units.data[i], &u);
+        if (i % UNIT_WINDOW == 0) unit_run_window(&c, &units, i, runs);
+        UnitRun u = runs[i % UNIT_WINDOW];
         if (u.compile_code) {
             compile_fail++;
             printf("COMPILE-ERROR %s (log %s)\n", u.unit, u.log_path);

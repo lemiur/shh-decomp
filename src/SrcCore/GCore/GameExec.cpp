@@ -13,7 +13,7 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "StdContainerManager.h"
 #include "StdMemory.h"
 #include "TGCoreInterface.h"
-
+#include "GameLoadLog.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "InstanceManager.h"
 #include "TXMLPropertyFormatter.hpp"
@@ -26,7 +26,7 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
-
+#include "IUIManager.h"
 
 
 
@@ -3570,46 +3570,46 @@ ICharacter* TGame::GetSelectedPlayer() // FUNCTION: SHH 0x101cb360
 }
 
 
+void TGame::ToggleInputStreams() // FUNCTION: SHH 0x101cb380
+{
+	ICharacter* unk1 = GetPrimaryCharacter();
 
+	if (unk1)
+	{
 
+		if (unk1->inputId != 0)
+		{
+			BindPlayerToInputStream(0);
+			BindTargetToInputStream(1);
+		}
+		else
+		{
+			BindPlayerToInputStream(1);
 
+			BindTargetToInputStream(-1);
+		}
+	}
 
+}
 
+void TGame::SwapForAIStream(int inputStreamId) // FUNCTION: SHH 0x101cb3e0
+{
+	ICharacter* unk1 = GetPrimaryCharacter();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (unk1)
+	{
+		if (unk1->inputId != -1)
+		{
+			BindPlayerToInputStream(-1);
+			BindTargetToInputStream(1);
+		}
+		else
+		{
+			BindPlayerToInputStream(1);
+			BindTargetToInputStream(-1);
+		}
+	}
+}
 int TGame::GetPlayerInputStreamBinding() // FUNCTION: SHH 0x101cb440 // Verify the character input slot and fallback.
 {
 	ICharacter* pCharacter = GetPrimaryCharacter();
@@ -4108,24 +4108,24 @@ bool TGame::ShouldUseLoadingScreen() // FUNCTION: SHH 0x101ccfd0 // Verify null 
 
 
 
+void TGame::PumpRendererForSynch(unsigned int nFrames) // FUNCTION: SHH 0x101cd080
+{
+	for (unsigned int unk1 = 0; unk1 < nFrames; unk1++)
+	{
+		if (!TGameLoadLog::m_enabled)
+		{
+			if (!_UI::ILoadingScreenManager::LoadingScreen_IsGameLoading())
+			{
+				TRndDisplayManager::Present();
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (TGameLoadLog::m_enabled)
+		{
+			TGameLoadLog::Render();
+		}
+	}
+}
 
 
 

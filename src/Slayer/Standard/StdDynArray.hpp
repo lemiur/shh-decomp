@@ -44,11 +44,11 @@ TArray<T>::TArray(const TArray<T>& srcArray) : maxItem(0), nItem(0), pData(0)
 	Add(srcArray);
 }
 
-
-
-
-
-
+template <class T>
+TArray<T>::TArray(int n) : maxItem(0), nItem(0), pData(0)
+{
+	SetLength(n, T());
+}
 
 
 

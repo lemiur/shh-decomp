@@ -190,14 +190,14 @@ void _UI::TUITipScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x10d6b9
 	TUIWordWrappedTextScreenItem::SetText(textTag);
 }
 
+void _UI::TUITipScreenItem::CreateImbeddedTipIcon(_UI::TTipIcon* pTipIcon, int lineWidth, int currentLine) // STUB: SHH 0x10d6b9e0
+{
 
 
 
-
-
-
-
-
+	// statement
+	// statement
+}
 
 void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90
 {
@@ -214,54 +214,54 @@ void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90
 	}
 }
 
+bool _UI::TUITipScreenItem::OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound) // STUB: SHH 0x10d6bb30
+{
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
 
 
 
 
 
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
 
 
 
 
+	// statement
+
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void _UI::TUITipScreenItem::Render() // FUNCTION: SHH 0x10d6bdc0
 {
@@ -276,94 +276,94 @@ void _UI::TUITipScreenItem::Render() // FUNCTION: SHH 0x10d6bdc0
 }
 
 
+void _UI::TUITipScreenItem::RenderTipIcons() // STUB: SHH 0x10d6be10
+{
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
+	// statement
 
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
 
 
 
 
 
+	// statement
 
+	// statement
 
+}
 
+bool GetExtraIconFileNames(const TString& commandString, TString& fileName) // STUB: SHH 0x10d6c400
+{
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	return false;
+}
 
+_UI::TTipIcon* _UI::TUITipScreenItem::GetCorrectTipIcon(unsigned short* pCommand) const // STUB: SHH 0x10d6c4a0
+{
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -385,6 +385,21 @@ void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f
 	f.XML_Attr("TargetScreenItem", m_targetScreenItem);
 }
 
+void _UI::TUIControllerButtonIconChanger::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x10d6c780
+{
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+}
 
 
 
@@ -394,9 +409,13 @@ void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
+// FUNCTION: SHH 0x10d6db70 ??$ClearAndDelete@U?$TArray@PAUTImbeddedTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTImbeddedTipIcon@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TImbeddedTipIcon*> >(TArray<_UI::TImbeddedTipIcon*>&);
+// FUNCTION: SHH 0x10d6dc10 ??$ClearAndDelete@U?$TArray@PAUTTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTTipIcon@_UI@@@@@Z
+template void ClearAndDelete<TArray<_UI::TTipIcon*> >(TArray<_UI::TTipIcon*>&);
 
-
-
+// FUNCTION: SHH 0x10d6d320 ??_GTUITipScreenItem@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d6d480 ??_GTUIControllerButtonIconChanger@_UI@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10d6d040 ?GetTypeInfo@ITip@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10d6d070 ?IsTypeOf@ITip@@UBE_NUTTypeInfoPrim@@@Z
@@ -408,11 +427,3 @@ void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f
 // FUNCTION: SHH 0x10d6f300 ?GetTypeInfo@?$TScriptDefTemplate@UITip@@@@UAE?AUTTypeInfoPrim@@XZ
 // STUB: SHH 0x10d6f330 ?CreateDefaultInstance@?$TScriptDefTemplate@UITip@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10d6f4d0 ??_E?$TScriptDefTemplate@UITip@@@@UAEPAXI@Z
-
-// FUNCTION: SHH 0x10d6db70 ??$ClearAndDelete@U?$TArray@PAUTImbeddedTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTImbeddedTipIcon@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TImbeddedTipIcon*> >(TArray<_UI::TImbeddedTipIcon*>&);
-// FUNCTION: SHH 0x10d6dc10 ??$ClearAndDelete@U?$TArray@PAUTTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTTipIcon@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TTipIcon*> >(TArray<_UI::TTipIcon*>&);
-
-// FUNCTION: SHH 0x10d6d320 ??_GTUITipScreenItem@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x10d6d480 ??_GTUIControllerButtonIconChanger@_UI@@UAEPAXI@Z

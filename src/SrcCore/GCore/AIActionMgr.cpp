@@ -53,15 +53,15 @@ TAIActionMgr::~TAIActionMgr() // FUNCTION: SHH 0x105e5950
 
 
 
-void TAIActionMgr::InitAIActionMgr() // STUB: SHH 0x105e59b0 // The loop count, action and index occupy different VC8 stack slots.
+void TAIActionMgr::InitAIActionMgr() // FUNCTION: SHH 0x105e59b0
 {
-
-
+	TAIActionBase* pAction;
+	TAIDB_ActionRecord* pRecord;
 
 	const int nActions = GetNumAIActions();
 	for (int i = 0; i < nActions; ++i)
 	{
-		TAIDB_ActionRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetActionRecord(static_cast<EAIActionType>(i));
+		pRecord = TAIDatabaseMgr::GetInstance()->GetActionRecord(static_cast<EAIActionType>(i));
 		if (!pRecord)
 		{
 			Warning(WARNING_Programming, TString("Unable to locate database record for action \"%s\".  Please ensure you have the latest Engine/AI folder.", TAITools::ActionNameFromEnum(static_cast<EAIActionType>(i))));
@@ -69,7 +69,7 @@ void TAIActionMgr::InitAIActionMgr() // STUB: SHH 0x105e59b0 // The loop count, 
 
 		if (pRecord && pRecord->eActionClass != ACTIONTYPE_INVALID)
 		{
-			TAIActionBase* pAction = AllocateAction(pRecord->eActionClass);
+			pAction = AllocateAction(pRecord->eActionClass);
 			if (pAction)
 			{
 				m_dAIActions[pRecord->eActionType] = pAction;

@@ -6,8 +6,8 @@
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
 #include "StdRTTI.h"
-
-
+#include "GObjects/AI.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -288,10 +288,10 @@ void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) //
 
 
 
-void TAIEvents::TriggerObject(IObject* pObject) // STUB: SHH 0x105f7290
+void TAIEvents::TriggerObject(IObject* pObject) // FUNCTION: SHH 0x105f7290
 {
-	// statement
-
+	if (pObject)
+		m_pAI->m_pCharacter->SendTrigger(pObject, false);
 }
 
 
@@ -304,10 +304,10 @@ void TAIEvents::TriggerObject(IObject* pObject) // STUB: SHH 0x105f7290
 
 
 
-void TAIEvents::TriggerDialog(char* dlgType) // STUB: SHH 0x105f72d0
+void TAIEvents::TriggerDialog(char* dlgType) // FUNCTION: SHH 0x105f72d0
 {
-	// statement
-
+	if (dlgType)
+		TAITools::OfferDialog(m_pAI, dlgType);
 }
 
 
@@ -338,7 +338,7 @@ void TAIEvents::ClearHintTasks() // STUB: SHH 0x105f7300
 
 IAIHint* TAIEvents::GetDestinationHint() // STUB: SHH 0x105f73b0
 {
-	return 0; // TAI is not declared yet
+	return 0; // m_pDestHint is protected in TAIBrain; its getter is not in AIBrain.h
 }
 
 
@@ -350,9 +350,9 @@ IAIHint* TAIEvents::GetDestinationHint() // STUB: SHH 0x105f73b0
 
 
 
-IAIHint* TAIEvents::GetCurrentHint() // STUB: SHH 0x105f73f0
+IAIHint* TAIEvents::GetCurrentHint() // FUNCTION: SHH 0x105f73f0
 {
-	return 0; // TAI is not declared yet
+	return m_pAI->GetCurrentHint(false);
 }
 
 void TAIEvents::UpdateProperties() // STUB: SHH 0x105f7410
@@ -379,7 +379,7 @@ void TAIEvents::UpdateProperties() // STUB: SHH 0x105f7410
 
 
 
-TAIEventHandler::TAIEventHandler() // STUB: SHH 0x105f7490
+TAIEventHandler::TAIEventHandler() : m_bExecuteOnce(false), m_bExecuted(false) // FUNCTION: SHH 0x105f7490
 {
 
 }

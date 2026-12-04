@@ -1,6 +1,6 @@
 #include "SHV_IPickupSilentHill.h"
 #include "InstanceManager.h"
-
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 
 
 INSTANCE_IMPLEMENT(IPickupSilentHill, IPickup) // FUNCTION: SHH 0x10dd6f40 // FUNCTION: SHH 0x10dd6f50 // FUNCTION: SHH 0x10dd6f60 // FUNCTION: SHH 0x10dd6f70 // FUNCTION: SHH 0x10dd6f80
@@ -54,6 +54,6 @@ void IPickupSilentHill::BeHeld(ICharacter* pCharacter, bool bShow) // FUNCTION: 
 // FUNCTION: SHH 0x10dd71e0 ??_EIPickupSilentHill@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dd7570 ??_G?$TScriptDefTemplate@UIPickupSilentHill@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10dd7220
+// FUNCTION: SHH 0x10dd7220
 // FUNCTION: SHH 0x10dd73a0
-// STUB: SHH 0x10dd73d0
+// FUNCTION: SHH 0x10dd73d0
