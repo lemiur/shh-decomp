@@ -164,7 +164,7 @@ void Skel_ProcessCallbacks(void* hAnim, float elapsed);
 void ReleaseBoneGroup(void* boneGroup);
 }
 namespace TAnimationAPI { void Skel_SetToRefPose(void* hAnim); }
-
+namespace TAnimationAPI { int Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const char* name); }
 namespace TAnimationAPI
 {
 struct TAnimationRep

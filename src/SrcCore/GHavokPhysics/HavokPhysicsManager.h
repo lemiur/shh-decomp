@@ -57,7 +57,7 @@ struct TPhysicsManager
 	void SetLowMemoryCallback(void (*callback)()); // havokphysicsmanager.cpp:101
 	THash<TCollisionRep*>& GetInstanceTable() { return m_instanceTable; }
 	void OnMapUnload(); // havokphysicsmanager.cpp:93
-private:
+private: friend struct TObjectInterface;
 	TPhysicsManager(); // havokphysicsmanager.cpp:51
 	~TPhysicsManager(); // havokphysicsmanager.cpp:59
 	void RegisterRep(TCollisionRep* rep); // havokphysicsmanager.cpp:278
