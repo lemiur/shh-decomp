@@ -244,7 +244,7 @@ void ICollisionSoundManager::CleanupStoppedSounds() // FUNCTION: SHH 0x1083c080
 	}
 }
 
-void ICollisionSoundManager::DetermineEventType(const TEventParams_Bump& params, TCollisionEventType& eEventType) // STUB: SHH 0x1083c150 // The inline velocity length expansion differs from retail.
+void ICollisionSoundManager::DetermineEventType(const TEventParams_Bump& params, TCollisionEventType& eEventType) // FUNCTION: SHH 0x1083c150
 {
 	eEventType = CollisionEventType_None;
 
