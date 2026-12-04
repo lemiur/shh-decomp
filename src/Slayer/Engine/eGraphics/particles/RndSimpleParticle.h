@@ -64,7 +64,7 @@ public:
 struct TSimpleParticleMaterial
 {
 	friend struct TSplashParticle;
-	friend struct TRndRainSplash;
+	friend struct TRndRainSplash; friend struct TRndWeatherSnow; friend struct TRndWeatherRain;
 	friend struct TSimpleParticleSystem;
 protected:
 	TResource<TRndMaterial> m_pMaterial;

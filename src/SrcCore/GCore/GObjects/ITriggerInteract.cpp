@@ -100,14 +100,14 @@ void ITriggerInteract::Event_Delete() // FUNCTION: SHH 0x104f3500
 
 // }
 
-// void ITriggerInteract::Prop_Serialize() // STUB: SHH 0x104f3790 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-// }
+void ITriggerInteract::Prop_Serialize() // FUNCTION: SHH 0x104f3790
+{
+	ITriggerActivate::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddFlt("Z axies mesh offset", m_vMeshOffset.z, 0, 0.0f, 1.0e38f)->SetHelpText("Mesh Offset in Z direction.");
+	GetClassScriptDef()->Prop_AddBool("Ping Pong Mode", m_bPingpongMode, 0);
+	GetClassScriptDef()->Prop_AddBool("Start at Pong Mode", m_bStartAtPong, 0);
+	GetClassScriptDef()->Prop_AddBool("Has collision", m_bHasCollision, 0);
+}
 
 // void ITriggerInteract::Start(ICharacter* pCharacter) // STUB: SHH 0x104f3860 // Needs the owning type declarations and the retail body.
 // {

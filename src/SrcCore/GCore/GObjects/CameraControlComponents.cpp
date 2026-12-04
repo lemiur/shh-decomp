@@ -120,11 +120,11 @@ void TCameraControlComponentBase::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&
 
 
 
+void TCameraControlComponentBase::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10471e60
+{
+	dStrings.Add(TColorString("    <UNDEFINED COMPONENT>"));
 
-
-
-
-
+}
 
 
 
@@ -171,9 +171,9 @@ void TCameraControlComponentBase::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&
 
 
 
-
-
-
+TCamComPrimaryFocusList::TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471ed0
+{
+}
 
 TCamComPrimaryFocusList::~TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471f80
 {
@@ -315,11 +315,11 @@ TCamComPositioning::~TCamComPositioning() // FUNCTION: SHH 0x104729f0
 
 
 
-
-
-
-
-
+void TCamComPositioning::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10472a10
+{	pScriptDef->Prop_AddDrp("Type", m_type, 0, g_pPresetDesc, 9)->SetHelpText("Positioning Type. Anything with 'Tracking' will adjust view vector to look at focal object(s) that were defined with a 'Focus Primary' list");
+	pScriptDef->Prop_AddInstPtr("Helper Object", m_helper, 0)->SetHelpText("Set this to a *keyframed* ICameraControlHelper to control rail positioning. The closest ICameraControlHelper keyframe to the player dictates the camera position along the rail. Both must have the same number of keyframes.");
+	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
+}
 
 
 
@@ -907,11 +907,11 @@ void TCamComControlOrientation::XML_Serialize(TXMLPropertyFormatter& formatter) 
 
 
 
+void TCamComControlOrientation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104753b0
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << CONTROL ORIENTATION >>"));
 
-
-
-
-
+}
 
 
 
@@ -1395,10 +1395,10 @@ void TCamComBlending::ModifyCameraData(TCamData& modified, TControlInput& input,
 {
 }
 
-
-
-
-
+void TCamComBlending::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477b40
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << BLENDING >>"));
+}
 void TCamComBlending::FindBestBlender(ICameraControl* from, ICameraControl* to, int& bestScore, TCameraControlBlenderData** bestBlender) // FUNCTION: SHH 0x10477bf0
 {
 	for (int i = 0, nBlenders = m_dBlenderList.Length(); i < nBlenders; ++i)
@@ -1927,8 +1927,8 @@ bool TPrimaryFocus::Init() // FUNCTION: SHH 0x10479710
 
 
 
-
-
+// GLOBAL: SHH 0x118e4ae0
+const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
 
 
 
@@ -2103,9 +2103,9 @@ void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
 
 
 
-
-
-
+TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
+{	return TString("'%s' Rad:%.2f Height:%.2f Wid:%.2f Len:%.2f", g_pDescBounds[m_type], m_radius, m_height, m_width, m_length);
+}
 
 
 
@@ -2803,4 +2803,10 @@ void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
 		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
 		pCharacter->Render_InitiateFadeSequence(0.0f, 1.0f, 0.8f, 0);
 	}
+}
+
+
+void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104787c0
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << FIRST PERSON >>"));
 }

@@ -10,7 +10,7 @@
 // include: c:\slayer\PC\SrcCore\GHavokPhysics
 #include "../GHavokPhysics/HavokRigidBody.h"
 #include "GObjects/GPhysicsInterface.h"
-
+#include "../GHavokPhysics/HavokRigidBodyApi.h"
 
 
 
@@ -380,7 +380,7 @@ bool physics::debug::SnapshotWorld() // FUNCTION: SHH 0x10223eb0
 	return TPhysicsManager::Instance()->GetWorld()->SnapshotWorld();
 }
 
-// STUB: SHH 0x102242f0 (no PDB evidence: ?mul4@hkVector4@@QAEXM@Z)
+
 
 // STUB: SHH 0x102244a0 (no PDB evidence: ??0hkMatrix3@@QAE@XZ)
 
@@ -395,8 +395,48 @@ template physics::TRigidBody*& TArray<physics::TRigidBody*>::At(int);
 template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const ;
 
 // STUB: SHH 0x10224430 ?SetPostVelocityDelta@TObjectInterface@physics@@QAEXABUTVector@@@Z
-// STUB: SHH 0x10224260 ?ToSlayerVector@physics@@YA?AUTVector@@ABVhkVector4@@@Z // Requires the original PC Havok vector and matrix helper bodies.
-// STUB: SHH 0x102243a0 ?CastVector@physics@@YA?AUTVector@@ABVhkVector4@@@Z // Requires the original PC Havok vector and matrix helper bodies.
-// STUB: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ // Requires the original PC Havok vector and matrix helper bodies.
-// STUB: SHH 0x102245a0 ?setZero@hkMatrix3@@QAEXXZ // Requires the original PC Havok vector and matrix helper bodies.
+
+
+
+
 // STUB: SHH 0x10224710 ??0hkTransform@@QAE@ABV0@@Z // Requires the original PC Havok vector and matrix helper bodies.
+
+TVector physics::ToSlayerVector(const hkVector4& v) // FUNCTION: SHH 0x10224260
+{
+	static const float METER_TO_INCH = 39.37007874f;
+	hkVector4 converted(v);
+	converted.mul4(METER_TO_INCH);
+	return CastVector(converted);
+}
+
+void hkVector4::mul4(float r) // FUNCTION: SHH 0x102242f0
+{
+	const float s = r;
+	m_quad.m128_f32[0] *= s;
+	m_quad.m128_f32[1] *= s;
+	m_quad.m128_f32[2] *= s;
+	m_quad.m128_f32[3] *= s;
+}
+
+TVector physics::CastVector(const hkVector4& v) // FUNCTION: SHH 0x102243a0
+{
+	return TVector(v(0), v(1), v(2));
+}
+
+void hkMatrix3::setIdentity() // STUB: SHH 0x10224510 // The diagonal writes agree. The retail frame includes the zeroing temporaries.
+{
+	setZero();
+	const float one = 1.0f;
+	(*this)(0, 0) = one;
+	(*this)(1, 1) = one;
+	(*this)(2, 2) = one;
+}
+
+inline void hkMatrix3::setZero() // FUNCTION: SHH 0x102245a0
+{
+	hkVector4 zero;
+	zero.setZero4();
+	getColumn(0) = zero;
+	getColumn(1) = zero;
+	getColumn(2) = zero;
+}

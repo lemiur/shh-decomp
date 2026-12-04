@@ -143,9 +143,9 @@ bool TWeaponComponentCasing::EndAction(const int actionToFinish) // FUNCTION: SH
 	return false;
 }
 
-// void TWeaponComponentCasing::Tick(const TGTickParams& params) // STUB: SHH 0x1045c450 // Needs the owning type declarations and the retail body.
-// {
-// }
+void TWeaponComponentCasing::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045c450
+{
+}
 
 
 // Compiler-generated in this object:

@@ -63,4 +63,14 @@ public:
 	static void UnloadShaders();
 };
 
+inline void TRndMotionBlurAgent::SetEnabled(bool enabled)
+{
+	m_enabled = enabled;
+}
+
+inline void TRndMotionBlurAgent::SetCameraBlurMultiplier(float multiplier)
+{
+	m_cameraBlurMultiplier = multiplier;
+}
+
 #endif

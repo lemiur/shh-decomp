@@ -556,12 +556,31 @@ void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTI
 	ResetSpline();
 }
 
+void TCinePositionList::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107a42a0
+{
+	for (iterator i = Begin(); i != End(); ++i)
 
+	{
+		TCine_Position* pPosition = static_cast<TCine_Position*>(*i);
+		pPosition->m_vPosition = tm * pPosition->m_vPosition;
+	}
 
+	ResetSpline();
+}
 
 
+float TCinePositionList::GetArcLength(float Time) // FUNCTION: SHH 0x107a4350
+{
+	int len = Length();
+	if (len == 0)
+		return 0.0f;
 
+	if (m_aSpline.IsEmpty())
+		return 0.0f;
 
+	TEventInterp aEventInterp;
+	if (GetInterpolation(Time, aEventInterp))
+	{
 
 
 
@@ -572,13 +591,29 @@ void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTI
 
 
 
+		Time = static_cast<float>(GetIndex(aEventInterp.m_pInterpPrev)) + aEventInterp.m_fPercentage;
 
+		return m_aSpline.GetArcLength(Time);
+	}
+	return 0.0f;
+}
 
 
 
+TVector TCinePositionList::GetVelocity(float Time) // FUNCTION: SHH 0x107a4460
+{
+	TVector vReturn(0.0f, 0.0f, 0.0f);
 
+	int len = Length();
+	if (len == 0)
+		return vReturn;
 
+	if (m_aSpline.IsEmpty())
+		return vReturn;
 
+	TEventInterp aEventInterp;
+	if (GetInterpolation(Time, aEventInterp))
+	{
 
 
 
@@ -588,15 +623,31 @@ void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTI
 
 
 
+		Time = static_cast<float>(GetIndex(aEventInterp.m_pInterpPrev)) + aEventInterp.m_fPercentage;
 
+		m_aSpline.FirstDerivative(Time, vReturn, true);
+	}
+	return vReturn;
+}
 
 
 
 
+TVector TCinePositionList::GetAcceleration(float Time) // FUNCTION: SHH 0x107a4640
+{
+	TVector vReturn(0.0f, 0.0f, 0.0f);
 
 
+	int len = Length();
+	if (len == 0)
+		return vReturn;
 
+	if (m_aSpline.IsEmpty())
+		return vReturn;
 
+	TEventInterp aEventInterp;
+	if (GetInterpolation(Time, aEventInterp))
+	{
 
 
 
@@ -606,14 +657,30 @@ void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTI
 
 
 
+		Time = static_cast<float>(GetIndex(aEventInterp.m_pInterpPrev)) + aEventInterp.m_fPercentage;
 
+		m_aSpline.SecondDerivative(Time, vReturn, true);
+	}
+	return vReturn;
+}
 
 
 
+TVector TCinePositionList::GetPosition(float fTime) // FUNCTION: SHH 0x107a4820
+{
+	TVector vReturn(0.0f, 0.0f, 0.0f);
 
 
+	int len = Length();
+	if (len == 0)
+		return vReturn;
 
+	if (m_aSpline.IsEmpty())
+		return vReturn;
 
+	TEventInterp aEventInterp;
+	if (GetInterpolation(fTime, aEventInterp))
+	{
 
 
 
@@ -623,98 +690,31 @@ void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTI
 
 
 
+		fTime = static_cast<float>(GetIndex(aEventInterp.m_pInterpPrev)) + aEventInterp.m_fPercentage;
 
+		m_aSpline.Interpolate(fTime, vReturn, true);
+	}
+	return vReturn;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float TCinePositionList::GetDistance(float fPrevTime, float fNextTime, int nSteps) // STUB: SHH 0x107a4a00 // Retail calls TVector::Length, which expands inline in the current shared vector header.
+{
+	float fReturn = 0.0f;
+	if (fNextTime > fPrevTime)
+	{
+		float fInc = (fNextTime - fPrevTime) / static_cast<float>(nSteps);
+		fNextTime = fPrevTime + fInc;
+		for (int ii = 0; ii < nSteps; ++ii)
+		{
+			fReturn += (GetPosition(fNextTime) - GetPosition(fPrevTime)).Length();
+			fPrevTime = fNextTime;
+			fNextTime += fInc;
+		}
+	}
+	return fReturn;
+}
 
 
 
@@ -1199,36 +1199,36 @@ TCinematic::TCinematic() // STUB: SHH 0x107a5a00 // The inlining decisions for t
 
 
 
+bool TCinematic::IsStatic(TCineList* pList) // FUNCTION: SHH 0x107a7ae0
+{
+	if (pList == &m_aCinePositionList ||
+		pList == &m_aCineOrientationList ||
+		pList == &m_aCineLocalRotationList ||
+		pList == &m_aCineScaleList ||
+		pList == &m_aCineFOVList ||
+		pList == &m_aCineFadeList ||
+		pList == &m_aCineTimeScaleList ||
+		pList == &m_aCineAlphaList ||
+		pList == &m_aCineAnimationTriggerList ||
+		pList == &m_aCineEventList ||
+		pList == &m_aCineDiffusePositionList ||
+		pList == &m_aCineDiffuseRotationList ||
+		pList == &m_aCineDiffuseScaleList ||
+		pList == &m_aCineSpecularPositionList ||
+		pList == &m_aCineSpecularRotationList ||
+		pList == &m_aCineSpecularScaleList ||
+		pList == &m_aCineNormalPositionList ||
+		pList == &m_aCineNormalRotationList ||
+		pList == &m_aCineNormalScaleList ||
+		pList == &m_aCineAlphaPositionList ||
+		pList == &m_aCineAlphaRotationList ||
+		pList == &m_aCineAlphaScaleList)
+
+		return true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void TCinematic::InitInLevel() // FUNCTION: SHH 0x107a7c50
 {
@@ -2325,12 +2325,12 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107a3f90 ?InitInLevel@TCinePositionList@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
 
 
-// STUB: SHH 0x107a42a0 ?Transform@TCinePositionList@@UAEXAAUTMatrix4x4@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4350 ?GetArcLength@TCinePositionList@@QAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4460 ?GetVelocity@TCinePositionList@@QAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4640 ?GetAcceleration@TCinePositionList@@QAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4820 ?GetPosition@TCinePositionList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4a00 ?GetDistance@TCinePositionList@@UAEMMMH@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
+
+
+
+
+
 
 
 
@@ -2349,7 +2349,7 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107a6f10 ??1TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
 // STUB: SHH 0x107a73e0 ??4TCinematic@@UAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
 // STUB: SHH 0x107a7930 ?Copy@TCinematic@@UAEXABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a7ae0 ?IsStatic@TCinematic@@IAE_NPAUTCineList@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
 // STUB: SHH 0x107a7c70 ?Serialize@TCinematic@@UAEXAAUTArchive@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 
 

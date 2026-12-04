@@ -102,7 +102,7 @@ private:
 	friend struct TRndLight;
 	friend struct TRndShadowMapAgent;
 	friend struct TRndGridProj;
-	friend struct TRndSunlightGrid;
+	friend struct TRndSunlightGrid; friend struct TRndRainSplashAgent;
 	TResource<TRndTexture> m_pTexture;
 	void DefaultConstructor();
 	void DefaultDestructor();
@@ -214,6 +214,21 @@ inline void TRndVertexLight::SetInner(float r) // FUNCTION: SHH 0x110ed1b0
 	{
 		m_cosInnerAngle = MCos(r * 0.5);
 	}
+}
+
+inline void TRndProjectorLight::SetRenderTarget(TRndTexture* pSurface)
+{
+	TRndCamera::SetRenderTarget(pSurface);
+}
+
+inline void TRndProjectorLight::SetClearFunction(const unsigned char flags, const TColor colour, const float depth, const unsigned int stencil)
+{
+	TRndCamera::SetClearFunction(flags, colour, depth, stencil);
+}
+
+inline void TRndProjectorLight::SetTextureViewport(const TRectangle& dimensions)
+{
+	TRndCamera::SetTextureViewport(dimensions);
 }
 
 #endif
