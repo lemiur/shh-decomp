@@ -45,8 +45,6 @@ struct GSound {
 	void SetCueAndSoundBankName(const char* szCueAndSoundBankName); // gsound.cpp:432
 	TString& GetCueAndSoundBankName();
 	unsigned int GetSoundHandle() const { return mHandle; } // gsound.h:135
-	TString& GetSoundBankName();
-	unsigned int GetSoundHandle() const; // gsound.h:135
 	TString& GetSoundBankName() { return mszSoundBankName; }
 	TString& GetCueName() { return mszCueName; } // gsound.h:140
 	TString& GetSoundName(); // gsound.h:144
