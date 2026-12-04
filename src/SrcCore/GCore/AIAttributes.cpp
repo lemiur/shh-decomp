@@ -191,3 +191,8 @@ template void opt::Move<TXMLCustomField*, TXMLCustomField*>(TXMLCustomField*, TX
 template void opt::detail::MoveOpt<TEventConfidenceEffect*, TEventConfidenceEffect*>(TEventConfidenceEffect*, TEventConfidenceEffect*, TEventConfidenceEffect*, opt::detail::IsPODTag<false>);
 // FUNCTION: SHH 0x105f4910 ??$MoveOpt@PAUTMovementControllerEntry@@PAU1@@detail@opt@@YAXPAUTMovementControllerEntry@@00U?$IsPODTag@$0A@@01@@Z
 template void opt::detail::MoveOpt<TMovementControllerEntry*, TMovementControllerEntry*>(TMovementControllerEntry*, TMovementControllerEntry*, TMovementControllerEntry*, opt::detail::IsPODTag<false>);
+// FUNCTION: SHH 0x105f1610 ??1TEventConfidenceEffect@@QAE@XZ
+// FUNCTION: SHH 0x105f2700 ??1TXMLCustomFieldContainer@@QAE@XZ
+// FUNCTION: SHH 0x105f2a10 ??1TMovementControllerEntry@@QAE@XZ
+// FUNCTION: SHH 0x105f3240 ??1TXMLCustomField@@QAE@XZ
+// FUNCTION: SHH 0x105f3cc0 ??_GTXMLCustomField@@QAEPAXI@Z
