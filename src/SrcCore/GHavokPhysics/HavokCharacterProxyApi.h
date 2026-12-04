@@ -34,16 +34,17 @@ class hkpShapePhantom : public hkpPhantom
 {
 public:
 	virtual void setShape(const hkpShape* shape);
+	void setTransform(const hkTransform& transform);
+	void setPosition(const hkVector4& position, float extraTolerance);
 };
-
 class hkpCharacterProxy : public hkReferencedObject
 {
 public:
 	const hkVector4& getPosition() const;
 	void setPosition(const hkVector4& pos);
 	const hkVector4& getLinearVelocity() const;
+	hkpShapePhantom* getShapePhantom();
 };
-
 struct hkpSurfaceInfo
 {
 	enum SupportedState
@@ -53,7 +54,6 @@ struct hkpSurfaceInfo
 		UNSUPPORTED = 2
 	};
 };
-
 class hkpCharacterProxyListener
 {
 public:

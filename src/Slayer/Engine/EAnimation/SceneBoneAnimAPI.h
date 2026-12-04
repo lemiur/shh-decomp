@@ -269,5 +269,18 @@ inline TAnimationRep& TSkeletonState::operator[](unsigned int id)
 	ASSERT(id < m_dAnimation.Length());
 	return m_dAnimation[id];
 }
+
+void AttachBoneGroup(const char* name, void* skeleton, const char* skeletonName);
+void AttachBoneGroup(const TString& name, void* skeleton, const TString& skeletonName);
+void AttachBoneGroup(const TIDString& name, void* skeleton, const TString& skeletonName);
+bool GetBoneGroupTCBoneAnimTarget(const char* name, void* skeleton, TCBoneAnimTarget& target);
+bool GetBoneGroupTCBoneAnimTarget(const TString& name, void* skeleton, TCBoneAnimTarget& target);
+bool GetBoneGroupTCBoneAnimTarget(const TIDString& name, void* skeleton, TCBoneAnimTarget& target);
+bool BoneGroupExists(const char* name, void* skeleton);
+bool BoneGroupExists(const TString& name, void* skeleton);
+bool BoneGroupExists(const TIDString& name, void* skeleton);
+void Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, int boneCount, const int* boneIndices, float weight);
+void Initialize();
+void Shutdown();
 }
 #endif
