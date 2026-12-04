@@ -292,7 +292,7 @@ public:
 	const TVector& GetDirection() const;
 	physics::TCollisionRep* GetCollisionRep(); // tweaponprojectile.h:511
 	const TVector& GetPosition(); // tweaponprojectile.h:512
-	int GetID(); // tweaponprojectile.h:513
+	int GetID() { return m_id; } // tweaponprojectile.h:513
 	TRndPixelLight* GetLight(); // tweaponprojectile.h:514
 	float GetLightLifetimeElapsed(); // tweaponprojectile.h:515
 	float GetLightFadeElapsed(); // tweaponprojectile.h:516
@@ -303,7 +303,7 @@ public:
 	void SetExplosiveArmed(bool Arm); // tweaponprojectile.h:525
 	void SetOwnerID(const int);
 	void SetProximityArmed(bool Arm); // tweaponprojectile.h:527
-	void SetId(int id); // tweaponprojectile.h:528
+	void SetId(int id) { m_id = id; } // tweaponprojectile.h:528
 	void SetLight(TRndPixelLight* pLight); // tweaponprojectile.h:529
 	void SetLightLifetimeElapsed(float time); // tweaponprojectile.h:530
 	void SetLightFadeElapsed(float time); // tweaponprojectile.h:531
