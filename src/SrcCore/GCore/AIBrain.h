@@ -162,6 +162,7 @@ struct TAIBrain
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
 	static void Script_Setup();
 	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
+	bool Get_TargetVisibleFromWeapon() const { return m_bTargetVisibleFromWeapon; }
 	struct TDebugLine
 	{
 		TRGB color; /* +0x000 */
