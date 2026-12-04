@@ -74,7 +74,7 @@ struct TDListFields {
 	unsigned char listBack; /* +0x009 */
 	unsigned char pad[2]; /* +0x00A */
 	TDListFields(); // gotypes.h:550
-	void Reset(); // gotypes.h:551
+	void Reset() { pNext = pPrev = 0; inList = listBack = 0; } // gotypes.h:551
 }; // sizeof 0xC
 
 struct TNetworkInfo
@@ -425,5 +425,9 @@ struct TEventParams_Timer
 	int requestedDelay;
 	int actualDelay;
 };
+	int handle; /* +0x000 */
+	int requestedDelay; /* +0x004 */
+	int actualDelay; /* +0x008 */
+}; // sizeof 0xC
 
 #endif

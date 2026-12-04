@@ -166,6 +166,7 @@ struct TAIBrain
 	void Set_HintUsageInfo(THintUsageResponse& info) { m_hintUsageInfo = info; }
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
+	void Set_PrimaryPartner(unsigned int hPartner) { m_hPrimaryPartner = hPartner; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
 	static void Script_Setup();
 	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
