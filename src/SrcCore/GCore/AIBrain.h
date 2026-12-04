@@ -327,8 +327,8 @@ public:
 	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
+	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; }
 }; // sizeof 0x2C0
-
 
 
 
