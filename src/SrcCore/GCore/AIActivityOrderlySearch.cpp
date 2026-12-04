@@ -530,14 +530,14 @@ bool TAIActivityOrderlySearch::ValidParticipantsRemain() // STUB: SHH 0x106e1680
 
 
 
-void TAIActivityOrderlySearch::SetScriptedTarget(unsigned int hTarget) // STUB: SHH 0x106e1730 // Needs the search task transitions, dispatch, or participant cleanup.
+void TAIActivityOrderlySearch::SetScriptedTarget(unsigned int hTarget) // FUNCTION: SHH 0x106e1730
 {
 
-
-
-
-
-
+	for (TAI** iter = m_dSearchingAI.Begin(); iter != m_dSearchingAI.End(); ++iter)
+	{
+		TAI* pAI = *iter;
+		pAI->GetBrain()->Set_ScriptedHint(hTarget);
+	}
 }
 
 
@@ -561,13 +561,13 @@ void TAIActivityOrderlySearch::ClearScriptedTarget() // FUNCTION: SHH 0x106e17a0
 
 
 
-void TAIActivityOrderlySearch::SetAllMembersAlert() // STUB: SHH 0x106e17c0 // Needs the search task transitions, dispatch, or participant cleanup.
+void TAIActivityOrderlySearch::SetAllMembersAlert() // FUNCTION: SHH 0x106e17c0
 {
-	for (int i = 0; i < m_dPotentialParticipants.Length(); ++i)
+
+	for (TAI** iter = m_dSearchingAI.Begin(); iter != m_dSearchingAI.End(); ++iter)
 	{
-		TAI* pAI = m_dPotentialParticipants.At(i);
-		if (pAI)
-			pAI->GetBrain()->Set_Awareness(AWARE_Alert);
+		TAI* pAI = *iter;
+		pAI->GetBrain()->Set_Awareness(AWARE_Alert);
 	}
 }
 

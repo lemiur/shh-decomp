@@ -869,9 +869,9 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108abb50 ?OnHeapSwitch@?$TArray@UTNMArea@@@@UAEXXZ
 // FUNCTION: SHH 0x108abb90 ?OnHeapReset@?$TArray@UTNMArea@@@@UAEXXZ
 // FUNCTION: SHH 0x108abc60 ?Add@?$TArray@UTNMArea@@@@QAEHABUTNMArea@@@Z
-// STUB: SHH 0x108abed0 ??$?6UTNMArea@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMArea@@@@@Z // The shared array serializer differs in element and archive helper expansions.
+// FUNCTION: SHH 0x108abed0 ??$?6UTNMArea@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMArea@@@@@Z
 // FUNCTION: SHH 0x108ac090 ?Binary_Serialize@TNMArea@@QAEXAAUTArchive@@@Z
-// STUB: SHH 0x108ac160 ??$?6UTNMEdge@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMEdge@@@@@Z // The shared array serializer differs in element and archive helper expansions.
+// FUNCTION: SHH 0x108ac160 ??$?6UTNMEdge@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMEdge@@@@@Z
 // FUNCTION: SHH 0x108ac290 ??0TNMEdge@@QAE@XZ
 // FUNCTION: SHH 0x108ac310 ?Binary_Serialize@TNMEdge@@QAEXAAUTArchive@@@Z
 // STUB: SHH 0x108ac3e0 ??$?6UTNMFace@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMFace@@@@@Z // The shared array serializer differs in element and archive helper expansions.

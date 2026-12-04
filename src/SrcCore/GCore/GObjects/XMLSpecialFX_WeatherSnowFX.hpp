@@ -29,7 +29,7 @@ struct TWeatherSnowFX : public TXMLSpecialFX /* +0x0 */ {
 		  m_snowDensityMax(1.0f),
 		  m_blockableByGeometry(true)
 	{}
-
+	template <class T> void CommonSerialize(T& f);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
@@ -69,6 +69,57 @@ inline TXMLSpecialFX* TWeatherSnowFX::CreateCopy() // FUNCTION: SHH 0x1036b7c0
 	*pNewFx = *this;
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
+}
+
+template <class T>
+void TWeatherSnowFX::CommonSerialize(T& f)
+{
+	f.XML_Attr("EnableFog", m_enableFog);
+	f.XML_Attr("Intensity", m_intensity);
+	f.XML_Attr("IntensityMin", m_intensityMin);
+	f.XML_Attr("IntensityChangeTimeMin", m_changeTimeMin);
+	f.XML_Attr("IntensityChangeTimeMax", m_changeTimeMax);
+	f.XML_Attr("WindDirectionInDegrees", m_windDirection);
+	f.XML_Attr("WindMagnitude", m_windMagnitude);
+	f.XML_Attr("WindChangeTimeMin", m_windChangeMin);
+	f.XML_Attr("WindChangeTimeMax", m_windChangeMax);
+	f.XML_Attr("FogIntensity", m_weatherFogIntensity);
+	f.XML_Attr("SnowSizeMin", m_snowSizeMin);
+	f.XML_Attr("SnowSizeMax", m_snowSizeMax);
+	f.XML_Attr("SnowLifeSpanMin", m_snowLifeSpanMin);
+	f.XML_Attr("SnowLifeSpanMax", m_snowLifeSpanMax);
+	f.XML_Attr("SnowGravityMin", m_snowGravityMin);
+	f.XML_Attr("SnowGravityMax", m_snowGravityMax);
+	f.XML_Attr("SnowDensityMin", m_snowDensityMin);
+	f.XML_Attr("SnowDensityMax", m_snowDensityMax);
+	f.XML_Attr("BlockableByGeometry", m_blockableByGeometry);
+
+	if (m_intensity < 0.0)
+		m_intensity = 0.0f;
+	else if (m_intensity > 1.0)
+		m_intensity = 1.0f;
+
+	if (m_intensityMin < 0.0)
+		m_intensityMin = 0.0f;
+	else if (m_intensityMin > 1.0)
+		m_intensityMin = 1.0f;
+
+	if (m_weatherFogIntensity < 0.0)
+		m_weatherFogIntensity = 0.0f;
+	else if (m_weatherFogIntensity > 1.0)
+		m_weatherFogIntensity = 1.0f;
+}
+
+inline void TWeatherSnowFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1036b120 // The inherited formatter call reserves a different frame.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	CommonSerialize(f);
+}
+
+inline void TWeatherSnowFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x1036b150
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	CommonSerialize(f);
 }
 
 #endif

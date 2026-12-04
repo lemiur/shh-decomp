@@ -231,7 +231,7 @@ public:
 	void RemoveAllBounds(); // havokcharacterphysics.cpp:590
 	int GetNumberOfBoundsInPhantom() { return m_numerOfBoundsInThePhantom; }
 	EBoundType GetBoundType(int boundHandle) { ASSERTMSG((boundHandle < m_dBoundTransforms.Length())&&(boundHandle >= 0), TString("Invalid TBoundHandle in functionName")); return m_dBoundTransforms[boundHandle].GetBoundType(); } // FUNCTION: SHH 0x10574e20
-	void SetCharacerProxy(physics::TCharacterProxy* pProxyOwner) { ASSERTMSG(m_pProxyOwner == NULL, TString("TBoundShapeManager already has a character proxy")); m_pProxyOwner = pProxyOwner; } // STUB: SHH 0x10f76380
+	void SetCharacerProxy(physics::TCharacterProxy* pProxyOwner) { ASSERTMSG(m_pProxyOwner == NULL, TString("TBoundShapeManager already has a character proxy")); m_pProxyOwner = pProxyOwner; } // FUNCTION: SHH 0x10f76380
 	unsigned int GetGroupID(int boundHandle) { ASSERTMSG((boundHandle < m_dBoundTransforms.Length())&&(boundHandle >= 0), TString("Invalid TBoundHandle in functionName")); return m_dBoundTransforms[boundHandle].GetGroupID(); } // FUNCTION: SHH 0x10f760f0
 	void ChangeGroupFilterInfo(unsigned int groupID, PHYSICS_CLASS myClass); // havokcharacterphysics.cpp:633
 	bool GroupIDExists(unsigned int groupID); // havokcharacterphysics.cpp:644
@@ -240,10 +240,10 @@ public:
 	TBoundShapeManager(IObject* pOwner, physics::TCharacterProxy* pProxyOwner)
 		: m_pPhantom(0), m_pOwner(pOwner), m_pProxyOwner(pProxyOwner), m_pListShape(0), m_numerOfBoundsInThePhantom(0)
 	{
+		m_dBoundTransforms.SetAllocLength(20);
 	}
 	~TBoundShapeManager() { RemoveAllBounds(); DestroyPhantom(); } // FUNCTION: SHH 0x10f764a0
 }; // sizeof 0x34
-
 
 
 
@@ -343,7 +343,7 @@ public:
 
 struct TCharacterProxy : public physics::TCollisionRep /* +0x0 */, public TEntityNode<physics::TCharacterProxy> /* +0x1C */
 {
-	RTTI_DECLARE_NO_ID(TCharacterProxy, physics::TCollisionRep) // FUNCTION: SHH 0x10f76510 // FUNCTION: SHH 0x10f76540 // STUB: SHH 0x10f765c0 // FUNCTION: SHH 0x10f765f0
+	RTTI_DECLARE_NO_ID(TCharacterProxy, physics::TCollisionRep) // FUNCTION: SHH 0x10f76510 // FUNCTION: SHH 0x10f76540 // FUNCTION: SHH 0x10f765c0 // FUNCTION: SHH 0x10f765f0
 	TCharacterProxy(IObject* owner, const physics::TCharacterProxyProps& props); // havokcharacterphysics.cpp:797
 	virtual ~TCharacterProxy(); // override, havokcharacterphysics.cpp:804
 	void Init(); // havokcharacterphysics.cpp:1096

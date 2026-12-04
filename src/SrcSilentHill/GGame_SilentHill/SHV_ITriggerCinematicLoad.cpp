@@ -1,6 +1,6 @@
 #include "SHV_ITriggerCinematicLoad.h"
 #include "InstanceManager.h"
-
+#include "../../SrcCore/GCore/ICinematicLoader.h"
 INSTANCE_IMPLEMENT(ITriggerCinematicLoad, IEntity) // FUNCTION: SHH 0x10ee1ff0 // FUNCTION: SHH 0x10ee2000 // FUNCTION: SHH 0x10ee2010 // FUNCTION: SHH 0x10ee2020 // FUNCTION: SHH 0x10ee2030
 
 
@@ -42,10 +42,10 @@ void ITriggerCinematicLoad::Trigger() // STUB: SHH 0x10ee2180
 
 }
 
-void ITriggerCinematicLoad::LoadCinematicAtIndex(int index) // STUB: SHH 0x10ee21e0
+void ITriggerCinematicLoad::LoadCinematicAtIndex(int index) // FUNCTION: SHH 0x10ee21e0
 {
-	// Pending the shared GetCinematicLoader declaration.
-
+	if (index && GetCinematicLoader())
+		GetCinematicLoader()->LoadNext(index, true);
 
 
 }

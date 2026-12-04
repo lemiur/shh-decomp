@@ -276,72 +276,72 @@ IInvestigationFocusPoint::IInvestigationFocusPoint() // FUNCTION: SHH 0x10e5f600
 
 
 
+void IInvestigationFocusPoint::WakeUp() // FUNCTION: SHH 0x10e602e0
+{
+
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+}
+
+void IInvestigationFocusPoint::Sleep() // FUNCTION: SHH 0x10e60300
+{
+
+	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+}
+
+void IInvestigationFocusPoint::PerformAction() // FUNCTION: SHH 0x10e60320
+{
+	m_bSwitchedStates = false;
 
 
 
+	SendActionTriggers();
 
+	if (m_pStateMachine)
+		m_pStateMachine->StartState();
 
+	m_bPerformingAction = true;
+}
 
+bool IInvestigationFocusPoint::IsPreformingAction() // FUNCTION: SHH 0x10e60370
+{
+	if (IsPuzzle())
+	{
+		return !m_pStateMachine->IsDone();
+	}
+	else
+	{
+		if (m_bSwitchedStates)
+		{
+			m_bSwitchedStates = false;
+			return false;
+		}
 
+		return IsActive();
+	}
+}
 
+bool IInvestigationFocusPoint::IsActionDone() // FUNCTION: SHH 0x10e603e0
+{
+	bool result = false;
 
+	if (m_pStateMachine)
+		result = m_pStateMachine->IsDone();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return result;
+}
 
 
 void IInvestigationFocusPoint::CompleteAction() // FUNCTION: SHH 0x10e60420
 {
 	m_bPerformingAction = false;
 }
+bool IInvestigationFocusPoint::CheckForExternalActions() // FUNCTION: SHH 0x10e60440
+{
+	if (m_pStateMachine)
+		return m_pStateMachine->CheckForExternalActions();
 
-
-
-
-
-
-
+	return false;
+}
 
 
 void IInvestigationFocusPoint::Trigger() // FUNCTION: SHH 0x10e60480
@@ -438,16 +438,16 @@ bool IInvestigationFocusPoint::IsPuzzle() // FUNCTION: SHH 0x10e60760
 
 
 
+bool IInvestigationFocusPoint::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e607b0
+{
+
+	if (input == INPUT_BACK)
+		return false;
 
 
 
-
-
-
-
-
-
-
+	return m_pStateMachine->IsThisInputConsumed(input);
+}
 
 
 
@@ -563,10 +563,10 @@ void IInvestigationFocusPoint::SetAction(TIPActionEnum action) // FUNCTION: SHH 
 
 
 
-
-
-
-
+bool IInvestigationFocusPoint::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e60db0
+{
+	return m_pStateMachine->DoesThisInputActivateThisFocusPoint();
+}
 
 
 

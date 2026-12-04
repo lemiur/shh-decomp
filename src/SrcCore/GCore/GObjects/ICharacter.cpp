@@ -44,7 +44,7 @@ ICharacterParams ICharacter::m_characterParams;
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -211,50 +211,50 @@ void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 	f.XML_ChildValue("BoneInfoFile", m_customBoneInfoFile);
 }
 
-// STUB: SHH 0x10512380 ?PreCache@TCharacterLoadInfo@@UAEXXZ // Needs the character event, capsule and bone-info data caches.
+void TCharacterLoadInfo::PreCache() // STUB: SHH 0x10512380 // The PC binary-XML flag offset and filename stack slots still differ.
+{
+	if (!m_customFootstepRuleFile.IsEmpty())
+	{
+		TFileName xmlFile(m_customFootstepRuleFile, LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES))
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES, 0);
+		else
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_FOOTSTEP_RULES, 0);
+	}
 
+	if (!m_customBoneInfoFile.IsEmpty())
+	{
+		TFileName xmlFile(m_customBoneInfoFile, LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+		else
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
+	}
 
+	for (int i = 0; i < m_capsuleFiles.Length(); ++i)
+	{
+		TFileName xmlFile(m_capsuleFiles[i], LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_CAP))
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_CAP, 0);
+		else
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_CAP, 0);
+	}
 
+	for (int i = 0; i < m_eventFiles.Length(); ++i)
+	{
+		TFileName xmlFile(m_eventFiles[i], LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+		else
+			IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TCharEventManager::PreCache(xmlFile);
+	}
+}
 
 
 
@@ -4270,11 +4270,11 @@ bool ICharacter::IsAIGotoAllowed() // FUNCTION: SHH 0x10523190
 
 
 
-
-
-
-
-
+TVector ICharacter::GetTranslation(scripting::TSequence* pSequence) // FUNCTION: SHH 0x10523270
+{
+	TVector translation(0.0f, 0.0f, 0.0f);
+	return translation;
+}
 
 
 

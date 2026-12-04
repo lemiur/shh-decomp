@@ -1,7 +1,7 @@
 #include "SHV_AIActionNeedlerCeilingJump.h"
 #include "AI.h"
 #include "SHV_AIEnumValues.h"
-
+#include "../../SrcCore/GCore/AIStateBase.h"
 
 
 
@@ -101,15 +101,12 @@ void TAIActionNeedlerCeilingJump::ActivateAction(TAI* pAI, TAIWorldState& worldS
 
 
 
-bool TAIActionNeedlerCeilingJump::IsActionComplete(TAI* pAI) // STUB: SHH 0x10e027f0
+bool TAIActionNeedlerCeilingJump::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e027f0
 {
-	// Pending the action's state transition and status checks.
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
+	if (pState && pState->GetStatus() == STATESTATUS_Complete)
+		return true;
 	return false;
-
-
-
-
-
 }
 
 
@@ -120,16 +117,19 @@ bool TAIActionNeedlerCeilingJump::IsActionComplete(TAI* pAI) // STUB: SHH 0x10e0
 
 
 
-bool TAIActionNeedlerCeilingJump::ValidateAction(TAI* pAI) // STUB: SHH 0x10e02830
+
+
+
+bool TAIActionNeedlerCeilingJump::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e02830
 {
-	// Pending the action's state transition and status checks.
-	return false;
-
-
-
-
-
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
+	if (!pState || pState->GetStatus() == STATESTATUS_Failed)
+		return false;
+	return true;
 }
+
+
+
 
 
 // Compiler-generated in this object:

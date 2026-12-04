@@ -296,5 +296,5 @@ public:
 	TAIAttributes::TAIAttributes_Data* GetData();
 	const TString& GetTickFunctionName();
 }; // sizeof 0x218
-
+inline float TAIAttributes::Get_MinDistForRangedAttacks() { return m_Data.m_fMinDistForRangedAttacks; }
 #endif

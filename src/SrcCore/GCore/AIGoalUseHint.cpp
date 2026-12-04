@@ -1,6 +1,6 @@
 #include "AIGoalUseHint.h"
 #include "AIWorldState.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -188,11 +188,12 @@ void TAIGoalUseHint::CalculateGoalRelevance() // STUB: SHH 0x1068b0d0
 
 }
 
-bool TAIGoalUseHint::IsHintValid(IAIHint* pHint) // STUB: SHH 0x1068b6e0
+bool TAIGoalUseHint::IsHintValid(IAIHint* pHint) // FUNCTION: SHH 0x1068b6e0
 {
-	// Recover the retail control flow and call sites.
-	return false;
+	if (pHint)
+		return pHint->IsTacticallyValid(m_pAI, 0, 0, TACTICS_Standard);
 
+	return false;
 }
 
 
@@ -203,26 +204,25 @@ bool TAIGoalUseHint::IsHintValid(IAIHint* pHint) // STUB: SHH 0x1068b6e0
 
 
 
-
-bool TAIGoalUseHint::ReplanRequired() // STUB: SHH 0x1068b720
+bool TAIGoalUseHint::ReplanRequired() // FUNCTION: SHH 0x1068b720
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (m_pTaskHint != m_pCurrentHint)
+	{
+		return true;
+	}
+
+
+
+	if (m_pCurrentHint && !IsHintValid(m_pCurrentHint))
+	{
+		return true;
+	}
+
+
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
 
@@ -351,14 +351,14 @@ bool TAIGoalUseHint::IsWSSatisfied(TAIWorldState& worldState) // STUB: SHH 0x106
 
 }
 
-void TAIGoalUseHint::UpdateTaskStatus() // STUB: SHH 0x1068bb50
+void TAIGoalUseHint::UpdateTaskStatus() // FUNCTION: SHH 0x1068bb50
 {
-	// Recover the update calls and state transitions.
+	if (IsWSSatisfied(*m_pAI->GetWorldState()))
+	{
 
 
-
-
-
+		ClearTasks(false);
+	}
 }
 
 void TAIGoalUseHint::HandleBuildPlanFailure() // STUB: SHH 0x1068bb90

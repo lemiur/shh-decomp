@@ -1024,11 +1024,11 @@ void TGameFacialAnimation::SetExpressionIndex(unsigned int index, float duration
 
 
 
-
-
-
-
-
+void TGameFacialAnimation::PlaySequence(TString strSequence, unsigned char iSpeed) // FUNCTION: SHH 0x10875e10
+{
+	if (m_pFacialAnimation && m_EmotionSystem.m_bInitialized)
+		m_CurrentMood.PlaySequence(m_EmotionSystem.GetSequenceByName(TIDString(strSequence)), iSpeed);
+}
 
 
 

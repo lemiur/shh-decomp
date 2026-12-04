@@ -127,7 +127,7 @@ protected:
 		return x + (y - x) * amount;
 	}
 
-	TRGB InterpolateValue(TRGB& x, TRGB& y, float amount) // STUB: SHH 0x10365910
+	TRGB InterpolateValue(TRGB& x, TRGB& y, float amount) // FUNCTION: SHH 0x10365910
 	{
 		TRGB ret;
 		ret.r = InterpolateValue(x.r, y.r, amount);

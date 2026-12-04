@@ -184,18 +184,18 @@ TIDString TAIBrain::Get_AggressionLevelName() // STUB: SHH 0x105f51c0 // Resolve
 	TAIDB_ConstantsRecord* pConstants = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
 	ASSERT(pConstants);
 
-	for (unsigned int i = 0; i < (unsigned int)pConstants->m_dAggressionLevels.Length(); ++i)
+	for (unsigned int iAggr = 0; iAggr < (unsigned int)pConstants->m_dAggressionLevels.Length(); ++iAggr)
 	{
-		if (i == m_eAggressionLevel)
+		if (iAggr == m_eAggressionLevel)
 		{
-			return pConstants->m_dAggressionLevels.At(i);
+			return pConstants->m_dAggressionLevels[iAggr];
 		}
 	}
 
 
-	static const TIDString emptyName = TIDStringLiteral("");
+	static TIDString EmptyString = TIDStringLiteral("");
 
-	return emptyName;
+	return EmptyString;
 }
 
 
@@ -206,7 +206,7 @@ TIDString TAIBrain::Get_AggressionLevelName() // STUB: SHH 0x105f51c0 // Resolve
 
 
 
-void TAIBrain::OnMapUnload() // STUB: SHH 0x105f5310
+void TAIBrain::OnMapUnload() // STUB: SHH 0x105f5310 // The patrol-path instance pointer needs the canonical IPatrolPath declaration.
 {
 
 	m_pDestHint = 0;

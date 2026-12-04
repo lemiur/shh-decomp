@@ -88,7 +88,7 @@ IMessenger::~IMessenger() // FUNCTION: SHH 0x10372530
 
 void IMessenger::Prop_Serialize() // STUB: SHH 0x103729f0 // The property serializer differs in setup and property registrations.
 {
-	IEntity::Prop_Serialize();
+	IObject::Prop_Serialize();
 
 
 	GetClassScriptDef()->Prop_AddStr("Editable Message", m_EditableMessage, 0)->SetHelpText("If set this property will take precedence over \"Message Tag\".");

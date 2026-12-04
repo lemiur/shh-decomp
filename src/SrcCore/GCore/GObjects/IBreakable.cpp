@@ -640,5 +640,8 @@ void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 template void opt::UninitializedCopy<TBreakableInclusionItem*, TBreakableInclusionItem*>(TBreakableInclusionItem*, TBreakableInclusionItem*, TBreakableInclusionItem*);
 // FUNCTION: SHH 0x103577b0 ??$MoveOpt@PAUTBreakableInclusionItem@@PAU1@@detail@opt@@YAXPAUTBreakableInclusionItem@@00U?$IsPODTag@$0A@@01@@Z
 template void opt::detail::MoveOpt<TBreakableInclusionItem*, TBreakableInclusionItem*>(TBreakableInclusionItem*, TBreakableInclusionItem*, TBreakableInclusionItem*, opt::detail::IsPODTag<false>);
-// STUB: SHH 0x10355d30 ??$rtti_cast@UTProjectileManager@@@@YAPAUTProjectileManager@@PAUTRTTI@@@Z // Requires the projectile-manager type in its owning lane.
-// STUB: SHH 0x10355f70 ??$Prop_AddGrpList__@UTBreakableInclusionItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakableInclusionItem@@@@FG0H@Z // Requires the Prop_AddGrpList__ template definition from the property lane.
+#include "IProjectileManager.h"
+// FUNCTION: SHH 0x10355d30 ??$rtti_cast@UTProjectileManager@@@@YAPAUTProjectileManager@@PAUTRTTI@@@Z
+template TProjectileManager* rtti_cast<TProjectileManager>(TRTTI*);
+// STUB: SHH 0x10355f70 ??$Prop_AddGrpList__@UTBreakableInclusionItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakableInclusionItem@@@@FG0H@Z // Bytes match; the referent at +0xca is a __FILE__ string (c:\slayer\pc\srccore\gcore\gobje...) that the unit's path spelling must reproduce.
+template TProperty* TPropertySystem::Prop_AddGrpList__<TBreakableInclusionItem, TScriptDef>(const char*, TArray<TBreakableInclusionItem>&, short, unsigned short, const char*, int);

@@ -105,7 +105,7 @@ void ISearchHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106d2cd0
 
 
 
-bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106d2cf0 // Needs the distance, visibility and lost-target checks.
+bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106d2cf0 // Needs the original hint-position and range expressions, including the repeated use-position dispatch.
 {
 
 
@@ -191,28 +191,28 @@ bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest,
 
 
 
-void ISearchHint::Prop_Serialize() // STUB: SHH 0x106d3050 // Needs the search hint property bindings.
+void ISearchHint::Prop_Serialize() // FUNCTION: SHH 0x106d3050
 {
-	// Needs the search hint property bindings.
+	Parent::Prop_Serialize();
 
 
 
+	GetClassScriptDef()->Prop_AddFlt("Target FOV", m_fLostTargetFOV, 0, 0.0f, FLT_MAX)->SetHelpText("If non-zero, the last known target position must be within this FOV, based on the hint's facing.")->nSlayEdPropType = 2;
 
 
+	GetClassScriptDef()->Prop_AddFlt("Min. Distance From Target", m_fMinDistanceFromTarget, 0, 0.0f, FLT_MAX)->SetHelpText("If the hint's range to the last known target position is LESS than this value, the hint is ignored.");
 
 
+	GetClassScriptDef()->Prop_AddFlt("Max. Distance From Target", m_fMaxDistanceFromTarget, 0, 0.0f, FLT_MAX)->SetHelpText("If the hint's range to the last known target position is GREATER than this value, the hint is ignored.");
 
 
+	GetClassScriptDef()->Prop_AddFlt("Target Lost Time When Exposed", m_fTargetLostTimeExposed, 0, 0.0f, FLT_MAX)->SetHelpText("If non-zero, and the AI is NOT IN cover, the target must have been out of sight for at least this amount of time before this search hint is valid.");
 
 
+	GetClassScriptDef()->Prop_AddFlt("Target Lost Time When Covered", m_fTargetLostTimeCovered, 0, 0.0f, FLT_MAX)->SetHelpText("If non-zero, and the AI is IN cover, the target must have been out of sight for at least this amount of time before this search hint is valid.");
 
 
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddFlt("Min. Travel Distance", m_fMinTravelDistance, 0, 0.0f, FLT_MAX)->SetHelpText("If non-zero, the AI will not select this search hint if he's already within this radius of it.");
 }
 
 void ISearchHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106d3200
