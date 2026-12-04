@@ -155,4 +155,22 @@ inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) // FUNCTION: SH
 	return matrix.Serialize(archive);
 }
 
+namespace opt
+{
+	template <> struct IsPOD<TMatrix4> : public detail::IsPODTrue {};
+}
+
+inline bool TMatrix4::operator==(const TMatrix4& src) const
+{
+	if (rx != src.rx)
+		return false;
+	if (ry != src.ry)
+		return false;
+	if (rz != src.rz)
+		return false;
+	if (rl != src.rl)
+		return false;
+	return true;
+}
+
 #endif

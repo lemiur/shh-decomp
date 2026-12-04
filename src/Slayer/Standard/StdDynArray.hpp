@@ -943,14 +943,14 @@ TArchive& operator<<(TArchive& archive, TArray<T>& array)
 
 
 
-
-
-
-
-
-
-
-
+inline int detail::ReadArrayHeader(TArchive& archive)
+{
+	ASSERT(archive.IsReading());
+	archive.LabelBegin("TArray");
+	int maxItem; archive << maxItem;
+	int nItem; archive << nItem;
+	return nItem;
+}
 
 namespace detail
 {

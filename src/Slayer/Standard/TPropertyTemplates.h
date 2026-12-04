@@ -999,7 +999,7 @@ inline TProperty_Float::TProperty_Float() {}
 inline TProperty_Float::~TProperty_Float() {}
 inline unsigned int TProperty_Float::GetPropType() const { return eptFloat; }
 inline const char* TProperty_Float::GetPropTypeName() const { return "Real"; }
-inline float TProperty_Float::GetUninitValue() const { return MClamp(0.0f, fMin, fMax); }
+inline float TProperty_Float::GetUninitValue() const { return MathRange(fMin, 0.0f, fMax); }
 
 inline TProperty_Color::TProperty_Color() {}
 inline TProperty_Color::~TProperty_Color() {}
