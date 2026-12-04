@@ -68,7 +68,7 @@ struct TCharacterInventory
 	int GetBufferedCommand() const;
 	ITriggerActivate* GetTriggerActivate();
 	int GetLastHeld(); // characterinventory.h:98
-	void SetLastHeld(int lLastHeld); // characterinventory.h:102
+	void SetLastHeld(int lLastHeld) { m_lastHeldItem = lLastHeld; } // characterinventory.h:102
 	bool IsLoading() const; // characterinventory.h:106
 	void IsLoading(bool val); // characterinventory.h:107
 protected:

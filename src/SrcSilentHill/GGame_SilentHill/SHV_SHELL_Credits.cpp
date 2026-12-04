@@ -4,7 +4,7 @@
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "StdFileName.h"
-
+#include "StdDynArray.hpp"
 
 
 
@@ -186,21 +186,21 @@ void _UI::TUICreditsScript::PreCache() // STUB: SHH 0x10d8cd10 // The temporary 
 
 
 
+void _UI::TUICreditsScript::IncrementCreditScreenItemIndex() // FUNCTION: SHH 0x10d8d800
+{
+	++m_currentCreditScreenItemIndex;
 
+	TUIScreenItem* pCreditsList = GetCreditsListScreenItem();
 
+	if (pCreditsList)
+	{
+		TArray<TUIScreenItem *> dChildren;
+		pCreditsList->GetChildren(dChildren, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_currentCreditScreenItemIndex >= dChildren.Length())
+			m_currentCreditScreenItemIndex = 0;
+	}
+}
 
 
 

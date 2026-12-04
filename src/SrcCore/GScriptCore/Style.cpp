@@ -114,7 +114,7 @@ scripting::TStyle::~TStyle() // FUNCTION: SHH 0x111adac0
 	FreeAnimations(false);
 }
 
-void scripting::TStyle::FreeAnimations(bool Force) // STUB: SHH 0x111adb20 // The unlock loop awaits instruction and stack-slot verification.
+void scripting::TStyle::FreeAnimations(bool Force) // STUB: SHH 0x111adb20 // The length and array access temporaries occupy different frame slots.
 {
 	for (unsigned int i = 0; i < m_animRef.Length(); ++i)
 	{
@@ -295,12 +295,12 @@ float scripting::TStyle::GetTime(TAnimPlayState* playstate) // FUNCTION: SHH 0x1
 
 
 
+void scripting::TStyle::GenerateNames(const char* name, TArray<TString>& outnames) // FUNCTION: SHH 0x111ae350
+{
+	TString stringNames(name);
 
-
-
-
-
-
+	stringNames.GetMultiDelimited(outnames, 3, ", \t", false);
+}
 
 
 
