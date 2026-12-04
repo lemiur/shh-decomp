@@ -156,7 +156,7 @@ void TRndClothMeshInterface::SynchronizeAllForMultithreading() // STUB: SHH 0x11
 }
 
 
-void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDeleteOnRelease) // FUNCTION: SHH 0x11031010
+void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDeleteOnRelease) // STUB: SHH 0x11031010 // frame 0x4c vs retail 0x54 with the templates lane THashMulti Insert/GetNewNode bodies
 {
 	unsigned int hashKey = reinterpret_cast<unsigned int>(pResource) >> 4;
 	if (!m_sharedResourcesHash.Contains(hashKey))

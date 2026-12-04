@@ -1455,3 +1455,4 @@ template void TArray<PackageSystem::Helpers::TFileTimePair>::Expand(int);
 template void TArray<PackageSystem::Helpers::TFileTimePair>::MoveToNewBuffer();
 template void TArray<PackageSystem::Helpers::TFileTimePair>::SetAllocLength(int);
 template PackageSystem::Helpers::TFileTimePair* TArray<PackageSystem::Helpers::TFileTimePair>::Allocate(int);
+template TArray<PackageSystem::TAssetTree::TFileDirPair>::TArray();

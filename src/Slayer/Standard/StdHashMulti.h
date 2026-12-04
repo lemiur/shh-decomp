@@ -189,7 +189,7 @@ inline void THashMulti<T>::FreeNode(THashNodeMulti<T>* pNode)
 
 
 template <class T>
-void THashMulti<T>::SetDivisor(unsigned int divisor)
+inline void THashMulti<T>::SetDivisor(unsigned int divisor)
 {
 	ASSERTMSG(m_ppNodes==NULL, "Divisor already set");
 	m_divisor = divisor;
