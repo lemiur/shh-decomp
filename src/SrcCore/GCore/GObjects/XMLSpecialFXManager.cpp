@@ -26,21 +26,21 @@ XMLSpecialFXType GetEffectEnumeration(const char* pEffectTypeName) // FUNCTION: 
 	return XML_SFX_NONE;
 }
 
-int GetEffectsGroup(const char* pLabel, const TXMLEffectsGroupManager& groupManger) // STUB: SHH 0x10818130
+int GetEffectsGroup(const char* pLabel, const TXMLEffectsGroupManager& groupManger) // FUNCTION: SHH 0x10818130
 {
 
-	int count = groupManger.m_effectsGroup.Length();
-	int index = -1;
+	int numEffectsGroups = groupManger.m_effectsGroup.Length();
+	int groupIdx = -1;
 
-	for (int i = 0; i < count; ++i)
+	for (int i = 0; i < numEffectsGroups; ++i)
 	{
-		if (StrICmp(*groupManger.m_effectsGroup.At(i)->m_name, pLabel) == 0)
+		if (StrICmp(groupManger.m_effectsGroup[i]->m_name.GetBufPtr(), pLabel) == 0)
 		{
-			index = i;
+			groupIdx = i;
 			break;
 		}
 	}
-	return index;
+	return groupIdx;
 }
 TXMLSpecialFXManager::TXMLSpecialFXManager() // FUNCTION: SHH 0x108181a0
 {	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Init();
@@ -303,15 +303,15 @@ bool TXMLSpecialFXManager::SetTriggerableEffect(const char* effectTypeName, cons
 
 
 
-bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTypeName, const char* effectName, int channel) // STUB: SHH 0x10818e60
+bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTypeName, const char* effectName, int channel) // STUB: SHH 0x10818e60 // The inlined array length and indexed lookup use different stack slots.
 {
-	int groupIdx = GetEffectsGroup(groupName, m_effectsGroupMgr);
-	if (groupIdx == -1)
+	int subGroupID = GetEffectsGroup(groupName, m_effectsGroupMgr);
+	if (subGroupID == -1)
 	{
 		Warning(WARNING_FXArt, TString("Attempting to set an effect from a non existant group.", groupName));
 		return false;
 	}
-	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(subGroupID);
 
 
 	TArray<int> indices;

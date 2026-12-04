@@ -2,7 +2,7 @@
 #define RNDTEXTUREPROCEDUREDATA_H
 
 #include "../../../Standard/StdList.h"
-
+#include "RndDynamicTextureManager.h"
 struct TRndDynamicTexture;
 struct TRndTextureProcedureDataList;
 
@@ -14,8 +14,8 @@ enum TRndProceduralTextureDataType
 
 struct TRndTextureProcedureData
 {
-	TRndTextureProcedureData();
-	virtual ~TRndTextureProcedureData();
+	TRndTextureProcedureData() : m_Type(RND_PROCEDURALTEXTUREDATATYPE_TEXTURE), m_StreamIndex(0), m_pTexture(0) {}
+	virtual ~TRndTextureProcedureData() { if (m_pTexture) TRndDynamicTextureManager::ReleaseTexture(m_pTexture); }
 
 	TRndProceduralTextureDataType GetType() const;
 	void SetType(TRndProceduralTextureDataType type);

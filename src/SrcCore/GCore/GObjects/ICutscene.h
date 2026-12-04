@@ -24,7 +24,7 @@ struct ICutscene : public IEntity
 	static ICutscene* GetCurrent();
 	static bool IsCurrentSkipping();
 	static bool IsCurrentFastForwarding();
-	static bool WasLastCutsceneSkipped();
+	static bool WasLastCutsceneSkipped() { return s_bLastCutsceneWasSkipped; }
 	static unsigned int GetCurrentSkipMode();
 	static const char* GetSkipModeName(unsigned int nSkipMode);
 	static void UpdateAfterInventorySerialization();

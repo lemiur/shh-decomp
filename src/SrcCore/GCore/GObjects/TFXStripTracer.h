@@ -16,4 +16,21 @@ struct TFXStripTracerTemplate : public TFXStripTemplate
 	TVector m_endPos; /* +0x250 */
 }; // sizeof 0x260
 
+#include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
+
+struct TFXStripTracer : public TFXStripInstance
+{
+	RTTI_DECLARE_NO_ID(TFXStripTracer, TFXStripInstance) // FUNCTION: SHH 0x107c9810 // FUNCTION: SHH 0x107c9840 // FUNCTION: SHH 0x107c99e0 // FUNCTION: SHH 0x107c9a10
+
+	TFXStripTracer(const TResource<TFXStripTracerTemplate>& pTemplate);
+	virtual bool Init(TResource<TFXTemplate>& pTemplate);
+	virtual void UpdateStrip(float elapsed);
+	virtual void Reset();
+
+	TResource<TFXStripTracerTemplate> m_tracerProps;
+
+protected:
+	bool ResetTracer();
+};
+
 #endif

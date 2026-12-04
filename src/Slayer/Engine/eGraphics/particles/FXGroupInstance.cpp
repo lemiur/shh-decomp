@@ -12,7 +12,7 @@
 #include "StdAssert.h"
 #include "FXModulatorManager.h"
 #include "FXParticleInstance.h"
-
+#include "FXParticleEmitterObject.h"
 namespace { enum { MOD_PROGRAM_COUNT = 4 }; }
 
 
@@ -619,9 +619,9 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 
 
 
-void TFXGroupInstance::SendEvent_Finish() // STUB: SHH 0x10ff08a0 // The repeated instance-array accessor expansion still differs.
+void TFXGroupInstance::SendEvent_Finish() // FUNCTION: SHH 0x10ff08a0
 {
-	for (int i = 0, n = GetInstanceCount(); i < n; ++i)
+	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
 	{
 		if (m_dInstanceArray[i])
 			m_dInstanceArray[i]->Finish(0.0f);
@@ -1149,28 +1149,28 @@ void TFXGroupInstance::Scale(float fScale) // STUB: SHH 0x10ff20d0 // The existi
 
 
 
-// STUB: SHH 0x10ff23f0 // Emitter dimensional attribute updates and particle casts are unrecovered.
+void TFXGroupInstance::SetGeoDims(float fWidth, float fHeight, float fDepth) // FUNCTION: SHH 0x10ff23f0
+{
+	for (int i = 0; i < m_dInstanceArray.Length(); ++i)
+	{
+		if (m_dInstanceArray[i] && m_dInstanceArray[i]->GetType() == FXPARTICLE)
+		{
+			TFXParticleEmitter* pEmitter = static_cast<TFXParticleInstance*>(m_dInstanceArray[i])->GetEmitter();
+			if (pEmitter && pEmitter->GetClassType() == tecGeometry)
+			{
+				TFXParticleEmitterObject* pGeo = static_cast<TFXParticleEmitterObject*>(pEmitter);
+				TFXModAttribute width, height, depth;
 
+				pGeo->GetDimensions(width, height, depth);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				width.SetMaximum(fWidth);
+				height.SetMaximum(fHeight);
+				depth.SetMaximum(fDepth);
+				pGeo->SetDimensions(width, height, depth);
+			}
+		}
+	}
+}
 
 
 // STUB: SHH 0x10ff25d0 // Instance and mapper diagnostic formatting is unrecovered.
@@ -1515,15 +1515,13 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 
 // Compiler-generated in this object:
 // STUB: SHH 0x10ff6f60 // The base and particle-array destruction cleanup routine still differs. ??_GTRndParticleGroup@@UAEPAXI@Z
-// STUB: SHH 0x10ff72e0 // The original particle attribute-copy path is incomplete. ??0TFXModAttribute@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10ff72e0 ??0TFXModAttribute@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10ff8a90 ??_E?$TArray@PAUTRndParticleGeom@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff8ad0 ??_G?$TArray@PAUTFXInstance@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff8b10 ??_G?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff9850 ??_E?$THashString@F$0GF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ff9b80 ??_E?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@UAEPAXI@Z
 
-// STUB: SHH 0x10ff70c0 // The original particle attribute-copy path is incomplete. ?SetDimensions@TFXParticleEmitterObject@@QAEXUTFXModAttribute@@00@Z
-// STUB: SHH 0x10ff7280 // The original particle attribute-copy path is incomplete. ?GetDimensions@TFXParticleEmitterObject@@QAEXAAUTFXModAttribute@@00@Z
 // FUNCTION: SHH 0x10ff73a0 ?Find@?$THashString@F$0GF@@@QBE_NAAFPBD@Z
 // STUB: SHH 0x10ff7460 // The shared hash template emits different code for insertion and allocation. ?Insert@?$THashString@F$0GF@@@QAEXPBDF@Z
 // FUNCTION: SHH 0x10ff7620 ?Find@?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@QBE_NAAPAUTEntryGroup@TParticleGroupAssetTrack@@PBD@Z

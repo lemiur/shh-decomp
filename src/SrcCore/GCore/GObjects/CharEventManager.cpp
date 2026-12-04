@@ -845,3 +845,8 @@ inline TCharEventNode* TCharEventController::operator()(TXMLPropertyFormatter& f
 // FUNCTION: SHH 0x1071e4c0 ?GetTypeName@TCharEvent_LoadFX@@UAEPBDXZ
 // FUNCTION: SHH 0x1071e500 ??_ETCharEvent_LoadFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1071e540 ??1TCharEvent_LoadFX@@UAE@XZ
+
+// FUNCTION: SHH 0x10722a40 ??$Serialize@UTCharEventTree@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharEventTree@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TCharEventTree>(TXMLPropertyFormatter&, char const*, TCharEventTree&, TArchive&);
+
+// FUNCTION: SHH 0x10717250 ??_ETCharEventTree@@UAEPAXI@Z

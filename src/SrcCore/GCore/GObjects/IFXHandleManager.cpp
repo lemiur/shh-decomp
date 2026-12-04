@@ -9,7 +9,7 @@
 #include "StdTimer.h"
 // GLOBAL: SHH 0x11aa0470
 TFXIDStringTable* IFXHandleManager::m_pIDTable;
-
+#include "IFXGroup.h"
 
 
 
@@ -843,3 +843,6 @@ template TTypeInfoPrim TScriptDefTemplate<IFXHandleManager>::GetTypeInfo();
 // FUNCTION: SHH 0x1072e040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIFXHandleManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IFXHandleManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x1072e1e0 ??_E?$TScriptDefTemplate@UIFXHandleManager@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x1072dcb0 ??$rtti_cast@UIFXGroup@@@@YAPAUIFXGroup@@PAUTRTTI@@@Z
+template IFXGroup* rtti_cast<IFXGroup>(TRTTI*);

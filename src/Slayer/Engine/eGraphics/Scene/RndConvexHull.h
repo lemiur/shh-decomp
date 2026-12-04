@@ -138,4 +138,73 @@ inline TIDString TRndConvexHull::Name() // FUNCTION: SHH 0x110fd900
 	return m_name;
 }
 
+#include "../../../Standard/StdMathPlane.h"
+#include "../../../Standard/StdMem_Track.h"
+enum { RND_CONVEXHULLMEMORY_USER = 0, RND_CONVEXHULLMEMORY_PLANES = 0x1, RND_CONVEXHULLMEMORY_VERTICES = 0x2 };
+inline void TRndConvexHull::InitPlanesAndVertices(const unsigned int numPlanes, TPlane* pPlaneMemory, unsigned int numVertices, TVector* pVertices) // FUNCTION: SHH 0x110e2890
+{
+	ASSERT(m_memoryOwned == RND_CONVEXHULLMEMORY_USER);
+
+
+	m_numPlanes = static_cast<unsigned short>(numPlanes);
+	m_numVertices = static_cast<unsigned short>(numVertices);
+
+	if (!pPlaneMemory && numPlanes)
+	{
+		m_pPlanes = new TPlane[numPlanes];
+		m_memoryOwned |= RND_CONVEXHULLMEMORY_PLANES;
+	}
+	else
+		m_pPlanes = pPlaneMemory;
+
+	if (!pVertices && numVertices)
+	{
+		m_pVertices = new TVector[numVertices];
+		m_memoryOwned |= RND_CONVEXHULLMEMORY_VERTICES;
+	}
+	else
+		m_pVertices = pVertices;
+}
+
+inline TPlane& TRndConvexHull::Plane(const int index)
+{
+	return m_pPlanes[index];
+}
+
+inline const TPlane& TRndConvexHull::GetPlane(const int index) const
+{
+	return m_pPlanes[index];
+}
+
+inline unsigned int TRndConvexHull::NumPlanes() const
+{
+	return m_numPlanes;
+}
+
+inline TRndConvexHull::TRndConvexHull() // FUNCTION: SHH 0x1104f4f0
+{
+	m_numPlanes = 0;
+	m_numVertices = 0;
+	m_memoryOwned = RND_CONVEXHULLMEMORY_USER;
+	m_pPlanes = 0;
+	m_pVertices = 0;
+	m_planeFlags = 1;
+}
+
+inline TRndConvexHull::~TRndConvexHull()
+{
+	if (m_pPlanes && (m_memoryOwned & RND_CONVEXHULLMEMORY_PLANES))
+	{
+		delete[] m_pPlanes;
+		m_pPlanes = 0;
+		m_numPlanes = 0;
+	}
+	if (m_pVertices && (m_memoryOwned & RND_CONVEXHULLMEMORY_VERTICES))
+	{
+		delete[] m_pVertices;
+		m_pVertices = 0;
+		m_numVertices = 0;
+	}
+}
+
 #endif

@@ -32,13 +32,13 @@ struct TCharacterBoneInfo;
 ICharacterParams ICharacter::m_characterParams;
 #include "ICharacterCapsules.h"
 #include "CommandManager.h"
-
-
-
-
-
-
-
+#include "ITriggerSequence.h"
+#include "AI.h"
+#include "TargetFinder.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "ICharacterProfile.h"
+#include "../../../SrcSilentHill/GScript_SilentHill/AutoGenCharSeq.h"
+#include "IRumbleRecorder.h"
 
 
 
@@ -1859,20 +1859,20 @@ bool ICharacter::Sleep_AttemptToSleep() // FUNCTION: SHH 0x10519d70
 }
 
 
+void ICharacter::LockToTriggerSequence(ITriggerSequence* pTriggerSequence) // FUNCTION: SHH 0x10519db0
+{
+	if (pTriggerSequence == m_pTriggerSequence)
+	{
+		return;
+	}
 
+	if (m_pTriggerSequence)
+	{
+		m_pTriggerSequence->Unlock();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pTriggerSequence = pTriggerSequence;
+}
 
 
 
@@ -2074,16 +2074,85 @@ bool ICharacter::CanDieFromDamage(const TGDamage* damage) // FUNCTION: SHH 0x105
 
 
 
-
-
-
-
-
-
-
+bool ICharacter::Load_Mesh() // FUNCTION: SHH 0x1051b440
+{
+	if (m_pMesh) {
+		return m_pMesh->Load(m_meshSpec);
+	}
+	return false;
+}
 bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 {
 	return IsThreadPlaying(m_lastDieDialogThread);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool ICharacter::Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) // FUNCTION: SHH 0x1051b730
+{
+	spec = &m_meshSpec;
+	mesh = m_pMesh;
+	return true;
 }
 
 
@@ -2157,80 +2226,11 @@ bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x1051bae0
+{
+	ASSERT(pCapsules);
+	return pCapsules->GetRegisterCapsule(rep);
+}
 
 
 
@@ -3236,13 +3236,13 @@ void ICharacter::SetTargetMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc90
 	}
 }
 
-
-
-
-
-
-
-
+void ICharacter::SetPlayerUnlimitedAmmo(void* lpvData) // FUNCTION: SHH 0x1051fce0
+{
+	ICharacter* pChar;
+	int nValue = *static_cast<int*>(lpvData);
+	pChar = static_cast<ICharacter*>(TGO::GetPlayer());
+	pChar->SetUnlimitedAmmo(nValue == 1);
+}
 
 
 
@@ -3497,13 +3497,13 @@ void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 
 
 
-
-
-
-
-
-
-
+void ICharacter::InformLoopedSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105209a0
+{
+	if (m_pTriggerSequence)
+	{
+		m_pTriggerSequence->InformLoopedSequence(pSequence);
+	}
+}
 
 void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105209e0
 {
@@ -3787,10 +3787,10 @@ void ICharacter::Event_HearNoise(TEventParams_HearNoise& params) // FUNCTION: SH
 
 
 
-
-
-
-
+void ICharacter::Event_ScriptFrame(int frame) // FUNCTION: SHH 0x10521960
+{
+	ASSERT(0);
+}
 
 
 
@@ -3810,10 +3810,10 @@ void ICharacter::Event_DestroyedObject(IObject* pObject) // FUNCTION: SHH 0x1052
 
 
 
-
-
-
-
+void ICharacter::Event_KilledEnemy(ICharacter* pEnemy) // FUNCTION: SHH 0x10521a70
+{
+	PlayDialogLine("KIL", 0, false, false, 0);
+}
 
 
 
@@ -4215,10 +4215,10 @@ void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 
 
 
-
-
-
-
+const char* ICharacter::Cine_GetScriptName() // FUNCTION: SHH 0x10522ff0
+{
+	return pBaseInformation ? pBaseInformation->m_ScriptName : "";
+}
 
 
 
@@ -4412,7 +4412,14 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 
 
 
+void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
+{
+	if (m_bInvincible)
+		return;
 
+	m_health.current = 0.0f;
+	m_deathCountdown = delayTime;
+}
 
 
 
@@ -4847,21 +4854,14 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Trigger() // FUNCTION: SHH 0x105262a0
+{
+	IObject::Trigger();
+	if (m_sleepData.Asleep())
+	{
+		Sleep_Set(false);
+	}
+}
 
 scripting::TSequence* ICharacter::FindSequence(const char* name) const // FUNCTION: SHH 0x105262e0
 {
@@ -5021,16 +5021,14 @@ bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRu
 
 
 
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Rumble(const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range) // FUNCTION: SHH 0x105273b0
+{
+	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->PlayRumble(inputId, pName, time, fadeUpTime, fadeDownTime, bLoop, rumbleSource, range);
+}
+void ICharacter::StopRumble(const char* pName) // FUNCTION: SHH 0x10527410
+{
+	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(inputId, pName);
+}
 
 
 
@@ -6970,11 +6968,44 @@ bool ICharacter::Condition_IsValid(const char* val) const // FUNCTION: SHH 0x105
 
 
 
+TAI* ICharacter::AI() // FUNCTION: SHH 0x1052e660
+{
+	if (!ai) {
+		return 0;
+	}
+	if (!ai->Enabled()) {
+		return 0;
+	}
+	if (!IsAIControlled()) {
+		return 0;
+	}
+	return ai;
+}
 
 
+bool ICharacter::IsAIControlled() const // FUNCTION: SHH 0x1052e6c0
+{
+	if (inputId >= INPUT_STREAM_COUNT)
+		return true;
+	if (ExecutingGoto(0))
+		return true;
+	return false;
+}
 
 
+void ICharacter::EnableAI(bool fEnable) // FUNCTION: SHH 0x1052e700
+{
+	if (ai) {
+		ai->Enable(fEnable);
+	}
+}
+bool ICharacter::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x1052e730
+{
+	if (!ai)
+		return false;
 
+	return ai->ExecutingGoto(pGotoPt);
+}
 
 
 
@@ -6990,50 +7021,17 @@ bool ICharacter::Condition_IsValid(const char* val) const // FUNCTION: SHH 0x105
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned int ICharacter::GetTargetTypes() // FUNCTION: SHH 0x1052e820
+{
+	if (TGO::GetPlayer() == this)
+	{
+		return GTARGETTYPE_CHARACTER | GTARGETTYPE_BREAKABLE;
+	}
+	else
+	{
+		return GTARGETTYPE_CHARACTER;
+	}
+}
 
 
 
@@ -7311,19 +7309,19 @@ void ICharacter::GetCharacterAnimationData(const TString& scriptName, TArray<TSt
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::GetCharacterNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f0b0
+{
+	scripting::TScriptCharacterSequenceInfo* seqInfo = GetScriptCharacterSequenceInfo();
+	if (seqInfo)
+	{
+		int i = 0;
+		while (seqInfo[i].name)
+		{
+			names.Add(seqInfo[i].name);
+			++i;
+		}
+	}
+}
 
 
 
@@ -7411,6 +7409,10 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x1052f430
+{
+	m_pMesh->RegisterBoneGroup(slot, boneGroupName);
+}
 
 
 
@@ -7688,21 +7690,17 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+void ICharacter::BeginScriptProfiler(const char* name) // FUNCTION: SHH 0x10531030
+{
+	m_profile->m_scriptProfiler.BeginProfiler(name);
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::EndScriptProfiler(const char* name) // FUNCTION: SHH 0x10531060
+{
+	m_profile->m_scriptProfiler.EndProfiler(name);
+}
 
 
 void ICharacter::Event_HeldItemPutAway(IPickup* pPickup) // FUNCTION: SHH 0x10531090
@@ -7818,10 +7816,10 @@ void ICharacter::BindSequenceTrigger(int objID, const scripting::TSequence* pSeq
 
 
 
-
-
-
-
+void ICharacter::PlayFacialAnimation(int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld) // FUNCTION: SHH 0x10531480
+{
+	m_pMesh->PlayFacialAnimation(facialAnimId, time, weight, facialAnimOldId, timeOld, weightOld, 0.0f, -1.0f, false);
+}
 
 
 
@@ -8647,7 +8645,7 @@ template IInstance* TScriptDefTemplate<ICharacter>::CreateInstance();
 template IInstance* TScriptDefTemplate<ICharacter>::CreateDefaultInstance();
 
 // STUB: SHH 0x10517bf0 ??1ICharacter@@UAE@XZ // Needs the attack-table, character-state, profile, and physics cleanup dependencies.
-// STUB: SHH 0x1052e660 ?AI@ICharacter@@UAEPAUTAI@@XZ // Needs the TAI declaration and its enabled-state accessor.
+
 
 // STUB: SHH 0x10539df0 ??0TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x10539e60 ??1TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
@@ -8724,4 +8722,75 @@ int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 	IInstance::SlayEd_Tick(fElapsed);
 	m_animPreview.Tick(fElapsed);
 	return 0;
+}
+
+TGameFacialAnimation& ICharacter::GetFA() // FUNCTION: SHH 0x10531620
+{
+	return m_pMesh->m_facialAnimation;
+}
+
+void ICharacter::EnableAllIK(bool bEnable) // FUNCTION: SHH 0x10531950
+{
+	if (m_pMesh)
+	{
+		m_pMesh->m_updateIK = bEnable;
+	}
+}
+
+// FUNCTION: SHH 0x10548220 ?At@?$TArray@UTRegisterCapsule@@@@QBEABUTRegisterCapsule@@H@Z
+template TRegisterCapsule const& TArray<TRegisterCapsule>::At(int)const ;
+// FUNCTION: SHH 0x10558770 ??$Serialize@UTXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML@ICharacterVariationManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<ICharacterVariationManager::TXML>(TXMLPropertyFormatter&, char const*, ICharacterVariationManager::TXML&, TArchive&);
+// FUNCTION: SHH 0x1055afa0 ??$Serialize@UTCharacterLoadInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharacterLoadInfo@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TCharacterLoadInfo>(TXMLPropertyFormatter&, char const*, TCharacterLoadInfo&, TArchive&);
+// FUNCTION: SHH 0x1055b2e0 ??$Serialize@UTCharacterBoneInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharacterBoneInfo@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TCharacterBoneInfo>(TXMLPropertyFormatter&, char const*, TCharacterBoneInfo&, TArchive&);
+
+void ICharacter::GetScriptCharacterHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f100
+{
+	m_script->GetHierarchyNames(names);
+}
+
+void ICharacter::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1052dd40
+{
+	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
+	aProspect.type = GTARGETTYPE_CHARACTER;
+}
+
+void ICharacter::SetPlayerStun(void* lpvData) // FUNCTION: SHH 0x10531640
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_StunCurrentPoints = (float)value;
+}
+
+void ICharacter::SetPlayerMaxStun(void* lpvData) // FUNCTION: SHH 0x10531670
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_StunCurrentPoints = (float)value;
+	pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
+}
+
+void ICharacter::SetTargetStun(void* lpvData) // FUNCTION: SHH 0x105316b0
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+		pChar->m_StunCurrentPoints = (float)value;
+}
+
+void ICharacter::SetTargetMaxStun(void* lpvData) // FUNCTION: SHH 0x105316e0
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+	{
+		pChar->m_StunCurrentPoints = (float)value;
+		pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
+	}
 }

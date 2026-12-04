@@ -14,7 +14,7 @@ namespace physics
 {
 struct TPhantom : public TCollisionRep, public TEntityNode<TPhantom>
 {
-	RTTI_DECLARE(TPhantom, TCollisionRep)
+	RTTI_DECLARE_NO_ID(TPhantom, TCollisionRep)
 	TPhantom(IObject* owner, const TPhantomProps& props, hkpShape* shape); // havokphantom.cpp:95
 	virtual ~TPhantom(); // override, havokphantom.cpp:156
 	void Init(); // havokphantom.cpp:170
@@ -45,6 +45,12 @@ private:
 	hkpShape* m_shape;
 	int m_bActiveListCount;
 };
+
+inline bool TPhantom::IsOffset() const
+{
+	const TVector& offset = m_props.m_offset;
+	return offset.x != 0.0 || offset.y != 0.0 || offset.z != 0.0;
+}
 }
 
 #endif

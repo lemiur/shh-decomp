@@ -68,7 +68,7 @@ extern short sq_idx_Amnion_HF_R3_HeadHit;
 
 extern short sq_idx_BloodBoss_Bi_TransFromStun;
 extern short sq_idx_BloodBoss_Bi_TransFromStun_Two;
-
+extern short sq_idx_BloodBoss_HeartBeatStop_Layer;
 extern short sq_idx_Feral_IdleF_Trans_IdleL;
 extern short sq_idx_Feral_IdleF_Trans_IdleR;
 extern short sq_idx_Feral_IdleF_Trans_RunF;

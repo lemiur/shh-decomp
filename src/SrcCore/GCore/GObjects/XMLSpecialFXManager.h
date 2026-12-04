@@ -131,4 +131,52 @@ private:
 	TXMLEffectsGroupManager m_effectsGroupMgr; /* +0x244 */
 }; // sizeof 0x270 (X360: 0x260)
 
+#include "xmlspecialfx_fogfx.hpp"
+#include "xmlspecialfx_weatherfxtextures.hpp"
+#include "xmlspecialfx_weatherrainfx.hpp"
+#include "xmlspecialfx_weathersnowfx.hpp"
+#include "xmlspecialfx_weatherfogfx.hpp"
+#include "xmlspecialfx_cinemafiltertintfx.hpp"
+#include "xmlspecialfx_cinemafilterbrightnessfx.hpp"
+#include "xmlspecialfx_cinemafiltertonemapfx.hpp"
+#include "xmlspecialfx_cinemafilterbloomfx.hpp"
+#include "xmlspecialfx_cinemafilterdepthoffieldfx.hpp"
+#include "xmlspecialfx_cinemafiltergrainfx.hpp"
+#include "xmlspecialfx_weatherparticlefogfx.hpp"
+#include "xmlspecialfx_motionblur.hpp"
+#include "xmlspecialfx_heathazefx.hpp"
+
+// The PDB places one factory branch per line. The macro name is unrecorded.
+#define XML_SPECIAL_FX(Type) \
+	if (!StrICmp(name, Type::XML_GetName())) \
+	{ \
+		TXMLSpecialFX* p = new Type; \
+		p->XML_Serialize(f); \
+		return p; \
+	}
+
+inline TXMLSpecialFX* TXMLSpecialFXGroupList::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10362550
+{
+	XML_SPECIAL_FX(TDepthOfFieldFX)
+	XML_SPECIAL_FX(TFogFX)
+	XML_SPECIAL_FX(TWeatherFXTextures)
+	XML_SPECIAL_FX(TWeatherRainFX)
+	XML_SPECIAL_FX(TWeatherSnowFX)
+	XML_SPECIAL_FX(TWeatherFogFX)
+	XML_SPECIAL_FX(TCinemaFilterTintFX)
+	XML_SPECIAL_FX(TCinemaFilterBrightnessFX)
+	XML_SPECIAL_FX(TCinemaFilterToneMapFX)
+	XML_SPECIAL_FX(TCinemaFilterBloomFX)
+	XML_SPECIAL_FX(TCinemaFilterDepthOfFieldFX)
+	XML_SPECIAL_FX(TCinemaFilterGrainFX)
+	XML_SPECIAL_FX(TWeatherParticleFogFX)
+	XML_SPECIAL_FX(TMotionBlurFX)
+	XML_SPECIAL_FX(THeatHazeFX)
+
+	return 0;
+}
+
+#undef XML_SPECIAL_FX
+
+
 #endif
