@@ -10,7 +10,7 @@
 
 enum { GlobalStreamingGroup = -1 };
 enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_LARGEST = 0x10 };
-
+static const STD_CRITSEC_CATEGORY STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(35); // The PC build locks the trigger list with 35; the shared enum's STREAMGROUPTRIGGERLIST is 34.
 TSynchronizationEvent* TStreamManager::s_pIOSyncEvent;
 TSynchronizationEvent* TStreamManager::s_pStreamThreadSignal;
 volatile bool TStreamManager::s_bStreamThreadBusy; // volatile: X360 PDB streaming state member.
@@ -3576,7 +3576,7 @@ void TStreamManager::UnloadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f313
 
 
 
-void TStreamManager::LoadStreamGroup(int GroupIndex) // STUB: SHH 0x10f31370 // Open. The shared critical-section enum is 34, and the PC call uses 35 for the trigger-list lock.
+void TStreamManager::LoadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31370
 {
 	if (!m_bStreamingEnabled)
 		return;
@@ -3585,7 +3585,7 @@ void TStreamManager::LoadStreamGroup(int GroupIndex) // STUB: SHH 0x10f31370 // 
 	if (m_ShutDownState != SD_Idle)
 		return;
 
-	TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST).Enter();
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC).Enter();
 	if (s_numPendingGroups >= (int)(sizeof(s_pendingGroupList) / sizeof(s_pendingGroupList[0])))
 	{
 		Warning(WARNING_LevelDesign, "Too many groups have been triggered.  Some requests will be ignored.");
@@ -3603,7 +3603,7 @@ void TStreamManager::LoadStreamGroup(int GroupIndex) // STUB: SHH 0x10f31370 // 
 	}
 	if (!bFound)
 		s_pendingGroupList[s_numPendingGroups++] = GroupIndex;
-	TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST).Exit();
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC).Exit();
 }
 
 
