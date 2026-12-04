@@ -1,10 +1,10 @@
 #include "AIGoalAttackOpportunity.h"
 #include "AIWorldState.h"
 #include "GObjects/AI.h"
-
-
-
-
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "IAttackOpportunity.h"
+#include "AITools.h"
 
 
 
@@ -49,32 +49,32 @@ TAIGoalAttackOpportunity::TAIGoalAttackOpportunity() : m_pAttackOpportunity(0), 
 
 
 
-void TAIGoalAttackOpportunity::CalculateGoalRelevance() // STUB: SHH 0x106850a0
+void TAIGoalAttackOpportunity::CalculateGoalRelevance() // FUNCTION: SHH 0x106850a0
 {
 
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetBrain()->Get_CurrentGoal() == this)
+	{
+		if (!OpportunityStillExists())
+		{
+
+			ClearGoalRelevance();
+			return;
+		}
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_eGoalType);
+		return;
+	}
 
 
 
+	m_pAttackOpportunity = FindBestAttackOpportunity();
+	if (m_pAttackOpportunity)
+	{
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_eGoalType);
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ClearGoalRelevance();
 }
 
 bool TAIGoalAttackOpportunity::ReplanRequired() // FUNCTION: SHH 0x10685180
@@ -97,23 +97,23 @@ bool TAIGoalAttackOpportunity::ReplanRequired() // FUNCTION: SHH 0x10685180
 
 
 
-void TAIGoalAttackOpportunity::ActivateGoal() // STUB: SHH 0x106851a0
+void TAIGoalAttackOpportunity::ActivateGoal() // FUNCTION: SHH 0x106851a0
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateGoal();
 
 
 
 
 
 
+	m_hPrimaryTarget = m_pAI->GetBrain()->Get_TargetObject();
 
-
-
-
-
+	if (m_pAttackOpportunity && m_pAttackOpportunity->GetMode() == IAttackOpportunity::MODE_AttackObject)
+	{
+		m_pAI->GetBrain()->Set_ScriptedTargetObject(m_pAttackOpportunity->GetAttackObject()->GetID());
+		m_pAI->GetBrain()->Set_InvalidateTarget(true);
+	}
 }
-
-
 
 
 
@@ -136,25 +136,25 @@ void TAIGoalAttackOpportunity::DeactivateGoal() // FUNCTION: SHH 0x10685290
 
 
 
-void TAIGoalAttackOpportunity::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x106852c0
+void TAIGoalAttackOpportunity::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x106852c0 // Slot order: retail places pAI and subjectID after the condition temps (an inline helper?), ours at the top.
 {
-	// Recover the world-state satisfaction checks.
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pAttackOpportunity)
+	{
+		if (m_pAttackOpportunity->GetMode() == IAttackOpportunity::MODE_UseHint)
+		{
+			TAI* pAI = m_pAI;
+			unsigned int subjectID = TAITools::GetAIObjectID(pAI);
+			worldState.SetWSProp(WSK_UsingNode, subjectID, WST_HObject, m_pAttackOpportunity->GetID());
+		}
+		else
+		{
+			m_hAttackObj = m_pAttackOpportunity->GetAttackObject()->GetID();
+			TAI* pAI = m_pAI;
+			unsigned int subjectID = TAITools::GetAIObjectID(pAI);
+			worldState.SetWSProp(WSK_ObjectDestroyed, subjectID, WST_HObject, m_hAttackObj);
+		}
+	}
 }
-
-
-
-
 
 
 
@@ -244,4 +244,4 @@ bool TAIGoalAttackOpportunity::OpportunityStillExists() // STUB: SHH 0x106855e0
 
 // FUNCTION: SHH 0x10685880 ?HandleBuildPlanFailure@TAIGoalBase@@UAEXXZ
 // FUNCTION: SHH 0x106858b0 ?UpdateTaskStatus@TAIGoalBase@@UAEXXZ
-// STUB: SHH 0x10685900 ?GetAttackObject@IAttackOpportunity@@QAE?AU?$IInstancePtr@UIObject@@@@XZ // Needs the retail caller to emit the inline accessor.
+// FUNCTION: SHH 0x10685900 ?GetAttackObject@IAttackOpportunity@@QAE?AU?$IInstancePtr@UIObject@@@@XZ

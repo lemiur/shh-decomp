@@ -1,10 +1,10 @@
 #include "AIActionSearch.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
-
-
+#include "AIBrain.h"
+#include "AITools.h"
+#include "AIWeaponTools.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -80,20 +80,20 @@ void TAIActionSearch::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION:
 
 
 
-void TAIActionSearch::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067f170
+void TAIActionSearch::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067f170
 {
-	// Recover the retail control flow and call sites.
+	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
 
 
 
+	if (TAIWeaponTools::HasAnyWeapon(pAI) && TAITools::ShouldAttack(pAI, pAI->GetBrain()->Get_TargetObject(), true))
+	{
+		m_dynWorldStatePreconditions.SetWSProp(WSK_WeaponArmed, 0, WST_Int, 1);
 
 
-
-
-
-
-
-
+		if (TAIWeaponTools::HasRangedWeapon(pAI, true))
+			m_dynWorldStatePreconditions.SetWSProp(WSK_WeaponLoaded, 0, WST_Int, 1);
+	}
 }
 
 
@@ -307,19 +307,19 @@ void TAIActionSearch::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067f870 // 
 
 
 
-void TAIActionSearch::ClearSearchTask(TAI* pAI, TAIWMFact* pFact) // STUB: SHH 0x1067f8c0
+void TAIActionSearch::ClearSearchTask(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x1067f8c0
 {
-	// Recover the retail control flow and call sites.
-
-
-
-
-
-
-
-
-
-
+	if (pFact)
+	{
+		pAI->GetWorkingMemory()->ClearWMFact(pFact);
+	}
+	else
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetTaskType(TASK_Search, 1.0f);
+		pAI->GetWorkingMemory()->ClearWMFact(factQuery);
+	}
 }
 
 

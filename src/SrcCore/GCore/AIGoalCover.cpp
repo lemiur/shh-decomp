@@ -1,7 +1,7 @@
 #include "AIGoalCover.h"
 #include "AIWorldState.h"
 #include "GObjects/AI.h"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -147,12 +147,12 @@ void TAIGoalCover::UpdateTaskStatus() // FUNCTION: SHH 0x10686980
 
 }
 
-void TAIGoalCover::ClearCoverDesire() // STUB: SHH 0x106869c0
+void TAIGoalCover::ClearCoverDesire() // FUNCTION: SHH 0x106869c0
 {
-	// Recover the retail control flow and call sites.
-
-
-
+	TAIWMFact factDesire;
+	factDesire.SetFactType(FACT_Desire, 1.0f);
+	factDesire.SetDesireType(DESIRE_Cover, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(factDesire);
 }
 
 unsigned int TAIGoalCover::FindValidCoverHint() // STUB: SHH 0x10686a70

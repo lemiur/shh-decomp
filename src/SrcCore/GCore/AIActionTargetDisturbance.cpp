@@ -1,7 +1,7 @@
 #include "AIActionTargetDisturbance.h"
 #include "GObjects/AI.h"
 #include "AIWorkingMemory.h"
-
+#include "AIBrain.h"
 
 
 
@@ -75,36 +75,36 @@ bool TAIActionTargetDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 
 
-void TAIActionTargetDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x10681fd0
+void TAIActionTargetDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10681fd0
 {
 
 
 
-	// Recover the activation and state-machine calls.
+	if (!pAI)
+		return;
 
 
 
 
 
+	TAIWMFact* pFact = FindValidTarget(pAI);
+	if (!pFact)
+		return;
 
 
 
 
 
+	unsigned int hTarget = pFact->GetTargetObject();
+
+	if (hTarget == pAI->GetBrain()->Get_TargetObject() && pAI->GetBrain()->Get_TargetType() == TARGET_Disturbance)
+		return;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
+	TargetDisturbance(pAI, pFact);
 }
 
 
