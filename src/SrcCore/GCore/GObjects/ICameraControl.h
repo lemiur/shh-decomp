@@ -605,7 +605,7 @@ struct ICameraControlManager : public IEntity {
 	bool IsCameraLocked() const { return m_IsCameraLocked; } // icameracontrol.h:342
 	void SetCameraLocked(bool value); // icameracontrol.cpp:1131
 	bool IsCameraInputLocked() const { return m_IsCameraInputLocked; } // icameracontrol.h:345
-	void SetCameraInputLocked(bool value); // icameracontrol.h:346
+	void SetCameraInputLocked(bool value) { m_IsCameraInputLocked = value; } // icameracontrol.h:346
 	const TMatrix4& GetLockedCameraMatrix() const;
 	void SetLockedCameraMatrix(const TMatrix4& LockedMatrix); // icameracontrol.cpp:1162
 	float GetLockedFOV() const;
