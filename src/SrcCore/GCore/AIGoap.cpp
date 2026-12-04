@@ -25,7 +25,7 @@
 #include "AIWeaponMgr.h"
 #include "AIDialogMgr.h"
 #include "AIPathKnowledgeMgr.h"
-
+#include "AIDatabase.h"
 
 
 
@@ -529,41 +529,41 @@ void TAI::UpdateOrientationPlane() // STUB: SHH 0x10600ee0 // TVector::Length is
 
 
 
+void TAI::UpdateConfidence(float fElapsed) // STUB: SHH 0x10600fd0 // Set_Confidence needs the MathMin(MathMax()) clamp; the frame is still 4 bytes short.
+{
+	int nAggression = GetBrain()->Get_AggressionLevel();
+	float fConfidence = GetBrain()->Get_Confidence();
+	TAIDB_ConstantsRecord* pConstantsDB = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
+
+	ASSERTMSG(pConstantsDB, "AI Constants DB record could not be retrieved.");
 
 
 
 
 
+	if (fConfidence <= 0.0)
+	{
+		if (nAggression > 0)
+		{
+			nAggression--;
+			fConfidence = 100.0f;
+		}
+	}
+	else if (fConfidence >= 200.0)
+	{
+		if (nAggression + 1 < pConstantsDB->m_dAggressionLevels.Length())
+		{
+			nAggression++;
+			fConfidence = 100.0f;
+		}
+	}
 
 
+	GetBrain()->Set_Confidence(fConfidence);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetBrain()->Set_AggressionLevel((EAIAggressionLevel)nAggression);
+}
 
 
 
@@ -774,33 +774,79 @@ void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 
 
 
+void TAI::LayerState(EAIState eState) // FUNCTION: SHH 0x10601a20
+{
+	if (eState < 0 || eState >= TAITools::GetNumStates())
+		return;
 
 
 
+	ClearState(eState);
 
+	Mem_PushCategory("AI_AI_MEMCAT_STATE", MEMORYGROUP_PROGRAMMING);
+	TAIStateBase* pState = AllocateState(eState);
+	Mem_PopCategory("AI_AI_MEMCAT_STATE");
 
+	if (!pState)
+	{
+		ASSERTMSG(0, "TAI::SetState(): The state could not be allocated.");
+		return;
+	}
 
+	if (!pState->Initialize(this))
+	{
+		ASSERTMSG(0, "TAI::SetState(): The state could not be initialized.");
+		DestroyState(pState);
+		return;
+	}
 
+	m_dActiveStates[eState] = pState;
 
+	AI_DEBUG_MSG(8, this, "Planner", TString("State changed to %s [%s]", TAITools::StateNameFromEnum(eState), pState->m_sStateName.ToCharPtr()));
 
+}
 
+void TAI::SetState(EAIState eState) // FUNCTION: SHH 0x10601c30
+{
+	if (eState < 0 || eState >= TAITools::GetNumStates())
+		return;
 
 
 
 
 
+	ClearState(STATE_INVALID);
 
 
 
 
+	if (eState < 0 || eState >= TAITools::GetNumStates())
+		return;
 
 
 
+	Mem_PushCategory("AI_AI_MEMCAT_STATE", MEMORYGROUP_PROGRAMMING);
+	TAIStateBase* pState = AllocateState(eState);
+	Mem_PopCategory("AI_AI_MEMCAT_STATE");
 
+	if (!pState)
+	{
+		ASSERTMSG(0, "TAI::SetState(): The state could not be allocated.");
+		return;
+	}
 
+	if (!pState->Initialize(this))
+	{
+		ASSERTMSG(0, "TAI::SetState(): The state could not be initialized.");
+		DestroyState(pState);
+		return;
+	}
 
+	m_dActiveStates[eState] = pState;
 
+	AI_DEBUG_MSG(8, this, "Planner", TString("State changed to %s [%s]", TAITools::StateNameFromEnum(eState), pState->m_sStateName.ToCharPtr()));
 
+}
 
 
 
@@ -873,7 +919,20 @@ void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 
 
 
+void TAI::CreateObjects() // FUNCTION: SHH 0x10601f90
+{
+	m_pPathKnowledgeMgr = new TAIPathKnowledgeMgr;
+	m_pWorkingMemory = new TAIWorkingMemory;
+	m_pSensorMgr = new TAISensorMgr;
+	m_pWorldState = new TAIWorldState;
+	m_pGoalMgr = new TAIGoalMgr;
+	m_pMovement = new TAIMovement;
+	m_pTarget = new TAITarget;
+	m_pAttackMgr = new TAIAttackMgr;
+	m_pWeaponMgr = new TAIWeaponMgr;
+	m_pDialogMgr = new TAIDialogMgr;
 
+	m_pNavigationMgr = new TAINavigationMgr_NavMesh;
 
 
 
@@ -883,66 +942,7 @@ void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1113,11 +1113,45 @@ bool TAI::InitObjects() // FUNCTION: SHH 0x10602360
 
 
 
+void TAI::DestroyObjects() // FUNCTION: SHH 0x10602a30
+{
+	if (m_bRegistered)
+	{
+		TAIMgr::UnregisterAI(this);
+		m_bRegistered = false;
+	}
 
 
 
+	if (m_pPathKnowledgeMgr)
+		delete m_pPathKnowledgeMgr;
+	if (m_pWorkingMemory)
+		delete m_pWorkingMemory;
 
+	if (m_pGoalMgr)
+		delete m_pGoalMgr;
+	if (m_pSensorMgr)
+		delete m_pSensorMgr;
+	if (m_pMovement)
+		delete m_pMovement;
+	if (m_pTarget)
+		delete m_pTarget;
+	if (m_pAttackMgr)
+		delete m_pAttackMgr;
+	if (m_pWeaponMgr)
+		delete m_pWeaponMgr;
+	if (m_pWorldState)
+		delete m_pWorldState;
+	if (m_pNavigationMgr)
+		delete m_pNavigationMgr;
+	if (m_pBrain->Get_CurrentPlan())
+	{
+		delete m_pBrain->Get_CurrentPlan();
+		GetBrain()->Set_CurrentPlan(0);
+	}
 
+	if (m_pDialogMgr)
+		delete m_pDialogMgr;
 
 
 
@@ -1132,68 +1166,34 @@ bool TAI::InitObjects() // FUNCTION: SHH 0x10602360
 
 
 
+	FlushStates();
+	m_pDialogMgr = 0;
 
+	m_pNavigationMgr = 0;
 
+	m_pWorldState = 0;
 
 
+	m_pPathKnowledgeMgr = 0;
 
 
 
 
 
 
+	m_pWorkingMemory = 0;
+	m_pGoalMgr = 0;
+	m_pSensorMgr = 0;
+	m_pMovement = 0;
+	m_pTarget = 0;
+	m_pAttackMgr = 0;
+	m_pWeaponMgr = 0;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TAI::ClearState(EAIState eState) // FUNCTION: SHH 0x10602e40
 {
