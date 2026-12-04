@@ -48,4 +48,10 @@ enum SCRIPT_MESSAGES
 	SCRIPT_MESSAGE_SEPULCHER_CAM_SET_FAR_OFFSET = 23,
 }; // sizeof 0x4
 
+struct TBoolMessage : public TScriptMessage
+{
+	bool m_Value;
+	TBoolMessage(int MessageId, bool Value) : TScriptMessage(MessageId, sizeof(TBoolMessage)), m_Value(Value) {}
+};
+
 #endif
