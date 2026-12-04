@@ -19,8 +19,8 @@ public:
 		PRIORITY_TOI_HIGHER,
 		PRIORITY_TOI_FORCED
 	};
-
-	void setPriority(ConstraintPriority priority);
+protected: class hkpConstraintOwner* m_owner; public:
+	void setPriority(ConstraintPriority priority); class hkpConstraintOwner* getOwner() const { return m_owner; }
 };
 
 #endif

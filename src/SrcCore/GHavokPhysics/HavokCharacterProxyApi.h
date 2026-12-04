@@ -27,7 +27,7 @@ class hkpListShape : public hkpShape
 };
 
 class hkpPhantom : public hkpWorldObject
-{
+{ public: void removePhantomOverlapListener(class hkpPhantomOverlapListener* listener);
 };
 
 class hkpShapePhantom : public hkpPhantom

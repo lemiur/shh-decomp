@@ -38,4 +38,76 @@ TConsoleDebugDisplay* CreateMemoryDebugDisplay();
 
 }
 
+#include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
+#include "../../Slayer/Tools/HavokTools/HavokReflection.h"
+
+template <class T> class hkThreadLocalData;
+
+class hkMonitorStreamAnalyzer
+{
+public:
+	struct Node;
+};
+
+class hkMonitorStream
+{
+public:
+	static hkMonitorStream& getInstance();
+	void __cdecl reset();
+	void __cdecl resize(int newSize);
+	char* getStart() { return m_start; }
+	char* getCapacity() { return m_capacity; }
+
+	char* m_start;
+	char* m_end;
+	char* m_capacity;
+	char* m_capacityMinus16;
+	hkBool m_isBufferAllocatedOnTheHeap;
+
+	struct Command
+	{
+		const char* m_commandAndMonitor;
+	};
+
+	struct AddValueCommand : public Command
+	{
+		float m_value;
+	};
+
+	struct TimerCommand : public Command
+	{
+		unsigned int m_time0;
+		unsigned int m_time1;
+		void setTime();
+	};
+
+	struct TimerBeginListCommand : public TimerCommand
+	{
+		const char* m_nameOfFirstSplit;
+	};
+};
+
+extern hkThreadLocalData<hkMonitorStream*> hkMonitorStream__m_instance;
+
+namespace physics
+{
+
+bool CheckMonitorStream();
+
+struct TConsoleDebugDisplayHavokPerf : public TConsoleDebugDisplay
+{
+	RTTI_DECLARE_NO_ID(TConsoleDebugDisplayHavokPerf, TConsoleDebugDisplay) // FUNCTION: SHH 0x10f8b800 // FUNCTION: SHH 0x10f8b830 // FUNCTION: SHH 0x10f8b8b0 // FUNCTION: SHH 0x10f8b8e0
+	TConsoleDebugDisplayHavokPerf();
+	virtual void Show();
+	virtual void Hide();
+	virtual void DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent);
+
+private:
+	hkMonitorStreamAnalyzer::Node* m_statsTree;
+	hkMonitorStreamAnalyzer::Node* m_activeNode;
+};
+
+TConsoleDebugDisplay* CreatePerformanceDebugDisplay();
+}
+
 #endif

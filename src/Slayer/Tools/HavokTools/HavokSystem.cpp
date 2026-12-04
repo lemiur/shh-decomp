@@ -596,15 +596,15 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 // FUNCTION: SHH 0x108b61c0 ?removeReference@hkMemory@@QAEXXZ
 // STUB: SHH 0x108b6230 ?getCols@hkMatrix3@@QBEXAAVhkVector4@@00@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6320 ??0hkDefaultError@@QAE@P6AXPBDPAX@Z1@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6410 ?sectionBegin@hkError@@UAEXHPBD@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6420 ?sectionEnd@hkError@@UAEXXZ // Havok SDK routine at the prebuilt library boundary.
+
+
 // STUB: SHH 0x108b6430 ?setEnabled@hkDefaultError@@UAEXHVhkBool@@@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6480 ?isEnabled@hkDefaultError@@UAE?AVhkBool@@H@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b64c0 ?enableAll@hkDefaultError@@UAEXXZ // Havok SDK routine at the prebuilt library boundary.
+
 // STUB: SHH 0x108b64e0 ?message@hkDefaultError@@UAEHW4Message@hkError@@HPBD1H@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6670 ?showMessage@hkDefaultError@@IAEXPBDH00HVhkBool@@@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b68e0 ?sectionBegin@hkDefaultError@@UAEXHPBD@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6910 ?sectionEnd@hkDefaultError@@UAEXXZ // Havok SDK routine at the prebuilt library boundary.
+
+
 // STUB: SHH 0x108b6940 ??_EhkDefaultError@@UAEPAXI@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b69f0 ??1hkError@@UAE@XZ // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6a20 ??1?$hkPointerMap@HH@@QAE@XZ // Havok SDK routine at the prebuilt library boundary.
@@ -636,3 +636,26 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 // FUNCTION: SHH 0x108b71e0 ??3hkThreadMemory@@SAXPAX@Z
 // STUB: SHH 0x108b7200 ??$InstantiateHavokClass@UTErrorHandler@physics@@@factory@physics@@YAPAUTErrorHandler@1@XZ // The Havok singleton allocator expands thread-local access and allocateChunk inline.
 // STUB: SHH 0x108b72b0 ?releaseMemory@?$hkArray@H@@IAEXXZ // Havok SDK routine at the prebuilt library boundary.
+
+void hkError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b6410
+{
+}
+
+void hkError::sectionEnd() // FUNCTION: SHH 0x108b6420
+{
+}
+
+void hkDefaultError::enableAll() // FUNCTION: SHH 0x108b64c0
+{
+	m_disabledAssertIds.clear();
+}
+
+void hkDefaultError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b68e0
+{
+	m_sectionIds.pushBack(id);
+}
+
+void hkDefaultError::sectionEnd() // FUNCTION: SHH 0x108b6910
+{
+	m_sectionIds.popBack();
+}

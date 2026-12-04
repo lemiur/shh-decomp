@@ -53,4 +53,26 @@ inline bool TPhantom::IsOffset() const
 }
 }
 
+struct hkpCollidableAddedEvent;
+struct hkpCollidableRemovedEvent;
+
+class hkpPhantomOverlapListener
+{
+public:
+	virtual void collidableAddedCallback(const hkpCollidableAddedEvent& event) = 0;
+	virtual void collidableRemovedCallback(const hkpCollidableRemovedEvent& event) = 0;
+	virtual ~hkpPhantomOverlapListener() {}
+};
+
+namespace physics
+{
+struct TPhantomOverlapListener : public hkpPhantomOverlapListener
+{
+	virtual void collidableAddedCallback(const hkpCollidableAddedEvent& event);
+	virtual void collidableRemovedCallback(const hkpCollidableRemovedEvent& event);
+};
+
+extern TPhantomOverlapListener g_PhantomOverlapListener;
+}
+
 #endif
