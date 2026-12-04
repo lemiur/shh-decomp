@@ -114,12 +114,12 @@ scripting::TStyle::~TStyle() // FUNCTION: SHH 0x111adac0
 	FreeAnimations(false);
 }
 
-void scripting::TStyle::FreeAnimations(bool Force) // STUB: SHH 0x111adb20 // The length and array access temporaries occupy different frame slots.
+void scripting::TStyle::FreeAnimations(bool Force) // FUNCTION: SHH 0x111adb20
 {
 	for (unsigned int i = 0; i < m_animRef.Length(); ++i)
 	{
-		TResource_Base* pResource = m_animRef.At(i).hAnim.GetResourceBase();
-
+		TAnimRef& animRef = m_animRef.At(i);
+		TResource_Base* pResource = animRef.hAnim.GetResourceBase();
 		IStandard->base.pIF->Res()->Unlock(pResource, Force, false);
 	}
 
@@ -281,15 +281,15 @@ float scripting::TStyle::GetTime(TAnimPlayState* playstate) // FUNCTION: SHH 0x1
 
 
 
+TResource<HavokAnimationAPI::THavokAnimData> scripting::TStyle::GetMainAnimHandle() // FUNCTION: SHH 0x111ae2d0
+{
+	if (m_animRef.Length() >= 0) // NOTE: always true as written; the original tests >= 0.
+		return m_animRef[0].hAnim;
+	else if (m_children.Length() > 0)
+		return m_children.At(0).GetMainAnimHandle();
 
-
-
-
-
-
-
-
-
+	return TResource<HavokAnimationAPI::THavokAnimData>();
+}
 
 
 
@@ -306,93 +306,93 @@ void scripting::TStyle::GenerateNames(const char* name, TArray<TString>& outname
 
 
 
-void scripting::TStyle::InitializeStyle() // STUB: SHH 0x111ae3b0
+void scripting::TStyle::InitializeStyle() // FUNCTION: SHH 0x111ae3b0
 {
 
-	// statement
+	if (m_initialized)
+		return;
 
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+	switch (m_type)
+	{
+	case SEQ_STYLE_NONE:
+	case SEQ_STYLE_1ADDITIVE:
+	case SEQ_STYLE_2POSE:
+		break;
 
 
 
 
+	case SEQ_STYLE_1ANIM_AND_1ADDITIVE:
+		InitializeStyle1AnimAnd1Additive();
+		break;
+	case SEQ_STYLE_2ANIM:
+		InitializeStyle2Anim();
+		break;
+	case SEQ_STYLE_3ANIM:
+		InitializeStyle3Anim();
+		break;
+	case SEQ_STYLE_4ANIM:
+		InitializeStyle4Anim();
+		break;
+	case SEQ_STYLE_4ANIM_AND_CENTER:
+		InitializeStyle4AnimAndCenter();
+		break;
+	case SEQ_STYLE_4ANIM_AND_CENTER_ADDITIVE:
+		InitializeStyle4AnimAndCenterAdditive();
+		break;
+	case SEQ_STYLE_5ANIM:
+		InitializeStyle5Anim();
+		break;
+	case SEQ_STYLE_N_ANIM:
+		InitializeStyleNAnim();
+		break;
 
 
-	// statement
-	// statement
+	case SEQ_STYLE_8ANIM:
+		InitializeStyle8Anim();
+		break;
+	case SEQ_STYLE_8ANIM_AND_CENTER:
+		InitializeStyle8AnimAndCenter();
+		break;
+	case SEQ_STYLE_8ANIM_AND_CENTER_ADDITIVE:
+		InitializeStyle8AnimAndCenterAdditive();
+		break;
+	case SEQ_STYLE_15ANIM:
+		InitializeStyle15Anim();
+		break;
+	case SEQ_STYLE_20ANIM:
+		InitializeStyle20Anim();
+		break;
+	case SEQ_STYLE_20ANIM_AND_CENTER:
+		InitializeStyle20AnimAndCenter();
+		break;
+	case SEQ_STYLE_40ANIM_AND_CENTER:
+		InitializeStyle40AnimAndCenter();
+		break;
+	default:
 
-	// statement
-	// statement
+		ASSERTMSG(0, "Unknown style type");
+		break;
+	}
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
+	m_initialized = true;
 }
 
 
-void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // STUB: SHH 0x111ae590
+void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // STUB: SHH 0x111ae590 // Retail expands the first TStyle() inline and calls the second out of line; ours expands both.
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 2);
+	m_children.Reserve(2);
 
-	// statement
-	// statement
-	// statement
-	// statement
+	m_children.Add(TStyle());
+	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[0]);
+	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_1ADDITIVE);
+	m_children.At(m_children.Length() - 1).InitializeStyle();
 
-	// statement
-	// statement
-	// statement
-	// statement
+	m_children.Add(TStyle());
+	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[1]);
+	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
+	m_children.At(m_children.Length() - 1).InitializeStyle();
 
 }
 
@@ -628,79 +628,79 @@ void scripting::TStyle::InitializeStyle40AnimAndCenter() // FUNCTION: SHH 0x111a
 
 
 
-void scripting::TStyle::InitializeMesh(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b00d0
+void scripting::TStyle::InitializeMesh(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b00d0
 {
-	// statement
-	// statement
+	ASSERT(playstate->m_numAnimations < MAX_SLOT_ANIM);
+	ASSERT(playstate->m_numAnimations >= 0);
 
-	// statement
+	switch (m_type)
+	{
 
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+	case SEQ_STYLE_NONE:
+		InitializeMesh1Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
 
 
 
-	// statement
-	// statement
+	case SEQ_STYLE_1ADDITIVE:
+		InitializeMesh1Additive(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_2POSE:
+		InitializeMesh2Pose(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+
+
+	case SEQ_STYLE_1ANIM_AND_1ADDITIVE:
+		InitializeMesh2Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
 
 
 
+	case SEQ_STYLE_2ANIM:
+		InitializeMesh2Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_3ANIM:
+		InitializeMesh3Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_4ANIM:
+		InitializeMesh4Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_4ANIM_AND_CENTER:
+	case SEQ_STYLE_4ANIM_AND_CENTER_ADDITIVE:
+		InitializeMesh4AnimAndCenter(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_5ANIM:
+		InitializeMesh5Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_N_ANIM:
+		InitializeMeshNAnim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_8ANIM:
+		InitializeMesh8Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_8ANIM_AND_CENTER:
+	case SEQ_STYLE_8ANIM_AND_CENTER_ADDITIVE:
+		InitializeMesh8AnimAndCenter(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_15ANIM:
+		InitializeMesh15Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_20ANIM:
+		InitializeMesh20Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_20ANIM_AND_CENTER:
+		InitializeMesh20AnimAndCenter(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	case SEQ_STYLE_40ANIM_AND_CENTER:
+		InitializeMesh40AnimAndCenter(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+		break;
+	default:
+		ASSERTMSG(0, "Unknown style type");
+		break;
+	}
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
+	ASSERT(playstate->m_numAnimations < MAX_SLOT_ANIM);
+	ASSERT(playstate->m_numAnimations >= 0);
 }
 
 
