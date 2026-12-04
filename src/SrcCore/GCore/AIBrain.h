@@ -317,6 +317,8 @@ public:
 	void Set_LastAttackTimeRanged(float fTime) { m_fLastAttackTimeRanged = fTime; }
 	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
+	bool Get_TargetIsWalkable() const { return m_bTargetIsWalkable; }
+	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 }; // sizeof 0x2C0
 
 
