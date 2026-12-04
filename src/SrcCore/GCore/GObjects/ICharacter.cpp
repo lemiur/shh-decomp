@@ -4138,11 +4138,11 @@ void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 
 
 
-
-
-
-
-
+void ICharacter::PlayLoopingFootstep(const char* loopID, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // FUNCTION: SHH 0x10522dc0
+{
+	if (m_pFootstepManager)
+		m_pFootstepManager->PlayLooping(loopID, TIDStringLiteral("Default"), footstepType, option, boneName, volume, range);
+}
 
 void ICharacter::StopLoopingFootstep(const char* loopID) // FUNCTION: SHH 0x10522e60
 {
@@ -4219,10 +4219,10 @@ const char* ICharacter::Cine_GetScriptName() // FUNCTION: SHH 0x10522ff0
 {
 	return pBaseInformation ? pBaseInformation->m_ScriptName : "";
 }
-
-
-
-
+bool ICharacter::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x10523030
+{
+	return nType == 20007 || nType == 20005 || nType == 1007 || nType == 20004 || nType == 20003 || nType == 20006 || nType == 10001 || IObject::Cine_IsEventTypeSupported(nType);
+}
 
 bool ICharacter::Cine_IsPlaying() // FUNCTION: SHH 0x105230b0
 {
@@ -7379,19 +7379,19 @@ bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
 
 
 
+int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0x1052f2c0
+{
+	if (name.IsEmpty())
+		return -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	const TArray<TRegisterCapsule>& capsules = pCapsules->m_dList;
+	for (int i = 0; i < capsules.Length(); i++)
+	{
+		if (capsules[i].pCreatedFrom->m_name == name)
+			return i;
+	}
+	return -1;
+}
 
 
 
@@ -7531,10 +7531,10 @@ void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCT
 
 
 
-
-
-
-
+localization::TText ICharacter::GetSpeakerName() // FUNCTION: SHH 0x1052fff0
+{
+	return m_pSpeakerName;
+}
 
 TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 {
