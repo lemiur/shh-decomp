@@ -1,8 +1,8 @@
 #include "AIActionCoverInSuppressed.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
+#include "AITools.h"
+#include "IAIHint.h"
 
 
 
@@ -85,7 +85,7 @@ bool TAIActionCoverInSuppressed::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 }
 
-void TAIActionCoverInSuppressed::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067a580
+void TAIActionCoverInSuppressed::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067a580
 {
 
 
@@ -93,11 +93,11 @@ void TAIActionCoverInSuppressed::ActivateAction(TAI* pAI, TAIWorldState& worldSt
 
 
 
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldStateGoal);
 
+	TAITools::OfferDialog(pAI, "SCM");
 
-
-
+	pAI->SetState(STATE_Sequence);
 }
 
 void TAIActionCoverInSuppressed::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067a5c0
@@ -119,19 +119,19 @@ bool TAIActionCoverInSuppressed::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1
 
 }
 
-bool TAIActionCoverInSuppressed::ValidateAction(TAI* pAI) // STUB: SHH 0x1067a620
+bool TAIActionCoverInSuppressed::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067a620
 {
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
-	return false;
+	if (!AtValidCoverHint(pAI, 0, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
+	return true;
 }
 
 void TAIActionCoverInSuppressed::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x1067a670

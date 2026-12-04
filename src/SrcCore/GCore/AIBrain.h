@@ -169,7 +169,7 @@ struct TAIBrain
 	bool Get_CanAttackRanged() const { return m_bCanAttackRanged; }
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
-
+	bool Get_TargetVisibleFromWeapon() const { return m_bTargetVisibleFromWeapon; }
 protected:
 	TAI* m_pAI; /* +0x030 */
 	TAIGoalBase* m_pGoalBase; /* +0x034 */

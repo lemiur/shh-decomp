@@ -1,6 +1,7 @@
 #include "AISensorHintBase.h"
 #include "StdDynArray.hpp"
 #include "StdDynArray.hpp"
+#include "IAIHint.h"
 
 
 
@@ -34,10 +35,9 @@
 
 
 
-
-TAISensorHintBase::TAISensorHintBase() : m_nKnownNodes(0) // STUB: SHH 0x10690760 // Recover the template member construction and constructor frame.
+TAISensorHintBase::TAISensorHintBase() : m_nKnownNodes(0) // FUNCTION: SHH 0x10690760
 {
-	m_dHints.SetAllocLength(128);
+	m_dHints.Reserve(128);
 }
 
 TAISensorHintBase::~TAISensorHintBase() // FUNCTION: SHH 0x106907f0
@@ -125,21 +125,21 @@ bool TAISensorHintBase::SetupValidator(TAIHintValidatorStruct& validator) // FUN
 
 }
 
-bool TAISensorHintBase::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // STUB: SHH 0x10690a90
+bool TAISensorHintBase::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // FUNCTION: SHH 0x10690a90
 {
-	// Recover the retail control flow and call sites.
-
-	return false;
-
-
-
+	if (!pHint)
+	{
+		return false;
+	}
 
 
 
+	if (!pHint->CanUseAutonomously())
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 

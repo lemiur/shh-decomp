@@ -1,6 +1,6 @@
 #include "AIGoalSearchForLostTarget.h"
 #include "AIWorldState.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -40,9 +40,9 @@ TAIGoalSearchForLostTarget::TAIGoalSearchForLostTarget() // FUNCTION: SHH 0x1068
 
 }
 
-TAIGoalSearchForLostTarget::~TAIGoalSearchForLostTarget() // STUB: SHH 0x1068a300
+TAIGoalSearchForLostTarget::~TAIGoalSearchForLostTarget() // FUNCTION: SHH 0x1068a300
 {
-	// Recover member and base teardown.
+
 }
 
 
@@ -210,14 +210,14 @@ IAIHint* TAIGoalSearchForLostTarget::FindBestSearchHint() // STUB: SHH 0x1068a71
 
 
 
-bool TAIGoalSearchForLostTarget::ReplanRequired() // STUB: SHH 0x1068a930
+bool TAIGoalSearchForLostTarget::ReplanRequired() // FUNCTION: SHH 0x1068a930
 {
-	// Recover the retail control flow and call sites.
+	if (m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+	{
+		return true;
+	}
+
 	return false;
-
-
-
-
 }
 
 

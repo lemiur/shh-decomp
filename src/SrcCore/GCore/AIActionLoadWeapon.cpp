@@ -1,6 +1,6 @@
 #include "AIActionLoadWeapon.h"
 #include "GObjects/AI.h"
-
+#include "AIWeaponTools.h"
 
 
 
@@ -101,23 +101,23 @@ void TAIActionLoadWeapon::ActivateAction(TAI* pAI, TAIWorldState& worldState) //
 
 
 
-bool TAIActionLoadWeapon::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067cc10
+bool TAIActionLoadWeapon::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067cc10
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!TAIWeaponTools::HasRangedWeapon(pAI, true))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 
@@ -128,21 +128,21 @@ bool TAIActionLoadWeapon::ValidateContextPreconditions(TAI* pAI, TAIWorldState& 
 
 
 
-bool TAIActionLoadWeapon::ValidateAction(TAI* pAI) // STUB: SHH 0x1067cc60
+bool TAIActionLoadWeapon::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067cc60
 {
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
-	return false;
-
-
-
-
-
-
-
-
+	if (StateFailed(pAI, STATE_Sequence))
+	{
+		return false;
+	}
 
 
+
+	return true;
 }
 
 

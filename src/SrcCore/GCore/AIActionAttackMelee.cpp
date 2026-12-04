@@ -242,17 +242,17 @@ bool TAIActionAttackMelee::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10677f2
 
 
 
-void TAIActionAttackMelee::DeactivateAction(TAI* pAI) // STUB: SHH 0x10677f60
+void TAIActionAttackMelee::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10677f60
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
+	if (!pAI)
+	{
+		return;
+	}
 
-
-
-
-
-
-
+	pAI->UpdateStalkTarget(0);
+	pAI->ClearState(STATE_Stalk);
 }
 
 void TAIActionAttackMelee::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10677fa0

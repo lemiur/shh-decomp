@@ -1,8 +1,8 @@
 #include "AISensorHearCharacter.h"
 #include "AIWorldState.h"
-
-
-
+#include "GObjects/AI.h"
+#include "AISensorMgr.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -65,10 +65,10 @@ void TAISensorHearCharacter::Load() // FUNCTION: SHH 0x1068fac0
 
 
 
-float TAISensorHearCharacter::GetSenseDistSq(float fStimRadius) // STUB: SHH 0x1068fad0
+float TAISensorHearCharacter::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x1068fad0
 {
-	// Recover the retail control flow and call sites.
-	return 0;
+	float fSenseDist = m_pAI->GetHearingRange() + fStimRadius;
+	return fSenseDist * fSenseDist;
 }
 
 
@@ -184,19 +184,19 @@ float TAISensorHearCharacter::IncreaseStimulation(float fCurrentStim, float fRat
 
 
 
-void TAISensorHearCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // STUB: SHH 0x1068fef0
+void TAISensorHearCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x1068fef0
 {
-	// Recover the retail control flow and call sites.
+	if (!pFactList)
+	{
+		return;
+	}
 
 
 
 
-
-
-
-
+	float fCompareTime = (float)m_pAI->GetSensorMgr()->GetStimulusListNewIterationTime();
+	m_pAI->GetWorkingMemory()->CollectFactsUnupdated(FACT_Disturbance, pFactList, fCompareTime);
 }
-
 
 
 

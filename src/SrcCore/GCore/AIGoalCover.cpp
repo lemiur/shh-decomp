@@ -1,6 +1,6 @@
 #include "AIGoalCover.h"
 #include "AIWorldState.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -135,14 +135,14 @@ void TAIGoalCover::CalculateGoalRelevance() // STUB: SHH 0x106864a0
 
 
 
-void TAIGoalCover::UpdateTaskStatus() // STUB: SHH 0x10686980
+void TAIGoalCover::UpdateTaskStatus() // FUNCTION: SHH 0x10686980
 {
 
 
-	// Recover the update calls and state transitions.
-
-
-
+	if (IsWSSatisfied(*m_pAI->GetWorldState()))
+	{
+		ClearCoverDesire();
+	}
 
 
 }

@@ -1,12 +1,12 @@
 #include "AIWeaponMgr.h"
 #include "AITools.h"
 #include "StdAssert.h"
-
-
-
-
-
-
+#include "AIWeaponTools.h"
+#include "AIWorldState.h"
+#include "GObjects/AI.h"
+#include "GObjects/CharacterInventory.h"
+#include "GObjects/IPickup.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -96,35 +96,35 @@ void TAIWeaponMgr::Update() // FUNCTION: SHH 0x10618f80
 
 
 
-void TAIWeaponMgr::UpdateArmAndLoadStatus(TAI* pAI) // STUB: SHH 0x10618fb0
+void TAIWeaponMgr::UpdateArmAndLoadStatus(TAI* pAI) // FUNCTION: SHH 0x10618fb0
 {
-	// Requires the weapon and world-state predicates.
 
 
 
+	int nAmmoMax = 0; // R36: The original initializes the ammo counts before the weapon status checks.
+	int nAmmoCount = 0; // R36: See nAmmoMax.
+	int nAmmoPerShot = 0; // R36: See nAmmoMax.
 
 
 
+	IPickup* pHeldItem = pAI->m_pCharacter->Inventory()->HeldItem();
+	if (!pHeldItem || (!pHeldItem->Weapon_HasMeleeComponent() && !pHeldItem->Weapon_HasRangedComponent()))
+	{
+		pAI->GetWorldState()->SetWSProp(WSK_WeaponArmed, TAITools::GetAIObjectID(pAI), WST_Int, 0);
+	}
+	else
+	{
+		pAI->GetWorldState()->SetWSProp(WSK_WeaponArmed, TAITools::GetAIObjectID(pAI), WST_Int, 1);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TAIWeaponTools::CurrentWeaponHasAmmo(pAI))
+	{
+		pAI->GetWorldState()->SetWSProp(WSK_WeaponLoaded, TAITools::GetAIObjectID(pAI), WST_Int, 0);
+	}
+	else
+	{
+		pAI->GetWorldState()->SetWSProp(WSK_WeaponLoaded, TAITools::GetAIObjectID(pAI), WST_Int, 1);
+	}
 }

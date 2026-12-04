@@ -1,7 +1,7 @@
 #include "AIActionAttackMeleeWait.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
+#include "AITools.h"
 
 
 
@@ -242,17 +242,17 @@ bool TAIActionAttackMeleeWait::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-void TAIActionAttackMeleeWait::DeactivateAction(TAI* pAI) // STUB: SHH 0x106784a0
+void TAIActionAttackMeleeWait::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106784a0
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
+	if (!pAI)
+	{
+		return;
+	}
 
-
-
-
-
-
-
+	pAI->UpdateStalkTarget(0);
+	pAI->ClearState(STATE_Stalk);
 
 }
 
@@ -264,11 +264,11 @@ void TAIActionAttackMeleeWait::DeactivateAction(TAI* pAI) // STUB: SHH 0x106784a
 
 
 
-bool TAIActionAttackMeleeWait::UpdateAction(TAI* pAI, float fElapsed) // STUB: SHH 0x106784e0
+bool TAIActionAttackMeleeWait::UpdateAction(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x106784e0
 {
-	// Recover the update calls and state transitions.
-	return false;
-
+	Parent::UpdateAction(pAI, fElapsed);
+	TAITools::OfferDialog(pAI, "TNT");
+	return true;
 }
 
 void TAIActionAttackMeleeWait::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10678520

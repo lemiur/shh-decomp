@@ -46,23 +46,23 @@ TAIActionTargetCharacter::TAIActionTargetCharacter() : m_bRecordFirstThreat(true
 
 
 
-bool TAIActionTargetCharacter::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10681580
+bool TAIActionTargetCharacter::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10681580
 {
-	// Recover the condition checks and early returns.
-	return false;
+
+
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!FindValidTarget(pAI))
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
