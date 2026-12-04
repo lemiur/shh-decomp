@@ -145,7 +145,7 @@ void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 
 
 
-void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072d820
+inline void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072d820
 {
 	if (pHandle->m_ownerID)
 	{
@@ -553,7 +553,29 @@ TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // STUB: SHH 0x1072bf80
 	return handle;
 }
 
-TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* groupName, IObject* pOwner) // STUB: SHH 0x1072c210
+TFXHandle* IFXHandleManager::SpawnTransientEffectImpl(const TIDString& fxID, const char* groupName) // FUNCTION: SHH 0x1072c090
+{
+	if (!groupName || !StrLen(groupName))
+		return 0;
+
+	TFXHandle* pHandle = AllocateHandle();
+	if (pHandle)
+	{
+		if (!pHandle->Init(fxID, groupName, 0, false))
+		{
+			Warning(WARNING_FXArt, TString("Init failed on TFXHandle id='%s' file='%s'", fxID.ToCharPtr(), groupName));
+			m_fxHandlePool.Free(pHandle);
+			return 0;
+		}
+		m_activeFX.Add(pHandle);
+		pHandle->GetFXGroup()->SetSleeper(false);
+		pHandle->GetFXGroup()->SetAlwaysTickOffscreen(true);
+		return pHandle;
+	}
+	return 0;
+}
+
+TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* groupName, IObject* pOwner) // FUNCTION: SHH 0x1072c210
 {
 	if (!groupName || !StrLen(groupName))
 		return 0;
@@ -574,7 +596,7 @@ TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* 
 	return 0;
 }
 
-TFXHandle* IFXHandleManager::SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner) // STUB: SHH 0x1072c380 // Retail reserves another 24 bytes around the warning expansion.
+TFXHandle* IFXHandleManager::SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner) // FUNCTION: SHH 0x1072c380
 {
 	TFXHandle* pHandle = AllocateHandle();
 	if (pHandle)
