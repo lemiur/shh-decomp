@@ -303,10 +303,22 @@ inline void TRndStaticRenderable::ClearSceneManagementFlags()
 	m_smFlags.SetBits(0);
 }
 
+// State flag 0x80 is set for every static renderable; its name is not recorded.
+inline TRndStaticRenderable::TRndStaticRenderable()
+{
+	m_smFlags.SetBits(0);
+	m_lodBitField = 0xffffffff;
+	m_lodScale = 1.0f;
+	m_lodBlendAmount = 0.0f;
+
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+		m_stateFlags[iThread] += 0x80;
+}
+
 struct TRndSectorList
 {
 	unsigned int m_mask[2];
-	TRndSectorList();
+	TRndSectorList() { m_mask[0] = 0xffffffff; m_mask[1] = 0xffffffff; }
 	void operator+=(unsigned int secId);
 	void Clear();
 	unsigned int GetIndex(unsigned int secIdx);
@@ -343,6 +355,25 @@ public:
 	TMatrix4& GetWorldTransform() { return m_worldTransform[0]; }
 	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; }
 };
+
+// State flags 0x8, 0x10 and 0x1000000 are set for every dynamic renderable; their names are not recorded.
+// Retail 0x10fe9180 reserves 12 more frame bytes than this body (an unidentified declined inline); the instructions agree.
+inline TRndDynamicRenderable::TRndDynamicRenderable()
+{
+	m_pBoneData = 0;
+	m_pBlendShapeData = 0;
+	m_pPSDData = 0;
+
+	m_pTransformParent = this;
+
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+	{
+		m_worldTransform[iThread].Identity();
+		m_stateFlags[iThread] += 0x8;
+		m_stateFlags[iThread] += 0x10;
+		m_stateFlags[iThread] += 0x1000000;
+	}
+}
 
 // The pass is stored as one bit in the renderable's sort flags.
 inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f450 // The inline render-pass selection still differs in flag evaluation.

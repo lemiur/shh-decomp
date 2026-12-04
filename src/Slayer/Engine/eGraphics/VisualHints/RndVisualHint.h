@@ -39,12 +39,12 @@ struct TRndVisualHintManagerLink
 struct TRndVisualHint
 {
 protected:
-	TRndVisualHint();
+	TRndVisualHint() { m_type = RND_VISUALHINT_NONE; m_lifespan = RND_VISUALHINTLIFE_INVALID; m_pNext = 0; }
 	eRndVisualHintType m_type;
 	eRndVisualHintLife m_lifespan;
 public:
 	virtual TRndVisualHint* Duplicate();
-	virtual ~TRndVisualHint();
+	virtual ~TRndVisualHint() {}
 	eRndVisualHintType GetType();
 	eRndVisualHintLife GetLifespan();
 	TRndVisualHint* m_pNext;
@@ -53,8 +53,8 @@ public:
 struct TRndVisualHintQueue : public TRndVisualHint
 {
 	const TRndVisualHint* m_pParent;
-	TRndVisualHintQueue();
-	virtual ~TRndVisualHintQueue();
+	TRndVisualHintQueue() { m_pNext = 0; m_pParent = 0; }
+	virtual ~TRndVisualHintQueue() { m_pNext = 0; m_pParent = 0; m_type = RND_VISUALHINT_NUMTYPES; }
 	void Clean();
 	TRndVisualHint* GetHead() const;
 	void Remove(eRndVisualHintType hintType);
@@ -63,6 +63,25 @@ private:
 	friend struct TRndVisualHintManager;
 	void Add(TRndVisualHint* pHint);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndVisualHintQueue::Clean()
+{
+	ASSERTMSG(m_type == RND_VISUALHINT_NONE, "Deleted!");
+	m_pNext = const_cast<TRndVisualHint*>(m_pParent);
+}
 
 struct TRndVisualHintManager
 {
@@ -96,6 +115,21 @@ inline void TRndVisualHintManager::Remove(eRndVisualHintType hintType)
 	m_hintQueue[0].Remove(hintType);
 	m_hintQueue[0].Clean();
 	m_hintQueue[1].Clean();
+}
+
+// The temporary queue's parent is the persistent queue.
+inline TRndVisualHintManager::TRndVisualHintManager()
+{
+	m_threadIndex = -1;
+	m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].m_pParent = &m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT];
+	m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT].Clean();
+	m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].Clean();
+}
+
+inline TRndVisualHintManager::~TRndVisualHintManager()
+{
+	Remove(RND_VISUALHINT_NUMTYPES);
+	m_threadIndex = -1;
 }
 
 inline eRndVisualHintType TRndVisualHint::GetType()
