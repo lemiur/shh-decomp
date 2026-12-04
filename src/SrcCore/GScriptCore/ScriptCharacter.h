@@ -813,6 +813,24 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool IsSupported();
 	bool Inventory_Contains(const char* pName);
 	short GetDefaultSeqIndex(scripting::TSequence* seqPtr) const;
+	bool Weapon_IsAbleToReload();
+	bool Weapon_HasMeleeComponent();
+	bool Weapon_HasRangedComponent();
+	bool Inventory_UseItem();
+	bool Inventory_UsePackedItem(int iPickupID);
+	bool Condition(int type);
+	bool Weapon_HasRangedComponent(int weaponID);
+	bool Weapon_HasMeleeComponent(int weaponID);
+	bool Inventory_IsHeldWeaponUpgraded(int target);
+	bool Inventory_Visible();
+	void Inventory_PackObject(int objectID);
+	IObject* Interact_GetObject();
+	IPickup* Interact_GetPickup();
+	ITriggerActivate* Interact_GetTriggerActivate();
+	bool Weapon_GetMaxAmmo(const char* weaponName, int& clipSize, int& maxAmmoUnloaded);
+	bool Weapon_GetCurrentAmmo(const char* weaponName, int& ammoInClip, int& ammoLeft);
+	void Inventory_Drop(bool dropAll, int pickupID, bool overrideCanDrop);
+	bool Weapon_Upgrade(const char* source, const char* upgrade);
 };
 } // namespace scripting
 #endif
