@@ -509,9 +509,9 @@ bool TFXParticleTemplate::AddSimulation(TFXParticleSim* pNewSim) // FUNCTION: SH
 
 
 
-bool TFXParticleTemplate::DeleteSimulation(TFXParticleSim* pDeleteSim) // STUB: SHH 0x11015cd0 // The list unlink branches agree and the working locals still occupy different stack slots.
+bool TFXParticleTemplate::DeleteSimulation(TFXParticleSim* pDeleteSim) // FUNCTION: SHH 0x11015cd0
 {
-	bool bResult = false;
+	bool bSuccess = false;
 	TFXParticleSim* pSim = m_Simulation;
 	TFXParticleSim* pPrev = 0;
 	bool bFound = false;
@@ -535,10 +535,10 @@ bool TFXParticleTemplate::DeleteSimulation(TFXParticleSim* pDeleteSim) // STUB: 
 		{
 			pPrev->SetNext(pSim->Next());
 		}
-		bResult = TFXParticleSim::DeleteSim(pSim);
+		bSuccess = TFXParticleSim::DeleteSim(pSim);
 	}
 
-	return bResult;
+	return bSuccess;
 }
 
 

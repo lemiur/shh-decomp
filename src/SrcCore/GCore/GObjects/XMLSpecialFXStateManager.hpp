@@ -78,7 +78,7 @@ private:
 
 
 
-IDisplayObject& TXMLStateManager::GetDisplayObjectByEffectType(XMLSpecialFXType type) // STUB: SHH 0x108179a0
+IDisplayObject& TXMLStateManager::GetDisplayObjectByEffectType(XMLSpecialFXType type) // FUNCTION: SHH 0x108179a0
 {
 	switch (type)
 	{
@@ -121,11 +121,11 @@ IDisplayObject& TXMLStateManager::GetDisplayObjectByEffectType(XMLSpecialFXType 
 	case XML_SFX_CINEMAFILTERBLOOM:
 		return m_CinemaFilterBloom;
 
-	case XML_SFX_CINEMAFILTERDEPTHOFFIELD:
-		return m_CinemaFilterDepthOfField;
-
 	case XML_SFX_CINEMAFILTERGRAIN:
 		return m_CinemaFilterGrain;
+
+	case XML_SFX_CINEMAFILTERDEPTHOFFIELD:
+		return m_CinemaFilterDepthOfField;
 
 	case XML_SFX_MOTION_BLUR:
 		return m_MotionBlur;
@@ -140,13 +140,13 @@ IDisplayObject& TXMLStateManager::GetDisplayObjectByEffectType(XMLSpecialFXType 
 	}
 }
 
-void TXMLStateManager::Init(const TXMLSpecialFX* effect) // STUB: SHH 0x10817b90
+void TXMLStateManager::Init(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x10817b90
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
 		return;
 
-	XMLSpecialFXType type = effect->GetType();
-	GetDisplayObjectByEffectType(type).Init(effect);
+
+	GetDisplayObjectByEffectType(effect->GetType()).Init(effect);
 }
 
 void TXMLStateManager::Reset() // FUNCTION: SHH 0x10817c30
@@ -173,22 +173,22 @@ void TXMLStateManager::PreCache(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x
 		return;
 }
 
-void TXMLStateManager::Push(const TXMLSpecialFX* effect, int channel) // STUB: SHH 0x10817d90
+void TXMLStateManager::Push(const TXMLSpecialFX* effect, int channel) // FUNCTION: SHH 0x10817d90
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
 		return;
 
-	XMLSpecialFXType type = effect->GetType();
-	GetDisplayObjectByEffectType(type).PushNewState(effect, channel);
+
+	GetDisplayObjectByEffectType(effect->GetType()).PushNewState(effect, channel);
 }
 
-bool TXMLStateManager::IsCurrentTarget(const TXMLSpecialFX* effect) // STUB: SHH 0x10817e30
+bool TXMLStateManager::IsCurrentTarget(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x10817e30
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
 		return false;
 
-	XMLSpecialFXType type = effect->GetType();
-	return GetDisplayObjectByEffectType(type).IsCurrentTarget(effect);
+
+	return GetDisplayObjectByEffectType(effect->GetType()).IsCurrentTarget(effect);
 }
 
 void TXMLStateManager::ClearChannel(int channel) // FUNCTION: SHH 0x10817ed0
