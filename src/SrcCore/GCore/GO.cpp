@@ -701,16 +701,16 @@ TVector TGO::RandInUnitSphere() // FUNCTION: SHH 0x10212450
 
 
 
+void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation) // FUNCTION: SHH 0x10212640
+{
+	TMatrix3 matrix3PrevInverse;
+	TMatrix3 matrix3Current = *matrixTo.Get_Matrix3();
+	Matrix3Inverse(&matrix3PrevInverse, matrixFrom.Get_Matrix3());
+	TMatrix3 matrix3Delta = matrix3PrevInverse * matrix3Current;
 
-
-
-
-
-
-
-
-
-
+	output_rotation.Set(matrix3Delta);
+	output_delta = matrixTo.rl - matrixFrom.rl;
+}
 
 
 
@@ -1026,6 +1026,34 @@ bool TGO::Object_SpawnAbort(IObject* pObject) // FUNCTION: SHH 0x10212fd0
 
 
 
+bool TGO::Object_Destroy(IObject* pObject, IObject* pKilledBy, const TGDamage& damage, bool forceDeath) // FUNCTION: SHH 0x102136e0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Object_Destroy"));
+
+	pObject->Event_ObjectRemoved();
+
+
+
+	TEventParams_Die die;
+	die.m_allowDeath = true;
+	die.m_pKilledBy = pKilledBy;
+	die.m_pDamage = &damage;
+	if (!pObject->Disabled())
+		pObject->Event_Die(die);
+	if (forceDeath || die.m_allowDeath)
+	{
+		Object_Delete(pObject);
+		return true;
+	}
+	return false;
+}
+
+
+void TGO::Object_Delete(IObject* pObject) // FUNCTION: SHH 0x102137e0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Object_Delete"));
+
+	pObject->Event_Delete();
 
 
 
@@ -1035,58 +1063,30 @@ bool TGO::Object_SpawnAbort(IObject* pObject) // FUNCTION: SHH 0x10212fd0
 
 
 
+	gGame->m_pManagerObject->Delete(pObject);
+}
 
 
+bool TGO::Object_DestroyDelayed(IObject* pObject, float time, const TGDamage& damage) // FUNCTION: SHH 0x102138a0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Object_DestroyDelayed"));
 
+	TEventParams_InitiateDeath params;
+	params.m_delayTime = time;
+	params.m_disallow = false;
+	params.m_pDamage = &damage;
+	if (!params.m_disallow)
+	{
 
+		if (params.m_delayTime <= 0.0f)
+			Object_Destroy(pObject, 0, damage, false);
+		else
+			TManager_Object::CreateDeathTimer(pObject, (int)(params.m_delayTime * 1000.0), damage);
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 bool TGO::Object_DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x102139a0
@@ -1142,8 +1142,16 @@ bool TGO::Object_DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x102139a0
 
 
 
+TVector TGO::GetEyeLocation(IObject* pObject) // FUNCTION: SHH 0x10213bb0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetEyeLocation"));
 
 
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+	if (pCharacter)
+	{
+		TMatrix4 headMat(true);
+		pCharacter->GetHeadBoneWorldMatrix(headMat);
 
 
 
@@ -1152,90 +1160,82 @@ bool TGO::Object_DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x102139a0
 
 
 
+		headMat.rl.y += 1.0;
+		ASSERTMSG((headMat.rl).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", headMat.rl.x, headMat.rl.y, headMat.rl.z, __LINE__, __FILE__));
+		return headMat.rl;
+	}
 
+	ASSERTMSG((pObject->Mtx_GetPosition()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", pObject->Mtx_GetPosition().x, pObject->Mtx_GetPosition().y, pObject->Mtx_GetPosition().z, __LINE__, __FILE__));
+	return pObject->Mtx_GetPosition();
 
+}
 
 
+TVector TGO::GetEyeDirection(IObject* pObject) // FUNCTION: SHH 0x10213e80
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetEyeLocation"));
 
 
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+	if (pCharacter)
+	{
+		TMatrix4 headMat(true);
+		pCharacter->GetHeadBoneWorldMatrix(headMat);
+		ASSERTMSG((headMat.rz).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", headMat.rz.x, headMat.rz.y, headMat.rz.z, __LINE__, __FILE__));
+		return headMat.rz;
+	}
 
+	ASSERTMSG((pObject->Mtx_GetWorld().rz).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", pObject->Mtx_GetWorld().rz.x, pObject->Mtx_GetWorld().rz.y, pObject->Mtx_GetWorld().rz.z, __LINE__, __FILE__));
+	return pObject->Mtx_GetWorld().rz;
+}
 
 
+float TGO::GetChestOffset(IObject* pObject) // FUNCTION: SHH 0x10214140
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetChestOffset"));
 
 
+	TMatrix4 mat;
+	mat = pObject->Mtx_GetWorld();
 
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
 
+	if (pCharacter)
+	{
+		pCharacter->GetChestBoneWorldMatrix(mat);
 
+		if (mat.rl.IsZero())
+			mat.rl.y = pCharacter->GetPrimaryBoundHeight() * 0.5 + pObject->Mtx_GetPosition().y;
+	}
 
+	return mat.rl.y - pObject->Mtx_GetPosition().y;
 
+}
 
 
+TVector TGO::GetChestLocation(IObject* pObject) // FUNCTION: SHH 0x102142b0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetChestLocation"));
 
+	TVector location = pObject->Mtx_GetPosition();
+	location.y += GetChestOffset(pObject);
+	return location;
+}
 
+TVector TGO::GetCenter(IObject* pObject) // FUNCTION: SHH 0x102143d0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetCenter"));
+	return pObject->Mtx_GetPosition();
+}
 
 
+void TGO::GetBoundBox(IObject* pObject, TBoundBox& box) // FUNCTION: SHH 0x102144a0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetBoundBox"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	box.m_vMin.Set(-1.0f, -1.0f, -1.0f);
+	box.m_vMax.Set(1.0f, 1.0f, 1.0f);
+}
 
 
 
@@ -2184,48 +2184,48 @@ bool TGO::Hier_IsChildOf(IObject* pParent, IObject* pChild) // FUNCTION: SHH 0x1
 
 
 
+void TGO::MoveRotate(IObject* pObject, const TRotation& rotation) // FUNCTION: SHH 0x10217800
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "MoveRotate"));
+
+	MoveRelative(pObject, 0.0f, TVector(0.0f, 0.0f, 0.0f), &rotation, false);
+}
+
+
+void TGO::MoveRotatePan(IObject* pObject, float angle) // FUNCTION: SHH 0x102178f0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "MoveRotatePan"));
+	MoveRotate(pObject, TRotation(TVector(0.0f, 1.0f, 0.0f), angle));
+}
 
 
 
+void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TMatrix4& matrix, bool checkForCollisions) // FUNCTION: SHH 0x10217a00
+{
+	TRotation rotation;
+	TVector vDelta;
+	Transform_GetDelta(pObject->Mtx_GetWorld(), matrix, vDelta, rotation);
+
+	MoveRelative(pObject, dynamicsTime, vDelta, &rotation, checkForCollisions);
+}
 
 
+void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TVector& worldPos, const TRotation& rotation, bool checkForCollisions) // FUNCTION: SHH 0x10217a90
+{
+	const TMatrix4& oldMatrix = pObject->Mtx_GetWorld();
 
+	TMatrix3 newMatrix = rotation.ToMatrix();
+	TMatrix3 oldMatrixInverse;
+	Matrix3Inverse(&oldMatrixInverse, oldMatrix.Get_Matrix3());
 
+	TMatrix3 deltaRot = oldMatrixInverse * newMatrix;
 
+	TRotation rot(deltaRot);
 
+	TVector t = worldPos - oldMatrix.rl;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	MoveRelative(pObject, dynamicsTime, t, rot.angle != 0 ? &rot : 0, checkForCollisions);
+}
 
 
 
@@ -2533,11 +2533,11 @@ void TGO::List_DeleteAllObjects(const char* pName) // FUNCTION: SHH 0x10218890
 
 
 
+void TGO::UpdateTouchList(IObject* pObject) // FUNCTION: SHH 0x102188b0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "UpdateTouchList"));
 
-
-
-
-
+}
 
 
 TTypeInfoPrim TGO::TypeIdFromString(const char* string) // FUNCTION: SHH 0x10218950
@@ -2965,3 +2965,4 @@ template TArray<SaveState>::~TArray();
 template bool TArray<IInstancePtr<IObject> >::Contains(IInstancePtr<IObject> const&)const ;
 // FUNCTION: SHH 0x1021d2c0 ?Idx@?$TArray@U?$IInstancePtr@UIObject@@@@@@QBEHABU?$IInstancePtr@UIObject@@@@@Z
 template int TArray<IInstancePtr<IObject> >::Idx(IInstancePtr<IObject> const&)const ;
+// FUNCTION: SHH 0x1021b730 ??8TRGBA@@QBE_NABU0@@Z
