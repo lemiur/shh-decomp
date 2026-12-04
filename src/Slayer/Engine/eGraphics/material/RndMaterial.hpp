@@ -113,7 +113,7 @@ inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // 
 
 
 
-inline void TRndMaterial::SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg) // STUB: SHH 0x110806a0
+inline void TRndMaterial::SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg) // FUNCTION: SHH 0x110806a0
 {
 	float depthCoefficients[4];
 	TRndCameraState::GetDepthCoefficientsForDepthTextureRendering(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);

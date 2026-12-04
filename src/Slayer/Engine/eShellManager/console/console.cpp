@@ -1201,20 +1201,20 @@ void TConsole::BestFitWindows() // FUNCTION: SHH 0x10f4fc20
 
 }
 
-void TConsole::OnMapUnload() // STUB: SHH 0x10f4fd60
+void TConsole::OnMapUnload() // STUB: SHH 0x10f4fd60 // Lock-free SAME; needs a match run.
 {
+	TConsoleWindow* lpWindow;
 	for (int i = 0; i < m_dWindows.Length(); ++i)
 	{
-		TConsoleWindow* lpWindow = m_dWindows[i];
-		if (lpWindow && lpWindow->GetDisplay())
+		lpWindow = m_dWindows[i];
+		if (lpWindow && lpWindow->m_lpDisplay)
 		{
-			lpWindow->GetDisplay()->OnMapUnload();
+			lpWindow->m_lpDisplay->OnMapUnload();
 		}
 	}
 	m_iCmdIndex = 0;
 	m_dHistory.Reset();
 }
-
 
 void TConsole::ScriptStartup() // FUNCTION: SHH 0x10f4fdf0
 {
@@ -2538,14 +2538,14 @@ void TConsole::printf(const TString& str) // FUNCTION: SHH 0x10f555f0
 
 
 
-TConsoleWindow* TConsole::GetDebugWindow(const char* lpszName) // STUB: SHH 0x10f55640
+TConsoleWindow* TConsole::GetDebugWindow(const char* lpszName) // STUB: SHH 0x10f55640 // Lock-free SAME; needs a match run.
 {
 	ASSERT(lpszName);
 	if (!StrICmp(lpszName, "console"))
 		return this;
 	for (int i = 0; i < m_dWindows.Length(); ++i)
 	{
-		if (!StrICmp(lpszName, *m_dWindows[i]->GetDisplayName()))
+		if (!StrICmp(lpszName, *m_dWindows[i]->m_strName))
 			return m_dWindows[i];
 	}
 	return 0;
@@ -2570,12 +2570,12 @@ void* TConsole::AddDebugDisplay(char* lpszName, TConsoleDebugDisplay* lpDisplay,
 
 
 
-bool TConsole::VisibleDebugDisplay(void* wnd) // STUB: SHH 0x10f55800
+bool TConsole::VisibleDebugDisplay(void* wnd) // STUB: SHH 0x10f55800 // Lock-free SAME; needs a match run.
 {
 	for (int i = 0; i < m_dWindows.Length(); ++i)
 	{
-		if (m_dWindows[i]->GetDisplay()->m_hDbgWnd == wnd)
-			return m_dWindows[i]->GetVisible();
+		if (m_dWindows[i]->m_lpDisplay->m_hDbgWnd == wnd)
+			return m_dWindows[i]->m_fVisible;
 	}
 	return false;
 }
@@ -2709,19 +2709,20 @@ int TConsole::GetCommandLength() // FUNCTION: SHH 0x10f55ec0
 
 
 
-void TConsole::TTextWrap::WrapText() // STUB: SHH 0x10f55f00
+void TConsole::TTextWrap::WrapText() // STUB: SHH 0x10f55f00 // Retail has an unreachable jump after the iNumChars branch.
 {
 	int iStart = 0;
 	int iLength = 0;
-	const char* lpszText = *m_strText;
+	const char* pText = m_strText.GetBufPtr();
 	int iRemaining = m_strText.Length();
 	int iNumChars = int(m_iWidth / TRndFont::GetASCIIStringWidth(0, " ", m_rScale));
+	TWrapInfo* lpInfo;
 
 	while (iRemaining > 0)
 	{
-		while (isspace(*lpszText) && iRemaining > 0)
+		while (isspace(*pText) && iRemaining > 0)
 		{
-			++lpszText;
+			++pText;
 			--iRemaining;
 			++iStart;
 		}
@@ -2734,25 +2735,24 @@ void TConsole::TTextWrap::WrapText() // STUB: SHH 0x10f55f00
 		else
 			iLength = iRemaining;
 
-		TWrapInfo& info = m_dInfo[m_dInfo.Add(TWrapInfo())];
-		info.m_iStart = iStart;
+		lpInfo = &m_dInfo[m_dInfo.Add(TWrapInfo())];
+		lpInfo->m_iStart = iStart;
 
 		if (iRemaining > iLength)
 		{
-			for (const char* pSpace = lpszText + iLength; pSpace > lpszText; --pSpace)
+			for (const char* pSpace = pText + iLength; pSpace > pText; --pSpace)
 			{
-				if (*pSpace == ' ')
-				{
-					iLength = pSpace - lpszText;
-					break;
-				}
+				if (*pSpace != ' ')
+					continue;
+				iLength = pSpace - pText;
+				break;
 			}
 		}
 
-		info.m_iLength = iLength;
+		lpInfo->m_iLength = iLength;
 		iRemaining -= iLength;
 		iStart += iLength;
-		lpszText += iLength;
+		pText += iLength;
 	}
 }
 
