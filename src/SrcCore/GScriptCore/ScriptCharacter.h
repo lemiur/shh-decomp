@@ -310,7 +310,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Setup1AnimAnd1AdditiveBlend(float additiveweight);
 	void Setup2AnimBlend(float ratio);
 	void SetParams2Pose(float targetAimY);
-	void Setup3AnimBlend(float ratio);
+	void Setup3AnimBlend(float ratio); void Setup4AnimAndCenterBlend(float movex, float movey, float& lastx, float& lasty, float innerRadius, float elapsed, float smoothness);
 	void SetIMSReturnSeq(short retSeq);
 	short GetIMSReturnSeq();
 	int GetAnimTick(int slot) const;
@@ -538,7 +538,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void SetAnimTranslationOnlyScalingFactor(float factor);
 	void Stun_Change(float amount);
 	void UpdateBlendRatio(int slot, float weight);
-	TScriptState* GetState(int index) const { return m_states.At(index); }
+	TScriptState* GetState(int index) const { return m_states.At(index); } int FindState(int score) const { for (int i = 0; i < m_states.Length(); i++) { if (m_states[i]->GetScore() == score) return i; } return -1; }
 	TScriptState* GetCurrentState() const { return m_currentState == -1 ? 0 : m_states[m_currentState]; }
 	void FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head);
 	void FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulder, const char* RightShoulder);
@@ -716,7 +716,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void PushCamera(const char* CameraName);
 	void PopCamera();
 	void ScriptOnHit(const TIDString& pString, int optionalTarget);
-	void Death_Begin(int delayTicks);
+	void Death_Begin(int delayTicks); void Death_Play(int delayTicks);
 	void Stun_ChangeTarget(float amount, int optionalTargetID);
 	void Damage_Target(float amount, int optionalType, int optionalID);
 	const TVector& IntendedFacingDir();

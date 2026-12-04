@@ -319,7 +319,7 @@ void char_script_Human::Melee_ResetAimBlendData() // FUNCTION: SHH 0x10aed3a0
 	c.vTarget_LastPos.Set(0.0f, 0.0f, 0.0f);
 }
 
-void char_script_Human::IMS_LadderSpeedScaler(const float rBonusSpeedMax) // STUB: SHH 0x10ae6e50
+void char_script_Human::IMS_LadderSpeedScaler(const float rBonusSpeedMax) // STUB: SHH 0x10ae6e50 // lock-free SAME; awaiting a match run
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	int iHalfLength = (int)(c.Sequence_GetLength(0) * 0.5f);
@@ -337,7 +337,7 @@ void char_script_Human::PlayBreathingSounds() // FUNCTION: SHH 0x10af3e80
 		c.SoundPlay(c.sfxAlexBreath_Run, 0.2f);
 }
 
-bool char_script_Human::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // STUB: SHH 0x10ade020
+bool char_script_Human::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // STUB: SHH 0x10ade020 // lock-free SAME; awaiting a match run
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	switch (action)
@@ -348,8 +348,7 @@ bool char_script_Human::CheckActionPreconditions(EAIActionType action, TAIBrain&
 		bool bInRange = c.AI_GetBrain().Get_DistanceToEnemy() <= c.AI_GetAttributes().Get_OuterAttackZoneRadius();
 		if (bInRange)
 			return false;
-		else
-			return true;
+		return true;
 	}
 	}
 	return parent::CheckActionPreconditions(action, Brain);
