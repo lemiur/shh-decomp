@@ -390,49 +390,49 @@ void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
 
 
 
+bool IInvestigationPuzzle_WireSwap::IsThisInputConsumed(TInvestigationInputEnum input) // STUB: SHH 0x10e8e5f0 // Lock-free equal except the jump table; awaiting a match run.
+{
+	switch (input)
+	{
+	case INPUT_LSTICK_UP:
+	case INPUT_LSTICK_DN:
+	case INPUT_RSTICK_UP:
+	case INPUT_RSTICK_DN:
+		return true;
+
+	case INPUT_ACTION:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+	case INPUT_LDPAD_LT:
+	case INPUT_LDPAD_RT:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+
+		if (m_eMoveState == MOVE_STATE_WAITING || m_eMoveState == MOVE_STATE_WAITING_FOR_MOVE)
+			return true;
+		else
+			return false;
+		break;
+
+	case INPUT_ACTION2:
+		if (m_eMoveState == MOVE_STATE_WAITING)
+			return true;
+		else
+			return false;
+		break;
+
+	case INPUT_BACK:
 
 
+		if (m_eMoveState == MOVE_STATE_STARTED_MOVE || m_eMoveState == MOVE_STATE_WAITING_FOR_MOVE || m_eMoveState == MOVE_STATE_SWITCH_ON)
+			return true;
+		else
+			return false;
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e8e6c0
 {
