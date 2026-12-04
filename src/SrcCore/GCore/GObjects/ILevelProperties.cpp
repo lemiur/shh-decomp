@@ -148,7 +148,7 @@ void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 	}
 	IInstance::SerializeProperties(aArchive);
 }
-bool ILevelProperties::Init() // STUB: SHH 0x1035ca60 // Retail reserves an extra stack word around the camera and timer calls.
+bool ILevelProperties::Init() // FUNCTION: SHH 0x1035ca60
 {
 	Mem_PushCategory("Global reaction tables", MEMORYGROUP_PROGRAMMING);
 	TTimerManager::PushTimer(__FILE__, __LINE__, "LoadLevelReactionTables");

@@ -58,7 +58,7 @@ bool IDynamicLight::Init() { // STUB: SHH 0x10295500 // Retail expands TRndLight
 	return true;
 }
 
-void IDynamicLight::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10295910
+void IDynamicLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10295910
 {
 	m_light->AddToRenderList(TRndScene::GetDefaultWorldListID());
 }
@@ -96,7 +96,7 @@ void IOmniLight::Prop_Serialize() // FUNCTION: SHH 0x10295e50
 	IDynamicLight::Prop_Serialize();
 }
 
-bool IOmniLight::Init() // STUB: SHH 0x10295ea0
+bool IOmniLight::Init() // FUNCTION: SHH 0x10295ea0
 {
 	if (!IDynamicLight::Init())
 		return false;

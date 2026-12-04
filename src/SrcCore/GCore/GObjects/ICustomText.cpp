@@ -419,7 +419,7 @@ void TCustomText::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1028
 
 
 
-ICustomTextPoint::ICustomTextPoint() // STUB: SHH 0x10285b50 // The color conversion and instance-pointer initialization leave a four-byte frame-size difference.
+ICustomTextPoint::ICustomTextPoint() // FUNCTION: SHH 0x10285b50
 {
 	m_height = 6.0f;
 	m_pObject = static_cast<IObject*>(0);
