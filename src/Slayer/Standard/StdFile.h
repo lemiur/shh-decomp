@@ -103,66 +103,49 @@ struct TEIFFChunkHeader
 	unsigned int sizeOfData;
 };
 
-struct TArchiveWriteFile : public TArchive
+namespace StdFile
 {
-	TArchiveWriteFile(const TStdFileHandle* const& fileHandle, bool bReset);
+	bool Exists(const char* pFilename, bool bAllowDirectory);
+}
 
-	virtual ~TArchiveWriteFile();
-	virtual bool IsReading();
-	virtual void SetRequiresEndianSwap(bool requiresSwap);
-	virtual bool GetRequiresEndianSwap() const;
-	virtual TArchive& operator<<(bool& v);
-	virtual TArchive& operator<<(int& v);
-	virtual TArchive& operator<<(unsigned int& v);
-	virtual TArchive& operator<<(char& v);
-	virtual TArchive& operator<<(unsigned char& v);
-	virtual TArchive& operator<<(short& v);
-	virtual TArchive& operator<<(unsigned short& v);
-	virtual TArchive& operator<<(float& v);
-	virtual TArchive& operator<<(double& v);
-	virtual TArchive& operator<<(unsigned __int64& v);
-	virtual TArchive& operator<<(char*& v);
-	virtual TArchive& operator<<(const char* v);
-	virtual void Serialize(void* pBuffer, int len);
-	virtual bool Tag(const char* value);
-	virtual void LabelBegin(const char* value);
-	virtual void LabelEnd();
-	virtual void Flush();
-	virtual unsigned int Pos();
-	virtual unsigned int Length();
-	virtual bool SeekPosition(int offset);
-	virtual const char* GetName();
-	virtual int SizePush();
-	virtual int SizePop();
-	virtual bool IsFileEIFF();
-	virtual void BeginEIFFMode();
-	virtual void BeginEIFFMode(unsigned int engineVersion);
-	virtual void EndEIFFMode();
-	virtual void ChunkBegin(const char* pachId, unsigned int engineVersion, unsigned char uiPlatform, bool bWillContainChunks);
-	virtual void ChunkEnd(const char* padhId);
-	virtual void FileDependencies(int& nFileDependency, TEIFFFileDependency*& dFileDependency);
-	virtual void MarkPushLocation();
-	virtual void MarkPopLocation();
-	virtual void MarkSkip(bool __formal);
-protected:
-	const TStdFileHandle* m_fileHandle;
-	bool m_requiresEndianSwap;
-	struct TChunkStackEntry
+struct TArchiveMark
 {
-		char buffer[8];
-		int position;
-	};
-	TArray<unsigned int> aPosList;
-	TArray<unsigned int> m_markStack;
-	TArray<TArchiveWriteFile::TChunkStackEntry> m_ChunkHeadersPositionStack;
-	bool m_iffMode;
+	TArchiveMark();
+	TArchiveMark(unsigned int offset);
 
+	unsigned int m_mark;
+	unsigned int m_offset;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 struct TArchiveReadFile : public TArchive
 {
 	TArchiveReadFile(const TStdFileHandle* const& fileHandle, bool bReset);
-
 	virtual ~TArchiveReadFile();
 	virtual bool IsReading();
 	virtual void SetRequiresEndianSwap(bool requiresSwap);
@@ -196,8 +179,8 @@ struct TArchiveReadFile : public TArchive
 	virtual void ChunkBegin(const char* pachId, unsigned int engineVersion, unsigned char uiPlatform, bool bWillContainChunks);
 	virtual void ChunkEnd(const char* pachId);
 	virtual void FileDependencies(int& nFileDependency, TEIFFFileDependency*& dFileDependency);
-	virtual void MarkPushLocation();
-	virtual void MarkPopLocation();
+	virtual void MarkPushLocation() { ASSERT(FALSE); } // STUB: SHH 0x100aafd0
+	virtual void MarkPopLocation() { ASSERT(FALSE); } // STUB: SHH 0x100ab000
 	virtual void MarkSkip(bool ignore);
 	unsigned int GetCurrentChunkSize();
 	void SetFakeSize(int size, int pos);
@@ -220,20 +203,6 @@ protected:
 	TConstraintBuffer* m_pConstraintBuffer;
 	TConstraintTime* m_pConstraintTime;
 
-};
-
-namespace StdFile
-{
-	bool Exists(const char* pFilename, bool bAllowDirectory);
-}
-
-struct TArchiveMark
-{
-	TArchiveMark();
-	TArchiveMark(unsigned int offset);
-
-	unsigned int m_mark;
-	unsigned int m_offset;
 };
 
 struct TArchiveGetSize : public TArchive
@@ -274,6 +243,69 @@ struct TArchiveGetSize : public TArchive
 	virtual void FileDependencies(int&, TEIFFFileDependency*&);
 
 	int size;
+};
+
+
+
+
+
+
+
+
+struct TArchiveWriteFile : public TArchive
+{
+	TArchiveWriteFile(const TStdFileHandle* const& fileHandle, bool bReset);
+
+	virtual ~TArchiveWriteFile();
+	virtual bool IsReading();
+	virtual void SetRequiresEndianSwap(bool requiresSwap);
+	virtual bool GetRequiresEndianSwap() const;
+	virtual TArchive& operator<<(bool& v);
+	virtual TArchive& operator<<(int& v);
+	virtual TArchive& operator<<(unsigned int& v);
+	virtual TArchive& operator<<(char& v);
+	virtual TArchive& operator<<(unsigned char& v);
+	virtual TArchive& operator<<(short& v);
+	virtual TArchive& operator<<(unsigned short& v);
+	virtual TArchive& operator<<(float& v);
+	virtual TArchive& operator<<(double& v);
+	virtual TArchive& operator<<(unsigned __int64& v);
+	virtual TArchive& operator<<(char*& v);
+	virtual TArchive& operator<<(const char* v);
+	virtual void Serialize(void* pBuffer, int len);
+	virtual bool Tag(const char* value);
+	virtual void LabelBegin(const char* value);
+	virtual void LabelEnd();
+	virtual void Flush();
+	virtual unsigned int Pos();
+	virtual unsigned int Length();
+	virtual bool SeekPosition(int offset);
+	virtual const char* GetName();
+	virtual int SizePush();
+	virtual int SizePop();
+	virtual bool IsFileEIFF();
+	virtual void BeginEIFFMode();
+	virtual void BeginEIFFMode(unsigned int engineVersion);
+	virtual void EndEIFFMode();
+	virtual void ChunkBegin(const char* pachId, unsigned int engineVersion, unsigned char uiPlatform, bool bWillContainChunks);
+	virtual void ChunkEnd(const char* padhId);
+	virtual void FileDependencies(int& nFileDependency, TEIFFFileDependency*& dFileDependency);
+	virtual void MarkPushLocation();
+	virtual void MarkPopLocation();
+	virtual void MarkSkip(bool) { ASSERT(FALSE); } // STUB: SHH 0x100ab1a0
+protected:
+	const TStdFileHandle* m_fileHandle;
+	bool m_requiresEndianSwap;
+	struct TChunkStackEntry
+{
+		char buffer[8];
+		int position;
+	};
+	TArray<unsigned int> aPosList;
+	TArray<unsigned int> m_markStack;
+	TArray<TArchiveWriteFile::TChunkStackEntry> m_ChunkHeadersPositionStack;
+	bool m_iffMode;
+
 };
 
 void SwapEndian(void* pAddress, int nByte);
