@@ -170,7 +170,7 @@ inline void TDataCache<T>::Add(const char* fileName, const T* res)
 		m_cache.Insert(fileName, res);
 }
 template<class T>
-void TDataCache<T>::OnMapUnload()
+inline void TDataCache<T>::OnMapUnload()
 {
 
 	TArray<const T*> dPointers;
@@ -3774,19 +3774,19 @@ void ICharacter::Event_HearNoise(TEventParams_HearNoise& params) // FUNCTION: SH
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x105219b0
+{
+	if (m_bInvincible)
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+		return;
+	}
+	if (AI())
+		AI()->Event_TakeDamage(params);
+	if (!CanDieFromDamage(params.m_pDamage))
+		params.m_bDestroyObject = false;
+}
 void ICharacter::Event_ScriptFrame(int frame) // FUNCTION: SHH 0x10521960
 {
 	ASSERT(0);
@@ -6761,11 +6761,11 @@ bool ICharacter::ObjectInFOV(IObject* pObject, float angleDirection, float angle
 
 
 
-
-
-
-
-
+void ICharacter::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1052dd40
+{
+	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
+	aProspect.type = GTARGETTYPE_CHARACTER;
+}
 
 
 
@@ -7327,10 +7327,10 @@ void ICharacter::GetCharacterNames(TArray<const char*>& names) // FUNCTION: SHH 
 
 
 
-
-
-
-
+void ICharacter::GetScriptCharacterHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f100
+{
+	m_script->GetHierarchyNames(names);
+}
 void ICharacter::GetMeshAnimExpressionList(TArray<char const *>& names) // FUNCTION: SHH 0x1052f130
 {
 }
@@ -7830,6 +7830,198 @@ void ICharacter::Event_PlayStreamedCinematic() // FUNCTION: SHH 0x105314e0
 	m_nIdleTransitionCountdown = 1;
 	TGO::TimeScaleReset();
 }
+
+
+
+void ICharacter::EnableFootstepsHACK() // FUNCTION: SHH 0x10531500
+{
+	if (m_pFootstepManager)
+	{
+		m_pFootstepManager->EnableHACK();
+	}
+}
+void ICharacter::DisableFootstepsHACK() // FUNCTION: SHH 0x10531530
+{
+	if (m_pFootstepManager)
+	{
+		m_pFootstepManager->DisableHACK();
+	}
+}
+
+
+
+
+#include "IPickup.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokCharacterPhysics.h"
+
+bool ICharacter::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10531560
+{
+	if (IObject::AddLightExclusion(pLight))
+	{
+		TCharacterInventory* unk1 = Inventory();
+		IPickup* unk2 = unk1->HeldItem();
+		if (unk2)
+			unk2->AddLightExclusion(pLight);
+		return true;
+	}
+	return false;
+}
+
+bool ICharacter::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x105315c0
+{
+	if (IObject::RemoveLightExclusion(pLight))
+	{
+		TCharacterInventory* unk1 = Inventory();
+		IPickup* unk2 = unk1->HeldItem();
+		if (unk2)
+			unk2->RemoveLightExclusion(pLight);
+		return true;
+	}
+	return false;
+}
+
+TGameFacialAnimation& ICharacter::GetFA() // FUNCTION: SHH 0x10531620
+{
+	return m_pMesh->m_facialAnimation;
+}
+
+
+void ICharacter::SetPlayerStun(void* lpvData) // FUNCTION: SHH 0x10531640
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_StunCurrentPoints = (float)value;
+}
+
+void ICharacter::SetPlayerMaxStun(void* lpvData) // FUNCTION: SHH 0x10531670
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetPrimaryCharacter();
+	pChar->m_StunCurrentPoints = (float)value;
+	pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
+}
+void ICharacter::SetTargetStun(void* lpvData) // FUNCTION: SHH 0x105316b0
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+		pChar->m_StunCurrentPoints = (float)value;
+}
+
+
+
+void ICharacter::SetTargetMaxStun(void* lpvData) // FUNCTION: SHH 0x105316e0
+{
+	ICharacter* pChar;
+	int value = *static_cast<int*>(lpvData);
+	pChar = TGO::GetSecondaryCharacter();
+	if (pChar)
+	{
+		pChar->m_StunCurrentPoints = (float)value;
+		pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
+	}
+}
+
+
+void ICharacter::Event_IMSBegin(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10531730
+{
+	m_pLastInteractiveMesh = pInteractiveMesh;
+	m_pInteractiveMesh = pInteractiveMesh;
+	ExecuteScript(TIDStringLiteral("IMS_Begin"), 0.0f, 0);
+}
+
+void ICharacter::Event_IMSInterrupt() // FUNCTION: SHH 0x105317c0
+{
+	ExecuteScript(TIDStringLiteral("IMS_Interrupt"), 0.0f, 0);
+}
+
+void ICharacter::Event_IMSEnd() // FUNCTION: SHH 0x10531830
+{
+	ExecuteScript(TIDStringLiteral("IMS_End"), 0.0f, 0);
+
+
+
+	m_pInteractiveMesh = 0;
+	if (AI())
+		GetAI()->GetBrain()->Set_InvalidatePath(true);
+}
+void ICharacter::Event_IMSEquip() // FUNCTION: SHH 0x105318e0
+{
+	ExecuteScript(TIDStringLiteral("IMS_EquipEvent"), 0.0f, 0);
+}
+
+void ICharacter::EnableAllIK(bool bEnable) // FUNCTION: SHH 0x10531950
+{
+	if (m_pMesh)
+		m_pMesh->m_updateIK = bEnable;
+}
+
+void ICharacter::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10531980
+{
+
+
+	if (eEvent == MAPEVENT_Unload)
+	{
+
+
+		if (this != TGO::GetPlayer())
+		{
+			DumpCapsules();
+		}
+		else
+		{
+			g_CharacterLoadInfoCache.OnMapUnload();
+			g_CharacterBoneInfoCache.OnMapUnload();
+		}
+
+
+		if (m_physicsRep)
+		{
+			delete m_physicsRep->GetCharacterProxy();
+			m_physicsRep->SetCharacterProxy(0);
+			m_worldCollisionRep = 0;
+		}
+		m_ddGrowingBound.Reset();
+
+
+		m_deathCountdown = 0.0f;
+		m_delayDestroy = 0.0f;
+
+
+		if (ai)
+			ai->CleanupLevelData();
+		Phys_RemoveController();
+	}
+}
+
+
+
+
+
+
+
+
+
+void ICharacter::Script_Setup() // FUNCTION: SHH 0x10531ac0
+{
+}
+
+void ICharacter::SendTriggerEvent(int idx, bool untrigger) // FUNCTION: SHH 0x1052ef00
+{
+	if (idx >= 5 || idx < 0)
+		return;
+	for (int i = 0; i < m_ddScriptTriggerEventList[idx].Length(); i++)
+		SendTrigger(m_ddScriptTriggerEventList[idx].At(i), untrigger);
+}
+
+
+
+
+
 
 
 
@@ -8697,45 +8889,6 @@ template void opt::Destroy<TCharScript_Navigation::TRule_WallSplat*>(TCharScript
 // FUNCTION: SHH 0x10548730 ?At@?$TArray@UTRule_CarryRule@TCharScript_Navigation@@@@QAEAAUTRule_CarryRule@TCharScript_Navigation@@H@Z
 template TCharScript_Navigation::TRule_CarryRule& TArray<TCharScript_Navigation::TRule_CarryRule>::At(int);
 
-void ICharacter::EnableFootstepsHACK() // FUNCTION: SHH 0x10531500
-{
-	if (m_pFootstepManager)
-		m_pFootstepManager->EnableHACK();
-}
-
-void ICharacter::DisableFootstepsHACK() // FUNCTION: SHH 0x10531530
-{
-	if (m_pFootstepManager)
-		m_pFootstepManager->DisableHACK();
-}
-
-#include "IPickup.h"
-bool ICharacter::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10531560
-{
-	if (IObject::AddLightExclusion(pLight))
-	{
-		TCharacterInventory* unk1 = Inventory();
-		IPickup* unk2 = unk1->HeldItem();
-		if (unk2)
-			unk2->AddLightExclusion(pLight);
-		return true;
-	}
-	return false;
-}
-
-bool ICharacter::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x105315c0
-{
-	if (IObject::RemoveLightExclusion(pLight))
-	{
-		TCharacterInventory* unk1 = Inventory();
-		IPickup* unk2 = unk1->HeldItem();
-		if (unk2)
-			unk2->RemoveLightExclusion(pLight);
-		return true;
-	}
-	return false;
-}
-
 TGCharConditionChecker::~TGCharConditionChecker()
 {
 }
@@ -8751,36 +8904,6 @@ int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 	return 0;
 }
 
-TGameFacialAnimation& ICharacter::GetFA() // FUNCTION: SHH 0x10531620
-{
-	return m_pMesh->m_facialAnimation;
-}
-
-void ICharacter::Event_IMSBegin(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10531730
-{
-	m_pLastInteractiveMesh = pInteractiveMesh;
-	m_pInteractiveMesh = pInteractiveMesh;
-	ExecuteScript(TIDStringLiteral("IMS_Begin"), 0.0f, 0);
-}
-
-void ICharacter::Event_IMSInterrupt() // FUNCTION: SHH 0x105317c0
-{
-	ExecuteScript(TIDStringLiteral("IMS_Interrupt"), 0.0f, 0);
-}
-
-void ICharacter::Event_IMSEquip() // FUNCTION: SHH 0x105318e0
-{
-	ExecuteScript(TIDStringLiteral("IMS_EquipEvent"), 0.0f, 0);
-}
-
-void ICharacter::EnableAllIK(bool bEnable) // FUNCTION: SHH 0x10531950
-{
-	if (m_pMesh)
-	{
-		m_pMesh->m_updateIK = bEnable;
-	}
-}
-
 // FUNCTION: SHH 0x10548220 ?At@?$TArray@UTRegisterCapsule@@@@QBEABUTRegisterCapsule@@H@Z
 template TRegisterCapsule const& TArray<TRegisterCapsule>::At(int)const ;
 // FUNCTION: SHH 0x10558770 ??$Serialize@UTXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML@ICharacterVariationManager@@AAUTArchive@@@Z
@@ -8789,55 +8912,6 @@ template void TXMLPropertyTextStreamWriter::Serialize<ICharacterVariationManager
 template void TXMLPropertyTextStreamWriter::Serialize<TCharacterLoadInfo>(TXMLPropertyFormatter&, char const*, TCharacterLoadInfo&, TArchive&);
 // FUNCTION: SHH 0x1055b2e0 ??$Serialize@UTCharacterBoneInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharacterBoneInfo@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TCharacterBoneInfo>(TXMLPropertyFormatter&, char const*, TCharacterBoneInfo&, TArchive&);
-
-void ICharacter::GetScriptCharacterHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f100
-{
-	m_script->GetHierarchyNames(names);
-}
-
-void ICharacter::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1052dd40
-{
-	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
-	aProspect.type = GTARGETTYPE_CHARACTER;
-}
-
-void ICharacter::SetPlayerStun(void* lpvData) // FUNCTION: SHH 0x10531640
-{
-	ICharacter* pChar;
-	int value = *static_cast<int*>(lpvData);
-	pChar = TGO::GetPrimaryCharacter();
-	pChar->m_StunCurrentPoints = (float)value;
-}
-
-void ICharacter::SetPlayerMaxStun(void* lpvData) // FUNCTION: SHH 0x10531670
-{
-	ICharacter* pChar;
-	int value = *static_cast<int*>(lpvData);
-	pChar = TGO::GetPrimaryCharacter();
-	pChar->m_StunCurrentPoints = (float)value;
-	pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
-}
-
-void ICharacter::SetTargetStun(void* lpvData) // FUNCTION: SHH 0x105316b0
-{
-	ICharacter* pChar;
-	int value = *static_cast<int*>(lpvData);
-	pChar = TGO::GetSecondaryCharacter();
-	if (pChar)
-		pChar->m_StunCurrentPoints = (float)value;
-}
-
-void ICharacter::SetTargetMaxStun(void* lpvData) // FUNCTION: SHH 0x105316e0
-{
-	ICharacter* pChar;
-	int value = *static_cast<int*>(lpvData);
-	pChar = TGO::GetSecondaryCharacter();
-	if (pChar)
-	{
-		pChar->m_StunCurrentPoints = (float)value;
-		pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
-	}
-}
 
 // FUNCTION: SHH 0x1054df80 ??4TRule_WallSplat@TCharScript_Navigation@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10557af0 ??$UninitializedCopy@PAUTLod@TCharacter@TXML@ICharacterVariationManager@@PAU1234@@opt@@YAXPAUTLod@TCharacter@TXML@ICharacterVariationManager@@00@Z
