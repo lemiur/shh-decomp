@@ -44,7 +44,7 @@ void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
 #include "AIDebug.h"
 #include "GObjects/IDirector.h"
 #include "GObjects/CamComAnimatedCamera.h"
-
+#include <dinput.h>
 struct TStreamingBucketSizeMeter
 {
 	TRectangle rect;
@@ -9467,14 +9467,14 @@ TConsoleDebugDisplaySound::TConsoleDebugDisplaySound() // FUNCTION: SHH 0x101864
 	m_bShowMeters = false;
 }
 
-void TConsoleDebugDisplaySound::Show() // STUB: SHH 0x10186570 // The global hierarchy and child-count temporaries use different slots.
+void TConsoleDebugDisplaySound::Show() // FUNCTION: SHH 0x10186570
 {
 	TSoundAPI::GetSingleton()->DisplayMemoryUsage();
 
 
 
-
-	if (TSoundAPI::GetSingleton()->GetGlobalHierarchy().m_Children.Length() > 0)
+	const StdAudio::StdAudioHierarchy& hierarchy = TSoundAPI::GetSingleton()->GetGlobalHierarchy();
+	if (hierarchy.m_Children.Length() > 0)
 		Init();
 }
 
@@ -9680,14 +9680,14 @@ void TConsoleDebugDisplaySound::ActivateVUMeterMenu() // FUNCTION: SHH 0x1018739
 
 
 
+void TConsoleDebugDisplaySound::PreviewSound(const TString& strCueName) // FUNCTION: SHH 0x101875a0
+{
+	StopSound();
+	unsigned int handle;
 
-
-
-
-
-
-
-
+	if (TSoundAPI::GetSingleton()->Play(handle, TString(), strCueName, 0, true))
+		m_SoundHandle = handle;
+}
 
 
 void TConsoleDebugDisplaySound::StopSound() // FUNCTION: SHH 0x10187630
@@ -9969,42 +9969,42 @@ TConsoleDebugDisplaySound::TSoundDebugGroupElement::~TSoundDebugGroupElement() /
 	DeleteElements();
 }
 
+void TConsoleDebugDisplaySound::TSoundDebugGroupElement::OnIncrement() // FUNCTION: SHH 0x10188430
+{
+	if (m_nCurrentElement >= 0)
+		m_ElementList[m_nCurrentElement]->OnDeselected();
 
 
+	if (m_nCurrentElement < m_ElementList.Length() - 1)
+		m_nCurrentElement++;
+
+	else
+
+		m_nCurrentElement = -1;
+	if (m_nCurrentElement >= 0)
+		m_ElementList[m_nCurrentElement]->OnSelected(true);
+	else if (m_pParentElement)
+		m_pParentElement->OnIncrement();
+}
+
+void TConsoleDebugDisplaySound::TSoundDebugGroupElement::OnDecrement() // FUNCTION: SHH 0x10188510
+{
+	if (m_nCurrentElement >= 0)
+		m_ElementList[m_nCurrentElement]->OnDeselected();
 
 
+	if (m_nCurrentElement < 0)
+		m_nCurrentElement = m_ElementList.Length() - 1;
+	else if (m_nCurrentElement > 0)
+		m_nCurrentElement--;
+	else
+		m_nCurrentElement = -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_nCurrentElement >= 0)
+		m_ElementList[m_nCurrentElement]->OnSelected(false);
+	else if (m_pParentElement)
+		m_pParentElement->OnDecrement();
+}
 
 
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::ProcessInput() // FUNCTION: SHH 0x10188600
@@ -10015,22 +10015,22 @@ void TConsoleDebugDisplaySound::TSoundDebugGroupElement::ProcessInput() // FUNCT
 }
 
 
+void TConsoleDebugDisplaySound::TSoundDebugGroupElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x10188650
+{
 
 
+	TVector2 vChildPosition = vPosition;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, nCount = m_ElementList.Length(); i < nCount; i++)
+	{
+		TSoundDebugTextElement* pElement = m_ElementList.At(i);
+		int nPrevMaxLines = nMaxLines;
+		pElement->Draw(bActive, vChildPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
+		int nLinesUsed = nPrevMaxLines - nMaxLines;
+		if (nLinesUsed > 0)
+			vChildPosition.y += nLinesUsed * vTextExtents.y;
+	}
+}
 
 
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::AddElement(TConsoleDebugDisplaySound::TSoundDebugTextElement* pElement) // FUNCTION: SHH 0x10188730
@@ -10069,100 +10069,125 @@ TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::TSoundDebugScrolla
 {
 }
 
+void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnIncrement() // FUNCTION: SHH 0x10188860
+{
 
+	int nElements = m_ElementList.Length();
+	if (nElements > 0)
+	{
+		if (m_nCurrentElement < 0 || m_nCurrentElement == nElements - 1)
+		{
+			if (m_nCurrentElement >= 0 && m_ElementList[m_nCurrentElement]->m_bSelected)
 
 
+				m_ElementList[m_nCurrentElement]->OnDeselected();
+			m_nCurrentElement = 0;
 
 
 
 
 
+			if (!m_ElementList[m_nCurrentElement]->m_bSelected)
+				m_ElementList[m_nCurrentElement]->OnSelected(true);
+		}
 
 
+		else
+			TSoundDebugGroupElement::OnIncrement();
+	}
+}
 
 
+void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnDecrement() // FUNCTION: SHH 0x10188970
+{
 
+	int nElements = m_ElementList.Length();
+	if (nElements > 0)
+	{
+		if (m_nCurrentElement < 0 || m_nCurrentElement == 0)
+		{
+			if (m_nCurrentElement >= 0 && m_ElementList[m_nCurrentElement]->m_bSelected)
 
 
+				m_ElementList[m_nCurrentElement]->OnDeselected();
+			m_nCurrentElement = nElements - 1;
 
 
+			if (!m_ElementList[m_nCurrentElement]->m_bSelected)
 
 
 
+				m_ElementList[m_nCurrentElement]->OnSelected(false);
+		}
 
 
+		else
+			TSoundDebugGroupElement::OnDecrement();
+	}
+}
 
 
+void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnSelectedItemNotVisible(bool bIsAbove) // FUNCTION: SHH 0x10188a80
+{
 
 
+	if (bIsAbove)
+	{
+		int nScrollLines = m_nSkipLines / 3;
+		if (nScrollLines <= 0)
+			nScrollLines = 1;
+		m_nLineOffset -= nScrollLines;
+	}
+	else
+	{
+		int nScrollLines = (m_nProcessedLines - m_nMaxProcessableLines) / 3;
+		if (nScrollLines <= 0)
+			nScrollLines = 1;
+		m_nLineOffset += nScrollLines;
+	}
+}
+void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x10188b00
+{
 
+	m_nSkipLines = m_nLineOffset;
+	m_nProcessedLines = 0;
+	m_nMaxProcessableLines = m_nLineOffset + nMaxLines;
+	m_nExtraLines = 0;
+	TSoundDebugGroupElement::Draw(bActive, vPosition, vTextExtents, m_nSkipLines, nMaxLines, m_nProcessedLines, vDrawExtents);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_nExtraLines = m_nProcessedLines - m_nMaxProcessableLines;
+}
 
 
 TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::TSoundDebugCollapsibleGroupElement(const char* lpszName)
 	: TSoundDebugGroupElement(lpszName), m_bExpanded(false) // FUNCTION: SHH 0x10188b80
 {
 	m_Prefix = " ";
+}
+
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnDecrement() // FUNCTION: SHH 0x10188bf0
+{
+	if (m_nCurrentElement == 0)
+	{
+
+		m_ElementList[0]->OnDeselected();
+		m_nCurrentElement = -1;
+		TSoundDebugTextElement::OnSelected(false);
+	}
+	else
+		TSoundDebugGroupElement::OnDecrement();
+}
+
+
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x10188c50
+{
+	if (bFromAbove || !m_bExpanded)
+		TSoundDebugTextElement::OnSelected(bFromAbove);
+	else
+	{
+		m_nCurrentElement = m_ElementList.Length() - 1;
+		m_ElementList[m_nCurrentElement]->OnSelected(false);
+	}
 }
 
 
@@ -10203,50 +10228,25 @@ TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::TSoundDebugCollap
 
 
 
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x10188e60
+{
 
 
 
 
+	TVector2 vChildPosition = vPosition;
+	int nOldMaxLines = nMaxLines;
+	TSoundDebugTextElement::Draw(bActive, vChildPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
 
+	if (nMaxLines < nOldMaxLines)
+		vChildPosition.y += vTextExtents.y;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bExpanded)
+	{
+		vChildPosition.x += vTextExtents.x * 2.0f;
+		TSoundDebugGroupElement::Draw(bActive, vChildPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
+	}
+}
 void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::AddElement(TSoundDebugTextElement* pElement) // FUNCTION: SHH 0x10188f30
 {
 
@@ -10509,16 +10509,16 @@ TConsoleDebugDisplaySound::TSoundDebugCueElement::TSoundDebugCueElement(const St
 	m_bIsCue = true;
 }
 
+void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // STUB: SHH 0x1018ab70 // TIF_Input::DebugKeyState (input.h) is not expanded here: its ?: return blocks VC8 inlining.
+{
+	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_SPACE) == 1 &&
+
+		m_pInstance)
+		m_pInstance->PreviewSound(m_pHierarchy->m_Name);
 
 
-
-
-
-
-
-
-
-
+	TSoundDebugTextElement::ProcessInput();
+}
 
 
 
@@ -11401,7 +11401,7 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 // STUB: SHH 0x101873a0 ?SetPreviewHierarchy@TConsoleDebugDisplaySound@@QAEXPBUStdAudioHierarchy@StdAudio@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x101874b0 ?AddHierarchy@TConsoleDebugDisplaySound@@AAEXPAUTSoundDebugGroupElement@1@PBUStdAudioHierarchy@StdAudio@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x101875a0 ?PreviewSound@TConsoleDebugDisplaySound@@QAEXABUTString@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 // STUB: SHH 0x101876c0 ?InitReverbMenu@TConsoleDebugDisplaySound@@QAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
@@ -11414,29 +11414,29 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 // STUB: SHH 0x10187e10 ?Draw@TSoundDebugTextElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x101880f0 ?Draw@TSoundDebugListElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188430 ?OnIncrement@TSoundDebugGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188510 ?OnDecrement@TSoundDebugGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
 
-// STUB: SHH 0x10188650 ?Draw@TSoundDebugGroupElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188860 ?OnIncrement@TSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188970 ?OnDecrement@TSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188a80 ?OnSelectedItemNotVisible@TSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@UAEX_N@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188b00 ?Draw@TSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnDecrement() // STUB: SHH 0x10188bf0
-{
-	if (m_nCurrentElement == 0)
-	{
-		TSoundDebugTextElement* unk1 = m_ElementList.At(0);
-		unk1->OnDeselected();
-		m_nCurrentElement = -1;
-		TSoundDebugTextElement::OnSelected(false);
-	}
-	else
-		TSoundDebugGroupElement::OnDecrement();
-}
-// STUB: SHH 0x10188c50 ?OnSelected@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEX_N@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: SHH 0x10188cd0 ?ProcessInput@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188e60 ?Draw@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 
@@ -11454,7 +11454,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, co
 
 
 
-// STUB: SHH 0x1018ab70 ?ProcessInput@TSoundDebugCueElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 // STUB: SHH 0x1018ac40 ?ProcessInput@TSoundDebugReverbPresetElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
 
