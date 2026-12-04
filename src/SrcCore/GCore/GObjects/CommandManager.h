@@ -407,6 +407,15 @@ public:
 	static void SetDeadZone(void* pFloat); // commandmanager.cpp:2551
 	const TInputData& GetInputFrameData(unsigned char, int) const;
 	void ClearLockedInputStream();
+	bool IsAnyMouseButtonDown();
+	unsigned char GetMouseButtonDown(unsigned char& bDevID);
+	bool IsAnyControllerButtonDown();
+	unsigned char GetControllerButtonDown(unsigned char& bDevID);
+	bool IsAnyControllerAxisMoving();
+	unsigned char GetControllerAxisMoving(unsigned char& bDevID);
+	bool IsKeyBoardKeyDown(unsigned char key);
+	bool IsAnyKeyboardKeyDown();
+	unsigned char GetKeyboardKeyDown(unsigned char& bDevID);
 }; // sizeof 0x9B0
 struct IToggleCharacterInputDisable : public IEntity
 {
