@@ -230,13 +230,13 @@ public:
 	int m_numReferencePose; /* +0x018 */
 };
 class hkaPose {
-public: // Pose synchronization
+public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE };
 	void syncLocalSpace() const;
 	void syncModelSpace() const;
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
-	const hkArray<hkQsTransform>& getPoseLocalSpace() const;
-	hkQsTransform& accessBoneLocalSpace(int boneIdx);
+	const hkArray<hkQsTransform>& getPoseLocalSpace() const; const hkArray<hkQsTransform>& getPoseModelSpace() const;
+	hkQsTransform& accessBoneLocalSpace(int boneIdx); hkQsTransform& accessBoneModelSpace(int boneIdx, PropagateOrNot propagateOrNot);
 };
 class hkaRagdollInstance : public hkReferencedObject
 {

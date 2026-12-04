@@ -190,7 +190,7 @@ short TPropertySystem::Prop_GetOffset(void* aPropertyDataPtr) // FUNCTION: SHH 0
 }
 // TPropertySystem::ConvertStringList
 
-void TPropertySystem::ConvertStringList(const char* const* const pszList, unsigned int nListCount, TArray<const char*>& aList) // STUB: SHH 0x100e09c0 // The PC map encodes the list parameter with top-level const. The existing declaration emits a different symbol.
+void TPropertySystem::ConvertStringList(const char* const* const pszList, unsigned int nListCount, TArray<const char*>& aList) // FUNCTION: SHH 0x100e09c0
 {
 	aList.SetLength(nListCount, 0);
 	for (unsigned int i = 0; i < nListCount; ++i)
