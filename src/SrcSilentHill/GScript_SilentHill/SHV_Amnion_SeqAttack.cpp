@@ -895,14 +895,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHandTurn) // FUNCTION: SHH 0x10a96eb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(81, -1, -1), ) // FUNCTION: SHH 0x10a97f50
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a97f70
-
-
-
-
-
-
-
-
+	int iAnimTick = c.Anim_GetTick(0);
+	if (iAnimTick > 57)
+		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
+	else if (iAnimTick > 90)
+	{
+		c.CancelHoming(0);
+		c.Melee_OfferPerfectDefense("Dodge_L_Amn", 31, 31, 17);
+	}
 
 
 
@@ -1014,14 +1014,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHandTurn) // FUNCTION: SHH 0x10a98e50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(78, -1, -1), ) // FUNCTION: SHH 0x10a99b80
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a99ba0
-
-
-
-
-
-
-
-
+	int iAnimTick = c.Anim_GetTick(0);
+	if (iAnimTick > 57)
+		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
+	else if (iAnimTick > 90)
+	{
+		c.CancelHoming(0);
+		c.Melee_OfferPerfectDefense("Dodge_R_Amn", 29, 29, 17);
+	}
 
 
 
