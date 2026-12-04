@@ -291,18 +291,18 @@ const char* TResourceManager::GetUntrackedCategoryName(unsigned int resType) // 
 
 
 
-bool Report_LoadTextureHeader(const TResource_Base& res, TSYTImageHeader& header) // STUB: SHH 0x10f121c0 // Open. The file handle and success flag still occupy different stack slots.
+bool Report_LoadTextureHeader(const TResource_Base& res, TSYTImageHeader& header) // FUNCTION: SHH 0x10f121c0
 {
 	TFileName path;
 	IStandard->base.pIF->pRes->QueryPath(res.m_filename.ToCharPtr(), res.m_type, path);
 
 	bool bSuccess = false;
-	const TStdFileHandle* pFile = StdFile::Open(ReadAccess, path.GetFilePath(KEEP_EXT), false);
-	if (!StdFile::GetError(pFile))
+	const TStdFileHandle* hFile = StdFile::Open(ReadAccess, path.GetFilePath(KEEP_EXT), false);
+	if (!StdFile::GetError(hFile))
 	{
-		StdFile::Serialize(pFile, sizeof(header), &header);
-		bSuccess = StdFile::GetError(pFile) == 0;
-		StdFile::Close(pFile);
+		StdFile::Serialize(hFile, sizeof(header), &header);
+		bSuccess = StdFile::GetError(hFile) == 0;
+		StdFile::Close(hFile);
 	}
 	return bSuccess;
 }
@@ -724,12 +724,12 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 	}
 	TTimerManager::PushTimer(__FILE__, __LINE__, "AddResFromPakEntry");
 	MemCpy(&m_resources[m_numResources], &dBatchResources[0], sizeof(TResource_Base) * dBatchResources.Length());
-	for (unsigned int i = 0; i < (unsigned int)dBatchResources.Length(); ++i)
+	for (unsigned int iRes = 0; iRes < (unsigned int)dBatchResources.Length(); ++iRes)
 	{
-		TResource_Base& entry = dBatchResources[i];
-		unsigned int key = (unsigned int)(entry.m_filename.ToUlong() + entry.m_type +
-			(unsigned int)((entry.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
-		m_resourceHash.Insert(key, &entry);
+		TResource_Base& res = dBatchResources[iRes];
+		unsigned int key = (unsigned int)(res.m_filename.ToUlong() + res.m_type +
+			(unsigned int)((res.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
+		m_resourceHash.Insert(key, &res);
 	}
 	m_numResources += dBatchResources.Length();
 
