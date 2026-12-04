@@ -28,7 +28,7 @@ struct TWeatherRainFX : public TXMLSpecialFX /* +0x0 */ {
 		  m_rainSplashSpawningCharacterBias(0.02f),
 		  m_blockableByGeometry(true)
 	{}
-
+	template <class T> void SerializeCommon(T& f);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
@@ -68,6 +68,63 @@ inline TXMLSpecialFX* TWeatherRainFX::CreateCopy() // FUNCTION: SHH 0x1036aa80
 	*pNewFx = *this;
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
+}
+
+inline void TWeatherRainFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x1036aa50
+{
+	m_enable = false;
+	m_enableFog = false;
+}
+
+template <class T>
+void TWeatherRainFX::SerializeCommon(T& f)
+{
+	f.XML_Attr("EnableFog", m_enableFog);
+	f.XML_Attr("Intensity", m_intensity);
+	f.XML_Attr("IntensityMin", m_intensityMin);
+	f.XML_Attr("IntensityChangeTimeMin", m_changeTimeMin);
+	f.XML_Attr("IntensityChangeTimeMax", m_changeTimeMax);
+	f.XML_Attr("WindDirectionInDegrees", m_windDirection);
+	f.XML_Attr("WindMagnitude", m_windMagnitude);
+	f.XML_Attr("WindChangeTimeMin", m_windChangeMin);
+	f.XML_Attr("WindChangeTimeMax", m_windChangeMax);
+	f.XML_Attr("FogIntensity", m_weatherFogIntensity);
+	f.XML_Attr("RainSoundFx", m_rainSoundFx);
+	f.XML_Attr("RainSplashOpacity", m_rainSplashOpacity);
+	f.XML_Attr("RainSplashSizeStart", m_rainSplashSizeStart);
+	f.XML_Attr("RainSplashSizeEndMin", m_rainSplashSizeEndMin);
+	f.XML_Attr("RainSplashSizeEndMax", m_rainSplashSizeEndMax);
+	f.XML_Attr("RainSplashLifeSpanMin", m_rainSplashLifeSpanMin);
+	f.XML_Attr("RainSplashLifeSpanMax", m_rainSplashLifeSpanMax);
+	f.XML_Attr("RainSplashSpawningCharacterBias", m_rainSplashSpawningCharacterBias);
+	f.XML_Attr("BlockableByGeometry", m_blockableByGeometry);
+
+	if (m_intensity < 0.0)
+		m_intensity = 0.0f;
+	else if (m_intensity > 1.0)
+		m_intensity = 1.0f;
+
+	if (m_intensityMin < 0.0)
+		m_intensityMin = 0.0f;
+	else if (m_intensityMin > 1.0)
+		m_intensityMin = 1.0f;
+
+	if (m_weatherFogIntensity < 0.0)
+		m_weatherFogIntensity = 0.0f;
+	else if (m_weatherFogIntensity > 1.0)
+		m_weatherFogIntensity = 1.0f;
+}
+
+inline void TWeatherRainFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1036a400 // The inherited formatter call reserves a different frame.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	SerializeCommon(f);
+}
+
+inline void TWeatherRainFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x1036a430
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	SerializeCommon(f);
 }
 
 #endif

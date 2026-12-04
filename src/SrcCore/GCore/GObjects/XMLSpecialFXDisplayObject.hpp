@@ -32,4 +32,31 @@ void TXML_SFX_SharedRNDVFX_DisplayObj<TRndVFXType, TFXType, PostPass>::Release()
 	m_bAddedToCamera = false;
 }
 
+#include "GO.h"
+#include "ICameraControl.h"
+
+template <class TRndVFXType, class TFXType, bool PostPass>
+void TXML_SFX_SharedRNDVFX_DisplayObj<TRndVFXType, TFXType, PostPass>::UpdateEffect()
+{
+	m_CurrentState.SetRnDEffect(&m_VFX);
+
+	if (!m_bAddedToCamera)
+	{
+		ICameraControlManager* pCameraManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+		if (pCameraManager)
+		{
+			TRndCamera* pCamera = pCameraManager->GetRenderCamera();
+			if (pCamera)
+			{
+				pCamera->AddVisualFX(&m_VFX, GetFXPassType());
+				m_bAddedToCamera = true;
+			}
+		}
+	}
+
+	ICameraControlManager* pMCam = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	if (pMCam)
+		m_CurrentState.SetCameraAttributes(pMCam);
+}
+
 #endif
