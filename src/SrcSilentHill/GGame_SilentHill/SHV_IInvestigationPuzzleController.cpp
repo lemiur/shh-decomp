@@ -86,19 +86,19 @@ void IInvestigationPuzzleController::Reset() // FUNCTION: SHH 0x10e9f8d0
 
 
 
+void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa90
+{
 
 
 
+	SendActivateFPTriggers();
 
 
+	SendDeactivateFPTriggers();
 
 
-
-
-
-
-
-
+	SendSuccessTriggers();
+}
 
 
 
@@ -352,255 +352,14 @@ INSTANCE_IMPLEMENT(IInvestigationPuzzleController, IEntity) // FUNCTION: SHH 0x1
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void IInvestigationPuzzleController::SetInvestigationObject(IInstancePtr<IInvestigation> pInvestigation) // FUNCTION: SHH 0x10ea2300
+void IInvestigationPuzzleController::PreCacheDataFromXML() // FUNCTION: SHH 0x10ea13b0
 {
-	m_pInvestigation = pInvestigation;
+	m_pXMLData->PreCacheDataFromXML();
+}
+
+void IInvestigationPuzzleController::CreateXMLAssets() // FUNCTION: SHH 0x10ea13e0
+{
+	m_pXMLData->CreateXMLAssets();
 }
 
 
@@ -610,6 +369,247 @@ void IInvestigationPuzzleController::SetInvestigationObject(IInstancePtr<IInvest
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IInvestigationPuzzleController::Start() // FUNCTION: SHH 0x10ea16f0
+{
+	if (!m_bTickAlways)
+	{
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	}
+}
+
+
+
+void IInvestigationPuzzleController::End() // FUNCTION: SHH 0x10ea1720
+{
+	if (!m_bTickAlways)
+	{
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IInvestigationPuzzleController::MeshMoving(TGMMesh* pMesh) // FUNCTION: SHH 0x10ea1b80
+{
+	for (int i = m_dMeshMovementData.Length() - 1; i >= 0; --i)
+	{
+
+		if (m_dMeshMovementData[i].m_pCurrentlyMovingMesh == pMesh)
+			return true;
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IInvestigationPuzzleController::MeshFading(TGMMesh* pMesh) // FUNCTION: SHH 0x10ea22a0
+{
+	// The original uses the movement list's length to scan the fade list.
+	for (int i = m_dMeshMovementData.Length() - 1; i >= 0; --i)
+	{
+
+		if (m_dMeshFadeData[i].m_pCurrentlyFadingOutMesh == pMesh)
+			return true;
+	}
+
+	return false;
+}
+
+void IInvestigationPuzzleController::SetInvestigationObject(IInstancePtr<IInvestigation> pInvestigation) // FUNCTION: SHH 0x10ea2300
+{
+	m_pInvestigation = pInvestigation;
+}
+bool IInvestigationPuzzleController::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10ea2330
+{
+	IObject::SerializePersistentData(aArchive);
+
+	aArchive << m_bSolved;
+
+	return aArchive.errorMessage == 0;
+}
 
 
 

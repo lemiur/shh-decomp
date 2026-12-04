@@ -222,8 +222,22 @@
 
 
 
+void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
+{
+	m_Snapshot.Clear();
+	TXML2DGridLocation from;
 
+	// Five wires start on the lower row.
+	enum { NUM_WIRES = 5 };
+	for (int i = 0; i < NUM_WIRES; ++i)
+	{
+		from.SetXCoord(i);
 
+		from.SetYCoord(0);
+		TXMLWirePuzzleWireData* pWire = GetPuzzleControllerData()->GetWire(from);
+		m_Snapshot.Add(pWire->m_to);
+	}
+}
 
 
 
@@ -420,39 +434,25 @@
 
 
 
+bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e8e6c0
+{
+	switch (input)
+	{
+	case INPUT_ACTION2:
+	case INPUT_ACTION:
+	case INPUT_BACK:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+	case INPUT_LDPAD_LT:
+	case INPUT_LDPAD_RT:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+		m_LastInput = input;
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -1433,3 +1433,13 @@ void IInvestigationPuzzle_WireUnhide::Prop_Serialize() // FUNCTION: SHH 0x10e93f
 // FUNCTION: SHH 0x10e9edd0 ??$MoveOpt@PAUTXMLWirePuzzleWireData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleWireData@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e9ee90 ??$MoveOpt@PAUTXMLWirePuzzleConnectorData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleConnectorData@@00U?$IsPODTag@$0A@@01@@Z
 // STUB: SHH 0x10e9ef50 ??$MoveOpt@PAUTXMLWirePuzzleOnOffData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleOnOffData@@00U?$IsPODTag@$0A@@01@@Z // Retail emits different record copy and cleanup for TXMLWirePuzzleOnOffData.
+
+void TXMLWireSwapPuzzleControllerData::HighlightWire(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e93380
+{
+	TXMLWirePuzzleWireData* pWire = GetWire(location);
+	if (!pWire)
+	{
+		// The original performs the fallback lookup and discards its result.
+		pWire = GetWireByToLocation(location);
+	}
+}
