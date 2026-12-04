@@ -13,7 +13,7 @@ template void TArray<TAIPathNode>::Clear();
 template void TArray<TAIPathNode>::Add(TArray<TAIPathNode> const&);
 // FUNCTION: SHH 0x106ac090 ?InsertAtIndex@?$TArray@UTAIPathNode@@@@QAEXHABUTAIPathNode@@@Z
 template void TArray<TAIPathNode>::InsertAtIndex(int, TAIPathNode const&);
-// STUB: SHH 0x106ac210 ?Insert@?$TArray@UTAIPathNode@@@@QAEPAUTAIPathNode@@PAU2@ABU2@@Z
+// FUNCTION: SHH 0x106ac210 ?Insert@?$TArray@UTAIPathNode@@@@QAEPAUTAIPathNode@@PAU2@ABU2@@Z
 template TAIPathNode* TArray<TAIPathNode>::Insert(TAIPathNode*, TAIPathNode const&);
 // FUNCTION: SHH 0x106ac590 ??$Add@PBUTAIPathNode@@@?$TArray@UTAIPathNode@@@@QAEXPBUTAIPathNode@@0@Z
 template void TArray<TAIPathNode>::Add<TAIPathNode const*>(TAIPathNode const*, TAIPathNode const*);

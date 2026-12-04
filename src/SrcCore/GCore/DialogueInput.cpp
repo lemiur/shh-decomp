@@ -902,7 +902,7 @@ template void TArray<TTalker>::SetAllocLength(int);
 template TTalker* TArray<TTalker>::Allocate(int);
 // FUNCTION: SHH 0x10148a60 ?Erase@?$TArray@UTTalker@@@@QAEXPAUTTalker@@0@Z
 template void TArray<TTalker>::Erase(TTalker*, TTalker*);
-// STUB: SHH 0x101481c0 ?Insert@?$TArray@UTTalker@@@@QAEPAUTTalker@@PAU2@ABU2@@Z
+// FUNCTION: SHH 0x101481c0 ?Insert@?$TArray@UTTalker@@@@QAEPAUTTalker@@PAU2@ABU2@@Z
 template TTalker* TArray<TTalker>::Insert(TTalker*, const TTalker&);
 // STUB: SHH 0x10148730 ??$MoveBackwards@PAUTTalker@@PAU1@@opt@@YAXPAUTTalker@@00@Z
 template void opt::MoveBackwards<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker*);
