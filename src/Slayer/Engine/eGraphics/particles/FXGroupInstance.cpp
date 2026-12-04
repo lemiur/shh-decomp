@@ -983,20 +983,20 @@ bool TFXGroupInstance::CacheTemplatesAndInstantiateInstances() // STUB: SHH 0x10
 
 
 
-bool TFXGroupInstance::RemoveInstance(int nIdx) // STUB: SHH 0x10ff1c00 // The array removal call is inlined differently by the current shared template.
+bool TFXGroupInstance::RemoveInstance(int nIdx) // FUNCTION: SHH 0x10ff1c00
 {
-	if (nIdx >= 0 && nIdx < m_dInstanceArray.Length())
+	bool bRemoved = false;
+
+	if (nIdx >= 0 && nIdx < m_dInstanceArray.Length() && m_dInstanceArray[nIdx])
 	{
-		if (m_dInstanceArray[nIdx])
-			TFXEffectsInstanceManager::FreeDynamicInstance(m_dInstanceArray[nIdx]);
-		return m_dInstanceArray.Remove(nIdx);
+
+		TFXEffectsInstanceManager::FreeDynamicInstance(m_dInstanceArray[nIdx]);
+		bRemoved = m_dInstanceArray.Remove(nIdx);
 	}
-	return false;
 
 
 
-
-
+	return bRemoved;
 }
 
 // STUB: SHH 0x10ff1c80 // The event mapper parent indices, matrix update and error path are unrecovered.

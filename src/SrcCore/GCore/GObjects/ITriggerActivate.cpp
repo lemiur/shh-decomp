@@ -9,6 +9,11 @@
 #include "../../GMesh/GMAnimMesh.h"
 #include "CharacterInventory.h"
 #include "StdArchive.h"
+#include "../SequenceUsageTracker.h"
+#include "GameCharState.h"
+#include "CharScriptImplement.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "../../GScriptCore/Scripting.h"
 INSTANCE_IMPLEMENT(ITriggerActivate, ITriggerBound) // FUNCTION: SHH 0x104ee110 // FUNCTION: SHH 0x104ee120 // FUNCTION: SHH 0x104ee130 // FUNCTION: SHH 0x104ee140 // FUNCTION: SHH 0x104ee150
 
 ITriggerActivate::ITriggerActivate() // STUB: SHH 0x104ee190
@@ -47,8 +52,11 @@ void ITriggerActivate::Start(ICharacter* pCharacter) // STUB: SHH 0x104f0d30
 {
 }
 
-bool ITriggerActivate::CanApplyTo(ICharacter* pCharacter) // STUB: SHH 0x104f0b60
+bool ITriggerActivate::CanApplyTo(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0b60
 {
+	if (CanTrigger(false) && !pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted)
+		&& SatisfyInventoryRequirements(pCharacter))
+		return true;
 	return false;
 }
 
@@ -114,8 +122,13 @@ bool ITriggerActivate::ItemReady(ICharacter* pCharacter) // FUNCTION: SHH 0x104f
 	return false;
 }
 
-bool ITriggerActivate::FadeHeldItem(ICharacter* pCharacter) // STUB: SHH 0x104f0be0
+bool ITriggerActivate::FadeHeldItem(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0be0
 {
+	scripting::TSequence* pSequence = GetSequence(pCharacter);
+	if (pSequence && !pCharacter->m_script->m_scriptData->pState->IsCategory(pSequence, _sqcat_interaction))
+		return false;
+	if (!ItemReady(pCharacter))
+		return true;
 	return false;
 }
 
@@ -180,8 +193,23 @@ void ITriggerActivate::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 	IObject::SerializeProperties(aArchive);
 }
 
-void ITriggerActivate::GatherSequences(TSequenceUsageTracker* pSequences) // STUB: SHH 0x104f1870
+void ITriggerActivate::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x104f1870
 {
+	IObject::GatherSequences(pSequences);
+
+	TString seq1 = controllerDeactivate.GetSequence();
+	TString seq2 = controller.GetSequence();
+
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		pSequences->Mesh_Begin(pPlayer);
+		if (seq1.Length())
+			pSequences->Mesh_InsertSequence(*seq1);
+		if (seq2.Length())
+			pSequences->Mesh_InsertSequence(*seq2);
+		pSequences->Mesh_End();
+	}
 }
 
 void ITriggerActivate::Trigger() // STUB: SHH 0x104ef2b0
@@ -211,9 +239,23 @@ bool ITriggerActivate::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x
 	return true;
 }
 
-bool ITriggerActivate::ShouldObjectRespondToTrigger() // STUB: SHH 0x104ef1e0
+bool ITriggerActivate::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x104ef1e0
 {
-	return false;
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+
+	if (!pPlayer)
+		return false;
+
+	if (pPlayer->m_health.isDead)
+		return false;
+
+	if (pPlayer->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted))
+		return false;
+
+	if (pPlayer->m_script->GetCurrentState()->GetScore() == 8) // The original assumes the script state is set.
+		return false;
+
+	return ITrigger::ShouldObjectRespondToTrigger();
 }
 
 void ITriggerActivate::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104eeae0

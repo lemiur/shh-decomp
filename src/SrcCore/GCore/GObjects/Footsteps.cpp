@@ -382,11 +382,11 @@ bool TFootstepManager::TFootstepRules::FindMatch(TFootstepEffect& effect, const 
 
 
 
+void TFootstepManager::ResourceFree(void* pData) // FUNCTION: SHH 0x10595370
+{
+	delete static_cast<TFootstepRules*>(pData);
 
-
-
-
-
+}
 
 
 

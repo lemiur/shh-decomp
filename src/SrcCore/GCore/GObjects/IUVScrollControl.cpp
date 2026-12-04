@@ -519,19 +519,31 @@ TUVScrollMesh::TUVScrollMesh() : m_CenterPoint(0.5f, 0.5f) // STUB: SHH 0x102ba3
 }
 
 
+void TUVScrollMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102ba480
+{
 
 
+	TProperty* pProp = 0;
+	pProp = pScriptDef->Prop_AddInstPtr("Mesh", m_pObject, 0);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("Mesh to use for uv scrolling.");
+	pProp = pScriptDef->Prop_AddComp("Scene Mesh", m_SceneMeshName, 0, esctModel);
+	pProp->SetHelpText("The names of the meshes in the scene file.");
 
+	pProp = pScriptDef->Prop_AddFlt("Center point X", m_CenterPoint.x, 0, -1e38f, 1e38f);
+	pProp->SetHelpText("The point that rotation and scaling will take place.");
+	pProp = pScriptDef->Prop_AddFlt("Center point Y", m_CenterPoint.y, 0, -1e38f, 1e38f);
+	pProp->SetHelpText("The point that rotation and scaling will take place.");
 
-
-
-
-
-
-
-
-
-
+	if (TGO::RunningEditor())
+	{
+		pProp = pScriptDef->Prop_AddDataDrpStrList("Mesh Names", m_dSubMeshList, 256, 0, m_dMeshNameList);
+	}
+	else
+	{
+		pScriptDef->Prop_AddStrList("Mesh Names", m_dSubMeshList, 256, 0);
+	}
+}
 
 // FUNCTION: SHH 0x102bb310 ??0?$TArray@PAUTRndMeshStatic@@@@QAE@XZ
 // FUNCTION: SHH 0x102bb390 ??1?$TArray@PAUTRndMeshStatic@@@@UAE@XZ
