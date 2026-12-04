@@ -710,7 +710,7 @@ void TRndSortingAgent::AddPreviousBatchToRenderList() // STUB: SHH 0x11139fa0 //
 }
 
 
-void TRndConcatBatch::AddMaterialAndGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113f360
+inline void TRndConcatBatch::AddMaterialAndGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113f360
 {
 	TRndGeometryBatch** ppBatch = pGeometry->m_primitiveType == D3DPT_TRIANGLELIST ? &m_pTriListGeomBatch : &m_pTriStrippedGeomBatch;
 	TRndGeometryBatch* pBatch = *ppBatch;
@@ -743,7 +743,7 @@ void TRndConcatBatch::AddMaterialAndGeometry(TRndMaterial* pMaterial, TRndRender
 }
 
 
-void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // STUB: SHH 0x1113f2d0 // The concatenation path still has a smaller frame from an unrecovered inline helper.
+void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113f2d0
 {
 	const TRndDynamicRenderable* pTransformParent = pRenderable->m_pTransformParent;
 	if (pTransformParent != m_concatenationData.m_pTransformParent || m_concatenationData.m_currentVertexBuffer != pGeometry->m_pVtxStreams[0].m_pVertexBuffer)

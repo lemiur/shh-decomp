@@ -20,6 +20,8 @@ struct TRndImmVtxElementData
 	unsigned char m_size;
 };
 
+enum { IMM_INVALID_OFFSET = 0xFF };
+
 struct TRndImmStreamFormat
 {
 	TRndImmVtxElementData m_element[13][4];
@@ -45,6 +47,7 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
 	void NextAndBreakStrip();
+	void BreakStrip();
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -158,5 +161,8 @@ public:
 	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	static void EndAndRenderNow();
 };
+
+#include "RndImm.hpp"
+#include "../platform_specific/dx9/RndImm_DX9.hpp"
 
 #endif

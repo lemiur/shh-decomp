@@ -44,7 +44,7 @@ void TRndWeathrIntensityMgr::Init() // FUNCTION: SHH 0x1117d520
 
 
 
-float TRndWeathrIntensityMgr::Tick(const float elapseTime) // STUB: SHH 0x1117d5d0 // The interpolation arithmetic and local layout still differ.
+float TRndWeathrIntensityMgr::Tick(const float elapseTime) // FUNCTION: SHH 0x1117d5d0
 {
 	m_timer -= elapseTime;
 	if (m_timer < 0.0)
@@ -59,7 +59,7 @@ float TRndWeathrIntensityMgr::Tick(const float elapseTime) // STUB: SHH 0x1117d5
 		}
 	}
 	float t = m_timer / m_changeTime;
-	m_intensity = m_intensityStart * static_cast<double>(t) + m_intensityEnd * (1.0 - t);
+	m_intensity = m_intensityStart * t + m_intensityEnd * (1.0f - t);
 	if (m_intensity > 1.0)
 	{
 		m_intensity = 1.0f;
@@ -87,7 +87,7 @@ TRndWeatherManager::~TRndWeatherManager() // FUNCTION: SHH 0x1117d750
 
 
 
-TRndWeatherManager::TRndWeatherManager() // STUB: SHH 0x1117d7f0 // The inherited inline component constructor writes different fields.
+TRndWeatherManager::TRndWeatherManager() // FUNCTION: SHH 0x1117d7f0
 	: m_enable(false), m_elapsedTime(0.0f), m_intensity(1.0f),
 	  m_vWind(0.0f, 0.0f, 0.0f), m_vWindSmooth(0.0f, 0.0f, 0.0f)
 {

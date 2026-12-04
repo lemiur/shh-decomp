@@ -800,7 +800,7 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 	}
 }
 
-bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDString>& exclusions) const // STUB: SHH 0x10faef80 // Verify the array accessor and fallback call.
+bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDString>& exclusions) const // FUNCTION: SHH 0x10faef80
 {
 	for (int i = exclusions.Length() - 1; i >= 0; --i)
 	{
@@ -810,7 +810,7 @@ bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDStrin
 	return IsExcluded(name);
 }
 
-bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SHH 0x10faf010
+inline bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SHH 0x10faf010
 {
 	for (int i = m_dExcludedBones.Length() - 1; i >= 0; --i)
 	{
