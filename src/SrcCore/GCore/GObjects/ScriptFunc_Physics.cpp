@@ -13,7 +13,7 @@
 
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -1163,14 +1163,14 @@ void scripting::TScriptCharacter::SetStickToGround(bool enabled) // FUNCTION: SH
 
 
 
-// STUB: SHH 0x105cd520 ?Debug_DisplayTrace@TScriptCharacter@scripting@@QAEXAAUTVector@@0UTRGB@@11@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Debug_DisplayTrace(TVector& vPoint1, TVector& vPoint2, const TRGB rgbPoint1, const TRGB rgbPoint2, const TRGB rgbLine) // FUNCTION: SHH 0x105cd520
+{
 
+	TRnd3DPrim::Sphere(vPoint1, 0.65f, TRGBA(rgbPoint1), 6, 6, false, false, -1);
+	TRnd3DPrim::Sphere(vPoint2, 0.65f, TRGBA(rgbPoint2), 6, 6, false, false, -1);
+	TRnd3DPrim::Line(vPoint1, vPoint2, 0.35f, TRGBA(rgbLine), false, -1);
 
-
-
-
-
-
+}
 
 
 // STUB: SHH 0x105cd620 ?DownwardCast@TScriptCharacter@scripting@@IAEMIABUTVector@@MM_N@Z // Retail body remains to be reconstructed.

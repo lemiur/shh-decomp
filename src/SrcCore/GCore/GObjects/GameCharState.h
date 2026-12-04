@@ -139,7 +139,7 @@ struct TCharState
 	void SetForcedVelocityDir(float x, float y, float z);
 	int NumHomingBones() const;
 	TArray<short>& GetHomingBones();
-	void AddHomingBone(short boneIdx);
+	void AddHomingBone(short boneIdx) { m_homingBones.Add(boneIdx); }
 	TArray<TString> dClassification; /* +0x000 */
 	int m_iForceTweenTime; /* +0x020 */
 	int m_iForceSkipTime; /* +0x024 */

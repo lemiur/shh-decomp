@@ -5,6 +5,11 @@
 #include "TMeshInfo.h"
 struct IDynamicMesh;
 #include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "GCharGrappling.h"
+#include "CharScriptImplement.h"
+#undef GetObject
+#include "GO.h"
 
 
 
@@ -25,19 +30,25 @@ struct IDynamicMesh;
 
 
 
+void scripting::TScriptCharacter::Mesh_Hide(const char* name) // FUNCTION: SHH 0x105c4d90
+{
 
 
 
 
 
-// STUB: SHH 0x105c4d90 ?Mesh_Hide@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
 
 
 
 
 
+	if (ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton()))
+		pCharVarMan->TurnPartOff(m_owner, TIDStringLiteral(name));
+}
 
 
+void scripting::TScriptCharacter::Mesh_Show(const char* name) // FUNCTION: SHH 0x105c4e30
+{
 
 
 
@@ -47,42 +58,31 @@ struct IDynamicMesh;
 
 
 
-// STUB: SHH 0x105c4e30 ?Mesh_Show@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
 
+	if (ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton()))
+		pCharVarMan->TurnPartOn(m_owner, TIDStringLiteral(name));
+}
 
+void scripting::TScriptCharacter::Mesh_Scale(float scaleFactor, int ticksToInterp) // FUNCTION: SHH 0x105c4ed0
+{
+	if (ticksToInterp == 0)
+		m_owner->Render_SetScale(scaleFactor);
+	else
+	{
+		m_owner->m_targetScale = scaleFactor;
+		m_owner->m_timeToTargetScale = TTickTime::m_tickTime * ticksToInterp;
+	}
+}
 
+void scripting::TScriptCharacter::Mesh_HideMaterial(const char* name) // FUNCTION: SHH 0x105c4f40
+{
+	m_owner->m_pMesh->m_pModel->SetMaterialVisibility(TIDString(name), false);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c4ed0 ?Mesh_Scale@TScriptCharacter@scripting@@QAEXMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c4f40 ?Mesh_HideMaterial@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x105c4fc0 ?Mesh_ShowMaterial@TScriptCharacter@scripting@@QAEXPBD@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::Mesh_ShowMaterial(const char* name) // FUNCTION: SHH 0x105c4fc0
+{
+	m_owner->m_pMesh->m_pModel->SetMaterialVisibility(TIDString(name), true);
+}
 
 // STUB: SHH 0x105c5040 ?Mesh_SetAlpha@TScriptCharacter@scripting@@QAE_NMH@Z // Retail body remains to be reconstructed.
 
@@ -140,17 +140,17 @@ int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
 	return m_owner->m_MeshIdentifier;
 }
 
-// STUB: SHH 0x105c52d0 ?Mesh_RenderLink@TScriptCharacter@scripting@@QAE_NABUTIDString@@@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::Mesh_RenderLink(const TIDString& name) // FUNCTION: SHH 0x105c52d0
+{
+	TResource<TRndModel> pIF = m_owner->m_pMesh->m_pModel;
+	unsigned short idx;
 
+	if (!pIF->GetMesh(name, idx))
+		return false;
 
-
-
-
-
-
-
-
-
+	pIF->RenderMeshLink(m_owner->m_pMesh->m_baseMesh, idx);
+	return true;
+}
 
 // STUB: SHH 0x105c5340 ?Mesh_RenderUnlink@TScriptCharacter@scripting@@QAE_NABUTIDString@@@Z // Retail body remains to be reconstructed.
 
@@ -169,29 +169,29 @@ int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
 
 
 
-// STUB: SHH 0x105c5500 ?GetCharacterVariationName@TScriptCharacter@scripting@@QAE?AUTIDString@@H@Z // Retail body remains to be reconstructed.
+TIDString scripting::TScriptCharacter::GetCharacterVariationName(int targetID) // FUNCTION: SHH 0x105c5500
+{
+	ICharacter* pChar = m_owner;
 
+	if (targetID > 0)
+		pChar = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+	return pChar->m_idsVariationName;
+}
 
+bool scripting::TScriptCharacter::SetCharacterVariation(TIDString sCharacterVariationName, int targetID) // FUNCTION: SHH 0x105c5570
+{
+	ICharacter* pChar = m_owner;
 
+	if (targetID > 0)
+		pChar = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+	pChar->m_idsVariationName = sCharacterVariationName;
+	if (pChar->m_idsVariationName.IsEmpty())
+		pChar->m_idsVariationName = TIDStringLiteral("Default");
 
-
-
-
-// STUB: SHH 0x105c5570 ?SetCharacterVariation@TScriptCharacter@scripting@@QAE_NUTIDString@@H@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+	return static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(pChar);
+}
 
 
 
@@ -279,19 +279,19 @@ int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
 
 
 
-// STUB: SHH 0x105c5a90 ?IMS_AttemptNav@TScriptCharacter@scripting@@QAE_NHAA_N0AAM1AAUReplicatedControls@12@00MM@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x105c5a90
+{
+	bAutoStarting = false;
+	bAlign = false;
+	HorizontalDistToIMS = 0.0f;
+	AngleToIMS = 0.0f;
 
+	IInteractiveMesh* pIMS = rtti_cast<IInteractiveMesh>(TGO::GetObject(idIMS, false));
+	if (!pIMS)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
+	return pIMS->ReadyToUse(m_owner, bAutoStarting, bAlign, HorizontalDistToIMS, AngleToIMS, Controls, bHasReq, bHasFailSequence, FullSpeedDist, FullSpeedAngle);
+}
 
 // STUB: SHH 0x105c5b30 ?IMS_ClearPath@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 
@@ -329,60 +329,60 @@ int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
 
 
 
-// STUB: SHH 0x105c5e30 ?IMS_Change@TScriptCharacter@scripting@@QAEXPBD0_N@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_Change(const char* StateName, const char* TypeName, bool bSurpressTriggers) // FUNCTION: SHH 0x105c5e30
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return;
 
+	if (TypeName)
+		pIMS->m_idsType = TIDStringLiteral(TypeName);
 
+	pIMS->StopAllSounds();
+	pIMS->m_idsState = TIDStringLiteral(StateName);
+	pIMS->ResetMesh();
+	pIMS->CreateBounds();
+	pIMS->SetState(TIDStringLiteral(StateName), !bSurpressTriggers, false);
+	pIMS->ResetState();
+}
 
+void scripting::TScriptCharacter::IMS_SwitchState(const char* StateName, const char* AttachmentName, bool bSurpressTriggers) // FUNCTION: SHH 0x105c5f70
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return;
 
+	IMS_Change(StateName, NULL, bSurpressTriggers);
+	pIMS->m_characterID = m_owner->GetID();
+	pIMS->m_automaticStartAttachment = TIDStringLiteral(AttachmentName);
+	pIMS->AutomaticStartInteraction(bSurpressTriggers, false);
+}
 
+void scripting::TScriptCharacter::IMS_MeshAnimation(const char* MeshAnimationName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopingIfNotSynced) // FUNCTION: SHH 0x105c6040
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return;
 
+	pIMS->SetAnimation(TIDStringLiteral(MeshAnimationName), bPlayBackward, skip, lowFrame, highFrame, speed, tween, bSyncToCharacter, bLoopingIfNotSynced);
+}
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c5f70 ?IMS_SwitchState@TScriptCharacter@scripting@@QAEXPBD0_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6040 ?IMS_MeshAnimation@TScriptCharacter@scripting@@QAEXPBD_NHHHMM11@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6100 ?IMS_LinkedMeshAnimation@TScriptCharacter@scripting@@QAEXPBD_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::IMS_LinkedMeshAnimation(const char* MountName, bool bPlayBackward) // FUNCTION: SHH 0x105c6100
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (pIMS)
+	{
+		TIDString idsMountName(MountName);
+		for (int i = 0; i < pIMS->m_dInternalLinkedMesh.Length(); i++)
+		{
+			if (pIMS->m_dInternalLinkedMesh[i].m_idsMountName == idsMountName)
+			{
+				pIMS->m_dInternalLinkedMesh[i].m_bPlayBackward = bPlayBackward;
+				return;
+			}
+		}
+	}
+}
 
 void scripting::TScriptCharacter::IMS_ClearIMS() // FUNCTION: SHH 0x105c6250 ?IMS_ClearIMS@TScriptCharacter@scripting@@QAEXXZ
 {
@@ -394,52 +394,52 @@ void scripting::TScriptCharacter::IMS_ClearIMS() // FUNCTION: SHH 0x105c6250 ?IM
 	}
 }
 
-// STUB: SHH 0x105c62a0 ?IMS_IsInGrappleOfCharacterInIMS@TScriptCharacter@scripting@@QAE_NAAUTIDString@@@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IMS_IsInGrappleOfCharacterInIMS(TIDString& idsIMSTypeName) // FUNCTION: SHH 0x105c62a0
+{
+	if (ICharacter* partner = m_scriptData->m_grappleManager->GetPartner(0))
+	{
+		if (partner->m_pInteractiveMesh)
+		{
+			idsIMSTypeName = partner->GetInteractiveMesh()->m_idsType;
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool scripting::TScriptCharacter::IMS_IsUsingIMS(int CharID) // FUNCTION: SHH 0x105c6300
+{
+	if (CharID == 0)
+	{
+		if (IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh())
+			return true;
+	}
+	else if (CharID == -1)
+	{
+
+		ICharacter* pChar = L_Target();
+		if (pChar)
+		{
+			if (IInteractiveMesh* pIMS = pChar->GetInteractiveMesh())
+				return true;
+		}
+	}
+	else
+	{
+
+		ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(CharID, false));
+		if (pChar)
+		{
+			if (IInteractiveMesh* pIMS = pChar->GetInteractiveMesh())
+				return true;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6300 ?IMS_IsUsingIMS@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void scripting::TScriptCharacter::IMS_SetInterruptionMode(int mode) // FUNCTION: SHH 0x105c63a0
 {
@@ -563,15 +563,15 @@ TIDString scripting::TScriptCharacter::IMS_StateName() // FUNCTION: SHH 0x105c66
 
 
 
-// STUB: SHH 0x105c6780 ?IMS_IsProfile@TScriptCharacter@scripting@@QAE_NPBD@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IMS_IsProfile(const char* profileName) // FUNCTION: SHH 0x105c6780
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return false;
 
-
-
-
-
-
-
-
+	TIDString ProfileName = TIDStringLiteral(profileName);
+	return pIMS->IsProfile(ProfileName);
+}
 
 void scripting::TScriptCharacter::IMS_EnableCharacter(bool bEnable) // FUNCTION: SHH 0x105c6820
 {
@@ -686,15 +686,15 @@ void scripting::TScriptCharacter::IMS_StopAllChunks() // FUNCTION: SHH 0x105c6c9
 }
 
 
-// STUB: SHH 0x105c6cd0 ?IMS_GetEquipEventPickupID@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::IMS_GetEquipEventPickupID() // FUNCTION: SHH 0x105c6cd0
+{
+	if (m_owner->GetInteractiveMesh())
+		return m_owner->GetInteractiveMesh()->m_heldItemID;
+	else if (m_owner->GetLastInteractiveMesh())
+		return m_owner->GetLastInteractiveMesh()->m_heldItemID;
 
-
-
-
-
-
-
-
+	return -1;
+}
 
 void scripting::TScriptCharacter::IMS_EnablePhysics(bool bEnable) // FUNCTION: SHH 0x105c6d40
 {
@@ -702,16 +702,16 @@ void scripting::TScriptCharacter::IMS_EnablePhysics(bool bEnable) // FUNCTION: S
 }
 
 
-// STUB: SHH 0x105c6d80 ?IMS_Ghost@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::IMS_Ghost(bool bEnable) // FUNCTION: SHH 0x105c6d80
+{
+	if (m_owner->GetInteractiveMesh())
+	{
+		if (bEnable)
+			m_owner->GetInteractiveMesh()->Ghost();
+		else
+			m_owner->GetInteractiveMesh()->UnGhost();
+	}
+}
 
 // STUB: SHH 0x105c6e00 ?IMS_GhostLinkedMesh@TScriptCharacter@scripting@@QAEXPBD_N@Z // Retail body remains to be reconstructed.
 
