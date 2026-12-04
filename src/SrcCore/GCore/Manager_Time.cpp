@@ -5,16 +5,16 @@
 struct TScriptDef;
 #include "StdDynArray.hpp"
 
-
-
-
-
-
-
-
-
-
-
+#include "StdTimer.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../Slayer/Standard/StdColor.h"
+#include "gameexec.h"
+#include "Manager_Object.h"
+#include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
+#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include <dinput.h>
+#include "GObjects/ILevelProperties.h"
 
 
 
@@ -75,30 +75,30 @@ float TManager_Time::QueryApplyTimescale() // FUNCTION: SHH 0x1024db70
 {
 	return QueryModifyTimescale() * m_timeScale;
 }
-// float TManager_Time::QueryModifyTimescale() // STUB: SHH 0x1024dba0 // Needs dynamic scale interpolation and stack selection.
-// {
+float TManager_Time::QueryModifyTimescale() // STUB: SHH 0x1024dba0 // Retail expands DebugKeyState and GetGlobalInstance at these call sites.
+{
+	float scale = TGame::QueryTimeScale();
 
+	if (IStandard->base.pIF->pDynamicParams->timeScale_fast < 1.0)
+		IStandard->base.pIF->pDynamicParams->timeScale_fast = 1.0f;
+	if (IStandard->base.pIF->pDynamicParams->timeScale_fast > 10.0)
+		IStandard->base.pIF->pDynamicParams->timeScale_fast = 10.0f;
+	if (IStandard->base.pIF->pDynamicParams->timeScale_slow < 0.0)
+		IStandard->base.pIF->pDynamicParams->timeScale_slow = 0.0f;
+	if (IStandard->base.pIF->pDynamicParams->timeScale_slow > 1.0)
+		IStandard->base.pIF->pDynamicParams->timeScale_slow = 1.0f;
+	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_ADD))
+	{
+		scale *= IStandard->base.pIF->pDynamicParams->timeScale_fast;
+		ILevelProperties::GetGlobalInstance()->Segment_SkipDebugDelay();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_SUBTRACT))
+		scale *= IStandard->base.pIF->pDynamicParams->timeScale_slow;
+	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_MULTIPLY))
+		scale = 0.0f;
+	return scale;
+}
 
 bool TManager_Time::IsFrozen() // FUNCTION: SHH 0x1024de30
 {
@@ -346,61 +346,61 @@ void TManager_Time::ScaleTime(float scale, int rampUpTicks, int holdTicks, int r
 	m_rampDownTicks = rampDownTicks;
 }
 
-// void TManager_Time::Frame_Tick(float elapsed) // STUB: SHH 0x1024e930 // Needs per-frame elapsed time tracking.
-// {
+void TManager_Time::Frame_Tick(float elapsed) // STUB: SHH 0x1024e930 // VC8 emits DebugKeyState calls where retail expands the helper.
+{
+	float trueElapsed = GetTrueElapsed();
+	float additionalElapsed = trueElapsed - elapsed;
+	if (additionalElapsed > 0.0)
+		gGame->m_pManagerObject->AdditionalGameObjectTick(additionalElapsed);
+	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_SEMICOLON) == 1 && !IStandard->base.pIF->lpConsole->GetActive())
+	{
+		if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL))
+		{
+
+			m_stopwatchRunning = false;
+
+			m_stopwatchLast = 0.0f;
+
+		}
+		else
+		{
+			if (m_stopwatchRunning)
+
+				m_stopwatchLast = TTimerManager::GetClocksDeltaAndConvertMs(m_stopwatchStart);
+			else
+			{
+				m_stopwatchStart = TTimerManager::GetClocks();
+				m_stopwatchLast = 0.0f;
+			}
+			m_stopwatchRunning = !m_stopwatchRunning;
+		}
+	}
+}
+
+void TManager_Time::Frame_PostRender() // FUNCTION: SHH 0x1024eaf0
+{
+	if (m_stopwatchRunning || m_stopwatchLast != 0.0)
+	{
+
+		float time;
 
 
+		if (m_stopwatchRunning)
 
+			time = TTimerManager::GetClocksDeltaAndConvertMs(m_stopwatchStart);
 
+		else
+			time = m_stopwatchLast;
 
+		TString display("Time : %8.2f", time * 0.001f);
 
+		int displayWidth = static_cast<int>(TRndFont::GetASCIIStringWidth(0, *display, 0.5f));
+		int displayHeight = static_cast<int>(TRndFont::GetHeight(0, 0.5f));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// void TManager_Time::Frame_PostRender() // STUB: SHH 0x1024eaf0 // Needs post-render stopwatch and debug display logic.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		TRnd2DPrim::Rectangle(TRectangle(10.0f, 10.0f, displayWidth + 10, displayHeight + 10), true, TColor(255, 0, 0, 0), true, 0.0f, false, -1);
+		TRndFont::DrawASCIIString(15.0f, 15.0f, *display, TColor(255, 255, 255, 255), 0.5f, 0.5f, -1, -1);
+	}
+}
 
 
 // Compiler-generated in this object:

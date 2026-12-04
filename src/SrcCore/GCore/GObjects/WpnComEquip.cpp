@@ -195,12 +195,12 @@ TWeaponComponentEquip::~TWeaponComponentEquip() // FUNCTION: SHH 0x1045cbe0
 // }
 
 
-void TWeaponComponentEquip::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x1045d9c0 // Retail assigns different stack slots to the in-use result and unused owner pointer.
+void TWeaponComponentEquip::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1045d9c0
 {
-	if (!GetInUse())
-	{
+	bool inUse = GetInUse();
+	if (!inUse)
 		IWeapon* pOwner = GetOwner(); // NOTE: The PC bump handler reads the owner without using the result.
-	}
+
 }
 
 
@@ -340,12 +340,12 @@ void TWeaponComponentEquip::WeaponStateEntering(const eWeaponStates) // FUNCTION
 }
 
 
-void TWeaponComponentEquip::WeaponStateExiting() // STUB: SHH 0x1045e400 // Retail assigns different stack slots to the in-use result and unused owner pointer.
+void TWeaponComponentEquip::WeaponStateExiting() // FUNCTION: SHH 0x1045e400
 {
-	if (GetInUse() == true)
-	{
+	bool inUse = GetInUse();
+	if (inUse == true)
 		IWeapon* pOwner = GetOwner(); // NOTE: The PC state-exit handler reads the owner without using the result.
-	}
+
 
 }
 
