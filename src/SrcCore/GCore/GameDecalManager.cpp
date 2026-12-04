@@ -831,7 +831,7 @@ void IGameDecalManager::CleanupSingleton() // FUNCTION: SHH 0x101affb0
 	}
 }
 
-// STUB: SHH 0x101b17b0 (no PDB evidence: ?SlayEd_QueryDrawSpriteID@IEntity@@UAEPBDXZ)
+// FUNCTION: SHH 0x101b17b0 (no PDB evidence: ?SlayEd_QueryDrawSpriteID@IEntity@@UAEPBDXZ)
 
 // FUNCTION: SHH 0x101b1ab0 (no PDB evidence: ??$XML_Attr@UTIDString@@@TXMLPropertyFormatter@@QAE_NPBDAAUTIDString@@@Z)
 

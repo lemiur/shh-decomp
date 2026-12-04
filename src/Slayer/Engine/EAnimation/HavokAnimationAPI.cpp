@@ -3600,11 +3600,11 @@ int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAn
 	return animHandle->GetAnimCameraDataIndex(name);
 }
 
-hkaPose::~hkaPose() // STUB: SHH 0x10fca320
+hkaPose::~hkaPose() // FUNCTION: SHH 0x10fca320
 {
 }
 
-hkaDefaultChunkCacheCinfo::~hkaDefaultChunkCacheCinfo() // STUB: SHH 0x10fca5c0
+hkaDefaultChunkCacheCinfo::~hkaDefaultChunkCacheCinfo() // FUNCTION: SHH 0x10fca5c0
 {
 }
 
