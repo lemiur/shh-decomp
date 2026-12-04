@@ -171,7 +171,6 @@ struct TAIBrain
 		void Set(TRGB, TVector&, TVector&);
 	}; // sizeof 0x30
 	bool Get_CanAttackRanged() const { return m_bCanAttackRanged; }
-	void Set_DestIsDynamic(bool bDynamic) { m_bDestIsDynamic = bDynamic; }
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
 	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }
@@ -312,14 +311,9 @@ public:
 	void Set_ScriptedHint(int nHint) { m_nScriptedHint = nHint; }
 	IAIHint* Get_DestinationHint() const { return m_pDestHint.GetPtr(); }
 	void Set_LastAttackTimeRanged(float fTime) { m_fLastAttackTimeRanged = fTime; }
-	void Set_DestIsDynamic(bool bDynamic) { m_bDestIsDynamic = bDynamic; }
 	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
-	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
-	EAITargetType Get_TargetType() const { return m_eTargetType; }
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
 	void Set_ScriptedTargetObject(unsigned int hObject) { m_hScriptedTargetObject = hObject; }
-	void Set_MovementUrgency(EAIMoveUrgency eMoveUrgency) { m_eMoveUrgency = eMoveUrgency; }
-	void Set_DestDistanceThreshold(float fThreshold) { m_fDestDistanceThreshold = fThreshold; }
 }; // sizeof 0x2C0
 
 

@@ -206,7 +206,7 @@ __declspec(align(16)) struct TVector4
 	float y;
 	float z;
 	float w;
-	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) : x(pX), y(pY), z(pZ), w(pW) {}
+	
 	void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{

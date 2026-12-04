@@ -81,7 +81,7 @@ struct __declspec(align(16)) TInputData
 		CONTROLLER.m_rgrButtons[index] = static_cast<unsigned char>(value * 255.0f);
 	}
 };
-	void Update(float rValue);
+
 struct TObjectState
 {
 	int m_lOn;

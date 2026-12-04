@@ -3003,7 +3003,7 @@ void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // STUB:
 
 
 
-TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace, const TRndTexture* pShadowMap, const TRectangle& colvp, const TRndTexture* pColorMap, bool bIsPersonalized) // FUNCTION: SHH 0x11131540
+TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace, const TRndTexture* pShadowMap, const TRectangle& colvp, const TRndTexture* pColorMap, bool bIsPersonalized) // STUB: SHH 0x11131540 // Matches only with TVector4's constructors, which change TArray frames in other units.
 {
 	float cxpos = colvp.x;
 	float cypos = colvp.y;
@@ -3028,9 +3028,9 @@ TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace,
 	float offsetx = cxpos * static_cast<double>(rcojWidth);
 	float offsety = cypos * static_cast<double>(rcojHeight);
 
-	return TVector4(offsetx - static_cast<double>(scalex) * offsetTo0x,
-		offsety - static_cast<double>(scaley) * offsetTo0y, scalex, scaley);
-
+	TVector4 result;
+	result.Set(offsetx - static_cast<double>(scalex) * offsetTo0x, offsety - static_cast<double>(scaley) * offsetTo0y, scalex, scaley);
+	return result;
 
 
 
@@ -3355,7 +3355,7 @@ void TRndShadowMapAgent::DoFullScreenPasses() // FUNCTION: SHH 0x111317c0
 }
 
 
-void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector) // FUNCTION: SHH 0x111317d0
+void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector) // STUB: SHH 0x111317d0 // Matches only with TVector4's constructors, which change TArray frames in other units.
 {
 	pProjector->m_flags &= ~(RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING | RND_LIGHT_FLAG_SM_UPDATESTATIC | RND_LIGHT_FLAG_SM_UPDATEDYNAMIC);
 	BodgeNonShadowCasterAtlas(pProjector);

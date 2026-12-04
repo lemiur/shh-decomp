@@ -56,9 +56,9 @@ void TRndShaderLib::Init() // FUNCTION: SHH 0x1116fd10
 	}
 
 	StrCpy(TRndDeviceManager::s_shaderPath, "..\\Engine\\Shaders\\");
-	TVector4 dummyFogCoeff(0.0f, 0.0f, 0.0f, 0.0f);
-	TVector4 dummyFogCol(0.0f, 0.0f, 0.0f, 0.0f);
-	TVector4 dummyFogConstants(1.0f, 1.0f, 1.0f, 1.0f);
+	TVector4 dummyFogCoeff = { 0.0f, 0.0f, 0.0f, 0.0f };
+	TVector4 dummyFogCol = { 0.0f, 0.0f, 0.0f, 0.0f };
+	TVector4 dummyFogConstants = { 1.0f, 1.0f, 1.0f, 1.0f };
 	enum { VS_FOG_COEFFICIENTS = 211, PS_FOG_COLOR = 93, PS_FOG_CONSTANTS = 94 };
 	TRndDriver::SetVertexShaderConstant(VS_FOG_COEFFICIENTS, &dummyFogCoeff.x, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(PS_FOG_COLOR, &dummyFogCol.x, 0, 1, 1);

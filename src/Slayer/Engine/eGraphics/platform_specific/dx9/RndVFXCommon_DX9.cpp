@@ -133,7 +133,7 @@ void TRndVFX::DrawQuad(float minU, float minV, float maxU, float maxV) // STUB: 
 	uvMtx[1].Set(0.0f, maxV - minV, minV, 0.0f);
 	unsigned int frameWidth, frameHeight;
 	TRndDriver::GetFrameBufferDimension(frameWidth, frameHeight);
-	TVector4 pixelCorrectionOffset(0.0f, 0.0f, 0.0f, 0.0f);
+	TVector4 pixelCorrectionOffset = { 0.0f, 0.0f, 0.0f, 0.0f };
 	TVector4 offset;
 	offset.Set(-1.0f / frameWidth, 1.0f / frameHeight, 0.0f, 0.0f);
 	pixelCorrectionOffset = offset;
