@@ -7,7 +7,7 @@
 #include "../Geometry/RndRenderable.h"
 #include "../system/RndDriver.h"
 #include "../system/RndCameraState.hpp"
-
+#include "../Geometry/RndModel.h"
 // path: Slayer\Engine\eGraphics\scene\RndShadowMapAgent.cpp
 
 enum
@@ -36,10 +36,10 @@ static TRndProjectorRegistry s_projectorRegistry[2]; // GLOBAL: SHH 0x11e56540
 static TRndPersonalizedProjectorGroup* s_pPersonalizedProjectorGroups; // GLOBAL: SHH 0x11e56268
 static unsigned int s_numPersonalizedProjectorGroups; // GLOBAL: SHH 0x11e5626c
 static bool s_bAllocatedSharedShadowMap; // GLOBAL: SHH 0x11e56275
-
-
-
 static TRndProjectorLight** s_ppProjectorList; // GLOBAL: SHH 0x11e5627c
+static TRectangle s_masterLightViewport; // GLOBAL: SHH 0x11e56c90
+static int s_gridResResolution; // GLOBAL: SHH 0x11e56288
+static unsigned int s_totalRes; // GLOBAL: SHH 0x11e56290
 static unsigned int s_numProjectorsToAllocate; // GLOBAL: SHH 0x11e56280
 static float s_parallelDepthBias = 1.0f; // GLOBAL: SHH 0x11901070
 static float s_parallelSlopeBias = 4.5f; // GLOBAL: SHH 0x11901074
@@ -1490,19 +1490,33 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The t
 
 
 
-TRndTexture* TRndShadowMapAgent::GetShadowmapTexture() // STUB: SHH 0x1112ab20 // The expanded cache getter uses the opposite two stack slots for its receiver and result.
+TRndTexture* TRndShadowMapAgent::GetShadowmapTexture() // FUNCTION: SHH 0x1112ab20
 {
-
-	return s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
+	TRndTexture* pTexture = s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
+	return pTexture;
 }
 
 
-void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProjector) // STUB: SHH 0x1112ab60 // The reserved sunlight atlas path still needs its static and dynamic viewport calculations.
+void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProjector) // STUB: SHH 0x1112ab60 // The reserved viewport still needs its initialization in ResetEverything and the retail inline expansion.
 {
 
 
 
 
+	float xpos = s_masterLightViewport.x;
+	float ypos = s_masterLightViewport.y;
+	float width = s_masterLightViewport.width;
+	float height = s_masterLightViewport.height;
+	pSunProjector->TRndCamera::SetViewport(s_masterLightViewport);
+
+
+
+
+
+
+	pSunProjector->m_atlas.m_shadowViewport.Set(xpos, ypos, width, height);
+
+	pSunProjector->m_atlas.m_resolution = 0;
 
 
 
@@ -1516,37 +1530,23 @@ void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProject
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndTexture* pRenderTarget = s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
+	TRectangle shadowTexelViewport(xpos, ypos, width, height);
+	shadowTexelViewport.x += 0.5;
+	shadowTexelViewport.y += 0.5;
+	shadowTexelViewport.width -= 1.0;
+	shadowTexelViewport.height -= 1.0;
+	pSunProjector->m_atlas.m_shadowViewportTexelCorrected = shadowTexelViewport;
+	TRectangle textureViewport;
+	textureViewport.x = static_cast<double>(shadowTexelViewport.x) / static_cast<float>(pRenderTarget->Width());
+	textureViewport.y = static_cast<double>(shadowTexelViewport.y) / static_cast<float>(pRenderTarget->Height());
+	textureViewport.width = static_cast<double>(shadowTexelViewport.width) / static_cast<float>(pRenderTarget->Width());
+	textureViewport.height = static_cast<double>(shadowTexelViewport.height) / static_cast<float>(pRenderTarget->Height());
+	pSunProjector->TRndCamera::SetTextureViewport(textureViewport);
+	pSunProjector->TRndCamera::SetRenderTarget(pRenderTarget);
+	pSunProjector->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
+	pSunProjector->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_DYNAMIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
 }
-
-
 void TRndShadowMapAgent::CreateGridPool() // STUB: SHH 0x1112add0 // The grid resource allocation and per-segment shadow cache setup are incomplete.
 {
 
@@ -2301,44 +2301,44 @@ void TRndShadowMapAgent::AddModelToPersonalizedList(TRndModel* pModel, TRndSMDat
 }
 
 
-void TRndShadowMapAgent::SetExclusionFlagsForModelsThatHavePersonalizedProjectors() // STUB: SHH 0x1112ee20 // The personalized model exclusion-mask update is incomplete.
+void TRndShadowMapAgent::SetExclusionFlagsForModelsThatHavePersonalizedProjectors() // FUNCTION: SHH 0x1112ee20
 {
+	TRndSMData globalLightingExcludeFlags(0);
+
+	for (unsigned char i = 0; i < s_numPersonalizedClubMembers; ++i)
+	{
+		const TRndSMData& inclusionFlags = s_personalizedClubMember[i].m_inclusionFlags;
+		globalLightingExcludeFlags |= inclusionFlags;
+
+
+
+		for (unsigned char j = 0; j < s_numPersonalizedClubMembers; ++j)
+		{
+			if (i != j)
+			{
 
 
 
 
+				TRndSMData thisExcludeFlags = inclusionFlags;
+				thisExcludeFlags &= s_personalizedClubMember[j].m_inclusionFlags;
+				s_personalizedClubMember[j].m_pModel->m_lightReceiverExclusionFlags |= thisExcludeFlags;
+			}
+		}
+	}
+
+
+	for (unsigned char i = 0; i < s_numPersonalizedClubMembers; ++i)
+	{
+		s_personalizedClubMember[i].m_inclusionFlags.SetBits(0);
+	}
+
+	s_numPersonalizedClubMembers = 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_sortingAgent.SetExclusionFlags(globalLightingExcludeFlags);
 }
-
 
 
 void TRndShadowMapAgent::CreateTextureFromMaterial(TRndProjectorLight* pLight) // FUNCTION: SHH 0x1112ef80
@@ -2736,8 +2736,10 @@ void TRndShadowMapAgent::PackProjectorTextures() // STUB: SHH 0x1112ef90 // Colo
 }
 
 
-void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Shadow-atlas packing still needs the LOD work list and static and dynamic placements.
+void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Projector admission is recovered. The static and dynamic atlas placement passes are still incomplete.
 {
+	if (s_numProjectorsToAllocate)
+	{
 
 
 
@@ -2746,11 +2748,22 @@ void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Shadow-atla
 
 
 
+		TRndProjListGroup projList;
 
 
+		for (unsigned int i = 0; i < s_numProjectorsToAllocate; ++i)
+		{
 
 
 
+			TRndProjectorLight* pProjector = s_ppProjectorList[i];
+			unsigned int lod = pProjector->m_shadowMap.m_lodBit;
+			enum { SHADOW_ATLAS_LOD_COUNT = 2 };
+			if (lod >= SHADOW_ATLAS_LOD_COUNT || !projList.Add(pProjector, lod, lod))
+			{
+				TemporarilyDisableShadowCasting(pProjector);
+			}
+		}
 
 
 
@@ -2887,20 +2900,7 @@ void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Shadow-atla
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	}
 }
 
 
@@ -2914,8 +2914,8 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 	pLight->m_atlas.m_shadowViewport.y = ypos;
 	pLight->m_atlas.m_shadowViewport.width = width;
 	pLight->m_atlas.m_shadowViewport.height = height;
-	TRndShadowMapCache& shadowMap = s_gridProjCache[2];
-	TRndTexture* pRenderTarget = shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+	TRndTexture* pRenderTarget = s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
+
 	float rcpMaxTexelX = 1.0 / static_cast<float>(pRenderTarget->Width());
 	float rcpMaxTexelY = 1.0 / static_cast<float>(pRenderTarget->Height());
 
@@ -3682,35 +3682,35 @@ void TRndShadowMapAgent::AddExclusiveLightToObjects(TRndLight* pLight) // FUNCTI
 }
 
 
-void TRndShadowMapAgent::PrepPersistentObjectListForThisProjector(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111324d0 // Persistent-object list filtering and relinking are incomplete.
+void TRndShadowMapAgent::PrepPersistentObjectListForThisProjector(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x111324d0
 {
 
 
 
 
+	pProjectorLight->m_pStaticObjectsVisible->m_renderableList = pProjectorLight->m_pStaticObjectsVisible->m_persistentRenderableList;
+
+
+	TRndSceneList proxySceneList;
+
+	proxySceneList.m_renderableList = pProjectorLight->m_pDynamicObjectsVisible->m_persistentRenderableList;
 
 
 
+	m_portalAgent.SetExecutionHints(RND_EXEC_PORTAL_INPUT_ONLY);
+	m_portalAgent.SetInputList(0, &proxySceneList);
 
 
+	static_cast<TRndAgent&>(m_portalAgent).Execute();
 
 
+	pProjectorLight->m_pDynamicObjectsVisible->m_renderableList = m_portalAgent.GetOutputList(RND_PORTALLIST_DYNAMIC, 0)->m_renderableList;
 
+	m_pProcGeomAgent->AddList(m_portalAgent.GetOutputList(RND_PORTALLIST_PROCGEOMETRY, 0));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pProjectorLight->m_atlas.InvalidateStaticCache();
+	int res = s_gridResResolution >> pProjectorLight->m_shadowMap.m_lodBit;
+	s_totalRes += res * res;
 
 }
 
@@ -4108,7 +4108,7 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x111365e0 ??_ETRndShadowMapAgent@@UAEPAXI@Z
 // FUNCTION: SHH 0x11137040 ??_ETRndGridProj@@QAEPAXI@Z
-// STUB: SHH 0x11137d70 ??1TRndProjListGroup@@QAE@XZ // The generated destructor needs the original local group in PackShadowMaps to emit it.
+// FUNCTION: SHH 0x11137d70 ??1TRndProjListGroup@@QAE@XZ
 // FUNCTION: SHH 0x11138810 ??_G?$TArray@UTRndAtlasCache@@@@UAEPAXI@Z
 
 // STUB: SHH 0x11136620 ?SetWorldArea@TGridData@@QAEXABUTRectangle@@MMM@Z // The grid world-area helper needs a reconstructed grid construction call to emit its COMDAT.
@@ -4128,11 +4128,11 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 // STUB: SHH 0x11137680 ??0TRndRectanglePrim@@QAE@XZ // The quad position and texture coordinate initialization needs the atlas rendering path.
 // STUB: SHH 0x111377c0 ?Alloc@TRndAtlasOverlay@@QAE_NIIAAI0_N@Z // The directional atlas search and occupancy marking are incomplete.
 // STUB: SHH 0x11137b40 ?GetBuffer@TRndShadowMapCache@@QAEPAUTRndTexture@@W4eRndShadowMapID@@@Z // The shared cache accessor currently inlines at the reconstructed call sites.
-// STUB: SHH 0x11137b80 ??1TRndProjListLOD@TRndProjListGroup@@QAE@XZ // The LOD destructor needs the original local group in PackShadowMaps to emit it.
-// STUB: SHH 0x11137bb0 ??0TRndProjListGroup@@QAE@XZ // The constructor needs the original local group in PackShadowMaps to emit it.
-// STUB: SHH 0x11137c60 ??0TRndProjListLOD@TRndProjListGroup@@QAE@XZ // The nested list constructor needs the original local group in PackShadowMaps to emit it.
-// STUB: SHH 0x11137cd0 ?SetInitialBudget@TRndProjListLOD@TRndProjListGroup@@QAEXI@Z // The budget initializer needs the original local group in PackShadowMaps to emit it.
-// STUB: SHH 0x111382f0 ?AddList@TRndProcGeometryAgent@@QAEXPAUTRndSceneList@@@Z // The procedural geometry list-copy body and its projector rendering caller are incomplete.
+
+
+
+
+
 // FUNCTION: SHH 0x11138380 ??1?$TRndStructPool@UTRndShadowMap@@@@QAE@XZ
 // STUB: SHH 0x111383a0 ?Shutdown@?$TRndStructPool@UTRndShadowMap@@@@QAEXXZ // The shared pool shutdown still emits a different shadow-map element destruction sequence.
 // FUNCTION: SHH 0x11138480 ??1?$TArray@UTRndAtlasCache@@@@UAE@XZ

@@ -326,7 +326,7 @@ public:
 	const TRndVtxFormat* GetVtxFormatSkinned();
 	TRndFinalBlendType GetFinalBlendMode(); // rndmaterial.h:309
 
-	bool IsOpaque(); // rndmaterial.h:311
+	bool IsOpaque() { return m_finalBlendMode == RND_FINALBLEND_REPLACE; } // rndmaterial.h:311
 	void SetUVVelocity(int, const TVector2&);
 	TVector2 GetUVVelocity(int) const;
 

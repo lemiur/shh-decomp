@@ -8,7 +8,7 @@
 #include "StdMem_Track.h"
 #include "StdSimple.h"
 #include "StdAssert.h"
-
+#include "../Geometry/RndRenderable.h"
 
 
 #include "RndMaterial_IMM.h"
@@ -687,41 +687,41 @@ void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures)
 
 
 
-void TRndMaterial::AttachCommonToRenderable(TRndRenderable* pRenderable) // STUB: SHH 0x1105f3f0 // The common attachment flags still need the renderable helper interface.
+void TRndMaterial::AttachCommonToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1105f3f0
 {
 
+	enum { NO_Z_PREPASS = 0x20000000, OPAQUE_MATERIAL = 0x10000000 };
+	pRenderable->m_stateFlags -= NO_Z_PREPASS;
+	pRenderable->m_stateFlags -= OPAQUE_MATERIAL;
+
+
+
+	if (!m_zTest)
+	{
+		pRenderable->DisableZPrePass();
+	}
+
+
+
+
+	if (!m_zWrite)
+	{
+		pRenderable->DisableZPrePass();
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_finalBlendMode != RND_FINALBLEND_REPLACE)
+	{
+		pRenderable->DisableZPrePass();
+	}
+	if (IsOpaque())
+	{
+		pRenderable->m_stateFlags += OPAQUE_MATERIAL;
+	}
 }
-
 
 
 void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // STUB: SHH 0x1105f4d0 // The shared parsing-buffer loader declaration is private and retail emits a public static symbol.

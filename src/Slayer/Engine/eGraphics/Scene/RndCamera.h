@@ -20,7 +20,7 @@ private:
 		m_current[2] = flag;
 		m_current[3] = flag;
 	}
-
+	friend struct TRndShadowMapAgent;
 public:
 	TRndSMData();
 	TRndSMData(unsigned int flag);
