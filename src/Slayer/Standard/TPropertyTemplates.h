@@ -9,7 +9,7 @@
 #include "StdString.h"
 #include "StdMathTrig.h"
 #include "TColorModel.h"
-
+#include "StdMathInclude.h"
 template <class TClass, class TData, class TBase>
 struct TPropertySerializeTemplate : public TBase
 {
@@ -987,13 +987,13 @@ inline TProperty_Integer::TProperty_Integer() {}
 inline TProperty_Integer::~TProperty_Integer() {}
 inline unsigned int TProperty_Integer::GetPropType() const { return eptInteger; }
 inline const char* TProperty_Integer::GetPropTypeName() const { return "Integer"; }
-inline int TProperty_Integer::GetUninitValue() const { return MClamp(0, nMin, nMax); }
+inline int TProperty_Integer::GetUninitValue() const { return MathRange(nMin, 0, nMax); }
 
 inline TProperty_ShortInteger::TProperty_ShortInteger() {}
 inline TProperty_ShortInteger::~TProperty_ShortInteger() {}
 inline unsigned int TProperty_ShortInteger::GetPropType() const { return eptShortInteger; }
 inline const char* TProperty_ShortInteger::GetPropTypeName() const { return "Short Integer"; }
-inline short TProperty_ShortInteger::GetUninitValue() const { return MClamp(0, nMin, nMax); }
+inline short TProperty_ShortInteger::GetUninitValue() const { return MathRange(nMin, 0, nMax); }
 
 inline TProperty_Float::TProperty_Float() {}
 inline TProperty_Float::~TProperty_Float() {}
@@ -1079,7 +1079,7 @@ inline TProperty_DataDropIDStrList::TProperty_DataDropIDStrList() { m_nIDStrArra
 inline TProperty_DataDropIDStrList::~TProperty_DataDropIDStrList() {}
 inline unsigned int TProperty_DataDropIDStrList::GetPropType() const { return eptDropList; }
 inline const char* TProperty_DataDropIDStrList::GetPropTypeName() const { return "Drop List"; }
-inline TIDString TProperty_DataDropIDStrList::GetUninitValue() const { return TIDString(""); }
+inline TIDString TProperty_DataDropIDStrList::GetUninitValue() const { return TIDStringLiteral(""); }
 
 inline TProperty_DynamicDropList::TProperty_DynamicDropList() {}
 inline TProperty_DynamicDropList::~TProperty_DynamicDropList() {}

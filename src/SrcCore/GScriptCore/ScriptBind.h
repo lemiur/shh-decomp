@@ -94,7 +94,7 @@ struct TScriptBindSystem
 	void ExcludeAllScriptBindSequences();
 	static TScriptBindSystem* GetSingleton();
 	void SetInstanceCounter(TScriptBindInstanceCounter* pCounter) { m_pInstanceCounter = pCounter; }
-	TScriptBindInstanceCounter* GetInstanceCounter();
+	TScriptBindInstanceCounter* GetInstanceCounter() { return m_pInstanceCounter; }
 
 private:
 	TScriptBindSystem();

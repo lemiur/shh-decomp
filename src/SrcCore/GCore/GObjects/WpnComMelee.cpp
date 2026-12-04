@@ -114,18 +114,18 @@ TWeaponComponentMelee::~TWeaponComponentMelee() // FUNCTION: SHH 0x10460950
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+bool TWeaponComponentMelee::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10460af0
+{
+	if (actionToFinish == WEAPON_ACTION_MELEE)
+	{
+		if (GetInUse())
+			m_bOnMoreTick = true;
+		SetInUse(false);
+		GetOwner()->ChangeState(WEAPONSTATE_READY);
+		return true;
+	}
+	return true;
+}
 
 
 
@@ -432,32 +432,32 @@ void TWeaponComponentMelee::InitInLevel() // FUNCTION: SHH 0x10461e20
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TWeaponComponentMelee::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10461e30
+{
+	switch (questionAsked)
+	{
+	case WEAPON_QUESTION_MODIFYDAMAGE:
+		if (questionData)
+		{
+			float* pDamage = static_cast<float*>(questionData);
+			if (pDamage)
+				*pDamage -= m_WeaponBlockThreshold;
+			return true;
+		}
+		break;
+	case WEAPON_QUESTION_RANK_MELEE:
+		if (questionData)
+		{
+			int* pRank = static_cast<int*>(questionData);
+			if (pRank)
+				*pRank = m_MeleeWpnRating;
+			return true;
+		}
+	case WEAPON_QUESTION_MELEE:
+		return true;
+	}
+	return false;
+}
 
 
 

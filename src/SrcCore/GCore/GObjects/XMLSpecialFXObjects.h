@@ -6,7 +6,7 @@
 #include "StdMathVector.h"
 #include "StdAssert.h"
 #include "TXMLPropertyFormatter.h"
-
+#include "XMLSpecialFXEditor.h"
 struct TXMLPropertyFormatter;
 struct TDbgXmlPropertyReader;
 struct TRndVFX;
@@ -76,7 +76,7 @@ struct TXMLSpecialFX {
 
 	virtual void XML_Serialize(TXMLPropertyFormatter& f) { XML_Serialize_Common(f); } // FUNCTION: SHH 0x103630d0
 
-	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f); // vtbl slot 3, xmlspecialfxobjects.h:79
+	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f) { XML_Serialize_Common(f); } // FUNCTION: SHH 0x10363100
 	virtual void SetRnDEffect(TRndVFX*) = 0; // vtbl slot 4
 	virtual void InitRnDEffect(TRndVFX*) = 0; // vtbl slot 5
 
@@ -104,9 +104,9 @@ struct TXMLSpecialFX {
 	}
 
 	virtual TXMLSpecialFX* CreateCopy() = 0; // vtbl slot 10
-	virtual void LockResources(); // vtbl slot 11, xmlspecialfxobjects.h:111
-	virtual void UnlockResources(); // vtbl slot 12, xmlspecialfxobjects.h:112
-	virtual void PreCacheResources(); // vtbl slot 13, xmlspecialfxobjects.h:113
+	virtual void LockResources() {} // FUNCTION: SHH 0x103631d0
+	virtual void UnlockResources() {} // FUNCTION: SHH 0x103631e0
+	virtual void PreCacheResources() {} // FUNCTION: SHH 0x103631f0
 	float GetRampTime() { return m_rampTime; } // xmlspecialfxobjects.h:115
 	float SetRampTime(float newTime); // xmlspecialfxobjects.h:116
 	XMLSpecialFXType GetType() const { return m_type; } // xmlspecialfxobjects.h:118

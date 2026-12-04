@@ -9,10 +9,10 @@
 #include "../../GMesh/GMMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "InstanceManager.h"
-
-
-
-
+#include "IBreakable.h"
+#include "ICharacter.h"
+#undef GetObject
+#include "GO.h"
 
 
 
@@ -461,18 +461,18 @@ void TWeaponProjectile::Event_TakeDamage(TEventParams_TakeDamage& params) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void TWeaponProjectile::ExecuteHitObject(IObject* pObject) // FUNCTION: SHH 0x104c3e50
+{
+	IBreakable* pBreakable = rtti_cast<IBreakable>(pObject);
+	if (pBreakable)
+	{
+		TGDamage damage;
+		damage.pObject = pObject;
+		damage.pObjectAttacker = TGO::GetObject(m_ownerID, false);
+		if (damage.damage > 0.0f)
+			TGO::Object_Damage(pObject, damage);
+	}
+}
 
 
 
@@ -517,22 +517,22 @@ void TWeaponProjectile::Fizzle() // FUNCTION: SHH 0x104c3f10
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ICharacter* TWeaponProjectile::GetAttackOwningCharacter() const // FUNCTION: SHH 0x104c3f20
+{
+	if (m_characterOwnerID)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(m_characterOwnerID, false));
+		if (pCharacter)
+			return pCharacter;
+	}
+	else
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+		if (pCharacter)
+			return pCharacter;
+	}
+	return 0;
+}
 
 
 void TWeaponProjectile::HitTarget(const TMatrix4& collMat, const TVector& collNormal, IObject* pTarget, TRegisterCapsule* pCapsule, int SubIndex) // FUNCTION: SHH 0x104c3f90

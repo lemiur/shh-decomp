@@ -1,4 +1,4 @@
-#include "InstanceManager.h"
+#include <InstanceManager.h>
 #include "SHV_MapSystem.h"
 #include "StdArchive.h"
 #include "StdFileName.h"
@@ -17,7 +17,11 @@
 #include "TInstRenderData.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
+#include "SHV_ISilentHillGuiManager.h"
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "../../SrcCore/GCore/UIControllers.h"
+#undef GetObject
 // FUNCTION: SHH 0x10d7a7f0 ??1?$IInstancePtr@UIMapCorner@@@@QAE@XZ
 template IInstancePtr<IMapCorner>::~IInstancePtr();
 // FUNCTION: SHH 0x10d7a800 ??1?$IInstancePtr@UIMapPositionOffset@@@@QAE@XZ
@@ -602,20 +606,16 @@ void ICurrentMap::UnTrigger() // FUNCTION: SHH 0x10d76fd0
 }
 
 
-
-
-
-void ICurrentMap::StartStreaming() // STUB: SHH 0x10d77000 // not reconstructed: streaming body not yet read
+void ICurrentMap::StartStreaming() // FUNCTION: SHH 0x10d77000
 {
+	_UI::TUIMeshScreenItem* pItem = rtti_cast<_UI::TUIMeshScreenItem>(static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem(GetMapName()));
+	if (pItem)
+	{
+		_UI::TUIControllerStreamGroup* pGroup = pItem->GetStreamGroup();
+		if (pGroup)
+			pGroup->Trigger(0);
+	}
 }
-
-
-
-
-
-
-
-
 
 
 float ICurrentMap::GetMapWidth() const // FUNCTION: SHH 0x10d770e0 // Corner vector copies and absolute width await byte verification.
@@ -1119,45 +1119,52 @@ template void TArray<TSilentHillMap>::Add<TSilentHillMap const*>(TSilentHillMap 
 template void TArray<TSilentHillMap>::SetAllocLength(int);
 // FUNCTION: SHH 0x10d7dbb0 ?Allocate@?$TArray@UTSilentHillMap@@@@CAPAUTSilentHillMap@@H@Z
 template TSilentHillMap* TArray<TSilentHillMap>::Allocate(int);
-// STUB: SHH 0x10d7e270 ?CreateInstance@?$TScriptDefTemplate@UIMapCorner@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7e270 ?CreateInstance@?$TScriptDefTemplate@UIMapCorner@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMapCorner>::CreateInstance();
 // FUNCTION: SHH 0x10d7e3f0 ?GetTypeInfo@?$TScriptDefTemplate@UIMapCorner@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<IMapCorner>::GetTypeInfo();
-// STUB: SHH 0x10d7e420 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapCorner@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7e420 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapCorner@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMapCorner>::CreateDefaultInstance();
-// STUB: SHH 0x10d7e610 ?CreateInstance@?$TScriptDefTemplate@UIMapPositionOffset@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7e610 ?CreateInstance@?$TScriptDefTemplate@UIMapPositionOffset@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMapPositionOffset>::CreateInstance();
 // FUNCTION: SHH 0x10d7e790 ?GetTypeInfo@?$TScriptDefTemplate@UIMapPositionOffset@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<IMapPositionOffset>::GetTypeInfo();
-// STUB: SHH 0x10d7e7c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapPositionOffset@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7e7c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapPositionOffset@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMapPositionOffset>::CreateDefaultInstance();
-// STUB: SHH 0x10d7e9b0 ?CreateInstance@?$TScriptDefTemplate@UIMapNotation@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7e9b0 ?CreateInstance@?$TScriptDefTemplate@UIMapNotation@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMapNotation>::CreateInstance();
 // FUNCTION: SHH 0x10d7eb30 ?GetTypeInfo@?$TScriptDefTemplate@UIMapNotation@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<IMapNotation>::GetTypeInfo();
-// STUB: SHH 0x10d7eb60 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapNotation@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7eb60 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapNotation@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMapNotation>::CreateDefaultInstance();
-// STUB: SHH 0x10d7ed50 ?CreateInstance@?$TScriptDefTemplate@UICurrentMap@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7ed50 ?CreateInstance@?$TScriptDefTemplate@UICurrentMap@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ICurrentMap>::CreateInstance();
 // FUNCTION: SHH 0x10d7eed0 ?GetTypeInfo@?$TScriptDefTemplate@UICurrentMap@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ICurrentMap>::GetTypeInfo();
-// STUB: SHH 0x10d7ef00 ?CreateDefaultInstance@?$TScriptDefTemplate@UICurrentMap@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7ef00 ?CreateDefaultInstance@?$TScriptDefTemplate@UICurrentMap@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ICurrentMap>::CreateDefaultInstance();
-// STUB: SHH 0x10d7f0f0 ?CreateInstance@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7f0f0 ?CreateInstance@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillMapEntryTrigger>::CreateInstance();
 // FUNCTION: SHH 0x10d7f270 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillMapEntryTrigger>::GetTypeInfo();
-// STUB: SHH 0x10d7f2a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7f2a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillMapEntryTrigger>::CreateDefaultInstance();
-// STUB: SHH 0x10d7f490 ?CreateInstance@?$TScriptDefTemplate@UISilentHillMapManager@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7f490 ?CreateInstance@?$TScriptDefTemplate@UISilentHillMapManager@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillMapManager>::CreateInstance();
 // FUNCTION: SHH 0x10d7f610 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillMapManager@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillMapManager>::GetTypeInfo();
-// STUB: SHH 0x10d7f640 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillMapManager@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7f640 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillMapManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillMapManager>::CreateDefaultInstance();
-// STUB: SHH 0x10d7f830 ?CreateInstance@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7f830 ?CreateInstance@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillTriggerMapScreen>::CreateInstance();
 // FUNCTION: SHH 0x10d7f9b0 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillTriggerMapScreen>::GetTypeInfo();
-// STUB: SHH 0x10d7f9e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d7f9e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillTriggerMapScreen>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x10d7de90 ??$Serialize@UTSilentHillMapDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillMapDatabase@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillMapDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillMapDatabase&, TArchive&);
+
+// STUB: SHH 0x10d7ac40 ??$XML_ElementList@UTSilentHillMap@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillMap@@@@H@Z // Retail and the reconstruction use different XML element-list inline paths.
+// FUNCTION: SHH 0x10d7de00 ??$Move@PAUTSilentHillMap@@PAU1@@opt@@YAXPAUTSilentHillMap@@00@Z
+// FUNCTION: SHH 0x10d7e1d0 ??$placement_new@UTSilentHillMap@@U1@@@YAPAUTSilentHillMap@@PAXABU0@@Z

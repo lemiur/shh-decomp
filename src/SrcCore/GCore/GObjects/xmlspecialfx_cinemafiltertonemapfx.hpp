@@ -32,4 +32,33 @@ struct TCinemaFilterToneMapFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_toneMappingDampening; /* +0x024 */
 }; // sizeof 0x28
 
+#include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.h"
+
+inline void TCinemaFilterToneMapFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10365e40
+{
+	if (m_inited)
+		return;
+	m_inited = true;
+
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->Init();
+}
+
+inline void TCinemaFilterToneMapFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10365f60
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->Release();
+}
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TCinemaFilterToneMapFX::CreateCopy() // FUNCTION: SHH 0x103661a0
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TCinemaFilterToneMapFX* pNewFx = new TCinemaFilterToneMapFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
+
 #endif

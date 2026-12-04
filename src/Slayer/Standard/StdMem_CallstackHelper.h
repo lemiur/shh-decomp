@@ -32,4 +32,24 @@ protected:
 
 bool IsHex(char c);
 
+struct TMemCategoryNode;
+
+struct TStdMem_CallstackHelper
+{
+	static TStdMem_CallstackHelper& Get() { return s_instance; }
+
+	TStdMem_CallstackHelper();
+	~TStdMem_CallstackHelper();
+	void GetCurrentCallstackAsString(char* szBuffer, unsigned int nMaxLen, unsigned int nSkip);
+	void GetCallstackAsString(void** pAddresses, unsigned int nCallstackLevels, char* szBuffer, unsigned int nMaxLen);
+	void GetCurrentCallstackAddresses(unsigned int* pAddresses, unsigned int nCallstackLevels, unsigned int nSkip);
+	void SaveStackTrace(void** pAddresses, unsigned int nCallstackLevels, unsigned int nSkip);
+	void WriteNodeStackTrace(void* hFile, TMemCategoryNode* pNode);
+	void LogLoadedModules();
+	static TStdMem_CallstackHelper s_instance;
+};
+
+char* BuildSymbolPath();
+void WriteAddressData(void*, int, int, int, void**);
+
 #endif
