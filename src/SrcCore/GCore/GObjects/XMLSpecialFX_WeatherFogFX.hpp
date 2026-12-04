@@ -103,4 +103,69 @@ inline void TWeatherFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: 
 	Serialize(f);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TWeatherFogFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10368240
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TWeatherFogFX& other = static_cast<const TWeatherFogFX&>(otherEffect);
+
+	m_Settings = other.m_Settings;
+
+	return *this;
+}
+
 #endif

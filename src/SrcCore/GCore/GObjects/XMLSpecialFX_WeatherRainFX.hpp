@@ -127,4 +127,53 @@ inline void TWeatherRainFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION:
 	SerializeCommon(f);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TWeatherRainFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036ab50
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TWeatherRainFX& other = static_cast<const TWeatherRainFX&>(otherEffect);
+
+	m_enableFog = other.m_enableFog;
+	m_intensity = other.m_intensity;
+	m_intensityMin = other.m_intensityMin;
+	m_changeTimeMin = other.m_changeTimeMin;
+	m_changeTimeMax = other.m_changeTimeMax;
+	m_windDirection = other.m_windDirection;
+	m_windMagnitude = other.m_windMagnitude;
+	m_windChangeMin = other.m_windChangeMin;
+	m_windChangeMax = other.m_windChangeMax;
+	m_weatherFogIntensity = other.m_weatherFogIntensity;
+	m_rainSoundFx = other.m_rainSoundFx;
+	m_rainSplashOpacity = other.m_rainSplashOpacity;
+	m_rainSplashSizeStart = other.m_rainSplashSizeStart;
+	m_rainSplashSizeEndMin = other.m_rainSplashSizeEndMin;
+	m_rainSplashSizeEndMax = other.m_rainSplashSizeEndMax;
+	m_rainSplashLifeSpanMin = other.m_rainSplashLifeSpanMin;
+	m_rainSplashLifeSpanMax = other.m_rainSplashLifeSpanMax;
+	m_rainSplashSpawningCharacterBias = other.m_rainSplashSpawningCharacterBias;
+	m_blockableByGeometry = other.m_blockableByGeometry;
+
+	return *this;
+}
+
 #endif

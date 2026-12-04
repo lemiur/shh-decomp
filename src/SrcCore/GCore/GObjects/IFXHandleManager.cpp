@@ -574,7 +574,25 @@ TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* 
 	return 0;
 }
 
-void IFXHandleManager::ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease) // STUB: SHH 0x1072c4d0
+TFXHandle* IFXHandleManager::SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner) // STUB: SHH 0x1072c380 // Retail reserves another 24 bytes around the warning expansion.
+{
+	TFXHandle* pHandle = AllocateHandle();
+	if (pHandle)
+	{
+		if (!pHandle->Init(pGroup, pOwner, true))
+		{
+			Warning(WARNING_FXArt, TString("Init failed on pre-owned TFXHandle file='%s'", *pGroup->GetGroupName()));
+			m_fxHandlePool.Free(pHandle);
+			return 0;
+		}
+		m_activeFX.Add(pHandle);
+		m_pVerificationList->LinkHandle(pHandle);
+		return pHandle;
+	}
+	return 0;
+}
+
+void IFXHandleManager::ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease) // FUNCTION: SHH 0x1072c4d0
 {
 	if (!pFX)
 		return;
@@ -582,36 +600,18 @@ void IFXHandleManager::ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease) // 
 	TFXEvent stopEvent(PEM_FINISH);
 	pFX->ProcEvent(stopEvent);
 
-	if (forceRelease || TGO::GameShuttingDown())
-	{
-		FreeHandle(pFX);
-		m_activeFX.Remove(m_activeFX.Idx(pFX));
-	}
-	else
+	if (!forceRelease && !TGO::GameShuttingDown())
 	{
 		pFX->SetPersistent(false);
 	}
+	else
+	{
+		FreeHandle(pFX);
+		TArray<TFXHandle*>& activeFX = m_activeFX;
+		activeFX.Remove(activeFX.Idx(pFX));
+	}
 	pFX = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -733,33 +733,33 @@ void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // STUB: SHH 0x1072c710
 		m_fxHandlePool.Free(pHandle);
 	}
 }
+bool IFXHandleManager::PreCacheEffect(const TIDString& fxID) // FUNCTION: SHH 0x1072c7a0
+{
+	if (fxID.IsEmpty())
+		return false;
 
+	const char* groupFile = GetStringTable()->GetGroupFilePath(fxID);
+	if (!groupFile || !StrLen(groupFile))
+	{
+		if (!TGO::RunningEditor())
+		{
+			Warning(WARNING_FXArt, TString("Couldn't find particle template id '%s', make sure you have the latest fx_strings.str file from VSS!", fxID.ToCharPtr()));
+		}
+		return false;
+	}
 
+	IStandard->base.pIF->pRes->Push_DepartmentWarningCategory(WARNING_FXArt);
+	bool result = IFXGroup::PreCache(groupFile, fxID);
+	IStandard->base.pIF->pRes->Pop_DepartmentWarningCategory();
+	return result;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IFXHandleManager::PreCacheEffectByFile(const char* groupFile) // FUNCTION: SHH 0x1072c910
+{
+	if (!groupFile || !StrLen(groupFile))
+		return false;
+	return IFXGroup::PreCache(groupFile, TIDString(groupFile));
+}
 
 
 

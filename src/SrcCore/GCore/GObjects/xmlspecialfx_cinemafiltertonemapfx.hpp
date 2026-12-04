@@ -133,4 +133,19 @@ inline bool TCinemaFilterToneMapFX::Interpolate(TXMLSpecialFX* pTargetFXState, T
 	return true;
 }
 
+inline TXMLSpecialFX& TCinemaFilterToneMapFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10366270
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TCinemaFilterToneMapFX& other = static_cast<const TCinemaFilterToneMapFX&>(otherEffect);
+
+	m_toneMappingDarkThreshold = other.m_toneMappingDarkThreshold;
+	m_toneMappingDarkClamp = other.m_toneMappingDarkClamp;
+	m_toneMappingBrightThreshold = other.m_toneMappingBrightThreshold;
+	m_toneMappingBrightClamp = other.m_toneMappingBrightClamp;
+	m_toneMappingDampening = other.m_toneMappingDampening;
+
+	return *this;
+}
+
 #endif

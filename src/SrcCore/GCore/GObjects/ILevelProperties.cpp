@@ -784,7 +784,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036c9d0 ??$XML_Serialize_Common@UTXMLPropertyFormatter@@@TXMLSpecialFX@@AAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036d840 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TDepthOfFieldFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x10364370 ??4TCinemaFilterBrightnessFX@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x10365360 ??_GTCinemaFilterGrainFX@@UAEPAXI@Z // The grain destructor call and generated cleanup still differ.
+// FUNCTION: SHH 0x10365360 ??_GTCinemaFilterGrainFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036ca60 ??$XML_Serialize_Common@UTDbgXmlPropertyReader@@@TXMLSpecialFX@@AAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036cb10 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterBrightnessFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036cc20 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterBrightnessFX@@QAEXAAUTDbgXmlPropertyReader@@@Z

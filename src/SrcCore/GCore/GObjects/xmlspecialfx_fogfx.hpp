@@ -123,4 +123,20 @@ inline bool TFogFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pP
 	return true;
 }
 
+inline TXMLSpecialFX& TFogFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10367290
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TFogFX& other = static_cast<const TFogFX&>(otherEffect);
+
+	m_tint.r = other.m_tint.r;
+	m_tint.g = other.m_tint.g;
+	m_tint.b = other.m_tint.b;
+	m_nearDistance = other.m_nearDistance;
+	m_farDistance = other.m_farDistance;
+	m_density = other.m_density;
+
+	return *this;
+}
+
 #endif

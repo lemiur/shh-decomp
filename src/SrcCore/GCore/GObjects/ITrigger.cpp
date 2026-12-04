@@ -21,9 +21,9 @@ enum { TRIGGER_BEHAVIOR_SEQUENTIAL = 1, TRIGGER_BEHAVIOR_RANDOM = 2, TRIGGER_BEH
 #include "GWatchState.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-
-
-
+#include "TInstRenderData.h"
+#include "StdMathTrig.h"
+static const double DEGREES_TO_RADIANS = 0.017453292f;
 
 
 
@@ -772,20 +772,20 @@ ITriggerBound::~ITriggerBound() // FUNCTION: SHH 0x104e0bc0
 }
 
 
+bool ITriggerBound::Init() // FUNCTION: SHH 0x104e0c20
+{
+	m_enableGravity = false;
+	if (!ITrigger::Init())
+		return false;
+
+	m_boundproperties.m_matrix.Set(Mtx_GetWorld());
+	m_boundproperties.CreateBounds(this);
 
 
+	m_fFacingDotCompare = MCos(static_cast<float>(m_fFacingDotCompare * DEGREES_TO_RADIANS));
 
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1477,11 +1477,11 @@ ITriggerAnimChanger::~ITriggerAnimChanger() // FUNCTION: SHH 0x104e3a70
 {
 }
 
-
-
-
-
-
+void ITriggerAnimChanger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e3ad0
+{
+	dList.Add(new TInstRenderDataSprite("AnimChanger", 32.0f));
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+}
 
 void ITriggerAnimChanger::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x104e3bf0
 {
@@ -1628,11 +1628,11 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 
 
 
-
-
-
-
-
+void IFilterCounter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e4580
+{
+	dList.Add(new TInstRenderDataSprite("Filter_Counter", 32.0f));
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+}
 
 
 bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104e46a0

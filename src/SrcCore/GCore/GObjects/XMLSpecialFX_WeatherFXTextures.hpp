@@ -144,4 +144,21 @@ inline void TWeatherFXTextures::UnlockResources() // FUNCTION: SHH 0x10368bc0
 	ToAllTextures(Unlock);
 }
 
+inline TXMLSpecialFX& TWeatherFXTextures::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x103685d0
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TWeatherFXTextures& other = static_cast<const TWeatherFXTextures&>(otherEffect);
+
+	UnlockResources();
+	m_SnowName = other.m_SnowName;
+	m_RainName = other.m_RainName;
+	m_RainNormalName = other.m_RainNormalName;
+	m_SplashName = other.m_SplashName;
+	m_FogName = other.m_FogName;
+	LockResources();
+
+	return *this;
+}
+
 #endif

@@ -136,4 +136,44 @@ inline void TWeatherParticleFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FU
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TWeatherParticleFogFX::operator=(const TXMLSpecialFX& newEffect) // FUNCTION: SHH 0x10369a60
+{
+	AssertType(newEffect.GetType());
+	TXMLSpecialFX::operator=(newEffect);
+	const TWeatherParticleFogFX& other = static_cast<const TWeatherParticleFogFX&>(newEffect);
+
+	UnlockResources();
+	m_farFogParams = other.m_farFogParams;
+	m_textureFilename = other.m_textureFilename;
+	LockResources();
+
+	return *this;
+}
+
 #endif

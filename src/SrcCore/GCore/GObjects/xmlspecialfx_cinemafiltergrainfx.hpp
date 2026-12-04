@@ -21,9 +21,9 @@ struct TCinemaFilterGrainFX : public TXMLSpecialFX /* +0x0 */ {
 private:
 	TCinemaFilterGrainFX(TCinemaFilterGrainFX&);
 public:
-	virtual ~TCinemaFilterGrainFX() // STUB: SHH 0x103653a0
+	virtual ~TCinemaFilterGrainFX() // FUNCTION: SHH 0x103653a0
 	{
-		TCinemaFilterGrainFX::UnlockResources();
+		UnlockResources();
 	}
 
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
@@ -33,12 +33,12 @@ public:
 	virtual void SetRnDEffect(TRndVFX* pFX);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
 	template <class T> void XML_SerializeCommon(T& f);
-	virtual void UnlockResources() // STUB: SHH 0x10364e20
+	virtual void UnlockResources() // FUNCTION: SHH 0x10364e20
 	{
 		if (m_noiseTexture.IsPtrValid())
 		{
-			TResourceManager* pRM = IStandard->base.pIF->pRes;
-			pRM->Unlock(m_noiseTexture.GetResourceBase(), false, false);
+			IStandard->base.pIF->Res()->Unlock(m_noiseTexture.m_pResBase, false, false);
+
 			m_noiseTexture = TResource<TRndTexture>::Null;
 		}
 	}
@@ -131,6 +131,52 @@ inline bool TCinemaFilterGrainFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXM
 
 	m_enable = pPrev->m_enable || pTarget->m_enable;
 	return true;
+}
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TCinemaFilterGrainFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10365240
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TCinemaFilterGrainFX& other = static_cast<const TCinemaFilterGrainFX&>(otherEffect);
+
+	UnlockResources();
+	m_noiseTextureName = other.m_noiseTextureName;
+	LockResources();
+	m_noiseIntensity = other.m_noiseIntensity;
+	m_noiseWidthScale = other.m_noiseWidthScale;
+	m_noiseHeightScale = other.m_noiseHeightScale;
+	m_framesPerSecond = other.m_framesPerSecond;
+
+	return *this;
+}
+
+inline void TCinemaFilterGrainFX::LockResources() // STUB: SHH 0x10364eb0 // The filename and resource-accessor temporaries occupy different stack slots.
+{
+	if (!m_noiseTextureName.IsEmpty() && !m_noiseTexture.IsPtrValid() && IStandard->base.pIF->pRes)
+	{
+		TFileName filename(*m_noiseTextureName);
+		TResourceManager* pRes = IStandard->base.pIF->pRes;
+		m_noiseTexture.m_pResBase = pRes->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->Res()->Lock(m_noiseTexture.m_pResBase, 0);
+	}
+}
+
+inline void TCinemaFilterGrainFX::PreCacheResources() // STUB: SHH 0x10365060 // The filename and resource-accessor temporaries occupy different stack slots.
+{
+	if (!m_noiseTextureName.IsEmpty())
+	{
+		TFileName filename(m_noiseTextureName);
+		TResourceManager* pRes = IStandard->base.pIF->pRes;
+		m_noiseTexture.m_pResBase = pRes->PreCache(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+	}
 }
 
 #endif

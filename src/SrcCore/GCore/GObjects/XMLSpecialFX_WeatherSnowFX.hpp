@@ -122,4 +122,57 @@ inline void TWeatherSnowFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION:
 	CommonSerialize(f);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TXMLSpecialFX& TWeatherSnowFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036b890
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	const TWeatherSnowFX& other = static_cast<const TWeatherSnowFX&>(otherEffect);
+
+	m_enableFog = other.m_enableFog;
+	m_intensity = other.m_intensity;
+	m_intensityMin = other.m_intensityMin;
+	m_changeTimeMin = other.m_changeTimeMin;
+	m_changeTimeMax = other.m_changeTimeMax;
+	m_windDirection = other.m_windDirection;
+	m_windMagnitude = other.m_windMagnitude;
+	m_windChangeMin = other.m_windChangeMin;
+	m_windChangeMax = other.m_windChangeMax;
+	m_weatherFogIntensity = other.m_weatherFogIntensity;
+	m_snowSizeMin = other.m_snowSizeMin;
+	m_snowSizeMax = other.m_snowSizeMax;
+	m_snowLifeSpanMin = other.m_snowLifeSpanMin;
+	m_snowLifeSpanMax = other.m_snowLifeSpanMax;
+	m_snowGravityMin = other.m_snowGravityMin;
+	m_snowGravityMax = other.m_snowGravityMax;
+	m_snowDensityMin = other.m_snowDensityMin;
+	m_snowDensityMax = other.m_snowDensityMax;
+	m_blockableByGeometry = other.m_blockableByGeometry;
+
+	return *this;
+}
+
 #endif
