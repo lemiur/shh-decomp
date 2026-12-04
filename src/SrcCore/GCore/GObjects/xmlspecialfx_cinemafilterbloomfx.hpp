@@ -4,10 +4,10 @@
 #include "XMLSpecialFXObjects.h"
 
 struct TCinemaFilterBloomFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10363310
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10363310
 	static const char* XML_GetName() { return "CinemaFilterBloom"; }
 
-	TCinemaFilterBloomFX() // STUB: SHH 0x10363250
+	TCinemaFilterBloomFX() // FUNCTION: SHH 0x10363250
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERBLOOM),
 		  m_bloomBand1ID(2),
 		  m_bloomBand1Intensity(0.5f),

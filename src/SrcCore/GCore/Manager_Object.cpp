@@ -196,30 +196,30 @@ int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // STUB: S
 
 
 
+static const double worldUnitsPerPixel = 0.2f;
 
+TDebugRender::TDebugRender(const TString& name) // FUNCTION: SHH 0x1023e230
+{
+	this->name = name;
+	pNext = 0;
+	valid = false;
+	fullPath.SetFile(TString("CommonAssets\\ToolImages\\%s", *name));
+	if (!handle.IsPtrValid())
+		return;
 
+	valid = true;
+	worldWidth = static_cast<float>(width) * worldUnitsPerPixel;
+	worldHeight = static_cast<float>(height) * worldUnitsPerPixel;
+	worldRadius = MSqrt(worldWidth * worldWidth + worldHeight * worldHeight);
+}
 
+TDebugRender::~TDebugRender() // FUNCTION: SHH 0x1023e3f0
+{
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDebugRender::Render(IEntity* pEntity) // FUNCTION: SHH 0x1023e410
+{
+}
 
 
 
@@ -800,3 +800,6 @@ void TManager_Object::Physics_GlobalEnable(bool valid) // FUNCTION: SHH 0x10246e
 	else
 		Physics_Term();
 }
+
+// FUNCTION: SHH 0x1024d1c0 ??$UninitializedCopy@PAUTType@TSleepStats@@PAU12@@opt@@YAXPAUTType@TSleepStats@@00@Z
+// FUNCTION: SHH 0x1024d8e0 ??$MoveOpt@PAUTType@TSleepStats@@PAU12@@detail@opt@@YAXPAUTType@TSleepStats@@00U?$IsPODTag@$0A@@01@@Z

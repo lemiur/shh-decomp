@@ -8,10 +8,10 @@
 struct TRndTexture;
 
 struct TCinemaFilterGrainFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10364ae0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10364ae0
 	static const char* XML_GetName() { return "CinemaFilterGrain"; }
 
-	TCinemaFilterGrainFX() // STUB: SHH 0x103649c0
+	TCinemaFilterGrainFX() // FUNCTION: SHH 0x103649c0
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERGRAIN),
 		  m_noiseIntensity(0.0f),
 		  m_noiseWidthScale(1.0f),

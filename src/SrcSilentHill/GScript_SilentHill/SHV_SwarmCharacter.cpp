@@ -386,15 +386,15 @@ void char_script_Swarm::UpdateVariables(float elapsed) // STUB: SHH 0x109c7dd0
 
 
 
-void char_script_Swarm::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x109c7e10
+void char_script_Swarm::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x109c7e10
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
 
 
+	parent::ExecuteFirstScriptTick(elapsed);
 
-	// statement
 
-
-	// statement
+	c.Coll_EnableDefensive(c.m_capsule_Dbind_spine, false);
 
 }
 
@@ -442,13 +442,13 @@ void char_script_Swarm::Bounds_Update() // FUNCTION: SHH 0x109c7ee0
 
 }
 
-void char_script_Swarm::Swarm_Death_UpdateState() // STUB: SHH 0x109c7f00
+void char_script_Swarm::Swarm_Death_UpdateState() // FUNCTION: SHH 0x109c7f00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
-	Coll_EnableAllOffensive(false);
-	Coll_EnableAllDefensive(false);
-	Phys_SetCharacterCollision(false);
-	EnableNormalGravity(true);
+	c.Coll_EnableAllOffensive(false);
+	c.Coll_EnableAllDefensive(false);
+	c.Phys_SetCharacterCollision(false);
+	c.EnableNormalGravity(true);
 
 
 

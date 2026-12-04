@@ -434,7 +434,7 @@ float TPerlinNoise::PerlinNoise1D(float _loc) // FUNCTION: SHH 0x100843b0
 
 }
 
-float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // STUB: SHH 0x10084620 // Translation and octave-factor temporaries use different stack slots.
+float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // STUB: SHH 0x10084620 // The translation reference and initial vector use different stack slots.
 {
 	float sum = 0.0f;
 	float val;
@@ -449,9 +449,9 @@ float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // STUB: SHH 0x10084
 			val = Noise2(loc);
 			sum += val / scale;
 			scale *= m_noiseSpec.m_alpha;
-			float beta = m_noiseSpec.m_beta;
-			loc.x *= beta;
-			loc.y *= beta;
+			loc *= m_noiseSpec.m_beta;
+
+
 		}
 		sum += 0.5f;
 	}
@@ -462,9 +462,9 @@ float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // STUB: SHH 0x10084
 			val = Noise2(loc);
 			sum += val / scale;
 			scale *= m_noiseSpec.m_alpha;
-			float beta = m_noiseSpec.m_beta;
-			loc.x *= beta;
-			loc.y *= beta;
+			loc *= m_noiseSpec.m_beta;
+
+
 		}
 		sum = (sum < 0.0f ? -sum : sum) * 2.0f;
 	}

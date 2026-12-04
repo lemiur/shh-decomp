@@ -57,4 +57,18 @@ public:
 
 };
 
+inline void TFXParticleEmitterObject::SetDimensions(TFXModAttribute Width, TFXModAttribute Height, TFXModAttribute Depth) // FUNCTION: SHH 0x10ff70c0
+{
+	m_Width = Width;
+	m_Height = Height;
+	m_Depth = Depth;
+}
+
+inline void TFXParticleEmitterObject::GetDimensions(TFXModAttribute& Width, TFXModAttribute& Height, TFXModAttribute& Depth) // FUNCTION: SHH 0x10ff7280
+{
+	Width = m_Width;
+	Height = m_Height;
+	Depth = m_Depth;
+}
+
 #endif

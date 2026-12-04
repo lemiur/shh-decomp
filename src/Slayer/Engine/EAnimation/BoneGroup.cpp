@@ -833,3 +833,6 @@ TBoneGroupInstance* TBoneGroupManager::GetBoneGroupInstance(const TIDString& nam
 	}
 	return 0;
 }
+
+// FUNCTION: SHH 0x10fba8e0 ??$Serialize@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TBoneGroupManager::TBoneGroupXmlList>(TXMLPropertyFormatter&, const char*, TBoneGroupManager::TBoneGroupXmlList&, TArchive&);

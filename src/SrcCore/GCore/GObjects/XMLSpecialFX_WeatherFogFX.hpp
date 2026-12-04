@@ -5,7 +5,7 @@
 #include "../../../Slayer/Engine/eGraphics/Components/rndWeatherFog.h"
 
 struct TWeatherFogFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x103674a0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x103674a0
 	static const char* XML_GetName() { return "WeatherFog"; }
 
 	TWeatherFogFX() // STUB: SHH 0x10368190

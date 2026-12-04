@@ -396,16 +396,16 @@ void ISplineManager::Event_Delete() // STUB: SHH 0x10eac6e0
 	}
 }
 
-TSplineCR* ISplineManager::GetSpline(int objectID) // STUB: SHH 0x10eac950
+TSplineCR* ISplineManager::GetSpline(int objectID) // FUNCTION: SHH 0x10eac950
 {
-	for (unsigned int i = 0; i < (unsigned int)m_dpSplines.Length(); ++i)
+	unsigned int i = 0;
+	for (unsigned int length = m_dpSplines.Length(); i < length; ++i)
 	{
 		if (m_dpSplines[i]->m_id == objectID)
 			return m_dpSplines[i];
 	}
 	return 0;
 }
-
 int ISplineManager::AddSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eac9d0
 {
 	if (!pSpline)
@@ -417,11 +417,11 @@ int ISplineManager::AddSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eac9d0
 	return pSpline->m_id;
 }
 
-TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const TVector& up, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // STUB: SHH 0x10eaca50
+TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const TVector& up, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // STUB: SHH 0x10eaca50 // Recover the combined-segment assignment after ComputeArcLengths.
 {
 	if (dControlPoints.Length() < 2)
 		return 0;
-	TSplineCR* pSpline = new TSplineCR(dControlPoints, up, bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
+	TSplineCR* pSpline = new TSplineCR(dControlPoints, up, bLinear, DeviationRight, DeviationLeft, DeviationUp, DeviationDown);
 	if (pSpline)
 	{
 		AddSpline(pSpline);
@@ -435,11 +435,11 @@ TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const T
 	return pSpline;
 }
 
-TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // STUB: SHH 0x10eacb50
+TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // FUNCTION: SHH 0x10eacb50
 {
 	if (dControlPoints.Length() < 2)
 		return 0;
-	TSplineCR* pSpline = new TSplineCR(dControlPoints, dControlUp, bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
+	TSplineCR* pSpline = new TSplineCR(dControlPoints, dControlUp, bLinear, DeviationRight, DeviationLeft, DeviationUp, DeviationDown);
 	if (pSpline)
 	{
 		AddSpline(pSpline);
@@ -453,11 +453,11 @@ TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<
 	return pSpline;
 }
 
-TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, TArray<bool>& dbLinear, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown) // STUB: SHH 0x10eacc40
+TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, TArray<bool>& dbLinear, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown) // FUNCTION: SHH 0x10eacc40
 {
 	if (dControlPoints.Length() < 2)
 		return 0;
-	TSplineCR* pSpline = new TSplineCR(dControlPoints, dControlUp, dbLinear, dDeviationUp, dDeviationDown, dDeviationRight, dDeviationLeft);
+	TSplineCR* pSpline = new TSplineCR(dControlPoints, dControlUp, dbLinear, dDeviationRight, dDeviationLeft, dDeviationUp, dDeviationDown);
 	if (pSpline)
 	{
 		AddSpline(pSpline);
@@ -859,7 +859,7 @@ template void TArray<TStrippedIPointSpline>::Erase(TStrippedIPointSpline*, TStri
 // FUNCTION: SHH 0x10ebb090 ?IsTypeOf@ISplineManager@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10ebb110 ?GetParentTypeInfo@ISplineManager@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10ebb140 ?GetTypeName@ISplineManager@@UAEPBDXZ
-// STUB: SHH 0x10ebb160 ?IsEditorType@ISplineManager@@UBE_NXZ
+// FUNCTION: SHH 0x10ebb160 ?IsEditorType@ISplineManager@@UBE_NXZ
 // FUNCTION: SHH 0x10ebb170 ??_EISplineManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ebe300 ??$Prop_AddInstPtr@UIPointSpline@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIPointSpline@@@@G@Z
 // FUNCTION: SHH 0x10ebe910 ??0TStrippedIPointSpline@@QAE@ABU0@@Z

@@ -3364,3 +3364,5 @@ template void* TControllerItemInterface<TCamComOmniNavigation>::PropConstructor(
 // STUB: SHH 0x104a9b30 ??$Move@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x104a9e70 ??$MoveOpt@PAUTCameraControlComponentController@@PAU1@@detail@opt@@YAXPAUTCameraControlComponentController@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x104a9f70 ??$Move@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z
+// FUNCTION: SHH 0x104aa030 ??$Serialize@UICameraControl@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUICameraControl@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<ICameraControl>(TXMLPropertyFormatter&, const char*, ICameraControl&, TArchive&);

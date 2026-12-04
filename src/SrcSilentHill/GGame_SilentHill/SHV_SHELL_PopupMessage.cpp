@@ -1,6 +1,6 @@
 #include "SHV_SHELL_PopupMessage.h"
 #include "StdDynArray.hpp"
-
+#include "../../SrcCore/GCore/UIScreenItems.h"
 struct TPopupMessageData;
 
 // FUNCTION: SHH 0x10db87f0 ??0?$TArray@PAUTPopupMessageData@@@@QAE@XZ
@@ -87,3 +87,411 @@ void _UI::TUIPopupMessageScript::OnMapUnload() // FUNCTION: SHH 0x10db6860
 {
 	ClearOutAllPopups();
 }
+
+#include "SHV_SHELL_GameScript.h"
+// FUNCTION: SHH 0x10db8d30 ??$ClearAndDelete@U?$TArray@PAUTPopupMessageData@@@@@@YAXAAU?$TArray@PAUTPopupMessageData@@@@@Z
+template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageData*>&);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIPopupMessageScript::ActivateDecisionContainer() // FUNCTION: SHH 0x10db6fa0
+{
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessage_DecisionContainer"));
+	if (pScreenItem)
+		pScreenItem->SetVisible(true);
+}
+
+
+void _UI::TUIPopupMessageScript::DeactivateDecisionContainer() // FUNCTION: SHH 0x10db7050
+{
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessage_DecisionContainer"));
+	if (pScreenItem)
+		pScreenItem->SetVisible(false);
+}
+
+
+void _UI::TUIPopupMessageScript::ActivateButtonPrompt() // FUNCTION: SHH 0x10db7100
+{
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessage_ButtonPrompt"));
+	if (pScreenItem)
+		pScreenItem->SetVisible(true);
+}
+
+
+void _UI::TUIPopupMessageScript::DeactivateButtonPrompt() // FUNCTION: SHH 0x10db71b0
+{
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessage_ButtonPrompt"));
+	if (pScreenItem)
+		pScreenItem->SetVisible(false);
+}
+
+
+void _UI::TUIPopupMessageScript::TurnYesOn() // FUNCTION: SHH 0x10db7260
+{
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessage_YesOn"));
+	if (pController)
+		pController->Trigger(0);
+}
+
+
+void _UI::TUIPopupMessageScript::TurnYesOff() // FUNCTION: SHH 0x10db7320
+{
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessage_YesOff"));
+	if (pController)
+		pController->Trigger(0);
+}
+
+
+void _UI::TUIPopupMessageScript::TurnNoOn() // FUNCTION: SHH 0x10db73e0
+{
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessage_NoOn"));
+	if (pController)
+		pController->Trigger(0);
+}
+
+
+void _UI::TUIPopupMessageScript::TurnNoOff() // FUNCTION: SHH 0x10db74a0
+{
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessage_NoOff"));
+	if (pController)
+		pController->Trigger(0);
+}
+
+
+_UI::TUIWordWrappedTextScreenItem* _UI::TUIPopupMessageScript::GetTextScreenItem() const // FUNCTION: SHH 0x10db7560
+{
+	return rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessageText"));
+}
+
+_UI::TUITextScreenItem* _UI::TUIPopupMessageScript::GetButtonTextScreenItem() const // FUNCTION: SHH 0x10db7610
+{
+	return rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessage_Button_Text"));
+}
+
+_UI::TUIController* _UI::TUIPopupMessageScript::GetPopupActivateController() const // FUNCTION: SHH 0x10db76c0
+{
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessageActivate"));
+}
+
+_UI::TUIController* _UI::TUIPopupMessageScript::GetPopupDeactivateController() const // FUNCTION: SHH 0x10db7770
+{
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessageDeactivate"));
+}
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10db8650 ??_GTUIPopupMessageScript@_UI@@UAEPAXI@Z

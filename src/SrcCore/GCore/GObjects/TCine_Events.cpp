@@ -359,14 +359,14 @@ void TCine_Event::ReleaseEventMap() // FUNCTION: SHH 0x107773d0
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Clear();
 }
 
-void TCine_Event::AddEvent(TCine_Event* pEvent) // STUB: SHH 0x10777410
+void TCine_Event::AddEvent(TCine_Event* pEvent) // STUB: SHH 0x10777410 // The expanded hash replacement reserves a larger frame in retail.
 {
-	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Replace(pEvent->m_nID, pEvent);
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Replace(pEvent->GetID(), pEvent);
 }
 
-void TCine_Event::RemoveEvent(TCine_Event* pEvent) // STUB: SHH 0x10777460
+void TCine_Event::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x10777460
 {
-	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Remove(pEvent->m_nID);
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Remove(pEvent->GetID());
 }
 
 TCine_Event* TCine_Event::FindEvent(int nID) // STUB: SHH 0x107774b0

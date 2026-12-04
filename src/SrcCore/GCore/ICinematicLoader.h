@@ -34,6 +34,6 @@ private:
 	int m_CurrentCinematic; /* +0x230 */
 	unsigned int m_MemorySize; /* +0x234 */
 	TTrivialMemoryPool* m_MemoryPool; /* +0x238 */
-}; // sizeof 0x240
-
+}; // PC members follow the larger IEntity base.
+ICinematicLoader* GetCinematicLoader();
 #endif

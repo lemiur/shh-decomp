@@ -1,10 +1,10 @@
+#include <TXMLPropertyFormatter.h>
 #include "SHV_CamComAnchor.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
+// include: c:\slayer\PC\Slayer\standard
 #include <limits.h>
-
+#include <TXMLPropertyFormatter.hpp>
 
 
 
@@ -76,4 +76,4 @@ void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfb
 
 // FUNCTION: SHH 0x10cfbaf0 ??_ETCamComAnchor@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10cfb6e0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10cfb6e0 static ValidateName

@@ -6,7 +6,7 @@
 #include "TXMLPropertyFormatter.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Track.h"
-
+#include <limits.h>
 namespace _UI { struct TTipIcon; }
 namespace _UI { struct TImbeddedTipIcon; }
 
@@ -140,6 +140,264 @@ void ITip::UnTrigger() // FUNCTION: SHH 0x10d6b320
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_text);
 }
 
+
+
+_UI::TUITipScreenItem::TUITipScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10d6b6c0
+	: TUIWordWrappedTextScreenItem(pParent, pScreen)
+{
+}
+
+_UI::TUITipScreenItem::~TUITipScreenItem() // FUNCTION: SHH 0x10d6b740
+{
+	ClearImbeddedIcons();
+	ClearAndDelete(m_dTipIcons);
+}
+
+void _UI::TUITipScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6b7e0 // Recover the formatter expansion and its temporary layout.
+{
+	TUIWordWrappedTextScreenItem::XML_Serialize(f);
+	f.XML_ElementInstanceList(TTipIconSerializer(), m_dTipIcons, INT_MAX);
+}
+
+void _UI::TUITipScreenItem::Init() // FUNCTION: SHH 0x10d6b830
+{
+	for (int i = 0; i < m_dTipIcons.Length(); ++i)
+	{
+		m_dTipIcons[i]->Init();
+	}
+
+	TUIWordWrappedTextScreenItem::Init();
+}
+
+void _UI::TUITipScreenItem::PreCache() // FUNCTION: SHH 0x10d6b890
+{
+	for (int i = 0; i < m_dTipIcons.Length(); ++i)
+	{
+		m_dTipIcons[i]->PreCache();
+	}
+
+	TUIScreenItem::PreCache();
+}
+
+void _UI::TUITipScreenItem::Reset() // FUNCTION: SHH 0x10d6b8f0
+{
+	SetText(GetTextTag());
+}
+
+void _UI::TUITipScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x10d6b970
+{
+	ClearImbeddedIcons();
+	TUIWordWrappedTextScreenItem::SetText(textTag);
+}
+
+
+
+
+
+
+
+
+
+
+void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90
+{
+	TUIWordWrappedTextScreenItem::FreeLevelData();
+
+	for (int i = m_dImbeddedIcons.Length() - 1; i >= 0; --i)
+	{
+		TImbeddedTipIcon* pIcon = m_dImbeddedIcons[i];
+		if (pIcon && !Mem_DataIsInGlobalHeap(pIcon))
+		{
+			delete pIcon;
+			m_dImbeddedIcons.Remove(i);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUITipScreenItem::Render() // FUNCTION: SHH 0x10d6bdc0
+{
+	if (IsVisible())
+	{
+		if (m_dImbeddedIcons.Length() != 0)
+			Reset();
+
+		TUIWordWrappedTextScreenItem::Render();
+		RenderTipIcons();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIControllerButtonIconChanger::TUIControllerButtonIconChanger(TUIController* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10d6c650
+	: TUIController(pParent, pScreen)
+{
+}
+
+_UI::TUIControllerButtonIconChanger::~TUIControllerButtonIconChanger() // FUNCTION: SHH 0x10d6c6c0
+{
+}
+
+
+void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6c730 // Recover the formatter expansion and its literal relocation offsets.
+{
+	TUIController::XML_Serialize(f);
+	f.XML_Attr("Command", m_commandString);
+	f.XML_Attr("TargetScreenItem", m_targetScreenItem);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10d6d040 ?GetTypeInfo@ITip@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10d6d070 ?IsTypeOf@ITip@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10d6d100 ?GetParentTypeInfo@ITip@@UBE?AUTTypeInfoPrim@@XZ
@@ -155,3 +413,6 @@ void ITip::UnTrigger() // FUNCTION: SHH 0x10d6b320
 template void ClearAndDelete<TArray<_UI::TImbeddedTipIcon*> >(TArray<_UI::TImbeddedTipIcon*>&);
 // FUNCTION: SHH 0x10d6dc10 ??$ClearAndDelete@U?$TArray@PAUTTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTTipIcon@_UI@@@@@Z
 template void ClearAndDelete<TArray<_UI::TTipIcon*> >(TArray<_UI::TTipIcon*>&);
+
+// FUNCTION: SHH 0x10d6d320 ??_GTUITipScreenItem@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d6d480 ??_GTUIControllerButtonIconChanger@_UI@@UAEPAXI@Z

@@ -21,8 +21,8 @@ struct TUIMapScript : public TUISilentHillScript
 {
 	TUIMapScript(TUISilentHillScriptInterface* pMasterScript);
 	virtual ~TUIMapScript();
-	virtual TIDString GetScriptName();
-	RTTI_DECLARE(TUIMapScript, TUISilentHillScript)
+	virtual TIDString GetScriptName() { return TIDStringLiteral("MapScript"); } // FUNCTION: SHH 0x10d9d4b0
+	RTTI_DECLARE(TUIMapScript, TUISilentHillScript) // FUNCTION: SHH 0x10d9d4f0 // FUNCTION: SHH 0x10d9d520 // FUNCTION: SHH 0x10d9d5a0 // FUNCTION: SHH 0x10d9d5d0
 	virtual void Init();
 	virtual bool Call(TIDString);
 	virtual void Tick(float elapsed);
@@ -30,7 +30,7 @@ struct TUIMapScript : public TUISilentHillScript
 	virtual void OnMapUnload();
 	void Activate();
 	void Deactivate();
-	bool IsActive() const;
+	bool IsActive() const { return m_bActive; }
 protected:
 	bool GetObjectPosition(IInstancePtr<IObject>, TVector&);
 	bool GetObjectRotation(IInstancePtr<IObject>, const TVector&, float&);
