@@ -270,17 +270,17 @@ TObjectPoint* TCamComPrimaryFocusList::GetPrimaryFocusPoint() // FUNCTION: SHH 0
 }
 
 
+void TCamComPrimaryFocusList::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10472640
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << FOCUS PRIMARY >>"));
+	for (int i = 0, numFocus = m_dFocusList.Length(); i < numFocus; i++)
+	{
+		TString TempString("      %d: %s", i, *m_dFocusList[i].GetDebugString());
+		dStrings.Add(TColorString(TempString));
+	}
 
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -610,14 +610,14 @@ void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInpu
 
 
 
+void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473f30
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << CONSTRAIN POSITION >>"));
+	TString TempString("      Helper:%s", m_helper ? *m_helper->GetDebugString() : "NULL");
+	dStrings.Add(TColorString(TempString));
 
-
-
-
-
-
-
+}
 
 
 

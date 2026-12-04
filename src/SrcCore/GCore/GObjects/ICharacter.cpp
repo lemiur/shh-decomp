@@ -3824,41 +3824,41 @@ bool ICharacter::IsThreadPlaying(int thread) // FUNCTION: SHH 0x10521aa0
 
 
 
+void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
+{
+	m_health.isDead = true;
 
 
 
 
 
 
+	ICharacter* pKiller = rtti_cast<ICharacter>(TGO::GetObject(DLG.m_lastHitBy, false));
+	if (pKiller)
+	{
+		pKiller->Event_KilledEnemy(this);
+		if (!m_notifiedKillerOfDeath)
+		{
+			m_notifiedKillerOfDeath = true;
+		}
+	}
+
+	if (!m_bCinematicDeath)
+	{
+		if (m_fadeTime >= 0.0f)
+		{
+			Render_InitiateFadeSequence(1.0f, 0.0f, m_fadeTime, 1);
+		}
+
+		if (GetAI())
+			GetAI()->Enable(false);
+		if (m_pInventory && TGO::GetPlayer() != this)
+			Inventory()->DropAll();
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3927,28 +3927,28 @@ void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 
 
 
+void ICharacter::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10521f30
+{
+
+	if (TGO::MPServerOrClient())
+	{
+		Respawn(params);
+		return;
+	}
 
 
 
+	Phys_RemoveController();
 
+	m_health.isDead = true;
 
+	IObject::Event_Die(params);
 
+	ExecuteScript(TIDStringLiteral("Killed"), 0.0f, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::GetPlayer() == this && !TGO::GodMode())
+		DieAsPlayer(params);
+}
 void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 {
 
@@ -4307,17 +4307,17 @@ TVector ICharacter::GetTranslation(scripting::TSequence* pSequence) // FUNCTION:
 
 
 
+void ICharacter::Event_CutSceneStart() // FUNCTION: SHH 0x10523440
+{
+	if (pState->IsCurCategory(7))
+		if (!pState->IsCurCategory(2))
+			if (TGO::GetPlayer() != this)
+			{
 
 
-
-
-
-
-
-
-
-
-
+				ExecuteScript(TIDStringLiteral("CallReturnFromCommittedState"), 0.0f, 0);
+			}
+}
 
 
 
@@ -6460,9 +6460,19 @@ void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunity
 
 
 
+bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
+{
+	if (pState->IsCurCategory(2) && !pState->IsCurCategory(4))
+		return false;
 
+	if (IsAIControlled() && AI() && !AI()->Blocking())
+		return false;
 
+	if (pState->IsCurCategory(4))
+		return true;
 
+	return false;
+}
 
 
 
@@ -6528,29 +6538,19 @@ void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunity
 
 
 
+int ICharacter::ConvertIncomingNormalToSide(const TVector& n) // FUNCTION: SHH 0x1052d240
+{
 
+	unsigned int side = 0;
+	if (n.z < -0.707f) side |= 0x100;
+	else if (n.z > 0.707f) side |= 0x800;
+	else if (n.x > 0.0f) side |= 0x200;
+	else side |= 0x400;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (n.z < 0.0f) side |= 0x80000;
+	else side |= 0x800000;
+	return side;
+}
 bool ICharacter::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x1052d300
 {
 	return false;
@@ -7392,23 +7392,23 @@ int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0
 	}
 	return -1;
 }
+TRegisterCapsule* ICharacter::FindCapsule(const TIDString& name) // FUNCTION: SHH 0x1052f370
+{
+	if (name.IsEmpty())
+		return 0;
 
+	if (!pCapsules)
+		return 0;
 
+	TArray<TRegisterCapsule>& capsules = pCapsules->m_dList;
+	for (int i = 0; i < capsules.Length(); i++)
+	{
+		if (capsules[i].pCreatedFrom->m_name == name)
+			return &capsules.At(i);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x1052f430
 {
 	m_pMesh->RegisterBoneGroup(slot, boneGroupName);
