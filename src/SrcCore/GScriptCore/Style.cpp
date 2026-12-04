@@ -127,47 +127,47 @@ void scripting::TStyle::FreeAnimations(bool Force) // FUNCTION: SHH 0x111adb20
 }
 
 
-void scripting::TStyle::LoadAnimations(const char* names) // STUB: SHH 0x111adba0
+void scripting::TStyle::LoadAnimations(const char* names) // FUNCTION: SHH 0x111adba0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	TArray<TString> animNames;
+	TArray<const char*> packages;
+	TArray<bool> animNamesInUse;
+	TArray<const char*> noMatchesOut;
+	TArray<TResource<HavokAnimationAPI::THavokAnimData> > handles;
 
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
+	GenerateNames(names, animNames);
 
 
 
 
-	// statement
+	TArray<const char*> animNamePtrs;
 
-	// statement
-	// statement
+	for (int i = 0; i < animNames.Length(); ++i)
+	{
+		animNamePtrs.Add(animNames[i].GetBufPtr());
+	}
+
+	if (animNames.Length() > 0)
+	{
+		TAnimationAPI::LoadAnimations(packages, animNamePtrs, &animNamesInUse, handles, noMatchesOut, false);
+		AddMissingAnims(noMatchesOut);
+	}
+
+
+	m_animRef.Clear();
 
 
 
-	// statement
 
+	for (int j = 0; j < handles.Length(); ++j)
+	{
+		TAnimRef newref;
+		newref.hAnim = handles[j];
+		newref.startTime = 0.0f;
+		newref.endTime = -1.0f;
+
+		AddAnimRef(newref);
+	}
 
 }
 
