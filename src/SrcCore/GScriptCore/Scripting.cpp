@@ -5,12 +5,12 @@
 #include "../GMesh/GMMesh.h"
 #include <algorithm>
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "ScriptCharacter.h"
+#include "ICharacter.h"
+#include "CharEventManager.h"
 namespace scripting
 {
 TSequence* TSequence::m_sequenceList;
-
-
-
 
 
 
@@ -925,8 +925,17 @@ void TSequence::InitFrameList() // FUNCTION: SHH 0x111a6ce0
 
 
 
+void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int endFrame) // FUNCTION: SHH 0x111a6cf0
+{
+	ASSERT(c->GetCurrentlyEvaluatingSlot() >= 0 && c->GetCurrentlyEvaluatingSlot() < TScriptCharacter::MaxSequences);
 
+	for (int frame = startFrame; frame <= endFrame; ++frame)
+	{
+		for (int i = 0; i < c->GetOwner()->m_eventManagers.Length(); ++i)
+			c->GetOwner()->m_eventManagers[i]->ExecuteFrame(frame, c->GetCurrentlyEvaluatingSlot());
+	}
 
+}
 
 
 
@@ -1102,16 +1111,7 @@ void TSequence::InitFrameList() // FUNCTION: SHH 0x111a6ce0
 
 
 
-
-
-
-
-
-
-
-
-
-int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a7710 // Verify the forward and backward range branches.
+int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // FUNCTION: SHH 0x111a7710
 {
 	int i = 0;
 	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
@@ -1121,6 +1121,7 @@ int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a
 			if (animFrame >= e->m_condition.m_animStartFrame && animFrame <= e->m_condition.m_animEndFrame)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 		else
@@ -1128,6 +1129,7 @@ int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a
 			if (animFrame <= e->m_condition.m_animStartFrame && animFrame >= e->m_condition.m_animEndFrame)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 	}
@@ -1135,9 +1137,7 @@ int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a
 	return -1;
 }
 
-
-
-int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a77c0 // Verify the forward and backward range branches.
+int TSequence::GetEventBlockAtAnimTime(float animTime) const // FUNCTION: SHH 0x111a77c0
 {
 	int i = 0;
 	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
@@ -1147,6 +1147,7 @@ int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a
 			if (animTime >= e->m_condition.m_animStart && animTime <= e->m_condition.m_animEnd)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 		else
@@ -1154,11 +1155,45 @@ int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a
 			if (animTime <= e->m_condition.m_animStart && animTime >= e->m_condition.m_animEnd)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 	}
 
 	return -1;
+}
+
+
+
+void TSequence::RunSpecialEvents(int frame, int frameEventIndex, int sequenceSlot, TScriptCharacter* c) // FUNCTION: SHH 0x111a78a0
+{
+	if (frame >= 0 && m_slot == sequenceSlot)
+	{
+		if (frameEventIndex + 1 < m_frameEvents.Length() && m_frameEvents[frameEventIndex + 1].m_condition.IsMiniTween() && frame == m_frameEvents[frameEventIndex + 1].m_condition.m_seqStartFrame)
+		{
+
+
+
+			PrepareMesh(c->GetOwner()->m_pMesh, sequenceSlot, m_frameEvents[frameEventIndex + 1].m_condition.m_durationFrame, m_frameEvents[frameEventIndex + 1].m_condition.m_animStartFrame, GetMinAnimFrame(), GetMaxAnimFrame(), IsLoopingByDefault(), c->GetRemappedSequence(GetSeqIndex()));
+		}
+
+
+
+
+
+
+
+
+
+
+
+
+		if (frame >= GetLengthModBegin() && frame < GetLengthModEnd())
+			c->Anim_SetSpeed(c->GetLengthModSpeed(), sequenceSlot);
+		else if (frame == GetLengthModEnd())
+			c->Anim_SetSpeed(m_speed, sequenceSlot);
+	}
+
 }
 
 
@@ -1170,108 +1205,73 @@ int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TSequence::OnEvent(TScriptCharacter* c, TAnimEventCondition::Type e) // STUB: SHH 0x111a7d90 // Verify the event dispatch loop and expanded callback.
+void TSequence::RunFrameEvents(int frame, int& frameEventIndex, int sequenceSlot, TScriptCharacter* c) // FUNCTION: SHH 0x111a7a90
 {
-	for (int i = 0, count = m_animEvents.Length(); i < count; ++i)
+	if (frame >= 0 && m_slot == sequenceSlot)
+	{
+
+
+
+		if (!m_frameEvents[frameEventIndex].m_condition.IsLinker())
+			m_frameEvents[frameEventIndex].Execute(this, c);
+
+
+
+		for (int i = frameEventIndex + 1; i < m_frameEvents.Length() && frame == m_frameEvents[i].m_condition.m_seqStartFrame; ++i)
+		{
+			if (!m_frameEvents[i].m_condition.IsLinker())
+				m_frameEvents[i].Execute(this, c);
+			frameEventIndex = i;
+		}
+	}
+
+
+
+
+}
+
+
+
+void TSequence::RunFrameEvent(int frame, TScriptCharacter* c, int sequenceSlot) // FUNCTION: SHH 0x111a7be0
+{
+	if (m_slot == sequenceSlot)
+	{
+
+
+
+		int found = -1;
+		for (int i = 0; i < m_frameEvents.Length(); ++i)
+		{
+			if (frame >= m_frameEvents[i].m_condition.m_seqStartFrame && frame <= m_frameEvents[i].m_condition.m_seqEndFrame)
+			{
+				found = i;
+				break;
+			}
+		}
+
+
+		if (found < 0)
+			return;
+
+
+
+		if (!m_frameEvents[found].m_condition.IsLinker())
+			m_frameEvents[found].Execute(this, c);
+
+
+
+		for (int j = found + 1; j < m_frameEvents.Length() && frame == m_frameEvents[j].m_condition.m_seqStartFrame; ++j)
+		{
+			if (!m_frameEvents[j].m_condition.IsLinker())
+				m_frameEvents[j].Execute(this, c);
+			found = j;
+		}
+	}
+}
+
+void TSequence::OnEvent(TScriptCharacter* c, TAnimEventCondition::Type e) // FUNCTION: SHH 0x111a7d90
+{
+	for (int i = 0; i < m_animEvents.Length(); ++i)
 		if (m_animEvents[i].m_condition.m_event == e)
 			m_animEvents[i].Execute(this, c);
 }
@@ -1291,23 +1291,23 @@ void TSequence::SetAnim(TResource<HavokAnimationAPI::THavokAnimData> anim) // ST
 	m_endFrame = static_cast<int>(m_animDuration * static_cast<float>(TTickTime::m_tps));
 }
 
+void TSequence::SetupStyle() // FUNCTION: SHH 0x111a7e90
+{
+	if (!m_styleData)
+	{
+		m_styleData = new TStyle;
+
+		m_styleData->SetType(m_style);
+
+		if (m_style == SEQ_STYLE_N_ANIM)
+			m_styleData->SetNumberOfPoseFrames(m_stylePoseCounts[0], m_stylePoseCounts[1], m_stylePoseCounts[2], m_stylePoseCounts[3]);
+
+		m_styleData->LoadAnimations(m_animName);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_styleData->InitializeStyle();
+	}
+}
 
 
 

@@ -822,6 +822,10 @@ private:
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
 protected:
 	int DefineCollisionCapsule(const char* name, unsigned int zone);
+public:
+	static int GetCurrentlyEvaluatingSlot() { return s_currentSlot; }
+	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
+	float GetLengthModSpeed() { return m_lengthModSpeed; }
 };
 } // namespace scripting
 #endif

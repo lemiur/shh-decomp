@@ -256,7 +256,7 @@ struct TFrameRangeCondition
 	void SetMiniTween(bool t);
 	bool IsMiniTween() const { return m_miniTween; }
 	void SetLinker(bool t);
-	bool IsLinker() const;
+	bool IsLinker() const { return m_linker; }
 	void SetupBounds();
 	int m_durationFrame;
 	float m_duration;
@@ -375,8 +375,8 @@ struct TSequence
 	const TBitField<96>& GetDefaultSequenceCategory() const;
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const { return m_animRef; }
 	float GetDefaultSpeed() const;
-	int GetMinAnimFrame() const;
-	int GetMaxAnimFrame() const;
+	int GetMinAnimFrame() const { return m_minFrame; }
+	int GetMaxAnimFrame() const { return m_maxFrame; }
 	int GetFirstAnimFrame() const;
 	int GetLastAnimFrame() const;
 	float GetAnimDuration() const { return m_animDuration; }
@@ -403,9 +403,9 @@ struct TSequence
 	float GetRemappedAnimationFrame(float seqFrame) const;
 	float GetMiniTweenWeight(float seqFrame) const;
 	void SetLengthModBegin(int b);
-	int GetLengthModBegin();
+	int GetLengthModBegin() { return m_lengthModBegin; }
 	void SetLengthModEnd(int e);
-	int GetLengthModEnd();
+	int GetLengthModEnd() { return m_lengthModEnd; }
 	void SetLengthModMin(int m);
 	int GetLengthModMin();
 	static scripting::TSequence* GetSequenceList() { return m_sequenceList; }
@@ -583,6 +583,8 @@ enum
 	_sqcat_leftAttack = 44,
 	_sqcat_rightAttack = 45,
 };
+
+inline bool scripting::TSequence::IsLoopingByDefault() const { return m_defaultCategory.IsSet(_sqcat_looped); }
 
 #define SCRIPT_SEQUENCE(Sequence, Character, Name, Index) \
 	namespace Sequence##_namespace \
