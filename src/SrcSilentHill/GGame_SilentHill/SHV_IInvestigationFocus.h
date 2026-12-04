@@ -42,7 +42,7 @@ struct IInvestigationFocusPoint : public IEntity
 	virtual bool SerializePersistentData(TArchive& aArchive);
 	virtual const char* SlayEd_QueryDrawSpriteID();
 	virtual void UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes);
-	TIDString* GetInvitationTID();
+	TIDString* GetInvitationTID() { return m_pStateMachine ? m_pStateMachine->GetInvitationTID() : 0; }
 	virtual void SetInvitation(TIDString invitation);
 	virtual void DisplayInvitation();
 	virtual void RemoveInvitation();
