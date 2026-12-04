@@ -71,7 +71,7 @@ struct TSequenceMapping
 	TIDString GetName() const { return m_name; } // FUNCTION: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
 	void SetSequence(scripting::TSequence* seq) { m_sequence = seq; }
-	int GetBaseIndex() const;
+	int GetBaseIndex() const { return m_baseIndex; }
 	void SetBaseIndex(int index) { m_baseIndex = index; }
 private:
 	TIDString m_name;
@@ -813,6 +813,13 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool IsSupported();
 	bool Inventory_Contains(const char* pName);
 	short GetDefaultSeqIndex(scripting::TSequence* seqPtr) const;
+	bool Init();
+	bool ExecuteTransition(short seqIndex, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
+	bool ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
+	void RestoreRemappedSequence(short seqIndex);
+private:
+	void FindDefaultSequence();
+	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
 };
 } // namespace scripting
 #endif

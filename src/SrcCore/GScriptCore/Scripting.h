@@ -384,7 +384,7 @@ struct TSequence
 	float GetSequenceDuration() const;
 	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;
-	const TTypeInfoPrim& GetOwnerType() const;
+	const TTypeInfoPrim& GetOwnerType() const { return m_ownerType; }
 	short GetSeqIndex() const { return m_seqIndex; }
 	void SetAnim(TResource<HavokAnimationAPI::THavokAnimData>);
 	void SetupStyle();
@@ -414,7 +414,7 @@ struct TSequence
 	int GetSlot();
 	void SetSlot(int slot);
 	const TArray<TString>& GetScriptBinds() { return m_ScriptBinds; }
-	bool IsExcluded() const;
+	bool IsExcluded() const { return m_bExcluded; }
 	void Validate();
 	void SequenceEditorTick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
 	void SetLooping(bool bLooping);
