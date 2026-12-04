@@ -117,6 +117,7 @@ public:
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
 	unsigned int GetPrimType() { return m_primType; }
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
+	unsigned int GetPrimType() { return m_primType; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; }
 	void AddToRenderList(int renderList, int sortGroup);
 };
 

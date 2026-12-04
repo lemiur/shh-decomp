@@ -190,7 +190,7 @@ void TRndMaterial_BRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1
 // STUB: SHH 0x1107f410 ?Enable@TRndMaterial_BRDF@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
 // FUNCTION: SHH 0x1107ff40 ??_ETRndMaterial_BRDF@@UAEPAXI@Z
 // STUB: SHH 0x1107ff80 ?PrepareForShadowMappingRender@TRndMaterial@@QAEXIIIII@Z // The base declaration in RndMaterial.h has different access from the retail symbol.
-// STUB: SHH 0x110806a0 ?SetCommonDepthCoefficients@TRndMaterial@@QAEXI@Z // The base declaration in RndMaterial.h has different access from the retail symbol.
+
 // STUB: SHH 0x11080720 ?SetStaticShadowmap@TRndMaterial@@SAXIPAUTRndTexture@@@Z // The base declaration in RndMaterial.h has different access from the retail symbol.
 // STUB: SHH 0x11080a50 ?ProcessVisualHints@TRndMaterial_BRDF@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
 // FUNCTION: SHH 0x1107e520 static LoadMaterialShaders
