@@ -71,28 +71,28 @@ ICharacter* gPlayer; // GLOBAL: SHH 0x11a729fc
 
 
 
+TTalker::TTalker(ICharacter* p, ICharacter* player) // STUB: SHH 0x10145230 // Retail calls TVector::Length out of line.
+{
+	m_pCharacter = p;
+	m_offset = p->Mtx_GetPosition() - player->Mtx_GetPosition();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (p != player)
+	{
+		static const float degreesPerRadian = 57.29578f;
+		m_distance = m_offset.Length();
+		m_offsetNormal = m_offset / m_distance;
+		m_facingAngle = MACos(p->Mtx_GetWorld().rz ^ -m_offsetNormal) * degreesPerRadian;
+		m_playerFacingAngle = MACos(player->Mtx_GetWorld().rz ^ m_offsetNormal) * degreesPerRadian;
+		m_score = m_distance + m_facingAngle * 2.0 + m_playerFacingAngle * 2.0;
+	}
+	else
+	{
+		m_distance = 0.0f;
+		m_facingAngle = 0.0f;
+		m_playerFacingAngle = 0.0f;
+		m_score = 0.0f;
+	}
+}
 
 bool TTalker::Valid(ICharacter* p, ICharacter* player) // FUNCTION: SHH 0x10145440
 {

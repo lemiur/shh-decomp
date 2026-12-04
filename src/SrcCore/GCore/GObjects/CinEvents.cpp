@@ -120,21 +120,21 @@ void TCinEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& formatter) // STU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_LoadMesh::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1074a260
+{
+	TCinEventNode::XML_Serialize(formatter);
+	formatter.XML_Attr("MeshName", m_meshName);
+	formatter.XML_Attr("File", m_meshPath);
+	formatter.XML_Attr("SubMesh", m_subMesh);
+	formatter.XML_Attr("TextureSuffix", m_textureSuffix);
+	formatter.XML_Attr("ClassName", m_className);
+	formatter.XML_Attr("StartGhosted", m_startGhosted);
+	formatter.XML_Attr("StartAnimGhosted", m_startAnimGhosted);
+	formatter.XML_Attr("EndGhosted", m_endGhosted);
+	formatter.XML_Attr("DisableStreaming", m_disableFromStreaming);
+	formatter.XML_Attr("DialogueId", m_DialogueId);
+	formatter.XML_ElementList("CinMeshRenderLink", m_renderLinks, INT_MAX);
+}
 
 
 
@@ -247,18 +247,18 @@ TCinEvent_LinkInstance::TCinEvent_LinkInstance() : m_endGhosted(false), m_setPos
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_LinkInstance::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1074aa70
+{
+	TCinEventNode::XML_Serialize(formatter);
+	formatter.XML_Attr("MeshName", m_meshName);
+	formatter.XML_Attr("InstanceName", m_instanceName);
+	formatter.XML_Attr("EndGhosted", m_endGhosted);
+	formatter.XML_Attr("SetPositionAtStartup", m_setPositionAtStartup);
+	formatter.XML_Attr("SetPositionAtExit", m_setPositionAtExit);
+	formatter.XML_Attr("DialogueId", m_DialogueId);
+	formatter.XML_Attr("RestorePosition", m_bRestoreOriginalPosition);
+	formatter.XML_Attr("RenderBoundOffsetY", m_renderBoundOffsetY);
+}
 
 
 
@@ -302,28 +302,28 @@ void TCinEvent_LoadFX::Event_StopPlaying(IStreamedCinematicManager* pCine) // FU
 
 
 
+void TCinEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1074ad10
+{
+	TCinEventNode::XML_Serialize(formatter);
+	formatter.XML_Attr("MeshName", m_meshName);
+	formatter.XML_Attr("ID", m_fxID);
+	formatter.XML_Attr("RefID", m_refID);
+	formatter.XML_Attr("OffsetX", m_offset.x);
+	formatter.XML_Attr("OffsetY", m_offset.y);
+	formatter.XML_Attr("OffsetZ", m_offset.z);
+	formatter.XML_Attr("RotX", m_rotation.x);
+	formatter.XML_Attr("RotY", m_rotation.y);
+	formatter.XML_Attr("RotZ", m_rotation.z);
+	formatter.XML_Attr("AttachmentName", m_attachmentName);
+	formatter.XML_Attr("AutoUnTrigger", m_autoUntrigger);
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_ControlWeapon::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ae10
+{
+	pCine->ReserveMeshInstance(TIDString(m_meshName), false, "");
+}
 
 
 
@@ -491,10 +491,10 @@ void TCinEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
-
-
-
+void TCinEvent_TriggerFX::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b870
+{
+	pCine->TriggerFX(TIDString(m_meshName), *m_refID, m_event);
+}
 
 
 
@@ -1331,14 +1331,14 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
 // STUB: SHH 0x10749b20 ?Init@TCinEvent_LoadMesh@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x10749d10 ?PreCache@TCinEvent_LoadMesh@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074a260 ?XML_Serialize@TCinEvent_LoadMesh@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074a410 ?Init@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074a590 ?Event_StartPlaying@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074a7b0 ?Event_StopPlaying@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074aa70 ?XML_Serialize@TCinEvent_LinkInstance@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
+
 // STUB: SHH 0x1074abd0 ?Event_StartPlaying@TCinEvent_LoadFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074ad10 ?XML_Serialize@TCinEvent_LoadFX@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the original XML formatter expansion and property call sequence.
-// STUB: SHH 0x1074ae10 ?Init@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
+
 // STUB: SHH 0x1074aef0 ?Event_StartPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074b350 ?Event_StopPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
@@ -1348,7 +1348,7 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // STUB: SHH 0x1074b610 ?Init@TCinEvent_PlaySound@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 // STUB: SHH 0x1074b810 ?Init@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b870 ?Event_Trigger@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 
 
 // STUB: SHH 0x1074bd00 ?Event_Trigger@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.

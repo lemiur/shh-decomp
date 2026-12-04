@@ -1027,24 +1027,25 @@ bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTIO
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // STUB: SHH 0x10778e80 // The trigger reference and inlined GetPtr use different stack slots in retail.
+{
+	if (nRefType == ertiInstance)
+	{
+		IInstance* pInstanceOld = RefLinkToInstCast(nRefOld);
+		IInstance* pInstanceNew = RefLinkToInstCast(nRefNew);
+		for (int i = 0, count = m_dTriggerObjects.Length(); i < count; ++i)
+		{
+			if (m_dTriggerObjects.At(i).GetPtr() == pInstanceOld)
+			{
+				IInstancePtr<IObject>& trigger = m_dTriggerObjects.At(i);
+				trigger = rtti_cast<IObject>(pInstanceNew);
+				if (!m_dTriggerObjects.At(i))
+					m_dTriggerObjects.Remove(i);
+				break;
+			}
+		}
+	}
+}
 
 
 
@@ -2045,26 +2046,26 @@ void TCine_SequenceSwitch::AccumulateRef(TArray<unsigned char*>& aRefArray, unsi
 		aRefArray.Add(InstToRefLinkCast(m_pEnabler.GetPtr()));
 	}
 }
+void TCine_SequenceSwitch::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077c400
+{
+	TCine_Event::Serialize(aArchive);
+	aArchive << m_strSequence;
+	aArchive << m_fProbability;
+	aArchive << m_bResetSplineTime;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (aArchive.IsReading())
+	{
+		int nID;
+		aArchive << nID;
+		m_pEnabler = reinterpret_cast<IEnabler*>(nID);
+		m_bObjectPointerContainsID = true;
+	}
+	else
+	{
+		int nID = m_pEnabler ? m_pEnabler->GetID() : -1;
+		aArchive << nID;
+	}
+}
 
 
 
@@ -3550,3 +3551,39 @@ bool TCine_SequenceSwitch::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SH
 	TCine_SequenceSwitch* pSwitch = rtti_cast<TCine_SequenceSwitch>(pEvent);
 	return pSwitch && StrCmp(*m_strSequence, *pSwitch->m_strSequence) == 0 && m_pEnabler == pSwitch->m_pEnabler && m_fProbability == pSwitch->m_fProbability;
 }
+
+void TCine_Position::Prop_Serialize() // FUNCTION: SHH 0x10777d70
+{
+	const char* modes[] = { "Free", "Relative", "Locked", 0 };
+	TCine_Interp::Prop_Serialize();
+	Prop_AddFlt("X", m_vPosition.x, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Y", m_vPosition.y, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Z", m_vPosition.z, 0, -64000.0f, 64000.0f);
+	Prop_AddFlt("Spline Interpolation", m_fContinuity, 0, 0.0f, 1.0f)
+		->SetHelpText("0.0 means linear interpolation into and out of the event. 1.0 means completely smooth curver into and out of the event");
+	Prop_AddDrp("Update Mode", m_nUpdateMode, 0, modes, CINE_UPDATEMODE_COUNT);
+}
+
+void TCine_Dialog::Prop_Serialize() // FUNCTION: SHH 0x1077c1b0
+{
+	TCine_Event::Prop_Serialize();
+	Prop_AddStr("Type", m_strType, 0);
+	Prop_AddStr("Speaker Tag", m_strSpeakerTag, 0);
+	Prop_AddStr("Listener Tag", m_strListenerTag, 0);
+	Prop_AddStr("Line Tag", m_strLineTag, 0);
+	Prop_AddBool("Freeze Cinematic", m_bFreezeCinematic, 0);
+	Prop_AddBool("Use Dialog Engine Camera", m_bUseDialogueEngineCamera, 0);
+}
+
+void TCine_SequenceSwitch::Prop_Serialize() // FUNCTION: SHH 0x1077c940
+{
+	TCine_Event::Prop_Serialize();
+	UpdateSequenceArray(0);
+	Prop_AddDataDrpStr("Sequence", m_strSequence, 0, m_aSequenceArray);
+	Prop_AddFlt("Probability", m_fProbability, 0, 0.0f, 1.0f);
+	Prop_AddBool("Reset Spline Time", m_bResetSplineTime, 0);
+	Prop_AddInstPtr("Enabler", m_pEnabler, 0);
+}
+
+// STUB: SHH 0x1079d480 ?OnMapUnload@?$THash@PAUTCine_Event@@@@QAEXXZ // Retail swaps the bucket-array pointer slots used by the shared template.
+template void THash<TCine_Event*>::OnMapUnload();

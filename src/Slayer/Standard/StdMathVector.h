@@ -36,7 +36,7 @@ __declspec(align(16)) struct TVector {
 	TVector operator*(float pMul) const; // stdmathvector_x360.hpp:57
 	TVector operator*(const TVector& pSrc) const;
 	TVector& operator*=(float pMul);
-	TVector& operator/=(float pDiv);
+	TVector& operator/=(float pDiv); TVector operator/(float pDiv) const;
 	TVector& operator+=(const TVector& pSrc);
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
 	TVector operator%(const TVector& p2) const; // stdmathvector_x360.hpp:178

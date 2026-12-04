@@ -3316,28 +3316,28 @@ void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrow
 
 
 
-// int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const *>& dCondition, bool bInvert, TDialogueType* pType) // STUB: SHH 0x1012e010 // The retail body remains to reconstruct.
+int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const*>& dCondition, bool bInvert, TDialogueType* pType) // FUNCTION: SHH 0x1012e010
+{
+	if (!dCondition.Length())
+		return -1;
 
+	if (dCondition[0][0] == '!')
+	{
+		bInvert = true;
+		++dCondition[0];
+	}
 
+	int result = TestCondition(pObject, dCondition, pType);
+	if (bInvert)
+	{
+		if (result == 1)
+			result = 0;
+		else if (result == 0)
+			result = 1;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return result;
+}
 
 
 

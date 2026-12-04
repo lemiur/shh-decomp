@@ -307,13 +307,13 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 
 
 
-
-
-
-
-
-
-
+void IMovieTrigger::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SHH 0x10374d90
+{
+	dMessageList.Add("PlayMovie");
+	dMessageList.Add("StopMovie");
+	dMessageList.Add("PauseMovie");
+	dMessageList.Add("ResumeMovie");
+}
 
 
 

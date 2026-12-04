@@ -773,7 +773,33 @@ void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41c
 
 
 
-void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // STUB: SHH 0x10d41ef0 // The PC assertion is at line 804. The X360 line layout places it at 778.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // FUNCTION: SHH 0x10d41ef0
 {
 	ASSERT(pConversation);
 	m_pActiveConversation = pConversation;
@@ -797,10 +823,6 @@ bool TDialogueTreeData::ScanTreeInput() // FUNCTION: SHH 0x10d41f70
 		return true;
 	return false;
 }
-
-
-
-
 TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: SHH 0x10d41fb0 // The name comparison and iteration produce a different temporary or stack layout.
 {
 	for (int i = 0, count = m_dTopicList.Length(); i < count; ++i)
@@ -811,7 +833,6 @@ TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: S
 	return 0;
 }
 
-
 TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) const // STUB: SHH 0x10d42100 // The name comparison and iteration produce a different temporary or stack layout.
 {
 	for (int i = 0, count = m_dConversationList.Length(); i < count; ++i)
@@ -821,27 +842,6 @@ TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) co
 	}
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -18,8 +18,8 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdMathTrig.h"
-
-
+#include "IFXHandleManager.h"
+#include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 
 
 
@@ -852,21 +852,21 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::TriggerFX(const TIDString& meshName, const char* refID, EParticleEventMsg msg) // FUNCTION: SHH 0x1076c0b0
+{
+	TStreamedCinematicObject* pObject = FindObject(meshName);
+	if (pObject)
+	{
+		for (int i = 0, count = pObject->m_fxList.Length(); i < count; ++i)
+		{
+			if (StrICmp(*pObject->m_fxList[i].m_refID, refID) == 0)
+			{
+				pObject->m_fxList[i].m_pFX->ProcEvent(TFXEvent(msg));
+				break;
+			}
+		}
+	}
+}
 
 bool IStreamedCinematicManager::ContainsCameraData() // FUNCTION: SHH 0x1076c170 // Verify expansion of the cinematic's camera predicate.
 {
@@ -2163,7 +2163,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x1076aba0 ?LoadMesh@IStreamedCinematicManager@@QAE_NABUTIDString@@PBD11_NABU?$TArray@UTCinMeshRenderLink@@@@2222UTString@@@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x1076b840 ?L_SetOffset@@YAXPAUIFXGroup@@ABUTVector@@1@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076bc60 ?LoadFX@IStreamedCinematicManager@@QAEXABUTIDString@@PAUTFXHandle@@PBDABUTVector@@30@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076c0b0 ?TriggerFX@IStreamedCinematicManager@@QAEXABUTIDString@@PBDW4EParticleEventMsg@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+
 
 // STUB: SHH 0x1076c270 ?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076c950 ?QueryObjectTargetMatrix@IStreamedCinematicManager@@QAE?AU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@HHM_NAAUTMatrix4@@@Z // Needs the animation resource and camera path sampling call chain.
