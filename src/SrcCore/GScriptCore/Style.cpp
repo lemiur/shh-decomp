@@ -25,7 +25,7 @@ float scripting::TStyle::x_5Anim;
 float scripting::TStyle::y_5Anim;
 #include "StdMathInclude.h"
 #include "../GMesh/GMAnimMesh.h"
-
+#include "StdTime.h"
 
 
 
@@ -704,14 +704,14 @@ void scripting::TStyle::InitializeMesh(TAnimPlayState* playstate, float tweenTic
 }
 
 
-void scripting::TStyle::InitializeMesh1Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b05a0
+void scripting::TStyle::InitializeMesh1Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b05a0
 {
-	// statement
+	ASSERT(m_animRef.Length() == 1);
 
-	// statement
+	m_animIndex = TGMAnimMesh::AddAnimation(*playstate, m_animRef[0].hAnim, 1.0f, skipTicks, startTime, endTime, 1.0f);
 
-	// statement
-	// statement
+	ASSERT(m_animIndex >= 0);
+	ASSERT(m_animIndex < MAX_SLOT_ANIM);
 }
 
 
@@ -722,26 +722,26 @@ void scripting::TStyle::InitializeMesh1Additive(TAnimPlayState* playstate, float
 }
 
 
-void scripting::TStyle::InitializeMesh2Pose(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b06f0
+void scripting::TStyle::InitializeMesh2Pose(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b06f0
 {
-	// statement
-
-	// statement
+	InitializeMesh1Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+	playstate->m_entries[m_animIndex].m_additive = true;
+	playstate->m_entries[m_animIndex].m_speed = 0.0f;
 }
 
 
 
-void scripting::TStyle::InitializeMesh1AnimAnd1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0760
+void scripting::TStyle::InitializeMesh1AnimAnd1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0760
 {
-	// statement
+	ASSERT(m_animRef.Length() == 2);
 
-	// statement
+	m_children.At(0).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
+
+	startTime = 0.0f;
+	endTime = -1.0f;
 
 
-
-
-
-	// statement
+	m_children.At(1).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
 }
 
 
@@ -981,57 +981,57 @@ void scripting::TStyle::InitializeMesh40AnimAndCenter(TAnimPlayState* playstate,
 }
 
 
-void scripting::TStyle::UpdateWeight(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b15a0
+void scripting::TStyle::UpdateWeight(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b15a0
 {
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
+	switch (m_type)
+	{
+	case SEQ_STYLE_NONE:
+	case SEQ_STYLE_1ADDITIVE:
+		UpdateWeight1Anim(playstate, styleweight);
+		break;
+	case SEQ_STYLE_2POSE:
+		UpdateWeight2Pose(playstate, styleweight);
+		break;
+	case SEQ_STYLE_2ANIM:
+	case SEQ_STYLE_8ANIM:
+	case SEQ_STYLE_8ANIM_AND_CENTER:
+	case SEQ_STYLE_8ANIM_AND_CENTER_ADDITIVE:
+	case SEQ_STYLE_40ANIM_AND_CENTER:
+		UpdateWeight2Anim(playstate, styleweight);
+		break;
+	case SEQ_STYLE_3ANIM:
+	case SEQ_STYLE_15ANIM:
+		UpdateWeight3Anim(playstate, styleweight);
+		break;
+	case SEQ_STYLE_4ANIM:
+	case SEQ_STYLE_20ANIM:
+		UpdateWeight4Anim(playstate, styleweight);
+		break;
+	case SEQ_STYLE_4ANIM_AND_CENTER:
+	case SEQ_STYLE_4ANIM_AND_CENTER_ADDITIVE:
+	case SEQ_STYLE_20ANIM_AND_CENTER:
+		UpdateWeight4AnimAndCenter(playstate, styleweight);
+		break;
+	case SEQ_STYLE_5ANIM:
+		UpdateWeight5Anim(playstate, styleweight);
+		break;
+	case SEQ_STYLE_N_ANIM:
+		UpdateWeightNAnim(playstate, styleweight);
+		break;
+	}
 }
 
-
-
-
-void scripting::TStyle::UpdateWeight1Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b16c0
+void scripting::TStyle::UpdateWeight1Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b16c0
 {
-	// statement
-	// statement
+	ASSERT(m_animIndex < MAX_SLOT_ANIM);
+	ASSERT(m_animIndex >= 0);
 
-	// statement
+	playstate->m_entries[m_animIndex].m_weight = styleweight;
 }
 
-void scripting::TStyle::SetParams2Anim(float x) // STUB: SHH 0x111b1750 // The mixed-precision clamp still writes its result to a different destination.
+void scripting::TStyle::SetParams2Anim(float x) // FUNCTION: SHH 0x111b1750
 {
-	x_2Anim = MathMin(MathMax(x, 0.0), 1.0);
+	x_2Anim = MathRange(x, 0.0, 1.0);
 }
 
 
@@ -1040,51 +1040,51 @@ void scripting::TStyle::SetParams1AnimAnd1Additive(float x) // FUNCTION: SHH 0x1
 	SetParams2Anim(x);
 }
 
-void scripting::TStyle::UpdateWeight1AnimAnd1Additive(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b17e0
+void scripting::TStyle::UpdateWeight1AnimAnd1Additive(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b17e0
 {
-	// statement
+	ASSERT(m_type == SEQ_STYLE_1ANIM_AND_1ADDITIVE);
 
-	// statement
-	// statement
+	m_children[0].UpdateWeight(playstate, x_2Anim);
+	m_children.At(1).UpdateWeight(playstate, 1.0f);
 }
 
-void scripting::TStyle::UpdateWeight2Pose(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1870
+void scripting::TStyle::UpdateWeight2Pose(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1870
 {
-	// statement
+	ASSERT(m_type == SEQ_STYLE_2POSE);
 
 
 
-	// statement
+	if (x_3Anim < 0.0f)
+	{
+		SetTime(playstate, TTickTime::m_tickTime * 2.0);
+	}
+	else
+	{
+		SetTime(playstate, TTickTime::m_tickTime * 1.0);
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-}
-
-void scripting::TStyle::UpdateWeight2Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1970
-{
-	// statement
+	playstate->m_entries[m_animIndex].m_weight = MAbs(x_3Anim);
 
 
-
-
-
-	// statement
-	// statement
 
 }
 
-void scripting::TStyle::SetParams3Anim(float x) // STUB: SHH 0x111b1a60 // The mixed-precision clamp still writes its result to a different destination.
+void scripting::TStyle::UpdateWeight2Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1970
 {
-	x_3Anim = MathMin(MathMax(x, -1.0), 1.0);
+	ASSERT(m_type == SEQ_STYLE_2ANIM || m_type == SEQ_STYLE_8ANIM || m_type == SEQ_STYLE_8ANIM_AND_CENTER || m_type == SEQ_STYLE_8ANIM_AND_CENTER_ADDITIVE || m_type == SEQ_STYLE_40ANIM_AND_CENTER);
+
+	float x = x_2Anim;
+	float invX = 1.0 - x;
+
+
+	m_children.At(0).UpdateWeight(playstate, styleweight * invX);
+	m_children.At(1).UpdateWeight(playstate, styleweight * x);
+
+}
+
+void scripting::TStyle::SetParams3Anim(float x) // FUNCTION: SHH 0x111b1a60
+{
+	x_3Anim = MathRange(x, -1.0, 1.0);
 }
 
 
@@ -1093,33 +1093,33 @@ void scripting::TStyle::SetParams2Pose(float x) // FUNCTION: SHH 0x111b1ad0
 	SetParams3Anim(x);
 }
 
-void scripting::TStyle::UpdateWeight3Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1af0
+void scripting::TStyle::UpdateWeight3Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1af0
 {
-	// statement
+	ASSERT(m_type == SEQ_STYLE_3ANIM || m_type == SEQ_STYLE_15ANIM);
+
+	float weightRight = x_3Anim;
+	float weightLeft = -weightRight;
+	float weightCenter;
 
 
 
+	if (weightRight < 0.0f)
+	{
+
+		weightRight = 0.0f;
 
 
+		weightCenter = 1.0 - weightLeft;
+	}
+	else
+	{
+		weightLeft = 0.0f;
+		weightCenter = 1.0 - weightRight;
+	}
 
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
+	m_children.At(0).UpdateWeight(playstate, styleweight * weightCenter);
+	m_children.At(1).UpdateWeight(playstate, styleweight * weightLeft);
+	m_children.At(2).UpdateWeight(playstate, styleweight * weightRight);
 }
 
 void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
@@ -1130,9 +1130,9 @@ void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
 }
 
 
-void scripting::TStyle::UpdateWeight4Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1ce0
+void scripting::TStyle::UpdateWeight4Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1ce0
 {
-	// statement
+	ASSERT(m_type == SEQ_STYLE_4ANIM || m_type == SEQ_STYLE_20ANIM);
 
 
 
@@ -1140,49 +1140,49 @@ void scripting::TStyle::UpdateWeight4Anim(TAnimPlayState* playstate, float style
 
 
 
-	// statement
+	float A = 0.0f, B = 0.0f, C = 0.0f, D = 0.0f;
 
 
 
 
-	// statement
+	if (angle_4Anim < -90.0f)
+	{
+		D = (angle_4Anim + 180.0f) / 90.0f;
+		C = 1.0 - D;
+	}
+	else if (angle_4Anim < 0.0f)
+	{
+		A = (angle_4Anim + 90.0f) / 90.0f;
+		D = 1.0 - A;
+	}
+	else if (angle_4Anim < 90.0f)
+	{
+		B = angle_4Anim / 90.0f;
+		A = 1.0 - B;
+	}
+	else
+	{
+		C = (angle_4Anim - 90.0f) / 90.0f;
+		B = 1.0 - C;
+	}
 
-	// statement
-	// statement
+	ASSERT(A + B + C + D == 1.0f);
 
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
+	m_children.At(0).UpdateWeight(playstate, styleweight * A);
+	m_children.At(1).UpdateWeight(playstate, styleweight * B);
+	m_children.At(2).UpdateWeight(playstate, styleweight * C);
+	m_children.At(3).UpdateWeight(playstate, styleweight * D);
 }
 
-void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // STUB: SHH 0x111b1fb0 // The mixed-precision clamp still writes its result to a different destination.
+void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // FUNCTION: SHH 0x111b1fb0
 {
-	x_4AnimAndCenter = MathMin(MathMax(x, -1.0), 1.0);
-	y_4AnimAndCenter = MathMin(MathMax(y, -1.0), 1.0);
+	x_4AnimAndCenter = MathRange(x, -1.0, 1.0);
+	y_4AnimAndCenter = MathRange(y, -1.0, 1.0);
 }
 
-void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b2090
+void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2090
 {
-	// statement
+	ASSERT(m_type == SEQ_STYLE_4ANIM_AND_CENTER || m_type == SEQ_STYLE_20ANIM_AND_CENTER || m_type == SEQ_STYLE_4ANIM_AND_CENTER_ADDITIVE);
 
 
 
@@ -1190,108 +1190,108 @@ void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, fl
 
 
 
-	// statement
-	// statement
-	// statement
+	float yPos = y_4AnimAndCenter;
+	float xPos = x_4AnimAndCenter;
+	float yNeg = -y_4AnimAndCenter;
+	float xNeg = -x_4AnimAndCenter;
 
+	if (yPos < 0.0f)
+		yPos = 0.0f;
+	else
+		yNeg = 0.0f;
 
-	// statement
-	// statement
-	// statement
-	// statement
+	if (xPos < 0.0f)
+		xPos = 0.0f;
+	else
+		xNeg = 0.0f;
 
-	// statement
-	// statement
-	// statement
-	// statement
+	float center = 1.0 - (yPos + xPos + yNeg + xNeg);
 
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	m_children.At(0).UpdateWeight(playstate, styleweight * yPos);
+	m_children.At(1).UpdateWeight(playstate, styleweight * xPos);
+	m_children.At(2).UpdateWeight(playstate, styleweight * yNeg);
+	m_children.At(3).UpdateWeight(playstate, styleweight * xNeg);
+	m_children.At(4).UpdateWeight(playstate, styleweight * center);
 }
 
 
-void scripting::TStyle::SetParams5Anim(float x, float y) // STUB: SHH 0x111b22b0 // The mixed-precision clamp still writes its result to a different destination.
+void scripting::TStyle::SetParams5Anim(float x, float y) // FUNCTION: SHH 0x111b22b0
 {
-	x_5Anim = MathMin(MathMax(x, -1.0), 1.0);
-	y_5Anim = MathMin(MathMax(y, -1.0), 1.0);
+	x_5Anim = MathRange(x, -1.0, 1.0);
+	y_5Anim = MathRange(y, -1.0, 1.0);
 }
 
-void scripting::TStyle::UpdateWeight5Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b2390
+void scripting::TStyle::UpdateWeight5Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2390
 {
+	ASSERT(m_type == SEQ_STYLE_5ANIM);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	float w = 0.0f;
+	float t = 0.0f;
+
+
+	float ax = MAbs(x_5Anim);
+	float ay = MAbs(y_5Anim);
+
+
+
+	if (ax == 0.0f && ay == 0.0f)
+	{
+	}
+	else if (x_5Anim >= ay)
+	{
+		t = 0.5 - y_5Anim * 0.5 / ax;
+		t += 2.0;
+		w = ax;
+	}
+	else if (y_5Anim <= -ax)
+	{
+		t = 0.5 - x_5Anim * 0.5 / ay;
+		t += 3.0;
+		w = ay;
+	}
+	else if (x_5Anim <= -ay)
+	{
+		t = y_5Anim * 0.5 / ax + 0.5;
+		t += 4.0;
+		w = ax;
+	}
+	else if (y_5Anim >= ax)
+	{
+		t = x_5Anim * 0.5 / ay + 0.5;
+		t += 1.0;
+		w = ay;
+	}
 	// statement
+	else
+	{
+		ASSERT(0);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
+	t *= TTickTime::m_tickTime;
+	m_children.At(0).UpdateWeight(playstate, styleweight);
+	m_children.At(1).UpdateWeight(playstate, styleweight * w);
+	m_children.At(1).SetTime(playstate, t);
 }
 
 void scripting::TStyle::SetNumberOfPoseFrames(int top, int right, int bottom, int left) // FUNCTION: SHH 0x111b2700
@@ -1304,9 +1304,9 @@ void scripting::TStyle::SetParamsNAnim(float x, float y) // FUNCTION: SHH 0x111b
 	SetParams5Anim(x, y);
 }
 
-void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b2750
+void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2750
 {
-	// statement
+	ASSERT(m_type == SEQ_STYLE_N_ANIM);
 
 
 
@@ -1327,16 +1327,19 @@ void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float style
 
 
 
-	// statement
-	// statement
+	float w = 0.0f;
+	float t = 0.0f;
 
 
-	// statement
+	float ax = MAbs(x_5Anim);
+	float ay = MAbs(y_5Anim);
 
 
 
+	if (ax == 0.0f && ay == 0.0f)
+	{
+	}
 
-	// statement
 
 
 
@@ -1345,56 +1348,66 @@ void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float style
 
 
 
+	else if (x_5Anim >= ay)
+	{
 
+		t = (PosesCounts[1] - 1) * 0.5f * (2.0f - (y_5Anim / ax + 1.0f));
 
+		t += PosesCounts[0];
 
-	// statement
 
+		w = ax;
+	}
+	else if (y_5Anim <= -ax)
+	{
 
-	// statement
+		t = (PosesCounts[2] - 1) * 0.5f * (2.0f - (x_5Anim / ay + 1.0f));
 
-	// statement
+		t += PosesCounts[0] + PosesCounts[1] - 1;
 
 
-	// statement
+		w = ay;
+	}
 
-	// statement
 
 
-	// statement
+	else if (x_5Anim <= -ay)
+	{
 
-	// statement
+		t = (PosesCounts[3] - 1) * 0.5f * (y_5Anim / ax + 1.0f);
 
+		t += PosesCounts[0] + PosesCounts[2] + PosesCounts[1] - 2;
 
-	// statement
 
+		w = ax;
+	}
 
 
 
-	// statement
+	else if (y_5Anim >= ax)
+	{
 
 
-	// statement
 
-	// statement
+		t = (PosesCounts[0] - 1) * 0.5f * (x_5Anim / ay + 1.0f);
+		t += 1.0f;
+		w = ay;
+	}
+	else
+		ASSERT(0);
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
 
 
@@ -1412,25 +1425,12 @@ void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float style
 
 
 
+	t *= TTickTime::m_tickTime;
+	t = MathRange(t, 0.0, MathMin(GetLength(), m_children[1].GetLength()));
+	m_children.At(0).UpdateWeight(playstate, styleweight);
+	m_children.At(1).UpdateWeight(playstate, styleweight * w);
 
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	m_children.At(1).SetTime(playstate, t);
 }
 
 void scripting::TStyle::SetParams8Anim(float angle, float throttle) // FUNCTION: SHH 0x111b2c00
