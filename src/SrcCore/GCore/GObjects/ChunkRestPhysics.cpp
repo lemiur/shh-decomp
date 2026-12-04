@@ -1,5 +1,5 @@
 #include "ChunkRestPhysics.h"
-
+#include "StdMathMatrix.h"
 
 
 
@@ -15,25 +15,25 @@ ChunkSystem::TRestPhysics::TRestPhysics() // FUNCTION: SHH 0x10507300
 	Reset();
 }
 
-// void ChunkSystem::TRestPhysics::Reset() // STUB: SHH 0x105073b0 // Needs the retail control flow and member operations.
-// {
+void ChunkSystem::TRestPhysics::Reset() // FUNCTION: SHH 0x105073b0
+{
+	m_elapsed = 0.0f;
+	m_lerpTime = 0.0f;
+	m_sourcePosition.Zero();
+	m_targetPosition.Zero();
+	m_sourceOrientation.Identity();
+	m_targetOrientation.Identity();
+}
 
-
-
-
-
-
-// }
-
-// void ChunkSystem::TRestPhysics::Start(const TMatrix4& world, const TBoundBox& localBound, const TPlane& restPlane, float time) // STUB: SHH 0x105074e0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-// }
+void ChunkSystem::TRestPhysics::Start(const TMatrix4& world, const TBoundBox& localBound, const TPlane& restPlane, float time) // FUNCTION: SHH 0x105074e0
+{
+	m_elapsed = 0.0f;
+	m_lerpTime = time;
+	m_sourcePosition = world.GetTranslation();
+	m_sourceOrientation.Set(world);
+	CalcRestOrientation(world, localBound, restPlane);
+	CalcRestPosition(world, localBound, restPlane);
+}
 
 // bool ChunkSystem::TRestPhysics::Update(TVector& currentPosition, TQuat& currentOrientation, float elapsed) // STUB: SHH 0x10507560 // Needs the retail control flow and member operations.
 // {

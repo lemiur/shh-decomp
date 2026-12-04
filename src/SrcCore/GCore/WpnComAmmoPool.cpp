@@ -1,5 +1,5 @@
 #include "WpnComAmmoPool.h"
-
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -425,13 +425,13 @@ void TWeaponComponentAmmoPool::WeaponStateExiting() // FUNCTION: SHH 0x1045a560
 }
 
 
-// void TWeaponComponentAmmoPool::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1045a570 // Needs the owning type declarations and the retail body.
-// {
+void TWeaponComponentAmmoPool::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045a570
+{
+	TWeaponComponentAmmo::XML_Serialize(f);
+	f.XML_Attr("AmmoPoolID", m_ammoPoolID);
+	f.XML_Attr("PlayerOnly", m_playerOnlyPool);
 
-
-
-
-// }
+}
 
 
 // Compiler-generated in this object:

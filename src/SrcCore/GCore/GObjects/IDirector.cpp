@@ -1013,7 +1013,7 @@ template TProperty* TPropertySystem::Prop_AddData<TDirectorItemListImpl>(const c
 // FUNCTION: SHH 0x10766210 ??1TDirectorItemListImpl@@UAE@XZ
 // FUNCTION: SHH 0x10766230 ??1TDirectorItemHash@@QAE@XZ
 // STUB: SHH 0x10766280 ??_ETDirectorItemListImpl@@UAEPAXI@Z
-// STUB: SHH 0x10766aa0 ??$?6PAUTDirectorItem@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUTDirectorItem@@@@@Z
+// FUNCTION: SHH 0x10766aa0 ??$?6PAUTDirectorItem@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUTDirectorItem@@@@@Z
 // STUB: SHH 0x10767960 ?Insert@?$TArray@PAUTDirectorItem@@@@QAEPAPAUTDirectorItem@@PAPAU2@ABQAU2@@Z
 // FUNCTION: SHH 0x10767e50 ??$WriteArrayHeader@PAUTDirectorItem@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUTDirectorItem@@@@@Z
 // FUNCTION: SHH 0x107685d0 ??_E?$TScriptDefTemplate@UIDirector@@@@UAEPAXI@Z

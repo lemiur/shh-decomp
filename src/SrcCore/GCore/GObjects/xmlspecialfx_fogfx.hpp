@@ -15,7 +15,7 @@ struct TFogFX : public TXMLSpecialFX /* +0x0 */ {
 		  m_farDistance(1200.0f),
 		  m_density(0.8f)
 	{}
-
+	template <class T> void XML_SerializeCommon(T& f);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual void InitRnDEffect(TRndVFX* pFX);
@@ -58,6 +58,33 @@ inline void TFogFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10366f30
 {
 	TRndVFXFog* pThisFX = static_cast<TRndVFXFog*>(pFX);
 	pThisFX->Release();
+}
+
+template <class T>
+void TFogFX::XML_SerializeCommon(T& f)
+{
+	f.XML_Attr("Near", m_nearDistance);
+	f.XML_Attr("Far", m_farDistance);
+	f.XML_Attr("Density", m_density);
+	f.XML_Element("TintColor", m_tint);
+}
+
+inline void TFogFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10366d50 // The inherited formatter call reserves a different frame.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10366d80
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TFogFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366db0
+{
+	// NOTE: The original binds the fog renderer without initializing it here.
+	TRndVFXFog* pThisFX = static_cast<TRndVFXFog*>(pFX);
 }
 
 #endif

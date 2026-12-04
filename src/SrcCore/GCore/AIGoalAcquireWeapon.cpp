@@ -1,10 +1,10 @@
 #include "AIGoalAcquireWeapon.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
-
+#include "GObjects/AI.h"
+#include "GObjects/GO.h"
+#include "GObjects/IWeapon.h"
+#undef GetObject
 
 
 
@@ -82,19 +82,19 @@ void TAIGoalAcquireWeapon::CalculateGoalRelevance() // STUB: SHH 0x10683f40
 
 }
 
-bool TAIGoalAcquireWeapon::ReplanRequired() // STUB: SHH 0x10684180
+bool TAIGoalAcquireWeapon::ReplanRequired() // FUNCTION: SHH 0x10684180
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (m_hWeaponToPickup && IsWeaponOwned(m_hWeaponToPickup))
+
+
+	{
+		return true;
+	}
+
 
 	return false;
-
-
-
-
-
-
 }
 
 void TAIGoalAcquireWeapon::ActivateGoal() // STUB: SHH 0x106841b0
@@ -107,22 +107,22 @@ void TAIGoalAcquireWeapon::ActivateGoal() // STUB: SHH 0x106841b0
 
 }
 
-void TAIGoalAcquireWeapon::DeactivateGoal() // STUB: SHH 0x10684210
+void TAIGoalAcquireWeapon::DeactivateGoal() // FUNCTION: SHH 0x10684210
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateGoal();
 
 
+	m_pTask = 0;
+	m_bScripted = false;
 
-
-
-
+	ReleaseWeapon(m_hWeaponToPickup);
 }
 
-void TAIGoalAcquireWeapon::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x10684250 // Resolve the retail stack layout for the AI object ID lookup.
+void TAIGoalAcquireWeapon::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10684250
 {
 	TAI* pAI = m_pAI;
-	int nObjectID = TAITools::GetAIObjectID(pAI);
-	worldState.SetWSProp(WSK_ObjectUsed, nObjectID, WST_HObject, m_hWeaponToPickup);
+	unsigned int subjectID = TAITools::GetAIObjectID(pAI);
+	worldState.SetWSProp(WSK_ObjectUsed, subjectID, WST_HObject, m_hWeaponToPickup);
 }
 bool TAIGoalAcquireWeapon::IsWSSatisfied(TAIWorldState& worldState) // STUB: SHH 0x10684290
 {
@@ -137,13 +137,13 @@ bool TAIGoalAcquireWeapon::IsWSSatisfied(TAIWorldState& worldState) // STUB: SHH
 
 }
 
-void TAIGoalAcquireWeapon::UpdateTaskStatus() // STUB: SHH 0x10684320
+void TAIGoalAcquireWeapon::UpdateTaskStatus() // FUNCTION: SHH 0x10684320
 {
-	// Recover the update calls and state transitions.
+	if (IsWSSatisfied(*m_pAI->GetWorldState()))
+	{
 
-
-
-
+		ClearTasks(true);
+	}
 }
 
 void TAIGoalAcquireWeapon::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684360
@@ -294,26 +294,26 @@ TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // STUB: SHH 0x106844b0
 
 }
 
-void TAIGoalAcquireWeapon::ClaimWeapon(unsigned int hWeapon) // STUB: SHH 0x106846f0
+void TAIGoalAcquireWeapon::ClaimWeapon(unsigned int hWeapon) // FUNCTION: SHH 0x106846f0
 {
-	// Recover the retail control flow and call sites.
+	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
+	if (!pWeapon)
+	{
+		return;
+	}
 
-
-
-
-
-
+	pWeapon->m_ClaimedID = TAITools::GetAIObjectID(m_pAI);
 }
 
-void TAIGoalAcquireWeapon::ReleaseWeapon(unsigned int hWeapon) // STUB: SHH 0x10684730
+void TAIGoalAcquireWeapon::ReleaseWeapon(unsigned int hWeapon) // FUNCTION: SHH 0x10684730
 {
-	// Recover the retail control flow and call sites.
+	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
+	if (!pWeapon)
+	{
+		return;
+	}
 
-
-
-
-
-
+	pWeapon->m_ClaimedID = 0;
 }
 
 bool TAIGoalAcquireWeapon::IsWeaponOwned(unsigned int hWeapon) // STUB: SHH 0x10684770

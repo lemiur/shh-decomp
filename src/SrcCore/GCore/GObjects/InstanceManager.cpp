@@ -1724,7 +1724,7 @@ extern "C" void Inst_Term() // FUNCTION: SHH 0x10316390
 // FUNCTION: SHH 0x10317d40 ??1TInstanceProperty_TransformInstance@@UAE@XZ
 // FUNCTION: SHH 0x10317d70 ?GetTypeInfo@TInstanceProperty_Instance@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10317da0 ?IsTypeOf@TInstanceProperty_Instance@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x10317e20 ?GetParentTypeInfo@TInstanceProperty_Instance@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10317e20 ?GetParentTypeInfo@TInstanceProperty_Instance@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10317e50 ?GetTypeName@TInstanceProperty_Instance@@UAEPBDXZ
 // FUNCTION: SHH 0x10317e70 ??0TInstanceProperty_Instance@@QAE@XZ
 // FUNCTION: SHH 0x10317f10 ??1TInstanceProperty_Instance@@UAE@XZ
@@ -1738,7 +1738,7 @@ extern "C" void Inst_Term() // FUNCTION: SHH 0x10316390
 // FUNCTION: SHH 0x10318160 ??0TInstanceProperty_Class@@QAE@XZ
 // FUNCTION: SHH 0x10318210 ?GetTypeInfo@TInstanceProperty_Class@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10318240 ?IsTypeOf@TInstanceProperty_Class@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x103182c0 ?GetParentTypeInfo@TInstanceProperty_Class@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103182c0 ?GetParentTypeInfo@TInstanceProperty_Class@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103182f0 ?GetTypeName@TInstanceProperty_Class@@UAEPBDXZ
 // FUNCTION: SHH 0x10318310 ??1TInstanceProperty_Class@@UAE@XZ
 // FUNCTION: SHH 0x10318380 ?GetPropTypeName@TInstanceProperty_Class@@UBEPBDXZ
@@ -1801,7 +1801,7 @@ extern "C" void Inst_Term() // FUNCTION: SHH 0x10316390
 // FUNCTION: SHH 0x10319390 ??1TInstanceProperty_ResourceString@@UAE@XZ
 // FUNCTION: SHH 0x103193c0 ?GetTypeInfo@TInstanceProperty_Component@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103193f0 ?IsTypeOf@TInstanceProperty_Component@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x10319470 ?GetParentTypeInfo@TInstanceProperty_Component@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10319470 ?GetParentTypeInfo@TInstanceProperty_Component@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103194a0 ?GetTypeName@TInstanceProperty_Component@@UAEPBDXZ
 // FUNCTION: SHH 0x103194c0 ??0TInstanceProperty_Component@@QAE@XZ
 // FUNCTION: SHH 0x10319530 ??1TInstanceProperty_Component@@UAE@XZ
@@ -1815,7 +1815,7 @@ extern "C" void Inst_Term() // FUNCTION: SHH 0x10316390
 // FUNCTION: SHH 0x103196f0 ??_G?$TPropertySerializeTemplate@UTInstanceProperty_Component@@UTString@@U?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10319730 ?GetTypeInfo@TInstanceProperty_PathNodeGroups@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10319760 ?IsTypeOf@TInstanceProperty_PathNodeGroups@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x103197e0 ?GetParentTypeInfo@TInstanceProperty_PathNodeGroups@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103197e0 ?GetParentTypeInfo@TInstanceProperty_PathNodeGroups@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10319810 ?GetTypeName@TInstanceProperty_PathNodeGroups@@UAEPBDXZ
 // FUNCTION: SHH 0x10319830 ??0TInstanceProperty_PathNodeGroups@@QAE@XZ
 // FUNCTION: SHH 0x10319890 ??1TInstanceProperty_PathNodeGroups@@UAE@XZ

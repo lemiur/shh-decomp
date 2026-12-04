@@ -197,7 +197,7 @@ bool TDbgXmlPropertyReader::TDbgFieldClr::GetUpdated() // FUNCTION: SHH 0x1080bc
 	return m_data != m_oldValue;
 }
 
-void TDbgXmlPropertyReader::TDbgFieldClr::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1080bcb0 // Verify color attribute serialization and conversion.
+void TDbgXmlPropertyReader::TDbgFieldClr::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080bcb0
 { f.XML_Element(*m_name, m_data, 0, "id");
 }
 

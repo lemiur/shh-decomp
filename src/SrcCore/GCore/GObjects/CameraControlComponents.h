@@ -319,34 +319,34 @@ struct TCameraControlBlenderData {
 
 
 struct TCameraControlComponentBase : public TRTTI /* +0x0 */ {
-	RTTI_DECLARE(TCameraControlComponentBase, TRTTI) // FUNCTION: SHH 0x1047fcd0 // FUNCTION: SHH 0x1047fd00 // FUNCTION: SHH 0x1047fd30 // STUB: SHH 0x10471940 // cameracontrolcomponents.h:322
+	RTTI_DECLARE(TCameraControlComponentBase, TRTTI) // FUNCTION: SHH 0x1047fcd0 // FUNCTION: SHH 0x1047fd00 // FUNCTION: SHH 0x1047fd30 // FUNCTION: SHH 0x10471940 // cameracontrolcomponents.h:322
     CAMERA_COMPONENT_XML_DECLARE("ComponentBase") // cameracontrolcomponents.h:323 // FUNCTION: SHH 0x1047fd50
     TCameraControlComponentBase(); // cameracontrolcomponents.cpp:92
     virtual ~TCameraControlComponentBase(); // override, cameracontrolcomponents.cpp:98
     virtual void Init(ICameraControl* pOwner); // vtbl slot 6, cameracontrolcomponents.cpp:103
 
 
-    virtual void Reset(TCamData& camData, float resetTime) {} // vtbl slot 7, cameracontrolcomponents.h:329 // STUB: SHH 0x10471830
+    virtual void Reset(TCamData& camData, float resetTime) {} // vtbl slot 7, cameracontrolcomponents.h:329 // FUNCTION: SHH 0x10471830
     virtual void Trigger() {} // vtbl slot 8, cameracontrolcomponents.h:330 // FUNCTION: SHH 0x1047fd70
     virtual void UnTrigger() {} // vtbl slot 9, cameracontrolcomponents.h:331 // FUNCTION: SHH 0x1047fd80
-    virtual void SetCameraMode(int mode) {} // vtbl slot 10, cameracontrolcomponents.h:332 // STUB: SHH 0x10471840
+    virtual void SetCameraMode(int mode) {} // vtbl slot 10, cameracontrolcomponents.h:332 // FUNCTION: SHH 0x10471840
     virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 11, cameracontrolcomponents.cpp:109
-    virtual void PreCache(ICameraControl* pOwner) {} // vtbl slot 12, cameracontrolcomponents.h:334 // STUB: SHH 0x10471850
+    virtual void PreCache(ICameraControl* pOwner) {} // vtbl slot 12, cameracontrolcomponents.h:334 // FUNCTION: SHH 0x10471850
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // vtbl slot 13
 
 
 
 
-    virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) {} // vtbl slot 14, cameracontrolcomponents.h:340 // STUB: SHH 0x10471860
+    virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) {} // vtbl slot 14, cameracontrolcomponents.h:340 // FUNCTION: SHH 0x10471860
 
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter) {} // vtbl slot 15, cameracontrolcomponents.h:342 // FUNCTION: SHH 0x1047fd90
     virtual int GetComponentId() const = 0; // vtbl slot 16
     virtual void ModifyCameraData(TCamData&, TControlInput&, bool) = 0; // vtbl slot 17
 
-    virtual void PostBlendCameraData(const TCamData& camData) {} // vtbl slot 18, cameracontrolcomponents.h:346 // STUB: SHH 0x10471870
+    virtual void PostBlendCameraData(const TCamData& camData) {} // vtbl slot 18, cameracontrolcomponents.h:346 // FUNCTION: SHH 0x10471870
     virtual void BlendFinal(bool BlendingIn) {} // vtbl slot 19, cameracontrolcomponents.h:347 // FUNCTION: SHH 0x1047fda0
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // vtbl slot 20, cameracontrolcomponents.cpp:123
-    virtual void RenderCameraDebug() {} // vtbl slot 21, cameracontrolcomponents.h:349 // STUB: SHH 0x10471880
+    virtual void RenderCameraDebug() {} // vtbl slot 21, cameracontrolcomponents.h:349 // FUNCTION: SHH 0x10471880
     ICameraControl* m_pOwner; /* +0x004 */
 }; // sizeof 0x8
 

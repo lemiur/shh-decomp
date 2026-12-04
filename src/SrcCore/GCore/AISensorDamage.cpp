@@ -1,10 +1,10 @@
 #include "AISensorDamage.h"
 #include "AIWorldState.h"
 #include <float.h>
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIWorkingMemory.h"
+#include "AIStimulusMgr.h"
+#include "AITools.h"
 
 
 
@@ -121,13 +121,13 @@ bool TAISensorDamage::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // STU
 
 
 
-bool TAISensorDamage::IsDamagerMyTarget(unsigned int hDamager) // STUB: SHH 0x1068f240
+bool TAISensorDamage::IsDamagerMyTarget(unsigned int hDamager) // FUNCTION: SHH 0x1068f240
 {
-	// Recover the retail control flow and call sites.
-
+	if (!hDamager || hDamager == m_pAI->GetBrain()->Get_TargetObject())
+	{
+		return true;
+	}
 	return false;
-
-
 
 }
 
@@ -218,15 +218,15 @@ TAIWMFact* TAISensorDamage::CreateWorkingMemoryFact(TAIStimulusRecord* pStimReco
 
 
 
-void TAISensorDamage::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // STUB: SHH 0x1068f4a0
+void TAISensorDamage::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x1068f4a0
 {
-	// Recover the retail control flow and call sites.
+	if (!pFact || !pStimRecord)
+	{
+		return;
+	}
 
 
-
-
-
-
+	pFact->SetTargetObject(pStimRecord->m_hStimulusTarget, 1.0f);
 }
 
 
@@ -239,14 +239,14 @@ void TAISensorDamage::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* p
 
 
 
-void TAISensorDamage::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // STUB: SHH 0x1068f4d0
+void TAISensorDamage::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x1068f4d0
 {
-	// Recover the retail control flow and call sites.
+	if (!pFactList)
+	{
+		return;
+	}
 
-
-
-
-
+	m_pAI->GetWorkingMemory()->CollectFactsUnupdated(FACT_Damage, pFactList, TAITools::GetElapsedTime());
 
 }
 

@@ -14383,3 +14383,7 @@ TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2
 }
 
 // FUNCTION: SHH 0x103d82c0 ??_GTInstRenderData3DText@@UAEPAXI@Z
+
+#include "IMovingProp.h"
+// FUNCTION: SHH 0x103e4720 ??$rtti_cast@UIMovingProp@@@@YAPAUIMovingProp@@PAUTRTTI@@@Z
+template IMovingProp* rtti_cast<IMovingProp>(TRTTI*);

@@ -394,14 +394,14 @@ void TUtilityMatrix::ConvertToWorldRelative() // FUNCTION: SHH 0x10896140
 
 }
 
-void TUtilityMatrix::RestoreToLastMode() // STUB: SHH 0x108961a0 // Needs the transform mode, joint matrix, or camera pitch calculation.
+void TUtilityMatrix::RestoreToLastMode() // FUNCTION: SHH 0x108961a0
 {
-	// Retail assigns the final mode to the local used to save the old mode.
-	ENUM_MATRIX_MODE eMode = m_eMode;
-	IObject* pObj = m_pObj;
-	ICharacter* pChar = m_pChar;
-	ConvertToMode(m_eLastMode, pChar, m_nJointID, pObj, m_pRootMtx);
-	eMode = m_eMode;
+	// Retail overwrites the saved mode after conversion without reading it (R36).
+	ENUM_MATRIX_MODE eLastMode = m_eMode;
+
+
+	ConvertToMode(m_eLastMode, m_pChar, m_nJointID, m_pObj, m_pRootMtx);
+	eLastMode = m_eMode;
 
 
 
@@ -410,37 +410,37 @@ void TUtilityMatrix::RestoreToLastMode() // STUB: SHH 0x108961a0 // Needs the tr
 }
 
 
-TMatrix4 TUtilityMatrix::Mtx_GetWorld() const // STUB: SHH 0x10896210 // Needs the world-matrix dispatch by relative mode.
+TMatrix4 TUtilityMatrix::Mtx_GetWorld() const // STUB: SHH 0x10896210 // Needs the original switch lowering and matrix return-temporary shape.
 {
-	// Needs the world-matrix dispatch by relative mode.
-	return m_mtx;
+	if (m_eMode == WORLD_MTX)
+	{
+		return m_mtx;
+	}
+
+	TMatrix4 rootMtx(true);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (m_eMode)
+	{
+	case CHAR_REL_MTX:
+		rootMtx = GetCharMtx();
+		break;
+	case CHAR_REL_WITH_CAM_PITCH_MTX:
+		rootMtx = GetCharMtxWithCamPitch();
+		break;
+	case OBJ_REL_MTX:
+		rootMtx = GetObjMtx();
+		break;
+	case CHAR_JOINT_REL_MTX:
+		rootMtx = GetCharJointMtx();
+		break;
+	case MATRIX_REL_MTX:
+		rootMtx = GetRootMtx();
+		break;
+	}
+	TMatrix4 worldMtx = m_mtx * rootMtx;
+	return worldMtx;
 }
 
 void TUtilityMatrix::Copy(const TUtilityMatrix& src) // FUNCTION: SHH 0x108963d0

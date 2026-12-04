@@ -1,6 +1,6 @@
 #include "AIActionAttackExposed.h"
-
-
+#include "GObjects/AI.h"
+#include "AIStateBase.h"
 
 
 
@@ -221,20 +221,20 @@ bool TAIActionAttackExposed::ValidateAction(TAI* pAI) // STUB: SHH 0x10677460
 
 
 
-bool TAIActionAttackExposed::IsActionComplete(TAI* pAI) // STUB: SHH 0x10677540
+bool TAIActionAttackExposed::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10677540
 {
-	// Recover the completion conditions.
+	if (!Parent::IsActionComplete(pAI))
+	{
+		return false;
+	}
+
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
+	if (!pState || pState->GetStatus() == STATESTATUS_Complete)
+	{
+		return true;
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
 }
 
 void TAIActionAttackExposed::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10677590

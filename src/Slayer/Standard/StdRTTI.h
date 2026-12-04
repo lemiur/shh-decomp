@@ -2,7 +2,7 @@
 #define STDRTTI_H
 
 #include "StdAssert.h"
-
+#define GETID(Type) (Type::GetRTTI())
 // The engine's own run-time type information. The PC build identifies a type by its name string;
 // the X360 prototype's TTypeInfoPrim holds only m_nID.
 struct TTypeInfoPrim {

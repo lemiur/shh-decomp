@@ -276,7 +276,7 @@ void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // STUB: SHH 
 // STUB: SHH 0x10916330 ??_G?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
 // STUB: SHH 0x10916370 ??_E?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
 // FUNCTION: SHH 0x10916640 ??_Echar_script_Sheriff@@UAEPAXI@Z
-// STUB: SHH 0x109163b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Sheriff@@@scripting@@UAEPAUTScriptCharacter@2@XZ // Needs the generated character state, script body, or class metadata.
+// FUNCTION: SHH 0x109163b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Sheriff@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 
 TTypeInfoPrim char_script_Sheriff::GetTypeInfo() const // FUNCTION: SHH 0x10916470
 {
@@ -318,10 +318,10 @@ void char_script_Sheriff::GetHierarchyNames(TArray<const char*>& names) // FUNCT
 	names.Add("base");
 }
 
-void char_script_Sheriff::InitLocals() // STUB: SHH 0x10916610 // Needs the PC-only Sheriff local at the end of the script object.
+void char_script_Sheriff::InitLocals() // FUNCTION: SHH 0x10916610
 {
 	parent::InitLocals();
-	// Needs the PC-only Sheriff local at the end of the script object.
+	m_bFacePlayerWithoutTarget = false;
 }
 
 // STUB: SHH 0x109154c0 ?Init@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.

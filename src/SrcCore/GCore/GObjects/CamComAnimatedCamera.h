@@ -65,13 +65,13 @@ struct TCamComAnimatedCamera : public TCameraControlComponentBase, public TContr
 	TCamComAnimatedCamera();
 	virtual ~TCamComAnimatedCamera();
 
-	RTTI_DECLARE(TCamComAnimatedCamera, TCameraControlComponentBase)
-	CAMERA_COMPONENT_XML_DECLARE("ComponentAnimatedCamera")
+	RTTI_DECLARE(TCamComAnimatedCamera, TCameraControlComponentBase) // FUNCTION: SHH 0x10471890 // FUNCTION: SHH 0x104718c0 // FUNCTION: SHH 0x104719e0 // FUNCTION: SHH 0x10471a10
+	CAMERA_COMPONENT_XML_DECLARE("ComponentAnimatedCamera") // FUNCTION: SHH 0x10471a30
 
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime);
 	virtual void GetDebugStrings(TArray<TColorString>& dStrings);
-	virtual int GetComponentId() const { return 0x10; }
+	virtual int GetComponentId() const { return 0x10; } // FUNCTION: SHH 0x10471a50
 	virtual void Trigger();
 	virtual void UnTrigger();
 
@@ -94,7 +94,7 @@ struct TCamComAnimatedCamera : public TCameraControlComponentBase, public TContr
 	static const TCamComAnimatedCameraState& StaticGetSharedState();
 	bool IsPlaying() const;
 
-	virtual void BlendFinal(bool BlendingIn) { m_bTickThisComponenet = BlendingIn; }
+	virtual void BlendFinal(bool BlendingIn) { m_bTickThisComponenet = BlendingIn; } // FUNCTION: SHH 0x10471a70
 
 	bool m_bTickThisComponenet;
 

@@ -437,13 +437,13 @@ void TWeaponComponentAmmo::Event_Bump(const TEventParams_Bump& params, TEventOut
 }
 
 
-// bool TWeaponComponentAmmo::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x10458220 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentAmmo::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10458220 // Verify generated code against retail.
+{
+	if (actionToFulfill == WEAPON_ACTION_RELOAD)
+		return true;
+	return false;
 
-
-
-
-// }
+}
 
 
 // bool TWeaponComponentAmmo::Init(IWeapon* owner) // STUB: SHH 0x10458240 // Needs the retail control flow and member operations.

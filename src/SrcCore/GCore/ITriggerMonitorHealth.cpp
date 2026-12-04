@@ -4,7 +4,7 @@
 #include "StdSimple.h"
 #include "TInstRenderData.h"
 #include "StdMem_Track.h"
-
+#include "StdDynArray.hpp"
 
 
 
@@ -46,7 +46,7 @@ bool ITriggerMonitorHealth::Init() // FUNCTION: SHH 0x106d4a90
 	return true;
 }
 
-void ITriggerMonitorHealth::Trigger() // STUB: SHH 0x106d4b40 // Needs the instance-pointer predicate or editor/property call shape.
+void ITriggerMonitorHealth::Trigger() // STUB: SHH 0x106d4b40 // Needs the original instance-pointer truth test and register order.
 {
 	if (m_pEnableCharacter)
 	{
@@ -59,7 +59,7 @@ void ITriggerMonitorHealth::UnTrigger() // FUNCTION: SHH 0x106d4ba0
 	s_MonitorCharacterID = 0;
 }
 
-void ITriggerMonitorHealth::Prop_Serialize() // STUB: SHH 0x106d4bc0 // Needs the instance-pointer predicate or editor/property call shape.
+void ITriggerMonitorHealth::Prop_Serialize() // FUNCTION: SHH 0x106d4bc0
 {
 	Parent::Prop_Serialize();
 

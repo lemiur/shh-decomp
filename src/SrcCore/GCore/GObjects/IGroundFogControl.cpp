@@ -341,7 +341,7 @@ void IGroundFogControl::UnTrigger() // FUNCTION: SHH 0x1029dc60
 // STUB: SHH 0x1029e920 ??3TRndVisualHint_GroundFogHole@@SAXPAX@Z // Needs TRndVisualHint_GroundFogHole.
 // STUB: SHH 0x1029e960 ??D?$TResource@UTRndModel@@@@QAEAAUTRndModel@@XZ // Needs the render-model resource caller.
 // STUB: SHH 0x1029ea10 ??D?$TResource@UTRndWorld@@@@QAEAAUTRndWorld@@XZ // Needs the world resource caller.
-// STUB: SHH 0x1029eac0 ??$Prop_AddInstPtr@UIMesh@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMesh@@@@G@Z // The IMesh instance-pointer property specialization still differs in emitted instructions.
+// FUNCTION: SHH 0x1029eac0 ??$Prop_AddInstPtr@UIMesh@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMesh@@@@G@Z
 template TProperty* TScriptDef::Prop_AddInstPtr<IMesh>(const char*, IInstancePtr<IMesh>&, unsigned short);
 // FUNCTION: SHH 0x1029eb80 ?CreateInstance@?$TScriptDefTemplate@UIGroundFogControl@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IGroundFogControl>::CreateInstance();

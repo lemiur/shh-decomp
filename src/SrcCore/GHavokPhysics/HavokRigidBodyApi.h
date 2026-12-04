@@ -194,9 +194,9 @@ public:
 	int m_lockTranslation; /* +0x004 */
 };
 
-__declspec(align(16)) class hkQsTransform
-{
-public:
+__declspec(align(16)) class hkQsTransform {
+public: // Transform export
+	void get4x4ColumnMajor(float* matrix) const;
 	hkVector4 m_translation; /* +0x000 */
 	hkVector4 m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
@@ -229,15 +229,15 @@ public:
 	hkQsTransform* m_referencePose; /* +0x014 */
 	int m_numReferencePose; /* +0x018 */
 };
-
-class hkaPose
-{
-public:
+class hkaPose {
+public: // Pose synchronization
+	void syncLocalSpace() const;
+	void syncModelSpace() const;
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	const hkArray<hkQsTransform>& getPoseLocalSpace() const;
+	hkQsTransform& accessBoneLocalSpace(int boneIdx);
 };
-
 class hkaRagdollInstance : public hkReferencedObject
 {
 public:
