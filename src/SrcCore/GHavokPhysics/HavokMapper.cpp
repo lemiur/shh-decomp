@@ -102,3 +102,22 @@ unsigned int TRagdollMapper::MapSkelBoneToRagdollBone(unsigned int skelbone) // 
 		return -1;
 	return mapping->m_boneB;
 }
+
+// STUB: SHH 0x10f921a0 ??1?$hkArray@USimpleMapping@hkaSkeletonMapperData@@@@QAE@XZ
+template hkArray<hkaSkeletonMapperData::SimpleMapping>::~hkArray();
+// STUB: SHH 0x10f921c0 ??1?$hkArray@UChainMapping@hkaSkeletonMapperData@@@@QAE@XZ
+template hkArray<hkaSkeletonMapperData::ChainMapping>::~hkArray();
+// STUB: SHH 0x10f921e0 ??1?$hkArray@UUserChain@hkaSkeletonMapperUtils@@@@QAE@XZ
+template hkArray<hkaSkeletonMapperUtils::UserChain>::~hkArray();
+// STUB: SHH 0x10f92200 ??1?$hkArray@UUserMapping@hkaSkeletonMapperUtils@@@@QAE@XZ
+template hkArray<hkaSkeletonMapperUtils::UserMapping>::~hkArray();
+// STUB: SHH 0x10f92220 ?releaseMemory@?$hkArray@USimpleMapping@hkaSkeletonMapperData@@@@IAEXXZ
+template void hkArray<hkaSkeletonMapperData::SimpleMapping>::releaseMemory();
+// STUB: SHH 0x10f92290 ?releaseMemory@?$hkArray@UChainMapping@hkaSkeletonMapperData@@@@IAEXXZ
+template void hkArray<hkaSkeletonMapperData::ChainMapping>::releaseMemory();
+// STUB: SHH 0x10f92300 ?releaseMemory@?$hkArray@F@@IAEXXZ
+template void hkArray<short>::releaseMemory();
+// STUB: SHH 0x10f92370 ?releaseMemory@?$hkArray@UUserChain@hkaSkeletonMapperUtils@@@@IAEXXZ
+template void hkArray<hkaSkeletonMapperUtils::UserChain>::releaseMemory();
+// STUB: SHH 0x10f923e0 ?releaseMemory@?$hkArray@UUserMapping@hkaSkeletonMapperUtils@@@@IAEXXZ
+template void hkArray<hkaSkeletonMapperUtils::UserMapping>::releaseMemory();

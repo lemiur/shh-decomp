@@ -594,12 +594,17 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 }
 
 // FUNCTION: SHH 0x108b61c0 ?removeReference@hkMemory@@QAEXXZ
-// STUB: SHH 0x108b6230 ?getCols@hkMatrix3@@QBEXAAVhkVector4@@00@Z // Havok SDK routine at the prebuilt library boundary.
+void hkMatrix3::getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const // FUNCTION: SHH 0x108b6230
+{
+	r0 = getColumn(0);
+	r1 = getColumn(1);
+	r2 = getColumn(2);
+}
 // STUB: SHH 0x108b6320 ??0hkDefaultError@@QAE@P6AXPBDPAX@Z1@Z // Havok SDK routine at the prebuilt library boundary.
 
 
-// STUB: SHH 0x108b6430 ?setEnabled@hkDefaultError@@UAEXHVhkBool@@@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6480 ?isEnabled@hkDefaultError@@UAE?AVhkBool@@H@Z // Havok SDK routine at the prebuilt library boundary.
+
+
 
 // STUB: SHH 0x108b64e0 ?message@hkDefaultError@@UAEHW4Message@hkError@@HPBD1H@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6670 ?showMessage@hkDefaultError@@IAEXPBDH00HVhkBool@@@Z // Havok SDK routine at the prebuilt library boundary.
@@ -612,7 +617,8 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 // STUB: SHH 0x108b6a90 ??_ETErrorHandler@physics@@UAEPAXI@Z // The generated destructor depends on the inlined Havok default-error destructor and class delete.
 // STUB: SHH 0x108b6b40 ??3?$hkSingleton@VhkError@@@@SAXPAX@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6b90 ??_E?$hkSingleton@VhkError@@@@UAEPAXI@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6be0 ?pushBack@?$hkArray@H@@QAEXABH@Z // Havok SDK routine at the prebuilt library boundary.
+// FUNCTION: SHH 0x108b6be0 ?pushBack@?$hkArray@H@@QAEXABH@Z
+template void hkArray<int>::pushBack(const int&);
 // FUNCTION: SHH 0x108b6c50 ??$InstantiateHavokClass@UTHavokMemoryManager@physics@@@factory@physics@@YAPAUTHavokMemoryManager@1@XZ
 // FUNCTION: SHH 0x108b6cf0 ??3hkMemory@@SAXPAX@Z
 // FUNCTION: SHH 0x108b6d10 ?reservePagesFromSystemMemory@hkMemory@@UAEXH@Z
@@ -635,7 +641,8 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 // FUNCTION: SHH 0x108b7140 ??$InstantiateHavokClass@VhkThreadMemory@@PAUTHavokMemoryManager@physics@@H@factory@physics@@YAPAVhkThreadMemory@@AAPAUTHavokMemoryManager@1@AAH@Z
 // FUNCTION: SHH 0x108b71e0 ??3hkThreadMemory@@SAXPAX@Z
 // STUB: SHH 0x108b7200 ??$InstantiateHavokClass@UTErrorHandler@physics@@@factory@physics@@YAPAUTErrorHandler@1@XZ // The Havok singleton allocator expands thread-local access and allocateChunk inline.
-// STUB: SHH 0x108b72b0 ?releaseMemory@?$hkArray@H@@IAEXXZ // Havok SDK routine at the prebuilt library boundary.
+// FUNCTION: SHH 0x108b72b0 ?releaseMemory@?$hkArray@H@@IAEXXZ
+template void hkArray<int>::releaseMemory();
 
 void hkError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b6410
 {
@@ -643,6 +650,23 @@ void hkError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x1
 
 void hkError::sectionEnd() // FUNCTION: SHH 0x108b6420
 {
+}
+
+void hkDefaultError::setEnabled(int id, hkBool enabled) // FUNCTION: SHH 0x108b6430
+{
+	if (enabled)
+	{
+		m_disabledAssertIds.remove(id);
+	}
+	else
+	{
+		m_disabledAssertIds.insert(id, 1);
+	}
+}
+
+hkBool hkDefaultError::isEnabled(int id) // FUNCTION: SHH 0x108b6480
+{
+	return m_disabledAssertIds.getWithDefault(id, 0) == 0;
 }
 
 void hkDefaultError::enableAll() // FUNCTION: SHH 0x108b64c0

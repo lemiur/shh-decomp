@@ -576,3 +576,24 @@ hkpRigidBody* physics::TRagdoll::GetRidigBodyByBoneName(const TIDString& boneNam
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10f9a2c0 ??_GTRagdoll@physics@@UAEPAXI@Z
+
+class hkpPositionConstraintMotor;
+
+// STUB: SHH 0x10f9a7c0 ??0?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@H@Z
+template hkLocalArray<hkpPositionConstraintMotor*>::hkLocalArray(int);
+// FUNCTION: SHH 0x10f9a890 ??1?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@XZ
+template hkLocalArray<hkpPositionConstraintMotor*>::~hkLocalArray();
+// FUNCTION: SHH 0x10f9a900 ??1?$hkArray@VhkQsTransform@@@@QAE@XZ
+template hkArray<hkQsTransform>::~hkArray();
+// FUNCTION: SHH 0x10f9a950 ??1?$hkArray@PAVhkpPositionConstraintMotor@@@@QAE@XZ
+template hkArray<hkpPositionConstraintMotor*>::~hkArray();
+// FUNCTION: SHH 0x10f9a970 ?pushBack@?$hkArray@PAVhkpPositionConstraintMotor@@@@QAEXABQAVhkpPositionConstraintMotor@@@Z
+template void hkArray<hkpPositionConstraintMotor*>::pushBack(hkpPositionConstraintMotor* const&);
+// FUNCTION: SHH 0x10f9a9e0 ??$hkDeallocateStack@PAVhkpPositionConstraintMotor@@@@YAXPAPAVhkpPositionConstraintMotor@@@Z
+template void hkDeallocateStack<hkpPositionConstraintMotor*>(hkpPositionConstraintMotor**);
+// FUNCTION: SHH 0x10f9aa30 ?releaseMemory@?$hkArray@VhkQsTransform@@@@IAEXXZ
+template void hkArray<hkQsTransform>::releaseMemory();
+// FUNCTION: SHH 0x10f9aaa0 ??$hkDeallocateStack@VhkQsTransform@@@@YAXPAVhkQsTransform@@@Z
+template void hkDeallocateStack<hkQsTransform>(hkQsTransform*);
+// FUNCTION: SHH 0x10f9aaf0 ?releaseMemory@?$hkArray@PAVhkpPositionConstraintMotor@@@@IAEXXZ
+template void hkArray<hkpPositionConstraintMotor*>::releaseMemory();

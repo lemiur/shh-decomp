@@ -1343,3 +1343,10 @@ template void TArray<physics::TBoundTransform>::Expand(int);
 template void TArray<physics::TBoundTransform>::MoveToNewBuffer();
 template void TArray<physics::TBoundTransform>::SetAllocLength(int);
 template physics::TBoundTransform* TArray<physics::TBoundTransform>::Allocate(int);
+
+// FUNCTION: SHH 0x10f77890 ??1?$hkArray@PAVhkpShape@@@@QAE@XZ
+template hkArray<hkpShape*>::~hkArray();
+// FUNCTION: SHH 0x10f778b0 ?pushBack@?$hkArray@PAVhkpShape@@@@QAEXABQAVhkpShape@@@Z
+template void hkArray<hkpShape*>::pushBack(hkpShape* const&);
+// FUNCTION: SHH 0x10f78520 ?releaseMemory@?$hkArray@PAVhkpShape@@@@IAEXXZ
+template void hkArray<hkpShape*>::releaseMemory();

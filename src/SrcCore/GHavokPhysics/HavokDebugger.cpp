@@ -744,3 +744,53 @@ void hkVector4::sub4(const hkVector4& a) // FUNCTION: SHH 0x10f8b500
 	m_quad.m128_f32[2] -= a.m_quad.m128_f32[2];
 	m_quad.m128_f32[3] -= a.m_quad.m128_f32[3];
 }
+
+class hkProcessContext;
+
+hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
+{
+	if (s)
+	{
+		setLength(strLen(s));
+		memCpy(m_string.begin(), s, m_string.getSize());
+	}
+	else
+	{
+		setLength(0);
+		m_string[0] = 0;
+	}
+}
+
+hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
+{
+}
+
+// FUNCTION: SHH 0x10f8bc50 ??1?$hkArray@D@@QAE@XZ
+template hkArray<char>::~hkArray();
+// FUNCTION: SHH 0x10f8bc70 ?setSize@?$hkArray@D@@QAEXH@Z
+template void hkArray<char>::setSize(int);
+// FUNCTION: SHH 0x10f8bcf0 ??1?$hkArray@VhkVector4@@@@QAE@XZ
+template hkArray<hkVector4>::~hkArray();
+// FUNCTION: SHH 0x10f8bd10 ??1?$hkArray@PAVhkProcessContext@@@@QAE@XZ
+template hkArray<hkProcessContext*>::~hkArray();
+// FUNCTION: SHH 0x10f8bd30 ?pushBack@?$hkArray@PAVhkProcessContext@@@@QAEXABQAVhkProcessContext@@@Z
+template void hkArray<hkProcessContext*>::pushBack(hkProcessContext* const&);
+// FUNCTION: SHH 0x10f8c7a0 ?releaseMemory@?$hkArray@D@@IAEXXZ
+template void hkArray<char>::releaseMemory();
+// FUNCTION: SHH 0x10f8c800 ?releaseMemory@?$hkArray@VhkVector4@@@@IAEXXZ
+template void hkArray<hkVector4>::releaseMemory();
+// FUNCTION: SHH 0x10f8c870 ?releaseMemory@?$hkArray@PAVhkProcessContext@@@@IAEXXZ
+template void hkArray<hkProcessContext*>::releaseMemory();
+
+hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
+{
+	m_string.setSize(other.m_string.getSize());
+	memCpy(m_string.begin(), other.m_string.begin(), other.m_string.getSize());
+}
+
+// FUNCTION: SHH 0x10f8cd70 ??1?$hkArray@VhkString@@@@QAE@XZ
+template hkArray<hkString>::~hkArray();
+// FUNCTION: SHH 0x10f8d040 ?releaseMemory@?$hkArray@VhkString@@@@IAEXXZ
+template void hkArray<hkString>::releaseMemory();
+// STUB: SHH 0x10f8d1c0 ?swap@?$hkArray@VhkString@@@@QAEXAAV1@@Z
+template void hkArray<hkString>::swap(hkArray<hkString>&);

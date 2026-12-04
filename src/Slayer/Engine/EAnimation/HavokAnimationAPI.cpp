@@ -3599,3 +3599,57 @@ int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAn
 	}
 	return animHandle->GetAnimCameraDataIndex(name);
 }
+
+hkaPose::~hkaPose() // STUB: SHH 0x10fca320
+{
+}
+
+hkaDefaultChunkCacheCinfo::~hkaDefaultChunkCacheCinfo() // STUB: SHH 0x10fca5c0
+{
+}
+
+class hkaAnimationControl;
+
+// FUNCTION: SHH 0x10fcc220 ??1?$hkArray@M@@QAE@XZ
+template hkArray<float>::~hkArray();
+// FUNCTION: SHH 0x10fcc240 ??1?$hkArray@PBVhkaAnimationControl@@@@QAE@XZ
+template hkArray<const hkaAnimationControl*>::~hkArray();
+
+// FUNCTION: SHH 0x10fcc7d0 ?setSize@?$hkArray@VhkQsTransform@@@@QAEXH@Z
+template void hkArray<hkQsTransform>::setSize(int);
+// FUNCTION: SHH 0x10fcc850 ??1?$hkArray@C@@QAE@XZ
+template hkArray<signed char>::~hkArray();
+// FUNCTION: SHH 0x10fcc870 ?setSize@?$hkArray@C@@QAEXH@Z
+template void hkArray<signed char>::setSize(int);
+// STUB: SHH 0x10fcaa90 ??0?$hkLocalArray@VhkQsTransform@@@@QAE@H@Z
+template hkLocalArray<hkQsTransform>::hkLocalArray(int);
+// FUNCTION: SHH 0x10fcab60 ??1?$hkLocalArray@VhkQsTransform@@@@QAE@XZ
+template hkLocalArray<hkQsTransform>::~hkLocalArray();
+// STUB: SHH 0x10fcabd0 ??0?$hkLocalArray@M@@QAE@H@Z
+template hkLocalArray<float>::hkLocalArray(int);
+// FUNCTION: SHH 0x10fcaca0 ??1?$hkLocalArray@M@@QAE@XZ
+template hkLocalArray<float>::~hkLocalArray();
+// STUB: SHH 0x10fcad10 ??0?$hkLocalArray@PBVhkaAnimationControl@@@@QAE@H@Z
+template hkLocalArray<const hkaAnimationControl*>::hkLocalArray(int);
+// FUNCTION: SHH 0x10fcade0 ??1?$hkLocalArray@PBVhkaAnimationControl@@@@QAE@XZ
+template hkLocalArray<const hkaAnimationControl*>::~hkLocalArray();
+// FUNCTION: SHH 0x10fcca50 ??$hkDeallocateStack@M@@YAXPAM@Z
+template void hkDeallocateStack<float>(float*);
+// FUNCTION: SHH 0x10fccaa0 ??$hkDeallocateStack@PBVhkaAnimationControl@@@@YAXPAPBVhkaAnimationControl@@@Z
+template void hkDeallocateStack<const hkaAnimationControl*>(const hkaAnimationControl**);
+// FUNCTION: SHH 0x10fcccb0 ?reserve@?$hkArray@UhkaChunkPoolCinfo@@@@QAEXH@Z
+template void hkArray<hkaChunkPoolCinfo>::reserve(int);
+// FUNCTION: SHH 0x10fccd30 ?releaseMemory@?$hkArray@UhkaChunkPoolCinfo@@@@IAEXXZ
+template void hkArray<hkaChunkPoolCinfo>::releaseMemory();
+// FUNCTION: SHH 0x10fcce20 ?releaseMemory@?$hkArray@C@@IAEXXZ
+template void hkArray<signed char>::releaseMemory();
+// FUNCTION: SHH 0x10fccda0 ?reserve@?$hkArray@VhkQsTransform@@@@QAEXH@Z
+template void hkArray<hkQsTransform>::reserve(int);
+// FUNCTION: SHH 0x10fcd9e0 ?reserve@?$hkArray@M@@QAEXH@Z
+template void hkArray<float>::reserve(int);
+// FUNCTION: SHH 0x10fcda60 ?releaseMemory@?$hkArray@M@@IAEXXZ
+template void hkArray<float>::releaseMemory();
+// FUNCTION: SHH 0x10fcdad0 ?reserve@?$hkArray@PBVhkaAnimationControl@@@@QAEXH@Z
+template void hkArray<const hkaAnimationControl*>::reserve(int);
+// FUNCTION: SHH 0x10fcdb50 ?releaseMemory@?$hkArray@PBVhkaAnimationControl@@@@IAEXXZ
+template void hkArray<const hkaAnimationControl*>::releaseMemory();

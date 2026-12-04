@@ -235,7 +235,7 @@ public:
 
 template <class T>
 class hkPointerMapBase
-{ public: void clear();
+{ public: void clear(); hkResult remove(T key); void insert(T key, T value); T getWithDefault(T key, T defaultValue) const;
 protected:
 	T* m_elem;
 	int m_numElems;
@@ -244,21 +244,21 @@ protected:
 
 template <class Key, class Value>
 class hkPointerMap
-{ public: void clear() { m_map.clear(); }
+{ public: void clear() { m_map.clear(); } hkResult remove(Key key); void insert(Key key, Value value); Value getWithDefault(Key key, Value defaultValue) const;
 private: hkPointerMapBase<unsigned long> m_map;
 };
 
 template <class T>
 class hkArray
 {
-public: void pushBack(const T& value);
+public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void swap(hkArray& a);
 	T* m_data;
 	int m_size; int getSize() const { return m_size; } void popBack() { --m_size; }
 	int m_capacityAndFlags;
 	T* begin() { return m_data; }
 	const T* begin() const { return m_data; }
 	T& operator[](int i) { return m_data[i]; }
-	const T& operator[](int i) const { return m_data[i]; }
+	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; protected: void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
 };
 
 class hkDefaultError : public hkError
@@ -350,7 +350,7 @@ class hkMatrix3
 {
 public:
 	void getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const; void setZero(); void setIdentity(); hkVector4& getColumn(int i) { return (&m_col0)[i]; } float& operator()(int row, int col) { return getColumn(col)(row); }
-
+	const hkVector4& getColumn(int i) const { return (&m_col0)[i]; }
 protected:
 	hkVector4 m_col0;
 	hkVector4 m_col1;
@@ -365,9 +365,9 @@ public:
 };
 
 class hkString
-{
-public:
-	static int sprintf(char* buffer, const char* format, ...);
+{	hkArray<char> m_string; void setLength(int length);
+public: hkString(const char* s); hkString(const hkString& other); ~hkString(); hkString& operator=(const hkString& other);
+	static int sprintf(char* buffer, const char* format, ...); static int strLen(const char* s); static void memCpy(void* dst, const void* src, int n);
 };
 
 namespace hkBaseSystem
@@ -438,5 +438,167 @@ inline void hkVector4::operator=(const hkVector4& v)
 	m_quad.m128_f32[2] = v.m_quad.m128_f32[2];
 	m_quad.m128_f32[3] = v.m_quad.m128_f32[3];
 }
+
+
+template <class Key, class Value>
+inline hkResult hkPointerMap<Key, Value>::remove(Key key)
+{
+	return m_map.remove((unsigned long)key);
+}
+
+template <class Key, class Value>
+inline void hkPointerMap<Key, Value>::insert(Key key, Value value)
+{
+	m_map.insert((unsigned long)key, (unsigned long)value);
+}
+
+template <class Key, class Value>
+inline Value hkPointerMap<Key, Value>::getWithDefault(Key key, Value defaultValue) const
+{
+	return (Value)m_map.getWithDefault((unsigned long)key, (unsigned long)defaultValue);
+}
+
+inline void* hkThreadMemory::allocateStack(int nbytesin)
+{
+	enum { STACK_ALIGNMENT = 16 };
+	int nbytes = (nbytesin + STACK_ALIGNMENT) & -STACK_ALIGNMENT;
+	char* current = m_stack.m_current;
+	char* next = current + nbytes;
+	if (next <= m_stack.m_end)
+	{
+		m_stack.m_current = next;
+		return current;
+	}
+	else
+	{
+		return onStackOverflow(nbytes);
+	}
+}
+
+inline void hkThreadMemory::deallocateStack(void* ptr)
+{
+	m_stack.m_current = static_cast<char*>(ptr);
+	if (ptr == m_stack.m_base)
+	{
+		onStackUnderflow(ptr);
+	}
+}
+
+template <class T>
+inline T* hkAllocateStack(int n, const char*)
+{
+	return static_cast<T*>(hkThreadMemory::getInstance().allocateStack(n * sizeof(T)));
+}
+
+template <class T>
+inline void hkDeallocateStack(T* ptr)
+{
+	hkThreadMemory& memory = hkThreadMemory::getInstance();
+	memory.deallocateStack(ptr);
+}
+
+namespace hkArrayUtil
+{
+	void _reserve(void* array, int n, int elementSize);
+	void _reserveMore(void* array, int elementSize);
+}
+
+template <class T>
+inline hkArray<T>::hkArray()
+	: m_data(0), m_size(0), m_capacityAndFlags(DONT_DEALLOCATE_FLAG)
+{
+}
+
+template <class T>
+inline hkArray<T>::~hkArray()
+{
+	releaseMemory();
+}
+
+template <class T>
+inline int hkArray<T>::getCapacity() const
+{
+	return m_capacityAndFlags & CAPACITY_MASK;
+}
+
+template <class T>
+void hkArray<T>::pushBack(const T& value)
+{
+	if (m_size == getCapacity())
+	{
+		hkArrayUtil::_reserveMore(this, sizeof(T));
+	}
+	m_data[m_size++] = value;
+}
+
+template <class T>
+inline void hkArray<T>::reserve(int n)
+{
+	int capacity = getCapacity();
+	if (capacity < n)
+	{
+		int doubledCapacity = 2 * capacity;
+		int newCapacity = n < doubledCapacity ? doubledCapacity : n;
+		hkArrayUtil::_reserve(this, newCapacity, sizeof(T));
+	}
+}
+
+template <class T>
+inline void hkArray<T>::setSize(int n)
+{
+	reserve(n);
+	m_size = n;
+}
+
+template <class T>
+void hkArray<T>::swap(hkArray& a)
+{
+	T* data = m_data;
+	m_data = a.m_data;
+	a.m_data = data;
+
+	int size = m_size;
+	m_size = a.m_size;
+	a.m_size = size;
+
+	int storageFlags = m_capacityAndFlags;
+	m_capacityAndFlags = a.m_capacityAndFlags;
+	a.m_capacityAndFlags = storageFlags;
+}
+
+inline void hkString::setLength(int length)
+{
+	m_string.setSize(length + 1);
+}
+
+template <class T>
+inline void hkArray<T>::releaseMemory()
+{
+	if (!(m_capacityAndFlags & DONT_DEALLOCATE_FLAG))
+	{
+		int capacity = getCapacity();
+		hkThreadMemory& memory = hkThreadMemory::getInstance();
+		memory.deallocateChunk(m_data, capacity * sizeof(T), HK_MEMORY_CLASS_ARRAY);
+	}
+}
+
+template <class T>
+class hkLocalArray : public hkArray<T>
+{
+public:
+	hkLocalArray(int capacity)
+	{
+		this->m_data = hkAllocateStack<T>(capacity, "hkLocalArray");
+		this->m_capacityAndFlags = capacity | hkArray<T>::DONT_DEALLOCATE_FLAG;
+		m_localMemory = this->m_data;
+	}
+
+	~hkLocalArray()
+	{
+		hkDeallocateStack(m_localMemory);
+	}
+
+	T* m_localMemory;
+};
 
 #endif
