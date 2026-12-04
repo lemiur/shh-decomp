@@ -179,8 +179,8 @@ struct TArchiveReadFile : public TArchive
 	virtual void ChunkBegin(const char* pachId, unsigned int engineVersion, unsigned char uiPlatform, bool bWillContainChunks);
 	virtual void ChunkEnd(const char* pachId);
 	virtual void FileDependencies(int& nFileDependency, TEIFFFileDependency*& dFileDependency);
-	virtual void MarkPushLocation() { ASSERT(FALSE); } // STUB: SHH 0x100aafd0
-	virtual void MarkPopLocation() { ASSERT(FALSE); } // STUB: SHH 0x100ab000
+	virtual void MarkPushLocation() { ASSERT(FALSE); } // FUNCTION: SHH 0x100aafd0
+	virtual void MarkPopLocation() { ASSERT(FALSE); } // FUNCTION: SHH 0x100ab000
 	virtual void MarkSkip(bool ignore);
 	unsigned int GetCurrentChunkSize();
 	void SetFakeSize(int size, int pos);
@@ -292,7 +292,7 @@ struct TArchiveWriteFile : public TArchive
 	virtual void FileDependencies(int& nFileDependency, TEIFFFileDependency*& dFileDependency);
 	virtual void MarkPushLocation();
 	virtual void MarkPopLocation();
-	virtual void MarkSkip(bool) { ASSERT(FALSE); } // STUB: SHH 0x100ab1a0
+	virtual void MarkSkip(bool) { ASSERT(FALSE); } // FUNCTION: SHH 0x100ab1a0
 protected:
 	const TStdFileHandle* m_fileHandle;
 	bool m_requiresEndianSwap;
