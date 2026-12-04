@@ -1429,7 +1429,7 @@ void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObj
 		archive << id;
 	}
 }
-void TManager_Object::SerializeObjectReferenceArray(TArchive& archive, TArray<IObject *>& dArray) // STUB: SHH 0x102431c0
+void TManager_Object::SerializeObjectReferenceArray(TArchive& archive, TArray<IObject *>& dArray) // FUNCTION: SHH 0x102431c0
 {
 	if (archive.IsReading())
 	{
@@ -1610,7 +1610,7 @@ bool TManager_Object::DestroyObjectTimers(IObject* pObject) // FUNCTION: SHH 0x1
 
 
 
-void TManager_Object::ResetSingleton(IObject* pObject) // STUB: SHH 0x10243940
+void TManager_Object::ResetSingleton(IObject* pObject) // FUNCTION: SHH 0x10243940
 {
 	if (pObject->managerFlags & MANAGERFLAG_SINGLETON)
 		pObject->CleanupSingleton();
@@ -1623,7 +1623,7 @@ void TManager_Object::ResetSingleton(IObject* pObject) // STUB: SHH 0x10243940
 	AddToDirtySectorList(pObject);
 	for (IObject* pScan = pObject->m_ownership.child; pScan; pScan = pScan->m_ownership.sibling) ResetSingleton(pScan);
 }
-void TManager_Object::DestroyAllOwned(IObject* pObject) // STUB: SHH 0x10243a10
+void TManager_Object::DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x10243a10
 {
 	TArray<IObject *> dDelete;
 	for (IObject* pScan = pObject->m_ownership.child; pScan; pScan = pScan->m_ownership.sibling)

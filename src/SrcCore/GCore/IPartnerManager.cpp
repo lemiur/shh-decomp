@@ -7,8 +7,8 @@
 #include "StdRTTI.h"
 #include "ICharacter.h"
 #include "AI.h"
-
-
+#include "IPartnerCheckpoint.h"
+#include "IAIHint.h"
 
 
 TArray<IPartnerManager*> IPartnerManager::s_dPartnerManagers; // GLOBAL: SHH 0x11a9f034
@@ -35,10 +35,10 @@ TPartnerCheckpointInfo::~TPartnerCheckpointInfo() // FUNCTION: SHH 0x106cb070
 {
 }
 
-
-
-
-
+void TPartnerCheckpointInfo::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106cb080
+{
+	pScriptDef->Prop_AddInstPtr("Partner Checkpoint", m_pCheckpoint, 0)->SetHelpText("The associated checkpoint.");
+}
 
 
 
@@ -197,47 +197,47 @@ void IPartnerManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106cbc
 
 
 
+void IPartnerManager::TickCheckpoints() // FUNCTION: SHH 0x106cbcb0
+{
+	if (!m_bEnabled)
+		return;
 
 
 
 
+	UpdateLeaderCheckpointIndex();
+
+	TCheckpointIndex idxCheckpoint = m_idxFollowersCurrent;
+
+
+
+	if (m_idxLeaderCurrent < m_idxFollowersCurrent)
+	{
+		idxCheckpoint = m_idxLeaderCurrent;
 
 
 
 
+		for (TCheckpointIndex i = m_idxFollowersCurrent; i >= m_idxLeaderCurrent; --i)
+		{
+			if (m_fUpdateRate == 0 && !m_dCheckpoints[i].m_pCheckpoint->AllowRetreat())
+			{
+				idxCheckpoint = i;
+				break;
+			}
+		}
+	}
+	else
+	{
+		if (m_idxLeaderCurrent > m_idxFollowersCurrent)
+		{
+			idxCheckpoint = m_idxLeaderCurrent;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	UpdateFollowerCheckpointIndex(idxCheckpoint);
+}
 
 void IPartnerManager::UpdateLeaderCheckpointIndex() // STUB: SHH 0x106cbdc0 // Retail reserves an additional checkpoint-query frame.
 {
@@ -454,15 +454,36 @@ void IPartnerManager::ClearLeaderForFollowers() // FUNCTION: SHH 0x106cc940
 	}
 }
 
+bool IPartnerManager::IsPartnerTaskObject(unsigned int hObject) // FUNCTION: SHH 0x106cc9d0
+{
+	for (unsigned int i = 0; i < m_dCheckpoints.Length(); ++i)
+	{
+		TPartnerCheckpointInfo& info = m_dCheckpoints[i];
 
+		if (info.m_pCheckpoint && info.m_pCheckpoint->GetID() == hObject)
+		{
+			return true;
+		}
 
 
 
 
 
+		if (info.m_pCheckpoint)
+		{
+			const TArray<IInstancePtr<IAIHint> >& dHints = info.m_pCheckpoint->GetHintList();
+			for (unsigned int j = 0; j < dHints.Length(); ++j)
+			{
+				if (dHints[j]->GetID() == hObject)
+					return true;
+			}
+		}
+	}
 
 
 
+	return false;
+}
 
 
 
@@ -493,54 +514,33 @@ void IPartnerManager::ClearLeaderForFollowers() // FUNCTION: SHH 0x106cc940
 
 
 
+void IPartnerManager::AssignLeader(ICharacter* pLeader) // FUNCTION: SHH 0x106ccf40
+{
 
 
+	unsigned int hLeader = pLeader ? pLeader->GetID() : 0;
+	for (unsigned int i = 0; i < m_dFollowers.Length(); ++i)
+	{
+		ICharacter* pFollower = m_dFollowers[i];
+		if (pFollower && hLeader)
+		{
+			pFollower->GetAI()->GetBrain()->Set_Leader(hLeader);
+		}
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pLeader && pLeader->GetAI() && m_dFollowers.Length() > 0)
+	{
+		pLeader->GetAI()->GetBrain()->Set_PrimaryPartner(m_dFollowers[0]->GetID());
+	}
+	else if (pLeader)
+	{
+		pLeader->GetAI()->GetBrain()->Set_PrimaryPartner(0);
+	}
+}
 
 const char* IPartnerManager::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106cd0a0
 {
