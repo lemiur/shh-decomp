@@ -19,8 +19,8 @@ struct TTagList
 	TArray<ICharacter*> dCharacter;
 };
 #include "StdPack.h"
-
 #include "IStreamedCinematicManager.h"
+
 
 
 
@@ -1089,14 +1089,14 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-
 bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c0
 {
-	IStreamedCinematicManager* pCine = IStreamedCinematicManager::IsStreamingCinePlaying();
-	if (pCine && !m_bSkipping)
+	IStreamedCinematicManager* pCinematic = IStreamedCinematicManager::IsStreamingCinePlaying();
+	if (pCinematic && !m_bSkipping)
 	{
 		time -= m_audioLatency + 0.1f;
-		return time <= pCine->GetTickCount();
+		float elapsed = pCinematic->GetTickCount();
+		return time <= elapsed;
 	}
 	return true;
 }
@@ -1563,19 +1563,19 @@ bool TDialogueEngine::IsTypePlaying(const char* Type) // FUNCTION: SHH 0x1012713
 	return false;
 }
 
-// bool TDialogueEngine::IsLineSpecial(int Index) // STUB: SHH 0x101271c0 // The retail body remains to reconstruct.
+bool TDialogueEngine::IsLineSpecial(int Index) // FUNCTION: SHH 0x101271c0
+{
 
-
-
-
-
-
-
-
-
-
-
-
+	if (Index >= 0 &&
+		Lines[Index].PlayedCount == 0 &&
+		AToI(*Lines[Index].Name.Mid(9, 3)) < 800 &&
+		((Lines[Index].Tag != "" && StrLen(*Lines[Index].Tag) != 3) ||
+			Lines[Index].Conditional.Length() > 0))
+	{
+		return true;
+	}
+	return false;
+}
 
 int TDialogueEngine::IsObjectTalking(IObject* pObject) // FUNCTION: SHH 0x10127350
 {
@@ -3316,28 +3316,28 @@ void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrow
 
 
 
-// int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const *>& dCondition, bool bInvert, TDialogueType* pType) // STUB: SHH 0x1012e010 // The retail body remains to reconstruct.
+int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const*>& dCondition, bool bInvert, TDialogueType* pType) // FUNCTION: SHH 0x1012e010
+{
+	if (!dCondition.Length())
+		return -1;
 
+	if (dCondition[0][0] == '!')
+	{
+		bInvert = true;
+		++dCondition[0];
+	}
 
+	int result = TestCondition(pObject, dCondition, pType);
+	if (bInvert)
+	{
+		if (result == 1)
+			result = 0;
+		else if (result == 0)
+			result = 1;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return result;
+}
 
 
 

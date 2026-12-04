@@ -29,10 +29,10 @@
 
 
 
-
-
-
-
+// GLOBAL: SHH 0x118f8538
+const char* DIALOGUE_TREE_COMMANDS[] = { "Up", "Right", "Down", "Left", 0 };
+// GLOBAL: SHH 0x118f854c
+const char* NEW_DIALOGUE_TREE_COMMANDS[] = { "Y", "X", "A", "B", 0 };
 struct TDialogueTreeResponseSerializer
 {
 	TDialogueTreeResponseSerializer();
@@ -203,16 +203,16 @@ TDialogueTreeResponse::~TDialogueTreeResponse() // FUNCTION: SHH 0x10d400f0
 	ClearAndDelete(m_dTriggerList);
 }
 
-
-
-
-
-
-
-
-
-
-
+void TDialogueTreeResponse::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d40170 // The formatter calls agree, but the XML template expansions reserve a larger frame.
+{
+	f.XML_Attr("StartGhosted", m_bGhosted);
+	f.XML_Attr("IsExitResponse", m_bIsExitResponse);
+	f.XML_Attr("Name", m_responseName);
+	f.XML_Attr("TextTag", m_textTag);
+	f.XML_EnumAttr("Command", reinterpret_cast<int&>(m_eCommand), DIALOGUE_TREE_COMMANDS);
+	f.XML_EnumAttr("Button", reinterpret_cast<int&>(m_eCommand), NEW_DIALOGUE_TREE_COMMANDS);
+	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
+}
 
 void TDialogueTreeResponse::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d40220
 {
@@ -399,33 +399,33 @@ void TDialogueTreeTopic::UpdateResponses() // FUNCTION: SHH 0x10d40a40
 	}
 }
 
+TDialogueTreeResponse* TDialogueTreeTopic::GetNextAvailableResponse(TDialogueTreeCommand eCommand) const // FUNCTION: SHH 0x10d40ab0
+{
+	for (int i = 0, maxLength = m_dResponseList.Length(); i < maxLength; ++i)
+	{
+		if (m_dResponseList[i]->IsGhosted() == true)
+			continue;
 
+		if (m_dResponseList[i]->GetCommand() != eCommand)
+			continue;
 
+		bool bAlreadyUsed = false;
 
+		for (int j = 0; j < DTC_Count; ++j)
+		{
+			if (m_dResponseList[i] == m_dCurrentResponseList[j])
+			{
+				bAlreadyUsed = true;
+			}
+		}
 
+		if (bAlreadyUsed)
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		return m_dResponseList[i];
+	}
+	return 0;
+}
 
 
 
@@ -546,7 +546,7 @@ void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 
 
 
-void TDialogueTreeData::SerializePersistentData(TArchive& archive) // STUB: SHH 0x10d415b0 // Awaiting the project relocation comparison.
+void TDialogueTreeData::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d415b0
 {
 	m_firstTopic.Serialize(archive);
 	m_firstConversation.Serialize(archive);
@@ -621,22 +621,22 @@ bool TDialogueTreeData::IsDisabled() const // FUNCTION: SHH 0x10d417b0
 }
 
 
+void TDialogueTreeData::PlayRefusal() // FUNCTION: SHH 0x10d41800
+{
+	IObject* pSpeaker = TGO::Interface_DialogueEngine()->GetActorFromTag(m_refusalSpeakerTag);
 
 
+	if (m_refusalSpeakerTag.IsEmpty())
+	{
+		TGO::Interface_DialogueEngine()->SetDialogueTreeActive(true);
+	}
 
+	m_refusalThread = TGO::Interface_DialogueEngine()->PlayDialog(pSpeaker, m_refusalDialogueType, m_refusalDialogueTag,
+		m_refusalListenerTag, m_refusalSpeakerTag, m_refusalLineID);
 
+	TGO::Interface_DialogueEngine()->SetDialogueTreeActive(false);
 
-
-
-
-
-
-
-
-
-
-
-
+}
 bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 {
 	if (TGO::Interface_DialogueEngine()->IsThreadPlaying(m_refusalThread))
@@ -772,20 +772,6 @@ void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41c
 
 
 
-void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // STUB: SHH 0x10d41d30 // Awaiting the project relocation comparison.
-{
-	ASSERT(pTopic);
-
-	if (pTopic->HasAvailableNonExitResponse())
-	{
-		m_pActiveTopic = pTopic;
-		m_pActiveTopic->Activate();
-	}
-	else if (IDialogueTreeManager::Instance()->GetActiveTree())
-	{
-		IObject::GlobalSendTrigger(IDialogueTreeManager::Instance()->GetActiveTree(), true, 0, false, 0, false);
-	}
-}
 
 
 
@@ -799,7 +785,21 @@ void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // STUB: SHH 
 
 
 
-void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // STUB: SHH 0x10d41ef0 // Awaiting the project relocation comparison.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // FUNCTION: SHH 0x10d41ef0
 {
 	ASSERT(pConversation);
 	m_pActiveConversation = pConversation;
@@ -823,7 +823,6 @@ bool TDialogueTreeData::ScanTreeInput() // FUNCTION: SHH 0x10d41f70
 		return true;
 	return false;
 }
-
 TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: SHH 0x10d41fb0 // The name comparison and iteration produce a different temporary or stack layout.
 {
 	for (int i = 0, count = m_dTopicList.Length(); i < count; ++i)
@@ -843,6 +842,7 @@ TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) co
 	}
 	return 0;
 }
+
 
 
 
@@ -1267,33 +1267,33 @@ void IDialogueTreeManager::ScanInput() // FUNCTION: SHH 0x10d43db0
 		m_elapsedSinceLastInput = 0.0f;
 }
 
-ICharacterSilentHill* IDialogueTreeManager::FindBestCharacter() // STUB: SHH 0x10d43e00 // Awaiting the project relocation comparison.
-{
-	TArray<ICharacterSilentHill*> dCharacterList;
-	FindCharacters(dCharacterList);
-	FilterCharacters(dCharacterList);
 
 
-	if (dCharacterList.Length() == 0)
-		return 0;
 
 
-	return dCharacterList.At(0);
-}
-
-IDialogueTreePoint* IDialogueTreeManager::FindBestDialoguePoint() // STUB: SHH 0x10d43ea0 // Awaiting the project relocation comparison.
-{
-	TArray<IDialogueTreePoint*> dPointList;
-	FindDialoguePoints(dPointList);
-	FilterDialoguePoints(dPointList);
 
 
-	if (dPointList.Length() == 0)
-		return 0;
 
 
-	return dPointList.At(0);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

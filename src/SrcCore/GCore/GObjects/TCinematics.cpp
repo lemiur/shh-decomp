@@ -4,7 +4,7 @@
 #include "StdDynArray.hpp"
 #include "TCine_Events.h"
 #include "TPropertyDef.h"
-
+#include "StdMathHomogeneousMatrix.h"
 
 
 
@@ -317,25 +317,25 @@ TVector TCinematics::GetPivot() // FUNCTION: SHH 0x107b1f80
 	return GetCurrentCinematic()->GetPivot();
 }
 
+void TCinematics::Transform(TMatrix4x4& tm) // STUB: SHH 0x107b1fc0 // The retail matrix copy expands the four row assignments. The current copy constructor still calls Set.
+{
+	TCinematicList& aCinematicList = GetCinematicList();
+	TMatrix4x4 tmNorm(tm);
 
+	tmNorm.rx.Normalize();
+	tmNorm.ry.Normalize();
+	tmNorm.rz.Normalize();
+	tmNorm.rl.Set(0.0f, 0.0f, 0.0f, 1.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int ii = 0, iTotal = aCinematicList.Length(); ii < iTotal; ++ii)
+	{
+		TCinematic* pCinematic = aCinematicList.At(ii);
+		if (pCinematic)
+		{
+			pCinematic->Transform(tmNorm);
+		}
+	}
+}
 void TCinematics::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107b2120
 {
 	GetCurrentCinematic()->EnableLooping(bEnable);
@@ -595,31 +595,31 @@ void TCinematics::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int 
 
 
 
+bool TCinematics::SerializePersistentData(TArchive& aArchive) // STUB: SHH 0x107b2f90 // The archive calls agree. The final error-message test selects a different address register.
+{
+	aArchive << m_cinematicSpeed;
+	aArchive << m_bPositionLocked;
+	aArchive << m_bOrientationLocked;
+	aArchive << m_nCurrentCinematic;
+
+	aArchive << m_aCineEventData.m_fLastParentTime;
+	aArchive << m_aCineEventData.m_fTime;
+	aArchive << m_aCineEventData.m_fTimeScale;
+	m_aCineEventData.m_tmInitial.Serialize(aArchive);
+
+	int id = m_aCineEventData.m_pObject->GetID();
+	aArchive << id;
+
+	// The original queries archive direction without fixing up the saved object ID.
+	aArchive.IsReading();
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return !aArchive.errorMessage;
+}
 
 // FUNCTION: SHH 0x107b3ce0 ?Add@?$TArray@PAUTCinematic@@@@QAEHABQAUTCinematic@@@Z
 // FUNCTION: SHH 0x107b4020 ?Clear@?$TArray@PAUTCinematic@@@@QAEXXZ

@@ -6,8 +6,8 @@
 #include "TCinematics.h"
 #include "GO.h"
 #include "StdMathInclude.h"
-
-
+#include "StdMathTrig.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -147,177 +147,177 @@ float TCineList::GetLastEventTime() const // FUNCTION: SHH 0x107a2f80
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float TCineList::GetNextEventTime(float fTime) // FUNCTION: SHH 0x107a2fd0
+{
+	float fNextTime = FLT_MAX;
+
+	TCine_Event::AdjustTick(fTime, false);
+	if (m_iLastAccess == End() || (*m_iLastAccess)->m_fTime > fTime)
+	{
+		m_iLastAccess = Begin();
+	}
+
+	for (; m_iLastAccess != End(); ++m_iLastAccess)
+	{
+		if ((*m_iLastAccess)->m_fTime > fTime)
+		{
+			fNextTime = (*m_iLastAccess)->m_fTime;
+			break;
+		}
+	}
+
+	return fNextTime;
+}
+
+
+float TCineList::GetPrevEventTime(float fTime) // FUNCTION: SHH 0x107a30e0
+{
+	float fPrevTime = -FLT_MAX;
+
+	TCine_Event::AdjustTick(fTime, false);
+	if (m_iLastAccess == End() || (*m_iLastAccess)->m_fTime < fTime)
+	{
+		m_iLastAccess = Last();
+	}
+
+	for (; m_iLastAccess != End(); --m_iLastAccess)
+	{
+		if ((*m_iLastAccess)->m_fTime < fTime)
+		{
+			fPrevTime = (*m_iLastAccess)->m_fTime;
+			break;
+		}
+	}
+
+	return fPrevTime;
+}
+
+
+float TCineList::GetEventTimeFromIndex(unsigned int index) // FUNCTION: SHH 0x107a31f0
+{
+	int i = 0;
+	iterator iEvent = Begin();
+	TCine_Event* pEvent = 0;
+
+	for (; iEvent != End(); ++iEvent)
+	{
+		pEvent = *iEvent;
+		if (i == index)
+		{ break; }
+		++i;
+	}
+
+	return pEvent ? pEvent->m_fTime : 0.0f;
+}
+
+bool TCineList::UpdateEventList(TArray<TCine_Event *>& aEventList, float fTime) // FUNCTION: SHH 0x107a32a0
+{
+	bool bReturn = false;
+
+	TCine_Event::AdjustTick(fTime, false);
+
+	for (iterator iEvent = GetFirstEvent(fTime); iEvent != End(); ++iEvent)
+	{
+		bReturn = true;
+
+		if (MathIsEqual((*iEvent)->m_fTime, fTime, 0.001f))
+		{
+			aEventList.Add(*iEvent);
+		}
+		else
+		{
+			break;
+		}
+	}
+
+	return bReturn;
+}
+
+TCineList::iterator TCineList::FindEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a33c0
+{
+	iterator iReturn = Begin();
+	for (; iReturn != End(); ++iReturn)
+	{
+		if ((*iReturn)->GetID() == pEvent->GetID())
+		{
+			break;
+		}
+	}
+
+
+	return iReturn;
+}
+TCineList::iterator TCineList::GetFirstEvent(float fTime) // FUNCTION: SHH 0x107a3450
+{
+	TCine_Event::AdjustTick(fTime, false);
+	fTime -= 0.001f;
+
+	if (m_iLastAccess == End() || (*m_iLastAccess)->m_fTime >= fTime)
+	{
+		m_iLastAccess = Begin();
+	}
+
+	for (; m_iLastAccess != End(); ++m_iLastAccess)
+	{
+		if ((*m_iLastAccess)->m_fTime >= fTime)
+		{
+			break;
+		}
+	}
+
+	return m_iLastAccess;
+}
+
+TCineList::iterator TCineList::GetLastEvent(float fTime) // FUNCTION: SHH 0x107a3560
+{
+	TCine_Event::AdjustTick(fTime, false);
+	fTime += 0.001f;
+
+	if (m_iLastAccess == End() || (*m_iLastAccess)->m_fTime <= fTime)
+	{
+		m_iLastAccess = Last();
+	}
+
+	for (; m_iLastAccess != End(); --m_iLastAccess)
+	{
+		if ((*m_iLastAccess)->m_fTime <= fTime)
+		{
+			break;
+		}
+	}
+
+	return m_iLastAccess;
+}
+
+TCineList::iterator TCineList::GetFirstEventOfType(float fTime, int nType) // FUNCTION: SHH 0x107a3670
+{
+	iterator iEvent = GetLastEvent(fTime);
+
+	for (; iEvent != End(); ++iEvent)
+	{
+		if (nType == (*iEvent)->GetEventType())
+		{
+			break;
+		}
+	}
+
+	return iEvent;
+}
+
+TCineList::iterator TCineList::GetLastEventOfType(float fTime, int nType) // FUNCTION: SHH 0x107a3700
+{
+	iterator iEvent = GetLastEvent(fTime);
+
+	for (; iEvent != End(); --iEvent)
+	{
+		if (nType == (*iEvent)->GetEventType())
+		{
+			break;
+		}
+	}
+
+	return iEvent;
+}
 
 
 
@@ -721,40 +721,40 @@ void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTI
 
 
 
+void TCinePositionList::GetSurroundingEvents(float fTime, TCine_Position*& pPrev, TCine_Position*& pNext) // FUNCTION: SHH 0x107a4b10
+{
+	iterator iEvent = GetLastEvent(fTime);
 
+	pPrev = iEvent != End() ? static_cast<TCine_Position*>(*iEvent) : 0;
+	++iEvent;
+	pNext = iEvent != End() ? static_cast<TCine_Position*>(*iEvent) : 0;
+}
 
+float TCinePositionList::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x107a4bd0
+{
+	float tIndex = m_aSpline.GetTimeFromClosestPosition(pos);
+	unsigned int iIndex = static_cast<unsigned int>(tIndex);
 
+	float t0 = GetEventTimeFromIndex(iIndex);
+	float t1 = GetEventTimeFromIndex(iIndex + 1);
 
+	float t = t0 + (t1 - t0) * (tIndex - iIndex);
 
+	return t;
+}
 
+float TCinePositionList::GetTimeFromClosestPosition(const TVector& pos, float SearchPasses) // FUNCTION: SHH 0x107a4c70
+{
+	float tIndex = m_aSpline.GetTimeFromClosestPosition(pos, static_cast<int>(SearchPasses));
+	unsigned int iIndex = static_cast<unsigned int>(tIndex);
 
+	float t0 = GetEventTimeFromIndex(iIndex);
+	float t1 = GetEventTimeFromIndex(iIndex + 1);
 
+	float t = t0 + (t1 - t0) * (tIndex - iIndex);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return t;
+}
 
 void TCinePositionList::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107a4d10
 {
@@ -914,6 +914,20 @@ void TCinePositionList::EnableSplineReset(bool bEnable) // FUNCTION: SHH 0x107a4
 
 
 
+float TCineTimeScaleList::GetTimeScale(float fTime) // STUB: SHH 0x107a5580 // The interpolation locals occupy different stack slots in retail.
+{
+	float fScale = 1.0f;
+	TEventInterp aEventInterp;
+	if (GetInterpolation(fTime, aEventInterp))
+	{
+		TCine_TimeScale* pPrev = static_cast<TCine_TimeScale*>(aEventInterp.m_pInterpPrev);
+		TCine_TimeScale* pNext = static_cast<TCine_TimeScale*>(aEventInterp.m_pInterpNext);
+		float fPrev = pPrev->GetTimeScale();
+		float fNext = pNext->GetTimeScale();
+		fScale = fPrev + (fNext - fPrev) * aEventInterp.m_fPercentage;
+	}
+	return fScale;
+}
 
 
 
@@ -923,34 +937,20 @@ void TCinePositionList::EnableSplineReset(bool bEnable) // FUNCTION: SHH 0x107a4
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float TCineAlphaList::GetAlpha(float fTime) // STUB: SHH 0x107a5620 // The two interpolated event pointers occupy different stack slots in retail.
+{
+	float fAlpha = 1.0f;
+	TEventInterp aEventInterp;
+	if (GetInterpolation(fTime, aEventInterp))
+	{
+		TCine_Alpha* pPrev = static_cast<TCine_Alpha*>(aEventInterp.m_pInterpPrev);
+		TCine_Alpha* pNext = static_cast<TCine_Alpha*>(aEventInterp.m_pInterpNext);
+		float fPrev = pPrev->GetAlpha();
+		float fNext = pNext->GetAlpha();
+		fAlpha = fPrev + (fNext - fPrev) * aEventInterp.m_fPercentage;
+	}
+	return fAlpha;
+}
 
 
 
@@ -1720,21 +1720,21 @@ float TCinematic::GetEventBeginTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a
 	return pEvent->GetBeginTime();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float TCinematic::GetEventEndTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a9610
+{
+	float fEndTime = pEvent->GetEndTime();
+	if (pEvent->IsInterpolatedEvent())
+	{
+		TCine_Event* pNextEvent = GetSimilarEvent(pEvent, eventNext);
+		if (pNextEvent)
+		{
+			TCine_Interp* pPrevious = static_cast<TCine_Interp*>(pEvent);
+			if (!pPrevious->m_bHoldToNextEvent && !pEvent->IsEventDataEqual(pNextEvent))
+				fEndTime = pNextEvent->GetBeginTime();
+		}
+	}
+	return fEndTime;
+}
 
 
 
@@ -1770,46 +1770,46 @@ float TCinematic::FindLastEventTime() const // FUNCTION: SHH 0x107a9770
 
 
 
+float TCinematic::GetNextEventTime(float fTime) // FUNCTION: SHH 0x107a9830
+{
+	float fNextTime = FLT_MAX;
 
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		fNextTime = MathMin(fNextTime, m_aCineListList[i]->GetNextEventTime(fTime));
+	}
 
+	return fNextTime;
+}
 
+float TCinematic::GetPrevEventTime(float fTime) // FUNCTION: SHH 0x107a98d0
+{
+	float fPrevTime = m_aCineListList.Length() ? -FLT_MAX : 0.0f;
 
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		fPrevTime = MathMax(fPrevTime, m_aCineListList[i]->GetPrevEventTime(fTime));
+	}
 
+	return fPrevTime;
+}
 
+bool TCinematic::UpdateEventList(TArray<TCine_Event*>& aEventList, float fTime) // FUNCTION: SHH 0x107a99a0
+{
+	bool bReturn = false;
+	aEventList.SetLength(0, 0);
 
+	if (fTime > -FLT_MAX && fTime < FLT_MAX)
+	{
+		for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+		{
+			if (m_aCineListList[i]->UpdateEventList(aEventList, fTime))
+				bReturn = true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bReturn;
+}
 
 
 
@@ -2043,17 +2043,17 @@ TVector TCinematic::GetAcceleration(float Time) // FUNCTION: SHH 0x107aa390
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+TVector TCinematic::GetPosition(float fTime) // FUNCTION: SHH 0x107aa3c0
+{
+	if (IStandard->base.pIF->pStaticParams && (!m_bLoop || fTime <= m_lastEventTime))
+	{
+		return m_aCinePositionList.GetPosition(fTime);
+	}
+	else
+	{
+		return m_aCinePositionList.GetPosition(GetElapseTime(fTime));
+	}
+}
 
 
 
@@ -2309,15 +2309,15 @@ template void TArray<TCine_Event*>::Add(TArray<TCine_Event*> const&);
 template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*> const&);
 
 // STUB: SHH 0x107a2d50 ?AddEvent@TCineList@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a2fd0 ?GetNextEventTime@TCineList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a30e0 ?GetPrevEventTime@TCineList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a31f0 ?GetEventTimeFromIndex@TCineList@@UAEMI@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a32a0 ?UpdateEventList@TCineList@@UAE_NAAU?$TArray@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107a33c0 ?FindEvent@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@PAUTCine_Event@@@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107a3450 ?GetFirstEvent@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107a3560 ?GetLastEvent@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107a3670 ?GetFirstEventOfType@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@MH@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107a3700 ?GetLastEventOfType@TCineList@@UAE?AUiterator@?$TDList@PAUTCine_Event@@@@MH@Z // Needs the original template body or its instantiating caller.
+
+
+
+
+
+
+
+
+
 // STUB: SHH 0x107a3790 ?Elapse@TCineInstantEventList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 
 // STUB: SHH 0x107a3c00 ?AddEvent@TCineInterpolatedEventList@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
@@ -2331,17 +2331,17 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107a4640 ?GetAcceleration@TCinePositionList@@QAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a4820 ?GetPosition@TCinePositionList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a4a00 ?GetDistance@TCinePositionList@@UAEMMMH@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4b10 ?GetSurroundingEvents@TCinePositionList@@UAEXMAAPAUTCine_Position@@0@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4bd0 ?GetTimeFromClosestPosition@TCinePositionList@@QAEMABUTVector@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4c70 ?GetTimeFromClosestPosition@TCinePositionList@@QAEMABUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
+
+
 // STUB: SHH 0x107a4d50 ?GetRotation@TCineOrientationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a4fa0 ?GetRotation@TCineLocalRotationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a51f0 ?GetScale@TCineScaleList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a5350 ?Elapse@TCineFOVList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a53e0 ?GetFOV@TCineFOVList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a54d0 ?Elapse@TCineTimeScaleList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a5580 ?GetTimeScale@TCineTimeScaleList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a5620 ?GetAlpha@TCineAlphaList@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
+
 // STUB: SHH 0x107a56c0 ?Elapse@TCineFadeList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a57b0 ?PausedTick@TCineFadeList@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a5880 ?GetFade@TCineFadeList@@UAE?AUTRGBA@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
@@ -2363,18 +2363,18 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 
 // STUB: SHH 0x107a8bd0 ?UpdateLargestSingleEventCount@TCinematic@@QAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a9490 ?GetEventLevel@TCinematic@@UAEHPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a9610 ?GetEventEndTime@TCinematic@@UAEMPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 
 
-// STUB: SHH 0x107a9830 ?GetNextEventTime@TCinematic@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a98d0 ?GetPrevEventTime@TCinematic@@UAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a99a0 ?UpdateEventList@TCinematic@@UAE_NAAU?$TArray@PAUTCine_Event@@@@M@Z // Needs the original template body or its instantiating caller.
+
+
+
+
 // STUB: SHH 0x107a9a50 ?IsInterruptable@TCinematic@@UAE_NPAU1@AAM@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a9c70 ?Elapse@TCinematic@@IAE_NM_N@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a9e30 ?TriggerEvents@TCinematic@@QAE_NMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a9f70 ?GetElapseZones@TCinematic@@IAEHMMQAUTElapseZone@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aa220 ?GetElapseTime@TCinematic@@IAEMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107aa3c0 ?GetPosition@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
 // STUB: SHH 0x107aa450 ?GetRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aa5f0 ?GetLocalRotation@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aa6f0 ?GetScale@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
@@ -2382,9 +2382,9 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107aab00 ?Mtx_GetLocal@TCinematic@@UAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107aaba0 ?Mtx_GetKeyframeRelative@TCinematic@@UAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107ab130 ?GetAnimationPivot@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107ab210 ?IsTransformationApplicable@TCinematic@@UAE_NXZ // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107ab2a0 ?GetTranslationUpdateMode@TCinematic@@UAE?AW4CINE_UPDATEMODE@@XZ // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107ab330 ?GetOrientationUpdateMode@TCinematic@@UAE?AW4CINE_UPDATEMODE@@XZ // Needs the original event traversal, interpolation, or timeline state updates.
+
+
+
 // STUB: SHH 0x107ab3c0 ?OnPropChanged@TCinematic@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107ab480 ??6@YAAAUTArchive@@AAU0@AAPAUTCinematic@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107ad900 ??DTMatrix4x4@@QBE?AUTVector@@ABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
@@ -2395,3 +2395,38 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 // STUB: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z // Needs the original template body or its instantiating caller.
+
+bool TCinematic::IsTransformationApplicable() // FUNCTION: SHH 0x107ab210
+{
+	return m_pCineEventData->m_pObject->Hier_GetParent() || !m_aCinePositionList.IsEmpty()
+		|| !m_aCineOrientationList.IsEmpty() || !m_aCineScaleList.IsEmpty();
+}
+
+CINE_UPDATEMODE TCinematic::GetTranslationUpdateMode() // FUNCTION: SHH 0x107ab2a0
+{
+	CINE_UPDATEMODE mode = CINE_UPDATEMODE_LOCKED;
+	if (!TGO::Cine_IsCutsceneSkipping())
+	{
+		TCineList::TEventIterator it = m_aCinePositionList.GetLastEvent(GetTime());
+		if (it != m_aCinePositionList.End())
+		{
+			TCine_Position* pPosition = static_cast<TCine_Position*>(*it);
+			if (pPosition)
+				mode = static_cast<CINE_UPDATEMODE>(pPosition->m_nUpdateMode);
+		}
+	}
+	return mode;
+}
+
+CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode() // FUNCTION: SHH 0x107ab330
+{
+	CINE_UPDATEMODE mode = CINE_UPDATEMODE_LOCKED;
+	TCineList::TEventIterator it = m_aCineOrientationList.GetLastEvent(GetTime());
+	if (it != m_aCineOrientationList.End())
+	{
+		TCine_Rotation* pRotation = rtti_cast<TCine_Rotation>(*it);
+		if (pRotation)
+			mode = static_cast<CINE_UPDATEMODE>(pRotation->m_nUpdateMode);
+	}
+	return mode;
+}
