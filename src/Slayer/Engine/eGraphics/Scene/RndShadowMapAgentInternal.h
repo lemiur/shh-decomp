@@ -15,23 +15,23 @@ struct TGridData
 	TRectangle m_staticAtlasArea;
 	TRectangle m_dynamicAtlasArea;
 	TGridData();
-	void SetWorldArea(const TRectangle& atlasViewport, const float worldWidth, const float worldHeight, const float worldUnits)
+	void SetWorldArea(const TRectangle& atlasViewport, const float worldWidth, const float worldHeight, const float worldUnits) // FUNCTION: SHH 0x11136620
 	{
-		float xCenter = atlasViewport.x + atlasViewport.width * 0.5;
-		float yCenter = atlasViewport.y + atlasViewport.height * 0.5;
-		m_xOffset = (xCenter - worldWidth * 0.5) * worldUnits;
-		m_yOffset = (worldHeight * 0.5 - yCenter) * worldUnits;
+		float centrex = atlasViewport.x + atlasViewport.width * 0.5f;
+		float centrey = atlasViewport.y + atlasViewport.height * 0.5f;
+		m_xOffset = (centrex - worldWidth * 0.5f) * worldUnits;
+		m_yOffset = (worldHeight * 0.5f - centrey) * worldUnits;
 		m_xFOV = static_cast<double>(atlasViewport.width) * worldUnits;
 		m_yFOV = static_cast<double>(atlasViewport.height) * worldUnits;
 	}
-	void SetAtlasAreas(const TVector2& staticOffset, const TRectangle& dynamicOffsetAndDimension, const float gridTexels)
+	void SetAtlasAreas(const TVector2& staticOffset, const TRectangle& dynamicOffsetAndDimension, const float gridTexels) // FUNCTION: SHH 0x11136740
 	{
-		m_dynamicAtlasArea.Set(static_cast<double>(dynamicOffsetAndDimension.x) * gridTexels,
-			static_cast<double>(dynamicOffsetAndDimension.y) * gridTexels,
-			static_cast<double>(dynamicOffsetAndDimension.width) * gridTexels,
-			static_cast<double>(dynamicOffsetAndDimension.height) * gridTexels);
-		m_staticAtlasArea.Set(static_cast<double>(staticOffset.x) * gridTexels,
-			static_cast<double>(staticOffset.y) * gridTexels, m_dynamicAtlasArea.width, m_dynamicAtlasArea.height);
+		m_dynamicAtlasArea.x = static_cast<double>(dynamicOffsetAndDimension.x) * gridTexels;
+		m_dynamicAtlasArea.y = static_cast<double>(dynamicOffsetAndDimension.y) * gridTexels;
+		m_dynamicAtlasArea.width = static_cast<double>(dynamicOffsetAndDimension.width) * gridTexels;
+		m_dynamicAtlasArea.height = static_cast<double>(dynamicOffsetAndDimension.height) * gridTexels;
+		m_staticAtlasArea.x = static_cast<double>(staticOffset.x) * gridTexels; m_staticAtlasArea.y = static_cast<double>(staticOffset.y) * gridTexels;
+		m_staticAtlasArea.width = m_dynamicAtlasArea.width; m_staticAtlasArea.height = m_dynamicAtlasArea.height;
 	}
 };
 
@@ -197,6 +197,75 @@ inline bool TRndProjListGroup::TRndProjListLOD::Add(TRndProjectorLight* pProject
 		return true;
 	}
 	return false;
+}
+
+inline TGridData::TGridData()
+{
+}
+
+inline TRndAtlasMap::TRndAtlasMap()
+{
+}
+
+inline TRndAtlasMap::TRndAtlasMap(const TRectangle& atlasWorldMap, const TRectangle& atlasTextureMap) // FUNCTION: SHH 0x11136850
+{
+	static const double worldSize = 9.0;
+	static const double atlasSize = 6.0;
+	float yoffsetworld = atlasWorldMap.y;
+	float yoffsetatlas = atlasTextureMap.y;
+	x = -atlasWorldMap.x / worldSize;
+	y = -yoffsetworld / worldSize;
+	z = atlasTextureMap.width * worldSize / (atlasWorldMap.width * atlasSize);
+	w = atlasTextureMap.height * worldSize / (atlasWorldMap.height * atlasSize);
+	x = static_cast<double>(x) * z;
+	y = static_cast<double>(y) * w;
+	x += atlasTextureMap.x / atlasSize;
+	y += yoffsetatlas / atlasSize;
+}
+
+inline TRndAtlasClamp::TRndAtlasClamp()
+{
+}
+
+inline TRndAtlasClamp::TRndAtlasClamp(const TRectangle& area) // FUNCTION: SHH 0x11136a10
+{
+	static const double atlasSize = 6.0;
+	float offsety = area.y;
+	x = area.x / atlasSize + 0.5 / s_gridResTotalWidth;
+	y = offsety / atlasSize + 0.5 / s_gridResTotalHeight;
+	z = static_cast<float>(area.x + static_cast<double>(area.width)) / atlasSize - 0.5 / s_gridResTotalWidth;
+	w = static_cast<float>(offsety + static_cast<double>(area.height)) / atlasSize - 0.5 / s_gridResTotalHeight;
+}
+
+inline void TRndAtlasOverlay::Clear()
+{
+	for (int i = 0; i < 32; ++i)
+	{
+		m_allocFlag[i] = 0;
+	}
+}
+
+inline void TRndAtlasOverlay::Reset(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset)
+{
+	m_minTexUnits = unitSize;
+	m_numTexUnitsX = maxWidth / unitSize;
+	m_numTexUnitsY = maxHeight / unitSize;
+	ASSERTMSG(m_numTexUnitsX <= 32, "Atlas too big!");
+	ASSERTMSG(m_numTexUnitsY <= 32, "Atlas too big!");
+	m_texUnitsShift = 0;
+	m_xOffset = xoffset;
+	m_yOffset = yoffset;
+	while (!(unitSize & 1))
+	{
+		++m_texUnitsShift;
+		unitSize >>= 1;
+	}
+	Clear();
+}
+
+inline TRndAtlasOverlay::TRndAtlasOverlay(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset)
+{
+	Reset(maxWidth, maxHeight, unitSize, xoffset, yoffset);
 }
 
 #endif
