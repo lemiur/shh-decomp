@@ -387,28 +387,28 @@ void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 
 
 
+void ISilentHillTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5b920
+{
+	if (!m_bActive)
+		return;
 
+	m_bActive = false;
 
+	if (m_spCurrentBound == this)
+		m_spCurrentBound = 0;
 
+	if (m_bImmobilizePlayer)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(true);
 
+	RemoveTextMessage();
+	ClearInspectItem();
+	ReturnPlayerControl();
+	ClearScreenBlur();
+	DisableHelpButtons();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pTriggerOnExit.GetPtr())
+		GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
+}
 
 
 
@@ -510,12 +510,12 @@ void ISilentHillTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5bd
 
 
 
-
-
-
-
-
-
+void ISilentHillTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5bef0
+{
+	if (m_actionPromptTag.IsEmpty())
+		return;
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
+}
 
 
 
@@ -548,16 +548,16 @@ void ISilentHillTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5c14
 }
 
 
+void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5c1c0
+{
+	Deactivate();
 
+	if (m_bUnderLDControl)
+		DisableMessageTick();
 
-
-
-
-
-
-
-
-
+	if (m_pTriggerOnFinished.GetPtr() && m_currentIndex >= m_dTextTagList.Length() - 1)
+		GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
+}
 
 
 
@@ -1257,25 +1257,25 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 
 
 
+void TTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5e630
+{
+	if (!m_bActive)
+		return;
 
+	m_bActive = false;
 
+	if (m_bImmobilizePlayer)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(true);
 
+	RemoveTextMessage();
+	ClearInspectItem();
+	ReturnPlayerControl();
+	ClearScreenBlur();
+	DisableHelpButtons();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pTriggerOnExit.GetPtr())
+		IObject::GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
+}
 
 
 
@@ -1367,12 +1367,12 @@ void TTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5ea60
 
 
 
-
-
-
-
-
-
+void TTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5ebb0
+{
+	if (m_actionPromptTag.IsEmpty())
+		return;
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
+}
 
 
 
@@ -1405,13 +1405,13 @@ void TTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5edf0
 }
 
 
+void TTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5ee70
+{
+	Deactivate();
 
-
-
-
-
-
-
+	if (m_pTriggerOnFinished.GetPtr() && m_currentIndex >= m_dTextTagList.Length() - 1)
+		IObject::GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
+}
 
 
 

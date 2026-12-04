@@ -21,5 +21,5 @@ char* StrChr(const char* ps1, int ch);
 char* StrRChr(const char* ps1, int ch);
 
 char* StripLeadingSpaces(const char* pSrc);
-
+bool IsDigit(char c);
 #endif

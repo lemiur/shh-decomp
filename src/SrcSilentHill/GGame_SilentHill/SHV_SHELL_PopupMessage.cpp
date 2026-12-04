@@ -110,9 +110,21 @@ template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageDa
 
 
 
+void _UI::TUIPopupMessageScript::TickCurrentPopupMessage(float elapsed) // FUNCTION: SHH 0x10db5da0
+{
+	TPopupMessageData* pPopupMessage = GetCurrentPopupMessage();
 
+	if (!pPopupMessage)
+		return;
 
+	if (pPopupMessage->activeTime > 0.0)
+	{
+		pPopupMessage->activeTime -= elapsed;
 
+		if (pPopupMessage->activeTime <= 0.0)
+			EndCurrentPopupMessage(false);
+	}
+}
 
 
 
@@ -154,37 +166,25 @@ template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageDa
 
 
 
+void _UI::TUIPopupMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10db6350
+{
+	if (GetCurrentPopupMessage())
+	{
+		TickCurrentPopupMessage(elapsed);
+		CheckCurrentPopupInput();
+	}
+	else
+	{
+		if (m_dPopupMessageDataList.Length() > 0)
+		{
+			m_cooldownBetweenMessages -= elapsed;
+			if (m_cooldownBetweenMessages > 0.0)
+				return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			StartPopupMessage();
+		}
+	}
+}
 
 
 

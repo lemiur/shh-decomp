@@ -38,3 +38,38 @@ bool ICharacter::IsGrowingBoundActive() // FUNCTION: SHH 0x1057fff0
 {
 	return m_growingBound > -1 && m_growingBoundSet > -1;
 }
+
+bool IsQuatNotIdentity(const TQuat& q) // FUNCTION: SHH 0x1057eed0
+{
+	return q.x != 0.0 || q.y != 0.0 || q.z != 0.0;
+}
+
+int ICharacter::CreateGrowingBoundSet(float extraRadius, float extraHeight, int numBounds, float YOffset) // FUNCTION: SHH 0x1057ff70
+{
+	return CreateGrowingBoundSet(GetPrimaryBoundRadius(), GetPrimaryBoundRadius() + extraRadius,
+		GetPrimaryBoundHeight(), GetPrimaryBoundHeight() + extraHeight, numBounds, YOffset);
+}
+
+void ICharacter::TickDeath(float deltaTime) // FUNCTION: SHH 0x10582970
+{
+	if (m_isDeathInitiated)
+	{
+		m_timeSinceDeathInitiated += deltaTime;
+		if (m_delayDestroy != -1.0 && m_timeSinceDeathInitiated > m_delayDestroy &&
+			m_timeSinceDeathInitiated - deltaTime <= m_delayDestroy)
+			Event_InitiateDeathFade();
+	}
+}
+
+void ICharacter::TickDelayedScripts(float deltaTime) // FUNCTION: SHH 0x10582a20
+{
+	for (int i = 0; i < m_dDelayedScripts.Length(); ++i)
+	{
+		m_dDelayedScripts[i].m_delayTime -= deltaTime;
+		if (m_dDelayedScripts[i].m_delayTime <= 0.0)
+		{
+			ExecuteScript(m_dDelayedScripts.At(i).m_ScriptName, 0.0f, 0);
+			m_dDelayedScripts.Remove(i--);
+		}
+	}
+}

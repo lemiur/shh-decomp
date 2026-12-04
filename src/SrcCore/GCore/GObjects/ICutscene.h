@@ -28,7 +28,7 @@ struct ICutscene : public IEntity
 	static unsigned int GetCurrentSkipMode();
 	static const char* GetSkipModeName(unsigned int nSkipMode);
 	static void UpdateAfterInventorySerialization();
-	static bool IsCurrentAllowCombat();
+	static bool IsCurrentAllowCombat() { return s_bAllowCombat; }
 	static bool StopCutsceneButDontStopCin();
 	static void SetCurrentNoStop(ICutscene*);
 protected:
