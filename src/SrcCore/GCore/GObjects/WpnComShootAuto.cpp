@@ -30,8 +30,8 @@
 
 
 
-// TWeaponComponentShootAuto::TWeaponComponentShootAuto() // STUB: SHH 0x10469f90 // Needs the retail control flow and member operations.
-// {
+TWeaponComponentShootAuto::TWeaponComponentShootAuto() // FUNCTION: SHH 0x10469f90
+{ m_WindUpSpeed = 1.0f; m_WindUpPercent = 0.0f; m_AutomaticInaccuracy = 0.0f; m_AutomaticMaximumInaccuracy = 0.0f; m_AutomaticFireAccuracyDecrementRate = 1.0f; m_AutomaticFireAccuracyDecrementAmount = 0.0f; m_AutomaticFireAccuracyRegenRate = 1.0f; roundsPerSec = 1.0f; }
 // }
 
 TWeaponComponentShootAuto::~TWeaponComponentShootAuto() // FUNCTION: SHH 0x1046a0a0

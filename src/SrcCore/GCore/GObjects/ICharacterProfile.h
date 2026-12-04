@@ -30,7 +30,7 @@ struct ICharacter;
 
 struct TCharacterProfile
 {
-	friend struct IActiveCharacterProfileManager;
+	friend struct IActiveCharacterProfileManager; friend struct TActiveProfilerGuard;
 
 	TCharacterProfile(ICharacter* pCharacter);
 	~TCharacterProfile();
@@ -66,6 +66,15 @@ struct IActiveCharacterProfileManager : public IEntity
 private:
 	TArray<TCharacterProfile*> m_profilers;
 	TArray<TCharacterProfile*> m_inplayCharacters;
+};
+
+struct TActiveProfilerGuard
+{
+	TActiveProfilerGuard(ICharacter* pCharacter, EActiveCharacterProfiler type);
+	~TActiveProfilerGuard();
+private:
+	ICharacter* m_pCharacter;
+	EActiveCharacterProfiler m_type;
 };
 
 #endif

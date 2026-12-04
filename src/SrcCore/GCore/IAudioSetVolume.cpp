@@ -64,18 +64,18 @@ void IAudioSetVolume::SlayEd_Init() // FUNCTION: SHH 0x104b88e0
 // }
 
 
-// void IAudioSetVolume::Prop_Serialize() // STUB: SHH 0x104b8ba0 // Needs the owning type declarations and the retail body.
-// {
+void IAudioSetVolume::Prop_Serialize() // FUNCTION: SHH 0x104b8ba0
+{
+	TScriptDef* pScriptDef = GetClassScriptDef();
+	pScriptDef->Prop_AddInstPtrList<IObject>("IAudio Objects", mSoundList, 0x1e, 0);
+	pScriptDef->Prop_AddFlt("Trigger Volume (dB offset)", mfTriggerVolume, 0xff9a, 102.0f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Trigger time to full volume (s)", mfTriggerRampTime, 0, 10.0f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Untrigger Volume (dB offset)", mfUnTriggerVolume, 0xff9a, 102.0f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("UnTrigger time to full volume (s)", mfUnTriggerRampTime, 0, 10.0f, 1.0e38f);
+	IObject::Prop_Serialize();
 
 
-
-
-
-
-
-
-
-// }
+}
 
 
 void IAudioSetVolume::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b8cb0
