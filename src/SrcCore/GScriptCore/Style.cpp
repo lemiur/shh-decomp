@@ -62,6 +62,12 @@ void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x1
 	AddMissingAnims(arrayOfOne);
 }
 
+void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // STUB: SHH 0x111ad810
+{
+	// statement
+
+
+	// statement
 
 
 
@@ -69,45 +75,39 @@ void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x1
 
 
 
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+}
+
+void scripting::TStyle::ClearMissingAnims() // STUB: SHH 0x111ad9b0
+{
+	// statement
+	// statement
+}
 
 
+void scripting::TStyle::ReportMissingAnims() // STUB: SHH 0x111ad9d0
+{
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+	// statement
+}
 
 scripting::TStyle::~TStyle() // FUNCTION: SHH 0x111adac0
 {
@@ -127,49 +127,49 @@ void scripting::TStyle::FreeAnimations(bool Force) // STUB: SHH 0x111adb20 // Th
 }
 
 
+void scripting::TStyle::LoadAnimations(const char* names) // STUB: SHH 0x111adba0
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
 
 
 
 
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
 
 
 
 
+	// statement
+
+	// statement
+	// statement
 
 
 
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void scripting::TStyle::AddAnimRef(const TAnimRef& animref) // FUNCTION: SHH 0x111adec0
 {
@@ -181,61 +181,61 @@ void scripting::TStyle::AddAnimRef(const TAnimRef& animref) // FUNCTION: SHH 0x1
 
 
 
+void scripting::TStyle::SetSpeed(TAnimPlayState* playstate, float speed) // STUB: SHH 0x111adee0
+{
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+}
+
+void scripting::TStyle::SetSyncToDriver(TAnimPlayState* playstate, bool sync) // STUB: SHH 0x111adf90
+{
+	// statement
+
+	// statement
+
+
+	// statement
 
 
 
 
 
+	// statement
 
 
 
 
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+	// statement
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -252,20 +252,20 @@ float scripting::TStyle::GetLength() // FUNCTION: SHH 0x111ae0e0
 
 
 
+void scripting::TStyle::SetTime(TAnimPlayState* playstate, float time) // STUB: SHH 0x111ae150
+{
+	// statement
+
+	// statement
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 float scripting::TStyle::GetTime(TAnimPlayState* playstate) // FUNCTION: SHH 0x111ae280
@@ -306,9 +306,13 @@ void scripting::TStyle::GenerateNames(const char* name, TArray<TString>& outname
 
 
 
+void scripting::TStyle::InitializeStyle() // STUB: SHH 0x111ae3b0
+{
 
+	// statement
 
 
+	// statement
 
 
 
@@ -319,176 +323,172 @@ void scripting::TStyle::GenerateNames(const char* name, TArray<TString>& outname
 
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
 
 
 
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
 
+	// statement
+}
 
 
+void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // STUB: SHH 0x111ae590
+{
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
 
+void scripting::TStyle::InitializeStyle2Anim() // STUB: SHH 0x111ae840
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
+void scripting::TStyle::InitializeStyle3Anim() // STUB: SHH 0x111ae9f0
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
 
+void scripting::TStyle::InitializeStyle4Anim() // STUB: SHH 0x111aeba0
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
 
+void scripting::TStyle::InitializeStyle4AnimAndCenter() // STUB: SHH 0x111aed50
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
 
+void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // STUB: SHH 0x111aef00
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
 
+void scripting::TStyle::InitializeStyle5Anim() // STUB: SHH 0x111af0b0
+{
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
@@ -498,118 +498,256 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+void scripting::TStyle::InitializeStyle8Anim() // STUB: SHH 0x111af3c0
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+}
 
 
 
+void scripting::TStyle::InitializeStyle8AnimAndCenter() // STUB: SHH 0x111af590
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeStyle8AnimAndCenterAdditive() // STUB: SHH 0x111af760
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeStyle15Anim() // STUB: SHH 0x111af930
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+}
 
 
 
+void scripting::TStyle::InitializeStyle20Anim() // STUB: SHH 0x111afb20
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+}
 
 
 
+void scripting::TStyle::InitializeStyle20AnimAndCenter() // STUB: SHH 0x111afd10
+{
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeStyle40AnimAndCenter() // STUB: SHH 0x111aff00
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
+}
 
 
 
 
+void scripting::TStyle::InitializeMesh(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b00d0
+{
+	// statement
+	// statement
 
+	// statement
 
 
 
+	// statement
+	// statement
 
 
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
+	// statement
 
 
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
 
+	// statement
+	// statement
+}
 
 
+void scripting::TStyle::InitializeMesh1Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b05a0
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+}
 
 
+void scripting::TStyle::InitializeMesh1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b06a0
+{
+	// statement
+	// statement
+}
 
 
+void scripting::TStyle::InitializeMesh2Pose(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b06f0
+{
+	// statement
 
+	// statement
+}
 
 
 
+void scripting::TStyle::InitializeMesh1AnimAnd1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0760
+{
+	// statement
 
+	// statement
 
 
 
 
 
+	// statement
+}
 
 
+void scripting::TStyle::InitializeMesh2Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0840
+{
+	// statement
 
 
 
@@ -617,18 +755,36 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
 
 
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
+void scripting::TStyle::InitializeMesh3Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b09c0
+{
+	// statement
 
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+}
 
 
+void scripting::TStyle::InitializeMesh4Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0ad0
+{
+	// statement
 
 
 
@@ -636,9 +792,18 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 
+void scripting::TStyle::InitializeMesh4AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0c10
+{
+	// statement
 
 
 
@@ -646,29 +811,54 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
 
 
+	// statement
+}
 
 
+void scripting::TStyle::InitializeMesh5Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0d50
+{
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+}
 
 
+void scripting::TStyle::InitializeMeshNAnim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0e60
+{
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeMesh8Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b0f70
+{
+	// statement
 
 
 
@@ -676,11 +866,17 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeMesh8AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1040
+{
+	// statement
 
 
 
@@ -688,11 +884,17 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeMesh15Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1110
+{
+	// statement
 
 
 
@@ -700,11 +902,18 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
+	// statement
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeMesh20Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1200
+{
+	// statement
 
 
 
@@ -712,12 +921,20 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
+}
 
 
 
+void scripting::TStyle::InitializeMesh20AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1310
+{
 
+	// statement
 
 
 
@@ -726,15 +943,23 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
 
+	// statement
+	// statement
+	// statement
 
 
 
+}
 
 
 
+void scripting::TStyle::InitializeMesh40AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // STUB: SHH 0x111b1420
+{
 
+	// statement
 
 
 
@@ -742,292 +967,67 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
+	// statement
 
 
+	// statement
 
 
 
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 
+void scripting::TStyle::UpdateWeight(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b15a0
+{
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
 
 
 
 
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
 
 
+}
 
 
 
 
+void scripting::TStyle::UpdateWeight1Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b16c0
+{
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void scripting::TStyle::SetParams2Anim(float x) // STUB: SHH 0x111b1750 // The mixed-precision clamp still writes its result to a different destination.
 {
@@ -1040,47 +1040,47 @@ void scripting::TStyle::SetParams1AnimAnd1Additive(float x) // FUNCTION: SHH 0x1
 	SetParams2Anim(x);
 }
 
+void scripting::TStyle::UpdateWeight1AnimAnd1Additive(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b17e0
+{
+	// statement
+
+	// statement
+	// statement
+}
+
+void scripting::TStyle::UpdateWeight2Pose(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1870
+{
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+	// statement
+
+
+
+}
+
+void scripting::TStyle::UpdateWeight2Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1970
+{
+	// statement
 
 
 
 
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void scripting::TStyle::SetParams3Anim(float x) // STUB: SHH 0x111b1a60 // The mixed-precision clamp still writes its result to a different destination.
 {
@@ -1093,6 +1093,9 @@ void scripting::TStyle::SetParams2Pose(float x) // FUNCTION: SHH 0x111b1ad0
 	SetParams3Anim(x);
 }
 
+void scripting::TStyle::UpdateWeight3Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1af0
+{
+	// statement
 
 
 
@@ -1100,27 +1103,24 @@ void scripting::TStyle::SetParams2Pose(float x) // FUNCTION: SHH 0x111b1ad0
 
 
 
+	// statement
 
 
+	// statement
 
 
+	// statement
+
+	// statement
+
+	// statement
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+	// statement
+}
 
 void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
 {
@@ -1130,6 +1130,9 @@ void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
 }
 
 
+void scripting::TStyle::UpdateWeight4Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b1ce0
+{
+	// statement
 
 
 
@@ -1137,42 +1140,39 @@ void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
 
 
 
+	// statement
 
 
 
 
+	// statement
+
+	// statement
+	// statement
 
 
 
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+	// statement
 
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // STUB: SHH 0x111b1fb0 // The mixed-precision clamp still writes its result to a different destination.
 {
@@ -1180,6 +1180,9 @@ void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // STUB: SHH 0
 	y_4AnimAndCenter = MathMin(MathMax(y, -1.0), 1.0);
 }
 
+void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b2090
+{
+	// statement
 
 
 
@@ -1187,32 +1190,29 @@ void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // STUB: SHH 0
 
 
 
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
 
 void scripting::TStyle::SetParams5Anim(float x, float y) // STUB: SHH 0x111b22b0 // The mixed-precision clamp still writes its result to a different destination.
@@ -1221,6 +1221,9 @@ void scripting::TStyle::SetParams5Anim(float x, float y) // STUB: SHH 0x111b22b0
 	y_5Anim = MathMin(MathMax(y, -1.0), 1.0);
 }
 
+void scripting::TStyle::UpdateWeight5Anim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b2390
+{
+	// statement
 
 
 
@@ -1241,58 +1244,55 @@ void scripting::TStyle::SetParams5Anim(float x, float y) // STUB: SHH 0x111b22b0
 
 
 
+	// statement
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void scripting::TStyle::SetNumberOfPoseFrames(int top, int right, int bottom, int left) // FUNCTION: SHH 0x111b2700
 {
@@ -1304,6 +1304,9 @@ void scripting::TStyle::SetParamsNAnim(float x, float y) // FUNCTION: SHH 0x111b
 	SetParams5Anim(x, y);
 }
 
+void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float styleweight) // STUB: SHH 0x111b2750
+{
+	// statement
 
 
 
@@ -1324,12 +1327,16 @@ void scripting::TStyle::SetParamsNAnim(float x, float y) // FUNCTION: SHH 0x111b
 
 
 
+	// statement
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
 
 
 
@@ -1341,37 +1348,53 @@ void scripting::TStyle::SetParamsNAnim(float x, float y) // FUNCTION: SHH 0x111b
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
@@ -1402,36 +1425,13 @@ void scripting::TStyle::SetParamsNAnim(float x, float y) // FUNCTION: SHH 0x111b
 
 
 
+	// statement
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void scripting::TStyle::SetParams8Anim(float angle, float throttle) // FUNCTION: SHH 0x111b2c00
 {

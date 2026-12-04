@@ -44,109 +44,109 @@ void _UI::TUIHealthBarScript::Init() // FUNCTION: SHH 0x10d8e400
 	InitHealthBarData();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-void _UI::TUIHealthBarScript::OnMapUnload() // FUNCTION: SHH 0x10d8e480
+void _UI::TUIHealthBarScript::InitInLevel() // STUB: SHH 0x10d8e420
 {
-	if (IsActive())
-		Deactivate();
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
 }
 
+void _UI::TUIHealthBarScript::Tick(float elapsed) // STUB: SHH 0x10d8e4b0
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
+	// statement
 
+}
 
+void _UI::TUIHealthBarScript::Activate(float activeTime) // STUB: SHH 0x10d8e8b0
+{
+	// statement
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 void _UI::TUIHealthBarScript::Deactivate() // FUNCTION: SHH 0x10d8ea90
 {
@@ -165,75 +165,75 @@ void _UI::TUIHealthBarScript::Deactivate() // FUNCTION: SHH 0x10d8ea90
 
 
 
+void _UI::TUIHealthBarScript::IncreaseMax() // STUB: SHH 0x10d8eb10
+{
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUIHealthBarScript::TurnOffAllHealthBars() // STUB: SHH 0x10d8ec80
+{
+	// statement
 
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+}
 
+void _UI::TUIHealthBarScript::TurnOnActiveHealthBar() // STUB: SHH 0x10d8eea0
+{
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
+}
 
+int _UI::TUIHealthBarScript::GetMaxHealthIncreasesFound() const // STUB: SHH 0x10d8f130
+{
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 _UI::TUIController* _UI::TUIHealthBarScript::GetHealthBarActivateController() const // FUNCTION: SHH 0x10d8f2c0
 {
@@ -245,7 +245,113 @@ _UI::TUIController* _UI::TUIHealthBarScript::GetHealthBarDeactivateController() 
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("HealthBarDeactivate"));
 }
 
+void _UI::TUIHealthBarScript::InitHealthBarData() // STUB: SHH 0x10d8f420
+{
+	// statement
+	// statement
+	// statement
 
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+
+
+	// statement
+}
+
+void _UI::TUIHealthBarScript::OnMapUnload() // FUNCTION: SHH 0x10d8e480
+{
+	if (IsActive())
+		Deactivate();
+}
 
 // FUNCTION: SHH 0x10d911a0 ??$rtti_cast@UTUIControllerTimer@_UI@@@@YAPAUTUIControllerTimer@_UI@@PAUTRTTI@@@Z
 template _UI::TUIControllerTimer* rtti_cast<_UI::TUIControllerTimer>(TRTTI*);

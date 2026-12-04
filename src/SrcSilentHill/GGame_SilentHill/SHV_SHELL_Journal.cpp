@@ -45,114 +45,114 @@ int _UI::TUIObjectiveScript::GetEntriesPerPage() const // FUNCTION: SHH 0x10d912
 }
 
 
+void _UI::TUIObjectiveScript::SetupLocalObjectiveList() // STUB: SHH 0x10d91350
+{
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
+}
 
+void _UI::TUIObjectiveScript::UpdateCurrentPage() // STUB: SHH 0x10d91500
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+}
 
+void _UI::TUIObjectiveScript::Activate() // STUB: SHH 0x10d91900
+{
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUIObjectiveScript::Deactivate() // STUB: SHH 0x10d919e0
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUIObjectiveScript::GetObjectiveScreenItemList(TArray<_UI::TUITextScreenItem *>& dObjectiveScreenItemList) const // STUB: SHH 0x10d91ab0
+{
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 _UI::TUIScreenItem* _UI::TUIObjectiveScript::GetObjectiveListScreenItem() const // FUNCTION: SHH 0x10d91b80
 {
@@ -175,35 +175,35 @@ _UI::TUIJournalScript::~TUIJournalScript() // FUNCTION: SHH 0x10d91cc0
 }
 
 
+bool _UI::TUIJournalScript::Call(TIDString) // STUB: SHH 0x10d91d40
+{
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void _UI::TUIJournalScript::OnMapUnload() // FUNCTION: SHH 0x10d92260
 {
@@ -233,84 +233,84 @@ void _UI::TUIJournalScript::Deactivate() // FUNCTION: SHH 0x10d922f0
 	m_bActive = false;
 }
 
+void _UI::TUIJournalScript::PopulateLocalJournalEntryList(EJournalEntryType eJournalEntryType) // STUB: SHH 0x10d92320
+{
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
 
 
 
+	// statement
 
 
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+}
 
+void _UI::TUIJournalScript::UpdateJournalEntryScreenItems() // STUB: SHH 0x10d925b0
+{
+	// statement
+	// statement
 
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 void _UI::TUIJournalScript::CreatePage() // FUNCTION: SHH 0x10d92910
 {
@@ -350,24 +350,24 @@ bool _UI::TUIJournalScript::DecrementPage() // FUNCTION: SHH 0x10d92a20
 	return true;
 }
 
+bool _UI::TUIJournalScript::UpdatePhoto(const TIDString& photoName) // STUB: SHH 0x10d92a90
+{
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void _UI::TUIJournalScript::ClearPhoto() // FUNCTION: SHH 0x10d92b80
 {
@@ -385,105 +385,105 @@ void _UI::TUIJournalScript::ClearPhoto() // FUNCTION: SHH 0x10d92b80
 
 
 
+void _UI::TUIJournalScript::UpdateArrows() // STUB: SHH 0x10d92be0
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+}
 
+void _UI::TUIJournalScript::UpdateEmptyText(EJournalEntryType eJournalEntryType) // STUB: SHH 0x10d92d90
+{
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
+void _UI::TUIJournalScript::Tick(float elapsed) // STUB: SHH 0x10d93090
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
 
+	// statement
 
 
 
+	// statement
 
+	// statement
 
 
 
+	// statement
+	// statement
 
 
 
+}
 
+void _UI::TUIJournalScript::GetJournalTextList(TArray<_UI::TUIWordWrappedTextScreenItem *>& dJournalTextList) const // STUB: SHH 0x10d93390
+{
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 _UI::TUIScreenItem* _UI::TUIJournalScript::GetJournalTextContainer() const // FUNCTION: SHH 0x10d93450
 {

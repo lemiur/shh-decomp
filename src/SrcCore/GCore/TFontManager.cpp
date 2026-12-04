@@ -104,19 +104,19 @@ TFontCharacter* TFontCharacterSerializer::operator()(TXMLPropertyFormatter& f, c
 
 
 
+TFont::TFont(const TString& fontName) // STUB: SHH 0x107e25f0
+{
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 TFont::~TFont() // FUNCTION: SHH 0x107e27e0 // Verify resource unlock and the destructor's exception cleanup.
@@ -138,58 +138,58 @@ void TFont::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e2890 
 	f.XML_ElementInstanceList(TFontCharacterSerializer(), m_dCharacterList, INT_MAX);
 }
 
+void TFont::LoadTexture(const TString& textureFile) // STUB: SHH 0x107e2950
+{
+	// statement
+
+	// statement
+
+	// statement
 
 
 
+	// statement
+	// statement
+}
+
+void TFont::LoadResource(const TString& resourceFile) // STUB: SHH 0x107e2ab0
+{
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+}
+
+void TFont::CreateHashTable(const TString& resourceFile) // STUB: SHH 0x107e2ce0
+{
+	// statement
+
+	// statement
+
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
 
+	// statement
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+}
 
 
 TFontCharacter* TFont::FindCharacter(unsigned short character) const // FUNCTION: SHH 0x107e2e70 // Verify bucket lookup and uppercase fallback codegen.
@@ -210,35 +210,35 @@ TFontCharacter* TFont::FindCharacter(unsigned short character) const // FUNCTION
 	return 0;
 }
 
+float TFont::GetStringWidth(const unsigned short* pString, float widthScale) const // STUB: SHH 0x107e2f30
+{
 
 
 
 
 
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
 
 
 
 
 
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0.0f;
+}
 
 
 unsigned int TFont::GetRenderFlags() const // FUNCTION: SHH 0x107e3060 // The original-unit byte and referent check is pending.
@@ -286,154 +286,154 @@ bool TFont::ClearSpecialFormatting(const unsigned short*& nextChar) const // FUN
 	return true;
 }
 
+bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned short*& nextChar) const // STUB: SHH 0x107e3180
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
 
 
 
 
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
 
+	return false;
+}
 
+void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520
+{
+	// statement
 
+	// statement
 
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -502,62 +502,62 @@ void TFontManager::AddFont(TFont* pFont) // FUNCTION: SHH 0x107e3df0 // Verify t
 		m_dFontList.Add(pFont);
 	}
 }
+void TFontManager::RemoveFont(TFont* pFont) // STUB: SHH 0x107e3ee0
+{
+	// statement
+
+	// statement
 
 
 
+	// statement
+
+	// statement
 
 
 
+	// statement
+
+	// statement
+	// statement
+}
+
+void TFontManager::LoadFont(const char* fontName) // STUB: SHH 0x107e40a0
+{
+	// statement
+
+	// statement
+
+	// statement
 
 
 
+	// statement
+
+	// statement
+
+	// statement
 
 
 
+	// statement
+}
+
+void TFontManager::UnloadFont(TIDString) // STUB: SHH 0x107e4270
+{
+	// statement
+
+	// statement
+
+	// statement
+	// statement
 
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// statement
+	// statement
+}
 
 
 TFont* TFontManager::GetFontByName(TIDString fontName) const // STUB: SHH 0x107e43e0 // The name comparison and search-string lifetimes still produce a smaller frame.

@@ -42,60 +42,60 @@ template void opt::Destroy<TSilentHillRP_Mode*>(TSilentHillRP_Mode*, TSilentHill
 template void TArray<TSilentHillRP_LocationEntry>::SetLength(int, TSilentHillRP_LocationEntry const&);
 // FUNCTION: SHH 0x10e48b20 ?SetLength@?$TArray@UTSilentHillRP_Mode@@@@QAEXHABUTSilentHillRP_Mode@@@Z
 template void TArray<TSilentHillRP_Mode>::SetLength(int, TSilentHillRP_Mode const&);
-// FUNCTION: SHH 0x10e49110 ?Reset@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXXZ
-template void TArray<TSilentHillRP_LocationEntry>::Reset();
-// FUNCTION: SHH 0x10e49260 ?Add@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEHABUTSilentHillRP_LocationEntry@@@Z
-template int TArray<TSilentHillRP_LocationEntry>::Add(TSilentHillRP_LocationEntry const&);
-// FUNCTION: SHH 0x10e49480 ?Erase@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXPAUTSilentHillRP_LocationEntry@@0@Z
-template void TArray<TSilentHillRP_LocationEntry>::Erase(TSilentHillRP_LocationEntry*, TSilentHillRP_LocationEntry*);
-// FUNCTION: SHH 0x10e49580 ?SetAllocLength@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXH@Z
-template void TArray<TSilentHillRP_LocationEntry>::SetAllocLength(int);
-// FUNCTION: SHH 0x10e496f0 ?Expand@?$TArray@UTSilentHillRP_LocationEntry@@@@AAEXH@Z
-template void TArray<TSilentHillRP_LocationEntry>::Expand(int);
-// FUNCTION: SHH 0x10e49790 ?Reset@?$TArray@UTSilentHillRP_Mode@@@@QAEXXZ
-template void TArray<TSilentHillRP_Mode>::Reset();
-// FUNCTION: SHH 0x10e498e0 ?Add@?$TArray@UTSilentHillRP_Mode@@@@QAEHABUTSilentHillRP_Mode@@@Z
-template int TArray<TSilentHillRP_Mode>::Add(TSilentHillRP_Mode const&);
-// FUNCTION: SHH 0x10e49b00 ?Erase@?$TArray@UTSilentHillRP_Mode@@@@QAEXPAUTSilentHillRP_Mode@@0@Z
-template void TArray<TSilentHillRP_Mode>::Erase(TSilentHillRP_Mode*, TSilentHillRP_Mode*);
-// FUNCTION: SHH 0x10e49c00 ?SetAllocLength@?$TArray@UTSilentHillRP_Mode@@@@QAEXH@Z
-template void TArray<TSilentHillRP_Mode>::SetAllocLength(int);
-// FUNCTION: SHH 0x10e49d70 ?Expand@?$TArray@UTSilentHillRP_Mode@@@@AAEXH@Z
-template void TArray<TSilentHillRP_Mode>::Expand(int);
-// FUNCTION: SHH 0x10e4a010 ?Allocate@?$TArray@UTSilentHillRP_LocationEntry@@@@CAPAUTSilentHillRP_LocationEntry@@H@Z
-template TSilentHillRP_LocationEntry* TArray<TSilentHillRP_LocationEntry>::Allocate(int);
-// FUNCTION: SHH 0x10e4a060 ?MoveToNewBuffer@?$TArray@UTSilentHillRP_LocationEntry@@@@AAEXXZ
-template void TArray<TSilentHillRP_LocationEntry>::MoveToNewBuffer();
-// FUNCTION: SHH 0x10e4a0e0 ??$Add@PBUTSilentHillRP_LocationEntry@@@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXPBUTSilentHillRP_LocationEntry@@0@Z
-template void TArray<TSilentHillRP_LocationEntry>::Add<TSilentHillRP_LocationEntry const*>(TSilentHillRP_LocationEntry const*, TSilentHillRP_LocationEntry const*);
-// FUNCTION: SHH 0x10e4a210 ?Allocate@?$TArray@UTSilentHillRP_Mode@@@@CAPAUTSilentHillRP_Mode@@H@Z
-template TSilentHillRP_Mode* TArray<TSilentHillRP_Mode>::Allocate(int);
-// FUNCTION: SHH 0x10e4a260 ?MoveToNewBuffer@?$TArray@UTSilentHillRP_Mode@@@@AAEXXZ
-template void TArray<TSilentHillRP_Mode>::MoveToNewBuffer();
-// FUNCTION: SHH 0x10e4a2e0 ??$Add@PBUTSilentHillRP_Mode@@@?$TArray@UTSilentHillRP_Mode@@@@QAEXPBUTSilentHillRP_Mode@@0@Z
-template void TArray<TSilentHillRP_Mode>::Add<TSilentHillRP_Mode const*>(TSilentHillRP_Mode const*, TSilentHillRP_Mode const*);
-// FUNCTION: SHH 0x10e47100 ??_G?$TArray@UTSilentHillRP_LocationEntry@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10e47140 ??_G?$TArray@UTSilentHillRP_Mode@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10e491d0 ?Add@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXABU1@@Z
-template void TArray<TSilentHillRP_LocationEntry>::Add(TArray<TSilentHillRP_LocationEntry> const&);
-// FUNCTION: SHH 0x10e49850 ?Add@?$TArray@UTSilentHillRP_Mode@@@@QAEXABU1@@Z
-template void TArray<TSilentHillRP_Mode>::Add(TArray<TSilentHillRP_Mode> const&);
-// FUNCTION: SHH 0x10e487f0 ??4?$TArray@UTSilentHillRP_LocationEntry@@@@QAEAAU0@ABU0@@Z
-template TArray<TSilentHillRP_LocationEntry>& TArray<TSilentHillRP_LocationEntry>::operator=(TArray<TSilentHillRP_LocationEntry> const&);
-// FUNCTION: SHH 0x10e48a40 ??4?$TArray@UTSilentHillRP_Mode@@@@QAEAAU0@ABU0@@Z
-template TArray<TSilentHillRP_Mode>& TArray<TSilentHillRP_Mode>::operator=(TArray<TSilentHillRP_Mode> const&);
-// FUNCTION: SHH 0x10e47eb0 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
-// FUNCTION: SHH 0x10e48040 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
-// FUNCTION: SHH 0x10e48160 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
-// FUNCTION: SHH 0x10e48330 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
-// FUNCTION: SHH 0x10e484c0 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
-// FUNCTION: SHH 0x10e485e0 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
+void ISilentHillRichPresence::PreCache() // STUB: SHH 0x10e443a0
+{
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TSilentHillRichPresenceDatabase ISilentHillRichPresence::m_Database;
 TArray<const char*> ISilentHillRichPresence::m_dRichPresenceList;
@@ -315,6 +315,509 @@ void TSilentHillRichPresenceDatabase::SlayEd_GetNameList(TArray<const char*>& dE
 
 // FUNCTION: SHH 0x10e45740 ?GetTypeInfo@ISilentHillRichPresence@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e45770 ?IsTypeOf@ISilentHillRichPresence@@UBE_NUTTypeInfoPrim@@@Z
+void TSilentHillRP_LocationEntry::Set(bool bNightmare) // STUB: SHH 0x10e44df0
+{
+	// statement
+	// statement
+
+}
+
+
+
+// FUNCTION: SHH 0x10e4a410 ??$Serialize@UTSilentHillRichPresenceDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillRichPresenceDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillRichPresenceDatabase&, TArchive&);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TSilentHillRichPresenceDatabase::SlayEd_GetLocationList(TArray<char const *>& dEntryNameList) // STUB: SHH 0x10e45180
+{
+	// statement
+	// statement
+
+	// statement
+
+}
+
+// FUNCTION: SHH 0x10e49110 ?Reset@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXXZ
+template void TArray<TSilentHillRP_LocationEntry>::Reset();
+// FUNCTION: SHH 0x10e49260 ?Add@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEHABUTSilentHillRP_LocationEntry@@@Z
+template int TArray<TSilentHillRP_LocationEntry>::Add(TSilentHillRP_LocationEntry const&);
+// FUNCTION: SHH 0x10e49480 ?Erase@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXPAUTSilentHillRP_LocationEntry@@0@Z
+template void TArray<TSilentHillRP_LocationEntry>::Erase(TSilentHillRP_LocationEntry*, TSilentHillRP_LocationEntry*);
+// FUNCTION: SHH 0x10e49580 ?SetAllocLength@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXH@Z
+template void TArray<TSilentHillRP_LocationEntry>::SetAllocLength(int);
+// FUNCTION: SHH 0x10e496f0 ?Expand@?$TArray@UTSilentHillRP_LocationEntry@@@@AAEXH@Z
+template void TArray<TSilentHillRP_LocationEntry>::Expand(int);
+// FUNCTION: SHH 0x10e49790 ?Reset@?$TArray@UTSilentHillRP_Mode@@@@QAEXXZ
+template void TArray<TSilentHillRP_Mode>::Reset();
+// FUNCTION: SHH 0x10e498e0 ?Add@?$TArray@UTSilentHillRP_Mode@@@@QAEHABUTSilentHillRP_Mode@@@Z
+template int TArray<TSilentHillRP_Mode>::Add(TSilentHillRP_Mode const&);
+// FUNCTION: SHH 0x10e49b00 ?Erase@?$TArray@UTSilentHillRP_Mode@@@@QAEXPAUTSilentHillRP_Mode@@0@Z
+template void TArray<TSilentHillRP_Mode>::Erase(TSilentHillRP_Mode*, TSilentHillRP_Mode*);
+// FUNCTION: SHH 0x10e49c00 ?SetAllocLength@?$TArray@UTSilentHillRP_Mode@@@@QAEXH@Z
+template void TArray<TSilentHillRP_Mode>::SetAllocLength(int);
+// FUNCTION: SHH 0x10e49d70 ?Expand@?$TArray@UTSilentHillRP_Mode@@@@AAEXH@Z
+template void TArray<TSilentHillRP_Mode>::Expand(int);
+// FUNCTION: SHH 0x10e4a010 ?Allocate@?$TArray@UTSilentHillRP_LocationEntry@@@@CAPAUTSilentHillRP_LocationEntry@@H@Z
+template TSilentHillRP_LocationEntry* TArray<TSilentHillRP_LocationEntry>::Allocate(int);
+// FUNCTION: SHH 0x10e4a060 ?MoveToNewBuffer@?$TArray@UTSilentHillRP_LocationEntry@@@@AAEXXZ
+template void TArray<TSilentHillRP_LocationEntry>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10e4a0e0 ??$Add@PBUTSilentHillRP_LocationEntry@@@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXPBUTSilentHillRP_LocationEntry@@0@Z
+template void TArray<TSilentHillRP_LocationEntry>::Add<TSilentHillRP_LocationEntry const*>(TSilentHillRP_LocationEntry const*, TSilentHillRP_LocationEntry const*);
+// FUNCTION: SHH 0x10e4a210 ?Allocate@?$TArray@UTSilentHillRP_Mode@@@@CAPAUTSilentHillRP_Mode@@H@Z
+template TSilentHillRP_Mode* TArray<TSilentHillRP_Mode>::Allocate(int);
+// FUNCTION: SHH 0x10e4a260 ?MoveToNewBuffer@?$TArray@UTSilentHillRP_Mode@@@@AAEXXZ
+template void TArray<TSilentHillRP_Mode>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10e4a2e0 ??$Add@PBUTSilentHillRP_Mode@@@?$TArray@UTSilentHillRP_Mode@@@@QAEXPBUTSilentHillRP_Mode@@0@Z
+template void TArray<TSilentHillRP_Mode>::Add<TSilentHillRP_Mode const*>(TSilentHillRP_Mode const*, TSilentHillRP_Mode const*);
+// FUNCTION: SHH 0x10e47100 ??_G?$TArray@UTSilentHillRP_LocationEntry@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e47140 ??_G?$TArray@UTSilentHillRP_Mode@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e491d0 ?Add@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXABU1@@Z
+template void TArray<TSilentHillRP_LocationEntry>::Add(TArray<TSilentHillRP_LocationEntry> const&);
+// FUNCTION: SHH 0x10e49850 ?Add@?$TArray@UTSilentHillRP_Mode@@@@QAEXABU1@@Z
+template void TArray<TSilentHillRP_Mode>::Add(TArray<TSilentHillRP_Mode> const&);
+// FUNCTION: SHH 0x10e487f0 ??4?$TArray@UTSilentHillRP_LocationEntry@@@@QAEAAU0@ABU0@@Z
+template TArray<TSilentHillRP_LocationEntry>& TArray<TSilentHillRP_LocationEntry>::operator=(TArray<TSilentHillRP_LocationEntry> const&);
+// FUNCTION: SHH 0x10e48a40 ??4?$TArray@UTSilentHillRP_Mode@@@@QAEAAU0@ABU0@@Z
+template TArray<TSilentHillRP_Mode>& TArray<TSilentHillRP_Mode>::operator=(TArray<TSilentHillRP_Mode> const&);
+// FUNCTION: SHH 0x10e47eb0 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
+// FUNCTION: SHH 0x10e48040 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
+// FUNCTION: SHH 0x10e48160 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_Mode>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_Mode>&, int);
+// FUNCTION: SHH 0x10e48330 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
+// FUNCTION: SHH 0x10e484c0 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
+// FUNCTION: SHH 0x10e485e0 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_LocationEntry>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillRP_LocationEntry>&, int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10e45800 ?GetParentTypeInfo@ISilentHillRichPresence@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e45830 ?GetTypeName@ISilentHillRichPresence@@UAEPBDXZ
 // FUNCTION: SHH 0x10e45850 ?IsEditorType@ISilentHillRichPresence@@UBE_NXZ
@@ -324,5 +827,6 @@ void TSilentHillRichPresenceDatabase::SlayEd_GetNameList(TArray<const char*>& dE
 // FUNCTION: SHH 0x10e4aae0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillRichPresence@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e4ac80 ??_G?$TScriptDefTemplate@UISilentHillRichPresence@@@@UAEPAXI@Z
 
-// FUNCTION: SHH 0x10e4a410 ??$Serialize@UTSilentHillRichPresenceDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillRichPresenceDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillRichPresenceDatabase&, TArchive&);
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10e487b0 ??1TSilentHillRP_Mode@@QAE@XZ
+// FUNCTION: SHH 0x10e487d0 ??1TSilentHillRP_LocationEntry@@QAE@XZ
