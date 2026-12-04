@@ -526,3 +526,20 @@ template void TXMLPropertyFormatter::XML_ElementList<TPickupLoadRules::TLevelPic
 struct TWeaponInfo;
 // FUNCTION: SHH 0x10452ed0 ?Insert@?$TArray@UTWeaponInfo@@@@QAEPAUTWeaponInfo@@PAU2@ABU2@@Z
 template TWeaponInfo* TArray<TWeaponInfo>::Insert(TWeaponInfo*, TWeaponInfo const&);
+// STUB: SHH 0x104536c0 ??$Res_DeserializeBinary@UTPickupLoadRules@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+#include "XMLDataLoader.hpp"
+template void* TXMLDataLoader::Res_DeserializeBinary<TPickupLoadRules>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10453be0 ??$Res_DeserializeText@UTPickupLoadRules@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TPickupLoadRules>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x104543e0 ??$XML_DeserializeBinary@UTPickupLoadRules@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPickupLoadRules@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TPickupLoadRules>(TPickupLoadRules&, TArchive&);
+// FUNCTION: SHH 0x10454640 ??$XML_DeserializeText@UTPickupLoadRules@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTPickupLoadRules@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TPickupLoadRules>(char const*, TPickupLoadRules&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10454770 ??$XML_SerializeBinary@UTPickupLoadRules@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPickupLoadRules@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TPickupLoadRules>(TPickupLoadRules&, TArchive&);
+// STUB: SHH 0x10455100 ??$Serialize@UTPickupLoadRules@@@TXMLPropertyFormatter@@AAEXPBDAAUTPickupLoadRules@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TPickupLoadRules>(char const*, TPickupLoadRules&, TArchive&);
+// FUNCTION: SHH 0x10455ba0 ??$XML_DeserializeText@UTPickupLoadRules@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTPickupLoadRules@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TPickupLoadRules>(char const*, TPickupLoadRules&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x104560b0 ??$Deserialize@UTPickupLoadRules@@@TXMLPropertyFormatter@@AAEXPBDAAUTPickupLoadRules@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TPickupLoadRules>(char const*, TPickupLoadRules&, TXMLPropNodeLink const*);

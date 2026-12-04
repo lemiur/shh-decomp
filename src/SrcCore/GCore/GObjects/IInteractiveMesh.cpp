@@ -14387,3 +14387,50 @@ TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2
 #include "IMovingProp.h"
 // FUNCTION: SHH 0x103e4720 ??$rtti_cast@UIMovingProp@@@@YAPAUIMovingProp@@PAUTRTTI@@@Z
 template IMovingProp* rtti_cast<IMovingProp>(TRTTI*);
+// STUB: SHH 0x103e3650 ??$XML_SerializeBinary@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshXML@@ABUTFileName@@@Z
+#include "XMLDataLoader.hpp"
+template bool TXMLDataLoader::XML_SerializeBinary<TInteractiveMeshXML>(TInteractiveMeshXML&, TFileName const&);
+// STUB: SHH 0x103e3840 ??$XML_SerializeText@UTInteractiveMeshBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshBindSystem@@ABUTFileName@@PAX@Z
+template bool TXMLDataLoader::XML_SerializeText<TInteractiveMeshBindSystem>(char const*, TInteractiveMeshBindSystem&, TFileName const&, void*);
+// STUB: SHH 0x103e3ac0 ??$XML_SerializeBinary@UTInteractiveMeshBindSystem@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshBindSystem@@ABUTFileName@@@Z
+template bool TXMLDataLoader::XML_SerializeBinary<TInteractiveMeshBindSystem>(TInteractiveMeshBindSystem&, TFileName const&);
+// STUB: SHH 0x103e3cb0 ??$XML_SerializeText@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@PAX@Z
+template bool TXMLDataLoader::XML_SerializeText<TInteractiveMeshScriptBindsXML>(char const*, TInteractiveMeshScriptBindsXML&, TFileName const&, void*);
+// STUB: SHH 0x103e3f30 ??$XML_SerializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@@Z
+template bool TXMLDataLoader::XML_SerializeBinary<TInteractiveMeshScriptBindsXML>(TInteractiveMeshScriptBindsXML&, TFileName const&);
+// FUNCTION: SHH 0x103f0950 ??$Res_DeserializeBinary@UTInteractiveMeshXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TInteractiveMeshXML>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x103f0e70 ??$Res_DeserializeText@UTInteractiveMeshXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TInteractiveMeshXML>(TArchive&, int, TFileName const&, void*);
+// STUB: SHH 0x103f13a0 ??$XML_SerializeBinary@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TInteractiveMeshXML>(TInteractiveMeshXML&, TArchive&);
+// FUNCTION: SHH 0x103f14a0 ??$XML_SerializeBinary@UTInteractiveMeshBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshBindSystem@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TInteractiveMeshBindSystem>(TInteractiveMeshBindSystem&, TArchive&);
+// STUB: SHH 0x103f15a0 ??$XML_SerializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TInteractiveMeshScriptBindsXML>(TInteractiveMeshScriptBindsXML&, TArchive&);
+// FUNCTION: SHH 0x103f2980 ??$Res_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TMeshAttachmentInfo>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x103f2ea0 ??$Res_DeserializeText@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TMeshAttachmentInfo>(TArchive&, int, TFileName const&, void*);
+// STUB: SHH 0x10400500 ??$XML_DeserializeBinary@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TInteractiveMeshXML>(TInteractiveMeshXML&, TArchive&);
+// FUNCTION: SHH 0x10400750 ??$XML_DeserializeText@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshXML@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInteractiveMeshXML>(char const*, TInteractiveMeshXML&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x10400880 ??$Serialize@UTInteractiveMeshXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TInteractiveMeshXML>(char const*, TInteractiveMeshXML&, TArchive&);
+// STUB: SHH 0x10400990 ??$SerializeMain@UTInteractiveMeshBindSystem@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInteractiveMeshBindSystem@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::SerializeMain<TInteractiveMeshBindSystem>(char const*, TInteractiveMeshBindSystem&, TString const&, TFileName const&, TSaxParserInterface*);
+// STUB: SHH 0x10400b90 ??$Serialize@UTInteractiveMeshBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshBindSystem@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TInteractiveMeshBindSystem>(char const*, TInteractiveMeshBindSystem&, TArchive&);
+// STUB: SHH 0x10400cd0 ??$XML_Element@UTScriptBindList@@@TXMLPropertyFormatter@@QAEXPBDAAUTScriptBindList@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TScriptBindList>(char const*, TScriptBindList&, char const*, char const*);
+// FUNCTION: SHH 0x10400e10 ??$XML_Element@UTScriptBindList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTScriptBindList@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TScriptBindList>(TXMLPropertyFormatter&, char const*, TScriptBindList&, char const*, char const*);
+// STUB: SHH 0x104010b0 ??$SerializeMain@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::SerializeMain<TInteractiveMeshScriptBindsXML>(char const*, TInteractiveMeshScriptBindsXML&, TString const&, TFileName const&, TSaxParserInterface*);
+// STUB: SHH 0x104012b0 ??$Serialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TInteractiveMeshScriptBindsXML>(char const*, TInteractiveMeshScriptBindsXML&, TArchive&);
+// FUNCTION: SHH 0x1040d910 ??$XML_DeserializeText@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInteractiveMeshXML>(char const*, TInteractiveMeshXML&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x10414d50 ??$Deserialize@UTInteractiveMeshXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshXML@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TInteractiveMeshXML>(char const*, TInteractiveMeshXML&, TXMLPropNodeLink const*);

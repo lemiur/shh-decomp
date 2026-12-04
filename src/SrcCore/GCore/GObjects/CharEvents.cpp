@@ -886,3 +886,6 @@ template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatte
 // FUNCTION: SHH 0x1072a3d0 ??$SerializeAttribute@F@TXMLPropNodeLink@@QAEXPBDABF@Z
 // FUNCTION: SHH 0x1072ac30 ??$UninitializedCopy@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00@Z
 // FUNCTION: SHH 0x1072acf0 ??$MoveOpt@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@detail@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00U?$IsPODTag@$0A@@01@@Z
+// STUB: SHH 0x10727060 ??$XML_ElementList@UTXMLMoveCondition@TCharEvent_AINotifySound@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@H@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ElementList<TCharEvent_AINotifySound::TXMLMoveCondition>(char const*, TArray<TCharEvent_AINotifySound::TXMLMoveCondition>&, int);

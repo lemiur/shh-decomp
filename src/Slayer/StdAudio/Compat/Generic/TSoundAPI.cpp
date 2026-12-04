@@ -1861,8 +1861,11 @@ void TSoundAPI::ChangeReverbPreset(int nPreset, const StdAudio::StdAudioReverbPa
 // FUNCTION: SHH 0x10c876a0 ?AllocNode@?$THash@UConfigCueInfo@TSoundAPI@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x10c87720 ?FreeNode@?$THash@UConfigCueInfo@TSoundAPI@@@@IAEXPAUTHashNode@1@@Z
 // STUB: SHH 0x10c877b0 ??$Res_DeserializeBinary@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The hierarchy binary resource callback needs the archive reader.
+#include "XMLDataLoader.hpp"
+template void* TXMLDataLoader::Res_DeserializeBinary<StdAudio::StdAudioHierarchy>(TArchive&, int, TFileName const&, void*);
 // STUB: SHH 0x10c87950 ??$XML_DeserializeDelegate@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SA_NPBDAAUStdAudioHierarchy@StdAudio@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // Hierarchy resource lookup and binary fallback are unresolved.
-// STUB: SHH 0x10c87cc0 ??$Res_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The hierarchy text resource callback needs the archive reader.
+// FUNCTION: SHH 0x10c87cc0 ??$Res_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The hierarchy text resource callback needs the archive reader.
+template void* TXMLDataLoader::Res_DeserializeText<StdAudio::StdAudioHierarchy>(TArchive&, int, TFileName const&, void*);
 // STUB: SHH 0x10c87e80 ??$XML_SerializeBinaryOnlyIfNeeded@UStdAudioHierarchy@StdAudio@@@TXMLDataLoader@@SAXAAUStdAudioHierarchy@StdAudio@@ABUTFileName@@I@Z // Hierarchy binary cache validation and writing are unresolved.
 // FUNCTION: SHH 0x10c881f0 ?Add@?$TArray@UTFileDependency@@@@QAEHABUTFileDependency@@@Z
 // FUNCTION: SHH 0x10c883b0 ??4StdAudioHierarchy@StdAudio@@QAEAAU01@ABU01@@Z
@@ -1874,8 +1877,11 @@ template TArray<StdAudioHierarchy>& TArray<StdAudioHierarchy>::operator=(const T
 // FUNCTION: SHH 0x10c888a0 ?Allocate@?$TArray@PAUTResource_Base@@@@CAPAPAUTResource_Base@@H@Z
 // FUNCTION: SHH 0x10c888f0 ?Clear@?$THash@UConfigCueInfo@TSoundAPI@@@@QAEXXZ
 // STUB: SHH 0x10c88990 ??$XML_DeserializeBinary@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // Binary archive header and hierarchy read dispatch are unresolved.
-// STUB: SHH 0x10c88be0 ??$XML_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The text-archive overload needs SAX parser and stream setup.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<StdAudio::StdAudioHierarchy>(StdAudio::StdAudioHierarchy&, TArchive&);
+// FUNCTION: SHH 0x10c88be0 ??$XML_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The text-archive overload needs SAX parser and stream setup.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<StdAudio::StdAudioHierarchy>(char const*, StdAudio::StdAudioHierarchy&, TArchive&, int, TSaxParserInterface*);
 // STUB: SHH 0x10c88d10 ??$XML_SerializeBinary@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // Binary archive header and hierarchy write dispatch are unresolved.
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<StdAudio::StdAudioHierarchy>(StdAudio::StdAudioHierarchy&, TArchive&);
 // FUNCTION: SHH 0x10c88e10 ?Expand@?$TArray@UTFileDependency@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c88eb0 ?MoveToNewBuffer@?$TArray@UTFileDependency@@@@AAEXXZ
 // FUNCTION: SHH 0x10c88fa0 ?Reset@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEXXZ
@@ -1897,16 +1903,22 @@ template void TArray<StdAudioHierarchy>::Expand(int);
 // FUNCTION: SHH 0x10c89790 ?Erase@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEXPAPAUStdAudioConfiguration@StdAudio@@0@Z
 // FUNCTION: SHH 0x10c89870 ?Erase@?$TArray@PAUTResource_Base@@@@QAEXPAPAUTResource_Base@@0@Z
 // STUB: SHH 0x10c89950 ??$Serialize@UStdAudioHierarchy@StdAudio@@@TXMLPropertyFormatter@@AAEXPBDAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // The hierarchy formatter's archive dispatch is unavailable.
+template void TXMLPropertyFormatter::Serialize<StdAudio::StdAudioHierarchy>(char const*, StdAudio::StdAudioHierarchy&, TArchive&);
 // STUB: SHH 0x10c89a60 ?XML_Serialize@StdAudioHierarchy@StdAudio@@QAEXAAUTXMLPropertyFormatter@@@Z // Recursive Child element serialization needs the hierarchy list instantiation.
 // STUB: SHH 0x10c89af0 ??$XML_ElementList@UStdAudioHierarchy@StdAudio@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UStdAudioHierarchy@StdAudio@@@@H@Z // The recursive hierarchy child-list template is unavailable.
+template void TXMLPropertyFormatter::XML_ElementList<StdAudio::StdAudioHierarchy>(char const*, TArray<StdAudio::StdAudioHierarchy>&, int);
 // STUB: SHH 0x10c89cf0 ??$XML_ElementList@UStdAudioHierarchy@StdAudio@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioHierarchy@StdAudio@@@@H@Z // Text reading of recursive hierarchy children still needs exact list helpers.
+template void TXMLPropertyTextStreamReader::XML_ElementList<StdAudio::StdAudioHierarchy>(TXMLPropertyFormatter&, char const*, TArray<StdAudio::StdAudioHierarchy>&, int);
 // STUB: SHH 0x10c89ec0 ??$XML_ElementList@UStdAudioHierarchy@StdAudio@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioHierarchy@StdAudio@@@@H@Z // Binary reading of recursive hierarchy children still needs exact list helpers.
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<StdAudio::StdAudioHierarchy>(TXMLPropertyFormatter&, char const*, TArray<StdAudio::StdAudioHierarchy>&, int);
 // STUB: SHH 0x10c8a010 ??$XML_ElementList@UStdAudioHierarchy@StdAudio@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UStdAudioHierarchy@StdAudio@@@@H@Z // Text writing of recursive hierarchy children still needs exact list helpers.
+template void TXMLPropertyTextStreamWriter::XML_ElementList<StdAudio::StdAudioHierarchy>(TXMLPropertyFormatter&, char const*, TArray<StdAudio::StdAudioHierarchy>&, int);
 // FUNCTION: SHH 0x10c8a1e0 ?SetLength@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEXHABUStdAudioHierarchy@StdAudio@@@Z
 template void TArray<StdAudioHierarchy>::SetLength(int, const StdAudioHierarchy&);
 // FUNCTION: SHH 0x10c8a320 ?At@?$TArray@UStdAudioHierarchy@StdAudio@@@@QAEAAUStdAudioHierarchy@StdAudio@@H@Z
 template StdAudioHierarchy& TArray<StdAudioHierarchy>::At(int);
-// STUB: SHH 0x10c8a410 ??$XML_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUStdAudioHierarchy@StdAudio@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The text reader overload needs SAX parser node and archive setup.
+// FUNCTION: SHH 0x10c8a410 ??$XML_DeserializeText@UStdAudioHierarchy@StdAudio@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUStdAudioHierarchy@StdAudio@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The text reader overload needs SAX parser node and archive setup.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<StdAudio::StdAudioHierarchy>(char const*, StdAudio::StdAudioHierarchy&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10c8a500 ?SetAllocLength@?$TArray@UTFileDependency@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c8a6e0 ?Allocate@?$TArray@UTFileDependency@@@@CAPAUTFileDependency@@H@Z
 // FUNCTION: SHH 0x10c8a730 ?Allocate@?$TArray@UStdAudioHierarchy@StdAudio@@@@CAPAUStdAudioHierarchy@StdAudio@@H@Z
@@ -1918,7 +1930,9 @@ template void TArray<StdAudioHierarchy>::Add<const StdAudioHierarchy*>(const Std
 // FUNCTION: SHH 0x10c8a840 ??$UninitializedCopy@PAUStdAudioHierarchy@StdAudio@@PAU12@@opt@@YAXPAUStdAudioHierarchy@StdAudio@@00@Z
 template void opt::UninitializedCopy<StdAudioHierarchy*, StdAudioHierarchy*>(StdAudioHierarchy*, StdAudioHierarchy*, StdAudioHierarchy*);
 // STUB: SHH 0x10c8a900 ??$Serialize@UStdAudioHierarchy@StdAudio@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // The text writer still needs hierarchy element-node serialization.
-// STUB: SHH 0x10c8aa80 ??$Deserialize@UStdAudioHierarchy@StdAudio@@@TXMLPropertyFormatter@@AAEXPBDAAUStdAudioHierarchy@StdAudio@@PBUTXMLPropNodeLink@@@Z // The formatter still needs hierarchy node-link deserialization.
+template void TXMLPropertyTextStreamWriter::Serialize<StdAudio::StdAudioHierarchy>(TXMLPropertyFormatter&, char const*, StdAudio::StdAudioHierarchy&, TArchive&);
+// FUNCTION: SHH 0x10c8aa80 ??$Deserialize@UStdAudioHierarchy@StdAudio@@@TXMLPropertyFormatter@@AAEXPBDAAUStdAudioHierarchy@StdAudio@@PBUTXMLPropNodeLink@@@Z // The formatter still needs hierarchy node-link deserialization.
+template void TXMLPropertyFormatter::Deserialize<StdAudio::StdAudioHierarchy>(char const*, StdAudio::StdAudioHierarchy&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x10c8ac60 ?Erase@?$TArray@UTFileDependency@@@@QAEXPAUTFileDependency@@0@Z
 // FUNCTION: SHH 0x10c8ad60 ??$Move@PAUTFileDependency@@PAU1@@opt@@YAXPAUTFileDependency@@00@Z
 // FUNCTION: SHH 0x10c8ae20 ??$MoveOpt@PAUStdAudioHierarchy@StdAudio@@PAU12@@detail@opt@@YAXPAUStdAudioHierarchy@StdAudio@@00U?$IsPODTag@$0A@@01@@Z

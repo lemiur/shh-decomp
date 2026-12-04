@@ -2017,3 +2017,15 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreC
 // STUB: SHH 0x10205c40 ??$Deserialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameDecalsXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
 // FUNCTION: SHH 0x101f65e0 ??$rtti_cast@UIBreakable@@@@YAPAUIBreakable@@PAUTRTTI@@@Z
 template IBreakable* rtti_cast<IBreakable>(TRTTI*);
+// FUNCTION: SHH 0x101fb3b0 ??$Res_DeserializeText@UTSurfacePropsPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TSurfacePropsPreCacher>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x101fbdf0 ??$Res_DeserializeText@UTProjectilePreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TProjectilePreCacher>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x101fc830 ??$Res_DeserializeText@UTGameDecalsXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TGameDecalsXMLPreCacher>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x101fe1d0 ??$XML_DeserializeText@UTSurfacePropsPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSurfacePropsPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfacePropsPreCacher>(char const*, TSurfacePropsPreCacher&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x101fe660 ??$XML_DeserializeText@UTProjectilePreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTProjectilePreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TProjectilePreCacher>(char const*, TProjectilePreCacher&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x101feaf0 ??$XML_DeserializeText@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreCacher>(char const*, TGameDecalsXMLPreCacher&, TArchive&, int, TSaxParserInterface*);

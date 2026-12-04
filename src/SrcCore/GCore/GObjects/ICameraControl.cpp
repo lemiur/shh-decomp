@@ -3443,3 +3443,21 @@ template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComFirstPerson, T
 template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComAnimatedCamera, TScriptDef>(const char*, TCamComAnimatedCamera&, void* (*)(), void (*)(void*), const char*, int);
 // FUNCTION: SHH 0x104a9260 ??$Prop_Controller_Add__@UTCamComOmniNavigation@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComOmniNavigation@@P6APAXXZP6AXPAX@Z0H@Z
 template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComOmniNavigation, TScriptDef>(const char*, TCamComOmniNavigation&, void* (*)(), void (*)(void*), const char*, int);
+// STUB: SHH 0x104a38f0 ??$XML_ElementInstanceList@UTCameraControlComponentBase@@UTCameraControlController@@@TXMLPropertyFormatter@@QAEXABUTCameraControlController@@AAU?$TArray@PAUTCameraControlComponentBase@@@@H@Z
+#include "XMLDataLoader.hpp"
+// FUNCTION: SHH 0x104a59c0 ??$Res_DeserializeBinary@UICameraControl@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<ICameraControl>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x104a5ed0 ??$Res_DeserializeText@UICameraControl@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<ICameraControl>(TArchive&, int, TFileName const&, void*);
+// STUB: SHH 0x104a7ee0 ??$XML_DeserializeBinary@UICameraControl@@@TXMLPropertyArchiveHandler@@QAE_NAAUICameraControl@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<ICameraControl>(ICameraControl&, TArchive&);
+// FUNCTION: SHH 0x104a8130 ??$XML_DeserializeText@UICameraControl@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUICameraControl@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<ICameraControl>(char const*, ICameraControl&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x104a8260 ??$XML_SerializeBinary@UICameraControl@@@TXMLPropertyArchiveHandler@@QAE_NAAUICameraControl@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<ICameraControl>(ICameraControl&, TArchive&);
+// FUNCTION: SHH 0x104a9c10 ??$Serialize@UICameraControl@@@TXMLPropertyFormatter@@AAEXPBDAAUICameraControl@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<ICameraControl>(char const*, ICameraControl&, TArchive&);
+// FUNCTION: SHH 0x104a9d40 ??$XML_DeserializeText@UICameraControl@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUICameraControl@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<ICameraControl>(char const*, ICameraControl&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x104aa190 ??$Deserialize@UICameraControl@@@TXMLPropertyFormatter@@AAEXPBDAAUICameraControl@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<ICameraControl>(char const*, ICameraControl&, TXMLPropNodeLink const*);

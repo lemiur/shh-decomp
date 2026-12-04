@@ -680,3 +680,6 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TShootRangeInformati
 
 // FUNCTION: SHH 0x10469650 ??$rtti_cast@UTWeaponComponentShoot@@@@YAPAUTWeaponComponentShoot@@PAUTRTTI@@@Z
 template TWeaponComponentShoot* rtti_cast<TWeaponComponentShoot>(TRTTI*);
+// STUB: SHH 0x104696c0 ??$XML_ElementList@UTShootRangeInformation@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTShootRangeInformation@@@@H@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ElementList<TShootRangeInformation>(char const*, TArray<TShootRangeInformation>&, int);

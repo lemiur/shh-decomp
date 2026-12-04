@@ -920,19 +920,29 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // STUB: SHH 0x1088c8e0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
 // STUB: SHH 0x1088ca40 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
 // STUB: SHH 0x1088cba0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLAttributeSetStanceList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088cd40 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088cea0 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyFormatter@@QAEXPBDAAUTEventConfidenceEffectList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088cff0 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyFormatter@@QAEXPBDAAUTMovementControllerEntryList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088d140 ??$XML_ChildValue@I@TXMLPropertyFormatter@@QAEXPBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_Element<TAIXMLAttributeSetStanceList>(char const*, TAIXMLAttributeSetStanceList&, char const*, char const*);
+// FUNCTION: SHH 0x1088cd40 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyFormatter::XML_ElementList<TAIXMLAttributeSetStanceData>(char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
+// FUNCTION: SHH 0x1088cea0 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyFormatter@@QAEXPBDAAUTEventConfidenceEffectList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyFormatter::XML_Element<TEventConfidenceEffectList>(char const*, TEventConfidenceEffectList&, char const*, char const*);
+// FUNCTION: SHH 0x1088cff0 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyFormatter@@QAEXPBDAAUTMovementControllerEntryList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyFormatter::XML_Element<TMovementControllerEntryList>(char const*, TMovementControllerEntryList&, char const*, char const*);
+// FUNCTION: SHH 0x1088d140 ??$XML_ChildValue@I@TXMLPropertyFormatter@@QAEXPBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyFormatter::XML_ChildValue<unsigned int>(char const*, unsigned int&);
 // FUNCTION: SHH 0x1088d560 ?SetLength@?$TArray@UTCBoneAnimTarget@@@@QAEXHABUTCBoneAnimTarget@@@Z
 template void TArray<TCBoneAnimTarget>::SetLength(int, const TCBoneAnimTarget&);
 // FUNCTION: SHH 0x1088d6a0 ??0TCBoneAnimTarget@@QAE@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // STUB: SHH 0x1088db00 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z // Needs the retail record serializer or its remaining special-member expansion.
 // STUB: SHH 0x1088e670 ?At@?$TArray@W4EAIStance@@@@QAEAAW4EAIStance@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x1088f3a0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetStanceList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088f670 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEventConfidenceEffectList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088f910 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMovementControllerEntryList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088fbb0 ??$XML_ChildValue@I@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyTextStreamWriter::XML_Element<TAIXMLAttributeSetStanceList>(TXMLPropertyFormatter&, char const*, TAIXMLAttributeSetStanceList&, char const*, char const*);
+// FUNCTION: SHH 0x1088f670 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEventConfidenceEffectList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyTextStreamWriter::XML_Element<TEventConfidenceEffectList>(TXMLPropertyFormatter&, char const*, TEventConfidenceEffectList&, char const*, char const*);
+// FUNCTION: SHH 0x1088f910 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMovementControllerEntryList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyTextStreamWriter::XML_Element<TMovementControllerEntryList>(TXMLPropertyFormatter&, char const*, TMovementControllerEntryList&, char const*, char const*);
+// FUNCTION: SHH 0x1088fbb0 ??$XML_ChildValue@I@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+template void TXMLPropertyTextStreamWriter::XML_ChildValue<unsigned int>(TXMLPropertyFormatter&, char const*, unsigned int&);
 // FUNCTION: SHH 0x1088fec0 ?At@?$TArray@UTCBoneAnimTarget@@@@QAEAAUTCBoneAnimTarget@@H@Z
 template TCBoneAnimTarget& TArray<TCBoneAnimTarget>::At(int);
 // FUNCTION: SHH 0x1088ffb0 ?Erase@?$TArray@UTCBoneAnimTarget@@@@QAEXPAUTCBoneAnimTarget@@0@Z

@@ -609,18 +609,24 @@ SA_ERROR StdAudioGroup::DeleteDependents() // FUNCTION: SHH 0x10c3f8b0
 // Verify the compiler-generated deleting destructor with the group vtable.
 
 // STUB: SHH 0x10c40050 ??$XML_ChildValueList@H@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@H@@@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ChildValueList<int>(char const*, TArray<int>&);
 // Needs the XML formatter value-list template.
 
-// STUB: SHH 0x10c401a0 ??$XML_ChildValueList@H@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+// FUNCTION: SHH 0x10c401a0 ??$XML_ChildValueList@H@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+template void TXMLPropertyTextStreamReader::XML_ChildValueList<int>(TXMLPropertyFormatter&, char const*, TArray<int>&);
 // Needs the XML text-reader value-list template.
 
-// STUB: SHH 0x10c403a0 ??$XML_ChildValueList@H@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+// FUNCTION: SHH 0x10c403a0 ??$XML_ChildValueList@H@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+template void TXMLPropertyBinaryStreamReader::XML_ChildValueList<int>(TXMLPropertyFormatter&, char const*, TArray<int>&);
 // Needs the XML binary-reader value-list template.
 
-// STUB: SHH 0x10c40450 ??$XML_ChildValueList@H@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+// FUNCTION: SHH 0x10c40450 ??$XML_ChildValueList@H@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+template void TXMLPropertyTextStreamWriter::XML_ChildValueList<int>(TXMLPropertyFormatter&, char const*, TArray<int>&);
 // Needs the XML text-writer value-list template.
 
-// STUB: SHH 0x10c40620 ??$XML_ChildValueList@H@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+// FUNCTION: SHH 0x10c40620 ??$XML_ChildValueList@H@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z
+template void TXMLPropertyBinaryStreamWriter::XML_ChildValueList<int>(TXMLPropertyFormatter&, char const*, TArray<int>&);
 // Needs the XML binary-writer value-list template.
 
 // STUB: SHH 0x10c3faa0 static ValidateName
