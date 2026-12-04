@@ -14,7 +14,7 @@ inline void XML_SerializationDelegate(TString& output, float data) { output.Set(
 inline void XML_SerializationDelegate(TString& output, const TString& data) { output = data; }
 
 template <class T>
-inline void GetIntValue(T& data, const TString& input)
+void GetIntValue(T& data, const TString& input)
 {
 	if (StrNICmp(input.GetBufPtr(), "true", 4) == 0)
 		data = 1;
