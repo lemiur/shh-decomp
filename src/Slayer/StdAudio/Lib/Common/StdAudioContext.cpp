@@ -350,50 +350,50 @@ SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // STUB: SHH 0x10c2
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // STUB: SHH 0x10c29f70 // Recover the hash-locked removal path and its deferred event handling.
+SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // STUB: SHH 0x10c29f70 // Body and debug lines match; the frame is 52 bytes short (unaccessed slots of declined inline hash helpers).
 {
-	// Needs the pending event, timeline and hash-lock cleanup paths.
-	return SA_WARNING_NOT_IMPLEMENTED;
+	SA_ERROR status;
+
+
+	while ((status = m_HashLock.Lock(itemToRemove->m_Id)) == SA_ERROR_CANNOT_LOCK)
+		StdAudioRest::Rest();
+
+
+
+
+
+
+
+
+	if (IsError(status))
+		STDAUDIO_DEBUG("Could not lock hash table for remove");
+
+	while (IsError(status = StdAudioGroup::Remove(itemToRemove)))
+	{
+		if (status != SA_ERROR_CANNOT_LOCK)
+		{
+			STDAUDIO_DEBUG("Could not remove item from context");
+			m_HashLock.Unlock();
+			return status;
+		}
+		StdAudioRest::Rest();
+	}
+
+
+	if (m_ItemHash.Contains(itemToRemove->m_Id))
+	{
+		StdAudioItem* pItem = m_ItemHash.Find(itemToRemove->m_Id)->Get();
+		if (pItem != itemToRemove)
+			STDAUDIO_DEBUG("Item hash table collision: multiple items with same ID");
+		if (pItem)
+			m_ItemHash.Remove(itemToRemove->m_Id, itemToRemove);
+	}
+	if (m_NameHash.Contains(itemToRemove->GetName().GetHash(), itemToRemove->m_Id))
+		m_NameHash.Remove(itemToRemove->GetName().GetHash(), itemToRemove->m_Id);
+	m_HashLock.Unlock();
+	return SA_ERROR_OK;
 }
+
 
 
 
