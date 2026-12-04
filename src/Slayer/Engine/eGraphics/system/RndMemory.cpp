@@ -118,14 +118,15 @@ inline void TRndMemoryData::Shutdown() // FUNCTION: SHH 0x11152e90
 
 
 
-inline void TRndMemoryData::OnMapUnload() // STUB: SHH 0x11152c60 // Recover stale bank cleanup and bank-selection order.
+inline void TRndMemoryData::OnMapUnload() // FUNCTION: SHH 0x11152c60
 {
 	TRndStackBank* pBank = m_poolBanks;
 	for (unsigned int i = 0; i < RND_STACK_BANKS; ++i)
 	{
 		if (pBank->m_dataAddress && !Mem_DataIsInGlobalHeap(reinterpret_cast<void*>(pBank->m_dataAddress)))
 		{
-			delete[] reinterpret_cast<char*>(pBank->m_dataAddress);
+			char* pData = reinterpret_cast<char*>(pBank->m_dataAddress);
+			delete[] pData;
 			pBank->m_dataAddress = 0;
 			pBank->m_currDataAddress = 0;
 		}
@@ -140,8 +141,7 @@ inline void TRndMemoryData::OnMapUnload() // STUB: SHH 0x11152c60 // Recover sta
 
 
 
-
-inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment alignment, unsigned int pushHdrSize, unsigned int pushHdrMask) // STUB: SHH 0x11152f50 // Recover push-header address calculation and bank rollover.
+inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment alignment, unsigned int pushHdrSize, unsigned int pushHdrMask) // STUB: SHH 0x11152f50 // Instructions match; the five function-scope locals sit in a different slot order (no name set found yet).
 {
 	unsigned int currAddr = m_pCurrentBank->m_currDataAddress;
 	unsigned int alignedAddr = (currAddr + alignment) & ~alignment;
@@ -178,7 +178,7 @@ inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment
 		unsigned int address = reinterpret_cast<unsigned int>(new char[m_bankSize]);
 		m_pCurrentBank->m_bankSize = m_bankSize;
 		m_pCurrentBank->m_dataAddress = address;
-		Log("RND MEM WARNING: had to allocate an extra stack pool!");
+		Log(TErrorString("RND MEM WARNING: had to allocate an extra stack pool!"));
 		Mem_PopCategory("Stack Pool");
 		if (address == 0)
 		{
@@ -215,7 +215,7 @@ inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment
 
 
 
-inline void* TRndMemoryData::Alloc(unsigned int size, eRndStackAlignment alignment) // STUB: SHH 0x111532d0 // Recover the inline stack frame for allocation and retry.
+inline void* TRndMemoryData::Alloc(unsigned int size, eRndStackAlignment alignment) // FUNCTION: SHH 0x111532d0
 {
 	m_pushDepth = 0;
 	unsigned int address = _Alloc(size, alignment, 0, 0);
@@ -229,7 +229,7 @@ inline void* TRndMemoryData::Alloc(unsigned int size, eRndStackAlignment alignme
 
 
 
-inline void* TRndMemoryData::Push(unsigned int size, eRndStackAlignment alignment) // STUB: SHH 0x11153340 // Recover the inline stack frame for push bookkeeping and retry.
+inline void* TRndMemoryData::Push(unsigned int size, eRndStackAlignment alignment) // FUNCTION: SHH 0x11153340
 {
 	enum { PushHeaderSize = 2 * sizeof(unsigned int), PushHeaderMask = PushHeaderSize - 1 };
 	++m_pushDepth;
@@ -245,7 +245,7 @@ inline void* TRndMemoryData::Push(unsigned int size, eRndStackAlignment alignmen
 
 
 
-inline void* TRndMemoryData::Pop() // STUB: SHH 0x111533d0 // Recover the push-header access and Pop temporary layout.
+inline void* TRndMemoryData::Pop() // FUNCTION: SHH 0x111533d0
 {
 	ASSERTMSG(m_pushDepth, "Nothing to pop!");
 
@@ -266,9 +266,9 @@ inline void* TRndMemoryData::Pop() // STUB: SHH 0x111533d0 // Recover the push-h
 	ASSERTMSG(pPopSize[1] == 0xBADF000D, "Stack pool has probably stomped itself!");
 
 	unsigned int popSize = pPopSize[0];
-	unsigned int address = m_pCurrentBank->m_currDataAddress - popSize;
-	m_pCurrentBank->m_currDataAddress = address;
-	return reinterpret_cast<void*>(address);
+	unsigned int newAddress = m_pCurrentBank->m_currDataAddress - popSize;
+	m_pCurrentBank->m_currDataAddress = newAddress;
+	return reinterpret_cast<void*>(newAddress);
 }
 
 
@@ -329,7 +329,7 @@ static inline unsigned int GetStackBufferIndex()
 
 
 
-void TRndMemory::OnMapUnload() // STUB: SHH 0x11151270 // Recover the inline stack frame around the heap and bank loops.
+void TRndMemory::OnMapUnload() // FUNCTION: SHH 0x11151270
 {
 	for (int i = 0; i < RND_STACK_BUFFERS; ++i)
 		s_memoryInstance[i].OnMapUnload();
@@ -369,15 +369,15 @@ void TRndMemory::OnMapUnload() // STUB: SHH 0x11151270 // Recover the inline sta
 
 
 
-void TRndStackPool::Init(unsigned int bankSize, unsigned int preAllocSize) // STUB: SHH 0x111512e0 // Recover the stack pool initialization frame and assertion.
+void TRndStackPool::Init(unsigned int bankSize, unsigned int preAllocSize) // FUNCTION: SHH 0x111512e0
 {
 	if (preAllocSize == 0)
 		preAllocSize = bankSize;
 
-	unsigned int backgroundSize = preAllocSize;
+	unsigned int bgSize = preAllocSize;
 	unsigned int mainSize = preAllocSize;
 	for (int i = 0; i < RND_STACK_BUFFERS; ++i)
-		s_memoryInstance[i].Init(bankSize, i == RND_STACK_BACKGROUND_BUFFER ? backgroundSize : mainSize);
+		s_memoryInstance[i].Init(bankSize, i == RND_STACK_BACKGROUND_BUFFER ? bgSize : mainSize);
 
 	s_stackMainBuffer = 0;
 }
@@ -416,13 +416,13 @@ void TRndStackPool::Clear() // FUNCTION: SHH 0x111513a0
 
 
 
-void* TRndStackPool::Alloc(const unsigned int size, const eRndStackAlignment alignment) // STUB: SHH 0x11151420 // Recover the stack-buffer selection and allocation frame.
+void* TRndStackPool::Alloc(const unsigned int size, const eRndStackAlignment alignment) // FUNCTION: SHH 0x11151420
 {
 	return s_memoryInstance[GetStackBufferIndex()].Alloc(size, alignment);
 }
 
 
-void* TRndStackPool::Push(const unsigned int size, const eRndStackAlignment alignment) // STUB: SHH 0x11151490 // Recover the inline stack frame for stack-buffer selection.
+void* TRndStackPool::Push(const unsigned int size, const eRndStackAlignment alignment) // FUNCTION: SHH 0x11151490
 {
 	return s_memoryInstance[GetStackBufferIndex()].Push(size, alignment);
 }

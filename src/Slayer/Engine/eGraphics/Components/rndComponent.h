@@ -8,7 +8,11 @@ struct TRndComponent
 	bool m_bRegisted;
 	TRndComponent* m_prev;
 	TRndComponent* m_next;
-	TRndComponent() : m_priority(0), m_bRegisted(false), m_prev(0), m_next(0) {}
+	TRndComponent()
+	{
+		m_priority = -1;
+		m_bRegisted = false;
+	}
 	virtual bool Init() = 0;
 	virtual bool Tick(const float, TRndCamera*) = 0;
 	virtual bool ShutDown() = 0;

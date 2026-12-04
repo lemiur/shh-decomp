@@ -1,5 +1,7 @@
+// flags: /DGCORE_IMPORT
 #include "SHV_SheriffCharacter.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
+#include "../../SrcCore/GCore/GObjects/GO.h"
 
 static scripting::TScriptCharacterDefImpl<char_script_Sheriff> tmp_cs_Sheriff_("Sheriff");
 bool char_script_Sheriff::m_unDeadStripped;
@@ -124,25 +126,79 @@ bool char_script_Sheriff::CheckActionPreconditions(EAIActionType action, TAIBrai
 
 }
 
-void char_script_Sheriff::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x109149f0 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x109149f0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event) { default: break; }
+		break;
+	case ACTIONTYPE_Idle:
+		switch (event)
+		{
+		break; // The generated event switch places a break before its first case.
+		case SE_ActionTick:
+		{
+			int iTarget = Brain.Get_PrimaryPartner();
+			if (iTarget == 0 && c.m_bFacePlayerWithoutTarget)
+				iTarget = TGO::GetPlayer()->GetID();
+			if (iTarget != 0)
+			{
+				TVector vFacing;
+				c.AI_GetFacingToObjectByID(iTarget, vFacing);
+				float fAngle = c.AI_GetAngleToFacing(vFacing);
+				if (MAbs(fAngle) > 15.0f)
+				{
+					if (fAngle > 0.0f)
+						c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 0.25f, false);
+					else
+						c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 0.25f, false);
+				}
+			}
+			break;
+		}
+		}
+		break;
+	case ACTIONTYPE_ObeyMoveOrder:
+		switch (event)
+		{
+		break; // The generated event switch places a break before its first case.
+		case SE_ActionTick:
+			if (Brain.Get_DistanceToDest() < 120.0f)
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 1.0f, false);
+			else
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 0.6f, false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_Follow:
+		switch (event)
+		{
+		break; // The generated event switch places a break before its first case.
+		case SE_ActionStart:
+			c.m_bFacePlayerWithoutTarget = true;
+			break;
+		case SE_ActionTick:
+		{
+			float fSpeed = Brain.Get_MoveUrgency();
+			if (Brain.Get_DistanceToDest() < 120.0f)
+			{
+				fSpeed = fSpeed - 0.05f;
+				if (fSpeed < 0.7f)
+					fSpeed = 0.7f;
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), fSpeed, false);
+			}
+			else
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 1.0f, false);
+			break;
+		}
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
 }
 
 bool char_script_Sheriff::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10914db0
@@ -199,26 +255,26 @@ void char_script_Sheriff::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1091
 
 
 
-void char_script_Sheriff::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x10914f30 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10914f30
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	int iMeleeWeaponID = -1;
+	int iRangedWeaponID = 2;
+	int iStartingSlot = 1;
+	TIDString sVariantName = c.GetCharacterVariationName(-1);
+	if (sVariantName == TIDStringLiteral("PistolWheeler"))
+	{
+		iRangedWeaponID = c.IV.Pistol_ID;
+		c.Inventory_EquipID(c.IV.Pistol_ID, true, 0, false);
+	}
+	else if (sVariantName == TIDStringLiteral("ShotgunWheeler"))
+	{
+		iRangedWeaponID = c.IV.Shotgun_ID;
+		c.Inventory_EquipID(c.IV.Shotgun_ID, true, 0, false);
+	}
+	c.IV.SetLoadout(iMeleeWeaponID, iRangedWeaponID, -1, iStartingSlot, true);
+	c.SetUnlimitedAmmo(true);
+	parent::ExecuteFirstScriptTick(elapsed);
 
 
 

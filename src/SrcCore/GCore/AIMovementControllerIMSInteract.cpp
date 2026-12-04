@@ -61,7 +61,7 @@ bool TAIMovementControllerIMSInteract::Initialize(TAI* pAI, const TMovementContr
 
 
 
-void TAIMovementControllerIMSInteract::NotifyDatabaseRefreshed() // STUB: SHH 0x1069f7e0 // Resolve the frame size around the inline attribute read and angle conversion.
+void TAIMovementControllerIMSInteract::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x1069f7e0
 {
 	m_fIMSInteractAngle = MACos(m_pAI->GetAttributes()->Get_Nav_IMSInteractDotCompare()) * float(180.0 / 3.14159265358979323846);
 

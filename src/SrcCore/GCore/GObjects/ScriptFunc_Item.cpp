@@ -474,7 +474,7 @@ bool scripting::TScriptCharacter::Interact_FindNextNearby() // FUNCTION: SHH 0x1
 		return false;
 }
 
-IObject* scripting::TScriptCharacter::Interact_GetObject() // STUB: SHH 0x105c26b0 // Blocked: TTargetFinder::GetProspect (TargetFinder.h) needs else before its default return; matches with it.
+IObject* scripting::TScriptCharacter::Interact_GetObject() // FUNCTION: SHH 0x105c26b0
 {
 
 
@@ -493,7 +493,7 @@ IObject* scripting::TScriptCharacter::Interact_GetObject() // STUB: SHH 0x105c26
 	return 0;
 }
 
-IPickup* scripting::TScriptCharacter::Interact_GetPickup() // STUB: SHH 0x105c2740 // Blocked: TTargetFinder::GetProspect (TargetFinder.h) needs else before its default return; matches with it.
+IPickup* scripting::TScriptCharacter::Interact_GetPickup() // FUNCTION: SHH 0x105c2740
 {
 
 
@@ -514,7 +514,7 @@ IPickup* scripting::TScriptCharacter::Interact_GetPickup() // STUB: SHH 0x105c27
 	return 0;
 }
 
-ITriggerActivate* scripting::TScriptCharacter::Interact_GetTriggerActivate() // STUB: SHH 0x105c27d0 // Blocked: TTargetFinder::GetProspect (TargetFinder.h) needs else before its default return; matches with it.
+ITriggerActivate* scripting::TScriptCharacter::Interact_GetTriggerActivate() // FUNCTION: SHH 0x105c27d0
 {
 
 

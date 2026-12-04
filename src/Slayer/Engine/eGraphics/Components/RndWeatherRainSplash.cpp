@@ -5,13 +5,13 @@
 #include "../../../Standard/StdMem_Track.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../material/RndMaterial_Particle.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include "../Scene/RndScene.h"
 
+enum { MAX_SPLASH_PARTICLES = 1700 };
+
+static TSplashParticle* s_pSplashParticles[MAX_SPLASH_PARTICLES];
 static TSplashParticleSystem* s_pSplashParticleSystem;
-
-
-
-
-
 
 
 
@@ -116,9 +116,9 @@ void TSplashParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCa
 
 
 
-TRndRainSplash::TRndRainSplash() // STUB: SHH 0x11185330 // The rain-splash constructor differs in the ordered stores to its resource members.
+TRndRainSplash::TRndRainSplash() // FUNCTION: SHH 0x11185330
 {
-	m_texHandle = TResource<TRndTexture>();
+	m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
 	m_pParticleMaterial = 0;
 	m_rainSplashOpacity = 55.0f;
 	m_rainSplashSizeStart = 1.5f;
@@ -127,7 +127,7 @@ TRndRainSplash::TRndRainSplash() // STUB: SHH 0x11185330 // The rain-splash cons
 	m_rainSplashLifeSpanMin = 0.17f;
 	m_rainSplashLifeSpanMax = 0.25f;
 	m_rainSplashSpawningCharacterBias = 0.02f;
-	m_pMaterial = TResource<TRndMaterial>();
+	m_pMaterial.m_pResBase = TResource<TRndMaterial>().GetResourceBase();
 	m_pParticleMaterial = 0;
 	m_pOcclusionHint = 0;
 
@@ -142,17 +142,17 @@ TRndRainSplash::~TRndRainSplash() // FUNCTION: SHH 0x11185490
 }
 
 
-void TRndRainSplash::Release() // STUB: SHH 0x11185530 // Release still needs the visual-hint removal path and particle-resource teardown.
+void TRndRainSplash::Release() // FUNCTION: SHH 0x11185530
 {
-
-
-
-
-
-
-
-
-
+	delete s_pSplashParticleSystem;
+	s_pSplashParticleSystem = 0;
+	m_pMaterial.m_pResBase = 0;
+	if (m_texHandle.IsPtrValid())
+	{
+		IStandard->base.pIF->Res()->Unlock(m_texHandle.m_pResBase, false, false);
+		m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
+	}
+	m_rainSplashBiasModels.Purge();
 
 
 
@@ -189,13 +189,13 @@ void TRndRainSplash::OnMapLoad() // STUB: SHH 0x11185690 // Map load still needs
 }
 
 
-bool TRndRainSplash::Init() // STUB: SHH 0x11185900 // Particle initialization still expands the constructor and material resource assignment differently.
+bool TRndRainSplash::Init() // FUNCTION: SHH 0x11185900
 {
-	enum { MAX_SPLASH_PARTICLES = 1700, SPLASH_BIAS_BUCKETS = 1024 };
+	enum { SPLASH_BIAS_BUCKETS = 1024 };
 	s_pSplashParticleSystem = new TSplashParticleSystem(MAX_SPLASH_PARTICLES);
 	m_pMaterial = TRndMaterial_Particle::GetMaterial(RND_MATERIAL_PARTICLE_RAINSPLASH,
 		RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_ADD, RND_PARTICLE_SHADER_NORMAL);
-	m_pParticleMaterial = s_pSplashParticleSystem->RegisterMaterial(m_pMaterial, 0, 0);
+	m_pParticleMaterial = s_pSplashParticleSystem->RegisterMaterial(m_pMaterial, 0, TRndScene::GetDefaultWorldListID());
 	m_rainSplashBiasModels.Clear();
 	m_rainSplashBiasModels.SetDivisor(SPLASH_BIAS_BUCKETS);
 	return true;
@@ -234,33 +234,33 @@ bool TRndRainSplash::Init() // STUB: SHH 0x11185900 // Particle initialization s
 }
 
 
-void TRndRainSplash::TurnOff() // STUB: SHH 0x111859f0 // Turning rain off still needs spatial unregistering and the particle material shutdown.
+void TRndRainSplash::TurnOff() // FUNCTION: SHH 0x111859f0
 {
+	if (!s_pSplashParticleSystem)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_pSplashParticleSystem->Reset();
+	for (unsigned int i = 0; i < MAX_SPLASH_PARTICLES; ++i)
+	{
+		TSplashParticle* pParticle = static_cast<TSplashParticle*>(m_pParticleMaterial->SpawnNewParticle());
+		if (pParticle)
+		{
+			float lifetime = GetRandomLifetime();
+			s_pSplashParticles[i] = pParticle;
+			pParticle->m_vRecipTotalLife = 1.0 / lifetime;
+			pParticle->m_vLifeLeft = lifetime;
+			pParticle->m_vPosition.x = -99999.0f;
+			pParticle->m_vPosition.y = -99999.0f;
+			pParticle->m_vPosition.z = -99999.0f;
+			pParticle->m_vRotation = 0;
+			pParticle->m_vColorStart.Set(static_cast<unsigned char>(m_rainSplashOpacity), 255, 255, 255);
+			pParticle->m_vColorEnd.Set(0, 255, 255, 255);
+			pParticle->m_vSize = 320;
+			pParticle->m_vSizeStart = m_rainSplashSizeStart;
+			pParticle->m_vSizeEnd = TRndWeatherManager::RandInRange(m_rainSplashSizeEndMin, m_rainSplashSizeEndMax);
+		}
+	}
+	m_rainSplashBiasModels.Clear();
 
 
 
@@ -279,17 +279,17 @@ bool TRndRainSplash::ShouldWeSpawn() const // FUNCTION: SHH 0x11185b90
 }
 
 
-void TRndRainSplash::SetTexture(TResource<TRndTexture>& texture) // STUB: SHH 0x11185ba0 // Texture assignment still needs texture resource ownership and hint propagation.
+void TRndRainSplash::SetTexture(TResource<TRndTexture>& texture) // FUNCTION: SHH 0x11185ba0
 {
-
-
-
-
-
+	m_texHandle = texture;
+	if (m_pMaterial.IsPtrValid())
+		m_pMaterial->SetTexture(0, m_texHandle);
+	else
+		Warning(WARNING_Programming, "Trying to set texture on rain splash without having initialised the material first");
 }
 
 
-float TRndRainSplash::GetRandomLifetime() const // STUB: SHH 0x11185c90 // The range call uses the recovered bounds, with a different caller stack slot.
+float TRndRainSplash::GetRandomLifetime() const // FUNCTION: SHH 0x11185c90
 {
 	return TRndWeatherManager::RandInRange(m_rainSplashLifeSpanMin, m_rainSplashLifeSpanMax);
 }
@@ -510,19 +510,19 @@ bool TRndRainSplash::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // ST
 }
 
 
-void TRndRainSplash::AddSplash(const TVector& pos) // STUB: SHH 0x11186b90 // Splash creation still needs atlas frame selection, orientation and particle allocation.
+void TRndRainSplash::AddSplash(const TVector& pos) // FUNCTION: SHH 0x11186b90
 {
-
-
-
-
-
-
-
-
-
-
-
+	TSplashParticle* pParticle = static_cast<TSplashParticle*>(m_pParticleMaterial->SpawnNewParticle());
+	if (pParticle)
+	{
+		float lifetime = GetRandomLifetime();
+		pParticle->m_vRecipTotalLife = 1.0 / lifetime;
+		pParticle->m_vLifeLeft = lifetime;
+		pParticle->m_vPosition = pos;
+		pParticle->m_vColorStart.Set(static_cast<unsigned char>(m_rainSplashOpacity), 160, 160, 160);
+		pParticle->m_vColorEnd.Set(0, 160, 160, 160);
+		pParticle->m_vSizeEnd = TRndWeatherManager::RandInRange(m_rainSplashSizeEndMin, m_rainSplashSizeEndMax);
+	}
 
 
 }

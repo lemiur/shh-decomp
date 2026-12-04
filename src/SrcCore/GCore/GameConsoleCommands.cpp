@@ -17,7 +17,7 @@
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "StdIDString.hpp"
 #include "TWeaponManager.h"
-
+#include "ICharacter.h"
 
 
 
@@ -1067,19 +1067,19 @@ bool TConsoleCommandReload::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 	return TGO::PlayerDeathReload("");
 }
 
+bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014d320
+{
+	TEventParams_Die params;
+	params.m_allowDeath = true;
+	params.m_pDamage = 0;
+	params.m_pKilledBy = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return false;
+	pPlayer->Event_Die(params);
+	return true;
+}
 
 
 

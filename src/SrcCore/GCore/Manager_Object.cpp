@@ -16,6 +16,10 @@ struct TRTTI;
 struct TSectorStatus;
 struct TWatchText;
 
+#include "gameexec.h"
+#include "GO.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "StdFuncProfiler.h"
 
 
 
@@ -55,24 +59,20 @@ struct TWatchText;
 
 
 
+static int L_GetLowestBitIndex(unsigned int v, int startAtIndex) // FUNCTION: SHH 0x10241180 static L_GetLowestBitIndex
+{
+	if (!v)
+		return -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int mask = 1 << startAtIndex;
+	int index = startAtIndex;
+	while (!(v & mask))
+	{
+		mask <<= 1;
+		index++;
+	}
+	return index;
+}
 
 
 
@@ -699,24 +699,24 @@ int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // FUNCTIO
 
 
 
+void TManager_Object::SetSectorCount(int count) // FUNCTION: SHH 0x102409a0
+{
+	m_nSector = count;
 
+	ASSERT(m_pListBySector == NULL);
+	m_pListBySector = new TSectorList[count + 1];
+	MemSet(m_pListBySector, 0, (count + 1) * sizeof(TSectorList));
+	m_pListBySector++;
 
+	ASSERT(m_dObjectRenderBoundToSectorSecondary == NULL);
+	m_dObjectRenderBoundToSectorSecondary = new TArray<IObject *>[count];
 
+	MemSet(m_pListPrioritized_Tick, 0, sizeof(m_pListPrioritized_Tick));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(m_dSleepInfoPerSector == NULL);
+	m_dSleepInfoPerSector = new TSleepInfoPerSector[count];
+	MemSet(m_dSleepInfoPerSector, 0, count * sizeof(TSleepInfoPerSector));
+}
 
 void TManager_Object::Push_Initializing(IObject* pObject) // FUNCTION: SHH 0x10240bf0
 {
@@ -731,12 +731,26 @@ void TManager_Object::Pop_Initializing() // FUNCTION: SHH 0x10240c50
 void TManager_Object::Startup(TStartupParameters& params) // FUNCTION: SHH 0x10240cb0
 {
 }
+void TManager_Object::Reset() // FUNCTION: SHH 0x10240cc0
+{
+	m_nextUniqueId = 0x40000000;
+	m_nextSingularId = 0x70000000;
+	m_nextPersistentId = 0x70001000;
 
+	delete[] m_dObjectRenderBoundToSectorSecondary;
+	m_dObjectRenderBoundToSectorSecondary = 0;
 
+	delete[] m_dSleepInfoPerSector;
+	m_dSleepInfoPerSector = 0;
 
+	if (m_nSector)
+		delete[] (m_pListBySector - 1);
+	m_pListBySector = 0;
 
 
+	m_nSector = 0;
 
+}
 
 
 
@@ -919,12 +933,21 @@ void TManager_Object::Startup(TStartupParameters& params) // FUNCTION: SHH 0x102
 
 
 
+bool TManager_Object::ReAdd_Persistent(IObject* pObject) // FUNCTION: SHH 0x10241dd0
+{
 
 
+	pObject->id = -1;
 
 
 
 
+	pObject->m_lPrioritized_Tick.Reset();
+	pObject->m_lInSector.Reset();
+	if (!Add_Persistent(pObject, false, true))
+		return false;
+	return true;
+}
 
 
 
@@ -965,40 +988,17 @@ void TManager_Object::Startup(TStartupParameters& params) // FUNCTION: SHH 0x102
 
 
 
+bool TManager_Object::Add_Static(IObject* pObject) // FUNCTION: SHH 0x10242020
+{
+	ASSERT(pObject->id != -1);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pObject->spawnCategory = SPAWNCATEGORY_STATIC;
+	QueueAddObject(pObject, true);
+	dUncheckedInstanceLinks.Add(pObject);
+	return true;
+}
 
 
 
@@ -1222,174 +1222,23 @@ void TManager_Object::Sleep_SectorSleep(TSectorList& sectorList) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TManager_Object::CreateDeathTimer(IObject* pObject, int milisecondDelay, const TGDamage& damage) // FUNCTION: SHH 0x10243060
+void TManager_Object::SetSectorOfCamera(int index) // FUNCTION: SHH 0x10242930
 {
-	TCallbackTimer* pTimer = CreateObjectTimer(pObject, -1, milisecondDelay, false);
-	pTimer->damage = damage;
+	if (index != m_lastCameraSector)
+	{
+
+		if (m_lastCameraSector != -1)
+		{
+			for (int i = 0; i < m_dObjectRenderBoundToSectorSecondary[m_lastCameraSector].Length(); i++)
+				AddToDirtySectorList(m_dObjectRenderBoundToSectorSecondary[m_lastCameraSector][i]);
+		}
+		if (index != -1)
+		{
+			for (int i = 0; i < m_dObjectRenderBoundToSectorSecondary[index].Length(); i++)
+				AddToDirtySectorList(m_dObjectRenderBoundToSectorSecondary[index][i]);
+		}
+		m_lastCameraSector = index;
+	}
 }
 
 
@@ -1414,6 +1263,157 @@ void TManager_Object::CreateDeathTimer(IObject* pObject, int milisecondDelay, co
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCallbackTimer* TManager_Object::CreateObjectTimer(IObject* pObject, int handle, int milisecondDelay, bool continuallyRepeat) // FUNCTION: SHH 0x10242ed0
+{
+	for (TCallbackTimer* pTimer = gGame->m_pManagerObject->m_pAllCallbackTimer; pTimer; )
+	{
+		if (pTimer->pObject == pObject && pTimer->handle == handle)
+		{
+			float spacing = milisecondDelay * 0.001f;
+			pTimer->recur = continuallyRepeat;
+			if (handle == -1 && spacing > pTimer->remainingDelay)
+				; // a death timer already due sooner keeps its delay
+			else
+			{
+				pTimer->spacing = spacing;
+				pTimer->remainingDelay = spacing;
+			}
+			return pTimer;
+		}
+		pTimer = pTimer->pNext;
+	}
+	TCallbackTimer* pNewTimer = new TCallbackTimer;
+	pNewTimer->pObject = pObject;
+	pNewTimer->pNext = gGame->m_pManagerObject->m_pAllCallbackTimer;
+	gGame->m_pManagerObject->m_pAllCallbackTimer = pNewTimer;
+	pNewTimer->handle = handle;
+	pNewTimer->recur = continuallyRepeat;
+	pNewTimer->spacing = pNewTimer->remainingDelay = milisecondDelay * 0.001f;
+	return pNewTimer;
+}
+void TManager_Object::CreateDeathTimer(IObject* pObject, int milisecondDelay, const TGDamage& damage) // FUNCTION: SHH 0x10243060
+{
+	TCallbackTimer* pTimer = CreateObjectTimer(pObject, -1, milisecondDelay, false);
+	pTimer->damage = damage;
+}
+bool TManager_Object::DestroyObjectTimer(IObject* pObject, int handle) // FUNCTION: SHH 0x102430a0
+{
+	TCallbackTimer* pPrev = 0;
+	TCallbackTimer* pTimer = gGame->m_pManagerObject->m_pAllCallbackTimer;
+	while (pTimer)
+	{
+		if (pTimer->pObject == pObject && pTimer->handle == handle)
+		{
+			if (pPrev)
+				pPrev->pNext = pTimer->pNext;
+			else
+				gGame->m_pManagerObject->m_pAllCallbackTimer = pTimer->pNext;
+
+			delete pTimer;
+			return true;
+		}
+
+		pPrev = pTimer;
+		pTimer = pTimer->pNext;
+	}
+
+	return false;
+}
 
 void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObject) // FUNCTION: SHH 0x10243140 // Awaiting comparison of the archive and ID lookup calls.
 {
@@ -1429,10 +1429,53 @@ void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObj
 		archive << id;
 	}
 }
+void TManager_Object::SerializeObjectReferenceArray(TArchive& archive, TArray<IObject *>& dArray) // FUNCTION: SHH 0x102431c0
+{
+	if (archive.IsReading())
+	{
+		TArray<int> dId;
+		archive << dId;
+		for (int i = 0; i < dId.Length(); i++)
+		{
+			IObject* pObject = ObjectById(dId[i], false);
+			if (pObject)
+				dArray.Add(pObject);
+			else
+				Log(TString("Trying to serialize in object of id %d, but not found!", dId[i]));
+		}
+	}
+	else
+	{
+		TArray<int> dId;
+		for (int i = 0; i < dArray.Length(); i++)
+			dId.Add(dArray[i]->id);
+		archive << dId;
+	}
+}
 
+bool TManager_Object::DestroyObjectTimers(IObject* pObject) // FUNCTION: SHH 0x102433c0
+{
+	TCallbackTimer* pPrev = 0;
+	TCallbackTimer* pTimer = gGame->m_pManagerObject->m_pAllCallbackTimer;
+	while (pTimer)
+	{
+		if (pTimer->pObject == pObject)
+		{
+			if (pPrev)
+				pPrev->pNext = pTimer->pNext;
+			else
+				gGame->m_pManagerObject->m_pAllCallbackTimer = pTimer->pNext;
 
+			delete pTimer;
+			return true;
+		}
 
+		pPrev = pTimer;
+		pTimer = pTimer->pNext;
+	}
 
+	return false;
+}
 
 
 
@@ -1567,73 +1610,30 @@ void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObj
 
 
 
+void TManager_Object::ResetSingleton(IObject* pObject) // FUNCTION: SHH 0x10243940
+{
+	if (pObject->managerFlags & MANAGERFLAG_SINGLETON)
+		pObject->CleanupSingleton();
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pObject->id = -1;
+	pObject->m_lPrioritized_Tick.Reset();
+	pObject->m_lInSector.Reset();
+	AddToDirtySectorList(pObject);
+	for (IObject* pScan = pObject->m_ownership.child; pScan; pScan = pScan->m_ownership.sibling) ResetSingleton(pScan);
+}
+void TManager_Object::DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x10243a10
+{
+	TArray<IObject *> dDelete;
+	for (IObject* pScan = pObject->m_ownership.child; pScan; pScan = pScan->m_ownership.sibling)
+	{
+		DestroyAllOwned(pScan);
+		dDelete.Add(pScan);
+	}
+	ClearAndDelete(dDelete);
+	pObject->m_ownership.child = 0;
+}
 
 
 
@@ -1867,6 +1867,11 @@ void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiti
 
 
 
+TArray<IObject *>& TManager_Object::QueryGroup(unsigned int managerFlag) // FUNCTION: SHH 0x102448a0
+{
+	ASSERT(managerFlag);
+	return dGroupByManagerFlag[L_GetLowestBitIndex(managerFlag, 0)].dObject;
+}
 
 
 
@@ -1974,23 +1979,18 @@ void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiti
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::RenderEntities() // FUNCTION: SHH 0x102453d0
+{
+	for (int i = 0; i < dObject.dObject.Length(); i++)
+	{
+		IEntity* pEntity = rtti_cast<IEntity>(dObject.dObject[i]);
+		if (!pEntity)
+			continue;
+		if (!pEntity->IsEditorType())
+			continue;
+		RenderSingleEntity(pEntity);
+	}
+}
 
 
 
@@ -2202,11 +2202,41 @@ float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 
 
 
+void TManager_Object::Frame_Tick(float elapsed) // STUB: SHH 0x10246230 // one temp too many: retail reads the TErrorString buffer into a single char* temp, the GetBuffer call on a temporary adds a this temp
+{
+	if (elapsed > 0)
+	{
+		static int count = 0;
+		count++;
+		if (count > 1 && IStandard->base.pIF->pFunctionProfilers)
+			IStandard->base.pIF->pFunctionProfilers->AdvanceFrame();
+	}
 
+	if (TGO::Cine_IsCutsceneFastForwarding())
+	{
+		float totalElapsed = 0;
+		for (;;)
+		{
 
 
 
+			totalElapsed += elapsed;
+			TickApply(elapsed);
 
+			if (!TGO::Cine_IsCutsceneFastForwarding())
+				break;
+			elapsed *= 1.4f;
+			if (elapsed > 0.08f)
+				elapsed = 0.08f;
+			if (totalElapsed > 250.0f)
+				IStandard->base.pAbort(TErrorString("We're in cutscene fast-forward mode, but after 250 seconds of elapsed time it still isn't done...").GetBuffer());
+		}
+	}
+	else
+	{
+		TickApply(elapsed);
+	}
+}
 
 
 
@@ -2338,7 +2368,17 @@ float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 
 
 
+void TManager_Object::ProcessObjectTimers(float elapsed) // FUNCTION: SHH 0x102469c0
+{
+	TCallbackTimer* pPrev = 0;
+	TCallbackTimer* pTimer = m_pAllCallbackTimer;
 
+	m_dFunctionTemp.Clear();
+	while (pTimer)
+	{
+		pTimer->remainingDelay -= elapsed;
+		if (pTimer->remainingDelay <= 0.0f)
+		{
 
 
 
@@ -2348,129 +2388,89 @@ float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 
 
 
+			if (pTimer->handle == -1)
+				m_dFunctionTemp.Add(pTimer->pObject);
 
+			TEventParams_Timer params;
+			params.handle = pTimer->handle;
 
+			params.requestedDelay = (int)(pTimer->spacing * 1000.0f);
+			params.actualDelay = (int)((pTimer->spacing - pTimer->remainingDelay) * 1000.0f);
+			if (!pTimer->pObject->Event_Timer(params) || !pTimer->recur)
+			{
+				if (pPrev)
+					pPrev->pNext = pTimer->pNext;
+				else
+					m_pAllCallbackTimer = pTimer->pNext;
+				TCallbackTimer* pDelete = pTimer;
+				pTimer = pTimer->pNext;
+				delete pDelete;
+				continue;
+			}
 
+			pTimer->remainingDelay = pTimer->spacing;
+		}
+		pPrev = pTimer;
+		pTimer = pTimer->pNext;
+	}
 
+	for (int i = 0; i < m_dFunctionTemp.Length(); i++)
+		TGO::Object_Destroy(m_dFunctionTemp[i], 0, TGDamage(), false);
+}
 
+void TManager_Object::Physics_Init() // FUNCTION: SHH 0x10246bc0
+{
+	TArray<IObject *>& dObjects = QueryGroup(MANAGERFLAG_UNK40);
+	for (int i = 0; i < dObjects.Length(); i++)
+		Physics_InitObject(dObjects[i]);
+}
 
 
 
 
 
+void TManager_Object::Physics_Term() // FUNCTION: SHH 0x10246c20
+{
+	TArray<IObject *>& dObjects = QueryGroup(MANAGERFLAG_UNK40);
+	for (int i = 0; i < dObjects.Length(); i++)
+		Physics_TermObject(dObjects[i]);
+}
 
 
 
 
+IObject* TManager_Object::ObjectById(int id, bool bIncludeDisabled) // STUB: SHH 0x10246c80 // frame 12 bytes large: THash<T>::Find (StdHash.h, shared) builds iterator(0) directly where retail goes through end()
+{
+	if (id == 0 || id == -1)
+		return 0;
+	if (m_shuttingDown)
+		return 0;
 
 
 
 
+	IObject* pObject = hashedInstances.Find(id);
+	if (pObject)
+	{
+		if (!bIncludeDisabled && pObject->Disabled())
+			return 0;
+		return pObject;
+	}
 
+	for (int i = 0; i < m_dAddingObject.Length(); i++)
+		if (m_dAddingObject[i]->id == id)
+			return m_dAddingObject[i];
 
+	for (int i = 0; i < m_dInitting.Length(); i++)
+		if (m_dInitting[i].id == id)
+			return m_dInitting[i].pObject;
 
+	for (int i = 0; i < m_dAddable.Length(); i++)
+		if (m_dAddable[i]->id == id)
+			return m_dAddable[i];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 bool TManager_Object::IsObjectInDeleteList(IObject* pObject) // FUNCTION: SHH 0x10246e20
 {
 	return m_dDeletable.Contains(pObject);
@@ -2615,27 +2615,27 @@ void TManager_Object::Physics_TermObject(IObject* pObject) // FUNCTION: SHH 0x10
 
 
 
+TDebugRender* TManager_Object::GetCachedTexture(const TString& name) // FUNCTION: SHH 0x10247250
+{
+	for (TDebugRender* pDebug = m_pDebugRender; pDebug; pDebug = pDebug->pNext)
+	{
+		if (pDebug->name == name)
+			return pDebug;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TDebugRender* pNew = new TDebugRender(name);
+	if (!pNew->valid)
+	{
+		delete pNew;
+		return m_pDefaultDebugRender;
+	}
+	else
+	{
+		pNew->pNext = m_pDebugRender;
+		m_pDebugRender = pNew;
+		return pNew;
+	}
+}
 
 
 

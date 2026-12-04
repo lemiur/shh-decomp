@@ -1,11 +1,11 @@
 #include "SHV_AIMovementControllerFormationBase.h"
 #include "../../SrcCore/GCore/AIDatabase.h"
 #include "StdDynArray.hpp"
-
-
-
-
-
+#include "AI.h"
+#include "../../SrcCore/GCore/AISquad.h"
+#include "../../SrcCore/GCore/AIMovement.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "ICharacter.h"
 
 // GLOBAL: SHH 0x11debf00
 TAIMovementControllerFormationBase::TSortRef_DotToAlignment TAIMovementControllerFormationBase::s_sortRef_DotToAlignment;
@@ -668,32 +668,32 @@ bool TAIMovementControllerFormationBase::GetOccupiedSector(unsigned int hAI, sho
 
 
 
+bool TAIMovementControllerFormationBase::SectorIsBehindMember(unsigned int hLeader, short iSectorIndex, TAI* pAI) // FUNCTION: SHH 0x10e08dd0
+{
+	TFormationSector& sector = m_dFormationSectors.At(iSectorIndex);
+	TVector vSectorCenter = GetSectorWorldPosition(hLeader, iSectorIndex, Center_Top);
+
+	ICharacter* pLeader = TAITools::FastCharacterCast(m_hFormationLeader);
+	if (!pLeader)
+	{
+		return false;
+	}
 
 
 
+	const TVector& vLeaderPos = pLeader->Mtx_GetPosition();
+	TVector vFormationToAI = m_formationMtx.rl - pAI->GetPosition();
+	vFormationToAI.Normalize();
+	TVector vSectorToAI = vSectorCenter - pAI->GetPosition();
+	vSectorToAI.Normalize();
 
+	if ((vFormationToAI ^ vSectorToAI) < 0.0f)
+	{
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -849,11 +849,22 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
+TVector TAIMovementControllerFormationBase::FormationLocalToWorld(unsigned int hRelativeTo, const TVector& vLocal) const // FUNCTION: SHH 0x10e09510
+{
+	const TMatrix4& mtx = GetFormationAlignmentMatrix(hRelativeTo);
+	TVector vWorld = mtx * vLocal;
+	return vWorld;
+}
 
 
+TVector TAIMovementControllerFormationBase::GetSectorWorldPosition(unsigned int hRelativeTo, short iSector, ESectorPosition ePos) const // FUNCTION: SHH 0x10e095a0
+{
+	ASSERT(hRelativeTo);
 
 
 
+	return FormationLocalToWorld(hRelativeTo, GetSectorLocalPosition(hRelativeTo, iSector, ePos));
+}
 
 
 
@@ -912,18 +923,37 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
+TAIMovementControllerFormationBase* TAIMovementControllerFormationBase::GetActiveControllerForSquad(EAIMovementController eController, TAISquad* pSquad, TAI* pIgnoreAI) // FUNCTION: SHH 0x10e098a0
+{
+	if (!pSquad)
+	{
+		return NULL;
+	}
 
+	const TArray<TAI*>& dMembers = pSquad->GetSquadMembers();
 
 
+	for (TAI* const* ppMember = dMembers.Begin(); ppMember != dMembers.End(); ++ppMember)
+	{
+		TAI* pMember = *ppMember;
+		if (pMember && pMember != pIgnoreAI)
+		{
 
 
 
 
+			TAIMovementControllerFormationBase* pController = static_cast<TAIMovementControllerFormationBase*>(pMember->GetMovement()->GetMovementController(eController));
 
 
+			if (pController && pController->IsActive())
+				return pController;
+		}
+	}
 
 
 
+	return NULL;
+}
 
 
 
@@ -934,51 +964,21 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
+bool TAIMovementControllerFormationBase::IsInFormation(TAI* pAI, EAIMovementController eController) // FUNCTION: SHH 0x10e09940
+{
+	TAISquad* pSquad = pAI->GetCurrentSquad();
+	if (pSquad)
+	{
+		TAIMovementControllerFormationBase* pController = GetActiveControllerForSquad(eController, pSquad, NULL);
 
+		if (pController && pController->m_dCharactersInFormation.Contains(TAITools::GetAIObjectID(pAI)))
+		{
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -995,6 +995,41 @@ void TAIMovementControllerFormationBase::Reset() // FUNCTION: SHH 0x10e099b0
 	m_bIsActive = false;
 	m_formationMtx.Identity();
 }
+
+
+
+
+
+
+
+
+void TAIMovementControllerFormationBase::ResetConfiguration() // FUNCTION: SHH 0x10e099e0
+{
+
+
+	for (unsigned short i = 0; i < m_dFormationSectors.Length(); ++i)
+
+		m_dFormationSectors.At(i).m_hOccupant = 0;
+
+
+
+
+	for (short j = 0; j < m_dCharactersInFormation.Length(); ++j)
+	{
+		unsigned int hAI = m_dCharactersInFormation.At(j);
+		if (hAI)
+		{
+			ICharacter* pCharacter = TAITools::FastCharacterCast(hAI);
+			if (pCharacter && pCharacter->IsAIControlled())
+
+				pCharacter->GetAI()->GetBrain()->Set_InvalidatePath(true);
+		}
+	}
+
+
+	m_dCharactersInFormation.Clear();
+}
+
 // FUNCTION: SHH 0x10e0ba40 ??_ETAIMovementControllerFormationBase@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10e0bc80 ?Sort@?$TArray@PAUTAI@@@@QAEXP6AHPBQAUTAI@@0@Z@Z

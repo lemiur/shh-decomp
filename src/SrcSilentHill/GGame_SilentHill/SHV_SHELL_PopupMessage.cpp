@@ -1,7 +1,7 @@
 #include "SHV_SHELL_PopupMessage.h"
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/UIScreenItems.h"
-struct TPopupMessageData;
+#include "SHV_SHELL_GameScript.h"
 
 // FUNCTION: SHH 0x10db87f0 ??0?$TArray@PAUTPopupMessageData@@@@QAE@XZ
 // FUNCTION: SHH 0x10db8870 ??1?$TArray@PAUTPopupMessageData@@@@UAE@XZ
@@ -396,12 +396,12 @@ void _UI::TUIPopupMessageScript::EndCurrentPopupMessage(bool bIgnoreTriggers) //
 	// statement
 }
 
-void _UI::TUIPopupMessageScript::AdjustMessageTime(TIDString, float) // STUB: SHH 0x10db6f20
+void _UI::TUIPopupMessageScript::AdjustMessageTime(TIDString textTag, float newTime) // FUNCTION: SHH 0x10db6f20
 {
-	// statement
+	TPopupMessageData* pPopupData = GetPopupMessage(textTag);
 
-	// statement
-	// statement
+	if (pPopupData)
+		pPopupData->activeTime = newTime;
 }
 
 void _UI::TUIPopupMessageScript::ActivateDecisionContainer() // FUNCTION: SHH 0x10db6fa0

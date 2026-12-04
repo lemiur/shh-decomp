@@ -1082,43 +1082,43 @@ void TConstantContainer::SetValue(const char* const name, const char* const valu
 
 
 
-void TGameManager::ParseConstantParams(const TArray<TString>& dArg) // STUB: SHH 0x10f65d60 // The PC parser stages the token separator and string temporaries in different slots.
+void TGameManager::ParseConstantParams(const TArray<TString>& dArg) // STUB: SHH 0x10f65d60 // Slots match retail; retail compares the two strchr results signed (jge), ours unsigned (jae).
 {
-
-
-
+	char* pSep;
+	char* pEqual;
+	char separator;
 
 	for (int i = 0; i < dArg.Length(); i++)
 	{
 		const TString& arg = dArg.At(i);
-		bool bExecutable = false;
+		bool bIsExecutable = false;
 		for (int j = 0; (*arg)[j]; j++)
 		{
 			if (!StrNICmp(*arg + j, ".exe", 4))
 			{
-				bExecutable = true;
+				bIsExecutable = true;
 				break;
 			}
 		}
 
-		if (bExecutable)
+		if (bIsExecutable)
 			continue;
 
 		char str[1024];
 		StrCpy(str, *arg);
-		char* pSeparator = strchr(str, ':');
-		char* pEqual = strchr(str, '=');
-		if (pEqual && (!pSeparator || pEqual < pSeparator))
-			pSeparator = pEqual;
+		pSep = strchr(str, ':');
+		pEqual = strchr(str, '=');
+		if (pEqual && (!pSep || pEqual < pSep))
+			pSep = pEqual;
 
-		if (!pSeparator)
+		if (!pSep)
 			continue;
 
-		char separator = *pSeparator;
-		*pSeparator = 0;
-		m_constants.Add(str, pSeparator + 1);
-		*pSeparator = separator;
-		m_constants.SetValue(str, pSeparator + 1);
+		separator = *pSep;
+		*pSep = 0;
+		m_constants.Add(str, pSep + 1);
+		*pSep = separator;
+		m_constants.SetValue(str, pSep + 1);
 	}
 
 

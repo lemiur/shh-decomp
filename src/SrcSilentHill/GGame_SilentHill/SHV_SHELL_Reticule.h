@@ -36,7 +36,7 @@ struct TUIReticuleScript : public TUISilentHillScript
 	virtual void Tick(float elapsed);
 	void Disable() { m_bDisabled = true; }
 	void Enable() { m_bDisabled = false; }
-	bool IsDisabled() const;
+	bool IsDisabled() const { return m_bDisabled; }
 	void Activate();
 	void Deactivate();
 	bool IsActive() const { return m_bActive; }
