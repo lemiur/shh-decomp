@@ -1274,7 +1274,7 @@ TString TProperty_DataDropList::GetString(void* const pCurrent, short nArrayInde
 
 
 
-TProperty* TProperty_Group::NewProperty() const // STUB: SHH 0x100efb20
+TProperty* TProperty_Group::NewProperty() const // FUNCTION: SHH 0x100efb20
 {
 	return new TProperty_Group(pCreatedFile, nCreatedLine);
 }
