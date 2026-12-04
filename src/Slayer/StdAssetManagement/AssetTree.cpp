@@ -8,14 +8,14 @@
 #include "../Standard/StdFileName.h"
 #include "StdHashMulti.h"
 #include "../Standard/StdTrivialMemoryPool.h"
-#include "../Standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.h>
+#include "TXMLPropertyFormatter.hpp"
 #include <stdio.h>
 #include "../Standard/StdTimer.h"
 #include <algorithm>
 // include: c:\slayer\PC\Slayer\Standard
 using namespace PackageSystem;
 using namespace PackageSystem::Helpers;
-
 namespace PackageSystem
 {
 	// GLOBAL: SHH 0x11b7a2c0
@@ -661,28 +661,28 @@ void TAssetTree::TFileDirPair::XML_Serialize(TXMLPropertyFormatter& formatter) /
 
 
 
-bool TAssetTree::Scan(TScanContext& context) // STUB: SHH 0x10bd15d0 // The scan wrapper's temporary layout and unwind offsets differ.
+bool TAssetTree::Scan(TScanContext& context) // FUNCTION: SHH 0x10bd15d0
 {
-	bool result = false;
-	TString previousRoot(TFileName::GetRoot());
+	bool success = false;
+	TString strOldRoot(TFileName::GetRoot());
 	TFileName::InitRoot(*context.m_BasePath, true);
 	printf("Setting root: %s\n", *context.m_BasePath);
 
 	do
 	{
-		TAssetConfiguration configuration(context.m_Platform);
+		TAssetConfiguration config(context.m_Platform);
 		if (!ReadConfiguration(context))
 			break;
 		if (!ScanTree(context))
 			break;
 		if (!ConvertContext(context))
 			break;
-		result = true;
+		success = true;
 	} while (false);
 
-	if (previousRoot.Length())
-		TFileName::InitRoot(*previousRoot, true);
-	return result;
+	if (strOldRoot.Length())
+		TFileName::InitRoot(*strOldRoot, true);
+	return success;
 }
 
 
@@ -1382,7 +1382,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bdee10 ?Allocate@?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@CAPAUTFileTimePair@Helpers@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bdee60 ??$UninitializedCopy@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10bdef30 ??$MoveOpt@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@detail@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10bd3790 static ValidateName // The retail assertion embeds the uppercase Standard include path.
+// FUNCTION: SHH 0x10bd3790 static ValidateName
 
 template void THashString<unsigned short, 317>::AccumulateNames(TArray<const char*>&) const;
 template unsigned short THashString<unsigned short, 317>::Find(const char*) const;

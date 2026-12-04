@@ -232,7 +232,7 @@ public:
 class hkaPose {
 public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE };
 	void syncLocalSpace() const;
-	void syncModelSpace() const;
+	void syncModelSpace() const; void setToReferencePose();
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	const hkArray<hkQsTransform>& getPoseLocalSpace() const; const hkArray<hkQsTransform>& getPoseModelSpace() const;

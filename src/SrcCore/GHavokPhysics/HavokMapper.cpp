@@ -10,13 +10,13 @@ using namespace physics;
 
 
 
-int physics::boneNameStringCompare(const char* _strA, const char* _strB) // STUB: SHH 0x10f91330
+int physics::boneNameStringCompare(const char* _strA, const char* _strB) // FUNCTION: SHH 0x10f91330
 {
 	TString strA(_strA);
 	TString strB(_strB);
 
-	strA.ReplaceAll("ragdoll_", "", false);
-	strB.ReplaceAll("ragdoll_", "", false);
+	strA.ReplaceAll(TString("ragdoll_"), TString(""), false);
+	strB.ReplaceAll(TString("ragdoll_"), TString(""), false);
 
 	if (strA == strB)
 	{

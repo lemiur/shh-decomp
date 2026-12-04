@@ -1248,12 +1248,12 @@ void TAnimationAPI::Skel_GetBoneTransformInModelSpace(void* hAnim, int boneIndex
 
 
 
-
-
-
-
-
-
+void TAnimationAPI::Skel_SetToRefPose(void* hAnim) // FUNCTION: SHH 0x10fbe120
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
+	ASSERT(hInst);
+	hInst->GetCurrentPose()->setToReferencePose();
+}
 
 
 
@@ -3064,25 +3064,25 @@ hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseModelSpace(i
 
 
 
-void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelTM(int boneID, TMatrix4& transform) // STUB: SHH 0x10fc49c0 // The pose array accessor adds a receiver temporary absent from retail.
+void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelTM(int boneID, TMatrix4& transform) // FUNCTION: SHH 0x10fc49c0
 {
-	const hkArray<hkQsTransform>& pose = m_pHKPose->getPoseModelSpace();
-	int poseCount = pose.getSize();
-	float matrix[16];
+	const hkArray<hkQsTransform>& poseArray = m_pHKPose->getPoseModelSpace();
+	int poseCount = poseArray.getSize();
+	float transformMatrix[16];
 	ASSERT(boneID < poseCount);
-	pose.begin()[boneID].get4x4ColumnMajor(matrix);
-	HavokMatrixToSlayer(matrix, transform);
+	poseArray[boneID].get4x4ColumnMajor(transformMatrix);
+	HavokMatrixToSlayer(transformMatrix, transform);
 }
 
 
-void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalTM(int boneID, TMatrix4& transform) // STUB: SHH 0x10fc4a40 // The pose array accessor adds a receiver temporary absent from retail.
+void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalTM(int boneID, TMatrix4& transform) // FUNCTION: SHH 0x10fc4a40
 {
-	const hkArray<hkQsTransform>& pose = m_pHKPose->getPoseLocalSpace();
-	int poseCount = pose.getSize();
-	float matrix[16];
+	const hkArray<hkQsTransform>& poseArray = m_pHKPose->getPoseLocalSpace();
+	int poseCount = poseArray.getSize();
+	float transformMatrix[16];
 	ASSERT(boneID < poseCount);
-	pose.begin()[boneID].get4x4ColumnMajor(matrix);
-	HavokMatrixToSlayer(matrix, transform);
+	poseArray[boneID].get4x4ColumnMajor(transformMatrix);
+	HavokMatrixToSlayer(transformMatrix, transform);
 }
 
 

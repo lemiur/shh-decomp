@@ -163,7 +163,7 @@ void Skel_GetBoneTransformInModelSpace(void* hAnim, int boneIndex, TMatrix4& tra
 void Skel_ProcessCallbacks(void* hAnim, float elapsed);
 void ReleaseBoneGroup(void* boneGroup);
 }
-
+namespace TAnimationAPI { void Skel_SetToRefPose(void* hAnim); }
 
 namespace TAnimationAPI
 {
