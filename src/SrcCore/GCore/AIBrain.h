@@ -110,6 +110,7 @@ struct TAIBrain
 	void Set_SelectTarget(bool bSelect) { m_bSelectTarget = bSelect; }
 	void Set_SelectAction(bool bSelect) { m_bSelectAction = bSelect; }
 	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; }
+	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
 	void Set_CurrentPlanStep(int iStep) { m_iCurrentPlanStep = iStep; }
 	void Set_AlarmLevel(unsigned int nAlarmLevel) { m_nAlarmLevel = nAlarmLevel; }
 	IContainmentRegion* Get_ContainmentRegion() const { return m_pContainmentRegion; }
@@ -314,7 +315,6 @@ public:
 	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
 }; // sizeof 0x2C0
-
 
 
 
